@@ -4,7 +4,7 @@ namespace KoreNet.Posting.Services;
 
 /// <summary>
 /// Event publisher interface for posting events
-/// Implements three-tier failover: RabbitMQ -> Redis -> Azure Service Bus
+/// Implements three-tier failover: Azure Service Bus -> Redis -> RabbitMQ (legacy)
 /// </summary>
 public interface IPostingEventPublisher
 {

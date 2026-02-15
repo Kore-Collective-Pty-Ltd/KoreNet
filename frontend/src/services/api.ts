@@ -319,6 +319,60 @@ export const partnerIntegrationService = {
 
   getLogs: (partnerId: string, token: string, page?: number) =>
     api.get<any>(`/partner-portal/${partnerId}/logs?page=${page || 1}`, token),
+
+  generateLickSignature: (partnerId: string, data: { lickVariant: string; data?: string; platform?: string }, token: string) =>
+    api.post<any>(`/partner-admin/partners/${partnerId}/lick/generate`, data, token),
+
+  verifyLickSignature: (partnerId: string, data: { signature: string; lickVariant: string }, token: string) =>
+    api.post<any>(`/partner-admin/partners/${partnerId}/lick/verify`, data, token),
+
+  generateBatchLick: (partnerId: string, data: { data?: string; platform?: string }, token: string) =>
+    api.post<any>(`/partner-admin/partners/${partnerId}/lick/batch`, data, token),
+
+  getLickSignatures: (partnerId: string, token: string) =>
+    api.get<any>(`/partner-admin/partners/${partnerId}/lick/signatures`, token),
+
+  runAllUvChecks: (partnerId: string, token: string) =>
+    api.post<any>(`/partner-admin/partners/${partnerId}/uv/run-all`, {}, token),
+
+  runSingleUvCheck: (partnerId: string, uvVariant: string, token: string) =>
+    api.post<any>(`/partner-admin/partners/${partnerId}/uv/run-single`, { uvVariant }, token),
+
+  getUvResults: (partnerId: string, token: string) =>
+    api.get<any>(`/partner-admin/partners/${partnerId}/uv/results`, token),
+
+  getUvCompliance: (partnerId: string, token: string) =>
+    api.get<any>(`/partner-admin/partners/${partnerId}/uv/compliance`, token),
+
+  runCrossIntegration: (partnerId: string, platform: string, token: string) =>
+    api.post<any>(`/partner-admin/partners/${partnerId}/cross-integration/run`, { platform }, token),
+
+  getCrossIntegrationEvents: (partnerId: string, token: string) =>
+    api.get<any>(`/partner-admin/partners/${partnerId}/cross-integration/events`, token),
+
+  initiateOrchestration: (partnerId: string, platform: string, token: string) =>
+    api.post<any>(`/partner-admin/partners/${partnerId}/orchestration/initiate`, { platform }, token),
+
+  getOrchestrationStatus: (partnerId: string, token: string) =>
+    api.get<any>(`/partner-admin/partners/${partnerId}/orchestration/status`, token),
+
+  advanceOrchestration: (partnerId: string, workflowId: string, token: string) =>
+    api.post<any>(`/partner-admin/partners/${partnerId}/orchestration/advance`, { workflowId }, token),
+
+  getMonitoringDashboard: (token: string) =>
+    api.get<any>('/partner-admin/monitoring/dashboard', token),
+
+  getPartnerMonitoringMetrics: (partnerId: string, token: string) =>
+    api.get<any>(`/partner-admin/partners/${partnerId}/monitoring/metrics`, token),
+
+  getMonitoringAlerts: (token: string) =>
+    api.get<any>('/partner-admin/monitoring/alerts', token),
+
+  getMonitoringPipeline: (token: string) =>
+    api.get<any>('/partner-admin/monitoring/pipeline', token),
+
+  runValidationGate: (partnerId: string, token: string) =>
+    api.post<any>(`/partner-admin/partners/${partnerId}/validation-gate`, {}, token),
 };
 
 export const entityIntegrationService = {

@@ -1,0 +1,7 @@
+apiVersion: v2
+name: fux-token
+description: FUX Token - FUX Non-Profit Token Service
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+category: clientfacing

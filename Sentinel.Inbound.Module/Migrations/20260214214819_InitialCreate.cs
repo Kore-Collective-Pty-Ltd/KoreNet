@@ -16,7 +16,7 @@ namespace Sentinel.Inbound.Module.Migrations
                 columns: table => new
                 {
                     id = table.Column<long>(type: "bigint", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
+                        .Annotation("Npgsql:ValueGenerationStrategy", Npgsql.EntityFrameworkCore.PostgreSQL.Metadata.NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     inference_id = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     incident_id = table.Column<long>(type: "bigint", nullable: false),
                     ledger_type = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
@@ -36,7 +36,7 @@ namespace Sentinel.Inbound.Module.Migrations
                 columns: table => new
                 {
                     id = table.Column<long>(type: "bigint", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
+                        .Annotation("Npgsql:ValueGenerationStrategy", Npgsql.EntityFrameworkCore.PostgreSQL.Metadata.NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     incident_id = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     kore_id = table.Column<string>(type: "nvarchar(34)", maxLength: 34, nullable: false),
                     uetr = table.Column<string>(type: "nvarchar(36)", maxLength: 36, nullable: true),
@@ -98,7 +98,7 @@ namespace Sentinel.Inbound.Module.Migrations
                 columns: table => new
                 {
                     id = table.Column<long>(type: "bigint", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
+                        .Annotation("Npgsql:ValueGenerationStrategy", Npgsql.EntityFrameworkCore.PostgreSQL.Metadata.NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     event_id = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     source = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     kore_id = table.Column<string>(type: "nvarchar(34)", maxLength: 34, nullable: false),
@@ -126,7 +126,7 @@ namespace Sentinel.Inbound.Module.Migrations
                 columns: table => new
                 {
                     id = table.Column<long>(type: "bigint", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
+                        .Annotation("Npgsql:ValueGenerationStrategy", Npgsql.EntityFrameworkCore.PostgreSQL.Metadata.NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     action_id = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     incident_id = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     escalation_level = table.Column<int>(type: "int", nullable: false),
@@ -146,7 +146,7 @@ namespace Sentinel.Inbound.Module.Migrations
                 columns: table => new
                 {
                     id = table.Column<long>(type: "bigint", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
+                        .Annotation("Npgsql:ValueGenerationStrategy", Npgsql.EntityFrameworkCore.PostgreSQL.Metadata.NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     state_json = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     updated_at_utc = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
@@ -160,7 +160,7 @@ namespace Sentinel.Inbound.Module.Migrations
                 columns: table => new
                 {
                     id = table.Column<long>(type: "bigint", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
+                        .Annotation("Npgsql:ValueGenerationStrategy", Npgsql.EntityFrameworkCore.PostgreSQL.Metadata.NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     detection_id = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     criterion_type = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     incident_id = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
@@ -179,7 +179,7 @@ namespace Sentinel.Inbound.Module.Migrations
                 columns: table => new
                 {
                     id = table.Column<long>(type: "bigint", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
+                        .Annotation("Npgsql:ValueGenerationStrategy", Npgsql.EntityFrameworkCore.PostgreSQL.Metadata.NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     config_json = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     updated_at_utc = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
@@ -193,7 +193,7 @@ namespace Sentinel.Inbound.Module.Migrations
                 columns: table => new
                 {
                     id = table.Column<long>(type: "bigint", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
+                        .Annotation("Npgsql:ValueGenerationStrategy", Npgsql.EntityFrameworkCore.PostgreSQL.Metadata.NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     escalation_id = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     incident_id = table.Column<long>(type: "bigint", nullable: false),
                     level = table.Column<int>(type: "int", nullable: false),
@@ -227,7 +227,7 @@ namespace Sentinel.Inbound.Module.Migrations
                 columns: table => new
                 {
                     id = table.Column<long>(type: "bigint", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
+                        .Annotation("Npgsql:ValueGenerationStrategy", Npgsql.EntityFrameworkCore.PostgreSQL.Metadata.NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     evidence_id = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     incident_id = table.Column<long>(type: "bigint", nullable: false),
                     evidence_type = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
@@ -259,7 +259,7 @@ namespace Sentinel.Inbound.Module.Migrations
                 columns: table => new
                 {
                     id = table.Column<long>(type: "bigint", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
+                        .Annotation("Npgsql:ValueGenerationStrategy", Npgsql.EntityFrameworkCore.PostgreSQL.Metadata.NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     narrative_id = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     incident_id = table.Column<long>(type: "bigint", nullable: false),
                     kore_id = table.Column<string>(type: "nvarchar(34)", maxLength: 34, nullable: false),
@@ -290,7 +290,7 @@ namespace Sentinel.Inbound.Module.Migrations
                 columns: table => new
                 {
                     id = table.Column<long>(type: "bigint", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
+                        .Annotation("Npgsql:ValueGenerationStrategy", Npgsql.EntityFrameworkCore.PostgreSQL.Metadata.NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     incident_id = table.Column<long>(type: "bigint", nullable: false),
                     from_status = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     to_status = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
@@ -316,7 +316,7 @@ namespace Sentinel.Inbound.Module.Migrations
                 columns: table => new
                 {
                     id = table.Column<long>(type: "bigint", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
+                        .Annotation("Npgsql:ValueGenerationStrategy", Npgsql.EntityFrameworkCore.PostgreSQL.Metadata.NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     briefing_id = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     incident_id = table.Column<long>(type: "bigint", nullable: false),
                     bank_brand = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
@@ -349,7 +349,7 @@ namespace Sentinel.Inbound.Module.Migrations
                 columns: table => new
                 {
                     id = table.Column<long>(type: "bigint", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
+                        .Annotation("Npgsql:ValueGenerationStrategy", Npgsql.EntityFrameworkCore.PostgreSQL.Metadata.NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     submission_id = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     incident_id = table.Column<long>(type: "bigint", nullable: false),
                     bank_brand = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
@@ -393,7 +393,7 @@ namespace Sentinel.Inbound.Module.Migrations
                 columns: table => new
                 {
                     id = table.Column<long>(type: "bigint", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
+                        .Annotation("Npgsql:ValueGenerationStrategy", Npgsql.EntityFrameworkCore.PostgreSQL.Metadata.NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     change_id = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     incident_id = table.Column<long>(type: "bigint", nullable: false),
                     previous_narrative_id = table.Column<long>(type: "bigint", nullable: false),
