@@ -145,6 +145,7 @@ var envConnectionString = Environment.GetEnvironmentVariable("ConnectionStrings_
 if (!string.IsNullOrWhiteSpace(envConnectionString))
 {
     connectionString = envConnectionString;
+    Console.WriteLine("Using connection string from environment variable");
 }
 else
 {
@@ -152,6 +153,9 @@ else
     {
         var testResponse = await secretClient.GetSecretAsync("KoreData-ConnString");
         connectionString = testResponse.Value.Value;
+        
+        Console.WriteLine("Successfully retrieved connection string from Azure Key Vault");
+        Console.WriteLine($"Connection string length: {connectionString.Length} characters");
     }
     catch
     {
