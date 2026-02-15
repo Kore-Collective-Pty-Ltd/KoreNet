@@ -110,6 +110,7 @@ builder.Services.AddScoped<global::Common.Fabric.Services.IConfigMapUpdateServic
 
 builder.Services.AddSingleton<global::Common.Fabric.SettlementTruth.IKoreDoctorGatewayResolver, global::Common.Fabric.SettlementTruth.KoreDoctorGatewayResolver>();
 builder.Services.AddScoped<global::Common.Fabric.SettlementTruth.IKoreDoctorService, global::Common.Fabric.SettlementTruth.KoreDoctorService>();
+builder.Services.AddScoped<global::Common.Fabric.SettlementTruth.IPasaBridgeService, global::Common.Fabric.SettlementTruth.PasaBridgeService>();
 builder.Services.AddScoped<global::Common.Fabric.SettlementTruth.IPasaRailExecutionService, global::Common.Fabric.SettlementTruth.PasaRailExecutionService>();
 builder.Services.AddScoped<global::Common.Fabric.SettlementTruth.INodeDeskVerificationService, global::Common.Fabric.SettlementTruth.NodeDeskVerificationService>();
 builder.Services.AddScoped<global::Common.Fabric.SettlementTruth.IUetrHubNodeCommunicationService, global::Common.Fabric.SettlementTruth.UetrHubNodeCommunicationService>();
