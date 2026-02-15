@@ -1149,6 +1149,13 @@ builder.Services.AddScoped<KoreNet.API.Services.AssetLifecycle.IAssetIntegration
 builder.Services.AddScoped<KoreNet.API.Services.AssetLifecycle.IAssetReportingEngineService, KoreNet.API.Services.AssetLifecycle.AssetReportingEngineService>();
 builder.Services.AddScoped<KoreNet.API.Services.AssetLifecycle.IGoLiveGateService, KoreNet.API.Services.AssetLifecycle.GoLiveGateService>();
 
+// Sovereign Onboarding Enhanced Platform - LICK, UV, Cross-Integration, Orchestration, Monitoring (Version 7.7.7)
+builder.Services.AddScoped<KoreNet.API.Services.NationOnboarding.ISovereignOnboardingLickService, KoreNet.API.Services.NationOnboarding.SovereignOnboardingLickService>();
+builder.Services.AddScoped<KoreNet.API.Services.NationOnboarding.ISovereignUniversalVerificationService, KoreNet.API.Services.NationOnboarding.SovereignUniversalVerificationService>();
+builder.Services.AddScoped<KoreNet.API.Services.NationOnboarding.ISovereignCrossIntegrationService, KoreNet.API.Services.NationOnboarding.SovereignCrossIntegrationService>();
+builder.Services.AddScoped<KoreNet.API.Services.NationOnboarding.ISovereignOrchestrationService, KoreNet.API.Services.NationOnboarding.SovereignOrchestrationService>();
+builder.Services.AddScoped<KoreNet.API.Services.NationOnboarding.ISovereignMonitoringService, KoreNet.API.Services.NationOnboarding.SovereignMonitoringService>();
+
 AppContext.SetSwitch("System.Net.Http.SocketsHttpHandler.Http2UnencryptedSupport", true);
 
 // PRODUCTION ENFORCEMENT: FabricData gRPC endpoint must be explicitly configured
