@@ -6,7 +6,12 @@ using Fabric.Data.Entities.CardIssuance;
 using Fabric.Data.Entities.SettlementAuthority;
 using Fabric.Data.Entities.Teams;
 using Fabric.Data.Entities.BankOnboarding;
+using Fabric.Data.Entities.PartnerIntegration;
+using Fabric.Data.Entities.EntityIntegration;
 using Fabric.Data.Entities.CorePlatform;
+using Fabric.Data.Entities.NationOnboarding;
+using Fabric.Data.Entities.AssetLifecycle;
+using Fabric.Data.Entities.UnifiedOnboarding;
 
 using Fabric.Data.Entities.LedgerAssertion;
 using RailSync.Module.Entities;
@@ -237,6 +242,90 @@ namespace Fabric.Data.Data
                 public DbSet<PlatformAuditTrailEntity> PlatformAuditTrail { get; set; }
                 public DbSet<PlaybookDocumentEntity> PlaybookDocuments { get; set; }
                 public DbSet<PlaybookAuditEntity> PlaybookAuditEntries { get; set; }
+
+                // Partner Integration Platform - External partner onboarding, provisioning, and lifecycle (Version 7.7.7)
+                public DbSet<PartnerApplicationEntity> PartnerApplications { get; set; }
+                public DbSet<PartnerApplicationDocumentEntity> PartnerApplicationDocuments { get; set; }
+                public DbSet<PartnerApplicationStateTransitionEntity> PartnerApplicationStateTransitions { get; set; }
+                public DbSet<PartnerApplicationAuditEventEntity> PartnerApplicationAuditEvents { get; set; }
+                public DbSet<PartnerVerificationResultEntity> PartnerVerificationResults { get; set; }
+                public DbSet<PartnerEntity> Partners { get; set; }
+                public DbSet<PartnerCredentialEntity> PartnerCredentials { get; set; }
+                public DbSet<PartnerIntegrationEntity> PartnerIntegrations { get; set; }
+                public DbSet<PartnerSyncEventEntity> PartnerSyncEvents { get; set; }
+                public DbSet<PartnerMaturityScoreEntity> PartnerMaturityScores { get; set; }
+                public DbSet<PartnerRiskAssessmentEntity> PartnerRiskAssessments { get; set; }
+                public DbSet<PartnerAuditTrailEntity> PartnerAuditTrail { get; set; }
+                public DbSet<PartnerComplianceMappingEntity> PartnerComplianceMappings { get; set; }
+                public DbSet<PartnerMetricsSnapshotEntity> PartnerMetricsSnapshots { get; set; }
+
+                // Entity Integration Platform - Internal entity onboarding, provisioning, and lifecycle (Version 7.7.7)
+                public DbSet<EntityApplicationEntity> EntityApplications { get; set; }
+                public DbSet<EntityApplicationDocumentEntity> EntityApplicationDocuments { get; set; }
+                public DbSet<EntityApplicationStateTransitionEntity> EntityApplicationStateTransitions { get; set; }
+                public DbSet<EntityApplicationAuditEventEntity> EntityApplicationAuditEvents { get; set; }
+                public DbSet<EntityVerificationResultEntity> EntityVerificationResults { get; set; }
+                public DbSet<EntityEntity> Entities { get; set; }
+                public DbSet<EntityCredentialEntity> EntityCredentials { get; set; }
+                public DbSet<EntityIntegrationEntity> EntityIntegrations { get; set; }
+                public DbSet<EntityRiskAssessmentEntity> EntityRiskAssessments { get; set; }
+                public DbSet<EntityAuditTrailEntity> EntityAuditTrail { get; set; }
+                public DbSet<EntityMetricsSnapshotEntity> EntityMetricsSnapshots { get; set; }
+                public DbSet<EntityComplianceMappingEntity> EntityComplianceMappings { get; set; }
+                public DbSet<EntityConfigVersionEntity> EntityConfigVersions { get; set; }
+                public DbSet<EntityGovernancePolicyEntity> EntityGovernancePolicies { get; set; }
+                public DbSet<EntitySecurityEventEntity> EntitySecurityEvents { get; set; }
+
+                public DbSet<ZeroTrustPolicyEntity> ZeroTrustPolicies { get; set; }
+                public DbSet<SecurityEventEntity> SecurityEvents { get; set; }
+                public DbSet<CredentialLifecycleEntity> CredentialLifecycleEntries { get; set; }
+                public DbSet<RiskAssessmentEntity> RiskAssessments { get; set; }
+                public DbSet<ThreatDefenseEventEntity> ThreatDefenseEvents { get; set; }
+                public DbSet<CompliancePolicyEntity> CompliancePolicies { get; set; }
+                public DbSet<OrchestrationEventEntity> OrchestrationEvents { get; set; }
+                public DbSet<GovernanceAuditLogEntity> GovernanceAuditLogs { get; set; }
+                public DbSet<ReliabilityEventEntity> ReliabilityEvents { get; set; }
+                public DbSet<OptimizationRecommendationEntity> OptimizationRecommendations { get; set; }
+                public DbSet<ValidationGateResultEntity> ValidationGateResults { get; set; }
+
+                // Nation Onboarding Platform - Sovereign Country & Kingdom onboarding, provisioning, and governance (Version 7.7.7)
+                public DbSet<CountryApplicationEntity> CountryApplications { get; set; }
+                public DbSet<CountryApplicationDocumentEntity> CountryApplicationDocuments { get; set; }
+                public DbSet<CountryApplicationStateTransitionEntity> CountryApplicationStateTransitions { get; set; }
+                public DbSet<CountryApplicationAuditEventEntity> CountryApplicationAuditEvents { get; set; }
+                public DbSet<KingdomApplicationEntity> KingdomApplications { get; set; }
+                public DbSet<KingdomApplicationDocumentEntity> KingdomApplicationDocuments { get; set; }
+                public DbSet<KingdomApplicationStateTransitionEntity> KingdomApplicationStateTransitions { get; set; }
+                public DbSet<KingdomApplicationAuditEventEntity> KingdomApplicationAuditEvents { get; set; }
+                public DbSet<NationTenantEntity> NationTenants { get; set; }
+                public DbSet<NationTenantCredentialEntity> NationTenantCredentials { get; set; }
+                public DbSet<NationTenantRoleEntity> NationTenantRoles { get; set; }
+                public DbSet<NationTenantModuleEntity> NationTenantModules { get; set; }
+                public DbSet<NationReportSubscriptionEntity> NationReportSubscriptions { get; set; }
+                public DbSet<NationSovereignAuditLogEntity> NationSovereignAuditLog { get; set; }
+                public DbSet<NationComplianceEvidenceEntity> NationComplianceEvidence { get; set; }
+
+                // Asset Lifecycle Platform - Asset onboarding, lifecycle, liquidity, tokenisation, monetisation, risk, dissolution (Version 7.7.7)
+                public DbSet<AssetEntity> Assets { get; set; }
+                public DbSet<AssetApplicationEntity> AssetApplications { get; set; }
+                public DbSet<AssetCapabilityContractEntity> AssetCapabilityContracts { get; set; }
+                public DbSet<AssetLiquidityProfileEntity> AssetLiquidityProfiles { get; set; }
+                public DbSet<AssetLiquidityEventEntity> AssetLiquidityEvents { get; set; }
+                public DbSet<AssetDissolutionRecordEntity> AssetDissolutionRecords { get; set; }
+                public DbSet<AssetIntegrationEntity> AssetIntegrations { get; set; }
+                public DbSet<AssetReportingSubscriptionEntity> AssetReportingSubscriptions { get; set; }
+                public DbSet<AssetRiskScoreEntity> AssetRiskScores { get; set; }
+                public DbSet<AssetAuditLogEntity> AssetAuditLog { get; set; }
+                public DbSet<AssetTokenisationRecordEntity> AssetTokenisationRecords { get; set; }
+                public DbSet<AssetMonetisationRecordEntity> AssetMonetisationRecords { get; set; }
+                public DbSet<AssetMonitoringEventEntity> AssetMonitoringEvents { get; set; }
+
+                // Unified Onboarding Orchestrator - Cross-entity onboarding, negotiation, and governance (Version 7.7.7)
+                public DbSet<OnboardingCaseEntity> OnboardingCases { get; set; }
+                public DbSet<OnboardingStateEventEntity> OnboardingStateEvents { get; set; }
+                public DbSet<OnboardingArtifactEntity> OnboardingArtifacts { get; set; }
+                public DbSet<OnboardingApprovalEntity> OnboardingApprovals { get; set; }
+                public DbSet<OnboardingTaskEntity> OnboardingTasks { get; set; }
 
                 protected override void OnModelCreating(ModelBuilder model)
         {

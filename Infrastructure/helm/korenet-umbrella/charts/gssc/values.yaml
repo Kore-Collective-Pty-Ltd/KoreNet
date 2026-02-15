@@ -1,0 +1,115 @@
+enabled: true
+replicaCount: 2
+image:
+  repository: korenetsacr.azurecr.io/gssc
+  tag: 7.7.7
+  pullPolicy: Always
+service:
+  type: ClusterIP
+  http:
+    port: 80
+    targetPort: 8080
+  grpc:
+    port: 50051
+    targetPort: 50051
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+  hosts:
+  - host: gssc.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  - host: stability.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  tls:
+  - secretName: korenetcloud
+    hosts:
+    - gssc.korenet.cloud
+    - stability.korenet.cloud
+
+grpcIngress:
+  enabled: true
+  className: nginx
+  hosts:
+  - host: gssc-grpc.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  - host: stability-grpc.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+  tls:
+  - secretName: korenetcloud
+    hosts:
+    - gssc-grpc.korenet.cloud
+    - stability-grpc.korenet.cloud
+
+env:
+- name: ASPNETCORE_ENVIRONMENT
+  value: Production
+- name: ORCHESTRATION_LEVEL
+  value: Military
+- name: CATEGORY
+  value: stability
+- name: SENTINEL_ENABLED
+  value: 'true'
+- name: SIGNALR_ENABLED
+  value: 'true'
+- name: GSSC_STABILITY_LOOP_INTERVAL
+  value: '60'
+- name: GSSC_SRI_RETENTION_DAYS
+  value: '2555'
+- name: GSSC_HUMAN_GATE_ACTOR
+  value: 'bryan@korenet.cloud'
+- name: GSSC_EVIDENCE_HASH_ALGORITHM
+  value: 'SHA256'
+- name: GSSC_IMMUTABLE_LOG
+  value: 'true'
+- name: GSSC_ESCALATION_MONOTONIC
+  value: 'true'
+- name: GSSC_NO_SILENT_FAILURES
+  value: 'true'
+resources:
+  limits:
+    cpu: 2000m
+    memory: 2Gi
+  requests:
+    cpu: 200m
+    memory: 512Mi
+
+omniversalIntegration:
+  enabled: true
+  monitoring:
+    enabled: true
+    korePulse: true
+    structuredLogging: true
+    auditTrail: true
+  orchestration:
+    enabled: true
+    messageBus: true
+    eventDriven: true
+  validation:
+    enabled: true
+    koreId: true
+    compliance: true
+    policy: true
+  crossModule:
+    enabled: true
+    grpc: true
+    rabbitmq: true
+    redis: true
