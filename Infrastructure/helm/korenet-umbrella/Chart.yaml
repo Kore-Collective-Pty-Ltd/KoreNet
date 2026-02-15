@@ -1272,3 +1272,7 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/genesis-reconcile"
     condition: genesis-reconcile.enabled
+  - name: payments-sa
+    version: 7.7.7
+    repository: "file://./charts/payments-sa"
+    condition: payments-sa.enabled
