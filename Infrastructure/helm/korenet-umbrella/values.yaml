@@ -2420,6 +2420,10 @@ optimization-engine:
 validation-gate:
   enabled: true
   replicaCount: 1
+
+bank-onboarding-enhanced:
+  enabled: true
+  replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/validation-gate
     tag: "7.7.7"

@@ -1059,3 +1059,8 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/gssc"
     condition: gssc.enabled
+  # Bank Onboarding Enhanced - LICK, UV, Cross-Integration, Orchestration, Monitoring
+  - name: bank-onboarding-enhanced
+    version: 7.7.7
+    repository: "file://./charts/bank-onboarding-enhanced"
+    condition: bank-onboarding-enhanced.enabled
