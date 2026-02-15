@@ -34,6 +34,11 @@ except ImportError:
     requests = None
     RequestException = Exception
 
+try:
+    import psycopg2
+except ImportError:
+    psycopg2 = None
+
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm, inch
 from reportlab.platypus import (
@@ -525,6 +530,175 @@ def build_transactions_with_balances(normalized_txns: List[Dict], opening_balanc
     return transactions
 
 
+def fetch_data_from_database(account: Dict) -> Tuple[Optional[List[Dict]], float, str]:
+    if not psycopg2:
+        logger.warning("  psycopg2 not available - cannot query database directly")
+        return None, 0.0, "DB_UNAVAILABLE"
+
+    db_host = os.getenv("KORENET_DB_HOST", "korenetprog.postgres.database.azure.com")
+    db_port = os.getenv("KORENET_DB_PORT", "5432")
+    db_name = os.getenv("KORENET_DB_NAME", "korenet_fabric")
+    db_user = os.getenv("KORENET_DB_USER", "")
+    db_pass = os.getenv("KORENET_DB_PASS", "")
+
+    if not db_user or not db_pass:
+        try:
+            import subprocess as _sp
+            result = _sp.run([
+                'kubectl', 'get', 'secret', 'azure-postgresql-connection',
+                '-n', 'default', '-o', 'jsonpath={.data.username}'
+            ], capture_output=True, text=True, timeout=15,
+               env={**os.environ, 'PATH': os.environ.get('PATH', '') + ':/usr/local/bin:' + os.path.expanduser('~/bin')})
+            if result.returncode == 0 and result.stdout:
+                import base64 as _b64
+                db_user = _b64.b64decode(result.stdout).decode()
+            result2 = _sp.run([
+                'kubectl', 'get', 'secret', 'azure-postgresql-connection',
+                '-n', 'default', '-o', 'jsonpath={.data.password}'
+            ], capture_output=True, text=True, timeout=15,
+               env={**os.environ, 'PATH': os.environ.get('PATH', '') + ':/usr/local/bin:' + os.path.expanduser('~/bin')})
+            if result2.returncode == 0 and result2.stdout:
+                db_pass = _b64.b64decode(result2.stdout).decode()
+        except Exception as e:
+            logger.warning(f"  Could not fetch DB creds from K8s: {e}")
+
+    if not db_user or not db_pass:
+        logger.warning("  No database credentials available")
+        return None, 0.0, "DB_NO_CREDENTIALS"
+
+    try:
+        logger.info(f"  Connecting to PostgreSQL at {db_host}:{db_port}/{db_name}...")
+        conn = psycopg2.connect(
+            host=db_host, port=int(db_port), database=db_name,
+            user=db_user, password=db_pass, sslmode='require',
+            connect_timeout=15
+        )
+        cur = conn.cursor()
+
+        acct_num = account['account_number']
+        holder = account['account_holder']
+        swift = account['swift_code']
+
+        logger.info(f"  Querying settlement_transactions for {holder} / {acct_num}...")
+        cur.execute(
+            """SELECT id, payment_id, status, amount, currency, customer_name, bank_name,
+                      bank_swift, account_number, settlement_reference, uetr, description,
+                      created_at, settled_at
+               FROM settlement_transactions
+               WHERE (customer_name ILIKE %s OR account_number = %s)
+                 AND status IN ('SETTLED', 'POSTED', 'COMPLETED', 'HISTORICAL')
+               ORDER BY created_at DESC""",
+            (f'%{holder}%', acct_num)
+        )
+        settlement_rows = cur.fetchall()
+        logger.info(f"  Found {len(settlement_rows)} settlement transactions")
+
+        logger.info(f"  Querying TreasuryTransfers for {holder}...")
+        cur.execute(
+            '''SELECT "TransferId", "FromVaultId", "ToRecipientCode", "Amount", "Currency",
+                      "TransferType", "Status", "Provider", "DestinationDetails"::text,
+                      "CreatedAt", "CompletedAt", "ProviderReference"
+               FROM "TreasuryTransfers"
+               WHERE ("ToRecipientCode" ILIKE %s
+                      OR "DestinationDetails"::text ILIKE %s
+                      OR "DestinationDetails"::text LIKE %s)
+                 AND "Status" IN ('COMPLETED', 'success')
+               ORDER BY "CreatedAt" DESC''',
+            (f'%{holder}%', f'%{holder}%', f'%{acct_num}%')
+        )
+        treasury_rows = cur.fetchall()
+        logger.info(f"  Found {len(treasury_rows)} treasury transfers")
+
+        logger.info(f"  Querying FNB-related settlements (SWIFT={swift})...")
+        cur.execute(
+            """SELECT id, payment_id, status, amount, currency, customer_name, bank_name,
+                      bank_swift, account_number, settlement_reference, uetr, description,
+                      created_at, settled_at
+               FROM settlement_transactions
+               WHERE (bank_swift = %s OR bank_name ILIKE '%%FNB%%' OR bank_name ILIKE '%%First National%%')
+                 AND status IN ('SETTLED', 'POSTED', 'COMPLETED', 'HISTORICAL')
+               ORDER BY created_at DESC""",
+            (swift,)
+        )
+        fnb_rows = cur.fetchall()
+        logger.info(f"  Found {len(fnb_rows)} FNB-related settlements")
+
+        cur.close()
+        conn.close()
+
+        raw_txns: List[Dict] = []
+        seen_refs: set = set()
+
+        for row in settlement_rows:
+            ref = str(row[9] or row[1] or row[0])
+            if ref in seen_refs:
+                continue
+            seen_refs.add(ref)
+            raw_txns.append({
+                "date": row[12].isoformat() if row[12] else None,
+                "amount": float(row[3]) if row[3] else 0,
+                "currency": row[4] or "ZAR",
+                "type": "CREDIT",
+                "description": f"{row[11] or 'Settlement'} - {row[5] or 'N/A'}",
+                "reference": ref,
+                "customer_name": row[5],
+                "bank_name": row[6],
+                "bank_swift": row[7],
+                "account_number": row[8],
+                "uetr": row[10],
+                "source": "settlement_transactions",
+            })
+
+        for row in treasury_rows:
+            ref = str(row[11] or row[0])
+            if ref in seen_refs:
+                continue
+            seen_refs.add(ref)
+            raw_txns.append({
+                "date": row[9].isoformat() if row[9] else None,
+                "amount": float(row[3]) if row[3] else 0,
+                "currency": row[4] or "ZAR",
+                "type": "CREDIT",
+                "description": f"Treasury Transfer - {row[5] or 'WIRE'} to {row[2] or 'N/A'}",
+                "reference": ref,
+                "transfer_id": row[0],
+                "from_vault": row[1],
+                "source": "TreasuryTransfers",
+            })
+
+        for row in fnb_rows:
+            ref = str(row[9] or row[1] or row[0])
+            if ref in seen_refs:
+                continue
+            seen_refs.add(ref)
+            raw_txns.append({
+                "date": row[12].isoformat() if row[12] else None,
+                "amount": float(row[3]) if row[3] else 0,
+                "currency": row[4] or "ZAR",
+                "type": "CREDIT",
+                "description": f"FNB Settlement - {row[5] or 'N/A'}",
+                "reference": ref,
+                "customer_name": row[5],
+                "bank_name": row[6],
+                "bank_swift": row[7],
+                "account_number": row[8],
+                "uetr": row[10],
+                "source": "settlement_fnb",
+            })
+
+        if not raw_txns:
+            logger.info("  No transactions found in database")
+            return None, 0.0, "DB_NO_DATA"
+
+        total_credits = sum(t["amount"] for t in raw_txns if t["amount"] > 0)
+        logger.info(f"  Total DB transactions: {len(raw_txns)}, total credits: {total_credits:,.2f}")
+        return raw_txns, total_credits, "KORENET_DATABASE"
+
+    except Exception as e:
+        logger.error(f"  Database query failed: {e}")
+        return None, 0.0, "DB_ERROR"
+
+
 def fetch_real_account_data(account: Dict) -> Tuple[Optional[List[Dict]], str]:
     logger.info(f"  Checking KoreNet API availability at {KORENET_API_URL}...")
     api_available = check_api_availability()
@@ -563,7 +737,15 @@ def fetch_real_account_data(account: Dict) -> Tuple[Optional[List[Dict]], str]:
         transactions = build_transactions_with_balances(normalized, opening_balance)
         return transactions, data_source
 
-    logger.info(f"  API returned no transactions - data source: {data_source}")
+    logger.info("  API returned no transactions - falling back to direct database query...")
+    db_txns, db_balance, db_source = fetch_data_from_database(account)
+    if db_txns:
+        logger.info(f"  DATABASE returned {len(db_txns)} real transactions (balance: {db_balance:,.2f})")
+        normalized = normalize_api_transactions(db_txns, account)
+        transactions = build_transactions_with_balances(normalized, 0.0)
+        return transactions, db_source
+
+    logger.info(f"  No data from API or database - data source: {db_source}")
     return None, data_source
 
 
