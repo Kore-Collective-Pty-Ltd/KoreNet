@@ -236,19 +236,67 @@ namespace KoreNet.API.Services.AssetLifecycle
             var asset = await _db.Assets.FirstOrDefaultAsync(a => a.AssetId == assetId);
             if (asset == null) return;
 
+            var profile = await _db.AssetLiquidityProfiles.FirstOrDefaultAsync(p => p.AssetId == assetId);
+
             switch (evaluation.Action)
             {
                 case "FREEZE_ASSET":
+                    if (profile != null && profile.AvailableLiquidity > 0)
+                    {
+                        try
+                        {
+                            await _liquidity.ExecuteOperationAsync(new LiquidityOperationRequest
+                            {
+                                AssetId = assetId,
+                                Operation = LiquidityOperations.FREEZE,
+                                Amount = profile.AvailableLiquidity,
+                                Source = "RISK_ENGINE",
+                                Actor = "RiskEngine",
+                                ActorRole = "System",
+                                SignatureHash = ComputeSha256($"risk-freeze|{assetId}|{evaluation.Score}|{DateTime.UtcNow:O}"),
+                                CorrelationId = correlationId
+                            });
+                        }
+                        catch (Exception ex)
+                        {
+                            _logger.LogWarning(ex, "Risk-driven FREEZE operation skipped for {AssetId} due to policy constraint", assetId);
+                        }
+                    }
                     if (asset.LifecycleState == AssetLifecycleStates.ACTIVE)
                     {
                         await _stateMachine.TransitionStateAsync(assetId, AssetLifecycleStates.RESTRICTED, "RiskEngine", "Risk", "internal", correlationId);
-                        await _monitoring.RecordEventAsync(assetId, MonitoringEventTypes.SUPPLY_DRIFT, MonitoringSeverity.CRITICAL,
-                            $"Asset frozen due to critical risk score: {evaluation.Score}", new Dictionary<string, object> { { "score", evaluation.Score }, { "tier", evaluation.Tier } }, correlationId);
-                        _logger.LogError("RISK CONTROL: Asset {AssetId} FROZEN - Critical risk score {Score}", assetId, evaluation.Score);
                     }
+                    await _monitoring.RecordEventAsync(assetId, MonitoringEventTypes.SUPPLY_DRIFT, MonitoringSeverity.CRITICAL,
+                        $"Asset frozen due to critical risk score: {evaluation.Score}", new Dictionary<string, object> { { "score", evaluation.Score }, { "tier", evaluation.Tier } }, correlationId);
+                    _logger.LogError("RISK CONTROL: Asset {AssetId} FROZEN - Critical risk score {Score}", assetId, evaluation.Score);
                     break;
 
                 case "THROTTLE_LIQUIDITY":
+                    if (profile != null && profile.AvailableLiquidity > 0)
+                    {
+                        var throttleAmount = profile.AvailableLiquidity * 0.5m;
+                        if (throttleAmount > 0)
+                        {
+                            try
+                            {
+                                await _liquidity.ExecuteOperationAsync(new LiquidityOperationRequest
+                                {
+                                    AssetId = assetId,
+                                    Operation = LiquidityOperations.THROTTLE,
+                                    Amount = throttleAmount,
+                                    Source = "RISK_ENGINE",
+                                    Actor = "RiskEngine",
+                                    ActorRole = "System",
+                                    SignatureHash = ComputeSha256($"risk-throttle|{assetId}|{evaluation.Score}|{DateTime.UtcNow:O}"),
+                                    CorrelationId = correlationId
+                                });
+                            }
+                            catch (Exception ex)
+                            {
+                                _logger.LogWarning(ex, "Risk-driven THROTTLE operation skipped for {AssetId} due to policy constraint", assetId);
+                            }
+                        }
+                    }
                     await _monitoring.RecordEventAsync(assetId, MonitoringEventTypes.LIQUIDITY_IMBALANCE, MonitoringSeverity.WARNING,
                         $"Liquidity throttled due to high risk score: {evaluation.Score}", new Dictionary<string, object> { { "score", evaluation.Score }, { "tier", evaluation.Tier } }, correlationId);
                     _logger.LogWarning("RISK CONTROL: Asset {AssetId} liquidity THROTTLED - High risk score {Score}", assetId, evaluation.Score);
