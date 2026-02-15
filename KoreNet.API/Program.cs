@@ -192,7 +192,14 @@ builder.Services.AddScoped<KoreNet.API.Services.BankOnboarding.ISecureDocumentUp
 builder.Services.AddSingleton<KoreNet.API.Services.BankOnboarding.IOnboardingTelemetryService, KoreNet.API.Services.BankOnboarding.OnboardingTelemetryService>();
 builder.Services.AddScoped<KoreNet.API.Services.BankOnboarding.IOnboardingSecurityService, KoreNet.API.Services.BankOnboarding.OnboardingSecurityService>();
 
-// Partner Integration Platform - External partner onboarding, provisioning, and lifecycle (Version 7.7.7)
+// Bank Onboarding Enhanced - LICK, UV, Cross-Integration, Orchestration, Monitoring (Version 7.7.7)
+builder.Services.AddScoped<KoreNet.API.Services.BankOnboarding.IBankOnboardingLickService, KoreNet.API.Services.BankOnboarding.BankOnboardingLickService>();
+builder.Services.AddScoped<KoreNet.API.Services.BankOnboarding.IUniversalVerificationService, KoreNet.API.Services.BankOnboarding.UniversalVerificationService>();
+builder.Services.AddScoped<KoreNet.API.Services.BankOnboarding.IBankOnboardingCrossIntegrationService, KoreNet.API.Services.BankOnboarding.BankOnboardingCrossIntegrationService>();
+builder.Services.AddScoped<KoreNet.API.Services.BankOnboarding.IBankOnboardingOrchestrationService, KoreNet.API.Services.BankOnboarding.BankOnboardingOrchestrationService>();
+builder.Services.AddScoped<KoreNet.API.Services.BankOnboarding.IBankOnboardingMonitoringService, KoreNet.API.Services.BankOnboarding.BankOnboardingMonitoringService>();
+
+// Partner Integration Platform- External partner onboarding, provisioning, and lifecycle (Version 7.7.7)
 builder.Services.AddScoped<KoreNet.API.Services.PartnerIntegration.IPartnerApplicationStateMachine, KoreNet.API.Services.PartnerIntegration.PartnerApplicationStateMachine>();
 builder.Services.AddScoped<KoreNet.API.Services.PartnerIntegration.IPartnerVerificationEngine, KoreNet.API.Services.PartnerIntegration.PartnerVerificationEngine>();
 builder.Services.AddScoped<KoreNet.API.Services.PartnerIntegration.IPartnerSecureUploadService, KoreNet.API.Services.PartnerIntegration.PartnerSecureUploadService>();
