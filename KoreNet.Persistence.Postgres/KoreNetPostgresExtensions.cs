@@ -3,6 +3,7 @@ using KoreNet.Persistence.Postgres.Interceptors;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Logging;
 
 namespace KoreNet.Persistence.Postgres;
@@ -54,6 +55,26 @@ public static class KoreNetPostgresExtensions
             }
         });
 
+        return services;
+    }
+
+    public static IServiceCollection AddKoreNetPostgresHealthCheck<TContext>(
+        this IServiceCollection services,
+        string name = "postgres") where TContext : DbContext
+    {
+        services.AddHealthChecks()
+            .Add(new HealthCheckRegistration(
+                name,
+                sp => new PostgresHealthCheck<TContext>(sp.GetRequiredService<IServiceScopeFactory>()),
+                failureStatus: HealthStatus.Unhealthy,
+                tags: ["db", "postgres", "ready"]));
+        return services;
+    }
+
+    public static IServiceCollection AddKoreNetDbMigrator<TContext>(
+        this IServiceCollection services) where TContext : DbContext
+    {
+        services.AddHostedService<DbMigratorHostedService<TContext>>();
         return services;
     }
 
