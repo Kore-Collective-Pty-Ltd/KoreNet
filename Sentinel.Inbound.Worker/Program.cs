@@ -31,42 +31,34 @@ if (string.IsNullOrEmpty(connectionString))
     }
 }
 
-// Register DbContext - use SQL Server, PostgreSQL, or in-memory fallback
 if (!string.IsNullOrEmpty(connectionString))
 {
-    if (connectionString.StartsWith("Host="))
-    {
-        // PostgreSQL connection
-        builder.Services.AddDbContext<SentinelInboundDbContext>(options =>
-            options.UseNpgsql(connectionString, npgsqlOptions =>
-            {
-                npgsqlOptions.EnableRetryOnFailure(
-                    maxRetryCount: 5,
-                    maxRetryDelay: TimeSpan.FromSeconds(30),
-                    errorCodesToAdd: null);
-                npgsqlOptions.CommandTimeout(60);
-            }));
-    }
-    else
-    {
-        // SQL Server connection
-        builder.Services.AddDbContext<SentinelInboundDbContext>(options =>
-            options.UseSqlServer(connectionString, sqlOptions =>
-            {
-                sqlOptions.EnableRetryOnFailure(
-                    maxRetryCount: 5,
-                    maxRetryDelay: TimeSpan.FromSeconds(30),
-                    errorNumbersToAdd: null);
-                sqlOptions.CommandTimeout(60);
-            }));
-    }
+    builder.Services.AddDbContext<SentinelInboundDbContext>(options =>
+        options.UseNpgsql(connectionString, npgsqlOptions =>
+        {
+            npgsqlOptions.EnableRetryOnFailure(
+                maxRetryCount: 5,
+                maxRetryDelay: TimeSpan.FromSeconds(30),
+                errorCodesToAdd: null);
+            npgsqlOptions.CommandTimeout(60);
+        }));
 }
 else
 {
-    // Fallback to in-memory database for development/testing
-    Console.WriteLine("WARNING: No database connection string configured. Using in-memory database.");
+    var pgHost = Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com";
+    var pgDatabase = Environment.GetEnvironmentVariable("POSTGRES_DATABASE") ?? "sentinel_inbound";
+    var pgUser = Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin";
+    var pgPassword = Environment.GetEnvironmentVariable("POSTGRES_PASSWORD");
+    var fallbackCs = $"Host={pgHost};Database={pgDatabase};Username={pgUser};Password={pgPassword};SSL Mode=Require";
     builder.Services.AddDbContext<SentinelInboundDbContext>(options =>
-        options.UseInMemoryDatabase("SentinelInboundDb"));
+        options.UseNpgsql(fallbackCs, npgsqlOptions =>
+        {
+            npgsqlOptions.EnableRetryOnFailure(
+                maxRetryCount: 5,
+                maxRetryDelay: TimeSpan.FromSeconds(30),
+                errorCodesToAdd: null);
+            npgsqlOptions.CommandTimeout(60);
+        }));
 }
 
 builder.Services.AddHostedService<SentinelInboundWorker>();
