@@ -79,9 +79,9 @@ global:
   serviceNamespaces:
     fabricData: default
     korenetApi: default
-    rabbitmq: default
-    redis: default
-    postgres: default
+    azureServiceBus: default
+    azureRedisCache: default
+    azurePostgresql: default
     korechain: default
     monitoring: default
   serviceFqdns:
@@ -741,9 +741,12 @@ postgresql:
   # Password sourced from Azure Key Vault: koreconfigsa/FabricDb-ConnectionString
   auth:
     password: eeff8dc33d52419de3042ea74f39a6d390a5acfe427ffa8f6946b0b376f80df6
-rabbitmq:
-  auth:
-    password: korenet-rabbitmq-password-2024
+azureServiceBus:
+  # Azure Service Bus - korenet-servicebus.servicebus.windows.net
+  # Connection string sourced from Azure Key Vault: koreconfigsa/ServiceBus-ConnectionString
+  enabled: true
+  namespace: korenet-servicebus
+  connectionStringSecret: servicebus-connection-string
 saharaIngress:
   enabled: true
 globalmeshDashboard:
@@ -1501,11 +1504,9 @@ kma:
 
 # RabbitMQ disabled - migrated to Azure Service Bus
 # Connection string sourced from Azure Key Vault: koreconfigsa/ServiceBus-ConnectionString
+# Namespace: korenet-servicebus.servicebus.windows.net
 rabbitmq:
   enabled: false
-  auth:
-    username: korenet
-    password: ""
 
 # Ledger Truth Detection Service - MT103/MT202/MT910/MT950, CAMT.053/054, Fedwire, TARGET2 listeners
 ledger-truth:
