@@ -319,6 +319,12 @@ namespace Fabric.Data.Data
         public DbSet<NationReportSubscriptionEntity> NationReportSubscriptions { get; set; }
         public DbSet<NationSovereignAuditLogEntity> NationSovereignAuditLog { get; set; }
         public DbSet<NationComplianceEvidenceEntity> NationComplianceEvidence { get; set; }
+        public DbSet<NationOnboardingLickSignatureEntity> NationOnboardingLickSignatures { get; set; }
+        public DbSet<NationOnboardingUvCheckEntity> NationOnboardingUvChecks { get; set; }
+        public DbSet<NationOnboardingCrossIntegrationEntity> NationOnboardingCrossIntegrations { get; set; }
+        public DbSet<NationOnboardingOrchestrationStepEntity> NationOnboardingOrchestrationSteps { get; set; }
+        public DbSet<NationOnboardingMonitoringEventEntity> NationOnboardingMonitoringEvents { get; set; }
+        public DbSet<NationOnboardingValidationGateEntity> NationOnboardingValidationGates { get; set; }
 
         // Asset Lifecycle Platform - Asset onboarding, lifecycle, liquidity, tokenisation, monetisation, risk, dissolution (Version 7.7.7)
         public DbSet<AssetEntity> Assets { get; set; }
