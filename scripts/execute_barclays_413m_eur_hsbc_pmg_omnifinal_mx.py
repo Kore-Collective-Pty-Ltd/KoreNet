@@ -677,14 +677,19 @@ def execute_universal_settlement(
         return {"success": False, "status": "FAILED", "error": error_msg}
 
 
-def verify_node_desk_crossing(kore_id, uetr):
+def verify_node_desk_crossing(kore_id, uetr, primary_pid, secondary_pid, transaction_id):
     logger.info("  Verifying PASA rail node desk crossing status...")
 
     verify_payload = {
         "koreId": kore_id,
         "uetr": uetr,
+        "Pid": primary_pid,
+        "secondaryPid": secondary_pid,
+        "transactionId": transaction_id,
         "checkType": "NODE_DESK_CROSSING",
         "rail": PAYMENT_RAIL,
+        "amount": PAYMENT_AMOUNT,
+        "currency": PAYMENT_CURRENCY,
     }
 
     headers, body = make_api_headers_and_body(
@@ -723,7 +728,7 @@ def verify_node_desk_crossing(kore_id, uetr):
         }
 
 
-def execute_post_settlement_monitoring(kore_id, uetr, transaction_id):
+def execute_post_settlement_monitoring(kore_id, uetr, transaction_id, primary_pid, secondary_pid):
     logger.info("=" * 80)
     logger.info("STEP 4: POST-SETTLEMENT MONITORING with LICK/UV variants")
     logger.info("=" * 80)
@@ -753,7 +758,7 @@ def execute_post_settlement_monitoring(kore_id, uetr, transaction_id):
     )
     ull_anchor_hash = hashlib.sha256(ull_data.encode()).hexdigest()
 
-    node_desk_result = verify_node_desk_crossing(kore_id, uetr)
+    node_desk_result = verify_node_desk_crossing(kore_id, uetr, primary_pid, secondary_pid, transaction_id)
     node_desk_crossed = node_desk_result.get("crossed", False)
     node_desk_status = node_desk_result.get("status", "UNKNOWN")
 
@@ -1045,7 +1050,7 @@ def execute_ull_final_sync(kore_id, uetr, transaction_id):
         return {"success": False, "status": "FAILED", "error": error_msg}
 
 
-def build_tx_data(kore_id, uetr, trn, message_id, gfo_id, kip_resync_id):
+def build_tx_data(kore_id, uetr, trn, message_id, gfo_id, kip_resync_id, primary_pid=None, secondary_pid=None):
     now = datetime.now(timezone.utc)
     date_str = now.strftime("%Y%m%d")
     return {
@@ -1097,8 +1102,8 @@ def build_tx_data(kore_id, uetr, trn, message_id, gfo_id, kip_resync_id):
         ).hexdigest(),
         "settlement_tx_id": f"KESF-{date_str}-{uuid.uuid4().hex[:12]}",
         "compliance_cert": f"CC-{date_str}-{uuid.uuid4().hex[:12]}",
-        "primary_pid": f"PID-P-{uuid.uuid4().hex[:12].upper()}",
-        "secondary_pid": f"PID-S-{uuid.uuid4().hex[:12].upper()}",
+        "primary_pid": primary_pid or f"PID-P-{uuid.uuid4().hex[:12].upper()}",
+        "secondary_pid": secondary_pid or f"PID-S-{uuid.uuid4().hex[:12].upper()}",
         "verification_hash": hashlib.sha256(
             f"413999999-EUR-PMG-PARTNERS-verification-{AGREEMENT_NUMBER}".encode()
         ).hexdigest(),
@@ -1139,6 +1144,8 @@ def main():
     transaction_id = f"TXN-OMNIFINAL-MX-BARC-HSBC-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
     gfo_id = f"GFO-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
     kip_resync_id = f"KIPRESYNC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+    primary_pid = f"PID-P-{uuid.uuid4().hex[:12].upper()}"
+    secondary_pid = f"PID-S-{uuid.uuid4().hex[:12].upper()}"
 
     logger.info(f"KoreID: {kore_id}")
     logger.info(f"UETR: {uetr}")
@@ -1168,7 +1175,7 @@ def main():
         errors.append(f"Settlement: {settlement_result.get('error', 'Unknown')}")
 
     monitoring_result = execute_post_settlement_monitoring(
-        kore_id, uetr, transaction_id
+        kore_id, uetr, transaction_id, primary_pid, secondary_pid
     )
     if not monitoring_result.get("success"):
         errors.append(f"Monitoring: {monitoring_result.get('error', 'Unknown')}")
@@ -1195,7 +1202,7 @@ def main():
     )
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    tx_data = build_tx_data(kore_id, uetr, trn, mx_message_id, gfo_id, kip_resync_id)
+    tx_data = build_tx_data(kore_id, uetr, trn, mx_message_id, gfo_id, kip_resync_id, primary_pid, secondary_pid)
     pdf_path = generate_final_pack_for_transaction(tx_data, str(output_dir))
 
     record = {
