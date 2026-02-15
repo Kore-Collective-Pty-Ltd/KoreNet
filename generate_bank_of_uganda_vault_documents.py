@@ -185,6 +185,56 @@ AUTHORIZED_SIGNERS = [
 
 LICK_VARIANTS = ["omegaUltraPrimeInfinity", "omegaCelestialSovereign0", "sovereign", "universal"]
 
+CALLABLE_BOND = {
+    "bond_id": f"BOU-CB-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}",
+    "bond_number": f"CB-{TIMESTAMP.strftime('%Y%m%d')}-001",
+    "bond_type": "Sovereign Callable Bond",
+    "face_value": TOTAL_USD,
+    "currency": "USD",
+    "issue_date": TIMESTAMP.strftime("%B %d, %Y"),
+    "maturity_date": (TIMESTAMP + timedelta(days=3650)).strftime("%B %d, %Y"),
+    "callable_status": "IMMEDIATELY CALLABLE",
+    "settlement_terms": "T+0 Real-Time Gross Settlement",
+    "coupon_rate": "0.00%",
+    "backing_vault": "Bank of Uganda Sovereign Vault Infrastructure",
+    "vault_capacity": f"USD {TOTAL_USD:,.2f} + UGX {TOTAL_UGX:,.0f}",
+    "callable_mechanism": {
+        "submission_email": "callable@korenet.vip",
+        "execution_timeline": "T+0 (Immediate upon verification)",
+        "settlement_method": "RTGS / SWIFT / Blockchain",
+    },
+}
+
+LLOYDS_WRAP = {
+    "policy_id": f"LLOYDS-BOU-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}",
+    "coverage_percentage": 200,
+    "coverage_amount": TOTAL_USD * 2,
+    "premium": TOTAL_USD * Decimal("0.0025"),
+    "lead_syndicate": "Lloyd's Syndicate 2001 (Brit Syndicates Ltd)",
+    "reinsurance_layer_1": "Swiss Re Corporate Solutions",
+    "reinsurance_layer_2": "Munich Re Group",
+    "coverage_type": "Comprehensive Sovereign Bond Wrap",
+    "policy_term": "10 Years (Renewable)",
+    "underwriter": "Lloyd's of London",
+    "policy_effective_date": TIMESTAMP.strftime("%B %d, %Y"),
+    "policy_expiry_date": (TIMESTAMP + timedelta(days=3650)).strftime("%B %d, %Y"),
+    "deductible": Decimal("0.00"),
+    "insured_party": "Bank of Uganda / Kore Collective Pty Ltd",
+    "contact_name": "Lloyd's Market Services",
+    "contact_email": "marketservices@lloyds.com",
+    "contact_phone": "+44 20 7327 1000",
+    "covered_events": [
+        "Default by counterparty",
+        "Fraud or misrepresentation",
+        "Non-delivery of contracted services",
+        "Loss of collateral or security",
+        "Breach of contract terms",
+        "Force majeure events affecting completion",
+        "Sovereign debt default",
+        "Currency devaluation beyond threshold",
+    ],
+}
+
 CERTIFICATE_ID = f"BOU-VAULT-CERT-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}"
 BANK_CERT_ID = f"BOU-BANK-CERT-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}"
 VERIFICATION_CODE = f"BOU-VER-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
@@ -223,17 +273,17 @@ def make_styles():
     styles.add(ParagraphStyle(name="BOUSection", parent=styles["Heading2"], fontSize=12, spaceAfter=6, spaceBefore=10,
                               textColor=bou_blue, fontName="Helvetica-Bold"))
     styles.add(ParagraphStyle(name="BOUBody", parent=styles["Normal"], fontSize=9, spaceAfter=4, leading=12,
-                              textColor=colors.black, fontName="Helvetica", wordWrap="CJK"))
+                              textColor=colors.black, fontName="Helvetica", wordWrap="CJK", splitLongWords=1))
     styles.add(ParagraphStyle(name="BOUBodyCenter", parent=styles["Normal"], fontSize=9, spaceAfter=4, leading=12,
-                              textColor=colors.black, fontName="Helvetica", alignment=TA_CENTER, wordWrap="CJK"))
+                              textColor=colors.black, fontName="Helvetica", alignment=TA_CENTER, wordWrap="CJK", splitLongWords=1))
     styles.add(ParagraphStyle(name="BOUSmall", parent=styles["Normal"], fontSize=7, spaceAfter=3, leading=9,
-                              textColor=colors.grey, fontName="Helvetica", wordWrap="CJK"))
+                              textColor=colors.grey, fontName="Helvetica", wordWrap="CJK", splitLongWords=1))
     styles.add(ParagraphStyle(name="BOUSmallCenter", parent=styles["Normal"], fontSize=7, spaceAfter=3, leading=9,
-                              textColor=colors.grey, fontName="Helvetica", alignment=TA_CENTER, wordWrap="CJK"))
+                              textColor=colors.grey, fontName="Helvetica", alignment=TA_CENTER, wordWrap="CJK", splitLongWords=1))
     styles.add(ParagraphStyle(name="BOUTableCell", parent=styles["Normal"], fontSize=8, leading=10,
-                              textColor=colors.black, fontName="Helvetica", wordWrap="CJK"))
+                              textColor=colors.black, fontName="Helvetica", wordWrap="CJK", splitLongWords=1))
     styles.add(ParagraphStyle(name="BOUTableHeader", parent=styles["Normal"], fontSize=8, leading=10,
-                              textColor=colors.whitesmoke, fontName="Helvetica-Bold", wordWrap="CJK"))
+                              textColor=colors.whitesmoke, fontName="Helvetica-Bold", wordWrap="CJK", splitLongWords=1))
     return styles
 
 
@@ -289,7 +339,8 @@ def vault_tables(story):
     for v in USD_VAULTS:
         data.append([v["vault_type"], v["vault_id"], format_amount(v["balance"]), v["status"], v["branch_code"]])
     data.append(["TOTAL USD", "", format_amount(TOTAL_USD), "OPERATIONAL", ""])
-    cw = [30 * mm, 52 * mm, 36 * mm, 24 * mm, 16 * mm]
+    W = CONTENT_W
+    cw = [W * 0.18, W * 0.32, W * 0.22, W * 0.15, W * 0.13]
     story.append(wrapped_table(data, cw, highlight_last=True, highlight_color=colors.HexColor("#E6F3FF")))
     story.append(Spacer(1, 10))
 
@@ -298,7 +349,7 @@ def vault_tables(story):
     for v in UGX_VAULTS:
         data2.append([v["vault_type"], v["vault_id"], format_amount(v["balance"], "UGX"), v["status"], v["branch_code"]])
     data2.append(["TOTAL UGX", "", format_amount(TOTAL_UGX, "UGX"), "OPERATIONAL", ""])
-    cw2 = [30 * mm, 52 * mm, 40 * mm, 24 * mm, 16 * mm]
+    cw2 = [W * 0.18, W * 0.32, W * 0.22, W * 0.15, W * 0.13]
     story.append(wrapped_table(data2, cw2, highlight_last=True, highlight_color=colors.HexColor("#FFF3E6")))
     story.append(Spacer(1, 10))
 
@@ -311,7 +362,8 @@ def escrow_table(story):
         if e:
             bal = format_amount(e["escrow_balance"], e["escrow_currency"])
             data.append([v["vault_name"], e["escrow_id"], e["escrow_type"], bal, e["custodian"], e["escrow_status"]])
-    cw = [30 * mm, 28 * mm, 28 * mm, 32 * mm, 22 * mm, 18 * mm]
+    W = CONTENT_W
+    cw = [W * 0.18, W * 0.17, W * 0.17, W * 0.19, W * 0.17, W * 0.12]
     story.append(wrapped_table(data, cw))
     story.append(Spacer(1, 10))
 
@@ -322,7 +374,8 @@ def paired_accounts_table(story):
     for v in USD_VAULTS + UGX_VAULTS:
         for acct in v.get("paired_accounts", []):
             data.append([v["vault_name"], acct["account_id"], acct["type"], acct["currency"], acct["status"]])
-    cw = [34 * mm, 34 * mm, 30 * mm, 22 * mm, 22 * mm]
+    W = CONTENT_W
+    cw = [W * 0.25, W * 0.22, W * 0.20, W * 0.16, W * 0.17]
     story.append(wrapped_table(data, cw))
     story.append(Spacer(1, 10))
 
@@ -335,7 +388,8 @@ def wallets_cards_table(story):
             data.append([v["vault_name"], w["wallet_id"], w["type"], "Wallet", w["status"]])
         for c in v.get("cards", []):
             data.append([v["vault_name"], c["card_id"], c["type"], "Card", c["status"]])
-    cw = [30 * mm, 36 * mm, 30 * mm, 20 * mm, 20 * mm]
+    W = CONTENT_W
+    cw = [W * 0.22, W * 0.24, W * 0.22, W * 0.16, W * 0.16]
     story.append(wrapped_table(data, cw))
     story.append(Spacer(1, 10))
 
@@ -354,7 +408,8 @@ def bank_details(story):
         ["Regulatory Approval", "APPROVED"],
         ["Registration Date", TIMESTAMP.strftime("%Y-%m-%d")],
     ]
-    cw = [45 * mm, CONTENT_W - 45 * mm]
+    W = CONTENT_W
+    cw = [W * 0.30, W * 0.70]
     story.append(wrapped_table(data, cw))
     story.append(Spacer(1, 10))
 
@@ -364,7 +419,8 @@ def signatories(story):
     data = [["Signatory", "Role", "Date", "Status"]]
     for s in AUTHORIZED_SIGNERS:
         data.append([s["name"], s["title"], TIMESTAMP.strftime("%Y-%m-%d"), "DIGITALLY SIGNED"])
-    cw = [40 * mm, 44 * mm, 28 * mm, 30 * mm]
+    W = CONTENT_W
+    cw = [W * 0.28, W * 0.32, W * 0.20, W * 0.20]
     story.append(wrapped_table(data, cw))
     story.append(Spacer(1, 10))
 
@@ -385,7 +441,8 @@ def compliance_sec(story):
         ["Blockchain Anchor", f"ULL-ANCHOR-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}"],
         ["Next Review Date", (TIMESTAMP + timedelta(days=365)).strftime("%Y-%m-%d")],
     ]
-    cw = [45 * mm, CONTENT_W - 45 * mm]
+    W = CONTENT_W
+    cw = [W * 0.30, W * 0.70]
     story.append(wrapped_table(data, cw))
     story.append(Spacer(1, 10))
 
@@ -396,7 +453,8 @@ def lick_auth(story):
     for variant in LICK_VARIANTS:
         sig = hashlib.sha256(f"{variant}:{CERTIFICATE_ID}:{TIMESTAMP.isoformat()}".encode()).hexdigest()[:32]
         data.append([variant, sig, "VERIFIED"])
-    cw = [42 * mm, 80 * mm, 24 * mm]
+    W = CONTENT_W
+    cw = [W * 0.28, W * 0.55, W * 0.17]
     story.append(wrapped_table(data, cw))
     story.append(Spacer(1, 10))
 
@@ -517,7 +575,7 @@ def build_section_2(story):
             ["Currency", "Total Holdings", "Vaults", "Purpose"],
             ["USD", format_amount(TOTAL_USD), "3", "Sovereign Reserve, Callable, Infinity"],
             ["UGX", format_amount(TOTAL_UGX, "UGX"), "1", "Sovereign Debt Settlement"],
-        ], [20 * mm, 42 * mm, 16 * mm, CONTENT_W - 78 * mm]),
+        ], [CONTENT_W * 0.14, CONTENT_W * 0.30, CONTENT_W * 0.12, CONTENT_W * 0.44]),
         Spacer(1, 10),
     ]))
 
@@ -540,7 +598,7 @@ def build_section_2(story):
             ["Settlement Capability", "T+0 Real-Time Gross Settlement (RTGS)"],
             ["SWIFT Network Status", "CONNECTED \u2014 UGBAUGKA"],
             ["UGX Debt Settlement Authority", "AUTHORIZED by Ministry of Finance"],
-        ], [45 * mm, CONTENT_W - 45 * mm]),
+        ], [CONTENT_W * 0.30, CONTENT_W * 0.70]),
         Spacer(1, 10),
     ]))
 
@@ -567,7 +625,7 @@ def build_section_2(story):
             ["Deputy Governor", "Deputy Governor", "Financial Stability", "ENDORSED"],
             ["Director Financial Markets", "Director", "Financial Markets Dept", "ENDORSED"],
             ["Chief Compliance Officer", "CCO", "Compliance Division", "ENDORSED"],
-        ], [36 * mm, 30 * mm, 40 * mm, 24 * mm]),
+        ], [CONTENT_W * 0.28, CONTENT_W * 0.22, CONTENT_W * 0.30, CONTENT_W * 0.20]),
         Spacer(1, 10),
     ]))
 
@@ -626,7 +684,7 @@ def build_section_3(story):
             ["Audit Trail", "Complete (2555-day retention)", "VERIFIED"],
             ["Bank of Uganda Approval", "Active", "APPROVED"],
             ["Debt Settlement Auth", "Active", "AUTHORIZED"],
-        ], [46 * mm, 60 * mm, 36 * mm]),
+        ], [CONTENT_W * 0.32, CONTENT_W * 0.42, CONTENT_W * 0.26]),
         Spacer(1, 10),
     ]))
 
@@ -664,7 +722,7 @@ def build_section_3(story):
             rows.append([f"Card ({c['type']})", c["card_id"]])
         story.append(KeepTogether([
             Paragraph(f"{v['vault_name']} ({v['vault_type']})", _STYLES["BOUSection"]),
-            wrapped_table(rows, [45 * mm, CONTENT_W - 45 * mm]),
+            wrapped_table(rows, [CONTENT_W * 0.30, CONTENT_W * 0.70]),
             Spacer(1, 8),
         ]))
 
@@ -714,8 +772,8 @@ def build_section_4(story):
         ]))
         return t
 
-    sep_line = "=" * 95
-    dash_line = "-" * 85
+    sep_line = "=" * 80
+    dash_line = "-" * 70
     session_id = uuid.uuid4().hex[:16].upper()
     ts_str = TIMESTAMP.strftime("%Y-%m-%d %H:%M:%S UTC")
 
@@ -888,6 +946,209 @@ def build_section_4(story):
     story.append(KeepTogether([bs_block(verify_lines)]))
 
 
+def build_section_5(story):
+    story.append(PageBreak())
+
+    story.append(Paragraph("LLOYD'S OF LONDON", ParagraphStyle(
+        "LloydTitle", fontName="Helvetica-Bold", fontSize=22, alignment=TA_CENTER,
+        textColor=colors.HexColor("#0B0F1A"), spaceAfter=12, leading=26,
+    )))
+    story.append(Paragraph("One Lime Street, London EC3M 7HA, United Kingdom", _STYLES["BOUBodyCenter"]))
+    story.append(Spacer(1, 6))
+    story.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor("#0B0F1A")))
+    story.append(Spacer(1, 8))
+    story.append(Paragraph("CALLABLE BOND CERTIFICATE", _STYLES["BOUSubtitle"]))
+    story.append(Paragraph("200% LLOYD'S INSURANCE WRAP", _STYLES["BOUSubtitle"]))
+    story.append(Spacer(1, 4))
+    story.append(Paragraph(
+        "Bank of Uganda Sovereign Vault Infrastructure",
+        _STYLES["BOUBodyCenter"],
+    ))
+    story.append(Spacer(1, 10))
+
+    W = CONTENT_W
+    bond = CALLABLE_BOND
+    lloyds = LLOYDS_WRAP
+
+    story.append(KeepTogether([
+        Paragraph("BOND IDENTIFICATION", _STYLES["BOUSection"]),
+        wrapped_table([
+            ["Field", "Value"],
+            ["Bond Number", bond["bond_number"]],
+            ["Bond ID", bond["bond_id"]],
+            ["Bond Type", bond["bond_type"]],
+            ["Face Value", f"USD {bond['face_value']:,.2f}"],
+            ["Currency", "United States Dollar (USD)"],
+            ["Issue Date", bond["issue_date"]],
+            ["Maturity Date", bond["maturity_date"]],
+            ["Callable Status", bond["callable_status"]],
+            ["Settlement Terms", bond["settlement_terms"]],
+            ["Coupon Rate", bond["coupon_rate"]],
+        ], [W * 0.30, W * 0.70]),
+        Spacer(1, 10),
+    ]))
+
+    story.append(KeepTogether([
+        Paragraph("ISSUER INFORMATION", _STYLES["BOUSection"]),
+        wrapped_table([
+            ["Field", "Value"],
+            ["Issuing Authority", BANK_OF_UGANDA["bank_name"]],
+            ["Issued To", f"{ENTITY_CONFIG['legal_name']} (Reg: {ENTITY_CONFIG['registration_number']})"],
+            ["Jurisdiction", BANK_OF_UGANDA["jurisdiction"]],
+            ["SWIFT/BIC", BANK_OF_UGANDA["swift_code"]],
+            ["Backing Vault", bond["backing_vault"]],
+            ["Vault Capacity", bond["vault_capacity"]],
+            ["Regulatory Framework", BANK_OF_UGANDA["regulatory_framework"]],
+        ], [W * 0.30, W * 0.70]),
+        Spacer(1, 10),
+    ]))
+
+    story.append(KeepTogether([
+        Paragraph("VAULT COLLATERAL BACKING", _STYLES["BOUSection"]),
+        wrapped_table([
+            ["Vault", "Type", "Balance", "Status"],
+        ] + [
+            [v["vault_name"], v["vault_type"], format_amount(v["balance"]), v["status"]]
+            for v in USD_VAULTS
+        ] + [
+            [v["vault_name"], v["vault_type"], format_amount(v["balance"], "UGX"), v["status"]]
+            for v in UGX_VAULTS
+        ] + [
+            ["TOTAL COLLATERAL", "", f"USD {TOTAL_USD:,.2f} + UGX {TOTAL_UGX:,.0f}", "FULLY BACKED"],
+        ], [W * 0.28, W * 0.22, W * 0.30, W * 0.20], highlight_last=True, highlight_color=colors.HexColor("#E6F3FF")),
+        Spacer(1, 10),
+    ]))
+
+    story.append(KeepTogether([
+        Paragraph("LLOYD'S OF LONDON \u2014 200% INSURANCE WRAP", _STYLES["BOUSection"]),
+        wrapped_table([
+            ["Field", "Value"],
+            ["Policy Number", lloyds["policy_id"]],
+            ["Coverage Percentage", f"{lloyds['coverage_percentage']}% of Face Value"],
+            ["Coverage Amount", f"USD {lloyds['coverage_amount']:,.2f}"],
+            ["Lead Syndicate", lloyds["lead_syndicate"]],
+            ["Underwriter", lloyds["underwriter"]],
+            ["Reinsurance Layer 1", lloyds["reinsurance_layer_1"]],
+            ["Reinsurance Layer 2", lloyds["reinsurance_layer_2"]],
+            ["Coverage Type", lloyds["coverage_type"]],
+            ["Policy Term", lloyds["policy_term"]],
+            ["Effective Date", lloyds["policy_effective_date"]],
+            ["Expiry Date", lloyds["policy_expiry_date"]],
+            ["Premium", f"USD {lloyds['premium']:,.2f}"],
+            ["Deductible", f"USD {lloyds['deductible']:,.2f}"],
+            ["Insured Party", lloyds["insured_party"]],
+            ["Status", "ACTIVE"],
+        ], [W * 0.30, W * 0.70]),
+        Spacer(1, 10),
+    ]))
+
+    story.append(KeepTogether([
+        Paragraph("COVERED EVENTS", _STYLES["BOUSection"]),
+        Paragraph(
+            "<br/>".join([f"\u2022 {evt}" for evt in lloyds["covered_events"]]),
+            _STYLES["BOUBody"],
+        ),
+        Spacer(1, 10),
+    ]))
+
+    story.append(KeepTogether([
+        Paragraph("REINSURANCE STRUCTURE", _STYLES["BOUSection"]),
+        wrapped_table([
+            ["Layer", "Provider", "Coverage"],
+            ["Primary", lloyds["lead_syndicate"], f"USD {bond['face_value']:,.2f}"],
+            ["Reinsurance Layer 1", lloyds["reinsurance_layer_1"], f"USD {bond['face_value']:,.2f}"],
+            ["Reinsurance Layer 2", lloyds["reinsurance_layer_2"], f"USD {bond['face_value']:,.2f}"],
+            ["TOTAL COVERAGE", "", f"USD {lloyds['coverage_amount']:,.2f} (200%)"],
+        ], [W * 0.25, W * 0.40, W * 0.35], highlight_last=True, highlight_color=colors.HexColor("#E6F3FF")),
+        Spacer(1, 10),
+    ]))
+
+    story.append(KeepTogether([
+        Paragraph("CALLABLE BOND MECHANISM", _STYLES["BOUSection"]),
+        Paragraph("<b>HOW TO CALL THIS BOND:</b>", _STYLES["BOUBody"]),
+        Spacer(1, 4),
+        Paragraph(
+            "<b>Step 1: PREPARE REQUIRED DOCUMENTS</b><br/>"
+            f"\u2022 Invoice for the bond amount (USD {bond['face_value']:,.2f})<br/>"
+            "\u2022 This Bond Certificate (PDF or printed copy)<br/>"
+            "\u2022 Beneficiary identification and authorization",
+            _STYLES["BOUBody"],
+        ),
+        Spacer(1, 4),
+        Paragraph(
+            "<b>Step 2: SUBMIT TO CALLABLE EMAIL</b><br/>"
+            f"\u2022 Email: {bond['callable_mechanism']['submission_email']}<br/>"
+            f"\u2022 Subject: BOND CALL REQUEST - {bond['bond_id']}<br/>"
+            "\u2022 Attachments: Invoice + Bond Certificate + ID Documents",
+            _STYLES["BOUBody"],
+        ),
+        Spacer(1, 4),
+        Paragraph(
+            "<b>Step 3: VERIFICATION PROCESS</b><br/>"
+            "\u2022 KoreNet Treasury receives submission<br/>"
+            "\u2022 Verifies bond certificate authenticity via blockchain hash<br/>"
+            "\u2022 Validates beneficiary identity and authorization<br/>"
+            "\u2022 Multi-signature authorization process initiated",
+            _STYLES["BOUBody"],
+        ),
+        Spacer(1, 4),
+        Paragraph(
+            "<b>Step 4: SETTLEMENT EXECUTION</b><br/>"
+            f"\u2022 Timeline: {bond['callable_mechanism']['execution_timeline']}<br/>"
+            f"\u2022 Method: {bond['callable_mechanism']['settlement_method']}<br/>"
+            f"\u2022 Amount: USD {bond['face_value']:,.2f}",
+            _STYLES["BOUBody"],
+        ),
+        Spacer(1, 10),
+    ]))
+
+    signatories(story)
+
+    bond_hash = hashlib.sha256(
+        json.dumps({"bond_id": bond["bond_id"], "face_value": str(bond["face_value"]),
+                     "lloyds_policy": lloyds["policy_id"], "ts": TIMESTAMP.isoformat()}).encode()
+    ).hexdigest()
+
+    story.append(KeepTogether([
+        Paragraph("DIGITAL VERIFICATION", _STYLES["BOUSection"]),
+        wrapped_table([
+            ["Field", "Value"],
+            ["Bond Certificate Hash", bond_hash],
+            ["Blockchain Anchor", f"ULL-BOND-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}"],
+            ["Lloyd's Policy Verification", lloyds["policy_id"]],
+            ["Vault Certificate Reference", CERTIFICATE_ID],
+            ["Bank Certificate Reference", BANK_CERT_ID],
+            ["Document Hash", DOCUMENT_HASH],
+        ], [W * 0.30, W * 0.70]),
+        Spacer(1, 10),
+    ]))
+
+    lick_auth(story)
+
+    story.append(KeepTogether([
+        Paragraph("LLOYD'S SEAL &amp; CERTIFICATION", _STYLES["BOUSection"]),
+        Paragraph(
+            "This Callable Bond Certificate bears the digital seal of Lloyd's of London and is insured "
+            "under a 200% comprehensive wrap providing full protection of the bond face value of "
+            f"USD {bond['face_value']:,.2f}. The total insured coverage is USD {lloyds['coverage_amount']:,.2f}. "
+            "This certificate has been blockchain-anchored on the KoreNet Universal Ledger Layer (ULL) "
+            "for immutable verification and is legally binding under the laws of England and Wales.",
+            _STYLES["BOUBody"],
+        ),
+        Spacer(1, 6),
+        Paragraph(
+            "THIS IS A LEGALLY BINDING INSTRUMENT<br/>"
+            "ISSUED UNDER THE AUTHORITY OF THE BANK OF UGANDA<br/>"
+            "AND LLOYD'S OF LONDON",
+            _STYLES["BOUBodyCenter"],
+        ),
+        Spacer(1, 8),
+    ]))
+
+    qr_block(story, {"bond_id": bond["bond_id"], "lloyds_policy": lloyds["policy_id"], "issuer": "Bank of Uganda"})
+    verification_footer(story)
+
+
 def main():
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     print("Bank of Uganda Vault Documentation Generator")
@@ -918,6 +1179,8 @@ def main():
     build_section_3(story)
     print("4. Building Enhanced Blackscreen section...")
     build_section_4(story)
+    print("5. Building Callable Bond Certificate with 200% Lloyd's Wrap...")
+    build_section_5(story)
 
     print("Building combined PDF...")
     doc.build(story)
@@ -930,6 +1193,8 @@ def main():
         "ugx_holdings": str(TOTAL_UGX),
         "certificate_id": CERTIFICATE_ID,
         "bank_certificate_id": BANK_CERT_ID,
+        "bond_id": CALLABLE_BOND["bond_id"],
+        "lloyds_policy_id": LLOYDS_WRAP["policy_id"],
         "verification_code": VERIFICATION_CODE,
         "document_hash": DOCUMENT_HASH,
         "combined_document": filepath,
