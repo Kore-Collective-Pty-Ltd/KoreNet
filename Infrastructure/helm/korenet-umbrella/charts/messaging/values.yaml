@@ -27,31 +27,15 @@ messaging:
           - immutable-ledger
     
   rabbitMQ:
-    enabled: true
-    host: rabbitmq
-    port: 5672
-    username: korenet
-    passwordSecret: rabbitmq-password
-    virtualHost: /
-    exchanges:
-      - name: ledger-events
-        type: fanout
-        durable: true
-      - name: sentinel-alerts
-        type: fanout
-        durable: true
-      - name: artifact-generated
-        type: fanout
-        durable: true
-      - name: forensic-events
-        type: fanout
-        durable: true
+    enabled: false
     
   redis:
     enabled: true
-    host: redis
-    port: 6379
-    passwordSecret: redis-password
+    host: korenet-redis.redis.cache.windows.net
+    port: 6380
+    ssl: true
+    connectionStringFromKeyVault: true
+    keyVaultSecretName: Redis-ConnectionString
     channels:
       - korenet:ledger-events
       - korenet:sentinel-alerts
@@ -61,9 +45,8 @@ messaging:
   failover:
     enabled: true
     order:
-      - rabbitmq
-      - redis
       - servicebus
+      - redis
     
   encryption:
     enabled: true

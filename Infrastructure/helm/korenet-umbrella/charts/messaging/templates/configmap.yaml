@@ -14,7 +14,7 @@ data:
     {
       "Messaging": {
         "EnableServiceBus": {{ .Values.messaging.serviceBus.enabled }},
-        "EnableRabbitMQ": {{ .Values.messaging.rabbitMQ.enabled }},
+        "EnableRabbitMQ": false,
         "EnableRedis": {{ .Values.messaging.redis.enabled }},
         "UseFailover": {{ .Values.messaging.failover.enabled }},
         "ServiceBus": {
@@ -33,15 +33,10 @@ data:
             {{- end }}
           ]
         },
-        "RabbitMQ": {
-          "HostName": "{{ .Values.messaging.rabbitMQ.host }}",
-          "Port": {{ .Values.messaging.rabbitMQ.port }},
-          "UserName": "{{ .Values.messaging.rabbitMQ.username }}",
-          "VirtualHost": "{{ .Values.messaging.rabbitMQ.virtualHost }}"
-        },
         "Redis": {
           "Host": "{{ .Values.messaging.redis.host }}",
-          "Port": {{ .Values.messaging.redis.port }}
+          "Port": {{ .Values.messaging.redis.port }},
+          "Ssl": {{ .Values.messaging.redis.ssl | default true }}
         },
         "Encryption": {
           "Enabled": {{ .Values.messaging.encryption.enabled }}
