@@ -358,7 +358,7 @@ public sealed class ALIEGrpcService : ALIEGrpc.ALIEGrpcBase
     public override async Task<StrategyResponse> CreateStrategy(CreateStrategyRequest request, ServerCallContext context)
     {
         if (!Enum.TryParse<StrategyType>(request.StrategyType, true, out var strategyType))
-            strategyType = StrategyType.RiskMitigation;
+            strategyType = StrategyType.ConcentrationReduction;
 
         var strategy = await _strategy.CreateStrategyAsync(new LiquidityStrategy
         {

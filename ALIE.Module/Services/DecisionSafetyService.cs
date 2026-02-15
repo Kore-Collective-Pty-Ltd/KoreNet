@@ -12,15 +12,16 @@ public sealed class DecisionSafetyService : IDecisionSafetyService
 
     private static readonly HashSet<DecisionType> HighRiskDecisions = new()
     {
-        DecisionType.FreezeAsset,
-        DecisionType.DowngradeAssetTier,
-        DecisionType.InitiateDissolutionReview,
-        DecisionType.ShiftLiquidityCrossAsset
+        DecisionType.RequestLiquidityInjection,
+        DecisionType.AdjustCollateral,
+        DecisionType.DowngradeAssetTier
     };
 
     private static readonly HashSet<DecisionType> ProhibitedAutoDecisions = new()
     {
-        DecisionType.InitiateDissolutionReview
+        DecisionType.FreezeAsset,
+        DecisionType.InitiateDissolutionReview,
+        DecisionType.ActivateEmergencyProtocol
     };
 
     public DecisionSafetyService(
@@ -124,7 +125,7 @@ public sealed class DecisionSafetyService : IDecisionSafetyService
 
     public Task<bool> CheckApprovalRulesAsync(LiquidityDecision decision, CancellationToken ct = default)
     {
-        var requiresManualApproval = decision.Type is DecisionType.FreezeAsset or DecisionType.InitiateDissolutionReview;
+        var requiresManualApproval = ProhibitedAutoDecisions.Contains(decision.Type);
         if (requiresManualApproval && string.IsNullOrEmpty(decision.ApprovalChain))
             return Task.FromResult(false);
 
