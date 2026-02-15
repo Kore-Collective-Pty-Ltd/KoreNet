@@ -1,6 +1,9 @@
 using Microsoft.Extensions.DependencyInjection;
 using KoreNet.Artifacts.Generators;
 using KoreNet.Recognition;
+using KoreNet.Sovereign;
+using KoreNet.Territorial;
+using KoreNet.TreasuryGrant;
 
 namespace KoreNet.Artifacts
 {
@@ -17,6 +20,9 @@ namespace KoreNet.Artifacts
         public static IServiceCollection AddKoreNetArtifacts(this IServiceCollection services)
         {
             services.AddKoreNetRecognition();
+            services.AddKoreNetSovereign();
+            services.AddKoreNetTerritorial();
+            services.AddKoreNetTreasuryGrant();
 
             services.AddSingleton<ITechnicianPackGenerator, TechnicianPackGenerator>();
 
