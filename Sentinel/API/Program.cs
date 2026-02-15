@@ -141,13 +141,13 @@ catch (Exception ex)
 }
 
 builder.Services.AddDbContext<SentinelDbContext>(options =>
-    options.UseSqlServer(connectionString, 
-        sqlOptions => {
-            sqlOptions.EnableRetryOnFailure(
+    options.UseNpgsql(connectionString, 
+        npgsqlOptions => {
+            npgsqlOptions.EnableRetryOnFailure(
                 maxRetryCount: 5,
                 maxRetryDelay: TimeSpan.FromSeconds(30),
-                errorNumbersToAdd: null);
-            sqlOptions.MigrationsAssembly("SentinelWebApi");
+                errorCodesToAdd: null);
+            npgsqlOptions.MigrationsAssembly("SentinelWebApi");
         }));
 
 builder.Services.AddDbContext<KorePulse.Data.KorePulseDbContext>(options =>
