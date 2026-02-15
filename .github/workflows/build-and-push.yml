@@ -351,6 +351,52 @@ jobs:
             "atomicswap"|"bitcoin-node"|"charts"|"common-fabric"|"compliance"|"controlcenter"|"docs"|"flashloan"|"flashmint"|"governance"|"isdo"|"keymanager"|"korehq"|"korenow"|"korevault-master"|"paylockx-monitor"|"quest"|"security"|"smartcontract"|"unify")
               DOCKERFILE_PATH="charts/$SERVICE/Dockerfile"
               ;;
+            # Playbook v7.7.7 - Monitor modules
+            "grafana-dashboard"|"prometheus"|"autoheal-monitoring")
+              DOCKERFILE_PATH="charts/$SERVICE/Dockerfile"
+              ;;
+            # Playbook v7.7.7 - Blockchain bridges
+            "bridge-eth-btc"|"bridge-tron-eth"|"bridge-bsc-polygon"|"ethereum-node"|"balkc-ledger")
+              DOCKERFILE_PATH="charts/$SERVICE/Dockerfile"
+              ;;
+            # Playbook v7.7.7 - Vaults
+            "physical-storage-network"|"shadow-balancing")
+              DOCKERFILE_PATH="charts/$SERVICE/Dockerfile"
+              ;;
+            "treasury-dashboard-build")
+              DOCKERFILE_PATH="treasury-dashboard-build/Dockerfile"
+              ;;
+            # Playbook v7.7.7 - Services
+            "korenet-api-client")
+              DOCKERFILE_PATH="charts/$SERVICE/Dockerfile"
+              ;;
+            "morrison")
+              DOCKERFILE_PATH="Morrison.Module/Dockerfile"
+              ;;
+            # Playbook v7.7.7 - Jobs
+            "migration-runner"|"workflow-job"|"deploy-job")
+              DOCKERFILE_PATH="charts/$SERVICE/Dockerfile"
+              ;;
+            # Playbook v7.7.7 - Dashboards
+            "africa-dashboard"|"spot-commodity-exchange"|"gold-tourism"|"sustainable-gold")
+              DOCKERFILE_PATH="charts/$SERVICE/Dockerfile"
+              ;;
+            # Playbook v7.7.7 - ClientFacing
+            "vale"|"fux-token"|"help-token"|"afri-token"|"nomfc-community"|"afri-commodity-nexus")
+              DOCKERFILE_PATH="charts/$SERVICE/Dockerfile"
+              ;;
+            # Playbook v7.7.7 - Security
+            "satellite-verification"|"diamond-certification"|"form-43-101"|"skr-issuance"|"iot-rfid-tracking")
+              DOCKERFILE_PATH="charts/$SERVICE/Dockerfile"
+              ;;
+            # Playbook v7.7.7 - Environmental
+            "carbon-credits"|"energy-credits"|"green-bonds"|"bullion-backed-carbon"|"community-projects-tax")
+              DOCKERFILE_PATH="charts/$SERVICE/Dockerfile"
+              ;;
+            # Playbook v7.7.7 - Tokenization
+            "gfv-tokens")
+              DOCKERFILE_PATH="charts/$SERVICE/Dockerfile"
+              ;;
             # Services without Dockerfiles - skip gracefully  
             "korevault")
               echo "Skipping Docker build for $SERVICE (service has no Dockerfile - chart-only deployment)"
