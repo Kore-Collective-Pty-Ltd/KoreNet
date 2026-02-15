@@ -91,11 +91,11 @@ env:
     value: "PRODUCTION"
   - name: ConnectionStrings__DefaultConnection
     value: "Host=postgresql;Port=5432;Database=korenet;Username=postgres;Password=changeme"
-  - name: ConnectionStrings__RabbitMQ
+  - name: ConnectionStrings__ServiceBus
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: ConnectionStrings__RabbitMQ
+        key: ConnectionStrings__ServiceBus
 
 livenessProbe:
   httpGet:

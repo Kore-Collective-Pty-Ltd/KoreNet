@@ -1502,9 +1502,11 @@ kma:
     amlCheckEnabled: true
     kycVerificationEnabled: true
 
-# Azure Service Bus Configuration (replaces RabbitMQ)
+# RabbitMQ disabled - migrated to Azure Service Bus
 # Connection string sourced from Azure Key Vault: koreconfigsa/ServiceBus-ConnectionString
 # Namespace: korenet-servicebus.servicebus.windows.net
+rabbitmq:
+  enabled: false
 
 # Ledger Truth Detection Service - MT103/MT202/MT910/MT950, CAMT.053/054, Fedwire, TARGET2 listeners
 ledger-truth:
@@ -1932,7 +1934,7 @@ forensic-pack:
     confidentialityNotice: true
     registrationNumber: "2020/118214/07"
 
-# KoreNet Messaging - Azure Service Bus, RabbitMQ, Redis messaging with failover
+# KoreNet Messaging - Azure Service Bus (primary), Azure Cache for Redis (fallback)
 messaging:
   enabled: true
   replicaCount: 2
@@ -1942,20 +1944,21 @@ messaging:
     pullPolicy: IfNotPresent
   serviceBus:
     enabled: true
+    namespace: korenet-servicebus
+    fqdn: korenet-servicebus.servicebus.windows.net
     topics:
       - ledger-events
       - sentinel-alerts
       - artifact-generated
       - forensic-events
+      - korenet-events
   rabbitMQ:
     enabled: false
-    # RabbitMQ disabled - migrated to Azure Service Bus
   redis:
     enabled: true
     host: korenet-redis.redis.cache.windows.net
     port: 6380
     ssl: true
-    # Azure Cache for Redis - connection string from Azure Key Vault
     channels:
       - ledger-events
       - sentinel-alerts
@@ -1965,7 +1968,6 @@ messaging:
     enabled: true
     primaryProvider: ServiceBus
     secondaryProvider: Redis
-    fallbackProvider: Redis
     healthCheckIntervalSeconds: 30
     maxRetries: 3
   encryption:
