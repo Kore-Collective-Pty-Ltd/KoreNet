@@ -174,7 +174,7 @@ public sealed class LiquidityReportingService : ILiquidityReportingService
                 $"{rails.Count} rails monitored with average reliability {(rails.Any() ? rails.Average(r => r.Reliability) : 0):P1}. " +
                 $"{actions.Count} active interventions. Congestion index at {index.CongestionIndex:P1}.",
 
-            ReportType.Stability =>
+            ReportType.StabilityReport =>
                 $"Stability Report: System stability index at {index.StabilityIndex:P1}. " +
                 $"Systemic risk index at {index.SystemicRiskIndex:P1} ({riskLevel}). " +
                 $"{index.AssetsAtRisk} assets flagged for risk monitoring.",
@@ -188,10 +188,15 @@ public sealed class LiquidityReportingService : ILiquidityReportingService
                 $"Best reliability: {(rails.Any() ? rails.Max(r => r.Reliability) : 0):P1}. " +
                 $"Lowest latency: {(rails.Any() ? rails.Min(r => r.Latency) : 0):F1}ms.",
 
-            ReportType.SystemicRiskSummary =>
+            ReportType.SystemicRisk =>
                 $"Systemic Risk Summary: Risk index at {index.SystemicRiskIndex:P1} ({riskLevel}). " +
                 $"Congestion: {index.CongestionIndex:P1}. {actions.Count} interventions active. " +
                 $"{index.AssetsAtRisk} assets at elevated risk.",
+
+            ReportType.ComplianceReport =>
+                $"Compliance Report: System operational with {riskLevel} risk level. " +
+                $"{index.TotalAssetsMonitored} assets monitored across jurisdictions. " +
+                $"{actions.Count} active interventions under regulatory review.",
 
             _ => $"ALIE Report: System operational. Global score {index.GlobalLiquidityScore:P1}."
         };
