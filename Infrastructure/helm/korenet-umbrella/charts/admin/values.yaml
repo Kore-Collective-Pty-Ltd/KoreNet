@@ -79,11 +79,11 @@ env:
   value: PRODUCTION
 - name: ConnectionStrings__DefaultConnection
   value: Host=korenetprog.postgres.database.azure.com;Port=5432;Database=korenet;Username=bryanadmin;Password=S!exy!@#12345;Ssl Mode=Require;Trust Server Certificate=true
-- name: ConnectionStrings__RabbitMQ
+- name: ConnectionStrings__ServiceBus
   valueFrom:
     secretKeyRef:
       name: korenet-secrets
-      key: ConnectionStrings__RabbitMQ
+      key: ConnectionStrings__ServiceBus
 livenessProbe:
   httpGet:
     path: /health
