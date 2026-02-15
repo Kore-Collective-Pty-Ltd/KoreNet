@@ -73,7 +73,7 @@ public class SAPaymentVisibilityDbContext : DbContext
             entity.HasMany<SAPaymentStateTransition>()
                 .WithOne(t => t.VisibilityEntry)
                 .HasForeignKey(t => t.VisibilityEntryId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<SAPaymentStateTransition>(entity =>
