@@ -39,8 +39,11 @@ public static class SentinelEscalationModule
         // Register DbContext - Always use Azure PostgreSQL
         var connectionString = configuration.GetConnectionString("SentinelDb")
             ?? configuration.GetConnectionString("FabricDb")
-            ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_sentinel;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "S!exy!@#12345"};SSL Mode=Require;Trust Server Certificate=true";
-        
+            ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_sentinel;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD")};SSL Mode=Require;Trust Server Certificate=true";
+
+        if (string.IsNullOrWhiteSpace(connectionString) || connectionString.Contains("Server=", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("[DB-CONNECTION] PostgreSQL connection string is required for Sentinel escalation.");
+
         services.AddDbContext<SentinelDbContext>(options =>
         {
             options.UseNpgsql(connectionString, npgsqlOptions =>
