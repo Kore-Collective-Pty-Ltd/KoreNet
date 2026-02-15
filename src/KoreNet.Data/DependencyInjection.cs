@@ -28,18 +28,18 @@ namespace KoreNet.Data
             var connectionString = Environment.GetEnvironmentVariable("SQL_CONNECTION_STRING")
                 ?? configuration.GetConnectionString("KoreNetLedger")
                 ?? configuration["KoreNetLedger:ConnectionString"]
-                ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_ledger;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "S!exy!@#12345"};SSL Mode=Require;Trust Server Certificate=true";
+                ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_ledger;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD")};SSL Mode=Require;Trust Server Certificate=true";
 
             services.AddDbContext<KoreNetLedgerDbContext>(options =>
             {
-                options.UseSqlServer(connectionString, sqlOptions =>
+                options.UseNpgsql(connectionString, npgsqlOptions =>
                 {
-                    sqlOptions.EnableRetryOnFailure(
+                    npgsqlOptions.EnableRetryOnFailure(
                         maxRetryCount: 5,
                         maxRetryDelay: TimeSpan.FromSeconds(30),
-                        errorNumbersToAdd: null);
-                    sqlOptions.CommandTimeout(60);
-                    sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "ledger");
+                        errorCodesToAdd: null);
+                    npgsqlOptions.CommandTimeout(60);
+                    npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "ledger");
                 });
             });
 
@@ -61,14 +61,14 @@ namespace KoreNet.Data
         {
             services.AddDbContext<KoreNetLedgerDbContext>(options =>
             {
-                options.UseSqlServer(connectionString, sqlOptions =>
+                options.UseNpgsql(connectionString, npgsqlOptions =>
                 {
-                    sqlOptions.EnableRetryOnFailure(
+                    npgsqlOptions.EnableRetryOnFailure(
                         maxRetryCount: 5,
                         maxRetryDelay: TimeSpan.FromSeconds(30),
-                        errorNumbersToAdd: null);
-                    sqlOptions.CommandTimeout(60);
-                    sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "ledger");
+                        errorCodesToAdd: null);
+                    npgsqlOptions.CommandTimeout(60);
+                    npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "ledger");
                 });
             });
 
