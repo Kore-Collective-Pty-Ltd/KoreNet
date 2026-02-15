@@ -1,0 +1,108 @@
+replicaCount: 2
+
+image:
+  repository: korenetsacr.azurecr.io/korenet/sa-payment-visibility
+  tag: "7.7.7"
+  pullPolicy: IfNotPresent
+
+imagePullSecrets:
+  - name: acr-secret
+
+serviceAccount:
+  create: true
+  name: sa-payment-visibility
+
+service:
+  type: ClusterIP
+  httpPort: 80
+  targetHttpPort: 8080
+  grpcPort: 50051
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+  hosts:
+    - host: sa-visibility.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - sa-visibility.korenet.cloud
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    cpu: "1"
+    memory: 1Gi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "8080"
+  prometheus.io/path: "/metrics"
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 15
+  periodSeconds: 30
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 10
+  periodSeconds: 15
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+env:
+  ASPNETCORE_ENVIRONMENT: Production
+  ASPNETCORE_URLS: "http://+:8080"
+  SAPaymentVisibility__Telemetry__OtlpEndpoint: "http://otel-collector.korenet.svc.cluster.local:4317"
+  SAPaymentVisibility__Telemetry__ServiceName: "sa-payment-visibility"
+  SAPaymentVisibility__Telemetry__ServiceVersion: "7.7.7"
+  SAPaymentVisibility__Samos__GatewayUrl: "https://samos.resbank.co.za/api/v1/settlement"
+  SAPaymentVisibility__BankservAfrica__EftGatewayUrl: "https://eft.bankservafrica.com/api/v1/clearing"
+  SAPaymentVisibility__BankservAfrica__RtcGatewayUrl: "https://rtc.bankservafrica.com/api/v1/instant"
+  SAPaymentVisibility__BankservAfrica__PayShapGatewayUrl: "https://payshap.bankservafrica.com/api/v1/rapid"
+  SAPaymentVisibility__Compliance__AutoGenerateFicReport: "true"
+  SAPaymentVisibility__Compliance__LargeValueThreshold: "10000000"
+  SAPaymentVisibility__ValueDate__Timezone: "Africa/Johannesburg"
+  SAPaymentVisibility__Reconciliation__PollIntervalSeconds: "300"
+  SAPaymentVisibility__Reconciliation__SuspenseDetectionIntervalMinutes: "15"
+  SAPaymentVisibility__Reconciliation__ChannelSyncCheckIntervalMinutes: "5"
+
+envFromSecrets:
+  - secretName: sa-visibility-secrets
+    keys:
+      - name: SAPaymentVisibility__DatabaseConnectionString
+        key: pg-connection-string
+      - name: SAPaymentVisibility__ServiceBusConnectionString
+        key: sb-connection-string
+      - name: SAPaymentVisibility__BlobStorageConnectionString
+        key: storage-connection-string
+      - name: SAPaymentVisibility__RedisConnectionString
+        key: redis-connection-string
