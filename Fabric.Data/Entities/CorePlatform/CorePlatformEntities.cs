@@ -724,4 +724,533 @@ namespace Fabric.Data.Entities.CorePlatform
 
         public DateTime Timestamp { get; set; } = DateTime.UtcNow;
     }
+
+    [Table("zero_trust_policies")]
+    public class ZeroTrustPolicyEntity
+    {
+        [Key]
+        [MaxLength(64)]
+        public string PolicyId { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(64)]
+        public string TenantId { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(128)]
+        public string PolicyName { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(64)]
+        public string PolicyType { get; set; } = string.Empty;
+
+        [Column(TypeName = "jsonb")]
+        public string Rules { get; set; } = "{}";
+
+        [Column(TypeName = "jsonb")]
+        public string DeviceFingerprints { get; set; } = "[]";
+
+        [Column(TypeName = "jsonb")]
+        public string GeoVelocityConfig { get; set; } = "{}";
+
+        [Column(TypeName = "jsonb")]
+        public string BehavioralBaseline { get; set; } = "{}";
+
+        [Column(TypeName = "jsonb")]
+        public string PrivilegeAnomalyConfig { get; set; } = "{}";
+
+        public bool ContinuousAuthEnabled { get; set; } = true;
+
+        public int ReauthIntervalMinutes { get; set; } = 15;
+
+        [MaxLength(32)]
+        public string Status { get; set; } = "active";
+
+        public int Version { get; set; } = 1;
+
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+
+        [MaxLength(64)]
+        public string AuditHash { get; set; } = string.Empty;
+    }
+
+    [Table("security_events")]
+    public class SecurityEventEntity
+    {
+        [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public long Id { get; set; }
+
+        [Required]
+        [MaxLength(64)]
+        public string TenantId { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(64)]
+        public string EventType { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(32)]
+        public string Severity { get; set; } = "info";
+
+        [MaxLength(256)]
+        public string ActorId { get; set; } = string.Empty;
+
+        [MaxLength(64)]
+        public string SourceIp { get; set; } = string.Empty;
+
+        [MaxLength(128)]
+        public string DeviceFingerprint { get; set; } = string.Empty;
+
+        [MaxLength(64)]
+        public string GeoLocation { get; set; } = string.Empty;
+
+        [Column(TypeName = "jsonb")]
+        public string EventData { get; set; } = "{}";
+
+        [MaxLength(32)]
+        public string Resolution { get; set; } = "pending";
+
+        public DateTime OccurredAt { get; set; } = DateTime.UtcNow;
+
+        [MaxLength(64)]
+        public string AuditHash { get; set; } = string.Empty;
+    }
+
+    [Table("credential_lifecycle_entries")]
+    public class CredentialLifecycleEntity
+    {
+        [Key]
+        [MaxLength(64)]
+        public string EntryId { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(64)]
+        public string CredentialId { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(64)]
+        public string TenantId { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(64)]
+        public string Action { get; set; } = string.Empty;
+
+        [MaxLength(256)]
+        public string Reason { get; set; } = string.Empty;
+
+        [MaxLength(64)]
+        public string PreviousStatus { get; set; } = string.Empty;
+
+        [MaxLength(64)]
+        public string NewStatus { get; set; } = string.Empty;
+
+        public DateTime? ScheduledAt { get; set; }
+        public DateTime? ExecutedAt { get; set; }
+        public DateTime? NextRotationAt { get; set; }
+
+        [MaxLength(256)]
+        public string InitiatedBy { get; set; } = string.Empty;
+
+        [MaxLength(32)]
+        public string Status { get; set; } = "pending";
+
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+        [MaxLength(64)]
+        public string AuditHash { get; set; } = string.Empty;
+    }
+
+    [Table("risk_assessments")]
+    public class RiskAssessmentEntity
+    {
+        [Key]
+        [MaxLength(64)]
+        public string AssessmentId { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(64)]
+        public string TenantId { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(64)]
+        public string SubjectType { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(128)]
+        public string SubjectId { get; set; } = string.Empty;
+
+        [Column(TypeName = "decimal(5,2)")]
+        public decimal OverallRiskScore { get; set; }
+
+        [Column(TypeName = "decimal(5,2)")]
+        public decimal JurisdictionScore { get; set; }
+
+        [Column(TypeName = "decimal(5,2)")]
+        public decimal BehaviorScore { get; set; }
+
+        [Column(TypeName = "decimal(5,2)")]
+        public decimal AnomalyScore { get; set; }
+
+        [Column(TypeName = "decimal(5,2)")]
+        public decimal DocumentScore { get; set; }
+
+        [Column(TypeName = "decimal(5,2)")]
+        public decimal IpReputationScore { get; set; }
+
+        [Required]
+        [MaxLength(32)]
+        public string Decision { get; set; } = "review";
+
+        [Column(TypeName = "jsonb")]
+        public string Factors { get; set; } = "{}";
+
+        [Column(TypeName = "jsonb")]
+        public string Recommendations { get; set; } = "[]";
+
+        public int Version { get; set; } = 1;
+
+        public DateTime AssessedAt { get; set; } = DateTime.UtcNow;
+
+        [MaxLength(64)]
+        public string AuditHash { get; set; } = string.Empty;
+    }
+
+    [Table("threat_defense_events")]
+    public class ThreatDefenseEventEntity
+    {
+        [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public long Id { get; set; }
+
+        [Required]
+        [MaxLength(64)]
+        public string TenantId { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(64)]
+        public string ThreatType { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(32)]
+        public string Severity { get; set; } = "medium";
+
+        [MaxLength(64)]
+        public string SourceIp { get; set; } = string.Empty;
+
+        [MaxLength(256)]
+        public string RequestPath { get; set; } = string.Empty;
+
+        [MaxLength(128)]
+        public string PayloadSignature { get; set; } = string.Empty;
+
+        [MaxLength(128)]
+        public string Nonce { get; set; } = string.Empty;
+
+        [Column(TypeName = "jsonb")]
+        public string ThreatDetails { get; set; } = "{}";
+
+        [Required]
+        [MaxLength(32)]
+        public string Action { get; set; } = "blocked";
+
+        public bool CircuitBreakerTripped { get; set; }
+
+        public DateTime DetectedAt { get; set; } = DateTime.UtcNow;
+
+        [MaxLength(64)]
+        public string AuditHash { get; set; } = string.Empty;
+    }
+
+    [Table("compliance_policies")]
+    public class CompliancePolicyEntity
+    {
+        [Key]
+        [MaxLength(64)]
+        public string PolicyId { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(64)]
+        public string TenantId { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(64)]
+        public string Framework { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(128)]
+        public string ControlId { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(256)]
+        public string ControlName { get; set; } = string.Empty;
+
+        [MaxLength(512)]
+        public string Description { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(32)]
+        public string Status { get; set; } = "not_assessed";
+
+        [Column(TypeName = "jsonb")]
+        public string Evidence { get; set; } = "[]";
+
+        [Column(TypeName = "jsonb")]
+        public string MappedControls { get; set; } = "{}";
+
+        [MaxLength(256)]
+        public string Assessor { get; set; } = string.Empty;
+
+        public DateTime? LastAssessedAt { get; set; }
+        public DateTime? NextAssessmentAt { get; set; }
+
+        public int Version { get; set; } = 1;
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+
+        [MaxLength(64)]
+        public string AuditHash { get; set; } = string.Empty;
+    }
+
+    [Table("orchestration_events")]
+    public class OrchestrationEventEntity
+    {
+        [Key]
+        [MaxLength(64)]
+        public string EventId { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(64)]
+        public string TenantId { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(64)]
+        public string WorkflowType { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(128)]
+        public string WorkflowId { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(64)]
+        public string StepName { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(32)]
+        public string Status { get; set; } = "pending";
+
+        [Column(TypeName = "jsonb")]
+        public string Input { get; set; } = "{}";
+
+        [Column(TypeName = "jsonb")]
+        public string Output { get; set; } = "{}";
+
+        [MaxLength(512)]
+        public string ErrorMessage { get; set; } = string.Empty;
+
+        public int RetryCount { get; set; }
+
+        public DateTime StartedAt { get; set; } = DateTime.UtcNow;
+        public DateTime? CompletedAt { get; set; }
+
+        [MaxLength(64)]
+        public string AuditHash { get; set; } = string.Empty;
+    }
+
+    [Table("governance_audit_logs")]
+    public class GovernanceAuditLogEntity
+    {
+        [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public long Id { get; set; }
+
+        [Required]
+        [MaxLength(64)]
+        public string TenantId { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(64)]
+        public string Category { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(128)]
+        public string EventType { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(256)]
+        public string Actor { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(128)]
+        public string ResourceType { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(128)]
+        public string ResourceId { get; set; } = string.Empty;
+
+        [Column(TypeName = "jsonb")]
+        public string EventData { get; set; } = "{}";
+
+        [Column(TypeName = "jsonb")]
+        public string PreviousState { get; set; } = "{}";
+
+        [Column(TypeName = "jsonb")]
+        public string NewState { get; set; } = "{}";
+
+        [MaxLength(64)]
+        public string IpAddress { get; set; } = string.Empty;
+
+        [MaxLength(256)]
+        public string UserAgent { get; set; } = string.Empty;
+
+        public bool Immutable { get; set; } = true;
+
+        public int RetentionDays { get; set; } = 2555;
+
+        [Required]
+        [MaxLength(128)]
+        public string IntegrityHash { get; set; } = string.Empty;
+
+        [MaxLength(128)]
+        public string PreviousHash { get; set; } = string.Empty;
+
+        public DateTime OccurredAt { get; set; } = DateTime.UtcNow;
+
+        public DateTime RetainUntil { get; set; } = DateTime.UtcNow.AddDays(2555);
+    }
+
+    [Table("reliability_events")]
+    public class ReliabilityEventEntity
+    {
+        [Key]
+        [MaxLength(64)]
+        public string EventId { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(64)]
+        public string TenantId { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(64)]
+        public string EventType { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(128)]
+        public string ServiceName { get; set; } = string.Empty;
+
+        [Column(TypeName = "jsonb")]
+        public string ReplayData { get; set; } = "{}";
+
+        [MaxLength(128)]
+        public string CorrelationId { get; set; } = string.Empty;
+
+        [MaxLength(128)]
+        public string IdempotencyKey { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(32)]
+        public string Status { get; set; } = "recorded";
+
+        public bool IsReplayed { get; set; }
+        public int ReplayCount { get; set; }
+
+        [MaxLength(64)]
+        public string FailoverTarget { get; set; } = string.Empty;
+
+        public DateTime OccurredAt { get; set; } = DateTime.UtcNow;
+        public DateTime? ReplayedAt { get; set; }
+
+        [MaxLength(64)]
+        public string AuditHash { get; set; } = string.Empty;
+    }
+
+    [Table("optimization_recommendations")]
+    public class OptimizationRecommendationEntity
+    {
+        [Key]
+        [MaxLength(64)]
+        public string RecommendationId { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(64)]
+        public string TenantId { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(64)]
+        public string Category { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(256)]
+        public string Title { get; set; } = string.Empty;
+
+        public string Description { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(32)]
+        public string Impact { get; set; } = "medium";
+
+        [Required]
+        [MaxLength(32)]
+        public string Effort { get; set; } = "medium";
+
+        [Column(TypeName = "jsonb")]
+        public string Metrics { get; set; } = "{}";
+
+        [Column(TypeName = "jsonb")]
+        public string CongestionForecast { get; set; } = "{}";
+
+        [Required]
+        [MaxLength(32)]
+        public string Status { get; set; } = "pending";
+
+        public int Priority { get; set; }
+
+        public DateTime DetectedAt { get; set; } = DateTime.UtcNow;
+        public DateTime? ResolvedAt { get; set; }
+
+        [MaxLength(64)]
+        public string AuditHash { get; set; } = string.Empty;
+    }
+
+    [Table("validation_gate_results")]
+    public class ValidationGateResultEntity
+    {
+        [Key]
+        [MaxLength(64)]
+        public string ResultId { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(64)]
+        public string TenantId { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(64)]
+        public string GateName { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(32)]
+        public string Result { get; set; } = "pending";
+
+        public bool MonitoringLive { get; set; }
+        public bool LogsVerified { get; set; }
+        public bool SecurityActive { get; set; }
+        public bool RailsValidated { get; set; }
+        public bool FailoverTested { get; set; }
+        public bool ReportingActive { get; set; }
+
+        [Column(TypeName = "jsonb")]
+        public string CheckDetails { get; set; } = "{}";
+
+        [Column(TypeName = "jsonb")]
+        public string Blockers { get; set; } = "[]";
+
+        [MaxLength(256)]
+        public string ValidatedBy { get; set; } = string.Empty;
+
+        public DateTime ValidatedAt { get; set; } = DateTime.UtcNow;
+
+        [MaxLength(64)]
+        public string AuditHash { get; set; } = string.Empty;
+    }
 }

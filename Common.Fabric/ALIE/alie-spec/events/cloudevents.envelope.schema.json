@@ -1,0 +1,75 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://korenet.cloud/schemas/alie/cloudevents-envelope/v1.0.0",
+  "title": "ALIE CloudEvents 1.0 Envelope",
+  "description": "Stable envelope for all ALIE events. Payload schemas are referenced via the 'type' field.",
+  "type": "object",
+  "required": [
+    "specversion",
+    "id",
+    "type",
+    "source",
+    "time",
+    "datacontenttype",
+    "data",
+    "correlation_id",
+    "partitionkey"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "specversion": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Unique event ID (UUIDv4). Used for consumer deduplication."
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "alie.decision.made.v1",
+        "alie.pep.authorization.v1",
+        "alie.execution.updated.v1",
+        "alie.schema.deprecation.v1"
+      ],
+      "description": "Event type. Also serves as schema-registry subject name."
+    },
+    "source": {
+      "type": "string",
+      "format": "uri",
+      "description": "Origin service URI, e.g. https://alie.korenet.cloud"
+    },
+    "subject": {
+      "type": "string",
+      "description": "Affected resource identifier, e.g. objective_id or execution_id."
+    },
+    "time": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp of event production."
+    },
+    "datacontenttype": {
+      "type": "string",
+      "const": "application/json"
+    },
+    "data": {
+      "type": "object",
+      "description": "Typed payload. Schema determined by 'type' field."
+    },
+    "correlation_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "End-to-end correlation ID linking decisions to executions."
+    },
+    "partitionkey": {
+      "type": "string",
+      "description": "Kafka partition key. Use objective_id for ordering guarantees per objective."
+    },
+    "traceparent": {
+      "type": "string",
+      "description": "W3C Trace Context traceparent header (optional)."
+    }
+  }
+}

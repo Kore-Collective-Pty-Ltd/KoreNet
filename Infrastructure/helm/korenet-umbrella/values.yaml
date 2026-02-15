@@ -2354,6 +2354,76 @@ bank-onboarding:
     denyProductionRails: true
     denyInternalTenants: true
 
+security-enforcement:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenetsacr.azurecr.io/security-enforcement
+    tag: "7.7.7"
+
+credential-lifecycle:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenetsacr.azurecr.io/credential-lifecycle
+    tag: "7.7.7"
+
+risk-engine:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenetsacr.azurecr.io/risk-engine
+    tag: "7.7.7"
+
+threat-defense:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenetsacr.azurecr.io/threat-defense
+    tag: "7.7.7"
+
+compliance-policy:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenetsacr.azurecr.io/compliance-policy
+    tag: "7.7.7"
+
+central-orchestration:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenetsacr.azurecr.io/central-orchestration
+    tag: "7.7.7"
+
+governance-audit:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenetsacr.azurecr.io/governance-audit
+    tag: "7.7.7"
+
+reliability-service:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenetsacr.azurecr.io/reliability-service
+    tag: "7.7.7"
+
+optimization-engine:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenetsacr.azurecr.io/optimization-engine
+    tag: "7.7.7"
+
+validation-gate:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenetsacr.azurecr.io/validation-gate
+    tag: "7.7.7"
+
 tlsSync:
   enabled: true
   keyVaultName: "korenet-kv"

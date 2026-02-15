@@ -999,3 +999,63 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/playbook-service"
     condition: playbook-service.enabled
+  # Final Hardening - Security Enforcement
+  - name: security-enforcement
+    version: 7.7.7
+    repository: "file://./charts/security-enforcement"
+    condition: security-enforcement.enabled
+  # Final Hardening - Credential Lifecycle
+  - name: credential-lifecycle
+    version: 7.7.7
+    repository: "file://./charts/credential-lifecycle"
+    condition: credential-lifecycle.enabled
+  # Final Hardening - Risk Engine
+  - name: risk-engine
+    version: 7.7.7
+    repository: "file://./charts/risk-engine"
+    condition: risk-engine.enabled
+  # Final Hardening - Threat Defense
+  - name: threat-defense
+    version: 7.7.7
+    repository: "file://./charts/threat-defense"
+    condition: threat-defense.enabled
+  # Final Hardening - Compliance Policy
+  - name: compliance-policy
+    version: 7.7.7
+    repository: "file://./charts/compliance-policy"
+    condition: compliance-policy.enabled
+  # Final Hardening - Central Orchestration
+  - name: central-orchestration
+    version: 7.7.7
+    repository: "file://./charts/central-orchestration"
+    condition: central-orchestration.enabled
+  # Final Hardening - Governance Audit
+  - name: governance-audit
+    version: 7.7.7
+    repository: "file://./charts/governance-audit"
+    condition: governance-audit.enabled
+  # Final Hardening - Reliability Service
+  - name: reliability-service
+    version: 7.7.7
+    repository: "file://./charts/reliability-service"
+    condition: reliability-service.enabled
+  # Final Hardening - Optimization Engine
+  - name: optimization-engine
+    version: 7.7.7
+    repository: "file://./charts/optimization-engine"
+    condition: optimization-engine.enabled
+  # Final Hardening - Validation Gate
+  - name: validation-gate
+    version: 7.7.7
+    repository: "file://./charts/validation-gate"
+    condition: validation-gate.enabled
+  # ALIE - Autonomous Liquidity Intelligence Engine
+  - name: alie
+    version: 7.7.7
+    repository: "file://./charts/alie"
+    condition: alie.enabled
+  # GSSC - Global Systemic Stability Controller
+  - name: gssc
+    version: 7.7.7
+    repository: "file://./charts/gssc"
+    condition: gssc.enabled
