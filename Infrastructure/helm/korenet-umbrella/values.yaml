@@ -79,9 +79,9 @@ global:
   serviceNamespaces:
     fabricData: default
     korenetApi: default
-    rabbitmq: default
-    redis: default
-    postgres: default
+    azureServiceBus: default
+    azureCacheForRedis: default
+    azurePostgres: default
     korechain: default
     monitoring: default
   serviceFqdns:
@@ -741,9 +741,11 @@ postgresql:
   # Password sourced from Azure Key Vault: koreconfigsa/FabricDb-ConnectionString
   auth:
     password: eeff8dc33d52419de3042ea74f39a6d390a5acfe427ffa8f6946b0b376f80df6
-rabbitmq:
-  auth:
-    password: korenet-rabbitmq-password-2024
+azureServiceBus:
+  enabled: true
+  namespace: korenet-servicebus
+  connectionStringFromKeyVault: true
+  keyVaultSecretName: ServiceBus-ConnectionString
 saharaIngress:
   enabled: true
 globalmeshDashboard:
@@ -1499,11 +1501,13 @@ kma:
     amlCheckEnabled: true
     kycVerificationEnabled: true
 
-# RabbitMQ Configuration (Note: KoreNet uses Azure Service Bus, not RabbitMQ)
-rabbitmq:
-  auth:
-    username: korenet
-    password: ""
+# Azure Service Bus Configuration (KoreNet uses Azure Service Bus, not RabbitMQ)
+azureServiceBusConfig:
+  enabled: true
+  namespace: korenet-servicebus
+  endpoint: "sb://korenet-servicebus.servicebus.windows.net/"
+  connectionStringFromKeyVault: true
+  keyVaultSecretName: ServiceBus-ConnectionString
 
 # Ledger Truth Detection Service - MT103/MT202/MT910/MT950, CAMT.053/054, Fedwire, TARGET2 listeners
 ledger-truth:
@@ -1947,18 +1951,14 @@ messaging:
       - artifact-generated
       - forensic-events
   rabbitMQ:
-    enabled: true
-    host: rabbitmq.korenet.svc
-    port: 5672
-    exchanges:
-      - ledger-events
-      - sentinel-alerts
-      - artifact-generated
-      - forensic-events
+    enabled: false
   redis:
     enabled: true
-    host: redis.korenet.svc
-    port: 6379
+    host: korenet-redis.redis.cache.windows.net
+    port: 6380
+    ssl: true
+    connectionStringFromKeyVault: true
+    keyVaultSecretName: Redis-ConnectionString
     channels:
       - ledger-events
       - sentinel-alerts
@@ -1966,9 +1966,9 @@ messaging:
       - forensic-events
   failover:
     enabled: true
-    primaryProvider: RabbitMQ
-    secondaryProvider: Redis
-    fallbackProvider: ServiceBus
+    primaryProvider: AzureServiceBus
+    secondaryProvider: AzureCacheForRedis
+    fallbackProvider: AzureServiceBus
     healthCheckIntervalSeconds: 30
     maxRetries: 3
   encryption:
