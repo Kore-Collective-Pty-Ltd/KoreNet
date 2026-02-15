@@ -175,6 +175,40 @@ namespace KoreNet.API.Services.AssetLifecycle
                 });
             }
 
+            var recentSettlementFailures = await _db.AssetMonitoringEvents
+                .Where(e => e.AssetId == assetId && e.EventType == MonitoringEventTypes.SETTLEMENT_FAILURE && e.DetectedAt > DateTime.UtcNow.AddHours(-24))
+                .CountAsync();
+
+            if (recentSettlementFailures > 0)
+            {
+                alerts.Add(new MonitoringAlert
+                {
+                    AssetId = assetId,
+                    EventType = MonitoringEventTypes.SETTLEMENT_FAILURE,
+                    Severity = recentSettlementFailures > 5 ? MonitoringSeverity.CRITICAL : MonitoringSeverity.WARNING,
+                    Description = $"Settlement failures detected: {recentSettlementFailures} in the last 24 hours",
+                    AutoAction = recentSettlementFailures > 5 ? MonitoringAutoActions.PAUSE_TRANSFERS : MonitoringAutoActions.ALERT_OPS
+                });
+            }
+
+            if (profile != null && asset.TotalSupply > 0)
+            {
+                var ledgerTotal = profile.AvailableLiquidity + profile.FrozenLiquidity + profile.ThrottledLiquidity;
+                if (ledgerTotal != profile.TotalLiquidity)
+                {
+                    var divergence = Math.Abs(ledgerTotal - profile.TotalLiquidity);
+                    var divergenceRatio = divergence / profile.TotalLiquidity;
+                    alerts.Add(new MonitoringAlert
+                    {
+                        AssetId = assetId,
+                        EventType = MonitoringEventTypes.LEDGER_DIVERGENCE,
+                        Severity = divergenceRatio > 0.05m ? MonitoringSeverity.CRITICAL : MonitoringSeverity.WARNING,
+                        Description = $"Ledger divergence detected: available+frozen+throttled ({ledgerTotal}) != total ({profile.TotalLiquidity}), divergence: {divergenceRatio:P2}",
+                        AutoAction = divergenceRatio > 0.05m ? MonitoringAutoActions.ESCALATE_INCIDENT : MonitoringAutoActions.ALERT_OPS
+                    });
+                }
+            }
+
             var correlationId = Guid.NewGuid().ToString();
             foreach (var alert in alerts)
             {
