@@ -31,7 +31,12 @@ public enum DecisionType
     OptimizeRouting,
     ShiftLiquidityCrossAsset,
     HedgeExposure,
-    ReduceConcentrationRisk
+    ReduceConcentrationRisk,
+    SuspendTransfers,
+    AdjustCollateral,
+    ActivateEmergencyProtocol,
+    RequestManualReview,
+    ActivateFallbackRouting
 }
 
 public enum DecisionStatus
