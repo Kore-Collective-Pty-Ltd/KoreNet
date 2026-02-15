@@ -384,8 +384,9 @@ public class KoreBridgeRelayController : ControllerBase
 
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
 
-            var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"{gatewayUrl}/api/SwiftNet/pacs008");
-            httpRequest.Content = new StringContent(pacs008, Encoding.UTF8, "application/json");
+            var paymentPayload = ExtractSwiftNetPayment(pacs008);
+            var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"{gatewayUrl}/api/SwiftNet/payment");
+            httpRequest.Content = new StringContent(paymentPayload, Encoding.UTF8, "application/json");
 
             // Add LICK authentication headers
             httpRequest.Headers.Add("x-lick-ts", timestamp);
@@ -444,6 +445,36 @@ public class KoreBridgeRelayController : ControllerBase
                 variant, submissionId, railReference);
         }
         await Task.CompletedTask;
+    }
+
+    private string ExtractSwiftNetPayment(string pacs008)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(pacs008);
+            var txInf = doc.RootElement
+                .GetProperty("FIToFICstmrCdtTrf")
+                .GetProperty("CdtTrfTxInf");
+
+            var amount = txInf.GetProperty("IntrBkSttlmAmt").GetProperty("Value").GetDecimal();
+            var currency = txInf.GetProperty("IntrBkSttlmAmt").GetProperty("Ccy").GetString();
+            var senderIban = txInf.GetProperty("DbtrAcct").GetProperty("Id").GetProperty("Othr").GetProperty("Id").GetString();
+            var beneficiaryIban = txInf.GetProperty("CdtrAcct").GetProperty("Id").GetProperty("Othr").GetProperty("Id").GetString();
+            var uetr = txInf.GetProperty("PmtId").GetProperty("UETR").GetString();
+
+            return JsonSerializer.Serialize(new
+            {
+                amount,
+                currency,
+                senderIban,
+                beneficiaryIban,
+                uetr
+            });
+        }
+        catch
+        {
+            return pacs008;
+        }
     }
 
     private string GetLickSecret()
