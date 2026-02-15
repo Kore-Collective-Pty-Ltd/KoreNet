@@ -23,11 +23,13 @@ if (string.IsNullOrEmpty(connectionString))
     throw new InvalidOperationException("Database connection string is required. Configure SAPaymentVisibility:DatabaseConnectionString or ConnectionStrings:SAPaymentVisibility.");
 
 builder.Services.AddDbContext<SAPaymentVisibilityDbContext>(options =>
-    options.UseNpgsql(connectionString, npgsql =>
-    {
-        npgsql.EnableRetryOnFailure(3);
-        npgsql.CommandTimeout(30);
-    }));
+    options
+        .UseNpgsql(connectionString, npgsql =>
+        {
+            npgsql.EnableRetryOnFailure(3);
+            npgsql.CommandTimeout(30);
+        })
+        .AddInterceptors(new UpdatedAtInterceptor()));
 
 builder.Services.AddSingleton<SAVisibilityTelemetry>();
 
@@ -94,7 +96,21 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<SAPaymentVisibilityDbContext>();
-    await db.Database.MigrateAsync();
+    var logger = scope.ServiceProvider.GetRequiredService<ILogger<SAPaymentVisibilityDbContext>>();
+    try
+    {
+        await db.Database.MigrateAsync();
+        logger.LogInformation("SA Payment Visibility database migration completed successfully");
+    }
+    catch (Npgsql.NpgsqlException ex) when (ex.SqlState == "42P06" || ex.SqlState == "42710")
+    {
+        logger.LogWarning(ex, "Database schema or object already exists — skipping migration (idempotent)");
+    }
+    catch (Exception ex)
+    {
+        logger.LogError(ex, "Database migration failed for SA Payment Visibility");
+        throw;
+    }
 }
 
 app.UseSwagger();
