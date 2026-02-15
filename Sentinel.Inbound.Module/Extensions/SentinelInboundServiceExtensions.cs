@@ -28,13 +28,13 @@ public static class SentinelInboundServiceExtensions
         if (!string.IsNullOrEmpty(connectionString))
         {
             services.AddDbContext<SentinelInboundDbContext>(options =>
-                options.UseSqlServer(connectionString, sqlOptions =>
+                options.UseNpgsql(connectionString, npgsqlOptions =>
                 {
-                    sqlOptions.EnableRetryOnFailure(
+                    npgsqlOptions.EnableRetryOnFailure(
                         maxRetryCount: 5,
                         maxRetryDelay: TimeSpan.FromSeconds(30),
-                        errorNumbersToAdd: null);
-                    sqlOptions.CommandTimeout(60);
+                        errorCodesToAdd: null);
+                    npgsqlOptions.CommandTimeout(60);
                 }));
         }
 

@@ -135,7 +135,6 @@ namespace KoreNet.API.Controllers
             string? idempotencyKey = null;
             string? koreId = null;
             string? uetr = null;
-            string? transactionId = null;
 
             try
             {
@@ -147,10 +146,8 @@ namespace KoreNet.API.Controllers
                     idempotencyKey = ik.GetString();
                 if (body.TryGetProperty("koreId", out var kid) || body.TryGetProperty("KoreId", out kid))
                     koreId = kid.GetString();
-                if (body.TryGetProperty("uetr", out var u) || body.TryGetProperty("UETR", out u))
+                if (body.TryGetProperty("uetr", out var u) || body.TryGetProperty("Uetr", out u))
                     uetr = u.GetString();
-                if (body.TryGetProperty("transactionId", out var tid) || body.TryGetProperty("TransactionId", out tid))
-                    transactionId = tid.GetString();
             }
             catch (Exception ex)
             {
@@ -160,7 +157,20 @@ namespace KoreNet.API.Controllers
             if (string.IsNullOrEmpty(mode))
                 return BadRequest(new { error = "ValidationError", message = "mode is required" });
 
-            logger?.LogInformation("KIP resync in mode: {Mode}, bankStyle: {BankStyle}", mode, bankStyle);
+            logger?.LogInformation("KIP resync in mode: {Mode}, bankStyle: {BankStyle}, koreId: {KoreId}", mode, bankStyle, koreId);
+
+            var repo = HttpContext.RequestServices.GetService<ISettlementTransactionRepository>();
+            if (repo == null)
+            {
+                logger?.LogError("ISettlementTransactionRepository unavailable via DI for KIP resync");
+                return StatusCode(503, new
+                {
+                    error = "ServiceUnavailable",
+                    message = "KIP resync service is temporarily unavailable. Infrastructure dependencies could not be resolved.",
+                    mode,
+                    retryAfter = 30
+                });
+            }
 
             var repo = HttpContext.RequestServices.GetService<ISettlementTransactionRepository>();
             if (repo == null)
@@ -177,15 +187,14 @@ namespace KoreNet.API.Controllers
 
             try
             {
-                var opKey = idempotencyKey ?? $"KIPR-{transactionId ?? koreId ?? Guid.NewGuid().ToString("N")[..12]}";
-
-                var existing = await repo.GetByPaymentIdAsync(opKey, ct);
+                var paymentId = idempotencyKey ?? koreId ?? Guid.NewGuid().ToString();
+                var existing = await repo.GetByPaymentIdAsync($"KIPR-{paymentId}", ct);
                 if (existing != null)
                 {
-                    logger?.LogInformation("KIP resync already exists for {OpKey}, returning existing", opKey);
+                    logger?.LogInformation("KIP resync already exists for {PaymentId}, returning existing record", paymentId);
                     return Ok(new
                     {
-                        operationId = existing.Id,
+                        operationId = $"KIPR-{existing.Id}",
                         status = existing.Status,
                         mode,
                         message = "KIP resync operation already exists",
@@ -195,45 +204,44 @@ namespace KoreNet.API.Controllers
 
                 var entity = new SettlementTransactionEntity
                 {
-                    PaymentId = opKey,
+                    PaymentId = $"KIPR-{paymentId}",
                     Status = "KIP_RESYNC_QUEUED",
                     GlPosted = false,
                     Amount = 0,
                     Currency = "EUR",
-                    AccountNumber = koreId,
-                    SettlementReference = uetr,
-                    Description = $"KIP resync {mode} for {koreId ?? transactionId}",
+                    Uetr = uetr,
+                    Description = $"KIP resync {mode} for {koreId}",
                     Metadata = JsonSerializer.Serialize(new
                     {
-                        mode,
-                        bankStyle,
                         koreId,
                         uetr,
-                        transactionId,
+                        mode,
+                        bankStyle,
                         idempotencyKey,
-                        queuedAt = DateTime.UtcNow
+                        initiatedAt = DateTime.UtcNow
                     })
                 };
 
                 var created = await repo.CreateAsync(entity, ct);
+                var opId = $"KIPR-{created.Id}";
 
-                logger?.LogInformation("KIP resync operation created: {OpId} for mode: {Mode}", created.Id, mode);
+                logger?.LogInformation("KIP resync operation created: {OpId} for KoreID: {KoreId}", opId, koreId);
 
                 return Accepted(new
                 {
-                    operationId = created.Id,
+                    operationId = opId,
                     status = "KIP_RESYNC_QUEUED",
                     mode,
                     bankStyle,
+                    idempotencyKey,
                     koreId,
-                    idempotencyKey = opKey,
                     queuedAt = created.CreatedAt
                 });
             }
             catch (Exception ex)
             {
-                logger?.LogError(ex, "Error creating KIP resync operation for mode: {Mode}", mode);
-                return StatusCode(500, new { error = "KIP resync initiation failed", details = ex.Message });
+                logger?.LogError(ex, "Error creating KIP resync operation for KoreID: {KoreId}", koreId);
+                return StatusCode(500, new { error = "KIP resync operation failed", details = ex.Message });
             }
         }
     }

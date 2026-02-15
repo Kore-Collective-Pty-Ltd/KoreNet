@@ -62,7 +62,7 @@ const RISK_COLOR = (score: number): string => {
 };
 
 export default function PartnerIntegrationAdmin({ user }: Props) {
-  const [activeTab, setActiveTab] = useState<'applications' | 'partners' | 'platform'>('applications');
+  const [activeTab, setActiveTab] = useState<'applications' | 'partners' | 'platform' | 'lick' | 'uv' | 'monitoring'>('applications');
   const [applications, setApplications] = useState<PartnerApplication[]>([]);
   const [partners, setPartners] = useState<Partner[]>([]);
   const [platformReport, setPlatformReport] = useState<PlatformReport | null>(null);
@@ -73,8 +73,17 @@ export default function PartnerIntegrationAdmin({ user }: Props) {
   const [totalCount, setTotalCount] = useState(0);
   const [reviewNotes, setReviewNotes] = useState('');
   const [loading, setLoading] = useState(false);
+  const [lickSignatures, setLickSignatures] = useState<any[]>([]);
+  const [uvResults, setUvResults] = useState<any[]>([]);
+  const [uvCompliance, setUvCompliance] = useState<any>(null);
+  const [monitoringDashboard, setMonitoringDashboard] = useState<any>(null);
+  const [monitoringAlerts, setMonitoringAlerts] = useState<any[]>([]);
+  const [monitoringPipeline, setMonitoringPipeline] = useState<any>(null);
+  const [selectedPartnerId, setSelectedPartnerId] = useState('');
+  const [crossIntegrationEvents, setCrossIntegrationEvents] = useState<any[]>([]);
+  const [orchestrationStatus, setOrchestrationStatus] = useState<any>(null);
 
-  const fetchApplications = useCallback(async () => {
+  const fetchApplications= useCallback(async () => {
     setLoading(true);
     try {
       const response = await partnerIntegrationService.listApplications(user.token, statusFilter || undefined, page);
@@ -109,11 +118,30 @@ export default function PartnerIntegrationAdmin({ user }: Props) {
     }
   }, [user.token]);
 
+  const fetchMonitoringDashboard = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [dashRes, alertsRes, pipelineRes] = await Promise.all([
+        partnerIntegrationService.getMonitoringDashboard(user.token),
+        partnerIntegrationService.getMonitoringAlerts(user.token),
+        partnerIntegrationService.getMonitoringPipeline(user.token),
+      ]);
+      setMonitoringDashboard(dashRes.dashboard);
+      setMonitoringAlerts(alertsRes.alerts || []);
+      setMonitoringPipeline(pipelineRes.pipeline);
+    } catch (err) {
+      console.error('Failed to fetch monitoring data', err);
+    } finally {
+      setLoading(false);
+    }
+  }, [user.token]);
+
   useEffect(() => {
     if (activeTab === 'applications') fetchApplications();
     else if (activeTab === 'partners') fetchPartners();
     else if (activeTab === 'platform') fetchPlatformReport();
-  }, [activeTab, fetchApplications, fetchPartners, fetchPlatformReport]);
+    else if (activeTab === 'monitoring') fetchMonitoringDashboard();
+  }, [activeTab, fetchApplications, fetchPartners, fetchPlatformReport, fetchMonitoringDashboard]);
 
   const viewApplicationDetail = async (applicationId: string) => {
     try {
@@ -177,6 +205,82 @@ export default function PartnerIntegrationAdmin({ user }: Props) {
     }
   };
 
+  const loadLickData = async (partnerId: string) => {
+    setSelectedPartnerId(partnerId);
+    setActiveTab('lick');
+    try {
+      const res = await partnerIntegrationService.getLickSignatures(partnerId, user.token);
+      setLickSignatures(res.signatures || []);
+    } catch (err) {
+      console.error('Failed to load LICK signatures', err);
+    }
+  };
+
+  const handleGenerateBatchLick = async () => {
+    if (!selectedPartnerId) return;
+    setLoading(true);
+    try {
+      await partnerIntegrationService.generateBatchLick(selectedPartnerId, {}, user.token);
+      const res = await partnerIntegrationService.getLickSignatures(selectedPartnerId, user.token);
+      setLickSignatures(res.signatures || []);
+    } catch (err) {
+      console.error('Batch LICK generation failed', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loadUvData = async (partnerId: string) => {
+    setSelectedPartnerId(partnerId);
+    setActiveTab('uv');
+    try {
+      const [resultsRes, complianceRes] = await Promise.all([
+        partnerIntegrationService.getUvResults(partnerId, user.token),
+        partnerIntegrationService.getUvCompliance(partnerId, user.token),
+      ]);
+      setUvResults(resultsRes.results || []);
+      setUvCompliance(complianceRes.summary);
+    } catch (err) {
+      console.error('Failed to load UV data', err);
+    }
+  };
+
+  const handleRunAllUv = async () => {
+    if (!selectedPartnerId) return;
+    setLoading(true);
+    try {
+      await partnerIntegrationService.runAllUvChecks(selectedPartnerId, user.token);
+      const [resultsRes, complianceRes] = await Promise.all([
+        partnerIntegrationService.getUvResults(selectedPartnerId, user.token),
+        partnerIntegrationService.getUvCompliance(selectedPartnerId, user.token),
+      ]);
+      setUvResults(resultsRes.results || []);
+      setUvCompliance(complianceRes.summary);
+    } catch (err) {
+      console.error('UV checks failed', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loadCrossIntegration = async (partnerId: string) => {
+    try {
+      const res = await partnerIntegrationService.getCrossIntegrationEvents(partnerId, user.token);
+      setCrossIntegrationEvents(res.events || []);
+    } catch (err) {
+      console.error('Failed to load cross-integration events', err);
+    }
+  };
+
+  const loadOrchestrationStatus = async (partnerId: string) => {
+    try {
+      const res = await partnerIntegrationService.getOrchestrationStatus(partnerId, user.token);
+      setOrchestrationStatus(res.result);
+    } catch (err) {
+      console.error('Failed to load orchestration status', err);
+    }
+  };
+
   const formatDate = (dateStr: string) => {
     if (!dateStr) return '-';
     return new Date(dateStr).toLocaleString();
@@ -192,6 +296,15 @@ export default function PartnerIntegrationAdmin({ user }: Props) {
           </button>
           <button className={`tab-btn ${activeTab === 'partners' ? 'active' : ''}`} onClick={() => setActiveTab('partners')}>
             Partners
+          </button>
+          <button className={`tab-btn ${activeTab === 'lick' ? 'active' : ''}`} onClick={() => setActiveTab('lick')}>
+            LICK Signatures
+          </button>
+          <button className={`tab-btn ${activeTab === 'uv' ? 'active' : ''}`} onClick={() => setActiveTab('uv')}>
+            UV Checks
+          </button>
+          <button className={`tab-btn ${activeTab === 'monitoring' ? 'active' : ''}`} onClick={() => setActiveTab('monitoring')}>
+            Monitoring
           </button>
           <button className={`tab-btn ${activeTab === 'platform' ? 'active' : ''}`} onClick={() => setActiveTab('platform')}>
             Platform Report
@@ -345,6 +458,8 @@ export default function PartnerIntegrationAdmin({ user }: Props) {
                       <td style={{ color: RISK_COLOR(p.riskScore), fontWeight: 'bold' }}>{p.riskScore?.toFixed(1)}</td>
                       <td>
                         <button className="view-btn" onClick={() => viewPartnerDetail(p.partnerId)}>View</button>
+                        <button className="action-btn-sm lick" onClick={() => loadLickData(p.partnerId)}>LICK</button>
+                        <button className="action-btn-sm uv" onClick={() => loadUvData(p.partnerId)}>UV</button>
                         {p.status === 'active' && <button className="action-btn-sm suspend" onClick={() => handleSuspend(p.partnerId)}>Suspend</button>}
                         {p.status === 'suspended' && <button className="action-btn-sm activate" onClick={() => handleReactivate(p.partnerId)}>Reactivate</button>}
                       </td>
@@ -410,6 +525,198 @@ export default function PartnerIntegrationAdmin({ user }: Props) {
             </div>
           )}
         </>
+      )}
+
+      {activeTab === 'lick' && (
+        <div className="enhanced-section">
+          <div className="section-header">
+            <h3>LICK Authentication Signatures {selectedPartnerId && <span className="mono">({selectedPartnerId.substring(0, 16)}...)</span>}</h3>
+            <div className="action-buttons">
+              <button className="action-btn lick" onClick={handleGenerateBatchLick} disabled={!selectedPartnerId || loading}>
+                {loading ? 'Generating...' : 'Generate All 21 Variants'}
+              </button>
+              <button className="action-btn" onClick={() => setActiveTab('partners')}>Back to Partners</button>
+            </div>
+          </div>
+          {!selectedPartnerId && <div className="empty-state">Select a partner from the Partners tab to view LICK signatures</div>}
+          {lickSignatures.length > 0 && (
+            <div className="data-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Variant</th><th>Signature</th><th>Key Domain</th><th>Status</th><th>Platform</th><th>Generated</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {lickSignatures.map((sig: any) => (
+                    <tr key={sig.id}>
+                      <td><span className="lick-variant-badge">{sig.lickVariant}</span></td>
+                      <td className="mono" style={{ maxWidth: '200px', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sig.signature?.substring(0, 40)}...</td>
+                      <td className="mono">{sig.keyDomain}</td>
+                      <td><span className="status-badge" style={{ backgroundColor: sig.status === 'active' ? '#10b981' : sig.status === 'revoked' ? '#ef4444' : '#6b7280' }}>{sig.status}</span></td>
+                      <td>{sig.platform || '-'}</td>
+                      <td>{formatDate(sig.generatedAt)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {selectedPartnerId && lickSignatures.length === 0 && !loading && (
+            <div className="empty-state">No LICK signatures found. Click &quot;Generate All 21 Variants&quot; to create them.</div>
+          )}
+          <div className="lick-variants-info">
+            <h4>All 21 LICK Variants</h4>
+            <div className="variant-grid">
+              {['universal', 'sovereign', 'omega-ultra', 'celestial', 'genesis', 'transcendental', 'passport', 'symbolic', 'world', 'expert', 'military', 'primeval-grandmaster', 'omega-celestial-sovereign-quantum', 'omega-ultra-prime-infinity', 'celestial-sovereign-quantum', 'totality-imax-global-audit', 'omega-ultra-sovereign-universal', 'omega-celestial', 'novision', 'uv', 'omni-view'].map((v) => (
+                <span key={v} className="lick-variant-badge">{v}</span>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'uv' && (
+        <div className="enhanced-section">
+          <div className="section-header">
+            <h3>Universal Verification (UV) {selectedPartnerId && <span className="mono">({selectedPartnerId.substring(0, 16)}...)</span>}</h3>
+            <div className="action-buttons">
+              <button className="action-btn uv" onClick={handleRunAllUv} disabled={!selectedPartnerId || loading}>
+                {loading ? 'Running...' : 'Run All 10 UV Checks'}
+              </button>
+              <button className="action-btn" onClick={() => setActiveTab('partners')}>Back to Partners</button>
+            </div>
+          </div>
+          {!selectedPartnerId && <div className="empty-state">Select a partner from the Partners tab to view UV checks</div>}
+          {uvCompliance && (
+            <div className="uv-compliance-summary">
+              <h4>Compliance Summary</h4>
+              <div className="metrics-grid">
+                <div className={`metric-card ${uvCompliance.kycComplete ? '' : 'warn'}`}><div className="metric-value">{uvCompliance.kycComplete ? 'PASS' : 'FAIL'}</div><div className="metric-label">KYC</div></div>
+                <div className={`metric-card ${uvCompliance.amlClear ? '' : 'warn'}`}><div className="metric-value">{uvCompliance.amlClear ? 'PASS' : 'FAIL'}</div><div className="metric-label">AML</div></div>
+                <div className={`metric-card ${uvCompliance.fatfCompliant ? '' : 'warn'}`}><div className="metric-value">{uvCompliance.fatfCompliant ? 'PASS' : 'FAIL'}</div><div className="metric-label">FATF</div></div>
+                <div className={`metric-card ${uvCompliance.sanctionsClear ? '' : 'warn'}`}><div className="metric-value">{uvCompliance.sanctionsClear ? 'PASS' : 'FAIL'}</div><div className="metric-label">Sanctions</div></div>
+                <div className={`metric-card ${uvCompliance.pepClear ? '' : 'warn'}`}><div className="metric-value">{uvCompliance.pepClear ? 'PASS' : 'FAIL'}</div><div className="metric-label">PEP</div></div>
+                <div className={`metric-card ${uvCompliance.registryVerified ? '' : 'warn'}`}><div className="metric-value">{uvCompliance.registryVerified ? 'PASS' : 'FAIL'}</div><div className="metric-label">Registry</div></div>
+                <div className={`metric-card ${uvCompliance.dnsVerified ? '' : 'warn'}`}><div className="metric-value">{uvCompliance.dnsVerified ? 'PASS' : 'FAIL'}</div><div className="metric-label">DNS</div></div>
+                <div className={`metric-card ${uvCompliance.ipClean ? '' : 'warn'}`}><div className="metric-value">{uvCompliance.ipClean ? 'PASS' : 'FAIL'}</div><div className="metric-label">IP</div></div>
+                <div className={`metric-card ${uvCompliance.documentsAuthentic ? '' : 'warn'}`}><div className="metric-value">{uvCompliance.documentsAuthentic ? 'PASS' : 'FAIL'}</div><div className="metric-label">Documents</div></div>
+                <div className={`metric-card ${uvCompliance.financialHealthy ? '' : 'warn'}`}><div className="metric-value">{uvCompliance.financialHealthy ? 'PASS' : 'FAIL'}</div><div className="metric-label">Financial</div></div>
+              </div>
+              <div className="uv-overall">
+                <span>Overall Score: <strong style={{ color: uvCompliance.overallScore >= 80 ? '#10b981' : uvCompliance.overallScore >= 50 ? '#f59e0b' : '#ef4444' }}>{uvCompliance.overallScore?.toFixed(1)}%</strong></span>
+                <span className="status-badge" style={{ backgroundColor: uvCompliance.readinessStatus === 'ready' ? '#10b981' : uvCompliance.readinessStatus === 'conditional' ? '#f59e0b' : '#ef4444' }}>{uvCompliance.readinessStatus}</span>
+              </div>
+            </div>
+          )}
+          {uvResults.length > 0 && (
+            <div className="data-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th>UV Variant</th><th>Result</th><th>Details</th><th>Risk</th><th>Source</th><th>Checked</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {uvResults.map((check: any) => (
+                    <tr key={check.id}>
+                      <td><span className="uv-variant-badge">{check.uvVariant}</span></td>
+                      <td><span className="status-badge" style={{ backgroundColor: check.result === 'pass' ? '#10b981' : check.result === 'reject' ? '#ef4444' : '#f59e0b' }}>{check.result}</span></td>
+                      <td style={{ maxWidth: '300px', overflow: 'hidden', textOverflow: 'ellipsis' }}>{check.details}</td>
+                      <td style={{ color: RISK_COLOR(check.riskContribution * 2) }}>{check.riskContribution?.toFixed(1)}</td>
+                      <td className="mono" style={{ fontSize: '11px' }}>{check.dataSource}</td>
+                      <td>{formatDate(check.checkedAt)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
+
+      {activeTab === 'monitoring' && (
+        <div className="enhanced-section">
+          <div className="section-header">
+            <h3>Partner Onboarding Monitoring</h3>
+            <button className="refresh-btn" onClick={fetchMonitoringDashboard}>Refresh</button>
+          </div>
+          {loading ? <div className="loading">Loading monitoring data...</div> : monitoringDashboard && (
+            <>
+              <div className="metrics-grid">
+                <div className="metric-card"><div className="metric-value">{monitoringDashboard.totalApplications}</div><div className="metric-label">Total Applications</div></div>
+                <div className="metric-card"><div className="metric-value">{monitoringDashboard.pendingApplications}</div><div className="metric-label">Pending</div></div>
+                <div className="metric-card"><div className="metric-value">{monitoringDashboard.approvedApplications}</div><div className="metric-label">Approved</div></div>
+                <div className="metric-card warn"><div className="metric-value">{monitoringDashboard.rejectedApplications}</div><div className="metric-label">Rejected</div></div>
+                <div className="metric-card"><div className="metric-value">{monitoringDashboard.activeWorkflows}</div><div className="metric-label">Active Workflows</div></div>
+                <div className="metric-card"><div className="metric-value" style={{ color: RISK_COLOR(monitoringDashboard.averageRiskScore) }}>{monitoringDashboard.averageRiskScore?.toFixed(1)}</div><div className="metric-label">Avg Risk Score</div></div>
+              </div>
+              <div className="monitoring-panels">
+                <div className="monitoring-panel">
+                  <h4>LICK Operations</h4>
+                  <div className="detail-row"><span>Total Signatures:</span><span>{monitoringDashboard.totalLickSignatures}</span></div>
+                  <div className="detail-row"><span>Active Signatures:</span><span style={{ color: '#10b981' }}>{monitoringDashboard.activeLickSignatures}</span></div>
+                </div>
+                <div className="monitoring-panel">
+                  <h4>UV Verification</h4>
+                  <div className="detail-row"><span>Total Checks:</span><span>{monitoringDashboard.totalUvChecks}</span></div>
+                  <div className="detail-row"><span>Passed:</span><span style={{ color: '#10b981' }}>{monitoringDashboard.passedUvChecks}</span></div>
+                </div>
+                <div className="monitoring-panel">
+                  <h4>Cross-Integrations</h4>
+                  <div className="detail-row"><span>Total:</span><span>{monitoringDashboard.totalCrossIntegrations}</span></div>
+                  <div className="detail-row"><span>Successful:</span><span style={{ color: '#10b981' }}>{monitoringDashboard.successfulIntegrations}</span></div>
+                </div>
+                <div className="monitoring-panel">
+                  <h4>Platform Distribution</h4>
+                  <div className="detail-row"><span>KoreNet:</span><span>{monitoringDashboard.koreNetPartners}</span></div>
+                  <div className="detail-row"><span>KoreNation:</span><span>{monitoringDashboard.koreNationPartners}</span></div>
+                  <div className="detail-row"><span>Both:</span><span>{monitoringDashboard.dualPlatformPartners}</span></div>
+                </div>
+              </div>
+              {monitoringPipeline && (
+                <div className="pipeline-section">
+                  <h4>Pipeline Health: <span className="status-badge" style={{ backgroundColor: '#10b981' }}>{monitoringPipeline.status}</span></h4>
+                  <div className="metrics-grid">
+                    <div className="metric-card"><div className="metric-value">{monitoringPipeline.approvalRate}%</div><div className="metric-label">Approval Rate</div></div>
+                    <div className="metric-card"><div className="metric-value">{monitoringPipeline.queueDepth}</div><div className="metric-label">Queue Depth</div></div>
+                  </div>
+                  <div className="pipeline-stages">
+                    {(monitoringPipeline.stages || []).map((stage: any) => (
+                      <div key={stage.stageName} className="pipeline-stage">
+                        <span className="stage-name">{stage.stageName}</span>
+                        <span className="stage-count">{stage.count}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {monitoringAlerts.length > 0 && (
+                <div className="alerts-section">
+                  <h4>Active Alerts ({monitoringAlerts.length})</h4>
+                  <div className="data-table">
+                    <table>
+                      <thead>
+                        <tr><th>Type</th><th>Severity</th><th>Message</th><th>Platform</th><th>Time</th></tr>
+                      </thead>
+                      <tbody>
+                        {monitoringAlerts.map((alert: any) => (
+                          <tr key={alert.id}>
+                            <td>{alert.eventType}</td>
+                            <td><span className="status-badge" style={{ backgroundColor: alert.severity === 'critical' ? '#ef4444' : '#f59e0b' }}>{alert.severity}</span></td>
+                            <td>{alert.message}</td>
+                            <td>{alert.platform || '-'}</td>
+                            <td>{formatDate(alert.occurredAt)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+        </div>
       )}
     </div>
   );

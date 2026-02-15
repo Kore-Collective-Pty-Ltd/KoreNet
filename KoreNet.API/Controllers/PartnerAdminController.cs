@@ -28,6 +28,11 @@ namespace KoreNet.API.Controllers
         private readonly IPartnerMaturityScoringService _maturityService;
         private readonly IPartnerComplianceService _complianceService;
         private readonly IPlatformCompatibilityEngine _platformEngine;
+        private readonly IPartnerOnboardingLickService _lickService;
+        private readonly IPartnerOnboardingUvService _uvService;
+        private readonly IPartnerOnboardingCrossIntegrationService _crossIntegrationService;
+        private readonly IPartnerOnboardingOrchestrationService _orchestrationService;
+        private readonly IPartnerOnboardingMonitoringService _monitoringService;
         private readonly IAuditTrail _auditTrail;
         private readonly ILogger<PartnerAdminController> _logger;
 
@@ -41,6 +46,11 @@ namespace KoreNet.API.Controllers
             IPartnerMaturityScoringService maturityService,
             IPartnerComplianceService complianceService,
             IPlatformCompatibilityEngine platformEngine,
+            IPartnerOnboardingLickService lickService,
+            IPartnerOnboardingUvService uvService,
+            IPartnerOnboardingCrossIntegrationService crossIntegrationService,
+            IPartnerOnboardingOrchestrationService orchestrationService,
+            IPartnerOnboardingMonitoringService monitoringService,
             IAuditTrail auditTrail,
             ILogger<PartnerAdminController> logger)
         {
@@ -53,6 +63,11 @@ namespace KoreNet.API.Controllers
             _maturityService = maturityService;
             _complianceService = complianceService;
             _platformEngine = platformEngine;
+            _lickService = lickService;
+            _uvService = uvService;
+            _crossIntegrationService = crossIntegrationService;
+            _orchestrationService = orchestrationService;
+            _monitoringService = monitoringService;
             _auditTrail = auditTrail;
             _logger = logger;
         }
@@ -487,6 +502,289 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
+                return StatusCode(500, new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpPost("partners/{partnerId}/lick/generate")]
+        public async Task<IActionResult> GenerateLickSignature(string partnerId, [FromBody] JsonElement body)
+        {
+            try
+            {
+                var partner = await _db.Partners.FirstOrDefaultAsync(p => p.PartnerId == partnerId);
+                if (partner == null) return NotFound(new { success = false, message = "Partner not found" });
+
+                var lickVariant = body.TryGetProperty("lickVariant", out var lv) ? lv.GetString() ?? "universal" : "universal";
+                var data = body.TryGetProperty("data", out var d) ? d.GetString() ?? partnerId : partnerId;
+                var platform = body.TryGetProperty("platform", out var pl) ? pl.GetString() ?? "" : "";
+                var authorizedBy = User.Identity?.Name ?? "admin";
+
+                var result = await _lickService.GenerateSignatureAsync(partnerId, lickVariant, data, authorizedBy, platform);
+                return Ok(new { success = true, result });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "LICK generation failed for partner {PartnerId}", partnerId);
+                return StatusCode(500, new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpPost("partners/{partnerId}/lick/verify")]
+        public async Task<IActionResult> VerifyLickSignature(string partnerId, [FromBody] JsonElement body)
+        {
+            try
+            {
+                var signature = body.TryGetProperty("signature", out var s) ? s.GetString() ?? "" : "";
+                var lickVariant = body.TryGetProperty("lickVariant", out var lv) ? lv.GetString() ?? "universal" : "universal";
+                var authorizedBy = User.Identity?.Name ?? "admin";
+
+                var result = await _lickService.VerifySignatureAsync(partnerId, signature, lickVariant, authorizedBy);
+                return Ok(new { success = true, result });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "LICK verification failed for partner {PartnerId}", partnerId);
+                return StatusCode(500, new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpPost("partners/{partnerId}/lick/batch")]
+        public async Task<IActionResult> GenerateBatchLickSignatures(string partnerId, [FromBody] JsonElement body)
+        {
+            try
+            {
+                var data = body.TryGetProperty("data", out var d) ? d.GetString() ?? partnerId : partnerId;
+                var platform = body.TryGetProperty("platform", out var pl) ? pl.GetString() ?? "" : "";
+                var authorizedBy = User.Identity?.Name ?? "admin";
+                var variants = PartnerOnboardingLickService.AllLickVariants;
+
+                var result = await _lickService.GenerateBatchSignaturesAsync(partnerId, variants, data, authorizedBy, platform);
+                return Ok(new { success = true, result });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "LICK batch generation failed for partner {PartnerId}", partnerId);
+                return StatusCode(500, new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpGet("partners/{partnerId}/lick/signatures")]
+        public async Task<IActionResult> GetLickSignatures(string partnerId)
+        {
+            try
+            {
+                var signatures = await _lickService.GetSignaturesAsync(partnerId);
+                return Ok(new { success = true, signatures, count = signatures.Count });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpPost("partners/{partnerId}/uv/run-all")]
+        public async Task<IActionResult> RunAllUvChecks(string partnerId)
+        {
+            try
+            {
+                var ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+                var result = await _uvService.RunAllUvChecksAsync(partnerId, ip);
+                return Ok(new { success = true, result });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "UV checks failed for partner {PartnerId}", partnerId);
+                return StatusCode(500, new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpPost("partners/{partnerId}/uv/run-single")]
+        public async Task<IActionResult> RunSingleUvCheck(string partnerId, [FromBody] JsonElement body)
+        {
+            try
+            {
+                var uvVariant = body.TryGetProperty("uvVariant", out var uv) ? uv.GetString() ?? "uv-kyc" : "uv-kyc";
+                var ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+                var result = await _uvService.RunSingleUvCheckAsync(partnerId, uvVariant, ip);
+                return Ok(new { success = true, result });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpGet("partners/{partnerId}/uv/results")]
+        public async Task<IActionResult> GetUvResults(string partnerId)
+        {
+            try
+            {
+                var results = await _uvService.GetUvResultsAsync(partnerId);
+                return Ok(new { success = true, results, count = results.Count });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpGet("partners/{partnerId}/uv/compliance")]
+        public async Task<IActionResult> GetUvCompliance(string partnerId)
+        {
+            try
+            {
+                var summary = await _uvService.GetComplianceSummaryAsync(partnerId);
+                return Ok(new { success = true, summary });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpPost("partners/{partnerId}/cross-integration/run")]
+        public async Task<IActionResult> RunCrossIntegration(string partnerId, [FromBody] JsonElement body)
+        {
+            try
+            {
+                var platform = body.TryGetProperty("platform", out var pl) ? pl.GetString() ?? "" : "";
+                var result = await _crossIntegrationService.RunFullCrossIntegrationAsync(partnerId, platform);
+                return Ok(new { success = true, result });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Cross-integration failed for partner {PartnerId}", partnerId);
+                return StatusCode(500, new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpGet("partners/{partnerId}/cross-integration/events")]
+        public async Task<IActionResult> GetCrossIntegrationEvents(string partnerId)
+        {
+            try
+            {
+                var events = await _crossIntegrationService.GetIntegrationEventsAsync(partnerId);
+                return Ok(new { success = true, events, count = events.Count });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpPost("partners/{partnerId}/orchestration/initiate")]
+        public async Task<IActionResult> InitiateOrchestration(string partnerId, [FromBody] JsonElement body)
+        {
+            try
+            {
+                var platform = body.TryGetProperty("platform", out var pl) ? pl.GetString() ?? "" : "";
+                var triggeredBy = User.Identity?.Name ?? "admin";
+                var result = await _orchestrationService.InitiateWorkflowAsync(partnerId, triggeredBy, platform);
+                return Ok(new { success = true, result });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Orchestration initiation failed for partner {PartnerId}", partnerId);
+                return StatusCode(500, new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpGet("partners/{partnerId}/orchestration/status")]
+        public async Task<IActionResult> GetOrchestrationStatus(string partnerId)
+        {
+            try
+            {
+                var result = await _orchestrationService.GetWorkflowStatusAsync(partnerId);
+                return Ok(new { success = true, result });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpPost("partners/{partnerId}/orchestration/advance")]
+        public async Task<IActionResult> AdvanceOrchestration(string partnerId, [FromBody] JsonElement body)
+        {
+            try
+            {
+                var workflowId = body.TryGetProperty("workflowId", out var wf) ? wf.GetString() ?? "" : "";
+                var result = await _orchestrationService.AdvanceWorkflowAsync(partnerId, workflowId);
+                return Ok(new { success = true, result });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpGet("monitoring/dashboard")]
+        public async Task<IActionResult> GetMonitoringDashboard()
+        {
+            try
+            {
+                var dashboard = await _monitoringService.GetDashboardMetricsAsync();
+                return Ok(new { success = true, dashboard });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpGet("partners/{partnerId}/monitoring/metrics")]
+        public async Task<IActionResult> GetPartnerMonitoringMetrics(string partnerId)
+        {
+            try
+            {
+                var metrics = await _monitoringService.GetApplicationMetricsAsync(partnerId);
+                return Ok(new { success = true, metrics });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpGet("monitoring/alerts")]
+        public async Task<IActionResult> GetMonitoringAlerts()
+        {
+            try
+            {
+                var alerts = await _monitoringService.GetActiveAlertsAsync();
+                return Ok(new { success = true, alerts, count = alerts.Count });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpGet("monitoring/pipeline")]
+        public async Task<IActionResult> GetMonitoringPipeline()
+        {
+            try
+            {
+                var pipeline = await _monitoringService.GetPipelineHealthAsync();
+                return Ok(new { success = true, pipeline });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpPost("partners/{partnerId}/validation-gate")]
+        public async Task<IActionResult> RunValidationGate(string partnerId)
+        {
+            try
+            {
+                var result = await _monitoringService.RunValidationGateAsync(partnerId);
+                return Ok(new { success = true, result });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Validation gate failed for partner {PartnerId}", partnerId);
                 return StatusCode(500, new { success = false, message = ex.Message });
             }
         }

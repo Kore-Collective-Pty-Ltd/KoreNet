@@ -183,7 +183,7 @@ public class KoreOpsService : IKoreOpsService
                 componentStatus["Fabric_gRPC"] = "Unhealthy";
             }
 
-            componentStatus["RabbitMQ"] = _rabbitMQ.IsConnected() ? "Healthy" : "Unhealthy";
+            componentStatus["AzureServiceBus"] = _rabbitMQ.IsConnected() ? "Healthy" : "Unhealthy";
 
             componentStatus["VaultService"] = "Healthy";
 
@@ -249,7 +249,7 @@ public class KoreOpsService : IKoreOpsService
                             Parameters = request.Parameters,
                             Timestamp = DateTime.UtcNow
                         });
-                        results[module] = "Queued via RabbitMQ";
+                        results[module] = "Queued via Azure Service Bus";
                     }
                     else
                     {
