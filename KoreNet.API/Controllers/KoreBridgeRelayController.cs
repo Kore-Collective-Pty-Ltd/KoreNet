@@ -15,7 +15,6 @@ public class KoreBridgeRelayController : ControllerBase
 {
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger<KoreBridgeRelayController> _logger;
-    private readonly Common.Fabric.SettlementTruth.IKoreDoctorGatewayResolver _gatewayResolver;
 
     // All LICK authentication variants
     private static readonly string[] AllLickVariants = new[]
@@ -41,12 +40,10 @@ public class KoreBridgeRelayController : ControllerBase
 
     public KoreBridgeRelayController(
         IHttpClientFactory httpClientFactory,
-        ILogger<KoreBridgeRelayController> logger,
-        Common.Fabric.SettlementTruth.IKoreDoctorGatewayResolver gatewayResolver)
+        ILogger<KoreBridgeRelayController> logger)
     {
         _httpClientFactory = httpClientFactory;
         _logger = logger;
-        _gatewayResolver = gatewayResolver;
     }
 
     /// <summary>
