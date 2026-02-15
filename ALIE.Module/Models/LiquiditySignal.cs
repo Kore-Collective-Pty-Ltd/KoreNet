@@ -29,7 +29,7 @@ public enum SignalType
     LedgerDrift,
     CrossRailLatency,
     TreasuryBalance,
-    EntityLiquidityExposure,
+    EntityExposure,
     VolatilityIndex,
-    CongestionMetric
+    CongestionIndex
 }
