@@ -1,0 +1,105 @@
+enabled: true
+replicaCount: 2
+image:
+  repository: korenetsacr.azurecr.io/korenet/payments-sa
+  tag: 7.7.7
+  pullPolicy: Always
+service:
+  type: ClusterIP
+  http:
+    port: 80
+    targetPort: 8080
+  grpc:
+    port: 50051
+    targetPort: 50051
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+  hosts:
+  - host: payments-sa.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  tls:
+  - secretName: korenetcloud
+    hosts:
+    - payments-sa.korenet.cloud
+
+env:
+- name: ASPNETCORE_ENVIRONMENT
+  value: Production
+- name: CATEGORY
+  value: financial
+- name: SENTINEL_ENABLED
+  value: 'true'
+- name: SIGNALR_ENABLED
+  value: 'true'
+
+secretProvider:
+  enabled: true
+  keyvaultName: korenet-kv
+  tenantId: ""
+  clientId: ""
+  objects:
+  - secretName: postgres-connection-string
+    objectName: PaymentsSA-PostgresConnection
+    objectType: secret
+  - secretName: servicebus-connection-string
+    objectName: PaymentsSA-ServiceBusConnection
+    objectType: secret
+  - secretName: bankserv-api-key
+    objectName: PaymentsSA-BankservApiKey
+    objectType: secret
+  - secretName: bankserv-api-url
+    objectName: PaymentsSA-BankservApiUrl
+    objectType: secret
+
+resources:
+  limits:
+    cpu: 1000m
+    memory: 1Gi
+  requests:
+    cpu: 200m
+    memory: 512Mi
+
+outbox:
+  pollingIntervalSeconds: 5
+  batchSize: 100
+  maxRetries: 5
+  errorBackoffSeconds: 30
+
+visibilityPipeline:
+  pollingIntervalSeconds: 10
+  batchSize: 50
+
+escalation:
+  enabled: true
+  pollingIntervalSeconds: 60
+  batchSize: 100
+
+omniversalIntegration:
+  enabled: true
+  monitoring:
+    enabled: true
+    korePulse: true
+    structuredLogging: true
+    auditTrail: true
+  orchestration:
+    enabled: true
+    messageBus: true
+    eventDriven: true
+  validation:
+    enabled: true
+    koreId: true
+    compliance: true
+  crossModule:
+    enabled: true
+    grpc: true
+    azureServiceBus: true
