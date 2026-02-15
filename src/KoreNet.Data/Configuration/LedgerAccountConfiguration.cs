@@ -16,7 +16,7 @@ namespace KoreNet.Data.Configuration
             builder.HasKey(e => e.Id);
 
             builder.Property(e => e.Id)
-                .HasDefaultValueSql("NEWSEQUENTIALID()");
+                .HasDefaultValueSql("gen_random_uuid()");
 
             builder.HasIndex(e => e.AccountId)
                 .IsUnique();
@@ -41,7 +41,7 @@ namespace KoreNet.Data.Configuration
                 .HasDefaultValue("PENDING");
 
             builder.Property(e => e.CreatedAt)
-                .HasDefaultValueSql("SYSUTCDATETIME()");
+                .HasDefaultValueSql("now()");
 
             builder.Property(e => e.CreditLimit)
                 .HasPrecision(38, 8);
