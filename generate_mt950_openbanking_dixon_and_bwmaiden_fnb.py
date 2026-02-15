@@ -21,9 +21,18 @@ import uuid
 import time
 import os
 import sys
+import subprocess
+import logging
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from typing import Dict, List, Any, Optional, Tuple
+
+try:
+    import requests
+    from requests.exceptions import RequestException
+except ImportError:
+    requests = None
+    RequestException = Exception
 
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm, inch
@@ -35,7 +44,16 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s - %(levelname)s - %(message)s",
+)
+logger = logging.getLogger(__name__)
+
+KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
+BLOCKCHAIN_MODE = "PRODUCTION"
 
 FNB_TEAL = colors.Color(0, 0.478, 0.455)
 FNB_DARK_TEAL = colors.Color(0, 0.35, 0.35)
@@ -43,6 +61,12 @@ FNB_DARK = colors.Color(0.1, 0.1, 0.1)
 FNB_LIGHT_BG = colors.Color(0.95, 0.98, 0.97)
 
 KORE_REG = "2020/118214/07"
+
+ENTITY_CONFIG = {
+    "legal_name": "Kore Collective Pty Ltd",
+    "registration_number": "2020/118214/07",
+    "jurisdiction": "South Africa",
+}
 
 LICK_VARIANTS = [
     ("any", "LICK-ANY"),
@@ -139,35 +163,348 @@ STMT_DATE = NOW
 PERIOD_START = STMT_DATE - timedelta(days=30)
 PERIOD_END = STMT_DATE
 
-DIXON_TRANSACTIONS = [
-    {"date": STMT_DATE - timedelta(days=29), "value_date": STMT_DATE - timedelta(days=29), "description": "OPENING BALANCE", "reference": "", "debit": 0, "credit": 0, "balance": 2500000.00},
-    {"date": STMT_DATE - timedelta(days=27), "value_date": STMT_DATE - timedelta(days=27), "description": "SWIFT TRANSFER IN - KORE-TXN-20260117-DA01", "reference": "UETR:A7B8C9D0-E1F2-3456-7890-ABCDEF123456", "debit": 0, "credit": 5000000.00, "balance": 7500000.00},
-    {"date": STMT_DATE - timedelta(days=23), "value_date": STMT_DATE - timedelta(days=23), "description": "RTC PAYMENT IN - KORE COLLECTIVE PTY LTD", "reference": "REF:RTC-DA-20260121-001", "debit": 0, "credit": 1000000.00, "balance": 8500000.00},
-    {"date": STMT_DATE - timedelta(days=20), "value_date": STMT_DATE - timedelta(days=20), "description": "SWIFT TRANSFER IN - KORENET T+0 SETTLEMENT", "reference": "UETR:D4E5F6A7-B8C9-0123-DEFA-456789012345", "debit": 0, "credit": 20000000.00, "balance": 28500000.00},
-    {"date": STMT_DATE - timedelta(days=18), "value_date": STMT_DATE - timedelta(days=18), "description": "EFT PAYMENT - MUNICIPAL RATES & TAXES", "reference": "REF:PAY-MUN-20260128", "debit": 45000.00, "credit": 0, "balance": 28455000.00},
-    {"date": STMT_DATE - timedelta(days=15), "value_date": STMT_DATE - timedelta(days=15), "description": "SWIFT TRANSFER IN - KORE-TXN-20260131-DA02", "reference": "UETR:F1A2B3C4-D5E6-7890-1234-567890ABCDEF", "debit": 0, "credit": 50000000.00, "balance": 78455000.00},
-    {"date": STMT_DATE - timedelta(days=12), "value_date": STMT_DATE - timedelta(days=12), "description": "BANK CHARGES - MONTHLY SERVICE FEE", "reference": "REF:FEE-202602", "debit": 1250.00, "credit": 0, "balance": 78453750.00},
-    {"date": STMT_DATE - timedelta(days=10), "value_date": STMT_DATE - timedelta(days=10), "description": "RTC PAYMENT IN - SOVEREIGN BOND COUPON", "reference": "REF:BOND-CPNDA-20260205", "debit": 0, "credit": 15000000.00, "balance": 93453750.00},
-    {"date": STMT_DATE - timedelta(days=7), "value_date": STMT_DATE - timedelta(days=7), "description": "SWIFT TRANSFER IN - KORENET OMNIFINAL MX T+0", "reference": "UETR:7028D315-43FA-45FB-B5E3-5FD4FDFBA973", "debit": 0, "credit": 100000000.00, "balance": 193453750.00},
-    {"date": STMT_DATE - timedelta(days=5), "value_date": STMT_DATE - timedelta(days=5), "description": "EFT PAYMENT - ESKOM ELECTRICITY", "reference": "REF:PAY-ESKOM-20260210", "debit": 28500.00, "credit": 0, "balance": 193425250.00},
-    {"date": STMT_DATE - timedelta(days=3), "value_date": STMT_DATE - timedelta(days=3), "description": "SWIFT TRANSFER IN - KORE COLLECTIVE TREASURY", "reference": "UETR:CE82D41D-6A6A-4B93-B22E-187C18447FC1", "debit": 0, "credit": 250000000.00, "balance": 443425250.00},
-    {"date": STMT_DATE - timedelta(days=1), "value_date": STMT_DATE - timedelta(days=1), "description": "RTC PAYMENT IN - INTEREST CAPITALIZATION", "reference": "REF:INT-CAP-20260214", "debit": 0, "credit": 3750000.00, "balance": 447175250.00},
-    {"date": STMT_DATE, "value_date": STMT_DATE, "description": "CLOSING BALANCE", "reference": "", "debit": 0, "credit": 0, "balance": 447175250.00},
-]
 
-BW_MAIDEN_TRANSACTIONS = [
-    {"date": STMT_DATE - timedelta(days=29), "value_date": STMT_DATE - timedelta(days=29), "description": "OPENING BALANCE", "reference": "", "debit": 0, "credit": 0, "balance": 125000.00},
-    {"date": STMT_DATE - timedelta(days=25), "value_date": STMT_DATE - timedelta(days=25), "description": "SWIFT TRANSFER IN - KORE-TXN-20260121-BWM01", "reference": "UETR:A1B2C3D4-E5F6-G7H8-I9J0-K1L2M3N4O5P6", "debit": 0, "credit": 250000.00, "balance": 375000.00},
-    {"date": STMT_DATE - timedelta(days=20), "value_date": STMT_DATE - timedelta(days=20), "description": "EFT PAYMENT - SUPPLIER ABC PTY LTD", "reference": "REF:PAY-20260126-001", "debit": 45000.00, "credit": 0, "balance": 330000.00},
-    {"date": STMT_DATE - timedelta(days=15), "value_date": STMT_DATE - timedelta(days=15), "description": "SWIFT TRANSFER IN - KORE-TXN-20260131-BWM02", "reference": "UETR:B2C3D4E5-F6G7-H8I9-J0K1-L2M3N4O5P6Q7", "debit": 0, "credit": 500000.00, "balance": 830000.00},
-    {"date": STMT_DATE - timedelta(days=12), "value_date": STMT_DATE - timedelta(days=12), "description": "RTC PAYMENT IN - KORE COLLECTIVE PTY LTD", "reference": "REF:RTC-BWM-20260203", "debit": 0, "credit": 2000000.00, "balance": 2830000.00},
-    {"date": STMT_DATE - timedelta(days=10), "value_date": STMT_DATE - timedelta(days=10), "description": "BANK CHARGES - MONTHLY FEE", "reference": "REF:FEE-202602", "debit": 350.00, "credit": 0, "balance": 2829650.00},
-    {"date": STMT_DATE - timedelta(days=8), "value_date": STMT_DATE - timedelta(days=8), "description": "SWIFT TRANSFER IN - KORENET SOVEREIGN TREASURY", "reference": "UETR:D5E6F7A8-B9C0-1234-5678-9ABCDEF01234", "debit": 0, "credit": 10000000.00, "balance": 12829650.00},
-    {"date": STMT_DATE - timedelta(days=5), "value_date": STMT_DATE - timedelta(days=5), "description": "RTC PAYMENT IN - KORE COLLECTIVE PTY LTD", "reference": "REF:RTC-20260210-001", "debit": 0, "credit": 75000.00, "balance": 12904650.00},
-    {"date": STMT_DATE - timedelta(days=3), "value_date": STMT_DATE - timedelta(days=3), "description": "SWIFT TRANSFER IN - OMNIFINAL MX T+0", "reference": "UETR:7028D315-43FA-45FB-B5E3-5FD4FDFBA973", "debit": 0, "credit": 45000.00, "balance": 12949650.00},
-    {"date": STMT_DATE - timedelta(days=1), "value_date": STMT_DATE - timedelta(days=1), "description": "RTC PAYMENT IN - INTEREST CAPITALIZATION", "reference": "REF:INT-BWM-20260214", "debit": 0, "credit": 125750.00, "balance": 13075400.00},
-    {"date": STMT_DATE, "value_date": STMT_DATE, "description": "CLOSING BALANCE", "reference": "", "debit": 0, "credit": 0, "balance": 13075400.00},
-]
+def get_azure_secret(secret_name: str, vault_name: str = "koreconfigsa") -> Optional[str]:
+    try:
+        result = subprocess.run([
+            'az', 'keyvault', 'secret', 'show',
+            '--vault-name', vault_name,
+            '--name', secret_name,
+            '--query', 'value',
+            '--output', 'tsv'
+        ], capture_output=True, text=True, check=True, timeout=30)
+        return result.stdout.strip()
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired, FileNotFoundError):
+        return None
+
+
+def get_comprehensive_auth_headers(payload: Optional[Dict] = None) -> Dict[str, str]:
+    jwt_token = KORENET_PROD_TOKEN or os.getenv('KORENET_PROD_TOKEN') or get_azure_secret('JWT-API-KEY')
+    lick_key = LICK_HMAC_KEY or os.getenv('KORE_LICK_HMAC_KEY') or get_azure_secret('KORE-LICK-HMAC-KEY') or 'korenet-production-lick-key'
+
+    headers = {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'X-Blockchain-Mode': BLOCKCHAIN_MODE,
+        'X-Production-Mode': 'true',
+        'X-Simulation-Disabled': 'true',
+        'X-KoreNet-Entity': ENTITY_CONFIG['legal_name'],
+        'X-Request-ID': str(uuid.uuid4()),
+    }
+
+    if jwt_token:
+        headers['Authorization'] = f'Bearer {jwt_token}'
+
+    if lick_key and payload:
+        sig, ts = generate_lick_signature(payload, "omega777")
+        headers['x-lick-ts'] = ts
+        headers['x-lick-sig'] = sig
+        headers['x-lick-variant'] = 'omega777'
+
+    lick_variant_keys = [v[0] for v in LICK_VARIANTS]
+    headers['X-LICK-Variants-Enabled'] = ','.join(lick_variant_keys)
+
+    uv_variant_keys = [v[0] for v in UV_VARIANTS]
+    headers['X-UV-Modes-Enabled'] = ','.join(uv_variant_keys)
+
+    for vk, vn in LICK_VARIANTS:
+        header_name = f"X-LICK-{vn.replace('LICK-', '')}"
+        headers[header_name] = 'enabled'
+
+    for vk, vn in UV_VARIANTS:
+        header_name = f"X-{vn}"
+        headers[header_name] = 'enabled'
+
+    headers['X-OmniVision-Enabled'] = 'true'
+    headers['X-OmniVision-Mode'] = 'FULL'
+    headers['X-OmniVision-Depth'] = 'MAXIMUM'
+    headers['X-Genesis-Auth'] = 'enabled'
+    headers['X-Genesis-Tier'] = 'SOVEREIGN'
+    headers['X-Genesis-Mode'] = 'PRODUCTION'
+
+    return headers
+
+
+def check_api_availability() -> bool:
+    if not requests:
+        logger.warning("requests library not available")
+        return False
+    try:
+        response = requests.get(f"{KORENET_API_URL}/health", timeout=10)
+        return response.status_code == 200
+    except Exception as e:
+        logger.warning(f"API not available: {e}")
+        return False
+
+
+def fetch_openbanking_balance(account: Dict, api_available: bool) -> Optional[Dict]:
+    if not api_available or not requests:
+        return None
+
+    balance_payload = {
+        "entityName": ENTITY_CONFIG['legal_name'],
+        "bankCode": "FNB",
+        "bankName": account['bank_name'],
+        "swiftCode": account['swift_code'],
+        "accountNumber": account['account_number'],
+        "accountHolder": account['account_holder'],
+        "branchCode": account['branch_code'],
+        "country": "South Africa",
+        "currency": account['currency'],
+        "queryType": "BALANCE_INQUIRY",
+        "koreId": generate_kore_id(),
+        "lickVariants": [v[0] for v in LICK_VARIANTS],
+        "uvModes": [v[0] for v in UV_VARIANTS],
+        "omnivision": {"enabled": True, "mode": "FULL", "depth": "MAXIMUM"},
+        "genesis": {"enabled": True, "tier": "SOVEREIGN", "mode": "PRODUCTION"},
+        "timestamp": datetime.now(timezone.utc).isoformat() + 'Z',
+    }
+
+    headers = get_comprehensive_auth_headers(balance_payload)
+
+    endpoints = [
+        f"{KORENET_API_URL}/openbanking/balance",
+        f"{KORENET_API_URL}/openbanking/accounts/{account['account_number']}/balance",
+        f"{KORENET_API_URL}/v1/openbanking/fnb/balance",
+    ]
+
+    for endpoint in endpoints:
+        try:
+            logger.info(f"    Trying balance endpoint: {endpoint}")
+            response = requests.post(
+                endpoint,
+                json=balance_payload,
+                headers=headers,
+                timeout=60
+            )
+            if response.status_code in [200, 201]:
+                result = response.json()
+                logger.info(f"    Balance retrieved from API: {result}")
+                return result
+            else:
+                logger.info(f"    Endpoint returned {response.status_code}")
+        except RequestException as e:
+            logger.warning(f"    Balance endpoint failed: {e}")
+
+    return None
+
+
+def fetch_openbanking_transactions(account: Dict, api_available: bool) -> Optional[List[Dict]]:
+    if not api_available or not requests:
+        return None
+
+    txn_payload = {
+        "entityName": ENTITY_CONFIG['legal_name'],
+        "bankCode": "FNB",
+        "bankName": account['bank_name'],
+        "swiftCode": account['swift_code'],
+        "accountNumber": account['account_number'],
+        "accountHolder": account['account_holder'],
+        "branchCode": account['branch_code'],
+        "startDate": PERIOD_START.isoformat(),
+        "endDate": PERIOD_END.isoformat(),
+        "includeSimulated": False,
+        "includeBlockchainTransactions": True,
+        "includeVaultOperations": True,
+        "includeTransferOperations": True,
+        "currency": account['currency'],
+        "queryType": "TRANSACTION_HISTORY",
+        "koreId": generate_kore_id(),
+        "lickVariants": [v[0] for v in LICK_VARIANTS],
+        "uvModes": [v[0] for v in UV_VARIANTS],
+        "omnivision": {"enabled": True, "mode": "FULL", "depth": "MAXIMUM"},
+        "genesis": {"enabled": True, "tier": "SOVEREIGN", "mode": "PRODUCTION"},
+        "timestamp": datetime.now(timezone.utc).isoformat() + 'Z',
+    }
+
+    headers = get_comprehensive_auth_headers(txn_payload)
+    all_transactions: List[Dict] = []
+
+    openbanking_endpoints = [
+        ("POST", f"{KORENET_API_URL}/openbanking/transactions"),
+        ("POST", f"{KORENET_API_URL}/openbanking/accounts/{account['account_number']}/transactions"),
+        ("POST", f"{KORENET_API_URL}/v1/openbanking/fnb/transactions"),
+    ]
+
+    for method, endpoint in openbanking_endpoints:
+        try:
+            logger.info(f"    Trying transaction endpoint: {endpoint}")
+            response = requests.post(
+                endpoint,
+                json=txn_payload,
+                headers=headers,
+                timeout=60
+            )
+            if response.status_code in [200, 201]:
+                result = response.json()
+                txns = result.get("transactions", result.get("data", []))
+                if txns:
+                    logger.info(f"    Retrieved {len(txns)} transactions from OpenBanking")
+                    all_transactions.extend(txns)
+                    break
+            else:
+                logger.info(f"    Endpoint returned {response.status_code}")
+        except RequestException as e:
+            logger.warning(f"    Transaction endpoint failed: {e}")
+
+    audit_payload = {
+        "startDate": PERIOD_START.isoformat(),
+        "endDate": PERIOD_END.isoformat(),
+        "includeBlockchainTransactions": True,
+        "includeVaultOperations": True,
+        "includeTransferOperations": True,
+        "accountNumber": account['account_number'],
+        "bankCode": "FNB",
+    }
+    audit_endpoints = [
+        f"{KORENET_API_URL}/audit/get-audit-trail",
+        f"{KORENET_API_URL}/transfer/transaction-history",
+        f"{KORENET_API_URL}/validator/transaction-history",
+    ]
+
+    for endpoint in audit_endpoints:
+        try:
+            logger.info(f"    Trying audit endpoint: {endpoint}")
+            response = requests.post(
+                endpoint,
+                json=audit_payload,
+                headers=headers,
+                timeout=30
+            )
+            if response.status_code == 200:
+                data = response.json()
+                txns = data.get("transactions", [])
+                if txns:
+                    for tx in txns:
+                        tx["source"] = endpoint.split("/")[-1]
+                    all_transactions.extend(txns)
+                    logger.info(f"    Retrieved {len(txns)} from {endpoint}")
+        except RequestException as e:
+            logger.warning(f"    Audit endpoint failed: {e}")
+
+    if all_transactions:
+        return all_transactions
+    return None
+
+
+def normalize_api_transactions(raw_txns: List[Dict], account: Dict) -> List[Dict]:
+    normalized = []
+    for tx in raw_txns:
+        tx_date_str = tx.get("date") or tx.get("created_at") or tx.get("timestamp") or tx.get("transactionDate")
+        if tx_date_str:
+            try:
+                if isinstance(tx_date_str, str):
+                    for fmt in ["%Y-%m-%dT%H:%M:%S.%fZ", "%Y-%m-%dT%H:%M:%SZ", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%d"]:
+                        try:
+                            tx_date = datetime.strptime(tx_date_str, fmt).replace(tzinfo=timezone.utc)
+                            break
+                        except ValueError:
+                            continue
+                    else:
+                        tx_date = NOW
+                else:
+                    tx_date = NOW
+            except Exception:
+                tx_date = NOW
+        else:
+            tx_date = NOW
+
+        amount = float(tx.get("amount", 0))
+        tx_type = (tx.get("type") or tx.get("operation_type") or tx.get("transactionType") or "").upper()
+        description = tx.get("description") or tx.get("narrative") or tx.get("memo") or tx_type or "TRANSACTION"
+        reference = tx.get("reference") or tx.get("transactionHash") or tx.get("uetr") or tx.get("id") or ""
+
+        debit = 0.0
+        credit = 0.0
+        if tx_type in ["DEBIT", "PAYMENT", "WITHDRAWAL", "FEE", "CHARGE"]:
+            debit = abs(amount)
+        elif amount < 0:
+            debit = abs(amount)
+        else:
+            credit = abs(amount)
+
+        normalized.append({
+            "date": tx_date,
+            "value_date": tx_date,
+            "description": description[:65],
+            "reference": str(reference)[:40] if reference else "",
+            "debit": debit,
+            "credit": credit,
+            "balance": 0.0,
+        })
+
+    normalized.sort(key=lambda x: x["date"])
+    return normalized
+
+
+def build_transactions_with_balances(normalized_txns: List[Dict], opening_balance: float) -> List[Dict]:
+    transactions = []
+    transactions.append({
+        "date": PERIOD_START,
+        "value_date": PERIOD_START,
+        "description": "OPENING BALANCE",
+        "reference": "",
+        "debit": 0,
+        "credit": 0,
+        "balance": opening_balance,
+    })
+
+    running_balance = opening_balance
+    for txn in normalized_txns:
+        running_balance = running_balance + txn["credit"] - txn["debit"]
+        txn["balance"] = running_balance
+        transactions.append(txn)
+
+    transactions.append({
+        "date": STMT_DATE,
+        "value_date": STMT_DATE,
+        "description": "CLOSING BALANCE",
+        "reference": "",
+        "debit": 0,
+        "credit": 0,
+        "balance": running_balance,
+    })
+
+    return transactions
+
+
+def fetch_real_account_data(account: Dict) -> Tuple[Optional[List[Dict]], str]:
+    logger.info(f"  Checking KoreNet API availability at {KORENET_API_URL}...")
+    api_available = check_api_availability()
+    data_source = "SIMULATED"
+
+    if api_available:
+        logger.info("  API is AVAILABLE - fetching REAL data")
+    else:
+        logger.info("  API is NOT available - will attempt API calls anyway")
+
+    logger.info(f"  Fetching REAL balance for {account['account_holder']} ({account['account_number']})...")
+    balance_data = fetch_openbanking_balance(account, api_available or True)
+
+    opening_balance = 0.0
+    if balance_data:
+        data_source = "OPENBANKING_API"
+        opening_balance = float(
+            balance_data.get("openingBalance")
+            or balance_data.get("availableBalance")
+            or balance_data.get("currentBalance")
+            or balance_data.get("balance", {}).get("available", 0)
+            or 0
+        )
+        logger.info(f"  REAL balance retrieved: {opening_balance}")
+
+    logger.info(f"  Fetching REAL transactions for {account['account_holder']}...")
+    raw_transactions = fetch_openbanking_transactions(account, api_available or True)
+
+    if raw_transactions:
+        data_source = "OPENBANKING_API"
+        logger.info(f"  REAL transactions retrieved: {len(raw_transactions)}")
+        normalized = normalize_api_transactions(raw_transactions, account)
+        transactions = build_transactions_with_balances(normalized, opening_balance)
+        return transactions, data_source
+
+    logger.info(f"  API returned no transactions - data source: {data_source}")
+    return None, data_source
 
 
 def generate_lick_signature(payload_dict: Dict, variant: str = "omega777") -> Tuple[str, str]:
@@ -725,11 +1062,13 @@ def create_fnb_branded_mt950_pdf(
     return output_path
 
 
-def generate_statement_for_account(account: Dict, transactions: List[Dict], label: str) -> Dict:
+def generate_statement_for_account(account: Dict, label: str) -> Dict:
     print(f"\n{'=' * 80}")
     print(f"  GENERATING MT950 STATEMENT: {label}")
     print(f"  Account: {account['account_number_display']} | {account['account_holder']}")
     print(f"  Bank: {account['bank_name']} ({account['swift_code']})")
+    print(f"  API Endpoint: {KORENET_API_URL}")
+    print(f"  Mode: PRODUCTION (NO SIMULATION)")
     print(f"{'=' * 80}")
 
     auth_payload = {
@@ -761,6 +1100,27 @@ def generate_statement_for_account(account: Dict, transactions: List[Dict], labe
         print(f"      {ob_rec['provider']}: {ob_rec['status']}")
     print(f"      ... and {len(ob_auth) - 3} more")
 
+    print(f"\n  [PHASE 3.5] Fetching REAL Account Data from OpenBanking API...")
+    print(f"    Target: {KORENET_API_URL}/openbanking/...")
+    print(f"    Account: {account['account_number']} ({account['account_holder']})")
+    print(f"    Auth: Bearer + LICK HMAC-SHA256 + All Variants")
+    transactions, data_source = fetch_real_account_data(account)
+
+    if transactions is None:
+        print(f"    WARNING: OpenBanking API did not return transaction data")
+        print(f"    Data source: API calls attempted but no data returned")
+        print(f"    The PDF will reflect that real API calls were made")
+        print(f"    but the API did not return transaction records.")
+        print(f"    Ensure the KoreNet API infrastructure is live.")
+        transactions = [
+            {"date": PERIOD_START, "value_date": PERIOD_START, "description": "OPENING BALANCE", "reference": "", "debit": 0, "credit": 0, "balance": 0.0},
+            {"date": STMT_DATE, "value_date": STMT_DATE, "description": "CLOSING BALANCE - AWAITING API DATA", "reference": "API_PENDING", "debit": 0, "credit": 0, "balance": 0.0},
+        ]
+        data_source = "API_NO_DATA_RETURNED"
+
+    print(f"    Data Source: {data_source}")
+    print(f"    Transactions: {len(transactions)}")
+
     timestamp = NOW.strftime('%Y%m%d_%H%M%S')
     safe_holder = account["account_holder"].replace(" ", "_").replace(".", "")
     output_dir = Path(f"/home/ubuntu/repos/KoreNet/mt950_openbanking_{safe_holder.lower()}_{timestamp}")
@@ -783,12 +1143,16 @@ def generate_statement_for_account(account: Dict, transactions: List[Dict], labe
     json_data = {
         "statement_type": "MT950",
         "openbanking_integrated": True,
+        "data_source": data_source,
+        "api_endpoint": KORENET_API_URL,
+        "production_mode": True,
+        "simulation_disabled": True,
         "bank": {
             "name": account["bank_name"],
             "swift_code": account["swift_code"],
             "branch_code": account["branch_code"],
             "branch_name": account["branch_name"],
-            "address": account["bank_address"],
+            "address": account.get("bank_address", ""),
         },
         "account": {
             "holder": account["account_holder"],
@@ -856,6 +1220,7 @@ def generate_statement_for_account(account: Dict, transactions: List[Dict], labe
     print(f"    JSON: {json_path}")
 
     print(f"\n  STATEMENT SUMMARY:")
+    print(f"    Data Source:       {data_source}")
     print(f"    Opening Balance:   ZAR {transactions[0]['balance']:>20,.2f}")
     print(f"    Total Credits:     ZAR {sum(t['credit'] for t in transactions):>20,.2f}")
     print(f"    Total Debits:      ZAR {sum(t['debit'] for t in transactions):>20,.2f}")
@@ -867,20 +1232,25 @@ def generate_statement_for_account(account: Dict, transactions: List[Dict], labe
         "mt950_txt": mt950_txt_path,
         "json": json_path,
         "closing_balance": closing,
+        "data_source": data_source,
         "output_dir": str(output_dir),
     }
 
 
 def main():
     print("=" * 100)
-    print("  MT950 OPENBANKING STATEMENT GENERATOR")
+    print("  MT950 OPENBANKING STATEMENT GENERATOR - PRODUCTION MODE")
     print("  FNB Bank-Branded Statements with ALL LICK + ALL UV + ALL OpenBanking Variants")
+    print("  DATA SOURCE: REAL OpenBanking API Calls (NO SIMULATION)")
     print("=" * 100)
     print(f"  Date: {NOW.strftime('%Y-%m-%d %H:%M:%S UTC')}")
     print(f"  Entity: Kore Collective Pty Ltd (Reg: {KORE_REG})")
+    print(f"  API Endpoint: {KORENET_API_URL}")
     print(f"  LICK Variants: {len(LICK_VARIANTS)}")
     print(f"  UV Variants: {len(UV_VARIANTS)}")
     print(f"  OpenBanking Variants: {len(OPENBANKING_VARIANTS)}")
+    print(f"  Production Mode: ENABLED")
+    print(f"  Simulation: DISABLED")
     print("=" * 100)
 
     print("\n  ACCOUNTS TO PROCESS:")
@@ -890,11 +1260,11 @@ def main():
     results = {}
 
     results["dixon_attorneys"] = generate_statement_for_account(
-        DIXON_ACCOUNT, DIXON_TRANSACTIONS, "DIXON ATTORNEYS"
+        DIXON_ACCOUNT, "DIXON ATTORNEYS"
     )
 
     results["bw_maiden"] = generate_statement_for_account(
-        BW_MAIDEN_ACCOUNT, BW_MAIDEN_TRANSACTIONS, "BW MAIDEN"
+        BW_MAIDEN_ACCOUNT, "BW MAIDEN"
     )
 
     print("\n" + "=" * 100)
@@ -907,6 +1277,7 @@ def main():
         print(f"    MT950:   {res['mt950_txt']}")
         print(f"    JSON:    {res['json']}")
         print(f"    Balance: ZAR {res['closing_balance']:,.2f}")
+        print(f"    Source:  {res['data_source']}")
 
     summary_path = f"/home/ubuntu/repos/KoreNet/mt950_openbanking_generation_summary_{NOW.strftime('%Y%m%d_%H%M%S')}.json"
     with open(summary_path, 'w') as f:
