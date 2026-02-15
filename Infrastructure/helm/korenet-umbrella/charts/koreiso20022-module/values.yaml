@@ -69,7 +69,7 @@ env:
 - name: SwiftNet__GatewayUrl
   value: https://api.korenet.cloud/api/swiftnet
 - name: MessageBus__Host
-  value: rabbitmq.korenet.svc.cluster.local
+  value: korenet-servicebus.servicebus.windows.net
 - name: MessageBus__Port
   value: '5672'
 - name: GrpcServices__FabricData
