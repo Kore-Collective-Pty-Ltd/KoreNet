@@ -11,6 +11,9 @@ namespace KoreNet.Sovereign
             services.AddSingleton<ISovereignExemptionEngine, SovereignExemptionEngine>();
             services.AddSingleton<IAmendmentEngine, AmendmentEngine>();
             services.AddSingleton<IConstitutionalEngine, ConstitutionalEngine>();
+            services.AddSingleton<ISovereignOrchestrationEngine, SovereignOrchestrationEngine>();
+            services.AddSingleton<IGenesisGlobalAuditEngine, GenesisGlobalAuditEngine>();
+            services.AddSingleton<ISovereignMonitoringEngine, SovereignMonitoringEngine>();
 
             return services;
         }
