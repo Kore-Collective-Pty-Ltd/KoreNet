@@ -69,13 +69,14 @@ public class CacheOptions
 }
 
 /// <summary>
-/// Messaging configuration options - Azure Service Bus (replaces RabbitMQ)
+/// Messaging configuration options - Azure Service Bus (primary), Redis (fallback)
 /// </summary>
 public class MessagingOptions
 {
     public string ServiceBusConnectionString { get; set; } = string.Empty;
     public string ServiceBusNamespace { get; set; } = "korenet-servicebus";
-    public string TopicName { get; set; } = "korenet.events";
+    public string TopicName { get; set; } = "korenet-events";
+    public string SubscriptionName { get; set; } = "korenet-api";
     public bool EnableMessageBus { get; set; } = true;
     public bool EnableServiceBus { get; set; } = true;
     public bool EnableRedis { get; set; } = true;

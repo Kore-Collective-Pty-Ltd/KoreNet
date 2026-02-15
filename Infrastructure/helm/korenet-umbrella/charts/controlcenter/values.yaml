@@ -98,11 +98,11 @@ env:
       key: controlcenter-auth-token
 - name: BLOCKCHAIN_MODE
   value: PRODUCTION
-- name: ConnectionStrings__RabbitMQ
+- name: ConnectionStrings__ServiceBus
   valueFrom:
     secretKeyRef:
       name: korenet-secrets
-      key: ConnectionStrings__RabbitMQ
+      key: ConnectionStrings__ServiceBus
 livenessProbe:
   httpGet:
     path: /health
