@@ -16,7 +16,7 @@ namespace KoreNet.Data.Configuration
             builder.HasKey(e => e.Id);
 
             builder.Property(e => e.Id)
-                .HasDefaultValueSql("NEWSEQUENTIALID()");
+                .HasDefaultValueSql("gen_random_uuid()");
 
             builder.HasIndex(e => e.AnchorId)
                 .IsUnique();
@@ -35,10 +35,10 @@ namespace KoreNet.Data.Configuration
             builder.HasIndex(e => e.PreviousAnchorHash);
 
             builder.Property(e => e.CreatedAt)
-                .HasDefaultValueSql("SYSUTCDATETIME()");
+                .HasDefaultValueSql("now()");
 
             builder.Property(e => e.GenesisTimestamp)
-                .HasDefaultValueSql("SYSUTCDATETIME()");
+                .HasDefaultValueSql("now()");
 
             builder.Property(e => e.GenesisBlock)
                 .HasDefaultValue(0);
