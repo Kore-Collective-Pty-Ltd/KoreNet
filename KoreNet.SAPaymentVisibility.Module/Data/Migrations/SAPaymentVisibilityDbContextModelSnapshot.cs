@@ -521,7 +521,7 @@ namespace KoreNet.SAPaymentVisibility.Module.Data.Migrations
                     b.HasOne("KoreNet.SAPaymentVisibility.Module.Models.SAPaymentVisibilityEntry", "VisibilityEntry")
                         .WithMany()
                         .HasForeignKey("VisibilityEntryId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("VisibilityEntry");
