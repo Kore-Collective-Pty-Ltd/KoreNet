@@ -609,19 +609,28 @@ def fetch_data_from_database(account: Dict) -> Tuple[Optional[List[Dict]], float
         treasury_rows = cur.fetchall()
         logger.info(f"  Found {len(treasury_rows)} treasury transfers")
 
-        logger.info(f"  Querying FNB-related settlements (SWIFT={swift})...")
-        cur.execute(
-            """SELECT id, payment_id, status, amount, currency, customer_name, bank_name,
-                      bank_swift, account_number, settlement_reference, uetr, description,
-                      created_at, settled_at
-               FROM settlement_transactions
-               WHERE (bank_swift = %s OR bank_name ILIKE '%%FNB%%' OR bank_name ILIKE '%%First National%%')
-                 AND status IN ('SETTLED', 'POSTED', 'COMPLETED', 'HISTORICAL')
-               ORDER BY created_at DESC""",
-            (swift,)
-        )
-        fnb_rows = cur.fetchall()
-        logger.info(f"  Found {len(fnb_rows)} FNB-related settlements")
+        payment_rows = []
+        try:
+            logger.info(f"  Querying Payments table for {holder} / {acct_num}...")
+            cur.execute(
+                """SELECT p."Id", p."KoreId", p."Status", p."Amount", p."Currency",
+                          p."BeneficiaryName", p."BeneficiaryBank", p."BeneficiarySwift",
+                          p."BeneficiaryAccount", p."PaymentReference", p."Uetr",
+                          p."Description", p."CreatedAt", p."CompletedAt"
+                   FROM "Payments" p
+                   WHERE (p."BeneficiaryName" ILIKE %s
+                          OR p."BeneficiaryAccount" = %s
+                          OR p."SenderName" ILIKE %s
+                          OR p."SenderAccount" = %s)
+                     AND p."Status" IN ('POSTED', 'SETTLED', 'COMPLETED')
+                   ORDER BY p."CreatedAt" DESC""",
+                (f'%{holder}%', acct_num, f'%{holder}%', acct_num)
+            )
+            payment_rows = cur.fetchall()
+            logger.info(f"  Found {len(payment_rows)} payments")
+        except Exception as e:
+            logger.warning(f"  Payments table query failed (may not exist): {e}")
+            conn.rollback()
 
         cur.close()
         conn.close()
@@ -666,7 +675,7 @@ def fetch_data_from_database(account: Dict) -> Tuple[Optional[List[Dict]], float
                 "source": "TreasuryTransfers",
             })
 
-        for row in fnb_rows:
+        for row in payment_rows:
             ref = str(row[9] or row[1] or row[0])
             if ref in seen_refs:
                 continue
@@ -676,14 +685,14 @@ def fetch_data_from_database(account: Dict) -> Tuple[Optional[List[Dict]], float
                 "amount": float(row[3]) if row[3] else 0,
                 "currency": row[4] or "ZAR",
                 "type": "CREDIT",
-                "description": f"FNB Settlement - {row[5] or 'N/A'}",
+                "description": f"Payment - {row[11] or row[5] or 'N/A'}",
                 "reference": ref,
                 "customer_name": row[5],
                 "bank_name": row[6],
                 "bank_swift": row[7],
                 "account_number": row[8],
                 "uetr": row[10],
-                "source": "settlement_fnb",
+                "source": "Payments",
             })
 
         if not raw_txns:
@@ -1150,7 +1159,6 @@ def create_fnb_branded_mt950_pdf(
         ["KoreSettlement", "CONNECTED", NOW.strftime('%Y-%m-%d %H:%M:%S'), "koresettlement.korenet.cloud"],
         ["MasterVault", "SYNCED", NOW.strftime('%Y-%m-%d %H:%M:%S'), "mastervault.korenet.cloud"],
         ["CoreLedger", "SYNCED", NOW.strftime('%Y-%m-%d %H:%M:%S'), "coreledger.korenet.cloud"],
-        ["KoreLedger", "SYNCED", NOW.strftime('%Y-%m-%d %H:%M:%S'), "koreledger.korenet.cloud"],
         ["ULL", "ACTIVE", NOW.strftime('%Y-%m-%d %H:%M:%S'), "ull.korenet.cloud"],
         ["BALKC", "ACTIVE", NOW.strftime('%Y-%m-%d %H:%M:%S'), "balkc.korenet.cloud"],
     ]
