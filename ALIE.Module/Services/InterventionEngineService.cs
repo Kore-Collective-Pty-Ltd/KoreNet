@@ -212,7 +212,7 @@ public sealed class InterventionEngineService : IInterventionEngineService
         DecisionType.DowngradeAssetTier => InterventionAction.DowngradeAssetTier,
         DecisionType.InitiateDissolutionReview => InterventionAction.AlertOperations,
         DecisionType.AlertOps => InterventionAction.AlertOperations,
-        DecisionType.OptimizeRouting => InterventionAction.FallbackRouting,
+        DecisionType.OptimizeRouting => InterventionAction.ActivateFallbackRouting,
         DecisionType.ShiftLiquidityCrossAsset => InterventionAction.RebalancePool,
         DecisionType.HedgeExposure => InterventionAction.AlertOperations,
         DecisionType.ReduceConcentrationRisk => InterventionAction.RebalancePool,
