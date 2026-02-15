@@ -240,6 +240,13 @@ public class SAPaymentVisibilityController : ControllerBase
         return Ok(new AuditChainResult { KoreId = koreId, ChainValid = valid });
     }
 
+    [HttpGet("{koreId}/verify-full-hash-chain")]
+    public async Task<ActionResult<HashChainVerificationReport>> VerifyFullHashChain(string koreId, CancellationToken ct)
+    {
+        var report = await _ledgerService.VerifyFullHashChainAsync(koreId, ct);
+        return Ok(report);
+    }
+
     [HttpGet("health")]
     public ActionResult Health() => Ok(new { status = "healthy", service = "sa-payment-visibility", version = "7.7.7" });
 }
