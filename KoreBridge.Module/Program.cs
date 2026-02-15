@@ -92,8 +92,7 @@ builder.Services.AddHostedService<BitcoinFiatBridgeRelayService>();
 builder.Services.AddScoped<IBitcoinFiatBridgeRelayService>(sp => 
     sp.GetServices<IHostedService>().OfType<BitcoinFiatBridgeRelayService>().First());
 
-var rabbitMqHost = builder.Configuration["MessageBus:ServiceBus:Endpoint"] ?? "rabbitmq.korenet.svc.cluster.local";
-var rabbitMqPort = builder.Configuration.GetValue<int>("MessageBus:RabbitMQ:Port", 5672);
+var serviceBusEndpoint = builder.Configuration["MessageBus:ServiceBus:Endpoint"] ?? "korenet-servicebus.servicebus.windows.net";
 builder.Services.AddSingleton<Common.Fabric.Messaging.IMessageBus>(sp =>
 {
     return new Common.Fabric.Messaging.MessageBus(
@@ -104,7 +103,7 @@ builder.Services.AddSingleton<Common.Fabric.Messaging.IMessageBus>(sp =>
     );
 });
 
-var redisConnection = builder.Configuration["Redis:ConnectionString"] ?? "redis.korenet.svc.cluster.local:6379";
+var redisConnection = builder.Configuration["Redis:ConnectionString"] ?? "korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False";
 builder.Services.AddStackExchangeRedisCache(options =>
 {
     options.Configuration = redisConnection;

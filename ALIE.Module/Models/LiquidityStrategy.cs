@@ -24,11 +24,20 @@ public enum StrategyType
     YieldOptimization,
     TreasuryBalancing,
     ReserveAllocation,
-    RoutingStrategySelection,
+    RoutingOptimization,
     CapitalEfficiency,
-    RiskMitigation,
-    ContagionPrevention,
-    ShockAbsorption
+    ConcentrationReduction,
+    ContagionMitigation,
+    EmergencyLiquidity
+}
+
+public enum StrategyStatus
+{
+    Draft,
+    Testing,
+    Active,
+    Monitoring,
+    Deactivated
 }
 
 public sealed class StrategyTestResult

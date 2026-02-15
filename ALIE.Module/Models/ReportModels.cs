@@ -19,10 +19,11 @@ public sealed class LiquidityReport
 public enum ReportType
 {
     DailyLiquidity,
-    Stability,
+    StabilityReport,
     TreasuryEfficiency,
     RailPerformance,
-    SystemicRiskSummary,
+    SystemicRisk,
+    ComplianceReport,
     AdHoc
 }
 
