@@ -31,35 +31,22 @@ if (string.IsNullOrEmpty(connectionString))
     }
 }
 
-if (!string.IsNullOrEmpty(connectionString))
-{
-    builder.Services.AddDbContext<SentinelInboundDbContext>(options =>
-        options.UseNpgsql(connectionString, npgsqlOptions =>
-        {
-            npgsqlOptions.EnableRetryOnFailure(
-                maxRetryCount: 5,
-                maxRetryDelay: TimeSpan.FromSeconds(30),
-                errorCodesToAdd: null);
-            npgsqlOptions.CommandTimeout(60);
-        }));
-}
-else
-{
-    var pgHost = Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com";
-    var pgDatabase = Environment.GetEnvironmentVariable("POSTGRES_DATABASE") ?? "sentinel_inbound";
-    var pgUser = Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin";
-    var pgPassword = Environment.GetEnvironmentVariable("POSTGRES_PASSWORD");
-    var fallbackCs = $"Host={pgHost};Database={pgDatabase};Username={pgUser};Password={pgPassword};SSL Mode=Require";
-    builder.Services.AddDbContext<SentinelInboundDbContext>(options =>
-        options.UseNpgsql(fallbackCs, npgsqlOptions =>
-        {
-            npgsqlOptions.EnableRetryOnFailure(
-                maxRetryCount: 5,
-                maxRetryDelay: TimeSpan.FromSeconds(30),
-                errorCodesToAdd: null);
-            npgsqlOptions.CommandTimeout(60);
-        }));
-}
+// Register DbContext - PostgreSQL is system-of-record
+if (string.IsNullOrWhiteSpace(connectionString))
+    throw new InvalidOperationException("[DB-CONNECTION] PostgreSQL connection string is required for Sentinel Inbound Worker.");
+
+if (connectionString.Contains("Server=", StringComparison.OrdinalIgnoreCase))
+    throw new InvalidOperationException("[DB-CONNECTION] SQL Server connection strings are not supported. Provide PostgreSQL connection string.");
+
+builder.Services.AddDbContext<SentinelInboundDbContext>(options =>
+    options.UseNpgsql(connectionString, npgsqlOptions =>
+    {
+        npgsqlOptions.EnableRetryOnFailure(
+            maxRetryCount: 5,
+            maxRetryDelay: TimeSpan.FromSeconds(30),
+            errorCodesToAdd: null);
+        npgsqlOptions.CommandTimeout(60);
+    }));
 
 builder.Services.AddHostedService<SentinelInboundWorker>();
 builder.Services.AddHostedService<SlaMonitorWorker>();
