@@ -105,25 +105,11 @@ namespace Sentinel.LedgerFinality.Migrations
                 oldType: "timestamp with time zone",
                 oldNullable: true);
 
-            migrationBuilder.AlterColumn<TimeSpan>(
-                name: "TimeOfDayStart",
-                schema: "ledger_finality",
-                table: "pattern_trackers",
-                type: "interval",
-                nullable: true,
-                oldClrType: typeof(int),
-                oldType: "integer",
-                oldNullable: true);
+            migrationBuilder.Sql(
+                @"ALTER TABLE ledger_finality.pattern_trackers ALTER COLUMN ""TimeOfDayStart"" TYPE interval USING (make_interval(mins => ""TimeOfDayStart""));");
 
-            migrationBuilder.AlterColumn<TimeSpan>(
-                name: "TimeOfDayEnd",
-                schema: "ledger_finality",
-                table: "pattern_trackers",
-                type: "interval",
-                nullable: true,
-                oldClrType: typeof(int),
-                oldType: "integer",
-                oldNullable: true);
+            migrationBuilder.Sql(
+                @"ALTER TABLE ledger_finality.pattern_trackers ALTER COLUMN ""TimeOfDayEnd"" TYPE interval USING (make_interval(mins => ""TimeOfDayEnd""));");
 
             migrationBuilder.AlterColumn<double>(
                 name: "MinDelayMinutes",
