@@ -14,7 +14,6 @@ namespace Sentinel.Escalation.Module.Data
 
             if (string.IsNullOrWhiteSpace(cs))
                 throw new InvalidOperationException("[DB-CONNECTION] Set SENTINEL_ESCALATION_DB_CONNECTION (PostgreSQL)");
-
             var opts = new DbContextOptionsBuilder<SentinelDbContext>()
                 .UseNpgsql(cs)
                 .Options;
