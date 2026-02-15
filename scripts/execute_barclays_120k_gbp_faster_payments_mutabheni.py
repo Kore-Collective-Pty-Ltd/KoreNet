@@ -1613,7 +1613,7 @@ def main():
         "failed": sum(1 for r in results if not r.success),
         "total_amount": sum(r.amount for r in results),
         "currency": PAYMENT_CURRENCY,
-        "source": asdict(SOURCE_TREASURY) if isinstance(SOURCE_TREASURY, dict) else SOURCE_TREASURY,
+        "source": SOURCE_TREASURY,
         "beneficiary": BENEFICIARY,
         "payments": [
             {
