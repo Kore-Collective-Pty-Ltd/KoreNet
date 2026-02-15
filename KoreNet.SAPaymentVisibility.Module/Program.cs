@@ -102,10 +102,6 @@ using (var scope = app.Services.CreateScope())
         await db.Database.MigrateAsync();
         logger.LogInformation("SA Payment Visibility database migration completed successfully");
     }
-    catch (Npgsql.NpgsqlException ex) when (ex.SqlState == "42P06" || ex.SqlState == "42710")
-    {
-        logger.LogWarning(ex, "Database schema or object already exists — skipping migration (idempotent)");
-    }
     catch (Exception ex)
     {
         logger.LogError(ex, "Database migration failed for SA Payment Visibility");
