@@ -43,10 +43,10 @@ public static class SentinelEscalationModule
         
         services.AddDbContext<SentinelDbContext>(options =>
         {
-            options.UseSqlServer(connectionString, sqlOptions =>
+            options.UseNpgsql(connectionString, npgsqlOptions =>
             {
-                sqlOptions.EnableRetryOnFailure(3);
-                sqlOptions.CommandTimeout(30);
+                npgsqlOptions.EnableRetryOnFailure(3);
+                npgsqlOptions.CommandTimeout(30);
             });
         });
 

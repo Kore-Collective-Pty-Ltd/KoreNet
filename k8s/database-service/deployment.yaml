@@ -139,26 +139,16 @@ spec:
             configMapKeyRef:
               name: database-config
               key: MONGODB_DATABASE
-        - name: RABBITMQ_HOST
+        - name: AZURE_SERVICEBUS_FQDN
           valueFrom:
             configMapKeyRef:
               name: database-config
-              key: RABBITMQ_HOST
-        - name: RABBITMQ_PORT
+              key: AZURE_SERVICEBUS_FQDN
+        - name: AZURE_SERVICEBUS_NAMESPACE
           valueFrom:
             configMapKeyRef:
               name: database-config
-              key: RABBITMQ_PORT
-        - name: RABBITMQ_VHOST
-          valueFrom:
-            configMapKeyRef:
-              name: database-config
-              key: RABBITMQ_VHOST
-        - name: RABBITMQ_USERNAME
-          valueFrom:
-            configMapKeyRef:
-              name: database-config
-              key: RABBITMQ_USERNAME
+              key: AZURE_SERVICEBUS_NAMESPACE
         - name: LOG_LEVEL
           valueFrom:
             configMapKeyRef:
@@ -196,11 +186,11 @@ spec:
             secretKeyRef:
               name: database-secrets
               key: REDIS_PASSWORD
-        - name: RABBITMQ_PASSWORD
+        - name: AZURE_SERVICEBUS_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
               name: database-secrets
-              key: RABBITMQ_PASSWORD
+              key: AZURE_SERVICEBUS_CONNECTION_STRING
         - name: MONGODB_PASSWORD
           valueFrom:
             secretKeyRef:
@@ -221,11 +211,11 @@ spec:
             secretKeyRef:
               name: database-secrets
               key: MONGODB_URL
-        - name: RABBITMQ_URL
+        - name: AZURE_SERVICEBUS_URL
           valueFrom:
             secretKeyRef:
               name: database-secrets
-              key: RABBITMQ_URL
+              key: AZURE_SERVICEBUS_URL
         
         # Kubernetes specific
         - name: KUBERNETES_NAMESPACE
