@@ -263,9 +263,9 @@ def fetch_openbanking_balance(account: Dict, api_available: bool) -> Optional[Di
     headers = get_comprehensive_auth_headers(balance_payload)
 
     endpoints = [
-        f"{KORENET_API_URL}/openbanking/balance",
-        f"{KORENET_API_URL}/openbanking/accounts/{account['account_number']}/balance",
-        f"{KORENET_API_URL}/v1/openbanking/fnb/balance",
+        f"{KORENET_API_URL}/open-banking/statement/account-balance",
+        f"{KORENET_API_URL}/open-banking/nostro/accounts",
+        f"{KORENET_API_URL}/open-banking/statement/comprehensive",
     ]
 
     for endpoint in endpoints:
@@ -321,9 +321,9 @@ def fetch_openbanking_transactions(account: Dict, api_available: bool) -> Option
     all_transactions: List[Dict] = []
 
     openbanking_endpoints = [
-        ("POST", f"{KORENET_API_URL}/openbanking/transactions"),
-        ("POST", f"{KORENET_API_URL}/openbanking/accounts/{account['account_number']}/transactions"),
-        ("POST", f"{KORENET_API_URL}/v1/openbanking/fnb/transactions"),
+        ("POST", f"{KORENET_API_URL}/open-banking/statement/account-transactions"),
+        ("POST", f"{KORENET_API_URL}/open-banking/statement/comprehensive"),
+        ("POST", f"{KORENET_API_URL}/open-banking/sync/accounts"),
     ]
 
     for method, endpoint in openbanking_endpoints:

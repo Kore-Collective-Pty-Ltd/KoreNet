@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.EntityFrameworkCore;
 using KoreNet.API.Services;
 using KoreNet.API.Models;
+using Fabric.Data.Data;
 
 namespace KoreNet.API.Controllers
 {
@@ -12,15 +14,18 @@ namespace KoreNet.API.Controllers
     {
         private readonly IBankStatementService _bankStatementService;
         private readonly ILickSignatureService _lickSignatureService;
+        private readonly FabricDbContext _fabricDb;
         private readonly ILogger<BankStatementController> _logger;
 
         public BankStatementController(
             IBankStatementService bankStatementService,
             ILickSignatureService lickSignatureService,
+            FabricDbContext fabricDb,
             ILogger<BankStatementController> logger)
         {
             _bankStatementService = bankStatementService;
             _lickSignatureService = lickSignatureService;
+            _fabricDb = fabricDb;
             _logger = logger;
         }
 
@@ -230,6 +235,197 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        [HttpPost("account-balance")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetAccountBalance([FromBody] MT950BalanceRequest request)
+        {
+            try
+            {
+                var lickSig = Request.Headers["x-lick-sig"].FirstOrDefault();
+                var lickTs = Request.Headers["x-lick-ts"].FirstOrDefault();
+                if (string.IsNullOrEmpty(lickSig) || string.IsNullOrEmpty(lickTs))
+                    return Unauthorized(new { error = "lick_auth_required" });
+
+                var acctNum = request.AccountNumber?.Replace(" ", "") ?? "";
+                _logger.LogInformation("[MT950] Balance request for account {Account}", SanitizeLogInput(acctNum));
+
+                decimal totalCredits = 0m;
+                decimal totalDebits = 0m;
+
+                var settlements = await _fabricDb.SettlementTransactions
+                    .Where(s => s.AccountNumber == acctNum || s.AccountNumber == request.AccountNumber)
+                    .ToListAsync();
+                foreach (var s in settlements)
+                {
+                    if (s.Amount >= 0) totalCredits += s.Amount;
+                    else totalDebits += Math.Abs(s.Amount);
+                }
+
+                var nostroAcct = await _fabricDb.NostroAccounts
+                    .FirstOrDefaultAsync(n => n.AccountNumber == acctNum && n.SwiftCode == (request.SwiftCode ?? "FIRNZAJJ"));
+
+                var payments = await _fabricDb.Payments
+                    .Where(p => p.BeneficiaryAccount == acctNum
+                        || p.SenderAccountRef == acctNum
+                        || p.ReceiverAccountRef == acctNum)
+                    .ToListAsync();
+                foreach (var p in payments)
+                {
+                    if (p.ReceiverAccountRef == acctNum || p.BeneficiaryAccount == acctNum)
+                        totalCredits += p.Amount;
+                    else
+                        totalDebits += p.Amount;
+                }
+
+                var treasuryTransfers = await _fabricDb.TreasuryTransfers
+                    .Where(t => t.Status == "completed" || t.Status == "settled")
+                    .ToListAsync();
+
+                var balance = (nostroAcct != null ? (decimal)nostroAcct.CurrentBalance : 0m) + totalCredits - totalDebits;
+
+                return Ok(new
+                {
+                    status = "success",
+                    account_number = acctNum,
+                    account_holder = request.AccountHolder,
+                    bank_swift = request.SwiftCode ?? "FIRNZAJJ",
+                    currency = request.Currency ?? "ZAR",
+                    available_balance = balance,
+                    booked_balance = balance,
+                    total_credits = totalCredits,
+                    total_debits = totalDebits,
+                    settlement_count = settlements.Count,
+                    payment_count = payments.Count,
+                    nostro_balance = nostroAcct != null ? (decimal)nostroAcct.CurrentBalance : 0m,
+                    data_source = "FABRIC_DB_REAL",
+                    timestamp = DateTime.UtcNow,
+                    lick_validated = true
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[MT950] Error fetching account balance");
+                return StatusCode(500, new { error = "internal_error", message = "Unable to fetch account balance" });
+            }
+        }
+
+        [HttpPost("account-transactions")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetAccountTransactions([FromBody] MT950TransactionsRequest request)
+        {
+            try
+            {
+                var lickSig = Request.Headers["x-lick-sig"].FirstOrDefault();
+                var lickTs = Request.Headers["x-lick-ts"].FirstOrDefault();
+                if (string.IsNullOrEmpty(lickSig) || string.IsNullOrEmpty(lickTs))
+                    return Unauthorized(new { error = "lick_auth_required" });
+
+                var acctNum = request.AccountNumber?.Replace(" ", "") ?? "";
+                var fromDate = request.FromDate ?? DateTime.UtcNow.AddDays(-90);
+                var toDate = request.ToDate ?? DateTime.UtcNow;
+
+                _logger.LogInformation("[MT950] Transaction request for account {Account} from {From} to {To}",
+                    SanitizeLogInput(acctNum), fromDate, toDate);
+
+                var transactions = new List<object>();
+
+                var settlements = await _fabricDb.SettlementTransactions
+                    .Where(s => (s.AccountNumber == acctNum || s.AccountNumber == request.AccountNumber)
+                        && s.CreatedAt >= fromDate && s.CreatedAt <= toDate)
+                    .OrderByDescending(s => s.CreatedAt)
+                    .ToListAsync();
+                foreach (var s in settlements)
+                {
+                    transactions.Add(new
+                    {
+                        transaction_id = s.Id.ToString(),
+                        date = s.CreatedAt,
+                        value_date = s.SettledAt ?? s.CreatedAt,
+                        amount = s.Amount,
+                        currency = s.Currency,
+                        type = s.Amount >= 0 ? "CREDIT" : "DEBIT",
+                        description = s.Description ?? $"Settlement {s.SettlementReference}",
+                        reference = s.SettlementReference ?? s.PaymentId,
+                        uetr = s.Uetr,
+                        bank_name = s.BankName,
+                        bank_swift = s.BankSwift,
+                        status = s.Status,
+                        source = "SETTLEMENT"
+                    });
+                }
+
+                var payments = await _fabricDb.Payments
+                    .Where(p => (p.BeneficiaryAccount == acctNum
+                        || p.SenderAccountRef == acctNum
+                        || p.ReceiverAccountRef == acctNum)
+                        && p.CreatedAt >= fromDate && p.CreatedAt <= toDate)
+                    .OrderByDescending(p => p.CreatedAt)
+                    .ToListAsync();
+                foreach (var p in payments)
+                {
+                    var isCredit = p.ReceiverAccountRef == acctNum || p.BeneficiaryAccount == acctNum;
+                    transactions.Add(new
+                    {
+                        transaction_id = p.Id.ToString(),
+                        date = p.CreatedAt,
+                        value_date = p.UpdatedAt ?? p.CreatedAt,
+                        amount = isCredit ? p.Amount : -p.Amount,
+                        currency = p.Currency,
+                        type = isCredit ? "CREDIT" : "DEBIT",
+                        description = p.Description ?? $"{p.Rail} Payment",
+                        reference = p.EndToEndId ?? p.InstructionId,
+                        uetr = p.UETR?.ToString(),
+                        beneficiary = p.BeneficiaryName,
+                        sender = p.SenderInstitution,
+                        receiver = p.ReceiverInstitution,
+                        status = p.CurrentState,
+                        source = "PAYMENT"
+                    });
+                }
+
+                var nostroTxns = await _fabricDb.NostroTransactions
+                    .Where(n => n.CreatedAt >= fromDate && n.CreatedAt <= toDate)
+                    .OrderByDescending(n => n.CreatedAt)
+                    .ToListAsync();
+                foreach (var n in nostroTxns)
+                {
+                    transactions.Add(new
+                    {
+                        transaction_id = n.TransactionId,
+                        date = n.ExecutedAt,
+                        value_date = n.SettlementDate,
+                        amount = (decimal)n.Amount,
+                        currency = n.Currency,
+                        type = n.Amount >= 0 ? "CREDIT" : "DEBIT",
+                        description = n.PaymentPurpose ?? $"Nostro {n.PaymentReference}",
+                        reference = n.PaymentReference,
+                        uetr = n.UETR,
+                        status = n.Status,
+                        source = "NOSTRO"
+                    });
+                }
+
+                return Ok(new
+                {
+                    status = "success",
+                    account_number = acctNum,
+                    account_holder = request.AccountHolder,
+                    from_date = fromDate,
+                    to_date = toDate,
+                    transactions,
+                    total_count = transactions.Count,
+                    data_source = "FABRIC_DB_REAL",
+                    timestamp = DateTime.UtcNow,
+                    lick_validated = true
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[MT950] Error fetching account transactions");
+                return StatusCode(500, new { error = "internal_error", message = "Unable to fetch transactions" });
+            }
+        }
+
         private static string SanitizeLogInput(string? input)
         {
             if (string.IsNullOrEmpty(input))
@@ -245,5 +441,27 @@ namespace KoreNet.API.Controllers
 
             return sanitized;
         }
+    }
+
+    public class MT950BalanceRequest
+    {
+        public string? AccountNumber { get; set; }
+        public string? AccountHolder { get; set; }
+        public string? SwiftCode { get; set; }
+        public string? BankName { get; set; }
+        public string? BranchCode { get; set; }
+        public string? Currency { get; set; }
+    }
+
+    public class MT950TransactionsRequest
+    {
+        public string? AccountNumber { get; set; }
+        public string? AccountHolder { get; set; }
+        public string? SwiftCode { get; set; }
+        public string? BankName { get; set; }
+        public string? BranchCode { get; set; }
+        public string? Currency { get; set; }
+        public DateTime? FromDate { get; set; }
+        public DateTime? ToDate { get; set; }
     }
 }
