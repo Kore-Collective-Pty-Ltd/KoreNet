@@ -51,7 +51,7 @@ namespace KoreNet.API.Models.BankOnboarding
         public string AuthorizedBy { get; set; } = string.Empty;
     }
 
-    public class LickVerifyRequest
+    public class EnhancedLickVerifyRequest
     {
         [Required]
         [MaxLength(64)]

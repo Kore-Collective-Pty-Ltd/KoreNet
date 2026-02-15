@@ -79,7 +79,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("lick/verify")]
-        public async Task<IActionResult> VerifyLickSignature([FromBody] LickVerifyRequest request)
+        public async Task<IActionResult> VerifyLickSignature([FromBody] EnhancedLickVerifyRequest request)
         {
             try
             {
