@@ -61,7 +61,7 @@ public class SecurityOptions
 /// </summary>
 public class CacheOptions
 {
-    public string RedisConnectionString { get; set; } = string.Empty;
+    public string AzureRedisCacheConnectionString { get; set; } = string.Empty;
     public int DefaultExpirationMinutes { get; set; } = 30;
     public bool EnableDistributedCache { get; set; } = true;
 }
@@ -71,7 +71,7 @@ public class CacheOptions
 /// </summary>
 public class MessagingOptions
 {
-    public string RabbitMqConnectionString { get; set; } = string.Empty;
+    public string ServiceBusConnectionString { get; set; } = string.Empty;
     public string ExchangeName { get; set; } = "korenet.events";
     public bool EnableMessageBus { get; set; } = true;
 }
