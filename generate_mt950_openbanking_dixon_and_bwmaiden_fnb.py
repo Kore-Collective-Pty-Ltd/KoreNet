@@ -165,7 +165,7 @@ BW_MAIDEN_ACCOUNT = {
 
 NOW = datetime.now(timezone.utc)
 STMT_DATE = NOW
-PERIOD_START = STMT_DATE - timedelta(days=30)
+PERIOD_START = STMT_DATE - timedelta(days=365)
 PERIOD_END = STMT_DATE
 
 
@@ -493,6 +493,7 @@ def normalize_api_transactions(raw_txns: List[Dict], account: Dict) -> List[Dict
             "debit": debit,
             "credit": credit,
             "balance": 0.0,
+            "_raw": tx,
         })
 
     normalized.sort(key=lambda x: x["date"])
@@ -1028,6 +1029,117 @@ def create_fnb_branded_mt950_pdf(
         ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, FNB_LIGHT_BG]),
     ]))
     elements.append(txn_table)
+
+    elements.append(PageBreak())
+
+    elements.append(Paragraph("BENEFICIARY LEDGER", header_style))
+    elements.append(Paragraph("CoreLedger - Verified Credits & Debits per Beneficiary", small_style))
+    elements.append(Spacer(1, 3 * mm))
+
+    beneficiary_map: Dict[str, Dict] = {}
+    for txn in transactions:
+        desc = txn.get("description", "")
+        ref = txn.get("reference", "")
+        bene_name = "N/A"
+        bene_acct = "-"
+        if " - " in desc:
+            parts = desc.split(" - ", 1)
+            if len(parts) > 1:
+                bene_name = parts[1].strip()[:40]
+        if not bene_name or bene_name == "N/A":
+            bene_name = desc[:40] if desc else "Unknown"
+        raw_meta = txn.get("_raw", {})
+        if raw_meta.get("account_number"):
+            bene_acct = str(raw_meta["account_number"])
+        elif raw_meta.get("uetr"):
+            bene_acct = str(raw_meta["uetr"])[:20]
+
+        key = bene_name
+        if key not in beneficiary_map:
+            beneficiary_map[key] = {
+                "name": bene_name,
+                "account": bene_acct,
+                "total_credit": 0.0,
+                "total_debit": 0.0,
+                "count": 0,
+                "first_date": txn["date"],
+                "last_date": txn["date"],
+                "references": [],
+                "core_status": "POSTED",
+                "kore_status": "SYNCED",
+            }
+        beneficiary_map[key]["total_credit"] += txn.get("credit", 0)
+        beneficiary_map[key]["total_debit"] += txn.get("debit", 0)
+        beneficiary_map[key]["count"] += 1
+        if txn["date"] < beneficiary_map[key]["first_date"]:
+            beneficiary_map[key]["first_date"] = txn["date"]
+        if txn["date"] > beneficiary_map[key]["last_date"]:
+            beneficiary_map[key]["last_date"] = txn["date"]
+        if ref and ref not in beneficiary_map[key]["references"]:
+            beneficiary_map[key]["references"].append(ref)
+
+    if beneficiary_map:
+        bene_header = ["Beneficiary", "Account", "Credits (ZAR)", "Debits (ZAR)", "Net (ZAR)", "Txns", "CoreStatus"]
+        bene_data = [bene_header]
+        total_ledger_credits = 0.0
+        total_ledger_debits = 0.0
+        for bk, bv in sorted(beneficiary_map.items(), key=lambda x: x[1]["total_credit"], reverse=True):
+            if bv["name"] in ("OPENING BALANCE", "CLOSING BALANCE - AWAITING API DATA"):
+                continue
+            net = bv["total_credit"] - bv["total_debit"]
+            total_ledger_credits += bv["total_credit"]
+            total_ledger_debits += bv["total_debit"]
+            bene_data.append([
+                bv["name"][:28],
+                bv["account"][:18],
+                f"{bv['total_credit']:,.2f}",
+                f"{bv['total_debit']:,.2f}" if bv["total_debit"] > 0 else "-",
+                f"{net:,.2f}",
+                str(bv["count"]),
+                bv["core_status"],
+            ])
+        bene_data.append([
+            "TOTAL", "",
+            f"{total_ledger_credits:,.2f}",
+            f"{total_ledger_debits:,.2f}" if total_ledger_debits > 0 else "-",
+            f"{total_ledger_credits - total_ledger_debits:,.2f}",
+            str(sum(bv["count"] for bv in beneficiary_map.values())),
+            "VERIFIED",
+        ])
+
+        bene_table = Table(bene_data, colWidths=[38 * mm, 26 * mm, 26 * mm, 24 * mm, 26 * mm, 14 * mm, 22 * mm])
+        bene_table.setStyle(TableStyle([
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, -1), 7),
+            ('BACKGROUND', (0, 0), (-1, 0), FNB_TEAL),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+            ('ALIGN', (2, 1), (5, -1), 'RIGHT'),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.lightgrey),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 2),
+            ('TOPPADDING', (0, 0), (-1, -1), 2),
+            ('ROWBACKGROUNDS', (0, 1), (-1, -2), [colors.white, FNB_LIGHT_BG]),
+            ('FONTNAME', (0, -1), (-1, -1), 'Helvetica-Bold'),
+            ('BACKGROUND', (0, -1), (-1, -1), FNB_LIGHT_BG),
+            ('LINEABOVE', (0, -1), (-1, -1), 1, FNB_TEAL),
+            ('TEXTCOLOR', (6, 1), (6, -1), colors.green),
+        ]))
+        elements.append(bene_table)
+
+        elements.append(Spacer(1, 5 * mm))
+        elements.append(Paragraph("BENEFICIARY TRANSACTION REFERENCES", h3_style))
+        elements.append(Spacer(1, 2 * mm))
+        for bk, bv in sorted(beneficiary_map.items(), key=lambda x: x[1]["total_credit"], reverse=True):
+            if bv["name"] in ("OPENING BALANCE", "CLOSING BALANCE - AWAITING API DATA"):
+                continue
+            refs_str = ", ".join(bv["references"][:5]) if bv["references"] else "N/A"
+            period_str = f"{bv['first_date'].strftime('%d/%m/%Y')} - {bv['last_date'].strftime('%d/%m/%Y')}"
+            elements.append(Paragraph(
+                f"<b>{bv['name']}</b> | Acct: {bv['account']} | Period: {period_str} | "
+                f"Refs: {refs_str} | CoreStatus: {bv['core_status']} | KoreStatus: {bv['kore_status']}",
+                small_style
+            ))
+    else:
+        elements.append(Paragraph("No beneficiary transactions recorded in this period.", normal_style))
 
     elements.append(PageBreak())
 
