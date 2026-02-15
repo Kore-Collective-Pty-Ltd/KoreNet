@@ -37,8 +37,6 @@ var redisName = '${baseName}-redis-${uniqueSuffix}'
 @description('Name of existing KoreNet Key Vault (korenet-kv)')
 param existingKeyVaultName string = 'korenet-kv'
 
-@description('Resource group of existing Key Vault (if different from current)')
-param existingKeyVaultResourceGroup string = resourceGroup().name
 
 // Azure Database for PostgreSQL Flexible Server
 resource postgresServer 'Microsoft.DBforPostgreSQL/flexibleServers@2023-12-01-preview' = {
@@ -237,7 +235,6 @@ resource redisCache 'Microsoft.Cache/redis@2023-08-01' = {
 // Reference existing KoreNet Key Vault (korenet-kv / koreconfigsa)
 resource keyVault 'Microsoft.KeyVault/vaults@2023-07-01' existing = {
   name: existingKeyVaultName
-  scope: resourceGroup(existingKeyVaultResourceGroup)
 }
 
 // Store connection strings in Key Vault
@@ -279,3 +276,4 @@ output serviceBusNamespace string = serviceBusNamespace.name
 output storageAccountName string = storageAccount.name
 output redisCacheHostName string = redisCache.properties.hostName
 output keyVaultName string = keyVault.name
+output keyVaultUri string = keyVault.properties.vaultUri
