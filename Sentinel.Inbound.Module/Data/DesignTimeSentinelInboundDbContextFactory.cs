@@ -9,7 +9,11 @@ namespace Sentinel.Inbound.Module.Data
         public SentinelInboundDbContext CreateDbContext(string[] args)
         {
             var cs = Environment.GetEnvironmentVariable("SENTINEL_INBOUND_DB_CONNECTION")
-                     ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=sentinel_inbound;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "S!exy!@#12345"};SSL Mode=Require;Trust Server Certificate=true";
+                     ?? Environment.GetEnvironmentVariable("AZURE_POSTGRESQL_CONNECTION_STRING")
+                     ?? Environment.GetEnvironmentVariable("ConnectionStrings__SentinelDb");
+
+            if (string.IsNullOrWhiteSpace(cs))
+                throw new InvalidOperationException("[DB-CONNECTION] Set SENTINEL_INBOUND_DB_CONNECTION (PostgreSQL)");
             var opts = new DbContextOptionsBuilder<SentinelInboundDbContext>()
                 .UseNpgsql(cs)
                 .Options;
