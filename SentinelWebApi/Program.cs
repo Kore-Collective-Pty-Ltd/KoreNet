@@ -136,7 +136,6 @@ catch (Exception ex)
 }
 
 string connectionString;
-bool usePostgres = false;
 
 // Check for PostgreSQL connection string from environment variable first
 var envConnectionString = Environment.GetEnvironmentVariable("ConnectionStrings__SentinelDb") 
@@ -145,8 +144,7 @@ var envConnectionString = Environment.GetEnvironmentVariable("ConnectionStrings_
 if (!string.IsNullOrEmpty(envConnectionString))
 {
     connectionString = envConnectionString;
-    usePostgres = connectionString.Contains("Host=") || connectionString.Contains("Npgsql");
-    Console.WriteLine($"✅ Using connection string from environment variable (PostgreSQL: {usePostgres})");
+    Console.WriteLine("Using connection string from environment variable");
 }
 else
 {
@@ -156,10 +154,9 @@ else
         
         var testResponse = await secretClient.GetSecretAsync("KoreData-ConnString");
         connectionString = testResponse.Value.Value;
-        usePostgres = connectionString.Contains("Host=") || connectionString.Contains("Npgsql");
         
-        Console.WriteLine("✅ Successfully retrieved connection string from Azure Key Vault");
-        Console.WriteLine($"Connection string length: {connectionString.Length} characters (PostgreSQL: {usePostgres})");
+        Console.WriteLine("Successfully retrieved connection string from Azure Key Vault");
+        Console.WriteLine($"Connection string length: {connectionString.Length} characters");
     }
     catch (Azure.RequestFailedException ex) when (ex.Status == 404)
     {
@@ -167,52 +164,33 @@ else
         Console.WriteLine("Falling back to configuration connection string...");
         connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? 
             throw new InvalidOperationException("No connection string available from Key Vault or configuration"); // Production: operation guard
-        usePostgres = connectionString.Contains("Host=") || connectionString.Contains("Npgsql");
     }
     catch (Azure.Identity.AuthenticationFailedException ex)
     {
-        Console.WriteLine($"❌ Authentication failed for Key Vault: {ex.Message}");
+        Console.WriteLine($"Authentication failed for Key Vault: {ex.Message}");
         Console.WriteLine("Falling back to configuration connection string...");
         connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? 
             throw new InvalidOperationException("No connection string available from Key Vault or configuration"); // Production: operation guard
-        usePostgres = connectionString.Contains("Host=") || connectionString.Contains("Npgsql");
     }
     catch (Exception ex)
     {
-        Console.WriteLine($"❌ Unexpected error retrieving connection string from Key Vault: {ex.Message}");
+        Console.WriteLine($"Unexpected error retrieving connection string from Key Vault: {ex.Message}");
         Console.WriteLine("Falling back to configuration connection string...");
         connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? 
             throw new InvalidOperationException("No connection string available from Key Vault or configuration"); // Production: operation guard
-        usePostgres = connectionString.Contains("Host=") || connectionString.Contains("Npgsql");
     }
 }
 
-if (usePostgres)
-{
-    Console.WriteLine("🐘 Configuring PostgreSQL database provider...");
-    builder.Services.AddDbContext<SentinelDbContext>(options =>
-        options.UseNpgsql(connectionString, 
-            npgsqlOptions => {
-                npgsqlOptions.EnableRetryOnFailure(
-                    maxRetryCount: 5,
-                    maxRetryDelay: TimeSpan.FromSeconds(30),
-                    errorCodesToAdd: null);
-                npgsqlOptions.MigrationsAssembly("SentinelWebApi");
-            }));
-}
-else
-{
-    Console.WriteLine("🗄️ Configuring SQL Server database provider...");
-    builder.Services.AddDbContext<SentinelDbContext>(options =>
-        options.UseSqlServer(connectionString, 
-            sqlOptions => {
-                sqlOptions.EnableRetryOnFailure(
-                    maxRetryCount: 5,
-                    maxRetryDelay: TimeSpan.FromSeconds(30),
-                    errorNumbersToAdd: null);
-                sqlOptions.MigrationsAssembly("SentinelWebApi");
-            }));
-}
+Console.WriteLine("Configuring Azure PostgreSQL database provider...");
+builder.Services.AddDbContext<SentinelDbContext>(options =>
+    options.UseNpgsql(connectionString, 
+        npgsqlOptions => {
+            npgsqlOptions.EnableRetryOnFailure(
+                maxRetryCount: 5,
+                maxRetryDelay: TimeSpan.FromSeconds(30),
+                errorCodesToAdd: null);
+            npgsqlOptions.MigrationsAssembly("SentinelWebApi");
+        }));
 
 builder.Services.AddScoped<IVideoGenerationService, VideoGenerationService>();
 builder.Services.AddScoped<IPersonaAlertService, PersonaAlertService>();
