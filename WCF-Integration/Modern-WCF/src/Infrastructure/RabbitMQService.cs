@@ -1,18 +1,17 @@
+using Azure.Messaging.ServiceBus;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using RabbitMQ.Client;
-using System.Text;
 using System.Text.Json;
 
 namespace KoreNet.WCF.Infrastructure;
 
-public class RabbitMQService : IRabbitMQService, IDisposable
+public class RabbitMQService : IRabbitMQService, IAsyncDisposable
 {
     private readonly ILogger<RabbitMQService> _logger;
     private readonly IConfiguration _configuration;
-    private IConnection? _connection;
-    private IModel? _channel;
-    private readonly object _lock = new();
+    private ServiceBusClient? _client;
+    private ServiceBusSender? _sender;
+    private readonly string _topicName = "korenet.events";
     
     public RabbitMQService(
         ILogger<RabbitMQService> logger,
@@ -27,31 +26,30 @@ public class RabbitMQService : IRabbitMQService, IDisposable
     {
         try
         {
-            var factory = new ConnectionFactory
+            var connectionString = _configuration["ServiceBus:ConnectionString"]
+                ?? _configuration.GetConnectionString("ServiceBus")
+                ?? Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING")
+                ?? "Endpoint=sb://korenet-servicebus.servicebus.windows.net/";
+            
+            _client = new ServiceBusClient(connectionString, new ServiceBusClientOptions
             {
-                HostName = _configuration["RabbitMQ:Host"] ?? "rabbitmq",
-                Port = int.Parse(_configuration["RabbitMQ:Port"] ?? "5672"),
-                UserName = _configuration["RabbitMQ:Username"] ?? "korenet",
-                Password = _configuration["RabbitMQ:Password"] ?? "korenet-prod-rabbitmq",
-                VirtualHost = _configuration["RabbitMQ:VirtualHost"] ?? "/",
-                AutomaticRecoveryEnabled = true,
-                NetworkRecoveryInterval = TimeSpan.FromSeconds(10)
-            };
+                TransportType = ServiceBusTransportType.AmqpTcp,
+                RetryOptions = new ServiceBusRetryOptions
+                {
+                    Mode = ServiceBusRetryMode.Exponential,
+                    MaxRetries = 5,
+                    Delay = TimeSpan.FromSeconds(1),
+                    MaxDelay = TimeSpan.FromSeconds(30)
+                }
+            });
             
-            _connection = factory.CreateConnection();
-            _channel = _connection.CreateModel();
+            _sender = _client.CreateSender(_topicName);
             
-            _channel.ExchangeDeclare(
-                exchange: "korenet.events",
-                type: ExchangeType.Topic,
-                durable: true,
-                autoDelete: false);
-            
-            _logger.LogInformation("RabbitMQ connection established");
+            _logger.LogInformation("Azure Service Bus connection established (migrated from RabbitMQ)");
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to initialize RabbitMQ connection");
+            _logger.LogError(ex, "Failed to initialize Azure Service Bus connection");
         }
     }
     
@@ -59,64 +57,61 @@ public class RabbitMQService : IRabbitMQService, IDisposable
     {
         try
         {
-            if (_channel == null || !_connection!.IsOpen)
+            if (_sender == null)
             {
-                _logger.LogWarning("RabbitMQ connection lost, attempting reconnection...");
+                _logger.LogWarning("Azure Service Bus sender not initialized, attempting reconnection...");
                 InitializeConnection();
             }
             
-            if (_channel != null)
+            if (_sender != null)
             {
                 var json = JsonSerializer.Serialize(message);
-                var body = Encoding.UTF8.GetBytes(json);
                 
-                var properties = _channel.CreateBasicProperties();
-                properties.Persistent = true;
-                properties.ContentType = "application/json";
-                properties.Timestamp = new AmqpTimestamp(DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+                var serviceBusMessage = new ServiceBusMessage(json)
+                {
+                    Subject = routingKey,
+                    ContentType = "application/json",
+                    MessageId = Guid.NewGuid().ToString(),
+                    ApplicationProperties =
+                    {
+                        ["RoutingKey"] = routingKey,
+                        ["Source"] = "KoreNet.WCF",
+                        ["Timestamp"] = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString()
+                    }
+                };
                 
-                _channel.BasicPublish(
-                    exchange: "korenet.events",
-                    routingKey: routingKey,
-                    mandatory: false,
-                    basicProperties: properties,
-                    body: body
-                );
+                await _sender.SendMessageAsync(serviceBusMessage);
                 
-                await Task.CompletedTask; // Production: async operation completed
-                
-                _logger.LogDebug("Published message to {RoutingKey}", routingKey);
+                _logger.LogDebug("Published message to Azure Service Bus with subject {RoutingKey}", routingKey);
             }
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error publishing to RabbitMQ: {RoutingKey}", routingKey);
+            _logger.LogError(ex, "Error publishing to Azure Service Bus: {RoutingKey}", routingKey);
         }
     }
     
     public bool IsConnected()
     {
-        return _connection?.IsOpen == true && _channel != null;
+        return _client != null && !_client.IsClosed;
     }
     
     public async Task<bool> HealthCheckAsync()
     {
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
+        await Task.CompletedTask;
         return IsConnected();
     }
     
-    public void Dispose()
+    public async ValueTask DisposeAsync()
     {
         try
         {
-            _channel?.Close();
-            _connection?.Close();
-            _channel?.Dispose();
-            _connection?.Dispose();
+            if (_sender != null) await _sender.DisposeAsync();
+            if (_client != null) await _client.DisposeAsync();
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error disposing RabbitMQ connection");
+            _logger.LogError(ex, "Error disposing Azure Service Bus connection");
         }
     }
 }

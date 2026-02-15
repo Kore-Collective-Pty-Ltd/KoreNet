@@ -30,10 +30,14 @@ public enum InterventionAction
     UpgradeAssetTier,
     InitiateDissolutionReview,
     AlertOperations,
-    FallbackRouting,
+    ActivateFallbackRouting,
     SuspendTransfers,
     ResumeTransfers,
-    FreezeMint
+    FreezeMint,
+    RequestManualReview,
+    AdjustCollateral,
+    HedgeExposure,
+    ActivateEmergencyProtocol
 }
 
 public enum ActionStatus

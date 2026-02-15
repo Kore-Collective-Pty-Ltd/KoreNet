@@ -34,12 +34,12 @@ if (!string.IsNullOrEmpty(keyVaultUri))
 
     var lickSecretKey = await secretClient.GetSecretAsync("LICK-SECRET-KEY");
     var jwtSecretKey = await secretClient.GetSecretAsync("JWT-SECRET-KEY");
-    var rabbitmqPassword = await secretClient.GetSecretAsync("RABBITMQ-PASSWORD");
+    var serviceBusConnectionString = await secretClient.GetSecretAsync("ServiceBus-ConnectionString");
     var bitcoinRpcPassword = await secretClient.GetSecretAsync("BITCOIN-RPC-PASSWORD");
 
     builder.Configuration["LICK:SecretKey"] = lickSecretKey.Value.Value;
     builder.Configuration["JWT:SecretKey"] = jwtSecretKey.Value.Value;
-    builder.Configuration["RabbitMQ:Password"] = rabbitmqPassword.Value.Value;
+    builder.Configuration["ServiceBus:ConnectionString"] = serviceBusConnectionString.Value.Value;
     builder.Configuration["Bitcoin:RpcPassword"] = bitcoinRpcPassword.Value.Value;
 }
 
@@ -66,7 +66,8 @@ builder.Services.AddSingleton<IRabbitMQService, RabbitMQService>();
 
 builder.Services.AddStackExchangeRedisCache(options =>
 {
-    options.Configuration = builder.Configuration["Redis:ConnectionString"];
+    options.Configuration = builder.Configuration["Redis:ConnectionString"] 
+        ?? "korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False";
     options.InstanceName = "KoreNetWCF_";
 });
 
@@ -103,7 +104,7 @@ builder.Services.AddScoped<IPaymentProcessingService, PaymentProcessingService>(
 
 builder.Services.AddHealthChecks()
     .AddCheck<GrpcHealthCheck>("grpc-fabric")
-    .AddCheck<RabbitMQHealthCheck>("rabbitmq")
+    .AddCheck<RabbitMQHealthCheck>("servicebus")
     .AddCheck<RedisHealthCheck>("redis");
 
 var app = builder.Build();
