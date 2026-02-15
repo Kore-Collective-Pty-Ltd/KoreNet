@@ -12,9 +12,9 @@ namespace KoreNet.Posting.Services;
 
 /// <summary>
 /// Event publisher for posting events with three-tier failover:
-/// Primary: RabbitMQ
-/// Secondary: Redis Pub/Sub
-/// Tertiary: Azure Service Bus (gRPC fallback)
+/// Primary: Azure Service Bus
+/// Secondary: Redis Pub/Sub (Azure Cache for Redis)
+/// Tertiary: RabbitMQ (disabled by default - legacy)
 /// 
 /// Version: 7.7.7 - Bank-Grade Event Publishing
 /// </summary>
@@ -53,16 +53,19 @@ public class PostingEventPublisher : IPostingEventPublisher, IDisposable
         _lickSigner = lickSigner;
         _configuration = configuration;
 
-        _rabbitMqConnectionString = configuration["RabbitMQ:ConnectionString"] 
-            ?? Environment.GetEnvironmentVariable("RABBITMQ_CONNECTION_STRING") 
-            ?? "amqp://korenet:korenet-prod-rabbitmq@rabbitmq:5672";
-        
-        _redisConnectionString = configuration["Redis:ConnectionString"] 
-            ?? Environment.GetEnvironmentVariable("REDIS_CONNECTION_STRING") 
-            ?? "korenet-redis.redis.cache.windows.net:6380";
-        
+        // PRODUCTION ENFORCEMENT: Azure Service Bus is the primary messaging provider
         _serviceBusConnectionString = configuration["ServiceBus:ConnectionString"] 
             ?? Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING") 
+            ?? "Endpoint=sb://korenet-servicebus.servicebus.windows.net/";
+        
+        // Azure Cache for Redis - secondary failover channel
+        _redisConnectionString = configuration["Redis:ConnectionString"] 
+            ?? Environment.GetEnvironmentVariable("REDIS_CONNECTION_STRING") 
+            ?? "korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False";
+        
+        // RabbitMQ disabled - migrated to Azure Service Bus
+        _rabbitMqConnectionString = configuration["RabbitMQ:ConnectionString"] 
+            ?? Environment.GetEnvironmentVariable("RABBITMQ_CONNECTION_STRING") 
             ?? string.Empty;
 
         InitializeConnections();
@@ -70,9 +73,9 @@ public class PostingEventPublisher : IPostingEventPublisher, IDisposable
 
     private void InitializeConnections()
     {
-        InitializeRabbitMq();
-        InitializeRedis();
         InitializeServiceBus();
+        InitializeRedis();
+        InitializeRabbitMq();
 
         _logger.LogInformation(
             "PostingEventPublisher initialized - RabbitMQ: {RabbitMq}, Redis: {Redis}, ServiceBus: {ServiceBus}",
@@ -176,16 +179,16 @@ public class PostingEventPublisher : IPostingEventPublisher, IDisposable
             timestamp
         });
 
-        if (_rabbitMqAvailable && await TryPublishToRabbitMqAsync(eventData, payload, ct))
+        if (_serviceBusAvailable && await TryPublishToServiceBusAsync(eventData, payload, ct))
         {
             result.Success = true;
-            result.SuccessfulChannel = "RabbitMQ";
-            result.Channel = "RabbitMQ";
-            await LogSuccessfulPublish(eventData, "RabbitMQ");
+            result.SuccessfulChannel = "ServiceBus";
+            result.Channel = "ServiceBus";
+            await LogSuccessfulPublish(eventData, "ServiceBus");
             return result;
         }
 
-        result.FailedChannels.Add("RabbitMQ");
+        result.FailedChannels.Add("ServiceBus");
 
         if (_redisAvailable && await TryPublishToRedisAsync(eventData, payload, ct))
         {
@@ -198,16 +201,16 @@ public class PostingEventPublisher : IPostingEventPublisher, IDisposable
 
         result.FailedChannels.Add("Redis");
 
-        if (_serviceBusAvailable && await TryPublishToServiceBusAsync(eventData, payload, ct))
+        if (_rabbitMqAvailable && await TryPublishToRabbitMqAsync(eventData, payload, ct))
         {
             result.Success = true;
-            result.SuccessfulChannel = "ServiceBus";
-            result.Channel = "ServiceBus";
-            await LogSuccessfulPublish(eventData, "ServiceBus");
+            result.SuccessfulChannel = "RabbitMQ";
+            result.Channel = "RabbitMQ";
+            await LogSuccessfulPublish(eventData, "RabbitMQ");
             return result;
         }
 
-        result.FailedChannels.Add("ServiceBus");
+        result.FailedChannels.Add("RabbitMQ");
         result.Success = false;
         result.ErrorMessage = "All event publishing channels failed";
 
