@@ -23,9 +23,9 @@ public sealed class DashboardService : IDashboardService
         var currentMode = await _mode.GetCurrentModeAsync();
         var sriTimeline = await _sri.GetSRITimelineAsync(DateTime.UtcNow.AddHours(-24), 100);
 
-        var activeIncidents = await _db.SystemicIncidents.CountAsync(i => i.Status == "OPEN");
-        var pendingDecisions = await _db.SystemicDecisions.CountAsync(d => d.Status == "PENDING" || d.Status == "POLICY_CHECK");
-        var activeDirectives = await _db.SystemicDirectives.CountAsync(d => d.Status == "DISPATCHED" || d.Status == "ACKNOWLEDGED");
+        var activeIncidents = await _db.SystemicIncidents.CountAsync(i => i.Status == "OPEN" && !i.IsSimulation);
+        var pendingDecisions = await _db.SystemicDecisions.CountAsync(d => (d.Status == "PENDING" || d.Status == "POLICY_CHECK") && !d.IsSimulation);
+        var activeDirectives = await _db.SystemicDirectives.CountAsync(d => (d.Status == "DISPATCHED" || d.Status == "ACKNOWLEDGED") && !d.IsSimulation);
 
         return new StabilityDashboard(
             currentSRI,
@@ -46,7 +46,7 @@ public sealed class DashboardService : IDashboardService
     {
         var windowStart = DateTime.UtcNow.AddHours(-1);
         var signals = await _db.SystemicSignals
-            .Where(s => s.Category == nameof(SignalCategory.LiquidityHealth) && s.Timestamp >= windowStart)
+            .Where(s => s.Category == nameof(SignalCategory.LiquidityHealth) && s.Timestamp >= windowStart && !s.IsSimulation)
             .ToListAsync();
 
         return signals
@@ -76,7 +76,7 @@ public sealed class DashboardService : IDashboardService
         var signals = await _db.SystemicSignals
             .Where(s => (s.Category == nameof(SignalCategory.RailReliability) ||
                          s.Category == nameof(SignalCategory.SettlementCongestion)) &&
-                        s.Timestamp >= windowStart)
+                        s.Timestamp >= windowStart && !s.IsSimulation)
             .ToListAsync();
 
         return signals
@@ -106,7 +106,7 @@ public sealed class DashboardService : IDashboardService
         var signals = await _db.SystemicSignals
             .Where(s => (s.Category == nameof(SignalCategory.AssetRisk) ||
                          s.Category == nameof(SignalCategory.ReconciliationDrift)) &&
-                        s.Timestamp >= windowStart)
+                        s.Timestamp >= windowStart && !s.IsSimulation)
             .ToListAsync();
 
         return signals
@@ -132,7 +132,7 @@ public sealed class DashboardService : IDashboardService
     {
         var windowStart = DateTime.UtcNow.AddHours(-24);
         var signals = await _db.SystemicSignals
-            .Where(s => s.Category == nameof(SignalCategory.IdentityAnomaly) && s.Timestamp >= windowStart)
+            .Where(s => s.Category == nameof(SignalCategory.IdentityAnomaly) && s.Timestamp >= windowStart && !s.IsSimulation)
             .OrderByDescending(s => s.Timestamp)
             .Take(50)
             .ToListAsync();
@@ -146,7 +146,7 @@ public sealed class DashboardService : IDashboardService
         var windowStart = DateTime.UtcNow.AddHours(-24);
         var directives = await _db.SystemicDirectives
             .Where(d => d.TargetSubsystem == nameof(DirectiveTarget.OnboardingOrchestrator) &&
-                        d.IssuedAt >= windowStart)
+                        d.IssuedAt >= windowStart && !d.IsSimulation)
             .OrderByDescending(d => d.IssuedAt)
             .Take(20)
             .ToListAsync();
@@ -160,7 +160,7 @@ public sealed class DashboardService : IDashboardService
         var windowStart = DateTime.UtcNow.AddDays(-7);
         var decisions = await _db.SystemicDecisions
             .Where(d => d.ControlLoop == nameof(ControlLoop.SovereignConstraint) &&
-                        d.CreatedAt >= windowStart)
+                        d.CreatedAt >= windowStart && !d.IsSimulation)
             .OrderByDescending(d => d.CreatedAt)
             .Take(50)
             .ToListAsync();
