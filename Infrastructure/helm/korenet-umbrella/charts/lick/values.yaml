@@ -101,7 +101,7 @@ env:
     value: "true"
   - name: LICK_GRPC_ENABLED
     value: "true"
-  - name: LICK_RABBITMQ_SIGN_MESSAGES
+  - name: LICK_SERVICEBUS_SIGN_MESSAGES
     value: "true"
   - name: LICK_REDIS_CACHE_SIGNATURES
     value: "true"
@@ -199,5 +199,5 @@ omniversalIntegration:
   crossModule:
     enabled: true
     grpc: true
-    rabbitmq: true
+    azureServiceBus: true
     redis: true
