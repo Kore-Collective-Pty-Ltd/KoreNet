@@ -14,6 +14,7 @@ public class BaselineReference
 
 public class Delta
 {
+    public string Id { get; set; } = string.Empty;
     public DeltaType Type { get; set; }
     public DeltaTarget Target { get; set; } = new();
     public Dictionary<string, string> Payload { get; set; } = new();

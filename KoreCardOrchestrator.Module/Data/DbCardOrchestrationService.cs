@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Net.Http.Json;
 using Common.Fabric.Services;
 using KoreCardOrchestrator.Module.Services;
+using CardTransactionResult = KoreCardOrchestrator.Module.Services.CardTransactionResult;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 

@@ -19,6 +19,9 @@ import InternationalSwiftTransfer from './components/InternationalSwiftTransfer'
 import BankOnboardingAdmin from './components/BankOnboardingAdmin';
 import CorePlatformDashboard from './components/CorePlatformDashboard';
 import PlaybookViewer from './components/PlaybookViewer';
+import PartnerIntegrationAdmin from './components/PartnerIntegrationAdmin';
+import GovernanceDashboard from './components/GovernanceDashboard';
+import EntityIntegrationAdmin from './components/EntityIntegrationAdmin';
 import './App.css';
 
 interface User {
@@ -68,7 +71,10 @@ function AppContent() {
               <a href="/swift-transfer" className="nav-link">SWIFT</a>
               <a href="/bank-onboarding" className="nav-link">Bank Onboarding</a>
               <a href="/core-platform" className="nav-link">Core Platform</a>
+              <a href="/partner-integration" className="nav-link">Partners</a>
               <a href="/playbook" className="nav-link">Playbook</a>
+              <a href="/entity-integration" className="nav-link">Entities</a>
+              <a href="/governance" className="nav-link">Governance</a>
               <a href="/chat" className="nav-link">Chat</a>
               <a href="/profile" className="nav-link">Profile</a>
             </nav>
@@ -188,9 +194,27 @@ function AppContent() {
             } 
           />
           <Route 
+            path="/partner-integration" 
+            element={
+              user ? <PartnerIntegrationAdmin user={user} /> : <Navigate to="/login" />
+            } 
+          />
+          <Route 
             path="/playbook" 
             element={
               user ? <PlaybookViewer user={user} /> : <Navigate to="/login" />
+            } 
+          />
+          <Route 
+            path="/entity-integration" 
+            element={
+              user ? <EntityIntegrationAdmin user={user} /> : <Navigate to="/login" />
+            } 
+          />
+          <Route 
+            path="/governance"
+            element={
+              user ? <GovernanceDashboard user={user} /> : <Navigate to="/login" />
             } 
           />
           <Route 

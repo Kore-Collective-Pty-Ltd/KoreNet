@@ -1,0 +1,192 @@
+enabled: true
+replicaCount: 1
+image:
+  repository: korenetsacr.azurecr.io/alie
+  tag: 7.7.7
+  pullPolicy: Always
+service:
+  type: ClusterIP
+  http:
+    port: 80
+    targetPort: 8080
+  grpc:
+    port: 50051
+    targetPort: 50051
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+  hosts:
+  - host: alie.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  - host: liquidity.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  tls:
+  - secretName: korenetcloud
+    hosts:
+    - alie.korenet.cloud
+    - liquidity.korenet.cloud
+
+grpcIngress:
+  enabled: true
+  className: nginx
+  hosts:
+  - host: alie-grpc.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  - host: liquidity-grpc.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+  tls:
+  - secretName: korenetcloud
+    hosts:
+    - alie-grpc.korenet.cloud
+    - liquidity-grpc.korenet.cloud
+
+env:
+- name: ASPNETCORE_ENVIRONMENT
+  value: Production
+- name: ORCHESTRATION_LEVEL
+  value: Military
+- name: CATEGORY
+  value: financial
+- name: SENTINEL_ENABLED
+  value: 'true'
+- name: SNIFFSNIFF_ENABLED
+  value: 'true'
+- name: HUMMINGBIRD_ENABLED
+  value: 'true'
+- name: KOREAI_ENABLED
+  value: 'true'
+- name: DEVINAI_ENABLED
+  value: 'true'
+- name: MICROSOFT_FABRIC_ENABLED
+  value: 'true'
+- name: EVENTGRID_ENABLED
+  value: 'true'
+- name: SIGNALR_ENABLED
+  value: 'true'
+- name: NVIDIA_FOUNDRY_PROJECT
+  value: nvidia
+- name: ALIE_TELEMETRY_ENABLED
+  value: 'true'
+- name: ALIE_PREDICTIVE_ENABLED
+  value: 'true'
+- name: ALIE_OPTIMIZATION_ENABLED
+  value: 'true'
+- name: ALIE_INTERVENTION_ENABLED
+  value: 'true'
+- name: ALIE_SAFETY_ENABLED
+  value: 'true'
+- name: ALIE_CROSSASSET_ENABLED
+  value: 'true'
+- name: ALIE_RAIL_INTELLIGENCE_ENABLED
+  value: 'true'
+- name: ALIE_STRATEGY_ENABLED
+  value: 'true'
+- name: ALIE_SOVEREIGN_ENABLED
+  value: 'true'
+- name: ALIE_REPORTING_ENABLED
+  value: 'true'
+resources:
+  limits:
+    cpu: 2000m
+    memory: 2Gi
+  requests:
+    cpu: 200m
+    memory: 512Mi
+
+alieEngine:
+  configValidation:
+    schemaValidationEnabled: true
+    policyValidationEnabled: true
+    crossValidationEnabled: true
+    rejectOnFailure: true
+  configRegistry:
+    dualApprovalRequired: true
+    versionRetentionCount: 100
+    immutableStorage: true
+    hashAlgorithm: SHA256
+  policyEnforcement:
+    hardLimitsEnabled: true
+    softLimitsEnabled: true
+    shutdownConditionsEnabled: true
+    prohibitionsEnabled: true
+  decisionTracing:
+    enabled: true
+    retainDays: 3650
+    explainabilityRequired: true
+    maxRecentDecisions: 50
+  failover:
+    dataSourceMaxFailures: 3
+    modelConfidenceThreshold: 0.6
+    safeStrategyEnabled: true
+  governance:
+    humanOverrideEnabled: true
+    overrideRoles:
+      - chief_risk_officer
+      - treasury_head
+      - system_admin
+  security:
+    authentication: multi_factor
+    encryption: required
+    keyRotationDays: 30
+  learning:
+    adaptiveModels: true
+    retrainIntervalHours: 12
+    driftDetection: true
+  azureServiceBus:
+    enabled: true
+    topicName: alie-decisions
+    subscriptionName: alie-engine
+  azureRedisCache:
+    enabled: true
+    cachePrefix: alie
+  azureKeyVault:
+    enabled: true
+    vaultName: korenet-kv
+
+omniversalIntegration:
+  enabled: true
+  aiMl:
+    enabled: true
+    sniffSniff: true
+    hummingbird: true
+    koreAI: true
+    devinAI: true
+    nvidiaAI: true
+  monitoring:
+    enabled: true
+    korePulse: true
+    structuredLogging: true
+    auditTrail: true
+  orchestration:
+    enabled: true
+    messageBus: true
+    eventDriven: true
+  validation:
+    enabled: true
+    koreId: true
+    compliance: true
+    policy: true
+  crossModule:
+    enabled: true
+    grpc: true
+    rabbitmq: true
+    redis: true
