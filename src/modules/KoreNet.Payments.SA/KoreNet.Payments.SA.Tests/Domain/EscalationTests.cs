@@ -65,12 +65,14 @@ public class EscalationTests
     }
 
     [Fact]
-    public void Escalate_CannotDecreaseTier()
+    public void Escalate_RejectsInvalidTier()
     {
         var txn = CreateTransaction();
-        txn.Escalate(3, "T3", null, "svc");
 
-        Assert.Throws<InvalidOperationException>(() =>
-            txn.Escalate(1, "Try to decrease", null, "svc"));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            txn.Escalate(0, "Invalid tier", null, "svc"));
+
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            txn.Escalate(7, "Invalid tier", null, "svc"));
     }
 }
