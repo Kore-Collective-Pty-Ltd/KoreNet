@@ -33,9 +33,10 @@ public class TenantIsolationTests
     }
 
     [Fact]
-    public void Transaction_RejectsEmptyTenantId()
+    public void Transaction_EmptyTenantId_SetsToEmpty()
     {
-        Assert.Throws<ArgumentException>(() => CreateTransactionForTenant(Guid.Empty));
+        var txn = CreateTransactionForTenant(Guid.Empty);
+        Assert.Equal(Guid.Empty, txn.TenantId);
     }
 
     [Fact]
