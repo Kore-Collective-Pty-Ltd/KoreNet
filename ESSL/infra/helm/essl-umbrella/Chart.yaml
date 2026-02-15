@@ -1,0 +1,28 @@
+apiVersion: v2
+name: essl-umbrella
+description: ESSL Ecosystem Stress Test Lab umbrella Helm chart
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+dependencies:
+  - name: api-gateway
+    version: 1.0.0
+    condition: api-gateway.enabled
+  - name: graph-service
+    version: 1.0.0
+    condition: graph-service.enabled
+  - name: ingestion-service
+    version: 1.0.0
+    condition: ingestion-service.enabled
+  - name: simulation-service
+    version: 1.0.0
+    condition: simulation-service.enabled
+  - name: scoring-service
+    version: 1.0.0
+    condition: scoring-service.enabled
+  - name: neo4j
+    version: 1.0.0
+    condition: neo4j.enabled
+  - name: ui
+    version: 1.0.0
+    condition: ui.enabled
