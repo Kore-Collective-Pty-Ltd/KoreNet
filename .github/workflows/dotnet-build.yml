@@ -76,6 +76,7 @@ jobs:
         run: dotnet build KoreNet.Solution.sln -c Release --no-restore
       - name: Notify Teams (non-blocking)
         if: always()
+        continue-on-error: true
         run: |
           BUILD_OUTCOME="${{ steps.build.outcome }}"
           RESTORE_OUTCOME="${{ steps.restore.outcome }}"
