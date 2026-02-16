@@ -26,10 +26,41 @@ jobs:
         with:
           fetch-depth: 2
 
+      - name: Check if only documentation changed
+        id: docs-check
+        run: |
+          set +e
+          if git rev-parse HEAD^ >/dev/null 2>&1; then
+            CHANGED="$(git diff --name-only HEAD^ HEAD 2>/dev/null || true)"
+          else
+            CHANGED=""
+          fi
+          if [[ -z "${CHANGED}" ]]; then
+            echo "docs_only=false" >> $GITHUB_OUTPUT
+            exit 0
+          fi
+          DOCS_ONLY=true
+          while IFS= read -r f; do
+            [[ -n "$f" ]] || continue
+            if [[ ! "$f" =~ \.(md|txt|csv|pdf|png|jpg|jpeg|gif|svg)$ ]] && [[ ! "$f" =~ ^docs/ ]]; then
+              DOCS_ONLY=false
+              break
+            fi
+          done <<< "${CHANGED}"
+          echo "docs_only=$DOCS_ONLY" >> $GITHUB_OUTPUT
+
       - name: Set static service matrix
         id: set-matrix
         run: |
           set +e  # Don't exit on error
+
+          # Skip full matrix for docs-only changes
+          if [[ "${{ steps.docs-check.outputs.docs_only }}" == "true" ]]; then
+            echo "Only documentation changed, using minimal matrix"
+            echo 'matrix_json=["korenet-api"]' >> $GITHUB_OUTPUT
+            exit 0
+          fi
+
           # Extract service names from modules.json (flat array of module objects)
           if [[ ! -f modules.json ]]; then
             echo "modules.json not found, using fallback matrix"
