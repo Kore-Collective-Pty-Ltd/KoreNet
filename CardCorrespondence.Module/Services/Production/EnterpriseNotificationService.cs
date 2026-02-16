@@ -348,8 +348,24 @@ public class EnterpriseNotificationService
 
         if (!string.IsNullOrEmpty(email))
         {
-            var emailResult = await SendEmailAsync(email, title, htmlContent ?? message, message, notificationId, cancellationToken);
-            results.Add(emailResult);
+            try
+            {
+                var emailResult = await SendEmailAsync(email, title, htmlContent ?? message, message, notificationId, cancellationToken);
+                results.Add(emailResult);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                results.Add(new NotificationResult
+                {
+                    NotificationId = notificationId,
+                    Channel = "EMAIL",
+                    Success = false,
+                    Status = "CANCELLED",
+                    ErrorMessage = "Operation was cancelled",
+                    SentAt = DateTime.UtcNow,
+                    Recipient = MaskEmail(email)
+                });
+            }
         }
 
         return new MultiChannelNotificationResult
