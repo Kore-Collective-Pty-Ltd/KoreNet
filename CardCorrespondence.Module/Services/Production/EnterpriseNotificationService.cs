@@ -241,7 +241,8 @@ public class EnterpriseNotificationService
         string subject, 
         string htmlContent, 
         string? plainTextContent = null,
-        string? notificationId = null)
+        string? notificationId = null,
+        CancellationToken cancellationToken = default)
     {
         notificationId ??= $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
 
@@ -250,7 +251,7 @@ public class EnterpriseNotificationService
             _logger.LogInformation("Sending email via Microsoft Graph to {Email} with notification ID {NotificationId}", 
                 MaskEmail(toEmail), notificationId);
 
-            var accessToken = await GetMsGraphAccessTokenAsync();
+            var accessToken = await GetMsGraphAccessTokenAsync(cancellationToken);
             var senderMailbox = _options.MsGraph.SenderMailbox;
             var graphRequest = new HttpRequestMessage(HttpMethod.Post, $"https://graph.microsoft.com/v1.0/users/{senderMailbox}/sendMail");
             graphRequest.Headers.Add("Authorization", $"Bearer {accessToken}");
@@ -268,7 +269,7 @@ public class EnterpriseNotificationService
             };
             graphRequest.Content = new StringContent(System.Text.Json.JsonSerializer.Serialize(emailPayload), System.Text.Encoding.UTF8, "application/json");
             var client = _httpClientFactory?.CreateClient("MsGraph") ?? _fallbackHttpClient;
-            var response = await client.SendAsync(graphRequest);
+            var response = await client.SendAsync(graphRequest, cancellationToken);
 
             var result = new NotificationResult
             {
