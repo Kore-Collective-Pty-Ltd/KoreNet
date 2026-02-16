@@ -9,6 +9,7 @@ public sealed class Transaction : BaseEntity
 {
     public string KoreId { get; private set; } = string.Empty;
     public string? Uetr { get; private set; }
+    public string? Uip { get; private set; }
     public string? ExternalReference { get; private set; }
     public TransactionType TransactionType { get; private set; }
     public TransactionStatus Status { get; private set; }
@@ -64,7 +65,8 @@ public sealed class Transaction : BaseEntity
         var transaction = new Transaction
         {
             KoreId = koreId,
-            Uetr = uetr ?? Guid.CreateVersion7().ToString(),
+            Uetr = NormalizeUuid(uetr) ?? Guid.CreateVersion7().ToString("D"),
+            Uip = Guid.CreateVersion7().ToString("D"),
             ExternalReference = externalReference,
             TransactionType = transactionType,
             Status = TransactionStatus.Initiated,
@@ -227,6 +229,43 @@ public sealed class Transaction : BaseEntity
     public void SetBankservTransactionCode(string code)
     {
         BankservTransactionCode = code;
+    }
+
+    public void NormalizeUetrFormat(string actor)
+    {
+        if (Uetr is not null)
+        {
+            var normalized = NormalizeUuid(Uetr);
+            if (normalized != Uetr)
+            {
+                Uetr = normalized;
+                SetAudit(actor);
+            }
+        }
+    }
+
+    public void SetUip(string uip, string actor)
+    {
+        Uip = NormalizeUuid(uip) ?? uip;
+        SetAudit(actor);
+    }
+
+    public void EnsureUip(string actor)
+    {
+        if (string.IsNullOrWhiteSpace(Uip))
+        {
+            Uip = Guid.CreateVersion7().ToString("D");
+            SetAudit(actor);
+        }
+    }
+
+    private static string? NormalizeUuid(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return value;
+        var cleaned = value.Replace("-", "");
+        if (cleaned.Length == 32 && Guid.TryParse(cleaned, out var guid))
+            return guid.ToString("D");
+        return value;
     }
 
     private void ValidateVisibilityTransition(VisibilityState targetState)

@@ -8,7 +8,11 @@ public interface ITransactionRepository
     Task<Transaction?> GetByIdAsync(Guid id, CancellationToken ct = default);
     Task<Transaction?> GetByKoreIdAsync(string koreId, CancellationToken ct = default);
     Task<Transaction?> GetByUetrAsync(string uetr, CancellationToken ct = default);
+    Task<Transaction?> GetByUipAsync(string uip, CancellationToken ct = default);
     Task<Transaction?> GetByExternalReferenceAsync(string externalReference, CancellationToken ct = default);
+    Task<IReadOnlyList<Transaction>> SearchByBeneficiaryAsync(Guid tenantId, string beneficiary, CancellationToken ct = default);
+    Task<IReadOnlyList<Transaction>> SearchByBeneficiaryAccountAsync(Guid tenantId, string accountNumber, CancellationToken ct = default);
+    Task<IReadOnlyList<Transaction>> GetAllAsync(CancellationToken ct = default);
     Task<IReadOnlyList<Transaction>> GetByTenantAsync(Guid tenantId, int skip = 0, int take = 50, CancellationToken ct = default);
     Task<IReadOnlyList<Transaction>> GetByVisibilityStateAsync(Guid tenantId, VisibilityState state, CancellationToken ct = default);
     Task<IReadOnlyList<Transaction>> GetByStatusAsync(Guid tenantId, TransactionStatus status, CancellationToken ct = default);
