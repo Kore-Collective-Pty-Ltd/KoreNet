@@ -1,4 +1,6 @@
 using System.IO.Compression;
+using System.Net.Http;
+using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using OmniView.Core.Models;
 using OmniView.Core.Services;
@@ -17,6 +19,7 @@ public sealed class TransactionReportGenerator : ITransactionReportGenerator
     private readonly IUniversalTransactionVisibilityService _visibilityService;
     private readonly IVisibilityService _omniViewService;
     private readonly IUniversalLickService? _lickService;
+    private readonly IHttpClientFactory? _httpClientFactory;
     private readonly ILogger<TransactionReportGenerator>? _logger;
 
     // Kore Collective registration number
@@ -35,11 +38,13 @@ public sealed class TransactionReportGenerator : ITransactionReportGenerator
         IUniversalTransactionVisibilityService visibilityService,
         IVisibilityService omniViewService,
         IUniversalLickService? lickService = null,
+        IHttpClientFactory? httpClientFactory = null,
         ILogger<TransactionReportGenerator>? logger = null)
     {
         _visibilityService = visibilityService;
         _omniViewService = omniViewService;
         _lickService = lickService;
+        _httpClientFactory = httpClientFactory;
         _logger = logger;
 
         // Configure QuestPDF license (Community license for open source)
@@ -164,9 +169,9 @@ public sealed class TransactionReportGenerator : ITransactionReportGenerator
         reportData.SenderLedger = GenerateSenderLedgerEntries(transaction);
         reportData.ReceiverLedger = GenerateReceiverLedgerEntries(transaction);
 
-        // Generate compliance info
-        reportData.AmlCompliance = GenerateAmlComplianceInfo(transaction);
-        reportData.ComplianceCertificate = GenerateComplianceCertificate(transaction);
+        // Query real compliance info from AML/compliance services
+        reportData.AmlCompliance = await QueryAmlComplianceInfoAsync(transaction, ct);
+        reportData.ComplianceCertificate = await QueryComplianceCertificateAsync(transaction, ct);
         reportData.PidCodes = GeneratePidCodes(transaction);
         reportData.ReleaseCodes = GenerateReleaseCodes(transaction);
 
@@ -853,29 +858,71 @@ public sealed class TransactionReportGenerator : ITransactionReportGenerator
         };
     }
 
-    private static AmlComplianceInfo GenerateAmlComplianceInfo(KoreTransaction tx)
+    private async Task<AmlComplianceInfo> QueryAmlComplianceInfoAsync(KoreTransaction tx, CancellationToken ct)
     {
-        return new AmlComplianceInfo
+        if (_httpClientFactory != null)
         {
-            ScreeningPassed = true,
-            ScreenedAtUtc = tx.CreatedAtUtc,
-            ScreeningProvider = "KoreNet AML Engine",
-            RiskLevel = tx.Amount > 1_000_000 ? "Medium" : "Low",
-            SanctionsCheckResult = "Clear - No matches found",
-            PepCheckResult = "Clear - No PEP associations"
-        };
+            var amlEndpoint = Environment.GetEnvironmentVariable("AML_SERVICE_ENDPOINT")
+                ?? "https://api.korenet.cloud/api/v1/compliance/aml";
+            var client = _httpClientFactory.CreateClient("AmlService");
+            var apiKey = Environment.GetEnvironmentVariable("AML_API_KEY");
+            if (!string.IsNullOrEmpty(apiKey))
+                client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", apiKey);
+
+            var payload = new StringContent(
+                JsonSerializer.Serialize(new { transactionId = tx.Id, amount = tx.Amount, currency = tx.Currency, beneficiaryName = tx.BeneficiaryName, beneficiaryBank = tx.BeneficiaryBank }),
+                System.Text.Encoding.UTF8, "application/json");
+
+            var response = await client.PostAsync($"{amlEndpoint}/screen", payload, ct);
+            response.EnsureSuccessStatusCode();
+            var body = await response.Content.ReadAsStringAsync(ct);
+            var result = JsonSerializer.Deserialize<JsonElement>(body);
+
+            return new AmlComplianceInfo
+            {
+                ScreeningPassed = result.TryGetProperty("screeningPassed", out var sp) && sp.GetBoolean(),
+                ScreenedAtUtc = result.TryGetProperty("screenedAtUtc", out var sa) ? sa.GetDateTime() : DateTime.UtcNow,
+                ScreeningProvider = result.TryGetProperty("provider", out var prov) ? prov.GetString() ?? "KoreNet AML Engine" : "KoreNet AML Engine",
+                RiskLevel = result.TryGetProperty("riskLevel", out var rl) ? rl.GetString() ?? "Unknown" : "Unknown",
+                SanctionsCheckResult = result.TryGetProperty("sanctionsResult", out var sr) ? sr.GetString() ?? "Pending" : "Pending",
+                PepCheckResult = result.TryGetProperty("pepResult", out var pr) ? pr.GetString() ?? "Pending" : "Pending"
+            };
+        }
+
+        throw new InvalidOperationException("IHttpClientFactory is required for AML compliance screening. Register IHttpClientFactory in dependency injection.");
     }
 
-    private static ComplianceCertificateInfo GenerateComplianceCertificate(KoreTransaction tx)
+    private async Task<ComplianceCertificateInfo> QueryComplianceCertificateAsync(KoreTransaction tx, CancellationToken ct)
     {
-        return new ComplianceCertificateInfo
+        if (_httpClientFactory != null)
         {
-            CertificateNumber = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}".Substring(0, 32),
-            IssuedAtUtc = DateTime.UtcNow,
-            IssuedBy = "KoreNet Compliance Authority",
-            ComplianceFramework = "Basel III, FATF Travel Rule, OFAC",
-            IsValid = true
-        };
+            var complianceEndpoint = Environment.GetEnvironmentVariable("COMPLIANCE_SERVICE_ENDPOINT")
+                ?? "https://api.korenet.cloud/api/v1/compliance";
+            var client = _httpClientFactory.CreateClient("ComplianceService");
+            var apiKey = Environment.GetEnvironmentVariable("COMPLIANCE_API_KEY");
+            if (!string.IsNullOrEmpty(apiKey))
+                client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", apiKey);
+
+            var payload = new StringContent(
+                JsonSerializer.Serialize(new { transactionId = tx.Id, amount = tx.Amount, currency = tx.Currency }),
+                System.Text.Encoding.UTF8, "application/json");
+
+            var response = await client.PostAsync($"{complianceEndpoint}/certificate", payload, ct);
+            response.EnsureSuccessStatusCode();
+            var body = await response.Content.ReadAsStringAsync(ct);
+            var result = JsonSerializer.Deserialize<JsonElement>(body);
+
+            return new ComplianceCertificateInfo
+            {
+                CertificateNumber = result.TryGetProperty("certificateNumber", out var cn) ? cn.GetString() ?? "" : "",
+                IssuedAtUtc = result.TryGetProperty("issuedAtUtc", out var ia) ? ia.GetDateTime() : DateTime.UtcNow,
+                IssuedBy = result.TryGetProperty("issuedBy", out var ib) ? ib.GetString() ?? "KoreNet Compliance Authority" : "KoreNet Compliance Authority",
+                ComplianceFramework = result.TryGetProperty("framework", out var fw) ? fw.GetString() ?? "Basel III, FATF Travel Rule, OFAC" : "Basel III, FATF Travel Rule, OFAC",
+                IsValid = result.TryGetProperty("isValid", out var iv) && iv.GetBoolean()
+            };
+        }
+
+        throw new InvalidOperationException("IHttpClientFactory is required for compliance certificate generation. Register IHttpClientFactory in dependency injection.");
     }
 
     private static PidCodeInfo GeneratePidCodes(KoreTransaction tx)
