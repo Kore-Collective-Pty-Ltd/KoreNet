@@ -15,6 +15,7 @@ public class NotificationService : INotificationService
     private readonly string _twilioAuthToken;
     private readonly string _twilioFromNumber;
     private readonly string _firebaseServerKey;
+    private readonly SemaphoreSlim _tokenLock = new(1, 1);
     private string? _msGraphAccessToken;
     private DateTime _msGraphTokenExpiry = DateTime.MinValue;
 
@@ -44,23 +45,34 @@ public class NotificationService : INotificationService
         if (_msGraphAccessToken != null && DateTime.UtcNow < _msGraphTokenExpiry)
             return _msGraphAccessToken;
 
-        var tokenRequest = new HttpRequestMessage(HttpMethod.Post, $"https://login.microsoftonline.com/{_msGraphTenantId}/oauth2/v2.0/token");
-        tokenRequest.Content = new FormUrlEncodedContent(new[]
+        await _tokenLock.WaitAsync(cancellationToken);
+        try
         {
-            new KeyValuePair<string, string>("client_id", _msGraphClientId),
-            new KeyValuePair<string, string>("client_secret", _msGraphClientSecret),
-            new KeyValuePair<string, string>("scope", "https://graph.microsoft.com/.default"),
-            new KeyValuePair<string, string>("grant_type", "client_credentials")
-        });
+            if (_msGraphAccessToken != null && DateTime.UtcNow < _msGraphTokenExpiry)
+                return _msGraphAccessToken;
 
-        var tokenResponse = await _httpClient.SendAsync(tokenRequest, cancellationToken);
-        tokenResponse.EnsureSuccessStatusCode();
-        var tokenJson = await tokenResponse.Content.ReadAsStringAsync(cancellationToken);
-        using var doc = JsonDocument.Parse(tokenJson);
-        _msGraphAccessToken = doc.RootElement.GetProperty("access_token").GetString()!;
-        var expiresIn = doc.RootElement.GetProperty("expires_in").GetInt32();
-        _msGraphTokenExpiry = DateTime.UtcNow.AddSeconds(expiresIn - 60);
-        return _msGraphAccessToken;
+            var tokenRequest = new HttpRequestMessage(HttpMethod.Post, $"https://login.microsoftonline.com/{_msGraphTenantId}/oauth2/v2.0/token");
+            tokenRequest.Content = new FormUrlEncodedContent(new[]
+            {
+                new KeyValuePair<string, string>("client_id", _msGraphClientId),
+                new KeyValuePair<string, string>("client_secret", _msGraphClientSecret),
+                new KeyValuePair<string, string>("scope", "https://graph.microsoft.com/.default"),
+                new KeyValuePair<string, string>("grant_type", "client_credentials")
+            });
+
+            var tokenResponse = await _httpClient.SendAsync(tokenRequest, cancellationToken);
+            tokenResponse.EnsureSuccessStatusCode();
+            var tokenJson = await tokenResponse.Content.ReadAsStringAsync(cancellationToken);
+            using var doc = JsonDocument.Parse(tokenJson);
+            _msGraphAccessToken = doc.RootElement.GetProperty("access_token").GetString()!;
+            var expiresIn = doc.RootElement.GetProperty("expires_in").GetInt32();
+            _msGraphTokenExpiry = DateTime.UtcNow.AddSeconds(expiresIn - 60);
+            return _msGraphAccessToken;
+        }
+        finally
+        {
+            _tokenLock.Release();
+        }
     }
 
     public async Task<SendNotificationResponse> SendNotificationAsync(SendNotificationRequest request, CancellationToken cancellationToken = default)
