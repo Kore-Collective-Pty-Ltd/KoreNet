@@ -27,14 +27,17 @@ public static class SentinelInboundServiceExtensions
 
         if (!string.IsNullOrEmpty(connectionString))
         {
+            if (connectionString.Contains("Server=", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("[DB-CONNECTION] PostgreSQL connection string is required for Sentinel Inbound.");
+
             services.AddDbContext<SentinelInboundDbContext>(options =>
-                options.UseSqlServer(connectionString, sqlOptions =>
+                options.UseNpgsql(connectionString, npgsqlOptions =>
                 {
-                    sqlOptions.EnableRetryOnFailure(
+                    npgsqlOptions.EnableRetryOnFailure(
                         maxRetryCount: 5,
                         maxRetryDelay: TimeSpan.FromSeconds(30),
-                        errorNumbersToAdd: null);
-                    sqlOptions.CommandTimeout(60);
+                        errorCodesToAdd: null);
+                    npgsqlOptions.CommandTimeout(60);
                 }));
         }
 

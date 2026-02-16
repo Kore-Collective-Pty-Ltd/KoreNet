@@ -102,7 +102,7 @@ public sealed class CrossAssetIntelligenceService : ICrossAssetIntelligenceServi
     public async Task<decimal> CalculateConcentrationRiskAsync(string entityId, CancellationToken ct = default)
     {
         var signals = await _telemetry.GetLatestSignalsAsync(entityId, ct);
-        var exposure = signals.FirstOrDefault(s => s.Type == SignalType.EntityLiquidityExposure)?.Value ?? 0.3m;
+        var exposure = signals.FirstOrDefault(s => s.Type == SignalType.EntityExposure)?.Value ?? 0.3m;
         var depth = signals.FirstOrDefault(s => s.Type == SignalType.PoolDepth)?.Value ?? 0.5m;
 
         var concentrationRisk = Math.Clamp(exposure / Math.Max(depth, 0.01m) * 0.5m, 0m, 1m);

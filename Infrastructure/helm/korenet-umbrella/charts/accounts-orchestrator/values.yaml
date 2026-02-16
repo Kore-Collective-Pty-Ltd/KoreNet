@@ -185,7 +185,7 @@ omniversalIntegration:
   crossModule:
     enabled: true
     grpc: true
-    rabbitmq: true
+    azureServiceBus: true
     redis: true
 
 # Authority Model Configuration

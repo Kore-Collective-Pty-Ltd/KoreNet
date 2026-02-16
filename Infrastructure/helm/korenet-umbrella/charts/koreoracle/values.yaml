@@ -95,7 +95,7 @@ env:
   value: 'true'
 - name: Notifications__EnableThreeTierFailover
   value: 'true'
-- name: Notifications__RabbitMQEnabled
+- name: Notifications__AzureServiceBusEnabled
   value: 'true'
 - name: Notifications__RedisEnabled
   value: 'true'
@@ -145,5 +145,5 @@ omniversalIntegration:
   crossModule:
     enabled: true
     grpc: true
-    rabbitmq: true
+    azureServiceBus: true
     redis: true
