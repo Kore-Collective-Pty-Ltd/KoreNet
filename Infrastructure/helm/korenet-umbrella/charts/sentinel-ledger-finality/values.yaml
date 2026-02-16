@@ -266,9 +266,9 @@ env:
     value: "true"
   - name: LedgerFinality__NoApprovalRequired
     value: "true"
-  # Enforcement Switch Configuration (OBSERVE mode for dry-run, flip to ENFORCE after 24-72h validation)
+  # Enforcement Switch Configuration (ENFORCE mode active)
   - name: Enforcement__PostedNotSpendableNoHoldMode
-    value: "OBSERVE"
+    value: "ENFORCE"
   - name: Enforcement__PostedNotSpendableNoHoldSlaMinutes
     value: "30"
   - name: Enforcement__PostedNotSpendableNoHoldEscalationTargets
@@ -280,7 +280,7 @@ env:
   - name: Enforcement__PostedNotSpendableNoHoldAuditLog
     value: "true"
   - name: Enforcement__DestinationNotCreditedMode
-    value: "OBSERVE"
+    value: "ENFORCE"
   - name: Enforcement__DestinationNotCreditedSlaMinutes
     value: "60"
   - name: Enforcement__DestinationNotCreditedEscalationTargets
