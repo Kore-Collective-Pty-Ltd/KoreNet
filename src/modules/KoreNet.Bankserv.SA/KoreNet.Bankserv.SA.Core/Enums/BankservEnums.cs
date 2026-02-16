@@ -32,17 +32,18 @@ public enum BankservItemStatus
 
 public enum BankservReturnReasonCategory
 {
-    InsufficientFunds = 0,
-    AccountClosed = 1,
-    AccountNotFound = 2,
-    PaymentStopped = 3,
-    ReferToDrawer = 4,
-    BeneficiaryDeceased = 5,
-    TechnicalError = 6,
-    ComplianceReject = 7,
-    DuplicatePayment = 8,
-    AmountMismatch = 9,
-    AuthorityRevoked = 10,
-    BankSpecific = 11,
-    Timeout = 12
+    PaymentSuccessful = 0,
+    InsufficientFunds = 1,
+    AccountClosed = 2,
+    AccountNotFound = 3,
+    PaymentStopped = 4,
+    ReferToDrawer = 5,
+    BeneficiaryDeceased = 6,
+    TechnicalError = 7,
+    ComplianceReject = 8,
+    DuplicatePayment = 9,
+    AmountMismatch = 10,
+    AuthorityRevoked = 11,
+    BankSpecific = 12,
+    Timeout = 13
 }

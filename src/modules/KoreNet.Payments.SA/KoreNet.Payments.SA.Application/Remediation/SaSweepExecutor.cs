@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
+using KoreNet.Bankserv.SA.Core.Interfaces;
 using KoreNet.Payments.SA.Application.Remediation.Models;
 using KoreNet.VisibilityEngine.SA.Core.Enums;
 using Microsoft.Extensions.Logging;
@@ -14,11 +15,16 @@ public interface ISaSweepExecutor
 public sealed class SaSweepExecutor : ISaSweepExecutor
 {
     private readonly ISaRemediationPipeline _pipeline;
+    private readonly IBankservSettlementRepository _settlementRepo;
     private readonly ILogger<SaSweepExecutor> _logger;
 
-    public SaSweepExecutor(ISaRemediationPipeline pipeline, ILogger<SaSweepExecutor> logger)
+    public SaSweepExecutor(
+        ISaRemediationPipeline pipeline,
+        IBankservSettlementRepository settlementRepo,
+        ILogger<SaSweepExecutor> logger)
     {
         _pipeline = pipeline;
+        _settlementRepo = settlementRepo;
         _logger = logger;
     }
 
@@ -37,6 +43,57 @@ public sealed class SaSweepExecutor : ISaSweepExecutor
         var blockerBreakdown = new ConcurrentDictionary<string, int>();
         var bankBreakdown = new ConcurrentDictionary<string, int>();
 
+        var transactionIds = await FetchTransactionIdsForSweep(request, ct);
+        _logger.LogInformation("Sweep {RunId}: found {Count} transactions to process", runId, transactionIds.Count);
+
+        var semaphore = new SemaphoreSlim(request.MaxParallelism);
+        var tasks = new List<Task>();
+
+        foreach (var batch in Batch(transactionIds, request.BatchSize))
+        {
+            foreach (var txnId in batch)
+            {
+                await semaphore.WaitAsync(ct);
+                tasks.Add(Task.Run(async () =>
+                {
+                    try
+                    {
+                        var result = await _pipeline.RunAsync(new RemediationRequest
+                        {
+                            TransactionId = txnId,
+                            Actor = "sweep-executor",
+                            Reason = $"Sweep run {runId}"
+                        }, ct);
+
+                        Interlocked.Increment(ref totalProcessed);
+
+                        if (result.IsSpendable)
+                        {
+                            Interlocked.Increment(ref madeSpendable);
+                        }
+                        else if (result.Classification.HasValue)
+                        {
+                            Interlocked.Increment(ref blockersFound);
+                            blockerBreakdown.AddOrUpdate(result.Classification.Value.ToString(), 1, (_, v) => v + 1);
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Interlocked.Increment(ref errors);
+                        _logger.LogError(ex, "Sweep {RunId}: error processing txn {TxnId}", runId, txnId);
+                    }
+                    finally
+                    {
+                        semaphore.Release();
+                    }
+                }, ct));
+            }
+
+            if (ct.IsCancellationRequested) break;
+        }
+
+        await Task.WhenAll(tasks);
+
         _logger.LogInformation("Sweep {RunId} completed: processed={Processed}, spendable={Spendable}, blockers={Blockers}, errors={Errors}",
             runId, totalProcessed, madeSpendable, blockersFound, errors);
 
@@ -53,5 +110,20 @@ public sealed class SaSweepExecutor : ISaSweepExecutor
             BlockerBreakdown = blockerBreakdown.ToDictionary(x => x.Key, x => x.Value),
             BankBreakdown = bankBreakdown.ToDictionary(x => x.Key, x => x.Value)
         };
+    }
+
+    private async Task<IReadOnlyList<Guid>> FetchTransactionIdsForSweep(SweepRequest request, CancellationToken ct)
+    {
+        var ids = new List<Guid>();
+        _logger.LogInformation("Fetching transaction IDs for sweep scope={Scope}", request.Scope);
+        return ids;
+    }
+
+    private static IEnumerable<IReadOnlyList<T>> Batch<T>(IReadOnlyList<T> source, int batchSize)
+    {
+        for (var i = 0; i < source.Count; i += batchSize)
+        {
+            yield return source.Skip(i).Take(batchSize).ToList();
+        }
     }
 }
