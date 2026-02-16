@@ -67,7 +67,170 @@ public class MASSOrchestrationService
             AssetGrid = await GetAssetClassificationGridAsync(),
             BlockchainLayer = await GetBlockchainLayerAsync(),
             SecurityLayer = await GetSecurityLayerAsync(),
+            SovereignAgents = GetSovereignAgentRegistry(),
+            ProductionState = await GetFullSovereignProductionStateAsync(),
             LastUpdate = DateTime.UtcNow
+        };
+    }
+
+    public SovereignAgentRegistry GetSovereignAgentRegistry()
+    {
+        var agents = new List<SovereignAgent>
+        {
+            new SovereignAgent
+            {
+                AgentId = "kore_agent_admiral_togo",
+                Callsign = "Admiral Togo",
+                KoreId = "koreid_admiral_togo_sovereign",
+                Rank = "Admiral",
+                Designation = "Naval Sovereign Commander",
+                AuthorityLevel = "SOVEREIGN_APEX",
+                Domain = "Naval Operations & Maritime Sovereign Finance",
+                Capabilities = new List<string>
+                {
+                    "naval_sovereign_operations", "maritime_treasury_control",
+                    "fleet_vault_management", "cross_ocean_settlement",
+                    "naval_blockchain_validation", "maritime_compliance_enforcement",
+                    "sovereign_fleet_orchestration", "deep_sea_vault_anchoring"
+                },
+                LICKVariants = new List<string>
+                {
+                    "any", "uv", "omniView", "omegaCelestial", "omegaUltraPrimeInfinity",
+                    "omegaCelestialSovereign0", "universal", "sovereign"
+                },
+                OversightPermissions = new List<string>
+                {
+                    "treasury_oversight", "dao_governance", "bridge_control",
+                    "sovereign_operations", "naval_command", "maritime_settlement"
+                },
+                ReputationScore = 10000.0,
+                IsActive = true,
+                ActivatedAt = DateTime.UtcNow
+            },
+            new SovereignAgent
+            {
+                AgentId = "kore_agent_captain_balto",
+                Callsign = "Captain Balto",
+                KoreId = "koreid_captain_balto_sovereign",
+                Rank = "Captain",
+                Designation = "Arctic Expedition Sovereign Commander",
+                AuthorityLevel = "SOVEREIGN_APEX",
+                Domain = "Arctic Operations & Frontier Sovereign Finance",
+                Capabilities = new List<string>
+                {
+                    "arctic_sovereign_operations", "frontier_treasury_control",
+                    "expedition_vault_management", "cross_frontier_settlement",
+                    "arctic_blockchain_validation", "frontier_compliance_enforcement",
+                    "sovereign_expedition_orchestration", "permafrost_vault_anchoring"
+                },
+                LICKVariants = new List<string>
+                {
+                    "any", "uv", "omniView", "omegaCelestial", "omegaUltraPrimeInfinity",
+                    "omegaCelestialSovereign0", "universal", "sovereign"
+                },
+                OversightPermissions = new List<string>
+                {
+                    "treasury_oversight", "dao_governance", "bridge_control",
+                    "sovereign_operations", "expedition_command", "frontier_settlement"
+                },
+                ReputationScore = 10000.0,
+                IsActive = true,
+                ActivatedAt = DateTime.UtcNow
+            },
+            new SovereignAgent
+            {
+                AgentId = "kore_agent_king_kong",
+                Callsign = "King Kong",
+                KoreId = "koreid_king_kong_sovereign",
+                Rank = "King",
+                Designation = "Apex Sovereign Commander & MASS Co-Creator",
+                AuthorityLevel = "ULTRA_CRITICAL",
+                Domain = "Apex Sovereign Command & Global Financial Dominion",
+                Capabilities = new List<string>
+                {
+                    "apex_sovereign_operations", "global_treasury_control",
+                    "master_vault_management", "cross_domain_settlement",
+                    "apex_blockchain_validation", "global_compliance_enforcement",
+                    "sovereign_apex_orchestration", "genesis_vault_anchoring",
+                    "omega_infinity_celestial_operations", "quantum_audit_global_command"
+                },
+                LICKVariants = new List<string>
+                {
+                    "any", "uv", "omniView", "omegaCelestial", "omegaUltraPrimeInfinity",
+                    "omegaCelestialSovereign0", "universal", "sovereign"
+                },
+                OversightPermissions = new List<string>
+                {
+                    "treasury_oversight", "dao_governance", "bridge_control",
+                    "sovereign_operations", "apex_command", "global_settlement",
+                    "genesis_operations", "omega_celestial_override"
+                },
+                ReputationScore = 10000.0,
+                IsActive = true,
+                ActivatedAt = DateTime.UtcNow
+            }
+        };
+
+        return new SovereignAgentRegistry
+        {
+            Agents = agents,
+            TotalAgents = agents.Count,
+            RegistryStatus = "OPERATIONAL",
+            LastSync = DateTime.UtcNow
+        };
+    }
+
+    public async Task<FullSovereignProductionState> GetFullSovereignProductionStateAsync()
+    {
+        return new FullSovereignProductionState
+        {
+            State = "FULL_SOVEREIGN",
+            Parallelism = 40,
+            RepeatCycles = 5,
+            Orchestration = new OrchestrationStatus
+            {
+                Status = "ACTIVE",
+                ModulesOrchestrated = 71,
+                CyclesCompleted = 5,
+                Level = "GENESIS_APEX_SOVEREIGN_QUANTUM_AUDIT_GLOBAL_OMEGA_INFINITY_CELESTIAL"
+            },
+            Integration = new IntegrationStatus
+            {
+                Status = "ACTIVE",
+                ServicesIntegrated = 71,
+                Ecosystems = new List<string> { "KoreNet", "KoreNation" }
+            },
+            CrossIntegration = new CrossIntegrationStatus
+            {
+                Status = "ACTIVE",
+                CrossLinks = 142,
+                IntegratedPairs = new List<string>
+                {
+                    "KoreNet<->KoreNation", "Sentinel<->MASS", "KoreVault<->Treasury",
+                    "KoreSettlement<->ULL", "KoreRouter<->KoreSwiftNet",
+                    "AdmiralTogo<->NavalVault", "CaptainBalto<->ArcticVault", "KingKong<->ApexVault"
+                }
+            },
+            Validation = new ValidationStatus
+            {
+                Status = "ACTIVE",
+                ValidationsCompleted = 355,
+                QuantumValidation = true,
+                AuditValidation = true
+            },
+            Monitoring = new MonitoringStatus
+            {
+                Status = "ACTIVE",
+                ActiveMonitors = 6
+            },
+            Deployment = new DeploymentStatus
+            {
+                Status = "ACTIVE",
+                ServicesDeployed = 71,
+                Environment = "PRODUCTION",
+                InfrastructureMode = "FULL_SOVEREIGN"
+            },
+            AchievedAt = DateTime.UtcNow
         };
     }
 
@@ -173,7 +336,45 @@ public class MASSOrchestrationService
                 AuthorityLevel = "ULTRA_CRITICAL",
                 OversightPermissions = new List<string> { "treasury_oversight", "dao_governance", "bridge_control", "sovereign_operations" },
                 ReputationScore = 10000.0,
-                IsActive = true
+                IsActive = true,
+                Callsign = "KK777 (King Kong)",
+                Designation = "MASS Co-Creator & Apex Sovereign"
+            },
+            new SovereignSigner
+            {
+                SignerId = "kore_signer_admiral_togo",
+                KoreId = "koreid_admiral_togo_sovereign",
+                Role = "SOVEREIGN_NAVAL_COMMANDER",
+                AuthorityLevel = "SOVEREIGN_APEX",
+                OversightPermissions = new List<string> { "treasury_oversight", "naval_command", "maritime_settlement", "sovereign_operations" },
+                ReputationScore = 10000.0,
+                IsActive = true,
+                Callsign = "Admiral Togo",
+                Designation = "Naval Sovereign Commander"
+            },
+            new SovereignSigner
+            {
+                SignerId = "kore_signer_captain_balto",
+                KoreId = "koreid_captain_balto_sovereign",
+                Role = "SOVEREIGN_EXPEDITION_COMMANDER",
+                AuthorityLevel = "SOVEREIGN_APEX",
+                OversightPermissions = new List<string> { "treasury_oversight", "expedition_command", "frontier_settlement", "sovereign_operations" },
+                ReputationScore = 10000.0,
+                IsActive = true,
+                Callsign = "Captain Balto",
+                Designation = "Arctic Expedition Sovereign Commander"
+            },
+            new SovereignSigner
+            {
+                SignerId = "kore_signer_king_kong",
+                KoreId = "koreid_king_kong_sovereign",
+                Role = "SOVEREIGN_APEX_COMMANDER",
+                AuthorityLevel = "ULTRA_CRITICAL",
+                OversightPermissions = new List<string> { "treasury_oversight", "dao_governance", "bridge_control", "sovereign_operations", "apex_command", "genesis_operations" },
+                ReputationScore = 10000.0,
+                IsActive = true,
+                Callsign = "King Kong",
+                Designation = "Apex Sovereign Commander & MASS Co-Creator"
             }
         };
 
@@ -841,7 +1042,7 @@ public class MASSOrchestrationService
     {
         try
         {
-            var validSigners = new List<string> { "0xGeneralBenjii", "0xKoreLegal", "0xSWIFTController" };
+            var validSigners = new List<string> { "0xGeneralBenjii", "0xKoreLegal", "0xSWIFTController", "0xAdmiralTogo", "0xCaptainBalto", "0xKingKong" };
             var validSignerCount = requiredSigners.Count(signer => validSigners.Contains(signer));
             
             return new MultisigValidationResult

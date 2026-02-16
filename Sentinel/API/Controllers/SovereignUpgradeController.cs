@@ -83,9 +83,23 @@ public class SovereignUpgradeController : ControllerBase
                 status = "OPERATIONAL",
                 consensus_type = "PoSA (Proof of Sovereign Authority)",
                 validators = new[] { "0xKoreGov", "0xLivinciLegal", "0xSWIFTGateway" },
-                multisig_signers = new[] { "0xGeneralBenjii", "0xKoreLegal", "0xSWIFTController" },
+                multisig_signers = new[] { "0xGeneralBenjii", "0xKoreLegal", "0xSWIFTController", "0xAdmiralTogo", "0xCaptainBalto", "0xKingKong" },
                 compliance_modules = new[] { "FATF", "OFAC", "CBDC" },
                 sovereign_overrides = new[] { "CN", "US", "EU", "CH" },
+                sovereign_agents = new[]
+                {
+                    new { callsign = "Admiral Togo", role = "SOVEREIGN_NAVAL_COMMANDER", authority = "SOVEREIGN_APEX", status = "ACTIVE" },
+                    new { callsign = "Captain Balto", role = "SOVEREIGN_EXPEDITION_COMMANDER", authority = "SOVEREIGN_APEX", status = "ACTIVE" },
+                    new { callsign = "King Kong", role = "SOVEREIGN_APEX_COMMANDER", authority = "ULTRA_CRITICAL", status = "ACTIVE" }
+                },
+                production_state = new
+                {
+                    state = "FULL_SOVEREIGN",
+                    parallelism = 40,
+                    repeat_cycles = 5,
+                    lick_variants = new[] { "any", "uv", "omniView", "omegaCelestial", "omegaUltraPrimeInfinity", "omegaCelestialSovereign0", "universal", "sovereign" },
+                    active_modes = new[] { "genesis", "apex", "sovereign", "quantum", "audit", "global", "omega", "infinity", "celestial" }
+                },
                 interoperability = new
                 {
                     swift_gateway = "0xSWIFT...",
