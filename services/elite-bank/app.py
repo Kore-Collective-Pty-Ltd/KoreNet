@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 KoreNet Elite Bank Portal - Rails & Bank Management
-Serves elite.korenet.cloud and bank.korenet.cloud
+Serves elite.korenet.cloud, bank.korenet.cloud, and fnb.korenet.cloud
 mTLS cert bypass for LICK/JWT, API key management, elite liquidity methods
 """
 from flask import Flask, render_template_string, jsonify, request, redirect, make_response, abort
@@ -31,6 +31,7 @@ CORS(
                 "https://portal.korenet.cloud",
                 "https://www.korenet.vip",
                 "https://korenet.vip",
+                "https://fnb.korenet.cloud",
             ]
         }
     },
@@ -49,9 +50,11 @@ WHITELISTED_IPS = [
 
 AUTHORIZED_EMAILS = [
     "elite@korenet.vip",
+    "elite@korenet.cloud",
     "bryan@korenet.cloud",
     "superadmin@korenet.cloud",
     "ops@korenet.cloud",
+    "fnb@korenet.vip",
 ]
 
 ELITE_API_KEYS = {}
