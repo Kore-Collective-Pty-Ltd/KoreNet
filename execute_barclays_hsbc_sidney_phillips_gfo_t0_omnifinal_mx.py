@@ -131,12 +131,11 @@ BENEFICIARY = {
     "registered_office": "Shepherds Meadow, Eaton Bishop, Hereford. HR2 9UA",
 }
 
-# Amount to be determined - using placeholder for structure
 TRANSFER = {
-    "amount": Decimal("1000000.00"),
+    "amount": Decimal("25000000.00"),
     "currency": "GBP",
-    "formatted": "GBP 1,000,000.00",
-    "words": "ONE MILLION BRITISH POUNDS STERLING ONLY",
+    "formatted": "GBP 25,000,000.00",
+    "words": "TWENTY-FIVE MILLION BRITISH POUNDS STERLING ONLY",
     "settlement": "T+0 OmniFinal-MX GFO",
     "type": "INTERNATIONAL WIRE TRANSFER",
     "risk": "INTERNATIONAL",
