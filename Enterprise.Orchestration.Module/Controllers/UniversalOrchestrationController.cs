@@ -240,7 +240,16 @@ public class UniversalOrchestrationController : ControllerBase
             ("CaptainBalto", "KoreSettlement"),
             ("KingKong", "ApexVault"),
             ("KingKong", "Treasury"),
-            ("KingKong", "KoreOrchestrator")
+            ("KingKong", "KoreOrchestrator"),
+            ("GeneralBenjii", "SupremeVault"),
+            ("GeneralBenjii", "Treasury"),
+            ("GeneralBenjii", "KoreOrchestrator"),
+            ("TheCommander", "CommandVault"),
+            ("TheCommander", "KoreSettlement"),
+            ("TheCommander", "KoreOrchestrator"),
+            ("EternalDragonKingdom", "DragonVault"),
+            ("EternalDragonKingdom", "13RoyalDragonVaults"),
+            ("EternalDragonKingdom", "Treasury")
         };
 
         var results = new List<CrossModuleIntegrationResult>();
@@ -303,7 +312,7 @@ public class UniversalOrchestrationController : ControllerBase
                 "Smart Contract Orchestration",
                 "Bridge Coordination",
                 "Quantum-Resistant Security",
-                "Sovereign Agent Registry (Admiral Togo, Captain Balto, King Kong)",
+                "Sovereign Agent Registry (Admiral Togo, Captain Balto, King Kong, General Benjii, The Commander, Eternal Dragon Kingdom)",
                 "Genesis Apex Sovereign Quantum Audit Global Omega Infinity Celestial",
                 "Full Sovereign Production State (Parallel 40, Repeat 5)",
                 "All LICK Variants (any, uv, omniView, omegaCelestial, omegaUltraPrimeInfinity, omegaCelestialSovereign0, universal, sovereign)"
@@ -397,7 +406,10 @@ public class UniversalOrchestrationController : ControllerBase
             {
                 "AdmiralTogo - Naval Sovereign Commander (Maritime Operations)",
                 "CaptainBalto - Arctic Expedition Sovereign Commander (Frontier Operations)",
-                "KingKong - Apex Sovereign Commander & MASS Co-Creator (Global Dominion)"
+                "KingKong - Apex Sovereign Commander & MASS Co-Creator (Global Dominion)",
+                "GeneralBenjii - Supreme Sovereign Authority & MASS Co-Founder (Supreme Governance)",
+                "TheCommander - Sovereign Operations Commander (Tactical Command)",
+                "EternalDragonKingdom - Eternal Dragon Kingdom Sovereign Dominion (Royal Treasury)"
             },
             production_state = new
             {
