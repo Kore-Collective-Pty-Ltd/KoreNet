@@ -341,6 +341,9 @@ namespace Fabric.Data.Data
         public DbSet<AssetMonetisationRecordEntity> AssetMonetisationRecords { get; set; }
         public DbSet<AssetMonitoringEventEntity> AssetMonitoringEvents { get; set; }
 
+        // SA Payments Global Reconciliation & Visibility Enforcement - GBCC Directive (Version 7.7.7)
+        public DbSet<Entities.SAReconciliation.SAReconciliationRunEntity> SAReconciliationRuns { get; set; }
+
         // Unified Onboarding Orchestrator - Cross-entity onboarding, negotiation, and governance (Version 7.7.7)
         public DbSet<OnboardingCaseEntity> OnboardingCases { get; set; }
         public DbSet<OnboardingStateEventEntity> OnboardingStateEvents { get; set; }
