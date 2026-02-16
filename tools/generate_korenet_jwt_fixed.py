@@ -1,3 +1,4 @@
+import os
 #!/usr/bin/env python3
 """
 KoreNet JWT Token Generator with Correct Secret Transformation
@@ -98,7 +99,7 @@ if __name__ == "__main__":
     secrets_to_try = [
         "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade",
         "korenet-JWT-Secret-Key-2024-Production-Grade",
-        "KoreNet-Default-Secret-Key-2024-Enterprise",
+        os.getenv("KORENET_SECRET_KEY", ""),
     ]
 
     print("=" * 80)
