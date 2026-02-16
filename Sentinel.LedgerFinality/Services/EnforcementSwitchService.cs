@@ -155,11 +155,9 @@ public class EnforcementSwitchService : IEnforcementSwitchService
 
     public Task SetSwitchModeAsync(string switchName, EnforcementMode mode)
     {
-        _logger.LogWarning(
-            "Runtime mode change requested for {SwitchName} to {Mode}. " +
-            "For persistent changes, update Helm values or Azure App Configuration.",
-            switchName, mode);
-        return Task.CompletedTask;
+        throw new NotSupportedException(
+            $"Runtime mode mutation is not supported. To change {switchName} to {mode}, " +
+            "update Helm values or Azure App Configuration and allow IOptionsMonitor<T> to reload.");
     }
 
     private async Task ProcessPostedNotSpendableViolationAsync(
@@ -443,8 +441,6 @@ public class EnforcementSwitchService : IEnforcementSwitchService
             EscalationTargets = config.EscalationTargets
         };
 
-        await _messageBus.PublishAsync(config.ServiceBusTopicName, serviceBusEvent);
-
         var actionLog = new SentinelAutoActionLog
         {
             TransactionId = transaction.Id,
@@ -472,6 +468,9 @@ public class EnforcementSwitchService : IEnforcementSwitchService
 
         _dbContext.AutoActionLogs.Add(actionLog);
         await _dbContext.SaveChangesAsync();
+
+        // Publish AFTER audit log is persisted to guarantee audit trail exists before external event
+        await _messageBus.PublishAsync(config.ServiceBusTopicName, serviceBusEvent);
 
         _logger.LogInformation(
             "Service Bus event published for {SwitchName} on transaction {TransactionId}. Topic: {Topic}",
