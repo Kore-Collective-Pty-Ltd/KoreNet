@@ -477,16 +477,38 @@ jobs:
             echo "{}" > "vuln-${{ matrix.service }}.json"
           fi
 
-      - name: Notify Slack (non-blocking)
+      - name: Notify Teams (non-blocking)
         if: always()
         run: |
           STATUS="${{ job.status }}"
           SVC="${{ matrix.service }}"
           VER="${{ steps.chart-version.outputs.version || env.IMAGE_TAG }}"
           REF="${GITHUB_REF}"
-          curl -X POST -H 'Content-type: application/json' \
-            --data "{\"text\":\"build-push-deploy: ${STATUS} for ${SVC} version ${VER} on ${REF}\"}" \
-            https://hooks.slack.com/triggers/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 || true
+          MSG="build-push-deploy: ${STATUS} for ${SVC} version ${VER} on ${REF}"
+          WEBHOOK="${{ secrets.TEAMS_WEBHOOK_URL }}"
+          if [[ -z "${WEBHOOK}" ]]; then
+            echo "TEAMS_WEBHOOK_URL secret not configured, skipping notification"
+            exit 0
+          fi
+          PAYLOAD=$(jq -n \
+            --arg title "KoreNet Build/Push/Deploy" \
+            --arg text "${MSG}" \
+            '{
+              "type": "message",
+              "attachments": [{
+                "contentType": "application/vnd.microsoft.card.adaptive",
+                "content": {
+                  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                  "type": "AdaptiveCard",
+                  "version": "1.4",
+                  "body": [
+                    {"type": "TextBlock", "text": $title, "weight": "Bolder", "size": "Medium"},
+                    {"type": "TextBlock", "text": $text, "wrap": true}
+                  ]
+                }
+              }]
+            }')
+          curl -X POST -H 'Content-Type: application/json' --data "${PAYLOAD}" "${WEBHOOK}" || true
       - name: Upload scan artifacts
         if: always()
         uses: actions/upload-artifact@v4

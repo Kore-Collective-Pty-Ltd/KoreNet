@@ -31,7 +31,7 @@ env:
   CLUSTER_NAME: akskoreneet
   CHART_DIR: Infrastructure/helm/korenet-umbrella
   RELEASE_NAME: korenet-omniversal
-  SLACK_WEBHOOK: https://hooks.slack.com/triggers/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
+  TEAMS_WEBHOOK: ${{ secrets.TEAMS_WEBHOOK_URL }}
 
 jobs:
   prepare-deployment:
@@ -53,41 +53,36 @@ jobs:
 
       - name: Notify deployment start
         run: |
-          curl -X POST "${{ env.SLACK_WEBHOOK }}" \
-            -H "Content-Type: application/json" \
-            -d '{
-              "text": "🚀 Starting Omniversal Umbrella Parallel Deployment (10x)",
-              "blocks": [
-                {
-                  "type": "header",
-                  "text": {
-                    "type": "plain_text",
-                    "text": "🌐 Omniversal Umbrella Deployment Started"
-                  }
-                },
-                {
-                  "type": "section",
-                  "fields": [
-                    {
-                      "type": "mrkdwn",
-                      "text": "*Deployment ID:*\n${{ steps.gen-id.outputs.deployment-id }}"
-                    },
-                    {
-                      "type": "mrkdwn",
-                      "text": "*Image Tag:*\n${{ github.event.inputs.image_tag || '7.7.7' }}"
-                    },
-                    {
-                      "type": "mrkdwn",
-                      "text": "*Namespace:*\n${{ github.event.inputs.namespace || 'korenet' }}"
-                    },
-                    {
-                      "type": "mrkdwn",
-                      "text": "*Parallel Instances:*\n10"
-                    }
+          WEBHOOK="${{ secrets.TEAMS_WEBHOOK_URL }}"
+          if [[ -z "${WEBHOOK}" ]]; then
+            echo "TEAMS_WEBHOOK_URL secret not configured, skipping notification"
+            exit 0
+          fi
+          PAYLOAD=$(jq -n \
+            --arg depId "${{ steps.gen-id.outputs.deployment-id }}" \
+            --arg tag "${{ github.event.inputs.image_tag || '7.7.7' }}" \
+            --arg ns "${{ github.event.inputs.namespace || 'korenet' }}" \
+            '{
+              "type": "message",
+              "attachments": [{
+                "contentType": "application/vnd.microsoft.card.adaptive",
+                "content": {
+                  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                  "type": "AdaptiveCard",
+                  "version": "1.4",
+                  "body": [
+                    {"type": "TextBlock", "text": "Omniversal Umbrella Deployment Started", "weight": "Bolder", "size": "Medium"},
+                    {"type": "FactSet", "facts": [
+                      {"title": "Deployment ID", "value": $depId},
+                      {"title": "Image Tag", "value": $tag},
+                      {"title": "Namespace", "value": $ns},
+                      {"title": "Parallel Instances", "value": "10"}
+                    ]}
                   ]
                 }
-              ]
-            }' || echo "Slack notification failed (non-blocking)"
+              }]
+            }')
+          curl -X POST -H 'Content-Type: application/json' --data "${PAYLOAD}" "${WEBHOOK}" || echo "Teams notification failed (non-blocking)"
 
   deploy-omniversal-parallel:
     name: Deploy Instance ${{ matrix.instance }}
@@ -343,38 +338,60 @@ jobs:
       - name: Notify instance deployment success
         if: success()
         run: |
-          curl -X POST "${{ env.SLACK_WEBHOOK }}" \
-            -H "Content-Type: application/json" \
-            -d '{
-              "text": "✅ Instance ${{ matrix.instance }} deployed successfully",
-              "blocks": [
-                {
-                  "type": "section",
-                  "text": {
-                    "type": "mrkdwn",
-                    "text": "✅ *Omniversal Instance ${{ matrix.instance }}* deployed successfully\n*Deployment ID:* ${{ needs.prepare-deployment.outputs.deployment-id }}\n*Namespace:* ${{ github.event.inputs.namespace || 'korenet' }}"
-                  }
+          WEBHOOK="${{ secrets.TEAMS_WEBHOOK_URL }}"
+          if [[ -z "${WEBHOOK}" ]]; then exit 0; fi
+          PAYLOAD=$(jq -n \
+            --arg inst "${{ matrix.instance }}" \
+            --arg depId "${{ needs.prepare-deployment.outputs.deployment-id }}" \
+            --arg ns "${{ github.event.inputs.namespace || 'korenet' }}" \
+            '{
+              "type": "message",
+              "attachments": [{
+                "contentType": "application/vnd.microsoft.card.adaptive",
+                "content": {
+                  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                  "type": "AdaptiveCard",
+                  "version": "1.4",
+                  "body": [
+                    {"type": "TextBlock", "text": ("Omniversal Instance " + $inst + " deployed successfully"), "weight": "Bolder", "color": "good"},
+                    {"type": "FactSet", "facts": [
+                      {"title": "Deployment ID", "value": $depId},
+                      {"title": "Namespace", "value": $ns}
+                    ]}
+                  ]
                 }
-              ]
-            }' || echo "Slack notification failed (non-blocking)"
+              }]
+            }')
+          curl -X POST -H 'Content-Type: application/json' --data "${PAYLOAD}" "${WEBHOOK}" || echo "Teams notification failed (non-blocking)"
 
       - name: Notify instance deployment failure
         if: failure()
         run: |
-          curl -X POST "${{ env.SLACK_WEBHOOK }}" \
-            -H "Content-Type: application/json" \
-            -d '{
-              "text": "❌ Instance ${{ matrix.instance }} deployment failed",
-              "blocks": [
-                {
-                  "type": "section",
-                  "text": {
-                    "type": "mrkdwn",
-                    "text": "❌ *Omniversal Instance ${{ matrix.instance }}* deployment failed\n*Deployment ID:* ${{ needs.prepare-deployment.outputs.deployment-id }}\n*Namespace:* ${{ github.event.inputs.namespace || 'korenet' }}"
-                  }
+          WEBHOOK="${{ secrets.TEAMS_WEBHOOK_URL }}"
+          if [[ -z "${WEBHOOK}" ]]; then exit 0; fi
+          PAYLOAD=$(jq -n \
+            --arg inst "${{ matrix.instance }}" \
+            --arg depId "${{ needs.prepare-deployment.outputs.deployment-id }}" \
+            --arg ns "${{ github.event.inputs.namespace || 'korenet' }}" \
+            '{
+              "type": "message",
+              "attachments": [{
+                "contentType": "application/vnd.microsoft.card.adaptive",
+                "content": {
+                  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                  "type": "AdaptiveCard",
+                  "version": "1.4",
+                  "body": [
+                    {"type": "TextBlock", "text": ("Omniversal Instance " + $inst + " deployment FAILED"), "weight": "Bolder", "color": "attention"},
+                    {"type": "FactSet", "facts": [
+                      {"title": "Deployment ID", "value": $depId},
+                      {"title": "Namespace", "value": $ns}
+                    ]}
+                  ]
                 }
-              ]
-            }' || echo "Slack notification failed (non-blocking)"
+              }]
+            }')
+          curl -X POST -H 'Content-Type: application/json' --data "${PAYLOAD}" "${WEBHOOK}" || echo "Teams notification failed (non-blocking)"
 
   post-deployment-verification:
     name: Post-Deployment Verification
@@ -487,69 +504,48 @@ jobs:
         run: |
           STATUS="${{ job.status }}"
           if [ "$STATUS" == "success" ]; then
-            EMOJI="✅"
-            COLOR="#36a64f"
             STATUS_TEXT="SUCCESSFUL"
+            COLOR="good"
           else
-            EMOJI="⚠️"
-            COLOR="#ff9900"
             STATUS_TEXT="COMPLETED WITH WARNINGS"
+            COLOR="attention"
           fi
-          
-          curl -X POST "${{ env.SLACK_WEBHOOK }}" \
-            -H "Content-Type: application/json" \
-            -d "{
-              \"text\": \"${EMOJI} Omniversal Umbrella Deployment ${STATUS_TEXT}\",
-              \"blocks\": [
-                {
-                  \"type\": \"header\",
-                  \"text\": {
-                    \"type\": \"plain_text\",
-                    \"text\": \"${EMOJI} Omniversal Umbrella Deployment ${STATUS_TEXT}\"
-                  }
-                },
-                {
-                  \"type\": \"section\",
-                  \"fields\": [
-                    {
-                      \"type\": \"mrkdwn\",
-                      \"text\": \"*Deployment ID:*\n${{ needs.prepare-deployment.outputs.deployment-id }}\"
-                    },
-                    {
-                      \"type\": \"mrkdwn\",
-                      \"text\": \"*Timestamp:*\n${{ needs.prepare-deployment.outputs.timestamp }}\"
-                    },
-                    {
-                      \"type\": \"mrkdwn\",
-                      \"text\": \"*Namespace:*\n${{ github.event.inputs.namespace || 'korenet' }}\"
-                    },
-                    {
-                      \"type\": \"mrkdwn\",
-                      \"text\": \"*Image Tag:*\n${{ github.event.inputs.image_tag || '7.7.7' }}\"
-                    },
-                    {
-                      \"type\": \"mrkdwn\",
-                      \"text\": \"*Parallel Instances:*\n10\"
-                    },
-                    {
-                      \"type\": \"mrkdwn\",
-                      \"text\": \"*Status:*\n${STATUS_TEXT}\"
-                    }
+          WEBHOOK="${{ secrets.TEAMS_WEBHOOK_URL }}"
+          if [[ -z "${WEBHOOK}" ]]; then
+            echo "TEAMS_WEBHOOK_URL secret not configured, skipping notification"
+            exit 0
+          fi
+          PAYLOAD=$(jq -n \
+            --arg title "Omniversal Umbrella Deployment ${STATUS_TEXT}" \
+            --arg depId "${{ needs.prepare-deployment.outputs.deployment-id }}" \
+            --arg ts "${{ needs.prepare-deployment.outputs.timestamp }}" \
+            --arg ns "${{ github.event.inputs.namespace || 'korenet' }}" \
+            --arg tag "${{ github.event.inputs.image_tag || '7.7.7' }}" \
+            --arg statusText "${STATUS_TEXT}" \
+            --arg color "${COLOR}" \
+            --arg url "https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            '{
+              "type": "message",
+              "attachments": [{
+                "contentType": "application/vnd.microsoft.card.adaptive",
+                "content": {
+                  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                  "type": "AdaptiveCard",
+                  "version": "1.4",
+                  "body": [
+                    {"type": "TextBlock", "text": $title, "weight": "Bolder", "size": "Medium", "color": $color},
+                    {"type": "FactSet", "facts": [
+                      {"title": "Deployment ID", "value": $depId},
+                      {"title": "Timestamp", "value": $ts},
+                      {"title": "Namespace", "value": $ns},
+                      {"title": "Image Tag", "value": $tag},
+                      {"title": "Parallel Instances", "value": "10"},
+                      {"title": "Status", "value": $statusText}
+                    ]},
+                    {"type": "TextBlock", "text": "Deployed Modules: All 40+ KoreNet modules across 10 parallel instances", "wrap": true},
+                    {"type": "ActionSet", "actions": [{"type": "Action.OpenUrl", "title": "View Workflow", "url": $url}]}
                   ]
-                },
-                {
-                  \"type\": \"section\",
-                  \"text\": {
-                    \"type\": \"mrkdwn\",
-                    \"text\": \"🌐 *Deployed Modules:*\nAll 40+ KoreNet modules deployed across 10 parallel instances including:\n• Core API & Fabric Data\n• KoreChain Validators & Bridge\n• Oracle, Router, Guard, Pulse\n• Vault, Settlement, Treasury\n• Compliance, Governance, Security\n• Smart Contracts & Orchestration\n• Monitoring & Extensions\n• All supporting infrastructure\"
-                  }
-                },
-                {
-                  \"type\": \"section\",
-                  \"text\": {
-                    \"type\": \"mrkdwn\",
-                    \"text\": \"🔗 *View Workflow:* <https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}|GitHub Actions Run>\"
-                  }
                 }
-              ]
-            }" || echo "Slack notification failed (non-blocking)"
+              }]
+            }')
+          curl -X POST -H 'Content-Type: application/json' --data "${PAYLOAD}" "${WEBHOOK}" || echo "Teams notification failed (non-blocking)"
