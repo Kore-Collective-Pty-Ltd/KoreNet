@@ -432,8 +432,8 @@ class AccessBankTreasury10MInfinitePhoenixT0:
 
     def _generate_transaction_identifiers(self) -> TransactionIdentifiers:
         """Generate all transaction identifiers"""
-        # Generate UETR with dashes (UUID format)
-        uetr = str(uuid.uuid4())
+        # Generate UETR - 36 continuous alphanumeric characters, no hyphens
+        uetr = (uuid.uuid4().hex + uuid.uuid4().hex[:4])[:36]
 
         # Generate UIP (Universal Integration Protocol identifier)
         uip = f"UIP-{uuid.uuid4().hex[:16].upper()}"
@@ -995,8 +995,8 @@ class AccessBankTreasury10MInfinitePhoenixT0:
 {{4:
 :20:{self.tx_ids.trn}
 :23B:CRED
-:32A:{timestamp.strftime('%y%m%d')}USD{TRANSFER_CONFIG['amount']:,.2f}
-:33B:USD{TRANSFER_CONFIG['amount']:,.2f}
+:32A:{timestamp.strftime('%y%m%d')}USD{TRANSFER_CONFIG['amount']:.2f}
+:33B:USD{TRANSFER_CONFIG['amount']:.2f}
 :50K:/{SOURCE_ACCOUNT['accountNumber']}
 {SOURCE_ACCOUNT['accountName']}
 {SOURCE_ACCOUNT['bankAddress']}
@@ -1096,7 +1096,6 @@ class AccessBankTreasury10MInfinitePhoenixT0:
         """Build Access Bank sender-branded header for Pay Pack PDF"""
         ab_green = colors.HexColor("#00563F")
         ab_orange = colors.HexColor("#F58220")
-        ab_dark = colors.HexColor("#1A1A2E")
 
         header_bg = Table(
             [
