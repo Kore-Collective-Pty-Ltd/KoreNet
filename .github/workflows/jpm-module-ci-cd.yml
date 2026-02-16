@@ -264,20 +264,43 @@ jobs:
     if: always()
     
     steps:
-      - name: Send Slack notification
-        if: env.SLACK_WEBHOOK_URL != ''
-        env:
-          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+      - name: Send Teams notification
         run: |
           STATUS="${{ needs.deploy-helm.result }}"
           if [ "$STATUS" == "success" ]; then
             COLOR="good"
             MESSAGE="JPM Module deployment successful"
           else
-            COLOR="danger"
+            COLOR="attention"
             MESSAGE="JPM Module deployment failed"
           fi
-          
-          curl -X POST -H 'Content-type: application/json' \
-            --data "{\"attachments\":[{\"color\":\"${COLOR}\",\"text\":\"${MESSAGE}\",\"fields\":[{\"title\":\"Version\",\"value\":\"${{ env.IMAGE_TAG }}\",\"short\":true},{\"title\":\"Environment\",\"value\":\"${{ github.event.inputs.environment || 'prod' }}\",\"short\":true}]}]}" \
-            $SLACK_WEBHOOK_URL || true
+          WEBHOOK="${{ secrets.TEAMS_WEBHOOK_URL }}"
+          if [[ -z "${WEBHOOK}" ]]; then
+            echo "TEAMS_WEBHOOK_URL secret not configured, skipping notification"
+            exit 0
+          fi
+          PAYLOAD=$(jq -n \
+            --arg msg "${MESSAGE}" \
+            --arg ver "${{ env.IMAGE_TAG }}" \
+            --arg envName "${{ github.event.inputs.environment || 'prod' }}" \
+            --arg color "${COLOR}" \
+            '{
+              "type": "message",
+              "attachments": [{
+                "contentType": "application/vnd.microsoft.card.adaptive",
+                "content": {
+                  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                  "type": "AdaptiveCard",
+                  "version": "1.4",
+                  "body": [
+                    {"type": "TextBlock", "text": "JPM Module Deployment", "weight": "Bolder", "size": "Medium"},
+                    {"type": "TextBlock", "text": $msg, "wrap": true, "color": $color},
+                    {"type": "FactSet", "facts": [
+                      {"title": "Version", "value": $ver},
+                      {"title": "Environment", "value": $envName}
+                    ]}
+                  ]
+                }
+              }]
+            }')
+          curl -X POST -H 'Content-Type: application/json' --data "${PAYLOAD}" "${WEBHOOK}" || true
