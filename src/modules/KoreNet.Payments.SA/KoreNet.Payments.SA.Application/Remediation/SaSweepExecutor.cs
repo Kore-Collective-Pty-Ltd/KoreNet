@@ -3,6 +3,7 @@ using System.Text.Json;
 using KoreNet.Bankserv.SA.Core.Interfaces;
 using KoreNet.Payments.SA.Application.Remediation.Models;
 using KoreNet.VisibilityEngine.SA.Core.Enums;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
 namespace KoreNet.Payments.SA.Application.Remediation;
@@ -14,16 +15,16 @@ public interface ISaSweepExecutor
 
 public sealed class SaSweepExecutor : ISaSweepExecutor
 {
-    private readonly ISaRemediationPipeline _pipeline;
+    private readonly IServiceScopeFactory _scopeFactory;
     private readonly IBankservSettlementRepository _settlementRepo;
     private readonly ILogger<SaSweepExecutor> _logger;
 
     public SaSweepExecutor(
-        ISaRemediationPipeline pipeline,
+        IServiceScopeFactory scopeFactory,
         IBankservSettlementRepository settlementRepo,
         ILogger<SaSweepExecutor> logger)
     {
-        _pipeline = pipeline;
+        _scopeFactory = scopeFactory;
         _settlementRepo = settlementRepo;
         _logger = logger;
     }
@@ -46,7 +47,7 @@ public sealed class SaSweepExecutor : ISaSweepExecutor
         var transactionIds = await FetchTransactionIdsForSweep(request, ct);
         _logger.LogInformation("Sweep {RunId}: found {Count} transactions to process", runId, transactionIds.Count);
 
-        var semaphore = new SemaphoreSlim(request.MaxParallelism);
+        using var semaphore = new SemaphoreSlim(request.MaxParallelism);
         var tasks = new List<Task>();
 
         foreach (var batch in Batch(transactionIds, request.BatchSize))
@@ -56,9 +57,11 @@ public sealed class SaSweepExecutor : ISaSweepExecutor
                 await semaphore.WaitAsync(ct);
                 tasks.Add(Task.Run(async () =>
                 {
+                    using var scope = _scopeFactory.CreateScope();
+                    var pipeline = scope.ServiceProvider.GetRequiredService<ISaRemediationPipeline>();
                     try
                     {
-                        var result = await _pipeline.RunAsync(new RemediationRequest
+                        var result = await pipeline.RunAsync(new RemediationRequest
                         {
                             TransactionId = txnId,
                             Actor = "sweep-executor",
