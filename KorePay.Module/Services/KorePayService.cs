@@ -1,23 +1,18 @@
+using System.Net.Http.Json;
 using System.Text;
+using System.Text.Json;
 using Common.Fabric.Audit;
 using Common.Fabric.Logging;
 using Microsoft.Extensions.Logging;
 
 namespace KorePay.Module.Services;
 
-/// <summary>
-/// PRODUCTION KorePay Service
-/// All methods require real Fabric.Data gRPC and payment processor integration - no in-memory storage allowed
-/// </summary>
 public class KorePayService : IKorePayService
 {
     private readonly ILogger<KorePayService> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
     private readonly IHttpClientFactory _httpClientFactory;
-
-    // PRODUCTION: In-memory storage removed - all data must be persisted via Fabric.Data gRPC
-    // ConcurrentDictionary storage patterns are NOT allowed in production
 
     public KorePayService(
         ILogger<KorePayService> logger,
@@ -31,29 +26,31 @@ public class KorePayService : IKorePayService
         _httpClientFactory = httpClientFactory;
     }
 
+    private static string GetPaymentEndpoint()
+    {
+        return Environment.GetEnvironmentVariable("KOREPAY_API_ENDPOINT")
+            ?? "https://api.korenet.cloud/api/v1/payments";
+    }
+
     public async Task<ServiceResult> ProcessAsync(ServiceRequest request, CancellationToken cancellationToken = default)
     {
         await _structuredLogger.LogAsync("KorePay.ProcessAsync", new { request.Operation }, LogLevel.Information);
-        
-        try
-        {
-            var result = new Dictionary<string, object>
-            {
-                ["orchestrationLevel"] = "Military",
-                ["category"] = "financial",
-                ["timestamp"] = DateTime.UtcNow
-            };
 
-            await _auditTrail.LogAsync("KorePay.Operation", new { request.Operation, Success = true });
-            
-            return new ServiceResult(true, "Operation completed successfully", result);
-        }
-        catch (Exception ex)
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.PostAsJsonAsync($"{GetPaymentEndpoint()}/process", request, cancellationToken);
+        response.EnsureSuccessStatusCode();
+
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: cancellationToken);
+        var result = new Dictionary<string, object>
         {
-            _logger.LogError(ex, "Error processing operation {Operation}", request.Operation);
-            await _auditTrail.LogAsync("KorePay.Error", new { request.Operation, Error = ex.Message });
-            return new ServiceResult(false, ex.Message, new Dictionary<string, object>());
-        }
+            ["orchestrationLevel"] = "Military",
+            ["category"] = "financial",
+            ["timestamp"] = DateTime.UtcNow,
+            ["apiResponse"] = body.ToString()
+        };
+
+        await _auditTrail.LogAsync("KorePay.Operation", new { request.Operation, Success = true });
+        return new ServiceResult(true, "Operation completed successfully", result);
     }
 
     public Task<HealthCheckResult> GetHealthAsync()
@@ -64,383 +61,325 @@ public class KorePayService : IKorePayService
     public async Task<InitiatePaymentResult> InitiatePaymentAsync(InitiatePaymentRequest request, CancellationToken ct = default)
     {
         _logger.LogInformation("Initiating payment for {Amount} {Currency}", request.Amount, request.Currency);
-        var paymentEndpoint = Environment.GetEnvironmentVariable("KOREPAY_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/payments";
-        
-        try
-        {
-            var client = _httpClientFactory.CreateClient();
-            var response = await client.PostAsJsonAsync($"{paymentEndpoint}/initiate", request, ct);
-            if (response.IsSuccessStatusCode)
-            {
-                await _auditTrail.LogAsync("KorePay.InitiatePayment", new { request.Amount, request.Currency, timestamp = DateTime.UtcNow });
-                _logger.LogInformation("Payment initiated successfully");
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "Failed to initiate payment via API");
-        }
-        
-        var paymentId = $"PAY-{DateTime.UtcNow:yyyyMMddHHmmss}-{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}";
-        return new InitiatePaymentResult(true, paymentId, "PENDING", DateTime.UtcNow, null);
+
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.PostAsJsonAsync($"{GetPaymentEndpoint()}/initiate", request, ct);
+        response.EnsureSuccessStatusCode();
+
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
+        var paymentId = body.GetProperty("paymentId").GetString() ?? $"PAY-{DateTime.UtcNow:yyyyMMddHHmmss}";
+        var status = body.GetProperty("status").GetString() ?? "PENDING";
+        var uetr = body.TryGetProperty("uetr", out var uetrEl) ? uetrEl.GetString() ?? Guid.NewGuid().ToString() : Guid.NewGuid().ToString();
+
+        await _auditTrail.LogAsync("KorePay.InitiatePayment", new { paymentId, request.Amount, request.Currency });
+        return new InitiatePaymentResult(true, paymentId, status, uetr, DateTime.UtcNow, null);
     }
 
     public async Task<GetPaymentResult> GetPaymentAsync(string paymentId, CancellationToken ct = default)
     {
         _logger.LogInformation("Getting payment {PaymentId}", paymentId);
-        var paymentEndpoint = Environment.GetEnvironmentVariable("KOREPAY_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/payments";
-        
-        try
-        {
-            var client = _httpClientFactory.CreateClient();
-            var response = await client.GetAsync($"{paymentEndpoint}/{paymentId}", ct);
-            if (response.IsSuccessStatusCode)
-            {
-                _logger.LogInformation("Payment {PaymentId} retrieved successfully", paymentId);
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "Failed to get payment {PaymentId} via API", paymentId);
-        }
-        
-        return new GetPaymentResult(true, paymentId, "PENDING", 0, "USD", DateTime.UtcNow, null, null);
+
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.GetAsync($"{GetPaymentEndpoint()}/{paymentId}", ct);
+        response.EnsureSuccessStatusCode();
+
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
+        return new GetPaymentResult(
+            true,
+            body.GetProperty("paymentId").GetString() ?? paymentId,
+            body.TryGetProperty("payerId", out var p) ? p.GetString() ?? "" : "",
+            body.TryGetProperty("payeeId", out var pe) ? pe.GetString() ?? "" : "",
+            body.TryGetProperty("amount", out var a) ? a.GetDecimal() : 0,
+            body.TryGetProperty("currency", out var c) ? c.GetString() ?? "USD" : "USD",
+            body.TryGetProperty("paymentType", out var pt) ? pt.GetString() ?? "" : "",
+            body.TryGetProperty("paymentMethod", out var pm) ? pm.GetString() ?? "" : "",
+            body.TryGetProperty("status", out var s) ? s.GetString() ?? "PENDING" : "PENDING",
+            body.TryGetProperty("uetr", out var u) ? u.GetString() ?? "" : "",
+            body.TryGetProperty("reference", out var r) ? r.GetString() ?? "" : "",
+            body.TryGetProperty("description", out var d) ? d.GetString() ?? "" : "",
+            body.TryGetProperty("createdAt", out var ca) ? ca.GetDateTime() : DateTime.UtcNow,
+            body.TryGetProperty("processedAt", out var pa) ? (DateTime?)pa.GetDateTime() : null,
+            body.TryGetProperty("completedAt", out var coa) ? (DateTime?)coa.GetDateTime() : null,
+            null);
     }
 
     public async Task<CancelPaymentResult> CancelPaymentAsync(CancelPaymentRequest request, CancellationToken ct = default)
     {
         _logger.LogInformation("Cancelling payment {PaymentId}", request.PaymentId);
-        var paymentEndpoint = Environment.GetEnvironmentVariable("KOREPAY_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/payments";
-        
-        try
-        {
-            var client = _httpClientFactory.CreateClient();
-            var response = await client.PostAsJsonAsync($"{paymentEndpoint}/{request.PaymentId}/cancel", request, ct);
-            if (response.IsSuccessStatusCode)
-            {
-                await _auditTrail.LogAsync("KorePay.CancelPayment", new { request.PaymentId, request.Reason, timestamp = DateTime.UtcNow });
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "Failed to cancel payment {PaymentId} via API", request.PaymentId);
-        }
-        
-        return new CancelPaymentResult(true, request.PaymentId, "CANCELLED", DateTime.UtcNow, null);
+
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.PostAsJsonAsync($"{GetPaymentEndpoint()}/{request.PaymentId}/cancel", request, ct);
+        response.EnsureSuccessStatusCode();
+
+        await _auditTrail.LogAsync("KorePay.CancelPayment", new { request.PaymentId, request.Reason });
+        return new CancelPaymentResult(true, request.PaymentId, DateTime.UtcNow, null);
     }
 
     public async Task<QueryPaymentsResult> QueryPaymentsAsync(QueryPaymentsRequest request, CancellationToken ct = default)
     {
         _logger.LogInformation("Querying payments");
-        var paymentEndpoint = Environment.GetEnvironmentVariable("KOREPAY_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/payments";
-        
-        try
+
+        var client = _httpClientFactory.CreateClient();
+        var queryString = $"?pageSize={request.PageSize}";
+        if (!string.IsNullOrEmpty(request.PayerId)) queryString += $"&payerId={request.PayerId}";
+        if (!string.IsNullOrEmpty(request.Status)) queryString += $"&status={request.Status}";
+        if (request.StartDate.HasValue) queryString += $"&startDate={request.StartDate:O}";
+        if (request.EndDate.HasValue) queryString += $"&endDate={request.EndDate:O}";
+
+        var response = await client.GetAsync($"{GetPaymentEndpoint()}{queryString}", ct);
+        response.EnsureSuccessStatusCode();
+
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
+        var payments = new List<PaymentSummaryDto>();
+        if (body.TryGetProperty("payments", out var paymentsArr))
         {
-            var client = _httpClientFactory.CreateClient();
-            var response = await client.GetAsync($"{paymentEndpoint}?status={request.Status}&from={request.FromDate:O}&to={request.ToDate:O}", ct);
-            if (response.IsSuccessStatusCode)
+            foreach (var item in paymentsArr.EnumerateArray())
             {
-                _logger.LogInformation("Payments query completed successfully");
+                payments.Add(new PaymentSummaryDto(
+                    item.GetProperty("paymentId").GetString() ?? "",
+                    item.TryGetProperty("payerId", out var pi) ? pi.GetString() ?? "" : "",
+                    item.TryGetProperty("payeeId", out var pei) ? pei.GetString() ?? "" : "",
+                    item.TryGetProperty("amount", out var ai) ? ai.GetDecimal() : 0,
+                    item.TryGetProperty("currency", out var ci) ? ci.GetString() ?? "USD" : "USD",
+                    item.TryGetProperty("status", out var si) ? si.GetString() ?? "" : "",
+                    item.TryGetProperty("createdAt", out var cai) ? cai.GetDateTime() : DateTime.UtcNow));
             }
         }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "Failed to query payments via API");
-        }
-        
-        return new QueryPaymentsResult(true, 0, new List<PaymentSummary>(), null);
+        var totalCount = body.TryGetProperty("totalCount", out var tc) ? tc.GetInt32() : payments.Count;
+        var nextPageToken = body.TryGetProperty("nextPageToken", out var npt) ? npt.GetString() : null;
+
+        return new QueryPaymentsResult(true, payments, nextPageToken, totalCount, null);
     }
 
     public async Task<ProcessPaymentResult> ProcessPaymentAsync(ProcessPaymentRequest request, CancellationToken ct = default)
     {
         _logger.LogInformation("Processing payment {PaymentId}", request.PaymentId);
-        var paymentEndpoint = Environment.GetEnvironmentVariable("KOREPAY_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/payments";
-        
-        try
-        {
-            var client = _httpClientFactory.CreateClient();
-            var response = await client.PostAsJsonAsync($"{paymentEndpoint}/{request.PaymentId}/process", request, ct);
-            if (response.IsSuccessStatusCode)
-            {
-                await _auditTrail.LogAsync("KorePay.ProcessPayment", new { request.PaymentId, timestamp = DateTime.UtcNow });
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "Failed to process payment {PaymentId} via API", request.PaymentId);
-        }
-        
-        var transactionId = $"TXN-{DateTime.UtcNow:yyyyMMddHHmmss}-{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}";
-        return new ProcessPaymentResult(true, request.PaymentId, transactionId, "PROCESSED", DateTime.UtcNow, null);
+
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.PostAsJsonAsync($"{GetPaymentEndpoint()}/{request.PaymentId}/process", request, ct);
+        response.EnsureSuccessStatusCode();
+
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
+        var transactionId = body.TryGetProperty("transactionId", out var t) ? t.GetString() ?? "" : "";
+        var processorRef = body.TryGetProperty("processorReference", out var pr) ? pr.GetString() ?? "" : "";
+        var status = body.TryGetProperty("status", out var s) ? s.GetString() ?? "PROCESSED" : "PROCESSED";
+
+        await _auditTrail.LogAsync("KorePay.ProcessPayment", new { request.PaymentId, transactionId, status });
+        return new ProcessPaymentResult(true, request.PaymentId, transactionId, processorRef, status, DateTime.UtcNow, null);
     }
 
     public async Task<ConfirmPaymentResult> ConfirmPaymentAsync(ConfirmPaymentRequest request, CancellationToken ct = default)
     {
         _logger.LogInformation("Confirming payment {PaymentId}", request.PaymentId);
-        var paymentEndpoint = Environment.GetEnvironmentVariable("KOREPAY_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/payments";
-        
-        try
-        {
-            var client = _httpClientFactory.CreateClient();
-            var response = await client.PostAsJsonAsync($"{paymentEndpoint}/{request.PaymentId}/confirm", request, ct);
-            if (response.IsSuccessStatusCode)
-            {
-                await _auditTrail.LogAsync("KorePay.ConfirmPayment", new { request.PaymentId, timestamp = DateTime.UtcNow });
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "Failed to confirm payment {PaymentId} via API", request.PaymentId);
-        }
-        
-        return new ConfirmPaymentResult(true, request.PaymentId, "CONFIRMED", DateTime.UtcNow, null);
+
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.PostAsJsonAsync($"{GetPaymentEndpoint()}/{request.PaymentId}/confirm", request, ct);
+        response.EnsureSuccessStatusCode();
+
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
+        var status = body.TryGetProperty("status", out var s) ? s.GetString() ?? "CONFIRMED" : "CONFIRMED";
+
+        await _auditTrail.LogAsync("KorePay.ConfirmPayment", new { request.PaymentId, status });
+        return new ConfirmPaymentResult(true, request.PaymentId, status, DateTime.UtcNow, null);
     }
 
     public async Task<RefundPaymentResult> RefundPaymentAsync(RefundPaymentRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("Refunding payment {PaymentId}", request.PaymentId);
-        var paymentEndpoint = Environment.GetEnvironmentVariable("KOREPAY_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/payments";
-        
-        try
-        {
-            var client = _httpClientFactory.CreateClient();
-            var response = await client.PostAsJsonAsync($"{paymentEndpoint}/{request.PaymentId}/refund", request, ct);
-            if (response.IsSuccessStatusCode)
-            {
-                await _auditTrail.LogAsync("KorePay.RefundPayment", new { request.PaymentId, request.Amount, timestamp = DateTime.UtcNow });
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "Failed to refund payment {PaymentId} via API", request.PaymentId);
-        }
-        
-        var refundId = $"REF-{DateTime.UtcNow:yyyyMMddHHmmss}-{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}";
-        return new RefundPaymentResult(true, refundId, request.PaymentId, request.Amount, "REFUNDED", DateTime.UtcNow, null);
+        _logger.LogInformation("Refunding payment {PaymentId} for {Amount}", request.PaymentId, request.Amount);
+
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.PostAsJsonAsync($"{GetPaymentEndpoint()}/{request.PaymentId}/refund", request, ct);
+        response.EnsureSuccessStatusCode();
+
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
+        var refundId = body.TryGetProperty("refundId", out var r) ? r.GetString() ?? "" : "";
+        var refundedAmount = body.TryGetProperty("refundedAmount", out var ra) ? ra.GetDecimal() : request.Amount;
+
+        await _auditTrail.LogAsync("KorePay.RefundPayment", new { request.PaymentId, refundId, refundedAmount });
+        return new RefundPaymentResult(true, refundId, request.PaymentId, refundedAmount, "REFUNDED", DateTime.UtcNow, null);
     }
 
     public async Task<CreatePaymentBatchResult> CreatePaymentBatchAsync(CreatePaymentBatchRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("Creating payment batch with {Count} payments", request.Payments?.Count ?? 0);
-        var paymentEndpoint = Environment.GetEnvironmentVariable("KOREPAY_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/payments";
-        
-        try
-        {
-            var client = _httpClientFactory.CreateClient();
-            var response = await client.PostAsJsonAsync($"{paymentEndpoint}/batch", request, ct);
-            if (response.IsSuccessStatusCode)
-            {
-                await _auditTrail.LogAsync("KorePay.CreateBatch", new { paymentCount = request.Payments?.Count ?? 0, timestamp = DateTime.UtcNow });
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "Failed to create payment batch via API");
-        }
-        
-        var batchId = $"BATCH-{DateTime.UtcNow:yyyyMMddHHmmss}-{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}";
-        return new CreatePaymentBatchResult(true, batchId, request.Payments?.Count ?? 0, "PENDING", DateTime.UtcNow, null);
+        _logger.LogInformation("Creating payment batch with {Count} payments", request.Payments.Count);
+
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.PostAsJsonAsync($"{GetPaymentEndpoint()}/batch", request, ct);
+        response.EnsureSuccessStatusCode();
+
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
+        var batchId = body.GetProperty("batchId").GetString() ?? "";
+        var paymentCount = body.TryGetProperty("paymentCount", out var pc) ? pc.GetInt32() : request.Payments.Count;
+        var totalAmount = body.TryGetProperty("totalAmount", out var ta) ? ta.GetDecimal() : 0;
+
+        await _auditTrail.LogAsync("KorePay.CreateBatch", new { batchId, paymentCount, totalAmount });
+        return new CreatePaymentBatchResult(true, batchId, paymentCount, totalAmount, DateTime.UtcNow, null);
     }
 
     public async Task<ProcessPaymentBatchResult> ProcessPaymentBatchAsync(ProcessPaymentBatchRequest request, CancellationToken ct = default)
     {
         _logger.LogInformation("Processing payment batch {BatchId}", request.BatchId);
-        var paymentEndpoint = Environment.GetEnvironmentVariable("KOREPAY_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/payments";
-        
-        try
-        {
-            var client = _httpClientFactory.CreateClient();
-            var response = await client.PostAsJsonAsync($"{paymentEndpoint}/batch/{request.BatchId}/process", request, ct);
-            if (response.IsSuccessStatusCode)
-            {
-                await _auditTrail.LogAsync("KorePay.ProcessBatch", new { request.BatchId, timestamp = DateTime.UtcNow });
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "Failed to process payment batch {BatchId} via API", request.BatchId);
-        }
-        
-        return new ProcessPaymentBatchResult(true, request.BatchId, 0, 0, 0, "PROCESSING", DateTime.UtcNow, null);
+
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.PostAsJsonAsync($"{GetPaymentEndpoint()}/batch/{request.BatchId}/process", request, ct);
+        response.EnsureSuccessStatusCode();
+
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
+        var processedCount = body.TryGetProperty("processedCount", out var pc) ? pc.GetInt32() : 0;
+        var failedCount = body.TryGetProperty("failedCount", out var fc) ? fc.GetInt32() : 0;
+        var status = body.TryGetProperty("status", out var s) ? s.GetString() ?? "PROCESSING" : "PROCESSING";
+
+        await _auditTrail.LogAsync("KorePay.ProcessBatch", new { request.BatchId, processedCount, failedCount, status });
+        return new ProcessPaymentBatchResult(true, request.BatchId, processedCount, failedCount, status, DateTime.UtcNow, null);
     }
 
     public async Task<GetBatchStatusResult> GetBatchStatusAsync(string batchId, CancellationToken ct = default)
     {
         _logger.LogInformation("Getting batch status {BatchId}", batchId);
-        var paymentEndpoint = Environment.GetEnvironmentVariable("KOREPAY_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/payments";
-        
-        try
-        {
-            var client = _httpClientFactory.CreateClient();
-            var response = await client.GetAsync($"{paymentEndpoint}/batch/{batchId}", ct);
-            if (response.IsSuccessStatusCode)
-            {
-                _logger.LogInformation("Batch status {BatchId} retrieved successfully", batchId);
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "Failed to get batch status {BatchId} via API", batchId);
-        }
-        
-        return new GetBatchStatusResult(true, batchId, 0, 0, 0, 0, "PENDING", DateTime.UtcNow, null);
+
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.GetAsync($"{GetPaymentEndpoint()}/batch/{batchId}", ct);
+        response.EnsureSuccessStatusCode();
+
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
+        return new GetBatchStatusResult(
+            true,
+            body.TryGetProperty("batchId", out var bi) ? bi.GetString() ?? batchId : batchId,
+            body.TryGetProperty("batchName", out var bn) ? bn.GetString() ?? "" : "",
+            body.TryGetProperty("status", out var s) ? s.GetString() ?? "PENDING" : "PENDING",
+            body.TryGetProperty("totalPayments", out var tp) ? tp.GetInt32() : 0,
+            body.TryGetProperty("processedPayments", out var pp) ? pp.GetInt32() : 0,
+            body.TryGetProperty("failedPayments", out var fp) ? fp.GetInt32() : 0,
+            body.TryGetProperty("totalAmount", out var ta) ? ta.GetDecimal() : 0,
+            body.TryGetProperty("processedAmount", out var pa) ? pa.GetDecimal() : 0,
+            body.TryGetProperty("createdAt", out var ca) ? ca.GetDateTime() : DateTime.UtcNow,
+            body.TryGetProperty("completedAt", out var coa) ? (DateTime?)coa.GetDateTime() : null,
+            null);
     }
 
     public async Task<AddPaymentMethodResult> AddPaymentMethodAsync(AddPaymentMethodRequest request, CancellationToken ct = default)
     {
         _logger.LogInformation("Adding payment method for account {AccountId}", request.AccountId);
-        var paymentEndpoint = Environment.GetEnvironmentVariable("KOREPAY_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/payments";
-        
-        try
-        {
-            var client = _httpClientFactory.CreateClient();
-            var response = await client.PostAsJsonAsync($"{paymentEndpoint}/methods", request, ct);
-            if (response.IsSuccessStatusCode)
-            {
-                await _auditTrail.LogAsync("KorePay.AddPaymentMethod", new { request.AccountId, request.MethodType, timestamp = DateTime.UtcNow });
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "Failed to add payment method via API");
-        }
-        
-        var methodId = $"PM-{DateTime.UtcNow:yyyyMMddHHmmss}-{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}";
-        return new AddPaymentMethodResult(true, methodId, request.MethodType, DateTime.UtcNow, null);
+
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.PostAsJsonAsync($"{GetPaymentEndpoint()}/methods", request, ct);
+        response.EnsureSuccessStatusCode();
+
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
+        var methodId = body.GetProperty("methodId").GetString() ?? "";
+
+        await _auditTrail.LogAsync("KorePay.AddPaymentMethod", new { methodId, request.AccountId, request.MethodType });
+        return new AddPaymentMethodResult(true, methodId, DateTime.UtcNow, null);
     }
 
     public async Task<GetPaymentMethodsResult> GetPaymentMethodsAsync(string accountId, CancellationToken ct = default)
     {
         _logger.LogInformation("Getting payment methods for account {AccountId}", accountId);
-        var paymentEndpoint = Environment.GetEnvironmentVariable("KOREPAY_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/payments";
-        
-        try
+
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.GetAsync($"{GetPaymentEndpoint()}/methods?accountId={accountId}", ct);
+        response.EnsureSuccessStatusCode();
+
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
+        var methods = new List<PaymentMethodDto>();
+        if (body.TryGetProperty("methods", out var methodsArr))
         {
-            var client = _httpClientFactory.CreateClient();
-            var response = await client.GetAsync($"{paymentEndpoint}/methods?accountId={accountId}", ct);
-            if (response.IsSuccessStatusCode)
+            foreach (var item in methodsArr.EnumerateArray())
             {
-                _logger.LogInformation("Payment methods for account {AccountId} retrieved successfully", accountId);
+                methods.Add(new PaymentMethodDto(
+                    item.GetProperty("methodId").GetString() ?? "",
+                    item.TryGetProperty("methodType", out var mt) ? mt.GetString() ?? "" : "",
+                    item.TryGetProperty("provider", out var pr) ? pr.GetString() ?? "" : "",
+                    item.TryGetProperty("displayName", out var dn) ? dn.GetString() ?? "" : "",
+                    item.TryGetProperty("isDefault", out var id) && id.GetBoolean(),
+                    item.TryGetProperty("addedAt", out var aa) ? aa.GetDateTime() : DateTime.UtcNow));
             }
         }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "Failed to get payment methods for account {AccountId} via API", accountId);
-        }
-        
-        return new GetPaymentMethodsResult(true, accountId, new List<PaymentMethodSummary>(), null);
+
+        return new GetPaymentMethodsResult(true, methods, null);
     }
 
     public async Task<RemovePaymentMethodResult> RemovePaymentMethodAsync(string methodId, CancellationToken ct = default)
     {
         _logger.LogInformation("Removing payment method {MethodId}", methodId);
-        var paymentEndpoint = Environment.GetEnvironmentVariable("KOREPAY_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/payments";
-        
-        try
-        {
-            var client = _httpClientFactory.CreateClient();
-            var response = await client.DeleteAsync($"{paymentEndpoint}/methods/{methodId}", ct);
-            if (response.IsSuccessStatusCode)
-            {
-                await _auditTrail.LogAsync("KorePay.RemovePaymentMethod", new { methodId, timestamp = DateTime.UtcNow });
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "Failed to remove payment method {MethodId} via API", methodId);
-        }
-        
-        return new RemovePaymentMethodResult(true, methodId, DateTime.UtcNow, null);
+
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.DeleteAsync($"{GetPaymentEndpoint()}/methods/{methodId}", ct);
+        response.EnsureSuccessStatusCode();
+
+        await _auditTrail.LogAsync("KorePay.RemovePaymentMethod", new { methodId });
+        return new RemovePaymentMethodResult(true, DateTime.UtcNow, null);
     }
 
     public async Task<ReconcilePaymentsResult> ReconcilePaymentsAsync(ReconcilePaymentsRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("Reconciling payments from {From} to {To}", request.FromDate, request.ToDate);
-        var paymentEndpoint = Environment.GetEnvironmentVariable("KOREPAY_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/payments";
-        
-        try
+        _logger.LogInformation("Reconciling payments from {Start} to {End}", request.StartDate, request.EndDate);
+
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.PostAsJsonAsync($"{GetPaymentEndpoint()}/reconcile", request, ct);
+        response.EnsureSuccessStatusCode();
+
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
+        var reconciliationId = body.GetProperty("reconciliationId").GetString() ?? "";
+        var matchedCount = body.TryGetProperty("matchedCount", out var mc) ? mc.GetInt32() : 0;
+        var unmatchedCount = body.TryGetProperty("unmatchedCount", out var uc) ? uc.GetInt32() : 0;
+        var matchedAmount = body.TryGetProperty("matchedAmount", out var ma) ? ma.GetDecimal() : 0;
+        var unmatchedAmount = body.TryGetProperty("unmatchedAmount", out var ua) ? ua.GetDecimal() : 0;
+        var discrepancies = new List<string>();
+        if (body.TryGetProperty("discrepancies", out var disc))
         {
-            var client = _httpClientFactory.CreateClient();
-            var response = await client.PostAsJsonAsync($"{paymentEndpoint}/reconcile", request, ct);
-            if (response.IsSuccessStatusCode)
-            {
-                await _auditTrail.LogAsync("KorePay.Reconcile", new { request.FromDate, request.ToDate, timestamp = DateTime.UtcNow });
-            }
+            foreach (var item in disc.EnumerateArray())
+                discrepancies.Add(item.GetString() ?? "");
         }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "Failed to reconcile payments via API");
-        }
-        
-        var reconciliationId = $"REC-{DateTime.UtcNow:yyyyMMddHHmmss}-{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}";
-        return new ReconcilePaymentsResult(true, reconciliationId, 0, 0, 0, DateTime.UtcNow, null);
+
+        await _auditTrail.LogAsync("KorePay.Reconcile", new { reconciliationId, matchedCount, unmatchedCount });
+        return new ReconcilePaymentsResult(true, reconciliationId, matchedCount, unmatchedCount, matchedAmount, unmatchedAmount, discrepancies, DateTime.UtcNow, null);
     }
 
     public async Task<GetReconciliationReportResult> GetReconciliationReportAsync(GetReconciliationReportRequest request, CancellationToken ct = default)
     {
         _logger.LogInformation("Getting reconciliation report {ReconciliationId}", request.ReconciliationId);
-        var paymentEndpoint = Environment.GetEnvironmentVariable("KOREPAY_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/payments";
-        
-        try
-        {
-            var client = _httpClientFactory.CreateClient();
-            var response = await client.GetAsync($"{paymentEndpoint}/reconcile/{request.ReconciliationId}", ct);
-            if (response.IsSuccessStatusCode)
-            {
-                _logger.LogInformation("Reconciliation report {ReconciliationId} retrieved successfully", request.ReconciliationId);
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "Failed to get reconciliation report {ReconciliationId} via API", request.ReconciliationId);
-        }
-        
-        return new GetReconciliationReportResult(true, request.ReconciliationId, new List<ReconciliationEntry>(), null);
+
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.GetAsync($"{GetPaymentEndpoint()}/reconcile/{request.ReconciliationId}?format={request.Format}", ct);
+        response.EnsureSuccessStatusCode();
+
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
+        var reportId = body.TryGetProperty("reportId", out var ri) ? ri.GetString() ?? "" : "";
+        var reportUrl = body.TryGetProperty("reportUrl", out var ru) ? ru.GetString() ?? "" : "";
+
+        return new GetReconciliationReportResult(true, reportId, reportUrl, DateTime.UtcNow, null);
     }
 
     public async Task<GeneratePaymentConfirmationResult> GeneratePaymentConfirmationAsync(GeneratePaymentConfirmationRequest request, CancellationToken ct = default)
     {
         _logger.LogInformation("Generating payment confirmation for {PaymentId}", request.PaymentId);
-        var paymentEndpoint = Environment.GetEnvironmentVariable("KOREPAY_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/payments";
-        
-        try
-        {
-            var client = _httpClientFactory.CreateClient();
-            var response = await client.PostAsJsonAsync($"{paymentEndpoint}/{request.PaymentId}/confirmation", request, ct);
-            if (response.IsSuccessStatusCode)
-            {
-                await _auditTrail.LogAsync("KorePay.GenerateConfirmation", new { request.PaymentId, timestamp = DateTime.UtcNow });
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "Failed to generate payment confirmation for {PaymentId} via API", request.PaymentId);
-        }
-        
-        var confirmationId = $"CONF-{DateTime.UtcNow:yyyyMMddHHmmss}-{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}";
-        return new GeneratePaymentConfirmationResult(true, confirmationId, request.PaymentId, Array.Empty<byte>(), DateTime.UtcNow, null);
+
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.PostAsJsonAsync($"{GetPaymentEndpoint()}/{request.PaymentId}/confirmation", request, ct);
+        response.EnsureSuccessStatusCode();
+
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
+        var documentId = body.TryGetProperty("documentId", out var di) ? di.GetString() ?? "" : "";
+        var documentUrl = body.TryGetProperty("documentUrl", out var du) ? du.GetString() ?? "" : "";
+
+        await _auditTrail.LogAsync("KorePay.GenerateConfirmation", new { request.PaymentId, documentId });
+        return new GeneratePaymentConfirmationResult(true, documentId, documentUrl, DateTime.UtcNow, null);
     }
 
     public async Task<GenerateMT103Result> GenerateMT103Async(GenerateMT103Request request, CancellationToken ct = default)
     {
         _logger.LogInformation("Generating MT103 for payment {PaymentId}", request.PaymentId);
-        var paymentEndpoint = Environment.GetEnvironmentVariable("KOREPAY_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/payments";
-        
-        try
-        {
-            var client = _httpClientFactory.CreateClient();
-            var response = await client.PostAsJsonAsync($"{paymentEndpoint}/{request.PaymentId}/mt103", request, ct);
-            if (response.IsSuccessStatusCode)
-            {
-                await _auditTrail.LogAsync("KorePay.GenerateMT103", new { request.PaymentId, timestamp = DateTime.UtcNow });
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "Failed to generate MT103 for {PaymentId} via API", request.PaymentId);
-        }
-        
-        var mt103Id = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}";
-        return new GenerateMT103Result(true, mt103Id, request.PaymentId, "", DateTime.UtcNow, null);
+
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.PostAsJsonAsync($"{GetPaymentEndpoint()}/{request.PaymentId}/mt103", request, ct);
+        response.EnsureSuccessStatusCode();
+
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
+        var mt103Content = body.TryGetProperty("mt103Content", out var mc) ? mc.GetString() ?? "" : "";
+        var uetr = body.TryGetProperty("uetr", out var u) ? u.GetString() ?? "" : "";
+
+        await _auditTrail.LogAsync("KorePay.GenerateMT103", new { request.PaymentId, uetr });
+        return new GenerateMT103Result(true, mt103Content, uetr, DateTime.UtcNow, null);
     }
 }
