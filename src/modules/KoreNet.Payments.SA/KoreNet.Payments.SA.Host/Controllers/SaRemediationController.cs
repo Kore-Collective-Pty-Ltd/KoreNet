@@ -1,5 +1,6 @@
 using KoreNet.Payments.SA.Application.Remediation;
 using KoreNet.Payments.SA.Application.Remediation.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace KoreNet.Payments.SA.Host.Controllers;
@@ -36,6 +37,7 @@ public sealed class SaRemediationController : ControllerBase
         return Ok(result);
     }
 
+    [Authorize]
     [HttpPost("global-repair")]
     public async Task<IActionResult> GlobalRepair([FromBody] GlobalRepairRequest request, CancellationToken ct)
     {
