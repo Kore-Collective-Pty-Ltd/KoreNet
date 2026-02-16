@@ -402,7 +402,8 @@ namespace Common.Fabric.LedgerLayers.Orchestrator
 
         private static string GenerateLickSignature(string data, string hash)
         {
-            var key = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? "KORENET-DEV-PLACEHOLDER-KEY";
+            var key = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
+                ?? throw new InvalidOperationException("KORE_LICK_HMAC_KEY environment variable is required for LICK signature generation. No fallback keys allowed in production.");
             using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(key));
             var payload = $"{data}|{hash}|{DateTime.UtcNow:O}";
             var hmacHash = hmac.ComputeHash(Encoding.UTF8.GetBytes(payload));

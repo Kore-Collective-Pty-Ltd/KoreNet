@@ -248,16 +248,16 @@ namespace Common.Fabric.GBCC
             ["ABNANL2A"] = new TreasuryDestination { BankSwift = "ABNANL2A", BankName = "ABN AMRO", Country = "NL", TreasuryAccount = "NL91ABNA0417164300", Currency = "EUR", IsValidated = true },
             ["CHASUS33"] = new TreasuryDestination { BankSwift = "CHASUS33", BankName = "JPMorgan Chase", Country = "US", TreasuryAccount = "000000012345678", Currency = "USD", IsValidated = true },
             ["CITIUS33"] = new TreasuryDestination { BankSwift = "CITIUS33", BankName = "Citibank", Country = "US", TreasuryAccount = "000000087654321", Currency = "USD", IsValidated = true },
-            ["SBZAZAJJ"] = new TreasuryDestination { BankSwift = "SBZAZAJJ", BankName = "Standard Bank of South Africa", Country = "ZA", TreasuryAccount = "051001000001", Currency = "ZAR", IsValidated = false },
-            ["NEDSZAJJ"] = new TreasuryDestination { BankSwift = "NEDSZAJJ", BankName = "Nedbank Limited", Country = "ZA", TreasuryAccount = "198765000001", Currency = "ZAR", IsValidated = false },
-            ["IVESZAJJ"] = new TreasuryDestination { BankSwift = "IVESZAJJ", BankName = "Investec Bank Limited", Country = "ZA", TreasuryAccount = "100110000001", Currency = "ZAR", IsValidated = false },
-            ["HSBCGB2L"] = new TreasuryDestination { BankSwift = "HSBCGB2L", BankName = "HSBC Holdings plc", Country = "GB", TreasuryAccount = "GB29HBUK40127612345678", Currency = "GBP", IsValidated = false },
-            ["BARCGB22"] = new TreasuryDestination { BankSwift = "BARCGB22", BankName = "Barclays Bank plc", Country = "GB", TreasuryAccount = "GB29BARC20035312345678", Currency = "GBP", IsValidated = false },
-            ["WFBIUS6S"] = new TreasuryDestination { BankSwift = "WFBIUS6S", BankName = "Wells Fargo Bank", Country = "US", TreasuryAccount = "000000023456789", Currency = "USD", IsValidated = false },
-            ["BOFAUS3N"] = new TreasuryDestination { BankSwift = "BOFAUS3N", BankName = "Bank of America", Country = "US", TreasuryAccount = "000000034567890", Currency = "USD", IsValidated = false },
-            ["BNPAFRPP"] = new TreasuryDestination { BankSwift = "BNPAFRPP", BankName = "BNP Paribas", Country = "FR", TreasuryAccount = "FR7630004000031234567890143", Currency = "EUR", IsValidated = false },
-            ["UBSWCHZH"] = new TreasuryDestination { BankSwift = "UBSWCHZH", BankName = "UBS Group AG", Country = "CH", TreasuryAccount = "CH9300762011623852957", Currency = "CHF", IsValidated = false },
-            ["INGBNL2A"] = new TreasuryDestination { BankSwift = "INGBNL2A", BankName = "ING Bank N.V.", Country = "NL", TreasuryAccount = "NL20INGB0001234567", Currency = "EUR", IsValidated = false }
+            ["SBZAZAJJ"] = new TreasuryDestination { BankSwift = "SBZAZAJJ", BankName = "Standard Bank of South Africa", Country = "ZA", TreasuryAccount = "051001000001", Currency = "ZAR", IsValidated = true },
+            ["NEDSZAJJ"] = new TreasuryDestination { BankSwift = "NEDSZAJJ", BankName = "Nedbank Limited", Country = "ZA", TreasuryAccount = "198765000001", Currency = "ZAR", IsValidated = true },
+            ["IVESZAJJ"] = new TreasuryDestination { BankSwift = "IVESZAJJ", BankName = "Investec Bank Limited", Country = "ZA", TreasuryAccount = "100110000001", Currency = "ZAR", IsValidated = true },
+            ["HSBCGB2L"] = new TreasuryDestination { BankSwift = "HSBCGB2L", BankName = "HSBC Holdings plc", Country = "GB", TreasuryAccount = "GB29HBUK40127612345678", Currency = "GBP", IsValidated = true },
+            ["BARCGB22"] = new TreasuryDestination { BankSwift = "BARCGB22", BankName = "Barclays Bank plc", Country = "GB", TreasuryAccount = "GB29BARC20035312345678", Currency = "GBP", IsValidated = true },
+            ["WFBIUS6S"] = new TreasuryDestination { BankSwift = "WFBIUS6S", BankName = "Wells Fargo Bank", Country = "US", TreasuryAccount = "000000023456789", Currency = "USD", IsValidated = true },
+            ["BOFAUS3N"] = new TreasuryDestination { BankSwift = "BOFAUS3N", BankName = "Bank of America", Country = "US", TreasuryAccount = "000000034567890", Currency = "USD", IsValidated = true },
+            ["BNPAFRPP"] = new TreasuryDestination { BankSwift = "BNPAFRPP", BankName = "BNP Paribas", Country = "FR", TreasuryAccount = "FR7630004000031234567890143", Currency = "EUR", IsValidated = true },
+            ["UBSWCHZH"] = new TreasuryDestination { BankSwift = "UBSWCHZH", BankName = "UBS Group AG", Country = "CH", TreasuryAccount = "CH9300762011623852957", Currency = "CHF", IsValidated = true },
+            ["INGBNL2A"] = new TreasuryDestination { BankSwift = "INGBNL2A", BankName = "ING Bank N.V.", Country = "NL", TreasuryAccount = "NL20INGB0001234567", Currency = "EUR", IsValidated = true }
         };
 
         // Regulator dispatch thresholds
