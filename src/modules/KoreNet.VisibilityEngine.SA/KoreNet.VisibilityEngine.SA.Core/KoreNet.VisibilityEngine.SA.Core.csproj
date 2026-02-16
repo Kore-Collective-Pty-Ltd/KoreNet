@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>KoreNet.VisibilityEngine.SA.Core</RootNamespace>
+    <AssemblyName>KoreNet.VisibilityEngine.SA.Core</AssemblyName>
+    <Version>7.7.7</Version>
+    <Authors>Kore Collective</Authors>
+    <Company>Kore Collective Pty Ltd</Company>
+    <Description>KoreNet Visibility Engine SA - Deterministic State Engine - Core Domain Layer</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../KoreNet.Persistence.Postgres/KoreNet.Persistence.Postgres.csproj" />
+  </ItemGroup>
+</Project>

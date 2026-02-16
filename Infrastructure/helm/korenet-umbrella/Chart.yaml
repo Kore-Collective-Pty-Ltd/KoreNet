@@ -1059,3 +1059,228 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/gssc"
     condition: gssc.enabled
+  # Bank Onboarding Enhanced - LICK, UV, Cross-Integration, Orchestration, Monitoring
+  - name: bank-onboarding-enhanced
+    version: 7.7.7
+    repository: "file://./charts/bank-onboarding-enhanced"
+    condition: bank-onboarding-enhanced.enabled
+  # ============================================================================
+  # Playbook v7.7.7 - Enterprise Orchestration & AI Integration Modules
+  # ============================================================================
+  # Monitor Category
+  - name: grafana-dashboard
+    version: 7.7.7
+    repository: "file://./charts/grafana-dashboard"
+    condition: grafana-dashboard.enabled
+  - name: prometheus
+    version: 7.7.7
+    repository: "file://./charts/prometheus"
+    condition: prometheus.enabled
+  - name: autoheal-monitoring
+    version: 7.7.7
+    repository: "file://./charts/autoheal-monitoring"
+    condition: autoheal-monitoring.enabled
+  # BlockChain Bridges
+  - name: bridge-eth-btc
+    version: 7.7.7
+    repository: "file://./charts/bridge-eth-btc"
+    condition: bridge-eth-btc.enabled
+  - name: bridge-tron-eth
+    version: 7.7.7
+    repository: "file://./charts/bridge-tron-eth"
+    condition: bridge-tron-eth.enabled
+  - name: bridge-bsc-polygon
+    version: 7.7.7
+    repository: "file://./charts/bridge-bsc-polygon"
+    condition: bridge-bsc-polygon.enabled
+  - name: ethereum-node
+    version: 7.7.7
+    repository: "file://./charts/ethereum-node"
+    condition: ethereum-node.enabled
+  - name: balkc-ledger
+    version: 7.7.7
+    repository: "file://./charts/balkc-ledger"
+    condition: balkc-ledger.enabled
+  # Vaults
+  - name: treasury-dashboard-build
+    version: 7.7.7
+    repository: "file://./charts/treasury-dashboard-build"
+    condition: treasury-dashboard-build.enabled
+  - name: physical-storage-network
+    version: 7.7.7
+    repository: "file://./charts/physical-storage-network"
+    condition: physical-storage-network.enabled
+  - name: shadow-balancing
+    version: 7.7.7
+    repository: "file://./charts/shadow-balancing"
+    condition: shadow-balancing.enabled
+  # Services
+  - name: korenet-api-client
+    version: 7.7.7
+    repository: "file://./charts/korenet-api-client"
+    condition: korenet-api-client.enabled
+  - name: morrison
+    version: 7.7.7
+    repository: "file://./charts/morrison"
+    condition: morrison.enabled
+  # Jobs
+  - name: migration-runner
+    version: 7.7.7
+    repository: "file://./charts/migration-runner"
+    condition: migration-runner.enabled
+  - name: workflow-job
+    version: 7.7.7
+    repository: "file://./charts/workflow-job"
+    condition: workflow-job.enabled
+  - name: deploy-job
+    version: 7.7.7
+    repository: "file://./charts/deploy-job"
+    condition: deploy-job.enabled
+  # Dashboards
+  - name: africa-dashboard
+    version: 7.7.7
+    repository: "file://./charts/africa-dashboard"
+    condition: africa-dashboard.enabled
+  - name: spot-commodity-exchange
+    version: 7.7.7
+    repository: "file://./charts/spot-commodity-exchange"
+    condition: spot-commodity-exchange.enabled
+  - name: gold-tourism
+    version: 7.7.7
+    repository: "file://./charts/gold-tourism"
+    condition: gold-tourism.enabled
+  - name: sustainable-gold
+    version: 7.7.7
+    repository: "file://./charts/sustainable-gold"
+    condition: sustainable-gold.enabled
+  # ClientFacing
+  - name: vale
+    version: 7.7.7
+    repository: "file://./charts/vale"
+    condition: vale.enabled
+  - name: fux-token
+    version: 7.7.7
+    repository: "file://./charts/fux-token"
+    condition: fux-token.enabled
+  - name: help-token
+    version: 7.7.7
+    repository: "file://./charts/help-token"
+    condition: help-token.enabled
+  - name: afri-token
+    version: 7.7.7
+    repository: "file://./charts/afri-token"
+    condition: afri-token.enabled
+  - name: nomfc-community
+    version: 7.7.7
+    repository: "file://./charts/nomfc-community"
+    condition: nomfc-community.enabled
+  - name: afri-commodity-nexus
+    version: 7.7.7
+    repository: "file://./charts/afri-commodity-nexus"
+    condition: afri-commodity-nexus.enabled
+  # Security
+  - name: satellite-verification
+    version: 7.7.7
+    repository: "file://./charts/satellite-verification"
+    condition: satellite-verification.enabled
+  - name: diamond-certification
+    version: 7.7.7
+    repository: "file://./charts/diamond-certification"
+    condition: diamond-certification.enabled
+  - name: form-43-101
+    version: 7.7.7
+    repository: "file://./charts/form-43-101"
+    condition: form-43-101.enabled
+  - name: skr-issuance
+    version: 7.7.7
+    repository: "file://./charts/skr-issuance"
+    condition: skr-issuance.enabled
+  - name: iot-rfid-tracking
+    version: 7.7.7
+    repository: "file://./charts/iot-rfid-tracking"
+    condition: iot-rfid-tracking.enabled
+  # Environmental
+  - name: carbon-credits
+    version: 7.7.7
+    repository: "file://./charts/carbon-credits"
+    condition: carbon-credits.enabled
+  - name: energy-credits
+    version: 7.7.7
+    repository: "file://./charts/energy-credits"
+    condition: energy-credits.enabled
+  - name: green-bonds
+    version: 7.7.7
+    repository: "file://./charts/green-bonds"
+    condition: green-bonds.enabled
+  - name: bullion-backed-carbon
+    version: 7.7.7
+    repository: "file://./charts/bullion-backed-carbon"
+    condition: bullion-backed-carbon.enabled
+  - name: community-projects-tax
+    version: 7.7.7
+    repository: "file://./charts/community-projects-tax"
+    condition: community-projects-tax.enabled
+  # Tokenization
+  - name: gfv-tokens
+    version: 7.7.7
+    repository: "file://./charts/gfv-tokens"
+    condition: gfv-tokens.enabled
+  # ============================================================================
+  # Pre-existing charts missing from dependencies
+  # ============================================================================
+  - name: kore-reconcile
+    version: 7.7.7
+    repository: "file://./charts/kore-reconcile"
+    condition: kore-reconcile.enabled
+  - name: mlg-anomaly-hunt
+    version: 7.7.7
+    repository: "file://./charts/mlg-anomaly-hunt"
+    condition: mlg-anomaly-hunt.enabled
+  - name: activation
+    version: 7.7.7
+    repository: "file://./charts/activation"
+    condition: activation.enabled
+  - name: sovereign-core
+    version: 7.7.7
+    repository: "file://./charts/sovereign-core"
+    condition: sovereign-core.enabled
+  - name: teams-integration
+    version: 7.7.7
+    repository: "file://./charts/teams-integration"
+    condition: teams-integration.enabled
+  - name: regulatory-gateway
+    version: 7.7.7
+    repository: "file://./charts/regulatory-gateway"
+    condition: regulatory-gateway.enabled
+  - name: settlement-authority
+    version: 7.7.7
+    repository: "file://./charts/settlement-authority"
+    condition: settlement-authority.enabled
+  - name: emirates-islamic-bank-module
+    version: 7.7.7
+    repository: "file://./charts/emirates-islamic-bank-module"
+    condition: emirates-islamic-bank-module.enabled
+  - name: posting
+    version: 7.7.7
+    repository: "file://./charts/posting"
+    condition: posting.enabled
+  - name: sentinel-ledger-finality
+    version: 7.7.7
+    repository: "file://./charts/sentinel-ledger-finality"
+    condition: sentinel-ledger-finality.enabled
+  - name: genesis-reconcile
+    version: 7.7.7
+    repository: "file://./charts/genesis-reconcile"
+    condition: genesis-reconcile.enabled
+  - name: payments-sa
+    version: 7.7.7
+    repository: "file://./charts/payments-sa"
+    condition: payments-sa.enabled
+  - name: onboarding-portal
+    version: 7.7.7
+    repository: "file://./charts/onboarding-portal"
+    condition: onboarding-portal.enabled
+  - name: command-dashboard
+    version: 7.7.7
+    repository: "file://./charts/command-dashboard"
+    condition: command-dashboard.enabled

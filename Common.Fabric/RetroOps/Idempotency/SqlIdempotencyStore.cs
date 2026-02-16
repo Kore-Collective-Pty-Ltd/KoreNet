@@ -3,7 +3,7 @@ using System.Data;
 using System.Threading;
 using System.Threading.Tasks;
 using Common.Fabric.RetroOps.Models;
-using Microsoft.Data.SqlClient;
+using Npgsql;
 using Microsoft.Extensions.Logging;
 
 namespace Common.Fabric.RetroOps.Idempotency
@@ -12,8 +12,8 @@ namespace Common.Fabric.RetroOps.Idempotency
     {
         private readonly string _connectionString;
         private readonly ILogger<SqlIdempotencyStore> _logger;
-        private const string TableName = "RetroOpsIdempotency";
-        private const string LockTableName = "RetroOpsIdempotencyLocks";
+        private const string TableName = "retro_ops_idempotency";
+        private const string LockTableName = "retro_ops_idempotency_locks";
 
         public SqlIdempotencyStore(
             string connectionString,
@@ -26,34 +26,28 @@ namespace Common.Fabric.RetroOps.Idempotency
         public async Task EnsureTablesExistAsync(CancellationToken cancellationToken = default)
         {
             var createTablesSql = $@"
-                IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = '{TableName}')
-                BEGIN
-                    CREATE TABLE {TableName} (
-                        IdempotencyKey NVARCHAR(128) NOT NULL PRIMARY KEY,
-                        CompletionHash NVARCHAR(128) NOT NULL,
-                        CompletedAt DATETIME2 NOT NULL,
-                        RunId NVARCHAR(64) NOT NULL,
-                        IsComplete BIT NOT NULL DEFAULT 1,
-                        CreatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE()
-                    );
-                    CREATE INDEX IX_{TableName}_RunId ON {TableName}(RunId);
-                    CREATE INDEX IX_{TableName}_CompletedAt ON {TableName}(CompletedAt);
-                END
+                CREATE TABLE IF NOT EXISTS {TableName} (
+                    idempotency_key VARCHAR(128) NOT NULL PRIMARY KEY,
+                    completion_hash VARCHAR(128) NOT NULL,
+                    completed_at TIMESTAMPTZ NOT NULL,
+                    run_id VARCHAR(64) NOT NULL,
+                    is_complete BOOLEAN NOT NULL DEFAULT TRUE,
+                    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+                );
+                CREATE INDEX IF NOT EXISTS ix_{TableName}_run_id ON {TableName}(run_id);
+                CREATE INDEX IF NOT EXISTS ix_{TableName}_completed_at ON {TableName}(completed_at);
 
-                IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = '{LockTableName}')
-                BEGIN
-                    CREATE TABLE {LockTableName} (
-                        LockKey NVARCHAR(128) NOT NULL PRIMARY KEY,
-                        LockHolder NVARCHAR(256) NOT NULL,
-                        AcquiredAt DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
-                        ExpiresAt DATETIME2 NOT NULL
-                    );
-                    CREATE INDEX IX_{LockTableName}_ExpiresAt ON {LockTableName}(ExpiresAt);
-                END";
+                CREATE TABLE IF NOT EXISTS {LockTableName} (
+                    lock_key VARCHAR(128) NOT NULL PRIMARY KEY,
+                    lock_holder VARCHAR(256) NOT NULL,
+                    acquired_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                    expires_at TIMESTAMPTZ NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS ix_{LockTableName}_expires_at ON {LockTableName}(expires_at);";
 
-            await using var connection = new SqlConnection(_connectionString);
+            await using var connection = new NpgsqlConnection(_connectionString);
             await connection.OpenAsync(cancellationToken);
-            await using var command = new SqlCommand(createTablesSql, connection);
+            await using var command = new NpgsqlCommand(createTablesSql, connection);
             await command.ExecuteNonQueryAsync(cancellationToken);
         }
 
@@ -65,47 +59,38 @@ namespace Common.Fabric.RetroOps.Idempotency
                 var expiresAt = DateTime.UtcNow.Add(ttl);
 
                 var sql = $@"
-                    BEGIN TRANSACTION;
-                    
-                    DELETE FROM {LockTableName} WHERE LockKey = @LockKey AND ExpiresAt < GETUTCDATE();
-                    
-                    IF NOT EXISTS (SELECT 1 FROM {LockTableName} WITH (UPDLOCK, HOLDLOCK) WHERE LockKey = @LockKey)
-                    BEGIN
-                        INSERT INTO {LockTableName} (LockKey, LockHolder, AcquiredAt, ExpiresAt)
-                        VALUES (@LockKey, @LockHolder, GETUTCDATE(), @ExpiresAt);
-                        SELECT 1;
-                    END
-                    ELSE
-                    BEGIN
-                        SELECT 0;
-                    END
-                    
-                    COMMIT TRANSACTION;";
+                    DELETE FROM {LockTableName} WHERE lock_key = @LockKey AND expires_at < NOW();
 
-                await using var connection = new SqlConnection(_connectionString);
+                    INSERT INTO {LockTableName} (lock_key, lock_holder, acquired_at, expires_at)
+                    SELECT @LockKey, @LockHolder, NOW(), @ExpiresAt
+                    WHERE NOT EXISTS (
+                        SELECT 1 FROM {LockTableName} WHERE lock_key = @LockKey
+                    );";
+
+                await using var connection = new NpgsqlConnection(_connectionString);
                 await connection.OpenAsync(cancellationToken);
-                await using var command = new SqlCommand(sql, connection);
+                await using var command = new NpgsqlCommand(sql, connection);
                 command.Parameters.AddWithValue("@LockKey", key);
                 command.Parameters.AddWithValue("@LockHolder", lockHolder);
                 command.Parameters.AddWithValue("@ExpiresAt", expiresAt);
 
-                var result = await command.ExecuteScalarAsync(cancellationToken);
-                var acquired = Convert.ToInt32(result) == 1;
+                var rowsAffected = await command.ExecuteNonQueryAsync(cancellationToken);
+                var acquired = rowsAffected > 0;
 
                 if (acquired)
                 {
-                    _logger.LogDebug("Acquired SQL idempotency lock for key {Key} with TTL {Ttl}", key, ttl);
+                    _logger.LogDebug("Acquired idempotency lock for key {Key} with TTL {Ttl}", key, ttl);
                 }
                 else
                 {
-                    _logger.LogDebug("Failed to acquire SQL idempotency lock for key {Key} - already held", key);
+                    _logger.LogDebug("Failed to acquire idempotency lock for key {Key} - already held", key);
                 }
 
                 return acquired;
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error acquiring SQL idempotency lock for key {Key}", key);
+                _logger.LogError(ex, "Error acquiring idempotency lock for key {Key}", key);
                 throw;
             }
         }
@@ -114,19 +99,19 @@ namespace Common.Fabric.RetroOps.Idempotency
         {
             try
             {
-                var sql = $"DELETE FROM {LockTableName} WHERE LockKey = @LockKey";
+                var sql = $"DELETE FROM {LockTableName} WHERE lock_key = @LockKey";
 
-                await using var connection = new SqlConnection(_connectionString);
+                await using var connection = new NpgsqlConnection(_connectionString);
                 await connection.OpenAsync(cancellationToken);
-                await using var command = new SqlCommand(sql, connection);
+                await using var command = new NpgsqlCommand(sql, connection);
                 command.Parameters.AddWithValue("@LockKey", key);
 
                 await command.ExecuteNonQueryAsync(cancellationToken);
-                _logger.LogDebug("Released SQL idempotency lock for key {Key}", key);
+                _logger.LogDebug("Released idempotency lock for key {Key}", key);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error releasing SQL idempotency lock for key {Key}", key);
+                _logger.LogError(ex, "Error releasing idempotency lock for key {Key}", key);
                 throw;
             }
         }
@@ -136,29 +121,28 @@ namespace Common.Fabric.RetroOps.Idempotency
             try
             {
                 var sql = $@"
-                    MERGE {TableName} AS target
-                    USING (SELECT @IdempotencyKey AS IdempotencyKey) AS source
-                    ON target.IdempotencyKey = source.IdempotencyKey
-                    WHEN MATCHED THEN
-                        UPDATE SET CompletionHash = @CompletionHash, CompletedAt = @CompletedAt, RunId = @RunId, IsComplete = 1
-                    WHEN NOT MATCHED THEN
-                        INSERT (IdempotencyKey, CompletionHash, CompletedAt, RunId, IsComplete)
-                        VALUES (@IdempotencyKey, @CompletionHash, @CompletedAt, @RunId, 1);";
+                    INSERT INTO {TableName} (idempotency_key, completion_hash, completed_at, run_id, is_complete)
+                    VALUES (@IdempotencyKey, @CompletionHash, @CompletedAt, @RunId, TRUE)
+                    ON CONFLICT (idempotency_key) DO UPDATE SET
+                        completion_hash = EXCLUDED.completion_hash,
+                        completed_at = EXCLUDED.completed_at,
+                        run_id = EXCLUDED.run_id,
+                        is_complete = TRUE;";
 
-                await using var connection = new SqlConnection(_connectionString);
+                await using var connection = new NpgsqlConnection(_connectionString);
                 await connection.OpenAsync(cancellationToken);
-                await using var command = new SqlCommand(sql, connection);
+                await using var command = new NpgsqlCommand(sql, connection);
                 command.Parameters.AddWithValue("@IdempotencyKey", key);
                 command.Parameters.AddWithValue("@CompletionHash", completionHash);
                 command.Parameters.AddWithValue("@CompletedAt", completedAt.ToUniversalTime());
                 command.Parameters.AddWithValue("@RunId", runId);
 
                 await command.ExecuteNonQueryAsync(cancellationToken);
-                _logger.LogInformation("Marked SQL idempotency key {Key} as complete with hash {Hash}", key, completionHash);
+                _logger.LogInformation("Marked idempotency key {Key} as complete with hash {Hash}", key, completionHash);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error marking SQL idempotency key {Key} as complete", key);
+                _logger.LogError(ex, "Error marking idempotency key {Key} as complete", key);
                 throw;
             }
         }
@@ -167,11 +151,11 @@ namespace Common.Fabric.RetroOps.Idempotency
         {
             try
             {
-                var sql = $"SELECT IdempotencyKey, CompletionHash, CompletedAt, RunId, IsComplete FROM {TableName} WHERE IdempotencyKey = @IdempotencyKey";
+                var sql = $"SELECT idempotency_key, completion_hash, completed_at, run_id, is_complete FROM {TableName} WHERE idempotency_key = @IdempotencyKey";
 
-                await using var connection = new SqlConnection(_connectionString);
+                await using var connection = new NpgsqlConnection(_connectionString);
                 await connection.OpenAsync(cancellationToken);
-                await using var command = new SqlCommand(sql, connection);
+                await using var command = new NpgsqlCommand(sql, connection);
                 command.Parameters.AddWithValue("@IdempotencyKey", key);
 
                 await using var reader = await command.ExecuteReaderAsync(cancellationToken);
@@ -191,7 +175,7 @@ namespace Common.Fabric.RetroOps.Idempotency
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error getting SQL idempotency record for key {Key}", key);
+                _logger.LogError(ex, "Error getting idempotency record for key {Key}", key);
                 throw;
             }
         }
