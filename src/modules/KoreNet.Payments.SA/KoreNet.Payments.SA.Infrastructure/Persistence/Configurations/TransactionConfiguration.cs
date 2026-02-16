@@ -16,6 +16,7 @@ public sealed class TransactionConfiguration : IEntityTypeConfiguration<Transact
         builder.Property(e => e.TenantId).HasColumnName("tenant_id").IsRequired();
         builder.Property(e => e.KoreId).HasColumnName("kore_id").HasMaxLength(64).IsRequired();
         builder.Property(e => e.Uetr).HasColumnName("uetr").HasMaxLength(64);
+        builder.Property(e => e.Uip).HasColumnName("uip").HasMaxLength(64);
         builder.Property(e => e.ExternalReference).HasColumnName("external_reference").HasMaxLength(256);
 
         builder.Property(e => e.TransactionType).HasColumnName("transaction_type")
@@ -71,11 +72,15 @@ public sealed class TransactionConfiguration : IEntityTypeConfiguration<Transact
         builder.HasIndex(e => e.TenantId).HasDatabaseName("ix_transactions_tenant_id");
         builder.HasIndex(e => e.KoreId).IsUnique().HasDatabaseName("ix_transactions_kore_id");
         builder.HasIndex(e => e.Uetr).HasDatabaseName("ix_transactions_uetr");
+        builder.HasIndex(e => e.Uip).HasDatabaseName("ix_transactions_uip");
         builder.HasIndex(e => e.ExternalReference).HasDatabaseName("ix_transactions_external_reference");
         builder.HasIndex(e => e.VisibilityState).HasDatabaseName("ix_transactions_visibility_state");
         builder.HasIndex(e => e.Status).HasDatabaseName("ix_transactions_status");
         builder.HasIndex(e => new { e.TenantId, e.Status }).HasDatabaseName("ix_transactions_tenant_status");
         builder.HasIndex(e => new { e.TenantId, e.VisibilityState }).HasDatabaseName("ix_transactions_tenant_visibility");
         builder.HasIndex(e => new { e.TenantId, e.CreatedAt }).HasDatabaseName("ix_transactions_tenant_created");
+        builder.HasIndex(e => e.CreditorAccountHolder).HasDatabaseName("ix_transactions_beneficiary_name");
+        builder.HasIndex(e => e.CreditorAccountNumber).HasDatabaseName("ix_transactions_beneficiary_account");
+        builder.HasIndex(e => new { e.TenantId, e.CreditorAccountHolder }).HasDatabaseName("ix_transactions_tenant_beneficiary");
     }
 }
