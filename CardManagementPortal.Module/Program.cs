@@ -32,9 +32,7 @@ builder.Services.AddCors(options =>
 });
 
 // JWT Authentication with centralized HMAC validation
-// TEMPORARY: Allow bypassing signature validation for portal debugging
-var bypassJwtValidation = Environment.GetEnvironmentVariable("BYPASS_JWT_SIGNATURE_VALIDATION") == "true"
-    || builder.Configuration.GetValue<bool>("JwtValidation:BypassSignatureValidation");
+// PRODUCTION ENFORCEMENT: Signature validation must always be enabled
 
 builder.Services.Configure<JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
 builder.Services.AddAuthentication(options =>
@@ -49,27 +47,7 @@ builder.Services.AddAuthentication(options =>
     options.RequireHttpsMetadata = false;
     options.SaveToken = true;
     
-    if (bypassJwtValidation)
-    {
-        // TEMPORARY BYPASS: Disable signature validation for debugging
-        // Production implementation active
-        Console.WriteLine("WARNING: JWT signature validation is BYPASSED - for debugging only!");
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuer = true,
-            ValidIssuer = jwtOpts.Issuer ?? "korenet.cloud",
-            ValidateAudience = true,
-            ValidAudience = jwtOpts.Audience ?? "api.korenet.cloud",
-            ValidateIssuerSigningKey = false, // BYPASSED
-            SignatureValidator = (token, parameters) => new Microsoft.IdentityModel.JsonWebTokens.JsonWebToken(token),
-            ValidateLifetime = true,
-            ClockSkew = TimeSpan.FromMinutes(5)
-        };
-    }
-    else
-    {
-        options.TokenValidationParameters = JwtValidationOptions.CreateTokenValidationParameters(jwtOpts);
-    }
+    options.TokenValidationParameters = JwtValidationOptions.CreateTokenValidationParameters(jwtOpts);
     
     options.Events = new JwtBearerEvents
     {

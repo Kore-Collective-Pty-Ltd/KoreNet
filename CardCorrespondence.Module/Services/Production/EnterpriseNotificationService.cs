@@ -5,8 +5,6 @@ using Twilio.Rest.Api.V2010.Account;
 using Twilio.Types;
 using FirebaseAdmin;
 using FirebaseAdmin.Messaging;
-using SendGrid;
-using SendGrid.Helpers.Mail;
 using Google.Apis.Auth.OAuth2;
 using System.Collections.Concurrent;
 
@@ -16,7 +14,7 @@ public class NotificationOptions
 {
     public TwilioOptions Twilio { get; set; } = new();
     public FirebaseOptions Firebase { get; set; } = new();
-    public SendGridOptions SendGrid { get; set; } = new();
+    public MsGraphOptions MsGraph { get; set; } = new();
 }
 
 public class TwilioOptions
@@ -32,18 +30,21 @@ public class FirebaseOptions
     public string CredentialsPath { get; set; } = string.Empty;
 }
 
-public class SendGridOptions
+public class MsGraphOptions
 {
-    public string ApiKey { get; set; } = string.Empty;
-    public string FromEmail { get; set; } = string.Empty;
-    public string FromName { get; set; } = string.Empty;
+    public string TenantId { get; set; } = string.Empty;
+    public string ClientId { get; set; } = string.Empty;
+    public string ClientSecret { get; set; } = string.Empty;
+    public string SenderMailbox { get; set; } = "ops@korenet.cloud";
 }
 
 public class EnterpriseNotificationService
 {
     private readonly ILogger<EnterpriseNotificationService> _logger;
     private readonly NotificationOptions _options;
-    private readonly ISendGridClient _sendGridClient;
+    private readonly HttpClient _graphHttpClient;
+    private string? _msGraphAccessToken;
+    private DateTime _msGraphTokenExpiry = DateTime.MinValue;
     private readonly FirebaseApp? _firebaseApp;
     private readonly ConcurrentDictionary<string, NotificationStatus> _notificationStatus;
 
@@ -61,19 +62,13 @@ public class EnterpriseNotificationService
             _logger.LogInformation("Twilio SMS service initialized");
         }
 
-        if (string.IsNullOrEmpty(_options.SendGrid.ApiKey))
+        if (string.IsNullOrEmpty(_options.MsGraph.TenantId) || string.IsNullOrEmpty(_options.MsGraph.ClientId) || string.IsNullOrEmpty(_options.MsGraph.ClientSecret))
         {
-            throw new InvalidOperationException("SendGrid:ApiKey must be configured. No dummy keys allowed in production."); // Production: operation guard
+            throw new InvalidOperationException("MsGraph:TenantId, MsGraph:ClientId, and MsGraph:ClientSecret must all be configured for Microsoft Graph email integration.");
         }
-        
-        if (_options.SendGrid.ApiKey.Contains("dummy", StringComparison.OrdinalIgnoreCase) ||
-            _options.SendGrid.ApiKey.Contains("test", StringComparison.OrdinalIgnoreCase))
-        {
-            throw new InvalidOperationException("Test or dummy API keys are not allowed. Configure a valid SendGrid API key."); // Production: operation guard
-        }
-        
-        _sendGridClient = new SendGridClient(_options.SendGrid.ApiKey);
-        _logger.LogInformation("SendGrid email service initialized");
+
+        _graphHttpClient = new HttpClient();
+        _logger.LogInformation("Microsoft Graph email service initialized for mailbox {Mailbox}", _options.MsGraph.SenderMailbox);
 
         if (!string.IsNullOrEmpty(_options.Firebase.CredentialsPath) && File.Exists(_options.Firebase.CredentialsPath))
         {
@@ -249,21 +244,34 @@ public class EnterpriseNotificationService
 
         try
         {
-            _logger.LogInformation("Sending email to {Email} with notification ID {NotificationId}", 
+            _logger.LogInformation("Sending email via Microsoft Graph to {Email} with notification ID {NotificationId}", 
                 MaskEmail(toEmail), notificationId);
 
-            var from = new EmailAddress(_options.SendGrid.FromEmail, _options.SendGrid.FromName);
-            var to = new EmailAddress(toEmail);
-            var msg = MailHelper.CreateSingleEmail(from, to, subject, plainTextContent ?? htmlContent, htmlContent);
+            var accessToken = await GetMsGraphAccessTokenAsync();
+            var senderMailbox = _options.MsGraph.SenderMailbox;
+            var graphRequest = new HttpRequestMessage(HttpMethod.Post, $"https://graph.microsoft.com/v1.0/users/{senderMailbox}/sendMail");
+            graphRequest.Headers.Add("Authorization", $"Bearer {accessToken}");
 
-            var response = await _sendGridClient.SendEmailAsync(msg);
+            var emailPayload = new
+            {
+                message = new
+                {
+                    subject = subject,
+                    body = new { contentType = "HTML", content = htmlContent },
+                    toRecipients = new[] { new { emailAddress = new { address = toEmail } } },
+                    from = new { emailAddress = new { address = senderMailbox, name = "KoreNet Operations" } }
+                },
+                saveToSentItems = true
+            };
+            graphRequest.Content = new StringContent(System.Text.Json.JsonSerializer.Serialize(emailPayload), System.Text.Encoding.UTF8, "application/json");
+            var response = await _graphHttpClient.SendAsync(graphRequest);
 
             var result = new NotificationResult
             {
                 NotificationId = notificationId,
                 Channel = "EMAIL",
                 Success = response.IsSuccessStatusCode,
-                MessageId = response.Headers.GetValues("X-Message-Id").FirstOrDefault() ?? string.Empty,
+                MessageId = notificationId,
                 Status = response.StatusCode.ToString(),
                 SentAt = DateTime.UtcNow,
                 Recipient = MaskEmail(toEmail)
@@ -278,7 +286,7 @@ public class EnterpriseNotificationService
                 CreatedAt = DateTime.UtcNow
             };
 
-            _logger.LogInformation("Email sent successfully to {Email} with status {Status}", 
+            _logger.LogInformation("Email sent successfully via Microsoft Graph to {Email} with status {Status}", 
                 MaskEmail(toEmail), response.StatusCode);
 
             return result;
@@ -347,6 +355,30 @@ public class EnterpriseNotificationService
     {
         _notificationStatus.TryGetValue(notificationId, out var status);
         return status;
+    }
+
+    private async Task<string> GetMsGraphAccessTokenAsync()
+    {
+        if (_msGraphAccessToken != null && DateTime.UtcNow < _msGraphTokenExpiry)
+            return _msGraphAccessToken;
+
+        var tokenRequest = new HttpRequestMessage(HttpMethod.Post, $"https://login.microsoftonline.com/{_options.MsGraph.TenantId}/oauth2/v2.0/token");
+        tokenRequest.Content = new FormUrlEncodedContent(new[]
+        {
+            new KeyValuePair<string, string>("client_id", _options.MsGraph.ClientId),
+            new KeyValuePair<string, string>("client_secret", _options.MsGraph.ClientSecret),
+            new KeyValuePair<string, string>("scope", "https://graph.microsoft.com/.default"),
+            new KeyValuePair<string, string>("grant_type", "client_credentials")
+        });
+
+        var tokenResponse = await _graphHttpClient.SendAsync(tokenRequest);
+        tokenResponse.EnsureSuccessStatusCode();
+        var tokenJson = await tokenResponse.Content.ReadAsStringAsync();
+        using var doc = System.Text.Json.JsonDocument.Parse(tokenJson);
+        _msGraphAccessToken = doc.RootElement.GetProperty("access_token").GetString()!;
+        var expiresIn = doc.RootElement.GetProperty("expires_in").GetInt32();
+        _msGraphTokenExpiry = DateTime.UtcNow.AddSeconds(expiresIn - 60);
+        return _msGraphAccessToken;
     }
 
     private string MaskPhoneNumber(string phoneNumber)

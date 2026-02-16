@@ -110,7 +110,7 @@ def generate_pid() -> str:
 
 def generate_lick_signature(payload: str, timestamp: str) -> str:
     """Generate LICK HMAC-SHA256 signature"""
-    secret = os.getenv("KORE_LICK_HMAC_KEY", "kore-lick-default-key")
+    secret = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("KORE_LICK_HMAC_KEY", ""))
     message = f"{payload}{timestamp}"
     signature = hmac.new(secret.encode(), message.encode(), hashlib.sha256).hexdigest()
     return signature
