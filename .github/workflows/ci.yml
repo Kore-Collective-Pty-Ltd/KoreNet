@@ -37,10 +37,11 @@ jobs:
           pip install -r requirements.txt || true
           pip install -r scripts/requirements.txt || true
           pip install black isort pre-commit
-          git fetch origin main
+          git fetch origin main || true
 
       - name: Run pre-commit checks
-        run: pre-commit run --from-ref=origin/main --to-ref=HEAD || true
+        continue-on-error: true
+        run: pre-commit run --from-ref=origin/main --to-ref=HEAD
 
       - name: Check formatting (black)
         continue-on-error: true
