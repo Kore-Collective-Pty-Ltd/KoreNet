@@ -31,7 +31,7 @@ env:
   CLUSTER_NAME: akskoreneet
   CHART_DIR: Infrastructure/helm/korenet-umbrella
   RELEASE_NAME: korenet-omniversal
-  TEAMS_WEBHOOK: ${{ secrets.TEAMS_WEBHOOK_URL }}
+
 
 jobs:
   prepare-deployment:
