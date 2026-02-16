@@ -51,8 +51,8 @@ jobs:
           CHANGED_PY=$(git diff --name-only --diff-filter=ACMRTUXB origin/main...HEAD | grep -E '\.py$' || true)
           if [ -n "$CHANGED_PY" ]; then
             echo "Checking formatting for changed Python files: $CHANGED_PY"
-            black --check $CHANGED_PY || true
-            isort --check-only --profile black $CHANGED_PY || true
+            black --check $CHANGED_PY
+            isort --check-only --profile black $CHANGED_PY
           else
             echo "No Python files changed, skipping black/isort checks"
           fi
