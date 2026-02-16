@@ -2,6 +2,7 @@ using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using Azure.Storage.Blobs;
 using KoreNet.Cases.Core.Entities;
 using KoreNet.Cases.Core.Enums;
 using KoreNet.Cases.Core.Interfaces;
@@ -27,18 +28,22 @@ public sealed class EvidencePackService : IEvidencePackService
     private readonly ICaseRepository _caseRepo;
     private readonly ICaseEventRepository _eventRepo;
     private readonly IEvidenceExportRepository _exportRepo;
+    private readonly BlobServiceClient? _blobClient;
     private readonly ILogger<EvidencePackService> _logger;
+    private const string ContainerName = "evidence-packs";
 
     public EvidencePackService(
         ICaseRepository caseRepo,
         ICaseEventRepository eventRepo,
         IEvidenceExportRepository exportRepo,
-        ILogger<EvidencePackService> logger)
+        ILogger<EvidencePackService> logger,
+        BlobServiceClient? blobClient = null)
     {
         _caseRepo = caseRepo;
         _eventRepo = eventRepo;
         _exportRepo = exportRepo;
         _logger = logger;
+        _blobClient = blobClient;
     }
 
     public async Task<EvidencePackResult> GenerateAsync(Guid caseId, Guid tenantId, string actor, CancellationToken ct = default)
@@ -112,7 +117,23 @@ public sealed class EvidencePackService : IEvidencePackService
 
         var zipBytes = memoryStream.ToArray();
         var checksum = Convert.ToHexString(SHA256.HashData(zipBytes)).ToLowerInvariant();
-        var storageUri = $"evidence-packs/{caseId}/{DateTime.UtcNow:yyyyMMdd-HHmmss}.zip";
+        var blobName = $"{caseId}/{DateTime.UtcNow:yyyyMMdd-HHmmss}.zip";
+        var storageUri = $"{ContainerName}/{blobName}";
+
+        if (_blobClient is not null)
+        {
+            var containerClient = _blobClient.GetBlobContainerClient(ContainerName);
+            await containerClient.CreateIfNotExistsAsync(cancellationToken: ct);
+            var blobClientRef = containerClient.GetBlobClient(blobName);
+            using var uploadStream = new MemoryStream(zipBytes);
+            await blobClientRef.UploadAsync(uploadStream, overwrite: true, cancellationToken: ct);
+            storageUri = blobClientRef.Uri.ToString();
+            _logger.LogInformation("Evidence pack uploaded to blob storage: {Uri}", storageUri);
+        }
+        else
+        {
+            _logger.LogWarning("BlobServiceClient not configured, evidence pack stored as reference only: {Uri}", storageUri);
+        }
 
         var export = EvidenceExport.Create(tenantId, caseId, storageUri, checksum, zipBytes.Length, "application/zip", actor);
         await _exportRepo.AddAsync(export, ct);

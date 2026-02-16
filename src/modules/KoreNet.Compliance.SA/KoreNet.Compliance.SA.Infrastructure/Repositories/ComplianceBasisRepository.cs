@@ -18,4 +18,13 @@ public sealed class ComplianceBasisRepository : IComplianceBasisRepository
         await _db.ComplianceBases.AddAsync(basis, ct);
         await _db.SaveChangesAsync(ct);
     }
+
+    public Task UpdateAsync(ComplianceBasis entity, CancellationToken ct = default)
+    {
+        _db.ComplianceBases.Update(entity);
+        return _db.SaveChangesAsync(ct);
+    }
+
+    public Task SaveChangesAsync(CancellationToken ct = default)
+        => _db.SaveChangesAsync(ct);
 }
