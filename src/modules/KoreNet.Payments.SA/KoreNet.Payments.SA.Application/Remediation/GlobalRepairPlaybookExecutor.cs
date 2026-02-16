@@ -78,6 +78,7 @@ public sealed class GlobalRepairPlaybookExecutor : IGlobalRepairPlaybookExecutor
                         var transaction = await innerTxnRepo.GetByIdAsync(txn.Id, ct);
                         if (transaction is null) return;
 
+                        var originalState = transaction.VisibilityState;
                         var modified = false;
 
                         if (request.NormalizeUetr && transaction.Uetr is not null)
@@ -102,7 +103,7 @@ public sealed class GlobalRepairPlaybookExecutor : IGlobalRepairPlaybookExecutor
                             }
                         }
 
-                        if (request.EnsureVisibility && transaction.VisibilityState == VisibilityState.NotVisible)
+                        if (request.EnsureVisibility && transaction.VisibilityState < VisibilityState.Spendable)
                         {
                             var correlationId = runId.ToString();
                             foreach (var targetState in VisibilityPipeline)
@@ -123,11 +124,11 @@ public sealed class GlobalRepairPlaybookExecutor : IGlobalRepairPlaybookExecutor
                                 modified = true;
                             }
 
-                            if (transaction.VisibilityState != VisibilityState.NotVisible)
+                            if (transaction.VisibilityState > originalState)
                                 Interlocked.Increment(ref madeVisible);
                         }
 
-                        if (transaction.VisibilityState == VisibilityState.Spendable)
+                        if (originalState != VisibilityState.Spendable && transaction.VisibilityState == VisibilityState.Spendable)
                             Interlocked.Increment(ref madeSpendable);
 
                         stateBreakdown.AddOrUpdate(transaction.VisibilityState.ToString(), 1, (_, v) => v + 1);
@@ -173,7 +174,19 @@ public sealed class GlobalRepairPlaybookExecutor : IGlobalRepairPlaybookExecutor
             _logger.LogInformation("Global repair {RunId}: sweep completed, spendable={Spendable}", runId, sweepResult.MadeSpendable);
         }
 
-        var spendableCount = stateBreakdown.GetValueOrDefault("Spendable", 0);
+        using var finalScope = _scopeFactory.CreateScope();
+        var finalTxnRepo = finalScope.ServiceProvider.GetRequiredService<ITransactionRepository>();
+        var finalTransactions = await finalTxnRepo.GetAllAsync(ct);
+        var finalStateBreakdown = new Dictionary<string, int>();
+        var finalBeneficiaryBreakdown = new Dictionary<string, int>();
+        foreach (var t in finalTransactions)
+        {
+            var state = t.VisibilityState.ToString();
+            finalStateBreakdown[state] = finalStateBreakdown.GetValueOrDefault(state, 0) + 1;
+            var ben = t.CreditorAccountHolder ?? "Unknown";
+            finalBeneficiaryBreakdown[ben] = finalBeneficiaryBreakdown.GetValueOrDefault(ben, 0) + 1;
+        }
+        var spendableCount = finalStateBreakdown.GetValueOrDefault("Spendable", 0);
         var healthPct = totalTransactions > 0 ? (double)spendableCount / totalTransactions * 100 : 100;
 
         _logger.LogInformation(
@@ -191,8 +204,8 @@ public sealed class GlobalRepairPlaybookExecutor : IGlobalRepairPlaybookExecutor
             MadeVisible = madeVisible,
             MadeSpendable = madeSpendable,
             Errors = errors,
-            StateBreakdown = stateBreakdown.ToDictionary(x => x.Key, x => x.Value),
-            BeneficiaryBreakdown = beneficiaryBreakdown.ToDictionary(x => x.Key, x => x.Value),
+            StateBreakdown = finalStateBreakdown,
+            BeneficiaryBreakdown = finalBeneficiaryBreakdown,
             HealthScore = $"{healthPct:F1}%"
         };
     }
