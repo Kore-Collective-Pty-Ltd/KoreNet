@@ -76,3 +76,30 @@ public sealed record AgingBucket
     public int Count { get; init; }
     public decimal TotalAmount { get; init; }
 }
+
+public sealed record GlobalRepairRequest
+{
+    public string Actor { get; init; } = "global-repair-playbook";
+    public bool NormalizeUetr { get; init; } = true;
+    public bool EnsureUip { get; init; } = true;
+    public bool EnsureVisibility { get; init; } = true;
+    public bool RunRemediation { get; init; } = true;
+    public int MaxParallelism { get; init; } = 30;
+    public int BatchSize { get; init; } = 100;
+}
+
+public sealed record GlobalRepairResult
+{
+    public Guid RunId { get; init; }
+    public DateTime StartedAt { get; init; }
+    public DateTime EndedAt { get; init; }
+    public int TotalTransactions { get; init; }
+    public int UetrNormalized { get; init; }
+    public int UipGenerated { get; init; }
+    public int MadeVisible { get; init; }
+    public int MadeSpendable { get; init; }
+    public int Errors { get; init; }
+    public IReadOnlyDictionary<string, int> StateBreakdown { get; init; } = new Dictionary<string, int>();
+    public IReadOnlyDictionary<string, int> BeneficiaryBreakdown { get; init; } = new Dictionary<string, int>();
+    public string HealthScore { get; init; } = string.Empty;
+}
