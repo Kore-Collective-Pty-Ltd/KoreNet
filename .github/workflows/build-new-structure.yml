@@ -48,7 +48,7 @@ jobs:
 
       - name: Build
         continue-on-error: true
-        run: dotnet build KoreNet.Solution.sln --configuration Release --no-restore || true
+        run: dotnet build KoreNet.Solution.sln --configuration Release --no-restore
 
       - name: Run tests
         continue-on-error: true

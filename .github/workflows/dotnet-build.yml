@@ -64,18 +64,27 @@ jobs:
         with:
           dotnet-version: "9.0.x"
       - name: Clean
+        id: clean
         continue-on-error: true
-        run: dotnet clean KoreNet.Solution.sln || true
+        run: dotnet clean KoreNet.Solution.sln
       - name: Restore
+        id: restore
         continue-on-error: true
         run: dotnet restore KoreNet.Solution.sln
       - name: Build
+        id: build
         continue-on-error: true
-        run: dotnet build KoreNet.Solution.sln -c Release --no-restore || true
+        run: dotnet build KoreNet.Solution.sln -c Release --no-restore
       - name: Notify Slack (non-blocking)
         if: always()
         run: |
-          STATUS="${{ job.status }}"
+          BUILD_OUTCOME="${{ steps.build.outcome }}"
+          RESTORE_OUTCOME="${{ steps.restore.outcome }}"
+          if [[ "${BUILD_OUTCOME}" == "success" && "${RESTORE_OUTCOME}" == "success" ]]; then
+            STATUS="success"
+          else
+            STATUS="failure (restore=${RESTORE_OUTCOME}, build=${BUILD_OUTCOME})"
+          fi
           PR_NUMBER="${{ github.event.pull_request.number }}"
           REF="${GITHUB_REF}"
           MSG="dotnet-build: ${STATUS} on ${REF}"
