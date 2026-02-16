@@ -244,7 +244,9 @@ public class MockUniversalLickService : IUniversalLickService
 {
     public Task<LickSignatureResult> GenerateLickSignatureAsync(string payload, string signerId, CancellationToken ct = default)
     {
-        var keyFromEnv = Environment.GetEnvironmentVariable("LICK_HMAC_SECRET") ?? "development-key-replace-in-production";
+        var keyFromEnv = Environment.GetEnvironmentVariable("LICK_HMAC_SECRET")
+            ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: LICK_HMAC_SECRET or KORE_LICK_HMAC_KEY must be configured.");
         using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(keyFromEnv));
         var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(payload));
         return Task.FromResult(new LickSignatureResult
@@ -299,7 +301,9 @@ public class MockUniversalLickService : IUniversalLickService
 
     public Task<EscrowSignatureResult> GenerateEscrowSignatureAsync(string escrowId, string operation, string signerId, CancellationToken ct = default)
     {
-        var keyFromEnv = Environment.GetEnvironmentVariable("LICK_HMAC_SECRET") ?? "development-key-replace-in-production";
+        var keyFromEnv = Environment.GetEnvironmentVariable("LICK_HMAC_SECRET")
+            ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: LICK_HMAC_SECRET or KORE_LICK_HMAC_KEY must be configured.");
         var payload = $"ESCROW|{escrowId}|{operation}|{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}";
         using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(keyFromEnv));
         var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(payload));
