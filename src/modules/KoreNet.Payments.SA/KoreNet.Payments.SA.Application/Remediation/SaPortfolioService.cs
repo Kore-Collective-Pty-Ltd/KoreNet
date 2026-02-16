@@ -52,11 +52,15 @@ public sealed class SaPortfolioService : ISaPortfolioService
         if (activeHolds.Count > 0)
             blockerBreakdown["VALID_COMPLIANCE_HOLD"] = activeHolds.Count;
 
+        var settlements = await _settlementRepo.GetRecentAsync(10000, ct);
+        var totalSettled = settlements.Count;
         var notSpendable = activeSuspenses.Count + activeHolds.Count;
+        var spendable = totalSettled > notSpendable ? totalSettled - notSpendable : 0;
         var stateBreakdown = new Dictionary<string, int>
         {
             ["GL_SUSPENSE"] = activeSuspenses.Count,
-            ["COMPLIANCE_HOLD"] = activeHolds.Count
+            ["COMPLIANCE_HOLD"] = activeHolds.Count,
+            ["SPENDABLE"] = spendable
         };
 
         var agingBuckets = new List<AgingBucket>();
@@ -71,8 +75,8 @@ public sealed class SaPortfolioService : ISaPortfolioService
 
         return new PortfolioSnapshot
         {
-            TotalTransactions = notSpendable,
-            Spendable = 0,
+            TotalTransactions = totalSettled,
+            Spendable = spendable,
             NotSpendable = notSpendable,
             StateBreakdown = stateBreakdown,
             BlockerBreakdown = blockerBreakdown,
