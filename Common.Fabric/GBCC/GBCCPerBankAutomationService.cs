@@ -286,6 +286,15 @@ namespace Common.Fabric.GBCC
                 DefaultActionDescription = "ESCALATE BEFORE WITHDRAWAL"
             });
 
+            // ──────────────────────────────────────────────────────────────────
+            // HANDOVER: Verify all 10 new bank SWIFT BIC codes below against
+            // the official SWIFT directory before production go-live:
+            //   SBZAZAJJ (Standard Bank), NEDSZAJJ (Nedbank), IVESZAJJ (Investec),
+            //   HSBCGB2L (HSBC), BARCGB22 (Barclays), WFBIUS6S (Wells Fargo),
+            //   BOFAUS3N (Bank of America), BNPAFRPP (BNP Paribas),
+            //   UBSWCHZH (UBS), INGBNL2A (ING)
+            // ──────────────────────────────────────────────────────────────────
+
             // STANDARD BANK (ZA) - Multi-Entity Posting Delay / PASA Rail
             _bankProfiles.TryAdd("STANDARD_BANK", new BankAutomationProfile
             {
