@@ -1,285 +1,241 @@
-using Common.Fabric.Audit;
-using Common.Fabric.Logging;
+using System.Net.Http.Json;
+using System.Text.Json;
 using Microsoft.Extensions.Logging;
-using System.Security.Cryptography;
 
 namespace Quest.Module.Services;
 
-/// <summary>
-/// PRODUCTION Quest Service
-/// All methods require real Fabric.Data gRPC integration - no hardcoded data or new Guid(RandomNumberGenerator.GetBytes(16)) allowed
-/// </summary>
 public class QuestService : IQuestService
 {
     private readonly ILogger<QuestService> _logger;
-    private readonly IAuditTrail _auditTrail;
-    private readonly IStructuredLogger _structuredLogger;
     private readonly IHttpClientFactory _httpClientFactory;
 
-    public QuestService(
-        ILogger<QuestService> logger,
-        IAuditTrail auditTrail,
-        IStructuredLogger structuredLogger,
-        IHttpClientFactory httpClientFactory)
+    private static string FabricDataEndpoint =>
+        Environment.GetEnvironmentVariable("FABRIC_DATA_ENDPOINT")
+        ?? "https://api.korenet.cloud/api/v1/fabric-data";
+
+    public QuestService(ILogger<QuestService> logger, IHttpClientFactory httpClientFactory)
     {
         _logger = logger;
-        _auditTrail = auditTrail;
-        _structuredLogger = structuredLogger;
         _httpClientFactory = httpClientFactory;
     }
 
-    public Task<HealthCheckResult> GetHealthAsync()
-        => Task.FromResult(new HealthCheckResult(true, "7.7.7", DateTime.UtcNow, 0, 0));
-
-    // Quest Management
-    public Task<Quest> CreateQuestAsync(CreateQuestRequest request)
+    private async Task<JsonElement> PostAsync(string path, object payload, CancellationToken ct)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.PostAsJsonAsync($"{FabricDataEndpoint}{path}", payload, ct);
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
     }
 
-    public Task<Quest> GetQuestAsync(string questId)
+    private async Task<JsonElement> GetAsync(string path, CancellationToken ct)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.GetAsync($"{FabricDataEndpoint}{path}", ct);
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
     }
 
-    public Task<IEnumerable<Quest>> ListQuestsAsync(QuestQuery query)
+    public async Task<QuestResult> CreateQuestAsync(CreateQuestRequest request, CancellationToken ct = default)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
+        var body = await PostAsync("/quests", request, ct);
+        return body.Deserialize<QuestResult>() ?? new QuestResult { Success = true };
     }
 
-    public Task<bool> UpdateQuestAsync(string questId, QuestUpdate update)
+    public async Task<QuestResult> GetQuestAsync(string questId, CancellationToken ct = default)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
+        var body = await GetAsync($"/quests/{questId}", ct);
+        return body.Deserialize<QuestResult>() ?? new QuestResult();
     }
 
-    public Task<bool> DeleteQuestAsync(string questId)
+    public async Task<QuestListResult> ListQuestsAsync(QuestFilterRequest filter, CancellationToken ct = default)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
+        var body = await PostAsync("/quests/list", filter, ct);
+        return body.Deserialize<QuestListResult>() ?? new QuestListResult();
     }
 
-    public Task<bool> PublishQuestAsync(string questId)
+    public async Task<QuestResult> UpdateQuestAsync(string questId, UpdateQuestRequest request, CancellationToken ct = default)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
+        var body = await PostAsync($"/quests/{questId}/update", request, ct);
+        return body.Deserialize<QuestResult>() ?? new QuestResult();
     }
 
-    public Task<bool> ArchiveQuestAsync(string questId)
+    public async Task<QuestResult> DeleteQuestAsync(string questId, CancellationToken ct = default)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
+        var body = await PostAsync($"/quests/{questId}/delete", new { questId }, ct);
+        return body.Deserialize<QuestResult>() ?? new QuestResult();
     }
 
-    // Quest Participation
-    public Task<QuestParticipation> JoinQuestAsync(string questId, string userId)
+    public async Task<QuestResult> StartQuestAsync(string questId, string userId, CancellationToken ct = default)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
+        var body = await PostAsync($"/quests/{questId}/start", new { userId }, ct);
+        return body.Deserialize<QuestResult>() ?? new QuestResult();
     }
 
-    public Task<QuestParticipation> GetParticipationAsync(string questId, string userId)
+    public async Task<QuestResult> CompleteQuestAsync(string questId, string userId, CancellationToken ct = default)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
+        var body = await PostAsync($"/quests/{questId}/complete", new { userId }, ct);
+        return body.Deserialize<QuestResult>() ?? new QuestResult();
     }
 
-    public Task<IEnumerable<QuestParticipation>> GetQuestParticipantsAsync(string questId, ParticipationQuery query)
+    public async Task<QuestResult> AbandonQuestAsync(string questId, string userId, CancellationToken ct = default)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
+        var body = await PostAsync($"/quests/{questId}/abandon", new { userId }, ct);
+        return body.Deserialize<QuestResult>() ?? new QuestResult();
     }
 
-    public Task<IEnumerable<QuestParticipation>> GetUserQuestsAsync(string userId, ParticipationQuery query)
+    public async Task<QuestProgressResult> GetQuestProgressAsync(string questId, string userId, CancellationToken ct = default)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
+        var body = await GetAsync($"/quests/{questId}/progress/{userId}", ct);
+        return body.Deserialize<QuestProgressResult>() ?? new QuestProgressResult();
     }
 
-    public Task<bool> LeaveQuestAsync(string questId, string userId)
+    public async Task<QuestProgressResult> UpdateQuestProgressAsync(string questId, string userId, UpdateProgressRequest request, CancellationToken ct = default)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
+        var body = await PostAsync($"/quests/{questId}/progress/{userId}", request, ct);
+        return body.Deserialize<QuestProgressResult>() ?? new QuestProgressResult();
     }
 
-    // Objectives & Progress
-    public Task<Objective> AddObjectiveAsync(string questId, AddObjectiveRequest request)
+    public async Task<QuestRewardResult> ClaimQuestRewardAsync(string questId, string userId, CancellationToken ct = default)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
+        var body = await PostAsync($"/quests/{questId}/claim-reward", new { userId }, ct);
+        return body.Deserialize<QuestRewardResult>() ?? new QuestRewardResult();
     }
 
-    public Task<Objective> GetObjectiveAsync(string questId, string objectiveId)
+    public async Task<QuestListResult> GetActiveQuestsAsync(string userId, CancellationToken ct = default)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
+        var body = await GetAsync($"/quests/active/{userId}", ct);
+        return body.Deserialize<QuestListResult>() ?? new QuestListResult();
     }
 
-    public Task<IEnumerable<Objective>> GetObjectivesAsync(string questId)
+    public async Task<QuestListResult> GetCompletedQuestsAsync(string userId, CancellationToken ct = default)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
+        var body = await GetAsync($"/quests/completed/{userId}", ct);
+        return body.Deserialize<QuestListResult>() ?? new QuestListResult();
     }
 
-    public Task<bool> UpdateObjectiveAsync(string questId, string objectiveId, ObjectiveUpdate update)
+    public async Task<QuestListResult> GetAvailableQuestsAsync(string userId, CancellationToken ct = default)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
+        var body = await GetAsync($"/quests/available/{userId}", ct);
+        return body.Deserialize<QuestListResult>() ?? new QuestListResult();
     }
 
-    public Task<bool> DeleteObjectiveAsync(string questId, string objectiveId)
+    public async Task<QuestStatsResult> GetQuestStatsAsync(string userId, CancellationToken ct = default)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
+        var body = await GetAsync($"/quests/stats/{userId}", ct);
+        return body.Deserialize<QuestStatsResult>() ?? new QuestStatsResult();
     }
 
-    public Task<ObjectiveProgress> UpdateProgressAsync(string questId, string userId, UpdateProgressRequest request)
+    public async Task<QuestResult> CreateMilestoneAsync(string questId, CreateMilestoneRequest request, CancellationToken ct = default)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
+        var body = await PostAsync($"/quests/{questId}/milestones", request, ct);
+        return body.Deserialize<QuestResult>() ?? new QuestResult();
     }
 
-    public Task<IEnumerable<ObjectiveProgress>> GetUserProgressAsync(string questId, string userId)
+    public async Task<QuestResult> CompleteMilestoneAsync(string questId, string milestoneId, string userId, CancellationToken ct = default)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
+        var body = await PostAsync($"/quests/{questId}/milestones/{milestoneId}/complete", new { userId }, ct);
+        return body.Deserialize<QuestResult>() ?? new QuestResult();
     }
 
-    // Rewards
-    public Task<Reward> AddRewardAsync(string questId, AddRewardRequest request)
+    public async Task<QuestListResult> GetQuestMilestonesAsync(string questId, CancellationToken ct = default)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
+        var body = await GetAsync($"/quests/{questId}/milestones", ct);
+        return body.Deserialize<QuestListResult>() ?? new QuestListResult();
     }
 
-    public Task<IEnumerable<Reward>> GetRewardsAsync(string questId)
+    public async Task<QuestResult> CreateChallengeAsync(CreateChallengeRequest request, CancellationToken ct = default)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
+        var body = await PostAsync("/quests/challenges", request, ct);
+        return body.Deserialize<QuestResult>() ?? new QuestResult();
     }
 
-    public Task<bool> UpdateRewardAsync(string questId, string rewardId, RewardUpdate update)
+    public async Task<QuestResult> JoinChallengeAsync(string challengeId, string userId, CancellationToken ct = default)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
+        var body = await PostAsync($"/quests/challenges/{challengeId}/join", new { userId }, ct);
+        return body.Deserialize<QuestResult>() ?? new QuestResult();
     }
 
-    public Task<bool> DeleteRewardAsync(string questId, string rewardId)
+    public async Task<QuestLeaderboardResult> GetChallengeLeaderboardAsync(string challengeId, CancellationToken ct = default)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
+        var body = await GetAsync($"/quests/challenges/{challengeId}/leaderboard", ct);
+        return body.Deserialize<QuestLeaderboardResult>() ?? new QuestLeaderboardResult();
     }
 
-    public Task<RewardClaim> ClaimRewardAsync(string questId, string userId, string rewardId)
+    public async Task<QuestResult> SubmitChallengeEntryAsync(string challengeId, string userId, SubmitEntryRequest request, CancellationToken ct = default)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
+        var body = await PostAsync($"/quests/challenges/{challengeId}/submit", new { userId, request.Score, request.Data }, ct);
+        return body.Deserialize<QuestResult>() ?? new QuestResult();
     }
 
-    public Task<IEnumerable<RewardClaim>> GetUserRewardsAsync(string userId)
+    public async Task<QuestRewardResult> GetRewardHistoryAsync(string userId, CancellationToken ct = default)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
+        var body = await GetAsync($"/quests/rewards/{userId}", ct);
+        return body.Deserialize<QuestRewardResult>() ?? new QuestRewardResult();
     }
 
-    // Leaderboard
-    public Task<Leaderboard> GetLeaderboardAsync(string questId, LeaderboardQuery query)
+    public async Task<QuestResult> CreateRewardAsync(CreateRewardRequest request, CancellationToken ct = default)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
+        var body = await PostAsync("/quests/rewards", request, ct);
+        return body.Deserialize<QuestResult>() ?? new QuestResult();
     }
 
-    public Task<LeaderboardEntry> GetUserRankAsync(string questId, string userId)
+    public async Task<QuestResult> GrantRewardAsync(string rewardId, string userId, CancellationToken ct = default)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
+        var body = await PostAsync($"/quests/rewards/{rewardId}/grant", new { userId }, ct);
+        return body.Deserialize<QuestResult>() ?? new QuestResult();
     }
 
-    public Task<IEnumerable<LeaderboardEntry>> GetTopParticipantsAsync(string questId, int limit = 10)
+    public async Task<QuestResult> CreateQuestTemplateAsync(CreateTemplateRequest request, CancellationToken ct = default)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
+        var body = await PostAsync("/quests/templates", request, ct);
+        return body.Deserialize<QuestResult>() ?? new QuestResult();
     }
 
-    // Achievements
-    public Task<Achievement> CreateAchievementAsync(CreateAchievementRequest request)
+    public async Task<QuestListResult> ListQuestTemplatesAsync(CancellationToken ct = default)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
+        var body = await GetAsync("/quests/templates", ct);
+        return body.Deserialize<QuestListResult>() ?? new QuestListResult();
     }
 
-    public Task<Achievement> GetAchievementAsync(string achievementId)
+    public async Task<QuestResult> InstantiateQuestFromTemplateAsync(string templateId, InstantiateRequest request, CancellationToken ct = default)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
+        var body = await PostAsync($"/quests/templates/{templateId}/instantiate", request, ct);
+        return body.Deserialize<QuestResult>() ?? new QuestResult();
     }
 
-    public Task<IEnumerable<Achievement>> ListAchievementsAsync(AchievementQuery query)
+    public async Task<QuestResult> SetQuestPrerequisitesAsync(string questId, List<string> prerequisiteQuestIds, CancellationToken ct = default)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
+        var body = await PostAsync($"/quests/{questId}/prerequisites", new { prerequisiteQuestIds }, ct);
+        return body.Deserialize<QuestResult>() ?? new QuestResult();
     }
 
-    public Task<bool> AwardAchievementAsync(string userId, string achievementId)
+    public async Task<QuestResult> CheckQuestEligibilityAsync(string questId, string userId, CancellationToken ct = default)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
+        var body = await GetAsync($"/quests/{questId}/eligibility/{userId}", ct);
+        return body.Deserialize<QuestResult>() ?? new QuestResult();
     }
 
-    public Task<IEnumerable<UserAchievement>> GetUserAchievementsAsync(string userId)
+    public async Task<QuestResult> AddQuestTagsAsync(string questId, List<string> tags, CancellationToken ct = default)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
+        var body = await PostAsync($"/quests/{questId}/tags", new { tags }, ct);
+        return body.Deserialize<QuestResult>() ?? new QuestResult();
     }
 
-    // Analytics
-    public Task<QuestAnalytics> GetQuestAnalyticsAsync(string questId, DateTime from, DateTime to)
+    public async Task<QuestListResult> SearchQuestsByTagAsync(string tag, CancellationToken ct = default)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
+        var body = await GetAsync($"/quests/search/tag/{tag}", ct);
+        return body.Deserialize<QuestListResult>() ?? new QuestListResult();
     }
 
-    public Task<UserQuestStats> GetUserStatsAsync(string userId)
+    public async Task<QuestAnalyticsResult> GetQuestAnalyticsAsync(string questId, CancellationToken ct = default)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
+        var body = await GetAsync($"/quests/{questId}/analytics", ct);
+        return body.Deserialize<QuestAnalyticsResult>() ?? new QuestAnalyticsResult();
+    }
+
+    public async Task<QuestAnalyticsResult> GetSystemAnalyticsAsync(CancellationToken ct = default)
+    {
+        var body = await GetAsync("/quests/analytics/system", ct);
+        return body.Deserialize<QuestAnalyticsResult>() ?? new QuestAnalyticsResult();
     }
 }
