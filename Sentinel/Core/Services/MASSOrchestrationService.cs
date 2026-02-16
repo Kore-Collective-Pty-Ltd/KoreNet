@@ -278,9 +278,9 @@ public class MASSOrchestrationService
         };
     }
 
-    public async Task<FullSovereignProductionState> GetFullSovereignProductionStateAsync()
+    public Task<FullSovereignProductionState> GetFullSovereignProductionStateAsync()
     {
-        return new FullSovereignProductionState
+        return Task.FromResult(new FullSovereignProductionState
         {
             State = "FULL_SOVEREIGN",
             Parallelism = 40,
@@ -331,7 +331,7 @@ public class MASSOrchestrationService
                 InfrastructureMode = "FULL_SOVEREIGN"
             },
             AchievedAt = DateTime.UtcNow
-        };
+        });
     }
 
     private async Task<RepositoryStatus> GetControlCenterStatusAsync()
@@ -1169,13 +1169,16 @@ public class MASSOrchestrationService
         try
         {
             var validSigners = new List<string> { "0xGeneralBenjii", "0xKoreLegal", "0xSWIFTController", "0xAdmiralTogo", "0xCaptainBalto", "0xKingKong", "0xTheCommander", "0xEternalDragonKingdom" };
+            var criticalSigners = new List<string> { "0xGeneralBenjii", "0xKoreLegal" };
             var validSignerCount = requiredSigners.Count(signer => validSigners.Contains(signer));
+            var criticalSignerCount = requiredSigners.Count(signer => criticalSigners.Contains(signer));
+            var hasCriticalQuorum = criticalSignerCount >= 2;
             
             return new MultisigValidationResult
             {
-                IsValid = validSignerCount >= 3,
+                IsValid = hasCriticalQuorum && validSignerCount >= 5,
                 ValidSigners = validSignerCount,
-                RequiredSigners = 3,
+                RequiredSigners = 5,
                 ValidatedAt = DateTime.UtcNow
             };
         }
