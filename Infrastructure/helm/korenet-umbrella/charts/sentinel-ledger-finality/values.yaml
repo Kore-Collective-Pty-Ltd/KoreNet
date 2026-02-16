@@ -266,6 +266,31 @@ env:
     value: "true"
   - name: LedgerFinality__NoApprovalRequired
     value: "true"
+  # Enforcement Switch Configuration (OBSERVE mode for dry-run, flip to ENFORCE after 24-72h validation)
+  - name: Enforcement__PostedNotSpendableNoHoldMode
+    value: "OBSERVE"
+  - name: Enforcement__PostedNotSpendableNoHoldSlaMinutes
+    value: "30"
+  - name: Enforcement__PostedNotSpendableNoHoldEscalationTargets
+    value: "TREASURY,OPS"
+  - name: Enforcement__PostedNotSpendableNoHoldServiceBusTopic
+    value: "sentinel.enforcement.posted-not-spendable"
+  - name: Enforcement__PostedNotSpendableNoHoldAutoEvidencePack
+    value: "true"
+  - name: Enforcement__PostedNotSpendableNoHoldAuditLog
+    value: "true"
+  - name: Enforcement__DestinationNotCreditedMode
+    value: "OBSERVE"
+  - name: Enforcement__DestinationNotCreditedSlaMinutes
+    value: "60"
+  - name: Enforcement__DestinationNotCreditedEscalationTargets
+    value: "OPS,TREASURY"
+  - name: Enforcement__DestinationNotCreditedServiceBusTopic
+    value: "sentinel.enforcement.destination-not-credited"
+  - name: Enforcement__DestinationNotCreditedAutoEvidencePack
+    value: "true"
+  - name: Enforcement__DestinationNotCreditedAuditLog
+    value: "true"
 
 livenessProbe:
   httpGet:
