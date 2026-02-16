@@ -7,10 +7,12 @@
     <RootNamespace>KoreNet.Payments.SA.Application</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="FluentValidation" Version="11.11.0" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="9.0.3" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="9.0.3" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\KoreNet.Payments.SA.Core\KoreNet.Payments.SA.Core.csproj" />
     <ProjectReference Include="..\..\KoreNet.Bankserv.SA\KoreNet.Bankserv.SA.Core\KoreNet.Bankserv.SA.Core.csproj" />
     <ProjectReference Include="..\..\KoreNet.GLControl.SA\KoreNet.GLControl.SA.Core\KoreNet.GLControl.SA.Core.csproj" />
     <ProjectReference Include="..\..\KoreNet.Compliance.SA\KoreNet.Compliance.SA.Core\KoreNet.Compliance.SA.Core.csproj" />
