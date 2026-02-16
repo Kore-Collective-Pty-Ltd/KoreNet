@@ -77,6 +77,12 @@
     <ProjectReference Include="../KoreNet.Shared/KoreNet.Shared.csproj" />
     <ProjectReference Include="../Sentinel.LedgerFinality/Sentinel.LedgerFinality.csproj" />
     <ProjectReference Include="../RailSync.Module/RailSync.Module.csproj" />
+    <ProjectReference Include="../src/modules/KoreNet.Payments.SA/KoreNet.Payments.SA.Application/KoreNet.Payments.SA.Application.csproj" />
+    <ProjectReference Include="../src/modules/KoreNet.Cases/KoreNet.Cases.Application/KoreNet.Cases.Application.csproj" />
+    <ProjectReference Include="../src/modules/KoreNet.Cases/KoreNet.Cases.Core/KoreNet.Cases.Core.csproj" />
+    <ProjectReference Include="../src/modules/KoreNet.Channel.SA/KoreNet.Channel.SA.Application/KoreNet.Channel.SA.Application.csproj" />
+    <ProjectReference Include="../src/modules/KoreNet.Compliance.SA/KoreNet.Compliance.SA.Application/KoreNet.Compliance.SA.Application.csproj" />
+    <ProjectReference Include="../src/modules/KoreNet.Compliance.SA/KoreNet.Compliance.SA.Core/KoreNet.Compliance.SA.Core.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.9">
