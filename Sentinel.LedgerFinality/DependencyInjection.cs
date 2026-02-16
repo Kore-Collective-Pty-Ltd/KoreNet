@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Sentinel.LedgerFinality.Data;
+using Sentinel.LedgerFinality.Models;
 using Sentinel.LedgerFinality.Services;
 using Sentinel.LedgerFinality.Workers;
 
@@ -38,6 +39,26 @@ public static class DependencyInjection
             });
         });
 
+        // Bind enforcement switch options from configuration (IOptionsMonitor<T> for runtime reloads)
+        services.Configure<EnforcementSwitchOptions>(opts =>
+        {
+            var section = configuration.GetSection("Enforcement");
+            if (section.Exists())
+            {
+                section.Bind(opts);
+            }
+
+            var pnsMode = configuration["Enforcement__PostedNotSpendableNoHoldMode"]
+                ?? Environment.GetEnvironmentVariable("ENFORCEMENT_POSTED_NOT_SPENDABLE_MODE");
+            if (!string.IsNullOrEmpty(pnsMode) && Enum.TryParse<EnforcementMode>(pnsMode, true, out var parsedPns))
+                opts.PostedNotSpendableNoHoldMode = parsedPns;
+
+            var dncMode = configuration["Enforcement__DestinationNotCreditedMode"]
+                ?? Environment.GetEnvironmentVariable("ENFORCEMENT_DESTINATION_NOT_CREDITED_MODE");
+            if (!string.IsNullOrEmpty(dncMode) && Enum.TryParse<EnforcementMode>(dncMode, true, out var parsedDnc))
+                opts.DestinationNotCreditedMode = parsedDnc;
+        });
+
         // Register core services
         services.AddScoped<ILickSignatureService, LickSignatureService>();
         services.AddScoped<ILedgerStateMachineService, LedgerStateMachineService>();
@@ -49,6 +70,7 @@ public static class DependencyInjection
         services.AddScoped<ISpendabilityAssertionService, SpendabilityAssertionService>();
         services.AddScoped<IPatternCorrelationService, PatternCorrelationService>();
         services.AddScoped<ISentinelAutoExecutionService, SentinelAutoExecutionService>();
+        services.AddScoped<IEnforcementSwitchService, EnforcementSwitchService>();
 
         return services;
     }
