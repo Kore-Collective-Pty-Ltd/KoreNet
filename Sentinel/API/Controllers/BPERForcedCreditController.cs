@@ -31,6 +31,7 @@ public class BPERForcedCreditController : ControllerBase
     [HttpPost("execute-immediate-credit")]
     public async Task<IActionResult> ExecuteImmediateBPERCredit([FromBody] BPERForcedCreditRequest request)
     {
+        var transactionId = $"TXN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             _logger.LogInformation("Processing immediate T+0 forced credit to BPER: {Amount} {Currency} to {Beneficiary}",

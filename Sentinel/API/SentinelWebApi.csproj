@@ -39,8 +39,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Sentinel.Core\Sentinel.Core.csproj" />
-    <ProjectReference Include="..\KorePulse\KorePulse.csproj" />
+    <ProjectReference Include="..\Core\Sentinel.Core.csproj" />
   </ItemGroup>
 
 </Project>

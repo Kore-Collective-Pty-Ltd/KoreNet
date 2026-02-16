@@ -122,6 +122,10 @@ public enum RollbackState
 
 public class DeploymentStatus
 {
+    public string Status { get; set; } = "ACTIVE";
+    public int ServicesDeployed { get; set; }
+    public string Environment { get; set; } = "PRODUCTION";
+    public string InfrastructureMode { get; set; } = "FULL_SOVEREIGN";
     public string DeploymentId { get; set; } = string.Empty;
     public DeploymentState State { get; set; }
     public string Message { get; set; } = string.Empty;
