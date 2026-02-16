@@ -44,5 +44,6 @@ public enum BankservReturnReasonCategory
     AmountMismatch = 9,
     AuthorityRevoked = 10,
     BankSpecific = 11,
-    Timeout = 12
+    Timeout = 12,
+    PaymentSuccessful = 13
 }
