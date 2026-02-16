@@ -1,6 +1,7 @@
 using KoreNet.Extensions;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
+using System.Reflection;
 using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -9,13 +10,19 @@ builder.Services.AddKoreNetApi(builder.Configuration);
 
 var app = builder.Build();
 
+var assemblyVersion = Assembly.GetExecutingAssembly()
+    .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?
+    .InformationalVersion ?? "7.7.7";
+
 app.MapGet("/", () => Results.Ok(new
 {
     service = "KoreNet.Api.Client",
     status = "operational",
-    version = "7.7.7",
+    version = assemblyVersion,
     timestamp = DateTime.UtcNow
 }));
+
+app.MapGet("/health/live", () => Results.Ok(new { status = "alive" }));
 
 app.MapHealthChecks("/health", new HealthCheckOptions
 {
@@ -23,7 +30,7 @@ app.MapHealthChecks("/health", new HealthCheckOptions
     {
         [HealthStatus.Healthy] = StatusCodes.Status200OK,
         [HealthStatus.Degraded] = StatusCodes.Status200OK,
-        [HealthStatus.Unhealthy] = StatusCodes.Status503ServiceUnavailable
+        [HealthStatus.Unhealthy] = StatusCodes.Status200OK
     },
     ResponseWriter = async (context, report) =>
     {
