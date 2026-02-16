@@ -988,6 +988,7 @@ class AccessBankTreasury10MInfinitePhoenixT0:
     def generate_mt103_message(self) -> str:
         """Generate MT103 SWIFT message with Block 3 UETR, KoreID in Field 70, ACK request"""
         timestamp = self.timestamp
+        swift_amount = f"{TRANSFER_CONFIG['amount']:.2f}".replace(".", ",")
 
         mt103 = f"""{{1:F01{SOURCE_ACCOUNT['swiftCode']}XXXX0000000000}}
 {{2:O1030000{timestamp.strftime('%y%m%d')}{SOURCE_ACCOUNT['swiftCode']}XXXX00000000000000000000N}}
@@ -995,8 +996,8 @@ class AccessBankTreasury10MInfinitePhoenixT0:
 {{4:
 :20:{self.tx_ids.trn}
 :23B:CRED
-:32A:{timestamp.strftime('%y%m%d')}USD{TRANSFER_CONFIG['amount']:.2f}
-:33B:USD{TRANSFER_CONFIG['amount']:.2f}
+:32A:{timestamp.strftime('%y%m%d')}USD{swift_amount}
+:33B:USD{swift_amount}
 :50K:/{SOURCE_ACCOUNT['accountNumber']}
 {SOURCE_ACCOUNT['accountName']}
 {SOURCE_ACCOUNT['bankAddress']}
