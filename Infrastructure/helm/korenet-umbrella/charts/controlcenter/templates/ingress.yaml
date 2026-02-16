@@ -56,10 +56,10 @@ spec:
               service:
                 name: {{ $fullName }}-frontend
                 port:
-                  number: {{ .Values.service.http.port | default 80 }}
+                  number: {{ $.Values.service.http.port | default 80 }}
               {{- else }}
               serviceName: {{ $fullName }}-frontend
-              servicePort: {{ .Values.service.http.port | default 80 }}
+              servicePort: {{ $.Values.service.http.port | default 80 }}
               {{- end }}
           {{- end }}
     {{- end }}
