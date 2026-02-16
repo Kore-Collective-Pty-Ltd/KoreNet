@@ -66,7 +66,7 @@ BENEFICIARY STATEMENT STATUS:
   Closing Balance:      R614,715.00
   Expected Balance:     R4,100,614,715.00 (if both transactions settled)
   Discrepancy:          R4,100,000,000.00
-  Days Elapsed:         34+ days since execution
+  Days Elapsed:         33+ days since execution
 
 REQUESTED ACTIONS:
 ================================================================================
