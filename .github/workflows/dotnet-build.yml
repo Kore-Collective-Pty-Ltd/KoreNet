@@ -74,15 +74,17 @@ jobs:
         id: build
         continue-on-error: true
         run: dotnet build KoreNet.Solution.sln -c Release --no-restore
-      - name: Notify Slack (non-blocking)
+      - name: Notify Teams (non-blocking)
         if: always()
         run: |
           BUILD_OUTCOME="${{ steps.build.outcome }}"
           RESTORE_OUTCOME="${{ steps.restore.outcome }}"
           if [[ "${BUILD_OUTCOME}" == "success" && "${RESTORE_OUTCOME}" == "success" ]]; then
             STATUS="success"
+            COLOR="good"
           else
             STATUS="failure (restore=${RESTORE_OUTCOME}, build=${BUILD_OUTCOME})"
+            COLOR="attention"
           fi
           PR_NUMBER="${{ github.event.pull_request.number }}"
           if [[ -n "${PR_NUMBER}" ]]; then
@@ -90,9 +92,30 @@ jobs:
           else
             MSG="dotnet-build: ${STATUS} on ${GITHUB_REF}"
           fi
-          WEBHOOK="${{ secrets.SLACK_WEBHOOK_URL }}"
-          WEBHOOK="${WEBHOOK:-https://hooks.slack.com/triggers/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}"
-          PAYLOAD=$(jq -n --arg text "${MSG}" '{text: $text}')
+          WEBHOOK="${{ secrets.TEAMS_WEBHOOK_URL }}"
+          if [[ -z "${WEBHOOK}" ]]; then
+            echo "TEAMS_WEBHOOK_URL secret not configured, skipping notification"
+            exit 0
+          fi
+          PAYLOAD=$(jq -n \
+            --arg title "KoreNet Build Notification" \
+            --arg text "${MSG}" \
+            --arg color "${COLOR}" \
+            '{
+              "type": "message",
+              "attachments": [{
+                "contentType": "application/vnd.microsoft.card.adaptive",
+                "content": {
+                  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                  "type": "AdaptiveCard",
+                  "version": "1.4",
+                  "body": [
+                    {"type": "TextBlock", "text": $title, "weight": "Bolder", "size": "Medium"},
+                    {"type": "TextBlock", "text": $text, "wrap": true, "color": $color}
+                  ]
+                }
+              }]
+            }')
           curl -X POST -H 'Content-type: application/json' \
             --data "${PAYLOAD}" \
             "${WEBHOOK}" || true
