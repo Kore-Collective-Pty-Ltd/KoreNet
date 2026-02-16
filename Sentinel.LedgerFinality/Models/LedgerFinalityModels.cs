@@ -418,6 +418,80 @@ public class RegulatorConfig
 }
 
 /// <summary>
+/// Enforcement Switch Configuration.
+/// Controls POSTED_NOT_SPENDABLE_NO_HOLD and DESTINATION_NOT_CREDITED enforcement rules.
+/// Prefer config/feature-flag toggles; treat any required code change as a defect.
+/// Rollback: revert from ENFORCE → OBSERVE (or OFF) immediately via config with no redeploy (<5 min).
+/// </summary>
+public enum EnforcementMode
+{
+    OFF = 0,
+    OBSERVE = 1,
+    ENFORCE = 2
+}
+
+public class EnforcementSwitchOptions
+{
+    public const string SectionName = "Enforcement";
+
+    public EnforcementMode PostedNotSpendableNoHoldMode { get; set; } = EnforcementMode.OBSERVE;
+    public int PostedNotSpendableNoHoldSlaMinutes { get; set; } = 30;
+    public string PostedNotSpendableNoHoldEscalationTargets { get; set; } = "TREASURY,OPS";
+    public string PostedNotSpendableNoHoldServiceBusTopic { get; set; } = "sentinel.enforcement.posted-not-spendable";
+    public bool PostedNotSpendableNoHoldAutoEvidencePack { get; set; } = true;
+    public bool PostedNotSpendableNoHoldAuditLog { get; set; } = true;
+
+    public EnforcementMode DestinationNotCreditedMode { get; set; } = EnforcementMode.OBSERVE;
+    public int DestinationNotCreditedSlaMinutes { get; set; } = 60;
+    public string DestinationNotCreditedEscalationTargets { get; set; } = "OPS,TREASURY";
+    public string DestinationNotCreditedServiceBusTopic { get; set; } = "sentinel.enforcement.destination-not-credited";
+    public bool DestinationNotCreditedAutoEvidencePack { get; set; } = true;
+    public bool DestinationNotCreditedAuditLog { get; set; } = true;
+
+    public EnforcementSwitchConfig GetPostedNotSpendableNoHoldConfig() => new()
+    {
+        SwitchName = "POSTED_NOT_SPENDABLE_NO_HOLD",
+        Description = "Detects transactions in POSTED state that are not spendable with no legal hold",
+        SlaMinutes = PostedNotSpendableNoHoldSlaMinutes,
+        EscalationTargets = PostedNotSpendableNoHoldEscalationTargets.Split(',', StringSplitOptions.TrimEntries),
+        ViolationType = LedgerViolationType.POSTED_NOT_SPENDABLE_NO_HOLD,
+        Severity = 5,
+        AutoGenerateEvidencePack = PostedNotSpendableNoHoldAutoEvidencePack,
+        EmitServiceBusEvent = true,
+        ServiceBusTopicName = PostedNotSpendableNoHoldServiceBusTopic,
+        AuditLogRequired = PostedNotSpendableNoHoldAuditLog
+    };
+
+    public EnforcementSwitchConfig GetDestinationNotCreditedConfig() => new()
+    {
+        SwitchName = "DESTINATION_NOT_CREDITED",
+        Description = "Detects transactions where destination has not been credited within SLA",
+        SlaMinutes = DestinationNotCreditedSlaMinutes,
+        EscalationTargets = DestinationNotCreditedEscalationTargets.Split(',', StringSplitOptions.TrimEntries),
+        ViolationType = LedgerViolationType.DESTINATION_NOT_CREDITED,
+        Severity = 5,
+        AutoGenerateEvidencePack = DestinationNotCreditedAutoEvidencePack,
+        EmitServiceBusEvent = true,
+        ServiceBusTopicName = DestinationNotCreditedServiceBusTopic,
+        AuditLogRequired = DestinationNotCreditedAuditLog
+    };
+}
+
+public class EnforcementSwitchConfig
+{
+    public required string SwitchName { get; set; }
+    public required string Description { get; set; }
+    public int SlaMinutes { get; set; }
+    public required string[] EscalationTargets { get; set; }
+    public LedgerViolationType ViolationType { get; set; }
+    public int Severity { get; set; }
+    public bool AutoGenerateEvidencePack { get; set; }
+    public bool EmitServiceBusEvent { get; set; }
+    public required string ServiceBusTopicName { get; set; }
+    public bool AuditLogRequired { get; set; }
+}
+
+/// <summary>
 /// Global invariant rules (Phase 0).
 /// </summary>
 public static class GlobalInvariantRules

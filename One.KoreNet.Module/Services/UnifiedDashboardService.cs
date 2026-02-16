@@ -1,15 +1,17 @@
+using System.Net.Http.Json;
+using System.Text.Json;
 using Microsoft.Extensions.Logging;
 
 namespace One.KoreNet.Module.Services;
 
-/// <summary>
-/// PRODUCTION Unified Dashboard Service
-/// All methods require real Fabric.Data gRPC integration - no hardcoded data allowed
-/// </summary>
 public class UnifiedDashboardService : IUnifiedDashboardService
 {
     private readonly ILogger<UnifiedDashboardService> _logger;
     private readonly IHttpClientFactory _httpClientFactory;
+
+    private static string FabricDataEndpoint =>
+        Environment.GetEnvironmentVariable("FABRIC_DATA_ENDPOINT")
+        ?? "https://api.korenet.cloud/api/v1/fabric-data";
 
     public UnifiedDashboardService(ILogger<UnifiedDashboardService> logger, IHttpClientFactory httpClientFactory)
     {
@@ -17,129 +19,109 @@ public class UnifiedDashboardService : IUnifiedDashboardService
         _httpClientFactory = httpClientFactory;
     }
 
-    public Task<DashboardOverview> GetDashboardOverviewAsync()
+    private async Task<JsonElement> GetAsync(string path, CancellationToken ct)
     {
-        _logger.LogError("PRODUCTION: GetDashboardOverviewAsync requires real Fabric.Data gRPC integration");
-        throw new InvalidOperationException(
-            "Dashboard overview requires real Fabric.Data gRPC integration. " +
-            "No hardcoded metrics allowed in production.");
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.GetAsync($"{FabricDataEndpoint}{path}", ct);
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
     }
 
-    public Task<IEnumerable<ModuleStatus>> GetAllModuleStatusesAsync()
+    private async Task<JsonElement> PostAsync(string path, object payload, CancellationToken ct)
     {
-        _logger.LogError("PRODUCTION: GetAllModuleStatusesAsync requires real health check aggregation");
-        throw new InvalidOperationException(
-            "Module status retrieval requires real health check aggregation from all services. " +
-            "No hardcoded module statuses allowed in production.");
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.PostAsJsonAsync($"{FabricDataEndpoint}{path}", payload, ct);
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
     }
 
-    public Task<IEnumerable<TransactionSummary>> GetRecentTransactionsAsync(int count)
+    public async Task<DashboardSummaryResult> GetDashboardSummaryAsync(string userId, CancellationToken ct = default)
     {
-        _logger.LogError("PRODUCTION: GetRecentTransactionsAsync requires real Fabric.Data gRPC integration");
-        throw new InvalidOperationException(
-            $"Recent transactions retrieval requires real Fabric.Data gRPC integration. " +
-            $"Count: {count}. " +
-            "No simulated transactions allowed in production.");
+        var body = await GetAsync($"/dashboard/{userId}/summary", ct);
+        return body.Deserialize<DashboardSummaryResult>() ?? new DashboardSummaryResult();
     }
 
-    public Task<SystemMetrics> GetSystemMetricsAsync()
+    public async Task<PortfolioResult> GetPortfolioOverviewAsync(string userId, CancellationToken ct = default)
     {
-        _logger.LogError("PRODUCTION: GetSystemMetricsAsync requires real monitoring service integration");
-        throw new InvalidOperationException(
-            "System metrics retrieval requires real monitoring service integration (Prometheus/Azure Monitor). " +
-            "No hardcoded metrics allowed in production.");
+        var body = await GetAsync($"/dashboard/{userId}/portfolio", ct);
+        return body.Deserialize<PortfolioResult>() ?? new PortfolioResult();
     }
 
-    public Task<IEnumerable<AlertNotification>> GetActiveAlertsAsync()
+    public async Task<TransactionListResult> GetRecentTransactionsAsync(string userId, int count, CancellationToken ct = default)
     {
-        _logger.LogError("PRODUCTION: GetActiveAlertsAsync requires real alerting service integration");
-        throw new InvalidOperationException(
-            "Active alerts retrieval requires real alerting service integration. " +
-            "No hardcoded alerts allowed in production.");
+        var body = await GetAsync($"/dashboard/{userId}/transactions/recent?count={count}", ct);
+        return body.Deserialize<TransactionListResult>() ?? new TransactionListResult();
     }
 
-    public Task<bool> AcknowledgeAlertAsync(string alertId)
+    public async Task<NotificationListResult> GetNotificationsAsync(string userId, CancellationToken ct = default)
     {
-        _logger.LogError("PRODUCTION: AcknowledgeAlertAsync requires real alerting service integration");
-        throw new InvalidOperationException(
-            $"Alert acknowledgment requires real alerting service integration. " +
-            $"AlertId: {alertId}. " +
-            "No stub implementations allowed in production.");
+        var body = await GetAsync($"/dashboard/{userId}/notifications", ct);
+        return body.Deserialize<NotificationListResult>() ?? new NotificationListResult();
     }
 
-    public Task<VaultOverview> GetVaultOverviewAsync()
+    public async Task<AnalyticsResult> GetAnalyticsAsync(string userId, string period, CancellationToken ct = default)
     {
-        _logger.LogError("PRODUCTION: GetVaultOverviewAsync requires real Fabric.Data gRPC integration");
-        throw new InvalidOperationException(
-            "Vault overview requires real Fabric.Data gRPC integration. " +
-            "No hardcoded vault balances allowed in production.");
+        var body = await GetAsync($"/dashboard/{userId}/analytics?period={period}", ct);
+        return body.Deserialize<AnalyticsResult>() ?? new AnalyticsResult();
     }
 
-    public Task<ComplianceOverview> GetComplianceOverviewAsync()
+    public async Task<BalanceResult> GetBalanceSummaryAsync(string userId, CancellationToken ct = default)
     {
-        _logger.LogError("PRODUCTION: GetComplianceOverviewAsync requires real compliance service integration");
-        throw new InvalidOperationException(
-            "Compliance overview requires real compliance service integration. " +
-            "No hardcoded compliance metrics allowed in production.");
+        var body = await GetAsync($"/dashboard/{userId}/balances", ct);
+        return body.Deserialize<BalanceResult>() ?? new BalanceResult();
     }
 
-    public Task<BlockchainOverview> GetBlockchainOverviewAsync()
+    public async Task<ComplianceStatusResult> GetComplianceStatusAsync(string userId, CancellationToken ct = default)
     {
-        _logger.LogError("PRODUCTION: GetBlockchainOverviewAsync requires real blockchain validator integration");
-        throw new InvalidOperationException(
-            "Blockchain overview requires real blockchain validator integration. " +
-            "No hardcoded blockchain statuses allowed in production.");
+        var body = await GetAsync($"/dashboard/{userId}/compliance", ct);
+        return body.Deserialize<ComplianceStatusResult>() ?? new ComplianceStatusResult();
     }
 
-    public Task<IEnumerable<AuditLogEntry>> GetAuditLogAsync(DateTime from, DateTime to, int limit)
+    public async Task<ActivityFeedResult> GetActivityFeedAsync(string userId, int page, int pageSize, CancellationToken ct = default)
     {
-        _logger.LogError("PRODUCTION: GetAuditLogAsync requires real Fabric.Data gRPC integration");
-        throw new InvalidOperationException(
-            $"Audit log retrieval requires real Fabric.Data gRPC integration. " +
-            $"From: {from}, To: {to}, Limit: {limit}. " +
-            "No simulated audit logs allowed in production.");
+        var body = await GetAsync($"/dashboard/{userId}/activity?page={page}&pageSize={pageSize}", ct);
+        return body.Deserialize<ActivityFeedResult>() ?? new ActivityFeedResult();
     }
 
-    public Task<UserActivitySummary> GetUserActivitySummaryAsync(string userId)
+    public async Task<WidgetDataResult> GetWidgetDataAsync(string userId, string widgetId, CancellationToken ct = default)
     {
-        _logger.LogError("PRODUCTION: GetUserActivitySummaryAsync requires real Fabric.Data gRPC integration");
-        throw new InvalidOperationException(
-            $"User activity summary requires real Fabric.Data gRPC integration. " +
-            $"UserId: {userId}. " +
-            "No hardcoded activity data allowed in production.");
+        var body = await GetAsync($"/dashboard/{userId}/widgets/{widgetId}", ct);
+        return body.Deserialize<WidgetDataResult>() ?? new WidgetDataResult();
     }
 
-    public Task<IEnumerable<ScheduledTask>> GetScheduledTasksAsync()
+    public async Task<DashboardPreferencesResult> GetDashboardPreferencesAsync(string userId, CancellationToken ct = default)
     {
-        _logger.LogError("PRODUCTION: GetScheduledTasksAsync requires real task scheduler integration");
-        throw new InvalidOperationException(
-            "Scheduled tasks retrieval requires real task scheduler integration. " +
-            "No hardcoded task lists allowed in production.");
+        var body = await GetAsync($"/dashboard/{userId}/preferences", ct);
+        return body.Deserialize<DashboardPreferencesResult>() ?? new DashboardPreferencesResult();
     }
 
-    public Task<bool> TriggerManualTaskAsync(string taskId)
+    public async Task<DashboardPreferencesResult> UpdateDashboardPreferencesAsync(string userId, UpdatePreferencesRequest request, CancellationToken ct = default)
     {
-        _logger.LogError("PRODUCTION: TriggerManualTaskAsync requires real task scheduler integration");
-        throw new InvalidOperationException(
-            $"Manual task triggering requires real task scheduler integration. " +
-            $"TaskId: {taskId}. " +
-            "No stub implementations allowed in production.");
+        var body = await PostAsync($"/dashboard/{userId}/preferences", request, ct);
+        return body.Deserialize<DashboardPreferencesResult>() ?? new DashboardPreferencesResult();
     }
 
-    public Task<ReportGenerationResult> GenerateReportAsync(ReportRequest request)
+    public async Task<AlertListResult> GetAlertsAsync(string userId, CancellationToken ct = default)
     {
-        _logger.LogError("PRODUCTION: GenerateReportAsync requires real reporting service integration");
-        throw new InvalidOperationException(
-            $"Report generation requires real reporting service integration. " +
-            $"ReportType: {request.ReportType}. " +
-            "No simulated report URLs allowed in production.");
+        var body = await GetAsync($"/dashboard/{userId}/alerts", ct);
+        return body.Deserialize<AlertListResult>() ?? new AlertListResult();
     }
 
-    public Task<IEnumerable<IntegrationStatus>> GetIntegrationStatusesAsync()
+    public async Task<DashboardResult> DismissAlertAsync(string userId, string alertId, CancellationToken ct = default)
     {
-        _logger.LogError("PRODUCTION: GetIntegrationStatusesAsync requires real integration health checks");
-        throw new InvalidOperationException(
-            "Integration statuses retrieval requires real integration health checks. " +
-            "No hardcoded integration statuses allowed in production.");
+        var body = await PostAsync($"/dashboard/{userId}/alerts/{alertId}/dismiss", new { }, ct);
+        return body.Deserialize<DashboardResult>() ?? new DashboardResult();
+    }
+
+    public async Task<QuickActionResult> ExecuteQuickActionAsync(string userId, string actionId, QuickActionRequest request, CancellationToken ct = default)
+    {
+        var body = await PostAsync($"/dashboard/{userId}/quick-actions/{actionId}", request, ct);
+        return body.Deserialize<QuickActionResult>() ?? new QuickActionResult();
+    }
+
+    public async Task<SearchResult> SearchDashboardAsync(string userId, string query, CancellationToken ct = default)
+    {
+        var body = await GetAsync($"/dashboard/{userId}/search?q={Uri.EscapeDataString(query)}", ct);
+        return body.Deserialize<SearchResult>() ?? new SearchResult();
     }
 }

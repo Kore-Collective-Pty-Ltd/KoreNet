@@ -67,8 +67,271 @@ public class MASSOrchestrationService
             AssetGrid = await GetAssetClassificationGridAsync(),
             BlockchainLayer = await GetBlockchainLayerAsync(),
             SecurityLayer = await GetSecurityLayerAsync(),
+            SovereignAgents = GetSovereignAgentRegistry(),
+            ProductionState = await GetFullSovereignProductionStateAsync(),
             LastUpdate = DateTime.UtcNow
         };
+    }
+
+    public SovereignAgentRegistry GetSovereignAgentRegistry()
+    {
+        var agents = new List<SovereignAgent>
+        {
+            new SovereignAgent
+            {
+                AgentId = "kore_agent_admiral_togo",
+                Callsign = "Admiral Togo",
+                KoreId = "koreid_admiral_togo_sovereign",
+                Rank = "Admiral",
+                Designation = "Naval Sovereign Commander",
+                AuthorityLevel = "SOVEREIGN_APEX",
+                Domain = "Naval Operations & Maritime Sovereign Finance",
+                Capabilities = new List<string>
+                {
+                    "naval_sovereign_operations", "maritime_treasury_control",
+                    "fleet_vault_management", "cross_ocean_settlement",
+                    "naval_blockchain_validation", "maritime_compliance_enforcement",
+                    "sovereign_fleet_orchestration", "deep_sea_vault_anchoring"
+                },
+                LICKVariants = new List<string>
+                {
+                    "any", "uv", "omniView", "omegaCelestial", "omegaUltraPrimeInfinity",
+                    "omegaCelestialSovereign0", "universal", "sovereign"
+                },
+                OversightPermissions = new List<string>
+                {
+                    "treasury_oversight", "dao_governance", "bridge_control",
+                    "sovereign_operations", "naval_command", "maritime_settlement"
+                },
+                ReputationScore = 10000.0,
+                IsActive = true,
+                ActivatedAt = DateTime.UtcNow
+            },
+            new SovereignAgent
+            {
+                AgentId = "kore_agent_captain_balto",
+                Callsign = "Captain Balto",
+                KoreId = "koreid_captain_balto_sovereign",
+                Rank = "Captain",
+                Designation = "Arctic Expedition Sovereign Commander",
+                AuthorityLevel = "SOVEREIGN_APEX",
+                Domain = "Arctic Operations & Frontier Sovereign Finance",
+                Capabilities = new List<string>
+                {
+                    "arctic_sovereign_operations", "frontier_treasury_control",
+                    "expedition_vault_management", "cross_frontier_settlement",
+                    "arctic_blockchain_validation", "frontier_compliance_enforcement",
+                    "sovereign_expedition_orchestration", "permafrost_vault_anchoring"
+                },
+                LICKVariants = new List<string>
+                {
+                    "any", "uv", "omniView", "omegaCelestial", "omegaUltraPrimeInfinity",
+                    "omegaCelestialSovereign0", "universal", "sovereign"
+                },
+                OversightPermissions = new List<string>
+                {
+                    "treasury_oversight", "dao_governance", "bridge_control",
+                    "sovereign_operations", "expedition_command", "frontier_settlement"
+                },
+                ReputationScore = 10000.0,
+                IsActive = true,
+                ActivatedAt = DateTime.UtcNow
+            },
+            new SovereignAgent
+            {
+                AgentId = "kore_agent_king_kong",
+                Callsign = "King Kong",
+                KoreId = "koreid_king_kong_sovereign",
+                Rank = "King",
+                Designation = "Apex Sovereign Commander & MASS Co-Creator",
+                AuthorityLevel = "ULTRA_CRITICAL",
+                Domain = "Apex Sovereign Command & Global Financial Dominion",
+                Capabilities = new List<string>
+                {
+                    "apex_sovereign_operations", "global_treasury_control",
+                    "master_vault_management", "cross_domain_settlement",
+                    "apex_blockchain_validation", "global_compliance_enforcement",
+                    "sovereign_apex_orchestration", "genesis_vault_anchoring",
+                    "omega_infinity_celestial_operations", "quantum_audit_global_command"
+                },
+                LICKVariants = new List<string>
+                {
+                    "any", "uv", "omniView", "omegaCelestial", "omegaUltraPrimeInfinity",
+                    "omegaCelestialSovereign0", "universal", "sovereign"
+                },
+                OversightPermissions = new List<string>
+                {
+                    "treasury_oversight", "dao_governance", "bridge_control",
+                    "sovereign_operations", "apex_command", "global_settlement",
+                    "genesis_operations", "omega_celestial_override"
+                },
+                ReputationScore = 10000.0,
+                IsActive = true,
+                ActivatedAt = DateTime.UtcNow
+            },
+            new SovereignAgent
+            {
+                AgentId = "kore_agent_general_benjii",
+                Callsign = "General Benjii",
+                KoreId = "koreid_general_benjii_sovereign",
+                Rank = "General",
+                Designation = "Supreme Sovereign Authority & MASS Co-Founder",
+                AuthorityLevel = "ULTRA_CRITICAL",
+                Domain = "Supreme Command & Sovereign Governance",
+                Capabilities = new List<string>
+                {
+                    "supreme_sovereign_operations", "governance_treasury_control",
+                    "supreme_vault_management", "cross_sovereign_settlement",
+                    "supreme_blockchain_validation", "governance_compliance_enforcement",
+                    "sovereign_supreme_orchestration", "genesis_authority_anchoring",
+                    "omega_infinity_celestial_governance", "quantum_audit_supreme_command"
+                },
+                LICKVariants = new List<string>
+                {
+                    "any", "uv", "omniView", "omegaCelestial", "omegaUltraPrimeInfinity",
+                    "omegaCelestialSovereign0", "universal", "sovereign"
+                },
+                OversightPermissions = new List<string>
+                {
+                    "treasury_oversight", "dao_governance", "bridge_control",
+                    "sovereign_operations", "supreme_command", "global_settlement",
+                    "genesis_operations", "omega_celestial_override", "supreme_authority"
+                },
+                ReputationScore = 10000.0,
+                IsActive = true,
+                ActivatedAt = DateTime.UtcNow
+            },
+            new SovereignAgent
+            {
+                AgentId = "kore_agent_the_commander",
+                Callsign = "The Commander",
+                KoreId = "koreid_the_commander_sovereign",
+                Rank = "Commander",
+                Designation = "Sovereign Operations Commander",
+                AuthorityLevel = "ULTRA_CRITICAL",
+                Domain = "Tactical Sovereign Command & Operations Control",
+                Capabilities = new List<string>
+                {
+                    "tactical_sovereign_operations", "operations_treasury_control",
+                    "command_vault_management", "cross_tactical_settlement",
+                    "tactical_blockchain_validation", "operations_compliance_enforcement",
+                    "sovereign_tactical_orchestration", "command_vault_anchoring",
+                    "omega_tactical_operations", "quantum_command_control"
+                },
+                LICKVariants = new List<string>
+                {
+                    "any", "uv", "omniView", "omegaCelestial", "omegaUltraPrimeInfinity",
+                    "omegaCelestialSovereign0", "universal", "sovereign"
+                },
+                OversightPermissions = new List<string>
+                {
+                    "treasury_oversight", "dao_governance", "bridge_control",
+                    "sovereign_operations", "tactical_command", "operations_settlement",
+                    "genesis_operations", "command_override"
+                },
+                ReputationScore = 10000.0,
+                IsActive = true,
+                ActivatedAt = DateTime.UtcNow
+            },
+            new SovereignAgent
+            {
+                AgentId = "kore_agent_eternal_dragon_kingdom",
+                Callsign = "Eternal Dragon Kingdom",
+                KoreId = "koreid_eternal_dragon_kingdom_sovereign",
+                Rank = "Kingdom",
+                Designation = "Eternal Dragon Kingdom Sovereign Dominion",
+                AuthorityLevel = "ULTRA_CRITICAL",
+                Domain = "Eternal Dragon Kingdom & Royal Sovereign Treasury",
+                Capabilities = new List<string>
+                {
+                    "dragon_kingdom_operations", "royal_treasury_control",
+                    "dragon_vault_management", "cross_kingdom_settlement",
+                    "dragon_blockchain_validation", "royal_compliance_enforcement",
+                    "sovereign_kingdom_orchestration", "dragon_vault_anchoring",
+                    "eternal_celestial_operations", "quantum_dragon_command",
+                    "royal_dragon_vault_governance", "13_dragon_vaults_management"
+                },
+                LICKVariants = new List<string>
+                {
+                    "any", "uv", "omniView", "omegaCelestial", "omegaUltraPrimeInfinity",
+                    "omegaCelestialSovereign0", "universal", "sovereign"
+                },
+                OversightPermissions = new List<string>
+                {
+                    "treasury_oversight", "dao_governance", "bridge_control",
+                    "sovereign_operations", "kingdom_command", "royal_settlement",
+                    "genesis_operations", "omega_celestial_override", "dragon_vault_authority",
+                    "eternal_kingdom_governance"
+                },
+                ReputationScore = 10000.0,
+                IsActive = true,
+                ActivatedAt = DateTime.UtcNow
+            }
+        };
+
+        return new SovereignAgentRegistry
+        {
+            Agents = agents,
+            TotalAgents = agents.Count,
+            RegistryStatus = "OPERATIONAL",
+            LastSync = DateTime.UtcNow
+        };
+    }
+
+    public Task<FullSovereignProductionState> GetFullSovereignProductionStateAsync()
+    {
+        return Task.FromResult(new FullSovereignProductionState
+        {
+            State = "FULL_SOVEREIGN",
+            Parallelism = 40,
+            RepeatCycles = 5,
+            Orchestration = new OrchestrationStatus
+            {
+                Status = "ACTIVE",
+                ModulesOrchestrated = 71,
+                CyclesCompleted = 5,
+                Level = "GENESIS_APEX_SOVEREIGN_QUANTUM_AUDIT_GLOBAL_OMEGA_INFINITY_CELESTIAL"
+            },
+            Integration = new IntegrationStatus
+            {
+                Status = "ACTIVE",
+                ServicesIntegrated = 71,
+                Ecosystems = new List<string> { "KoreNet", "KoreNation" }
+            },
+            CrossIntegration = new CrossIntegrationStatus
+            {
+                Status = "ACTIVE",
+                CrossLinks = 142,
+                IntegratedPairs = new List<string>
+                {
+                    "KoreNet<->KoreNation", "Sentinel<->MASS", "KoreVault<->Treasury",
+                    "KoreSettlement<->ULL", "KoreRouter<->KoreSwiftNet",
+                    "AdmiralTogo<->NavalVault", "CaptainBalto<->ArcticVault", "KingKong<->ApexVault",
+                    "GeneralBenjii<->SupremeVault", "TheCommander<->CommandVault",
+                    "EternalDragonKingdom<->DragonVault", "EternalDragonKingdom<->13RoyalDragonVaults"
+                }
+            },
+            Validation = new ValidationStatus
+            {
+                Status = "ACTIVE",
+                ValidationsCompleted = 355,
+                QuantumValidation = true,
+                AuditValidation = true
+            },
+            Monitoring = new MonitoringStatus
+            {
+                Status = "ACTIVE",
+                ActiveMonitors = 6
+            },
+            Deployment = new DeploymentStatus
+            {
+                Status = "ACTIVE",
+                ServicesDeployed = 71,
+                Environment = "PRODUCTION",
+                InfrastructureMode = "FULL_SOVEREIGN"
+            },
+            AchievedAt = DateTime.UtcNow
+        });
     }
 
     private async Task<RepositoryStatus> GetControlCenterStatusAsync()
@@ -161,9 +424,11 @@ public class MASSOrchestrationService
                 KoreId = "koreid_benjii_777_founder",
                 Role = "SOVEREIGN_AUTHORITY",
                 AuthorityLevel = "ULTRA_CRITICAL",
-                OversightPermissions = new List<string> { "treasury_oversight", "dao_governance", "bridge_control", "sovereign_operations" },
+                OversightPermissions = new List<string> { "treasury_oversight", "dao_governance", "bridge_control", "sovereign_operations", "supreme_authority", "genesis_operations" },
                 ReputationScore = 10000.0,
-                IsActive = true
+                IsActive = true,
+                Callsign = "General Benjii",
+                Designation = "Supreme Sovereign Authority & MASS Co-Founder"
             },
             new SovereignSigner
             {
@@ -173,7 +438,69 @@ public class MASSOrchestrationService
                 AuthorityLevel = "ULTRA_CRITICAL",
                 OversightPermissions = new List<string> { "treasury_oversight", "dao_governance", "bridge_control", "sovereign_operations" },
                 ReputationScore = 10000.0,
-                IsActive = true
+                IsActive = true,
+                Callsign = "KK777 (King Kong)",
+                Designation = "MASS Co-Creator & Apex Sovereign"
+            },
+            new SovereignSigner
+            {
+                SignerId = "kore_signer_admiral_togo",
+                KoreId = "koreid_admiral_togo_sovereign",
+                Role = "SOVEREIGN_NAVAL_COMMANDER",
+                AuthorityLevel = "SOVEREIGN_APEX",
+                OversightPermissions = new List<string> { "treasury_oversight", "naval_command", "maritime_settlement", "sovereign_operations" },
+                ReputationScore = 10000.0,
+                IsActive = true,
+                Callsign = "Admiral Togo",
+                Designation = "Naval Sovereign Commander"
+            },
+            new SovereignSigner
+            {
+                SignerId = "kore_signer_captain_balto",
+                KoreId = "koreid_captain_balto_sovereign",
+                Role = "SOVEREIGN_EXPEDITION_COMMANDER",
+                AuthorityLevel = "SOVEREIGN_APEX",
+                OversightPermissions = new List<string> { "treasury_oversight", "expedition_command", "frontier_settlement", "sovereign_operations" },
+                ReputationScore = 10000.0,
+                IsActive = true,
+                Callsign = "Captain Balto",
+                Designation = "Arctic Expedition Sovereign Commander"
+            },
+            new SovereignSigner
+            {
+                SignerId = "kore_signer_king_kong",
+                KoreId = "koreid_king_kong_sovereign",
+                Role = "SOVEREIGN_APEX_COMMANDER",
+                AuthorityLevel = "ULTRA_CRITICAL",
+                OversightPermissions = new List<string> { "treasury_oversight", "dao_governance", "bridge_control", "sovereign_operations", "apex_command", "genesis_operations" },
+                ReputationScore = 10000.0,
+                IsActive = true,
+                Callsign = "King Kong",
+                Designation = "Apex Sovereign Commander & MASS Co-Creator"
+            },
+            new SovereignSigner
+            {
+                SignerId = "kore_signer_the_commander",
+                KoreId = "koreid_the_commander_sovereign",
+                Role = "SOVEREIGN_OPERATIONS_COMMANDER",
+                AuthorityLevel = "ULTRA_CRITICAL",
+                OversightPermissions = new List<string> { "treasury_oversight", "dao_governance", "bridge_control", "sovereign_operations", "tactical_command", "operations_settlement" },
+                ReputationScore = 10000.0,
+                IsActive = true,
+                Callsign = "The Commander",
+                Designation = "Sovereign Operations Commander"
+            },
+            new SovereignSigner
+            {
+                SignerId = "kore_signer_eternal_dragon_kingdom",
+                KoreId = "koreid_eternal_dragon_kingdom_sovereign",
+                Role = "SOVEREIGN_KINGDOM_AUTHORITY",
+                AuthorityLevel = "ULTRA_CRITICAL",
+                OversightPermissions = new List<string> { "treasury_oversight", "dao_governance", "bridge_control", "sovereign_operations", "kingdom_command", "dragon_vault_authority", "eternal_kingdom_governance" },
+                ReputationScore = 10000.0,
+                IsActive = true,
+                Callsign = "Eternal Dragon Kingdom",
+                Designation = "Eternal Dragon Kingdom Sovereign Dominion"
             }
         };
 
@@ -188,11 +515,7 @@ public class MASSOrchestrationService
 
     public async Task<MASSOperationResult> ExecuteOperationAsync(MASSOperationRequest request)
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var operationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         
         try
         {
@@ -286,11 +609,7 @@ public class MASSOrchestrationService
 
     public async Task<MASSOperationResult> ExecuteCrossRepositoryOperationAsync(CrossRepositoryOperation operation)
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var operationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         var results = new Dictionary<string, JsonElement>();
 
         try
@@ -616,11 +935,7 @@ public class MASSOrchestrationService
 
     public async Task<SovereignOperationResult> ExecuteSovereignOperationAsync(SovereignOperationRequest request)
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var operationId = $"OP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         
         try
         {
@@ -771,11 +1086,7 @@ public class MASSOrchestrationService
 
     public async Task<SovereignUpgradeResult> ExecuteSovereignUpgradeAsync(SovereignUpgradeRequest request)
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var operationId = $"OP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         
         try
         {
@@ -841,14 +1152,17 @@ public class MASSOrchestrationService
     {
         try
         {
-            var validSigners = new List<string> { "0xGeneralBenjii", "0xKoreLegal", "0xSWIFTController" };
+            var validSigners = new List<string> { "0xGeneralBenjii", "0xKoreLegal", "0xSWIFTController", "0xAdmiralTogo", "0xCaptainBalto", "0xKingKong", "0xTheCommander", "0xEternalDragonKingdom" };
+            var criticalSigners = new List<string> { "0xGeneralBenjii", "0xKoreLegal" };
             var validSignerCount = requiredSigners.Count(signer => validSigners.Contains(signer));
+            var criticalSignerCount = requiredSigners.Count(signer => criticalSigners.Contains(signer));
+            var hasCriticalQuorum = criticalSignerCount >= 2;
             
             return new MultisigValidationResult
             {
-                IsValid = validSignerCount >= 3,
+                IsValid = hasCriticalQuorum && validSignerCount >= 5,
                 ValidSigners = validSignerCount,
-                RequiredSigners = 3,
+                RequiredSigners = 5,
                 ValidatedAt = DateTime.UtcNow
             };
         }

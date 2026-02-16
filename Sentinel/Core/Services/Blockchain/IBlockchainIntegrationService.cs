@@ -582,12 +582,12 @@ public class BlockchainIntegrationService : IBlockchainIntegrationService
             
             var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
             var txId = result.GetProperty("id").GetString();
-            var txHash = await PollFireblocksTransactionAsync(txId ?? "");
+            var xrpTxHash = await PollFireblocksTransactionAsync(txId ?? "");
             
             return new BlockchainTransferResult
             {
                 Success = true,
-                TransactionHash = txHash,
+                TransactionHash = xrpTxHash,
                 Network = "xrp",
                 Amount = request.Amount,
                 ToAddress = request.ToAddress,
@@ -665,12 +665,12 @@ public class BlockchainIntegrationService : IBlockchainIntegrationService
             
             var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
             var txId = result.GetProperty("id").GetString();
-            var txHash = await PollFireblocksTransactionAsync(txId ?? "");
+            var adaTxHash = await PollFireblocksTransactionAsync(txId ?? "");
             
             return new BlockchainTransferResult
             {
                 Success = true,
-                TransactionHash = txHash,
+                TransactionHash = adaTxHash,
                 Network = "cardano",
                 Amount = request.Amount,
                 ToAddress = request.ToAddress,

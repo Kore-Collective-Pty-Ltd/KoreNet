@@ -14,8 +14,17 @@ public interface ITransactionRepository
     Task<IReadOnlyList<Transaction>> GetByStatusAsync(Guid tenantId, TransactionStatus status, CancellationToken ct = default);
     Task<IReadOnlyList<Transaction>> GetPendingSettlementAsync(Guid tenantId, CancellationToken ct = default);
     Task<int> CountByTenantAsync(Guid tenantId, CancellationToken ct = default);
+    Task<IReadOnlyList<Guid>> GetIdsForSweepAsync(
+        DateTime? fromDate,
+        DateTime? toDate,
+        string? bankFilter,
+        ClearingRail? railFilter,
+        Guid? tenantFilter,
+        VisibilityState? excludeState,
+        CancellationToken ct = default);
     Task AddAsync(Transaction transaction, CancellationToken ct = default);
     void Update(Transaction transaction);
+    Task<int> SaveChangesAsync(CancellationToken ct = default);
 }
 
 public interface IClearingConfirmationRepository

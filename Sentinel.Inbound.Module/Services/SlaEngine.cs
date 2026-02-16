@@ -15,7 +15,9 @@ namespace Sentinel.Inbound.Module.Services;
 public interface ISlaEngine
 {
     int DetermineSlaMinutes(ClassificationHints hints);
+    int DetermineSlaMinutes(ClassificationHints hints, string? bankCode);
     DateTime CalculateSlaDueTime(DateTime armedAtUtc, ClassificationHints hints);
+    DateTime CalculateSlaDueTime(DateTime armedAtUtc, ClassificationHints hints, string? bankCode);
     bool IsSlaBreached(DateTime armedAtUtc, DateTime slaDueAtUtc);
     TimeSpan GetTimeRemaining(DateTime slaDueAtUtc);
     string GetSlaCategory(ClassificationHints hints);
@@ -38,8 +40,42 @@ public class SlaEngine : ISlaEngine
         _slaConfig = slaConfig;
     }
 
+    private static readonly Dictionary<string, int> _perBankSlaOverrideMinutes = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["FNB"] = 360,
+        ["ABSA"] = 1440,
+        ["CAPITEC"] = 120,
+        ["DEUTSCHE"] = 1440,
+        ["ABN_AMRO"] = 2160,
+        ["JPM"] = 360,
+        ["CITI"] = 1440,
+        ["STANDARD_BANK"] = 720,
+        ["NEDBANK"] = 720,
+        ["INVESTEC"] = 480,
+        ["HSBC"] = 720,
+        ["BARCLAYS"] = 720,
+        ["WELLS_FARGO"] = 360,
+        ["BOA"] = 480,
+        ["BNP_PARIBAS"] = 1440,
+        ["UBS"] = 720,
+        ["ING"] = 1440
+    };
+
     public int DetermineSlaMinutes(ClassificationHints hints)
     {
+        return DetermineSlaMinutes(hints, null);
+    }
+
+    public int DetermineSlaMinutes(ClassificationHints hints, string? bankCode)
+    {
+        if (!string.IsNullOrEmpty(bankCode) && _perBankSlaOverrideMinutes.TryGetValue(bankCode, out var bankSlaMinutes))
+        {
+            _logger.LogDebug(
+                "SLA determined: Per-bank override for {BankCode} - {Minutes} minutes",
+                bankCode, bankSlaMinutes);
+            return bankSlaMinutes;
+        }
+
         if (hints.IsSameBankTreasury)
         {
             _logger.LogDebug("SLA determined: Same Bank Treasury - {Minutes} minutes", _slaConfig.SameBankTreasuryMinutes);
@@ -58,14 +94,20 @@ public class SlaEngine : ISlaEngine
 
     public DateTime CalculateSlaDueTime(DateTime armedAtUtc, ClassificationHints hints)
     {
-        var slaMinutes = DetermineSlaMinutes(hints);
+        return CalculateSlaDueTime(armedAtUtc, hints, null);
+    }
+
+    public DateTime CalculateSlaDueTime(DateTime armedAtUtc, ClassificationHints hints, string? bankCode)
+    {
+        var slaMinutes = DetermineSlaMinutes(hints, bankCode);
         var slaDueAtUtc = armedAtUtc.AddMinutes(slaMinutes);
 
         _logger.LogInformation(
-            "SLA due time calculated: Armed at {ArmedAt}, Due at {DueAt} ({Minutes} minutes)",
+            "SLA due time calculated: Armed at {ArmedAt}, Due at {DueAt} ({Minutes} minutes){BankOverride}",
             armedAtUtc.ToString("O"),
             slaDueAtUtc.ToString("O"),
-            slaMinutes);
+            slaMinutes,
+            string.IsNullOrEmpty(bankCode) ? "" : $" [Bank: {bankCode}]");
 
         return slaDueAtUtc;
     }

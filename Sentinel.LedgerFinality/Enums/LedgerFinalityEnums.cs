@@ -94,7 +94,13 @@ public enum LedgerViolationType
     PATTERN_EXPOSURE = 7,
     
     /// <summary>Invariant rule violation</summary>
-    INVARIANT_VIOLATION = 8
+    INVARIANT_VIOLATION = 8,
+
+    /// <summary>POSTED but not spendable with no legal hold (enforcement switch 1)</summary>
+    POSTED_NOT_SPENDABLE_NO_HOLD = 9,
+
+    /// <summary>Destination not credited within SLA (enforcement switch 2)</summary>
+    DESTINATION_NOT_CREDITED = 10
 }
 
 /// <summary>
@@ -194,7 +200,13 @@ public enum SentinelAutoAction
     FREEZE_REPLAY_ACTIONS = 6,
     
     /// <summary>Assemble regulatory pack</summary>
-    ASSEMBLE_REGULATORY_PACK = 7
+    ASSEMBLE_REGULATORY_PACK = 7,
+
+    /// <summary>Generate evidence pack for enforcement switch violation</summary>
+    GENERATE_EVIDENCE_PACK = 8,
+
+    /// <summary>Publish structured event to Service Bus</summary>
+    PUBLISH_SERVICE_BUS_EVENT = 9
 }
 
 /// <summary>
