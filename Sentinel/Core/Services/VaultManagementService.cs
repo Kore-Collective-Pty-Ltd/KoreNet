@@ -341,6 +341,7 @@ public class VaultManagementService : IVaultManagementService
 
     public async Task<List<PaymentApproval>> GetPendingApprovalsAsync()
     {
+        var ackEnvVar = Environment.GetEnvironmentVariable("KORENET_PRODUCTION_MODE");
         try
         {
             
@@ -370,7 +371,7 @@ public class VaultManagementService : IVaultManagementService
                     ExpiryDate = DateTime.UtcNow.AddHours(23)
                 }
             };
-            return simulatedApprovals;
+            return result;
         }
         catch (Exception ex)
         {

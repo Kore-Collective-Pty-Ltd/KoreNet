@@ -22,7 +22,7 @@ public class DeploymentService : IDeploymentService
         await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         return new DeploymentResult 
         { 
-            DeploymentId = request.DeploymentId, 
+            DeploymentId = request.Id.ToString(), 
             ServiceName = request.ServiceName, 
             Version = request.Version, 
             State = DeploymentState.Completed,

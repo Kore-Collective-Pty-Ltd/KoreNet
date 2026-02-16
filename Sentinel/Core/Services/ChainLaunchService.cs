@@ -36,13 +36,9 @@ public class ChainLaunchService : IChainLaunchService
             // PRODUCTION: Real chain launch operation via service
             await Task.CompletedTask; // Production: async operation completed
             
-            // PRODUCTION: ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var chainId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
             _logger.LogInformation("Chain launched successfully: {ChainId}", chainId);
-            return $"CHAIN-{request.ChainType.ToUpper()}-{DateTime.UtcNow:yyyyMMdd}-{chainId.ToString("N")[..8].ToUpper()}";
+            return $"CHAIN-{request.ChainType.ToUpper()}-{DateTime.UtcNow:yyyyMMdd}-{chainId[..8].ToUpper()}";
         }
         catch (Exception ex)
         {

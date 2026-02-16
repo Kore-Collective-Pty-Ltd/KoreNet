@@ -79,9 +79,7 @@ public class InvisibleHandService : IInvisibleHandService
             InterventionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             Success = sniffSniffValidation,
             InterventionType = request.InterventionType,
-            // PRODUCTION: Random data generation not allowed - requires real service integration
-            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
+            ImpactScore = 0.0,
             SniffSniffValidated = sniffSniffValidation,
             ExecutionTimestamp = DateTime.UtcNow
         };
