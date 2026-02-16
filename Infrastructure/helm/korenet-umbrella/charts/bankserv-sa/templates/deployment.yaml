@@ -17,7 +17,7 @@ spec:
         {{- include "bankserv-sa.selectorLabels" . | nindent 8 }}
         orchestration: military
     spec:
-      serviceAccountName: {{ include "bankserv-sa.fullname" . }}
+      serviceAccountName: {{ .Values.serviceAccount.name | default (include "bankserv-sa.fullname" . ) }}
       {{- if .Values.secretProvider.enabled }}
       volumes:
       - name: secrets-store
@@ -25,7 +25,7 @@ spec:
           driver: secrets-store.csi.k8s.io
           readOnly: true
           volumeAttributes:
-            secretProviderClass: {{ include "bankserv-sa.fullname" . }}-secrets
+            secretProviderClass: {{ include "bankserv-sa.fullname" . }}-spc
       {{- end }}
       containers:
       - name: {{ .Chart.Name }}
