@@ -418,6 +418,68 @@ public class RegulatorConfig
 }
 
 /// <summary>
+/// Enforcement Switch Configuration.
+/// Controls POSTED_NOT_SPENDABLE_NO_HOLD and DESTINATION_NOT_CREDITED enforcement rules.
+/// Prefer config/feature-flag toggles; treat any required code change as a defect.
+/// Rollback: revert from ENFORCE → OBSERVE (or OFF) immediately via config with no redeploy.
+/// </summary>
+public enum EnforcementMode
+{
+    OFF = 0,
+    OBSERVE = 1,
+    ENFORCE = 2
+}
+
+public static class EnforcementSwitchConfiguration
+{
+    public static EnforcementMode PostedNotSpendableNoHoldMode { get; set; } = EnforcementMode.ENFORCE;
+
+    public static EnforcementMode DestinationNotCreditedMode { get; set; } = EnforcementMode.ENFORCE;
+
+    public static readonly EnforcementSwitchConfig PostedNotSpendableNoHold = new()
+    {
+        SwitchName = "POSTED_NOT_SPENDABLE_NO_HOLD",
+        Description = "Detects transactions in POSTED state that are not spendable with no legal hold",
+        SlaMinutes = 30,
+        EscalationTargets = new[] { "TREASURY", "OPS" },
+        ViolationType = LedgerViolationType.POSTED_NOT_SPENDABLE_NO_HOLD,
+        Severity = 5,
+        AutoGenerateEvidencePack = true,
+        EmitServiceBusEvent = true,
+        ServiceBusTopicName = "sentinel.enforcement.posted-not-spendable",
+        AuditLogRequired = true
+    };
+
+    public static readonly EnforcementSwitchConfig DestinationNotCredited = new()
+    {
+        SwitchName = "DESTINATION_NOT_CREDITED",
+        Description = "Detects transactions where destination has not been credited within SLA",
+        SlaMinutes = 60,
+        EscalationTargets = new[] { "OPS", "TREASURY" },
+        ViolationType = LedgerViolationType.DESTINATION_NOT_CREDITED,
+        Severity = 5,
+        AutoGenerateEvidencePack = true,
+        EmitServiceBusEvent = true,
+        ServiceBusTopicName = "sentinel.enforcement.destination-not-credited",
+        AuditLogRequired = true
+    };
+}
+
+public class EnforcementSwitchConfig
+{
+    public required string SwitchName { get; set; }
+    public required string Description { get; set; }
+    public int SlaMinutes { get; set; }
+    public required string[] EscalationTargets { get; set; }
+    public LedgerViolationType ViolationType { get; set; }
+    public int Severity { get; set; }
+    public bool AutoGenerateEvidencePack { get; set; }
+    public bool EmitServiceBusEvent { get; set; }
+    public required string ServiceBusTopicName { get; set; }
+    public bool AuditLogRequired { get; set; }
+}
+
+/// <summary>
 /// Global invariant rules (Phase 0).
 /// </summary>
 public static class GlobalInvariantRules
