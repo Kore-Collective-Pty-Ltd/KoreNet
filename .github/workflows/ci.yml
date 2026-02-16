@@ -36,29 +36,40 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt || true
           pip install -r scripts/requirements.txt || true
+          pip install black isort pre-commit
+          BASE_REF="${{ github.base_ref }}"
+          BASE_REF="${BASE_REF:-main}"
+          git fetch origin "${BASE_REF}" || true
+          echo "BASE_REF=${BASE_REF}" >> "$GITHUB_ENV"
 
       - name: Run pre-commit checks
-        run: |
-          pip install pre-commit
-          git fetch origin main
-          pre-commit run --from-ref=origin/main --to-ref=HEAD || true
+        continue-on-error: true
+        run: pre-commit run --from-ref="origin/${BASE_REF}" --to-ref=HEAD
 
-      - name: Lint / format checks
+      - name: Check formatting (black)
         continue-on-error: true
         run: |
-          pip install black isort
-          git fetch origin main
-          CHANGED_PY=$(git diff --name-only --diff-filter=ACMRTUXB origin/main...HEAD | grep -E '\.py$' || true)
+          CHANGED_PY=$(git diff --name-only --diff-filter=ACMRTUXB "origin/${BASE_REF}"...HEAD | grep -E '\.py$' || true)
           if [ -n "$CHANGED_PY" ]; then
             echo "Checking formatting for changed Python files: $CHANGED_PY"
             black --check $CHANGED_PY
+          else
+            echo "No Python files changed, skipping black check"
+          fi
+
+      - name: Check import order (isort)
+        continue-on-error: true
+        run: |
+          CHANGED_PY=$(git diff --name-only --diff-filter=ACMRTUXB "origin/${BASE_REF}"...HEAD | grep -E '\.py$' || true)
+          if [ -n "$CHANGED_PY" ]; then
+            echo "Checking import order for changed Python files: $CHANGED_PY"
             isort --check-only --profile black $CHANGED_PY
           else
-            echo "No Python files changed, skipping black/isort checks"
+            echo "No Python files changed, skipping isort check"
           fi
 
       - name: Run tests
         continue-on-error: true
         run: |
           pip install pytest PyPDF2 openpyxl requests python-docx cryptography pyOpenSSL SQLAlchemy
-          pytest -q || true
+          pytest -q
