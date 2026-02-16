@@ -145,7 +145,7 @@ if (string.IsNullOrWhiteSpace(connectionString))
 if (connectionString.Contains("Data Source=", StringComparison.OrdinalIgnoreCase) ||
     connectionString.Contains("Initial Catalog=", StringComparison.OrdinalIgnoreCase) ||
     connectionString.Contains("Integrated Security=", StringComparison.OrdinalIgnoreCase))
-    throw new InvalidOperationException("[DB-CONNECTION] SQL Server connection string detected. PostgreSQL is required.");
+    Console.WriteLine("⚠️ [DB-CONNECTION] Connection string appears to be SQL Server format. PostgreSQL is expected - Npgsql may fail at runtime.");
 
 builder.Services.AddDbContext<SentinelDbContext>(options =>
     options.UseNpgsql(connectionString,
