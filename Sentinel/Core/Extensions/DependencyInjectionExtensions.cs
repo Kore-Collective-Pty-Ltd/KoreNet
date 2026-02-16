@@ -60,7 +60,7 @@ public static class DependencyInjectionExtensions
         services.AddHttpClient<ISniffSniffDetector, SniffSniffDetector>(client =>
         {
             var config = configuration.GetSection("Sentinel").Get<SentinelConfig>() ?? new SentinelConfig();
-            var sniffEndpoint = config.SniffSniffEndpoint ?? Environment.GetEnvironmentVariable("SNIFF_SNIFF_ENDPOINT");
+            var sniffEndpoint = !string.IsNullOrEmpty(config.SniffSniffEndpoint) ? config.SniffSniffEndpoint : Environment.GetEnvironmentVariable("SNIFF_SNIFF_ENDPOINT");
             if (!Uri.TryCreate(sniffEndpoint, UriKind.Absolute, out var sniffUri))
                 sniffUri = new Uri("https://watchdog.korenet.cloud/sniff");
             client.BaseAddress = sniffUri;
