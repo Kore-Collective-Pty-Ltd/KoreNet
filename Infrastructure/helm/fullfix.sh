@@ -104,7 +104,7 @@ send_alert() {
               {"type": "TextBlock", "text": $text, "wrap": true, "color": "attention"}
             ]
           }}]
-        }')
+        }') || PAYLOAD="{\"type\":\"message\",\"attachments\":[{\"contentType\":\"application/vnd.microsoft.card.adaptive\",\"content\":{\"type\":\"AdaptiveCard\",\"version\":\"1.4\",\"body\":[{\"type\":\"TextBlock\",\"text\":\"[KoreNet FULLFIX ALERT] ${msg}\"}]}}]}"
         curl -X POST -H 'Content-Type: application/json' --data "${PAYLOAD}" "$ALERT_WEBHOOK_URL" >/dev/null 2>&1 || true
     fi
 }
