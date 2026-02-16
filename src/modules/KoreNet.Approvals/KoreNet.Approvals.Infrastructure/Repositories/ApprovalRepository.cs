@@ -25,4 +25,13 @@ public sealed class ApprovalRepository : IApprovalRepository
         await _db.Approvals.AddAsync(approval, ct);
         await _db.SaveChangesAsync(ct);
     }
+
+    public Task UpdateAsync(Approval entity, CancellationToken ct = default)
+    {
+        _db.Approvals.Update(entity);
+        return _db.SaveChangesAsync(ct);
+    }
+
+    public Task SaveChangesAsync(CancellationToken ct = default)
+        => _db.SaveChangesAsync(ct);
 }

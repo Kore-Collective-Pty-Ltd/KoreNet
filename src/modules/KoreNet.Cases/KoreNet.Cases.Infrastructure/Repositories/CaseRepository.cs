@@ -38,4 +38,13 @@ public sealed class CaseRepository : ICaseRepository
         await _db.Cases.AddAsync(c, ct);
         await _db.SaveChangesAsync(ct);
     }
+
+    public Task UpdateAsync(Case entity, CancellationToken ct = default)
+    {
+        _db.Cases.Update(entity);
+        return _db.SaveChangesAsync(ct);
+    }
+
+    public Task SaveChangesAsync(CancellationToken ct = default)
+        => _db.SaveChangesAsync(ct);
 }

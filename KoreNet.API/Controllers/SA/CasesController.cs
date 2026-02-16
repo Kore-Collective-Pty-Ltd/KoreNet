@@ -47,7 +47,9 @@ public sealed class CasesController : ControllerBase
     public async Task<IActionResult> GenerateEvidencePack(Guid id, CancellationToken ct)
     {
         var actor = User.Identity?.Name ?? "system";
-        var tenantId = Guid.Parse(User.FindFirst("tenant_id")?.Value ?? Guid.Empty.ToString());
+        var tenantClaim = User.FindFirst("tenant_id")?.Value;
+        if (string.IsNullOrEmpty(tenantClaim) || !Guid.TryParse(tenantClaim, out var tenantId) || tenantId == Guid.Empty)
+            return BadRequest(new { error = "Missing or invalid tenant_id claim." });
         var result = await _evidenceService.GenerateAsync(id, tenantId, actor, ct);
         return Ok(result);
     }
@@ -57,7 +59,9 @@ public sealed class CasesController : ControllerBase
     public async Task<IActionResult> EscalateBankPosting(Guid id, CancellationToken ct)
     {
         var actor = User.Identity?.Name ?? "system";
-        var tenantId = Guid.Parse(User.FindFirst("tenant_id")?.Value ?? Guid.Empty.ToString());
+        var tenantClaim = User.FindFirst("tenant_id")?.Value;
+        if (string.IsNullOrEmpty(tenantClaim) || !Guid.TryParse(tenantClaim, out var tenantId) || tenantId == Guid.Empty)
+            return BadRequest(new { error = "Missing or invalid tenant_id claim." });
         await _caseService.EscalateBankPostingAsync(id, tenantId, actor, ct);
         return Ok(new { CaseId = id, Status = "Escalated", EscalatedAt = DateTime.UtcNow });
     }

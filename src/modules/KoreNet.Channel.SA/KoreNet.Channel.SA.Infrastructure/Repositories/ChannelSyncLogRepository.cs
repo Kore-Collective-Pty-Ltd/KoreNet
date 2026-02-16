@@ -22,4 +22,13 @@ public sealed class ChannelSyncLogRepository : IChannelSyncLogRepository
         await _db.ChannelSyncLogs.AddAsync(log, ct);
         await _db.SaveChangesAsync(ct);
     }
+
+    public Task UpdateAsync(ChannelSyncLog entity, CancellationToken ct = default)
+    {
+        _db.ChannelSyncLogs.Update(entity);
+        return _db.SaveChangesAsync(ct);
+    }
+
+    public Task SaveChangesAsync(CancellationToken ct = default)
+        => _db.SaveChangesAsync(ct);
 }
