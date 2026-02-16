@@ -3,6 +3,7 @@ using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
 using System.Xml.Serialization;
 using System.Text;
+using System.Text.Json;
 
 namespace KoreNet.API.Services
 {
@@ -23,6 +24,7 @@ namespace KoreNet.API.Services
         private readonly ISwiftGpiTrackerService _gpiTrackerService;
         private readonly ISwiftErrorMapperService _errorMapperService;
         private readonly IConfiguration _configuration;
+        private readonly IHttpClientFactory _httpClientFactory;
 
         public ISO20022OrchestratorService(
             ILogger<ISO20022OrchestratorService> logger,
@@ -32,7 +34,8 @@ namespace KoreNet.API.Services
             IISO20022DataEnrichmentService enrichmentService,
             ISwiftGpiTrackerService gpiTrackerService,
             ISwiftErrorMapperService errorMapperService,
-            IConfiguration configuration)
+            IConfiguration configuration,
+            IHttpClientFactory httpClientFactory)
         {
             _logger = logger;
             _auditTrail = auditTrail;
@@ -42,6 +45,7 @@ namespace KoreNet.API.Services
             _gpiTrackerService = gpiTrackerService;
             _errorMapperService = errorMapperService;
             _configuration = configuration;
+            _httpClientFactory = httpClientFactory;
         }
 
         public async Task<ISO20022PaymentResponse> ProcessPaymentAsync(ISO20022PaymentRequest request)
@@ -379,40 +383,50 @@ namespace KoreNet.API.Services
 
         private async Task<TransmissionResult> TransmitToSwiftNetworkAsync(string xmlMessage, ISO20022PaymentRequest request)
         {
-            try
+            var swiftEndpoint = Environment.GetEnvironmentVariable("SWIFT_NETWORK_ENDPOINT")
+                ?? _configuration.GetValue<string>("SwiftNetwork:Endpoint")
+                ?? "https://api.korenet.cloud/api/v1/swift/transmit";
+
+            var client = _httpClientFactory.CreateClient("SwiftNetwork");
+
+            var swiftApiKey = Environment.GetEnvironmentVariable("SWIFT_API_KEY")
+                ?? _configuration.GetValue<string>("SwiftNetwork:ApiKey");
+            if (!string.IsNullOrEmpty(swiftApiKey))
             {
-                // PRODUCTION: Real ISO20022 orchestrator operation via service
-                await Task.CompletedTask; // Production: async operation completed
-
-                var enableTransmission = _configuration.GetValue<bool>("SwiftNetwork:EnableTransmission", false);
-
-                if (!enableTransmission)
-                {
-                    _logger.LogInformation("SWIFT transmission is disabled (simulation mode)");
-                    return new TransmissionResult
-                    {
-                        Success = true,
-                        Message = "Simulated transmission successful"
-                    };
-                }
-
-
-                return new TransmissionResult
-                {
-                    Success = true,
-                    Message = "Transmission successful"
-                };
+                client.DefaultRequestHeaders.Authorization =
+                    new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", swiftApiKey);
             }
-            catch (Exception ex)
+
+            var payload = new
             {
-                _logger.LogError(ex, "Error transmitting to SWIFT network");
-                return new TransmissionResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    ErrorCode = "S01" // System error
-                };
-            }
+                messageType = "pacs.008.001.08",
+                xmlContent = xmlMessage,
+                debtorName = request.Debtor?.Name,
+                creditorName = request.Creditor?.Name,
+                amount = request.Amount,
+                currency = request.Currency,
+                uetr = request.UETR,
+                transmittedAtUtc = DateTime.UtcNow
+            };
+
+            var jsonContent = new StringContent(
+                JsonSerializer.Serialize(payload),
+                Encoding.UTF8,
+                "application/json");
+
+            _logger.LogInformation("Transmitting ISO20022 message to SWIFT network at {Endpoint}", swiftEndpoint);
+
+            var response = await client.PostAsync(swiftEndpoint, jsonContent);
+            response.EnsureSuccessStatusCode();
+
+            var responseBody = await response.Content.ReadAsStringAsync();
+            var result = JsonSerializer.Deserialize<JsonElement>(responseBody);
+
+            return new TransmissionResult
+            {
+                Success = true,
+                Message = result.TryGetProperty("message", out var msg) ? msg.GetString() ?? "Transmission successful" : "Transmission successful"
+            };
         }
 
         private async Task UpdateLedgerAsync(ISO20022PaymentRequest request, ISO20022PaymentResponse response)
