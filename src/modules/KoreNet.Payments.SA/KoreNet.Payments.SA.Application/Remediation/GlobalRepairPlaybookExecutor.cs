@@ -55,16 +55,16 @@ public sealed class GlobalRepairPlaybookExecutor : IGlobalRepairPlaybookExecutor
         var txnRepo = scope.ServiceProvider.GetRequiredService<ITransactionRepository>();
         var logRepo = scope.ServiceProvider.GetRequiredService<IVisibilityStateLogRepository>();
 
-        var allTransactions = await txnRepo.GetAllAsync(ct);
-        var totalTransactions = allTransactions.Count;
+        var allIds = await txnRepo.GetAllIdsAsync(ct);
+        var totalTransactions = allIds.Count;
         _logger.LogInformation("Global repair {RunId}: found {Count} transactions to process", runId, totalTransactions);
 
         using var semaphore = new SemaphoreSlim(request.MaxParallelism);
         var tasks = new List<Task>();
 
-        foreach (var batch in Batch(allTransactions, request.BatchSize))
+        foreach (var batch in Batch(allIds, request.BatchSize))
         {
-            foreach (var txn in batch)
+            foreach (var txnId in batch)
             {
                 await semaphore.WaitAsync(ct);
                 tasks.Add(Task.Run(async () =>
@@ -75,7 +75,7 @@ public sealed class GlobalRepairPlaybookExecutor : IGlobalRepairPlaybookExecutor
                         var innerTxnRepo = innerScope.ServiceProvider.GetRequiredService<ITransactionRepository>();
                         var innerLogRepo = innerScope.ServiceProvider.GetRequiredService<IVisibilityStateLogRepository>();
 
-                        var transaction = await innerTxnRepo.GetByIdAsync(txn.Id, ct);
+                        var transaction = await innerTxnRepo.GetByIdAsync(txnId, ct);
                         if (transaction is null) return;
 
                         var originalState = transaction.VisibilityState;
@@ -145,7 +145,7 @@ public sealed class GlobalRepairPlaybookExecutor : IGlobalRepairPlaybookExecutor
                     catch (Exception ex)
                     {
                         Interlocked.Increment(ref errors);
-                        _logger.LogError(ex, "Global repair {RunId}: error processing txn {TxnId}", runId, txn.Id);
+                        _logger.LogError(ex, "Global repair {RunId}: error processing txn {TxnId}", runId, txnId);
                     }
                     finally
                     {
@@ -176,16 +176,8 @@ public sealed class GlobalRepairPlaybookExecutor : IGlobalRepairPlaybookExecutor
 
         using var finalScope = _scopeFactory.CreateScope();
         var finalTxnRepo = finalScope.ServiceProvider.GetRequiredService<ITransactionRepository>();
-        var finalTransactions = await finalTxnRepo.GetAllAsync(ct);
-        var finalStateBreakdown = new Dictionary<string, int>();
-        var finalBeneficiaryBreakdown = new Dictionary<string, int>();
-        foreach (var t in finalTransactions)
-        {
-            var state = t.VisibilityState.ToString();
-            finalStateBreakdown[state] = finalStateBreakdown.GetValueOrDefault(state, 0) + 1;
-            var ben = t.CreditorAccountHolder ?? "Unknown";
-            finalBeneficiaryBreakdown[ben] = finalBeneficiaryBreakdown.GetValueOrDefault(ben, 0) + 1;
-        }
+        var finalStateBreakdown = await finalTxnRepo.GetVisibilityStateCountsAsync(ct);
+        var finalBeneficiaryBreakdown = await finalTxnRepo.GetBeneficiaryCountsAsync(ct);
         var spendableCount = finalStateBreakdown.GetValueOrDefault("Spendable", 0);
         var healthPct = totalTransactions > 0 ? (double)spendableCount / totalTransactions * 100 : 100;
 
