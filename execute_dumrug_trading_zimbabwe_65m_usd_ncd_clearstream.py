@@ -341,7 +341,7 @@ def calculate_isin_check_digit(isin_without_check: str) -> str:
     total = 0
     for i, digit in enumerate(reversed(digits)):
         d = int(digit)
-        if i % 2 != 0:
+        if i % 2 == 0:
             d *= 2
             if d > 9:
                 d -= 9
