@@ -21,4 +21,13 @@ public sealed class BankservFileRepository : IBankservFileRepository
         await _db.BankservFiles.AddAsync(file, ct);
         await _db.SaveChangesAsync(ct);
     }
+
+    public Task UpdateAsync(BankservFile entity, CancellationToken ct = default)
+    {
+        _db.BankservFiles.Update(entity);
+        return _db.SaveChangesAsync(ct);
+    }
+
+    public Task SaveChangesAsync(CancellationToken ct = default)
+        => _db.SaveChangesAsync(ct);
 }

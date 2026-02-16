@@ -10,6 +10,8 @@ public interface ICaseRepository
     Task<IReadOnlyList<Case>> SearchAsync(CaseType? caseType, CaseStatus? status, CaseSeverity? severity, int limit = 100, int offset = 0, CancellationToken ct = default);
     Task<IReadOnlyList<Case>> GetAgedAsync(CaseType caseType, TimeSpan agedOver, int limit = 100, CancellationToken ct = default);
     Task AddAsync(Case c, CancellationToken ct = default);
+    Task UpdateAsync(Case entity, CancellationToken ct = default);
+    Task SaveChangesAsync(CancellationToken ct = default);
 }
 
 public interface ICaseEventRepository

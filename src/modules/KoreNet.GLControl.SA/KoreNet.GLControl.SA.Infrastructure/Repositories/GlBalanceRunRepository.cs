@@ -18,4 +18,13 @@ public sealed class GlBalanceRunRepository : IGlBalanceRunRepository
         await _db.GlBalanceRuns.AddAsync(run, ct);
         await _db.SaveChangesAsync(ct);
     }
+
+    public Task UpdateAsync(GlBalanceRun entity, CancellationToken ct = default)
+    {
+        _db.GlBalanceRuns.Update(entity);
+        return _db.SaveChangesAsync(ct);
+    }
+
+    public Task SaveChangesAsync(CancellationToken ct = default)
+        => _db.SaveChangesAsync(ct);
 }
