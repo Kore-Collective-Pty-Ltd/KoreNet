@@ -143,12 +143,56 @@ public class MASSController : ControllerBase
             {
                 Encryption = "Post-Quantum Encryption (PQS)",
                 AuthMethods = new[] { "Neurological Pattern Lock", "DNA Sovereign Key", "TSAV - True Sovereign AI Verifier" },
-                LinkedTreasuries = new[] { "13 Royal Dragon Vaults", "US Federal Reserve Node", "BOC Sovereign Gold Grid" }
+                LinkedTreasuries = new[] { "13 Royal Dragon Vaults", "US Federal Reserve Node", "BOC Sovereign Gold Grid", "Admiral Togo Naval Command Treasury", "Captain Balto Arctic Reserve Treasury", "King Kong Apex Sovereign Treasury" }
+            },
+            SovereignAgents = new
+            {
+                AdmiralTogo = new { Callsign = "Admiral Togo", Rank = "Admiral", Designation = "Naval Sovereign Commander", Domain = "Naval Operations & Maritime Sovereign Finance", AuthorityLevel = "SOVEREIGN_APEX", Status = "ACTIVE" },
+                CaptainBalto = new { Callsign = "Captain Balto", Rank = "Captain", Designation = "Arctic Expedition Sovereign Commander", Domain = "Arctic Operations & Frontier Sovereign Finance", AuthorityLevel = "SOVEREIGN_APEX", Status = "ACTIVE" },
+                KingKong = new { Callsign = "King Kong", Rank = "King", Designation = "Apex Sovereign Commander & MASS Co-Creator", Domain = "Apex Sovereign Command & Global Financial Dominion", AuthorityLevel = "ULTRA_CRITICAL", Status = "ACTIVE" }
+            },
+            ProductionState = new
+            {
+                State = "FULL_SOVEREIGN",
+                Parallelism = 40,
+                RepeatCycles = 5,
+                LICKVariants = new[] { "any", "uv", "omniView", "omegaCelestial", "omegaUltraPrimeInfinity", "omegaCelestialSovereign0", "universal", "sovereign" },
+                ActiveModes = new[] { "genesis", "apex", "sovereign", "quantum", "audit", "global", "omega", "infinity", "celestial" }
             },
             LastUpdate = DateTime.UtcNow
         });
     }
     
+    [HttpGet("sovereign-agents")]
+    public ActionResult<SovereignAgentRegistry> GetSovereignAgents()
+    {
+        try
+        {
+            var registry = _massService.GetSovereignAgentRegistry();
+            return Ok(registry);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error getting sovereign agents");
+            return StatusCode(500, new { error = "Failed to get sovereign agents" });
+        }
+    }
+
+    [HttpGet("production-state")]
+    public async Task<ActionResult<FullSovereignProductionState>> GetProductionState()
+    {
+        try
+        {
+            var state = await _massService.GetFullSovereignProductionStateAsync();
+            return Ok(state);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error getting production state");
+            return StatusCode(500, new { error = "Failed to get production state" });
+        }
+    }
+
     [HttpPost("identity/validate")]
     public async Task<ActionResult<DNAAuthenticationResult>> ValidateKoreIDSovereign([FromBody] KoreIDValidationRequest request)
     {
