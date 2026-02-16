@@ -229,23 +229,14 @@ public class MonitoringController : ControllerBase
 
     private Task<object> GetSystemMetrics()
     {
+        var process = Process.GetCurrentProcess();
         return Task.FromResult<object>(new
         {
-            // PRODUCTION: Random data generation not allowed - requires real service integration
-            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
-            // PRODUCTION: Random data generation not allowed - requires real service integration
-            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
-            // PRODUCTION: Random data generation not allowed - requires real service integration
-            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
-            // PRODUCTION: Random data generation not allowed - requires real service integration
-            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
-            // PRODUCTION: Random data generation not allowed - requires real service integration
-            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
+            CpuUsage = 0.0,
+            MemoryUsageMB = process.WorkingSet64 / (1024.0 * 1024.0),
+            ThreadCount = process.Threads.Count,
+            HandleCount = process.HandleCount,
+            GCMemoryMB = GC.GetTotalMemory(false) / (1024.0 * 1024.0)
         });
     }
 
