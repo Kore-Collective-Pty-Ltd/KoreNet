@@ -1,0 +1,63 @@
+replicaCount: 2
+
+image:
+  repository: korenetsacr.azurecr.io/korenet/clearing-sa
+  tag: "7.7.7"
+  pullPolicy: IfNotPresent
+
+serviceAccount:
+  create: false
+  name: "Korenet-deploy"
+
+service:
+  type: ClusterIP
+  port: 8091
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 75
+
+env:
+  ASPNETCORE_ENVIRONMENT: "Production"
+  ASPNETCORE_URLS: "http://+:8091"
+
+secretProvider:
+  enabled: true
+  keyVaultName: "koreconfigsa"
+  tenantId: ""
+  objects: |
+    array:
+      - |
+        objectName: FabricDb-ConnectionString
+        objectType: secret
+        objectAlias: POSTGRES_CONNECTION_STRING
+      - |
+        objectName: ServiceBus-ConnectionString
+        objectType: secret
+        objectAlias: SERVICEBUS_CONNECTION_STRING
+      - |
+        objectName: AppInsights-ConnectionString
+        objectType: secret
+        objectAlias: APPLICATIONINSIGHTS_CONNECTION_STRING
+
+probes:
+  readiness:
+    path: /health/ready
+    port: 8091
+    initialDelaySeconds: 10
+    periodSeconds: 15
+  liveness:
+    path: /health/live
+    port: 8091
+    initialDelaySeconds: 15
+    periodSeconds: 30
