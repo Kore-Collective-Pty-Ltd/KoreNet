@@ -41,6 +41,7 @@ public interface IBankservReturnRepository
 public interface IBankservSettlementRepository
 {
     Task<BankservSettlementConfirmation?> GetByTransactionIdAsync(Guid transactionId, CancellationToken ct = default);
+    Task<IReadOnlyList<BankservSettlementConfirmation>> GetRecentAsync(int limit, CancellationToken ct = default);
     Task AddAsync(BankservSettlementConfirmation conf, CancellationToken ct = default);
     Task UpdateAsync(BankservSettlementConfirmation entity, CancellationToken ct = default);
     Task SaveChangesAsync(CancellationToken ct = default);
