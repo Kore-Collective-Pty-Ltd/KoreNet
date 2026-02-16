@@ -366,7 +366,7 @@ namespace Sentinel.LedgerFinality.Migrations
                     CONSTRAINT ""FK_auto_action_logs_transactions_TransactionId"" FOREIGN KEY (""TransactionId"") REFERENCES ledger_finality.transactions(""Id"") ON DELETE CASCADE
                 );
 
-                CREATE INDEX IF NOT EXISTS ""IX_transactions_KoreId"" ON ledger_finality.transactions (""KoreId"");
+                CREATE UNIQUE INDEX IF NOT EXISTS ""IX_transactions_KoreId"" ON ledger_finality.transactions (""KoreId"");
                 CREATE INDEX IF NOT EXISTS ""IX_transactions_Uetr"" ON ledger_finality.transactions (""Uetr"");
                 CREATE INDEX IF NOT EXISTS ""IX_transactions_Imad"" ON ledger_finality.transactions (""Imad"");
                 CREATE INDEX IF NOT EXISTS ""IX_transactions_Omad"" ON ledger_finality.transactions (""Omad"");
@@ -393,7 +393,7 @@ namespace Sentinel.LedgerFinality.Migrations
                 CREATE INDEX IF NOT EXISTS ""IX_hard_sla_clock_entries_IsActive_Deadline"" ON ledger_finality.hard_sla_clock_entries (""IsActive"", ""Deadline"");
                 CREATE INDEX IF NOT EXISTS ""IX_hard_sla_clock_entries_DeadlineReached_ActionExecuted"" ON ledger_finality.hard_sla_clock_entries (""DeadlineReached"", ""ActionExecuted"");
                 CREATE INDEX IF NOT EXISTS ""IX_regulator_bundles_TransactionId"" ON ledger_finality.regulator_bundles (""TransactionId"");
-                CREATE INDEX IF NOT EXISTS ""IX_regulator_bundles_BundleReference"" ON ledger_finality.regulator_bundles (""BundleReference"");
+                CREATE UNIQUE INDEX IF NOT EXISTS ""IX_regulator_bundles_BundleReference"" ON ledger_finality.regulator_bundles (""BundleReference"");
                 CREATE INDEX IF NOT EXISTS ""IX_regulator_bundles_Status"" ON ledger_finality.regulator_bundles (""Status"");
                 CREATE INDEX IF NOT EXISTS ""IX_regulator_bundles_RegulatorCode"" ON ledger_finality.regulator_bundles (""RegulatorCode"");
                 CREATE INDEX IF NOT EXISTS ""IX_regulator_bundles_TargetBankCode"" ON ledger_finality.regulator_bundles (""TargetBankCode"");
@@ -403,20 +403,20 @@ namespace Sentinel.LedgerFinality.Migrations
                 CREATE INDEX IF NOT EXISTS ""IX_narrative_locks_Status"" ON ledger_finality.narrative_locks (""Status"");
                 CREATE INDEX IF NOT EXISTS ""IX_narrative_locks_TransactionId_SequenceNumber"" ON ledger_finality.narrative_locks (""TransactionId"", ""SequenceNumber"");
                 CREATE INDEX IF NOT EXISTS ""IX_replay_settlement_records_TransactionId"" ON ledger_finality.replay_settlement_records (""TransactionId"");
-                CREATE INDEX IF NOT EXISTS ""IX_replay_settlement_records_ReplayReference"" ON ledger_finality.replay_settlement_records (""ReplayReference"");
+                CREATE UNIQUE INDEX IF NOT EXISTS ""IX_replay_settlement_records_ReplayReference"" ON ledger_finality.replay_settlement_records (""ReplayReference"");
                 CREATE INDEX IF NOT EXISTS ""IX_replay_settlement_records_InitiatedAt"" ON ledger_finality.replay_settlement_records (""InitiatedAt"");
                 CREATE INDEX IF NOT EXISTS ""IX_spendability_tests_TransactionId"" ON ledger_finality.spendability_tests (""TransactionId"");
                 CREATE INDEX IF NOT EXISTS ""IX_spendability_tests_TestType"" ON ledger_finality.spendability_tests (""TestType"");
                 CREATE INDEX IF NOT EXISTS ""IX_spendability_tests_Result"" ON ledger_finality.spendability_tests (""Result"");
                 CREATE INDEX IF NOT EXISTS ""IX_spendability_tests_TransactionId_TestType"" ON ledger_finality.spendability_tests (""TransactionId"", ""TestType"");
-                CREATE INDEX IF NOT EXISTS ""IX_pattern_trackers_PatternCode"" ON ledger_finality.pattern_trackers (""PatternCode"");
+                CREATE UNIQUE INDEX IF NOT EXISTS ""IX_pattern_trackers_PatternCode"" ON ledger_finality.pattern_trackers (""PatternCode"");
                 CREATE INDEX IF NOT EXISTS ""IX_pattern_trackers_PatternType"" ON ledger_finality.pattern_trackers (""PatternType"");
                 CREATE INDEX IF NOT EXISTS ""IX_pattern_trackers_BankCode"" ON ledger_finality.pattern_trackers (""BankCode"");
                 CREATE INDEX IF NOT EXISTS ""IX_pattern_trackers_Corridor"" ON ledger_finality.pattern_trackers (""Corridor"");
                 CREATE INDEX IF NOT EXISTS ""IX_pattern_trackers_IsActive"" ON ledger_finality.pattern_trackers (""IsActive"");
                 CREATE INDEX IF NOT EXISTS ""IX_pattern_trackers_ConfidenceScore"" ON ledger_finality.pattern_trackers (""ConfidenceScore"");
                 CREATE INDEX IF NOT EXISTS ""IX_pattern_trackers_BankCode_PatternType"" ON ledger_finality.pattern_trackers (""BankCode"", ""PatternType"");
-                CREATE INDEX IF NOT EXISTS ""IX_pattern_exposure_reports_ReportReference"" ON ledger_finality.pattern_exposure_reports (""ReportReference"");
+                CREATE UNIQUE INDEX IF NOT EXISTS ""IX_pattern_exposure_reports_ReportReference"" ON ledger_finality.pattern_exposure_reports (""ReportReference"");
                 CREATE INDEX IF NOT EXISTS ""IX_pattern_exposure_reports_TargetBankCode"" ON ledger_finality.pattern_exposure_reports (""TargetBankCode"");
                 CREATE INDEX IF NOT EXISTS ""IX_pattern_exposure_reports_GeneratedAt"" ON ledger_finality.pattern_exposure_reports (""GeneratedAt"");
                 CREATE INDEX IF NOT EXISTS ""IX_violation_events_TransactionId"" ON ledger_finality.violation_events (""TransactionId"");
