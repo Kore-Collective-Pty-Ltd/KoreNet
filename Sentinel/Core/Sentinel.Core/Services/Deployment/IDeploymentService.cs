@@ -19,11 +19,7 @@ public interface IDeploymentService
 
 public class DeploymentRequest
 {
-    // PRODUCTION: ID generation requires real KoreID service integration
-    // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+    public Guid Id { get; set; } = Guid.NewGuid();
     public string ServiceName { get; set; } = string.Empty;
     public string Version { get; set; } = string.Empty;
     public string ContainerImage { get; set; } = string.Empty;
