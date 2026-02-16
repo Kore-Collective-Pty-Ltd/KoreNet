@@ -208,15 +208,26 @@ jobs:
           kubectl get services --namespace $NS -l app.kubernetes.io/name=$MODULE
           kubectl get ingress --namespace $NS -l app.kubernetes.io/name=$MODULE || true
 
-      - name: Notify Slack
+      - name: Notify Teams
         if: always()
         run: |
           STATUS="${{ job.status }}"
           MODULE="${{ matrix.module }}"
           TAG="${{ github.event.inputs.image_tag || '7.7.7' }}"
-          curl -X POST -H 'Content-type: application/json' \
-            --data "{\"text\":\"Production deployment: ${STATUS} for ${MODULE} version ${TAG}\"}" \
-            https://hooks.slack.com/triggers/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 || true
+          MSG="Production deployment: ${STATUS} for ${MODULE} version ${TAG}"
+          WEBHOOK="${{ secrets.TEAMS_WEBHOOK_URL }}"
+          if [[ -z "${WEBHOOK}" ]]; then
+            echo "TEAMS_WEBHOOK_URL secret not configured, skipping notification"
+            exit 0
+          fi
+          PAYLOAD=$(jq -n --arg title "Production Deployment" --arg text "${MSG}" '{
+            "type": "message",
+            "attachments": [{"contentType": "application/vnd.microsoft.card.adaptive", "content": {
+              "$schema": "http://adaptivecards.io/schemas/adaptive-card.json", "type": "AdaptiveCard", "version": "1.4",
+              "body": [{"type": "TextBlock", "text": $title, "weight": "Bolder", "size": "Medium"}, {"type": "TextBlock", "text": $text, "wrap": true}]
+            }}]
+          }')
+          curl -X POST -H 'Content-Type: application/json' --data "${PAYLOAD}" "${WEBHOOK}" || true
 
   deployment-summary:
     needs: [discover-modules, deploy-concurrent]
