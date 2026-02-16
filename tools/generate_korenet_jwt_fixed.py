@@ -1,9 +1,9 @@
-import os
 #!/usr/bin/env python3
 """
 KoreNet JWT Token Generator with Correct Secret Transformation
 Matches the exact logic in Program.cs lines 592-620
 """
+import os
 import jwt
 import hashlib
 import base64
