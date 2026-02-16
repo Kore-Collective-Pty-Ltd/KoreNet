@@ -9,9 +9,6 @@ service:
   http:
     port: 80
     targetPort: 8080
-  grpc:
-    port: 50051
-    targetPort: 50051
 ingress:
   enabled: true
   className: nginx
