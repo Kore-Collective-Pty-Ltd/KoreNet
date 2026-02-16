@@ -66,6 +66,30 @@ public sealed class TransactionQueryService
             };
         }
 
+        if (request.Uip is not null)
+        {
+            var byUip = await _unitOfWork.Transactions.GetByUipAsync(request.Uip, ct);
+            if (byUip is not null && byUip.TenantId == request.TenantId)
+            {
+                return new TransactionListResult { Items = new[] { MapToDto(byUip) }, TotalCount = 1 };
+            }
+            return new TransactionListResult { Items = Array.Empty<TransactionDto>(), TotalCount = 0 };
+        }
+
+        if (request.Beneficiary is not null)
+        {
+            var byBeneficiary = await _unitOfWork.Transactions.SearchByBeneficiaryAsync(request.TenantId, request.Beneficiary, ct);
+            var items = byBeneficiary.Skip(request.Skip).Take(request.Take).Select(MapToDto).ToList();
+            return new TransactionListResult { Items = items, TotalCount = byBeneficiary.Count };
+        }
+
+        if (request.BeneficiaryAccount is not null)
+        {
+            var byAccount = await _unitOfWork.Transactions.SearchByBeneficiaryAccountAsync(request.TenantId, request.BeneficiaryAccount, ct);
+            var items = byAccount.Skip(request.Skip).Take(request.Take).Select(MapToDto).ToList();
+            return new TransactionListResult { Items = items, TotalCount = byAccount.Count };
+        }
+
         if (request.ExternalReference is not null)
         {
             var byRef = await _unitOfWork.Transactions.GetByExternalReferenceAsync(request.ExternalReference, ct);
@@ -106,6 +130,7 @@ public sealed class TransactionQueryService
         TenantId = t.TenantId,
         KoreId = t.KoreId,
         Uetr = t.Uetr,
+        Uip = t.Uip,
         ExternalReference = t.ExternalReference,
         TransactionType = t.TransactionType.ToString(),
         Status = t.Status.ToString(),

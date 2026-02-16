@@ -9,6 +9,7 @@ public static class DependencyInjection
     {
         services.AddScoped<ISaRemediationPipeline, SaRemediationPipeline>();
         services.AddScoped<ISaSweepExecutor, SaSweepExecutor>();
+        services.AddScoped<IGlobalRepairPlaybookExecutor, GlobalRepairPlaybookExecutor>();
         services.AddScoped<ISaPortfolioService, SaPortfolioService>();
         return services;
     }
