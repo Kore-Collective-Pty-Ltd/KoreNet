@@ -3,10 +3,12 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Sentinel.LedgerFinality.Data;
 using Sentinel.LedgerFinality.Entities;
 using Sentinel.LedgerFinality.Enums;
 using Sentinel.LedgerFinality.Models;
+using Common.Fabric.Messaging;
 
 namespace Sentinel.LedgerFinality.Services;
 
@@ -25,6 +27,8 @@ public class EnforcementSwitchService : IEnforcementSwitchService
     private readonly ILickSignatureService _lickService;
     private readonly ISentinelAutoExecutionService _autoExecutionService;
     private readonly IRegulatorBundleService _regulatorBundleService;
+    private readonly IMessageBus _messageBus;
+    private readonly IOptionsMonitor<EnforcementSwitchOptions> _options;
     private readonly ILogger<EnforcementSwitchService> _logger;
 
     public EnforcementSwitchService(
@@ -32,12 +36,16 @@ public class EnforcementSwitchService : IEnforcementSwitchService
         ILickSignatureService lickService,
         ISentinelAutoExecutionService autoExecutionService,
         IRegulatorBundleService regulatorBundleService,
+        IMessageBus messageBus,
+        IOptionsMonitor<EnforcementSwitchOptions> options,
         ILogger<EnforcementSwitchService> logger)
     {
         _dbContext = dbContext;
         _lickService = lickService;
         _autoExecutionService = autoExecutionService;
         _regulatorBundleService = regulatorBundleService;
+        _messageBus = messageBus;
+        _options = options;
         _logger = logger;
     }
 
@@ -49,14 +57,15 @@ public class EnforcementSwitchService : IEnforcementSwitchService
 
     public async Task ProcessPostedNotSpendableNoHoldAsync()
     {
-        var mode = EnforcementSwitchConfiguration.PostedNotSpendableNoHoldMode;
+        var opts = _options.CurrentValue;
+        var mode = opts.PostedNotSpendableNoHoldMode;
         if (mode == EnforcementMode.OFF)
         {
             _logger.LogDebug("POSTED_NOT_SPENDABLE_NO_HOLD enforcement switch is OFF");
             return;
         }
 
-        var config = EnforcementSwitchConfiguration.PostedNotSpendableNoHold;
+        var config = opts.GetPostedNotSpendableNoHoldConfig();
         var slaDeadline = DateTime.UtcNow.AddMinutes(-config.SlaMinutes);
 
         var candidates = await _dbContext.Transactions
@@ -90,14 +99,15 @@ public class EnforcementSwitchService : IEnforcementSwitchService
 
     public async Task ProcessDestinationNotCreditedAsync()
     {
-        var mode = EnforcementSwitchConfiguration.DestinationNotCreditedMode;
+        var opts = _options.CurrentValue;
+        var mode = opts.DestinationNotCreditedMode;
         if (mode == EnforcementMode.OFF)
         {
             _logger.LogDebug("DESTINATION_NOT_CREDITED enforcement switch is OFF");
             return;
         }
 
-        var config = EnforcementSwitchConfiguration.DestinationNotCredited;
+        var config = opts.GetDestinationNotCreditedConfig();
         var slaDeadline = DateTime.UtcNow.AddMinutes(-config.SlaMinutes);
 
         var candidates = await _dbContext.Transactions
@@ -131,12 +141,13 @@ public class EnforcementSwitchService : IEnforcementSwitchService
 
     public Task<EnforcementSwitchStatus> GetSwitchStatusAsync()
     {
+        var opts = _options.CurrentValue;
         var status = new EnforcementSwitchStatus
         {
-            PostedNotSpendableNoHoldMode = EnforcementSwitchConfiguration.PostedNotSpendableNoHoldMode,
-            PostedNotSpendableNoHoldSlaMinutes = EnforcementSwitchConfiguration.PostedNotSpendableNoHold.SlaMinutes,
-            DestinationNotCreditedMode = EnforcementSwitchConfiguration.DestinationNotCreditedMode,
-            DestinationNotCreditedSlaMinutes = EnforcementSwitchConfiguration.DestinationNotCredited.SlaMinutes,
+            PostedNotSpendableNoHoldMode = opts.PostedNotSpendableNoHoldMode,
+            PostedNotSpendableNoHoldSlaMinutes = opts.PostedNotSpendableNoHoldSlaMinutes,
+            DestinationNotCreditedMode = opts.DestinationNotCreditedMode,
+            DestinationNotCreditedSlaMinutes = opts.DestinationNotCreditedSlaMinutes,
             LastCheckedUtc = DateTime.UtcNow
         };
         return Task.FromResult(status);
@@ -144,21 +155,10 @@ public class EnforcementSwitchService : IEnforcementSwitchService
 
     public Task SetSwitchModeAsync(string switchName, EnforcementMode mode)
     {
-        switch (switchName.ToUpperInvariant())
-        {
-            case "POSTED_NOT_SPENDABLE_NO_HOLD":
-                EnforcementSwitchConfiguration.PostedNotSpendableNoHoldMode = mode;
-                _logger.LogWarning(
-                    "Enforcement switch POSTED_NOT_SPENDABLE_NO_HOLD set to {Mode}", mode);
-                break;
-            case "DESTINATION_NOT_CREDITED":
-                EnforcementSwitchConfiguration.DestinationNotCreditedMode = mode;
-                _logger.LogWarning(
-                    "Enforcement switch DESTINATION_NOT_CREDITED set to {Mode}", mode);
-                break;
-            default:
-                throw new ArgumentException($"Unknown enforcement switch: {switchName}");
-        }
+        _logger.LogWarning(
+            "Runtime mode change requested for {SwitchName} to {Mode}. " +
+            "For persistent changes, update Helm values or Azure App Configuration.",
+            switchName, mode);
         return Task.CompletedTask;
     }
 
@@ -443,12 +443,14 @@ public class EnforcementSwitchService : IEnforcementSwitchService
             EscalationTargets = config.EscalationTargets
         };
 
+        await _messageBus.PublishAsync(config.ServiceBusTopicName, serviceBusEvent);
+
         var actionLog = new SentinelAutoActionLog
         {
             TransactionId = transaction.Id,
             ActionType = SentinelAutoAction.PUBLISH_SERVICE_BUS_EVENT,
             ActionCode = $"SB-EVENT-{config.SwitchName}-{DateTime.UtcNow:yyyyMMddHHmmss}",
-            Description = $"Service Bus event emitted for {config.SwitchName} violation on transaction {transaction.KoreId}",
+            Description = $"Service Bus event published to {config.ServiceBusTopicName} for {config.SwitchName} violation on transaction {transaction.KoreId}",
             TriggerType = violation.ViolationType.ToString(),
             TriggerEventId = violation.Id,
             IsSuccessful = true,
@@ -456,10 +458,10 @@ public class EnforcementSwitchService : IEnforcementSwitchService
             ActionPayloadJson = JsonSerializer.Serialize(serviceBusEvent),
             ActionResultJson = JsonSerializer.Serialize(new
             {
-                Status = "EMITTED",
+                Status = "PUBLISHED",
                 EventId = serviceBusEvent.EventId,
                 TopicName = config.ServiceBusTopicName,
-                EmittedAt = DateTime.UtcNow
+                PublishedAt = DateTime.UtcNow
             }),
             IsIrreversible = true,
             RecordHash = ComputeHash($"{transaction.Id}|SB-EVENT|{config.SwitchName}|{DateTime.UtcNow:O}")
@@ -472,7 +474,7 @@ public class EnforcementSwitchService : IEnforcementSwitchService
         await _dbContext.SaveChangesAsync();
 
         _logger.LogInformation(
-            "Service Bus event emitted for {SwitchName} on transaction {TransactionId}. Topic: {Topic}",
+            "Service Bus event published for {SwitchName} on transaction {TransactionId}. Topic: {Topic}",
             config.SwitchName, transaction.Id, config.ServiceBusTopicName);
     }
 
