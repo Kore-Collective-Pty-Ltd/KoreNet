@@ -35,9 +35,6 @@ spec:
         - name: http
           containerPort: {{ .Values.service.http.targetPort | default 8080 }}
           protocol: TCP
-        - name: grpc
-          containerPort: {{ .Values.service.grpc.targetPort | default 50051 }}
-          protocol: TCP
         env:
           {{- range $key, $val := .Values.env }}
           - name: {{ $key }}
