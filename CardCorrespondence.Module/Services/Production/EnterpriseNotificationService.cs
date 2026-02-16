@@ -260,7 +260,7 @@ public class EnterpriseNotificationService
                 message = new
                 {
                     subject = subject,
-                    body = new { contentType = string.IsNullOrEmpty(htmlContent) ? "Text" : "HTML", content = string.IsNullOrEmpty(htmlContent) ? plainTextContent : htmlContent },
+                    body = new { contentType = string.IsNullOrEmpty(htmlContent) ? "Text" : "HTML", content = string.IsNullOrEmpty(htmlContent) ? (plainTextContent ?? string.Empty) : htmlContent },
                     toRecipients = new[] { new { emailAddress = new { address = toEmail } } },
                     from = new { emailAddress = new { address = senderMailbox, name = "KoreNet Operations" } }
                 },
