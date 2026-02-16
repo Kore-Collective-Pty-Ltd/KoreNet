@@ -96,6 +96,126 @@ public class BankEscalationRouter : IBankEscalationRouter
                 DefaultOpsEmail = config.Routing.DefaultOpsEmail,
                 DefaultComplianceEmail = config.Routing.DefaultComplianceEmail
             },
+            "STANDARD_BANK" => new RoutingTarget
+            {
+                BankBrand = BankBrand.StandardBank,
+                PrimaryName = config.Routing.StandardBankPrimaryName,
+                PrimaryEmail = config.Routing.StandardBankPrimaryEmail,
+                DefaultOpsEmail = config.Routing.DefaultOpsEmail,
+                DefaultComplianceEmail = config.Routing.DefaultComplianceEmail
+            },
+            "NEDBANK" => new RoutingTarget
+            {
+                BankBrand = BankBrand.Nedbank,
+                PrimaryName = config.Routing.NedbankPrimaryName,
+                PrimaryEmail = config.Routing.NedbankPrimaryEmail,
+                DefaultOpsEmail = config.Routing.DefaultOpsEmail,
+                DefaultComplianceEmail = config.Routing.DefaultComplianceEmail
+            },
+            "CAPITEC" => new RoutingTarget
+            {
+                BankBrand = BankBrand.Capitec,
+                PrimaryName = config.Routing.CapitecPrimaryName,
+                PrimaryEmail = config.Routing.CapitecPrimaryEmail,
+                DefaultOpsEmail = config.Routing.DefaultOpsEmail,
+                DefaultComplianceEmail = config.Routing.DefaultComplianceEmail
+            },
+            "INVESTEC" => new RoutingTarget
+            {
+                BankBrand = BankBrand.Investec,
+                PrimaryName = config.Routing.InvestecPrimaryName,
+                PrimaryEmail = config.Routing.InvestecPrimaryEmail,
+                DefaultOpsEmail = config.Routing.DefaultOpsEmail,
+                DefaultComplianceEmail = config.Routing.DefaultComplianceEmail
+            },
+            "HSBC" => new RoutingTarget
+            {
+                BankBrand = BankBrand.Hsbc,
+                PrimaryName = config.Routing.HsbcPrimaryName,
+                PrimaryEmail = config.Routing.HsbcPrimaryEmail,
+                DefaultOpsEmail = config.Routing.DefaultOpsEmail,
+                DefaultComplianceEmail = config.Routing.DefaultComplianceEmail
+            },
+            "BARCLAYS" => new RoutingTarget
+            {
+                BankBrand = BankBrand.Barclays,
+                PrimaryName = config.Routing.BarclaysPrimaryName,
+                PrimaryEmail = config.Routing.BarclaysPrimaryEmail,
+                DefaultOpsEmail = config.Routing.DefaultOpsEmail,
+                DefaultComplianceEmail = config.Routing.DefaultComplianceEmail
+            },
+            "WELLS_FARGO" => new RoutingTarget
+            {
+                BankBrand = BankBrand.WellsFargo,
+                PrimaryName = config.Routing.WellsFargoPrimaryName,
+                PrimaryEmail = config.Routing.WellsFargoPrimaryEmail,
+                DefaultOpsEmail = config.Routing.DefaultOpsEmail,
+                DefaultComplianceEmail = config.Routing.DefaultComplianceEmail
+            },
+            "BOA" => new RoutingTarget
+            {
+                BankBrand = BankBrand.BankOfAmerica,
+                PrimaryName = config.Routing.BoaPrimaryName,
+                PrimaryEmail = config.Routing.BoaPrimaryEmail,
+                DefaultOpsEmail = config.Routing.DefaultOpsEmail,
+                DefaultComplianceEmail = config.Routing.DefaultComplianceEmail
+            },
+            "BNP_PARIBAS" => new RoutingTarget
+            {
+                BankBrand = BankBrand.BnpParibas,
+                PrimaryName = config.Routing.BnpParibasPrimaryName,
+                PrimaryEmail = config.Routing.BnpParibasPrimaryEmail,
+                DefaultOpsEmail = config.Routing.DefaultOpsEmail,
+                DefaultComplianceEmail = config.Routing.DefaultComplianceEmail
+            },
+            "UBS" => new RoutingTarget
+            {
+                BankBrand = BankBrand.Ubs,
+                PrimaryName = config.Routing.UbsPrimaryName,
+                PrimaryEmail = config.Routing.UbsPrimaryEmail,
+                DefaultOpsEmail = config.Routing.DefaultOpsEmail,
+                DefaultComplianceEmail = config.Routing.DefaultComplianceEmail
+            },
+            "ING" => new RoutingTarget
+            {
+                BankBrand = BankBrand.Ing,
+                PrimaryName = config.Routing.IngPrimaryName,
+                PrimaryEmail = config.Routing.IngPrimaryEmail,
+                DefaultOpsEmail = config.Routing.DefaultOpsEmail,
+                DefaultComplianceEmail = config.Routing.DefaultComplianceEmail
+            },
+            "DEUTSCHE" => new RoutingTarget
+            {
+                BankBrand = BankBrand.Deutsche,
+                PrimaryName = config.Routing.DeutschePrimaryName,
+                PrimaryEmail = config.Routing.DeutschePrimaryEmail,
+                DefaultOpsEmail = config.Routing.DefaultOpsEmail,
+                DefaultComplianceEmail = config.Routing.DefaultComplianceEmail
+            },
+            "ABN_AMRO" => new RoutingTarget
+            {
+                BankBrand = BankBrand.AbnAmro,
+                PrimaryName = config.Routing.AbnAmroPrimaryName,
+                PrimaryEmail = config.Routing.AbnAmroPrimaryEmail,
+                DefaultOpsEmail = config.Routing.DefaultOpsEmail,
+                DefaultComplianceEmail = config.Routing.DefaultComplianceEmail
+            },
+            "JPM" => new RoutingTarget
+            {
+                BankBrand = BankBrand.Jpm,
+                PrimaryName = config.Routing.JpmPrimaryName,
+                PrimaryEmail = config.Routing.JpmPrimaryEmail,
+                DefaultOpsEmail = config.Routing.DefaultOpsEmail,
+                DefaultComplianceEmail = config.Routing.DefaultComplianceEmail
+            },
+            "CITI" => new RoutingTarget
+            {
+                BankBrand = BankBrand.Citi,
+                PrimaryName = config.Routing.CitiPrimaryName,
+                PrimaryEmail = config.Routing.CitiPrimaryEmail,
+                DefaultOpsEmail = config.Routing.DefaultOpsEmail,
+                DefaultComplianceEmail = config.Routing.DefaultComplianceEmail
+            },
             _ => new RoutingTarget
             {
                 BankBrand = BankBrand.Other,
