@@ -1,13 +1,13 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{{ include "bankserv-sa.fullname" . }}}
+  name: {{ include "bankserv-sa.fullname" . }}
   labels:
     {{- include "bankserv-sa.labels" . | nindent 4 }}
     orchestration: military
     category: financial
 spec:
-  replicas: {{{ .Values.replicaCount }}}
+  replicas: {{ .Values.replicaCount }}
   selector:
     matchLabels:
       {{- include "bankserv-sa.selectorLabels" . | nindent 6 }}
@@ -17,7 +17,7 @@ spec:
         {{- include "bankserv-sa.selectorLabels" . | nindent 8 }}
         orchestration: military
     spec:
-      serviceAccountName: {{{ include "bankserv-sa.fullname" . }}}
+      serviceAccountName: {{ include "bankserv-sa.fullname" . }}
       {{- if .Values.secretProvider.enabled }}
       volumes:
       - name: secrets-store
@@ -25,12 +25,12 @@ spec:
           driver: secrets-store.csi.k8s.io
           readOnly: true
           volumeAttributes:
-            secretProviderClass: {{{ include "bankserv-sa.fullname" . }}}-secrets
+            secretProviderClass: {{ include "bankserv-sa.fullname" . }}-secrets
       {{- end }}
       containers:
-      - name: {{{ .Chart.Name }}}
-        image: "{{{ .Values.image.repository }}}:{{{ .Values.image.tag }}}"
-        imagePullPolicy: {{{ .Values.image.pullPolicy }}}
+      - name: {{ .Chart.Name }}
+        image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+        imagePullPolicy: {{ .Values.image.pullPolicy }}
         ports:
         - name: http
           containerPort: 8080
@@ -40,7 +40,7 @@ spec:
         {{- if .Values.secretProvider.enabled }}
         envFrom:
         - secretRef:
-            name: {{{ include "bankserv-sa.fullname" . }}}-env
+            name: {{ include "bankserv-sa.fullname" . }}-env
             optional: true
         volumeMounts:
         - name: secrets-store
