@@ -87,7 +87,15 @@ namespace Common.Fabric.GBCC
         MANAGEMENT_SIGNOFF_DELAYS,
         FEDWIRE_IMAD_OMAD_VS_DIRECTION_CHANNEL,
         TRUST_ACCOUNTING_BREACH_RISK,
-        PROVISIONAL_CREDIT_WITHOUT_POSTING
+        PROVISIONAL_CREDIT_WITHOUT_POSTING,
+        MULTI_ENTITY_POSTING_DELAY,
+        CHAPS_CLEARING_VS_INTERNAL_LEDGER,
+        CORRESPONDENT_CHAIN_OPACITY,
+        ACH_BATCH_TIMING_MISMATCH,
+        SEPA_SCT_VS_INTERNAL_POSTING,
+        SIC_CLEARING_LAG,
+        PASA_RAIL_NODE_DESK_MISMATCH,
+        INVESTEC_TREASURY_SIGNOFF_DELAY
     }
 
     #endregion
@@ -276,6 +284,233 @@ namespace Common.Fabric.GBCC
                 DiversionEmphasis = new[] { DiversionEmphasis.TRUST_ACCOUNTING_BREACH_RISK, DiversionEmphasis.PROVISIONAL_CREDIT_WITHOUT_POSTING },
                 DefaultAction = DefaultBankAction.ESCALATE_BEFORE_WITHDRAWAL,
                 DefaultActionDescription = "ESCALATE BEFORE WITHDRAWAL"
+            });
+
+            // ──────────────────────────────────────────────────────────────────
+            // HANDOVER: Verify all 10 new bank SWIFT BIC codes below against
+            // the official SWIFT directory before production go-live:
+            //   SBZAZAJJ (Standard Bank), NEDSZAJJ (Nedbank), IVESZAJJ (Investec),
+            //   HSBCGB2L (HSBC), BARCGB22 (Barclays), WFBIUS6S (Wells Fargo),
+            //   BOFAUS3N (Bank of America), BNPAFRPP (BNP Paribas),
+            //   UBSWCHZH (UBS), INGBNL2A (ING)
+            // ──────────────────────────────────────────────────────────────────
+
+            // STANDARD BANK (ZA) - Multi-Entity Posting Delay / PASA Rail
+            _bankProfiles.TryAdd("STANDARD_BANK", new BankAutomationProfile
+            {
+                BankCode = "STANDARD_BANK",
+                BankSwift = "SBZAZAJJ",
+                BankName = "Standard Bank of South Africa",
+                Country = "ZA",
+                RiskClass = GBCCRiskClass.MEDIUM,
+                SlaPostingMaxHours = 12,
+                EarlyEscalationEnabled = true,
+                AutomationTimeline = new List<AutomationTimelineEntry>
+                {
+                    new() { HoursAfterSettlement = 4, Action = AutomationActionType.OPS_MONITOR, Description = "Ops + Sentinel monitor" },
+                    new() { HoursAfterSettlement = 12, Action = AutomationActionType.GBCC_TREASURY_ESCALATION, Description = "GBCC_TREASURY_ESCALATION" },
+                    new() { HoursAfterSettlement = 24, Action = AutomationActionType.FORCE_WITHDRAWAL_PREP, Description = "GBCC_FORCE_WITHDRAWAL_PREP" },
+                    new() { HoursAfterSettlement = 36, Action = AutomationActionType.GENERATE_REGULATOR_PACK, Description = "GENERATE_REGULATOR_PACK(SARB, FSCA)", TargetRegulators = new[] { RegulatorType.SARB_FSCA } }
+                },
+                DiversionEmphasis = new[] { DiversionEmphasis.MULTI_ENTITY_POSTING_DELAY, DiversionEmphasis.PASA_RAIL_NODE_DESK_MISMATCH },
+                DefaultAction = DefaultBankAction.EXECUTE_WITHDRAWAL_ON_SECOND_BREACH,
+                DefaultActionDescription = "WITHDRAW ON SECOND BREACH"
+            });
+
+            // NEDBANK (ZA) - Nostro/Vostro Reconciliation / PASA Rail
+            _bankProfiles.TryAdd("NEDBANK", new BankAutomationProfile
+            {
+                BankCode = "NEDBANK",
+                BankSwift = "NEDSZAJJ",
+                BankName = "Nedbank Limited",
+                Country = "ZA",
+                RiskClass = GBCCRiskClass.MEDIUM,
+                SlaPostingMaxHours = 12,
+                EarlyEscalationEnabled = false,
+                AutomationTimeline = new List<AutomationTimelineEntry>
+                {
+                    new() { HoursAfterSettlement = 6, Action = AutomationActionType.TREASURY_RECONCILIATION, Description = "Treasury reconciliation" },
+                    new() { HoursAfterSettlement = 12, Action = AutomationActionType.GBCC_TREASURY_ESCALATION, Description = "GBCC_TREASURY_ESCALATION" },
+                    new() { HoursAfterSettlement = 24, Action = AutomationActionType.COMPLIANCE_ESCALATION, Description = "GBCC_COMPLIANCE_ESCALATION" },
+                    new() { HoursAfterSettlement = 36, Action = AutomationActionType.GENERATE_REGULATOR_PACK, Description = "GENERATE_REGULATOR_PACK(SARB, FSCA)", TargetRegulators = new[] { RegulatorType.SARB_FSCA } }
+                },
+                DiversionEmphasis = new[] { DiversionEmphasis.NOSTRO_VOSTRO_RECONCILIATION_DELAY, DiversionEmphasis.PASA_RAIL_NODE_DESK_MISMATCH },
+                DefaultAction = DefaultBankAction.ROUTE_DOWNGRADE_ON_REPEAT_BREACH,
+                DefaultActionDescription = "IF REPEAT_BREACH THEN ROUTE_DOWNGRADE(NEDBANK)"
+            });
+
+            // INVESTEC (ZA) - Treasury Signoff Delay / Management Approval Drag
+            _bankProfiles.TryAdd("INVESTEC", new BankAutomationProfile
+            {
+                BankCode = "INVESTEC",
+                BankSwift = "IVESZAJJ",
+                BankName = "Investec Bank Limited",
+                Country = "ZA",
+                RiskClass = GBCCRiskClass.MEDIUM_LOW,
+                SlaPostingMaxHours = 24,
+                EarlyEscalationEnabled = false,
+                AutomationTimeline = new List<AutomationTimelineEntry>
+                {
+                    new() { HoursAfterSettlement = 12, Action = AutomationActionType.GBCC_TREASURY_ESCALATION, Description = "Treasury ops escalation" },
+                    new() { HoursAfterSettlement = 24, Action = AutomationActionType.GBCC_NOTICE_ONLY, Description = "GBCC_NOTICE_ONLY" },
+                    new() { HoursAfterSettlement = 36, Action = AutomationActionType.GENERATE_REGULATOR_PACK, Description = "GENERATE_REGULATOR_PACK(SARB, FSCA)", TargetRegulators = new[] { RegulatorType.SARB_FSCA } }
+                },
+                DiversionEmphasis = new[] { DiversionEmphasis.INVESTEC_TREASURY_SIGNOFF_DELAY, DiversionEmphasis.MANAGEMENT_SIGNOFF_DELAYS },
+                DefaultAction = DefaultBankAction.NO_WITHDRAWAL_UNTIL_REPEAT_BREACH,
+                DefaultActionDescription = "NO WITHDRAWAL UNTIL REPEAT_BREACH",
+                Notes = "Treasury-focused institution, slow but non-hostile"
+            });
+
+            // HSBC (GB) - CHAPS Clearing / Correspondent Chain
+            _bankProfiles.TryAdd("HSBC", new BankAutomationProfile
+            {
+                BankCode = "HSBC",
+                BankSwift = "HSBCGB2L",
+                BankName = "HSBC Holdings plc",
+                Country = "GB",
+                RiskClass = GBCCRiskClass.MEDIUM,
+                SlaPostingMaxHours = 12,
+                EarlyEscalationEnabled = true,
+                AutomationTimeline = new List<AutomationTimelineEntry>
+                {
+                    new() { HoursAfterSettlement = 6, Action = AutomationActionType.OPS_MONITOR, Description = "Ops + Sentinel monitor" },
+                    new() { HoursAfterSettlement = 12, Action = AutomationActionType.GBCC_TREASURY_ESCALATION, Description = "GBCC_TREASURY_ESCALATION" },
+                    new() { HoursAfterSettlement = 24, Action = AutomationActionType.ROUTE_DOWNGRADE, Description = "ROUTE_DOWNGRADE(HSBC)" },
+                    new() { HoursAfterSettlement = 36, Action = AutomationActionType.GENERATE_REGULATOR_PACK, Description = "GENERATE_REGULATOR_PACK(FCA)", TargetRegulators = new[] { RegulatorType.FCA } }
+                },
+                DiversionEmphasis = new[] { DiversionEmphasis.CHAPS_CLEARING_VS_INTERNAL_LEDGER, DiversionEmphasis.CORRESPONDENT_CHAIN_OPACITY },
+                DefaultAction = DefaultBankAction.EXECUTE_WITHDRAWAL_ON_SECOND_BREACH,
+                DefaultActionDescription = "WITHDRAW ON SECOND BREACH"
+            });
+
+            // BARCLAYS (GB) - CHAPS / Compliance Queue Exposure
+            _bankProfiles.TryAdd("BARCLAYS", new BankAutomationProfile
+            {
+                BankCode = "BARCLAYS",
+                BankSwift = "BARCGB22",
+                BankName = "Barclays Bank plc",
+                Country = "GB",
+                RiskClass = GBCCRiskClass.MEDIUM,
+                SlaPostingMaxHours = 12,
+                EarlyEscalationEnabled = false,
+                AutomationTimeline = new List<AutomationTimelineEntry>
+                {
+                    new() { HoursAfterSettlement = 6, Action = AutomationActionType.TREASURY_RECONCILIATION, Description = "Treasury reconciliation" },
+                    new() { HoursAfterSettlement = 12, Action = AutomationActionType.COMPLIANCE_ESCALATION, Description = "GBCC_COMPLIANCE_ESCALATION" },
+                    new() { HoursAfterSettlement = 24, Action = AutomationActionType.ROUTE_DOWNGRADE, Description = "ROUTE_DOWNGRADE(BARCLAYS)" },
+                    new() { HoursAfterSettlement = 36, Action = AutomationActionType.GENERATE_REGULATOR_PACK, Description = "GENERATE_REGULATOR_PACK(FCA)", TargetRegulators = new[] { RegulatorType.FCA } }
+                },
+                DiversionEmphasis = new[] { DiversionEmphasis.CHAPS_CLEARING_VS_INTERNAL_LEDGER, DiversionEmphasis.COMPLIANCE_QUEUE_EXPOSURE },
+                DefaultAction = DefaultBankAction.ROUTE_DOWNGRADE_ON_REPEAT_BREACH,
+                DefaultActionDescription = "IF REPEAT_BREACH THEN ROUTE_DOWNGRADE(BARCLAYS)"
+            });
+
+            // WELLS FARGO (US) - ACH Batch Timing / Fedwire
+            _bankProfiles.TryAdd("WELLS_FARGO", new BankAutomationProfile
+            {
+                BankCode = "WELLS_FARGO",
+                BankSwift = "WFBIUS6S",
+                BankName = "Wells Fargo Bank",
+                Country = "US",
+                RiskClass = GBCCRiskClass.MEDIUM_HIGH,
+                SlaPostingMaxHours = 12,
+                EarlyEscalationEnabled = true,
+                AutomationTimeline = new List<AutomationTimelineEntry>
+                {
+                    new() { HoursAfterSettlement = 6, Action = AutomationActionType.GBCC_TREASURY_ESCALATION, Description = "GBCC_TREASURY_ESCALATION" },
+                    new() { HoursAfterSettlement = 12, Action = AutomationActionType.FORCE_WITHDRAWAL_PREP, Description = "GBCC_FORCE_WITHDRAWAL_PREP" },
+                    new() { HoursAfterSettlement = 24, Action = AutomationActionType.ROUTE_DOWNGRADE, Description = "ROUTE_DOWNGRADE(WELLS_FARGO)" },
+                    new() { HoursAfterSettlement = 36, Action = AutomationActionType.GENERATE_REGULATOR_PACK, Description = "GENERATE_REGULATOR_PACK(OCC, FED)", TargetRegulators = new[] { RegulatorType.OCC_FED } }
+                },
+                DiversionEmphasis = new[] { DiversionEmphasis.ACH_BATCH_TIMING_MISMATCH, DiversionEmphasis.FEDWIRE_IMAD_OMAD_VS_DIRECTION_CHANNEL },
+                DefaultAction = DefaultBankAction.EXECUTE_WITHDRAWAL_ON_SECOND_BREACH,
+                DefaultActionDescription = "WITHDRAW ON SECOND BREACH"
+            });
+
+            // BANK OF AMERICA (US) - Correspondent Chain Opacity / Fedwire
+            _bankProfiles.TryAdd("BOA", new BankAutomationProfile
+            {
+                BankCode = "BOA",
+                BankSwift = "BOFAUS3N",
+                BankName = "Bank of America",
+                Country = "US",
+                RiskClass = GBCCRiskClass.MEDIUM,
+                SlaPostingMaxHours = 12,
+                EarlyEscalationEnabled = true,
+                AutomationTimeline = new List<AutomationTimelineEntry>
+                {
+                    new() { HoursAfterSettlement = 6, Action = AutomationActionType.OPS_MONITOR, Description = "Ops + Sentinel monitor" },
+                    new() { HoursAfterSettlement = 12, Action = AutomationActionType.GBCC_TREASURY_ESCALATION, Description = "GBCC_TREASURY_ESCALATION" },
+                    new() { HoursAfterSettlement = 24, Action = AutomationActionType.ROUTE_DOWNGRADE, Description = "ROUTE_DOWNGRADE(BOA)" },
+                    new() { HoursAfterSettlement = 36, Action = AutomationActionType.GENERATE_REGULATOR_PACK, Description = "GENERATE_REGULATOR_PACK(OCC, FED)", TargetRegulators = new[] { RegulatorType.OCC_FED } }
+                },
+                DiversionEmphasis = new[] { DiversionEmphasis.CORRESPONDENT_CHAIN_OPACITY, DiversionEmphasis.FEDWIRE_IMAD_OMAD_VS_DIRECTION_CHANNEL },
+                DefaultAction = DefaultBankAction.EXECUTE_WITHDRAWAL_ON_SECOND_BREACH,
+                DefaultActionDescription = "WITHDRAW ON SECOND BREACH"
+            });
+
+            // BNP PARIBAS (FR) - SEPA / TARGET2 / Compliance Queue
+            _bankProfiles.TryAdd("BNP_PARIBAS", new BankAutomationProfile
+            {
+                BankCode = "BNP_PARIBAS",
+                BankSwift = "BNPAFRPP",
+                BankName = "BNP Paribas",
+                Country = "FR",
+                RiskClass = GBCCRiskClass.MEDIUM_LOW,
+                SlaPostingMaxHours = 24,
+                EarlyEscalationEnabled = false,
+                AutomationTimeline = new List<AutomationTimelineEntry>
+                {
+                    new() { HoursAfterSettlement = 12, Action = AutomationActionType.TREASURY_RECONCILIATION, Description = "Treasury reconciliation" },
+                    new() { HoursAfterSettlement = 24, Action = AutomationActionType.GBCC_NOTICE_ONLY, Description = "GBCC_NOTICE_ONLY" },
+                    new() { HoursAfterSettlement = 36, Action = AutomationActionType.GENERATE_REGULATOR_PACK, Description = "GENERATE_REGULATOR_PACK(ECB)", TargetRegulators = new[] { RegulatorType.ECB_TARGET2 } }
+                },
+                DiversionEmphasis = new[] { DiversionEmphasis.SEPA_SCT_VS_INTERNAL_POSTING, DiversionEmphasis.COMPLIANCE_QUEUE_EXPOSURE },
+                DefaultAction = DefaultBankAction.NO_WITHDRAWAL_UNTIL_REPEAT_BREACH,
+                DefaultActionDescription = "NO WITHDRAWAL UNTIL REPEAT_BREACH"
+            });
+
+            // UBS (CH) - SIC Clearing / Management Signoff
+            _bankProfiles.TryAdd("UBS", new BankAutomationProfile
+            {
+                BankCode = "UBS",
+                BankSwift = "UBSWCHZH",
+                BankName = "UBS Group AG",
+                Country = "CH",
+                RiskClass = GBCCRiskClass.LOW,
+                SlaPostingMaxHours = 24,
+                EarlyEscalationEnabled = false,
+                AutomationTimeline = new List<AutomationTimelineEntry>
+                {
+                    new() { HoursAfterSettlement = 12, Action = AutomationActionType.GBCC_TREASURY_ESCALATION, Description = "Internal treasury escalation" },
+                    new() { HoursAfterSettlement = 24, Action = AutomationActionType.GBCC_NOTICE_ONLY, Description = "GBCC_NOTICE_ONLY" },
+                    new() { HoursAfterSettlement = 48, Action = AutomationActionType.GENERATE_REGULATOR_PACK, Description = "GENERATE_REGULATOR_PACK(FINMA)", TargetRegulators = new[] { RegulatorType.FINMA } }
+                },
+                DiversionEmphasis = new[] { DiversionEmphasis.SIC_CLEARING_LAG, DiversionEmphasis.MANAGEMENT_SIGNOFF_DELAYS },
+                DefaultAction = DefaultBankAction.NO_EARLY_WITHDRAWAL,
+                DefaultActionDescription = "NO EARLY WITHDRAWAL",
+                Notes = "Swiss banking, slow but reliable"
+            });
+
+            // ING (NL) - SEPA / TARGET2
+            _bankProfiles.TryAdd("ING", new BankAutomationProfile
+            {
+                BankCode = "ING",
+                BankSwift = "INGBNL2A",
+                BankName = "ING Bank N.V.",
+                Country = "NL",
+                RiskClass = GBCCRiskClass.LOW,
+                SlaPostingMaxHours = 24,
+                EarlyEscalationEnabled = false,
+                AutomationTimeline = new List<AutomationTimelineEntry>
+                {
+                    new() { HoursAfterSettlement = 12, Action = AutomationActionType.TREASURY_RECONCILIATION, Description = "Treasury reconciliation" },
+                    new() { HoursAfterSettlement = 24, Action = AutomationActionType.GBCC_NOTICE_ONLY, Description = "GBCC_NOTICE_ONLY" },
+                    new() { HoursAfterSettlement = 36, Action = AutomationActionType.GENERATE_REGULATOR_PACK, Description = "GENERATE_REGULATOR_PACK(ECB)", TargetRegulators = new[] { RegulatorType.ECB_TARGET2 } }
+                },
+                DiversionEmphasis = new[] { DiversionEmphasis.SEPA_SCT_VS_INTERNAL_POSTING, DiversionEmphasis.TARGET2_CONFIRMATION_VS_INTERNAL_POSTING },
+                DefaultAction = DefaultBankAction.NO_EARLY_WITHDRAWAL,
+                DefaultActionDescription = "NO EARLY WITHDRAWAL"
             });
         }
 
@@ -844,11 +1079,21 @@ namespace Common.Fabric.GBCC
             {
                 "FNB" => "FNBSZAJJ",
                 "ABSA" => "ABSAZAJJ",
-                "CAPITEC" => "CABORAZJX",
+                "CAPITEC" => "CABLZAJJ",
                 "DEUTSCHE" => "DEUTDEFF",
                 "ABN_AMRO" => "ABNANL2A",
                 "JPM" => "CHASUS33",
                 "CITI" => "CITIUS33",
+                "STANDARD_BANK" => "SBZAZAJJ",
+                "NEDBANK" => "NEDSZAJJ",
+                "INVESTEC" => "IVESZAJJ",
+                "HSBC" => "HSBCGB2L",
+                "BARCLAYS" => "BARCGB22",
+                "WELLS_FARGO" => "WFBIUS6S",
+                "BOA" => "BOFAUS3N",
+                "BNP_PARIBAS" => "BNPAFRPP",
+                "UBS" => "UBSWCHZH",
+                "ING" => "INGBNL2A",
                 _ => bankCode
             };
         }

@@ -96,23 +96,15 @@ namespace MLG.AnomalyHunt.Module
                             connectionString = $"{connectionString};Password={dbPassword}";
                         }
 
-                        var useInMemory = configuration.GetValue<bool>("UseInMemoryDatabase")
-                            || Environment.GetEnvironmentVariable("MLG_USE_IN_MEMORY_DB") == "true";
+            if (string.IsNullOrWhiteSpace(connectionString) || connectionString.Contains("Server=", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("[DB-CONNECTION] Azure PostgreSQL connection string is required for MLG AnomalyHunt.");
 
-            if (useInMemory)
-            {
-                services.AddDbContext<MLGAnomalyHuntDbContext>(options =>
-                    options.UseInMemoryDatabase("MLGAnomalyHunt"));
-            }
-            else
-            {
-                services.AddDbContext<MLGAnomalyHuntDbContext>(options =>
-                    options.UseNpgsql(connectionString, npgsqlOptions =>
-                    {
-                        npgsqlOptions.EnableRetryOnFailure(3);
-                        npgsqlOptions.CommandTimeout(60);
-                    }));
-            }
+            services.AddDbContext<MLGAnomalyHuntDbContext>(options =>
+                options.UseNpgsql(connectionString, npgsqlOptions =>
+                {
+                    npgsqlOptions.EnableRetryOnFailure(3);
+                    npgsqlOptions.CommandTimeout(60);
+                }));
 
             services.AddScoped<CSVStatementAdapter>();
             services.AddScoped<SwiftGpiAdapter>();

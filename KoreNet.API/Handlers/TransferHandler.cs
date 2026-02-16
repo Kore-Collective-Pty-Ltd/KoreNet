@@ -11,6 +11,7 @@ using global::Common.Fabric.Services;
 using global::Common.Fabric.Models;
 using global::Common.Fabric.DLT;
 using global::Common.Fabric.DLT.Models;
+using global::Common.Fabric.Compliance;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
 using KoreNet.API.Controllers;
@@ -52,6 +53,9 @@ namespace KoreNet.API.Handlers
                 private readonly ILimitProfileService _limitProfileService;
                 private readonly ISABankDLTService _saBankDltService;
                 private readonly ISABankRegistry _saBankRegistry;
+                private readonly IUnusualActivityMonitorService _unusualActivityMonitor;
+                private readonly IEnhancedDueDiligenceService _eddService;
+                private readonly ISarbReportingTriggerService _sarbReportingTrigger;
 
                 public TransferHandler(
             IVaultHandler vaultHandler,
@@ -77,7 +81,10 @@ namespace KoreNet.API.Handlers
                     FabricDbContext dbContext,
                     ILimitProfileService limitProfileService,
                     ISABankDLTService saBankDltService,
-                    ISABankRegistry saBankRegistry)
+                    ISABankRegistry saBankRegistry,
+                    IUnusualActivityMonitorService unusualActivityMonitor,
+                    IEnhancedDueDiligenceService eddService,
+                    ISarbReportingTriggerService sarbReportingTrigger)
                 {
                     _vaultHandler = vaultHandler;
             _liquidityService = liquidityService;
@@ -104,6 +111,9 @@ namespace KoreNet.API.Handlers
                     _limitProfileService = limitProfileService;
                     _saBankDltService = saBankDltService;
                     _saBankRegistry = saBankRegistry;
+                    _unusualActivityMonitor = unusualActivityMonitor;
+                    _eddService = eddService;
+                    _sarbReportingTrigger = sarbReportingTrigger;
                 }
 
         public async Task<TransferResult> ProcessVaultTransferAsync(string fromVaultId, string toVaultId, double amount, string[] signers)
@@ -140,6 +150,84 @@ namespace KoreNet.API.Handlers
                     CreatedAt = DateTime.UtcNow
                 };
 
+                var unusualActivityRequest = new global::Common.Fabric.Compliance.UnusualActivityRequest
+                {
+                    EntityId = signers.FirstOrDefault() ?? "system",
+                    TransactionId = transferId,
+                    Amount = (decimal)amount,
+                    Currency = "USD",
+                    TransactionType = "vault_to_vault",
+                    SourceVaultId = fromVaultId,
+                    DestinationVaultId = toVaultId,
+                    TransactionTimestamp = DateTime.UtcNow
+                };
+                var monitoringResult = await _unusualActivityMonitor.MonitorTransactionAsync(unusualActivityRequest);
+
+                if (monitoringResult.UnusualActivityDetected && monitoringResult.RiskLevel == "CRITICAL")
+                {
+                    _transferStatuses[transferId].Status = "Held";
+                    _transferStatuses[transferId].Error = "Transaction held for compliance review - unusual activity detected";
+                    await _auditTrail.LogAsync("VaultTransferHeld", new
+                    {
+                        transferId,
+                        fromVaultId,
+                        toVaultId,
+                        amount,
+                        monitoringId = monitoringResult.MonitoringId,
+                        riskLevel = monitoringResult.RiskLevel,
+                        riskScore = monitoringResult.OverallRiskScore,
+                        eddTriggered = monitoringResult.EDDTriggered,
+                        aeddTriggered = monitoringResult.AEDDTriggered,
+                        sarbTriggered = monitoringResult.SarbReportingTriggered
+                    });
+                    return new TransferResult
+                    {
+                        Success = false,
+                        Error = $"Transaction held for compliance review. Monitoring ID: {monitoringResult.MonitoringId}. Risk: {monitoringResult.RiskLevel}",
+                        TransferId = transferId
+                    };
+                }
+
+                var eddRequest = new global::Common.Fabric.Compliance.EDDAssessmentRequest
+                {
+                    EntityId = signers.FirstOrDefault() ?? "system",
+                    TransactionId = transferId,
+                    Amount = (decimal)amount,
+                    Currency = "USD",
+                    TransactionType = "vault_to_vault"
+                };
+                var eddResult = await _eddService.AssessTransactionAsync(eddRequest);
+
+                if (eddResult.EDDRequired && eddResult.Level == global::Common.Fabric.Compliance.EDDLevel.CRITICAL)
+                {
+                    _transferStatuses[transferId].Status = "EDD_Review";
+                    await _auditTrail.LogAsync("VaultTransferEDDHold", new
+                    {
+                        transferId,
+                        eddAssessmentId = eddResult.AssessmentId,
+                        eddLevel = eddResult.Level.ToString(),
+                        riskScore = eddResult.RiskScore
+                    });
+                    return new TransferResult
+                    {
+                        Success = false,
+                        Error = $"Transaction requires Enhanced Due Diligence review. EDD Reference: {eddResult.AssessmentId}",
+                        TransferId = transferId
+                    };
+                }
+
+                var sarbResult = await _sarbReportingTrigger.DetectLargeValueTransactionAsync((decimal)amount, "USD", signers.FirstOrDefault() ?? "system");
+                if (sarbResult.ThresholdExceeded)
+                {
+                    await _auditTrail.LogAsync("VaultTransferSarbTriggered", new
+                    {
+                        transferId,
+                        sarbDetectionId = sarbResult.DetectionId,
+                        sarbReportRef = sarbResult.ReportReference,
+                        thresholdType = sarbResult.ThresholdType
+                    });
+                }
+
                 var isValidSig = await _vaultHandler.ValidateMultiSignatureAsync(fromVaultId, signers, 2);
                 if (!isValidSig)
                 {
@@ -166,7 +254,13 @@ namespace KoreNet.API.Handlers
                     toVaultId,
                     amount,
                     signers,
-                    timestamp = DateTime.UtcNow
+                    timestamp = DateTime.UtcNow,
+                    eddAssessmentId = eddResult.AssessmentId,
+                    eddRequired = eddResult.EDDRequired,
+                    eddLevel = eddResult.Level.ToString(),
+                    monitoringId = monitoringResult.MonitoringId,
+                    unusualActivityDetected = monitoringResult.UnusualActivityDetected,
+                    sarbReportingTriggered = sarbResult.ReportingTriggered
                 });
 
                 _transferStatuses[transferId].Status = "Completed";
@@ -188,6 +282,59 @@ namespace KoreNet.API.Handlers
             try
             {
                 var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+
+                var cryptoMonitorRequest = new global::Common.Fabric.Compliance.UnusualActivityRequest
+                {
+                    EntityId = request.Signers?.FirstOrDefault() ?? "system",
+                    TransactionId = transferId,
+                    Amount = (decimal)request.Amount,
+                    Currency = request.Currency ?? "USDT",
+                    TransactionType = "crypto_transfer",
+                    SourceVaultId = request.FromVaultId,
+                    IsCrossBorder = true,
+                    TransactionTimestamp = DateTime.UtcNow
+                };
+                var cryptoMonitorResult = await _unusualActivityMonitor.MonitorTransactionAsync(cryptoMonitorRequest);
+
+                if (cryptoMonitorResult.UnusualActivityDetected && cryptoMonitorResult.RiskLevel == "CRITICAL")
+                {
+                    await _auditTrail.LogAsync("CryptoTransferHeld", new
+                    {
+                        transferId,
+                        fromVaultId = request.FromVaultId,
+                        toAddress = request.ToAddress,
+                        amount = request.Amount,
+                        monitoringId = cryptoMonitorResult.MonitoringId,
+                        riskLevel = cryptoMonitorResult.RiskLevel
+                    });
+                    return new TransferResult
+                    {
+                        Success = false,
+                        Error = $"Crypto transfer held for compliance review. Monitoring ID: {cryptoMonitorResult.MonitoringId}",
+                        TransferId = transferId
+                    };
+                }
+
+                var cryptoEddRequest = new global::Common.Fabric.Compliance.EDDAssessmentRequest
+                {
+                    EntityId = request.Signers?.FirstOrDefault() ?? "system",
+                    TransactionId = transferId,
+                    Amount = (decimal)request.Amount,
+                    Currency = request.Currency ?? "USDT",
+                    TransactionType = "crypto_transfer",
+                    IsCrossBorder = true
+                };
+                var cryptoEddResult = await _eddService.AssessTransactionAsync(cryptoEddRequest);
+
+                if (cryptoEddResult.EDDRequired && cryptoEddResult.Level == global::Common.Fabric.Compliance.EDDLevel.CRITICAL)
+                {
+                    return new TransferResult
+                    {
+                        Success = false,
+                        Error = $"Crypto transfer requires EDD review. Reference: {cryptoEddResult.AssessmentId}",
+                        TransferId = transferId
+                    };
+                }
 
                 if (request.Signatures != null && request.Signatures.Length > 0)
                 {

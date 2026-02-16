@@ -85,6 +85,10 @@ namespace Common.Fabric
             services.AddScoped<IEUSanctionsScreeningService, EUSanctionsScreeningService>();
             services.AddScoped<IPepScreeningService, PepScreeningService>();
             services.AddScoped<ISarbComplianceService, SarbComplianceService>();
+            services.AddScoped<IEnhancedDueDiligenceService, EnhancedDueDiligenceService>();
+            services.AddScoped<IAdverseEventDueDiligenceService, AdverseEventDueDiligenceService>();
+            services.AddScoped<ISarbReportingTriggerService, SarbReportingTriggerService>();
+            services.AddScoped<IUnusualActivityMonitorService, UnusualActivityMonitorService>();
             services.AddScoped<ISourceOfFundsVerificationService, SourceOfFundsVerificationService>();
             services.AddScoped<IRegulatoryComplianceEngine, RegulatoryComplianceEngine>();
             services.AddScoped<IComplianceGatewayService, ComplianceGatewayService>();

@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace GSSC.Module.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/gssc")]
 public sealed class GSSCController : ControllerBase
 {
     private readonly IGSSCOrchestratorService _orchestrator;

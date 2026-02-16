@@ -54,12 +54,12 @@ spec:
             backend:
               {{- if semverCompare ">=1.19-0" $.Capabilities.KubeVersion.GitVersion }}
               service:
-                name: korenet-api
+                name: {{ $fullName }}-frontend
                 port:
-                  number: 8080
+                  number: {{ $.Values.service.http.port | default 80 }}
               {{- else }}
-              serviceName: korenet-api
-              servicePort: 8080
+              serviceName: {{ $fullName }}-frontend
+              servicePort: {{ $.Values.service.http.port | default 80 }}
               {{- end }}
           {{- end }}
     {{- end }}

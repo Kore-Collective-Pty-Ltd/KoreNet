@@ -1,10 +1,7 @@
 using System;
-using System.Net.Http;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using Grpc.Net.Client;
-using Fabric.Data.Protos;
 using Fabric.Data.Entities;
 using Fabric.Data.Repositories;
 using Microsoft.AspNetCore.Authorization;
@@ -17,36 +14,6 @@ namespace KoreNet.API.Controllers
     [ApiController]
     public class PaymentOpsController : ControllerBase
     {
-        private static GrpcChannel CreateFabricChannel()
-        {
-            var endpoint = Environment.GetEnvironmentVariable("FABRIC_GRPC_ENDPOINT");
-            if (string.IsNullOrWhiteSpace(endpoint))
-                endpoint = "http://fabric-grpc.korenet-prod.svc.cluster.local:50051";
-
-            var handler = new SocketsHttpHandler
-            {
-                EnableMultipleHttp2Connections = true,
-                PooledConnectionIdleTimeout = TimeSpan.FromMinutes(5),
-                KeepAlivePingDelay = TimeSpan.FromSeconds(60),
-                KeepAlivePingTimeout = TimeSpan.FromSeconds(30)
-            };
-
-            if (endpoint.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
-            {
-                handler.SslOptions = new System.Net.Security.SslClientAuthenticationOptions
-                {
-                    RemoteCertificateValidationCallback = (_, _, _, _) => true
-                };
-            }
-
-            return GrpcChannel.ForAddress(endpoint, new GrpcChannelOptions
-            {
-                HttpHandler = handler,
-                HttpVersion = new Version(2, 0),
-                ThrowOperationCanceledOnCancellation = true
-            });
-        }
-
         [HttpPost("api/universal-settlement/initiate")]
         [AllowAnonymous]
         public async Task<IActionResult> InitiateUniversalSettlement(
@@ -166,6 +133,8 @@ namespace KoreNet.API.Controllers
             var mode = "omnifinal-mx";
             string? bankStyle = null;
             string? idempotencyKey = null;
+            string? koreId = null;
+            string? uetr = null;
 
             try
             {
@@ -175,6 +144,10 @@ namespace KoreNet.API.Controllers
                     bankStyle = bs.GetString();
                 if (body.TryGetProperty("idempotencyKey", out var ik) || body.TryGetProperty("IdempotencyKey", out ik))
                     idempotencyKey = ik.GetString();
+                if (body.TryGetProperty("koreId", out var kid) || body.TryGetProperty("KoreId", out kid))
+                    koreId = kid.GetString();
+                if (body.TryGetProperty("uetr", out var u) || body.TryGetProperty("Uetr", out u))
+                    uetr = u.GetString();
             }
             catch (Exception ex)
             {
@@ -184,41 +157,78 @@ namespace KoreNet.API.Controllers
             if (string.IsNullOrEmpty(mode))
                 return BadRequest(new { error = "ValidationError", message = "mode is required" });
 
-            logger?.LogInformation("KIP resync in mode: {Mode}, bankStyle: {BankStyle}", mode, bankStyle);
+            logger?.LogInformation("KIP resync in mode: {Mode}, bankStyle: {BankStyle}, koreId: {KoreId}", mode, bankStyle, koreId);
+
+            var repo = HttpContext.RequestServices.GetService<ISettlementTransactionRepository>();
+            if (repo == null)
+            {
+                logger?.LogError("ISettlementTransactionRepository unavailable via DI for KIP resync");
+                return StatusCode(503, new
+                {
+                    error = "ServiceUnavailable",
+                    message = "KIP resync service is temporarily unavailable. Infrastructure dependencies could not be resolved.",
+                    mode,
+                    retryAfter = 30
+                });
+            }
 
             try
             {
-                using var channel = CreateFabricChannel();
-                var client = new FabricData.FabricDataClient(channel);
-                var seq = await client.NextSeqAsync(
-                    new NextSeqRequest { SequenceName = "kip_resync_ops" },
-                    deadline: DateTime.UtcNow.AddSeconds(10),
-                    cancellationToken: ct);
+                var paymentId = idempotencyKey ?? koreId ?? Guid.NewGuid().ToString();
+                var existing = await repo.GetByPaymentIdAsync($"KIPR-{paymentId}", ct);
+                if (existing != null)
+                {
+                    logger?.LogInformation("KIP resync already exists for {PaymentId}, returning existing record", paymentId);
+                    return Ok(new
+                    {
+                        operationId = $"KIPR-{existing.Id}",
+                        status = existing.Status,
+                        mode,
+                        message = "KIP resync operation already exists",
+                        createdAt = existing.CreatedAt
+                    });
+                }
 
-                var opId = $"KIPR-{seq.NextValue}";
-                logger?.LogInformation("KIP resync operation created: {OpId}", opId);
+                var entity = new SettlementTransactionEntity
+                {
+                    PaymentId = $"KIPR-{paymentId}",
+                    Status = "KIP_RESYNC_QUEUED",
+                    GlPosted = false,
+                    Amount = 0,
+                    Currency = "EUR",
+                    Uetr = uetr,
+                    Description = $"KIP resync {mode} for {koreId}",
+                    Metadata = JsonSerializer.Serialize(new
+                    {
+                        koreId,
+                        uetr,
+                        mode,
+                        bankStyle,
+                        idempotencyKey,
+                        initiatedAt = DateTime.UtcNow
+                    })
+                };
+
+                var created = await repo.CreateAsync(entity, ct);
+                var opId = $"KIPR-{created.Id}";
+
+                logger?.LogInformation("KIP resync operation created: {OpId} for KoreID: {KoreId}", opId, koreId);
 
                 return Accepted(new
                 {
                     operationId = opId,
-                    status = "QUEUED",
+                    status = "KIP_RESYNC_QUEUED",
                     mode,
                     bankStyle,
                     idempotencyKey,
-                    queuedAt = DateTime.UtcNow
+                    koreId,
+                    queuedAt = created.CreatedAt
                 });
             }
             catch (Exception ex)
             {
-                logger?.LogError(ex, "gRPC Fabric.Data call failed for KIP resync");
-                return StatusCode(503, new
-                {
-                    error = "ServiceUnavailable",
-                    message = "Fabric.Data gRPC service is temporarily unavailable for KIP resync.",
-                    mode,
-                    details = ex.Message,
-                    retryAfter = 30
-                });
+                logger?.LogError(ex, "Error creating KIP resync operation for KoreID: {KoreId}", koreId);
+                return StatusCode(500, new { error = "KIP resync operation failed", details = ex.Message });
             }
         }
     }
