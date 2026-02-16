@@ -55,8 +55,8 @@ probes:
 secretProvider:
   enabled: true
   keyvaultName: korenet-kv
-  tenantId: ""
-  clientId: ""
+  tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+  clientId: "ce73af7e-2cb0-4c3e-9fbe-13c72b9d3288"
   objects:
   - secretName: postgres-connection-string
     objectName: PaymentsSA-PostgresConnection
