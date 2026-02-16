@@ -119,6 +119,7 @@ public class KoreNetVIPController : ControllerBase
 
     private async Task<SignatureKeyPair> GenerateSignatureKeys(string koreId)
     {
+        var privateKeyId = $"KEY-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             var keyVaultUrl = _configuration["KeyVault:Url"] ?? "https://koreconfigsa.vault.azure.net/";
