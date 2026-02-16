@@ -1,0 +1,72 @@
+replicaCount: 2
+
+image:
+  repository: korenetsacr.azurecr.io/onboarding-portal
+  tag: "7.7.7"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 8080
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+  hosts:
+    - host: banks.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+    - host: partners.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+    - host: assets.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+    - host: entities.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+    - host: entitires.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+    - host: KoreNation.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: wildcardcloudcert
+      hosts:
+        - banks.korenet.cloud
+        - partners.korenet.cloud
+        - assets.korenet.cloud
+        - entities.korenet.cloud
+        - entitires.korenet.cloud
+        - KoreNation.korenet.cloud
+
+resources:
+  limits:
+    cpu: "1"
+    memory: 512Mi
+  requests:
+    cpu: 100m
+    memory: 128Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+env:
+  - name: KORENET_API_URL
+    value: "https://api.korenet.cloud/api/v1"

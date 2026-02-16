@@ -1276,3 +1276,11 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/payments-sa"
     condition: payments-sa.enabled
+  - name: onboarding-portal
+    version: 7.7.7
+    repository: "file://./charts/onboarding-portal"
+    condition: onboarding-portal.enabled
+  - name: command-dashboard
+    version: 7.7.7
+    repository: "file://./charts/command-dashboard"
+    condition: command-dashboard.enabled
