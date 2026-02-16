@@ -577,11 +577,12 @@ def sync_ledgers_and_rails(
     for hub in ULL_HUBS:
         logger.info(f"  {hub['hub']} ({hub['region']}): BROADCAST_VERIFIED")
     
+    lick_sig, lick_ts = generate_lick_signature(sync_payload, "omniversal-final-state")
     headers = {
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
-        "x-lick-ts": str(int(datetime.now(timezone.utc).timestamp())),
-        "x-lick-sig": generate_lick_signature(sync_payload, "omniversal-final-state")[0],
+        "x-lick-ts": lick_ts,
+        "x-lick-sig": lick_sig,
         "x-lick-variant": "omniversal-final-state"
     }
     
