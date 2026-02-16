@@ -6,7 +6,7 @@ public static class BankservReturnCodeMapping
 {
     private static readonly Dictionary<string, (string Description, BankservReturnReasonCategory Category)> Codes = new()
     {
-        ["00"] = ("Payment successful", BankservReturnReasonCategory.InsufficientFunds),
+        ["00"] = ("Payment successful", BankservReturnReasonCategory.PaymentSuccessful),
         ["01"] = ("Insufficient funds", BankservReturnReasonCategory.InsufficientFunds),
         ["02"] = ("Account closed", BankservReturnReasonCategory.AccountClosed),
         ["03"] = ("Account not found", BankservReturnReasonCategory.AccountNotFound),

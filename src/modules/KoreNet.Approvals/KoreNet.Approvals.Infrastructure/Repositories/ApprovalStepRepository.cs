@@ -18,4 +18,13 @@ public sealed class ApprovalStepRepository : IApprovalStepRepository
         await _db.ApprovalSteps.AddAsync(step, ct);
         await _db.SaveChangesAsync(ct);
     }
+
+    public Task UpdateAsync(ApprovalStep entity, CancellationToken ct = default)
+    {
+        _db.ApprovalSteps.Update(entity);
+        return _db.SaveChangesAsync(ct);
+    }
+
+    public Task SaveChangesAsync(CancellationToken ct = default)
+        => _db.SaveChangesAsync(ct);
 }
