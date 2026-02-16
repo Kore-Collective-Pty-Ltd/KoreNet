@@ -1438,14 +1438,14 @@ sentinel:
   enableOutboxDispatcher: true
   enforcement:
     postedNotSpendableNoHold:
-      mode: "ENFORCE"
+      mode: "OBSERVE"
       slaMinutes: 30
       escalationTargets: "TREASURY,OPS"
       serviceBusTopic: "sentinel.enforcement.posted-not-spendable"
       autoGenerateEvidencePack: true
       auditLogRequired: true
     destinationNotCredited:
-      mode: "ENFORCE"
+      mode: "OBSERVE"
       slaMinutes: 60
       escalationTargets: "OPS,TREASURY"
       serviceBusTopic: "sentinel.enforcement.destination-not-credited"
