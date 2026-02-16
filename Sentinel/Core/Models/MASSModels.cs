@@ -147,14 +147,6 @@ public class MonitoringStatus
     };
 }
 
-public class DeploymentStatus
-{
-    public string Status { get; set; } = "ACTIVE";
-    public int ServicesDeployed { get; set; }
-    public string Environment { get; set; } = "PRODUCTION";
-    public string InfrastructureMode { get; set; } = "FULL_SOVEREIGN";
-}
-
 public class MASSOperationRequest
 {
     public string OperationType { get; set; }

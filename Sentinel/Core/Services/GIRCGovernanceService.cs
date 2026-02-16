@@ -87,11 +87,7 @@ namespace Sentinel.Core.Services
 
         public async Task<GovernanceValidationResult> ValidateGovernanceCompliance(GovernanceValidationRequest request)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var filingId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
             
             _logger.LogInformation("Validating governance compliance for {EntityId} against {FrameworkCount} frameworks", 
                 request.EntityId, request.Frameworks.Count);
@@ -118,7 +114,7 @@ namespace Sentinel.Core.Services
 
             var sniffSniffValidation = await _sniffSniff.AnalyzeTriggerBehavior(new KrptTrigger
             {
-                Id = Guid.Parse(validationId),
+                Id = Guid.Parse(filingId),
                 Type = "governance_validation",
                 ActionRequired = "compliance_check",
                 Payload = JsonSerializer.SerializeToElement(request.ComplianceData),
@@ -128,7 +124,7 @@ namespace Sentinel.Core.Services
 
             var complianceRecord = new ComplianceRecord
             {
-                RecordId = validationId,
+                RecordId = filingId,
                 EntityId = request.EntityId,
                 ValidationTimestamp = DateTime.UtcNow,
                 OverallCompliance = overallCompliance,
@@ -137,11 +133,11 @@ namespace Sentinel.Core.Services
                 SniffSniffValidated = sniffSniffValidation
             };
 
-            _complianceRecords[validationId] = complianceRecord;
+            _complianceRecords[filingId] = complianceRecord;
 
             return new GovernanceValidationResult
             {
-                ValidationId = validationId,
+                ValidationId = filingId,
                 IsCompliant = overallCompliance,
                 ComplianceScore = averageScore,
                 FrameworkResults = frameworkResults,

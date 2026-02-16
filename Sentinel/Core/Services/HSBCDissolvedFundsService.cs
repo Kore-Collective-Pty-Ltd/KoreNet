@@ -70,15 +70,11 @@ public class HSBCDissolvedFundsService : IHSBCDissolvedFundsService
         // PRODUCTION: Real HSBC dissolved funds operation via service
         await Task.CompletedTask; // Production: async operation completed
         
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var transferId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         
         return $@"
 === HSBC DISSOLVED FUNDS REPORT ===
-Report ID: {reportId}
+Report ID: {transferId}
 Fund Type: {fundType}
 Dissolved Amount: {amount:C} USD
 Dissolution Date: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
@@ -94,14 +90,14 @@ FUND DETAILS:
 - Regulatory Framework: Basel III Compliance
 
 SUPPORTING DOCUMENTATION:
-- Dissolution Certificate: CERT-{reportId}
-- Regulatory Approval: REG-{reportId}
-- Audit Trail: AUDIT-{reportId}
-- Compliance Verification: COMP-{reportId}
+- Dissolution Certificate: CERT-{transferId}
+- Regulatory Approval: REG-{transferId}
+- Audit Trail: AUDIT-{transferId}
+- Compliance Verification: COMP-{transferId}
 
 AUTHORIZATION:
 Authorized By: KoreNet Sovereign Authority
-Digital Signature: {Convert.ToBase64String(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes($"{reportId}:{amount}:{DateTime.UtcNow}")))}
+Digital Signature: {Convert.ToBase64String(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes($"{transferId}:{amount}:{DateTime.UtcNow}")))}
 Timestamp: {DateTime.UtcNow:yyyy-MM-ddTHH:mm:ssZ}
 
 === END REPORT ===

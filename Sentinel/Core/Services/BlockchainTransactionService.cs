@@ -8,6 +8,7 @@ using Nethereum.Contracts.Standards.ERC20.ContractDefinition;
 using Nethereum.Hex.HexTypes;
 using Nethereum.RPC.Eth.DTOs;
 using System.Numerics;
+using System.Net.Http.Json;
 using Nethereum.Contracts;
 
 namespace Sentinel.Core.Services;
