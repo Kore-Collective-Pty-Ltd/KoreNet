@@ -140,6 +140,11 @@ public sealed class TransactionRepository : ITransactionRepository
     {
         _context.Transactions.Update(transaction);
     }
+
+    public async Task<int> SaveChangesAsync(CancellationToken ct = default)
+    {
+        return await _context.SaveChangesAsync(ct);
+    }
 }
 
 public sealed class ClearingConfirmationRepository : IClearingConfirmationRepository
