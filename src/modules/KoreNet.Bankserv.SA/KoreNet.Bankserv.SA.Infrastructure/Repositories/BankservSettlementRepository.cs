@@ -1,0 +1,21 @@
+using KoreNet.Bankserv.SA.Core.Entities;
+using KoreNet.Bankserv.SA.Core.Interfaces;
+using KoreNet.Bankserv.SA.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
+
+namespace KoreNet.Bankserv.SA.Infrastructure.Repositories;
+
+public sealed class BankservSettlementRepository : IBankservSettlementRepository
+{
+    private readonly BankservDbContext _db;
+    public BankservSettlementRepository(BankservDbContext db) => _db = db;
+
+    public async Task<BankservSettlementConfirmation?> GetByTransactionIdAsync(Guid transactionId, CancellationToken ct = default)
+        => await _db.BankservSettlementConfirmations.FirstOrDefaultAsync(x => x.TransactionId == transactionId, ct);
+
+    public async Task AddAsync(BankservSettlementConfirmation conf, CancellationToken ct = default)
+    {
+        await _db.BankservSettlementConfirmations.AddAsync(conf, ct);
+        await _db.SaveChangesAsync(ct);
+    }
+}
