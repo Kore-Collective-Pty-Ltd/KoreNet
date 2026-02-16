@@ -241,7 +241,8 @@ public class EnterpriseNotificationService
         string subject, 
         string htmlContent, 
         string? plainTextContent = null,
-        string? notificationId = null)
+        string? notificationId = null,
+        CancellationToken cancellationToken = default)
     {
         notificationId ??= $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
 
@@ -250,7 +251,7 @@ public class EnterpriseNotificationService
             _logger.LogInformation("Sending email via Microsoft Graph to {Email} with notification ID {NotificationId}", 
                 MaskEmail(toEmail), notificationId);
 
-            var accessToken = await GetMsGraphAccessTokenAsync();
+            var accessToken = await GetMsGraphAccessTokenAsync(cancellationToken);
             var senderMailbox = _options.MsGraph.SenderMailbox;
             var graphRequest = new HttpRequestMessage(HttpMethod.Post, $"https://graph.microsoft.com/v1.0/users/{senderMailbox}/sendMail");
             graphRequest.Headers.Add("Authorization", $"Bearer {accessToken}");
@@ -268,7 +269,7 @@ public class EnterpriseNotificationService
             };
             graphRequest.Content = new StringContent(System.Text.Json.JsonSerializer.Serialize(emailPayload), System.Text.Encoding.UTF8, "application/json");
             var client = _httpClientFactory?.CreateClient("MsGraph") ?? _fallbackHttpClient;
-            var response = await client.SendAsync(graphRequest);
+            var response = await client.SendAsync(graphRequest, cancellationToken);
 
             var result = new NotificationResult
             {
@@ -295,6 +296,10 @@ public class EnterpriseNotificationService
 
             return result;
         }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to send email to {Email}", MaskEmail(toEmail));
@@ -317,7 +322,8 @@ public class EnterpriseNotificationService
         string? email,
         string title,
         string message,
-        string? htmlContent = null)
+        string? htmlContent = null,
+        CancellationToken cancellationToken = default)
     {
         // PRODUCTION: Generate cryptographically secure notification ID
         var idBytes = new byte[16];
@@ -342,8 +348,24 @@ public class EnterpriseNotificationService
 
         if (!string.IsNullOrEmpty(email))
         {
-            var emailResult = await SendEmailAsync(email, title, htmlContent ?? message, message, notificationId);
-            results.Add(emailResult);
+            try
+            {
+                var emailResult = await SendEmailAsync(email, title, htmlContent ?? message, message, notificationId, cancellationToken);
+                results.Add(emailResult);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                results.Add(new NotificationResult
+                {
+                    NotificationId = notificationId,
+                    Channel = "EMAIL",
+                    Success = false,
+                    Status = "CANCELLED",
+                    ErrorMessage = "Operation was cancelled",
+                    SentAt = DateTime.UtcNow,
+                    Recipient = MaskEmail(email)
+                });
+            }
         }
 
         return new MultiChannelNotificationResult
