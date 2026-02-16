@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Text.Json;
 using KoreNet.Bankserv.SA.Core.Interfaces;
 using KoreNet.Payments.SA.Application.Remediation.Models;
+using KoreNet.Payments.SA.Core.Entities;
 using KoreNet.Payments.SA.Core.Enums;
 using KoreNet.Payments.SA.Core.Interfaces;
 using KoreNet.VisibilityEngine.SA.Core.Enums;
@@ -20,6 +21,14 @@ public sealed class SaSweepExecutor : ISaSweepExecutor
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly IBankservSettlementRepository _settlementRepo;
     private readonly ILogger<SaSweepExecutor> _logger;
+
+    private static readonly VisibilityState[] VisibilityPipeline =
+    [
+        VisibilityState.Visible,
+        VisibilityState.Dependable,
+        VisibilityState.Available,
+        VisibilityState.Spendable
+    ];
 
     public SaSweepExecutor(
         IServiceScopeFactory scopeFactory,
@@ -74,6 +83,7 @@ public sealed class SaSweepExecutor : ISaSweepExecutor
 
                         if (result.IsSpendable)
                         {
+                            await PersistSpendableState(scope.ServiceProvider, txnId, runId, ct);
                             Interlocked.Increment(ref madeSpendable);
                         }
                         else if (result.Classification.HasValue)
@@ -115,6 +125,36 @@ public sealed class SaSweepExecutor : ISaSweepExecutor
             BlockerBreakdown = blockerBreakdown.ToDictionary(x => x.Key, x => x.Value),
             BankBreakdown = bankBreakdown.ToDictionary(x => x.Key, x => x.Value)
         };
+    }
+
+    private async Task PersistSpendableState(IServiceProvider sp, Guid txnId, Guid runId, CancellationToken ct)
+    {
+        var txnRepo = sp.GetRequiredService<ITransactionRepository>();
+        var logRepo = sp.GetRequiredService<IVisibilityStateLogRepository>();
+
+        var txn = await txnRepo.GetByIdAsync(txnId, ct);
+        if (txn is null) return;
+
+        var currentState = txn.VisibilityState;
+        var correlationId = runId.ToString();
+
+        foreach (var targetState in VisibilityPipeline)
+        {
+            if (currentState >= targetState) continue;
+
+            var previousState = currentState;
+            txn.AdvanceVisibility(targetState, $"Sweep run {runId}: advancing to {targetState}", "sweep-executor");
+            currentState = targetState;
+
+            var log = VisibilityStateLog.Record(
+                txn.TenantId, txn.Id, previousState, targetState,
+                $"Sweep run {runId}: advanced from {previousState} to {targetState}",
+                "sweep-executor", correlationId, "sa-remediation-sweep");
+            await logRepo.AddAsync(log, ct);
+        }
+
+        txnRepo.Update(txn);
+        await txnRepo.SaveChangesAsync(ct);
     }
 
     private async Task<IReadOnlyList<Guid>> FetchTransactionIdsForSweep(SweepRequest request, CancellationToken ct)
