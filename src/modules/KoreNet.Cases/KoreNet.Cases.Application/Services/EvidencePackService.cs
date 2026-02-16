@@ -37,13 +37,13 @@ public sealed class EvidencePackService : IEvidencePackService
         ICaseEventRepository eventRepo,
         IEvidenceExportRepository exportRepo,
         ILogger<EvidencePackService> logger,
-        BlobServiceClient? blobClient = null)
+        IServiceProvider serviceProvider)
     {
         _caseRepo = caseRepo;
         _eventRepo = eventRepo;
         _exportRepo = exportRepo;
         _logger = logger;
-        _blobClient = blobClient;
+        _blobClient = serviceProvider.GetService(typeof(BlobServiceClient)) as BlobServiceClient;
     }
 
     public async Task<EvidencePackResult> GenerateAsync(Guid caseId, Guid tenantId, string actor, CancellationToken ct = default)
@@ -52,6 +52,9 @@ public sealed class EvidencePackService : IEvidencePackService
 
         var caseEntity = await _caseRepo.GetByIdAsync(caseId, ct)
             ?? throw new InvalidOperationException($"Case {caseId} not found");
+
+        if (caseEntity.TenantId != tenantId)
+            throw new UnauthorizedAccessException($"Case {caseId} does not belong to tenant {tenantId}");
 
         var events = await _eventRepo.GetByCaseIdAsync(caseId, ct);
 

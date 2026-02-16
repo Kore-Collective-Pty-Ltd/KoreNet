@@ -13,6 +13,9 @@ public sealed class BankservSettlementRepository : IBankservSettlementRepository
     public async Task<BankservSettlementConfirmation?> GetByTransactionIdAsync(Guid transactionId, CancellationToken ct = default)
         => await _db.BankservSettlementConfirmations.FirstOrDefaultAsync(x => x.TransactionId == transactionId, ct);
 
+    public async Task<IReadOnlyList<BankservSettlementConfirmation>> GetRecentAsync(int limit, CancellationToken ct = default)
+        => await _db.BankservSettlementConfirmations.OrderByDescending(x => x.SettlementTimestamp).Take(limit).ToListAsync(ct);
+
     public async Task AddAsync(BankservSettlementConfirmation conf, CancellationToken ct = default)
     {
         await _db.BankservSettlementConfirmations.AddAsync(conf, ct);
