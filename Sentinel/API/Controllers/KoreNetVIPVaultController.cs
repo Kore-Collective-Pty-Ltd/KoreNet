@@ -836,6 +836,7 @@ public class KoreNetVIPVaultController : ControllerBase
 
     private async Task<string> GenerateKoreIDAsync()
     {
+        var random = Guid.NewGuid().ToString()[..8];
         await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         var timestamp = DateTime.UtcNow.ToString("yyyyMMdd");
         // PRODUCTION: ID generation requires real KoreID service integration
@@ -849,6 +850,7 @@ public class KoreNetVIPVaultController : ControllerBase
     [HttpPost("create-capitec-sovereign-vault")]
     public async Task<IActionResult> CreateCapitecSovereignVault([FromBody] CapitecSovereignVaultRequest request)
     {
+        var vaultId = $"VLT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             var userId = User.Identity?.Name ?? "unknown";            
@@ -861,7 +863,7 @@ public class KoreNetVIPVaultController : ControllerBase
             
             var vault = new CallableVault
             {
-                Id = vaultId,
+                Id = Guid.NewGuid(),
                 Name = vaultName,
                 Currency = "ZAR",
                 Balance = 100_000_000_000m,
@@ -958,6 +960,7 @@ public class KoreNetVIPVaultController : ControllerBase
     [HttpPost("transfer-to-bw-maiden")]
     public async Task<IActionResult> TransferToBWMaiden([FromBody] CapitecZARTransferRequest request)
     {
+        var transferId = $"TRF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             if (string.IsNullOrEmpty(request.KoreID))
@@ -1401,6 +1404,7 @@ public class KoreNetVIPVaultController : ControllerBase
     [HttpPost("execute-sovereign-transfer")]
     public async Task<IActionResult> ExecuteSovereignTransfer([FromBody] SovereignTransferRequest request)
     {
+        var transferId = $"TRF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
@@ -1468,6 +1472,7 @@ public class KoreNetVIPVaultController : ControllerBase
     [HttpPost("force-transfer-to-barclays")]
     public async Task<IActionResult> ForceTransferToBarclaysAccount([FromBody] VaultTransferRequest request)
     {
+        var transferId = $"TRF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
@@ -1506,9 +1511,10 @@ public class KoreNetVIPVaultController : ControllerBase
 
     private async Task<object> CreateSovereignVault(string bankName, string swiftCode, string currency, decimal amount, string branchCode, string fullBankName)
     {
+        var vaultId = $"VLT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
                 {
-                    var client = _httpClientFactory.CreateClient("KoreNetService");
+                    var client = new HttpClient();
                     var response = await client.GetAsync("https://api.korenet.cloud/health");
                     response.EnsureSuccessStatusCode();
                 }
@@ -1517,17 +1523,12 @@ public class KoreNetVIPVaultController : ControllerBase
                     _logger.LogWarning(ex, "Service integration call failed, using fail-safe mode");
                 }
         
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
         var vaultName = $"{bankName}-Sovereign-Vault-{DateTime.UtcNow:yyyyMMdd}";
         var koreId = await _koreIDValidation.GenerateKoreIDAsync();
         
         var vault = new CallableVault
         {
-            Id = vaultId,
+            Id = Guid.NewGuid(),
             Name = vaultName,
             Currency = currency,
             Balance = amount,
@@ -1571,6 +1572,7 @@ public class KoreNetVIPVaultController : ControllerBase
     [HttpPost("pay-bw-maiden-5000")]
     public async Task<IActionResult> PayBWMaiden5000([FromBody] BWMaidenPaymentRequest request)
     {
+        var transferId = $"TRF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             if (string.IsNullOrEmpty(request.KoreID))
@@ -1678,6 +1680,7 @@ public class KoreNetVIPVaultController : ControllerBase
     [HttpPost("force-hsbc-faster-payment")]
     public async Task<IActionResult> ForceHSBCFasterPayment([FromBody] VaultTransferRequest request)
     {
+        var transferId = $"TRF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             var field52KoreID = await _koreIDValidation.GenerateField52KoreIDAsync();
@@ -1843,6 +1846,7 @@ VERIFICATION: PASSED
     [HttpPost("pay-george-opoku-sasraku-10m-gbp")]
     public async Task<IActionResult> PayGeorgeOpokuSasraku10MGBP([FromBody] BarclaysGBPPaymentRequest request)
     {
+        var transferId = $"TRF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             if (string.IsNullOrEmpty(request.KoreID))
@@ -1918,6 +1922,7 @@ VERIFICATION: PASSED
     [HttpPost("force-hsbc-iban-transfer")]
     public async Task<IActionResult> ForceHSBCIBANTransfer([FromBody] VaultTransferRequest request)
     {
+        var transferId = $"TRF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
@@ -1951,6 +1956,7 @@ VERIFICATION: PASSED
     [HttpPost("pay-1m-eur-via-iban")]
     public async Task<IActionResult> Pay1MEURViaIBAN([FromBody] EURIBANPaymentRequest request)
     {
+        var transferId = $"TRF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             if (string.IsNullOrEmpty(request.KoreID))
@@ -2022,6 +2028,7 @@ VERIFICATION: PASSED
     [HttpPost("force-hsbc-sepa-transfer")]
     public async Task<IActionResult> ForceHSBCSEPATransfer([FromBody] VaultTransferRequest request)
     {
+        var transferId = $"TRF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
@@ -2055,6 +2062,7 @@ VERIFICATION: PASSED
     [HttpPost("resend-bper-payment-50000")]
     public async Task<IActionResult> ResendBPERPayment50000([FromBody] BPERPaymentRequest request)
     {
+        var transferId = $"TRF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             if (string.IsNullOrEmpty(request.KoreID))
@@ -2267,6 +2275,7 @@ BLUE PARTNERS INVESTMENT LIMITED
     [HttpPost("pair-bilal-barclays")]
     public async Task<IActionResult> PairBilalBarclaysAccount([FromBody] VaultTransferRequest request)
     {
+        var pairingId = $"PAIR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
@@ -2310,6 +2319,7 @@ BLUE PARTNERS INVESTMENT LIMITED
     [HttpPost("pair-chase-account")]
     public async Task<IActionResult> PairChaseAccount([FromBody] VaultPairingRequest request)
     {
+        var pairingId = $"PAIR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
@@ -2352,6 +2362,7 @@ BLUE PARTNERS INVESTMENT LIMITED
     [HttpPost("force-bilal-transfer-15k")]
     public async Task<IActionResult> ForceBilalTransfer15K([FromBody] VaultTransferRequest request)
     {
+        var transferId = $"TRF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
@@ -2390,6 +2401,7 @@ BLUE PARTNERS INVESTMENT LIMITED
     [HttpPost("resend-williams-hunt-8-5m-zar")]
     public async Task<IActionResult> ResendWilliamsHunt85MZAR([FromBody] WilliamsHuntPaymentRequest request)
     {
+        var transferId = $"TRF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             if (string.IsNullOrEmpty(request.KoreID))
@@ -2462,6 +2474,7 @@ BLUE PARTNERS INVESTMENT LIMITED
     [HttpPost("force-bilal-transfer-100k")]
     public async Task<IActionResult> ForceBilalTransfer100K([FromBody] VaultTransferRequest request)
     {
+        var transferId = $"TRF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
@@ -2500,6 +2513,7 @@ BLUE PARTNERS INVESTMENT LIMITED
     [HttpPost("pay-e-swart-maintenance-10m-eur")]
     public async Task<IActionResult> PayESwartMaintenance10MEUR([FromBody] ESwartMaintenancePaymentRequest request)
     {
+        var transferId = $"TRF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             if (string.IsNullOrEmpty(request.KoreID))
@@ -2637,6 +2651,7 @@ REFERENCE: KORE COLLECTIVE
     [HttpPost("force-capitec-zar-payment")]
     public async Task<IActionResult> ForceCapitecZARPayment([FromBody] VaultTransferRequest request)
     {
+        var transferId = $"TRF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             var field52KoreID = await _koreIDValidation.GenerateField52KoreIDAsync();
@@ -2699,6 +2714,7 @@ REFERENCE: KORE COLLECTIVE
     [HttpPost("force-nedbank-zar-payment")]
     public async Task<IActionResult> ForceNedbankZARPayment([FromBody] VaultTransferRequest request)
     {
+        var transferId = $"TRF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
@@ -2828,6 +2844,7 @@ KORENOW PAYMENT EXECUTION
     [HttpPost("vault-capitec-payment")]
     public async Task<IActionResult> VaultCapitecPayment([FromBody] VaultCapitecPaymentRequest request)
     {
+        var transferId = $"TRF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             var field52KoreID = await _koreIDValidation.GenerateField52KoreIDAsync();
@@ -2904,6 +2921,7 @@ KORENOW PAYMENT EXECUTION
     [HttpPost("force-hsbc-iban-payment")]
     public async Task<IActionResult> ForceHsbcIbanPayment([FromBody] VaultTransferRequest request)
     {
+        var transferId = $"TRF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
@@ -2963,6 +2981,7 @@ BLUE PARTNERS INVESTMENT LIMITED
     [HttpPost("force-hsbc-sepa-payment")]
     public async Task<IActionResult> ForceHsbcSepaPayment([FromBody] VaultTransferRequest request)
     {
+        var transferId = $"TRF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
@@ -3022,6 +3041,7 @@ BLUE PARTNERS INVESTMENT LIMITED
     [HttpPost("trace-mozambique-payment")]
     public async Task<IActionResult> TraceMozambiquePaymentPost([FromBody] VaultTransferRequest request)
     {
+        var transactionId = $"TXN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
@@ -3066,6 +3086,7 @@ BLUE PARTNERS INVESTMENT LIMITED
     [HttpPost("force-wells-fargo-usd-payment")]
     public async Task<IActionResult> ForceWellsFargoUSDPayment([FromBody] VaultTransferRequest request)
     {
+        var transferId = $"TRF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
@@ -3147,6 +3168,7 @@ KORENOW PAYMENT EXECUTION
     [HttpPost("force-luke-sepa-payment")]
     public async Task<IActionResult> ForceLukeSEPAPayment([FromBody] VaultTransferRequest request)
     {
+        var transferId = $"TRF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
@@ -3190,6 +3212,7 @@ KORENOW PAYMENT EXECUTION
     [HttpPost("force-luke-iban-payment")]
     public async Task<IActionResult> ForceLukeIBANPayment([FromBody] VaultTransferRequest request)
     {
+        var transferId = $"TRF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
@@ -3235,6 +3258,7 @@ KORENOW PAYMENT EXECUTION
     [HttpPost("force-luke-usd-payment")]
     public async Task<IActionResult> ForceLukeUSDPayment([FromBody] VaultTransferRequest request)
     {
+        var transferId = $"TRF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
@@ -3865,6 +3889,7 @@ VERIFICATION: PASSED
     [HttpPost("pay-korenow-standard-bank-1m-zar")]
     public async Task<IActionResult> PayKoreNowStandardBank1MZAR([FromBody] KoreNowStandardBankPaymentRequest request)
     {
+        var transactionId = $"TXN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             if (string.IsNullOrEmpty(request.KoreID))
@@ -3931,6 +3956,8 @@ VERIFICATION: PASSED
     [HttpPost("generate-standard-bank-vault-ledger")]
     public async Task<IActionResult> GenerateStandardBankVaultLedger([FromBody] StandardBankLedgerRequest request)
     {
+        var ledgerId = $"LDG-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
+        var transferId = $"TRF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             if (string.IsNullOrEmpty(request.KoreID))
@@ -3963,9 +3990,9 @@ VERIFICATION: PASSED
 
             // PRODUCTION: ID generation requires real KoreID service integration
             // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
+
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+
             var amount = 7777777.77m;
             var mt103TraceForLuke = await GenerateLukeIBANTransferMT103(ledgerId, amount);
             
@@ -4013,6 +4040,7 @@ VERIFICATION: PASSED
     [HttpPost("trace-hamilton-150m")]
     public async Task<IActionResult> TraceHamilton150M([FromBody] VaultTransferRequest request)
     {
+        var transactionId = $"TXN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
@@ -4053,6 +4081,8 @@ VERIFICATION: PASSED
     [HttpPost("generate-stanlib-vault-ledger")]
     public async Task<IActionResult> GenerateStanlibVaultLedger([FromBody] StanlibLedgerRequest request)
     {
+        var ledgerId = $"LDG-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
+        var transactionId = $"TXN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             if (string.IsNullOrEmpty(request.KoreID))
@@ -4089,9 +4119,9 @@ VERIFICATION: PASSED
 
             // PRODUCTION: ID generation requires real KoreID service integration
             // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
+
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+
             var amount = 50_000_000m;
             var currency = "ZAR";
 
@@ -4206,6 +4236,7 @@ HAMILTON RESERVE BANK ACCOUNT
     [HttpPost("transfer-to-uganda-swift")]
     public async Task<IActionResult> TransferToUgandaSwift([FromBody] UgandaSwiftTransferRequest request)
     {
+        var transferId = $"TRF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
@@ -4244,9 +4275,9 @@ HAMILTON RESERVE BANK ACCOUNT
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            var mt103Reference = $"UGANDA-SWIFT-{DateTime.UtcNow:yyyyMMdd}-{transferId:N}";
+            var mt103Reference = $"UGANDA-SWIFT-{DateTime.UtcNow:yyyyMMdd}-{transferId}";
             
-            var mt103Message = GenerateUgandaMT103Message(transferId, request.Amount, ugandaBankDetails, mt103Reference);
+            var mt103Message = GenerateUgandaMT103Message(Guid.NewGuid(), request.Amount, ugandaBankDetails, mt103Reference);
             
             await _auditLogService.LogAsync("VAULT_UGANDA_SWIFT_TRANSFER", 
                 $"FORCED SWIFT transfer of {request.Amount:C} to Uganda (Remit Global) initiated by {userId} - MT103: {mt103Reference}", 
@@ -4315,6 +4346,7 @@ SOVEREIGN AUTHORITY
     [HttpPost("create-emirates-nbd-vault")]
     public async Task<IActionResult> CreateEmiratesNBDVault([FromBody] VIPVaultCreationRequest request)
     {
+        var vaultId = $"VLT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
@@ -4327,7 +4359,7 @@ SOVEREIGN AUTHORITY
             
             var vault = new CallableVault
             {
-                Id = vaultId,
+                Id = Guid.NewGuid(),
                 Name = vaultName,
                 Currency = "EUR",
                 Balance = 100_000_000m,
@@ -4889,6 +4921,8 @@ COMPLIANCE: SARB_REGULATORY_APPROVED
     [HttpPost("generate-capitec-vault-ledger")]
     public async Task<IActionResult> GenerateCapitecVaultLedger([FromBody] CapitecLedgerRequest request)
     {
+        var ledgerId = $"LDG-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
+        var vaultId = $"VLT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             if (string.IsNullOrEmpty(request.KoreID))
@@ -4920,9 +4954,9 @@ COMPLIANCE: SARB_REGULATORY_APPROVED
 
             // PRODUCTION: ID generation requires real KoreID service integration
             // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
+
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+
             var vaultName = "Capitec Sovereign Vault";
             var vault = new { BondId = "BOND-" + vaultId, Owner = "Capitec Bank", MultiSignatureRequired = true, AuthorizedCallers = new[] { "Capitec", "Sovereign" } };
 
@@ -4969,6 +5003,7 @@ COMPLIANCE: SARB_REGULATORY_APPROVED
     [HttpPost("transfer-from-emirates-vault")]
     public async Task<IActionResult> TransferFromEmiratesVault([FromBody] VaultTransferRequest request)
     {
+        var transferId = $"TRF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
@@ -5018,6 +5053,8 @@ COMPLIANCE: SARB_REGULATORY_APPROVED
     [HttpPost("generate-fnb-vault-ledger")]
     public async Task<IActionResult> GenerateFNBVaultLedger([FromBody] FNBLedgerRequest request)
     {
+        var ledgerId = $"LDG-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
+        var transferId = $"TRF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             if (string.IsNullOrEmpty(request.KoreID))
@@ -5054,9 +5091,9 @@ COMPLIANCE: SARB_REGULATORY_APPROVED
 
             // PRODUCTION: ID generation requires real KoreID service integration
             // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
+
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+
             var amount = 100_000_000m;
             var remainingBalance = vaultBalance - amount;
 
@@ -5709,6 +5746,7 @@ HAMILTON RESERVE SOVEREIGN OFFICE
     [HttpPost("force-bank-of-america-usd-payment")]
     public async Task<IActionResult> ForceBankOfAmericaUSDPayment([FromBody] VaultTransferRequest request)
     {
+        var transferId = $"TRF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
@@ -5793,6 +5831,7 @@ URGENT OPERATIONAL FUNDS
     [HttpPost("force-barclays-gbp-payment")]
     public async Task<IActionResult> ForceBarclaysGBPPayment([FromBody] VaultTransferRequest request)
     {
+        var transferId = $"TRF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
@@ -5875,6 +5914,7 @@ URGENT OPERATIONAL FUNDS
     [HttpPost("force-fnb-zar-payment")]
     public async Task<IActionResult> ForceFNBZARPayment([FromBody] VaultTransferRequest request)
     {
+        var transferId = $"TRF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
@@ -5955,6 +5995,7 @@ URGENT OPERATIONAL FUNDS
     [HttpPost("force-wise-eur-payment")]
     public async Task<IActionResult> ForceWiseEURPayment([FromBody] VaultTransferRequest request)
     {
+        var transferId = $"TRF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
@@ -6038,6 +6079,7 @@ URGENT OPERATIONAL FUNDS TO LUKE LY
     [HttpPost("generate-themba-vault-ledger")]
     public async Task<IActionResult> GenerateThembaVaultLedger([FromBody] VaultTransferRequest request)
     {
+        var ledgerId = $"LDG-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
@@ -6085,6 +6127,7 @@ URGENT OPERATIONAL FUNDS TO LUKE LY
     [HttpPost("themba-vault-complete-pairing-payment")]
     public async Task<IActionResult> ThembaVaultCompletePairingPayment([FromBody] ThembaVaultRequest request)
     {
+        var operationId = $"OP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
@@ -6216,6 +6259,7 @@ URGENT OPERATIONAL FUNDS TO LUKE LY
 
     private async Task<object> ExecuteThemba1MZARPayment(string vaultId, decimal amount, string targetAccount, string beneficiaryName)
     {
+        var transferId = $"TRF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         
         // PRODUCTION: ID generation requires real KoreID service integration
@@ -6299,6 +6343,7 @@ Status: COMPLETED
     [HttpPost("force-capitec-mfundo-payment")]
     public async Task<IActionResult> ForceCapitecMfundoPayment([FromBody] VaultTransferRequest request)
     {
+        var transferId = $"TRF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             var field52KoreID = await _koreIDValidation.GenerateField52KoreIDAsync();
@@ -6370,6 +6415,7 @@ Status: COMPLETED
     [HttpPost("force-capitec-tmokoena-payment")]
     public async Task<IActionResult> ForceCapitecTMokoenaPayment([FromBody] VaultTransferRequest request)
     {
+        var transferId = $"TRF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             var field52KoreID = await _koreIDValidation.GenerateField52KoreIDAsync();
@@ -6441,6 +6487,7 @@ Status: COMPLETED
     [HttpPost("force-nedbank-lukhalomso-payment")]
     public async Task<IActionResult> ForceNedbankLukhalomsoPayment([FromBody] VaultTransferRequest request)
     {
+        var transferId = $"TRF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             var field52KoreID = await _koreIDValidation.GenerateField52KoreIDAsync();

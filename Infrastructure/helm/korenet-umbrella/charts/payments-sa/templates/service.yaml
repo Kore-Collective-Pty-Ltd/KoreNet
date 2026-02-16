@@ -11,9 +11,5 @@ spec:
     targetPort: {{ .Values.service.http.targetPort }}
     protocol: TCP
     name: http
-  - port: {{ .Values.service.grpc.port }}
-    targetPort: {{ .Values.service.grpc.targetPort }}
-    protocol: TCP
-    name: grpc
   selector:
     {{- include "payments-sa.selectorLabels" . | nindent 4 }}

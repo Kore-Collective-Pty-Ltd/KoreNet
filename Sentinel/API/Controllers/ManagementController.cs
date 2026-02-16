@@ -615,6 +615,7 @@ public class ManagementController : ControllerBase
 
     private async Task<string> ExecuteSignatureOverride(ForceSignatureRequest request)
     {
+        var overrideId = $"OVR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         // PRODUCTION: Real Sentinel management operation via service
         await Task.CompletedTask; // Production: async operation completed
         var timestamp = DateTime.UtcNow.ToString("yyyyMMdd");

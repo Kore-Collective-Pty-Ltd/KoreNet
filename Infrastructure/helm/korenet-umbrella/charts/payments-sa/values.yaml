@@ -9,9 +9,6 @@ service:
   http:
     port: 80
     targetPort: 8080
-  grpc:
-    port: 50051
-    targetPort: 50051
 ingress:
   enabled: true
   className: nginx
@@ -33,20 +30,30 @@ ingress:
     - payments-sa.korenet.cloud
 
 env:
-- name: ASPNETCORE_ENVIRONMENT
-  value: Production
-- name: CATEGORY
-  value: financial
-- name: SENTINEL_ENABLED
-  value: 'true'
-- name: SIGNALR_ENABLED
-  value: 'true'
+  ASPNETCORE_ENVIRONMENT: "Production"
+  CATEGORY: "financial"
+  SENTINEL_ENABLED: "true"
+  SIGNALR_ENABLED: "true"
+
+serviceAccount:
+  create: false
+  name: "Korenet-deploy"
+
+probes:
+  readiness:
+    path: /health/ready
+    initialDelaySeconds: 10
+    periodSeconds: 10
+  liveness:
+    path: /health/live
+    initialDelaySeconds: 30
+    periodSeconds: 15
 
 secretProvider:
   enabled: true
   keyvaultName: korenet-kv
-  tenantId: ""
-  clientId: ""
+  tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+  clientId: "ce73af7e-2cb0-4c3e-9fbe-13c72b9d3288"
   objects:
   - secretName: postgres-connection-string
     objectName: PaymentsSA-PostgresConnection

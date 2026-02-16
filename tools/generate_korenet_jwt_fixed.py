@@ -3,6 +3,7 @@
 KoreNet JWT Token Generator with Correct Secret Transformation
 Matches the exact logic in Program.cs lines 592-620
 """
+import os
 import jwt
 import hashlib
 import base64
@@ -98,7 +99,7 @@ if __name__ == "__main__":
     secrets_to_try = [
         "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade",
         "korenet-JWT-Secret-Key-2024-Production-Grade",
-        "KoreNet-Default-Secret-Key-2024-Enterprise",
+        os.getenv("KORENET_SECRET_KEY", ""),
     ]
 
     print("=" * 80)

@@ -139,19 +139,38 @@ jobs:
         kubectl get pods -n ${{ env.NAMESPACE }} -l app.kubernetes.io/name=sentinel-inbound-worker
         kubectl rollout status deployment/sentinel-inbound-worker -n ${{ env.NAMESPACE }} --timeout=120s
         
-    - name: Notify deployment success
+    - name: Notify Teams - deployment success
       if: success()
       run: |
-        curl -X POST -H 'Content-type: application/json' \
-          --data '{"text":"Sentinel Inbound Worker deployed successfully to akskoreneet cluster (version: ${{ env.IMAGE_TAG }})"}' \
-          https://hooks.slack.com/triggers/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 || true
+        WEBHOOK="${{ secrets.TEAMS_WEBHOOK_URL }}"
+        if [[ -z "${WEBHOOK}" ]]; then
+          echo "TEAMS_WEBHOOK_URL secret not configured, skipping notification"
+          exit 0
+        fi
+        PAYLOAD=$(jq -n --arg text "Sentinel Inbound Worker deployed successfully to akskoreneet cluster (version: ${{ env.IMAGE_TAG }})" '{
+          "type": "message",
+          "attachments": [{"contentType": "application/vnd.microsoft.card.adaptive", "content": {
+            "$schema": "http://adaptivecards.io/schemas/adaptive-card.json", "type": "AdaptiveCard", "version": "1.4",
+            "body": [{"type": "TextBlock", "text": "Sentinel Inbound Worker", "weight": "Bolder", "size": "Medium"}, {"type": "TextBlock", "text": $text, "wrap": true, "color": "good"}]
+          }}]
+        }')
+        curl -X POST -H 'Content-Type: application/json' --data "${PAYLOAD}" "${WEBHOOK}" || true
         echo "Sentinel Inbound Worker successfully deployed to akskoreneet"
         
-    - name: Notify deployment failure
+    - name: Notify Teams - deployment failure
       if: failure()
       run: |
-        curl -X POST -H 'Content-type: application/json' \
-          --data '{"text":"Sentinel Inbound Worker deployment FAILED to akskoreneet cluster"}' \
-          https://hooks.slack.com/triggers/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 || true
-        echo "Sentinel Inbound Worker deployment failed"
+        WEBHOOK="${{ secrets.TEAMS_WEBHOOK_URL }}"
+        if [[ -z "${WEBHOOK}" ]]; then
+          echo "TEAMS_WEBHOOK_URL secret not configured, skipping notification"
+          exit 0
+        fi
+        PAYLOAD=$(jq -n --arg text "Sentinel Inbound Worker deployment FAILED to akskoreneet cluster" '{
+          "type": "message",
+          "attachments": [{"contentType": "application/vnd.microsoft.card.adaptive", "content": {
+            "$schema": "http://adaptivecards.io/schemas/adaptive-card.json", "type": "AdaptiveCard", "version": "1.4",
+            "body": [{"type": "TextBlock", "text": "Sentinel Inbound Worker", "weight": "Bolder", "size": "Medium"}, {"type": "TextBlock", "text": $text, "wrap": true, "color": "attention"}]
+          }}]
+        }')
+        curl -X POST -H 'Content-Type: application/json' --data "${PAYLOAD}" "${WEBHOOK}" || true
         exit 1

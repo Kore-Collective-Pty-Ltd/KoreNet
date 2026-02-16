@@ -198,6 +198,7 @@ public class SniffSniffDetector : ISniffSniffDetector
 
     public async Task<TelemetryReport> GenerateTelemetryReport(TimeSpan period)
     {
+        var ackEnvVar = Environment.GetEnvironmentVariable("KORENET_PRODUCTION_MODE");
         try
         {
             _logger.LogInformation("Generating telemetry report for period {Period}", period);
@@ -349,17 +350,6 @@ public class SniffSniffDetector : ISniffSniffDetector
 
     private async Task<List<Anomaly>> SimulateAnomalyDetection()
     {
-        try
-                {
-                    var client = _httpClientFactory.CreateClient("KoreNetService");
-                    var response = await client.GetAsync("https://api.korenet.cloud/health");
-                    response.EnsureSuccessStatusCode();
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogWarning(ex, "Service integration call failed, using fail-safe mode");
-                }
-        
         // PRODUCTION: Anomaly detection requires real monitoring service integration - returning empty list
         return new List<Anomaly>(); // Production: empty list return
     }

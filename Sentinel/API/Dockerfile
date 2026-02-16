@@ -7,17 +7,17 @@ FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
 
 # Copy project files
-COPY ["SentinelWebApi/SentinelWebApi.csproj", "SentinelWebApi/"]
-COPY ["Sentinel.Core/Sentinel.Core.csproj", "Sentinel.Core/"]
+COPY ["API/SentinelWebApi.csproj", "API/"]
+COPY ["Core/Sentinel.Core.csproj", "Core/"]
 
 # Restore dependencies
-RUN dotnet restore "SentinelWebApi/SentinelWebApi.csproj"
+RUN dotnet restore "API/SentinelWebApi.csproj"
 
 # Copy source code
 COPY . .
 
 # Build application
-WORKDIR "/src/SentinelWebApi"
+WORKDIR "/src/API"
 RUN dotnet build "SentinelWebApi.csproj" -c Release -o /app/build
 
 FROM build AS publish

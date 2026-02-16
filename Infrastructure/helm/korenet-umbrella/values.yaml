@@ -1436,6 +1436,21 @@ sentinel:
   retryDelayMs: 1000
   enableSlaTimer: true
   enableOutboxDispatcher: true
+  enforcement:
+    postedNotSpendableNoHold:
+      mode: "OBSERVE"
+      slaMinutes: 30
+      escalationTargets: "TREASURY,OPS"
+      serviceBusTopic: "sentinel.enforcement.posted-not-spendable"
+      autoGenerateEvidencePack: true
+      auditLogRequired: true
+    destinationNotCredited:
+      mode: "OBSERVE"
+      slaMinutes: 60
+      escalationTargets: "OPS,TREASURY"
+      serviceBusTopic: "sentinel.enforcement.destination-not-credited"
+      autoGenerateEvidencePack: true
+      auditLogRequired: true
 
 # KMA (Kore Money Access) - Universal Money Address System for KoreNet
 # Similar to UMA.me - Money visibility, infinity/treasury pulls, crypto conversion
