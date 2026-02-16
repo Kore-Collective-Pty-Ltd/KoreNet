@@ -49,7 +49,8 @@ NOT_VISIBLE -> VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE
 | FNB | 1 | 50,000,000.00 |
 | Wells Fargo | 1 | 25,000,000.00 |
 | OKX | 1 | 50.00 |
-| Other / Unmapped | 210 | 46,066,672,161.98 |
+| Unknown | 154 | 29,582,261,675.49 |
+| Unknown Bank | 56 | 16,484,410,486.49 |
 
 ## 5. Transaction Status Breakdown
 
@@ -63,10 +64,12 @@ NOT_VISIBLE -> VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE
 
 | Currency | Count | Total Amount |
 |----------|-------|-------------|
-| USD | 105 | 651,224,972,037.49 |
-| EUR | 52 | 41,605,352,024.49 |
-| ZAR | 64 | 6,017,348,100.00 |
-| GBP | 13 | 413,000,050.00 |
+| USD | 121 | 676,284,321,972.98 |
+| EUR | 43 | 16,928,925,189.00 |
+| ZAR | 63 | 6,017,348,000.00 |
+| CAD | 3 | 16,000,000.00 |
+| GBP | 3 | 14,077,000.00 |
+| BTC | 1 | 50.00 |
 
 ## 7. PASA Rail Crossing Status
 
