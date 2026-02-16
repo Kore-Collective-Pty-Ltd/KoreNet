@@ -133,13 +133,13 @@ public class PersonaAlertService : BackgroundService, IPersonaAlertService
     {        
         return rule.PersonaName switch
         {
-            "Bryan Fury" => 0 < 5, // 5% chance of infrastructure alert
-            "The Trickster" => 0 < 3, // 3% chance of security alert
-            "The Dominatrix" => 0 < 2, // 2% chance of compliance alert
-            "Oracle" => 0 < 8, // 8% chance of predictive alert
-            "The Scribe" => 0 < 4, // 4% chance of documentation alert
-            "Frontliners" => 0 < 6, // 6% chance of operational alert
-            "Hardkore Team" => 0 < 7, // 7% chance of performance alert
+            "Bryan Fury" => false,
+            "The Trickster" => false,
+            "The Dominatrix" => false,
+            "Oracle" => false,
+            "The Scribe" => false,
+            "Frontliners" => false,
+            "Hardkore Team" => false,
             _ => false
         };
     }
