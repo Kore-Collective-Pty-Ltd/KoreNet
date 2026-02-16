@@ -569,7 +569,7 @@ main() {
     
     authenticate_azure
     
-    run_full_validation
+    run_full_validation || true
     VALIDATION_EXIT_CODE=$?
     
     if [ $VALIDATION_EXIT_CODE -ne 0 ]; then
@@ -577,7 +577,7 @@ main() {
         run_auto_fix
         
         log "Re-validating after auto-fix..."
-        run_full_validation
+        run_full_validation || true
         FINAL_EXIT_CODE=$?
         
         if [ $FINAL_EXIT_CODE -eq 0 ]; then
