@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using System.Text.Json;
 
 namespace Watchdog.Module.Services;
 
@@ -53,15 +54,18 @@ public class WatchdogService : IWatchdogService
             var response = await client.GetAsync($"{watchdogEndpoint}/services");
             if (response.IsSuccessStatusCode)
             {
-                _logger.LogInformation("Monitored services retrieved successfully");
+                var json = await response.Content.ReadAsStringAsync();
+                var services = JsonSerializer.Deserialize<List<MonitoredService>>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                return services ?? new List<MonitoredService>();
             }
+            _logger.LogWarning("Watchdog API returned {StatusCode} for monitored services", response.StatusCode);
         }
         catch (Exception ex)
         {
             _logger.LogWarning(ex, "Failed to get monitored services from API");
         }
         
-        return new List<MonitoredService>(); // Production: empty list return
+        throw new InvalidOperationException("Failed to retrieve monitored services from watchdog API. No empty list fallback allowed in production.");
     }
 
     public async Task<bool> RegisterServiceAsync(ServiceRegistration registration)
@@ -133,15 +137,18 @@ public class WatchdogService : IWatchdogService
             var response = await client.GetAsync($"{watchdogEndpoint}/services/health");
             if (response.IsSuccessStatusCode)
             {
-                _logger.LogInformation("Health check completed for all services");
+                var json = await response.Content.ReadAsStringAsync();
+                var health = JsonSerializer.Deserialize<List<ServiceHealth>>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                return health ?? new List<ServiceHealth>();
             }
+            _logger.LogWarning("Watchdog API returned {StatusCode} for service health", response.StatusCode);
         }
         catch (Exception ex)
         {
             _logger.LogWarning(ex, "Failed to check health for all services");
         }
         
-        return new List<ServiceHealth>(); // Production: empty list return
+        throw new InvalidOperationException("Failed to retrieve service health from watchdog API. No empty list fallback allowed in production.");
     }
 
     public async Task<bool> ConfigureHealthCheckAsync(string serviceId, HealthCheckConfig config)
@@ -173,15 +180,18 @@ public class WatchdogService : IWatchdogService
             var response = await client.GetAsync($"{watchdogEndpoint}/alerts/active");
             if (response.IsSuccessStatusCode)
             {
-                _logger.LogInformation("Active alerts retrieved successfully");
+                var json = await response.Content.ReadAsStringAsync();
+                var alerts = JsonSerializer.Deserialize<List<WatchdogAlert>>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                return alerts ?? new List<WatchdogAlert>();
             }
+            _logger.LogWarning("Watchdog API returned {StatusCode} for active alerts", response.StatusCode);
         }
         catch (Exception ex)
         {
             _logger.LogWarning(ex, "Failed to get active alerts");
         }
         
-        return new List<WatchdogAlert>(); // Production: empty list return
+        throw new InvalidOperationException("Failed to retrieve active alerts from watchdog API. No empty list fallback allowed in production.");
     }
 
     public async Task<bool> AcknowledgeAlertAsync(string alertId, string acknowledgedBy)
@@ -231,15 +241,18 @@ public class WatchdogService : IWatchdogService
             var response = await client.GetAsync($"{watchdogEndpoint}/incidents?from={from:O}&to={to:O}");
             if (response.IsSuccessStatusCode)
             {
-                _logger.LogInformation("Incident history retrieved successfully");
+                var json = await response.Content.ReadAsStringAsync();
+                var incidents = JsonSerializer.Deserialize<List<WatchdogIncident>>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                return incidents ?? new List<WatchdogIncident>();
             }
+            _logger.LogWarning("Watchdog API returned {StatusCode} for incidents", response.StatusCode);
         }
         catch (Exception ex)
         {
             _logger.LogWarning(ex, "Failed to get incident history");
         }
         
-        return new List<WatchdogIncident>(); // Production: empty list return
+        throw new InvalidOperationException("Failed to retrieve incident history from watchdog API. No empty list fallback allowed in production.");
     }
 
     public async Task<WatchdogMetrics> GetWatchdogMetricsAsync(DateTime from, DateTime to)
@@ -293,15 +306,18 @@ public class WatchdogService : IWatchdogService
             var response = await client.GetAsync($"{watchdogEndpoint}/services/{serviceId}/recovery-actions");
             if (response.IsSuccessStatusCode)
             {
-                _logger.LogInformation("Recovery actions retrieved for service {ServiceId}", serviceId);
+                var json = await response.Content.ReadAsStringAsync();
+                var actions = JsonSerializer.Deserialize<List<RecoveryAction>>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                return actions ?? new List<RecoveryAction>();
             }
+            _logger.LogWarning("Watchdog API returned {StatusCode} for recovery actions", response.StatusCode);
         }
         catch (Exception ex)
         {
             _logger.LogWarning(ex, "Failed to get recovery actions for service {ServiceId}", serviceId);
         }
         
-        return new List<RecoveryAction>(); // Production: empty list return
+        throw new InvalidOperationException($"Failed to retrieve recovery actions for service {serviceId} from watchdog API. No empty list fallback allowed in production.");
     }
 
     public async Task<bool> ExecuteRecoveryActionAsync(string serviceId, string actionId)

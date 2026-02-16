@@ -49,20 +49,14 @@ namespace Common.Fabric.Compliance
                     }
                 }
                 
-                _logger.LogWarning("OFAC exact match returned {StatusCode}, assuming no match for fail-safe", response.StatusCode);
+                _logger.LogError("OFAC exact match returned {StatusCode} - sanctions screening cannot be bypassed", response.StatusCode);
+                throw new InvalidOperationException($"OFAC exact match screening failed with status {response.StatusCode}. Sanctions screening must not be bypassed on failure.");
             }
-            catch (Exception ex)
+            catch (HttpRequestException ex)
             {
-                _logger.LogWarning(ex, "OFAC exact match screening failed, assuming no match for fail-safe");
+                _logger.LogError(ex, "OFAC exact match screening failed - sanctions screening cannot be bypassed");
+                throw new InvalidOperationException("OFAC exact match screening unavailable. Sanctions screening must not be bypassed on failure.", ex);
             }
-            
-            // Fail-safe: Return no match to avoid blocking legitimate transactions
-            return new ExactMatchResult
-            {
-                IsMatch = false,
-                MatchedName = string.Empty,
-                ListType = "OFAC_SDN"
-            };
         }
 
         public async Task<List<FuzzyMatchResult>> PerformFuzzyMatchAsync(EntityInfo entity, double threshold, CancellationToken ct = default)
@@ -88,15 +82,14 @@ namespace Common.Fabric.Compliance
                     }
                 }
                 
-                _logger.LogWarning("OFAC fuzzy match returned {StatusCode}, returning empty list for fail-safe", response.StatusCode);
+                _logger.LogError("OFAC fuzzy match returned {StatusCode} - sanctions screening cannot be bypassed", response.StatusCode);
+                throw new InvalidOperationException($"OFAC fuzzy match screening failed with status {response.StatusCode}. Sanctions screening must not be bypassed on failure.");
             }
-            catch (Exception ex)
+            catch (HttpRequestException ex)
             {
-                _logger.LogWarning(ex, "OFAC fuzzy match screening failed, returning empty list for fail-safe");
+                _logger.LogError(ex, "OFAC fuzzy match screening failed - sanctions screening cannot be bypassed");
+                throw new InvalidOperationException("OFAC fuzzy match screening unavailable. Sanctions screening must not be bypassed on failure.", ex);
             }
-            
-            // Fail-safe: Return empty list to avoid blocking legitimate transactions
-            return new List<FuzzyMatchResult>(); // Production: empty list return
         }
 
         public async Task<List<AliasMatchResult>> PerformAliasMatchAsync(EntityInfo entity, CancellationToken ct = default)
@@ -122,15 +115,14 @@ namespace Common.Fabric.Compliance
                     }
                 }
                 
-                _logger.LogWarning("OFAC alias match returned {StatusCode}, returning empty list for fail-safe", response.StatusCode);
+                _logger.LogError("OFAC alias match returned {StatusCode} - sanctions screening cannot be bypassed", response.StatusCode);
+                throw new InvalidOperationException($"OFAC alias match screening failed with status {response.StatusCode}. Sanctions screening must not be bypassed on failure.");
             }
-            catch (Exception ex)
+            catch (HttpRequestException ex)
             {
-                _logger.LogWarning(ex, "OFAC alias match screening failed, returning empty list for fail-safe");
+                _logger.LogError(ex, "OFAC alias match screening failed - sanctions screening cannot be bypassed");
+                throw new InvalidOperationException("OFAC alias match screening unavailable. Sanctions screening must not be bypassed on failure.", ex);
             }
-            
-            // Fail-safe: Return empty list to avoid blocking legitimate transactions
-            return new List<AliasMatchResult>(); // Production: empty list return
         }
     }
 }

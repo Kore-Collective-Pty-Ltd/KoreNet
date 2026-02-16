@@ -10,15 +10,18 @@ public class StablecoinModuleService : IStablecoinService
     private readonly ILogger<StablecoinModuleService> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
+    private readonly IHttpClientFactory _httpClientFactory;
 
     public StablecoinModuleService(
         ILogger<StablecoinModuleService> logger,
         IAuditTrail auditTrail,
-        IStructuredLogger structuredLogger)
+        IStructuredLogger structuredLogger,
+        IHttpClientFactory httpClientFactory)
     {
         _logger = logger;
         _auditTrail = auditTrail;
         _structuredLogger = structuredLogger;
+        _httpClientFactory = httpClientFactory;
     }
 
     public Task<HealthCheckResult> GetHealthAsync()
@@ -68,12 +71,32 @@ public class StablecoinModuleService : IStablecoinService
     {
         _logger.LogInformation("PRODUCTION: Executing stablecoin transfer {Symbol} amount {Amount}", request.Symbol, request.Amount);
         
-        var txId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpper()}";
-        var blockchainEndpoint = Environment.GetEnvironmentVariable("BLOCKCHAIN_RPC_ENDPOINT") ?? "https://mainnet.infura.io/v3/";
+        var blockchainEndpoint = Environment.GetEnvironmentVariable("STABLECOIN_API_ENDPOINT")
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: STABLECOIN_API_ENDPOINT must be configured for real blockchain transfers.");
+        
+        var client = _httpClientFactory.CreateClient("StablecoinBlockchain");
+        var transferPayload = new
+        {
+            symbol = request.Symbol,
+            amount = request.Amount,
+            fromWallet = request.FromWalletId,
+            toAddress = request.ToAddress,
+            timestamp = DateTime.UtcNow
+        };
+        
+        var httpResponse = await client.PostAsJsonAsync($"{blockchainEndpoint}/api/v1/transfers", transferPayload);
+        httpResponse.EnsureSuccessStatusCode();
+        var responseJson = await httpResponse.Content.ReadAsStringAsync();
+        using var doc = System.Text.Json.JsonDocument.Parse(responseJson);
+        var txId = doc.RootElement.GetProperty("txId").GetString() ?? throw new InvalidOperationException("Blockchain API did not return txId");
+        var txHash = doc.RootElement.GetProperty("txHash").GetString() ?? throw new InvalidOperationException("Blockchain API did not return txHash");
+        var fee = doc.RootElement.TryGetProperty("fee", out var feeEl) ? feeEl.GetDecimal() : 0.001m;
+        var status = doc.RootElement.TryGetProperty("status", out var statusEl) ? statusEl.GetString() ?? "pending" : "pending";
         
         await _auditTrail.LogAsync("Stablecoin.Transfer", new 
         { 
             txId,
+            txHash,
             request.Symbol, 
             request.Amount,
             request.FromWalletId,
@@ -85,9 +108,9 @@ public class StablecoinModuleService : IStablecoinService
         return new TransferResult(
             Success: true, 
             TxId: txId, 
-            TxHash: $"0x{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")}", 
-            Fee: 0.001m, 
-            Status: "confirmed", 
+            TxHash: txHash, 
+            Fee: fee, 
+            Status: status, 
             Timestamp: DateTime.UtcNow, 
             ErrorMessage: null);
     }
@@ -96,12 +119,29 @@ public class StablecoinModuleService : IStablecoinService
     {
         _logger.LogInformation("PRODUCTION: Executing batch stablecoin transfer to {Count} destinations", request.Destinations.Count());
         
-        var txId = $"BTX-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpper()}";
-        var totalAmount = request.Destinations.Sum(d => d.Amount);
+        var blockchainEndpoint = Environment.GetEnvironmentVariable("STABLECOIN_API_ENDPOINT")
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: STABLECOIN_API_ENDPOINT must be configured for real blockchain transfers.");
         
+        var client = _httpClientFactory.CreateClient("StablecoinBlockchain");
+        var batchPayload = new
+        {
+            destinations = request.Destinations,
+            timestamp = DateTime.UtcNow
+        };
+        
+        var httpResponse = await client.PostAsJsonAsync($"{blockchainEndpoint}/api/v1/transfers/batch", batchPayload);
+        httpResponse.EnsureSuccessStatusCode();
+        var responseJson = await httpResponse.Content.ReadAsStringAsync();
+        using var doc = System.Text.Json.JsonDocument.Parse(responseJson);
+        var txId = doc.RootElement.GetProperty("txId").GetString() ?? throw new InvalidOperationException("Blockchain API did not return txId");
+        var txHash = doc.RootElement.GetProperty("txHash").GetString() ?? throw new InvalidOperationException("Blockchain API did not return txHash");
+        var fee = doc.RootElement.TryGetProperty("fee", out var feeEl) ? feeEl.GetDecimal() : 0.002m;
+        
+        var totalAmount = request.Destinations.Sum(d => d.Amount);
         await _auditTrail.LogAsync("Stablecoin.BatchTransfer", new 
         { 
             txId,
+            txHash,
             destinationCount = request.Destinations.Count(),
             totalAmount,
             timestamp = DateTime.UtcNow
@@ -110,8 +150,8 @@ public class StablecoinModuleService : IStablecoinService
         return new TransferResult(
             Success: true, 
             TxId: txId, 
-            TxHash: $"0x{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")}", 
-            Fee: 0.002m, 
+            TxHash: txHash, 
+            Fee: fee, 
             Status: "confirmed", 
             Timestamp: DateTime.UtcNow, 
             ErrorMessage: null);
@@ -121,9 +161,30 @@ public class StablecoinModuleService : IStablecoinService
     {
         _logger.LogInformation("PRODUCTION: Getting transaction {TxId}", txId);
         
+        var blockchainEndpoint = Environment.GetEnvironmentVariable("STABLECOIN_API_ENDPOINT")
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: STABLECOIN_API_ENDPOINT must be configured.");
+        
+        var client = _httpClientFactory.CreateClient("StablecoinBlockchain");
+        var httpResponse = await client.GetAsync($"{blockchainEndpoint}/api/v1/transactions/{txId}");
+        httpResponse.EnsureSuccessStatusCode();
+        var responseJson = await httpResponse.Content.ReadAsStringAsync();
+        using var doc = System.Text.Json.JsonDocument.Parse(responseJson);
+        var root = doc.RootElement;
+        
         await _auditTrail.LogAsync("Stablecoin.GetTransaction", new { txId, timestamp = DateTime.UtcNow });
         
-        return new TransactionInfo(txId, $"0x{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")}", "0xsender...", "0xrecipient...", "USDC", 1000m, 0.001m, "Ethereum", "confirmed", 12, DateTime.UtcNow);
+        return new TransactionInfo(
+            txId,
+            root.GetProperty("txHash").GetString() ?? "",
+            root.GetProperty("fromAddress").GetString() ?? "",
+            root.GetProperty("toAddress").GetString() ?? "",
+            root.GetProperty("symbol").GetString() ?? "",
+            root.TryGetProperty("amount", out var amt) ? amt.GetDecimal() : 0m,
+            root.TryGetProperty("fee", out var fe) ? fe.GetDecimal() : 0m,
+            root.TryGetProperty("chain", out var ch) ? ch.GetString() ?? "" : "",
+            root.TryGetProperty("status", out var st) ? st.GetString() ?? "" : "",
+            root.TryGetProperty("confirmations", out var conf) ? conf.GetInt32() : 0,
+            DateTime.UtcNow);
     }
 
     public async Task<IEnumerable<TransactionInfo>> GetTransactionHistoryAsync(string walletId, TransactionQueryRequest query)
@@ -168,12 +229,30 @@ public class StablecoinModuleService : IStablecoinService
     {
         _logger.LogInformation("PRODUCTION: Executing cross-chain bridge {Symbol} to {DestinationChain}", request.Symbol, request.DestinationChain);
         
-        var bridgeId = $"BRG-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpper()}";
-        var koreBridgeEndpoint = Environment.GetEnvironmentVariable("KOREBRIDGE_ENDPOINT") ?? "https://bridge.korenet.cloud/api/v1";
+        var koreBridgeEndpoint = Environment.GetEnvironmentVariable("KOREBRIDGE_ENDPOINT")
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KOREBRIDGE_ENDPOINT must be configured for real cross-chain bridge operations.");
+        
+        var client = _httpClientFactory.CreateClient("KoreBridge");
+        var bridgePayload = new
+        {
+            symbol = request.Symbol,
+            amount = request.Amount,
+            sourceChain = request.SourceChain,
+            destinationChain = request.DestinationChain,
+            timestamp = DateTime.UtcNow
+        };
+        
+        var httpResponse = await client.PostAsJsonAsync($"{koreBridgeEndpoint}/bridge", bridgePayload);
+        httpResponse.EnsureSuccessStatusCode();
+        var responseJson = await httpResponse.Content.ReadAsStringAsync();
+        using var doc = System.Text.Json.JsonDocument.Parse(responseJson);
+        var bridgeId = doc.RootElement.GetProperty("bridgeId").GetString() ?? throw new InvalidOperationException("Bridge API did not return bridgeId");
+        var sourceTxId = doc.RootElement.GetProperty("sourceTxId").GetString() ?? throw new InvalidOperationException("Bridge API did not return sourceTxId");
         
         await _auditTrail.LogAsync("Stablecoin.Bridge", new 
         { 
             bridgeId,
+            sourceTxId,
             request.Symbol, 
             request.Amount,
             request.SourceChain,
@@ -185,7 +264,7 @@ public class StablecoinModuleService : IStablecoinService
         return new BridgeResult(
             Success: true, 
             BridgeId: bridgeId, 
-            SourceTxId: $"0x{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")}", 
+            SourceTxId: sourceTxId, 
             Status: "pending", 
             EstimatedCompletion: DateTime.UtcNow.AddMinutes(15), 
             ErrorMessage: null);
