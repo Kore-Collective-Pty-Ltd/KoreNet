@@ -175,16 +175,36 @@ jobs:
           kubectl rollout status deployment/sentinel-forceclear-service -n ${{ env.NAMESPACE }} --timeout=5m
           kubectl rollout status deployment/sentinel-forceclear-engine -n ${{ env.NAMESPACE }} --timeout=5m
 
-      - name: Notify Slack on success
+      - name: Notify Teams on success
         if: success()
         run: |
-          curl -X POST -H 'Content-type: application/json' \
-            --data '{"text":"Sentinel Force Clear deployed successfully to AKS (v${{ env.IMAGE_TAG }})"}' \
-            ${{ secrets.SLACK_WEBHOOK_URL || 'https://hooks.slack.com/triggers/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' }}
+          WEBHOOK="${{ secrets.TEAMS_WEBHOOK_URL }}"
+          if [[ -z "${WEBHOOK}" ]]; then
+            echo "TEAMS_WEBHOOK_URL secret not configured, skipping notification"
+            exit 0
+          fi
+          PAYLOAD=$(jq -n --arg text "Sentinel Force Clear deployed successfully to AKS (v${{ env.IMAGE_TAG }})" '{
+            "type": "message",
+            "attachments": [{"contentType": "application/vnd.microsoft.card.adaptive", "content": {
+              "$schema": "http://adaptivecards.io/schemas/adaptive-card.json", "type": "AdaptiveCard", "version": "1.4",
+              "body": [{"type": "TextBlock", "text": "Sentinel Force Clear", "weight": "Bolder", "size": "Medium"}, {"type": "TextBlock", "text": $text, "wrap": true, "color": "good"}]
+            }}]
+          }')
+          curl -X POST -H 'Content-Type: application/json' --data "${PAYLOAD}" "${WEBHOOK}" || true
 
-      - name: Notify Slack on failure
+      - name: Notify Teams on failure
         if: failure()
         run: |
-          curl -X POST -H 'Content-type: application/json' \
-            --data '{"text":"Sentinel Force Clear deployment FAILED to AKS (v${{ env.IMAGE_TAG }})"}' \
-            ${{ secrets.SLACK_WEBHOOK_URL || 'https://hooks.slack.com/triggers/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' }}
+          WEBHOOK="${{ secrets.TEAMS_WEBHOOK_URL }}"
+          if [[ -z "${WEBHOOK}" ]]; then
+            echo "TEAMS_WEBHOOK_URL secret not configured, skipping notification"
+            exit 0
+          fi
+          PAYLOAD=$(jq -n --arg text "Sentinel Force Clear deployment FAILED to AKS (v${{ env.IMAGE_TAG }})" '{
+            "type": "message",
+            "attachments": [{"contentType": "application/vnd.microsoft.card.adaptive", "content": {
+              "$schema": "http://adaptivecards.io/schemas/adaptive-card.json", "type": "AdaptiveCard", "version": "1.4",
+              "body": [{"type": "TextBlock", "text": "Sentinel Force Clear", "weight": "Bolder", "size": "Medium"}, {"type": "TextBlock", "text": $text, "wrap": true, "color": "attention"}]
+            }}]
+          }')
+          curl -X POST -H 'Content-Type: application/json' --data "${PAYLOAD}" "${WEBHOOK}" || true

@@ -119,10 +119,21 @@ jobs:
           kubectl get svc -l app.kubernetes.io/name=sentinel-omniview -n default
           kubectl get ingress -l app.kubernetes.io/name=sentinel-omniview -n default
 
-      - name: Notify Slack
+      - name: Notify Teams
         if: always()
         run: |
           STATUS="${{ job.status }}"
-          curl -X POST -H 'Content-type: application/json' \
-            --data "{\"text\":\"Sentinel OmniView Console CI: ${STATUS} for version ${{ env.IMAGE_TAG }} on ${GITHUB_REF}\"}" \
-            https://hooks.slack.com/triggers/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 || true
+          MSG="Sentinel OmniView Console CI: ${STATUS} for version ${{ env.IMAGE_TAG }} on ${GITHUB_REF}"
+          WEBHOOK="${{ secrets.TEAMS_WEBHOOK_URL }}"
+          if [[ -z "${WEBHOOK}" ]]; then
+            echo "TEAMS_WEBHOOK_URL secret not configured, skipping notification"
+            exit 0
+          fi
+          PAYLOAD=$(jq -n --arg title "Sentinel OmniView Console CI" --arg text "${MSG}" '{
+            "type": "message",
+            "attachments": [{"contentType": "application/vnd.microsoft.card.adaptive", "content": {
+              "$schema": "http://adaptivecards.io/schemas/adaptive-card.json", "type": "AdaptiveCard", "version": "1.4",
+              "body": [{"type": "TextBlock", "text": $title, "weight": "Bolder", "size": "Medium"}, {"type": "TextBlock", "text": $text, "wrap": true}]
+            }}]
+          }')
+          curl -X POST -H 'Content-Type: application/json' --data "${PAYLOAD}" "${WEBHOOK}" || true
