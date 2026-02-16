@@ -1,8 +1,10 @@
 using System.Text.Json;
 using System.Net.Http.Json;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
+using Sentinel.Core.Data;
 using Sentinel.Core.Models;
 
 namespace Sentinel.Core.Services;
@@ -19,6 +21,7 @@ public class MASSOrchestrationService
     private readonly MASSFIATBRIDGEService _fiatBridgeService;
     private readonly ILogger<MASSOrchestrationService> _logger;
     private readonly MASSConfiguration _config;
+    private readonly SentinelDbContext _dbContext;
     
     public MASSOrchestrationService(
         HttpClient httpClient,
@@ -30,7 +33,8 @@ public class MASSOrchestrationService
         MASSKOREMUXService koremuxService,
         MASSFIATBRIDGEService fiatBridgeService,
         ILogger<MASSOrchestrationService> logger,
-        IOptions<MASSConfiguration> config)
+        IOptions<MASSConfiguration> config,
+        SentinelDbContext dbContext)
     {
         _httpClient = httpClient;
         _sentinelProcessor = sentinelProcessor;
@@ -42,6 +46,7 @@ public class MASSOrchestrationService
         _fiatBridgeService = fiatBridgeService;
         _logger = logger;
         _config = config.Value;
+        _dbContext = dbContext;
     }
 
     public async Task<MASSSystemStatus> GetSystemStatusAsync()
