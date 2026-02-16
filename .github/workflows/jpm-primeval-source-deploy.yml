@@ -197,15 +197,30 @@ jobs:
           kubectl get svc jpm-primeval-source
           kubectl get ingress jpm-primeval-source
 
-      - name: Notify Slack
+      - name: Notify Teams
         if: always()
         run: |
           STATUS="${{ job.status }}"
           if [ "$STATUS" == "success" ]; then
+            COLOR="good"
             MESSAGE="JPM Primeval Source deployed successfully to AKS (v${{ env.IMAGE_TAG }})"
           else
+            COLOR="attention"
             MESSAGE="JPM Primeval Source deployment failed"
           fi
-          curl -X POST -H 'Content-type: application/json' \
-            --data "{\"text\":\"$MESSAGE\"}" \
-            ${{ secrets.SLACK_WEBHOOK_URL }} || true
+          WEBHOOK="${{ secrets.TEAMS_WEBHOOK_URL }}"
+          if [[ -z "${WEBHOOK}" ]]; then
+            echo "TEAMS_WEBHOOK_URL secret not configured, skipping notification"
+            exit 0
+          fi
+          PAYLOAD=$(jq -n --arg text "$MESSAGE" --arg color "$COLOR" '{
+            "type": "message",
+            "attachments": [{"contentType": "application/vnd.microsoft.card.adaptive", "content": {
+              "$schema": "http://adaptivecards.io/schemas/adaptive-card.json", "type": "AdaptiveCard", "version": "1.4",
+              "body": [
+                {"type": "TextBlock", "text": "JPM Primeval Source Deploy", "weight": "Bolder", "size": "Medium"},
+                {"type": "TextBlock", "text": $text, "wrap": true, "color": $color}
+              ]
+            }}]
+          }')
+          curl -X POST -H 'Content-Type: application/json' --data "${PAYLOAD}" "${WEBHOOK}" || true
