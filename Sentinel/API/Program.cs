@@ -140,8 +140,12 @@ catch (Exception ex)
         throw new InvalidOperationException("No connection string available from Key Vault or configuration"); // Production: operation guard
 }
 
-if (string.IsNullOrWhiteSpace(connectionString) || connectionString.Contains("Server=", StringComparison.OrdinalIgnoreCase))
-    throw new InvalidOperationException("[DB-CONNECTION] PostgreSQL connection string is required. SQL Server is not supported.");
+if (string.IsNullOrWhiteSpace(connectionString))
+    throw new InvalidOperationException("[DB-CONNECTION] PostgreSQL connection string is required.");
+if (connectionString.Contains("Data Source=", StringComparison.OrdinalIgnoreCase) ||
+    connectionString.Contains("Initial Catalog=", StringComparison.OrdinalIgnoreCase) ||
+    connectionString.Contains("Integrated Security=", StringComparison.OrdinalIgnoreCase))
+    throw new InvalidOperationException("[DB-CONNECTION] SQL Server connection string detected. PostgreSQL is required.");
 
 builder.Services.AddDbContext<SentinelDbContext>(options =>
     options.UseNpgsql(connectionString,
