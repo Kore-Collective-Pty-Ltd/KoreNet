@@ -95,9 +95,17 @@ send_alert() {
     local msg=$1
     log_error "$msg"
     if [ -n "$ALERT_WEBHOOK_URL" ]; then
-        curl -X POST -H 'Content-type: application/json' \
-             --data "{\"text\":\"[KoreNet FULLFIX ALERT] $msg\"}" \
-             "$ALERT_WEBHOOK_URL" >/dev/null 2>&1 || true
+        PAYLOAD=$(jq -n --arg text "[KoreNet FULLFIX ALERT] $msg" '{
+          "type": "message",
+          "attachments": [{"contentType": "application/vnd.microsoft.card.adaptive", "content": {
+            "$schema": "http://adaptivecards.io/schemas/adaptive-card.json", "type": "AdaptiveCard", "version": "1.4",
+            "body": [
+              {"type": "TextBlock", "text": "KoreNet FULLFIX ALERT", "weight": "Bolder", "size": "Medium", "color": "attention"},
+              {"type": "TextBlock", "text": $text, "wrap": true, "color": "attention"}
+            ]
+          }}]
+        }') || PAYLOAD="{\"type\":\"message\",\"attachments\":[{\"contentType\":\"application/vnd.microsoft.card.adaptive\",\"content\":{\"type\":\"AdaptiveCard\",\"version\":\"1.4\",\"body\":[{\"type\":\"TextBlock\",\"text\":\"[KoreNet FULLFIX ALERT] ${msg}\"}]}}]}"
+        curl -X POST -H 'Content-Type: application/json' --data "${PAYLOAD}" "$ALERT_WEBHOOK_URL" >/dev/null 2>&1 || true
     fi
 }
 
@@ -561,16 +569,16 @@ main() {
     
     authenticate_azure
     
-    run_full_validation
-    VALIDATION_EXIT_CODE=$?
+    VALIDATION_EXIT_CODE=0
+    run_full_validation || VALIDATION_EXIT_CODE=$?
     
     if [ $VALIDATION_EXIT_CODE -ne 0 ]; then
         log "Validation detected issues, running auto-fix..."
         run_auto_fix
         
         log "Re-validating after auto-fix..."
-        run_full_validation
-        FINAL_EXIT_CODE=$?
+        FINAL_EXIT_CODE=0
+        run_full_validation || FINAL_EXIT_CODE=$?
         
         if [ $FINAL_EXIT_CODE -eq 0 ]; then
             log_success "✅ Issues resolved successfully"

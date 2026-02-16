@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using KorePulse.Services;
+using Sentinel.Core.Services;
 
 namespace SentinelWebApi.Controllers;
 

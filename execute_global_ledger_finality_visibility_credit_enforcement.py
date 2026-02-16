@@ -2579,7 +2579,7 @@ class LickSignatureService:
     ]
     
     def __init__(self, hmac_key: str):
-        self.hmac_key = hmac_key.encode() if hmac_key else b"korenet-lick-default-key"
+        self.hmac_key = hmac_key.encode() if hmac_key else os.getenv("KORE_LICK_HMAC_KEY", "").encode()
     
     def sign(self, payload: str, timestamp: int, variant: str = "sovereign") -> str:
         """Generate LICK signature"""

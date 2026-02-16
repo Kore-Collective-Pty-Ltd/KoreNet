@@ -211,43 +211,49 @@ jobs:
     if: always()
     
     steps:
-      - name: Send Slack notification
-        env:
-          SLACK_WEBHOOK: https://hooks.slack.com/triggers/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
+      - name: Notify Teams (non-blocking)
+        if: always()
         run: |
           STATUS="${{ needs.deploy-to-aks.result }}"
-          COLOR="good"
-          if [ "$STATUS" != "success" ]; then
-            COLOR="danger"
+          if [ "$STATUS" == "success" ]; then
+            COLOR="good"
+          else
+            COLOR="attention"
           fi
-          
-          curl -X POST "$SLACK_WEBHOOK" \
-            -H 'Content-Type: application/json' \
-            -d '{
-              "text": "Stripe Webhook Injector Deployment",
+          VERSION="${{ needs.build-and-push.outputs.version || '7.7.7' }}"
+          CLUSTER="${{ env.AKS_CLUSTER_NAME }}"
+          NS="${{ env.NAMESPACE }}"
+          WEBHOOK="${{ secrets.TEAMS_WEBHOOK_URL }}"
+          if [[ -z "${WEBHOOK}" ]]; then
+            echo "TEAMS_WEBHOOK_URL secret not configured, skipping notification"
+            exit 0
+          fi
+          PAYLOAD=$(jq -n \
+            --arg title "Stripe Webhook Injector Deployment" \
+            --arg status "$STATUS" \
+            --arg version "$VERSION" \
+            --arg cluster "$CLUSTER" \
+            --arg ns "$NS" \
+            --arg color "$COLOR" \
+            '{
+              "type": "message",
               "attachments": [{
-                "color": "'"$COLOR"'",
-                "fields": [
-                  {
-                    "title": "Status",
-                    "value": "'"$STATUS"'",
-                    "short": true
-                  },
-                  {
-                    "title": "Version",
-                    "value": "${{ needs.build-and-push.outputs.version || '7.7.7' }}",
-                    "short": true
-                  },
-                  {
-                    "title": "Cluster",
-                    "value": "${{ env.AKS_CLUSTER_NAME }}",
-                    "short": true
-                  },
-                  {
-                    "title": "Namespace",
-                    "value": "${{ env.NAMESPACE }}",
-                    "short": true
-                  }
-                ]
+                "contentType": "application/vnd.microsoft.card.adaptive",
+                "content": {
+                  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                  "type": "AdaptiveCard",
+                  "version": "1.4",
+                  "body": [
+                    {"type": "TextBlock", "text": $title, "weight": "Bolder", "size": "Medium"},
+                    {"type": "FactSet", "facts": [
+                      {"title": "Status", "value": $status},
+                      {"title": "Version", "value": $version},
+                      {"title": "Cluster", "value": $cluster},
+                      {"title": "Namespace", "value": $ns}
+                    ]},
+                    {"type": "TextBlock", "text": $status, "color": $color, "weight": "Bolder"}
+                  ]
+                }
               }]
-            }'
+            }')
+          curl -X POST -H 'Content-Type: application/json' --data "${PAYLOAD}" "${WEBHOOK}" || true

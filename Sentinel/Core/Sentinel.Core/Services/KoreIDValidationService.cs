@@ -39,11 +39,7 @@ public class KoreIDValidationService : IKoreIDValidationService
         var parentSeq = "0015"; // Default parent sequence
         var treasury = "0"; // Default treasury
         var currentSeq = "4000"; // Default current sequence
-        // PRODUCTION: Random data generation not allowed - requires real service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var uuid = Guid.NewGuid().ToString();
         return $"{datePrefix}/{uuid}";
     }
 
@@ -52,11 +48,7 @@ public class KoreIDValidationService : IKoreIDValidationService
         await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         var utcNow = DateTime.UtcNow;
         var datePrefix = utcNow.ToString("MMddyyyy");
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var uuid = Guid.NewGuid().ToString();
         return $"{datePrefix}/{uuid}";
     }
 
@@ -237,7 +229,7 @@ public class KoreIDValidationService : IKoreIDValidationService
         
         if (string.IsNullOrEmpty(request.FilingNumber))
         {
-            validation.FilingNumber = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"N")[..8].ToUpper()}";
+            validation.FilingNumber = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
         }
         else
         {
@@ -259,11 +251,7 @@ public class KoreIDValidationService : IKoreIDValidationService
         _logger.LogInformation("Validating triple authentication for KoreID {KoreId}", koreId);
         
         var koreIdValid = await ValidateKoreIDAsync(koreId);
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var signatureValid = signature != null && signature.Length >= 32;
         var biometricValid = !string.IsNullOrEmpty(biometricHash) && biometricHash.Length >= 32;
         
         var result = koreIdValid && signatureValid && biometricValid;

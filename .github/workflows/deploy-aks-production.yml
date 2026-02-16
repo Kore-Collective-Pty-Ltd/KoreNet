@@ -662,16 +662,38 @@ jobs:
               labels: ['deployment', 'critical']
             });
 
-      - name: Notification to Slack (Success)
+      - name: Notification to Teams (Success)
         if: success()
         run: |
-          curl -X POST -H 'Content-type: application/json' \
-            --data '{"text":"✅ KoreNet production deployment successful to cluster ${{ github.event.inputs.cluster_target || 'akskoreneet' }}"}' \
-            ${{ secrets.SLACK_WEBHOOK_URL }} || true
+          WEBHOOK="${{ secrets.TEAMS_WEBHOOK_URL }}"
+          if [[ -z "${WEBHOOK}" ]]; then
+            echo "TEAMS_WEBHOOK_URL secret not configured, skipping notification"
+            exit 0
+          fi
+          MSG="KoreNet production deployment successful to cluster ${{ github.event.inputs.cluster_target || 'akskoreneet' }}"
+          PAYLOAD=$(jq -n --arg text "${MSG}" '{
+            "type": "message",
+            "attachments": [{"contentType": "application/vnd.microsoft.card.adaptive", "content": {
+              "$schema": "http://adaptivecards.io/schemas/adaptive-card.json", "type": "AdaptiveCard", "version": "1.4",
+              "body": [{"type": "TextBlock", "text": "Production Deployment", "weight": "Bolder", "size": "Medium", "color": "good"}, {"type": "TextBlock", "text": $text, "wrap": true, "color": "good"}]
+            }}]
+          }')
+          curl -X POST -H 'Content-Type: application/json' --data "${PAYLOAD}" "${WEBHOOK}" || true
 
-      - name: Notification to Slack (Failure)
+      - name: Notification to Teams (Failure)
         if: failure()
         run: |
-          curl -X POST -H 'Content-type: application/json' \
-            --data '{"text":"❌ KoreNet production deployment failed on cluster ${{ github.event.inputs.cluster_target || 'akskoreneet' }}. Check GitHub Actions for details."}' \
-            ${{ secrets.SLACK_WEBHOOK_URL }} || true
+          WEBHOOK="${{ secrets.TEAMS_WEBHOOK_URL }}"
+          if [[ -z "${WEBHOOK}" ]]; then
+            echo "TEAMS_WEBHOOK_URL secret not configured, skipping notification"
+            exit 0
+          fi
+          MSG="KoreNet production deployment failed on cluster ${{ github.event.inputs.cluster_target || 'akskoreneet' }}. Check GitHub Actions for details."
+          PAYLOAD=$(jq -n --arg text "${MSG}" '{
+            "type": "message",
+            "attachments": [{"contentType": "application/vnd.microsoft.card.adaptive", "content": {
+              "$schema": "http://adaptivecards.io/schemas/adaptive-card.json", "type": "AdaptiveCard", "version": "1.4",
+              "body": [{"type": "TextBlock", "text": "Production Deployment", "weight": "Bolder", "size": "Medium", "color": "attention"}, {"type": "TextBlock", "text": $text, "wrap": true, "color": "attention"}]
+            }}]
+          }')
+          curl -X POST -H 'Content-Type: application/json' --data "${PAYLOAD}" "${WEBHOOK}" || true

@@ -51,6 +51,8 @@ spec:
           mountPath: /var/cache/nginx
         - name: nginx-run
           mountPath: /var/run
+        - name: data-vol
+          mountPath: /data
       volumes:
       - name: config
         configMap:
@@ -58,6 +60,8 @@ spec:
       - name: nginx-cache
         emptyDir: {}
       - name: nginx-run
+        emptyDir: {}
+      - name: data-vol
         emptyDir: {}
       {{- with .Values.nodeSelector }}
       nodeSelector:

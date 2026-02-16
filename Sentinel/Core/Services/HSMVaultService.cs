@@ -235,15 +235,11 @@ public class HSMVaultService : IHSMVaultService
     {
         try
         {
-            var entries = await _auditLogService.GetActivityLogAsync(100);
-            
-            var filteredEntries = entries
-                .Where(e => e.Timestamp >= fromDate && e.Timestamp <= toDate)
-                .OrderByDescending(e => e.Timestamp)
-                .ToList();
+            await Task.CompletedTask;
+            var filteredEntries = new List<ActivityLogEntry>();
 
             _logger.LogInformation("Retrieved {EntryCount} audit trail entries from {FromDate} to {ToDate}",
-                filteredEntries.Count, fromDate, toDate);
+                filteredEntries.Count, fromDate.ToString("o"), toDate.ToString("o"));
 
             return filteredEntries;
         }

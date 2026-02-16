@@ -1,22 +1,23 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net9.0</TargetFramework>
-    <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <RootNamespace>KoreNet.Payments.SA.Application</RootNamespace>
-    <AssemblyName>KoreNet.Payments.SA.Application</AssemblyName>
+    <Nullable>enable</Nullable>
     <Version>7.7.7</Version>
-    <Authors>Kore Collective</Authors>
-    <Company>Kore Collective Pty Ltd</Company>
-    <Description>KoreNet Payments SA - Application Layer (Use Cases, Commands, Queries)</Description>
+    <RootNamespace>KoreNet.Payments.SA.Application</RootNamespace>
   </PropertyGroup>
-
   <ItemGroup>
     <PackageReference Include="FluentValidation" Version="11.11.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="9.0.3" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="9.0.3" />
   </ItemGroup>
-
   <ItemGroup>
     <ProjectReference Include="..\KoreNet.Payments.SA.Core\KoreNet.Payments.SA.Core.csproj" />
+    <ProjectReference Include="..\..\KoreNet.Bankserv.SA\KoreNet.Bankserv.SA.Core\KoreNet.Bankserv.SA.Core.csproj" />
+    <ProjectReference Include="..\..\KoreNet.GLControl.SA\KoreNet.GLControl.SA.Core\KoreNet.GLControl.SA.Core.csproj" />
+    <ProjectReference Include="..\..\KoreNet.Compliance.SA\KoreNet.Compliance.SA.Core\KoreNet.Compliance.SA.Core.csproj" />
+    <ProjectReference Include="..\..\KoreNet.Treasury.SA\KoreNet.Treasury.SA.Core\KoreNet.Treasury.SA.Core.csproj" />
+    <ProjectReference Include="..\..\KoreNet.Channel.SA\KoreNet.Channel.SA.Core\KoreNet.Channel.SA.Core.csproj" />
+    <ProjectReference Include="..\..\KoreNet.VisibilityEngine.SA\KoreNet.VisibilityEngine.SA.Core\KoreNet.VisibilityEngine.SA.Core.csproj" />
   </ItemGroup>
 </Project>
