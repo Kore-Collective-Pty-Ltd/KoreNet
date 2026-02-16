@@ -16,7 +16,7 @@ public sealed record KrptTriggerRequest
     public string Actor { get; init; } = string.Empty;
     public string Reason { get; init; } = string.Empty;
     public string CorrelationId { get; init; } = string.Empty;
-    public IDictionary<string, string> Parameters { get; init; } = new Dictionary<string, string>();
+    public Dictionary<string, string> Parameters { get; init; } = new Dictionary<string, string>();
     public bool RequiresApproval { get; init; }
     public string? ApprovalPolicyKey { get; init; }
 }
@@ -27,7 +27,7 @@ public sealed record KrptTriggerResult
     public bool Success { get; init; }
     public string Status { get; init; } = string.Empty;
     public string Details { get; init; } = string.Empty;
-    public IDictionary<string, string> OutputLinks { get; init; } = new Dictionary<string, string>();
+    public Dictionary<string, string> OutputLinks { get; init; } = new Dictionary<string, string>();
     public DateTime ExecutedAt { get; init; } = DateTime.UtcNow;
     public string CorrelationId { get; init; } = string.Empty;
 }
