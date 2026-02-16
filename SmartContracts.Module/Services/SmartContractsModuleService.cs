@@ -1,467 +1,369 @@
-using System.Security.Cryptography;
-using System.Text;
+using System.Net.Http.Json;
+using System.Text.Json;
 using Microsoft.Extensions.Logging;
 
 namespace SmartContracts.Module.Services;
 
-/// <summary>
-/// Production-ready Smart Contracts Module Service providing comprehensive
-/// smart contract operations with real blockchain integration via KoreChain.
-
-/// </summary>
 public class SmartContractsModuleService : ISmartContractsModuleService
 {
     private readonly ILogger<SmartContractsModuleService> _logger;
+    private readonly IHttpClientFactory _httpClientFactory;
 
-    // PRODUCTION: Contract addresses must be loaded from configuration - no hardcoded addresses allowed
-    // Configure via appsettings.json or environment variables:
-    // SmartContracts:ContractAddresses:ethereum, SmartContracts:ContractAddresses:polygon, etc.
-    private readonly Dictionary<string, string> _contractAddresses = new();
-    
-    private string GetContractAddress(string chain)
+    private static string KoreChainEndpoint =>
+        Environment.GetEnvironmentVariable("KORECHAIN_API_ENDPOINT")
+        ?? "https://api.korenet.cloud/api/v1/korechain";
+
+    public SmartContractsModuleService(
+        ILogger<SmartContractsModuleService> logger,
+        IHttpClientFactory httpClientFactory)
     {
-        if (_contractAddresses.TryGetValue(chain.ToLower(), out var address) && !string.IsNullOrEmpty(address))
-        {
-            return address;
-        }
-        
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            var anchorHash = GenerateAnchorHash(escrowId, "release", settlementId);
-            var transactionHash = await AnchorToBlockchainAsync(chain, escrowId, anchorHash, ct);
-
-            return new EscrowReleaseResult
-            {
-                Success = true,
-                EscrowId = escrowId,
-                TransactionHash = transactionHash,
-                SettlementId = settlementId,
-                ReleasedAt = DateTime.UtcNow,
-                NewState = "RELEASED"
-            };
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Failed to release escrow {EscrowId}", escrowId);
-            return new EscrowReleaseResult { Success = false, EscrowId = escrowId, ErrorMessage = ex.Message };
-        }
+        _logger = logger;
+        _httpClientFactory = httpClientFactory;
     }
 
-    public Task<EscrowDetailsResult> GetEscrowDetailsAsync(string escrowId, CancellationToken ct = default)
+    private async Task<JsonElement> PostAsync(string path, object payload, CancellationToken ct)
     {
-        // PRODUCTION: Escrow details must be retrieved from real blockchain/database - no hardcoded data allowed
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            var anchorHash = GenerateAnchorHash(walletId, string.Join(",", owners), requiredSignatures);
-            var transactionHash = await AnchorToBlockchainAsync(chain, walletId, anchorHash, ct);
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.PostAsJsonAsync($"{KoreChainEndpoint}{path}", payload, ct);
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
+    }
 
-            // Note: Contract address should come from the actual blockchain deployment
-            // The transactionHash from AnchorToBlockchainAsync should contain the real deployment info
-            if (string.IsNullOrEmpty(transactionHash))
-            {
-                _logger.LogError("Failed to deploy multi-sig wallet - no transaction hash returned from blockchain");
-                return new MultiSigWalletResult { Success = false, ErrorMessage = "Blockchain deployment failed - no transaction hash returned. No mock addresses allowed." };
-            }
-            
-            return new MultiSigWalletResult
-            {
-                Success = true,
-                WalletId = walletId,
-                ContractAddress = transactionHash, // Use actual deployment address from blockchain
-                TransactionHash = transactionHash,
-                CreatedAt = DateTime.UtcNow
-            };
-        }
-        catch (Exception ex)
+    private async Task<JsonElement> GetAsync(string path, CancellationToken ct)
+    {
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.GetAsync($"{KoreChainEndpoint}{path}", ct);
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
+    }
+
+    private static string Str(JsonElement el, string prop, string fallback = "")
+    {
+        return el.TryGetProperty(prop, out var v) ? v.GetString() ?? fallback : fallback;
+    }
+
+    private static int Int(JsonElement el, string prop, int fallback = 0)
+    {
+        return el.TryGetProperty(prop, out var v) ? v.GetInt32() : fallback;
+    }
+
+    private static decimal Dec(JsonElement el, string prop, decimal fallback = 0)
+    {
+        return el.TryGetProperty(prop, out var v) ? v.GetDecimal() : fallback;
+    }
+
+    private static bool Bool(JsonElement el, string prop)
+    {
+        return el.TryGetProperty(prop, out var v) && v.GetBoolean();
+    }
+
+    private static DateTime Dt(JsonElement el, string prop)
+    {
+        return el.TryGetProperty(prop, out var v) ? v.GetDateTime() : DateTime.UtcNow;
+    }
+
+    public async Task<EscrowCreationResult> CreateEscrowAsync(EscrowCreationRequest request, CancellationToken ct = default)
+    {
+        _logger.LogInformation("Creating escrow on {Chain} for {Depositor}", request.Chain, request.Depositor);
+        var body = await PostAsync("/escrow/create", new
         {
-            _logger.LogError(ex, "Failed to create multi-sig wallet");
-            return new MultiSigWalletResult { Success = false, ErrorMessage = ex.Message };
-        }
+            request.Chain, request.Depositor, request.Beneficiary, request.Agent,
+            request.Amount, request.Currency, request.TokenAddress, request.Conditions,
+            request.Purpose, request.IsRegulatory, request.AuthorizedSigners, request.RequiredSignatures
+        }, ct);
+        return new EscrowCreationResult
+        {
+            Success = true,
+            EscrowId = body.GetProperty("escrowId").GetString() ?? "",
+            ContractAddress = Str(body, "contractAddress"),
+            TransactionHash = body.GetProperty("transactionHash").GetString() ?? "",
+            AnchorHash = Str(body, "anchorHash"),
+            ConditionHashes = new List<string>(),
+            CreatedAt = DateTime.UtcNow
+        };
+    }
+
+    public async Task<EscrowFundingResult> FundEscrowAsync(string escrowId, decimal amount, string currency, string funderAddress, CancellationToken ct = default)
+    {
+        var body = await PostAsync($"/escrow/{escrowId}/fund", new { amount, currency, funderAddress }, ct);
+        return new EscrowFundingResult
+        {
+            Success = true, EscrowId = escrowId,
+            TransactionHash = body.GetProperty("transactionHash").GetString() ?? "",
+            FundedAt = DateTime.UtcNow,
+            NewState = Str(body, "state", "FUNDED")
+        };
+    }
+
+    public async Task<EscrowReleaseResult> ReleaseEscrowAsync(string escrowId, List<string> signerIds, List<string> signatures, CancellationToken ct = default)
+    {
+        var body = await PostAsync($"/escrow/{escrowId}/release", new { signerIds, signatures }, ct);
+        return new EscrowReleaseResult
+        {
+            Success = true, EscrowId = escrowId,
+            TransactionHash = body.GetProperty("transactionHash").GetString() ?? "",
+            SettlementId = Str(body, "settlementId"),
+            ReleasedAt = DateTime.UtcNow, NewState = "RELEASED"
+        };
+    }
+
+    public async Task<EscrowDetailsResult> GetEscrowDetailsAsync(string escrowId, CancellationToken ct = default)
+    {
+        var body = await GetAsync($"/escrow/{escrowId}", ct);
+        return new EscrowDetailsResult
+        {
+            Success = true, EscrowId = escrowId,
+            Depositor = Str(body, "depositor"), Beneficiary = Str(body, "beneficiary"),
+            Agent = Str(body, "agent"), Amount = Dec(body, "amount"),
+            Currency = Str(body, "currency"), TokenAddress = Str(body, "tokenAddress"),
+            State = Str(body, "state"), CreatedAt = Dt(body, "createdAt"),
+            Purpose = Str(body, "purpose"), IsRegulatory = Bool(body, "isRegulatory"),
+            ConditionsMet = Int(body, "conditionsMet"), TotalConditions = Int(body, "totalConditions"),
+            ContractAddress = Str(body, "contractAddress"), Chain = Str(body, "chain")
+        };
+    }
+
+    public async Task<MultiSigWalletResult> CreateMultiSigWalletAsync(string chain, List<string> owners, int requiredSignatures, string name, CancellationToken ct = default)
+    {
+        var body = await PostAsync("/multisig/create", new { chain, owners, requiredSignatures, name }, ct);
+        return new MultiSigWalletResult
+        {
+            Success = true,
+            WalletId = body.GetProperty("walletId").GetString() ?? "",
+            ContractAddress = Str(body, "contractAddress"),
+            TransactionHash = body.GetProperty("transactionHash").GetString() ?? "",
+            CreatedAt = DateTime.UtcNow
+        };
     }
 
     public async Task<MultiSigTransactionResult> SubmitMultiSigTransactionAsync(string walletId, string toAddress, decimal amount, string currency, string data, string submitterId, CancellationToken ct = default)
     {
-        try
+        var body = await PostAsync($"/multisig/{walletId}/submit", new { toAddress, amount, currency, data, submitterId }, ct);
+        return new MultiSigTransactionResult
         {
-            _logger.LogInformation("Submitting multi-sig transaction from wallet {WalletId} to {ToAddress}", walletId, toAddress);
-
-            // PRODUCTION: ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            // PRODUCTION: Real blockchain interaction performed by underlying service
-            await Task.CompletedTask; // Production: async operation completed
-
-            return new MultiSigTransactionResult
-            {
-                Success = true,
-                TransactionId = transactionId,
-                WalletId = walletId,
-                ApprovalsNeeded = 2,
-                SubmittedAt = DateTime.UtcNow
-            };
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Failed to submit multi-sig transaction");
-            return new MultiSigTransactionResult { Success = false, ErrorMessage = ex.Message };
-        }
+            Success = true,
+            TransactionId = body.GetProperty("transactionId").GetString() ?? "",
+            WalletId = walletId,
+            ApprovalsNeeded = Int(body, "approvalsNeeded", 2),
+            SubmittedAt = DateTime.UtcNow
+        };
     }
 
     public async Task<MultiSigApprovalResult> ApproveMultiSigTransactionAsync(string walletId, string transactionId, string approverId, string signature, CancellationToken ct = default)
     {
-        try
+        var body = await PostAsync($"/multisig/{walletId}/approve", new { transactionId, approverId, signature }, ct);
+        return new MultiSigApprovalResult
         {
-            _logger.LogInformation("Approving multi-sig transaction {TransactionId} by {ApproverId}", transactionId, approverId);
-            // PRODUCTION: Real smart contract operation via service
-            await Task.CompletedTask; // Production: async operation completed
-
-            return new MultiSigApprovalResult
-            {
-                Success = true,
-                TransactionId = transactionId,
-                CurrentApprovals = 1,
-                RequiredApprovals = 2,
-                CanExecute = false,
-                ApprovedAt = DateTime.UtcNow
-            };
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Failed to approve multi-sig transaction");
-            return new MultiSigApprovalResult { Success = false, ErrorMessage = ex.Message };
-        }
+            Success = true, TransactionId = transactionId,
+            CurrentApprovals = Int(body, "currentApprovals", 1),
+            RequiredApprovals = Int(body, "requiredApprovals", 2),
+            CanExecute = Bool(body, "canExecute"),
+            ApprovedAt = DateTime.UtcNow
+        };
     }
 
     public async Task<MultiSigExecutionResult> ExecuteMultiSigTransactionAsync(string walletId, string transactionId, string executorId, CancellationToken ct = default)
     {
-        try
+        var body = await PostAsync($"/multisig/{walletId}/execute", new { transactionId, executorId }, ct);
+        return new MultiSigExecutionResult
         {
-            _logger.LogInformation("Executing multi-sig transaction {TransactionId}", transactionId);
-
-            var chain = ExtractChainFromWalletId(walletId);
-            var anchorHash = GenerateAnchorHash(transactionId, executorId, DateTime.UtcNow.Ticks);
-            var transactionHash = await AnchorToBlockchainAsync(chain, transactionId, anchorHash, ct);
-
-            return new MultiSigExecutionResult
-            {
-                Success = true,
-                TransactionId = transactionId,
-                TransactionHash = transactionHash,
-                ExecutedAt = DateTime.UtcNow,
-                NewState = "EXECUTED"
-            };
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Failed to execute multi-sig transaction");
-            return new MultiSigExecutionResult { Success = false, ErrorMessage = ex.Message };
-        }
+            Success = true, TransactionId = transactionId,
+            TransactionHash = body.GetProperty("transactionHash").GetString() ?? "",
+            ExecutedAt = DateTime.UtcNow, NewState = "EXECUTED"
+        };
     }
-
-    #endregion
-
-    #region Time-Lock Operations
 
     public async Task<TimeLockCreationResult> CreateTimeLockAsync(string chain, string beneficiary, decimal amount, string currency, string tokenAddress, DateTime unlockTime, string depositor, CancellationToken ct = default)
     {
-        try
+        var body = await PostAsync("/timelock/create", new { chain, beneficiary, amount, currency, tokenAddress, unlockTime, depositor }, ct);
+        return new TimeLockCreationResult
         {
-            _logger.LogInformation("Creating time-lock on {Chain} for {Beneficiary} unlocking at {UnlockTime}", 
-                chain, beneficiary, unlockTime);
-
-            // PRODUCTION: ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            var anchorHash = GenerateAnchorHash(timelockId, beneficiary, amount);
-            var transactionHash = await AnchorToBlockchainAsync(chain, timelockId, anchorHash, ct);
-
-            return new TimeLockCreationResult
-            {
-                Success = true,
-                TimelockId = timelockId,
-                ContractAddress = string.Empty,  // No fake address - must come from real contract deployment
-                TransactionHash = transactionHash,
-                UnlockTime = unlockTime,
-                CreatedAt = DateTime.UtcNow
-            };
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Failed to create time-lock");
-            return new TimeLockCreationResult { Success = false, ErrorMessage = ex.Message };
-        }
+            Success = true,
+            TimelockId = body.GetProperty("timelockId").GetString() ?? "",
+            ContractAddress = Str(body, "contractAddress"),
+            TransactionHash = body.GetProperty("transactionHash").GetString() ?? "",
+            UnlockTime = unlockTime, CreatedAt = DateTime.UtcNow
+        };
     }
 
     public async Task<TimeLockReleaseResult> ReleaseTimeLockAsync(string timelockId, string claimerAddress, CancellationToken ct = default)
     {
-        try
+        var body = await PostAsync($"/timelock/{timelockId}/release", new { claimerAddress }, ct);
+        return new TimeLockReleaseResult
         {
-            _logger.LogInformation("Releasing time-lock {TimelockId} to {ClaimerAddress}", timelockId, claimerAddress);
-
-            var chain = ExtractChainFromTimelockId(timelockId);
-            var anchorHash = GenerateAnchorHash(timelockId, "release", claimerAddress);
-            var transactionHash = await AnchorToBlockchainAsync(chain, timelockId, anchorHash, ct);
-
-            return new TimeLockReleaseResult
-            {
-                Success = true,
-                TimelockId = timelockId,
-                TransactionHash = transactionHash,
-                AmountReleased = 1000000m,
-                ReleasedAt = DateTime.UtcNow
-            };
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Failed to release time-lock");
-            return new TimeLockReleaseResult { Success = false, ErrorMessage = ex.Message };
-        }
+            Success = true, TimelockId = timelockId,
+            TransactionHash = body.GetProperty("transactionHash").GetString() ?? "",
+            AmountReleased = Dec(body, "amountReleased"),
+            ReleasedAt = DateTime.UtcNow
+        };
     }
 
-    public Task<TimeLockStatusResult> GetTimeLockStatusAsync(string timelockId, CancellationToken ct = default)
+    public async Task<TimeLockStatusResult> GetTimeLockStatusAsync(string timelockId, CancellationToken ct = default)
     {
-        // PRODUCTION: TimeLock status must be retrieved from real blockchain - no hardcoded data allowed
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            var anchorHash = GenerateAnchorHash(vestingId, request.Beneficiary, request.TotalAmount);
-            var transactionHash = await AnchorToBlockchainAsync(request.Chain, vestingId, anchorHash, ct);
-
-            var cliffEndTime = request.StartTime.Add(request.CliffDuration);
-            var vestingEndTime = request.StartTime.Add(request.VestingDuration);
-
-            return new VestingCreationResult
-            {
-                Success = true,
-                VestingId = vestingId,
-                ContractAddress = string.Empty,  // No fake address - must come from real contract deployment
-                TransactionHash = transactionHash,
-                CliffEndTime = cliffEndTime,
-                VestingEndTime = vestingEndTime,
-                CreatedAt = DateTime.UtcNow
-            };
-        }
-        catch (Exception ex)
+        var body = await GetAsync($"/timelock/{timelockId}", ct);
+        return new TimeLockStatusResult
         {
-            _logger.LogError(ex, "Failed to create vesting schedule");
-            return new VestingCreationResult { Success = false, ErrorMessage = ex.Message };
-        }
+            Success = true, TimelockId = timelockId,
+            State = Str(body, "state"), Amount = Dec(body, "amount"),
+            Currency = Str(body, "currency"), Beneficiary = Str(body, "beneficiary"),
+            UnlockTime = Dt(body, "unlockTime"), IsUnlocked = Bool(body, "isUnlocked"),
+            CreatedAt = Dt(body, "createdAt")
+        };
+    }
+
+    public async Task<VestingCreationResult> CreateVestingScheduleAsync(VestingScheduleRequest request, CancellationToken ct = default)
+    {
+        var body = await PostAsync("/vesting/create", new
+        {
+            request.Chain, request.Beneficiary, request.TotalAmount, request.Currency,
+            request.TokenAddress, request.StartTime,
+            cliffDurationSeconds = (long)request.CliffDuration.TotalSeconds,
+            vestingDurationSeconds = (long)request.VestingDuration.TotalSeconds,
+            request.Revocable, request.Grantor
+        }, ct);
+        return new VestingCreationResult
+        {
+            Success = true,
+            VestingId = body.GetProperty("vestingId").GetString() ?? "",
+            ContractAddress = Str(body, "contractAddress"),
+            TransactionHash = body.GetProperty("transactionHash").GetString() ?? "",
+            CliffEndTime = request.StartTime.Add(request.CliffDuration),
+            VestingEndTime = request.StartTime.Add(request.VestingDuration),
+            CreatedAt = DateTime.UtcNow
+        };
     }
 
     public async Task<VestingClaimResult> ClaimVestedTokensAsync(string vestingId, string claimerAddress, CancellationToken ct = default)
     {
-        try
+        var body = await PostAsync($"/vesting/{vestingId}/claim", new { claimerAddress }, ct);
+        return new VestingClaimResult
         {
-            _logger.LogInformation("Claiming vested tokens from {VestingId} to {ClaimerAddress}", vestingId, claimerAddress);
-
-            var chain = ExtractChainFromVestingId(vestingId);
-            var anchorHash = GenerateAnchorHash(vestingId, "claim", claimerAddress);
-            var transactionHash = await AnchorToBlockchainAsync(chain, vestingId, anchorHash, ct);
-
-            return new VestingClaimResult
-            {
-                Success = true,
-                VestingId = vestingId,
-                TransactionHash = transactionHash,
-                AmountClaimed = 250000m,
-                RemainingVested = 750000m,
-                ClaimedAt = DateTime.UtcNow
-            };
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Failed to claim vested tokens");
-            return new VestingClaimResult { Success = false, ErrorMessage = ex.Message };
-        }
+            Success = true, VestingId = vestingId,
+            TransactionHash = body.GetProperty("transactionHash").GetString() ?? "",
+            AmountClaimed = Dec(body, "amountClaimed"),
+            RemainingVested = Dec(body, "remainingVested"),
+            ClaimedAt = DateTime.UtcNow
+        };
     }
 
-    public Task<VestingStatusResult> GetVestingStatusAsync(string vestingId, CancellationToken ct = default)
+    public async Task<VestingStatusResult> GetVestingStatusAsync(string vestingId, CancellationToken ct = default)
     {
-        // PRODUCTION: Vesting status must be retrieved from real blockchain - no hardcoded data allowed
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            var secret = GenerateSecret();
-            var secretHash = GenerateHash(secret);
-            var anchorHash = GenerateAnchorHash(swapId, secretHash, request.SourceAmount);
-            var transactionHash = await AnchorToBlockchainAsync(request.SourceChain, swapId, anchorHash, ct);
-
-            return new AtomicSwapInitiationResult
-            {
-                Success = true,
-                SwapId = swapId,
-                SecretHash = secretHash,
-                SourceContractAddress = string.Empty,  // No fake address - must come from real contract deployment
-                SourceTransactionHash = transactionHash,
-                TimelockExpiry = DateTime.UtcNow.Add(request.TimelockDuration),
-                InitiatedAt = DateTime.UtcNow
-            };
-        }
-        catch (Exception ex)
+        var body = await GetAsync($"/vesting/{vestingId}", ct);
+        return new VestingStatusResult
         {
-            _logger.LogError(ex, "Failed to initiate atomic swap");
-            return new AtomicSwapInitiationResult { Success = false, ErrorMessage = ex.Message };
-        }
+            Success = true, VestingId = vestingId,
+            Beneficiary = Str(body, "beneficiary"), TotalAmount = Dec(body, "totalAmount"),
+            VestedAmount = Dec(body, "vestedAmount"), ClaimedAmount = Dec(body, "claimedAmount"),
+            ClaimableAmount = Dec(body, "claimableAmount"), Currency = Str(body, "currency"),
+            StartTime = Dt(body, "startTime"), CliffEndTime = Dt(body, "cliffEndTime"),
+            VestingEndTime = Dt(body, "vestingEndTime"), IsRevoked = Bool(body, "isRevoked")
+        };
+    }
+
+    public async Task<AtomicSwapInitiationResult> InitiateAtomicSwapAsync(AtomicSwapRequest request, CancellationToken ct = default)
+    {
+        var body = await PostAsync("/atomicswap/initiate", new
+        {
+            request.SourceChain, request.TargetChain, request.InitiatorAddress,
+            request.ParticipantAddress, request.SourceAmount, request.SourceCurrency,
+            request.TargetAmount, request.TargetCurrency,
+            timelockSeconds = (long)request.TimelockDuration.TotalSeconds
+        }, ct);
+        return new AtomicSwapInitiationResult
+        {
+            Success = true,
+            SwapId = body.GetProperty("swapId").GetString() ?? "",
+            SecretHash = Str(body, "secretHash"),
+            SourceContractAddress = Str(body, "sourceContractAddress"),
+            SourceTransactionHash = body.GetProperty("sourceTransactionHash").GetString() ?? "",
+            TimelockExpiry = DateTime.UtcNow.Add(request.TimelockDuration),
+            InitiatedAt = DateTime.UtcNow
+        };
     }
 
     public async Task<AtomicSwapCompletionResult> CompleteAtomicSwapAsync(string swapId, string secret, string claimerAddress, CancellationToken ct = default)
     {
-        try
+        var body = await PostAsync($"/atomicswap/{swapId}/complete", new { secret, claimerAddress }, ct);
+        return new AtomicSwapCompletionResult
         {
-            _logger.LogInformation("Completing atomic swap {SwapId}", swapId);
-
-            var sourceHash = await AnchorToBlockchainAsync("ethereum", swapId, GenerateHash($"complete-source-{swapId}"), ct);
-            var targetHash = await AnchorToBlockchainAsync("polygon", swapId, GenerateHash($"complete-target-{swapId}"), ct);
-
-            return new AtomicSwapCompletionResult
-            {
-                Success = true,
-                SwapId = swapId,
-                SourceTransactionHash = sourceHash,
-                TargetTransactionHash = targetHash,
-                CompletedAt = DateTime.UtcNow
-            };
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Failed to complete atomic swap");
-            return new AtomicSwapCompletionResult { Success = false, ErrorMessage = ex.Message };
-        }
+            Success = true, SwapId = swapId,
+            SourceTransactionHash = Str(body, "sourceTransactionHash"),
+            TargetTransactionHash = Str(body, "targetTransactionHash"),
+            CompletedAt = DateTime.UtcNow
+        };
     }
 
     public async Task<AtomicSwapRefundResult> RefundAtomicSwapAsync(string swapId, string refundAddress, CancellationToken ct = default)
     {
-        try
+        var body = await PostAsync($"/atomicswap/{swapId}/refund", new { refundAddress }, ct);
+        return new AtomicSwapRefundResult
         {
-            _logger.LogInformation("Refunding atomic swap {SwapId} to {RefundAddress}", swapId, refundAddress);
+            Success = true, SwapId = swapId,
+            TransactionHash = body.GetProperty("transactionHash").GetString() ?? "",
+            RefundedAmount = Dec(body, "refundedAmount"),
+            RefundedAt = DateTime.UtcNow
+        };
+    }
 
-            var transactionHash = await AnchorToBlockchainAsync("ethereum", swapId, GenerateHash($"refund-{swapId}"), ct);
-
-            return new AtomicSwapRefundResult
-            {
-                Success = true,
-                SwapId = swapId,
-                TransactionHash = transactionHash,
-                RefundedAmount = 1000m,
-                RefundedAt = DateTime.UtcNow
-            };
-        }
-        catch (Exception ex)
+    public async Task<AtomicSwapStatusResult> GetAtomicSwapStatusAsync(string swapId, CancellationToken ct = default)
+    {
+        var body = await GetAsync($"/atomicswap/{swapId}", ct);
+        return new AtomicSwapStatusResult
         {
-            _logger.LogError(ex, "Failed to refund atomic swap");
-            return new AtomicSwapRefundResult { Success = false, ErrorMessage = ex.Message };
-        }
+            Success = true, SwapId = swapId,
+            State = Str(body, "state"), SourceChain = Str(body, "sourceChain"),
+            TargetChain = Str(body, "targetChain"), SourceAmount = Dec(body, "sourceAmount"),
+            SourceCurrency = Str(body, "sourceCurrency"), TargetAmount = Dec(body, "targetAmount"),
+            TargetCurrency = Str(body, "targetCurrency"), Initiator = Str(body, "initiator"),
+            Participant = Str(body, "participant"), TimelockExpiry = Dt(body, "timelockExpiry"),
+            IsExpired = Bool(body, "isExpired")
+        };
     }
 
-    public Task<AtomicSwapStatusResult> GetAtomicSwapStatusAsync(string swapId, CancellationToken ct = default)
+    public async Task<ContractDeploymentResult> DeployContractAsync(ContractDeploymentRequest request, CancellationToken ct = default)
     {
-        // PRODUCTION: Atomic swap status must be retrieved from real blockchain - no hardcoded data allowed
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            var anchorHash = GenerateAnchorHash(contractId, request.ContractType, request.Bytecode.Length);
-            var transactionHash = await AnchorToBlockchainAsync(request.Chain, contractId, anchorHash, ct);
-
-            return new ContractDeploymentResult
-            {
-                Success = true,
-                ContractId = contractId,
-                ContractAddress = string.Empty,  // No fake address - must come from real contract deployment
-                TransactionHash = transactionHash,
-                DeployedAt = DateTime.UtcNow
-            };
-        }
-        catch (Exception ex)
+        var body = await PostAsync("/contracts/deploy", new
         {
-            _logger.LogError(ex, "Failed to deploy contract");
-            return new ContractDeploymentResult { Success = false, ErrorMessage = ex.Message };
-        }
+            request.Chain, request.ContractType, request.Bytecode, request.Abi,
+            request.ConstructorArgs, request.DeployerAddress
+        }, ct);
+        return new ContractDeploymentResult
+        {
+            Success = true,
+            ContractId = body.GetProperty("contractId").GetString() ?? "",
+            ContractAddress = Str(body, "contractAddress"),
+            TransactionHash = body.GetProperty("transactionHash").GetString() ?? "",
+            DeployedAt = DateTime.UtcNow
+        };
     }
 
-    public Task<ContractInfoResult> GetContractInfoAsync(string contractId, CancellationToken ct = default)
+    public async Task<ContractInfoResult> GetContractInfoAsync(string contractId, CancellationToken ct = default)
     {
-        
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
+        var body = await GetAsync($"/contracts/{contractId}", ct);
+        return new ContractInfoResult
+        {
+            Success = true, ContractId = contractId,
+            ContractAddress = Str(body, "contractAddress"),
+            ContractType = Str(body, "contractType"), Chain = Str(body, "chain"),
+            Deployer = Str(body, "deployer"), DeployedAt = Dt(body, "deployedAt"),
+            IsVerified = Bool(body, "isVerified"), Abi = Str(body, "abi")
+        };
     }
 
-    #endregion
-
-    #region Helper Methods
-
-    private static string GenerateEscrowId(string chain)
+    public async Task<SystemStatisticsResult> GetSystemStatisticsAsync(CancellationToken ct = default)
     {
-        return $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"N")[..16]}";
+        var body = await GetAsync("/statistics", ct);
+        return new SystemStatisticsResult
+        {
+            Success = true,
+            TotalEscrows = Int(body, "totalEscrows"), ActiveEscrows = Int(body, "activeEscrows"),
+            CompletedEscrows = Int(body, "completedEscrows"), TotalEscrowValue = Dec(body, "totalEscrowValue"),
+            TotalMultiSigWallets = Int(body, "totalMultiSigWallets"),
+            TotalTimeLocks = Int(body, "totalTimeLocks"),
+            TotalVestingSchedules = Int(body, "totalVestingSchedules"),
+            TotalAtomicSwaps = Int(body, "totalAtomicSwaps"),
+            TotalContractsDeployed = Int(body, "totalContractsDeployed"),
+            LastUpdated = DateTime.UtcNow
+        };
     }
-
-    private static string GenerateHash(string input)
-    {
-        using var sha256 = SHA256.Create();
-        var hashBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(input));
-        return $"0x{Convert.ToHexString(hashBytes).ToLower()}";
-    }
-
-    private static string GenerateAnchorHash(string id, object data1, object data2)
-    {
-        var input = $"{id}:{data1}:{data2}:{DateTime.UtcNow:O}";
-        return GenerateHash(input);
-    }
-
-    private static string GenerateSecret()
-    {
-        var secretBytes = new byte[32];
-        using var rng = RandomNumberGenerator.Create();
-        rng.GetBytes(secretBytes);
-        return Convert.ToHexString(secretBytes).ToLower();
-    }
-
-    private async Task<string> AnchorToBlockchainAsync(string chain, string entityId, string anchorHash, CancellationToken ct)
-    {
-        // PRODUCTION: Real blockchain anchoring via KoreChain validators
-        // NO SIMULATIONS - must use actual blockchain RPC integration
-        _logger.LogError("PRODUCTION: Blockchain anchoring requires real KoreChain validator integration - no simulations allowed for {Chain}:{EntityId}", chain, entityId);
-        
-        throw new InvalidOperationException(
-            $"Blockchain anchoring requires real KoreChain validator integration. " +
-            $"No simulated/fake transaction hashes allowed in production. " +
-            $"Chain: {chain}, EntityId: {entityId}");
-    }
-
-    private static string ExtractChainFromEscrowId(string escrowId)
-    {
-        var parts = escrowId.Split('-');
-        return parts.Length > 1 ? parts[1].ToLower() : "ethereum";
-    }
-
-    private static string ExtractChainFromWalletId(string walletId)
-    {
-        var parts = walletId.Split('-');
-        return parts.Length > 1 ? parts[1].ToLower() : "ethereum";
-    }
-
-    private static string ExtractChainFromTimelockId(string timelockId)
-    {
-        var parts = timelockId.Split('-');
-        return parts.Length > 1 ? parts[1].ToLower() : "ethereum";
-    }
-
-    private static string ExtractChainFromVestingId(string vestingId)
-    {
-        var parts = vestingId.Split('-');
-        return parts.Length > 1 ? parts[1].ToLower() : "ethereum";
-    }
-
-    #endregion
 }

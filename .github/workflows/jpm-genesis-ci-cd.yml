@@ -1,6 +1,6 @@
 # ============================================================================
 # JPM SOVEREIGN GENESIS Codex - CI/CD Pipeline
-# Version: 7.7.77.7.7 - Sovereign Genesis Edition
+# Version: 7.7.7 - Sovereign Genesis Edition
 # Military-Grade Sovereign Financial Genesis Infrastructure
 # ============================================================================
 
@@ -43,10 +43,9 @@ on:
 env:
   REGISTRY: korenetsacr.azurecr.io
   IMAGE_NAME: jpm-genesis
-  IMAGE_TAG: 7.7.77.7.7
+  IMAGE_TAG: '7.7.7'
   DOTNET_VERSION: '9.0.x'
   HELM_VERSION: '3.13.0'
-  SLACK_WEBHOOK_URL: https://hooks.slack.com/triggers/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
 
 jobs:
   # ============================================================================
@@ -90,12 +89,22 @@ jobs:
         id: version
         run: echo "version=${{ env.IMAGE_TAG }}" >> $GITHUB_OUTPUT
 
-      - name: Notify Slack - Build Complete
+      - name: Notify Teams - Build Complete
         if: always()
         run: |
-          curl -X POST -H 'Content-type: application/json' \
-            --data '{"text":"JPM Genesis Build: ${{ job.status }} - Version ${{ env.IMAGE_TAG }}"}' \
-            ${{ env.SLACK_WEBHOOK_URL }}
+          WEBHOOK="${{ secrets.TEAMS_WEBHOOK_URL }}"
+          if [[ -z "${WEBHOOK}" ]]; then
+            echo "TEAMS_WEBHOOK_URL secret not configured, skipping notification"
+            exit 0
+          fi
+          PAYLOAD=$(jq -n --arg text "JPM Genesis Build: ${{ job.status }} - Version ${{ env.IMAGE_TAG }}" '{
+            "type": "message",
+            "attachments": [{"contentType": "application/vnd.microsoft.card.adaptive", "content": {
+              "$schema": "http://adaptivecards.io/schemas/adaptive-card.json", "type": "AdaptiveCard", "version": "1.4",
+              "body": [{"type": "TextBlock", "text": "JPM Genesis CI/CD", "weight": "Bolder", "size": "Medium"}, {"type": "TextBlock", "text": $text, "wrap": true}]
+            }}]
+          }')
+          curl -X POST -H 'Content-Type: application/json' --data "${PAYLOAD}" "${WEBHOOK}" || true
 
   # ============================================================================
   # Security Scanning
@@ -169,11 +178,21 @@ jobs:
           output-file: sbom.spdx.json
         continue-on-error: true
 
-      - name: Notify Slack - Image Pushed
+      - name: Notify Teams - Image Pushed
         run: |
-          curl -X POST -H 'Content-type: application/json' \
-            --data '{"text":"JPM Genesis Docker Image pushed: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}"}' \
-            ${{ env.SLACK_WEBHOOK_URL }}
+          WEBHOOK="${{ secrets.TEAMS_WEBHOOK_URL }}"
+          if [[ -z "${WEBHOOK}" ]]; then
+            echo "TEAMS_WEBHOOK_URL secret not configured, skipping notification"
+            exit 0
+          fi
+          PAYLOAD=$(jq -n --arg text "JPM Genesis Docker Image pushed: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}" '{
+            "type": "message",
+            "attachments": [{"contentType": "application/vnd.microsoft.card.adaptive", "content": {
+              "$schema": "http://adaptivecards.io/schemas/adaptive-card.json", "type": "AdaptiveCard", "version": "1.4",
+              "body": [{"type": "TextBlock", "text": "JPM Genesis CI/CD", "weight": "Bolder", "size": "Medium"}, {"type": "TextBlock", "text": $text, "wrap": true}]
+            }}]
+          }')
+          curl -X POST -H 'Content-Type: application/json' --data "${PAYLOAD}" "${WEBHOOK}" || true
 
   # ============================================================================
   # Helm Chart Validation
@@ -279,12 +298,22 @@ jobs:
           kubectl rollout status deployment/jpm-genesis -n korenet --timeout=5m
           kubectl get pods -n korenet -l app.kubernetes.io/name=jpm-genesis
 
-      - name: Notify Slack - Deployment Complete
+      - name: Notify Teams - Deployment Complete
         if: always()
         run: |
-          curl -X POST -H 'Content-type: application/json' \
-            --data '{"text":"JPM Genesis Deployment: ${{ job.status }} - Environment: production - Version: ${{ env.IMAGE_TAG }}"}' \
-            ${{ env.SLACK_WEBHOOK_URL }}
+          WEBHOOK="${{ secrets.TEAMS_WEBHOOK_URL }}"
+          if [[ -z "${WEBHOOK}" ]]; then
+            echo "TEAMS_WEBHOOK_URL secret not configured, skipping notification"
+            exit 0
+          fi
+          PAYLOAD=$(jq -n --arg text "JPM Genesis Deployment: ${{ job.status }} - Environment: production - Version: ${{ env.IMAGE_TAG }}" '{
+            "type": "message",
+            "attachments": [{"contentType": "application/vnd.microsoft.card.adaptive", "content": {
+              "$schema": "http://adaptivecards.io/schemas/adaptive-card.json", "type": "AdaptiveCard", "version": "1.4",
+              "body": [{"type": "TextBlock", "text": "JPM Genesis CI/CD", "weight": "Bolder", "size": "Medium"}, {"type": "TextBlock", "text": $text, "wrap": true}]
+            }}]
+          }')
+          curl -X POST -H 'Content-Type: application/json' --data "${PAYLOAD}" "${WEBHOOK}" || true
 
   # ============================================================================
   # Deploy Azure Resources
@@ -318,9 +347,19 @@ jobs:
             --parameters environment=production genesisVersion=${{ env.IMAGE_TAG }}
         continue-on-error: true
 
-      - name: Notify Slack - Azure Resources Deployed
+      - name: Notify Teams - Azure Resources Deployed
         if: always()
         run: |
-          curl -X POST -H 'Content-type: application/json' \
-            --data '{"text":"JPM Genesis Azure Resources: ${{ job.status }}"}' \
-            ${{ env.SLACK_WEBHOOK_URL }}
+          WEBHOOK="${{ secrets.TEAMS_WEBHOOK_URL }}"
+          if [[ -z "${WEBHOOK}" ]]; then
+            echo "TEAMS_WEBHOOK_URL secret not configured, skipping notification"
+            exit 0
+          fi
+          PAYLOAD=$(jq -n --arg text "JPM Genesis Azure Resources: ${{ job.status }}" '{
+            "type": "message",
+            "attachments": [{"contentType": "application/vnd.microsoft.card.adaptive", "content": {
+              "$schema": "http://adaptivecards.io/schemas/adaptive-card.json", "type": "AdaptiveCard", "version": "1.4",
+              "body": [{"type": "TextBlock", "text": "JPM Genesis CI/CD", "weight": "Bolder", "size": "Medium"}, {"type": "TextBlock", "text": $text, "wrap": true}]
+            }}]
+          }')
+          curl -X POST -H 'Content-Type: application/json' --data "${PAYLOAD}" "${WEBHOOK}" || true

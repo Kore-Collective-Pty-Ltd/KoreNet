@@ -1,15 +1,21 @@
+{{- if .Values.enabled }}
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ include "regulatory-gateway.fullname" . }}
+  name: {{ include "chart.fullname" . }}
   labels:
-    {{- include "regulatory-gateway.labels" . | nindent 4 }}
+    {{- include "chart.labels" . | nindent 4 }}
 spec:
   type: {{ .Values.service.type }}
   ports:
-    - port: {{ .Values.service.port }}
-      targetPort: http
-      protocol: TCP
-      name: http
+  - port: {{ .Values.service.http.port }}
+    targetPort: {{ .Values.service.http.targetPort }}
+    protocol: TCP
+    name: http
+  - port: {{ .Values.service.grpc.port }}
+    targetPort: {{ .Values.service.grpc.targetPort }}
+    protocol: TCP
+    name: grpc
   selector:
-    {{- include "regulatory-gateway.selectorLabels" . | nindent 4 }}
+    {{- include "chart.selectorLabels" . | nindent 4 }}
+{{- end }}

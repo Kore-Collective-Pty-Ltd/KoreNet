@@ -28,6 +28,8 @@ public class SentinelDbContext : DbContext
     public DbSet<RemediationExecution> RemediationExecutions { get; set; }
     public DbSet<EmergencyPaymentRequest> EmergencyPaymentRequests { get; set; }
     public DbSet<ProductionTraceRecord> ProductionTraceRecords { get; set; }
+    public DbSet<SovereignAgent> SovereignAgents { get; set; }
+    public DbSet<FullSovereignProductionState> SovereignProductionStates { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -137,6 +139,78 @@ public class SentinelDbContext : DbContext
             entity.Property(e => e.Amount).HasPrecision(18, 4);
             entity.Property(e => e.Status).IsRequired().HasMaxLength(50);
             entity.Property(e => e.TracedAt).IsRequired();
+        });
+
+        modelBuilder.Entity<SovereignAgent>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.AgentId).IsRequired().HasMaxLength(100);
+            entity.Property(e => e.Callsign).IsRequired().HasMaxLength(100);
+            entity.Property(e => e.KoreId).IsRequired().HasMaxLength(100);
+            entity.Property(e => e.Rank).HasMaxLength(50);
+            entity.Property(e => e.Designation).HasMaxLength(200);
+            entity.Property(e => e.AuthorityLevel).HasMaxLength(50);
+            entity.Property(e => e.Domain).HasMaxLength(200);
+            entity.Property(e => e.Capabilities).HasConversion(
+                v => System.Text.Json.JsonSerializer.Serialize(v, (System.Text.Json.JsonSerializerOptions)null),
+                v => System.Text.Json.JsonSerializer.Deserialize<List<string>>(v, (System.Text.Json.JsonSerializerOptions)null) ?? new List<string>());
+            entity.Property(e => e.LICKVariants).HasConversion(
+                v => System.Text.Json.JsonSerializer.Serialize(v, (System.Text.Json.JsonSerializerOptions)null),
+                v => System.Text.Json.JsonSerializer.Deserialize<List<string>>(v, (System.Text.Json.JsonSerializerOptions)null) ?? new List<string>());
+            entity.Property(e => e.OversightPermissions).HasConversion(
+                v => System.Text.Json.JsonSerializer.Serialize(v, (System.Text.Json.JsonSerializerOptions)null),
+                v => System.Text.Json.JsonSerializer.Deserialize<List<string>>(v, (System.Text.Json.JsonSerializerOptions)null) ?? new List<string>());
+            entity.HasIndex(e => e.AgentId).IsUnique();
+            entity.HasIndex(e => e.KoreId).IsUnique();
+            entity.HasIndex(e => e.IsActive);
+        });
+
+        modelBuilder.Entity<FullSovereignProductionState>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.State).IsRequired().HasMaxLength(50);
+            entity.Property(e => e.ActiveLICKVariants).HasConversion(
+                v => System.Text.Json.JsonSerializer.Serialize(v, (System.Text.Json.JsonSerializerOptions)null),
+                v => System.Text.Json.JsonSerializer.Deserialize<List<string>>(v, (System.Text.Json.JsonSerializerOptions)null) ?? new List<string>());
+            entity.Property(e => e.ActiveModes).HasConversion(
+                v => System.Text.Json.JsonSerializer.Serialize(v, (System.Text.Json.JsonSerializerOptions)null),
+                v => System.Text.Json.JsonSerializer.Deserialize<List<string>>(v, (System.Text.Json.JsonSerializerOptions)null) ?? new List<string>());
+            entity.OwnsOne(e => e.Orchestration, o =>
+            {
+                o.Property(x => x.Status).HasMaxLength(50);
+                o.Property(x => x.Level).HasMaxLength(200);
+            });
+            entity.OwnsOne(e => e.Integration, i =>
+            {
+                i.Property(x => x.Status).HasMaxLength(50);
+                i.Property(x => x.Ecosystems).HasConversion(
+                    v => System.Text.Json.JsonSerializer.Serialize(v, (System.Text.Json.JsonSerializerOptions)null),
+                    v => System.Text.Json.JsonSerializer.Deserialize<List<string>>(v, (System.Text.Json.JsonSerializerOptions)null) ?? new List<string>());
+            });
+            entity.OwnsOne(e => e.CrossIntegration, ci =>
+            {
+                ci.Property(x => x.Status).HasMaxLength(50);
+                ci.Property(x => x.IntegratedPairs).HasConversion(
+                    v => System.Text.Json.JsonSerializer.Serialize(v, (System.Text.Json.JsonSerializerOptions)null),
+                    v => System.Text.Json.JsonSerializer.Deserialize<List<string>>(v, (System.Text.Json.JsonSerializerOptions)null) ?? new List<string>());
+            });
+            entity.OwnsOne(e => e.Validation, v =>
+            {
+                v.Property(x => x.Status).HasMaxLength(50);
+            });
+            entity.OwnsOne(e => e.Monitoring, m =>
+            {
+                m.Property(x => x.Status).HasMaxLength(50);
+                m.Property(x => x.MonitorTypes).HasConversion(
+                    v => System.Text.Json.JsonSerializer.Serialize(v, (System.Text.Json.JsonSerializerOptions)null),
+                    v => System.Text.Json.JsonSerializer.Deserialize<List<string>>(v, (System.Text.Json.JsonSerializerOptions)null) ?? new List<string>());
+            });
+            entity.OwnsOne(e => e.Deployment, d =>
+            {
+                d.Property(x => x.Status).HasMaxLength(50);
+                d.Property(x => x.Environment).HasMaxLength(50);
+                d.Property(x => x.InfrastructureMode).HasMaxLength(50);
+            });
         });
 
         base.OnModelCreating(modelBuilder);
