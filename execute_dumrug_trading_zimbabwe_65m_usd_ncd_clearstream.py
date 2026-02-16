@@ -52,6 +52,7 @@ try:
     PDF_AVAILABLE = True
 except ImportError:
     PDF_AVAILABLE = False
+    FPDF = object
     print("Warning: fpdf not available. Will try reportlab.")
 
 try:
