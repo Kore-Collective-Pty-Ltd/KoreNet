@@ -2,6 +2,8 @@ using System.Collections.Concurrent;
 using System.Text.Json;
 using KoreNet.Bankserv.SA.Core.Interfaces;
 using KoreNet.Payments.SA.Application.Remediation.Models;
+using KoreNet.Payments.SA.Core.Enums;
+using KoreNet.Payments.SA.Core.Interfaces;
 using KoreNet.VisibilityEngine.SA.Core.Enums;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -117,8 +119,44 @@ public sealed class SaSweepExecutor : ISaSweepExecutor
 
     private async Task<IReadOnlyList<Guid>> FetchTransactionIdsForSweep(SweepRequest request, CancellationToken ct)
     {
-        var ids = new List<Guid>();
         _logger.LogInformation("Fetching transaction IDs for sweep scope={Scope}", request.Scope);
+
+        using var scope = _scopeFactory.CreateScope();
+        var txnRepo = scope.ServiceProvider.GetRequiredService<ITransactionRepository>();
+
+        DateTime? fromDate = request.FromDate;
+        DateTime? toDate = request.ToDate;
+
+        if (string.Equals(request.Scope, "last_7_days", StringComparison.OrdinalIgnoreCase))
+        {
+            fromDate ??= DateTime.UtcNow.AddDays(-7);
+        }
+        else if (string.Equals(request.Scope, "last_30_days", StringComparison.OrdinalIgnoreCase))
+        {
+            fromDate ??= DateTime.UtcNow.AddDays(-30);
+        }
+
+        ClearingRail? railFilter = null;
+        if (!string.IsNullOrWhiteSpace(request.RailFilter) &&
+            Enum.TryParse<ClearingRail>(request.RailFilter, ignoreCase: true, out var parsed))
+        {
+            railFilter = parsed;
+        }
+
+        VisibilityState? excludeState = string.Equals(request.Mode, "backlog_prioritized", StringComparison.OrdinalIgnoreCase)
+            ? VisibilityState.Spendable
+            : null;
+
+        var ids = await txnRepo.GetIdsForSweepAsync(
+            fromDate,
+            toDate,
+            request.BankFilter,
+            railFilter,
+            request.TenantFilter,
+            excludeState,
+            ct);
+
+        _logger.LogInformation("Fetched {Count} transaction IDs for sweep scope={Scope}", ids.Count, request.Scope);
         return ids;
     }
 
