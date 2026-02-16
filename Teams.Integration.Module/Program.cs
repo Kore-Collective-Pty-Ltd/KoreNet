@@ -73,7 +73,8 @@ builder.Services.AddSwaggerGen(c =>
 builder.Services.AddGrpc();
 builder.Services.AddGrpcReflection();
 
-var jwtSecretKey = builder.Configuration["JWT:SecretKey"] ?? "korenet-teams-integration-default-key-change-in-production";
+var jwtSecretKey = builder.Configuration["JWT:SecretKey"]
+    ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: JWT:SecretKey must be configured via Key Vault or environment. No default keys allowed.");
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {

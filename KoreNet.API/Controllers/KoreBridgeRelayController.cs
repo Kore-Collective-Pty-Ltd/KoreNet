@@ -585,7 +585,8 @@ public class KoreBridgeRelayController : ControllerBase
 
     private string GetLickSecret()
     {
-        return Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? "kore-lick-default-secret-key-777";
+        return Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KORE_LICK_HMAC_KEY environment variable must be configured. No default keys allowed.");
     }
 }
 
