@@ -398,11 +398,42 @@
         "resolved": "7.0.0",
         "contentHash": "qmeeYNROMsONF6ndEZcIQ+VxR4Q/TX/7uIVLJqtwIWL7dDWeh0l1UIqgo4wYyjG//5lUNhwkLDSFl+pAWO6oiA=="
       },
+      "korenet.bankserv.sa.core": {
+        "type": "Project",
+        "dependencies": {
+          "KoreNet.Persistence.Postgres": "[7.7.7, )"
+        }
+      },
+      "korenet.channel.sa.core": {
+        "type": "Project",
+        "dependencies": {
+          "KoreNet.Persistence.Postgres": "[7.7.7, )"
+        }
+      },
+      "korenet.compliance.sa.core": {
+        "type": "Project",
+        "dependencies": {
+          "KoreNet.Persistence.Postgres": "[7.7.7, )"
+        }
+      },
+      "korenet.glcontrol.sa.core": {
+        "type": "Project",
+        "dependencies": {
+          "KoreNet.Persistence.Postgres": "[7.7.7, )"
+        }
+      },
       "korenet.payments.sa.application": {
         "type": "Project",
         "dependencies": {
           "FluentValidation": "[11.11.0, )",
+          "KoreNet.Bankserv.SA.Core": "[7.7.7, )",
+          "KoreNet.Channel.SA.Core": "[7.7.7, )",
+          "KoreNet.Compliance.SA.Core": "[7.7.7, )",
+          "KoreNet.GLControl.SA.Core": "[7.7.7, )",
           "KoreNet.Payments.SA.Core": "[7.7.7, )",
+          "KoreNet.Treasury.SA.Core": "[7.7.7, )",
+          "KoreNet.VisibilityEngine.SA.Core": "[7.7.7, )",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[9.0.3, )",
           "Microsoft.Extensions.Logging.Abstractions": "[9.0.3, )"
         }
       },
@@ -423,6 +454,18 @@
           "Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore": "[9.0.3, )",
           "Microsoft.Extensions.Logging.Abstractions": "[9.0.3, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[9.0.3, )"
+        }
+      },
+      "korenet.treasury.sa.core": {
+        "type": "Project",
+        "dependencies": {
+          "KoreNet.Persistence.Postgres": "[7.7.7, )"
+        }
+      },
+      "korenet.visibilityengine.sa.core": {
+        "type": "Project",
+        "dependencies": {
+          "KoreNet.Persistence.Postgres": "[7.7.7, )"
         }
       }
     }

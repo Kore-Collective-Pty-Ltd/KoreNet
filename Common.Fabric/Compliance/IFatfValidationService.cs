@@ -46,14 +46,14 @@ namespace Common.Fabric.Compliance
                     if (result != null) return result;
                 }
                 
-                _logger.LogWarning("FATF threshold check returned {StatusCode}, assuming compliant for fail-safe", response.StatusCode);
+                _logger.LogError("FATF threshold check returned {StatusCode} - compliance check cannot be bypassed", response.StatusCode);
+                throw new InvalidOperationException($"FATF threshold check failed with status {response.StatusCode}. Compliance checks must not be bypassed on failure.");
             }
-            catch (Exception ex)
+            catch (HttpRequestException ex)
             {
-                _logger.LogWarning(ex, "FATF threshold check failed, assuming compliant for fail-safe");
+                _logger.LogError(ex, "FATF threshold check failed - compliance check cannot be bypassed");
+                throw new InvalidOperationException("FATF threshold check unavailable. Compliance checks must not be bypassed on failure.", ex);
             }
-            
-            return new ThresholdCheckResult { IsCompliant = true, ThresholdMet = true, ThresholdAmount = amount };
         }
 
         public async Task<BeneficiaryValidationResult> ValidateBeneficiaryDataAsync(BeneficiaryInfo info, CancellationToken ct = default)
@@ -75,14 +75,14 @@ namespace Common.Fabric.Compliance
                     if (result != null) return result;
                 }
                 
-                _logger.LogWarning("FATF beneficiary validation returned {StatusCode}, assuming valid for fail-safe", response.StatusCode);
+                _logger.LogError("FATF beneficiary validation returned {StatusCode} - validation cannot be bypassed", response.StatusCode);
+                throw new InvalidOperationException($"FATF beneficiary validation failed with status {response.StatusCode}. Validation must not be bypassed on failure.");
             }
-            catch (Exception ex)
+            catch (HttpRequestException ex)
             {
-                _logger.LogWarning(ex, "FATF beneficiary validation failed, assuming valid for fail-safe");
+                _logger.LogError(ex, "FATF beneficiary validation failed - validation cannot be bypassed");
+                throw new InvalidOperationException("FATF beneficiary validation unavailable. Validation must not be bypassed on failure.", ex);
             }
-            
-            return new BeneficiaryValidationResult { IsValid = true, MissingFields = new List<string>() };
         }
 
         public async Task<OriginatorValidationResult> ValidateOriginatorDataAsync(OriginatorInfo info, CancellationToken ct = default)
@@ -104,14 +104,14 @@ namespace Common.Fabric.Compliance
                     if (result != null) return result;
                 }
                 
-                _logger.LogWarning("FATF originator validation returned {StatusCode}, assuming valid for fail-safe", response.StatusCode);
+                _logger.LogError("FATF originator validation returned {StatusCode} - validation cannot be bypassed", response.StatusCode);
+                throw new InvalidOperationException($"FATF originator validation failed with status {response.StatusCode}. Validation must not be bypassed on failure.");
             }
-            catch (Exception ex)
+            catch (HttpRequestException ex)
             {
-                _logger.LogWarning(ex, "FATF originator validation failed, assuming valid for fail-safe");
+                _logger.LogError(ex, "FATF originator validation failed - validation cannot be bypassed");
+                throw new InvalidOperationException("FATF originator validation unavailable. Validation must not be bypassed on failure.", ex);
             }
-            
-            return new OriginatorValidationResult { IsValid = true, MissingFields = new List<string>() };
         }
 
         public async Task<EncryptionValidationResult> ValidateZeroKnowledgeProofAsync(EncryptedData data, CancellationToken ct = default)
@@ -133,14 +133,14 @@ namespace Common.Fabric.Compliance
                     if (result != null) return result;
                 }
                 
-                _logger.LogWarning("ZKP validation returned {StatusCode}, assuming valid for fail-safe", response.StatusCode);
+                _logger.LogError("ZKP validation returned {StatusCode} - validation cannot be bypassed", response.StatusCode);
+                throw new InvalidOperationException($"ZKP validation failed with status {response.StatusCode}. Validation must not be bypassed on failure.");
             }
-            catch (Exception ex)
+            catch (HttpRequestException ex)
             {
-                _logger.LogWarning(ex, "ZKP validation failed, assuming valid for fail-safe");
+                _logger.LogError(ex, "ZKP validation failed - validation cannot be bypassed");
+                throw new InvalidOperationException("ZKP validation unavailable. Validation must not be bypassed on failure.", ex);
             }
-            
-            return new EncryptionValidationResult { IsValid = true, ValidationMethod = "ZKP" };
         }
     }
 }

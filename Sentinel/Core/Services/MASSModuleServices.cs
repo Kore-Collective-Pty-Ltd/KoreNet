@@ -216,11 +216,7 @@ public class MASSKOREMUXService
                 
                 return new RoutingResult
                 {
-                    // PRODUCTION: ID generation requires real KoreID service integration
-                    // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+                    RouteId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     TargetRoute = targetRoute,
                     Status = result.TryGetProperty("status", out var status) ? status.GetString() : "ROUTED",
                     QuantumEncrypted = true
@@ -325,11 +321,7 @@ public class MASSFIATBRIDGEService
                 
                 return new FiatConversionResult
                 {
-                    // PRODUCTION: ID generation requires real KoreID service integration
-                    // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+                    ConversionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     Amount = request.Amount,
                     FromCurrency = request.FromCurrency,
                     ToCurrency = request.ToCurrency,

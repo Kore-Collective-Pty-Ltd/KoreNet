@@ -48,7 +48,7 @@ builder.Services.AddCors(options =>
     });
 });
 
-var sentinelJwtOptions = new Common.Fabric.Auth.JwtValidationOptions();
+var sentinelJwtOptions = new SentinelJwtOptions();
 builder.Configuration.GetSection("JwtValidation").Bind(sentinelJwtOptions);
 if (string.IsNullOrEmpty(sentinelJwtOptions.Issuer))
     sentinelJwtOptions.Issuer = builder.Configuration["JWT:Issuer"] ?? "korenet.cloud";
@@ -154,9 +154,7 @@ builder.Services.AddDbContext<SentinelDbContext>(options =>
             npgsqlOptions.MigrationsAssembly("SentinelWebApi");
         }));
 
-builder.Services.AddDbContext<KorePulse.Data.KorePulseDbContext>(options =>
-    options.UseNpgsql(connectionString));
-builder.Services.AddScoped<KorePulse.Services.IFinancialMessageIngestor, KorePulse.Services.FinancialMessageIngestor>();
+builder.Services.AddScoped<IFinancialMessageIngestor, FinancialMessageIngestor>();
 builder.Services.AddScoped<IVideoGenerationService, VideoGenerationService>();
 builder.Services.AddScoped<IPersonaAlertService, PersonaAlertService>();
 builder.Services.AddHostedService<PersonaAlertService>();
@@ -245,3 +243,10 @@ app.MapGet("/health", () => new
 });
 
 app.Run();
+
+public class SentinelJwtOptions
+{
+    public string Issuer { get; set; } = string.Empty;
+    public string Audience { get; set; } = string.Empty;
+    public string SecretKey { get; set; } = string.Empty;
+}

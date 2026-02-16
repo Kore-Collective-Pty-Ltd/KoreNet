@@ -60,6 +60,22 @@ ingress:
     paths:
     - path: /
       pathType: Prefix
+  - host: partners.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  - host: assets.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  - host: entitires.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  - host: entities.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
   tls:
   - secretName: korenetcloud
     hosts:
@@ -68,6 +84,10 @@ ingress:
     - ops.korenet.cloud
     - controlcenter.korenet.cloud
     - koreops.korenet.cloud
+    - partners.korenet.cloud
+    - assets.korenet.cloud
+    - entitires.korenet.cloud
+    - entities.korenet.cloud
   backend:
     service:
       name: '{{ include "controlcenter.fullname" . }}'
