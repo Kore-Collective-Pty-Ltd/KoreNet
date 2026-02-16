@@ -43,6 +43,7 @@ public class EnterpriseNotificationService
     private readonly ILogger<EnterpriseNotificationService> _logger;
     private readonly NotificationOptions _options;
     private readonly IHttpClientFactory? _httpClientFactory;
+    private readonly HttpClient _fallbackHttpClient = new();
     private readonly SemaphoreSlim _tokenLock = new(1, 1);
     private string? _msGraphAccessToken;
     private DateTime _msGraphTokenExpiry = DateTime.MinValue;
@@ -259,14 +260,14 @@ public class EnterpriseNotificationService
                 message = new
                 {
                     subject = subject,
-                    body = new { contentType = string.IsNullOrEmpty(htmlContent) ? "Text" : "HTML", content = htmlContent ?? plainTextContent },
+                    body = new { contentType = string.IsNullOrEmpty(htmlContent) ? "Text" : "HTML", content = string.IsNullOrEmpty(htmlContent) ? plainTextContent : htmlContent },
                     toRecipients = new[] { new { emailAddress = new { address = toEmail } } },
                     from = new { emailAddress = new { address = senderMailbox, name = "KoreNet Operations" } }
                 },
                 saveToSentItems = true
             };
             graphRequest.Content = new StringContent(System.Text.Json.JsonSerializer.Serialize(emailPayload), System.Text.Encoding.UTF8, "application/json");
-            var client = _httpClientFactory?.CreateClient("MsGraph") ?? new HttpClient();
+            var client = _httpClientFactory?.CreateClient("MsGraph") ?? _fallbackHttpClient;
             var response = await client.SendAsync(graphRequest);
 
             var result = new NotificationResult
@@ -360,12 +361,12 @@ public class EnterpriseNotificationService
         return status;
     }
 
-    private async Task<string> GetMsGraphAccessTokenAsync()
+    private async Task<string> GetMsGraphAccessTokenAsync(CancellationToken cancellationToken = default)
     {
         if (_msGraphAccessToken != null && DateTime.UtcNow < _msGraphTokenExpiry)
             return _msGraphAccessToken;
 
-        await _tokenLock.WaitAsync();
+        await _tokenLock.WaitAsync(cancellationToken);
         try
         {
             if (_msGraphAccessToken != null && DateTime.UtcNow < _msGraphTokenExpiry)
@@ -380,10 +381,10 @@ public class EnterpriseNotificationService
                 new KeyValuePair<string, string>("grant_type", "client_credentials")
             });
 
-            var client = _httpClientFactory?.CreateClient("MsGraph") ?? new HttpClient();
-            var tokenResponse = await client.SendAsync(tokenRequest);
+            var client = _httpClientFactory?.CreateClient("MsGraph") ?? _fallbackHttpClient;
+            var tokenResponse = await client.SendAsync(tokenRequest, cancellationToken);
             tokenResponse.EnsureSuccessStatusCode();
-            var tokenJson = await tokenResponse.Content.ReadAsStringAsync();
+            var tokenJson = await tokenResponse.Content.ReadAsStringAsync(cancellationToken);
             using var doc = System.Text.Json.JsonDocument.Parse(tokenJson);
             _msGraphAccessToken = doc.RootElement.GetProperty("access_token").GetString()!;
             var expiresIn = doc.RootElement.GetProperty("expires_in").GetInt32();
