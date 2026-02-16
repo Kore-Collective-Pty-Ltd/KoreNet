@@ -101,11 +101,20 @@ public sealed class TransactionRepository : ITransactionRepository
         if (tenantFilter.HasValue)
             query = query.Where(t => t.TenantId == tenantFilter.Value);
 
-        if (fromDate.HasValue)
+        if (fromDate.HasValue && toDate.HasValue)
+        {
+            query = query.Where(t =>
+                (t.ValueDate >= fromDate.Value && t.ValueDate <= toDate.Value) ||
+                (t.CreatedAt >= fromDate.Value && t.CreatedAt <= toDate.Value));
+        }
+        else if (fromDate.HasValue)
+        {
             query = query.Where(t => t.ValueDate >= fromDate.Value || t.CreatedAt >= fromDate.Value);
-
-        if (toDate.HasValue)
+        }
+        else if (toDate.HasValue)
+        {
             query = query.Where(t => t.ValueDate <= toDate.Value || t.CreatedAt <= toDate.Value);
+        }
 
         if (!string.IsNullOrWhiteSpace(bankFilter))
             query = query.Where(t =>
