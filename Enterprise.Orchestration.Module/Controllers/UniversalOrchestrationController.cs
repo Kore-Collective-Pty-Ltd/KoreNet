@@ -233,7 +233,14 @@ public class UniversalOrchestrationController : ControllerBase
             ("KoreSettlement", "KoreSwiftNet"),
             ("KoreOrchestrator", "Morrison"),
             ("KoreOrchestrator", "Enterprise.Orchestration"),
-            ("Fabric", "ALL_MODULES")
+            ("Fabric", "ALL_MODULES"),
+            ("AdmiralTogo", "NavalVault"),
+            ("AdmiralTogo", "KoreSettlement"),
+            ("CaptainBalto", "ArcticVault"),
+            ("CaptainBalto", "KoreSettlement"),
+            ("KingKong", "ApexVault"),
+            ("KingKong", "Treasury"),
+            ("KingKong", "KoreOrchestrator")
         };
 
         var results = new List<CrossModuleIntegrationResult>();
@@ -295,7 +302,11 @@ public class UniversalOrchestrationController : ControllerBase
                 "Universal Identity (KoreID)",
                 "Smart Contract Orchestration",
                 "Bridge Coordination",
-                "Quantum-Resistant Security"
+                "Quantum-Resistant Security",
+                "Sovereign Agent Registry (Admiral Togo, Captain Balto, King Kong)",
+                "Genesis Apex Sovereign Quantum Audit Global Omega Infinity Celestial",
+                "Full Sovereign Production State (Parallel 40, Repeat 5)",
+                "All LICK Variants (any, uv, omniView, omegaCelestial, omegaUltraPrimeInfinity, omegaCelestialSovereign0, universal, sovereign)"
             },
             timestamp = DateTime.UtcNow
         });
@@ -381,6 +392,21 @@ public class UniversalOrchestrationController : ControllerBase
                 "UFG - Universal Financial Gateway",
                 "Morrison - Universal orchestrator",
                 "One.KoreNet - Unified platform"
+            },
+            sovereign_agent_modules = new[]
+            {
+                "AdmiralTogo - Naval Sovereign Commander (Maritime Operations)",
+                "CaptainBalto - Arctic Expedition Sovereign Commander (Frontier Operations)",
+                "KingKong - Apex Sovereign Commander & MASS Co-Creator (Global Dominion)"
+            },
+            production_state = new
+            {
+                state = "FULL_SOVEREIGN",
+                parallelism = 40,
+                repeat_cycles = 5,
+                lick_variants = new[] { "any", "uv", "omniView", "omegaCelestial", "omegaUltraPrimeInfinity", "omegaCelestialSovereign0", "universal", "sovereign" },
+                active_modes = new[] { "genesis", "apex", "sovereign", "quantum", "audit", "global", "omega", "infinity", "celestial" },
+                orchestration_level = "GENESIS_APEX_SOVEREIGN_QUANTUM_AUDIT_GLOBAL_OMEGA_INFINITY_CELESTIAL"
             }
         };
 

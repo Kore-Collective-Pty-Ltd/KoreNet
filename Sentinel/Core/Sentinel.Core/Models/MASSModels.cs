@@ -19,6 +19,8 @@ public class MASSSystemStatus
     public AssetClassificationGrid AssetGrid { get; set; }
     public BlockchainLayer BlockchainLayer { get; set; }
     public SecurityLayer SecurityLayer { get; set; }
+    public SovereignAgentRegistry SovereignAgents { get; set; }
+    public FullSovereignProductionState ProductionState { get; set; }
     public DateTime LastUpdate { get; set; }
 }
 
@@ -48,6 +50,105 @@ public class SovereignSigner
     public List<string> OversightPermissions { get; set; } = new();
     public double ReputationScore { get; set; }
     public bool IsActive { get; set; }
+    public string Callsign { get; set; }
+    public string Designation { get; set; }
+}
+
+public class SovereignAgent
+{
+    public string AgentId { get; set; }
+    public string Callsign { get; set; }
+    public string KoreId { get; set; }
+    public string Rank { get; set; }
+    public string Designation { get; set; }
+    public string AuthorityLevel { get; set; }
+    public string Domain { get; set; }
+    public List<string> Capabilities { get; set; } = new();
+    public List<string> LICKVariants { get; set; } = new();
+    public List<string> OversightPermissions { get; set; } = new();
+    public double ReputationScore { get; set; }
+    public bool IsActive { get; set; }
+    public DateTime ActivatedAt { get; set; }
+}
+
+public class SovereignAgentRegistry
+{
+    public List<SovereignAgent> Agents { get; set; } = new();
+    public int TotalAgents { get; set; }
+    public string RegistryStatus { get; set; } = "OPERATIONAL";
+    public DateTime LastSync { get; set; }
+}
+
+public class FullSovereignProductionState
+{
+    public string State { get; set; } = "FULL_SOVEREIGN";
+    public int Parallelism { get; set; } = 40;
+    public int RepeatCycles { get; set; } = 5;
+    public List<string> ActiveLICKVariants { get; set; } = new()
+    {
+        "any", "uv", "omniView", "omegaCelestial", "omegaUltraPrimeInfinity",
+        "omegaCelestialSovereign0", "universal", "sovereign"
+    };
+    public List<string> ActiveModes { get; set; } = new()
+    {
+        "genesis", "apex", "sovereign", "quantum", "audit", "global",
+        "omega", "infinity", "celestial"
+    };
+    public OrchestrationStatus Orchestration { get; set; } = new();
+    public IntegrationStatus Integration { get; set; } = new();
+    public CrossIntegrationStatus CrossIntegration { get; set; } = new();
+    public ValidationStatus Validation { get; set; } = new();
+    public MonitoringStatus Monitoring { get; set; } = new();
+    public DeploymentStatus Deployment { get; set; } = new();
+    public DateTime AchievedAt { get; set; }
+}
+
+public class OrchestrationStatus
+{
+    public string Status { get; set; } = "ACTIVE";
+    public int ModulesOrchestrated { get; set; }
+    public int CyclesCompleted { get; set; }
+    public string Level { get; set; } = "GENESIS_APEX_SOVEREIGN";
+}
+
+public class IntegrationStatus
+{
+    public string Status { get; set; } = "ACTIVE";
+    public int ServicesIntegrated { get; set; }
+    public List<string> Ecosystems { get; set; } = new() { "KoreNet", "KoreNation" };
+}
+
+public class CrossIntegrationStatus
+{
+    public string Status { get; set; } = "ACTIVE";
+    public int CrossLinks { get; set; }
+    public List<string> IntegratedPairs { get; set; } = new();
+}
+
+public class ValidationStatus
+{
+    public string Status { get; set; } = "ACTIVE";
+    public int ValidationsCompleted { get; set; }
+    public bool QuantumValidation { get; set; } = true;
+    public bool AuditValidation { get; set; } = true;
+}
+
+public class MonitoringStatus
+{
+    public string Status { get; set; } = "ACTIVE";
+    public int ActiveMonitors { get; set; }
+    public List<string> MonitorTypes { get; set; } = new()
+    {
+        "Sentinel", "Watchdog", "KoreDoctor", "Hummingbird", "SniffSniff", "KorePulse"
+    };
+}
+
+public class DeploymentStatus
+{
+    public string Status { get; set; } = "ACTIVE";
+    public int ServicesDeployed { get; set; }
+    public string Environment { get; set; } = "PRODUCTION";
+    public string InfrastructureMode { get; set; } = "FULL_SOVEREIGN";
 }
 
 public class MASSOperationRequest
@@ -169,6 +270,9 @@ public class VaultConfiguration
     public string Main { get; set; } = "KoreVault";
     public string PegBridge { get; set; } = "PegBridge Protocol";
     public string SovereignReserves { get; set; } = "King Kong Family Gold Reserves";
+    public string AdmiralTogoNavalVault { get; set; } = "Admiral Togo Naval Sovereign Vault";
+    public string CaptainBaltoArcticVault { get; set; } = "Captain Balto Arctic Expedition Vault";
+    public string KingKongApexVault { get; set; } = "King Kong Apex Sovereign Command Vault";
 }
 
 public class BlockchainLayer
@@ -200,7 +304,10 @@ public class SecurityLayer
     {
         "13 Royal Dragon Vaults",
         "US Federal Reserve Node",
-        "BOC Sovereign Gold Grid"
+        "BOC Sovereign Gold Grid",
+        "Admiral Togo Naval Command Treasury",
+        "Captain Balto Arctic Reserve Treasury",
+        "King Kong Apex Sovereign Treasury"
     };
 }
 
