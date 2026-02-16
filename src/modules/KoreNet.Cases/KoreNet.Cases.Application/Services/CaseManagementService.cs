@@ -54,6 +54,7 @@ public sealed class CaseManagementService : ICaseManagementService
             ?? throw new InvalidOperationException($"Case {caseId} not found");
 
         c.Escalate(actor);
+        await _caseRepo.UpdateAsync(c, ct);
 
         await _eventRepo.AddAsync(CaseEvent.Create(tenantId, caseId, CaseEventType.BankPostingEscalated,
             JsonSerializer.Serialize(new { escalated_by = actor, escalated_at = DateTime.UtcNow }),

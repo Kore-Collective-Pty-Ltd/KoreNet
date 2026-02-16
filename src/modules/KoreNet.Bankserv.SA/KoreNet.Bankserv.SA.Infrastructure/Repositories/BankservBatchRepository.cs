@@ -18,4 +18,13 @@ public sealed class BankservBatchRepository : IBankservBatchRepository
         await _db.BankservBatches.AddAsync(batch, ct);
         await _db.SaveChangesAsync(ct);
     }
+
+    public Task UpdateAsync(BankservBatch entity, CancellationToken ct = default)
+    {
+        _db.BankservBatches.Update(entity);
+        return _db.SaveChangesAsync(ct);
+    }
+
+    public Task SaveChangesAsync(CancellationToken ct = default)
+        => _db.SaveChangesAsync(ct);
 }

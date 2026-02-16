@@ -25,4 +25,13 @@ public sealed class GlSuspenseRepository : IGlSuspenseRepository
         await _db.GlSuspenses.AddAsync(suspense, ct);
         await _db.SaveChangesAsync(ct);
     }
+
+    public Task UpdateAsync(GlSuspense entity, CancellationToken ct = default)
+    {
+        _db.GlSuspenses.Update(entity);
+        return _db.SaveChangesAsync(ct);
+    }
+
+    public Task SaveChangesAsync(CancellationToken ct = default)
+        => _db.SaveChangesAsync(ct);
 }
