@@ -273,6 +273,9 @@ public class VaultConfiguration
     public string AdmiralTogoNavalVault { get; set; } = "Admiral Togo Naval Sovereign Vault";
     public string CaptainBaltoArcticVault { get; set; } = "Captain Balto Arctic Expedition Vault";
     public string KingKongApexVault { get; set; } = "King Kong Apex Sovereign Command Vault";
+    public string GeneralBenjiiSupremeVault { get; set; } = "General Benjii Supreme Sovereign Vault";
+    public string TheCommanderCommandVault { get; set; } = "The Commander Operations Command Vault";
+    public string EternalDragonKingdomVault { get; set; } = "Eternal Dragon Kingdom Royal Sovereign Vault";
 }
 
 public class BlockchainLayer
@@ -307,7 +310,10 @@ public class SecurityLayer
         "BOC Sovereign Gold Grid",
         "Admiral Togo Naval Command Treasury",
         "Captain Balto Arctic Reserve Treasury",
-        "King Kong Apex Sovereign Treasury"
+        "King Kong Apex Sovereign Treasury",
+        "General Benjii Supreme Sovereign Treasury",
+        "The Commander Operations Command Treasury",
+        "Eternal Dragon Kingdom Royal Treasury"
     };
 }
 
