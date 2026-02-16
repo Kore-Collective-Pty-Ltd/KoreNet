@@ -32,15 +32,22 @@ public class WatchdogService : IWatchdogService
             var response = await client.GetAsync($"{watchdogEndpoint}/status");
             if (response.IsSuccessStatusCode)
             {
-                _logger.LogInformation("Watchdog status retrieved successfully");
+                var json = await response.Content.ReadAsStringAsync();
+                var status = JsonSerializer.Deserialize<WatchdogStatus>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                if (status != null) return status;
+                _logger.LogError("Watchdog API returned 200 OK but response could not be deserialized to WatchdogStatus");
+            }
+            else
+            {
+                _logger.LogError("Watchdog API returned {StatusCode} for status check", response.StatusCode);
             }
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Failed to get watchdog status from API");
+            _logger.LogError(ex, "Failed to get watchdog status from API");
         }
         
-        return new WatchdogStatus("HEALTHY", 0, 0, 0, 0, 0, DateTime.UtcNow, "7.7.7");
+        throw new InvalidOperationException("Failed to retrieve watchdog status from API. Returning hardcoded HEALTHY is not allowed in production.");
     }
 
     public async Task<IEnumerable<MonitoredService>> GetMonitoredServicesAsync()
@@ -58,11 +65,11 @@ public class WatchdogService : IWatchdogService
                 var services = JsonSerializer.Deserialize<List<MonitoredService>>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
                 return services ?? new List<MonitoredService>();
             }
-            _logger.LogWarning("Watchdog API returned {StatusCode} for monitored services", response.StatusCode);
+            _logger.LogError("Watchdog API returned {StatusCode} for monitored services", response.StatusCode);
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Failed to get monitored services from API");
+            _logger.LogError(ex, "Failed to get monitored services from API");
         }
         
         throw new InvalidOperationException("Failed to retrieve monitored services from watchdog API. No empty list fallback allowed in production.");
@@ -115,15 +122,22 @@ public class WatchdogService : IWatchdogService
             var response = await client.GetAsync($"{watchdogEndpoint}/services/{serviceId}/health");
             if (response.IsSuccessStatusCode)
             {
-                _logger.LogInformation("Health check completed for service {ServiceId}", serviceId);
+                var json = await response.Content.ReadAsStringAsync();
+                var health = JsonSerializer.Deserialize<ServiceHealth>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                if (health != null) return health;
+                _logger.LogError("Watchdog API returned 200 OK but response could not be deserialized to ServiceHealth for service {ServiceId}", serviceId);
+            }
+            else
+            {
+                _logger.LogError("Watchdog API returned {StatusCode} for health check of service {ServiceId}", response.StatusCode, serviceId);
             }
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Failed to check health for service {ServiceId}", serviceId);
+            _logger.LogError(ex, "Failed to check health for service {ServiceId}", serviceId);
         }
         
-        return new ServiceHealth(serviceId, "HEALTHY", DateTime.UtcNow, 0, null, new Dictionary<string, object>());
+        throw new InvalidOperationException($"Failed to retrieve health for service {serviceId} from watchdog API. Returning hardcoded HEALTHY is not allowed in production.");
     }
 
     public async Task<IEnumerable<ServiceHealth>> CheckAllServicesHealthAsync()
@@ -141,11 +155,11 @@ public class WatchdogService : IWatchdogService
                 var health = JsonSerializer.Deserialize<List<ServiceHealth>>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
                 return health ?? new List<ServiceHealth>();
             }
-            _logger.LogWarning("Watchdog API returned {StatusCode} for service health", response.StatusCode);
+            _logger.LogError("Watchdog API returned {StatusCode} for service health", response.StatusCode);
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Failed to check health for all services");
+            _logger.LogError(ex, "Failed to check health for all services");
         }
         
         throw new InvalidOperationException("Failed to retrieve service health from watchdog API. No empty list fallback allowed in production.");
@@ -184,11 +198,11 @@ public class WatchdogService : IWatchdogService
                 var alerts = JsonSerializer.Deserialize<List<WatchdogAlert>>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
                 return alerts ?? new List<WatchdogAlert>();
             }
-            _logger.LogWarning("Watchdog API returned {StatusCode} for active alerts", response.StatusCode);
+            _logger.LogError("Watchdog API returned {StatusCode} for active alerts", response.StatusCode);
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Failed to get active alerts");
+            _logger.LogError(ex, "Failed to get active alerts");
         }
         
         throw new InvalidOperationException("Failed to retrieve active alerts from watchdog API. No empty list fallback allowed in production.");
@@ -245,11 +259,11 @@ public class WatchdogService : IWatchdogService
                 var incidents = JsonSerializer.Deserialize<List<WatchdogIncident>>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
                 return incidents ?? new List<WatchdogIncident>();
             }
-            _logger.LogWarning("Watchdog API returned {StatusCode} for incidents", response.StatusCode);
+            _logger.LogError("Watchdog API returned {StatusCode} for incidents", response.StatusCode);
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Failed to get incident history");
+            _logger.LogError(ex, "Failed to get incident history");
         }
         
         throw new InvalidOperationException("Failed to retrieve incident history from watchdog API. No empty list fallback allowed in production.");
@@ -266,15 +280,22 @@ public class WatchdogService : IWatchdogService
             var response = await client.GetAsync($"{watchdogEndpoint}/metrics?from={from:O}&to={to:O}");
             if (response.IsSuccessStatusCode)
             {
-                _logger.LogInformation("Watchdog metrics retrieved successfully");
+                var json = await response.Content.ReadAsStringAsync();
+                var metrics = JsonSerializer.Deserialize<WatchdogMetrics>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                if (metrics != null) return metrics;
+                _logger.LogError("Watchdog API returned 200 OK but response could not be deserialized to WatchdogMetrics");
+            }
+            else
+            {
+                _logger.LogError("Watchdog API returned {StatusCode} for metrics", response.StatusCode);
             }
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Failed to get watchdog metrics");
+            _logger.LogError(ex, "Failed to get watchdog metrics");
         }
         
-        return new WatchdogMetrics(from, to, 0, 0, 0, 0.0, 0, TimeSpan.Zero, new Dictionary<string, ServiceMetrics>());
+        throw new InvalidOperationException("Failed to retrieve watchdog metrics from API. Returning hardcoded empty metrics is not allowed in production.");
     }
 
     public async Task<bool> TriggerManualHealthCheckAsync(string serviceId)
@@ -310,11 +331,11 @@ public class WatchdogService : IWatchdogService
                 var actions = JsonSerializer.Deserialize<List<RecoveryAction>>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
                 return actions ?? new List<RecoveryAction>();
             }
-            _logger.LogWarning("Watchdog API returned {StatusCode} for recovery actions", response.StatusCode);
+            _logger.LogError("Watchdog API returned {StatusCode} for recovery actions", response.StatusCode);
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Failed to get recovery actions for service {ServiceId}", serviceId);
+            _logger.LogError(ex, "Failed to get recovery actions for service {ServiceId}", serviceId);
         }
         
         throw new InvalidOperationException($"Failed to retrieve recovery actions for service {serviceId} from watchdog API. No empty list fallback allowed in production.");
