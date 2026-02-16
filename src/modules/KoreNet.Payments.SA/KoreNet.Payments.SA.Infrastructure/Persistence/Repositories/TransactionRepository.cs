@@ -32,6 +32,12 @@ public sealed class TransactionRepository : ITransactionRepository
             .FirstOrDefaultAsync(t => t.Uetr == uetr, ct);
     }
 
+    public async Task<Transaction?> GetByUipAsync(string uip, CancellationToken ct = default)
+    {
+        return await _context.Transactions
+            .FirstOrDefaultAsync(t => t.Uip == uip, ct);
+    }
+
     public async Task<Transaction?> GetByExternalReferenceAsync(string externalReference, CancellationToken ct = default)
     {
         return await _context.Transactions
@@ -74,6 +80,58 @@ public sealed class TransactionRepository : ITransactionRepository
                         t.Status != TransactionStatus.Cancelled)
             .OrderBy(t => t.CreatedAt)
             .ToListAsync(ct);
+    }
+
+    public async Task<IReadOnlyList<Transaction>> SearchByBeneficiaryAsync(Guid tenantId, string beneficiary, CancellationToken ct = default)
+    {
+        var lower = beneficiary.ToLowerInvariant();
+        return await _context.Transactions
+            .Where(t => t.TenantId == tenantId &&
+                        t.CreditorAccountHolder != null &&
+                        t.CreditorAccountHolder.ToLower().Contains(lower))
+            .OrderByDescending(t => t.CreatedAt)
+            .ToListAsync(ct);
+    }
+
+    public async Task<IReadOnlyList<Transaction>> SearchByBeneficiaryAccountAsync(Guid tenantId, string accountNumber, CancellationToken ct = default)
+    {
+        return await _context.Transactions
+            .Where(t => t.TenantId == tenantId &&
+                        t.CreditorAccountNumber != null &&
+                        t.CreditorAccountNumber == accountNumber)
+            .OrderByDescending(t => t.CreatedAt)
+            .ToListAsync(ct);
+    }
+
+    public async Task<IReadOnlyList<Transaction>> GetAllAsync(CancellationToken ct = default)
+    {
+        return await _context.Transactions
+            .OrderBy(t => t.CreatedAt)
+            .ToListAsync(ct);
+    }
+
+    public async Task<IReadOnlyList<Guid>> GetAllIdsAsync(CancellationToken ct = default)
+    {
+        return await _context.Transactions
+            .OrderBy(t => t.CreatedAt)
+            .Select(t => t.Id)
+            .ToListAsync(ct);
+    }
+
+    public async Task<Dictionary<string, int>> GetVisibilityStateCountsAsync(CancellationToken ct = default)
+    {
+        return await _context.Transactions
+            .GroupBy(t => t.VisibilityState)
+            .Select(g => new { State = g.Key.ToString(), Count = g.Count() })
+            .ToDictionaryAsync(x => x.State, x => x.Count, ct);
+    }
+
+    public async Task<Dictionary<string, int>> GetBeneficiaryCountsAsync(CancellationToken ct = default)
+    {
+        return await _context.Transactions
+            .GroupBy(t => t.CreditorAccountHolder ?? "Unknown")
+            .Select(g => new { Beneficiary = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.Beneficiary, x => x.Count, ct);
     }
 
     public async Task<int> CountByTenantAsync(Guid tenantId, CancellationToken ct = default)
