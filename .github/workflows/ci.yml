@@ -40,7 +40,7 @@ jobs:
           BASE_REF="${{ github.base_ref }}"
           BASE_REF="${BASE_REF:-main}"
           if ! git fetch origin "${BASE_REF}"; then
-            echo "WARNING: git fetch origin ${BASE_REF} failed — lint steps will skip"
+            echo "WARNING: git fetch origin ${BASE_REF} failed — lint steps may produce errors (continue-on-error will suppress)"
           fi
           echo "BASE_REF=${BASE_REF}" >> "$GITHUB_ENV"
 
