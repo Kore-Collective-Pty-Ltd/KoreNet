@@ -73,11 +73,13 @@ LICK_HMAC_KEY = os.getenv(
     "LICK_HMAC_SECRET",
     os.getenv(
         "KORE_LICK_HMAC_KEY",
-        os.getenv(
-            "JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
-        ),
+        os.getenv("JWT_SECRET", ""),
     ),
 )
+if not LICK_HMAC_KEY:
+    raise RuntimeError(
+        "HMAC key must be set via LICK_HMAC_SECRET, KORE_LICK_HMAC_KEY, or JWT_SECRET environment variable"
+    )
 
 KORE_COLLECTIVE_REG = "2020/118214/07"
 KORE_COLLECTIVE_NAME = "Kore Collective Pty Ltd"
