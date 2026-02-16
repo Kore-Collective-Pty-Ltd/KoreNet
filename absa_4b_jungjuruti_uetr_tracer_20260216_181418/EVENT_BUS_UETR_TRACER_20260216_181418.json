@@ -1,10 +1,10 @@
 {
   "event_type": "UETR_MISMATCH_TRACER",
-  "event_id": "EVT-TRACER-ABSA-4B-UETR-20260216180751-95E66970",
+  "event_id": "EVT-TRACER-ABSA-4B-UETR-20260216181418-06A2F630",
   "priority": "CRITICAL",
-  "timestamp": "2026-02-16T18:07:51.454806+00:00",
+  "timestamp": "2026-02-16T18:14:18.998937+00:00",
   "source": "GBCC_OPERATIONS",
-  "tracer_reference": "TRACER-ABSA-4B-UETR-20260216180751-95E66970",
+  "tracer_reference": "TRACER-ABSA-4B-UETR-20260216181418-06A2F630",
   "target_bank": "ABSA",
   "target_swift": "ABSAZAJJ",
   "channels_dispatched": [
@@ -54,5 +54,5 @@
       "swift.operations@absa.co.za"
     ]
   },
-  "audit_hash": "34e5bb7ab853c5601f604c22c47226a1b8f6e4c88bc1e585ad16a650e3c8695c"
+  "audit_hash": "441523a827803feae824b3dbf83e8c46a78996a8b3c3853309b1c1afdd57c975"
 }
