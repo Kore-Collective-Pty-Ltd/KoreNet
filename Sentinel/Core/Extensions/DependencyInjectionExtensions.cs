@@ -56,7 +56,6 @@ public static class DependencyInjectionExtensions
             var config = configuration.GetSection("Sentinel").Get<SentinelConfig>() ?? new SentinelConfig();
             client.BaseAddress = new Uri(config.SniffSniffEndpoint ?? Environment.GetEnvironmentVariable("SNIFF_SNIFF_ENDPOINT") ?? "https://watchdog.korenet.cloud/sniff");
         });
-        services.AddSingleton<ISniffSniffDetector, SniffSniffDetector>();
         
         services.AddScoped<IQuantumBarclaysService, QuantumBarclaysService>();
         services.AddScoped<IBarclaysQuantumService, BarclaysQuantumService>();
