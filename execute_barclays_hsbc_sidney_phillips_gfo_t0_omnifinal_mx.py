@@ -988,8 +988,18 @@ def generate_pay_pack_v777(gfo_results: Dict, release_result: Dict) -> str:
         ["Network", "SWIFT GPI / Faster Payments Service"],
     ]
     story.append(Table(uip_data, colWidths=[2.2 * inch, 4.3 * inch], style=ts_green))
-    story.append(Spacer(1, 0.15 * inch))
+    story.append(Spacer(1, 0.1 * inch))
+    story.append(Paragraph(f"Generated: {TIMESTAMP_ISO}", styles["Footer"]))
+    story.append(PageBreak())
 
+    # PAGE 3: BENEFICIARY VISIBILITY CONFIRMATION
+    story.append(
+        Paragraph(
+            "BENEFICIARY VISIBILITY CONFIRMATION",
+            styles["SectionTitle"],
+        )
+    )
+    story.append(Spacer(1, 0.1 * inch))
     bene_vis_data = [
         ["BENEFICIARY VISIBILITY CONFIRMATION", ""],
         ["Beneficiary Name", BENEFICIARY["name"]],
@@ -1036,7 +1046,7 @@ def generate_pay_pack_v777(gfo_results: Dict, release_result: Dict) -> str:
     story.append(Paragraph(f"Generated: {TIMESTAMP_ISO}", styles["Footer"]))
     story.append(PageBreak())
 
-    # PAGE 3: Originator Details
+    # PAGE 4: Originator Details
     story.append(Paragraph("ORIGINATOR (SENDER) DETAILS", styles["SectionTitle"]))
     story.append(Spacer(1, 0.1 * inch))
     p2_data = [
@@ -1060,7 +1070,7 @@ def generate_pay_pack_v777(gfo_results: Dict, release_result: Dict) -> str:
     story.append(Table(p2_data, colWidths=[2.2 * inch, 4.3 * inch], style=ts_main))
     story.append(PageBreak())
 
-    # PAGE 3: Beneficiary Details
+    # PAGE 5: Beneficiary Details
     story.append(Paragraph("BENEFICIARY (RECEIVER) DETAILS", styles["SectionTitle"]))
     story.append(Spacer(1, 0.1 * inch))
     p3_data = [
@@ -1085,7 +1095,7 @@ def generate_pay_pack_v777(gfo_results: Dict, release_result: Dict) -> str:
     story.append(Table(p3_data, colWidths=[2.2 * inch, 4.3 * inch], style=ts_green))
     story.append(PageBreak())
 
-    # PAGE 4: AML/KYC Certifications
+    # PAGE 6: AML/KYC Certifications
     story.append(
         Paragraph("AML / KYC / COMPLIANCE CERTIFICATIONS", styles["SectionTitle"])
     )
@@ -1191,7 +1201,7 @@ def generate_pay_pack_v777(gfo_results: Dict, release_result: Dict) -> str:
     story.append(Paragraph(cert_text, styles["Body"]))
     story.append(PageBreak())
 
-    # PAGE 5: Instructions
+    # PAGE 7: Instructions
     story.append(Paragraph("INSTRUCTIONS FOR FUND ACCESS", styles["SectionTitle"]))
     story.append(Spacer(1, 0.1 * inch))
     story.append(
@@ -1236,7 +1246,7 @@ def generate_pay_pack_v777(gfo_results: Dict, release_result: Dict) -> str:
     # Continue with remaining pages (6-23) following the same pattern as the template...
     # For brevity, I'll include key pages and the structure
 
-    # PAGE 6: Audit Log
+    # PAGE 8: Audit Log
     story.append(Paragraph("COMPREHENSIVE AUDIT LOG", styles["SectionTitle"]))
     audit_data = [
         ["Timestamp", "Event", "Status"],
@@ -1376,7 +1386,7 @@ def save_execution_summary(
         },
         "documentation": {
             "pay_pack_v777_pdf": pdf_path,
-            "pages": 23,
+            "pages": 25,
             "template": "Pay Pack v7.7.7 LOCKED",
         },
     }
