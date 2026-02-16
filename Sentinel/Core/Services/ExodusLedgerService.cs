@@ -41,7 +41,7 @@ namespace Sentinel.Core.Services
 
             var ledgerEntry = new ExodusLedgerEntry
             {
-                LedgerEntryId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"N")[..12].ToUpper()}",
+                LedgerEntryId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 TransactionId = request.TransactionId,
                 AssetId = request.AssetId,
                 EntryType = ExodusLedgerEntryType.SOVEREIGN_TRANSACTION,
@@ -83,7 +83,7 @@ namespace Sentinel.Core.Services
 
             var ledgerEntry = new ExodusLedgerEntry
             {
-                LedgerEntryId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"N")[..12].ToUpper()}",
+                LedgerEntryId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 AssetId = request.AssetId,
                 EntryType = ExodusLedgerEntryType.UCC_FILING,
                 SovereignLevel = SovereignLevel.HIGH,
@@ -95,7 +95,7 @@ namespace Sentinel.Core.Services
                     SecuredPartyName = request.SecuredPartyName,
                     CollateralDescription = request.CollateralDescription,
                     FilingJurisdiction = request.FilingJurisdiction,
-                    FilingNumber = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"N")[..8].ToUpper()}"
+                    FilingNumber = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
                 },
                 ImmutableHash = await GenerateUCCHashAsync(request),
                 CreatedAt = DateTime.UtcNow,
@@ -123,7 +123,7 @@ namespace Sentinel.Core.Services
 
             var ledgerEntry = new ExodusLedgerEntry
             {
-                LedgerEntryId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"N")[..12].ToUpper()}",
+                LedgerEntryId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 TransactionId = request.TransactionId,
                 AssetId = request.AssetId,
                 EntryType = ExodusLedgerEntryType.CBDC_TRANSACTION,
@@ -169,7 +169,7 @@ namespace Sentinel.Core.Services
 
             var ledgerEntry = new ExodusLedgerEntry
             {
-                LedgerEntryId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"N")[..12].ToUpper()}",
+                LedgerEntryId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 TransactionId = request.TransactionId,
                 AssetId = request.AssetId,
                 EntryType = ExodusLedgerEntryType.IMF_COMPLIANCE,
@@ -215,7 +215,7 @@ namespace Sentinel.Core.Services
 
             var ledgerEntry = new ExodusLedgerEntry
             {
-                LedgerEntryId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"N")[..12].ToUpper()}",
+                LedgerEntryId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 AssetId = request.BondId,
                 EntryType = ExodusLedgerEntryType.DIGITAL_BEARER_BOND,
                 SovereignLevel = SovereignLevel.ULTRA_CRITICAL,
@@ -391,11 +391,7 @@ namespace Sentinel.Core.Services
             using var sha256 = SHA256.Create();
             var hash = sha256.ComputeHash(Encoding.UTF8.GetBytes(signatureData));
             
-            // PRODUCTION: ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var quantumEntropy = Convert.ToHexString(hash).Substring(0, 16);
             var quantumSignature = Convert.ToBase64String(hash) + "_QUANTUM_" + quantumEntropy;
             
             return quantumSignature;
