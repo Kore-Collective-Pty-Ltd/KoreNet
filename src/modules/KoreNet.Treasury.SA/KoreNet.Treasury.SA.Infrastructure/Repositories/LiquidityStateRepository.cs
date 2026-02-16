@@ -22,4 +22,13 @@ public sealed class LiquidityStateRepository : ILiquidityStateRepository
         await _db.LiquidityStates.AddAsync(state, ct);
         await _db.SaveChangesAsync(ct);
     }
+
+    public Task UpdateAsync(LiquidityState entity, CancellationToken ct = default)
+    {
+        _db.LiquidityStates.Update(entity);
+        return _db.SaveChangesAsync(ct);
+    }
+
+    public Task SaveChangesAsync(CancellationToken ct = default)
+        => _db.SaveChangesAsync(ct);
 }

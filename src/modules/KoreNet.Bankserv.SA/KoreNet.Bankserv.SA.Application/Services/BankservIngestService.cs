@@ -41,6 +41,7 @@ public sealed class BankservIngestService : IBankservIngestService
         {
             _logger.LogWarning("Duplicate file detected: checksum={Checksum}, marking as duplicate", checksum);
             existing.MarkDuplicate(actor);
+            await _fileRepo.UpdateAsync(existing, ct);
             return existing;
         }
 

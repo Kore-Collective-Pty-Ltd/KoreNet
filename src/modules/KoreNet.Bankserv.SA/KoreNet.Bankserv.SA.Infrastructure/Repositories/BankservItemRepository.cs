@@ -27,4 +27,13 @@ public sealed class BankservItemRepository : IBankservItemRepository
         await _db.BankservItems.AddRangeAsync(items, ct);
         await _db.SaveChangesAsync(ct);
     }
+
+    public Task UpdateAsync(BankservItem entity, CancellationToken ct = default)
+    {
+        _db.BankservItems.Update(entity);
+        return _db.SaveChangesAsync(ct);
+    }
+
+    public Task SaveChangesAsync(CancellationToken ct = default)
+        => _db.SaveChangesAsync(ct);
 }

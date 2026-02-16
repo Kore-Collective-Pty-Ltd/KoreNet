@@ -294,13 +294,48 @@ public sealed class SaRemediationPipeline : ISaRemediationPipeline
         };
     }
 
-    private Task<RemediationStepResult> CheckPostingConfirmation(Guid txnId, CancellationToken ct)
+    private async Task<RemediationStepResult> CheckPostingConfirmation(Guid txnId, CancellationToken ct)
     {
-        return Task.FromResult(new RemediationStepResult
+        var settlement = await _settlementRepo.GetByTransactionIdAsync(txnId, ct);
+        if (settlement is null)
+        {
+            return new RemediationStepResult
+            {
+                StepNumber = 6, StepName = "PostingConfirmationCheck", Passed = false,
+                BlockerFound = BlockerClassification.DataIntegrityError,
+                Details = "No settlement record found to verify posting."
+            };
+        }
+
+        var channelLogs = await _channelSyncRepo.GetByTransactionIdAsync(txnId, ct);
+        var hasPostingConfirmation = channelLogs.Any(l =>
+            l.SyncState == ChannelSyncState.Synced && l.CreatedAt > settlement.SettlementTimestamp);
+
+        if (!hasPostingConfirmation)
+        {
+            var elapsed = DateTime.UtcNow - settlement.SettlementTimestamp;
+            if (elapsed.TotalHours > 6)
+            {
+                return new RemediationStepResult
+                {
+                    StepNumber = 6, StepName = "PostingConfirmationCheck", Passed = false,
+                    BlockerFound = BlockerClassification.PostingDelayBank,
+                    Details = $"Settlement confirmed at {settlement.SettlementTimestamp:O} but no posting confirmation after {elapsed.TotalHours:F1} hours.",
+                    Evidence = new Dictionary<string, string>
+                    {
+                        ["settlement_ts"] = settlement.SettlementTimestamp.ToString("O"),
+                        ["hours_elapsed"] = elapsed.TotalHours.ToString("F1"),
+                        ["posting_status"] = "NOT_CONFIRMED"
+                    }
+                };
+            }
+        }
+
+        return new RemediationStepResult
         {
             StepNumber = 6, StepName = "PostingConfirmationCheck", Passed = true,
-            Details = "Settlement confirmed implies posting expected. Promoting to next check."
-        });
+            Details = "Posting confirmation verified or within SLA window."
+        };
     }
 
     private async Task<RemediationStepResult> CheckChannelSync(Guid txnId, CancellationToken ct)
@@ -309,18 +344,21 @@ public sealed class SaRemediationPipeline : ISaRemediationPipeline
         var latestMismatch = logs.FirstOrDefault(l => l.SyncState == ChannelSyncState.Mismatch);
         if (latestMismatch is not null)
         {
-            var hasConfirm = logs.Any(l => l.SyncState == ChannelSyncState.RefreshConfirmed || l.SyncState == ChannelSyncState.Synced);
-            if (!hasConfirm)
+            var hasConfirmAfterMismatch = logs.Any(l =>
+                (l.SyncState == ChannelSyncState.RefreshConfirmed || l.SyncState == ChannelSyncState.Synced)
+                && l.CreatedAt > latestMismatch.CreatedAt);
+            if (!hasConfirmAfterMismatch)
             {
                 return new RemediationStepResult
                 {
                     StepNumber = 7, StepName = "ChannelSyncCheck", Passed = false,
                     BlockerFound = BlockerClassification.ChannelSyncFailure,
-                    Details = "Channel sync mismatch detected, no refresh confirmed.",
+                    Details = $"Channel sync mismatch detected at {latestMismatch.CreatedAt:O}, no refresh confirmed after mismatch.",
                     Evidence = new Dictionary<string, string>
                     {
                         ["channel"] = latestMismatch.Channel.ToString(),
-                        ["sync_state"] = latestMismatch.SyncState.ToString()
+                        ["sync_state"] = latestMismatch.SyncState.ToString(),
+                        ["mismatch_at"] = latestMismatch.CreatedAt.ToString("O")
                     }
                 };
             }
