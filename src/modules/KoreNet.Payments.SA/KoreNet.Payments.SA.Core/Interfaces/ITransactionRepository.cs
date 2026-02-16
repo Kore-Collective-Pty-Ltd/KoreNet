@@ -24,6 +24,7 @@ public interface ITransactionRepository
         CancellationToken ct = default);
     Task AddAsync(Transaction transaction, CancellationToken ct = default);
     void Update(Transaction transaction);
+    Task<int> SaveChangesAsync(CancellationToken ct = default);
 }
 
 public interface IClearingConfirmationRepository
