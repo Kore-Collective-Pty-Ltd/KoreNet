@@ -21,11 +21,7 @@ public class CallableVaultService : ICallableVaultService
 
     public async Task<CallableVault> CreateCallableVaultAsync(VIPVaultCreationRequest request)
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var vaultId = Guid.NewGuid();
         var bondId = $"BOND-{DateTime.UtcNow.Ticks}";
 
         var callableVault = new CallableVault
@@ -110,16 +106,8 @@ public class CallableVaultService : ICallableVaultService
 
     public async Task<VaultLedger> GenerateVaultLedgerAsync(decimal amount, string purpose)
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var ledgerId = $"LEDGER-{DateTime.UtcNow:yyyyMMddHHmmss}";
+        var vaultId = $"VAULT-{DateTime.UtcNow:yyyyMMddHHmmss}";
         
         var ledger = new VaultLedger
         {
@@ -434,7 +422,7 @@ public class CallableVaultService : ICallableVaultService
 
             var settlementRecord = new SettlementRecord
             {
-                TransactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"N")[..8].ToUpper()}",
+                TransactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 EscrowId = escrowId,
                 SettlementComplete = true,
                 ProcessedAt = DateTime.UtcNow,
