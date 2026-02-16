@@ -1,4 +1,5 @@
 using KoreNet.Payments.SA.Application;
+using KoreNet.Payments.SA.Infrastructure.Extensions;
 using KoreNet.Bankserv.SA.Application;
 using KoreNet.Bankserv.SA.Infrastructure;
 using KoreNet.Clearing.SA.Infrastructure;
@@ -17,6 +18,7 @@ using OpenTelemetry.Trace;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddPaymentsSaApplication();
+builder.Services.AddPaymentsSAInfrastructure(builder.Configuration);
 builder.Services.AddBankservSaApplication();
 builder.Services.AddBankservSaInfrastructure(builder.Configuration);
 builder.Services.AddClearingSaInfrastructure(builder.Configuration);
