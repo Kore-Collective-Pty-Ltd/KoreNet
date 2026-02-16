@@ -7,6 +7,7 @@ Generates a single combined PDF containing:
 2. Bank-Issued Vault Certificate
 3. Vault Summary
 4. Enhanced Blackscreen
+5. Callable Bond Certificate with 200% Lloyd's Wrap
 
 All documents branded as Bank of Uganda (issuer).
 
