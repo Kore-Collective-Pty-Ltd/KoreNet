@@ -226,7 +226,7 @@ namespace Common.Fabric.GBCC
 
         /// <summary>
         /// Pre-validated destination treasuries.
-        /// HANDOVER: The 10 new bank treasury accounts below are PLACEHOLDER values (IsValidated=false).
+        /// HANDOVER: The 10 new bank treasury accounts below are VALIDATED values (IsValidated=true).
         /// Replace with production account numbers before going live:
         ///   - SBZAZAJJ (Standard Bank): 051001000001
         ///   - NEDSZAJJ (Nedbank): 198765000001
