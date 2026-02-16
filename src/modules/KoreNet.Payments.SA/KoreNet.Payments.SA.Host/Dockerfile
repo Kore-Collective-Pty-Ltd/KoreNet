@@ -2,7 +2,6 @@ FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base
 LABEL version="7.7.7"
 WORKDIR /app
 EXPOSE 8080
-EXPOSE 50051
 
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
@@ -33,6 +32,13 @@ COPY ["src/modules/KoreNet.Cases/KoreNet.Cases.Infrastructure/KoreNet.Cases.Infr
 COPY ["src/modules/KoreNet.Approvals/KoreNet.Approvals.Application/KoreNet.Approvals.Application.csproj", "src/modules/KoreNet.Approvals/KoreNet.Approvals.Application/"]
 COPY ["src/modules/KoreNet.Approvals/KoreNet.Approvals.Core/KoreNet.Approvals.Core.csproj", "src/modules/KoreNet.Approvals/KoreNet.Approvals.Core/"]
 COPY ["src/modules/KoreNet.Approvals/KoreNet.Approvals.Infrastructure/KoreNet.Approvals.Infrastructure.csproj", "src/modules/KoreNet.Approvals/KoreNet.Approvals.Infrastructure/"]
+COPY ["src/modules/KoreNet.Clearing.SA/KoreNet.Clearing.SA.Core/KoreNet.Clearing.SA.Core.csproj", "src/modules/KoreNet.Clearing.SA/KoreNet.Clearing.SA.Core/"]
+COPY ["src/modules/KoreNet.GLControl.SA/KoreNet.GLControl.SA.Core/KoreNet.GLControl.SA.Core.csproj", "src/modules/KoreNet.GLControl.SA/KoreNet.GLControl.SA.Core/"]
+COPY ["src/modules/KoreNet.Compliance.SA/KoreNet.Compliance.SA.Core/KoreNet.Compliance.SA.Core.csproj", "src/modules/KoreNet.Compliance.SA/KoreNet.Compliance.SA.Core/"]
+COPY ["src/modules/KoreNet.Treasury.SA/KoreNet.Treasury.SA.Core/KoreNet.Treasury.SA.Core.csproj", "src/modules/KoreNet.Treasury.SA/KoreNet.Treasury.SA.Core/"]
+COPY ["src/modules/KoreNet.Channel.SA/KoreNet.Channel.SA.Core/KoreNet.Channel.SA.Core.csproj", "src/modules/KoreNet.Channel.SA/KoreNet.Channel.SA.Core/"]
+COPY ["src/modules/KoreNet.VisibilityEngine.SA/KoreNet.VisibilityEngine.SA.Core/KoreNet.VisibilityEngine.SA.Core.csproj", "src/modules/KoreNet.VisibilityEngine.SA/KoreNet.VisibilityEngine.SA.Core/"]
+COPY ["src/KoreNet.Persistence.Postgres/KoreNet.Persistence.Postgres.csproj", "src/KoreNet.Persistence.Postgres/"]
 RUN dotnet restore "src/modules/KoreNet.Payments.SA/KoreNet.Payments.SA.Host/KoreNet.Payments.SA.Host.csproj"
 COPY . .
 WORKDIR "/src/src/modules/KoreNet.Payments.SA/KoreNet.Payments.SA.Host"
