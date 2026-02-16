@@ -78,7 +78,7 @@ jobs:
           AKS_CLUSTER: akskoreneet
           NAMESPACE: korenet
           SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-          ALERT_WEBHOOK_URL: https://hooks.slack.com/triggers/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
+          ALERT_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
           LOG_FILE: ./fullfix-ci.log
           DATABASE_CONNECTION_STRING: ${{ secrets.DATABASE_CONNECTION_STRING }}
           JWT_SECRET_KEY: ${{ secrets.JWT_SECRET_KEY }}
@@ -104,13 +104,33 @@ jobs:
       - name: Send notification on failure
         if: failure()
         run: |
-          curl -X POST -H 'Content-type: application/json' \
-            --data '{"text":"[KoreNet CI] Infrastructure health check FAILED - Please investigate immediately"}' \
-            https://hooks.slack.com/triggers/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
+          WEBHOOK="${{ secrets.TEAMS_WEBHOOK_URL }}"
+          if [[ -z "${WEBHOOK}" ]]; then
+            echo "TEAMS_WEBHOOK_URL secret not configured, skipping notification"
+            exit 0
+          fi
+          PAYLOAD=$(jq -n --arg text "[KoreNet CI] Infrastructure health check FAILED - Please investigate immediately" '{
+            "type": "message",
+            "attachments": [{"contentType": "application/vnd.microsoft.card.adaptive", "content": {
+              "$schema": "http://adaptivecards.io/schemas/adaptive-card.json", "type": "AdaptiveCard", "version": "1.4",
+              "body": [{"type": "TextBlock", "text": "Infrastructure Health Check", "weight": "Bolder", "size": "Medium", "color": "attention"}, {"type": "TextBlock", "text": $text, "wrap": true, "color": "attention"}]
+            }}]
+          }')
+          curl -X POST -H 'Content-Type: application/json' --data "${PAYLOAD}" "${WEBHOOK}" || true
       
       - name: Send notification on success
         if: success()
         run: |
-          curl -X POST -H 'Content-type: application/json' \
-            --data '{"text":"[KoreNet CI] Infrastructure health check PASSED - All systems operational"}' \
-            https://hooks.slack.com/triggers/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
+          WEBHOOK="${{ secrets.TEAMS_WEBHOOK_URL }}"
+          if [[ -z "${WEBHOOK}" ]]; then
+            echo "TEAMS_WEBHOOK_URL secret not configured, skipping notification"
+            exit 0
+          fi
+          PAYLOAD=$(jq -n --arg text "[KoreNet CI] Infrastructure health check PASSED - All systems operational" '{
+            "type": "message",
+            "attachments": [{"contentType": "application/vnd.microsoft.card.adaptive", "content": {
+              "$schema": "http://adaptivecards.io/schemas/adaptive-card.json", "type": "AdaptiveCard", "version": "1.4",
+              "body": [{"type": "TextBlock", "text": "Infrastructure Health Check", "weight": "Bolder", "size": "Medium", "color": "good"}, {"type": "TextBlock", "text": $text, "wrap": true, "color": "good"}]
+            }}]
+          }')
+          curl -X POST -H 'Content-Type: application/json' --data "${PAYLOAD}" "${WEBHOOK}" || true
