@@ -421,7 +421,7 @@ public class RegulatorConfig
 /// Enforcement Switch Configuration.
 /// Controls POSTED_NOT_SPENDABLE_NO_HOLD and DESTINATION_NOT_CREDITED enforcement rules.
 /// Prefer config/feature-flag toggles; treat any required code change as a defect.
-/// Rollback: revert from ENFORCE → OBSERVE (or OFF) immediately via config with no redeploy.
+/// Rollback: revert from ENFORCE → OBSERVE (or OFF) immediately via config with no redeploy (<5 min).
 /// </summary>
 public enum EnforcementMode
 {
@@ -430,38 +430,50 @@ public enum EnforcementMode
     ENFORCE = 2
 }
 
-public static class EnforcementSwitchConfiguration
+public class EnforcementSwitchOptions
 {
-    public static EnforcementMode PostedNotSpendableNoHoldMode { get; set; } = EnforcementMode.ENFORCE;
+    public const string SectionName = "Enforcement";
 
-    public static EnforcementMode DestinationNotCreditedMode { get; set; } = EnforcementMode.ENFORCE;
+    public EnforcementMode PostedNotSpendableNoHoldMode { get; set; } = EnforcementMode.OBSERVE;
+    public int PostedNotSpendableNoHoldSlaMinutes { get; set; } = 30;
+    public string PostedNotSpendableNoHoldEscalationTargets { get; set; } = "TREASURY,OPS";
+    public string PostedNotSpendableNoHoldServiceBusTopic { get; set; } = "sentinel.enforcement.posted-not-spendable";
+    public bool PostedNotSpendableNoHoldAutoEvidencePack { get; set; } = true;
+    public bool PostedNotSpendableNoHoldAuditLog { get; set; } = true;
 
-    public static readonly EnforcementSwitchConfig PostedNotSpendableNoHold = new()
+    public EnforcementMode DestinationNotCreditedMode { get; set; } = EnforcementMode.OBSERVE;
+    public int DestinationNotCreditedSlaMinutes { get; set; } = 60;
+    public string DestinationNotCreditedEscalationTargets { get; set; } = "OPS,TREASURY";
+    public string DestinationNotCreditedServiceBusTopic { get; set; } = "sentinel.enforcement.destination-not-credited";
+    public bool DestinationNotCreditedAutoEvidencePack { get; set; } = true;
+    public bool DestinationNotCreditedAuditLog { get; set; } = true;
+
+    public EnforcementSwitchConfig GetPostedNotSpendableNoHoldConfig() => new()
     {
         SwitchName = "POSTED_NOT_SPENDABLE_NO_HOLD",
         Description = "Detects transactions in POSTED state that are not spendable with no legal hold",
-        SlaMinutes = 30,
-        EscalationTargets = new[] { "TREASURY", "OPS" },
+        SlaMinutes = PostedNotSpendableNoHoldSlaMinutes,
+        EscalationTargets = PostedNotSpendableNoHoldEscalationTargets.Split(',', StringSplitOptions.TrimEntries),
         ViolationType = LedgerViolationType.POSTED_NOT_SPENDABLE_NO_HOLD,
         Severity = 5,
-        AutoGenerateEvidencePack = true,
+        AutoGenerateEvidencePack = PostedNotSpendableNoHoldAutoEvidencePack,
         EmitServiceBusEvent = true,
-        ServiceBusTopicName = "sentinel.enforcement.posted-not-spendable",
-        AuditLogRequired = true
+        ServiceBusTopicName = PostedNotSpendableNoHoldServiceBusTopic,
+        AuditLogRequired = PostedNotSpendableNoHoldAuditLog
     };
 
-    public static readonly EnforcementSwitchConfig DestinationNotCredited = new()
+    public EnforcementSwitchConfig GetDestinationNotCreditedConfig() => new()
     {
         SwitchName = "DESTINATION_NOT_CREDITED",
         Description = "Detects transactions where destination has not been credited within SLA",
-        SlaMinutes = 60,
-        EscalationTargets = new[] { "OPS", "TREASURY" },
+        SlaMinutes = DestinationNotCreditedSlaMinutes,
+        EscalationTargets = DestinationNotCreditedEscalationTargets.Split(',', StringSplitOptions.TrimEntries),
         ViolationType = LedgerViolationType.DESTINATION_NOT_CREDITED,
         Severity = 5,
-        AutoGenerateEvidencePack = true,
+        AutoGenerateEvidencePack = DestinationNotCreditedAutoEvidencePack,
         EmitServiceBusEvent = true,
-        ServiceBusTopicName = "sentinel.enforcement.destination-not-credited",
-        AuditLogRequired = true
+        ServiceBusTopicName = DestinationNotCreditedServiceBusTopic,
+        AuditLogRequired = DestinationNotCreditedAuditLog
     };
 }
 
