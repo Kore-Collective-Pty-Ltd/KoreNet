@@ -19,7 +19,7 @@ Transfer Details:
 - Source: Access Bank Treasury Account (Kore Collective)
 - Beneficiary: Infinite Phoenix Integrated Services Ltd
 - Account: 1661466691
-- Amount: $10,000,000.00 USD
+- Amount: $100,000,000.00 USD
 - Bank: Access Bank
 - SWIFT: ABNGNGLA
 - Sort Code: 0044103714
@@ -178,9 +178,9 @@ BENEFICIARY_ACCOUNT = {
 # =============================================================================
 
 TRANSFER_CONFIG = {
-    "amount": 10000000.00,
+    "amount": 100000000.00,
     "currency": "USD",
-    "formatted_amount": "$10,000,000.00",
+    "formatted_amount": "$100,000,000.00",
     "reference": "Agricultural Investment funds",
     "settlement_type": "T+0",
     "transfer_type": "LOCAL BOOK TRANSFER",
@@ -393,7 +393,7 @@ class BarcodeFlowable(Flowable):
 
 class AccessBankTreasury10MInfinitePhoenixT0:
     """
-    Executes $10M USD treasury transfer from Access Bank Treasury to Infinite Phoenix
+    Executes $100M USD treasury transfer from Access Bank Treasury to Infinite Phoenix
     with complete GFO protocol, all orchestrators, all LICK/UV variants, and comprehensive documentation.
     """
 
@@ -419,7 +419,7 @@ class AccessBankTreasury10MInfinitePhoenixT0:
 
         logger.info("=" * 100)
         logger.info(
-            "ACCESS BANK TREASURY TO INFINITE PHOENIX $10M USD TRANSFER - LOCAL BOOK T+0"
+            "ACCESS BANK TREASURY TO INFINITE PHOENIX $100M USD TRANSFER - LOCAL BOOK T+0"
         )
         logger.info("=" * 100)
         logger.info(f"KoreID: {self.tx_ids.kore_id}")
@@ -544,7 +544,7 @@ class AccessBankTreasury10MInfinitePhoenixT0:
             payload = {
                 "sub": "superadmin@korenet.cloud",
                 "email": "superadmin@korenet.cloud",
-                "name": "KoreNet Superadmin - Access Bank Treasury 10M Infinite Phoenix T0",
+                "name": "KoreNet Superadmin - Access Bank Treasury 100M Infinite Phoenix T0",
                 "roles": "superadmin,korevault.write,transfers.read,transfers.write,blockchain:production,vault:create,transfer:execute,vault_admin:access,universal_lick:authorize,sovereign_lick:authorize,forced_all:execute,kip_resync:execute,ledger_merge:execute,common_ledger:write,escrow:release,orchestrator:execute,router:execute,index_reset:execute,node_recalibrate:execute,finalize:execute,pasa:execute",
                 "permissions": "korevault.write,transfers.read,transfers.write,blockchain:production,vault_admin:access,forced_all:execute,kip_resync:execute,ledger_merge:execute,common_ledger:write,escrow:release,global:execute,index_reset:execute,node_recalibrate:execute,finalize:execute,pasa:execute",
                 "iss": "korenet.cloud",
@@ -632,9 +632,9 @@ class AccessBankTreasury10MInfinitePhoenixT0:
             "Authorization": f"Bearer {self.jwt_token}",
             "Content-Type": "application/json",
             "x-sentinel-trace": str(uuid.uuid4()),
-            "x-krpt-route": "access-bank-treasury-infinite-phoenix-10m-t0",
+            "x-krpt-route": "access-bank-treasury-infinite-phoenix-100m-t0",
             "idempotency_key": str(uuid.uuid4()),
-            "audit_tags": "org=KORE,env=prod,team=treasury,operation=access-bank-infinite-phoenix-10m,local_book=true",
+            "audit_tags": "org=KORE,env=prod,team=treasury,operation=access-bank-infinite-phoenix-100m,local_book=true",
         }
 
         timestamp = str(int(time.time()))
@@ -1959,7 +1959,7 @@ class AccessBankTreasury10MInfinitePhoenixT0:
         logger.info("")
         logger.info("=" * 100)
         logger.info(
-            "EXECUTING ACCESS BANK TREASURY TO INFINITE PHOENIX $10M USD TRANSFER"
+            "EXECUTING ACCESS BANK TREASURY TO INFINITE PHOENIX $100M USD TRANSFER"
         )
         logger.info("=" * 100)
         logger.info(f"Amount: {TRANSFER_CONFIG['formatted_amount']}")
@@ -2053,10 +2053,10 @@ def main():
     """Main entry point"""
     print("=" * 100)
     print(
-        "KORENET TREASURY TRANSFER - ACCESS BANK TREASURY TO INFINITE PHOENIX $10M USD"
+        "KORENET TREASURY TRANSFER - ACCESS BANK TREASURY TO INFINITE PHOENIX $100M USD"
     )
     print("=" * 100)
-    print(f"Amount: $10,000,000.00")
+    print(f"Amount: $100,000,000.00")
     print(f"Beneficiary: Infinite Phoenix Integrated Services Ltd")
     print(f"Account: 1661466691")
     print(f"Reference: Agricultural Investment funds")
