@@ -59,7 +59,7 @@ def execute_emergency_transfers_with_server_secret():
     print("Server is using: KoreNet-Default-Secret-Key-2024-Enterprise")
     print("=" * 70)
 
-    server_jwt_secret = "KoreNet-Default-Secret-Key-2024-Enterprise"
+    server_jwt_secret = os.getenv("KORENET_SECRET_KEY", "")
 
     processed_key = process_jwt_secret_server_style(server_jwt_secret)
 

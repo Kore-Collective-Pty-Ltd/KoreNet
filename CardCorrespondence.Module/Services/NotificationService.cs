@@ -8,28 +8,59 @@ public class NotificationService : INotificationService
 {
     private readonly ILogger<NotificationService> _logger;
     private readonly HttpClient _httpClient;
-    private readonly string _sendGridApiKey;
+    private readonly string _msGraphTenantId;
+    private readonly string _msGraphClientId;
+    private readonly string _msGraphClientSecret;
     private readonly string _twilioAccountSid;
     private readonly string _twilioAuthToken;
     private readonly string _twilioFromNumber;
     private readonly string _firebaseServerKey;
+    private string? _msGraphAccessToken;
+    private DateTime _msGraphTokenExpiry = DateTime.MinValue;
 
     public NotificationService(ILogger<NotificationService> logger, IHttpClientFactory httpClientFactory)
     {
         _logger = logger;
         _httpClient = httpClientFactory.CreateClient("Notifications");
         
-        // PRODUCTION: Load credentials from environment variables
-        _sendGridApiKey = Environment.GetEnvironmentVariable("SENDGRID_API_KEY") 
-            ?? throw new InvalidOperationException("SENDGRID_API_KEY environment variable is required for production email notifications"); // Production: operation guard
+        _msGraphTenantId = Environment.GetEnvironmentVariable("MS_GRAPH_TENANT_ID")
+            ?? throw new InvalidOperationException("MS_GRAPH_TENANT_ID environment variable is required for production email notifications");
+        _msGraphClientId = Environment.GetEnvironmentVariable("MS_GRAPH_CLIENT_ID")
+            ?? throw new InvalidOperationException("MS_GRAPH_CLIENT_ID environment variable is required for production email notifications");
+        _msGraphClientSecret = Environment.GetEnvironmentVariable("MS_GRAPH_CLIENT_SECRET")
+            ?? throw new InvalidOperationException("MS_GRAPH_CLIENT_SECRET environment variable is required for production email notifications");
         _twilioAccountSid = Environment.GetEnvironmentVariable("TWILIO_ACCOUNT_SID")
-            ?? throw new InvalidOperationException("TWILIO_ACCOUNT_SID environment variable is required for production SMS notifications"); // Production: operation guard
+            ?? throw new InvalidOperationException("TWILIO_ACCOUNT_SID environment variable is required for production SMS notifications");
         _twilioAuthToken = Environment.GetEnvironmentVariable("TWILIO_AUTH_TOKEN")
-            ?? throw new InvalidOperationException("TWILIO_AUTH_TOKEN environment variable is required for production SMS notifications"); // Production: operation guard
+            ?? throw new InvalidOperationException("TWILIO_AUTH_TOKEN environment variable is required for production SMS notifications");
         _twilioFromNumber = Environment.GetEnvironmentVariable("TWILIO_FROM_NUMBER")
-            ?? throw new InvalidOperationException("TWILIO_FROM_NUMBER environment variable is required for production SMS notifications"); // Production: operation guard
+            ?? throw new InvalidOperationException("TWILIO_FROM_NUMBER environment variable is required for production SMS notifications");
         _firebaseServerKey = Environment.GetEnvironmentVariable("FIREBASE_SERVER_KEY")
-            ?? throw new InvalidOperationException("FIREBASE_SERVER_KEY environment variable is required for production push notifications"); // Production: operation guard
+            ?? throw new InvalidOperationException("FIREBASE_SERVER_KEY environment variable is required for production push notifications");
+    }
+
+    private async Task<string> GetMsGraphAccessTokenAsync(CancellationToken cancellationToken)
+    {
+        if (_msGraphAccessToken != null && DateTime.UtcNow < _msGraphTokenExpiry)
+            return _msGraphAccessToken;
+
+        var tokenRequest = new HttpRequestMessage(HttpMethod.Post, $"https://login.microsoftonline.com/{_msGraphTenantId}/oauth2/v2.0/token");
+        tokenRequest.Content = new FormUrlEncodedContent(new[]
+        {
+            new KeyValuePair<string, string>("client_id", _msGraphClientId),
+            new KeyValuePair<string, string>("client_secret", _msGraphClientSecret),
+            new KeyValuePair<string, string>("scope", "https://graph.microsoft.com/.default"),
+            new KeyValuePair<string, string>("grant_type", "client_credentials")
+        });
+
+        var tokenResponse = await _httpClient.SendAsync(tokenRequest, cancellationToken);
+        tokenResponse.EnsureSuccessStatusCode();
+        var tokenJson = await tokenResponse.Content.ReadAsStringAsync(cancellationToken);
+        using var doc = JsonDocument.Parse(tokenJson);
+        _msGraphAccessToken = doc.RootElement.GetProperty("access_token").GetString()!;
+        var expiresIn = doc.RootElement.GetProperty("expires_in").GetInt32();
+        _msGraphTokenExpiry = DateTime.UtcNow.AddSeconds(expiresIn - 60);
+        return _msGraphAccessToken;
     }
 
     public async Task<SendNotificationResponse> SendNotificationAsync(SendNotificationRequest request, CancellationToken cancellationToken = default)
@@ -68,18 +99,23 @@ public class NotificationService : INotificationService
     {
         try
         {
-            _logger.LogInformation("Sending email to user {UserId}: {Subject}", userId, subject);
+            _logger.LogInformation("Sending email via Microsoft Graph API to user {UserId}: {Subject}", userId, subject);
             
-            // PRODUCTION: SendGrid API integration
-            var request = new HttpRequestMessage(HttpMethod.Post, "https://api.sendgrid.com/v3/mail/send");
-            request.Headers.Add("Authorization", $"Bearer {_sendGridApiKey}");
+            var accessToken = await GetMsGraphAccessTokenAsync(cancellationToken);
+            var senderMailbox = Environment.GetEnvironmentVariable("MS_GRAPH_SENDER_MAILBOX") ?? "ops@korenet.cloud";
+            var request = new HttpRequestMessage(HttpMethod.Post, $"https://graph.microsoft.com/v1.0/users/{senderMailbox}/sendMail");
+            request.Headers.Add("Authorization", $"Bearer {accessToken}");
             
             var emailPayload = new
             {
-                personalizations = new[] { new { to = new[] { new { email = userId } } } },
-                from = new { email = "notifications@korenet.cloud", name = "KoreNet Notifications" },
-                subject = subject,
-                content = new[] { new { type = "text/html", value = message } }
+                message = new
+                {
+                    subject = subject,
+                    body = new { contentType = "HTML", content = message },
+                    toRecipients = new[] { new { emailAddress = new { address = userId } } },
+                    from = new { emailAddress = new { address = senderMailbox, name = "KoreNet Notifications" } }
+                },
+                saveToSentItems = true
             };
             
             request.Content = new StringContent(JsonSerializer.Serialize(emailPayload), System.Text.Encoding.UTF8, "application/json");
@@ -88,11 +124,11 @@ public class NotificationService : INotificationService
             if (!response.IsSuccessStatusCode)
             {
                 var errorContent = await response.Content.ReadAsStringAsync(cancellationToken);
-                _logger.LogError("SendGrid API error: {StatusCode} - {Error}", response.StatusCode, errorContent);
+                _logger.LogError("Microsoft Graph API error: {StatusCode} - {Error}", response.StatusCode, errorContent);
                 return false;
             }
             
-            _logger.LogInformation("Email sent successfully to {UserId}", userId);
+            _logger.LogInformation("Email sent successfully via Microsoft Graph to {UserId}", userId);
             return true;
         }
         catch (Exception ex)
