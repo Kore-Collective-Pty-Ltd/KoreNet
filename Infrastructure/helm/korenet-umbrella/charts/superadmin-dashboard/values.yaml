@@ -27,9 +27,9 @@ podLabels:
   korenet.cloud/military-grade: "true"
 
 podSecurityContext:
-  fsGroup: 101
+  fsGroup: 1000
   runAsNonRoot: true
-  runAsUser: 101
+  runAsUser: 1000
 
 securityContext:
   capabilities:
@@ -37,7 +37,7 @@ securityContext:
       - ALL
   readOnlyRootFilesystem: false
   runAsNonRoot: true
-  runAsUser: 101
+  runAsUser: 1000
   allowPrivilegeEscalation: false
 
 service:
