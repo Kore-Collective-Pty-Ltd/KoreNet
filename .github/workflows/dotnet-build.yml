@@ -64,7 +64,6 @@ jobs:
         with:
           dotnet-version: "9.0.x"
       - name: Clean
-        id: clean
         continue-on-error: true
         run: dotnet clean KoreNet.Solution.sln
       - name: Restore
@@ -86,10 +85,10 @@ jobs:
             STATUS="failure (restore=${RESTORE_OUTCOME}, build=${BUILD_OUTCOME})"
           fi
           PR_NUMBER="${{ github.event.pull_request.number }}"
-          REF="${GITHUB_REF}"
-          MSG="dotnet-build: ${STATUS} on ${REF}"
           if [[ -n "${PR_NUMBER}" ]]; then
-            MSG="${MSG} (PR #${PR_NUMBER})"
+            MSG="dotnet-build: ${STATUS} (PR #${PR_NUMBER})"
+          else
+            MSG="dotnet-build: ${STATUS} on ${GITHUB_REF}"
           fi
           curl -X POST -H 'Content-type: application/json' \
             --data "{\"text\":\"${MSG}\"}" \
