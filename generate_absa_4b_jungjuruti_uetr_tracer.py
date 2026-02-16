@@ -54,7 +54,10 @@ OUTPUT_DIR = Path(
 )
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-TRACER_REF = f"TRACER-ABSA-4B-UETR-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+TRACER_REF_FULL = f"TRACER-ABSA-4B-UETR-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+TRACER_REF = TRACER_REF_FULL
+MT199_FIELD20_REF = f"TRC{TIMESTAMP.strftime('%y%m%d%H%M%S')}"
+MT199_FIELD21_REF = "JUK4B-UETR-TRCR"
 
 TRANSACTION_4B = {
     "payment_id": "T0-4B-281B31E0",
@@ -239,9 +242,10 @@ def generate_mt199_tracer() -> str:
         "{2:I199ABSAZAJJXXXXN}"
         f"{{3:{{108:{uuid.uuid4().hex[:16].upper()}}}}}"
         "{4:\n"
-        f":20:{TRACER_REF}\n"
-        ":21:JUKRUTI-4B-UETR-TRACER\n"
+        f":20:{MT199_FIELD20_REF}\n"
+        f":21:{MT199_FIELD21_REF}\n"
         ":79:CRITICAL - UETR MISMATCH TRACE REQUEST\n"
+        f"FULL REF: {TRACER_REF}\n"
         "\n"
         "FROM: KORE COLLECTIVE PTY LTD (REG: 2020/118214/07)\n"
         "TO: ABSA BANK LIMITED TREASURY OPERATIONS\n"
@@ -412,6 +416,7 @@ This matter is at GBCC Tier 2 Operations Escalation.
 
 If no response is received within 48 hours:
   - Tier 3: Formal Compliance Notice to ABSA Compliance
+  - Tier 4: Legal Notice and Fund Recall Preparation
   - Tier 5: Regulatory pack submission to SARB/FSCA
 
 CONTACT:
