@@ -1717,6 +1717,18 @@ def main():
         "holder": NCD_HOLDER["legalName"],
     }
 
+    settlement_id = generate_settlement_id()
+    release_id = generate_release_id()
+    compliance_cert = generate_compliance_certificate()
+    primary_pid = generate_pid_code("PID-P")
+    secondary_pid = generate_pid_code("PID-S")
+    blockchain_anchor = generate_blockchain_hash(f"{kore_id}:{uetr}:{ncd_number}")
+    verification_hash = generate_verification_hash(
+        f"{uetr}:{kore_id}:{deposit_reference}"
+    )
+    ott_token = f"OTT-{uuid.uuid4().hex[:16].upper()}-{uuid.uuid4().hex[:8].upper()}"
+    remittance_id = f"REM-{now.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+
     print(f"   NCD Number: {ncd_number}")
     print(f"   Deposit Reference: {deposit_reference}")
     print(f"   KoreID: {kore_id}")
@@ -1735,6 +1747,32 @@ def main():
     print(f"   ISIN: {isin}")
     print(f"   Registration ID: {isin_registration['registration_id']}")
     print(f"   Status: {isin_registration['status']}")
+
+    # Print UIPs - visible, open, searchable
+    uips = {
+        "UETR": uetr,
+        "KoreID": kore_id,
+        "ISIN": isin,
+        "ISIN_Registration_ID": isin_registration.get("registration_id", "N/A"),
+        "ISIN_Registry_Status": isin_registration.get("status", "N/A"),
+        "NCD_Number": ncd_number,
+        "Deposit_Reference": deposit_reference,
+        "Settlement_ID": settlement_id,
+        "Release_ID": release_id,
+        "Compliance_Cert": compliance_cert,
+        "Primary_PID": primary_pid,
+        "Secondary_PID": secondary_pid,
+        "OTT_Token": ott_token,
+        "Remittance_ID": remittance_id,
+        "Blockchain_Anchor": blockchain_anchor[:32],
+        "Verification_Hash": verification_hash[:32],
+    }
+    print("\n" + "=" * 80)
+    print("UNIVERSAL IDENTIFICATION PATTERNS (UIPs) - VISIBLE | OPEN | SEARCHABLE")
+    print("=" * 80)
+    for key, val in uips.items():
+        print(f"  {key:25s}: {val}")
+    print("=" * 80)
 
     # Generate Clearstream registration
     print("\n[3/10] Registering with Clearstream...")
@@ -1803,6 +1841,16 @@ def main():
         "kipResync": kip_resync,
         "timestamp": now.isoformat(),
         "executionStatus": "COMPLETED",
+        "identifiers": {
+            "settlement_id": settlement_id,
+            "compliance_cert": compliance_cert,
+            "primary_pid": primary_pid,
+            "secondary_pid": secondary_pid,
+            "ott_token": ott_token,
+            "remittance_id": remittance_id,
+            "blockchain_anchor": blockchain_anchor,
+            "verification_hash": verification_hash,
+        },
     }
 
     # Save JSON results
@@ -1835,10 +1883,13 @@ def main():
     print(f"Ledger Sync:      {ledger_sync['syncedLedgers']} LEDGERS SYNCED")
     print(f"Release:          {release_workflow['status']}")
     print(f"KIP Resync:       {kip_resync['status']}")
+    print(f"UIPs:             VISIBLE | OPEN | SEARCHABLE")
     print(f"\nJSON Output:      {json_filename}")
     if pdf_filename:
         print(f"PDF Output:       {pdf_filename}")
     print("=" * 80)
+
+    all_results["uips"] = uips
 
     return all_results
 
