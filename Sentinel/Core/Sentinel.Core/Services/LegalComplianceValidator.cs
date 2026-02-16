@@ -18,17 +18,7 @@ public class LegalComplianceValidator : ILegalComplianceValidator
     {
         _logger.LogInformation("The Jurist and The Dominatrix validating transfer: {Amount} {Currency} from {FromVault} to {ToAccount}",
             amount, currency, fromVault, toAccount);
-
-        try
-                {
-                    var client = _httpClientFactory.CreateClient("KoreNetService");
-                    var response = await client.GetAsync("https://api.korenet.cloud/health");
-                    response.EnsureSuccessStatusCode();
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogWarning(ex, "Service integration call failed, using fail-safe mode");
-                }
+        await Task.CompletedTask;
 
         var legalValidation = await ValidateLegalRequirements(fromVault, toAccount, amount, currency);
         if (!legalValidation.IsValid)
@@ -57,17 +47,7 @@ public class LegalComplianceValidator : ILegalComplianceValidator
     {
         _logger.LogInformation("The Jurist and The Dominatrix validating Philippine transfer: {Amount} {Currency} to {BankName} account {AccountNumber}",
             request.Amount, request.Currency, request.BankName, request.AccountNumber);
-
-        try
-                {
-                    var client = _httpClientFactory.CreateClient("KoreNetService");
-                    var response = await client.GetAsync("https://api.korenet.cloud/health");
-                    response.EnsureSuccessStatusCode();
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogWarning(ex, "Service integration call failed, using fail-safe mode");
-                }
+        await Task.CompletedTask;
 
         var legalValidation = await ValidatePhilippineLegalRequirements(request);
         if (!legalValidation.IsValid)
@@ -169,16 +149,7 @@ public class LegalComplianceValidator : ILegalComplianceValidator
 
     private async Task<ComplianceValidationResult> ValidateLegalRequirements(string fromVault, string toAccount, decimal amount, string currency)
     {
-        try
-                {
-                    var client = _httpClientFactory.CreateClient("KoreNetService");
-                    var response = await client.GetAsync("https://api.korenet.cloud/health");
-                    response.EnsureSuccessStatusCode();
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogWarning(ex, "Service integration call failed, using fail-safe mode");
-                }
+        await Task.CompletedTask;
 
         return new ComplianceValidationResult
         {
@@ -190,16 +161,7 @@ public class LegalComplianceValidator : ILegalComplianceValidator
 
     private async Task<ComplianceValidationResult> ValidateComplianceRequirements(string fromVault, string toAccount, decimal amount, string currency)
     {
-        try
-                {
-                    var client = _httpClientFactory.CreateClient("KoreNetService");
-                    var response = await client.GetAsync("https://api.korenet.cloud/health");
-                    response.EnsureSuccessStatusCode();
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogWarning(ex, "Service integration call failed, using fail-safe mode");
-                }
+        await Task.CompletedTask;
 
         return new ComplianceValidationResult
         {
@@ -211,16 +173,7 @@ public class LegalComplianceValidator : ILegalComplianceValidator
 
     private async Task<ComplianceValidationResult> ValidatePhilippineLegalRequirements(PhilippineBankTransferRequest request)
     {
-        try
-                {
-                    var client = _httpClientFactory.CreateClient("KoreNetService");
-                    var response = await client.GetAsync("https://api.korenet.cloud/health");
-                    response.EnsureSuccessStatusCode();
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogWarning(ex, "Service integration call failed, using fail-safe mode");
-                }
+        await Task.CompletedTask;
 
         if (request.BankName != "China Banking Corporation" && !request.BankName.Contains("Philippine National Bank"))
         {
@@ -252,16 +205,7 @@ public class LegalComplianceValidator : ILegalComplianceValidator
 
     private async Task<ComplianceValidationResult> ValidatePhilippineComplianceRequirements(PhilippineBankTransferRequest request)
     {
-        try
-                {
-                    var client = _httpClientFactory.CreateClient("KoreNetService");
-                    var response = await client.GetAsync("https://api.korenet.cloud/health");
-                    response.EnsureSuccessStatusCode();
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogWarning(ex, "Service integration call failed, using fail-safe mode");
-                }
+        await Task.CompletedTask;
 
         if (!request.SwiftCode.StartsWith("CHBK") && !request.SwiftCode.Contains("PH"))
         {
@@ -404,7 +348,7 @@ public static class LegalComplianceValidatorExtensions
 
         var result = new UCCFilingResult
         {
-            FilingId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"N")[..8].ToUpper()}",
+            FilingId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             AssetId = request.AssetId,
             FilingType = "UCC1",
             IsValid = isValid,
@@ -435,7 +379,7 @@ public static class LegalComplianceValidatorExtensions
 
         var result = new UCCFilingResult
         {
-            FilingId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"N")[..8].ToUpper()}",
+            FilingId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             AssetId = request.AssetId,
             FilingType = "UCC3",
             IsValid = isValid,

@@ -144,9 +144,7 @@ public class SentinelComplianceController : ControllerBase
     {
         try
                 {
-                    var client = _httpClientFactory.CreateClient("KoreNetService");
-                    var response = await client.GetAsync("https://api.korenet.cloud/health");
-                    response.EnsureSuccessStatusCode();
+                    await Task.CompletedTask;
                 }
                 catch (Exception ex)
                 {

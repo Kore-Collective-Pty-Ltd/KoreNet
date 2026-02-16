@@ -263,11 +263,7 @@ public class FamilyDirectorMonitoringService : IFamilyDirectorMonitoringService
 
 public class SuspiciousActivity
 {
-    // PRODUCTION: ID generation requires real KoreID service integration
-    // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid EntityId { get; set; }
     public string ActivityType { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
@@ -285,11 +281,7 @@ public class RemediationAction
 
 public class RemediationExecution
 {
-    // PRODUCTION: ID generation requires real KoreID service integration
-    // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid EntityId { get; set; }
     public string ActionType { get; set; } = string.Empty;
     public DateTime ExecutedAt { get; set; } = DateTime.UtcNow;
