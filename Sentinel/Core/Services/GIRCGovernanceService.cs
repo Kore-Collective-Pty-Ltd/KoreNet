@@ -114,7 +114,7 @@ namespace Sentinel.Core.Services
 
             var sniffSniffValidation = await _sniffSniff.AnalyzeTriggerBehavior(new KrptTrigger
             {
-                Id = Guid.Parse(filingId),
+                Id = Guid.NewGuid(),
                 Type = "governance_validation",
                 ActionRequired = "compliance_check",
                 Payload = JsonSerializer.SerializeToElement(request.ComplianceData),

@@ -121,8 +121,8 @@ public class VaultBankWithdrawalService : IVaultBankWithdrawalService
 
     public async Task<bool> ValidateWithdrawalSignature(byte[] signature, string vaultId)
     {
-        var pairingId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
-        return await _lickValidation.ValidateSignatureAsync(signature, Guid.Parse(vaultId));
+        var vaultGuid = Guid.TryParse(vaultId, out var parsed) ? parsed : Guid.NewGuid();
+        return await _lickValidation.ValidateSignatureAsync(signature, vaultGuid);
     }
 
     private async Task<string> ProcessCapitecWithdrawal(string vaultId, string bankAccountId, decimal amount)
