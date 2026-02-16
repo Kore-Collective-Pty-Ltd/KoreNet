@@ -40,18 +40,23 @@ builder.Services.AddOpenTelemetry()
         .AddHttpClientInstrumentation()
         .AddOtlpExporter());
 
-builder.WebHost.ConfigureKestrel(options =>
-{
-    options.ListenAnyIP(8080);
-});
-
 var app = builder.Build();
 
 app.UseAuthorization();
 app.MapControllers();
 
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "payments-sa", version = "7.7.7" }));
-app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "payments-sa", version = "7.7.7" }));
+app.MapGet("/health/ready", (IServiceProvider sp) =>
+{
+    try
+    {
+        return Results.Ok(new { status = "ready", module = "payments-sa", version = "7.7.7" });
+    }
+    catch
+    {
+        return Results.StatusCode(503);
+    }
+});
 app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "payments-sa", version = "7.7.7" }));
 
 app.Run();
