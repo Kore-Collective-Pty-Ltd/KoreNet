@@ -110,6 +110,30 @@ public sealed class TransactionRepository : ITransactionRepository
             .ToListAsync(ct);
     }
 
+    public async Task<IReadOnlyList<Guid>> GetAllIdsAsync(CancellationToken ct = default)
+    {
+        return await _context.Transactions
+            .OrderBy(t => t.CreatedAt)
+            .Select(t => t.Id)
+            .ToListAsync(ct);
+    }
+
+    public async Task<Dictionary<string, int>> GetVisibilityStateCountsAsync(CancellationToken ct = default)
+    {
+        return await _context.Transactions
+            .GroupBy(t => t.VisibilityState)
+            .Select(g => new { State = g.Key.ToString(), Count = g.Count() })
+            .ToDictionaryAsync(x => x.State, x => x.Count, ct);
+    }
+
+    public async Task<Dictionary<string, int>> GetBeneficiaryCountsAsync(CancellationToken ct = default)
+    {
+        return await _context.Transactions
+            .GroupBy(t => t.CreditorAccountHolder ?? "Unknown")
+            .Select(g => new { Beneficiary = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.Beneficiary, x => x.Count, ct);
+    }
+
     public async Task<int> CountByTenantAsync(Guid tenantId, CancellationToken ct = default)
     {
         return await _context.Transactions

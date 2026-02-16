@@ -13,6 +13,9 @@ public interface ITransactionRepository
     Task<IReadOnlyList<Transaction>> SearchByBeneficiaryAsync(Guid tenantId, string beneficiary, CancellationToken ct = default);
     Task<IReadOnlyList<Transaction>> SearchByBeneficiaryAccountAsync(Guid tenantId, string accountNumber, CancellationToken ct = default);
     Task<IReadOnlyList<Transaction>> GetAllAsync(CancellationToken ct = default);
+    Task<IReadOnlyList<Guid>> GetAllIdsAsync(CancellationToken ct = default);
+    Task<Dictionary<string, int>> GetVisibilityStateCountsAsync(CancellationToken ct = default);
+    Task<Dictionary<string, int>> GetBeneficiaryCountsAsync(CancellationToken ct = default);
     Task<IReadOnlyList<Transaction>> GetByTenantAsync(Guid tenantId, int skip = 0, int take = 50, CancellationToken ct = default);
     Task<IReadOnlyList<Transaction>> GetByVisibilityStateAsync(Guid tenantId, VisibilityState state, CancellationToken ct = default);
     Task<IReadOnlyList<Transaction>> GetByStatusAsync(Guid tenantId, TransactionStatus status, CancellationToken ct = default);
