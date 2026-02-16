@@ -47,6 +47,7 @@ public class ChatController : ControllerBase
     [HttpPost("video/introduction")]
     public async Task<IActionResult> GenerateIntroVideo([FromServices] IVideoGenerationService videoService)
     {
+        var jobId = $"JOB-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             // PRODUCTION: ID generation requires real KoreID service integration

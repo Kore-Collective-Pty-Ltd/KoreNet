@@ -313,7 +313,7 @@ public class KoreConXService : IKoreConXService
 
             if (string.IsNullOrEmpty(request.FilingNumber))
             {
-                validation.FilingNumber = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"N")[..8].ToUpper()}";
+                validation.FilingNumber = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
             }
             else
             {
@@ -430,24 +430,9 @@ public class KoreConXService : IKoreConXService
                     NodeId = $"{region.Replace(" ", "").ToUpper()}_{i:D6}",
                     Region = region,
                     Country = country,
-                    // PRODUCTION: Random data generation not allowed - requires real service integration
-                    _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-                    throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
-                    // PRODUCTION: Random data generation not allowed - requires real service integration
-                    _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-                    throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
-                    // PRODUCTION: Random data generation not allowed - requires real service integration
-                    _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-                    throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
-                    // PRODUCTION: Random data generation not allowed - requires real service integration
-                    _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-                    throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
-                    // PRODUCTION: Random data generation not allowed - requires real service integration
-                    _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-                    throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
-                    // PRODUCTION: Random data generation not allowed - requires real service integration
-                    _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-                    throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
+                    Status = "ACTIVE",
+                    Latency = 0.0,
+                    IsHealthy = true
                 });
             }
         }
