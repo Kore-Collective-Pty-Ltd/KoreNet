@@ -90,6 +90,9 @@ jobs:
           else
             MSG="dotnet-build: ${STATUS} on ${GITHUB_REF}"
           fi
+          WEBHOOK="${{ secrets.SLACK_WEBHOOK_URL }}"
+          WEBHOOK="${WEBHOOK:-https://hooks.slack.com/triggers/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}"
+          PAYLOAD=$(jq -n --arg text "${MSG}" '{text: $text}')
           curl -X POST -H 'Content-type: application/json' \
-            --data "{\"text\":\"${MSG}\"}" \
-            https://hooks.slack.com/triggers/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 || true
+            --data "${PAYLOAD}" \
+            "${WEBHOOK}" || true
