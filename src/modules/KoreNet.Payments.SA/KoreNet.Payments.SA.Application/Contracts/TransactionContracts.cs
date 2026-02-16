@@ -76,6 +76,9 @@ public sealed record QueryTransactionsRequest
     public TransactionStatus? Status { get; init; }
     public string? KoreId { get; init; }
     public string? Uetr { get; init; }
+    public string? Uip { get; init; }
+    public string? Beneficiary { get; init; }
+    public string? BeneficiaryAccount { get; init; }
     public string? ExternalReference { get; init; }
     public int Skip { get; init; } = 0;
     public int Take { get; init; } = 50;
@@ -87,6 +90,7 @@ public sealed record TransactionDto
     public required Guid TenantId { get; init; }
     public required string KoreId { get; init; }
     public string? Uetr { get; init; }
+    public string? Uip { get; init; }
     public string? ExternalReference { get; init; }
     public required string TransactionType { get; init; }
     public required string Status { get; init; }
