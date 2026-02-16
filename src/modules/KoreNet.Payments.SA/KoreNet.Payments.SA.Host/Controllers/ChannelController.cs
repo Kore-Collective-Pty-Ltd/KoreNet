@@ -1,31 +1,38 @@
 using KoreNet.Channel.SA.Application.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace KoreNet.Payments.SA.Host.Controllers;
 
 [ApiController]
 [Route("channel")]
+[Authorize]
 public sealed class ChannelController : ControllerBase
 {
     private readonly IChannelRefreshService _channelSvc;
+    private readonly ILogger<ChannelController> _logger;
 
-    public ChannelController(IChannelRefreshService channelSvc)
+    public ChannelController(IChannelRefreshService channelSvc, ILogger<ChannelController> logger)
     {
         _channelSvc = channelSvc;
+        _logger = logger;
     }
 
     [HttpPost("refresh")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> Refresh([FromBody] ChannelRefreshRequest request, CancellationToken ct)
     {
-        var result = await _channelSvc.RefreshAsync(request.TenantId, request.TransactionId, request.Actor ?? "system", ct);
+        var actor = User.Identity?.Name ?? "system";
+        var result = await _channelSvc.RefreshAsync(request.TenantId, request.TransactionId, actor, ct);
         return Ok(result);
     }
 
     [HttpGet("sync-status")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetSyncStatus([FromQuery] Guid? transactionId, CancellationToken ct)
     {
-        var results = await _channelSvc.GetSyncStatusAsync(transactionId, ct);
-        return Ok(new { count = results.Count, syncLogs = results });
+        var logs = await _channelSvc.GetSyncStatusAsync(transactionId, ct);
+        return Ok(new { Items = logs, Total = logs.Count });
     }
 }
 
@@ -33,5 +40,4 @@ public sealed record ChannelRefreshRequest
 {
     public Guid TenantId { get; init; }
     public Guid? TransactionId { get; init; }
-    public string? Actor { get; init; }
 }
