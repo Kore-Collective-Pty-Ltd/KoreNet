@@ -1,8 +1,8 @@
 {
   "metadata": {
     "created_at": "2025-12-16T22:50:11+00:00",
-    "last_updated": "2026-02-07T00:23:32.930423+00:00",
-    "total_isins": 162
+    "last_updated": "2026-02-16T21:41:22.055827+00:00",
+    "total_isins": 166
   },
   "isins": {
     "GB9BAFA78579": {
@@ -5395,6 +5395,142 @@
         "interest_rate": 0.0,
         "day_count": "ACT/365",
         "risk_classification": "domestic"
+      }
+    },
+    "US2453679670": {
+      "isin": "US2453679670",
+      "coreledger_isin": "CLBK2026021627F039",
+      "registration_id": "ISIN-REG-995A2922CBEC",
+      "instrument_type": "NCD",
+      "issuer": "Metbank Limited",
+      "holder": "DumRug Trading (Pty) Ltd",
+      "principal": 65000000.0,
+      "currency": "USD",
+      "issue_date": "2026-02-16",
+      "maturity_date": "2026-03-18",
+      "ncd_id": "MET-NCD-65M-USD-20260216-D94E3E56",
+      "coreledger_ref": "CLBK2026021627F039",
+      "deposit_reference": "DEP-MET-DUMRUG-20260216200238",
+      "registration_timestamp": "2026-02-16T20:02:38.904619+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "0",
+        "country_code": "US"
+      },
+      "blockchain_anchor": "c479a7299997985dac11bd2fc78d91eb1be73c656789b870fb7288951da2a955",
+      "additional_data": {
+        "coupon_type": "ZERO_COUPON",
+        "callable": true,
+        "callable_type": "IMMEDIATELY_CALLABLE",
+        "deposit_type": "COURTESY_DEPOSIT",
+        "governing_law": "England and Wales",
+        "clearing_system": "CLEARSTREAM"
+      }
+    },
+    "US7980353855": {
+      "isin": "US7980353855",
+      "coreledger_isin": "CLBK2026021687008C",
+      "registration_id": "ISIN-REG-8325D6C87F19",
+      "instrument_type": "NCD",
+      "issuer": "Metbank Limited",
+      "holder": "DumRug Trading (Pty) Ltd",
+      "principal": 65000000.0,
+      "currency": "USD",
+      "issue_date": "2026-02-16",
+      "maturity_date": "2026-03-18",
+      "ncd_id": "MET-NCD-65M-USD-20260216-40ED7EB2",
+      "coreledger_ref": "CLBK2026021687008C",
+      "deposit_reference": "DEP-MET-DUMRUG-20260216200709",
+      "registration_timestamp": "2026-02-16T20:07:09.680737+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "5",
+        "country_code": "US"
+      },
+      "blockchain_anchor": "90ac7afb28b4b7e3b5e4656ae8e7dbd34c52b9c4d1130ee3405a69a728a6bd2e",
+      "additional_data": {
+        "coupon_type": "ZERO_COUPON",
+        "callable": true,
+        "callable_type": "IMMEDIATELY_CALLABLE",
+        "deposit_type": "COURTESY_DEPOSIT",
+        "governing_law": "England and Wales",
+        "clearing_system": "CLEARSTREAM"
+      }
+    },
+    "US1039217617": {
+      "isin": "US1039217617",
+      "coreledger_isin": "CLBK20260216AF936A",
+      "registration_id": "ISIN-REG-9D63E4EF3016",
+      "instrument_type": "NCD",
+      "issuer": "Credit Bank Kenya Limited",
+      "holder": "Janglual Group Ltd",
+      "principal": 50000000.0,
+      "currency": "USD",
+      "issue_date": "2026-02-16",
+      "maturity_date": "2026-03-18",
+      "ncd_id": "NCD-20260216-B98E04EA",
+      "coreledger_ref": "CLBK20260216AF936A",
+      "deposit_reference": "DEP-20260216-03B5C2AB",
+      "registration_timestamp": "2026-02-16T21:40:50.804407+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "7",
+        "country_code": "US"
+      },
+      "blockchain_anchor": "22e359c01ce93c1b90837b27c922449d2a7c9ea638fc6a897a4126c77589dd9c",
+      "additional_data": {
+        "coupon_type": "Zero Coupon",
+        "callable": true,
+        "callable_type": "Immediately Callable",
+        "deposit_type": "COURTESY_DEPOSIT",
+        "governing_law": "England and Wales",
+        "clearing_system": "CLEARSTREAM"
+      }
+    },
+    "US2838022059": {
+      "isin": "US2838022059",
+      "coreledger_isin": "CLBK20260216F89806",
+      "registration_id": "ISIN-REG-C36EF92D61D7",
+      "instrument_type": "NCD",
+      "issuer": "Metbank Limited",
+      "holder": "DumRug Trading (Pty) Ltd",
+      "principal": 65000000.0,
+      "currency": "USD",
+      "issue_date": "2026-02-16",
+      "maturity_date": "2026-03-18",
+      "ncd_id": "MET-NCD-65M-USD-20260216-C20A0749",
+      "coreledger_ref": "CLBK20260216F89806",
+      "deposit_reference": "DEP-MET-DUMRUG-20260216214122",
+      "registration_timestamp": "2026-02-16T21:41:22.055773+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "9",
+        "country_code": "US"
+      },
+      "blockchain_anchor": "dbe8ca0f33aec8ebab11d6fcbaf6daef0d562da19a1bac87b91e483c4e57abd5",
+      "additional_data": {
+        "coupon_type": "ZERO_COUPON",
+        "callable": true,
+        "callable_type": "IMMEDIATELY_CALLABLE",
+        "deposit_type": "COURTESY_DEPOSIT",
+        "governing_law": "England and Wales",
+        "clearing_system": "CLEARSTREAM"
       }
     }
   }
