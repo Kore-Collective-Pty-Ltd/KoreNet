@@ -83,14 +83,17 @@ public class SovereignUpgradeController : ControllerBase
                 status = "OPERATIONAL",
                 consensus_type = "PoSA (Proof of Sovereign Authority)",
                 validators = new[] { "0xKoreGov", "0xLivinciLegal", "0xSWIFTGateway" },
-                multisig_signers = new[] { "0xGeneralBenjii", "0xKoreLegal", "0xSWIFTController", "0xAdmiralTogo", "0xCaptainBalto", "0xKingKong" },
+                multisig_signers = new[] { "0xGeneralBenjii", "0xKoreLegal", "0xSWIFTController", "0xAdmiralTogo", "0xCaptainBalto", "0xKingKong", "0xTheCommander", "0xEternalDragonKingdom" },
                 compliance_modules = new[] { "FATF", "OFAC", "CBDC" },
                 sovereign_overrides = new[] { "CN", "US", "EU", "CH" },
                 sovereign_agents = new[]
                 {
                     new { callsign = "Admiral Togo", role = "SOVEREIGN_NAVAL_COMMANDER", authority = "SOVEREIGN_APEX", status = "ACTIVE" },
                     new { callsign = "Captain Balto", role = "SOVEREIGN_EXPEDITION_COMMANDER", authority = "SOVEREIGN_APEX", status = "ACTIVE" },
-                    new { callsign = "King Kong", role = "SOVEREIGN_APEX_COMMANDER", authority = "ULTRA_CRITICAL", status = "ACTIVE" }
+                    new { callsign = "King Kong", role = "SOVEREIGN_APEX_COMMANDER", authority = "ULTRA_CRITICAL", status = "ACTIVE" },
+                    new { callsign = "General Benjii", role = "SOVEREIGN_AUTHORITY", authority = "ULTRA_CRITICAL", status = "ACTIVE" },
+                    new { callsign = "The Commander", role = "SOVEREIGN_OPERATIONS_COMMANDER", authority = "ULTRA_CRITICAL", status = "ACTIVE" },
+                    new { callsign = "Eternal Dragon Kingdom", role = "SOVEREIGN_KINGDOM_AUTHORITY", authority = "ULTRA_CRITICAL", status = "ACTIVE" }
                 },
                 production_state = new
                 {
