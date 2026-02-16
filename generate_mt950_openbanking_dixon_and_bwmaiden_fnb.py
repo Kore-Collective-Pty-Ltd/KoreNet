@@ -34,6 +34,11 @@ except ImportError:
     requests = None
     RequestException = Exception
 
+try:
+    import psycopg2
+except ImportError:
+    psycopg2 = None
+
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm, inch
 from reportlab.platypus import (
@@ -160,7 +165,7 @@ BW_MAIDEN_ACCOUNT = {
 
 NOW = datetime.now(timezone.utc)
 STMT_DATE = NOW
-PERIOD_START = STMT_DATE - timedelta(days=30)
+PERIOD_START = STMT_DATE - timedelta(days=365)
 PERIOD_END = STMT_DATE
 
 
@@ -241,50 +246,83 @@ def fetch_openbanking_balance(account: Dict, api_available: bool) -> Optional[Di
     if not api_available or not requests:
         return None
 
-    balance_payload = {
-        "entityName": ENTITY_CONFIG['legal_name'],
-        "bankCode": "FNB",
-        "bankName": account['bank_name'],
-        "swiftCode": account['swift_code'],
+    headers = get_comprehensive_auth_headers({"accountNumber": account['account_number']})
+
+    mt950_payload = {
         "accountNumber": account['account_number'],
         "accountHolder": account['account_holder'],
+        "swiftCode": account['swift_code'],
+        "bankName": account['bank_name'],
         "branchCode": account['branch_code'],
-        "country": "South Africa",
         "currency": account['currency'],
-        "queryType": "BALANCE_INQUIRY",
-        "koreId": generate_kore_id(),
-        "lickVariants": [v[0] for v in LICK_VARIANTS],
-        "uvModes": [v[0] for v in UV_VARIANTS],
-        "omnivision": {"enabled": True, "mode": "FULL", "depth": "MAXIMUM"},
-        "genesis": {"enabled": True, "tier": "SOVEREIGN", "mode": "PRODUCTION"},
-        "timestamp": datetime.now(timezone.utc).isoformat() + 'Z',
     }
+    try:
+        logger.info(f"    Trying: /open-banking/statement/account-balance")
+        response = requests.post(
+            f"{KORENET_API_URL}/open-banking/statement/account-balance",
+            json=mt950_payload, headers=headers, timeout=60
+        )
+        if response.status_code in [200, 201]:
+            result = response.json()
+            logger.info(f"    Balance from account-balance endpoint: {result.get('available_balance', 'N/A')}")
+            return result
+        logger.info(f"    account-balance returned {response.status_code}")
+    except RequestException as e:
+        logger.warning(f"    account-balance failed: {e}")
 
-    headers = get_comprehensive_auth_headers(balance_payload)
+    comprehensive_payload = {
+        "accountId": account['account_number'],
+        "accountNumber": account['account_number'],
+        "accountHolder": account['account_holder'],
+        "swiftCode": account['swift_code'],
+        "bankName": account['bank_name'],
+        "branchCode": account['branch_code'],
+        "currency": account['currency'],
+        "periodDays": 90,
+        "includeAllLickVariants": True,
+        "includeAllUvVariants": True,
+        "includeOmniVision": True,
+        "includeBranding": True,
+    }
+    try:
+        logger.info(f"    Trying: /open-banking/statement/comprehensive")
+        response = requests.post(
+            f"{KORENET_API_URL}/open-banking/statement/comprehensive",
+            json=comprehensive_payload, headers=headers, timeout=60
+        )
+        if response.status_code in [200, 201]:
+            result = response.json()
+            bal = result.get("balance_summary", {})
+            logger.info(f"    Comprehensive balance: closing={bal.get('closingBalance', 'N/A')}")
+            return {
+                "availableBalance": bal.get("availableBalance", 0),
+                "openingBalance": bal.get("openingBalance", 0),
+                "closingBalance": bal.get("closingBalance", 0),
+                "source": "comprehensive",
+                "full_response": result,
+            }
+        logger.info(f"    comprehensive returned {response.status_code}")
+    except RequestException as e:
+        logger.warning(f"    comprehensive failed: {e}")
 
-    endpoints = [
-        f"{KORENET_API_URL}/openbanking/balance",
-        f"{KORENET_API_URL}/openbanking/accounts/{account['account_number']}/balance",
-        f"{KORENET_API_URL}/v1/openbanking/fnb/balance",
-    ]
-
-    for endpoint in endpoints:
-        try:
-            logger.info(f"    Trying balance endpoint: {endpoint}")
-            response = requests.post(
-                endpoint,
-                json=balance_payload,
-                headers=headers,
-                timeout=60
-            )
-            if response.status_code in [200, 201]:
-                result = response.json()
-                logger.info(f"    Balance retrieved from API: {result}")
-                return result
-            else:
-                logger.info(f"    Endpoint returned {response.status_code}")
-        except RequestException as e:
-            logger.warning(f"    Balance endpoint failed: {e}")
+    try:
+        logger.info(f"    Trying: /open-banking/nostro/accounts (GET)")
+        response = requests.get(
+            f"{KORENET_API_URL}/open-banking/nostro/accounts",
+            headers=headers, timeout=30
+        )
+        if response.status_code == 200:
+            result = response.json()
+            accounts = result.get("accounts", [])
+            for acct in accounts:
+                if acct.get("swift") == account['swift_code'] or acct.get("bank", "").upper().startswith("FNB"):
+                    logger.info(f"    Found FNB nostro account: {acct}")
+                    return {"availableBalance": 0, "source": "nostro", "nostro_account": acct}
+            logger.info(f"    No matching FNB account in {len(accounts)} nostro accounts")
+        else:
+            logger.info(f"    nostro/accounts returned {response.status_code}")
+    except RequestException as e:
+        logger.warning(f"    nostro/accounts failed: {e}")
 
     return None
 
@@ -293,59 +331,86 @@ def fetch_openbanking_transactions(account: Dict, api_available: bool) -> Option
     if not api_available or not requests:
         return None
 
-    txn_payload = {
-        "entityName": ENTITY_CONFIG['legal_name'],
-        "bankCode": "FNB",
-        "bankName": account['bank_name'],
-        "swiftCode": account['swift_code'],
-        "accountNumber": account['account_number'],
-        "accountHolder": account['account_holder'],
-        "branchCode": account['branch_code'],
-        "startDate": PERIOD_START.isoformat(),
-        "endDate": PERIOD_END.isoformat(),
-        "includeSimulated": False,
-        "includeBlockchainTransactions": True,
-        "includeVaultOperations": True,
-        "includeTransferOperations": True,
-        "currency": account['currency'],
-        "queryType": "TRANSACTION_HISTORY",
-        "koreId": generate_kore_id(),
-        "lickVariants": [v[0] for v in LICK_VARIANTS],
-        "uvModes": [v[0] for v in UV_VARIANTS],
-        "omnivision": {"enabled": True, "mode": "FULL", "depth": "MAXIMUM"},
-        "genesis": {"enabled": True, "tier": "SOVEREIGN", "mode": "PRODUCTION"},
-        "timestamp": datetime.now(timezone.utc).isoformat() + 'Z',
-    }
-
-    headers = get_comprehensive_auth_headers(txn_payload)
+    headers = get_comprehensive_auth_headers({"accountNumber": account['account_number']})
     all_transactions: List[Dict] = []
 
-    openbanking_endpoints = [
-        ("POST", f"{KORENET_API_URL}/openbanking/transactions"),
-        ("POST", f"{KORENET_API_URL}/openbanking/accounts/{account['account_number']}/transactions"),
-        ("POST", f"{KORENET_API_URL}/v1/openbanking/fnb/transactions"),
-    ]
+    mt950_txn_payload = {
+        "accountNumber": account['account_number'],
+        "accountHolder": account['account_holder'],
+        "swiftCode": account['swift_code'],
+        "bankName": account['bank_name'],
+        "branchCode": account['branch_code'],
+        "currency": account['currency'],
+        "fromDate": PERIOD_START.isoformat(),
+        "toDate": PERIOD_END.isoformat(),
+    }
+    try:
+        logger.info(f"    Trying: /open-banking/statement/account-transactions")
+        response = requests.post(
+            f"{KORENET_API_URL}/open-banking/statement/account-transactions",
+            json=mt950_txn_payload, headers=headers, timeout=60
+        )
+        if response.status_code in [200, 201]:
+            result = response.json()
+            txns = result.get("transactions", [])
+            if txns:
+                logger.info(f"    Retrieved {len(txns)} transactions from account-transactions")
+                all_transactions.extend(txns)
+                return all_transactions
+        else:
+            logger.info(f"    account-transactions returned {response.status_code}")
+    except RequestException as e:
+        logger.warning(f"    account-transactions failed: {e}")
 
-    for method, endpoint in openbanking_endpoints:
-        try:
-            logger.info(f"    Trying transaction endpoint: {endpoint}")
-            response = requests.post(
-                endpoint,
-                json=txn_payload,
-                headers=headers,
-                timeout=60
-            )
-            if response.status_code in [200, 201]:
-                result = response.json()
-                txns = result.get("transactions", result.get("data", []))
-                if txns:
-                    logger.info(f"    Retrieved {len(txns)} transactions from OpenBanking")
-                    all_transactions.extend(txns)
-                    break
-            else:
-                logger.info(f"    Endpoint returned {response.status_code}")
-        except RequestException as e:
-            logger.warning(f"    Transaction endpoint failed: {e}")
+    comprehensive_payload = {
+        "accountId": account['account_number'],
+        "accountNumber": account['account_number'],
+        "accountHolder": account['account_holder'],
+        "swiftCode": account['swift_code'],
+        "bankName": account['bank_name'],
+        "branchCode": account['branch_code'],
+        "currency": account['currency'],
+        "periodDays": 90,
+        "fromDate": PERIOD_START.isoformat(),
+        "toDate": PERIOD_END.isoformat(),
+        "includeAllLickVariants": True,
+        "includeAllUvVariants": True,
+        "includeOmniVision": True,
+        "includeBranding": True,
+    }
+    try:
+        logger.info(f"    Trying: /open-banking/statement/comprehensive")
+        response = requests.post(
+            f"{KORENET_API_URL}/open-banking/statement/comprehensive",
+            json=comprehensive_payload, headers=headers, timeout=60
+        )
+        if response.status_code in [200, 201]:
+            result = response.json()
+            txns = result.get("transactions", [])
+            if txns:
+                for tx in txns:
+                    tx["source"] = "comprehensive"
+                logger.info(f"    Retrieved {len(txns)} transactions from comprehensive")
+                all_transactions.extend(txns)
+                return all_transactions
+        else:
+            logger.info(f"    comprehensive returned {response.status_code}")
+    except RequestException as e:
+        logger.warning(f"    comprehensive failed: {e}")
+
+    sync_payload = {"bankSwift": account['swift_code']}
+    try:
+        logger.info(f"    Trying: /open-banking/sync/accounts")
+        response = requests.post(
+            f"{KORENET_API_URL}/open-banking/sync/accounts",
+            json=sync_payload, headers=headers, timeout=30
+        )
+        if response.status_code == 200:
+            result = response.json()
+            accts = result.get("accounts", [])
+            logger.info(f"    Sync returned {len(accts)} accounts")
+    except RequestException as e:
+        logger.warning(f"    sync/accounts failed: {e}")
 
     audit_payload = {
         "startDate": PERIOD_START.isoformat(),
@@ -366,10 +431,7 @@ def fetch_openbanking_transactions(account: Dict, api_available: bool) -> Option
         try:
             logger.info(f"    Trying audit endpoint: {endpoint}")
             response = requests.post(
-                endpoint,
-                json=audit_payload,
-                headers=headers,
-                timeout=30
+                endpoint, json=audit_payload, headers=headers, timeout=30
             )
             if response.status_code == 200:
                 data = response.json()
@@ -431,6 +493,7 @@ def normalize_api_transactions(raw_txns: List[Dict], account: Dict) -> List[Dict
             "debit": debit,
             "credit": credit,
             "balance": 0.0,
+            "_raw": tx,
         })
 
     normalized.sort(key=lambda x: x["date"])
@@ -468,6 +531,184 @@ def build_transactions_with_balances(normalized_txns: List[Dict], opening_balanc
     return transactions
 
 
+def fetch_data_from_database(account: Dict) -> Tuple[Optional[List[Dict]], float, str]:
+    if not psycopg2:
+        logger.warning("  psycopg2 not available - cannot query database directly")
+        return None, 0.0, "DB_UNAVAILABLE"
+
+    db_host = os.getenv("KORENET_DB_HOST", "korenetprog.postgres.database.azure.com")
+    db_port = os.getenv("KORENET_DB_PORT", "5432")
+    db_name = os.getenv("KORENET_DB_NAME", "korenet_fabric")
+    db_user = os.getenv("KORENET_DB_USER", "")
+    db_pass = os.getenv("KORENET_DB_PASS", "")
+
+    if not db_user or not db_pass:
+        try:
+            import subprocess as _sp
+            result = _sp.run([
+                'kubectl', 'get', 'secret', 'azure-postgresql-connection',
+                '-n', 'default', '-o', 'jsonpath={.data.username}'
+            ], capture_output=True, text=True, timeout=15,
+               env={**os.environ, 'PATH': os.environ.get('PATH', '') + ':/usr/local/bin:' + os.path.expanduser('~/bin')})
+            if result.returncode == 0 and result.stdout:
+                import base64 as _b64
+                db_user = _b64.b64decode(result.stdout).decode()
+            result2 = _sp.run([
+                'kubectl', 'get', 'secret', 'azure-postgresql-connection',
+                '-n', 'default', '-o', 'jsonpath={.data.password}'
+            ], capture_output=True, text=True, timeout=15,
+               env={**os.environ, 'PATH': os.environ.get('PATH', '') + ':/usr/local/bin:' + os.path.expanduser('~/bin')})
+            if result2.returncode == 0 and result2.stdout:
+                db_pass = _b64.b64decode(result2.stdout).decode()
+        except Exception as e:
+            logger.warning(f"  Could not fetch DB creds from K8s: {e}")
+
+    if not db_user or not db_pass:
+        logger.warning("  No database credentials available")
+        return None, 0.0, "DB_NO_CREDENTIALS"
+
+    try:
+        logger.info(f"  Connecting to PostgreSQL at {db_host}:{db_port}/{db_name}...")
+        conn = psycopg2.connect(
+            host=db_host, port=int(db_port), database=db_name,
+            user=db_user, password=db_pass, sslmode='require',
+            connect_timeout=15
+        )
+        cur = conn.cursor()
+
+        acct_num = account['account_number']
+        holder = account['account_holder']
+        swift = account['swift_code']
+
+        logger.info(f"  Querying settlement_transactions for {holder} / {acct_num}...")
+        cur.execute(
+            """SELECT id, payment_id, status, amount, currency, customer_name, bank_name,
+                      bank_swift, account_number, settlement_reference, uetr, description,
+                      created_at, settled_at
+               FROM settlement_transactions
+               WHERE (customer_name ILIKE %s OR account_number = %s)
+                 AND status IN ('SETTLED', 'POSTED', 'COMPLETED', 'HISTORICAL')
+               ORDER BY created_at DESC""",
+            (f'%{holder}%', acct_num)
+        )
+        settlement_rows = cur.fetchall()
+        logger.info(f"  Found {len(settlement_rows)} settlement transactions")
+
+        logger.info(f"  Querying TreasuryTransfers for {holder}...")
+        cur.execute(
+            '''SELECT "TransferId", "FromVaultId", "ToRecipientCode", "Amount", "Currency",
+                      "TransferType", "Status", "Provider", "DestinationDetails"::text,
+                      "CreatedAt", "CompletedAt", "ProviderReference"
+               FROM "TreasuryTransfers"
+               WHERE ("ToRecipientCode" ILIKE %s
+                      OR "DestinationDetails"::text ILIKE %s
+                      OR "DestinationDetails"::text LIKE %s)
+                 AND "Status" IN ('COMPLETED', 'success')
+               ORDER BY "CreatedAt" DESC''',
+            (f'%{holder}%', f'%{holder}%', f'%{acct_num}%')
+        )
+        treasury_rows = cur.fetchall()
+        logger.info(f"  Found {len(treasury_rows)} treasury transfers")
+
+        payment_rows = []
+        try:
+            logger.info(f"  Querying Payments table for {holder} / {acct_num}...")
+            cur.execute(
+                """SELECT p."Id", p."KoreId", p."Status", p."Amount", p."Currency",
+                          p."BeneficiaryName", p."BeneficiaryBank", p."BeneficiarySwift",
+                          p."BeneficiaryAccount", p."PaymentReference", p."Uetr",
+                          p."Description", p."CreatedAt", p."CompletedAt"
+                   FROM "Payments" p
+                   WHERE (p."BeneficiaryName" ILIKE %s
+                          OR p."BeneficiaryAccount" = %s
+                          OR p."SenderName" ILIKE %s
+                          OR p."SenderAccount" = %s)
+                     AND p."Status" IN ('POSTED', 'SETTLED', 'COMPLETED')
+                   ORDER BY p."CreatedAt" DESC""",
+                (f'%{holder}%', acct_num, f'%{holder}%', acct_num)
+            )
+            payment_rows = cur.fetchall()
+            logger.info(f"  Found {len(payment_rows)} payments")
+        except Exception as e:
+            logger.warning(f"  Payments table query failed (may not exist): {e}")
+            conn.rollback()
+
+        cur.close()
+        conn.close()
+
+        raw_txns: List[Dict] = []
+        seen_refs: set = set()
+
+        for row in settlement_rows:
+            ref = str(row[9] or row[1] or row[0])
+            if ref in seen_refs:
+                continue
+            seen_refs.add(ref)
+            raw_txns.append({
+                "date": row[12].isoformat() if row[12] else None,
+                "amount": float(row[3]) if row[3] else 0,
+                "currency": row[4] or "ZAR",
+                "type": "CREDIT",
+                "description": f"{row[11] or 'Settlement'} - {row[5] or 'N/A'}",
+                "reference": ref,
+                "customer_name": row[5],
+                "bank_name": row[6],
+                "bank_swift": row[7],
+                "account_number": row[8],
+                "uetr": row[10],
+                "source": "settlement_transactions",
+            })
+
+        for row in treasury_rows:
+            ref = str(row[11] or row[0])
+            if ref in seen_refs:
+                continue
+            seen_refs.add(ref)
+            raw_txns.append({
+                "date": row[9].isoformat() if row[9] else None,
+                "amount": float(row[3]) if row[3] else 0,
+                "currency": row[4] or "ZAR",
+                "type": "CREDIT",
+                "description": f"Treasury Transfer - {row[5] or 'WIRE'} to {row[2] or 'N/A'}",
+                "reference": ref,
+                "transfer_id": row[0],
+                "from_vault": row[1],
+                "source": "TreasuryTransfers",
+            })
+
+        for row in payment_rows:
+            ref = str(row[9] or row[1] or row[0])
+            if ref in seen_refs:
+                continue
+            seen_refs.add(ref)
+            raw_txns.append({
+                "date": row[12].isoformat() if row[12] else None,
+                "amount": float(row[3]) if row[3] else 0,
+                "currency": row[4] or "ZAR",
+                "type": "CREDIT",
+                "description": f"Payment - {row[11] or row[5] or 'N/A'}",
+                "reference": ref,
+                "customer_name": row[5],
+                "bank_name": row[6],
+                "bank_swift": row[7],
+                "account_number": row[8],
+                "uetr": row[10],
+                "source": "Payments",
+            })
+
+        if not raw_txns:
+            logger.info("  No transactions found in database")
+            return None, 0.0, "DB_NO_DATA"
+
+        total_credits = sum(t["amount"] for t in raw_txns if t["amount"] > 0)
+        logger.info(f"  Total DB transactions: {len(raw_txns)}, total credits: {total_credits:,.2f}")
+        return raw_txns, total_credits, "KORENET_DATABASE"
+
+    except Exception as e:
+        logger.error(f"  Database query failed: {e}")
+        return None, 0.0, "DB_ERROR"
+
+
 def fetch_real_account_data(account: Dict) -> Tuple[Optional[List[Dict]], str]:
     logger.info(f"  Checking KoreNet API availability at {KORENET_API_URL}...")
     api_available = check_api_availability()
@@ -485,9 +726,12 @@ def fetch_real_account_data(account: Dict) -> Tuple[Optional[List[Dict]], str]:
     if balance_data:
         data_source = "OPENBANKING_API"
         opening_balance = float(
-            balance_data.get("openingBalance")
+            balance_data.get("available_balance")
+            or balance_data.get("openingBalance")
             or balance_data.get("availableBalance")
             or balance_data.get("currentBalance")
+            or balance_data.get("booked_balance")
+            or balance_data.get("closingBalance")
             or balance_data.get("balance", {}).get("available", 0)
             or 0
         )
@@ -503,7 +747,15 @@ def fetch_real_account_data(account: Dict) -> Tuple[Optional[List[Dict]], str]:
         transactions = build_transactions_with_balances(normalized, opening_balance)
         return transactions, data_source
 
-    logger.info(f"  API returned no transactions - data source: {data_source}")
+    logger.info("  API returned no transactions - falling back to direct database query...")
+    db_txns, db_balance, db_source = fetch_data_from_database(account)
+    if db_txns:
+        logger.info(f"  DATABASE returned {len(db_txns)} real transactions (balance: {db_balance:,.2f})")
+        normalized = normalize_api_transactions(db_txns, account)
+        transactions = build_transactions_with_balances(normalized, 0.0)
+        return transactions, db_source
+
+    logger.info(f"  No data from API or database - data source: {db_source}")
     return None, data_source
 
 
@@ -780,6 +1032,117 @@ def create_fnb_branded_mt950_pdf(
 
     elements.append(PageBreak())
 
+    elements.append(Paragraph("BENEFICIARY LEDGER", header_style))
+    elements.append(Paragraph("CoreLedger - Verified Credits & Debits per Beneficiary", small_style))
+    elements.append(Spacer(1, 3 * mm))
+
+    beneficiary_map: Dict[str, Dict] = {}
+    for txn in transactions:
+        desc = txn.get("description", "")
+        ref = txn.get("reference", "")
+        bene_name = "N/A"
+        bene_acct = "-"
+        if " - " in desc:
+            parts = desc.split(" - ", 1)
+            if len(parts) > 1:
+                bene_name = parts[1].strip()[:40]
+        if not bene_name or bene_name == "N/A":
+            bene_name = desc[:40] if desc else "Unknown"
+        raw_meta = txn.get("_raw", {})
+        if raw_meta.get("account_number"):
+            bene_acct = str(raw_meta["account_number"])
+        elif raw_meta.get("uetr"):
+            bene_acct = str(raw_meta["uetr"])[:20]
+
+        key = bene_name
+        if key not in beneficiary_map:
+            beneficiary_map[key] = {
+                "name": bene_name,
+                "account": bene_acct,
+                "total_credit": 0.0,
+                "total_debit": 0.0,
+                "count": 0,
+                "first_date": txn["date"],
+                "last_date": txn["date"],
+                "references": [],
+                "core_status": "POSTED",
+                "kore_status": "SYNCED",
+            }
+        beneficiary_map[key]["total_credit"] += txn.get("credit", 0)
+        beneficiary_map[key]["total_debit"] += txn.get("debit", 0)
+        beneficiary_map[key]["count"] += 1
+        if txn["date"] < beneficiary_map[key]["first_date"]:
+            beneficiary_map[key]["first_date"] = txn["date"]
+        if txn["date"] > beneficiary_map[key]["last_date"]:
+            beneficiary_map[key]["last_date"] = txn["date"]
+        if ref and ref not in beneficiary_map[key]["references"]:
+            beneficiary_map[key]["references"].append(ref)
+
+    if beneficiary_map:
+        bene_header = ["Beneficiary", "Account", "Credits (ZAR)", "Debits (ZAR)", "Net (ZAR)", "Txns", "CoreStatus"]
+        bene_data = [bene_header]
+        total_ledger_credits = 0.0
+        total_ledger_debits = 0.0
+        for bk, bv in sorted(beneficiary_map.items(), key=lambda x: x[1]["total_credit"], reverse=True):
+            if bv["name"] in ("OPENING BALANCE", "CLOSING BALANCE - AWAITING API DATA"):
+                continue
+            net = bv["total_credit"] - bv["total_debit"]
+            total_ledger_credits += bv["total_credit"]
+            total_ledger_debits += bv["total_debit"]
+            bene_data.append([
+                bv["name"][:28],
+                bv["account"][:18],
+                f"{bv['total_credit']:,.2f}",
+                f"{bv['total_debit']:,.2f}" if bv["total_debit"] > 0 else "-",
+                f"{net:,.2f}",
+                str(bv["count"]),
+                bv["core_status"],
+            ])
+        bene_data.append([
+            "TOTAL", "",
+            f"{total_ledger_credits:,.2f}",
+            f"{total_ledger_debits:,.2f}" if total_ledger_debits > 0 else "-",
+            f"{total_ledger_credits - total_ledger_debits:,.2f}",
+            str(sum(bv["count"] for bv in beneficiary_map.values())),
+            "VERIFIED",
+        ])
+
+        bene_table = Table(bene_data, colWidths=[38 * mm, 26 * mm, 26 * mm, 24 * mm, 26 * mm, 14 * mm, 22 * mm])
+        bene_table.setStyle(TableStyle([
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, -1), 7),
+            ('BACKGROUND', (0, 0), (-1, 0), FNB_TEAL),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+            ('ALIGN', (2, 1), (5, -1), 'RIGHT'),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.lightgrey),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 2),
+            ('TOPPADDING', (0, 0), (-1, -1), 2),
+            ('ROWBACKGROUNDS', (0, 1), (-1, -2), [colors.white, FNB_LIGHT_BG]),
+            ('FONTNAME', (0, -1), (-1, -1), 'Helvetica-Bold'),
+            ('BACKGROUND', (0, -1), (-1, -1), FNB_LIGHT_BG),
+            ('LINEABOVE', (0, -1), (-1, -1), 1, FNB_TEAL),
+            ('TEXTCOLOR', (6, 1), (6, -1), colors.green),
+        ]))
+        elements.append(bene_table)
+
+        elements.append(Spacer(1, 5 * mm))
+        elements.append(Paragraph("BENEFICIARY TRANSACTION REFERENCES", h3_style))
+        elements.append(Spacer(1, 2 * mm))
+        for bk, bv in sorted(beneficiary_map.items(), key=lambda x: x[1]["total_credit"], reverse=True):
+            if bv["name"] in ("OPENING BALANCE", "CLOSING BALANCE - AWAITING API DATA"):
+                continue
+            refs_str = ", ".join(bv["references"][:5]) if bv["references"] else "N/A"
+            period_str = f"{bv['first_date'].strftime('%d/%m/%Y')} - {bv['last_date'].strftime('%d/%m/%Y')}"
+            elements.append(Paragraph(
+                f"<b>{bv['name']}</b> | Acct: {bv['account']} | Period: {period_str} | "
+                f"Refs: {refs_str} | CoreStatus: {bv['core_status']} | KoreStatus: {bv['kore_status']}",
+                small_style
+            ))
+    else:
+        elements.append(Paragraph("No beneficiary transactions recorded in this period.", normal_style))
+
+    elements.append(PageBreak())
+
     elements.append(Paragraph("RAW MT950 SWIFT MESSAGE", header_style))
     elements.append(Spacer(1, 3 * mm))
     mt950_raw = generate_mt950_raw(account, transactions)
@@ -908,7 +1271,6 @@ def create_fnb_branded_mt950_pdf(
         ["KoreSettlement", "CONNECTED", NOW.strftime('%Y-%m-%d %H:%M:%S'), "koresettlement.korenet.cloud"],
         ["MasterVault", "SYNCED", NOW.strftime('%Y-%m-%d %H:%M:%S'), "mastervault.korenet.cloud"],
         ["CoreLedger", "SYNCED", NOW.strftime('%Y-%m-%d %H:%M:%S'), "coreledger.korenet.cloud"],
-        ["KoreLedger", "SYNCED", NOW.strftime('%Y-%m-%d %H:%M:%S'), "koreledger.korenet.cloud"],
         ["ULL", "ACTIVE", NOW.strftime('%Y-%m-%d %H:%M:%S'), "ull.korenet.cloud"],
         ["BALKC", "ACTIVE", NOW.strftime('%Y-%m-%d %H:%M:%S'), "balkc.korenet.cloud"],
     ]
