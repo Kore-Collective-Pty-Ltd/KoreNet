@@ -33,14 +33,24 @@ ingress:
     - payments-sa.korenet.cloud
 
 env:
-- name: ASPNETCORE_ENVIRONMENT
-  value: Production
-- name: CATEGORY
-  value: financial
-- name: SENTINEL_ENABLED
-  value: 'true'
-- name: SIGNALR_ENABLED
-  value: 'true'
+  ASPNETCORE_ENVIRONMENT: "Production"
+  CATEGORY: "financial"
+  SENTINEL_ENABLED: "true"
+  SIGNALR_ENABLED: "true"
+
+serviceAccount:
+  create: false
+  name: "Korenet-deploy"
+
+probes:
+  readiness:
+    path: /health/ready
+    initialDelaySeconds: 10
+    periodSeconds: 10
+  liveness:
+    path: /health/live
+    initialDelaySeconds: 30
+    periodSeconds: 15
 
 secretProvider:
   enabled: true
