@@ -34,7 +34,7 @@ env:
 secretProvider:
   enabled: true
   keyVaultName: "koreconfigsa"
-  tenantId: ""
+  tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
   objects: |
     array:
       - |
