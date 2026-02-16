@@ -21,6 +21,20 @@ namespace Sentinel.Inbound.Module.Services;
 /// - Other: Default Ops + Compliance Distribution
 /// 
 /// All routing targets loaded from Key Vault (koreconfigsa).
+/// 
+/// HANDOVER: Verify escalation contacts for the 10 new banks are configured in
+/// Key Vault (koreconfigsa) before production go-live. The following routing config
+/// keys must be populated with real ops contacts:
+///   - StandardBankPrimaryName / StandardBankPrimaryEmail
+///   - NedbankPrimaryName / NedbankPrimaryEmail
+///   - InvestecPrimaryName / InvestecPrimaryEmail
+///   - HsbcPrimaryName / HsbcPrimaryEmail
+///   - BarclaysPrimaryName / BarclaysPrimaryEmail
+///   - WellsFargoPrimaryName / WellsFargoPrimaryEmail
+///   - BoaPrimaryName / BoaPrimaryEmail
+///   - BnpParibasPrimaryName / BnpParibasPrimaryEmail
+///   - UbsPrimaryName / UbsPrimaryEmail
+///   - IngPrimaryName / IngPrimaryEmail
 /// </summary>
 public interface IBankEscalationRouter
 {
