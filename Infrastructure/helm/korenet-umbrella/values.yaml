@@ -79,9 +79,9 @@ global:
   serviceNamespaces:
     fabricData: default
     korenetApi: default
-    rabbitmq: default
-    redis: default
-    postgres: default
+    azureServiceBus: default
+    azureRedisCache: default
+    azurePostgresql: default
     korechain: default
     monitoring: default
   serviceFqdns:
@@ -741,9 +741,12 @@ postgresql:
   # Password sourced from Azure Key Vault: koreconfigsa/FabricDb-ConnectionString
   auth:
     password: eeff8dc33d52419de3042ea74f39a6d390a5acfe427ffa8f6946b0b376f80df6
-rabbitmq:
-  auth:
-    password: korenet-rabbitmq-password-2024
+azureServiceBus:
+  # Azure Service Bus - korenet-servicebus.servicebus.windows.net
+  # Connection string sourced from Azure Key Vault: koreconfigsa/ServiceBus-ConnectionString
+  enabled: true
+  namespace: korenet-servicebus
+  connectionStringSecret: servicebus-connection-string
 saharaIngress:
   enabled: true
 globalmeshDashboard:
@@ -1433,6 +1436,21 @@ sentinel:
   retryDelayMs: 1000
   enableSlaTimer: true
   enableOutboxDispatcher: true
+  enforcement:
+    postedNotSpendableNoHold:
+      mode: "OBSERVE"
+      slaMinutes: 30
+      escalationTargets: "TREASURY,OPS"
+      serviceBusTopic: "sentinel.enforcement.posted-not-spendable"
+      autoGenerateEvidencePack: true
+      auditLogRequired: true
+    destinationNotCredited:
+      mode: "OBSERVE"
+      slaMinutes: 60
+      escalationTargets: "OPS,TREASURY"
+      serviceBusTopic: "sentinel.enforcement.destination-not-credited"
+      autoGenerateEvidencePack: true
+      auditLogRequired: true
 
 # KMA (Kore Money Access) - Universal Money Address System for KoreNet
 # Similar to UMA.me - Money visibility, infinity/treasury pulls, crypto conversion
@@ -1499,11 +1517,11 @@ kma:
     amlCheckEnabled: true
     kycVerificationEnabled: true
 
-# RabbitMQ Configuration (Note: KoreNet uses Azure Service Bus, not RabbitMQ)
+# RabbitMQ disabled - migrated to Azure Service Bus
+# Connection string sourced from Azure Key Vault: koreconfigsa/ServiceBus-ConnectionString
+# Namespace: korenet-servicebus.servicebus.windows.net
 rabbitmq:
-  auth:
-    username: korenet
-    password: ""
+  enabled: false
 
 # Ledger Truth Detection Service - MT103/MT202/MT910/MT950, CAMT.053/054, Fedwire, TARGET2 listeners
 ledger-truth:
@@ -1931,7 +1949,7 @@ forensic-pack:
     confidentialityNotice: true
     registrationNumber: "2020/118214/07"
 
-# KoreNet Messaging - Azure Service Bus, RabbitMQ, Redis messaging with failover
+# KoreNet Messaging - Azure Service Bus (primary), Azure Cache for Redis (fallback)
 messaging:
   enabled: true
   replicaCount: 2
@@ -1941,24 +1959,21 @@ messaging:
     pullPolicy: IfNotPresent
   serviceBus:
     enabled: true
+    namespace: korenet-servicebus
+    fqdn: korenet-servicebus.servicebus.windows.net
     topics:
       - ledger-events
       - sentinel-alerts
       - artifact-generated
       - forensic-events
+      - korenet-events
   rabbitMQ:
-    enabled: true
-    host: rabbitmq.korenet.svc
-    port: 5672
-    exchanges:
-      - ledger-events
-      - sentinel-alerts
-      - artifact-generated
-      - forensic-events
+    enabled: false
   redis:
     enabled: true
-    host: redis.korenet.svc
-    port: 6379
+    host: korenet-redis.redis.cache.windows.net
+    port: 6380
+    ssl: true
     channels:
       - ledger-events
       - sentinel-alerts
@@ -1966,9 +1981,8 @@ messaging:
       - forensic-events
   failover:
     enabled: true
-    primaryProvider: RabbitMQ
+    primaryProvider: ServiceBus
     secondaryProvider: Redis
-    fallbackProvider: ServiceBus
     healthCheckIntervalSeconds: 30
     maxRetries: 3
   encryption:
@@ -2420,8 +2434,396 @@ optimization-engine:
 validation-gate:
   enabled: true
   replicaCount: 1
+
+bank-onboarding-enhanced:
+  enabled: true
+  replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/validation-gate
+    tag: "7.7.7"
+
+# ============================================================================
+# Playbook v7.7.7 - Enterprise Orchestration & AI Integration Modules
+# ============================================================================
+
+# AI Integration Strategy - Global Configuration
+aiIntegration:
+  enabled: true
+  sentinelPersonas:
+    enabled: true
+    endpoint: "http://sentinel-persona.korenet.svc:80"
+    models:
+      - gpt-4-turbo
+      - llama-3-70b
+      - claude-3-opus
+    features:
+      - conversational_interface
+      - context_awareness
+      - multi_language
+      - voice_interaction
+    personas:
+      financialAdvisor: true
+      securityGuardian: true
+      blockchainExpert: true
+      operationsManager: true
+      dataScientist: true
+  sniffSniff:
+    enabled: true
+    endpoint: "http://sniffsniff.korenet.svc:80"
+    modes:
+      - passive_monitoring
+      - active_scanning
+      - predictive_analysis
+    mlModels:
+      anomalyDetection: true
+      threatClassification: true
+      trafficPrediction: true
+  hummingbird:
+    enabled: true
+    endpoint: "http://hummingbird.korenet.svc:80"
+    processing:
+      - stream_analytics
+      - event_correlation
+      - pattern_matching
+      - automated_response
+    integrations:
+      azureEventGrid: true
+      signalrService: true
+      azureServiceBus: true
+  koreAI:
+    enabled: true
+    endpoint: "http://koreai-integration.korenet.svc:80"
+    capabilities:
+      - predictive_modeling
+      - optimization_engine
+      - recommendation_system
+      - automated_trading
+  devinAI:
+    enabled: true
+    automation:
+      - deployment_orchestration
+      - automated_testing
+      - incident_remediation
+      - code_review
+      - infrastructure_optimization
+  nvidiaAI:
+    enabled: true
+    rthFoundryProject: "korenet-ai-models"
+    azureMlWorkspace: "korenet-ml"
+    models:
+      - fraud_detection_v2
+      - trading_optimization_v3
+      - nlp_personas_v1
+      - satellite_analysis_v2
+
+# Monitor Category
+grafana-dashboard:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/grafana-dashboard
+    tag: "7.7.7"
+
+prometheus:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/prometheus
+    tag: "7.7.7"
+
+autoheal-monitoring:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/autoheal-monitoring
+    tag: "7.7.7"
+
+# BlockChain Bridges
+bridge-eth-btc:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/bridge-eth-btc
+    tag: "7.7.7"
+
+bridge-tron-eth:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/bridge-tron-eth
+    tag: "7.7.7"
+
+bridge-bsc-polygon:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/bridge-bsc-polygon
+    tag: "7.7.7"
+
+ethereum-node:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/ethereum-node
+    tag: "7.7.7"
+
+balkc-ledger:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/balkc-ledger
+    tag: "7.7.7"
+
+# Vaults
+treasury-dashboard-build:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/treasury-dashboard-build
+    tag: "7.7.7"
+
+physical-storage-network:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/physical-storage-network
+    tag: "7.7.7"
+
+shadow-balancing:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/shadow-balancing
+    tag: "7.7.7"
+
+# Services
+korenet-api-client:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api-client
+    tag: "7.7.7"
+
+morrison:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/morrison
+    tag: "7.7.7"
+
+# Jobs
+migration-runner:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenetsacr.azurecr.io/migration-runner
+    tag: "7.7.7"
+
+workflow-job:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenetsacr.azurecr.io/workflow-job
+    tag: "7.7.7"
+
+deploy-job:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenetsacr.azurecr.io/deploy-job
+    tag: "7.7.7"
+
+# Dashboards
+africa-dashboard:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/africa-dashboard
+    tag: "7.7.7"
+
+spot-commodity-exchange:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/spot-commodity-exchange
+    tag: "7.7.7"
+
+gold-tourism:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/gold-tourism
+    tag: "7.7.7"
+
+sustainable-gold:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/sustainable-gold
+    tag: "7.7.7"
+
+# ClientFacing
+vale:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/vale
+    tag: "7.7.7"
+
+fux-token:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/fux-token
+    tag: "7.7.7"
+
+help-token:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/help-token
+    tag: "7.7.7"
+
+afri-token:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/afri-token
+    tag: "7.7.7"
+
+nomfc-community:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/nomfc-community
+    tag: "7.7.7"
+
+afri-commodity-nexus:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/afri-commodity-nexus
+    tag: "7.7.7"
+
+# Security
+satellite-verification:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/satellite-verification
+    tag: "7.7.7"
+
+diamond-certification:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/diamond-certification
+    tag: "7.7.7"
+
+form-43-101:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/form-43-101
+    tag: "7.7.7"
+
+skr-issuance:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/skr-issuance
+    tag: "7.7.7"
+
+iot-rfid-tracking:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/iot-rfid-tracking
+    tag: "7.7.7"
+
+# Environmental
+carbon-credits:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/carbon-credits
+    tag: "7.7.7"
+
+energy-credits:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/energy-credits
+    tag: "7.7.7"
+
+green-bonds:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/green-bonds
+    tag: "7.7.7"
+
+bullion-backed-carbon:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/bullion-backed-carbon
+    tag: "7.7.7"
+
+community-projects-tax:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/community-projects-tax
+    tag: "7.7.7"
+
+# GSSC - Global Systemic Stability Controller
+gssc:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/gssc
+    tag: "7.7.7"
+  ports:
+    http: 8080
+    grpc: 50051
+  env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: Production
+  - name: GSSC_DB_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: gssc-db-credentials
+        key: connection-string
+        optional: true
+  - name: GSSC_STABILITY_LOOP_INTERVAL
+    value: "60"
+  - name: GSSC_SRI_RETENTION_DAYS
+    value: "2555"
+  - name: GSSC_EVIDENCE_HASH_ALGORITHM
+    value: "SHA256"
+  - name: GSSC_IMMUTABLE_LOG
+    value: "true"
+  - name: GSSC_HUMAN_GATE_ACTOR
+    value: "bryan@korenet.cloud"
+  - name: SIGNALR_ENABLED
+    value: "true"
+  - name: SENTINEL_ENABLED
+    value: "true"
+  resources:
+    requests:
+      memory: "512Mi"
+      cpu: "500m"
+    limits:
+      memory: "1Gi"
+      cpu: "1000m"
+
+# Tokenization
+gfv-tokens:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/gfv-tokens
     tag: "7.7.7"
 
 tlsSync:

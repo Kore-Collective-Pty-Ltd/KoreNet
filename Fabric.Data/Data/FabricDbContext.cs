@@ -77,257 +77,278 @@ namespace Fabric.Data.Data
         public DbSet<BeneficiaryEntity> Beneficiaries { get; set; }
         public DbSet<AuditLedgerReAnchorEntity> AuditLedgerReAnchors { get; set; }
 
-                public DbSet<KRPTTriggerEntity> KRPTTriggers { get; set; }
-                public DbSet<KRPTEventEntity> KRPTEvents { get; set; }
-                public DbSet<KRPTQueueEntity> KRPTQueue { get; set; }
-                public DbSet<KRPTArchiveEntity> KRPTArchive { get; set; }
-                public DbSet<SentinelOperatorEntity> SentinelOperators { get; set; }
-                public DbSet<AuditSentinelOperatorEntity> AuditSentinelOperators { get; set; }
+        public DbSet<KRPTTriggerEntity> KRPTTriggers { get; set; }
+        public DbSet<KRPTEventEntity> KRPTEvents { get; set; }
+        public DbSet<KRPTQueueEntity> KRPTQueue { get; set; }
+        public DbSet<KRPTArchiveEntity> KRPTArchive { get; set; }
+        public DbSet<SentinelOperatorEntity> SentinelOperators { get; set; }
+        public DbSet<AuditSentinelOperatorEntity> AuditSentinelOperators { get; set; }
 
-                // Sentinel Live Monitor entities (per 06_Sentinel_Live_Monitor.txt blueprint)
-                public DbSet<SentinelLiveMonitorStateEntity> SentinelLiveMonitorStates { get; set; }
-                public DbSet<SentinelLiveMonitorAlertEntity> SentinelLiveMonitorAlerts { get; set; }
-                public DbSet<SentinelLiveMonitorArtifactEntity> SentinelLiveMonitorArtifacts { get; set; }
-                public DbSet<SentinelLiveMonitorRecoveryEntity> SentinelLiveMonitorRecoveries { get; set; }
-                public DbSet<SentinelLiveMonitorDownstreamSystemEntity> SentinelLiveMonitorDownstreamSystems { get; set; }
-                public DbSet<SentinelLiveMonitorAuthorityChainLinkEntity> SentinelLiveMonitorAuthorityChainLinks { get; set; }
+        // Sentinel Live Monitor entities (per 06_Sentinel_Live_Monitor.txt blueprint)
+        public DbSet<SentinelLiveMonitorStateEntity> SentinelLiveMonitorStates { get; set; }
+        public DbSet<SentinelLiveMonitorAlertEntity> SentinelLiveMonitorAlerts { get; set; }
+        public DbSet<SentinelLiveMonitorArtifactEntity> SentinelLiveMonitorArtifacts { get; set; }
+        public DbSet<SentinelLiveMonitorRecoveryEntity> SentinelLiveMonitorRecoveries { get; set; }
+        public DbSet<SentinelLiveMonitorDownstreamSystemEntity> SentinelLiveMonitorDownstreamSystems { get; set; }
+        public DbSet<SentinelLiveMonitorAuthorityChainLinkEntity> SentinelLiveMonitorAuthorityChainLinks { get; set; }
 
-                // Treasury Ops Contact Register entities
-                public DbSet<TreasuryOpsContactEntity> TreasuryOpsContacts { get; set; }
-                public DbSet<TreasuryOpsOutreachEntity> TreasuryOpsOutreachLogs { get; set; }
+        // Treasury Ops Contact Register entities
+        public DbSet<TreasuryOpsContactEntity> TreasuryOpsContacts { get; set; }
+        public DbSet<TreasuryOpsOutreachEntity> TreasuryOpsOutreachLogs { get; set; }
 
-                // Bond management entities
-                public DbSet<BondRecord> BondRecords { get; set; }
+        // Bond management entities
+        public DbSet<BondRecord> BondRecords { get; set; }
 
-                // Crypto wallet and transaction entities
-                public DbSet<CryptoWalletRecord> CryptoWallets { get; set; }
-                public DbSet<CryptoTransactionRecord> CryptoTransactions { get; set; }
-                public DbSet<CryptoBalanceRecord> CryptoBalances { get; set; }
-                public DbSet<CryptoDepositAddressRecord> CryptoDepositAddresses { get; set; }
-                public DbSet<CryptoExchangeQuoteRecord> CryptoExchangeQuotes { get; set; }
-                public DbSet<CryptoStakingRecord> CryptoStakingRecords { get; set; }
+        // Crypto wallet and transaction entities
+        public DbSet<CryptoWalletRecord> CryptoWallets { get; set; }
+        public DbSet<CryptoTransactionRecord> CryptoTransactions { get; set; }
+        public DbSet<CryptoBalanceRecord> CryptoBalances { get; set; }
+        public DbSet<CryptoDepositAddressRecord> CryptoDepositAddresses { get; set; }
+        public DbSet<CryptoExchangeQuoteRecord> CryptoExchangeQuotes { get; set; }
+        public DbSet<CryptoStakingRecord> CryptoStakingRecords { get; set; }
 
-                // Ops Control Plane entities (per KoreNet Ops Control Plane specification)
-                public DbSet<TxnStateEntity> TxnStates { get; set; }
-                public DbSet<TxnStateHistoryEntity> TxnStateHistory { get; set; }
-                public DbSet<EventInboxEntity> EventInbox { get; set; }
-                public DbSet<EventDedupeEntity> EventDedupe { get; set; }
-                public DbSet<BankProfileEntity> BankProfiles { get; set; }
-                public DbSet<BankFeedCursorEntity> BankFeedCursors { get; set; }
-                public DbSet<SentinelRuleEntity> SentinelRules { get; set; }
-                public DbSet<SentinelRuleExecutionEntity> SentinelRuleExecutions { get; set; }
-                public DbSet<ApprovalRequestEntity> ApprovalRequests { get; set; }
-                public DbSet<ApprovalStepEntity> ApprovalSteps { get; set; }
-                public DbSet<ApprovalAuditHashEntity> ApprovalAuditHashes { get; set; }
-                public DbSet<EvidencePackEntity> EvidencePacks { get; set; }
-                public DbSet<NotificationOutboxEntity> NotificationOutbox { get; set; }
-                public DbSet<EscalationRecordEntity> EscalationRecords { get; set; }
+        // Ops Control Plane entities (per KoreNet Ops Control Plane specification)
+        public DbSet<TxnStateEntity> TxnStates { get; set; }
+        public DbSet<TxnStateHistoryEntity> TxnStateHistory { get; set; }
+        public DbSet<EventInboxEntity> EventInbox { get; set; }
+        public DbSet<EventDedupeEntity> EventDedupe { get; set; }
+        public DbSet<BankProfileEntity> BankProfiles { get; set; }
+        public DbSet<BankFeedCursorEntity> BankFeedCursors { get; set; }
+        public DbSet<SentinelRuleEntity> SentinelRules { get; set; }
+        public DbSet<SentinelRuleExecutionEntity> SentinelRuleExecutions { get; set; }
+        public DbSet<ApprovalRequestEntity> ApprovalRequests { get; set; }
+        public DbSet<ApprovalStepEntity> ApprovalSteps { get; set; }
+        public DbSet<ApprovalAuditHashEntity> ApprovalAuditHashes { get; set; }
+        public DbSet<EvidencePackEntity> EvidencePacks { get; set; }
+        public DbSet<NotificationOutboxEntity> NotificationOutbox { get; set; }
+        public DbSet<EscalationRecordEntity> EscalationRecords { get; set; }
 
-                // Post-Settlement Control entities
-                public DbSet<PaymentEntity> Payments { get; set; }
-                public DbSet<SettlementConfirmationEntity> SettlementConfirmations { get; set; }
-                public DbSet<BankAckEntity> BankAcks { get; set; }
-                public DbSet<PostingVisibilityEntity> PostingVisibilities { get; set; }
-                public DbSet<PaymentStateTransitionEntity> PaymentStateTransitions { get; set; }
-                public DbSet<PostSettlementTriggerEntity> PostSettlementTriggers { get; set; }
-                public DbSet<PostSettlementEscalationEntity> PostSettlementEscalations { get; set; }
-                public DbSet<PaymentStatusViewEntity> PaymentStatusViews { get; set; }
+        // Post-Settlement Control entities
+        public DbSet<PaymentEntity> Payments { get; set; }
+        public DbSet<SettlementConfirmationEntity> SettlementConfirmations { get; set; }
+        public DbSet<BankAckEntity> BankAcks { get; set; }
+        public DbSet<PostingVisibilityEntity> PostingVisibilities { get; set; }
+        public DbSet<PaymentStateTransitionEntity> PaymentStateTransitions { get; set; }
+        public DbSet<PostSettlementTriggerEntity> PostSettlementTriggers { get; set; }
+        public DbSet<PostSettlementEscalationEntity> PostSettlementEscalations { get; set; }
+        public DbSet<PaymentStatusViewEntity> PaymentStatusViews { get; set; }
 
-                // Dashboard entities (per Dashboard schema specification v1.0)
-                public DbSet<TransactionCaseEntity> TransactionCases { get; set; }
-                public DbSet<EscalationEventEntity> EscalationEvents { get; set; }
+        // Dashboard entities (per Dashboard schema specification v1.0)
+        public DbSet<TransactionCaseEntity> TransactionCases { get; set; }
+        public DbSet<EscalationEventEntity> EscalationEvents { get; set; }
 
-                // KoreOne Global Black Mastercard World Elite Card Issuance entities
-                public DbSet<CardStockBatchEntity> CardStockBatches { get; set; }
-                public DbSet<CardStockItemEntity> CardStockItems { get; set; }
-                public DbSet<IssuedCardEntity> IssuedCards { get; set; }
-                public DbSet<VirtualCardMirrorEntity> VirtualCardMirrors { get; set; }
-                public DbSet<VaultInstrumentBindingEntity> VaultInstrumentBindings { get; set; }
-                public DbSet<LimitsProfileEntity> LimitsProfiles { get; set; }
-                public DbSet<CardIssuanceAuditEventEntity> CardIssuanceAuditEvents { get; set; }
+        // KoreOne Global Black Mastercard World Elite Card Issuance entities
+        public DbSet<CardStockBatchEntity> CardStockBatches { get; set; }
+        public DbSet<CardStockItemEntity> CardStockItems { get; set; }
+        public DbSet<IssuedCardEntity> IssuedCards { get; set; }
+        public DbSet<VirtualCardMirrorEntity> VirtualCardMirrors { get; set; }
+        public DbSet<VaultInstrumentBindingEntity> VaultInstrumentBindings { get; set; }
+        public DbSet<LimitsProfileEntity> LimitsProfiles { get; set; }
+        public DbSet<CardIssuanceAuditEventEntity> CardIssuanceAuditEvents { get; set; }
 
-                // Settlement Authority entities (per Settlement Authority System specification v7.7.7)
-                public DbSet<SettlementAuthorityEventEntity> SettlementAuthorityEvents { get; set; }
-                public DbSet<SettlementAuthorityBankAckEntity> SettlementAuthorityBankAcks { get; set; }
-                public DbSet<SettlementAuthorityLedgerExposureEntity> SettlementAuthorityLedgerExposures { get; set; }
-                public DbSet<SettlementAuthorityPostingAssertionEntity> SettlementAuthorityPostingAssertions { get; set; }
-                public DbSet<SettlementAuthorityEvidencePackEntity> SettlementAuthorityEvidencePacks { get; set; }
-                public DbSet<SettlementAuthorityRegulatorCaseEntity> SettlementAuthorityRegulatorCases { get; set; }
-                public DbSet<SettlementAuthoritySentinelEscalationEntity> SettlementAuthoritySentinelEscalations { get; set; }
-                public DbSet<SettlementAuthorityForceReleaseNoticeEntity> SettlementAuthorityForceReleaseNotices { get; set; }
-                public DbSet<SettlementAuthorityWithdrawalPlanEntity> SettlementAuthorityWithdrawalPlans { get; set; }
-                public DbSet<SettlementAuthorityWithdrawalPlanStepEntity> SettlementAuthorityWithdrawalPlanSteps { get; set; }
-                public DbSet<SettlementAuthorityAuditHashEntity> SettlementAuthorityAuditHashes { get; set; }
+        // Settlement Authority entities (per Settlement Authority System specification v7.7.7)
+        public DbSet<SettlementAuthorityEventEntity> SettlementAuthorityEvents { get; set; }
+        public DbSet<SettlementAuthorityBankAckEntity> SettlementAuthorityBankAcks { get; set; }
+        public DbSet<SettlementAuthorityLedgerExposureEntity> SettlementAuthorityLedgerExposures { get; set; }
+        public DbSet<SettlementAuthorityPostingAssertionEntity> SettlementAuthorityPostingAssertions { get; set; }
+        public DbSet<SettlementAuthorityEvidencePackEntity> SettlementAuthorityEvidencePacks { get; set; }
+        public DbSet<SettlementAuthorityRegulatorCaseEntity> SettlementAuthorityRegulatorCases { get; set; }
+        public DbSet<SettlementAuthoritySentinelEscalationEntity> SettlementAuthoritySentinelEscalations { get; set; }
+        public DbSet<SettlementAuthorityForceReleaseNoticeEntity> SettlementAuthorityForceReleaseNotices { get; set; }
+        public DbSet<SettlementAuthorityWithdrawalPlanEntity> SettlementAuthorityWithdrawalPlans { get; set; }
+        public DbSet<SettlementAuthorityWithdrawalPlanStepEntity> SettlementAuthorityWithdrawalPlanSteps { get; set; }
+        public DbSet<SettlementAuthorityAuditHashEntity> SettlementAuthorityAuditHashes { get; set; }
 
-                // Ledger Assertion & Release Engine entities (Version 7.7.7)
-                public DbSet<LedgerTruthEventEntity> LedgerTruthEvents { get; set; }
-                public DbSet<ShadowLedgerMappingEntity> ShadowLedgerMappings { get; set; }
-                public DbSet<TreasuryOverridePostingEntity> TreasuryOverridePostings { get; set; }
-                public DbSet<SentinelEnforcementActionEntity> SentinelEnforcementActions { get; set; }
-                public DbSet<ForensicRegulatorPackEntity> ForensicRegulatorPacks { get; set; }
+        // Ledger Assertion & Release Engine entities (Version 7.7.7)
+        public DbSet<LedgerTruthEventEntity> LedgerTruthEvents { get; set; }
+        public DbSet<ShadowLedgerMappingEntity> ShadowLedgerMappings { get; set; }
+        public DbSet<TreasuryOverridePostingEntity> TreasuryOverridePostings { get; set; }
+        public DbSet<SentinelEnforcementActionEntity> SentinelEnforcementActions { get; set; }
+        public DbSet<ForensicRegulatorPackEntity> ForensicRegulatorPacks { get; set; }
 
-                // Omega Prompt - Foundational Invariants Layer (FIL) entities (Version 7.7.7)
-                // Phase 1: Transcendental Compilation - Make invalid states impossible
-                // Phase 2: Inevitability Wiring - Make convergence unavoidable
-                // Core Axioms: No action without identity, No state change without authority,
-                // No ledger entry without ownership, Acknowledged value cannot be suppressed
-                public DbSet<Entities.Invariants.FoundationalInvariantEntity> FoundationalInvariants { get; set; }
-                public DbSet<Entities.Invariants.InvariantViolationEntity> InvariantViolations { get; set; }
-                public DbSet<Entities.Invariants.AxiomaticStateMachineEntity> AxiomaticStateMachines { get; set; }
-                public DbSet<Entities.Invariants.AcknowledgementEventEntity> AcknowledgementEvents { get; set; }
-                public DbSet<Entities.Invariants.ConvergenceObligationEntity> ConvergenceObligations { get; set; }
+        // Omega Prompt - Foundational Invariants Layer (FIL) entities (Version 7.7.7)
+        // Phase 1: Transcendental Compilation - Make invalid states impossible
+        // Phase 2: Inevitability Wiring - Make convergence unavoidable
+        // Core Axioms: No action without identity, No state change without authority,
+        // No ledger entry without ownership, Acknowledged value cannot be suppressed
+        public DbSet<Entities.Invariants.FoundationalInvariantEntity> FoundationalInvariants { get; set; }
+        public DbSet<Entities.Invariants.InvariantViolationEntity> InvariantViolations { get; set; }
+        public DbSet<Entities.Invariants.AxiomaticStateMachineEntity> AxiomaticStateMachines { get; set; }
+        public DbSet<Entities.Invariants.AcknowledgementEventEntity> AcknowledgementEvents { get; set; }
+        public DbSet<Entities.Invariants.ConvergenceObligationEntity> ConvergenceObligations { get; set; }
 
-                // Microsoft Teams Integration entities (Version 7.7.7)
-                // Per KoreNet Teams Integration specification for ops visibility, approvals, and escalations
-                public DbSet<TeamsCaseEntity> TeamsCases { get; set; }
-                public DbSet<TeamsApprovalEntity> TeamsApprovals { get; set; }
-                public DbSet<TeamsApprovalDecisionEntity> TeamsApprovalDecisions { get; set; }
-                public DbSet<TeamsAuditLogEntity> TeamsAuditLogs { get; set; }
-                public DbSet<TeamsEscalationPackEntity> TeamsEscalationPacks { get; set; }
+        // Microsoft Teams Integration entities (Version 7.7.7)
+        // Per KoreNet Teams Integration specification for ops visibility, approvals, and escalations
+        public DbSet<TeamsCaseEntity> TeamsCases { get; set; }
+        public DbSet<TeamsApprovalEntity> TeamsApprovals { get; set; }
+        public DbSet<TeamsApprovalDecisionEntity> TeamsApprovalDecisions { get; set; }
+        public DbSet<TeamsAuditLogEntity> TeamsAuditLogs { get; set; }
+        public DbSet<TeamsEscalationPackEntity> TeamsEscalationPacks { get; set; }
 
-                // Treasury Crypto entities (Citi NY Treasury USD -> USDT TRC20 workflow)
-                // Version 7.7.7 - Production Grade
-                public DbSet<TreasuryCryptoPaymentIntentEntity> TreasuryCryptoPaymentIntents { get; set; }
-                public DbSet<TreasuryCryptoFedwireDetailsEntity> TreasuryCryptoFedwireDetails { get; set; }
-                public DbSet<TreasuryCryptoLiquidityCreditEntity> TreasuryCryptoLiquidityCredits { get; set; }
-                public DbSet<TreasuryCryptoMarketOrderEntity> TreasuryCryptoMarketOrders { get; set; }
-                public DbSet<TreasuryCryptoWithdrawalEntity> TreasuryCryptoWithdrawals { get; set; }
-                public DbSet<TreasuryCryptoApprovalRecordEntity> TreasuryCryptoApprovalRecords { get; set; }
-                public DbSet<TreasuryCryptoAuditTrailEntity> TreasuryCryptoAuditTrail { get; set; }
-                public DbSet<TreasuryCryptoStateTransitionEntity> TreasuryCryptoStateTransitions { get; set; }
-                // Treasury Crypto Purchase Workflow entities (Version 7.7.7)
-                // Implements: Citi NY Treasury USD -> KoreNet -> Market Buy USDT -> Withdraw ERC20
-                public DbSet<TreasuryPaymentIntentEntity> TreasuryPaymentIntents { get; set; }
-                public DbSet<FedwireDetailsEntity> TreasuryFedwireDetails { get; set; }
-                public DbSet<TreasuryLiquidityCreditEntity> TreasuryLiquidityCredits { get; set; }
-                public DbSet<MarketOrderEntity> TreasuryMarketOrders { get; set; }
-                public DbSet<TreasuryCryptoPurchaseWithdrawalEntity> TreasuryCryptoPurchaseWithdrawals { get; set; }
-                public DbSet<TreasuryApprovalRecordEntity> TreasuryApprovalRecords { get; set; }
-                public DbSet<TreasuryCryptoPurchaseAuditTrailEntity> TreasuryCryptoPurchaseAuditTrail { get; set; }
-                public DbSet<WhitelistedWalletEntity> TreasuryWhitelistedWallets { get; set; }
+        // Treasury Crypto entities (Citi NY Treasury USD -> USDT TRC20 workflow)
+        // Version 7.7.7 - Production Grade
+        public DbSet<TreasuryCryptoPaymentIntentEntity> TreasuryCryptoPaymentIntents { get; set; }
+        public DbSet<TreasuryCryptoFedwireDetailsEntity> TreasuryCryptoFedwireDetails { get; set; }
+        public DbSet<TreasuryCryptoLiquidityCreditEntity> TreasuryCryptoLiquidityCredits { get; set; }
+        public DbSet<TreasuryCryptoMarketOrderEntity> TreasuryCryptoMarketOrders { get; set; }
+        public DbSet<TreasuryCryptoWithdrawalEntity> TreasuryCryptoWithdrawals { get; set; }
+        public DbSet<TreasuryCryptoApprovalRecordEntity> TreasuryCryptoApprovalRecords { get; set; }
+        public DbSet<TreasuryCryptoAuditTrailEntity> TreasuryCryptoAuditTrail { get; set; }
+        public DbSet<TreasuryCryptoStateTransitionEntity> TreasuryCryptoStateTransitions { get; set; }
+        // Treasury Crypto Purchase Workflow entities (Version 7.7.7)
+        // Implements: Citi NY Treasury USD -> KoreNet -> Market Buy USDT -> Withdraw ERC20
+        public DbSet<TreasuryPaymentIntentEntity> TreasuryPaymentIntents { get; set; }
+        public DbSet<FedwireDetailsEntity> TreasuryFedwireDetails { get; set; }
+        public DbSet<TreasuryLiquidityCreditEntity> TreasuryLiquidityCredits { get; set; }
+        public DbSet<MarketOrderEntity> TreasuryMarketOrders { get; set; }
+        public DbSet<TreasuryCryptoPurchaseWithdrawalEntity> TreasuryCryptoPurchaseWithdrawals { get; set; }
+        public DbSet<TreasuryApprovalRecordEntity> TreasuryApprovalRecords { get; set; }
+        public DbSet<TreasuryCryptoPurchaseAuditTrailEntity> TreasuryCryptoPurchaseAuditTrail { get; set; }
+        public DbSet<WhitelistedWalletEntity> TreasuryWhitelistedWallets { get; set; }
 
-                // Rail Sync + Matching + Reconciliation Control Plane entities (Version 7.7.7)
-                // Per Rail Sync specification: Rail-agnostic, deterministic, survivable reconciliation
-                public DbSet<CanonicalPaymentEntity> RailSyncCanonicalPayments { get; set; }
-                public DbSet<ExternalEventEntity> RailSyncExternalEvents { get; set; }
-                public DbSet<ArtifactLinkEntity> RailSyncArtifactLinks { get; set; }
-                public DbSet<ReconciliationBreakEntity> RailSyncReconciliationBreaks { get; set; }
-                public DbSet<IdempotencyKeyEntity> RailSyncIdempotencyKeys { get; set; }
-                public DbSet<EvidenceBundleEntity> RailSyncEvidenceBundles { get; set; }
-                public DbSet<ReversalEntity> RailSyncReversals { get; set; }
+        // Rail Sync + Matching + Reconciliation Control Plane entities (Version 7.7.7)
+        // Per Rail Sync specification: Rail-agnostic, deterministic, survivable reconciliation
+        public DbSet<CanonicalPaymentEntity> RailSyncCanonicalPayments { get; set; }
+        public DbSet<ExternalEventEntity> RailSyncExternalEvents { get; set; }
+        public DbSet<ArtifactLinkEntity> RailSyncArtifactLinks { get; set; }
+        public DbSet<ReconciliationBreakEntity> RailSyncReconciliationBreaks { get; set; }
+        public DbSet<IdempotencyKeyEntity> RailSyncIdempotencyKeys { get; set; }
+        public DbSet<EvidenceBundleEntity> RailSyncEvidenceBundles { get; set; }
+        public DbSet<ReversalEntity> RailSyncReversals { get; set; }
 
-                // Regulatory Restriction entities (Version 7.7.8)
-                // Per Global Restriction Removal Orchestrator specification
-                // Sources: SARB, OFAC, ECB, Fed, and 9 bank datastores
-                public DbSet<RegulatoryRestrictionEntity> RegulatoryRestrictions { get; set; }
+        // Regulatory Restriction entities (Version 7.7.8)
+        // Per Global Restriction Removal Orchestrator specification
+        // Sources: SARB, OFAC, ECB, Fed, and 9 bank datastores
+        public DbSet<RegulatoryRestrictionEntity> RegulatoryRestrictions { get; set; }
 
-                public DbSet<BankApplicationEntity> BankApplications { get; set; }
-                public DbSet<BankApplicationDocumentEntity> BankApplicationDocuments { get; set; }
-                public DbSet<BankApplicationStateTransitionEntity> BankApplicationStateTransitions { get; set; }
-                public DbSet<BankApplicationAuditEventEntity> BankApplicationAuditEvents { get; set; }
+        public DbSet<BankApplicationEntity> BankApplications { get; set; }
+        public DbSet<BankApplicationDocumentEntity> BankApplicationDocuments { get; set; }
+        public DbSet<BankApplicationStateTransitionEntity> BankApplicationStateTransitions { get; set; }
+        public DbSet<BankApplicationAuditEventEntity> BankApplicationAuditEvents { get; set; }
 
-                public DbSet<TenantProvisionEntity> TenantProvisions { get; set; }
-                public DbSet<TenantCredentialEntity> TenantCredentials { get; set; }
-                public DbSet<RailProvisionEntity> RailProvisions { get; set; }
-                public DbSet<SettlementConfigurationEntity> SettlementConfigurations { get; set; }
-                public DbSet<ConfigMapEntryEntity> ConfigMapEntries { get; set; }
-                public DbSet<ModuleRegistrationEntity> ModuleRegistrations { get; set; }
-                public DbSet<ReportSubscriptionEntity> ReportSubscriptions { get; set; }
-                public DbSet<ReportArtifactEntity> ReportArtifacts { get; set; }
-                public DbSet<SentinelChatConversationEntity> SentinelChatConversations { get; set; }
-                public DbSet<SentinelChatMessageEntity> SentinelChatMessages { get; set; }
-                public DbSet<SreSloDefinitionEntity> SreSloDefinitions { get; set; }
-                public DbSet<SreMetricsSnapshotEntity> SreMetricsSnapshots { get; set; }
-                public DbSet<RailMaturityScoreEntity> RailMaturityScores { get; set; }
-                public DbSet<PlatformAuditTrailEntity> PlatformAuditTrail { get; set; }
-                public DbSet<PlaybookDocumentEntity> PlaybookDocuments { get; set; }
-                public DbSet<PlaybookAuditEntity> PlaybookAuditEntries { get; set; }
+        public DbSet<BankOnboardingLickSignatureEntity> BankOnboardingLickSignatures { get; set; }
+        public DbSet<BankOnboardingUvCheckEntity> BankOnboardingUvChecks { get; set; }
+        public DbSet<BankOnboardingCrossIntegrationEntity> BankOnboardingCrossIntegrations { get; set; }
+        public DbSet<BankOnboardingOrchestrationStepEntity> BankOnboardingOrchestrationSteps { get; set; }
+        public DbSet<BankOnboardingMonitoringEventEntity> BankOnboardingMonitoringEvents { get; set; }
+        public DbSet<BankOnboardingValidationGateEntity> BankOnboardingValidationGates { get; set; }
 
-                // Partner Integration Platform - External partner onboarding, provisioning, and lifecycle (Version 7.7.7)
-                public DbSet<PartnerApplicationEntity> PartnerApplications { get; set; }
-                public DbSet<PartnerApplicationDocumentEntity> PartnerApplicationDocuments { get; set; }
-                public DbSet<PartnerApplicationStateTransitionEntity> PartnerApplicationStateTransitions { get; set; }
-                public DbSet<PartnerApplicationAuditEventEntity> PartnerApplicationAuditEvents { get; set; }
-                public DbSet<PartnerVerificationResultEntity> PartnerVerificationResults { get; set; }
-                public DbSet<PartnerEntity> Partners { get; set; }
-                public DbSet<PartnerCredentialEntity> PartnerCredentials { get; set; }
-                public DbSet<PartnerIntegrationEntity> PartnerIntegrations { get; set; }
-                public DbSet<PartnerSyncEventEntity> PartnerSyncEvents { get; set; }
-                public DbSet<PartnerMaturityScoreEntity> PartnerMaturityScores { get; set; }
-                public DbSet<PartnerRiskAssessmentEntity> PartnerRiskAssessments { get; set; }
-                public DbSet<PartnerAuditTrailEntity> PartnerAuditTrail { get; set; }
-                public DbSet<PartnerComplianceMappingEntity> PartnerComplianceMappings { get; set; }
-                public DbSet<PartnerMetricsSnapshotEntity> PartnerMetricsSnapshots { get; set; }
+        public DbSet<TenantProvisionEntity> TenantProvisions { get; set; }
+        public DbSet<TenantCredentialEntity> TenantCredentials { get; set; }
+        public DbSet<RailProvisionEntity> RailProvisions { get; set; }
+        public DbSet<SettlementConfigurationEntity> SettlementConfigurations { get; set; }
+        public DbSet<ConfigMapEntryEntity> ConfigMapEntries { get; set; }
+        public DbSet<ModuleRegistrationEntity> ModuleRegistrations { get; set; }
+        public DbSet<ReportSubscriptionEntity> ReportSubscriptions { get; set; }
+        public DbSet<ReportArtifactEntity> ReportArtifacts { get; set; }
+        public DbSet<SentinelChatConversationEntity> SentinelChatConversations { get; set; }
+        public DbSet<SentinelChatMessageEntity> SentinelChatMessages { get; set; }
+        public DbSet<SreSloDefinitionEntity> SreSloDefinitions { get; set; }
+        public DbSet<SreMetricsSnapshotEntity> SreMetricsSnapshots { get; set; }
+        public DbSet<RailMaturityScoreEntity> RailMaturityScores { get; set; }
+        public DbSet<PlatformAuditTrailEntity> PlatformAuditTrail { get; set; }
+        public DbSet<PlaybookDocumentEntity> PlaybookDocuments { get; set; }
+        public DbSet<PlaybookAuditEntity> PlaybookAuditEntries { get; set; }
 
-                // Entity Integration Platform - Internal entity onboarding, provisioning, and lifecycle (Version 7.7.7)
-                public DbSet<EntityApplicationEntity> EntityApplications { get; set; }
-                public DbSet<EntityApplicationDocumentEntity> EntityApplicationDocuments { get; set; }
-                public DbSet<EntityApplicationStateTransitionEntity> EntityApplicationStateTransitions { get; set; }
-                public DbSet<EntityApplicationAuditEventEntity> EntityApplicationAuditEvents { get; set; }
-                public DbSet<EntityVerificationResultEntity> EntityVerificationResults { get; set; }
-                public DbSet<EntityEntity> Entities { get; set; }
-                public DbSet<EntityCredentialEntity> EntityCredentials { get; set; }
-                public DbSet<EntityIntegrationEntity> EntityIntegrations { get; set; }
-                public DbSet<EntityRiskAssessmentEntity> EntityRiskAssessments { get; set; }
-                public DbSet<EntityAuditTrailEntity> EntityAuditTrail { get; set; }
-                public DbSet<EntityMetricsSnapshotEntity> EntityMetricsSnapshots { get; set; }
-                public DbSet<EntityComplianceMappingEntity> EntityComplianceMappings { get; set; }
-                public DbSet<EntityConfigVersionEntity> EntityConfigVersions { get; set; }
-                public DbSet<EntityGovernancePolicyEntity> EntityGovernancePolicies { get; set; }
-                public DbSet<EntitySecurityEventEntity> EntitySecurityEvents { get; set; }
+        // Partner Integration Platform - External partner onboarding, provisioning, and lifecycle (Version 7.7.7)
+        public DbSet<PartnerApplicationEntity> PartnerApplications { get; set; }
+        public DbSet<PartnerApplicationDocumentEntity> PartnerApplicationDocuments { get; set; }
+        public DbSet<PartnerApplicationStateTransitionEntity> PartnerApplicationStateTransitions { get; set; }
+        public DbSet<PartnerApplicationAuditEventEntity> PartnerApplicationAuditEvents { get; set; }
+        public DbSet<PartnerVerificationResultEntity> PartnerVerificationResults { get; set; }
+        public DbSet<PartnerEntity> Partners { get; set; }
+        public DbSet<PartnerCredentialEntity> PartnerCredentials { get; set; }
+        public DbSet<PartnerIntegrationEntity> PartnerIntegrations { get; set; }
+        public DbSet<PartnerSyncEventEntity> PartnerSyncEvents { get; set; }
+        public DbSet<PartnerMaturityScoreEntity> PartnerMaturityScores { get; set; }
+        public DbSet<PartnerRiskAssessmentEntity> PartnerRiskAssessments { get; set; }
+        public DbSet<PartnerAuditTrailEntity> PartnerAuditTrail { get; set; }
+        public DbSet<PartnerComplianceMappingEntity> PartnerComplianceMappings { get; set; }
+        public DbSet<PartnerMetricsSnapshotEntity> PartnerMetricsSnapshots { get; set; }
 
-                public DbSet<ZeroTrustPolicyEntity> ZeroTrustPolicies { get; set; }
-                public DbSet<SecurityEventEntity> SecurityEvents { get; set; }
-                public DbSet<CredentialLifecycleEntity> CredentialLifecycleEntries { get; set; }
-                public DbSet<RiskAssessmentEntity> RiskAssessments { get; set; }
-                public DbSet<ThreatDefenseEventEntity> ThreatDefenseEvents { get; set; }
-                public DbSet<CompliancePolicyEntity> CompliancePolicies { get; set; }
-                public DbSet<OrchestrationEventEntity> OrchestrationEvents { get; set; }
-                public DbSet<GovernanceAuditLogEntity> GovernanceAuditLogs { get; set; }
-                public DbSet<ReliabilityEventEntity> ReliabilityEvents { get; set; }
-                public DbSet<OptimizationRecommendationEntity> OptimizationRecommendations { get; set; }
-                public DbSet<ValidationGateResultEntity> ValidationGateResults { get; set; }
+        // Partner Enhanced - LICK, UV, Cross-Integration, Orchestration, Monitoring (Version 7.7.7)
+        public DbSet<PartnerLickSignatureEntity> PartnerLickSignatures { get; set; }
+        public DbSet<PartnerUvCheckEntity> PartnerUvChecks { get; set; }
+        public DbSet<PartnerCrossIntegrationEventEntity> PartnerCrossIntegrationEvents { get; set; }
+        public DbSet<PartnerOrchestrationStepEntity> PartnerOrchestrationSteps { get; set; }
+        public DbSet<PartnerMonitoringEventEntity> PartnerMonitoringEvents { get; set; }
+        public DbSet<PartnerValidationGateEntity> PartnerValidationGates { get; set; }
 
-                // Nation Onboarding Platform - Sovereign Country & Kingdom onboarding, provisioning, and governance (Version 7.7.7)
-                public DbSet<CountryApplicationEntity> CountryApplications { get; set; }
-                public DbSet<CountryApplicationDocumentEntity> CountryApplicationDocuments { get; set; }
-                public DbSet<CountryApplicationStateTransitionEntity> CountryApplicationStateTransitions { get; set; }
-                public DbSet<CountryApplicationAuditEventEntity> CountryApplicationAuditEvents { get; set; }
-                public DbSet<KingdomApplicationEntity> KingdomApplications { get; set; }
-                public DbSet<KingdomApplicationDocumentEntity> KingdomApplicationDocuments { get; set; }
-                public DbSet<KingdomApplicationStateTransitionEntity> KingdomApplicationStateTransitions { get; set; }
-                public DbSet<KingdomApplicationAuditEventEntity> KingdomApplicationAuditEvents { get; set; }
-                public DbSet<NationTenantEntity> NationTenants { get; set; }
-                public DbSet<NationTenantCredentialEntity> NationTenantCredentials { get; set; }
-                public DbSet<NationTenantRoleEntity> NationTenantRoles { get; set; }
-                public DbSet<NationTenantModuleEntity> NationTenantModules { get; set; }
-                public DbSet<NationReportSubscriptionEntity> NationReportSubscriptions { get; set; }
-                public DbSet<NationSovereignAuditLogEntity> NationSovereignAuditLog { get; set; }
-                public DbSet<NationComplianceEvidenceEntity> NationComplianceEvidence { get; set; }
+        // Entity Integration Platform- Internal entity onboarding, provisioning, and lifecycle (Version 7.7.7)
+        public DbSet<EntityApplicationEntity> EntityApplications { get; set; }
+        public DbSet<EntityApplicationDocumentEntity> EntityApplicationDocuments { get; set; }
+        public DbSet<EntityApplicationStateTransitionEntity> EntityApplicationStateTransitions { get; set; }
+        public DbSet<EntityApplicationAuditEventEntity> EntityApplicationAuditEvents { get; set; }
+        public DbSet<EntityVerificationResultEntity> EntityVerificationResults { get; set; }
+        public DbSet<EntityEntity> Entities { get; set; }
+        public DbSet<EntityCredentialEntity> EntityCredentials { get; set; }
+        public DbSet<EntityIntegrationEntity> EntityIntegrations { get; set; }
+        public DbSet<EntityRiskAssessmentEntity> EntityRiskAssessments { get; set; }
+        public DbSet<EntityAuditTrailEntity> EntityAuditTrail { get; set; }
+        public DbSet<EntityMetricsSnapshotEntity> EntityMetricsSnapshots { get; set; }
+        public DbSet<EntityComplianceMappingEntity> EntityComplianceMappings { get; set; }
+        public DbSet<EntityConfigVersionEntity> EntityConfigVersions { get; set; }
+        public DbSet<EntityGovernancePolicyEntity> EntityGovernancePolicies { get; set; }
+        public DbSet<EntitySecurityEventEntity> EntitySecurityEvents { get; set; }
 
-                // Asset Lifecycle Platform - Asset onboarding, lifecycle, liquidity, tokenisation, monetisation, risk, dissolution (Version 7.7.7)
-                public DbSet<AssetEntity> Assets { get; set; }
-                public DbSet<AssetApplicationEntity> AssetApplications { get; set; }
-                public DbSet<AssetCapabilityContractEntity> AssetCapabilityContracts { get; set; }
-                public DbSet<AssetLiquidityProfileEntity> AssetLiquidityProfiles { get; set; }
-                public DbSet<AssetLiquidityEventEntity> AssetLiquidityEvents { get; set; }
-                public DbSet<AssetDissolutionRecordEntity> AssetDissolutionRecords { get; set; }
-                public DbSet<AssetIntegrationEntity> AssetIntegrations { get; set; }
-                public DbSet<AssetReportingSubscriptionEntity> AssetReportingSubscriptions { get; set; }
-                public DbSet<AssetRiskScoreEntity> AssetRiskScores { get; set; }
-                public DbSet<AssetAuditLogEntity> AssetAuditLog { get; set; }
-                public DbSet<AssetTokenisationRecordEntity> AssetTokenisationRecords { get; set; }
-                public DbSet<AssetMonetisationRecordEntity> AssetMonetisationRecords { get; set; }
-                public DbSet<AssetMonitoringEventEntity> AssetMonitoringEvents { get; set; }
+        public DbSet<ZeroTrustPolicyEntity> ZeroTrustPolicies { get; set; }
+        public DbSet<SecurityEventEntity> SecurityEvents { get; set; }
+        public DbSet<CredentialLifecycleEntity> CredentialLifecycleEntries { get; set; }
+        public DbSet<RiskAssessmentEntity> RiskAssessments { get; set; }
+        public DbSet<ThreatDefenseEventEntity> ThreatDefenseEvents { get; set; }
+        public DbSet<CompliancePolicyEntity> CompliancePolicies { get; set; }
+        public DbSet<OrchestrationEventEntity> OrchestrationEvents { get; set; }
+        public DbSet<GovernanceAuditLogEntity> GovernanceAuditLogs { get; set; }
+        public DbSet<ReliabilityEventEntity> ReliabilityEvents { get; set; }
+        public DbSet<OptimizationRecommendationEntity> OptimizationRecommendations { get; set; }
+        public DbSet<ValidationGateResultEntity> ValidationGateResults { get; set; }
 
-                // Unified Onboarding Orchestrator - Cross-entity onboarding, negotiation, and governance (Version 7.7.7)
-                public DbSet<OnboardingCaseEntity> OnboardingCases { get; set; }
-                public DbSet<OnboardingStateEventEntity> OnboardingStateEvents { get; set; }
-                public DbSet<OnboardingArtifactEntity> OnboardingArtifacts { get; set; }
-                public DbSet<OnboardingApprovalEntity> OnboardingApprovals { get; set; }
-                public DbSet<OnboardingTaskEntity> OnboardingTasks { get; set; }
+        // Nation Onboarding Platform - Sovereign Country & Kingdom onboarding, provisioning, and governance (Version 7.7.7)
+        public DbSet<CountryApplicationEntity> CountryApplications { get; set; }
+        public DbSet<CountryApplicationDocumentEntity> CountryApplicationDocuments { get; set; }
+        public DbSet<CountryApplicationStateTransitionEntity> CountryApplicationStateTransitions { get; set; }
+        public DbSet<CountryApplicationAuditEventEntity> CountryApplicationAuditEvents { get; set; }
+        public DbSet<KingdomApplicationEntity> KingdomApplications { get; set; }
+        public DbSet<KingdomApplicationDocumentEntity> KingdomApplicationDocuments { get; set; }
+        public DbSet<KingdomApplicationStateTransitionEntity> KingdomApplicationStateTransitions { get; set; }
+        public DbSet<KingdomApplicationAuditEventEntity> KingdomApplicationAuditEvents { get; set; }
+        public DbSet<NationTenantEntity> NationTenants { get; set; }
+        public DbSet<NationTenantCredentialEntity> NationTenantCredentials { get; set; }
+        public DbSet<NationTenantRoleEntity> NationTenantRoles { get; set; }
+        public DbSet<NationTenantModuleEntity> NationTenantModules { get; set; }
+        public DbSet<NationReportSubscriptionEntity> NationReportSubscriptions { get; set; }
+        public DbSet<NationSovereignAuditLogEntity> NationSovereignAuditLog { get; set; }
+        public DbSet<NationComplianceEvidenceEntity> NationComplianceEvidence { get; set; }
+        public DbSet<NationOnboardingLickSignatureEntity> NationOnboardingLickSignatures { get; set; }
+        public DbSet<NationOnboardingUvCheckEntity> NationOnboardingUvChecks { get; set; }
+        public DbSet<NationOnboardingCrossIntegrationEntity> NationOnboardingCrossIntegrations { get; set; }
+        public DbSet<NationOnboardingOrchestrationStepEntity> NationOnboardingOrchestrationSteps { get; set; }
+        public DbSet<NationOnboardingMonitoringEventEntity> NationOnboardingMonitoringEvents { get; set; }
+        public DbSet<NationOnboardingValidationGateEntity> NationOnboardingValidationGates { get; set; }
 
-                protected override void OnModelCreating(ModelBuilder model)
+        // Asset Lifecycle Platform - Asset onboarding, lifecycle, liquidity, tokenisation, monetisation, risk, dissolution (Version 7.7.7)
+        public DbSet<AssetEntity> Assets { get; set; }
+        public DbSet<AssetApplicationEntity> AssetApplications { get; set; }
+        public DbSet<AssetCapabilityContractEntity> AssetCapabilityContracts { get; set; }
+        public DbSet<AssetLiquidityProfileEntity> AssetLiquidityProfiles { get; set; }
+        public DbSet<AssetLiquidityEventEntity> AssetLiquidityEvents { get; set; }
+        public DbSet<AssetDissolutionRecordEntity> AssetDissolutionRecords { get; set; }
+        public DbSet<AssetIntegrationEntity> AssetIntegrations { get; set; }
+        public DbSet<AssetReportingSubscriptionEntity> AssetReportingSubscriptions { get; set; }
+        public DbSet<AssetRiskScoreEntity> AssetRiskScores { get; set; }
+        public DbSet<AssetAuditLogEntity> AssetAuditLog { get; set; }
+        public DbSet<AssetTokenisationRecordEntity> AssetTokenisationRecords { get; set; }
+        public DbSet<AssetMonetisationRecordEntity> AssetMonetisationRecords { get; set; }
+        public DbSet<AssetMonitoringEventEntity> AssetMonitoringEvents { get; set; }
+
+        // Unified Onboarding Orchestrator - Cross-entity onboarding, negotiation, and governance (Version 7.7.7)
+        public DbSet<OnboardingCaseEntity> OnboardingCases { get; set; }
+        public DbSet<OnboardingStateEventEntity> OnboardingStateEvents { get; set; }
+        public DbSet<OnboardingArtifactEntity> OnboardingArtifacts { get; set; }
+        public DbSet<OnboardingApprovalEntity> OnboardingApprovals { get; set; }
+        public DbSet<OnboardingTaskEntity> OnboardingTasks { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder model)
         {
             model.Entity<SequenceRecord>()
                  .HasKey(s => new { s.Type, s.MonthYear });

@@ -188,6 +188,17 @@ public static class BankBrand
     public const string Nedbank = "NEDBANK";
     public const string Capitec = "CAPITEC";
     public const string Investec = "INVESTEC";
+    public const string Hsbc = "HSBC";
+    public const string Barclays = "BARCLAYS";
+    public const string WellsFargo = "WELLS_FARGO";
+    public const string BankOfAmerica = "BOA";
+    public const string BnpParibas = "BNP_PARIBAS";
+    public const string Ubs = "UBS";
+    public const string Ing = "ING";
+    public const string Deutsche = "DEUTSCHE";
+    public const string AbnAmro = "ABN_AMRO";
+    public const string Jpm = "JPM";
+    public const string Citi = "CITI";
     public const string Other = "OTHER";
 
     public static string ResolveBankBrand(string? bankName, string? bic)
@@ -198,12 +209,24 @@ public static class BankBrand
             return bicPrefix switch
             {
                 "FIRN" => Fnb,
+                "FNBS" => Fnb,
                 "ZAFN" => Fnb,
                 "ABSA" => Absa,
                 "SBZA" => StandardBank,
-                "NEDB" => Nedbank,
-                "CABLZAJJ" => Capitec,
-                "IVESZAJJ" => Investec,
+                "NEDS" => Nedbank,
+                "CABL" => Capitec,
+                "IVES" => Investec,
+                "HSBC" => Hsbc,
+                "BARC" => Barclays,
+                "WFBI" => WellsFargo,
+                "BOFA" => BankOfAmerica,
+                "BNPA" => BnpParibas,
+                "UBSW" => Ubs,
+                "INGB" => Ing,
+                "DEUT" => Deutsche,
+                "ABNA" => AbnAmro,
+                "CHAS" => Jpm,
+                "CITI" => Citi,
                 _ => ResolveFromBankName(bankName)
             };
         }
@@ -220,6 +243,17 @@ public static class BankBrand
         if (normalized.Contains("NEDBANK")) return Nedbank;
         if (normalized.Contains("CAPITEC")) return Capitec;
         if (normalized.Contains("INVESTEC")) return Investec;
+        if (normalized.Contains("HSBC")) return Hsbc;
+        if (normalized.Contains("BARCLAYS")) return Barclays;
+        if (normalized.Contains("WELLS FARGO")) return WellsFargo;
+        if (normalized.Contains("BANK OF AMERICA") || normalized.Contains("BOFA")) return BankOfAmerica;
+        if (normalized.Contains("BNP PARIBAS") || normalized.Contains("BNP")) return BnpParibas;
+        if (normalized.Contains("UBS")) return Ubs;
+        if (normalized.Contains("ING BANK") || normalized.Contains("ING ")) return Ing;
+        if (normalized.Contains("DEUTSCHE")) return Deutsche;
+        if (normalized.Contains("ABN AMRO")) return AbnAmro;
+        if (normalized.Contains("JPMORGAN") || normalized.Contains("JP MORGAN") || normalized.Contains("CHASE")) return Jpm;
+        if (normalized.Contains("CITIBANK") || normalized.Contains("CITI")) return Citi;
         return Other;
     }
 }

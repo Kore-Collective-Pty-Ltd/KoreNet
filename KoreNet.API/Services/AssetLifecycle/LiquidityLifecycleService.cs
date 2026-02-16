@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -91,6 +92,20 @@ namespace KoreNet.API.Services.AssetLifecycle
         Task<AssetLiquidityProfileEntity> TransitionLiquidityStateAsync(string assetId, string targetState, string actor, string ipAddress, string correlationId);
     }
 
+    public class ThrottlePolicyConfig
+    {
+        public decimal MaxMintPerHour { get; set; } = 1000000m;
+        public decimal MaxBurnPerHour { get; set; } = 500000m;
+        public int CooldownMinutes { get; set; } = 15;
+    }
+
+    public class RebalancePolicyConfig
+    {
+        public bool AutoRebalance { get; set; } = true;
+        public decimal RebalanceThreshold { get; set; } = 0.1m;
+        public string RebalanceFrequency { get; set; } = "HOURLY";
+    }
+
     public class LiquidityLifecycleService : ILiquidityLifecycleService
     {
         private readonly FabricDbContext _db;
@@ -161,6 +176,16 @@ namespace KoreNet.API.Services.AssetLifecycle
 
             ValidateSignature(request);
 
+            var throttlePolicy = ParseThrottlePolicy(profile.ThrottlePolicy);
+            var rebalancePolicy = ParseRebalancePolicy(profile.RebalancePolicy);
+
+            await EnforceCooldown(request.AssetId, throttlePolicy.CooldownMinutes);
+
+            if (request.Operation == LiquidityOperations.MINT)
+                await EnforceRateLimit(request.AssetId, LiquidityOperations.MINT, request.Amount, throttlePolicy.MaxMintPerHour);
+            else if (request.Operation == LiquidityOperations.BURN)
+                await EnforceRateLimit(request.AssetId, LiquidityOperations.BURN, request.Amount, throttlePolicy.MaxBurnPerHour);
+
             var eventId = $"KORE-LEV-{Guid.NewGuid():N}".Substring(0, 34);
             decimal previousBalance = profile.TotalLiquidity;
             decimal newBalance = previousBalance;
@@ -200,6 +225,7 @@ namespace KoreNet.API.Services.AssetLifecycle
                         throw new InvalidOperationException($"Insufficient available liquidity to freeze");
                     profile.AvailableLiquidity -= request.Amount;
                     profile.FrozenLiquidity += request.Amount;
+                    profile.IsFrozen = profile.FrozenLiquidity > 0;
                     asset.FrozenSupply += request.Amount;
                     newBalance = profile.TotalLiquidity;
                     break;
@@ -210,6 +236,7 @@ namespace KoreNet.API.Services.AssetLifecycle
                         throw new InvalidOperationException($"Insufficient available liquidity to throttle");
                     profile.AvailableLiquidity -= request.Amount;
                     profile.ThrottledLiquidity += request.Amount;
+                    profile.IsThrottled = profile.ThrottledLiquidity > 0;
                     newBalance = profile.TotalLiquidity;
                     break;
 
@@ -219,12 +246,15 @@ namespace KoreNet.API.Services.AssetLifecycle
                     profile.FrozenLiquidity -= unlockFromFrozen;
                     profile.ThrottledLiquidity -= unlockFromThrottled;
                     profile.AvailableLiquidity += unlockFromFrozen + unlockFromThrottled;
+                    profile.IsFrozen = profile.FrozenLiquidity > 0;
+                    profile.IsThrottled = profile.ThrottledLiquidity > 0;
                     asset.FrozenSupply -= unlockFromFrozen;
                     newBalance = profile.TotalLiquidity;
                     break;
 
                 case LiquidityOperations.REBALANCE:
                     profile.AvailableLiquidity = profile.TotalLiquidity - profile.FrozenLiquidity - profile.ThrottledLiquidity;
+                    profile.LastRebalanceAt = DateTime.UtcNow;
                     newBalance = profile.TotalLiquidity;
                     break;
 
@@ -234,6 +264,16 @@ namespace KoreNet.API.Services.AssetLifecycle
 
             profile.UpdatedAt = DateTime.UtcNow;
             asset.UpdatedAt = DateTime.UtcNow;
+
+            bool isReversible = request.Operation switch
+            {
+                LiquidityOperations.MINT => false,
+                LiquidityOperations.BURN => false,
+                LiquidityOperations.TRANSFER => true,
+                LiquidityOperations.FREEZE => true,
+                LiquidityOperations.THROTTLE => true,
+                _ => false
+            };
 
             var evidencePayload = $"{eventId}|{request.AssetId}|{request.Operation}|{request.Amount}|{previousBalance}|{newBalance}|{DateTime.UtcNow:O}";
             var liquidityEvent = new AssetLiquidityEventEntity
@@ -248,7 +288,7 @@ namespace KoreNet.API.Services.AssetLifecycle
                 InitiatedBy = request.Actor,
                 Signature = request.SignatureHash,
                 PolicyCheck = JsonSerializer.Serialize(permCheck),
-                IsReversible = request.Operation != LiquidityOperations.BURN,
+                IsReversible = isReversible,
                 OperationData = JsonSerializer.Serialize(request.Metadata),
                 AuditHash = ComputeSha256(evidencePayload),
                 OccurredAt = DateTime.UtcNow
@@ -256,6 +296,11 @@ namespace KoreNet.API.Services.AssetLifecycle
 
             _db.AssetLiquidityEvents.Add(liquidityEvent);
             await _db.SaveChangesAsync();
+
+            if (rebalancePolicy.AutoRebalance && request.Operation is LiquidityOperations.FREEZE or LiquidityOperations.THROTTLE or LiquidityOperations.UNLOCK)
+            {
+                await CheckAutoRebalance(profile, rebalancePolicy);
+            }
 
             _logger.LogInformation("Liquidity operation {Op} of {Amount} executed for asset {AssetId} by {Actor}", request.Operation, request.Amount, request.AssetId, request.Actor);
             return liquidityEvent;
@@ -277,6 +322,96 @@ namespace KoreNet.API.Services.AssetLifecycle
 
             _logger.LogInformation("Liquidity state for {AssetId} transitioned to {State} by {Actor}", assetId, targetState, actor);
             return profile;
+        }
+
+        private async Task EnforceRateLimit(string assetId, string operation, decimal requestedAmount, decimal maxPerHour)
+        {
+            var oneHourAgo = DateTime.UtcNow.AddHours(-1);
+            var recentTotal = await _db.AssetLiquidityEvents
+                .Where(e => e.AssetId == assetId && e.Operation == operation && e.OccurredAt >= oneHourAgo)
+                .SumAsync(e => e.Amount);
+
+            if (recentTotal + requestedAmount > maxPerHour)
+            {
+                throw new InvalidOperationException(
+                    $"Rate limit exceeded: {operation} volume {recentTotal + requestedAmount} would exceed max {maxPerHour}/hour");
+            }
+        }
+
+        private async Task EnforceCooldown(string assetId, int cooldownMinutes)
+        {
+            if (cooldownMinutes <= 0) return;
+
+            var cooldownThreshold = DateTime.UtcNow.AddMinutes(-cooldownMinutes);
+            var lastEvent = await _db.AssetLiquidityEvents
+                .Where(e => e.AssetId == assetId)
+                .OrderByDescending(e => e.OccurredAt)
+                .FirstOrDefaultAsync();
+
+            if (lastEvent != null && lastEvent.OccurredAt > cooldownThreshold)
+            {
+                var remaining = lastEvent.OccurredAt.AddMinutes(cooldownMinutes) - DateTime.UtcNow;
+                throw new InvalidOperationException(
+                    $"Cooldown active: {remaining.TotalMinutes:F1} minutes remaining before next operation");
+            }
+        }
+
+        private async Task CheckAutoRebalance(AssetLiquidityProfileEntity profile, RebalancePolicyConfig policy)
+        {
+            if (profile.TotalLiquidity <= 0) return;
+
+            var expectedAvailable = profile.TotalLiquidity - profile.FrozenLiquidity - profile.ThrottledLiquidity;
+            var deviation = Math.Abs(profile.AvailableLiquidity - expectedAvailable) / profile.TotalLiquidity;
+
+            if (deviation > policy.RebalanceThreshold)
+            {
+                profile.AvailableLiquidity = expectedAvailable;
+                profile.LastRebalanceAt = DateTime.UtcNow;
+                profile.UpdatedAt = DateTime.UtcNow;
+                await _db.SaveChangesAsync();
+
+                _logger.LogInformation(
+                    "Auto-rebalance triggered for profile {ProfileId}: deviation {Deviation:P2} exceeded threshold {Threshold:P2}",
+                    profile.ProfileId, deviation, policy.RebalanceThreshold);
+            }
+        }
+
+        private static ThrottlePolicyConfig ParseThrottlePolicy(string json)
+        {
+            try
+            {
+                var doc = JsonDocument.Parse(json);
+                var root = doc.RootElement;
+                return new ThrottlePolicyConfig
+                {
+                    MaxMintPerHour = root.TryGetProperty("maxMintPerHour", out var mint) ? mint.GetDecimal() : 1000000m,
+                    MaxBurnPerHour = root.TryGetProperty("maxBurnPerHour", out var burn) ? burn.GetDecimal() : 500000m,
+                    CooldownMinutes = root.TryGetProperty("cooldownMinutes", out var cd) ? cd.GetInt32() : 15
+                };
+            }
+            catch
+            {
+                return new ThrottlePolicyConfig();
+            }
+        }
+
+        private static RebalancePolicyConfig ParseRebalancePolicy(string json)
+        {
+            try
+            {
+                var doc = JsonDocument.Parse(json);
+                var root = doc.RootElement;
+                return new RebalancePolicyConfig
+                {
+                    AutoRebalance = root.TryGetProperty("autoRebalance", out var ar) && ar.GetBoolean(),
+                    RebalanceThreshold = root.TryGetProperty("rebalanceThreshold", out var rt) ? rt.GetDecimal() : 0.1m,
+                    RebalanceFrequency = root.TryGetProperty("rebalanceFrequency", out var rf) ? rf.GetString() ?? "HOURLY" : "HOURLY"
+                };
+            }
+            catch
+            {
+                return new RebalancePolicyConfig();
+            }
         }
 
         private void ValidateSignature(LiquidityOperationRequest request)
