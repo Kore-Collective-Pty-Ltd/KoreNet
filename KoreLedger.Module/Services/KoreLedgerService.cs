@@ -103,11 +103,11 @@ public class KoreLedgerService : IKoreLedgerService
         
         var client = GetFabricClient();
         var queryParams = new List<string>();
-        if (!string.IsNullOrEmpty(request.AccountId)) queryParams.Add($"accountId={request.AccountId}");
-        if (!string.IsNullOrEmpty(request.EntryType)) queryParams.Add($"entryType={request.EntryType}");
-        if (request.StartDate.HasValue) queryParams.Add($"startDate={request.StartDate.Value:O}");
-        if (request.EndDate.HasValue) queryParams.Add($"endDate={request.EndDate.Value:O}");
-        queryParams.Add($"pageSize={Math.Max(request.PageSize, 100)}");
+        if (!string.IsNullOrEmpty(request.AccountId)) queryParams.Add($"accountId={Uri.EscapeDataString(request.AccountId)}");
+        if (!string.IsNullOrEmpty(request.EntryType)) queryParams.Add($"entryType={Uri.EscapeDataString(request.EntryType)}");
+        if (request.StartDate.HasValue) queryParams.Add($"startDate={Uri.EscapeDataString(request.StartDate.Value.ToString("O"))}");
+        if (request.EndDate.HasValue) queryParams.Add($"endDate={Uri.EscapeDataString(request.EndDate.Value.ToString("O"))}");
+        queryParams.Add($"pageSize={(request.PageSize > 0 ? request.PageSize : 100)}");
         
         var response = await client.GetAsync($"{_fabricDataEndpoint}/ledger/entries?{string.Join("&", queryParams)}", ct);
         if (!response.IsSuccessStatusCode)
@@ -248,12 +248,12 @@ public class KoreLedgerService : IKoreLedgerService
         
         var client = GetFabricClient();
         var queryParams = new List<string>();
-        if (!string.IsNullOrEmpty(request.ResourceType)) queryParams.Add($"resourceType={request.ResourceType}");
-        if (!string.IsNullOrEmpty(request.ResourceId)) queryParams.Add($"resourceId={request.ResourceId}");
-        if (!string.IsNullOrEmpty(request.ActorId)) queryParams.Add($"actorId={request.ActorId}");
-        if (request.StartDate.HasValue) queryParams.Add($"startDate={request.StartDate.Value:O}");
-        if (request.EndDate.HasValue) queryParams.Add($"endDate={request.EndDate.Value:O}");
-        queryParams.Add($"pageSize={Math.Max(request.PageSize, 100)}");
+        if (!string.IsNullOrEmpty(request.ResourceType)) queryParams.Add($"resourceType={Uri.EscapeDataString(request.ResourceType)}");
+        if (!string.IsNullOrEmpty(request.ResourceId)) queryParams.Add($"resourceId={Uri.EscapeDataString(request.ResourceId)}");
+        if (!string.IsNullOrEmpty(request.ActorId)) queryParams.Add($"actorId={Uri.EscapeDataString(request.ActorId)}");
+        if (request.StartDate.HasValue) queryParams.Add($"startDate={Uri.EscapeDataString(request.StartDate.Value.ToString("O"))}");
+        if (request.EndDate.HasValue) queryParams.Add($"endDate={Uri.EscapeDataString(request.EndDate.Value.ToString("O"))}");
+        queryParams.Add($"pageSize={(request.PageSize > 0 ? request.PageSize : 100)}");
         
         var response = await client.GetAsync($"{_fabricDataEndpoint}/audit/entries?{string.Join("&", queryParams)}", ct);
         if (!response.IsSuccessStatusCode)
@@ -389,5 +389,3 @@ public class KoreLedgerService : IKoreLedgerService
         return Convert.ToHexString(bytes).ToLowerInvariant();
     }
 }
-
-
