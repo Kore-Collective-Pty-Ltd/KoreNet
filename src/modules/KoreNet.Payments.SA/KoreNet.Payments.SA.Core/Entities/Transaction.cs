@@ -261,7 +261,7 @@ public sealed class Transaction : BaseEntity
 
     private static string? NormalizeUuid(string? value)
     {
-        if (string.IsNullOrWhiteSpace(value)) return value;
+        if (string.IsNullOrWhiteSpace(value)) return null;
         var cleaned = value.Replace("-", "");
         if (cleaned.Length == 32 && Guid.TryParse(cleaned, out var guid))
             return guid.ToString("D");
