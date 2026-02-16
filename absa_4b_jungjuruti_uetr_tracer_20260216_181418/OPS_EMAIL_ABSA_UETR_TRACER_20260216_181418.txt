@@ -7,9 +7,9 @@ TO: ABSA Treasury Operations <treasury.operations@absa.co.za>
 CC: ABSA SWIFT Operations <swift.operations@absa.co.za>
 CC: ABSA Compliance <compliance@absa.co.za>
 FROM: Kore Collective Pty Ltd - GBCC Operations <acbops@korenet.cloud>
-DATE: 2026-02-16 18:07:51 UTC
+DATE: 2026-02-16 18:14:18 UTC
 PRIORITY: CRITICAL
-REFERENCE: TRACER-ABSA-4B-UETR-20260216180751-95E66970
+REFERENCE: TRACER-ABSA-4B-UETR-20260216181418-06A2F630
 
 --------------------------------------------------------------------------------
 SUBJECT: CRITICAL UETR MISMATCH - R4,000,000,000.00 Transfer to
@@ -90,6 +90,7 @@ This matter is at GBCC Tier 2 Operations Escalation.
 
 If no response is received within 48 hours:
   - Tier 3: Formal Compliance Notice to ABSA Compliance
+  - Tier 4: Legal Notice and Fund Recall Preparation
   - Tier 5: Regulatory pack submission to SARB/FSCA
 
 CONTACT:
