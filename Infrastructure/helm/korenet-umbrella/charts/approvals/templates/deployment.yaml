@@ -17,7 +17,7 @@ spec:
         {{- include "approvals.selectorLabels" . | nindent 8 }}
         orchestration: military
     spec:
-      serviceAccountName: {{ include "approvals.fullname" . }}
+      serviceAccountName: {{ .Values.serviceAccount.name | default (include "approvals.fullname" . ) }}
       {{- if .Values.secretProvider.enabled }}
       volumes:
       - name: secrets-store
@@ -25,7 +25,7 @@ spec:
           driver: secrets-store.csi.k8s.io
           readOnly: true
           volumeAttributes:
-            secretProviderClass: {{ include "approvals.fullname" . }}-secrets
+            secretProviderClass: {{ include "approvals.fullname" . }}-spc
       {{- end }}
       containers:
       - name: {{ .Chart.Name }}

@@ -87,6 +87,46 @@ public sealed class TransactionRepository : ITransactionRepository
         await _context.Transactions.AddAsync(transaction, ct);
     }
 
+    public async Task<IReadOnlyList<Guid>> GetIdsForSweepAsync(
+        DateTime? fromDate,
+        DateTime? toDate,
+        string? bankFilter,
+        ClearingRail? railFilter,
+        Guid? tenantFilter,
+        VisibilityState? excludeState,
+        CancellationToken ct = default)
+    {
+        var query = _context.Transactions.AsQueryable();
+
+        if (tenantFilter.HasValue)
+            query = query.Where(t => t.TenantId == tenantFilter.Value);
+
+        if (fromDate.HasValue)
+            query = query.Where(t => t.ValueDate >= fromDate.Value || t.CreatedAt >= fromDate.Value);
+
+        if (toDate.HasValue)
+            query = query.Where(t => t.ValueDate <= toDate.Value || t.CreatedAt <= toDate.Value);
+
+        if (!string.IsNullOrWhiteSpace(bankFilter))
+            query = query.Where(t =>
+                t.CreditorBankName == bankFilter || t.DebtorBankName == bankFilter);
+
+        if (railFilter.HasValue)
+            query = query.Where(t => t.ClearingRail == railFilter.Value);
+
+        if (excludeState.HasValue)
+            query = query.Where(t => t.VisibilityState != excludeState.Value);
+
+        query = query.Where(t =>
+            t.Status != TransactionStatus.Cancelled &&
+            t.Status != TransactionStatus.Failed);
+
+        return await query
+            .OrderBy(t => t.CreatedAt)
+            .Select(t => t.Id)
+            .ToListAsync(ct);
+    }
+
     public void Update(Transaction transaction)
     {
         _context.Transactions.Update(transaction);
