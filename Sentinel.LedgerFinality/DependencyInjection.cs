@@ -39,22 +39,18 @@ public static class DependencyInjection
             });
         });
 
-        // Bind enforcement switch options from configuration (IOptionsMonitor<T> for runtime reloads)
-        services.Configure<EnforcementSwitchOptions>(opts =>
-        {
-            var section = configuration.GetSection("Enforcement");
-            if (section.Exists())
-            {
-                section.Bind(opts);
-            }
+        // Bind enforcement switch options from configuration section WITH change-token source
+        // so IOptionsMonitor<T> fires reload notifications when config changes at runtime
+        services.Configure<EnforcementSwitchOptions>(configuration.GetSection(EnforcementSwitchOptions.SectionName));
 
-            var pnsMode = configuration["Enforcement__PostedNotSpendableNoHoldMode"]
-                ?? Environment.GetEnvironmentVariable("ENFORCEMENT_POSTED_NOT_SPENDABLE_MODE");
+        // Env-var fallback applied after section bind (screaming-snake convention for legacy compat)
+        services.PostConfigure<EnforcementSwitchOptions>(opts =>
+        {
+            var pnsMode = Environment.GetEnvironmentVariable("ENFORCEMENT_POSTED_NOT_SPENDABLE_MODE");
             if (!string.IsNullOrEmpty(pnsMode) && Enum.TryParse<EnforcementMode>(pnsMode, true, out var parsedPns))
                 opts.PostedNotSpendableNoHoldMode = parsedPns;
 
-            var dncMode = configuration["Enforcement__DestinationNotCreditedMode"]
-                ?? Environment.GetEnvironmentVariable("ENFORCEMENT_DESTINATION_NOT_CREDITED_MODE");
+            var dncMode = Environment.GetEnvironmentVariable("ENFORCEMENT_DESTINATION_NOT_CREDITED_MODE");
             if (!string.IsNullOrEmpty(dncMode) && Enum.TryParse<EnforcementMode>(dncMode, true, out var parsedDnc))
                 opts.DestinationNotCreditedMode = parsedDnc;
         });
