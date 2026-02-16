@@ -2,7 +2,7 @@ replicaCount: 2
 
 image:
   repository: korenetsacr.azurecr.io/sentinel-ledger-finality
-  pullPolicy: IfNotPresent
+  pullPolicy: Always
   tag: "7.7.7"
 
 imagePullSecrets: []
@@ -265,6 +265,31 @@ env:
   - name: LedgerFinality__AutoExecutionEnabled
     value: "true"
   - name: LedgerFinality__NoApprovalRequired
+    value: "true"
+  # Enforcement Switch Configuration (ENFORCE mode active)
+  - name: Enforcement__PostedNotSpendableNoHoldMode
+    value: "ENFORCE"
+  - name: Enforcement__PostedNotSpendableNoHoldSlaMinutes
+    value: "30"
+  - name: Enforcement__PostedNotSpendableNoHoldEscalationTargets
+    value: "TREASURY,OPS"
+  - name: Enforcement__PostedNotSpendableNoHoldServiceBusTopic
+    value: "sentinel.enforcement.posted-not-spendable"
+  - name: Enforcement__PostedNotSpendableNoHoldAutoEvidencePack
+    value: "true"
+  - name: Enforcement__PostedNotSpendableNoHoldAuditLog
+    value: "true"
+  - name: Enforcement__DestinationNotCreditedMode
+    value: "ENFORCE"
+  - name: Enforcement__DestinationNotCreditedSlaMinutes
+    value: "60"
+  - name: Enforcement__DestinationNotCreditedEscalationTargets
+    value: "OPS,TREASURY"
+  - name: Enforcement__DestinationNotCreditedServiceBusTopic
+    value: "sentinel.enforcement.destination-not-credited"
+  - name: Enforcement__DestinationNotCreditedAutoEvidencePack
+    value: "true"
+  - name: Enforcement__DestinationNotCreditedAuditLog
     value: "true"
 
 livenessProbe:
