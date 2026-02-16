@@ -569,16 +569,16 @@ main() {
     
     authenticate_azure
     
-    run_full_validation
-    VALIDATION_EXIT_CODE=$?
+    VALIDATION_EXIT_CODE=0
+    run_full_validation || VALIDATION_EXIT_CODE=$?
     
     if [ $VALIDATION_EXIT_CODE -ne 0 ]; then
         log "Validation detected issues, running auto-fix..."
         run_auto_fix
         
         log "Re-validating after auto-fix..."
-        run_full_validation
-        FINAL_EXIT_CODE=$?
+        FINAL_EXIT_CODE=0
+        run_full_validation || FINAL_EXIT_CODE=$?
         
         if [ $FINAL_EXIT_CODE -eq 0 ]; then
             log_success "✅ Issues resolved successfully"

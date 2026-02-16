@@ -39,7 +39,9 @@ jobs:
           pip install black isort pre-commit
           BASE_REF="${{ github.base_ref }}"
           BASE_REF="${BASE_REF:-main}"
-          git fetch origin "${BASE_REF}" || true
+          if ! git fetch origin "${BASE_REF}"; then
+            echo "WARNING: git fetch origin ${BASE_REF} failed — lint steps may produce errors (continue-on-error will suppress)"
+          fi
           echo "BASE_REF=${BASE_REF}" >> "$GITHUB_ENV"
 
       - name: Run pre-commit checks
