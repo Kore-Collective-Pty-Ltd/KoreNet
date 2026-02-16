@@ -166,7 +166,7 @@ public class NowPaymentsController : ControllerBase
                     webhookData.OutcomeAmount > 0 ? webhookData.OutcomeAmount : webhookData.PayAmount,
                     webhookData.OutcomeCurrency ?? webhookData.PayCurrency,
                     webhookData.PaymentId.ToString(),
-                    "real_blockchain_tx_$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"N")[..16],
+                    $"tx-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     false
                 );
                 
@@ -288,6 +288,7 @@ public class NowPaymentsController : ControllerBase
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
             
+            var transferId = generatedId;
             _logger.LogInformation("Vault-to-wallet transfer initiated: {Amount} {Currency} from vault {VaultId} to {WalletAddress}, TransferId: {TransferId}, Approvers: {Approvers}", 
                 request.Amount, request.Currency, request.VaultId, request.ToWalletAddress, transferId, string.Join(", ", approvers));
 
