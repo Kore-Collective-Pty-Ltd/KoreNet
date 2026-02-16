@@ -1,0 +1,1337 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
+using Common.Fabric.Audit;
+
+namespace Common.Fabric.Services.SAReconciliation
+{
+    public class SAPaymentsReconciliationService : ISAPaymentsReconciliationService
+    {
+        private readonly IAuditTrail _auditTrail;
+        private readonly ILogger<SAPaymentsReconciliationService> _logger;
+        private readonly IConfiguration _configuration;
+        private readonly IReconciliationService _reconciliationService;
+        private readonly IComplianceService _complianceService;
+        private readonly IEvidencePackService _evidencePackService;
+        private readonly IAPOVisibilityPipelineService _apoVisibilityPipeline;
+
+        private static readonly string[] SABanks = { "FNB", "ABSA", "STANDARD_BANK", "NEDBANK", "CAPITEC", "INVESTEC" };
+
+        public SAPaymentsReconciliationService(
+            IAuditTrail auditTrail,
+            ILogger<SAPaymentsReconciliationService> logger,
+            IConfiguration configuration,
+            IReconciliationService reconciliationService,
+            IComplianceService complianceService,
+            IEvidencePackService evidencePackService,
+            IAPOVisibilityPipelineService apoVisibilityPipeline)
+        {
+            _auditTrail = auditTrail;
+            _logger = logger;
+            _configuration = configuration;
+            _reconciliationService = reconciliationService;
+            _complianceService = complianceService;
+            _evidencePackService = evidencePackService;
+            _apoVisibilityPipeline = apoVisibilityPipeline;
+        }
+
+        public async Task<SAPortfolioExtractionResult> ExtractPortfolioAsync(
+            SAPortfolioExtractionRequest request,
+            CancellationToken ct = default)
+        {
+            var extractionId = $"SA-EXT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
+
+            _logger.LogInformation(
+                "SA RECONCILIATION Phase 1: Starting portfolio extraction. ExtractionId: {ExtractionId}, CorrelationId: {CorrelationId}",
+                extractionId, request.CorrelationId);
+
+            await _auditTrail.LogAsync("SAPortfolioExtractionStarted", new
+            {
+                extractionId,
+                request.CorrelationId,
+                request.RequestedBy,
+                request.FromDate,
+                request.ToDate,
+                railTypes = request.RailTypes?.Select(r => r.ToString()),
+                banks = request.Banks,
+                timestamp = DateTime.UtcNow
+            });
+
+            var result = new SAPortfolioExtractionResult
+            {
+                ExtractionId = extractionId,
+                ExtractedAt = DateTime.UtcNow
+            };
+
+            try
+            {
+                var transactions = await QuerySATransactionsAsync(request, ct);
+                result.Transactions = transactions;
+                result.TotalSAPaymentsProcessed = transactions.Count;
+
+                foreach (var railType in Enum.GetValues<SARailType>())
+                {
+                    var count = transactions.Count(t => t.RailType == railType);
+                    if (count > 0)
+                        result.CountByRailType[railType.ToString()] = count;
+                }
+
+                foreach (var visState in Enum.GetValues<SAVisibilityState>())
+                {
+                    var count = transactions.Count(t => t.VisibilityState == visState);
+                    if (count > 0)
+                        result.CountByVisibilityState[visState.ToString()] = count;
+                }
+
+                foreach (var bank in transactions.Select(t => t.Bank).Distinct())
+                {
+                    result.CountByBank[bank] = transactions.Count(t => t.Bank == bank);
+                }
+
+                foreach (var status in Enum.GetValues<SASettlementStatus>())
+                {
+                    var count = transactions.Count(t => t.SettlementStatus == status);
+                    if (count > 0)
+                        result.CountBySettlementStatus[status.ToString()] = count;
+                }
+
+                var complianceHeld = transactions.Where(t => !string.IsNullOrEmpty(t.ComplianceHoldType)).ToList();
+                foreach (var holdType in complianceHeld.Select(t => t.ComplianceHoldType!).Distinct())
+                {
+                    result.CountByComplianceHold[holdType] = complianceHeld.Count(t => t.ComplianceHoldType == holdType);
+                }
+
+                var suspenseItems = transactions.Where(t => t.IsInSuspense).ToList();
+                foreach (var bank in suspenseItems.Select(t => t.Bank).Distinct())
+                {
+                    result.CountBySuspenseGL[$"SUSPENSE_{bank}"] = suspenseItems.Count(t => t.Bank == bank);
+                }
+
+                var reversals = transactions.Where(t => t.SettlementStatus == SASettlementStatus.REVERSED).ToList();
+                foreach (var bank in reversals.Select(t => t.Bank).Distinct())
+                {
+                    result.CountByReturnReversal[$"REVERSAL_{bank}"] = reversals.Count(t => t.Bank == bank);
+                }
+
+                result.Success = true;
+
+                _logger.LogInformation(
+                    "SA RECONCILIATION Phase 1: Portfolio extraction completed. Total: {Total}, ExtractionId: {ExtractionId}",
+                    result.TotalSAPaymentsProcessed, extractionId);
+
+                await _auditTrail.LogAsync("SAPortfolioExtractionCompleted", new
+                {
+                    extractionId,
+                    result.TotalSAPaymentsProcessed,
+                    countByVisibility = result.CountByVisibilityState,
+                    countByRail = result.CountByRailType,
+                    timestamp = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "SA RECONCILIATION Phase 1: Portfolio extraction failed. ExtractionId: {ExtractionId}", extractionId);
+                result.Success = false;
+                result.Errors.Add(ex.Message);
+            }
+
+            return result;
+        }
+
+        public async Task<SAReconciliationLayerResult> RunReconciliationLayerAsync(
+            SAReconciliationLayerRequest request,
+            CancellationToken ct = default)
+        {
+            var reconciliationId = $"SA-RECON-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
+
+            _logger.LogInformation(
+                "SA RECONCILIATION Phase 2: Starting reconciliation layer. ReconciliationId: {ReconciliationId}",
+                reconciliationId);
+
+            await _auditTrail.LogAsync("SAReconciliationLayerStarted", new
+            {
+                reconciliationId,
+                request.ExtractionId,
+                request.CorrelationId,
+                request.RequestedBy,
+                request.ReconcileAll,
+                timestamp = DateTime.UtcNow
+            });
+
+            var result = new SAReconciliationLayerResult
+            {
+                ReconciliationId = reconciliationId,
+                ReconciledAt = DateTime.UtcNow
+            };
+
+            try
+            {
+                var transactionIds = request.TransactionIds ?? new List<string>();
+
+                if (request.ReconcileAll && !string.IsNullOrEmpty(request.ExtractionId))
+                {
+                    var extractionResult = await ExtractPortfolioAsync(new SAPortfolioExtractionRequest
+                    {
+                        RequestedBy = request.RequestedBy,
+                        CorrelationId = request.CorrelationId
+                    }, ct);
+                    transactionIds = extractionResult.Transactions
+                        .Where(t => t.Classification != SATransactionClassification.SPENDABLE)
+                        .Select(t => t.TransactionId)
+                        .ToList();
+                }
+
+                foreach (var txnId in transactionIds)
+                {
+                    ct.ThrowIfCancellationRequested();
+
+                    var item = new SAReconciliationItem
+                    {
+                        TransactionId = txnId,
+                        KoreId = $"KORE-SA-{txnId}",
+                        ReconciledAt = DateTime.UtcNow
+                    };
+
+                    var settlementResult = await RunSettlementReconcilerAsync(txnId, ct);
+                    item.SettlementReconciled = settlementResult.Reconciled;
+                    item.SettlementStatus = settlementResult.Status;
+
+                    var postingResult = await RunCorePostingVerifierAsync(txnId, ct);
+                    item.CorePostingVerified = postingResult.Verified;
+                    item.CorePostingStatus = postingResult.Status;
+
+                    var complianceResult = await RunComplianceFlagMapperAsync(txnId, ct);
+                    item.ComplianceCleared = complianceResult.Cleared;
+                    item.ComplianceStatus = complianceResult.Status;
+                    item.ComplianceFlags = complianceResult.Flags;
+
+                    var channelResult = await RunChannelSyncValidatorAsync(txnId, ct);
+                    item.ChannelSynced = channelResult.Synced;
+                    item.ChannelSyncStatus = channelResult.Status;
+
+                    item.RecommendedAction = DetermineRecommendedAction(item);
+
+                    if (item.SettlementReconciled) result.SettlementConfirmed++;
+                    else result.SettlementFailed++;
+
+                    if (item.CorePostingVerified) result.CorePostingVerified++;
+                    else result.CorePostingFailed++;
+
+                    if (item.ComplianceCleared) result.ComplianceCleared++;
+                    else result.ComplianceFlagged++;
+
+                    if (item.ChannelSynced) result.ChannelSynced++;
+                    else result.ChannelDesynced++;
+
+                    result.Items.Add(item);
+                    result.TotalProcessed++;
+                }
+
+                result.Success = true;
+
+                _logger.LogInformation(
+                    "SA RECONCILIATION Phase 2: Reconciliation layer completed. Processed: {Total}, ReconciliationId: {ReconciliationId}",
+                    result.TotalProcessed, reconciliationId);
+
+                await _auditTrail.LogAsync("SAReconciliationLayerCompleted", new
+                {
+                    reconciliationId,
+                    result.TotalProcessed,
+                    result.SettlementConfirmed,
+                    result.SettlementFailed,
+                    result.CorePostingVerified,
+                    result.CorePostingFailed,
+                    result.ComplianceFlagged,
+                    result.ComplianceCleared,
+                    result.ChannelSynced,
+                    result.ChannelDesynced,
+                    timestamp = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "SA RECONCILIATION Phase 2: Reconciliation layer failed. ReconciliationId: {ReconciliationId}", reconciliationId);
+                result.Success = false;
+                result.Errors.Add(ex.Message);
+            }
+
+            return result;
+        }
+
+        public async Task<SAVisibilityEnforcementResult> EnforceVisibilityAsync(
+            SAVisibilityEnforcementRequest request,
+            CancellationToken ct = default)
+        {
+            var enforcementId = $"SA-VIS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
+
+            _logger.LogInformation(
+                "SA RECONCILIATION Phase 3: Starting visibility enforcement. EnforcementId: {EnforcementId}",
+                enforcementId);
+
+            await _auditTrail.LogAsync("SAVisibilityEnforcementStarted", new
+            {
+                enforcementId,
+                request.ReconciliationId,
+                request.CorrelationId,
+                request.RequestedBy,
+                request.EnforceAll,
+                timestamp = DateTime.UtcNow
+            });
+
+            var result = new SAVisibilityEnforcementResult
+            {
+                EnforcementId = enforcementId,
+                EnforcedAt = DateTime.UtcNow
+            };
+
+            try
+            {
+                var transactionIds = request.TransactionIds ?? new List<string>();
+
+                foreach (var txnId in transactionIds)
+                {
+                    ct.ThrowIfCancellationRequested();
+
+                    var currentState = await _apoVisibilityPipeline.GetVisibilityStateAsync(txnId);
+                    var currentApoState = currentState.CurrentState;
+
+                    var complianceHold = await CheckComplianceHoldAsync(txnId, ct);
+
+                    var item = new SAVisibilityEnforcementItem
+                    {
+                        TransactionId = txnId,
+                        KoreId = $"KORE-SA-{txnId}",
+                        PreviousState = MapApoToSAVisibility(currentApoState),
+                        EnforcedAt = DateTime.UtcNow
+                    };
+
+                    if (complianceHold.HasHold)
+                    {
+                        item.NewState = item.PreviousState;
+                        item.Action = "BLOCKED_BY_COMPLIANCE_HOLD";
+                        item.BlockReason = complianceHold.Reason;
+                        result.BlockedByComplianceHold++;
+                    }
+                    else
+                    {
+                        var targetState = GetNextVisibilityState(currentApoState);
+
+                        if (targetState != currentApoState)
+                        {
+                            var transitioned = await _apoVisibilityPipeline.TransitionStateAsync(
+                                txnId, targetState, $"SA-RECON-ENFORCEMENT:{enforcementId}");
+
+                            if (transitioned)
+                            {
+                                item.NewState = MapApoToSAVisibility(targetState);
+                                item.Action = $"TRANSITIONED_{currentApoState}_TO_{targetState}";
+
+                                switch (targetState)
+                                {
+                                    case APOState.VISIBLE: result.TransitionedToVisible++; break;
+                                    case APOState.DEPENDABLE: result.TransitionedToDependable++; break;
+                                    case APOState.AVAILABLE: result.TransitionedToAvailable++; break;
+                                    case APOState.SPENDABLE: result.TransitionedToSpendable++; break;
+                                }
+                            }
+                            else
+                            {
+                                item.NewState = item.PreviousState;
+                                item.Action = "TRANSITION_FAILED";
+
+                                var postingCaseId = await OpenBankPostingConfirmationCaseAsync(txnId, enforcementId, ct);
+                                item.PostingCaseId = postingCaseId;
+                                item.PostingSLADeadline = DateTime.UtcNow.AddHours(GetBankSLAHours(txnId)).ToString("O");
+                                result.PostingCasesOpened++;
+                            }
+                        }
+                        else if (currentApoState == APOState.SPENDABLE)
+                        {
+                            item.NewState = SAVisibilityState.SPENDABLE;
+                            item.Action = "ALREADY_SPENDABLE";
+                        }
+                        else
+                        {
+                            var nextTarget = GetNextVisibilityState(currentApoState);
+                            var transitioned = await _apoVisibilityPipeline.TransitionStateAsync(
+                                txnId, nextTarget, $"SA-RECON-ENFORCEMENT:{enforcementId}");
+                            item.NewState = transitioned ? MapApoToSAVisibility(nextTarget) : item.PreviousState;
+                            item.Action = transitioned ? $"ADVANCED_TO_{nextTarget}" : "ADVANCE_FAILED";
+
+                            if (transitioned)
+                            {
+                                switch (nextTarget)
+                                {
+                                    case APOState.VISIBLE: result.TransitionedToVisible++; break;
+                                    case APOState.DEPENDABLE: result.TransitionedToDependable++; break;
+                                    case APOState.AVAILABLE: result.TransitionedToAvailable++; break;
+                                    case APOState.SPENDABLE: result.TransitionedToSpendable++; break;
+                                }
+                            }
+                        }
+                    }
+
+                    result.Items.Add(item);
+                    result.TotalProcessed++;
+                }
+
+                result.Success = true;
+
+                _logger.LogInformation(
+                    "SA RECONCILIATION Phase 3: Visibility enforcement completed. Processed: {Total}, EnforcementId: {EnforcementId}",
+                    result.TotalProcessed, enforcementId);
+
+                await _auditTrail.LogAsync("SAVisibilityEnforcementCompleted", new
+                {
+                    enforcementId,
+                    result.TotalProcessed,
+                    result.TransitionedToVisible,
+                    result.TransitionedToDependable,
+                    result.TransitionedToAvailable,
+                    result.TransitionedToSpendable,
+                    result.PostingCasesOpened,
+                    result.BlockedByComplianceHold,
+                    timestamp = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "SA RECONCILIATION Phase 3: Visibility enforcement failed. EnforcementId: {EnforcementId}", enforcementId);
+                result.Success = false;
+                result.Errors.Add(ex.Message);
+            }
+
+            return result;
+        }
+
+        public async Task<SAComplianceClarificationResult> ClarifyComplianceAsync(
+            SAComplianceClarificationRequest request,
+            CancellationToken ct = default)
+        {
+            var clarificationId = $"SA-COMP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
+
+            _logger.LogInformation(
+                "SA RECONCILIATION Phase 4: Starting compliance clarification. ClarificationId: {ClarificationId}",
+                clarificationId);
+
+            await _auditTrail.LogAsync("SAComplianceClarificationStarted", new
+            {
+                clarificationId,
+                request.CorrelationId,
+                request.RequestedBy,
+                request.ClarifyAll,
+                timestamp = DateTime.UtcNow
+            });
+
+            var result = new SAComplianceClarificationResult
+            {
+                ClarificationId = clarificationId,
+                ClarifiedAt = DateTime.UtcNow
+            };
+
+            try
+            {
+                var transactionIds = request.TransactionIds ?? new List<string>();
+
+                foreach (var txnId in transactionIds)
+                {
+                    ct.ThrowIfCancellationRequested();
+
+                    var holdDetail = await DocumentComplianceHoldAsync(txnId, ct);
+
+                    if (holdDetail != null)
+                    {
+                        result.Holds.Add(holdDetail);
+
+                        if (holdDetail.HasDocumentedBasis)
+                            result.HoldsDocumented++;
+                        else
+                            result.HoldsWithoutBasis++;
+                    }
+
+                    result.TotalProcessed++;
+                }
+
+                result.Success = true;
+
+                _logger.LogInformation(
+                    "SA RECONCILIATION Phase 4: Compliance clarification completed. Processed: {Total}, Documented: {Documented}, WithoutBasis: {WithoutBasis}",
+                    result.TotalProcessed, result.HoldsDocumented, result.HoldsWithoutBasis);
+
+                await _auditTrail.LogAsync("SAComplianceClarificationCompleted", new
+                {
+                    clarificationId,
+                    result.TotalProcessed,
+                    result.HoldsDocumented,
+                    result.HoldsWithoutBasis,
+                    timestamp = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "SA RECONCILIATION Phase 4: Compliance clarification failed. ClarificationId: {ClarificationId}", clarificationId);
+                result.Success = false;
+                result.Errors.Add(ex.Message);
+            }
+
+            return result;
+        }
+
+        public async Task<SAEvidencePackResult> GenerateEvidencePackAsync(
+            SAEvidencePackRequest request,
+            CancellationToken ct = default)
+        {
+            var evidencePackId = $"SA-EVID-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
+
+            _logger.LogInformation(
+                "SA RECONCILIATION Phase 5: Generating evidence pack. EvidencePackId: {EvidencePackId}",
+                evidencePackId);
+
+            await _auditTrail.LogAsync("SAEvidencePackGenerationStarted", new
+            {
+                evidencePackId,
+                request.ReconciliationId,
+                request.EnforcementId,
+                request.CorrelationId,
+                request.RequestedBy,
+                timestamp = DateTime.UtcNow
+            });
+
+            var result = new SAEvidencePackResult
+            {
+                EvidencePackId = evidencePackId,
+                GeneratedAt = DateTime.UtcNow
+            };
+
+            try
+            {
+                var extraction = await ExtractPortfolioAsync(new SAPortfolioExtractionRequest
+                {
+                    RequestedBy = request.RequestedBy,
+                    CorrelationId = request.CorrelationId
+                }, ct);
+
+                result.PortfolioReport = BuildPortfolioReconciliationReport(extraction);
+                result.VisibilitySummary = BuildVisibilityCompletionSummary(extraction);
+                result.BlockerTable = BuildBlockerClassificationTable(extraction);
+                result.SuspenseProofs = BuildSuspenseAccountProofs(extraction);
+                result.EscalationMatrix = BuildEscalationMatrix(extraction);
+                result.FinalMetrics = BuildFinalPortfolioMetrics(extraction);
+
+                var evidenceJson = JsonSerializer.Serialize(result);
+                using var sha256 = SHA256.Create();
+                var hashBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(evidenceJson));
+                result.EvidenceHash = Convert.ToHexString(hashBytes);
+
+                result.Success = true;
+
+                _logger.LogInformation(
+                    "SA RECONCILIATION Phase 5: Evidence pack generated. EvidencePackId: {EvidencePackId}, Hash: {Hash}",
+                    evidencePackId, result.EvidenceHash);
+
+                await _auditTrail.LogAsync("SAEvidencePackGenerationCompleted", new
+                {
+                    evidencePackId,
+                    result.EvidenceHash,
+                    totalTransactions = result.FinalMetrics.TotalTransactions,
+                    classificationCompletion = result.FinalMetrics.ClassificationCompletionPercentage,
+                    zeroUnknownState = result.FinalMetrics.ZeroUnknownState,
+                    timestamp = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "SA RECONCILIATION Phase 5: Evidence pack generation failed. EvidencePackId: {EvidencePackId}", evidencePackId);
+                result.Success = false;
+                result.Errors.Add(ex.Message);
+            }
+
+            return result;
+        }
+
+        public async Task<SAFullReconciliationResult> RunFullReconciliationAsync(
+            SAFullReconciliationRequest request,
+            CancellationToken ct = default)
+        {
+            var directiveId = $"SA-GBCC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
+
+            _logger.LogWarning(
+                "SA RECONCILIATION: GBCC DIRECTIVE INITIATED. DirectiveId: {DirectiveId}, RequestedBy: {RequestedBy}",
+                directiveId, request.RequestedBy);
+
+            await _auditTrail.LogAsync("SAFullReconciliationDirectiveStarted", new
+            {
+                directiveId,
+                request.CorrelationId,
+                request.RequestedBy,
+                request.FromDate,
+                request.ToDate,
+                scope = "FULL_HISTORICAL_SA_PAYMENTS",
+                timestamp = DateTime.UtcNow
+            });
+
+            var result = new SAFullReconciliationResult
+            {
+                DirectiveId = directiveId,
+                ExecutedAt = DateTime.UtcNow
+            };
+
+            try
+            {
+                _logger.LogInformation("SA RECONCILIATION: Executing Phase 1 - Portfolio Extraction");
+                result.PortfolioExtraction = await ExtractPortfolioAsync(new SAPortfolioExtractionRequest
+                {
+                    FromDate = request.FromDate,
+                    ToDate = request.ToDate,
+                    RailTypes = request.RailTypes,
+                    Banks = request.Banks,
+                    CorrelationId = request.CorrelationId ?? directiveId,
+                    RequestedBy = request.RequestedBy
+                }, ct);
+
+                var nonSpendableIds = result.PortfolioExtraction.Transactions
+                    .Where(t => t.Classification != SATransactionClassification.SPENDABLE)
+                    .Select(t => t.TransactionId)
+                    .ToList();
+
+                _logger.LogInformation("SA RECONCILIATION: Executing Phase 2 - Reconciliation Layer ({Count} non-spendable transactions)", nonSpendableIds.Count);
+                result.ReconciliationLayer = await RunReconciliationLayerAsync(new SAReconciliationLayerRequest
+                {
+                    ExtractionId = result.PortfolioExtraction.ExtractionId,
+                    TransactionIds = nonSpendableIds,
+                    CorrelationId = request.CorrelationId ?? directiveId,
+                    RequestedBy = request.RequestedBy
+                }, ct);
+
+                var enforcementIds = result.ReconciliationLayer.Items
+                    .Where(i => i.SettlementReconciled && !i.ComplianceFlags.Any())
+                    .Select(i => i.TransactionId)
+                    .ToList();
+
+                _logger.LogInformation("SA RECONCILIATION: Executing Phase 3 - Visibility Enforcement ({Count} eligible transactions)", enforcementIds.Count);
+                result.VisibilityEnforcement = await EnforceVisibilityAsync(new SAVisibilityEnforcementRequest
+                {
+                    ReconciliationId = result.ReconciliationLayer.ReconciliationId,
+                    TransactionIds = enforcementIds,
+                    CorrelationId = request.CorrelationId ?? directiveId,
+                    RequestedBy = request.RequestedBy
+                }, ct);
+
+                var complianceHeldIds = result.ReconciliationLayer.Items
+                    .Where(i => i.ComplianceFlags.Any())
+                    .Select(i => i.TransactionId)
+                    .ToList();
+
+                _logger.LogInformation("SA RECONCILIATION: Executing Phase 4 - Compliance Clarification ({Count} held transactions)", complianceHeldIds.Count);
+                result.ComplianceClarification = await ClarifyComplianceAsync(new SAComplianceClarificationRequest
+                {
+                    TransactionIds = complianceHeldIds,
+                    CorrelationId = request.CorrelationId ?? directiveId,
+                    RequestedBy = request.RequestedBy
+                }, ct);
+
+                _logger.LogInformation("SA RECONCILIATION: Executing Phase 5 - Evidence Pack Generation");
+                result.EvidencePack = await GenerateEvidencePackAsync(new SAEvidencePackRequest
+                {
+                    ReconciliationId = result.ReconciliationLayer.ReconciliationId,
+                    EnforcementId = result.VisibilityEnforcement.EnforcementId,
+                    CorrelationId = request.CorrelationId ?? directiveId,
+                    RequestedBy = request.RequestedBy
+                }, ct);
+
+                result.AllPhasesSucceeded =
+                    result.PortfolioExtraction.Success &&
+                    result.ReconciliationLayer.Success &&
+                    result.VisibilityEnforcement.Success &&
+                    result.ComplianceClarification.Success &&
+                    result.EvidencePack.Success;
+
+                var signaturePayload = $"{directiveId}:{result.ExecutedAt:O}:{result.AllPhasesSucceeded}";
+                using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(
+                    Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? "SA-RECON-DEFAULT-KEY"));
+                var sigBytes = hmac.ComputeHash(Encoding.UTF8.GetBytes(signaturePayload));
+                result.LickSignature = Convert.ToHexString(sigBytes);
+
+                _logger.LogWarning(
+                    "SA RECONCILIATION: GBCC DIRECTIVE COMPLETED. DirectiveId: {DirectiveId}, AllPhasesSucceeded: {Success}",
+                    directiveId, result.AllPhasesSucceeded);
+
+                await _auditTrail.LogAsync("SAFullReconciliationDirectiveCompleted", new
+                {
+                    directiveId,
+                    result.AllPhasesSucceeded,
+                    totalExtracted = result.PortfolioExtraction.TotalSAPaymentsProcessed,
+                    totalReconciled = result.ReconciliationLayer.TotalProcessed,
+                    totalEnforced = result.VisibilityEnforcement.TotalProcessed,
+                    totalClarified = result.ComplianceClarification.TotalProcessed,
+                    evidenceHash = result.EvidencePack.EvidenceHash,
+                    lickSignature = result.LickSignature,
+                    timestamp = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "SA RECONCILIATION: GBCC DIRECTIVE FAILED. DirectiveId: {DirectiveId}", directiveId);
+                result.AllPhasesSucceeded = false;
+
+                await _auditTrail.LogAsync("SAFullReconciliationDirectiveFailed", new
+                {
+                    directiveId,
+                    error = ex.Message,
+                    timestamp = DateTime.UtcNow
+                });
+            }
+
+            return result;
+        }
+
+        #region Phase 1 Helpers
+
+        private async Task<List<SATransactionSummary>> QuerySATransactionsAsync(
+            SAPortfolioExtractionRequest request,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Querying SA transactions from Fabric.Data via production endpoint");
+
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = _configuration["FabricData:Endpoint"]
+                    ?? Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT")
+                    ?? "https://api.korenet.cloud/api/v1/fabric";
+
+                var payload = new
+                {
+                    region = "ZA",
+                    from_date = request.FromDate?.ToString("O"),
+                    to_date = request.ToDate?.ToString("O"),
+                    rail_types = request.RailTypes?.Select(r => r.ToString()),
+                    banks = request.Banks,
+                    visibility_states = request.VisibilityStates?.Select(v => v.ToString())
+                };
+
+                var json = JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, Encoding.UTF8, "application/json");
+
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+
+                if (!string.IsNullOrEmpty(lickKey))
+                {
+                    var canonical = json + "\n" + timestamp;
+                    using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(lickKey));
+                    var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(canonical));
+                    var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
+
+                    httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp);
+                    httpClient.DefaultRequestHeaders.Add("x-lick-sig", signature);
+                    httpClient.DefaultRequestHeaders.Add("x-lick-variant", "omegaCelestial");
+                }
+
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/sa-reconciliation/portfolio", content, ct);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseContent = await response.Content.ReadAsStringAsync(ct);
+                    var transactions = JsonSerializer.Deserialize<List<SATransactionSummary>>(responseContent,
+                        new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                    return transactions ?? new List<SATransactionSummary>();
+                }
+
+                _logger.LogWarning("Fabric.Data returned {StatusCode} for SA portfolio query", response.StatusCode);
+                return new List<SATransactionSummary>();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to query SA transactions from Fabric.Data");
+                return new List<SATransactionSummary>();
+            }
+        }
+
+        #endregion
+
+        #region Phase 2 Helpers
+
+        private async Task<(bool Reconciled, string Status)> RunSettlementReconcilerAsync(string txnId, CancellationToken ct)
+        {
+            _logger.LogDebug("Running SettlementReconciler for {TransactionId}", txnId);
+
+            try
+            {
+                var reconciled = await _reconciliationService.ReconcileAsync(txnId, 0, "ZAR");
+                return (reconciled, reconciled ? "SETTLEMENT_CONFIRMED" : "SETTLEMENT_UNCONFIRMED");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "SettlementReconciler failed for {TransactionId}", txnId);
+                return (false, $"RECONCILER_ERROR: {ex.Message}");
+            }
+        }
+
+        private async Task<(bool Verified, string Status)> RunCorePostingVerifierAsync(string txnId, CancellationToken ct)
+        {
+            _logger.LogDebug("Running CorePostingVerifier for {TransactionId}", txnId);
+
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = _configuration["FabricData:Endpoint"]
+                    ?? Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT")
+                    ?? "https://api.korenet.cloud/api/v1/fabric";
+
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+
+                if (!string.IsNullOrEmpty(lickKey))
+                {
+                    var canonical = txnId + "\n" + timestamp;
+                    using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(lickKey));
+                    var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(canonical));
+                    var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
+
+                    httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp);
+                    httpClient.DefaultRequestHeaders.Add("x-lick-sig", signature);
+                }
+
+                var response = await httpClient.GetAsync(
+                    $"{fabricEndpoint}/posting/verify?transactionId={Uri.EscapeDataString(txnId)}", ct);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var content = await response.Content.ReadAsStringAsync(ct);
+                    var verifyResult = JsonSerializer.Deserialize<PostingVerifyResponse>(content,
+                        new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                    return (verifyResult?.Posted ?? false, verifyResult?.Posted == true ? "CORE_POSTING_VERIFIED" : "CORE_POSTING_MISSING");
+                }
+
+                return (false, "CORE_POSTING_CHECK_FAILED");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "CorePostingVerifier failed for {TransactionId}", txnId);
+                return (false, $"POSTING_VERIFIER_ERROR: {ex.Message}");
+            }
+        }
+
+        private async Task<(bool Cleared, string Status, List<string> Flags)> RunComplianceFlagMapperAsync(string txnId, CancellationToken ct)
+        {
+            _logger.LogDebug("Running ComplianceFlagMapper for {TransactionId}", txnId);
+
+            try
+            {
+                var checkResult = await _complianceService.PerformComplianceCheckAsync(new ComplianceCheckRequest
+                {
+                    KoreId = Guid.TryParse(txnId, out var parsed) ? parsed : Guid.Empty,
+                    CheckType = "SA_RECONCILIATION",
+                    Currency = "ZAR"
+                }, ct);
+
+                var flags = new List<string>();
+                if (!checkResult.IsCompliant && checkResult.Findings != null)
+                {
+                    flags.AddRange(checkResult.Findings);
+                }
+
+                return (checkResult.IsCompliant, checkResult.Status, flags);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "ComplianceFlagMapper failed for {TransactionId}", txnId);
+                return (false, $"COMPLIANCE_MAPPER_ERROR: {ex.Message}", new List<string> { ex.Message });
+            }
+        }
+
+        private async Task<(bool Synced, string Status)> RunChannelSyncValidatorAsync(string txnId, CancellationToken ct)
+        {
+            _logger.LogDebug("Running ChannelSyncValidator for {TransactionId}", txnId);
+
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = _configuration["FabricData:Endpoint"]
+                    ?? Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT")
+                    ?? "https://api.korenet.cloud/api/v1/fabric";
+
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+
+                if (!string.IsNullOrEmpty(lickKey))
+                {
+                    var canonical = txnId + "\n" + timestamp;
+                    using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(lickKey));
+                    var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(canonical));
+                    var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
+
+                    httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp);
+                    httpClient.DefaultRequestHeaders.Add("x-lick-sig", signature);
+                }
+
+                var response = await httpClient.GetAsync(
+                    $"{fabricEndpoint}/channel/sync-status?transactionId={Uri.EscapeDataString(txnId)}", ct);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var content = await response.Content.ReadAsStringAsync(ct);
+                    var syncResult = JsonSerializer.Deserialize<ChannelSyncResponse>(content,
+                        new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                    return (syncResult?.Synced ?? false, syncResult?.Synced == true ? "CHANNEL_SYNCED" : "CHANNEL_DESYNC");
+                }
+
+                return (false, "CHANNEL_SYNC_CHECK_FAILED");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "ChannelSyncValidator failed for {TransactionId}", txnId);
+                return (false, $"CHANNEL_SYNC_ERROR: {ex.Message}");
+            }
+        }
+
+        private static string DetermineRecommendedAction(SAReconciliationItem item)
+        {
+            if (!item.SettlementReconciled)
+                return "ESCALATE_SETTLEMENT_CONFIRMATION";
+
+            if (!item.CorePostingVerified)
+                return "OPEN_BANK_POSTING_CONFIRMATION_CASE";
+
+            if (!item.ComplianceCleared)
+                return "DOCUMENT_COMPLIANCE_HOLD_AND_TRACK_SLA";
+
+            if (!item.ChannelSynced)
+                return "FORCE_CHANNEL_RESYNC";
+
+            return "PROCEED_TO_VISIBILITY_ENFORCEMENT";
+        }
+
+        #endregion
+
+        #region Phase 3 Helpers
+
+        private async Task<(bool HasHold, string Reason)> CheckComplianceHoldAsync(string txnId, CancellationToken ct)
+        {
+            try
+            {
+                var holdStatus = await _complianceService.GetLegalHoldStatusAsync(
+                    Guid.TryParse(txnId, out var parsed) ? parsed : Guid.Empty, ct);
+
+                return (holdStatus.IsActive, holdStatus.IsActive ? holdStatus.Reason : string.Empty);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to check compliance hold for {TransactionId}", txnId);
+                return (false, string.Empty);
+            }
+        }
+
+        private static SAVisibilityState MapApoToSAVisibility(APOState apoState)
+        {
+            return apoState switch
+            {
+                APOState.VISIBLE => SAVisibilityState.VISIBLE,
+                APOState.DEPENDABLE => SAVisibilityState.DEPENDABLE,
+                APOState.AVAILABLE => SAVisibilityState.AVAILABLE,
+                APOState.SPENDABLE => SAVisibilityState.SPENDABLE,
+                _ => SAVisibilityState.NOT_VISIBLE
+            };
+        }
+
+        private static APOState GetNextVisibilityState(APOState current)
+        {
+            return current switch
+            {
+                APOState.VISIBLE => APOState.DEPENDABLE,
+                APOState.DEPENDABLE => APOState.AVAILABLE,
+                APOState.AVAILABLE => APOState.SPENDABLE,
+                APOState.SPENDABLE => APOState.SPENDABLE,
+                _ => APOState.VISIBLE
+            };
+        }
+
+        private async Task<string> OpenBankPostingConfirmationCaseAsync(string txnId, string enforcementId, CancellationToken ct)
+        {
+            var caseId = $"SA-POST-CASE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
+
+            _logger.LogWarning(
+                "Opening bank posting confirmation case. CaseId: {CaseId}, TransactionId: {TransactionId}, EnforcementId: {EnforcementId}",
+                caseId, txnId, enforcementId);
+
+            await _auditTrail.LogAsync("SABankPostingConfirmationCaseOpened", new
+            {
+                caseId,
+                transactionId = txnId,
+                enforcementId,
+                slaHours = GetBankSLAHours(txnId),
+                timestamp = DateTime.UtcNow
+            });
+
+            return caseId;
+        }
+
+        private static int GetBankSLAHours(string txnId)
+        {
+            if (txnId.Contains("CAPITEC", StringComparison.OrdinalIgnoreCase)) return 2;
+            if (txnId.Contains("FNB", StringComparison.OrdinalIgnoreCase)) return 6;
+            if (txnId.Contains("ABSA", StringComparison.OrdinalIgnoreCase)) return 24;
+            if (txnId.Contains("STANDARD", StringComparison.OrdinalIgnoreCase)) return 24;
+            if (txnId.Contains("NEDBANK", StringComparison.OrdinalIgnoreCase)) return 24;
+            if (txnId.Contains("INVESTEC", StringComparison.OrdinalIgnoreCase)) return 12;
+            return 24;
+        }
+
+        #endregion
+
+        #region Phase 4 Helpers
+
+        private async Task<SAComplianceHoldDetail?> DocumentComplianceHoldAsync(string txnId, CancellationToken ct)
+        {
+            try
+            {
+                var holdStatus = await _complianceService.GetLegalHoldStatusAsync(
+                    Guid.TryParse(txnId, out var parsed) ? parsed : Guid.Empty, ct);
+
+                if (!holdStatus.IsActive)
+                    return null;
+
+                return new SAComplianceHoldDetail
+                {
+                    TransactionId = txnId,
+                    KoreId = $"KORE-SA-{txnId}",
+                    HoldType = holdStatus.HoldType,
+                    TriggerSource = DetermineHoldTriggerSource(holdStatus.HoldType),
+                    Owner = holdStatus.PlacedBy,
+                    ExpectedResolutionSLA = DetermineHoldSLA(holdStatus.HoldType),
+                    RegulatoryBasis = DetermineRegulatoryBasis(holdStatus.HoldType),
+                    HasDocumentedBasis = !string.IsNullOrEmpty(holdStatus.Reason) && holdStatus.Reason != "under review",
+                    HoldPlacedAt = holdStatus.PlacedAt,
+                    ExpectedReleaseAt = holdStatus.ExpiresAt,
+                    Status = holdStatus.Status
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to document compliance hold for {TransactionId}", txnId);
+                return null;
+            }
+        }
+
+        private static string DetermineHoldTriggerSource(string holdType)
+        {
+            return holdType.ToUpperInvariant() switch
+            {
+                "EDD" or "ENHANCED_DUE_DILIGENCE" => "FIC_ACT_SECTION_21",
+                "AEDD" or "ADDITIONAL_ENHANCED_DUE_DILIGENCE" => "FIC_ACT_SECTION_21A",
+                "SANCTIONS" => "OFAC_SDN_LIST_OR_UN_SANCTIONS",
+                "AML" or "AML_HOLD" => "FIC_ACT_SECTION_29",
+                "FRAUD" or "FRAUD_PENDING" => "INTERNAL_FRAUD_DETECTION_SYSTEM",
+                "REGULATORY" => "SARB_DIRECTIVE",
+                "INTERNAL_REVIEW" => "KORENET_COMPLIANCE_TEAM",
+                "SETTLEMENT_ONLY" => "SETTLEMENT_ENGINE_HOLD",
+                _ => "COMPLIANCE_SYSTEM_FLAG"
+            };
+        }
+
+        private static string DetermineHoldSLA(string holdType)
+        {
+            return holdType.ToUpperInvariant() switch
+            {
+                "EDD" or "ENHANCED_DUE_DILIGENCE" => "72_HOURS",
+                "AEDD" or "ADDITIONAL_ENHANCED_DUE_DILIGENCE" => "120_HOURS",
+                "SANCTIONS" => "24_HOURS_EXPEDITED",
+                "AML" or "AML_HOLD" => "48_HOURS",
+                "FRAUD" or "FRAUD_PENDING" => "24_HOURS",
+                "REGULATORY" => "PER_SARB_DIRECTIVE_TIMELINE",
+                "INTERNAL_REVIEW" => "48_HOURS",
+                "SETTLEMENT_ONLY" => "6_HOURS",
+                _ => "72_HOURS_DEFAULT"
+            };
+        }
+
+        private static string DetermineRegulatoryBasis(string holdType)
+        {
+            return holdType.ToUpperInvariant() switch
+            {
+                "EDD" or "ENHANCED_DUE_DILIGENCE" => "FIC Act 38 of 2001 - Section 21: Enhanced Due Diligence",
+                "AEDD" or "ADDITIONAL_ENHANCED_DUE_DILIGENCE" => "FIC Act 38 of 2001 - Section 21A: Additional EDD for PEPs",
+                "SANCTIONS" => "Protection of Constitutional Democracy against Terrorist and Related Activities Act 33 of 2004",
+                "AML" or "AML_HOLD" => "FIC Act 38 of 2001 - Section 29: Suspicious Transaction Report obligation",
+                "FRAUD" or "FRAUD_PENDING" => "National Payment System Act 78 of 1998 - fraud prevention mandate",
+                "REGULATORY" => "South African Reserve Bank directive - specific reference attached",
+                "INTERNAL_REVIEW" => "Internal compliance policy - pending regulatory assessment",
+                "SETTLEMENT_ONLY" => "SAMOS settlement rules - SARB Directive 1/2006",
+                _ => "Pending regulatory basis documentation"
+            };
+        }
+
+        #endregion
+
+        #region Phase 5 Helpers
+
+        private static SAPortfolioReconciliationReport BuildPortfolioReconciliationReport(SAPortfolioExtractionResult extraction)
+        {
+            var report = new SAPortfolioReconciliationReport
+            {
+                TotalTransactions = extraction.TotalSAPaymentsProcessed,
+                GeneratedAt = DateTime.UtcNow
+            };
+
+            foreach (var bankGroup in extraction.Transactions.GroupBy(t => t.Bank))
+            {
+                var transactions = bankGroup.ToList();
+                report.PerBankSummary[bankGroup.Key] = new SABankReconciliationSummary
+                {
+                    BankName = bankGroup.Key,
+                    BankCode = GetBankCode(bankGroup.Key),
+                    TotalTransactions = transactions.Count,
+                    Settled = transactions.Count(t => t.SettlementStatus == SASettlementStatus.SETTLED),
+                    Posted = transactions.Count(t => t.PostedAt.HasValue),
+                    Spendable = transactions.Count(t => t.VisibilityState == SAVisibilityState.SPENDABLE),
+                    Held = transactions.Count(t => !string.IsNullOrEmpty(t.ComplianceHoldType)),
+                    Unreconciled = transactions.Count(t => t.SettlementStatus == SASettlementStatus.UNKNOWN),
+                    TotalValueZAR = transactions.Sum(t => t.Amount)
+                };
+            }
+
+            foreach (var railGroup in extraction.Transactions.GroupBy(t => t.RailType))
+            {
+                var transactions = railGroup.ToList();
+                report.PerRailSummary[railGroup.Key.ToString()] = new SARailReconciliationSummary
+                {
+                    RailType = railGroup.Key.ToString(),
+                    TotalTransactions = transactions.Count,
+                    Settled = transactions.Count(t => t.SettlementStatus == SASettlementStatus.SETTLED),
+                    Posted = transactions.Count(t => t.PostedAt.HasValue),
+                    Spendable = transactions.Count(t => t.VisibilityState == SAVisibilityState.SPENDABLE),
+                    Failed = transactions.Count(t => t.SettlementStatus == SASettlementStatus.FAILED),
+                    TotalValueZAR = transactions.Sum(t => t.Amount)
+                };
+            }
+
+            report.ReconciledCount = extraction.Transactions.Count(t => t.VisibilityState == SAVisibilityState.SPENDABLE);
+            report.UnreconciledCount = extraction.TotalSAPaymentsProcessed - report.ReconciledCount;
+            report.TotalValueZAR = extraction.Transactions.Sum(t => t.Amount);
+
+            return report;
+        }
+
+        private static SAVisibilityCompletionSummary BuildVisibilityCompletionSummary(SAPortfolioExtractionResult extraction)
+        {
+            var txns = extraction.Transactions;
+            var total = txns.Count;
+            var spendable = txns.Count(t => t.VisibilityState == SAVisibilityState.SPENDABLE);
+
+            return new SAVisibilityCompletionSummary
+            {
+                TotalTransactions = total,
+                NotVisible = txns.Count(t => t.VisibilityState == SAVisibilityState.NOT_VISIBLE),
+                Visible = txns.Count(t => t.VisibilityState == SAVisibilityState.VISIBLE),
+                Dependable = txns.Count(t => t.VisibilityState == SAVisibilityState.DEPENDABLE),
+                Available = txns.Count(t => t.VisibilityState == SAVisibilityState.AVAILABLE),
+                Spendable = spendable,
+                ComplianceHeld = txns.Count(t => !string.IsNullOrEmpty(t.ComplianceHoldType)),
+                CompletionPercentage = total > 0 ? Math.Round((double)spendable / total * 100, 2) : 0
+            };
+        }
+
+        private static List<SABlockerClassification> BuildBlockerClassificationTable(SAPortfolioExtractionResult extraction)
+        {
+            return extraction.Transactions
+                .Where(t => t.VisibilityState != SAVisibilityState.SPENDABLE && t.Classification != SATransactionClassification.REVERSED && t.Classification != SATransactionClassification.REJECTED)
+                .Select(t => new SABlockerClassification
+                {
+                    TransactionId = t.TransactionId,
+                    KoreId = t.KoreId,
+                    BlockerType = DetermineBlockerType(t),
+                    BlockerDescription = DetermineBlockerDescription(t),
+                    ResolutionPath = DetermineResolutionPath(t),
+                    Owner = DetermineOwner(t),
+                    SLA = DetermineBlockerSLA(t)
+                })
+                .ToList();
+        }
+
+        private static List<SASuspenseAccountProof> BuildSuspenseAccountProofs(SAPortfolioExtractionResult extraction)
+        {
+            return extraction.Transactions
+                .Where(t => t.IsInSuspense)
+                .Select(t => new SASuspenseAccountProof
+                {
+                    TransactionId = t.TransactionId,
+                    SuspenseGLAccount = $"GL-SUSPENSE-{t.Bank}-{t.RailType}",
+                    Amount = t.Amount,
+                    Currency = t.Currency,
+                    ParkedAt = t.CreatedAt,
+                    Reason = $"Settlement status: {t.SettlementStatus}, Visibility: {t.VisibilityState}",
+                    EvidenceRef = $"EVID-{t.TransactionId}"
+                })
+                .ToList();
+        }
+
+        private static List<SAEscalationMatrixEntry> BuildEscalationMatrix(SAPortfolioExtractionResult extraction)
+        {
+            return extraction.Transactions
+                .Where(t => t.SettlementStatus == SASettlementStatus.SETTLED && !t.PostedAt.HasValue)
+                .Select(t => new SAEscalationMatrixEntry
+                {
+                    TransactionId = t.TransactionId,
+                    KoreId = t.KoreId,
+                    IncidentId = $"SA-INC-{t.TransactionId[..Math.Min(8, t.TransactionId.Length)]}",
+                    Bank = t.Bank,
+                    Owner = $"TREASURY_OPS_{t.Bank}",
+                    SLA = $"{GetBankSLAHoursStatic(t.Bank)}_HOURS",
+                    Status = "ESCALATED_SETTLED_NOT_POSTED",
+                    SettlementTimestamp = t.SettledAt?.ToString("O") ?? "UNKNOWN",
+                    EscalationTier = DetermineEscalationTier(t),
+                    EscalatedAt = DateTime.UtcNow
+                })
+                .ToList();
+        }
+
+        private static SAFinalPortfolioMetrics BuildFinalPortfolioMetrics(SAPortfolioExtractionResult extraction)
+        {
+            var txns = extraction.Transactions;
+            var total = txns.Count;
+            var spendable = txns.Count(t => t.Classification == SATransactionClassification.SPENDABLE);
+            var held = txns.Count(t => t.Classification == SATransactionClassification.VALID_COMPLIANCE_HOLD);
+            var reversed = txns.Count(t => t.Classification == SATransactionClassification.REVERSED);
+            var rejected = txns.Count(t => t.Classification == SATransactionClassification.REJECTED);
+            var documented = txns.Count(t => t.Classification == SATransactionClassification.UNDER_DOCUMENTED_REGULATORY_REVIEW);
+            var unclassified = txns.Count(t => t.Classification == SATransactionClassification.UNCLASSIFIED);
+            var classified = total - unclassified;
+
+            return new SAFinalPortfolioMetrics
+            {
+                TotalTransactions = total,
+                Spendable = spendable,
+                ValidComplianceHold = held,
+                Reversed = reversed,
+                Rejected = rejected,
+                UnderDocumentedReview = documented,
+                Unclassified = unclassified,
+                ClassificationCompletionPercentage = total > 0 ? Math.Round((double)classified / total * 100, 2) : 100,
+                ZeroUnknownState = unclassified == 0
+            };
+        }
+
+        private static string DetermineBlockerType(SATransactionSummary txn)
+        {
+            if (!string.IsNullOrEmpty(txn.ComplianceHoldType)) return "COMPLIANCE_HOLD";
+            if (txn.SettlementStatus == SASettlementStatus.PENDING) return "PENDING_SETTLEMENT";
+            if (txn.SettlementStatus == SASettlementStatus.SETTLED && !txn.PostedAt.HasValue) return "SETTLED_NOT_POSTED";
+            if (txn.IsInSuspense) return "SUSPENSE_ACCOUNT";
+            if (txn.VisibilityState == SAVisibilityState.NOT_VISIBLE) return "NOT_VISIBLE";
+            return "UNKNOWN_BLOCKER";
+        }
+
+        private static string DetermineBlockerDescription(SATransactionSummary txn)
+        {
+            if (!string.IsNullOrEmpty(txn.ComplianceHoldType))
+                return $"Compliance hold: {txn.ComplianceHoldType}";
+            if (txn.SettlementStatus == SASettlementStatus.PENDING)
+                return "Settlement pending - awaiting clearing confirmation";
+            if (txn.SettlementStatus == SASettlementStatus.SETTLED && !txn.PostedAt.HasValue)
+                return "Settled at clearing house but not posted to core banking";
+            if (txn.IsInSuspense)
+                return "Funds parked in suspense GL account";
+            if (txn.VisibilityState == SAVisibilityState.NOT_VISIBLE)
+                return "Transaction not visible in any channel";
+            return "Unidentified blocker - requires investigation";
+        }
+
+        private static string DetermineResolutionPath(SATransactionSummary txn)
+        {
+            if (!string.IsNullOrEmpty(txn.ComplianceHoldType))
+                return "Complete compliance review -> Release hold -> Enforce visibility pipeline";
+            if (txn.SettlementStatus == SASettlementStatus.SETTLED && !txn.PostedAt.HasValue)
+                return "Escalate to bank for posting confirmation -> Attach settlement evidence -> Track SLA";
+            if (txn.IsInSuspense)
+                return "Identify suspense reason -> Clear suspense GL -> Post to customer account";
+            return "Investigate root cause -> Apply appropriate resolution -> Enforce visibility";
+        }
+
+        private static string DetermineOwner(SATransactionSummary txn)
+        {
+            if (!string.IsNullOrEmpty(txn.ComplianceHoldType))
+                return "COMPLIANCE_TEAM";
+            if (txn.SettlementStatus == SASettlementStatus.SETTLED && !txn.PostedAt.HasValue)
+                return $"TREASURY_OPS_{txn.Bank}";
+            return "OPS_TEAM";
+        }
+
+        private static string DetermineBlockerSLA(SATransactionSummary txn)
+        {
+            if (!string.IsNullOrEmpty(txn.ComplianceHoldType))
+                return DetermineHoldSLA(txn.ComplianceHoldType);
+            if (txn.SettlementStatus == SASettlementStatus.SETTLED && !txn.PostedAt.HasValue)
+                return $"{GetBankSLAHoursStatic(txn.Bank)}_HOURS";
+            return "24_HOURS_DEFAULT";
+        }
+
+        private static int GetBankSLAHoursStatic(string bank)
+        {
+            return bank.ToUpperInvariant() switch
+            {
+                "CAPITEC" => 2,
+                "FNB" => 6,
+                "INVESTEC" => 12,
+                "ABSA" => 24,
+                "STANDARD_BANK" => 24,
+                "NEDBANK" => 24,
+                _ => 24
+            };
+        }
+
+        private static string DetermineEscalationTier(SATransactionSummary txn)
+        {
+            if (!txn.SettledAt.HasValue) return "T0_OBSERVATION";
+
+            var hoursSinceSettlement = (DateTime.UtcNow - txn.SettledAt.Value).TotalHours;
+            var slaHours = GetBankSLAHoursStatic(txn.Bank);
+
+            if (hoursSinceSettlement < slaHours) return "T0_OBSERVATION";
+            if (hoursSinceSettlement < slaHours * 2) return "T1_TECHNICAL_NUDGE";
+            if (hoursSinceSettlement < slaHours * 3) return "T2_OPS_ESCALATION";
+            if (hoursSinceSettlement < slaHours * 4) return "T3_COMPLIANCE_NOTICE";
+            if (hoursSinceSettlement < slaHours * 5) return "T4_EXECUTIVE_NOTICE";
+            return "T5_REGULATORY_READINESS";
+        }
+
+        private static string GetBankCode(string bankName)
+        {
+            return bankName.ToUpperInvariant() switch
+            {
+                "FNB" => "FIRNZAJJ",
+                "ABSA" => "ABSAZAJJ",
+                "STANDARD_BANK" => "SBZAZAJJ",
+                "NEDBANK" => "NEDSZAJJ",
+                "CAPITEC" => "CABORJJ",
+                "INVESTEC" => "INVZZAJJ",
+                _ => "UNKNOWN"
+            };
+        }
+
+        #endregion
+
+        #region Internal Response Types
+
+        private class PostingVerifyResponse
+        {
+            public bool Posted { get; set; }
+            public string Status { get; set; } = string.Empty;
+        }
+
+        private class ChannelSyncResponse
+        {
+            public bool Synced { get; set; }
+            public string Status { get; set; } = string.Empty;
+        }
+
+        #endregion
+    }
+}
