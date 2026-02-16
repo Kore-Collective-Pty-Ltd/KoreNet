@@ -25,9 +25,8 @@ on:
       - '!.github/workflows/python-kip-pack.yml'
 
 jobs:
-  build:
+  conflict-check:
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
 
@@ -59,6 +58,13 @@ jobs:
             echo "Conflict markers found in changed files. Please resolve before pushing."
             exit 1
           fi
+
+  build:
+    needs: conflict-check
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
