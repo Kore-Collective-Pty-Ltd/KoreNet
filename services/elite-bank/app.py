@@ -4,20 +4,29 @@ KoreNet Elite Bank Portal - Rails & Bank Management
 Serves elite.korenet.cloud, bank.korenet.cloud, and fnb.korenet.cloud
 mTLS cert bypass for LICK/JWT, API key management, elite liquidity methods
 """
-from flask import Flask, render_template_string, jsonify, request, redirect, make_response, abort
-from flask_cors import CORS
-from functools import wraps
+import base64
+import hashlib
+import hmac
 import json
 import os
-import requests
-from requests.exceptions import RequestException
-from datetime import datetime, timedelta, timezone
-import uuid
-import hmac
-import hashlib
-import base64
 import ssl
+import uuid
+from datetime import datetime, timedelta, timezone
+from functools import wraps
+
 import jwt as pyjwt
+import requests
+from flask import (
+    Flask,
+    abort,
+    jsonify,
+    make_response,
+    redirect,
+    render_template_string,
+    request,
+)
+from flask_cors import CORS
+from requests.exceptions import RequestException
 
 app = Flask(__name__)
 CORS(
@@ -39,7 +48,10 @@ CORS(
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 LICK_HMAC_KEY = os.getenv("LICK_HMAC_KEY", "")
-JWT_SECRET = os.getenv("JWT_SECRET_KEY", os.getenv("JWT__SecretKey", "korenet-JWT-Secret-Key-2024-Production-Grade"))
+JWT_SECRET = os.getenv(
+    "JWT_SECRET_KEY",
+    os.getenv("JWT__SecretKey", "korenet-JWT-Secret-Key-2024-Production-Grade"),
+)
 JWT_ISSUER = os.getenv("JWT_ISSUER", "korenet.cloud")
 JWT_AUDIENCE = os.getenv("JWT_AUDIENCE", "api.korenet.cloud")
 
@@ -62,14 +74,62 @@ ELITE_API_KEYS = {}
 SUPPORTED_CURRENCIES = ["EUR", "USD", "ZAR", "USDT", "USDC", "BTC", "ETH", "BNB", "SOL"]
 
 FORM_RAILS = [
-    {"id": "swift", "name": "SWIFT MT103", "type": "international", "status": "active", "protocol": "SWIFT"},
-    {"id": "fedwire", "name": "Fedwire", "type": "domestic_us", "status": "active", "protocol": "Fedwire"},
-    {"id": "sepa", "name": "SEPA", "type": "eu", "status": "active", "protocol": "SEPA"},
-    {"id": "ach", "name": "ACH", "type": "domestic_us", "status": "active", "protocol": "ACH"},
-    {"id": "rtgs", "name": "RTGS", "type": "real_time", "status": "active", "protocol": "RTGS"},
-    {"id": "eft", "name": "EFT", "type": "domestic_za", "status": "active", "protocol": "EFT"},
-    {"id": "blockchain", "name": "Blockchain Settlement", "type": "crypto", "status": "active", "protocol": "DLT"},
-    {"id": "cbdc", "name": "CBDC Rail", "type": "central_bank", "status": "active", "protocol": "CBDC"},
+    {
+        "id": "swift",
+        "name": "SWIFT MT103",
+        "type": "international",
+        "status": "active",
+        "protocol": "SWIFT",
+    },
+    {
+        "id": "fedwire",
+        "name": "Fedwire",
+        "type": "domestic_us",
+        "status": "active",
+        "protocol": "Fedwire",
+    },
+    {
+        "id": "sepa",
+        "name": "SEPA",
+        "type": "eu",
+        "status": "active",
+        "protocol": "SEPA",
+    },
+    {
+        "id": "ach",
+        "name": "ACH",
+        "type": "domestic_us",
+        "status": "active",
+        "protocol": "ACH",
+    },
+    {
+        "id": "rtgs",
+        "name": "RTGS",
+        "type": "real_time",
+        "status": "active",
+        "protocol": "RTGS",
+    },
+    {
+        "id": "eft",
+        "name": "EFT",
+        "type": "domestic_za",
+        "status": "active",
+        "protocol": "EFT",
+    },
+    {
+        "id": "blockchain",
+        "name": "Blockchain Settlement",
+        "type": "crypto",
+        "status": "active",
+        "protocol": "DLT",
+    },
+    {
+        "id": "cbdc",
+        "name": "CBDC Rail",
+        "type": "central_bank",
+        "status": "active",
+        "protocol": "CBDC",
+    },
 ]
 
 
@@ -109,8 +169,11 @@ def validate_token(token):
     key = get_jwt_key()
     try:
         payload = pyjwt.decode(
-            token, key, algorithms=["HS256"],
-            audience=JWT_AUDIENCE, issuer=JWT_ISSUER,
+            token,
+            key,
+            algorithms=["HS256"],
+            audience=JWT_AUDIENCE,
+            issuer=JWT_ISSUER,
         )
         return payload
     except pyjwt.ExpiredSignatureError:
@@ -118,8 +181,11 @@ def validate_token(token):
     except pyjwt.InvalidTokenError:
         try:
             payload = pyjwt.decode(
-                token, key, algorithms=["HS256"],
-                options={"verify_aud": False}, issuer=JWT_ISSUER,
+                token,
+                key,
+                algorithms=["HS256"],
+                options={"verify_aud": False},
+                issuer=JWT_ISSUER,
             )
             return payload
         except Exception:
@@ -130,16 +196,25 @@ def check_mtls_cert():
     client_cert = request.environ.get("SSL_CLIENT_CERT", "")
     client_dn = request.headers.get("X-SSL-Client-DN", "")
     client_verify = request.headers.get("X-SSL-Client-Verify", "")
-    if client_verify == "SUCCESS" or client_cert or "elite@korenet.vip" in client_dn or "korenet" in client_dn.lower():
+    if (
+        client_verify == "SUCCESS"
+        or client_cert
+        or "elite@korenet.vip" in client_dn
+        or "korenet" in client_dn.lower()
+    ):
         return "elite@korenet.vip"
     forwarded_cert = request.headers.get("X-Forwarded-Client-Cert", "")
-    if forwarded_cert and ("elite" in forwarded_cert.lower() or "korenet" in forwarded_cert.lower()):
+    if forwarded_cert and (
+        "elite" in forwarded_cert.lower() or "korenet" in forwarded_cert.lower()
+    ):
         return "elite@korenet.vip"
     return None
 
 
 def check_ip_whitelist():
-    client_ip = request.headers.get("X-Real-IP", request.headers.get("X-Forwarded-For", request.remote_addr))
+    client_ip = request.headers.get(
+        "X-Real-IP", request.headers.get("X-Forwarded-For", request.remote_addr)
+    )
     if client_ip:
         client_ip = client_ip.split(",")[0].strip()
     return client_ip in WHITELISTED_IPS
@@ -202,6 +277,7 @@ def require_auth(f):
         request.user_email = email
         request.auth_method = "jwt"
         return f(*args, **kwargs)
+
     return decorated
 
 
@@ -756,7 +832,14 @@ def login_page():
     if mtls_email:
         token = generate_token(mtls_email)
         response = make_response(redirect("/"))
-        response.set_cookie("elite_token", token, httponly=True, secure=True, samesite="Lax", max_age=86400)
+        response.set_cookie(
+            "elite_token",
+            token,
+            httponly=True,
+            secure=True,
+            samesite="Lax",
+            max_age=86400,
+        )
         return response
     error = request.args.get("error")
     return render_template_string(LOGIN_TEMPLATE, error=error)
@@ -769,7 +852,9 @@ def login_submit():
         return redirect("/login?error=unauthorized")
     token = generate_token(email)
     response = make_response(redirect("/"))
-    response.set_cookie("elite_token", token, httponly=True, secure=True, samesite="Lax", max_age=86400)
+    response.set_cookie(
+        "elite_token", token, httponly=True, secure=True, samesite="Lax", max_age=86400
+    )
     return response
 
 
@@ -910,18 +995,70 @@ def link_key_to_rail(rail_id):
 @require_auth
 def get_liquidity():
     methods = [
-        {"id": "flash_loan", "name": "Flash Loan Execution", "type": "defi", "currencies": ["USDT", "USDC", "ETH", "BTC"]},
-        {"id": "cross_border", "name": "Cross-Border Settlement", "type": "swift", "currencies": ["USD", "EUR", "ZAR"]},
-        {"id": "atomic_swap", "name": "Atomic Swap", "type": "blockchain", "currencies": ["BTC", "ETH", "BNB", "SOL"]},
-        {"id": "cbdc_bridge", "name": "CBDC Bridge", "type": "central_bank", "currencies": ["USD", "EUR", "ZAR"]},
-        {"id": "nostro_rebalance", "name": "Nostro/Vostro Rebalance", "type": "correspondent", "currencies": ["USD", "EUR", "ZAR"]},
-        {"id": "stablecoin_ops", "name": "Stablecoin Mint/Burn", "type": "stablecoin", "currencies": ["USDT", "USDC"]},
-        {"id": "otc_desk", "name": "OTC Desk Execution", "type": "institutional", "currencies": SUPPORTED_CURRENCIES},
-        {"id": "escrow_contract", "name": "Escrow Smart Contract", "type": "dlt", "currencies": ["USDT", "USDC", "ETH", "BTC"]},
-        {"id": "multi_rail_split", "name": "Multi-Rail Splitting", "type": "hybrid", "currencies": SUPPORTED_CURRENCIES},
-        {"id": "rtgs", "name": "Real-Time Gross Settlement", "type": "rtgs", "currencies": ["USD", "EUR", "ZAR"]},
+        {
+            "id": "flash_loan",
+            "name": "Flash Loan Execution",
+            "type": "defi",
+            "currencies": ["USDT", "USDC", "ETH", "BTC"],
+        },
+        {
+            "id": "cross_border",
+            "name": "Cross-Border Settlement",
+            "type": "swift",
+            "currencies": ["USD", "EUR", "ZAR"],
+        },
+        {
+            "id": "atomic_swap",
+            "name": "Atomic Swap",
+            "type": "blockchain",
+            "currencies": ["BTC", "ETH", "BNB", "SOL"],
+        },
+        {
+            "id": "cbdc_bridge",
+            "name": "CBDC Bridge",
+            "type": "central_bank",
+            "currencies": ["USD", "EUR", "ZAR"],
+        },
+        {
+            "id": "nostro_rebalance",
+            "name": "Nostro/Vostro Rebalance",
+            "type": "correspondent",
+            "currencies": ["USD", "EUR", "ZAR"],
+        },
+        {
+            "id": "stablecoin_ops",
+            "name": "Stablecoin Mint/Burn",
+            "type": "stablecoin",
+            "currencies": ["USDT", "USDC"],
+        },
+        {
+            "id": "otc_desk",
+            "name": "OTC Desk Execution",
+            "type": "institutional",
+            "currencies": SUPPORTED_CURRENCIES,
+        },
+        {
+            "id": "escrow_contract",
+            "name": "Escrow Smart Contract",
+            "type": "dlt",
+            "currencies": ["USDT", "USDC", "ETH", "BTC"],
+        },
+        {
+            "id": "multi_rail_split",
+            "name": "Multi-Rail Splitting",
+            "type": "hybrid",
+            "currencies": SUPPORTED_CURRENCIES,
+        },
+        {
+            "id": "rtgs",
+            "name": "Real-Time Gross Settlement",
+            "type": "rtgs",
+            "currencies": ["USD", "EUR", "ZAR"],
+        },
     ]
-    return jsonify({"success": True, "methods": methods, "currencies": SUPPORTED_CURRENCIES})
+    return jsonify(
+        {"success": True, "methods": methods, "currencies": SUPPORTED_CURRENCIES}
+    )
 
 
 @app.route("/api/liquidity/execute", methods=["POST"])
@@ -934,18 +1071,20 @@ def execute_liquidity():
     reference = f"ELITE-LIQ-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
     ts = int(datetime.now(timezone.utc).timestamp())
     lick_sig = generate_lick_signature(json.dumps(data), ts)
-    return jsonify({
-        "success": True,
-        "reference": reference,
-        "method": method,
-        "amount": amount,
-        "currency": currency,
-        "status": "initiated",
-        "lick_signature": lick_sig,
-        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
-        "executor": request.user_email,
-        "auth_method": request.auth_method,
-    })
+    return jsonify(
+        {
+            "success": True,
+            "reference": reference,
+            "method": method,
+            "amount": amount,
+            "currency": currency,
+            "status": "initiated",
+            "lick_signature": lick_sig,
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+            "executor": request.user_email,
+            "auth_method": request.auth_method,
+        }
+    )
 
 
 @app.route("/api/whitelist", methods=["GET"])
@@ -957,14 +1096,16 @@ def get_whitelist():
 @app.route("/api/auth/status", methods=["GET"])
 @require_auth
 def auth_status():
-    return jsonify({
-        "success": True,
-        "email": request.user_email,
-        "auth_method": request.auth_method,
-        "mtls_bypass": request.auth_method == "mtls",
-        "ip_whitelisted": check_ip_whitelist(),
-        "lick_enabled": bool(LICK_HMAC_KEY),
-    })
+    return jsonify(
+        {
+            "success": True,
+            "email": request.user_email,
+            "auth_method": request.auth_method,
+            "mtls_bypass": request.auth_method == "mtls",
+            "ip_whitelisted": check_ip_whitelist(),
+            "lick_enabled": bool(LICK_HMAC_KEY),
+        }
+    )
 
 
 @app.route("/health")
