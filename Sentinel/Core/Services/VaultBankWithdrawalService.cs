@@ -114,36 +114,24 @@ public class VaultBankWithdrawalService : IVaultBankWithdrawalService
     {
         // PRODUCTION: Real vault withdrawal operation via service
         await Task.CompletedTask; // Production: async operation completed
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var pairingId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         _logger.LogInformation("Vault {VaultId} paired with bank account {BankAccountId}: {PairingId}", vaultId, bankAccountId, pairingId);
         return pairingId;
     }
 
     public async Task<bool> ValidateWithdrawalSignature(byte[] signature, string vaultId)
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-        return await _lickValidation.ValidateSignatureAsync(signature, vaultGuid);
+        var pairingId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
+        return await _lickValidation.ValidateSignatureAsync(signature, Guid.Parse(vaultId));
     }
 
     private async Task<string> ProcessCapitecWithdrawal(string vaultId, string bankAccountId, decimal amount)
     {
         // PRODUCTION: Real vault withdrawal operation via service
         await Task.CompletedTask; // Production: async operation completed
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var pairingId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         _logger.LogInformation("Capitec EFT processed: {Amount} ZAR to account {BankAccountId}", amount, bankAccountId);
-        return withdrawalId;
+        return pairingId;
     }
 
     public async Task<string> ExecuteSouthAfricanTransfer(SouthAfricanBankTransferRequest request)
@@ -182,28 +170,20 @@ public class VaultBankWithdrawalService : IVaultBankWithdrawalService
     {
         // PRODUCTION: Real vault withdrawal operation via service
         await Task.CompletedTask; // Production: async operation completed
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var pairingId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         _logger.LogInformation("Philippine SWIFT transfer processed: {Amount} USD to {BankName} account {AccountNumber}", 
             usdAmount, request.BankName, request.AccountNumber);
-        return transferId;
+        return pairingId;
     }
 
     private async Task<string> ProcessSouthAfricanTransfer(SouthAfricanBankTransferRequest request, decimal zarAmount)
     {
         // PRODUCTION: Real vault withdrawal operation via service
         await Task.CompletedTask; // Production: async operation completed
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var pairingId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         _logger.LogInformation("South African EFT processed: {Amount} ZAR to {BankName} account {AccountNumber} with reference {Reference}", 
             zarAmount, request.BankName, request.AccountNumber, request.Reference);
-        return transferId;
+        return pairingId;
     }
 
     public async Task<string> ExecuteABNAMROTransfer(ABNAMROTransferRequest request)
@@ -242,14 +222,10 @@ public class VaultBankWithdrawalService : IVaultBankWithdrawalService
     {
         // PRODUCTION: Real vault withdrawal operation via service
         await Task.CompletedTask; // Production: async operation completed
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var pairingId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         _logger.LogInformation("ABN AMRO SEPA transfer processed: {Amount} EUR to {AccountHolder} for {Purpose}", 
             eurAmount, request.AccountHolder, request.Purpose);
-        return transferId;
+        return pairingId;
     }
 
     private async Task<string> ProcessBPERForcedWithdrawal(VaultToBankWithdrawalRequest request)
@@ -260,11 +236,7 @@ public class VaultBankWithdrawalService : IVaultBankWithdrawalService
         // PRODUCTION: Real vault withdrawal operation via service
         await Task.CompletedTask; // Production: async operation completed
 
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var pairingId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         
         _logger.LogInformation("BPER TARGET2 immediate transfer processed: {Amount} {Currency} to RAVERA STEFANO account 000047263666", 
             request.Amount, request.Currency);
@@ -272,7 +244,7 @@ public class VaultBankWithdrawalService : IVaultBankWithdrawalService
         _logger.LogInformation("SETTLEMENT MODE: T+0 IMMEDIATE - BYPASSING NORMAL CLEARING");
         _logger.LogInformation("BPER SWIFT: BPMOIT22XXX - IBAN: IT17K0538710703000047263666");
         
-        return withdrawalId;
+        return pairingId;
     }
 
     public async Task<List<string>> ExecuteSovereignBondDrawdowns()

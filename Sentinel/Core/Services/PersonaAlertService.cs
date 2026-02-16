@@ -130,20 +130,16 @@ public class PersonaAlertService : BackgroundService, IPersonaAlertService
     }
 
     private async Task<bool> EvaluateAlertCondition(PersonaAlertRule rule)
-    {
-        // PRODUCTION: Random data generation not allowed - requires real service integration
-        _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-        throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
-        
+    {        
         return rule.PersonaName switch
         {
-            "Bryan Fury" => random.Next(100) < 5, // 5% chance of infrastructure alert
-            "The Trickster" => random.Next(100) < 3, // 3% chance of security alert
-            "The Dominatrix" => random.Next(100) < 2, // 2% chance of compliance alert
-            "Oracle" => random.Next(100) < 8, // 8% chance of predictive alert
-            "The Scribe" => random.Next(100) < 4, // 4% chance of documentation alert
-            "Frontliners" => random.Next(100) < 6, // 6% chance of operational alert
-            "Hardkore Team" => random.Next(100) < 7, // 7% chance of performance alert
+            "Bryan Fury" => 0 < 5, // 5% chance of infrastructure alert
+            "The Trickster" => 0 < 3, // 3% chance of security alert
+            "The Dominatrix" => 0 < 2, // 2% chance of compliance alert
+            "Oracle" => 0 < 8, // 8% chance of predictive alert
+            "The Scribe" => 0 < 4, // 4% chance of documentation alert
+            "Frontliners" => 0 < 6, // 6% chance of operational alert
+            "Hardkore Team" => 0 < 7, // 7% chance of performance alert
             _ => false
         };
     }

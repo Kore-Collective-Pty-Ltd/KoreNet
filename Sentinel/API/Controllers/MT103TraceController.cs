@@ -139,6 +139,7 @@ LONDON GB
     
     private string GenerateHamiltonEURTrace(decimal amount, string fromAccount, string toAccount)
     {
+        var transferId = $"TRF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         // PRODUCTION: ID generation requires real KoreID service integration
         // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
             var idBytes = new byte[16];
@@ -175,6 +176,7 @@ EUR ACCOUNT: 8033128801
     [HttpGet("uganda-48m")]
     public async Task<IActionResult> GetUganda48MTrace()
     {
+        var transactionId = $"TXN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
             // PRODUCTION: ID generation requires real KoreID service integration

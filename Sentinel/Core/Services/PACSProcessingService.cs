@@ -33,11 +33,7 @@ public class PACSProcessingService : IPACSProcessingService
         {
             _logger.LogInformation("Processing PACS.008 Customer Credit Transfer message");
             
-            // PRODUCTION: ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var transactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
             
             var transferDetails = ParsePACS008Message(messageContent);
             
@@ -69,20 +65,16 @@ public class PACSProcessingService : IPACSProcessingService
         {
             _logger.LogInformation("Processing PACS.002 Payment Status Report message");
             
-            // PRODUCTION: ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var transactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
             
             var statusDetails = ParsePACS002Message(messageContent);
             
             await _auditLogService.LogAsync("PACS002_PROCESSED", 
-                $"PACS.002 status report processed: {reportId}", "system");
+                $"PACS.002 status report processed: {transactionId}", "system");
 
-            _logger.LogInformation("PACS.002 message processed successfully: {ReportId}", reportId);
+            _logger.LogInformation("PACS.002 message processed successfully: {ReportId}", transactionId);
             
-            return reportId;
+            return transactionId;
         }
         catch (Exception ex)
         {
@@ -98,11 +90,7 @@ public class PACSProcessingService : IPACSProcessingService
             _logger.LogInformation("Executing PACS transfer for amount {Amount} {Currency}", 
                 request.Amount, request.Currency);
 
-            // PRODUCTION: ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var transactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
             
             var transferResult = await _barclaysService.ExecuteSecureTransfer(new SecureTransferRequest
             {

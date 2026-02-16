@@ -35,13 +35,9 @@ public class BondIssuanceService : IBondIssuanceService
             
             await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             
-            // PRODUCTION: ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var bondId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
             _logger.LogInformation("Bond issued successfully: {BondId}", bondId);
-            return $"BOND-{request.BondType.ToUpper()}-{DateTime.UtcNow:yyyyMMdd}-{bondId.ToString("N")[..8].ToUpper()}";
+            return $"BOND-{request.BondType.ToUpper()}-{DateTime.UtcNow:yyyyMMdd}-{bondId[..8].ToUpper()}";
         }
         catch (Exception ex)
         {
