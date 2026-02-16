@@ -296,6 +296,10 @@ public class EnterpriseNotificationService
 
             return result;
         }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to send email to {Email}", MaskEmail(toEmail));
@@ -318,7 +322,8 @@ public class EnterpriseNotificationService
         string? email,
         string title,
         string message,
-        string? htmlContent = null)
+        string? htmlContent = null,
+        CancellationToken cancellationToken = default)
     {
         // PRODUCTION: Generate cryptographically secure notification ID
         var idBytes = new byte[16];
@@ -343,7 +348,7 @@ public class EnterpriseNotificationService
 
         if (!string.IsNullOrEmpty(email))
         {
-            var emailResult = await SendEmailAsync(email, title, htmlContent ?? message, message, notificationId);
+            var emailResult = await SendEmailAsync(email, title, htmlContent ?? message, message, notificationId, cancellationToken);
             results.Add(emailResult);
         }
 
