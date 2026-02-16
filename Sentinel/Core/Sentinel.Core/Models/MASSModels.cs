@@ -56,6 +56,7 @@ public class SovereignSigner
 
 public class SovereignAgent
 {
+    public int Id { get; set; }
     public string AgentId { get; set; }
     public string Callsign { get; set; }
     public string KoreId { get; set; }
@@ -69,6 +70,7 @@ public class SovereignAgent
     public double ReputationScore { get; set; }
     public bool IsActive { get; set; }
     public DateTime ActivatedAt { get; set; }
+    public DateTime? UpdatedAt { get; set; }
 }
 
 public class SovereignAgentRegistry
@@ -81,6 +83,7 @@ public class SovereignAgentRegistry
 
 public class FullSovereignProductionState
 {
+    public int Id { get; set; }
     public string State { get; set; } = "FULL_SOVEREIGN";
     public int Parallelism { get; set; } = 40;
     public int RepeatCycles { get; set; } = 5;
@@ -101,6 +104,7 @@ public class FullSovereignProductionState
     public MonitoringStatus Monitoring { get; set; } = new();
     public DeploymentStatus Deployment { get; set; } = new();
     public DateTime AchievedAt { get; set; }
+    public DateTime? UpdatedAt { get; set; }
 }
 
 public class OrchestrationStatus
