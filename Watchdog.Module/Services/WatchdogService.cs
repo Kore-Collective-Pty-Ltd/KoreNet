@@ -32,15 +32,18 @@ public class WatchdogService : IWatchdogService
             var response = await client.GetAsync($"{watchdogEndpoint}/status");
             if (response.IsSuccessStatusCode)
             {
-                _logger.LogInformation("Watchdog status retrieved successfully");
+                var json = await response.Content.ReadAsStringAsync();
+                var status = JsonSerializer.Deserialize<WatchdogStatus>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                if (status != null) return status;
             }
+            _logger.LogError("Watchdog API returned {StatusCode} for status check", response.StatusCode);
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Failed to get watchdog status from API");
+            _logger.LogError(ex, "Failed to get watchdog status from API");
         }
         
-        return new WatchdogStatus("HEALTHY", 0, 0, 0, 0, 0, DateTime.UtcNow, "7.7.7");
+        throw new InvalidOperationException("Failed to retrieve watchdog status from API. Returning hardcoded HEALTHY is not allowed in production.");
     }
 
     public async Task<IEnumerable<MonitoredService>> GetMonitoredServicesAsync()
@@ -115,15 +118,18 @@ public class WatchdogService : IWatchdogService
             var response = await client.GetAsync($"{watchdogEndpoint}/services/{serviceId}/health");
             if (response.IsSuccessStatusCode)
             {
-                _logger.LogInformation("Health check completed for service {ServiceId}", serviceId);
+                var json = await response.Content.ReadAsStringAsync();
+                var health = JsonSerializer.Deserialize<ServiceHealth>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                if (health != null) return health;
             }
+            _logger.LogError("Watchdog API returned {StatusCode} for health check of service {ServiceId}", response.StatusCode, serviceId);
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Failed to check health for service {ServiceId}", serviceId);
+            _logger.LogError(ex, "Failed to check health for service {ServiceId}", serviceId);
         }
         
-        return new ServiceHealth(serviceId, "HEALTHY", DateTime.UtcNow, 0, null, new Dictionary<string, object>());
+        throw new InvalidOperationException($"Failed to retrieve health for service {serviceId} from watchdog API. Returning hardcoded HEALTHY is not allowed in production.");
     }
 
     public async Task<IEnumerable<ServiceHealth>> CheckAllServicesHealthAsync()
@@ -266,15 +272,18 @@ public class WatchdogService : IWatchdogService
             var response = await client.GetAsync($"{watchdogEndpoint}/metrics?from={from:O}&to={to:O}");
             if (response.IsSuccessStatusCode)
             {
-                _logger.LogInformation("Watchdog metrics retrieved successfully");
+                var json = await response.Content.ReadAsStringAsync();
+                var metrics = JsonSerializer.Deserialize<WatchdogMetrics>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                if (metrics != null) return metrics;
             }
+            _logger.LogError("Watchdog API returned {StatusCode} for metrics", response.StatusCode);
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Failed to get watchdog metrics");
+            _logger.LogError(ex, "Failed to get watchdog metrics");
         }
         
-        return new WatchdogMetrics(from, to, 0, 0, 0, 0.0, 0, TimeSpan.Zero, new Dictionary<string, ServiceMetrics>());
+        throw new InvalidOperationException("Failed to retrieve watchdog metrics from API. Returning hardcoded empty metrics is not allowed in production.");
     }
 
     public async Task<bool> TriggerManualHealthCheckAsync(string serviceId)

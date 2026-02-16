@@ -42,7 +42,8 @@ public class EnterpriseNotificationService
 {
     private readonly ILogger<EnterpriseNotificationService> _logger;
     private readonly NotificationOptions _options;
-    private readonly HttpClient _graphHttpClient;
+    private readonly IHttpClientFactory? _httpClientFactory;
+    private readonly SemaphoreSlim _tokenLock = new(1, 1);
     private string? _msGraphAccessToken;
     private DateTime _msGraphTokenExpiry = DateTime.MinValue;
     private readonly FirebaseApp? _firebaseApp;
@@ -50,7 +51,8 @@ public class EnterpriseNotificationService
 
     public EnterpriseNotificationService(
         ILogger<EnterpriseNotificationService> logger,
-        IOptions<NotificationOptions> options)
+        IOptions<NotificationOptions> options,
+        IHttpClientFactory? httpClientFactory = null)
     {
         _logger = logger;
         _options = options.Value;
@@ -67,7 +69,7 @@ public class EnterpriseNotificationService
             throw new InvalidOperationException("MsGraph:TenantId, MsGraph:ClientId, and MsGraph:ClientSecret must all be configured for Microsoft Graph email integration.");
         }
 
-        _graphHttpClient = new HttpClient();
+        _httpClientFactory = httpClientFactory;
         _logger.LogInformation("Microsoft Graph email service initialized for mailbox {Mailbox}", _options.MsGraph.SenderMailbox);
 
         if (!string.IsNullOrEmpty(_options.Firebase.CredentialsPath) && File.Exists(_options.Firebase.CredentialsPath))
@@ -257,14 +259,15 @@ public class EnterpriseNotificationService
                 message = new
                 {
                     subject = subject,
-                    body = new { contentType = "HTML", content = htmlContent },
+                    body = new { contentType = string.IsNullOrEmpty(htmlContent) ? "Text" : "HTML", content = htmlContent ?? plainTextContent },
                     toRecipients = new[] { new { emailAddress = new { address = toEmail } } },
                     from = new { emailAddress = new { address = senderMailbox, name = "KoreNet Operations" } }
                 },
                 saveToSentItems = true
             };
             graphRequest.Content = new StringContent(System.Text.Json.JsonSerializer.Serialize(emailPayload), System.Text.Encoding.UTF8, "application/json");
-            var response = await _graphHttpClient.SendAsync(graphRequest);
+            var client = _httpClientFactory?.CreateClient("MsGraph") ?? new HttpClient();
+            var response = await client.SendAsync(graphRequest);
 
             var result = new NotificationResult
             {
@@ -362,23 +365,35 @@ public class EnterpriseNotificationService
         if (_msGraphAccessToken != null && DateTime.UtcNow < _msGraphTokenExpiry)
             return _msGraphAccessToken;
 
-        var tokenRequest = new HttpRequestMessage(HttpMethod.Post, $"https://login.microsoftonline.com/{_options.MsGraph.TenantId}/oauth2/v2.0/token");
-        tokenRequest.Content = new FormUrlEncodedContent(new[]
+        await _tokenLock.WaitAsync();
+        try
         {
-            new KeyValuePair<string, string>("client_id", _options.MsGraph.ClientId),
-            new KeyValuePair<string, string>("client_secret", _options.MsGraph.ClientSecret),
-            new KeyValuePair<string, string>("scope", "https://graph.microsoft.com/.default"),
-            new KeyValuePair<string, string>("grant_type", "client_credentials")
-        });
+            if (_msGraphAccessToken != null && DateTime.UtcNow < _msGraphTokenExpiry)
+                return _msGraphAccessToken;
 
-        var tokenResponse = await _graphHttpClient.SendAsync(tokenRequest);
-        tokenResponse.EnsureSuccessStatusCode();
-        var tokenJson = await tokenResponse.Content.ReadAsStringAsync();
-        using var doc = System.Text.Json.JsonDocument.Parse(tokenJson);
-        _msGraphAccessToken = doc.RootElement.GetProperty("access_token").GetString()!;
-        var expiresIn = doc.RootElement.GetProperty("expires_in").GetInt32();
-        _msGraphTokenExpiry = DateTime.UtcNow.AddSeconds(expiresIn - 60);
-        return _msGraphAccessToken;
+            var tokenRequest = new HttpRequestMessage(HttpMethod.Post, $"https://login.microsoftonline.com/{_options.MsGraph.TenantId}/oauth2/v2.0/token");
+            tokenRequest.Content = new FormUrlEncodedContent(new[]
+            {
+                new KeyValuePair<string, string>("client_id", _options.MsGraph.ClientId),
+                new KeyValuePair<string, string>("client_secret", _options.MsGraph.ClientSecret),
+                new KeyValuePair<string, string>("scope", "https://graph.microsoft.com/.default"),
+                new KeyValuePair<string, string>("grant_type", "client_credentials")
+            });
+
+            var client = _httpClientFactory?.CreateClient("MsGraph") ?? new HttpClient();
+            var tokenResponse = await client.SendAsync(tokenRequest);
+            tokenResponse.EnsureSuccessStatusCode();
+            var tokenJson = await tokenResponse.Content.ReadAsStringAsync();
+            using var doc = System.Text.Json.JsonDocument.Parse(tokenJson);
+            _msGraphAccessToken = doc.RootElement.GetProperty("access_token").GetString()!;
+            var expiresIn = doc.RootElement.GetProperty("expires_in").GetInt32();
+            _msGraphTokenExpiry = DateTime.UtcNow.AddSeconds(expiresIn - 60);
+            return _msGraphAccessToken;
+        }
+        finally
+        {
+            _tokenLock.Release();
+        }
     }
 
     private string MaskPhoneNumber(string phoneNumber)
