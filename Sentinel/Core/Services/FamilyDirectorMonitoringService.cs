@@ -242,6 +242,7 @@ public class FamilyDirectorMonitoringService : IFamilyDirectorMonitoringService
                 Status = "COMPLETED"
             };
 
+            _context.Set<RemediationExecution>().Add(execution);
             await _context.SaveChangesAsync();
 
             _logger.LogInformation("Executed remediation {ActionType} for entity {EntityId}", actionType, entityId);
