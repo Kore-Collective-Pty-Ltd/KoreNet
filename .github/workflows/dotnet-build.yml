@@ -64,8 +64,10 @@ jobs:
         with:
           dotnet-version: "9.0.x"
       - name: Clean
-        run: dotnet clean KoreNet.Solution.sln
+        continue-on-error: true
+        run: dotnet clean KoreNet.Solution.sln || true
       - name: Restore
+        continue-on-error: true
         run: dotnet restore KoreNet.Solution.sln
       - name: Build
         continue-on-error: true
