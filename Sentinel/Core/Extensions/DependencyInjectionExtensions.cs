@@ -29,13 +29,19 @@ public static class DependencyInjectionExtensions
         services.AddHttpClient<SentinelTriggerProcessor>(client =>
         {
             var config = configuration.GetSection("Sentinel").Get<SentinelConfig>() ?? new SentinelConfig();
-            client.BaseAddress = new Uri(config.KoreNetApiEndpoint ?? "https://webhooksapi.azurewebsites.net");
+            var endpoint = config.KoreNetApiEndpoint;
+            if (!Uri.TryCreate(endpoint, UriKind.Absolute, out var uri))
+                uri = new Uri("https://webhooksapi.azurewebsites.net");
+            client.BaseAddress = uri;
             client.Timeout = TimeSpan.FromMinutes(2);
         });
         services.AddHttpClient<LICKValidationService>(client =>
         {
             var config = configuration.GetSection("Sentinel").Get<SentinelConfig>() ?? new SentinelConfig();
-            client.BaseAddress = new Uri(config.LICKVerifyUrl);
+            var lickUrl = config.LICKVerifyUrl;
+            if (!Uri.TryCreate(lickUrl, UriKind.Absolute, out var lickUri))
+                lickUri = new Uri("https://lick.korenet.cloud/verify");
+            client.BaseAddress = lickUri;
         });
 
         services.AddScoped<SentinelTriggerProcessor>();
@@ -54,9 +60,11 @@ public static class DependencyInjectionExtensions
         services.AddHttpClient<ISniffSniffDetector, SniffSniffDetector>(client =>
         {
             var config = configuration.GetSection("Sentinel").Get<SentinelConfig>() ?? new SentinelConfig();
-            client.BaseAddress = new Uri(config.SniffSniffEndpoint ?? Environment.GetEnvironmentVariable("SNIFF_SNIFF_ENDPOINT") ?? "https://watchdog.korenet.cloud/sniff");
+            var sniffEndpoint = config.SniffSniffEndpoint ?? Environment.GetEnvironmentVariable("SNIFF_SNIFF_ENDPOINT");
+            if (!Uri.TryCreate(sniffEndpoint, UriKind.Absolute, out var sniffUri))
+                sniffUri = new Uri("https://watchdog.korenet.cloud/sniff");
+            client.BaseAddress = sniffUri;
         });
-        services.AddSingleton<ISniffSniffDetector, SniffSniffDetector>();
         
         services.AddScoped<IQuantumBarclaysService, QuantumBarclaysService>();
         services.AddScoped<IBarclaysQuantumService, BarclaysQuantumService>();
