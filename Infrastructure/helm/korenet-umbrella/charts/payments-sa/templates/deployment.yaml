@@ -25,7 +25,7 @@ spec:
           driver: secrets-store.csi.k8s.io
           readOnly: true
           volumeAttributes:
-            secretProviderClass: {{ include "payments-sa.fullname" . }}-spc
+            secretProviderClass: {{ include "payments-sa.fullname" . }}-secrets
       {{- end }}
       containers:
       - name: {{ .Chart.Name }}
