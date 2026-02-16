@@ -569,7 +569,13 @@ namespace Common.Fabric
             services.AddScoped<IEscalationService, EscalationService>();
             services.AddScoped<ILedgerService, LedgerService>();
             services.AddScoped<IComplianceService, ComplianceService>();
-            
+
+            // SA Payments Global Reconciliation & Visibility Enforcement - GBCC Directive
+            // Full historical reconciliation across all SA rails: EFT, RTC, SAMOS, SWIFT MT103/ISO20022, Bankserv, Cross-border
+            // Phase 1: Portfolio Extraction, Phase 2: Reconciliation Layer, Phase 3: Visibility Enforcement,
+            // Phase 4: Compliance Clarification, Phase 5: Evidence Pack Generation
+            services.AddScoped<Services.SAReconciliation.ISAPaymentsReconciliationService, Services.SAReconciliation.SAPaymentsReconciliationService>();
+
             // Phase 4 Seal Service - Final phase of KoreNet Totality Execution
             // Version 7.7.7 - Implements the Seal mechanism from Omega Prompt
             // Responsibilities: Lock schemas, Lock invariants, Enable production monitoring,
