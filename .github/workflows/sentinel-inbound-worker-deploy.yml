@@ -155,6 +155,7 @@ jobs:
           }}]
         }')
         curl -X POST -H 'Content-Type: application/json' --data "${PAYLOAD}" "${WEBHOOK}" || true
+        echo "Sentinel Inbound Worker successfully deployed to akskoreneet"
         
     - name: Notify Teams - deployment failure
       if: failure()
@@ -162,7 +163,7 @@ jobs:
         WEBHOOK="${{ secrets.TEAMS_WEBHOOK_URL }}"
         if [[ -z "${WEBHOOK}" ]]; then
           echo "TEAMS_WEBHOOK_URL secret not configured, skipping notification"
-          exit 1
+          exit 0
         fi
         PAYLOAD=$(jq -n --arg text "Sentinel Inbound Worker deployment FAILED to akskoreneet cluster" '{
           "type": "message",
