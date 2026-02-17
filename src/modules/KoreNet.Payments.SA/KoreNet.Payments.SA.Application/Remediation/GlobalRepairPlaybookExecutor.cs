@@ -182,7 +182,7 @@ public sealed class GlobalRepairPlaybookExecutor : IGlobalRepairPlaybookExecutor
             RunId = runId,
             StartedAt = startedAt,
             EndedAt = DateTime.UtcNow,
-            TotalTransactions = totalTransactions,
+            TotalTransactions = finalTotal,
             UetrNormalized = uetrNormalized,
             UipGenerated = uipGenerated,
             MadeVisible = madeVisible,
