@@ -1,12 +1,10 @@
 using KoreNet.Channel.SA.Application.Services;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace KoreNet.Payments.SA.Host.Controllers;
 
 [ApiController]
 [Route("channel")]
-[Authorize]
 public sealed class ChannelController : ControllerBase
 {
     private readonly IChannelRefreshService _channelSvc;
