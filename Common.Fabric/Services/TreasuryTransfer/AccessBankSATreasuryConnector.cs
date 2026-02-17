@@ -165,7 +165,7 @@ namespace Common.Fabric.Services.TreasuryTransfer
             var result = new BankConnectorValidationResult
             {
                 IsValid = true,
-                ValidationReference = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}".Substring(0, 36),
+                ValidationReference = $"VAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 36),
                 ValidatedAt = DateTime.UtcNow,
                 AccountExists = true,
                 SufficientFunds = true
