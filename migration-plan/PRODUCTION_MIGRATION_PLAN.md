@@ -1053,7 +1053,7 @@ Migration is considered successful when:
 **Emergency Contacts:**
 - **Bryan Maiden:** bryan@korenet.cloud
 - **Azure Support:** [Azure Portal Support]
-- **Team Slack:** #korenet-infrastructure
+- **Team Teams:** #korenet-infrastructure
 
 **Escalation Path:**
 1. Check logs and events

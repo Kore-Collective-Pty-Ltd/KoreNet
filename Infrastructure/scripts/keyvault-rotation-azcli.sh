@@ -204,9 +204,9 @@ rotate_monitoring_secrets() {
   # SMTP
   safe_rotate "SMTP-PASSWORD" "$(generate_api_key)" "SMTP password"
   
-  # Slack Webhooks (these are URLs, not passwords - skip rotation)
-  echo "  INFO: Slack webhook URLs should be regenerated in Slack admin console"
-  echo "    - SLACK-WEBHOOK-NOSTRO"
+  # Teams Webhooks (these are URLs, not passwords - skip rotation)
+  echo "  INFO: Teams webhook URLs should be regenerated in Teams admin console"
+  echo "    - TEAMS-WEBHOOK-NOSTRO"
   
   # PagerDuty
   safe_rotate "PAGERDUTY-NOSTRO-KEY" "$(generate_api_key)" "PagerDuty integration key"
