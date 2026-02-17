@@ -377,11 +377,12 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> ActivateNetworkToken(string networkTokenId)
         {
             var actor = User.Identity?.Name ?? "unknown";
+            var actorRole = User.Claims.FirstOrDefault(c => c.Type == "role")?.Value ?? "unknown";
             var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
             var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
             if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
 
-            var token = await _networkToken.ActivateTokenAsync(networkTokenId, actor, ipAddress, correlationId);
+            var token = await _networkToken.ActivateTokenAsync(networkTokenId, actor, actorRole, ipAddress, correlationId);
             return Ok(new { success = true, networkTokenId = token.NetworkTokenId, tokenState = token.TokenState });
         }
 
@@ -389,11 +390,12 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> SuspendNetworkToken(string networkTokenId, [FromBody] SuspendNetworkTokenRequest request)
         {
             var actor = User.Identity?.Name ?? "unknown";
+            var actorRole = User.Claims.FirstOrDefault(c => c.Type == "role")?.Value ?? "unknown";
             var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
             var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
             if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
 
-            var token = await _networkToken.SuspendTokenAsync(networkTokenId, request.Reason, actor, ipAddress, correlationId);
+            var token = await _networkToken.SuspendTokenAsync(networkTokenId, request.Reason, actor, actorRole, ipAddress, correlationId);
             return Ok(new { success = true, networkTokenId = token.NetworkTokenId, tokenState = token.TokenState, suspendedAt = token.SuspendedAt });
         }
 
@@ -401,11 +403,12 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> ResumeNetworkToken(string networkTokenId)
         {
             var actor = User.Identity?.Name ?? "unknown";
+            var actorRole = User.Claims.FirstOrDefault(c => c.Type == "role")?.Value ?? "unknown";
             var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
             var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
             if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
 
-            var token = await _networkToken.ResumeTokenAsync(networkTokenId, actor, ipAddress, correlationId);
+            var token = await _networkToken.ResumeTokenAsync(networkTokenId, actor, actorRole, ipAddress, correlationId);
             return Ok(new { success = true, networkTokenId = token.NetworkTokenId, tokenState = token.TokenState, resumedAt = token.ResumedAt });
         }
 
@@ -413,11 +416,12 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> DeleteNetworkToken(string networkTokenId, [FromBody] RevokeRequest request)
         {
             var actor = User.Identity?.Name ?? "unknown";
+            var actorRole = User.Claims.FirstOrDefault(c => c.Type == "role")?.Value ?? "unknown";
             var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
             var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
             if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
 
-            var token = await _networkToken.DeleteTokenAsync(networkTokenId, request.Reason, actor, ipAddress, correlationId);
+            var token = await _networkToken.DeleteTokenAsync(networkTokenId, request.Reason, actor, actorRole, ipAddress, correlationId);
             return Ok(new { success = true, networkTokenId = token.NetworkTokenId, tokenState = token.TokenState, deletedAt = token.DeletedAt });
         }
 
@@ -425,11 +429,12 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> UpdateNetworkTokenDomains(string networkTokenId, [FromBody] UpdateDomainRestrictionsRequest request)
         {
             var actor = User.Identity?.Name ?? "unknown";
+            var actorRole = User.Claims.FirstOrDefault(c => c.Type == "role")?.Value ?? "unknown";
             var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
             var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
             if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
 
-            var token = await _networkToken.UpdateDomainRestrictionsAsync(networkTokenId, request.DomainRestrictions, actor, ipAddress, correlationId);
+            var token = await _networkToken.UpdateDomainRestrictionsAsync(networkTokenId, request.DomainRestrictions, actor, actorRole, ipAddress, correlationId);
             return Ok(new { success = true, networkTokenId = token.NetworkTokenId, domainRestrictions = token.DomainRestrictions });
         }
 
