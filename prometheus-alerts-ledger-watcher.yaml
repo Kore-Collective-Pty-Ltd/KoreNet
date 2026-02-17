@@ -297,14 +297,8 @@ data:
     receivers:
       - name: 'default'
         webhook_configs:
-          - channel: '#korenet-alerts'
-            title: 'KoreNet Ledger Watcher Alert'
-            text: |
-              {{ range .Alerts }}
-              Alert: {{ .Annotations.summary }}
-              Description: {{ .Annotations.description }}
-              Severity: {{ .Labels.severity }}
-              {{ end }}
+          - url: '${TEAMS_WEBHOOK_URL}'
+            send_resolved: true
       
       - name: 'critical-alerts'
         email_configs:
@@ -324,16 +318,7 @@ data:
               {{ end }}
         
         webhook_configs:
-          - channel: '#korenet-critical'
-            title: '🚨 CRITICAL: KoreNet Ledger Watcher'
-            text: |
-              {{ range .Alerts }}
-              *Alert:* {{ .Annotations.summary }}
-              *Description:* {{ .Annotations.description }}
-              *Action:* {{ .Annotations.action }}
-              *Runbook:* {{ .Annotations.runbook_url }}
-              *Instance:* {{ .Labels.instance }}
-              {{ end }}
+          - url: '${TEAMS_WEBHOOK_URL}'
             send_resolved: true
         
         pagerduty_configs:
@@ -346,22 +331,10 @@ data:
       
       - name: 'warning-alerts'
         webhook_configs:
-          - channel: '#korenet-alerts'
-            title: '⚠️ WARNING: KoreNet Ledger Watcher'
-            text: |
-              {{ range .Alerts }}
-              *Alert:* {{ .Annotations.summary }}
-              *Description:* {{ .Annotations.description }}
-              *Action:* {{ .Annotations.action }}
-              *Instance:* {{ .Labels.instance }}
-              {{ end }}
+          - url: '${TEAMS_WEBHOOK_URL}'
+            send_resolved: true
       
       - name: 'info-alerts'
         webhook_configs:
-          - channel: '#korenet-info'
-            title: 'ℹ️ INFO: KoreNet Ledger Watcher'
-            text: |
-              {{ range .Alerts }}
-              *Alert:* {{ .Annotations.summary }}
-              *Description:* {{ .Annotations.description }}
-              {{ end }}
+          - url: '${TEAMS_WEBHOOK_URL}'
+            send_resolved: true
