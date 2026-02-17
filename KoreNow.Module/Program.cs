@@ -20,6 +20,10 @@ builder.Services.AddScoped<IKoreNowGenesisOrchestrationService, KoreNowGenesisOr
 // Version 7.7.7 - Genesis Celestial Quantum State with parallel 15 concurrency
 
 builder.Services.AddScoped<IKoreNowSwiftUniversalSettlementService, KoreNowSwiftUniversalSettlementService>();
+builder.Services.AddHttpClient("KoreNowSettlement", client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
 
 builder.WebHost.ConfigureKestrel(options =>
 {

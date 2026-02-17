@@ -375,7 +375,7 @@ class MonitoringService:
                     severity=AlertSeverity.CRITICAL,
                     condition="cpu_usage > 90",
                     threshold=90.0,
-                    notification_channels=["email", "slack"],
+                    notification_channels=["email", "teams"],
                 ),
                 Alert(
                     id="memory_high",
@@ -384,7 +384,7 @@ class MonitoringService:
                     severity=AlertSeverity.CRITICAL,
                     condition="memory_usage > 95",
                     threshold=95.0,
-                    notification_channels=["email", "slack", "pagerduty"],
+                    notification_channels=["email", "teams", "pagerduty"],
                 ),
                 Alert(
                     id="settlement_failure",
@@ -393,7 +393,7 @@ class MonitoringService:
                     severity=AlertSeverity.HIGH,
                     condition="settlement_failure_rate > 5",
                     threshold=5.0,
-                    notification_channels=["email", "slack"],
+                    notification_channels=["email", "teams"],
                 ),
                 Alert(
                     id="database_connection_exhaustion",
@@ -402,7 +402,7 @@ class MonitoringService:
                     severity=AlertSeverity.HIGH,
                     condition="database_connection_pool > 95",
                     threshold=95.0,
-                    notification_channels=["email", "slack"],
+                    notification_channels=["email", "teams"],
                 ),
             ]
 
@@ -691,7 +691,7 @@ class MonitoringService:
             }
 
             # In production, implement actual notification sending
-            # (email, Slack, PagerDuty, etc.)
+            # (email, Teams, PagerDuty, etc.)
             logger.info(f"Alert notification sent: {alert.name}")
 
         except Exception as e:

@@ -42,7 +42,7 @@ cat > "$REPO_ROOT/KoreNet.API/msteams-config.json" <<'EOF'
   }
 }
 EOF
-sed -i 's/"Slack": {[^}]*"Enabled": false/"MSTeams": {\n      "Enabled": true/g' "$REPO_ROOT/KoreNet.API/appsettings.json"
+sed -i 's/"Teams": {[^}]*"Enabled": [a-z]*/"MSTeams": {\n      "Enabled": true/g' "$REPO_ROOT/KoreNet.API/appsettings.json"
 echo "✓ MS Teams notifications enabled"
 
 echo ""
@@ -309,7 +309,7 @@ Required: Real Office 365 webhook URL
 | OVEX Integration | ✅ PRODUCTION | Mock fallbacks removed |
 | Blockchain Validators | ⚠️ PARTIAL | 6 chains ready, 12 need keys |
 | mTLS | ✅ ENABLED | KoreChain communications secured |
-| MS Teams | ✅ ENABLED | Replaces Slack notifications |
+| MS Teams | ✅ ENABLED | Teams notifications enabled |
 | Helm Deployment | ✅ READY | All 67+ modules configured |
 | Security Level | ✅ MILITARY-GRADE | Post-quantum encryption |
 

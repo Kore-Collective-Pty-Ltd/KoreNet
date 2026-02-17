@@ -119,7 +119,7 @@ ${BANK_NAME} integration supports:
 
 - Email: support@korenet.cloud
 - Documentation: https://docs.korenet.cloud
-- Slack: #${BANK}-integration
+- Teams: #${BANK}-integration
 
 ## Version
 

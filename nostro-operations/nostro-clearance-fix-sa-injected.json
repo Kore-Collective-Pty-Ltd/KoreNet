@@ -245,8 +245,8 @@
         "swift_route_failed": "high"
       } 
     },
-    "slack": { 
-      "webhook_secret": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/SLACK-WEBHOOK-NOSTRO)", 
+    "teams": { 
+      "webhook_secret": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/TEAMS-WEBHOOK-NOSTRO)", 
       "channels": { 
         "ops": "#ops-nostro-za", 
         "compliance": "#compliance",
@@ -451,7 +451,7 @@
       "   kubectl logs -f cronjob/nostro-reconcile-za -n korenet",
       "2) Trigger smoke_test_transaction and confirm expected results",
       "3) Check monitoring dashboards for metrics nostro.settled_count and nostro.stuck_count",
-      "4) Verify alerts are being sent to Slack channel #ops-nostro-za",
+      "4) Verify alerts are being sent to Teams channel #ops-nostro-za",
       "5) Run manual reconciliation check:",
       "   kubectl exec -it <pod-name> -n korenet -- psql $RECON_DB_URI -c 'SELECT count(*) FROM nostro_audit_logs WHERE created_at >= now() - interval ''1 hour'';'",
       "6) Test SWIFT message sending with a small test transaction"
@@ -485,7 +485,7 @@
       "",
       "# Alert Configuration",
       "az keyvault secret set --vault-name koreconfigsa --name PAGERDUTY-NOSTRO-KEY --value \"<pagerduty-integration-key>\"",
-      "az keyvault secret set --vault-name koreconfigsa --name SLACK-WEBHOOK-NOSTRO --value \"<slack-webhook-url>\"",
+      "az keyvault secret set --vault-name koreconfigsa --name TEAMS-WEBHOOK-NOSTRO --value \"<teams-webhook-url>\"",
       "",
       "# SMTP Configuration",
       "az keyvault secret set --vault-name koreconfigsa --name SMTP-USERNAME --value \"alerts@korenet.cloud\"",

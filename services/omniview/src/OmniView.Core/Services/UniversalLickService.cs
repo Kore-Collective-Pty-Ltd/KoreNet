@@ -294,7 +294,10 @@ public sealed class UniversalLickService : IUniversalLickService
     {
         // Generate a deterministic 64-byte key based on domain name
         // This is for development only - production should use Azure Key Vault
-        var domainBytes = Encoding.UTF8.GetBytes($"KORENET-LICK-{domain}-DEVELOPMENT-KEY-V1");
+        var hmacKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY");
+        if (string.IsNullOrEmpty(hmacKey))
+            throw new InvalidOperationException($"LICK HMAC key not configured for domain '{domain}'. Set KORE_LICK_HMAC_KEY environment variable.");
+        var domainBytes = Encoding.UTF8.GetBytes($"KORENET-LICK-{domain}-{hmacKey}");
         var hash1 = SHA256.HashData(domainBytes);
         var hash2 = SHA256.HashData(hash1);
 

@@ -447,7 +447,7 @@ kubectl create secret docker-registry acr-secret \
    - Export logs to Azure Log Analytics for long-term storage
 
 5. **Alerting**:
-   - Configure PagerDuty/Slack alerts for CronJob failures
+   - Configure PagerDuty/Teams alerts for CronJob failures
    - Alert on unauthorized ConfigMap modifications
    - Monitor for unsigned container image deployments
 

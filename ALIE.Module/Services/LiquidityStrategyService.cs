@@ -131,7 +131,7 @@ public sealed class LiquidityStrategyService : ILiquidityStrategyService
                     TestId = $"TEST-{Guid.NewGuid():N}",
                     ScenarioName = scenario.ScenarioName,
                     Passed = passed,
-                    PerformanceScore = Math.Round(passed ? 0.85m + (decimal)(Random.Shared.NextDouble() * 0.15) : 0.3m + (decimal)(Random.Shared.NextDouble() * 0.3), 4),
+                    PerformanceScore = Math.Clamp(Math.Round(passed ? 0.85m + (scenario.Probability / 100m * 0.15m) : 0.3m + (scenario.Impact / 100m * 0.3m), 4), 0m, 1m),
                     ExecutedAt = DateTime.UtcNow,
                     Metrics = new Dictionary<string, decimal>
                     {
