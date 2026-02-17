@@ -485,7 +485,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
   <div class="brand">
     <h1>KORENET</h1>
     <span class="badge">{{ portal.title | upper }}</span>
-    <span style="background:linear-gradient(135deg,#a78bfa,#667eea);color:#fff;font-size:10px;font-weight:700;padding:4px 12px;border-radius:20px;letter-spacing:1px;margin-left:6px">WORLD EXPERT PRIMEVAL GRANDMASTER</span>
+    <span style="background:linear-gradient(135deg,#a78bfa,#667eea);color:#fff;font-size:10px;font-weight:700;padding:4px 12px;border-radius:20px;letter-spacing:1px;margin-left:6px">WORLD EXPERT MILITARY QUANTUM APEX GLOBAL</span>
   </div>
   <div class="nav">
     <a href="https://banks.korenet.cloud">Bank</a>
@@ -583,7 +583,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 </style>
 </head>
 <body>
-<div class="topbar"><h1>KORENET ONBOARDING</h1><span style="background:linear-gradient(135deg,#a78bfa,#667eea);color:#fff;font-size:10px;font-weight:700;padding:4px 12px;border-radius:20px;letter-spacing:1px;margin-left:12px">WORLD EXPERT PRIMEVAL GRANDMASTER</span></div>
+<div class="topbar"><h1>KORENET ONBOARDING</h1><span style="background:linear-gradient(135deg,#a78bfa,#667eea);color:#fff;font-size:10px;font-weight:700;padding:4px 12px;border-radius:20px;letter-spacing:1px;margin-left:12px">WORLD EXPERT MILITARY QUANTUM APEX GLOBAL</span></div>
 <div class="container">
   <div class="header">
     <h2>Welcome to KoreNet</h2>

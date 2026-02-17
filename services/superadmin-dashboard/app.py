@@ -176,6 +176,29 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 .module-item{background:#161b22;border:1px solid #21262d;border-radius:8px;padding:12px;display:flex;align-items:center;gap:10px}
 .module-item .name{font-size:12px;font-weight:600;color:#e6edf3}
 .module-item .cat{font-size:10px;color:#8b949e}
+
+.quantum-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:28px}
+.quantum-card{background:linear-gradient(135deg,#0a0e1a,#0d1225);border:1px solid #1a2a5a;border-radius:12px;padding:20px;position:relative;overflow:hidden}
+.quantum-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#667eea,#00d4ff,#a78bfa,#ff6b6b,#ffd700)}
+.quantum-card h3{font-size:13px;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.quantum-card h3 .q-icon{font-size:16px}
+.q-metric{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #111a30;font-size:12px}
+.q-metric .q-label{color:#8b949e}
+.q-metric .q-val{font-weight:600}
+.q-val.q-green{color:#3fb950}
+.q-val.q-cyan{color:#00d4ff}
+.q-val.q-gold{color:#ffd700}
+.q-val.q-purple{color:#a78bfa}
+.q-val.q-red{color:#ef4444}
+.badge-quantum{background:linear-gradient(135deg,#1a0a3a,#0a1a2a);color:#a78bfa;border:1px solid #3a2a6a;font-size:9px;padding:3px 10px;border-radius:12px;font-weight:700;letter-spacing:1px}
+.badge-military{background:linear-gradient(135deg,#1a2a0a,#0a1a0a);color:#00ff88;border:1px solid #2a4a1a;font-size:9px;padding:3px 10px;border-radius:12px;font-weight:700;letter-spacing:1px}
+.badge-apex{background:linear-gradient(135deg,#2a1a0a,#1a0a00);color:#ffd700;border:1px solid #4a3a1a;font-size:9px;padding:3px 10px;border-radius:12px;font-weight:700;letter-spacing:1px}
+.ai-node{display:inline-flex;align-items:center;gap:6px;background:#0b1222;border:1px solid #1a2a4a;border-radius:8px;padding:8px 12px;margin:4px;font-size:11px}
+.ai-node .ai-dot{width:6px;height:6px;border-radius:50%;background:#00d4ff}
+.orchestration-flow{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:8px 0}
+.orchestration-flow .flow-step{background:#0d1225;border:1px solid #1a2a5a;border-radius:6px;padding:6px 10px;font-size:10px;color:#667eea;font-weight:600}
+.orchestration-flow .flow-arrow{color:#3a4a6a;font-size:12px}
+
 @media(max-width:900px){.sidebar{display:none}.main{margin-left:0}}
 </style>
 </head>
@@ -183,7 +206,7 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 <div class="topbar">
   <div class="brand">
     <h1>KORENET</h1>
-    <span class="tier">SUPERADMIN</span><span class="tier" style="background:linear-gradient(135deg,#a78bfa,#667eea);margin-left:6px">WORLD EXPERT PRIMEVAL GRANDMASTER</span>
+    <span class="tier">SUPERADMIN</span><span class="tier" style="background:linear-gradient(135deg,#a78bfa,#667eea);margin-left:6px">WORLD EXPERT MILITARY QUANTUM APEX GLOBAL</span>
   </div>
   <div class="meta">
     <span>Blockchain: <span class="env">{{ blockchain_mode }}</span></span>
