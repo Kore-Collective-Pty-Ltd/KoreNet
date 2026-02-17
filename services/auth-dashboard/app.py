@@ -234,7 +234,6 @@ def dashboard():
         blockchain_mode=BLOCKCHAIN_MODE,
         timestamp=datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         quantum_block=847291,
-        quantum_block=847291,
     )
 
 
@@ -256,7 +255,6 @@ def pages():
         TEMPLATE,
         blockchain_mode=BLOCKCHAIN_MODE,
         timestamp=datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
-        quantum_block=847291,
         quantum_block=847291,
     )
 
