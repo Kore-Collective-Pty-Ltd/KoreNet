@@ -574,6 +574,8 @@ namespace Common.Fabric
             // Full historical reconciliation across all SA rails: EFT, RTC, SAMOS, SWIFT MT103/ISO20022, Bankserv, Cross-border
             // Phase 1: Portfolio Extraction, Phase 2: Reconciliation Layer, Phase 3: Visibility Enforcement,
             // Phase 4: Compliance Clarification, Phase 5: Evidence Pack Generation
+            services.AddHttpClient("FabricData");
+            services.AddMemoryCache();
             services.AddScoped<Services.SAReconciliation.ISAPaymentsReconciliationService, Services.SAReconciliation.SAPaymentsReconciliationService>();
 
             // Phase 4 Seal Service - Final phase of KoreNet Totality Execution
