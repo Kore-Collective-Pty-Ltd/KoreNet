@@ -412,52 +412,6 @@ namespace KoreReconcile.Services.Workers
             return response.IsSuccessStatusCode;
         }
 
-        private async Task<bool> SendTeamsEscalationAsync(
-            ReconcileIncidentEntity incident,
-            EscalationInstructionPayload payload,
-            string? teamsWebhookUrl,
-            CancellationToken cancellationToken)
-        {
-            if (string.IsNullOrEmpty(teamsWebhookUrl))
-            {
-                return false;
-            }
-
-            var emoji = incident.Severity switch
-            {
-                IncidentSeverities.CRITICAL => ":rotating_light:",
-                IncidentSeverities.HIGH => ":warning:",
-                IncidentSeverities.MEDIUM => ":large_yellow_circle:",
-                _ => ":information_source:"
-            };
-
-            var teamsMessage = new
-            {
-                text = $"{emoji} Reconciliation Incident: {incident.IncidentId}",
-                blocks = new object[]
-                {
-                    new { type = "header", text = new { type = "plain_text", text = $"Reconciliation Incident: {incident.IncidentId}" } },
-                    new { type = "section", text = new { type = "mrkdwn", text = $"*{incident.Title}*" } },
-                    new { type = "section", fields = new[]
-                    {
-                        new { type = "mrkdwn", text = $"*Category:*\n{incident.Category}" },
-                        new { type = "mrkdwn", text = $"*Severity:*\n{incident.Severity}" },
-                        new { type = "mrkdwn", text = $"*UETR:*\n`{payload.TransactionDetails.CanonicalUetr}`" },
-                        new { type = "mrkdwn", text = $"*Amount:*\n{payload.TransactionDetails.Amount} {payload.TransactionDetails.Currency}" }
-                    }},
-                    new { type = "section", text = new { type = "mrkdwn", text = $"*Requested Actions:*\n{string.Join("\n", payload.RequestedActions.Select(a => $"- [{a.Priority}] {a.Instructions}"))}" } }
-                }
-            };
-
-            var content = new StringContent(
-                JsonSerializer.Serialize(teamsMessage, _jsonOptions),
-                Encoding.UTF8,
-                "application/json");
-
-            var response = await _httpClient.PostAsync(teamsWebhookUrl, content, cancellationToken);
-            return response.IsSuccessStatusCode;
-        }
-
         private Task<bool> SendEmailEscalationAsync(
             ReconcileIncidentEntity incident,
             EscalationInstructionPayload payload,
