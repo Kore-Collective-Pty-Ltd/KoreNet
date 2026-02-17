@@ -29,6 +29,7 @@ namespace Common.Fabric.Services.SAReconciliation
         private static readonly string[] SABanks = { "FNB", "ABSA", "STANDARD_BANK", "NEDBANK", "CAPITEC", "INVESTEC" };
         private const string MetricsCacheKey = "SA_RECONCILIATION_PORTFOLIO_METRICS";
         private static readonly TimeSpan MetricsCacheDuration = TimeSpan.FromMinutes(5);
+        private static readonly JsonSerializerOptions CaseInsensitiveJsonOptions = new() { PropertyNameCaseInsensitive = true };
 
         public SAPaymentsReconciliationService(
             IAuditTrail auditTrail,
@@ -775,7 +776,7 @@ namespace Common.Fabric.Services.SAReconciliation
             {
                 var responseContent = await response.Content.ReadAsStringAsync(ct);
                 var transactions = JsonSerializer.Deserialize<List<SATransactionSummary>>(responseContent,
-                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                    CaseInsensitiveJsonOptions);
                 return transactions ?? new List<SATransactionSummary>();
             }
 
@@ -840,7 +841,7 @@ namespace Common.Fabric.Services.SAReconciliation
                 {
                     var content = await response.Content.ReadAsStringAsync(ct);
                     var verifyResult = JsonSerializer.Deserialize<PostingVerifyResponse>(content,
-                        new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                        CaseInsensitiveJsonOptions);
                     return (verifyResult?.Posted ?? false, verifyResult?.Posted == true ? "CORE_POSTING_VERIFIED" : "CORE_POSTING_MISSING");
                 }
 
@@ -917,7 +918,7 @@ namespace Common.Fabric.Services.SAReconciliation
                 {
                     var content = await response.Content.ReadAsStringAsync(ct);
                     var syncResult = JsonSerializer.Deserialize<ChannelSyncResponse>(content,
-                        new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                        CaseInsensitiveJsonOptions);
                     return (syncResult?.Synced ?? false, syncResult?.Synced == true ? "CHANNEL_SYNCED" : "CHANNEL_DESYNC");
                 }
 
