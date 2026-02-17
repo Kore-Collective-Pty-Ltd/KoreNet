@@ -154,9 +154,9 @@ namespace KoreReconcile.Data.Entities
         [MaxLength(255)]
         public string? EscalationTeamsChannel { get; set; }
 
-        [Column("escalation_slack_channel")]
+        [Column("escalation_teams_channel")]
         [MaxLength(255)]
-        public string? EscalationSlackChannel { get; set; }
+        public string? EscalationTeamsChannel { get; set; }
 
         [Column("auto_escalate")]
         public bool AutoEscalate { get; set; } = true;

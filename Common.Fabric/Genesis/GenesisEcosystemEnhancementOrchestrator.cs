@@ -1062,7 +1062,7 @@ namespace Common.Fabric.Genesis
                 result.Endpoints = new List<string>
                 {
                     "/alerts/configure", "/alerts/rules", "/alerts/channels",
-                    "/alerts/slack", "/alerts/email", "/alerts/pagerduty"
+                    "/alerts/teams", "/alerts/email", "/alerts/pagerduty"
                 };
                 result.CompletedAt = DateTime.UtcNow;
                 result.Duration = result.CompletedAt - result.StartedAt;
