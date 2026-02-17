@@ -94,9 +94,25 @@ send_notification() {
             warning) color="warning" ;;
         esac
         
+        local payload
+        payload=$(jq -n --arg msg "$message" '{
+            type: "message",
+            attachments: [{
+                contentType: "application/vnd.microsoft.card.adaptive",
+                content: {
+                    type: "AdaptiveCard",
+                    version: "1.4",
+                    body: [
+                        { type: "TextBlock", text: "PostgreSQL Migration Cutover", weight: "bolder", size: "medium" },
+                        { type: "TextBlock", text: $msg, wrap: true }
+                    ]
+                }
+            }]
+        }')
+        
         curl -s -X POST "$TEAMS_WEBHOOK_URL" \
             -H 'Content-type: application/json' \
-            -d "{\"attachments\":[{\"color\":\"$color\",\"title\":\"PostgreSQL Migration Cutover\",\"text\":\"$message\",\"ts\":$(date +%s)}]}" \
+            -d "$payload" \
             &> /dev/null || true
     fi
 }

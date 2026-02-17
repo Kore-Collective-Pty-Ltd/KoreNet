@@ -133,15 +133,28 @@ if [ -n "$TEAMS_WEBHOOK" ]; then
     
     TEAMS_PAYLOAD=$(cat <<EOF
 {
-    "username": "Bitcoin Monitor",
-    "icon_emoji": ":bitcoin:",
+    "type": "message",
     "attachments": [
         {
-            "color": "${COLOR}",
-            "title": "Bitcoin Infrastructure Alert - ${ALERT_LEVEL}",
-            "text": "$(echo -e "$ALERT_MESSAGE" | sed 's/"/\\"/g')",
-            "footer": "KoreNet Monitoring",
-            "ts": $(date +%s)
+            "contentType": "application/vnd.microsoft.card.adaptive",
+            "content": {
+                "type": "AdaptiveCard",
+                "version": "1.4",
+                "body": [
+                    {
+                        "type": "TextBlock",
+                        "text": "Bitcoin Infrastructure Alert - ${ALERT_LEVEL}",
+                        "weight": "bolder",
+                        "size": "medium",
+                        "color": "attention"
+                    },
+                    {
+                        "type": "TextBlock",
+                        "text": "$(echo -e "$ALERT_MESSAGE" | sed 's/"/\\"/g')",
+                        "wrap": true
+                    }
+                ]
+            }
         }
     ]
 }
