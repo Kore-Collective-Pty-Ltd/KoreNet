@@ -124,7 +124,7 @@ Approve? (YES/NO)
 
 KoreDoctor logs are compatible with BPU (Blockchain Processing Unit) format and can be ingested by Benjii Command Center for:
 - Real-time monitoring dashboards
-- Alert notifications to Slack/Teams
+- Alert notifications to Teams
 - Approval workflow management
 - Audit trail compliance reporting
 

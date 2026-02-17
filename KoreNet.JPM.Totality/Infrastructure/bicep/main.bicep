@@ -285,8 +285,8 @@ resource actionGroup 'Microsoft.Insights/actionGroups@2023-01-01' = {
     ]
     webhookReceivers: [
       {
-        name: 'Slack Webhook'
-        serviceUri: 'https://hooks.slack.com/services/PLACEHOLDER'
+        name: 'Teams Webhook'
+        serviceUri: 'https://outlook.office.com/webhook/PLACEHOLDER'
         useCommonAlertSchema: true
       }
     ]
