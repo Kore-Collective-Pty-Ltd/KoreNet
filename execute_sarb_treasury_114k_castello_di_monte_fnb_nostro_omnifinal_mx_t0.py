@@ -332,7 +332,8 @@ class SARBTreasury114KCastelloDiMonteFNBExecutor:
                     break
             if attempt < HTTP_RETRIES:
                 time.sleep(min(2 ** attempt, 10))
-        raise RuntimeError(f"API call failed after {HTTP_RETRIES} attempts [{label}] {method} {url}: {last_error}")
+        logger.error(f"API call failed after {HTTP_RETRIES} attempts [{label}] {method} {url}: {last_error}")
+        return {"error": str(last_error), "status": "API_CALL_FAILED", "label": label, "url": url}
 
     def setup_authentication(self):
         """Initialize authentication credentials from env vars or Azure Key Vault"""
@@ -470,7 +471,7 @@ class SARBTreasury114KCastelloDiMonteFNBExecutor:
         """Generate a LICK signature via POST api/lick/generate"""
         url = f"{API_BASE_URL}/lick/generate"
         payload = {
-            "transactionId": transaction_id,
+            "transaction_id": transaction_id,
             "variant": variant,
             "metadata": {
                 "sessionId": self.session_id,
@@ -483,7 +484,7 @@ class SARBTreasury114KCastelloDiMonteFNBExecutor:
         """Verify a LICK signature via POST api/lick/verify"""
         url = f"{API_BASE_URL}/lick/verify"
         payload = {
-            "transactionId": transaction_id,
+            "transaction_id": transaction_id,
             "variant": variant,
             "signature": signature,
         }
@@ -493,18 +494,12 @@ class SARBTreasury114KCastelloDiMonteFNBExecutor:
         """Initiate settlement via POST api/settlement/initiate"""
         url = f"{API_BASE_URL}/settlement/initiate"
         payload = {
+            "settlementId": f"SETTLE-{uuid.uuid4().hex[:12].upper()}",
             "koreId": kore_id,
-            "uetr": uetr,
             "amount": float(PAYMENT_AMOUNT),
             "currency": PAYMENT_CURRENCY,
-            "settlementType": SETTLEMENT_TYPE,
-            "sourceSwift": SOURCE_TREASURY["swift_bic"],
-            "destinationSwift": BENEFICIARY["swift_bic"],
             "sourceAccount": SOURCE_TREASURY["account_number"],
             "destinationAccount": BENEFICIARY["account_number"],
-            "beneficiaryName": BENEFICIARY["name"],
-            "rail": "EFT",
-            "transferType": "NOSTRO",
         }
         return self._api_call("POST", url, payload, label="SETTLEMENT-INITIATE")
 
@@ -512,11 +507,18 @@ class SARBTreasury114KCastelloDiMonteFNBExecutor:
         """Create settlement transaction via POST api/settlement/create"""
         url = f"{API_BASE_URL}/settlement/create"
         payload = {
-            "koreId": kore_id,
-            "uetr": uetr,
+            "paymentId": kore_id,
             "amount": float(PAYMENT_AMOUNT),
             "currency": PAYMENT_CURRENCY,
-            "settlementType": SETTLEMENT_TYPE,
+            "customerName": BENEFICIARY["name"],
+            "bankName": BENEFICIARY["bank_name"],
+            "bankSwift": BENEFICIARY["swift_bic"],
+            "vaultId": SOURCE_TREASURY["vault_id"],
+            "settlementReference": f"SETTLE-{uetr[:12]}",
+            "uetr": uetr,
+            "accountNumber": BENEFICIARY["account_number"],
+            "branchCode": BENEFICIARY["branch_code"],
+            "description": f"R114K ZAR SARB Treasury to {BENEFICIARY['name']} at FNB Nostro",
         }
         return self._api_call("POST", url, payload, label="SETTLEMENT-CREATE")
 
@@ -585,10 +587,8 @@ class SARBTreasury114KCastelloDiMonteFNBExecutor:
         """Generate post-payment report via POST api/v1/postpaymentreport"""
         url = f"{API_V1_URL}/postpaymentreport"
         payload = {
-            "uetr": uetr,
-            "pid": pid,
-            "transactionId": self.session_id,
-            "forceComplete": True,
+            "Uetr": uetr,
+            "Pid": pid,
         }
         return self._api_call("POST", url, payload, label="POST-PAYMENT-REPORT")
 
@@ -740,13 +740,14 @@ PLEASE CONFIRM RECEIPT AND CREDIT
         logger.info("Executing 16 GFO LICK Operations via KoreNet API...")
         url = f"{API_V1_URL}/gfo/execute-full"
         payload = {
-            "koreId": kore_id,
-            "uetr": uetr,
-            "accountNumber": BENEFICIARY["account_number"],
-            "vaultId": SOURCE_TREASURY["vault_id"],
-            "amount": float(PAYMENT_AMOUNT),
-            "currency": PAYMENT_CURRENCY,
-            "isSimulation": False,
+            "KoreId": kore_id,
+            "Uetr": uetr,
+            "AccountNumber": BENEFICIARY["account_number"],
+            "VaultId": SOURCE_TREASURY["vault_id"],
+            "Amount": float(PAYMENT_AMOUNT),
+            "Currency": PAYMENT_CURRENCY,
+            "SessionId": self.session_id,
+            "IsSimulation": False,
         }
         result = self._api_call("POST", url, payload, label="GFO-EXECUTE-FULL")
         completed = result.get("completedOperations", 0)
@@ -812,14 +813,13 @@ PLEASE CONFIRM RECEIPT AND CREDIT
         return result
 
     def broadcast_to_ull(self, kore_id: str, uetr: str, amount: Decimal) -> Dict[str, Any]:
-        """Broadcast to ULL via POST api/v1/gfo/broadcast-verify and ULL status"""
+        """Broadcast to ULL via POST api/v1/gfo/broadcast-verify"""
         logger.info("Broadcasting to ULL and all systems via KoreNet API...")
         verify_url = f"{API_V1_URL}/gfo/broadcast-verify"
         payload = {
-            "koreId": kore_id,
-            "uetr": uetr,
-            "amount": float(amount),
-            "currency": PAYMENT_CURRENCY,
+            "KoreId": kore_id,
+            "Uetr": uetr,
+            "UllScope": "ALL",
         }
         result = self._api_call("POST", verify_url, payload, label="ULL-BROADCAST-VERIFY")
         logger.info(f"  ULL broadcast verified: {result.get('confirmedHubs', 0)}/{result.get('totalHubs', 0)} hubs")
