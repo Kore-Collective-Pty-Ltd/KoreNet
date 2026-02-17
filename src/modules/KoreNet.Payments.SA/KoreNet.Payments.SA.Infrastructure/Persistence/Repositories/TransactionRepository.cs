@@ -38,7 +38,7 @@ public sealed class TransactionRepository : ITransactionRepository
         var cleaned = uetr.Replace("-", "");
         if (cleaned.Length == 32 && Guid.TryParse(cleaned, out var guid))
             return guid.ToString("D");
-        return uetr.ToLowerInvariant();
+        return uetr;
     }
 
     public async Task<Transaction?> GetByUipAsync(string uip, CancellationToken ct = default)
