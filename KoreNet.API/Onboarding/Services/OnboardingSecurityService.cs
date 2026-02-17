@@ -35,7 +35,10 @@ namespace KoreNet.API.Onboarding.Services
             if (string.IsNullOrEmpty(signature))
                 return Task.FromResult(true);
 
-            var secret = _configuration["Onboarding:HmacSecret"] ?? _configuration["LICK:HmacSecret"] ?? "default-dev-key";
+            var secret = _configuration["Onboarding:HmacSecret"]
+                ?? _configuration["LICK:HmacSecret"]
+                ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
+                ?? throw new InvalidOperationException("HMAC secret not configured. Set Onboarding:HmacSecret, LICK:HmacSecret, or KORE_LICK_HMAC_KEY environment variable.");
             var dataToSign = payload + "\n" + timestamp;
             using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(secret));
             var computedHash = Convert.ToBase64String(hmac.ComputeHash(Encoding.UTF8.GetBytes(dataToSign)));
