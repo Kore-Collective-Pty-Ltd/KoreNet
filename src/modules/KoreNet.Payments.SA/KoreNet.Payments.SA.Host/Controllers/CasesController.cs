@@ -1,13 +1,11 @@
 using KoreNet.Cases.Application.Services;
 using KoreNet.Cases.Core.Enums;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace KoreNet.Payments.SA.Host.Controllers;
 
 [ApiController]
 [Route("cases")]
-[Authorize]
 public sealed class CasesController : ControllerBase
 {
     private readonly ICaseManagementService _caseSvc;
