@@ -20,6 +20,7 @@ public sealed class GLControlDbContext : DbContext
             e.ToTable("sa_gl_suspense");
             e.HasKey(x => x.Id);
             e.Property(x => x.TenantId).IsRequired();
+            e.Property(x => x.SuspenseState).HasConversion<string>().HasMaxLength(50);
             e.Property(x => x.GlRefs).HasMaxLength(1024);
             e.Property(x => x.EvidenceJson).HasColumnType("jsonb");
             e.HasIndex(x => x.TenantId);
