@@ -1249,5 +1249,94 @@ namespace Fabric.Data.Entities.AssetLifecycle
         [MaxLength(64)]
         [Column("audit_hash")]
         public string AuditHash { get; set; } = string.Empty;
+
+        [MaxLength(32)]
+        [Column("token_tier")]
+        public string TokenTier { get; set; } = "STANDARD";
+
+        [MaxLength(64)]
+        [Column("sovereign_entity_id")]
+        public string SovereignEntityId { get; set; } = string.Empty;
+
+        [MaxLength(64)]
+        [Column("sovereign_jurisdiction")]
+        public string SovereignJurisdiction { get; set; } = string.Empty;
+
+        [MaxLength(64)]
+        [Column("parent_token_id")]
+        public string ParentTokenId { get; set; } = string.Empty;
+
+        [MaxLength(64)]
+        [Column("failover_network")]
+        public string FailoverNetwork { get; set; } = string.Empty;
+
+        [Column("geographic_restrictions", TypeName = "jsonb")]
+        public string GeographicRestrictions { get; set; } = "[]";
+
+        [Column("delegation_config", TypeName = "jsonb")]
+        public string DelegationConfig { get; set; } = "{}";
+
+        [Column("metadata", TypeName = "jsonb")]
+        public string Metadata { get; set; } = "{}";
+
+        [Column("lifecycle_events", TypeName = "jsonb")]
+        public string LifecycleEvents { get; set; } = "[]";
+
+        [Column("compliance_gates", TypeName = "jsonb")]
+        public string ComplianceGates { get; set; } = "{}";
+
+        [Column("risk_score")]
+        public decimal RiskScore { get; set; }
+
+        [MaxLength(32)]
+        [Column("risk_tier")]
+        public string RiskTier { get; set; } = "LOW";
+
+        [Column("health_score")]
+        public decimal HealthScore { get; set; } = 100;
+
+        [Column("cryptogram_rate_limit")]
+        public int CryptogramRateLimit { get; set; } = 1000;
+
+        [Column("cryptogram_rate_window_minutes")]
+        public int CryptogramRateWindowMinutes { get; set; } = 60;
+
+        [Column("version")]
+        public int Version { get; set; } = 1;
+
+        [Column("renewed_at")]
+        public DateTime? RenewedAt { get; set; }
+
+        [Column("renewal_count")]
+        public int RenewalCount { get; set; }
+
+        [Column("emergency_frozen")]
+        public bool EmergencyFrozen { get; set; }
+
+        [Column("emergency_frozen_at")]
+        public DateTime? EmergencyFrozenAt { get; set; }
+
+        [MaxLength(256)]
+        [Column("emergency_frozen_reason")]
+        public string EmergencyFrozenReason { get; set; } = string.Empty;
+
+        [MaxLength(128)]
+        [Column("lick_signature")]
+        public string LickSignature { get; set; } = string.Empty;
+
+        [Column("multi_sig_required")]
+        public bool MultiSigRequired { get; set; }
+
+        [Column("multi_sig_config", TypeName = "jsonb")]
+        public string MultiSigConfig { get; set; } = "{}";
+
+        [Column("multi_sig_approvals", TypeName = "jsonb")]
+        public string MultiSigApprovals { get; set; } = "[]";
+
+        [Column("analytics", TypeName = "jsonb")]
+        public string Analytics { get; set; } = "{}";
+
+        [Column("migration_history", TypeName = "jsonb")]
+        public string MigrationHistory { get; set; } = "[]";
     }
 }
