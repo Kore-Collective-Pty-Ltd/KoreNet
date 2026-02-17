@@ -56,6 +56,8 @@ namespace KoreNow.Module.Services
         private readonly IAuditTrail _auditTrail;
         private readonly ILickSigner _lickSigner;
         private readonly IKoreNowGenesisOrchestrationService _genesisOrchestrationService;
+        private readonly HttpClient _httpClient;
+        private readonly string _apiUrl;
 
         private const int PARALLEL_CONCURRENCY = 15;
         private const string VERSION = "7.7.7";
@@ -121,12 +123,15 @@ namespace KoreNow.Module.Services
             ILogger<KoreNowSwiftUniversalSettlementService> logger,
             IAuditTrail auditTrail,
             ILickSigner lickSigner,
-            IKoreNowGenesisOrchestrationService genesisOrchestrationService)
+            IKoreNowGenesisOrchestrationService genesisOrchestrationService,
+            IHttpClientFactory httpClientFactory)
         {
             _logger = logger;
             _auditTrail = auditTrail;
             _lickSigner = lickSigner;
             _genesisOrchestrationService = genesisOrchestrationService;
+            _httpClient = httpClientFactory.CreateClient("KoreNowSettlement");
+            _apiUrl = Environment.GetEnvironmentVariable("KORENET_API_URL") ?? "https://api.korenet.cloud";
 
             _logger.LogInformation(
                 "KoreNowSwiftUniversalSettlementService initialized - Version: {Version}, State: {State}, Level: {Level}, Concurrency: {Concurrency}",
@@ -667,10 +672,8 @@ namespace KoreNow.Module.Services
         private async Task<bool> SelectOptimalRailAsync(KoreNowSwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
             _logger.LogInformation("[{KoreId}] Selecting optimal rail", koreId);
-            var apiUrl = Environment.GetEnvironmentVariable("KORENET_API_URL") ?? "https://api.korenet.cloud";
-            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-            var response = await httpClient.PostAsync(
-                $"{apiUrl}/api/settlement/rail-selection",
+            var response = await _httpClient.PostAsync(
+                $"{_apiUrl}/api/settlement/rail-selection",
                 new StringContent(
                     System.Text.Json.JsonSerializer.Serialize(new { koreId, request.Amount, request.Currency, request.PreferredRail, timestamp = DateTime.UtcNow }),
                     System.Text.Encoding.UTF8, "application/json"), ct);
@@ -682,10 +685,8 @@ namespace KoreNow.Module.Services
         private async Task<bool> ValidateCorridorAsync(KoreNowSwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
             _logger.LogInformation("[{KoreId}] Validating corridor", koreId);
-            var apiUrl = Environment.GetEnvironmentVariable("KORENET_API_URL") ?? "https://api.korenet.cloud";
-            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-            var response = await httpClient.PostAsync(
-                $"{apiUrl}/api/settlement/corridor-validation",
+            var response = await _httpClient.PostAsync(
+                $"{_apiUrl}/api/settlement/corridor-validation",
                 new StringContent(
                     System.Text.Json.JsonSerializer.Serialize(new { koreId, request.Amount, request.Currency, request.SourceAccount, request.DestinationAccount, timestamp = DateTime.UtcNow }),
                     System.Text.Encoding.UTF8, "application/json"), ct);
@@ -697,10 +698,8 @@ namespace KoreNow.Module.Services
         private async Task<bool> ValidateComplianceAsync(KoreNowSwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
             _logger.LogInformation("[{KoreId}] Validating compliance", koreId);
-            var apiUrl = Environment.GetEnvironmentVariable("KORENET_API_URL") ?? "https://api.korenet.cloud";
-            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-            var response = await httpClient.PostAsync(
-                $"{apiUrl}/api/compliance/validate",
+            var response = await _httpClient.PostAsync(
+                $"{_apiUrl}/api/compliance/validate",
                 new StringContent(
                     System.Text.Json.JsonSerializer.Serialize(new { koreId, request.Amount, request.Currency, request.SourceAccount, request.DestinationAccount, timestamp = DateTime.UtcNow }),
                     System.Text.Encoding.UTF8, "application/json"), ct);
@@ -712,10 +711,8 @@ namespace KoreNow.Module.Services
         private async Task<bool> ValidateSecurityAsync(KoreNowSwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
             _logger.LogInformation("[{KoreId}] Validating security", koreId);
-            var apiUrl = Environment.GetEnvironmentVariable("KORENET_API_URL") ?? "https://api.korenet.cloud";
-            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-            var response = await httpClient.PostAsync(
-                $"{apiUrl}/api/security/validate",
+            var response = await _httpClient.PostAsync(
+                $"{_apiUrl}/api/security/validate",
                 new StringContent(
                     System.Text.Json.JsonSerializer.Serialize(new { koreId, request.Amount, request.Currency, timestamp = DateTime.UtcNow }),
                     System.Text.Encoding.UTF8, "application/json"), ct);
@@ -727,10 +724,8 @@ namespace KoreNow.Module.Services
         private async Task<bool> ValidateAIMLAsync(KoreNowSwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
             _logger.LogInformation("[{KoreId}] Validating AI/ML models", koreId);
-            var apiUrl = Environment.GetEnvironmentVariable("KORENET_API_URL") ?? "https://api.korenet.cloud";
-            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-            var response = await httpClient.PostAsync(
-                $"{apiUrl}/api/aiml/validate",
+            var response = await _httpClient.PostAsync(
+                $"{_apiUrl}/api/aiml/validate",
                 new StringContent(
                     System.Text.Json.JsonSerializer.Serialize(new { koreId, request.Amount, request.Currency, timestamp = DateTime.UtcNow }),
                     System.Text.Encoding.UTF8, "application/json"), ct);
@@ -742,10 +737,8 @@ namespace KoreNow.Module.Services
         private async Task<bool> ValidateBridgeAsync(KoreNowSwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
             _logger.LogInformation("[{KoreId}] Validating blockchain bridges", koreId);
-            var apiUrl = Environment.GetEnvironmentVariable("KORENET_API_URL") ?? "https://api.korenet.cloud";
-            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-            var response = await httpClient.PostAsync(
-                $"{apiUrl}/api/blockchain/bridge-validation",
+            var response = await _httpClient.PostAsync(
+                $"{_apiUrl}/api/blockchain/bridge-validation",
                 new StringContent(
                     System.Text.Json.JsonSerializer.Serialize(new { koreId, request.Amount, request.Currency, timestamp = DateTime.UtcNow }),
                     System.Text.Encoding.UTF8, "application/json"), ct);
@@ -757,10 +750,8 @@ namespace KoreNow.Module.Services
         private async Task<bool> CheckLiquidityAsync(KoreNowSwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
             _logger.LogInformation("[{KoreId}] Checking liquidity", koreId);
-            var apiUrl = Environment.GetEnvironmentVariable("KORENET_API_URL") ?? "https://api.korenet.cloud";
-            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-            var response = await httpClient.PostAsync(
-                $"{apiUrl}/api/liquidity/check",
+            var response = await _httpClient.PostAsync(
+                $"{_apiUrl}/api/liquidity/check",
                 new StringContent(
                     System.Text.Json.JsonSerializer.Serialize(new { koreId, request.Amount, request.Currency, timestamp = DateTime.UtcNow }),
                     System.Text.Encoding.UTF8, "application/json"), ct);
@@ -772,10 +763,8 @@ namespace KoreNow.Module.Services
         private async Task<bool> EnrichFXRatesAsync(KoreNowSwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
             _logger.LogInformation("[{KoreId}] Enriching FX rates", koreId);
-            var apiUrl = Environment.GetEnvironmentVariable("KORENET_API_URL") ?? "https://api.korenet.cloud";
-            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-            var response = await httpClient.PostAsync(
-                $"{apiUrl}/api/fx/enrich",
+            var response = await _httpClient.PostAsync(
+                $"{_apiUrl}/api/fx/enrich",
                 new StringContent(
                     System.Text.Json.JsonSerializer.Serialize(new { koreId, request.Amount, request.Currency, timestamp = DateTime.UtcNow }),
                     System.Text.Encoding.UTF8, "application/json"), ct);
@@ -787,10 +776,8 @@ namespace KoreNow.Module.Services
         private async Task<bool> ValidateBeneficiaryAsync(KoreNowSwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
             _logger.LogInformation("[{KoreId}] Validating beneficiary", koreId);
-            var apiUrl = Environment.GetEnvironmentVariable("KORENET_API_URL") ?? "https://api.korenet.cloud";
-            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-            var response = await httpClient.PostAsync(
-                $"{apiUrl}/api/beneficiary/validate",
+            var response = await _httpClient.PostAsync(
+                $"{_apiUrl}/api/beneficiary/validate",
                 new StringContent(
                     System.Text.Json.JsonSerializer.Serialize(new { koreId, request.Amount, request.Currency, request.DestinationAccount, timestamp = DateTime.UtcNow }),
                     System.Text.Encoding.UTF8, "application/json"), ct);
@@ -802,10 +789,8 @@ namespace KoreNow.Module.Services
         private async Task<bool> ScreenSanctionsAsync(KoreNowSwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
             _logger.LogInformation("[{KoreId}] Screening sanctions", koreId);
-            var apiUrl = Environment.GetEnvironmentVariable("KORENET_API_URL") ?? "https://api.korenet.cloud";
-            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-            var response = await httpClient.PostAsync(
-                $"{apiUrl}/api/compliance/sanctions-screening",
+            var response = await _httpClient.PostAsync(
+                $"{_apiUrl}/api/compliance/sanctions-screening",
                 new StringContent(
                     System.Text.Json.JsonSerializer.Serialize(new { koreId, request.Amount, request.Currency, request.SourceAccount, request.DestinationAccount, timestamp = DateTime.UtcNow }),
                     System.Text.Encoding.UTF8, "application/json"), ct);
@@ -817,10 +802,8 @@ namespace KoreNow.Module.Services
         private async Task<bool> ValidateAMLAsync(KoreNowSwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
             _logger.LogInformation("[{KoreId}] Validating AML", koreId);
-            var apiUrl = Environment.GetEnvironmentVariable("KORENET_API_URL") ?? "https://api.korenet.cloud";
-            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-            var response = await httpClient.PostAsync(
-                $"{apiUrl}/api/compliance/aml-validation",
+            var response = await _httpClient.PostAsync(
+                $"{_apiUrl}/api/compliance/aml-validation",
                 new StringContent(
                     System.Text.Json.JsonSerializer.Serialize(new { koreId, request.Amount, request.Currency, request.SourceAccount, request.DestinationAccount, timestamp = DateTime.UtcNow }),
                     System.Text.Encoding.UTF8, "application/json"), ct);
@@ -832,10 +815,8 @@ namespace KoreNow.Module.Services
         private async Task<bool> VerifyKYCAsync(KoreNowSwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
             _logger.LogInformation("[{KoreId}] Verifying KYC", koreId);
-            var apiUrl = Environment.GetEnvironmentVariable("KORENET_API_URL") ?? "https://api.korenet.cloud";
-            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-            var response = await httpClient.PostAsync(
-                $"{apiUrl}/api/compliance/kyc-verification",
+            var response = await _httpClient.PostAsync(
+                $"{_apiUrl}/api/compliance/kyc-verification",
                 new StringContent(
                     System.Text.Json.JsonSerializer.Serialize(new { koreId, request.Amount, request.Currency, request.SourceAccount, request.DestinationAccount, timestamp = DateTime.UtcNow }),
                     System.Text.Encoding.UTF8, "application/json"), ct);
@@ -847,10 +828,8 @@ namespace KoreNow.Module.Services
         private async Task<bool> PrepareEscrowAsync(KoreNowSwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
             _logger.LogInformation("[{KoreId}] Preparing escrow", koreId);
-            var apiUrl = Environment.GetEnvironmentVariable("KORENET_API_URL") ?? "https://api.korenet.cloud";
-            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-            var response = await httpClient.PostAsync(
-                $"{apiUrl}/api/escrow/prepare",
+            var response = await _httpClient.PostAsync(
+                $"{_apiUrl}/api/escrow/prepare",
                 new StringContent(
                     System.Text.Json.JsonSerializer.Serialize(new { koreId, request.Amount, request.Currency, request.SourceAccount, request.DestinationAccount, timestamp = DateTime.UtcNow }),
                     System.Text.Encoding.UTF8, "application/json"), ct);
@@ -862,10 +841,8 @@ namespace KoreNow.Module.Services
         private async Task<bool> GenerateMT103Async(KoreNowSwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
             _logger.LogInformation("[{KoreId}] Generating MT103", koreId);
-            var apiUrl = Environment.GetEnvironmentVariable("KORENET_API_URL") ?? "https://api.korenet.cloud";
-            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-            var response = await httpClient.PostAsync(
-                $"{apiUrl}/api/swift/mt103/generate",
+            var response = await _httpClient.PostAsync(
+                $"{_apiUrl}/api/swift/mt103/generate",
                 new StringContent(
                     System.Text.Json.JsonSerializer.Serialize(new { koreId, request.Amount, request.Currency, request.SourceAccount, request.DestinationAccount, request.UETR, timestamp = DateTime.UtcNow }),
                     System.Text.Encoding.UTF8, "application/json"), ct);
@@ -896,10 +873,8 @@ namespace KoreNow.Module.Services
         private async Task<bool> BroadcastToULLAsync(string koreId, CancellationToken ct)
         {
             _logger.LogInformation("[{KoreId}] Broadcasting to ULL", koreId);
-            var apiUrl = Environment.GetEnvironmentVariable("KORENET_API_URL") ?? "https://api.korenet.cloud";
-            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-            var response = await httpClient.PostAsync(
-                $"{apiUrl}/api/ull/broadcast",
+            var response = await _httpClient.PostAsync(
+                $"{_apiUrl}/api/ull/broadcast",
                 new StringContent(
                     System.Text.Json.JsonSerializer.Serialize(new { koreId, timestamp = DateTime.UtcNow }),
                     System.Text.Encoding.UTF8, "application/json"), ct);
@@ -911,10 +886,8 @@ namespace KoreNow.Module.Services
         private async Task<bool> ReleaseEscrowAsync(string koreId, CancellationToken ct)
         {
             _logger.LogInformation("[{KoreId}] Releasing escrow", koreId);
-            var apiUrl = Environment.GetEnvironmentVariable("KORENET_API_URL") ?? "https://api.korenet.cloud";
-            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-            var response = await httpClient.PostAsync(
-                $"{apiUrl}/api/escrow/release",
+            var response = await _httpClient.PostAsync(
+                $"{_apiUrl}/api/escrow/release",
                 new StringContent(
                     System.Text.Json.JsonSerializer.Serialize(new { koreId, timestamp = DateTime.UtcNow }),
                     System.Text.Encoding.UTF8, "application/json"), ct);
@@ -926,10 +899,8 @@ namespace KoreNow.Module.Services
         private async Task<bool> UpdateVisibilityAsync(string koreId, CancellationToken ct)
         {
             _logger.LogInformation("[{KoreId}] Updating visibility", koreId);
-            var apiUrl = Environment.GetEnvironmentVariable("KORENET_API_URL") ?? "https://api.korenet.cloud";
-            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-            var response = await httpClient.PostAsync(
-                $"{apiUrl}/api/visibility/update",
+            var response = await _httpClient.PostAsync(
+                $"{_apiUrl}/api/visibility/update",
                 new StringContent(
                     System.Text.Json.JsonSerializer.Serialize(new { koreId, timestamp = DateTime.UtcNow }),
                     System.Text.Encoding.UTF8, "application/json"), ct);
@@ -941,10 +912,8 @@ namespace KoreNow.Module.Services
         private async Task<bool> SyncLedgerAsync(string koreId, CancellationToken ct)
         {
             _logger.LogInformation("[{KoreId}] Syncing ledger", koreId);
-            var apiUrl = Environment.GetEnvironmentVariable("KORENET_API_URL") ?? "https://api.korenet.cloud";
-            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-            var response = await httpClient.PostAsync(
-                $"{apiUrl}/api/ledger/sync",
+            var response = await _httpClient.PostAsync(
+                $"{_apiUrl}/api/ledger/sync",
                 new StringContent(
                     System.Text.Json.JsonSerializer.Serialize(new { koreId, timestamp = DateTime.UtcNow }),
                     System.Text.Encoding.UTF8, "application/json"), ct);
@@ -956,10 +925,8 @@ namespace KoreNow.Module.Services
         private async Task<bool> DispatchNotificationsAsync(string koreId, CancellationToken ct)
         {
             _logger.LogInformation("[{KoreId}] Dispatching notifications", koreId);
-            var apiUrl = Environment.GetEnvironmentVariable("KORENET_API_URL") ?? "https://api.korenet.cloud";
-            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-            var response = await httpClient.PostAsync(
-                $"{apiUrl}/api/notifications/dispatch",
+            var response = await _httpClient.PostAsync(
+                $"{_apiUrl}/api/notifications/dispatch",
                 new StringContent(
                     System.Text.Json.JsonSerializer.Serialize(new { koreId, timestamp = DateTime.UtcNow }),
                     System.Text.Encoding.UTF8, "application/json"), ct);
@@ -971,10 +938,8 @@ namespace KoreNow.Module.Services
         private async Task<bool> FinalizeAuditAsync(string koreId, CancellationToken ct)
         {
             _logger.LogInformation("[{KoreId}] Finalizing audit", koreId);
-            var apiUrl = Environment.GetEnvironmentVariable("KORENET_API_URL") ?? "https://api.korenet.cloud";
-            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-            var response = await httpClient.PostAsync(
-                $"{apiUrl}/api/audit/finalize",
+            var response = await _httpClient.PostAsync(
+                $"{_apiUrl}/api/audit/finalize",
                 new StringContent(
                     System.Text.Json.JsonSerializer.Serialize(new { koreId, timestamp = DateTime.UtcNow }),
                     System.Text.Encoding.UTF8, "application/json"), ct);
@@ -986,10 +951,8 @@ namespace KoreNow.Module.Services
         private async Task<bool> GenerateComplianceReportAsync(string koreId, CancellationToken ct)
         {
             _logger.LogInformation("[{KoreId}] Generating compliance report", koreId);
-            var apiUrl = Environment.GetEnvironmentVariable("KORENET_API_URL") ?? "https://api.korenet.cloud";
-            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-            var response = await httpClient.PostAsync(
-                $"{apiUrl}/api/compliance/report",
+            var response = await _httpClient.PostAsync(
+                $"{_apiUrl}/api/compliance/report",
                 new StringContent(
                     System.Text.Json.JsonSerializer.Serialize(new { koreId, timestamp = DateTime.UtcNow }),
                     System.Text.Encoding.UTF8, "application/json"), ct);
@@ -1001,10 +964,8 @@ namespace KoreNow.Module.Services
         private async Task<bool> AnchorToBlockchainAsync(string koreId, CancellationToken ct)
         {
             _logger.LogInformation("[{KoreId}] Anchoring to blockchain", koreId);
-            var apiUrl = Environment.GetEnvironmentVariable("KORENET_API_URL") ?? "https://api.korenet.cloud";
-            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-            var response = await httpClient.PostAsync(
-                $"{apiUrl}/api/blockchain/anchor",
+            var response = await _httpClient.PostAsync(
+                $"{_apiUrl}/api/blockchain/anchor",
                 new StringContent(
                     System.Text.Json.JsonSerializer.Serialize(new { koreId, timestamp = DateTime.UtcNow }),
                     System.Text.Encoding.UTF8, "application/json"), ct);
@@ -1016,10 +977,8 @@ namespace KoreNow.Module.Services
         private async Task<bool> ValidateChainAsync(string chain, string koreId, CancellationToken ct)
         {
             _logger.LogInformation("[{KoreId}] Validating chain: {Chain}", koreId, chain);
-            var apiUrl = Environment.GetEnvironmentVariable("KORENET_API_URL") ?? "https://api.korenet.cloud";
-            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-            var response = await httpClient.PostAsync(
-                $"{apiUrl}/api/blockchain/validate-chain",
+            var response = await _httpClient.PostAsync(
+                $"{_apiUrl}/api/blockchain/validate-chain",
                 new StringContent(
                     System.Text.Json.JsonSerializer.Serialize(new { koreId, chain, timestamp = DateTime.UtcNow }),
                     System.Text.Encoding.UTF8, "application/json"), ct);
@@ -1031,10 +990,8 @@ namespace KoreNow.Module.Services
         private async Task<bool> ValidateBridgeConnectionAsync(string bridge, string koreId, CancellationToken ct)
         {
             _logger.LogInformation("[{KoreId}] Validating bridge connection: {Bridge}", koreId, bridge);
-            var apiUrl = Environment.GetEnvironmentVariable("KORENET_API_URL") ?? "https://api.korenet.cloud";
-            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-            var response = await httpClient.PostAsync(
-                $"{apiUrl}/api/blockchain/validate-bridge",
+            var response = await _httpClient.PostAsync(
+                $"{_apiUrl}/api/blockchain/validate-bridge",
                 new StringContent(
                     System.Text.Json.JsonSerializer.Serialize(new { koreId, bridge, timestamp = DateTime.UtcNow }),
                     System.Text.Encoding.UTF8, "application/json"), ct);
@@ -1046,10 +1003,8 @@ namespace KoreNow.Module.Services
         private async Task<bool> ValidateCrossChainLiquidityAsync(KoreNowCrossChainRequest request, string koreId, CancellationToken ct)
         {
             _logger.LogInformation("[{KoreId}] Validating cross-chain liquidity", koreId);
-            var apiUrl = Environment.GetEnvironmentVariable("KORENET_API_URL") ?? "https://api.korenet.cloud";
-            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-            var response = await httpClient.PostAsync(
-                $"{apiUrl}/api/blockchain/cross-chain-liquidity",
+            var response = await _httpClient.PostAsync(
+                $"{_apiUrl}/api/blockchain/cross-chain-liquidity",
                 new StringContent(
                     System.Text.Json.JsonSerializer.Serialize(new { koreId, request.SourceChain, request.DestinationChain, request.Amount, timestamp = DateTime.UtcNow }),
                     System.Text.Encoding.UTF8, "application/json"), ct);
@@ -1061,10 +1016,8 @@ namespace KoreNow.Module.Services
         private async Task<bool> ValidateCrossChainComplianceAsync(KoreNowCrossChainRequest request, string koreId, CancellationToken ct)
         {
             _logger.LogInformation("[{KoreId}] Validating cross-chain compliance", koreId);
-            var apiUrl = Environment.GetEnvironmentVariable("KORENET_API_URL") ?? "https://api.korenet.cloud";
-            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-            var response = await httpClient.PostAsync(
-                $"{apiUrl}/api/compliance/cross-chain",
+            var response = await _httpClient.PostAsync(
+                $"{_apiUrl}/api/compliance/cross-chain",
                 new StringContent(
                     System.Text.Json.JsonSerializer.Serialize(new { koreId, request.SourceChain, request.DestinationChain, request.Amount, timestamp = DateTime.UtcNow }),
                     System.Text.Encoding.UTF8, "application/json"), ct);
@@ -1076,10 +1029,8 @@ namespace KoreNow.Module.Services
         private async Task<bool> ValidateCrossChainSecurityAsync(KoreNowCrossChainRequest request, string koreId, CancellationToken ct)
         {
             _logger.LogInformation("[{KoreId}] Validating cross-chain security", koreId);
-            var apiUrl = Environment.GetEnvironmentVariable("KORENET_API_URL") ?? "https://api.korenet.cloud";
-            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-            var response = await httpClient.PostAsync(
-                $"{apiUrl}/api/security/cross-chain",
+            var response = await _httpClient.PostAsync(
+                $"{_apiUrl}/api/security/cross-chain",
                 new StringContent(
                     System.Text.Json.JsonSerializer.Serialize(new { koreId, request.SourceChain, request.DestinationChain, timestamp = DateTime.UtcNow }),
                     System.Text.Encoding.UTF8, "application/json"), ct);
@@ -1091,10 +1042,8 @@ namespace KoreNow.Module.Services
         private async Task<bool> OrchestratePaymentRailsAsync(string koreId, CancellationToken ct)
         {
             _logger.LogInformation("[{KoreId}] Orchestrating payment rails", koreId);
-            var apiUrl = Environment.GetEnvironmentVariable("KORENET_API_URL") ?? "https://api.korenet.cloud";
-            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-            var response = await httpClient.PostAsync(
-                $"{apiUrl}/api/orchestrate/payment-rails",
+            var response = await _httpClient.PostAsync(
+                $"{_apiUrl}/api/orchestrate/payment-rails",
                 new StringContent(
                     System.Text.Json.JsonSerializer.Serialize(new { koreId, timestamp = DateTime.UtcNow }),
                     System.Text.Encoding.UTF8, "application/json"), ct);
@@ -1106,10 +1055,8 @@ namespace KoreNow.Module.Services
         private async Task<bool> OrchestrateSettlementRailsAsync(string koreId, CancellationToken ct)
         {
             _logger.LogInformation("[{KoreId}] Orchestrating settlement rails", koreId);
-            var apiUrl = Environment.GetEnvironmentVariable("KORENET_API_URL") ?? "https://api.korenet.cloud";
-            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-            var response = await httpClient.PostAsync(
-                $"{apiUrl}/api/orchestrate/settlement-rails",
+            var response = await _httpClient.PostAsync(
+                $"{_apiUrl}/api/orchestrate/settlement-rails",
                 new StringContent(
                     System.Text.Json.JsonSerializer.Serialize(new { koreId, timestamp = DateTime.UtcNow }),
                     System.Text.Encoding.UTF8, "application/json"), ct);
@@ -1121,10 +1068,8 @@ namespace KoreNow.Module.Services
         private async Task<bool> OrchestrateCrossBorderCorridorsAsync(string koreId, CancellationToken ct)
         {
             _logger.LogInformation("[{KoreId}] Orchestrating cross-border corridors", koreId);
-            var apiUrl = Environment.GetEnvironmentVariable("KORENET_API_URL") ?? "https://api.korenet.cloud";
-            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-            var response = await httpClient.PostAsync(
-                $"{apiUrl}/api/orchestrate/cross-border",
+            var response = await _httpClient.PostAsync(
+                $"{_apiUrl}/api/orchestrate/cross-border",
                 new StringContent(
                     System.Text.Json.JsonSerializer.Serialize(new { koreId, timestamp = DateTime.UtcNow }),
                     System.Text.Encoding.UTF8, "application/json"), ct);
@@ -1136,10 +1081,8 @@ namespace KoreNow.Module.Services
         private async Task<bool> OrchestrateComplianceFrameworksAsync(string koreId, CancellationToken ct)
         {
             _logger.LogInformation("[{KoreId}] Orchestrating compliance frameworks", koreId);
-            var apiUrl = Environment.GetEnvironmentVariable("KORENET_API_URL") ?? "https://api.korenet.cloud";
-            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-            var response = await httpClient.PostAsync(
-                $"{apiUrl}/api/orchestrate/compliance",
+            var response = await _httpClient.PostAsync(
+                $"{_apiUrl}/api/orchestrate/compliance",
                 new StringContent(
                     System.Text.Json.JsonSerializer.Serialize(new { koreId, timestamp = DateTime.UtcNow }),
                     System.Text.Encoding.UTF8, "application/json"), ct);
@@ -1151,10 +1094,8 @@ namespace KoreNow.Module.Services
         private async Task<bool> OrchestrateBlockchainBridgesAsync(string koreId, CancellationToken ct)
         {
             _logger.LogInformation("[{KoreId}] Orchestrating blockchain bridges", koreId);
-            var apiUrl = Environment.GetEnvironmentVariable("KORENET_API_URL") ?? "https://api.korenet.cloud";
-            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-            var response = await httpClient.PostAsync(
-                $"{apiUrl}/api/orchestrate/blockchain-bridges",
+            var response = await _httpClient.PostAsync(
+                $"{_apiUrl}/api/orchestrate/blockchain-bridges",
                 new StringContent(
                     System.Text.Json.JsonSerializer.Serialize(new { koreId, timestamp = DateTime.UtcNow }),
                     System.Text.Encoding.UTF8, "application/json"), ct);
@@ -1166,10 +1107,8 @@ namespace KoreNow.Module.Services
         private async Task<bool> OrchestrateSecurityLayersAsync(string koreId, CancellationToken ct)
         {
             _logger.LogInformation("[{KoreId}] Orchestrating security layers", koreId);
-            var apiUrl = Environment.GetEnvironmentVariable("KORENET_API_URL") ?? "https://api.korenet.cloud";
-            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-            var response = await httpClient.PostAsync(
-                $"{apiUrl}/api/orchestrate/security-layers",
+            var response = await _httpClient.PostAsync(
+                $"{_apiUrl}/api/orchestrate/security-layers",
                 new StringContent(
                     System.Text.Json.JsonSerializer.Serialize(new { koreId, timestamp = DateTime.UtcNow }),
                     System.Text.Encoding.UTF8, "application/json"), ct);
@@ -1181,10 +1120,8 @@ namespace KoreNow.Module.Services
         private async Task<bool> OrchestrateAIMLModelsAsync(string koreId, CancellationToken ct)
         {
             _logger.LogInformation("[{KoreId}] Orchestrating AI/ML models", koreId);
-            var apiUrl = Environment.GetEnvironmentVariable("KORENET_API_URL") ?? "https://api.korenet.cloud";
-            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-            var response = await httpClient.PostAsync(
-                $"{apiUrl}/api/orchestrate/aiml-models",
+            var response = await _httpClient.PostAsync(
+                $"{_apiUrl}/api/orchestrate/aiml-models",
                 new StringContent(
                     System.Text.Json.JsonSerializer.Serialize(new { koreId, timestamp = DateTime.UtcNow }),
                     System.Text.Encoding.UTF8, "application/json"), ct);
