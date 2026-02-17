@@ -21,6 +21,9 @@ public sealed class CasesDbContext : DbContext
             e.ToTable("cases");
             e.HasKey(x => x.Id);
             e.Property(x => x.TenantId).IsRequired();
+            e.Property(x => x.CaseType).HasConversion<string>().HasMaxLength(50);
+            e.Property(x => x.Severity).HasConversion<string>().HasMaxLength(50);
+            e.Property(x => x.Status).HasConversion<string>().HasMaxLength(50);
             e.Property(x => x.Owner).HasMaxLength(256);
             e.Property(x => x.EvidenceJson).HasColumnType("jsonb");
             e.HasIndex(x => x.TenantId);
