@@ -506,7 +506,7 @@ namespace OmniView.Module.Services
                 NotificationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 OperatorId = "SYSTEM",
                 OperatorName = "KoreNet Operations",
-                NotificationChannels = new List<string> { "Email", "Slack", "Dashboard" }
+                NotificationChannels = new List<string> { "Email", "Teams", "Dashboard" }
             };
 
             try

@@ -134,7 +134,7 @@ namespace KoreNet.API.Services
 
             if (severity == AlertSeverity.CRITICAL || severity == AlertSeverity.ERROR)
             {
-                await _notificationService.SendSlackNotificationAsync(
+                await _notificationService.SendTeamsNotificationAsync(
                     "#migration-alerts",
                     $"🚨 {severity} Alert: {message} (Migration: {migrationId})",
                     ct);

@@ -104,7 +104,7 @@ public class AuditTrailService
     private async Task SendFailureNotificationAsync(CreditAudit audit)
     {
         var channels = _configuration.GetSection("AuditTrail:FailureNotificationChannels").Get<string[]>() 
-            ?? new[] { "slack", "email" };
+            ?? new[] { "teams", "email" };
 
         foreach (var channel in channels)
         {
@@ -112,8 +112,8 @@ public class AuditTrailService
             {
                 switch (channel.ToLower())
                 {
-                    case "slack":
-                        await SendSlackNotificationAsync(audit);
+                    case "teams":
+                        await SendTeamsNotificationAsync(audit);
                         break;
                     case "email":
                         await SendEmailNotificationAsync(audit);
@@ -130,9 +130,9 @@ public class AuditTrailService
         }
     }
 
-    private async Task SendSlackNotificationAsync(CreditAudit audit)
+    private async Task SendTeamsNotificationAsync(CreditAudit audit)
     {
-        _logger.LogInformation("Slack notification sent for failed credit: {TransactionId}", audit.TransactionId);
+        _logger.LogInformation("Teams notification sent for failed credit: {TransactionId}", audit.TransactionId);
         await Task.CompletedTask; // Production: async operation completed
     }
 

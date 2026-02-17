@@ -59,7 +59,7 @@ SKIP_BACKUP=false
 SKIP_VALIDATION=false
 
 # Notification configuration
-SLACK_WEBHOOK_URL="${SLACK_WEBHOOK_URL:-}"
+TEAMS_WEBHOOK_URL="${TEAMS_WEBHOOK_URL:-}"
 
 # -----------------------------------------------------------------------------
 # Logging Functions
@@ -87,16 +87,16 @@ send_notification() {
     
     log_info "Notification: $message"
     
-    if [[ -n "$SLACK_WEBHOOK_URL" ]]; then
+    if [[ -n "$TEAMS_WEBHOOK_URL" ]]; then
         local color="good"
         case "$severity" in
             error) color="danger" ;;
             warning) color="warning" ;;
         esac
         
-        curl -s -X POST "$SLACK_WEBHOOK_URL" \
+        curl -s -X POST "$TEAMS_WEBHOOK_URL" \
             -H 'Content-type: application/json' \
-            -d "{\"attachments\":[{\"color\":\"$color\",\"title\":\"PostgreSQL Migration ROLLBACK\",\"text\":\"$message\",\"ts\":$(date +%s)}]}" \
+            -d "{\"type\":\"message\",\"attachments\":[{\"contentType\":\"application/vnd.microsoft.card.adaptive\",\"content\":{\"type\":\"AdaptiveCard\",\"version\":\"1.4\",\"body\":[{\"type\":\"TextBlock\",\"text\":\"PostgreSQL Migration ROLLBACK\",\"weight\":\"bolder\",\"size\":\"medium\"},{\"type\":\"TextBlock\",\"text\":\"$message\",\"wrap\":true}]}}]}" \
             &> /dev/null || true
     fi
 }
@@ -232,7 +232,7 @@ Environment Variables:
     TGT_HOST, TGT_PORT, TGT_DB, TGT_USER, TGT_PW    Target (current primary)
     RESOURCE_GROUP        Azure resource group
     KEY_VAULT_NAME        Azure Key Vault name
-    SLACK_WEBHOOK_URL     Slack webhook for notifications
+    TEAMS_WEBHOOK_URL     Teams webhook for notifications
 
 IMPORTANT:
     This script will revert the database connection to the SOURCE database.

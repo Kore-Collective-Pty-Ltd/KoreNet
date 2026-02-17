@@ -503,7 +503,7 @@ env:
 #### Level 1 - Platform Team (0-15 minutes)
 - **Primary**: platform@korenet.tech
 - **Phone**: +1-555-PLATFORM
-- **Slack**: #qhs-platform-alerts
+- **Teams**: #qhs-platform-alerts
 
 #### Level 2 - Engineering Leadership (15-30 minutes)
 - **CTO**: cto@korenet.tech
@@ -520,17 +520,17 @@ env:
 #### Security Team
 - **Email**: security@korenet.tech
 - **Phone**: +1-555-SECURITY
-- **Slack**: #qhs-security-incidents
+- **Teams**: #qhs-security-incidents
 
 #### Compliance Team
 - **Email**: compliance@korenet.tech
 - **Phone**: +1-555-COMPLIANCE
-- **Slack**: #qhs-compliance
+- **Teams**: #qhs-compliance
 
 #### Finance Team (Settlement Issues)
 - **Email**: finance@korenet.tech
 - **Phone**: +1-555-FINANCE
-- **Slack**: #qhs-finance
+- **Teams**: #qhs-finance
 
 ### External Contacts
 
@@ -556,7 +556,7 @@ env:
 ### Emergency Maintenance
 - **Authorization Required**: CTO + Platform Lead
 - **Notification**: 30 minutes advance notice minimum
-- **Communication**: All stakeholders via email + Slack
+- **Communication**: All stakeholders via email + Teams
 
 ---
 

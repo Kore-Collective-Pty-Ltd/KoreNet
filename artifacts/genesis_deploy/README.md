@@ -168,5 +168,5 @@ The following accounts are preserved and excluded from reconciliation:
 
 For issues or questions:
 - Email: ops@korenet.cloud
-- Slack: #korenet-ops
+- Teams: #korenet-ops
 - Emergency: bryan@korenet.cloud

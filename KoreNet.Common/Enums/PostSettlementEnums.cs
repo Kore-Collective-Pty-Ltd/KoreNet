@@ -330,7 +330,7 @@ public enum EscalationChannel
     /// <summary>SMS notification</summary>
     SMS = 4,
     
-    /// <summary>Slack/Teams notification</summary>
+    /// <summary>Teams notification</summary>
     CHAT = 5
 }
 
