@@ -228,7 +228,7 @@ kubectl create job --from=cronjob/payment-integrity-monitor \
 
 3. **Configure Alerts**:
    - Set up Azure Monitor alerts for CronJob failures
-   - Configure PagerDuty/Slack notifications
+   - Configure PagerDuty/Teams notifications
 
 4. **Sign All Images**:
    ```bash
