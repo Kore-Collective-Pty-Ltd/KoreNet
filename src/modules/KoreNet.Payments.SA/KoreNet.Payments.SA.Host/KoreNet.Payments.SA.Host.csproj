@@ -15,6 +15,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\..\..\Common.Fabric\Common.Fabric.csproj" />
     <ProjectReference Include="..\KoreNet.Payments.SA.Application\KoreNet.Payments.SA.Application.csproj" />
     <ProjectReference Include="..\KoreNet.Payments.SA.Infrastructure\KoreNet.Payments.SA.Infrastructure.csproj" />
     <ProjectReference Include="..\KoreNet.Payments.SA.Integration\KoreNet.Payments.SA.Integration.csproj" />
