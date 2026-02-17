@@ -510,7 +510,7 @@ def main():
 
             cli.deploy_production(domains="korechain.cloud,korenet.cloud")
 
-            cli.ops_update(channels="Teams,Slack", escalation="30m")
+            cli.ops_update(channels="Teams", escalation="30m")
 
             cli.verify_all(report="daily")
 

@@ -291,9 +291,9 @@ namespace KoreReconcile.Services.Workers
                 channels.Add(EscalationChannels.TEAMS);
             }
 
-            if (!string.IsNullOrEmpty(corridorConfig?.EscalationSlackChannel))
+            if (!string.IsNullOrEmpty(corridorConfig?.EscalationTeamsChannel))
             {
-                channels.Add(EscalationChannels.SLACK);
+                channels.Add(EscalationChannels.TEAMS);
             }
 
             if (channels.Count == 0)
@@ -315,7 +315,7 @@ namespace KoreReconcile.Services.Workers
             {
                 EscalationChannels.WEBHOOK => await SendWebhookEscalationAsync(incident, payload, corridorConfig?.EscalationWebhookUrl, cancellationToken),
                 EscalationChannels.TEAMS => await SendTeamsEscalationAsync(incident, payload, corridorConfig?.EscalationTeamsChannel, cancellationToken),
-                EscalationChannels.SLACK => await SendSlackEscalationAsync(incident, payload, corridorConfig?.EscalationSlackChannel, cancellationToken),
+                EscalationChannels.TEAMS => await SendTeamsEscalationAsync(incident, payload, corridorConfig?.EscalationTeamsChannel, cancellationToken),
                 EscalationChannels.EMAIL => await SendEmailEscalationAsync(incident, payload, corridorConfig?.EscalationEmail, cancellationToken),
                 _ => true
             };
@@ -412,13 +412,13 @@ namespace KoreReconcile.Services.Workers
             return response.IsSuccessStatusCode;
         }
 
-        private async Task<bool> SendSlackEscalationAsync(
+        private async Task<bool> SendTeamsEscalationAsync(
             ReconcileIncidentEntity incident,
             EscalationInstructionPayload payload,
-            string? slackWebhookUrl,
+            string? teamsWebhookUrl,
             CancellationToken cancellationToken)
         {
-            if (string.IsNullOrEmpty(slackWebhookUrl))
+            if (string.IsNullOrEmpty(teamsWebhookUrl))
             {
                 return false;
             }
@@ -431,7 +431,7 @@ namespace KoreReconcile.Services.Workers
                 _ => ":information_source:"
             };
 
-            var slackMessage = new
+            var teamsMessage = new
             {
                 text = $"{emoji} Reconciliation Incident: {incident.IncidentId}",
                 blocks = new object[]
@@ -450,11 +450,11 @@ namespace KoreReconcile.Services.Workers
             };
 
             var content = new StringContent(
-                JsonSerializer.Serialize(slackMessage, _jsonOptions),
+                JsonSerializer.Serialize(teamsMessage, _jsonOptions),
                 Encoding.UTF8,
                 "application/json");
 
-            var response = await _httpClient.PostAsync(slackWebhookUrl, content, cancellationToken);
+            var response = await _httpClient.PostAsync(teamsWebhookUrl, content, cancellationToken);
             return response.IsSuccessStatusCode;
         }
 

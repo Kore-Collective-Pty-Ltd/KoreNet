@@ -44,7 +44,7 @@ ackOrchestrator:
   # Notification settings
   notifications:
     enableEmailNotifications: true
-    enableSlackNotifications: true
+    enableTeamsNotifications: true
     escalationChannels:
       - "ops-alerts@korechain.cloud"
       - "#korechain-ops"

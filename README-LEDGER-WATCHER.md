@@ -74,7 +74,7 @@ BENJII_SIGNATURE_KEY=${BENJII_SIGNATURE_KEY}
 
 # Monitoring & Alerting
 ALERT_WEBHOOK=https://alertmgr.internal/alerts
-SLACK_WEBHOOK=${SLACK_WEBHOOK}
+TEAMS_WEBHOOK=${TEAMS_WEBHOOK}
 
 # Retry Configuration
 RETRY_MAX=5
@@ -129,7 +129,7 @@ az keyvault set-policy \
 az keyvault secret set --vault-name koreconfigsa --name korenet-api-key --value "your-korenet-api-key"
 az keyvault secret set --vault-name koreconfigsa --name bryan-signature-key --value "bryan-base64-signature-key"
 az keyvault secret set --vault-name koreconfigsa --name benjii-signature-key --value "benjii-base64-signature-key"
-az keyvault secret set --vault-name koreconfigsa --name slack-webhook-url --value "your-slack-webhook-url"
+az keyvault secret set --vault-name koreconfigsa --name teams-webhook-url --value "your-teams-webhook-url"
 ```
 
 ### 3. Update Kubernetes Deployment

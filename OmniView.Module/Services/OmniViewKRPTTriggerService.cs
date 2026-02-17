@@ -123,7 +123,7 @@ namespace OmniView.Module.Services
                     Parameters = new Dictionary<string, object>
                     {
                         ["AlertThreshold"] = "Warning",
-                        ["NotifySlack"] = true,
+                        ["NotifyTeams"] = true,
                         ["NotifyEmail"] = true,
                         ["EscalationMinutes"] = 30
                     }

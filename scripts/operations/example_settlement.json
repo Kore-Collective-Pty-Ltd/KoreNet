@@ -157,7 +157,7 @@
     "multi_signature_threshold": 2,
     "auto_reconciliation": true,
     "generate_proof_of_settlement": true,
-    "notification_channels": ["email", "webhook", "slack"]
+    "notification_channels": ["email", "webhook", "teams"]
   },
   "audit": {
     "created_by": "bryan-maiden",

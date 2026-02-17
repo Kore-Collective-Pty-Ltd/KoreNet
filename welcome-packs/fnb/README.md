@@ -100,7 +100,7 @@ First National Bank integration supports:
 
 - Email: support@korenet.cloud
 - Documentation: https://docs.korenet.cloud
-- Slack: #fnb-integration
+- Teams: #fnb-integration
 
 ## Version
 
