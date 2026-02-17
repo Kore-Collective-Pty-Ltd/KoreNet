@@ -101,7 +101,7 @@ All Bitcoin Core nodes are configured with supersonic multichain fast sync:
 
 - `bitcoin-monitor.py` - Main monitoring service
 - `bitcoin-health-check.sh` - Quick health checks
-- `bitcoin-alert.sh` - Alert system with Slack integration
+- `bitcoin-alert.sh` - Alert system with Teams integration
 
 ## Storage Allocation
 

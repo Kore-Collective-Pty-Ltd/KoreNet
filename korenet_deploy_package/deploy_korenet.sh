@@ -6,7 +6,7 @@ NAMESPACE="${KORENET_NAMESPACE:-korenet}"
 RELEASE_NAME="${KORENET_RELEASE:-korenet-umbrella}"
 CHART_PATH="${CHART_PATH:-../Infrastructure/helm/korenet-umbrella}"
 TIMEOUT="${DEPLOY_TIMEOUT:-15m}"
-SLACK_WEBHOOK_URL="${SLACK_WEBHOOK_URL:-}"
+TEAMS_WEBHOOK_URL="${TEAMS_WEBHOOK_URL:-}"
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -25,18 +25,18 @@ error() {
     echo -e "${RED}[$(date +'%Y-%m-%d %H:%M:%S')] ERROR: $1${NC}"
 }
 
-send_slack_notification() {
+send_teams_notification() {
     local message="$1"
     local status="$2"
     
-    if [[ -n "$SLACK_WEBHOOK_URL" ]]; then
+    if [[ -n "$TEAMS_WEBHOOK_URL" ]]; then
         local color="good"
         [[ "$status" == "error" ]] && color="danger"
         [[ "$status" == "warning" ]] && color="warning"
         
         curl -X POST -H 'Content-type: application/json' \
             --data "{\"attachments\":[{\"color\":\"$color\",\"text\":\"$message\"}]}" \
-            "$SLACK_WEBHOOK_URL" || true
+            "$TEAMS_WEBHOOK_URL" || true
     fi
 }
 
@@ -151,7 +151,7 @@ test_compliance_digest() {
 
 main() {
     log "Starting KoreNet production deployment with ConfigMap-driven compliance digest..."
-    send_slack_notification "🚀 Starting KoreNet deployment with ConfigMap compliance digest system" "good"
+    send_teams_notification "🚀 Starting KoreNet deployment with ConfigMap compliance digest system" "good"
     
     check_prerequisites
     
@@ -163,19 +163,19 @@ main() {
             
             if test_compliance_digest; then
                 log "All tests passed ✅"
-                send_slack_notification "✅ KoreNet deployment completed successfully with ConfigMap compliance digest system" "good"
+                send_teams_notification "✅ KoreNet deployment completed successfully with ConfigMap compliance digest system" "good"
             else
                 warn "Deployment successful but compliance digest test failed"
-                send_slack_notification "⚠️ KoreNet deployed but compliance digest test failed" "warning"
+                send_teams_notification "⚠️ KoreNet deployed but compliance digest test failed" "warning"
             fi
         else
             error "Deployment completed but verification failed"
-            send_slack_notification "❌ KoreNet deployment verification failed" "error"
+            send_teams_notification "❌ KoreNet deployment verification failed" "error"
             exit 1
         fi
     else
         error "Deployment failed"
-        send_slack_notification "❌ KoreNet deployment failed" "error"
+        send_teams_notification "❌ KoreNet deployment failed" "error"
         exit 1
     fi
     
@@ -192,7 +192,7 @@ if [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then
     echo "  KORENET_RELEASE      - Helm release name (default: korenet-umbrella)"
     echo "  CHART_PATH           - Path to Helm chart (default: ../Infrastructure/helm/korenet-umbrella)"
     echo "  DEPLOY_TIMEOUT       - Deployment timeout (default: 15m)"
-    echo "  SLACK_WEBHOOK_URL    - Slack webhook for notifications (optional)"
+    echo "  TEAMS_WEBHOOK_URL    - Teams webhook for notifications (optional)"
     echo ""
     echo "Prerequisites:"
     echo "  - kubectl configured with cluster access"

@@ -290,7 +290,7 @@ namespace KoreNet.JPM.Gateway.Services
                     AlertType = alert.AlertType,
                     Severity = alert.Severity,
                     TriggeredAt = DateTime.UtcNow,
-                    NotificationsSent = new List<string> { "Dashboard", "Email", "SMS", "Slack", "PagerDuty" }
+                    NotificationsSent = new List<string> { "Dashboard", "Email", "SMS", "Teams", "PagerDuty" }
                 };
             }
             catch (Exception ex)

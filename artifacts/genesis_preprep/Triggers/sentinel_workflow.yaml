@@ -40,7 +40,7 @@ spec:
       - type: email
         address: bryan@korenet.cloud
         template: genesis_human_ack_request
-      - type: slack
+      - type: teams
         channel: "#korenet-ops"
         template: genesis_human_ack_request
   
@@ -143,7 +143,7 @@ spec:
       severity: INFO
       channels:
         - email
-        - slack
+        - teams
       template: genesis_started_notification
       
     - name: human_ack_required
@@ -151,7 +151,7 @@ spec:
       severity: HIGH
       channels:
         - email
-        - slack
+        - teams
         - sms
       template: genesis_human_ack_required
       
@@ -160,7 +160,7 @@ spec:
       severity: INFO
       channels:
         - email
-        - slack
+        - teams
       template: genesis_completed_notification
       
     - name: genesis_failed
@@ -168,7 +168,7 @@ spec:
       severity: CRITICAL
       channels:
         - email
-        - slack
+        - teams
         - sms
         - pagerduty
       template: genesis_failed_notification
@@ -326,7 +326,7 @@ spec:
           recipients:
             - bryan@korenet.cloud
             - ops@korenet.cloud
-        - type: slack
+        - type: teams
           channel: "#korenet-ops"
       template: |
         GENESIS HUMAN ACK REQUIRED
@@ -359,7 +359,7 @@ spec:
           recipients:
             - bryan@korenet.cloud
             - ops@korenet.cloud
-        - type: slack
+        - type: teams
           channel: "#korenet-ops"
       template: |
         GENESIS EXECUTION STARTED
@@ -383,7 +383,7 @@ spec:
           recipients:
             - bryan@korenet.cloud
             - ops@korenet.cloud
-        - type: slack
+        - type: teams
           channel: "#korenet-ops"
       template: |
         GENESIS EXECUTION COMPLETED
@@ -411,7 +411,7 @@ spec:
           recipients:
             - bryan@korenet.cloud
             - ops@korenet.cloud
-        - type: slack
+        - type: teams
           channel: "#korenet-ops"
         - type: pagerduty
           serviceKey: "{{ pagerduty.serviceKey }}"

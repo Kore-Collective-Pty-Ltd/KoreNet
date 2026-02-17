@@ -16,9 +16,9 @@
       "type": "string",
       "defaultValue": "https://forensic.korenet.cloud/api/generate"
     },
-    "slackWebhookUrl": {
+    "teamsWebhookUrl": {
       "type": "string",
-      "defaultValue": "https://hooks.slack.com/triggers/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"
+      "defaultValue": "https://outlook.office.com/webhook/PLACEHOLDER"
     },
     "humanGateEmail": {
       "type": "string",
@@ -123,7 +123,7 @@
               "type": "Http",
               "inputs": {
                 "method": "POST",
-                "uri": "@parameters('slackWebhookUrl')",
+                "uri": "@parameters('teamsWebhookUrl')",
                 "headers": {
                   "Content-Type": "application/json"
                 },
@@ -218,7 +218,7 @@
               "type": "Http",
               "inputs": {
                 "method": "POST",
-                "uri": "@parameters('slackWebhookUrl')",
+                "uri": "@parameters('teamsWebhookUrl')",
                 "headers": {
                   "Content-Type": "application/json"
                 },
@@ -251,7 +251,7 @@
                   "type": "Http",
                   "inputs": {
                     "method": "POST",
-                    "uri": "@parameters('slackWebhookUrl')",
+                    "uri": "@parameters('teamsWebhookUrl')",
                     "headers": {
                       "Content-Type": "application/json"
                     },

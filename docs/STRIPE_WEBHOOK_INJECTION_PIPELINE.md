@@ -235,11 +235,11 @@ The pipeline integrates with KoreNow for real-time analytics:
 - **Analytics Endpoint**: `https://api.korenow.com/v1/analytics/stripe`
 - **Settlement Endpoint**: `https://api.korenow.com/v1/settlement/instant`
 
-### Slack Notifications
+### Teams Notifications
 
 Deployment status notifications sent to:
 ```
-https://hooks.slack.com/triggers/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
+https://hooks.teams.com/triggers/T09BN1H6D37/9401233304756/5e1b67c692b1b445f2cbfc3ba1036977
 ```
 
 ### Metrics
@@ -441,7 +441,7 @@ helm upgrade stripe-webhook-injector \
 - [x] Ingress rules created
 - [x] CronJob schedule set
 - [x] Monitoring configured
-- [x] Slack notifications enabled
+- [x] Teams notifications enabled
 - [x] Resource limits defined
 - [x] Security context applied
 - [x] Health checks configured
@@ -453,7 +453,7 @@ helm upgrade stripe-webhook-injector \
 
 For issues or questions:
 - **Email**: bryan@korenet.cloud
-- **Slack**: KoreNet Slack workspace
+- **Teams**: KoreNet Teams workspace
 - **GitHub Issues**: https://github.com/Kore-Collective-Pty-Ltd/KoreNet/issues
 
 ## Version History
