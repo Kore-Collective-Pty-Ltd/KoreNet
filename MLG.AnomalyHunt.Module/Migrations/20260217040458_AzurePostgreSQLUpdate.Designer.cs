@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace MLG.AnomalyHunt.Module.Migrations
 {
     [DbContext(typeof(MLGAnomalyHuntDbContext))]
-    [Migration("20260217035514_AzurePostgreSQLUpdate")]
+    [Migration("20260217040458_AzurePostgreSQLUpdate")]
     partial class AzurePostgreSQLUpdate
     {
         /// <inheritdoc />
