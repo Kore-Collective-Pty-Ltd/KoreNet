@@ -1271,7 +1271,7 @@ KoreNet requests fast-track processing of SWIFT API Developer Portal Access from
 
 - Email support (24/7)
 - Developer forum
-- Slack community
+- Teams community
 - Video tutorials
 
 - Critical: 2 hours
@@ -2000,7 +2000,7 @@ Establish a strategic partnership between SWIFT and KoreNet to drive innovation,
 - Annual Summit: Yearly
 
 **Communication Channels**
-- Dedicated Slack workspace
+- Dedicated Teams workspace
 - Shared documentation repository
 - Video conferencing
 - In-person meetings (quarterly)

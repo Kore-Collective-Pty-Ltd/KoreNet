@@ -111,7 +111,7 @@ cronJob:
   failedJobsHistoryLimit: 1
 monitoring:
   enabled: true
-  slackWebhook: https://hooks.slack.com/triggers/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
+  teamsWebhook: https://outlook.office.com/webhook/PLACEHOLDER
 healthCheck:
   enabled: true
   initialDelaySeconds: 30

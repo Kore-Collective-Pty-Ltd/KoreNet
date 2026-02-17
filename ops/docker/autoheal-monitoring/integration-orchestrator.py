@@ -26,7 +26,7 @@ import requests
 LOG_DIR = Path("/var/log/korenet")
 METRICS_FILE = LOG_DIR / "orchestrator-metrics.json"
 STATE_FILE = LOG_DIR / "orchestrator-state.json"
-SLACK_WEBHOOK_URL = os.getenv("SLACK_WEBHOOK_URL", "")
+TEAMS_WEBHOOK_URL = os.getenv("TEAMS_WEBHOOK_URL", "")
 
 ENDPOINTS = {
     "diag-api": "https://diag-api.korenet.local/health",
@@ -319,13 +319,13 @@ class HealthChecker:
 
 
 class NotificationService:
-    """Handles notifications to Slack/Teams"""
+    """Handles notifications to Teams"""
 
     @staticmethod
-    def send_slack_notification(message: str, severity: str = "info"):
-        """Send notification to Slack webhook"""
-        if not SLACK_WEBHOOK_URL:
-            logger.warning("Slack webhook URL not configured")
+    def send_teams_notification(message: str, severity: str = "info"):
+        """Send notification to Teams webhook"""
+        if not TEAMS_WEBHOOK_URL:
+            logger.warning("Teams webhook URL not configured")
             return False
 
         emoji_map = {
@@ -342,16 +342,16 @@ class NotificationService:
         }
 
         try:
-            response = requests.post(SLACK_WEBHOOK_URL, json=payload, timeout=10)
+            response = requests.post(TEAMS_WEBHOOK_URL, json=payload, timeout=10)
             return response.status_code == 200
         except Exception as e:
-            logger.error(f"Failed to send Slack notification: {e}")
+            logger.error(f"Failed to send Teams notification: {e}")
             return False
 
     @staticmethod
     def notify_failure(endpoint: str, message: str):
         """Send failure notification"""
-        NotificationService.send_slack_notification(
+        NotificationService.send_teams_notification(
             f"*Failure Detected*\n"
             f"Endpoint: `{endpoint}`\n"
             f"Message: {message}\n"
@@ -362,7 +362,7 @@ class NotificationService:
     @staticmethod
     def notify_recovery(endpoint: str):
         """Send recovery notification"""
-        NotificationService.send_slack_notification(
+        NotificationService.send_teams_notification(
             f"*Service Recovered*\n"
             f"Endpoint: `{endpoint}`\n"
             f"Time: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}",
@@ -372,7 +372,7 @@ class NotificationService:
     @staticmethod
     def notify_certificate_expiry(cert_path: str, days_remaining: int):
         """Send certificate expiry warning"""
-        NotificationService.send_slack_notification(
+        NotificationService.send_teams_notification(
             f"*Certificate Expiry Warning*\n"
             f"Certificate: `{cert_path}`\n"
             f"Days Remaining: {days_remaining}\n"
