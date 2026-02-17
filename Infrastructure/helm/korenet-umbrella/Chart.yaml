@@ -1284,3 +1284,8 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/command-dashboard"
     condition: command-dashboard.enabled
+  # Network Token Service (NTS) - Asset Lifecycle Token Provisioning
+  - name: network-token-service
+    version: 7.7.7
+    repository: "file://./charts/network-token-service"
+    condition: network-token-service.enabled
