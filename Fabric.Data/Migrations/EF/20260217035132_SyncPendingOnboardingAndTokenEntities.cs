@@ -7,7 +7,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Fabric.Data.Migrations.EF
 {
     /// <inheritdoc />
-    public partial class AddSAReconciliationRuns : Migration
+    public partial class SyncPendingOnboardingAndTokenEntities : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
