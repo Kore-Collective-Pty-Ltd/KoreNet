@@ -28,8 +28,9 @@ public sealed class TransactionRepository : ITransactionRepository
 
     public async Task<Transaction?> GetByUetrAsync(string uetr, CancellationToken ct = default)
     {
+        var normalized = uetr.ToLowerInvariant();
         return await _context.Transactions
-            .FirstOrDefaultAsync(t => t.Uetr == uetr, ct);
+            .FirstOrDefaultAsync(t => t.Uetr != null && t.Uetr.ToLower() == normalized, ct);
     }
 
     public async Task<Transaction?> GetByUipAsync(string uip, CancellationToken ct = default)
@@ -120,10 +121,11 @@ public sealed class TransactionRepository : ITransactionRepository
 
     public async Task<Dictionary<string, int>> GetVisibilityStateCountsAsync(CancellationToken ct = default)
     {
-        return await _context.Transactions
+        return (await _context.Transactions
             .GroupBy(t => t.VisibilityState)
-            .Select(g => new { State = g.Key.ToString(), Count = g.Count() })
-            .ToDictionaryAsync(x => x.State, x => x.Count, ct);
+            .Select(g => new { State = g.Key, Count = g.Count() })
+            .ToListAsync(ct))
+            .ToDictionary(x => x.State.ToString(), x => x.Count);
     }
 
     public async Task<Dictionary<string, int>> GetBeneficiaryCountsAsync(CancellationToken ct = default)
