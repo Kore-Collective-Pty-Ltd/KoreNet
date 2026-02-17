@@ -27,16 +27,19 @@ END $$;
 CREATE INDEX IF NOT EXISTS ix_transactions_uip
     ON payments_sa.transactions (uip);
 
--- Index: ix_transactions_beneficiary_name
+-- Enable pg_trgm extension for trigram GIN indexes (LIKE '%...%' support)
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+
+-- Index: ix_transactions_beneficiary_name (trigram GIN for case-insensitive LIKE search)
 CREATE INDEX IF NOT EXISTS ix_transactions_beneficiary_name
-    ON payments_sa.transactions (creditor_account_holder);
+    ON payments_sa.transactions USING gin (LOWER(creditor_account_holder) gin_trgm_ops);
 
 -- Index: ix_transactions_beneficiary_account
 CREATE INDEX IF NOT EXISTS ix_transactions_beneficiary_account
     ON payments_sa.transactions (creditor_account_number);
 
--- Index: ix_transactions_tenant_beneficiary (composite)
+-- Index: ix_transactions_tenant_beneficiary (composite with functional lower)
 CREATE INDEX IF NOT EXISTS ix_transactions_tenant_beneficiary
-    ON payments_sa.transactions (tenant_id, creditor_account_holder);
+    ON payments_sa.transactions (tenant_id, LOWER(creditor_account_holder));
 
 COMMIT;
