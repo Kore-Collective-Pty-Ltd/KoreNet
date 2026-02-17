@@ -264,7 +264,7 @@ data:
       smtp_from: 'alerts@korenet.internal'
       smtp_auth_username: 'alertmanager'
       smtp_auth_password: '${SMTP_PASSWORD}'
-      slack_api_url: '${SLACK_WEBHOOK_URL}'
+      teams_webhook_url: '${TEAMS_WEBHOOK_URL}'
     
     route:
       group_by: ['alertname', 'service']
@@ -296,15 +296,9 @@ data:
     
     receivers:
       - name: 'default'
-        slack_configs:
-          - channel: '#korenet-alerts'
-            title: 'KoreNet Ledger Watcher Alert'
-            text: |
-              {{ range .Alerts }}
-              Alert: {{ .Annotations.summary }}
-              Description: {{ .Annotations.description }}
-              Severity: {{ .Labels.severity }}
-              {{ end }}
+        webhook_configs:
+          - url: '${TEAMS_WEBHOOK_URL}'
+            send_resolved: true
       
       - name: 'critical-alerts'
         email_configs:
@@ -323,17 +317,8 @@ data:
               Timestamp: {{ .StartsAt }}
               {{ end }}
         
-        slack_configs:
-          - channel: '#korenet-critical'
-            title: '🚨 CRITICAL: KoreNet Ledger Watcher'
-            text: |
-              {{ range .Alerts }}
-              *Alert:* {{ .Annotations.summary }}
-              *Description:* {{ .Annotations.description }}
-              *Action:* {{ .Annotations.action }}
-              *Runbook:* {{ .Annotations.runbook_url }}
-              *Instance:* {{ .Labels.instance }}
-              {{ end }}
+        webhook_configs:
+          - url: '${TEAMS_WEBHOOK_URL}'
             send_resolved: true
         
         pagerduty_configs:
@@ -345,23 +330,11 @@ data:
               severity: 'critical'
       
       - name: 'warning-alerts'
-        slack_configs:
-          - channel: '#korenet-alerts'
-            title: '⚠️ WARNING: KoreNet Ledger Watcher'
-            text: |
-              {{ range .Alerts }}
-              *Alert:* {{ .Annotations.summary }}
-              *Description:* {{ .Annotations.description }}
-              *Action:* {{ .Annotations.action }}
-              *Instance:* {{ .Labels.instance }}
-              {{ end }}
+        webhook_configs:
+          - url: '${TEAMS_WEBHOOK_URL}'
+            send_resolved: true
       
       - name: 'info-alerts'
-        slack_configs:
-          - channel: '#korenet-info'
-            title: 'ℹ️ INFO: KoreNet Ledger Watcher'
-            text: |
-              {{ range .Alerts }}
-              *Alert:* {{ .Annotations.summary }}
-              *Description:* {{ .Annotations.description }}
-              {{ end }}
+        webhook_configs:
+          - url: '${TEAMS_WEBHOOK_URL}'
+            send_resolved: true

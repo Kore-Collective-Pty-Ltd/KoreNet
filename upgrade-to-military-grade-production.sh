@@ -42,7 +42,7 @@ cat > "$REPO_ROOT/KoreNet.API/msteams-config.json" <<'EOF'
   }
 }
 EOF
-sed -i 's/"Slack": {[^}]*"Enabled": false/"MSTeams": {\n      "Enabled": true/g' "$REPO_ROOT/KoreNet.API/appsettings.json"
+sed -i 's/"Teams": {[^}]*"Enabled": false/"MSTeams": {\n      "Enabled": true/g' "$REPO_ROOT/KoreNet.API/appsettings.json"
 echo "✓ MS Teams notifications enabled"
 
 echo ""

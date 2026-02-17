@@ -214,7 +214,7 @@ def generate_gbcc_whitepaper():
          "business continuity events.",
          [["Stakeholder", "Channel", "Notification SLA"],
           ["Executive Team", "Phone call + secure app", "< 2 minutes"],
-          ["Operations Teams", "PagerDuty + SMS + Slack", "< 5 minutes"],
+          ["Operations Teams", "PagerDuty + SMS + Teams", "< 5 minutes"],
           ["Regulators", "Secure portal + encrypted email", "< 30 minutes"],
           ["Clients (Institutional)", "Dedicated hotline + email", "< 1 hour"],
           ["Clients (Retail)", "App notification + email + web", "< 2 hours"],
