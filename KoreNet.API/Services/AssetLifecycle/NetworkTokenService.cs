@@ -99,11 +99,11 @@ namespace KoreNet.API.Services.AssetLifecycle
     public interface INetworkTokenService
     {
         Task<AssetNetworkTokenEntity> ProvisionTokenAsync(ProvisionNetworkTokenRequest request);
-        Task<AssetNetworkTokenEntity> ActivateTokenAsync(string networkTokenId, string actor, string ipAddress, string correlationId);
-        Task<AssetNetworkTokenEntity> SuspendTokenAsync(string networkTokenId, string reason, string actor, string ipAddress, string correlationId);
-        Task<AssetNetworkTokenEntity> ResumeTokenAsync(string networkTokenId, string actor, string ipAddress, string correlationId);
-        Task<AssetNetworkTokenEntity> DeleteTokenAsync(string networkTokenId, string reason, string actor, string ipAddress, string correlationId);
-        Task<AssetNetworkTokenEntity> UpdateDomainRestrictionsAsync(string networkTokenId, List<string> domains, string actor, string ipAddress, string correlationId);
+        Task<AssetNetworkTokenEntity> ActivateTokenAsync(string networkTokenId, string actor, string actorRole, string ipAddress, string correlationId);
+        Task<AssetNetworkTokenEntity> SuspendTokenAsync(string networkTokenId, string reason, string actor, string actorRole, string ipAddress, string correlationId);
+        Task<AssetNetworkTokenEntity> ResumeTokenAsync(string networkTokenId, string actor, string actorRole, string ipAddress, string correlationId);
+        Task<AssetNetworkTokenEntity> DeleteTokenAsync(string networkTokenId, string reason, string actor, string actorRole, string ipAddress, string correlationId);
+        Task<AssetNetworkTokenEntity> UpdateDomainRestrictionsAsync(string networkTokenId, List<string> domains, string actor, string actorRole, string ipAddress, string correlationId);
         Task<CryptogramResult> GenerateCryptogramAsync(string networkTokenId, string transactionId, decimal amount, string currency);
         Task<AssetNetworkTokenEntity> GetTokenAsync(string networkTokenId);
         Task<List<AssetNetworkTokenEntity>> GetTokensByAssetAsync(string assetId);
@@ -145,7 +145,7 @@ namespace KoreNet.API.Services.AssetLifecycle
             if (string.IsNullOrWhiteSpace(request.Network))
                 throw new InvalidOperationException("Network is required");
 
-            var permCheck = await _permissions.CheckPermissionAsync(request.AssetId, "MINT", request.Actor, request.ActorRole);
+            var permCheck = await _permissions.CheckPermissionAsync(request.AssetId, "NTS_PROVISION", request.Actor, request.ActorRole);
             if (!permCheck.Allowed)
                 throw new InvalidOperationException($"Permission denied: {permCheck.Reason}");
 
@@ -211,7 +211,7 @@ namespace KoreNet.API.Services.AssetLifecycle
             return token;
         }
 
-        public async Task<AssetNetworkTokenEntity> ActivateTokenAsync(string networkTokenId, string actor, string ipAddress, string correlationId)
+        public async Task<AssetNetworkTokenEntity> ActivateTokenAsync(string networkTokenId, string actor, string actorRole, string ipAddress, string correlationId)
         {
             var token = await GetTokenOrThrowAsync(networkTokenId);
 
@@ -224,7 +224,7 @@ namespace KoreNet.API.Services.AssetLifecycle
             token.TokenState = NetworkTokenStates.ACTIVE;
             token.UpdatedAt = DateTime.UtcNow;
 
-            await LogAuditAsync(token.AssetId, "NTS_ACTIVATE", actor, NetworkTokenStates.INACTIVE, NetworkTokenStates.ACTIVE,
+            await LogAuditAsync(token.AssetId, "NTS_ACTIVATE", actor, actorRole, NetworkTokenStates.INACTIVE, NetworkTokenStates.ACTIVE,
                 new { networkTokenId }, ipAddress, correlationId);
 
             await _db.SaveChangesAsync();
@@ -233,7 +233,7 @@ namespace KoreNet.API.Services.AssetLifecycle
             return token;
         }
 
-        public async Task<AssetNetworkTokenEntity> SuspendTokenAsync(string networkTokenId, string reason, string actor, string ipAddress, string correlationId)
+        public async Task<AssetNetworkTokenEntity> SuspendTokenAsync(string networkTokenId, string reason, string actor, string actorRole, string ipAddress, string correlationId)
         {
             var token = await GetTokenOrThrowAsync(networkTokenId);
 
@@ -243,13 +243,17 @@ namespace KoreNet.API.Services.AssetLifecycle
             if (string.IsNullOrWhiteSpace(reason))
                 throw new InvalidOperationException("Suspension reason is required");
 
+            var suspendPerm = await _permissions.CheckPermissionAsync(token.AssetId, "NTS_SUSPEND", actor, actorRole);
+            if (!suspendPerm.Allowed)
+                throw new InvalidOperationException($"Permission denied: {suspendPerm.Reason}");
+
             var previousState = token.TokenState;
             token.TokenState = NetworkTokenStates.SUSPENDED;
             token.SuspendedAt = DateTime.UtcNow;
             token.SuspensionReason = reason;
             token.UpdatedAt = DateTime.UtcNow;
 
-            await LogAuditAsync(token.AssetId, "NTS_SUSPEND", actor, previousState, NetworkTokenStates.SUSPENDED,
+            await LogAuditAsync(token.AssetId, "NTS_SUSPEND", actor, actorRole, previousState, NetworkTokenStates.SUSPENDED,
                 new { networkTokenId, reason }, ipAddress, correlationId);
 
             await _db.SaveChangesAsync();
@@ -258,7 +262,7 @@ namespace KoreNet.API.Services.AssetLifecycle
             return token;
         }
 
-        public async Task<AssetNetworkTokenEntity> ResumeTokenAsync(string networkTokenId, string actor, string ipAddress, string correlationId)
+        public async Task<AssetNetworkTokenEntity> ResumeTokenAsync(string networkTokenId, string actor, string actorRole, string ipAddress, string correlationId)
         {
             var token = await GetTokenOrThrowAsync(networkTokenId);
 
@@ -273,7 +277,7 @@ namespace KoreNet.API.Services.AssetLifecycle
             token.SuspensionReason = string.Empty;
             token.UpdatedAt = DateTime.UtcNow;
 
-            await LogAuditAsync(token.AssetId, "NTS_RESUME", actor, NetworkTokenStates.SUSPENDED, NetworkTokenStates.ACTIVE,
+            await LogAuditAsync(token.AssetId, "NTS_RESUME", actor, actorRole, NetworkTokenStates.SUSPENDED, NetworkTokenStates.ACTIVE,
                 new { networkTokenId }, ipAddress, correlationId);
 
             await _db.SaveChangesAsync();
@@ -282,7 +286,7 @@ namespace KoreNet.API.Services.AssetLifecycle
             return token;
         }
 
-        public async Task<AssetNetworkTokenEntity> DeleteTokenAsync(string networkTokenId, string reason, string actor, string ipAddress, string correlationId)
+        public async Task<AssetNetworkTokenEntity> DeleteTokenAsync(string networkTokenId, string reason, string actor, string actorRole, string ipAddress, string correlationId)
         {
             var token = await GetTokenOrThrowAsync(networkTokenId);
 
@@ -292,13 +296,17 @@ namespace KoreNet.API.Services.AssetLifecycle
             if (string.IsNullOrWhiteSpace(reason))
                 throw new InvalidOperationException("Deletion reason is required");
 
+            var deletePerm = await _permissions.CheckPermissionAsync(token.AssetId, "NTS_DELETE", actor, actorRole);
+            if (!deletePerm.Allowed)
+                throw new InvalidOperationException($"Permission denied: {deletePerm.Reason}");
+
             var previousState = token.TokenState;
             token.TokenState = NetworkTokenStates.DELETED;
             token.DeletedAt = DateTime.UtcNow;
             token.DeletionReason = reason;
             token.UpdatedAt = DateTime.UtcNow;
 
-            await LogAuditAsync(token.AssetId, "NTS_DELETE", actor, previousState, NetworkTokenStates.DELETED,
+            await LogAuditAsync(token.AssetId, "NTS_DELETE", actor, actorRole, previousState, NetworkTokenStates.DELETED,
                 new { networkTokenId, reason }, ipAddress, correlationId);
 
             await _db.SaveChangesAsync();
@@ -307,7 +315,7 @@ namespace KoreNet.API.Services.AssetLifecycle
             return token;
         }
 
-        public async Task<AssetNetworkTokenEntity> UpdateDomainRestrictionsAsync(string networkTokenId, List<string> domains, string actor, string ipAddress, string correlationId)
+        public async Task<AssetNetworkTokenEntity> UpdateDomainRestrictionsAsync(string networkTokenId, List<string> domains, string actor, string actorRole, string ipAddress, string correlationId)
         {
             var token = await GetTokenOrThrowAsync(networkTokenId);
 
@@ -324,7 +332,7 @@ namespace KoreNet.API.Services.AssetLifecycle
             token.DomainRestrictions = JsonSerializer.Serialize(domains);
             token.UpdatedAt = DateTime.UtcNow;
 
-            await LogAuditAsync(token.AssetId, "NTS_DOMAIN_UPDATE", actor, token.TokenState, token.TokenState,
+            await LogAuditAsync(token.AssetId, "NTS_DOMAIN_UPDATE", actor, actorRole, token.TokenState, token.TokenState,
                 new { networkTokenId, previousDomains, newDomains = domains }, ipAddress, correlationId);
 
             await _db.SaveChangesAsync();
@@ -394,7 +402,7 @@ namespace KoreNet.API.Services.AssetLifecycle
             return token;
         }
 
-        private async Task LogAuditAsync(string assetId, string action, string actor, string fromState, string toState, object detail, string ipAddress, string correlationId)
+        private async Task LogAuditAsync(string assetId, string action, string actor, string actorRole, string fromState, string toState, object detail, string ipAddress, string correlationId)
         {
             var evidencePayload = $"{assetId}|{action}|{actor}|{fromState}|{toState}|{DateTime.UtcNow:O}";
             var auditLog = new AssetAuditLogEntity
@@ -402,7 +410,7 @@ namespace KoreNet.API.Services.AssetLifecycle
                 AssetId = assetId,
                 Action = action,
                 Actor = actor,
-                ActorRole = "NTS",
+                ActorRole = actorRole,
                 FromState = fromState,
                 ToState = toState,
                 Detail = JsonSerializer.Serialize(detail),
