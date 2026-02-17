@@ -102,11 +102,11 @@ spec:
             secretKeyRef:
               name: korenet-alert-secrets
               key: alert-webhook
-        - name: SLACK_WEBHOOK
+        - name: TEAMS_WEBHOOK
           valueFrom:
             secretKeyRef:
               name: korenet-alert-secrets
-              key: slack-webhook
+              key: teams-webhook
         resources:
           requests:
             memory: "512Mi"
@@ -298,7 +298,7 @@ type: Opaque
 data:
   # Base64 encoded values - replace with actual webhooks
   alert-webhook: ""
-  slack-webhook: ""
+  teams-webhook: ""
 
 ---
 apiVersion: networking.k8s.io/v1

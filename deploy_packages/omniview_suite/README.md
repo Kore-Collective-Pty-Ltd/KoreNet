@@ -64,7 +64,7 @@ export AZURE_CLIENT_ID="your-client-id"
 export AZURE_CLIENT_SECRET="your-client-secret"
 export AZURE_TENANT_ID="your-tenant-id"
 export AZURE_SUBSCRIPTION_ID="your-subscription-id"
-export SLACK_WEBHOOK_URL="https://hooks.slack.com/..."
+export TEAMS_WEBHOOK_URL="https://hooks.teams.com/..."
 ```
 
 ## Deployment

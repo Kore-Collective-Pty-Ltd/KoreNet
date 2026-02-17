@@ -231,7 +231,7 @@ global:
 - **Channel:** KoreNet Ops Command
 - **Members:** GeneralBenjii, Finance, Compliance, DevOps
 
-**Slack (Fallback):**
+**Teams (Fallback):**
 - **Channel:** KoreNet Emergency Fallback
 - **Members:** GeneralBenjii, Finance, DevOps
 
@@ -364,7 +364,7 @@ Complete execution results are stored in:
 - **Channel:** KoreNet Ops Command (Microsoft Teams)
 
 ### Emergency Contact
-- **Platform:** Slack - KoreNet Emergency Fallback
+- **Platform:** Teams - KoreNet Emergency Fallback
 - **Escalation Timeout:** 30 minutes
 - **On-Call:** DevOps Team
 

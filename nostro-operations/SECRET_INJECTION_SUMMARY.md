@@ -131,19 +131,19 @@ For Kubernetes deployments, secrets are retrieved from Key Vault and stored as K
 
 **Placeholders:**
 - `<PAGERDUTY_KEY>`
-- `<SLACK_WEBHOOK>`
+- `<TEAMS_WEBHOOK>`
 - `<SMTP_CREDENTIALS>`
 
 **Injected As:**
 - **Key Vault:**
   - `PAGERDUTY-NOSTRO-KEY`
-  - `SLACK-WEBHOOK-NOSTRO`
+  - `TEAMS-WEBHOOK-NOSTRO`
   - `SMTP-USERNAME` (default: `alerts@korenet.cloud`)
   - `SMTP-PASSWORD`
 
 **Used In:**
 - PagerDuty critical alerts
-- Slack channel notifications (#ops-nostro-za, #compliance)
+- Teams channel notifications (#ops-nostro-za, #compliance)
 - Email alerts (bryan@korechain.cloud)
 
 ---
@@ -301,10 +301,10 @@ az keyvault secret set --vault-name koreconfigsa \
   --name PAGERDUTY-NOSTRO-KEY \
   --value "<pagerduty-integration-key>"
 
-# Slack Webhook
+# Teams Webhook
 az keyvault secret set --vault-name koreconfigsa \
-  --name SLACK-WEBHOOK-NOSTRO \
-  --value "https://hooks.slack.com/services/..."
+  --name TEAMS-WEBHOOK-NOSTRO \
+  --value "https://hooks.teams.com/services/..."
 
 # SMTP Credentials
 az keyvault secret set --vault-name koreconfigsa \

@@ -140,7 +140,7 @@ Key configuration options in deployments:
 kubectl apply -f 8-prometheus-alerts.yaml
 
 # Configure Alertmanager (update with your webhook URLs)
-# Edit the alerting rules file to add your Slack/PagerDuty endpoints
+# Edit the alerting rules file to add your Teams/PagerDuty endpoints
 ```
 
 #### Grafana Dashboard
@@ -242,7 +242,7 @@ This deployment includes comprehensive compliance coverage:
 2. Configure secrets in GitHub:
    - `REGISTRY_USERNAME` / `REGISTRY_PASSWORD`
    - `KUBE_CONFIG_STAGING` / `KUBE_CONFIG_PRODUCTION`
-   - `SLACK_WEBHOOK`
+   - `TEAMS_WEBHOOK`
 3. Push to trigger automated deployment
 
 #### Deployment Environments
