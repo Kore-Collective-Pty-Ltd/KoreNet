@@ -25,6 +25,7 @@ namespace KoreNet.API.Controllers
         private readonly IAssetReportingEngineService _reporting;
         private readonly IGoLiveGateService _goLiveGate;
         private readonly IAssetLifecycleStateMachineService _stateMachine;
+        private readonly INetworkTokenService _networkToken;
         private readonly ILogger<AssetLifecycleController> _logger;
 
         public AssetLifecycleController(
@@ -40,6 +41,7 @@ namespace KoreNet.API.Controllers
             IAssetReportingEngineService reporting,
             IGoLiveGateService goLiveGate,
             IAssetLifecycleStateMachineService stateMachine,
+            INetworkTokenService networkToken,
             ILogger<AssetLifecycleController> logger)
         {
             _onboarding = onboarding;
@@ -54,6 +56,7 @@ namespace KoreNet.API.Controllers
             _reporting = reporting;
             _goLiveGate = goLiveGate;
             _stateMachine = stateMachine;
+            _networkToken = networkToken;
             _logger = logger;
         }
 
@@ -353,6 +356,103 @@ namespace KoreNet.API.Controllers
             var asset = await _stateMachine.TransitionStateAsync(assetId, request.TargetState, actor, request.ActorRole, ipAddress, correlationId);
             return Ok(new { success = true, assetId = asset.AssetId, state = asset.LifecycleState });
         }
+
+        [HttpPost("{assetId}/nts/provision")]
+        public async Task<IActionResult> ProvisionNetworkToken(string assetId, [FromBody] ProvisionNetworkTokenRequest request)
+        {
+            request.AssetId = assetId;
+            if (string.IsNullOrEmpty(request.Actor)) request.Actor = User.Identity?.Name ?? "unknown";
+            if (string.IsNullOrEmpty(request.IpAddress)) request.IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+            if (string.IsNullOrEmpty(request.CorrelationId))
+            {
+                request.CorrelationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
+                if (string.IsNullOrEmpty(request.CorrelationId)) request.CorrelationId = Guid.NewGuid().ToString();
+            }
+
+            var token = await _networkToken.ProvisionTokenAsync(request);
+            return Ok(new { success = true, networkTokenId = token.NetworkTokenId, tokenState = token.TokenState, tokenSuffix = token.NetworkTokenSuffix, expiresAt = token.ExpiresAt });
+        }
+
+        [HttpPost("nts/{networkTokenId}/activate")]
+        public async Task<IActionResult> ActivateNetworkToken(string networkTokenId)
+        {
+            var actor = User.Identity?.Name ?? "unknown";
+            var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+            var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
+            if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
+
+            var token = await _networkToken.ActivateTokenAsync(networkTokenId, actor, ipAddress, correlationId);
+            return Ok(new { success = true, networkTokenId = token.NetworkTokenId, tokenState = token.TokenState });
+        }
+
+        [HttpPost("nts/{networkTokenId}/suspend")]
+        public async Task<IActionResult> SuspendNetworkToken(string networkTokenId, [FromBody] SuspendNetworkTokenRequest request)
+        {
+            var actor = User.Identity?.Name ?? "unknown";
+            var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+            var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
+            if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
+
+            var token = await _networkToken.SuspendTokenAsync(networkTokenId, request.Reason, actor, ipAddress, correlationId);
+            return Ok(new { success = true, networkTokenId = token.NetworkTokenId, tokenState = token.TokenState, suspendedAt = token.SuspendedAt });
+        }
+
+        [HttpPost("nts/{networkTokenId}/resume")]
+        public async Task<IActionResult> ResumeNetworkToken(string networkTokenId)
+        {
+            var actor = User.Identity?.Name ?? "unknown";
+            var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+            var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
+            if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
+
+            var token = await _networkToken.ResumeTokenAsync(networkTokenId, actor, ipAddress, correlationId);
+            return Ok(new { success = true, networkTokenId = token.NetworkTokenId, tokenState = token.TokenState, resumedAt = token.ResumedAt });
+        }
+
+        [HttpPost("nts/{networkTokenId}/delete")]
+        public async Task<IActionResult> DeleteNetworkToken(string networkTokenId, [FromBody] RevokeRequest request)
+        {
+            var actor = User.Identity?.Name ?? "unknown";
+            var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+            var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
+            if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
+
+            var token = await _networkToken.DeleteTokenAsync(networkTokenId, request.Reason, actor, ipAddress, correlationId);
+            return Ok(new { success = true, networkTokenId = token.NetworkTokenId, tokenState = token.TokenState, deletedAt = token.DeletedAt });
+        }
+
+        [HttpPut("nts/{networkTokenId}/domains")]
+        public async Task<IActionResult> UpdateNetworkTokenDomains(string networkTokenId, [FromBody] UpdateDomainRestrictionsRequest request)
+        {
+            var actor = User.Identity?.Name ?? "unknown";
+            var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+            var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
+            if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
+
+            var token = await _networkToken.UpdateDomainRestrictionsAsync(networkTokenId, request.DomainRestrictions, actor, ipAddress, correlationId);
+            return Ok(new { success = true, networkTokenId = token.NetworkTokenId, domainRestrictions = token.DomainRestrictions });
+        }
+
+        [HttpPost("nts/{networkTokenId}/cryptogram")]
+        public async Task<IActionResult> GenerateCryptogram(string networkTokenId, [FromBody] CryptogramRequest request)
+        {
+            var result = await _networkToken.GenerateCryptogramAsync(networkTokenId, request.TransactionId, request.Amount, request.Currency);
+            return Ok(new { success = true, result.NetworkTokenId, result.Cryptogram, result.CryptogramType, result.GeneratedAt, result.ExpiresAt, result.EvidenceHash });
+        }
+
+        [HttpGet("nts/{networkTokenId}")]
+        public async Task<IActionResult> GetNetworkToken(string networkTokenId)
+        {
+            var token = await _networkToken.GetTokenAsync(networkTokenId);
+            return Ok(token);
+        }
+
+        [HttpGet("{assetId}/nts")]
+        public async Task<IActionResult> GetNetworkTokensByAsset(string assetId)
+        {
+            var tokens = await _networkToken.GetTokensByAssetAsync(assetId);
+            return Ok(new { success = true, assetId, count = tokens.Count, tokens });
+        }
     }
 
     public class ReviewRequest
@@ -390,5 +490,12 @@ namespace KoreNet.API.Controllers
         public string SubscriptionType { get; set; } = string.Empty;
         public string Schedule { get; set; } = string.Empty;
         public string WebhookUrl { get; set; } = string.Empty;
+    }
+
+    public class CryptogramRequest
+    {
+        public string TransactionId { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
     }
 }
