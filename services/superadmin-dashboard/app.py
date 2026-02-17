@@ -156,6 +156,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .card h2 .badge{font-size:10px;padding:3px 10px;border-radius:12px;font-weight:600}
 .badge-active{background:#1b4332;color:#3fb950}
 .badge-warn{background:#3d2e00;color:#d29922}
+.badge-active{background:#0a1a2a;color:#667eea;border:1px solid #1a3a5a}
+.level-info{color:#58a6ff;font-weight:600}
 .badge-error{background:#3d1414;color:#f85149}
 table{width:100%;border-collapse:collapse}
 th{text-align:left;padding:8px 10px;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:.8px;border-bottom:1px solid #21262d}
@@ -393,6 +395,7 @@ def dashboard():
         tx_count="14,847",
         settlement_vol="$2.4M",
         alert_count="2",
+        quantum_block=847291,
     )
 
 
