@@ -372,10 +372,10 @@ def generate_korepulse_whitepaper():
     story.append(Paragraph("8.1 Alert Severity Levels", styles['SubSectionHeader']))
     alert_data = [
         ["Severity", "Response Time", "Notification Channels", "Escalation"],
-        ["Critical", "&lt;60 seconds", "SMS, Voice, Slack, Email, PagerDuty", "Immediate to on-call + management"],
-        ["High", "&lt;300 seconds", "Slack, Email, PagerDuty", "Auto-escalate after 5 minutes"],
-        ["Medium", "&lt;900 seconds", "Slack, Email", "Auto-escalate after 15 minutes"],
-        ["Low", "&lt;3600 seconds", "Email, Slack channel", "Daily digest"],
+        ["Critical", "&lt;60 seconds", "SMS, Voice, Teams, Email, PagerDuty", "Immediate to on-call + management"],
+        ["High", "&lt;300 seconds", "Teams, Email, PagerDuty", "Auto-escalate after 5 minutes"],
+        ["Medium", "&lt;900 seconds", "Teams, Email", "Auto-escalate after 15 minutes"],
+        ["Low", "&lt;3600 seconds", "Email, Teams channel", "Daily digest"],
     ]
     alert_table = Table(wrap_cells(alert_data, styles), colWidths=[1*inch, 1.2*inch, 2.3*inch, 1.5*inch])
     alert_table.setStyle(create_table_style())
