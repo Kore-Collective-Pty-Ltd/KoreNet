@@ -29,10 +29,10 @@ namespace Sentinel.Escalation.Module.Migrations
                     LedgerHashSha256 = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: false),
                     PostingReference = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
                     AckStatus = table.Column<string>(type: "text", nullable: false),
-                    AckTypesSeenJson = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    AckTypesSeenJson = table.Column<string>(type: "jsonb", nullable: false),
                     CurrentTier = table.Column<int>(type: "integer", nullable: false),
                     CurrentState = table.Column<string>(type: "text", nullable: false),
-                    RiskFlagsJson = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    RiskFlagsJson = table.Column<string>(type: "jsonb", nullable: false),
                     LastResponseClassification = table.Column<string>(type: "text", nullable: true),
                     Materiality = table.Column<string>(type: "text", nullable: false),
                     TierEnteredAtUtc = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
@@ -40,14 +40,14 @@ namespace Sentinel.Escalation.Module.Migrations
                     SlaProfile = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
                     NextAction = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
                     Owner = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
-                    EvidencePackUrisJson = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    EvidencePackUrisJson = table.Column<string>(type: "jsonb", nullable: false),
                     AuditHashManifestUri = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
                     CreatedAtUtc = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                     UpdatedAtUtc = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                     ClosedAtUtc = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
                     ClosureReason = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
                     IsTerminal = table.Column<bool>(type: "boolean", nullable: false),
-                    LastEvidenceJson = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                    LastEvidenceJson = table.Column<string>(type: "jsonb", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -79,8 +79,8 @@ namespace Sentinel.Escalation.Module.Migrations
                     ArtifactUri = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
                     ArtifactHash = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: true),
                     HashManifestUri = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
-                    EvidenceJson = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    RequestPayloadJson = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    EvidenceJson = table.Column<string>(type: "jsonb", nullable: true),
+                    RequestPayloadJson = table.Column<string>(type: "jsonb", nullable: true),
                     Severity = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: true),
                     IsDryRun = table.Column<bool>(type: "boolean", nullable: false)
                 },
