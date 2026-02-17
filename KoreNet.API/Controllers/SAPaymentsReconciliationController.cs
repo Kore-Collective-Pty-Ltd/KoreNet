@@ -318,7 +318,10 @@ namespace KoreNet.API.Controllers
                     queriedAt = DateTime.UtcNow.ToString("O")
                 };
 
-                _metricsCache.Set(MetricsCacheKey, metricsResult, MetricsCacheDuration);
+                if (extraction.Success)
+                {
+                    _metricsCache.Set(MetricsCacheKey, metricsResult, MetricsCacheDuration);
+                }
 
                 return Ok(metricsResult);
             }
