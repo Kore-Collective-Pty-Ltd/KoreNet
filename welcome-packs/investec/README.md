@@ -100,7 +100,7 @@ Investec Bank integration supports:
 
 - Email: support@korenet.cloud
 - Documentation: https://docs.korenet.cloud
-- Slack: #investec-integration
+- Teams: #investec-integration
 
 ## Version
 

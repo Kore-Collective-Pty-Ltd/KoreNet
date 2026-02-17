@@ -291,7 +291,7 @@ POST /api/v1/uvlick/multisig/initiate
   "required_signatures": 3,
   "total_signers": 5,
   "expiration": "1h",
-  "notification_channels": ["EMAIL", "SMS", "SLACK"]
+  "notification_channels": ["EMAIL", "SMS", "TEAMS"]
 }
 ```
 
@@ -356,7 +356,7 @@ GET /api/v1/uvlick/multisig/status/{override_request_id}
       },
       "actions": [
         {"type": "REQUIRE_APPROVAL", "level": "GOLD"},
-        {"type": "NOTIFY", "channel": "SLACK", "target": "#high-value"}
+        {"type": "NOTIFY", "channel": "TEAMS", "target": "#high-value"}
       ]
     },
     {

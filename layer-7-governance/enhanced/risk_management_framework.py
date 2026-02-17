@@ -1193,7 +1193,7 @@ class RiskManagementFramework:
     async def _send_risk_alert_notification(self, alert: RiskAlert):
         """Send risk alert notification."""
         try:
-            # In production, send to monitoring systems, email, Slack, etc.
+            # In production, send to monitoring systems, email, Teams, etc.
             logger.warning(
                 f"RISK ALERT: {alert.description} (Severity: {alert.severity.value})"
             )

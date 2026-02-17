@@ -325,18 +325,18 @@ class WebhookValidator:
                         severity=ValidationSeverity.WARNING,
                         message="No alert webhook configured",
                         field="monitoring.alert_webhook",
-                        expected="Slack webhook URL",
+                        expected="Teams webhook URL",
                         actual="Not specified",
                     )
                 )
-            elif not alert_webhook.startswith("https://hooks.slack.com"):
+            elif not alert_webhook.startswith("https://outlook.office.com/webhook"):
                 results.append(
                     ValidationResult(
                         rule_name="monitoring_alert_url",
                         severity=ValidationSeverity.WARNING,
-                        message="Alert webhook is not a Slack URL",
+                        message="Alert webhook is not a Teams URL",
                         field="monitoring.alert_webhook",
-                        expected="https://hooks.slack.com/*",
+                        expected="https://outlook.office.com/webhook/*",
                         actual=alert_webhook,
                     )
                 )
