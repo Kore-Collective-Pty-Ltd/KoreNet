@@ -8,7 +8,7 @@ public sealed class RailIntelligenceService : IRailIntelligenceService
 {
     private readonly ILogger<RailIntelligenceService> _logger;
     private readonly IAuditTrail _auditTrail;
-    private readonly ConcurrentDictionary<string, List<RailMetrics>> _railHistory = new();
+    private readonly ConcurrentDictionary<string, List<RailMetrics>> _railHistory = new(); // In-memory cache for recent metrics
 
     private static readonly Dictionary<string, (RailType Type, decimal BaseLatency, decimal BaseReliability, decimal BaseCost, decimal BaseThroughput)> KnownRails = new()
     {
@@ -39,7 +39,8 @@ public sealed class RailIntelligenceService : IRailIntelligenceService
             railConfig = (RailType.Internal, 10m, 0.9m, 0.01m, 50m);
         }
 
-        var jitter = (decimal)(Random.Shared.NextDouble() * 0.1 - 0.05);
+        var tickHash = (int)(DateTime.UtcNow.Ticks % 1000);
+        var jitter = (tickHash - 500m) / 10000m;
 
         var metrics = new RailMetrics
         {
