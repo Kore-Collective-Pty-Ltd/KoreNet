@@ -170,8 +170,8 @@ sarb:
       - type: "EMAIL"
         recipients: ["compliance@korenet.cloud", "sarb-integration@korenet.cloud"]
         
-      - type: "SLACK"
-        webhook: "${SLACK_WEBHOOK_URL}"
+      - type: "TEAMS"
+        webhook: "${TEAMS_WEBHOOK_URL}"
         channel: "#sarb-compliance"
         
       - type: "SMS"

@@ -46,14 +46,14 @@ Quick bash-based health check for immediate status verification.
 Automated alerting based on monitoring thresholds.
 
 **Features:**
-- Slack notifications via webhook
+- Teams notifications via webhook
 - Email alerts (configurable)
 - Alert logging
 - Configurable thresholds
 
 **Usage:**
 ```bash
-export SLACK_WEBHOOK_URL="https://hooks.slack.com/services/YOUR/WEBHOOK/URL"
+export TEAMS_WEBHOOK_URL="https://hooks.teams.com/services/YOUR/WEBHOOK/URL"
 ./bitcoin-alert.sh
 ```
 
