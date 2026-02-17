@@ -291,7 +291,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpGet("metrics")]
-        [ResponseCache(Duration = 300)]
+        [ResponseCache(Duration = 300, Location = ResponseCacheLocation.Client, VaryByHeader = "Authorization")]
         public async Task<IActionResult> GetPortfolioMetrics(CancellationToken ct)
         {
             try
