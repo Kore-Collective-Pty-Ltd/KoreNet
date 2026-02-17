@@ -343,11 +343,11 @@ jobs:
           npm run test:monitoring -- --endpoint https://api.koregateway.com
 
       - name: Notify deployment
-        uses: 8398a7/action-slack@v3
+        uses: 8398a7/action-teams@v3
         with:
           status: ${{ job.status }}
           channel: '#deployments'
-          webhook_url: ${{ secrets.SLACK_WEBHOOK }}
+          webhook_url: ${{ secrets.TEAMS_WEBHOOK }}
         if: always()
 ```
 

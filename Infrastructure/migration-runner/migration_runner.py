@@ -62,14 +62,14 @@ except ImportError:
 try:
     import requests
 
-    SLACK_AVAILABLE = True
+    TEAMS_AVAILABLE = True
 except ImportError:
-    SLACK_AVAILABLE = False
-    logging.warning("requests not available, Slack notifications disabled")
+    TEAMS_AVAILABLE = False
+    logging.warning("requests not available, Teams notifications disabled")
 
 POSTGRES_CONNECTION_STRING = os.getenv("DATABASE_CONNECTION_STRING", "")
 SCRIPTS_DIR = "/app/korenet"
-SLACK_WEBHOOK_URL = os.getenv("SLACK_WEBHOOK_URL", "")
+TEAMS_WEBHOOK_URL = os.getenv("TEAMS_WEBHOOK_URL", "")
 # Azure Service Bus configuration (replaces RabbitMQ)
 AZURE_SERVICEBUS_CONNECTION_STRING = os.getenv("AZURE_SERVICEBUS_CONNECTION_STRING", "")
 AZURE_SERVICEBUS_NAMESPACE = os.getenv("AZURE_SERVICEBUS_NAMESPACE", "korenet-servicebus.servicebus.windows.net")
@@ -411,16 +411,16 @@ class MessageBusIntegration:
             self.redis_client.close()
 
 
-class SlackNotifier:
-    """Slack notification service"""
+class TeamsNotifier:
+    """Teams notification service"""
 
     def __init__(self, webhook_url: str):
         self.webhook_url = webhook_url
-        self.logger = logging.getLogger("SlackNotifier")
-        self.enabled = bool(webhook_url and SLACK_AVAILABLE)
+        self.logger = logging.getLogger("TeamsNotifier")
+        self.enabled = bool(webhook_url and TEAMS_AVAILABLE)
 
     def send_notification(self, title: str, message: str, status: str = "info"):
-        """Send Slack notification"""
+        """Send Teams notification"""
         if not self.enabled:
             return
 
@@ -446,9 +446,9 @@ class SlackNotifier:
         try:
             response = requests.post(self.webhook_url, json=payload, timeout=10)
             response.raise_for_status()
-            self.logger.info(f"Slack notification sent: {title}")
+            self.logger.info(f"Teams notification sent: {title}")
         except Exception as e:
-            self.logger.error(f"Failed to send Slack notification: {e}")
+            self.logger.error(f"Failed to send Teams notification: {e}")
 
 
 def execute_sql_script(
@@ -577,7 +577,7 @@ def main():
     monitoring.start_health_server()
 
     message_bus = MessageBusIntegration()
-    slack = SlackNotifier(SLACK_WEBHOOK_URL)
+    teams = TeamsNotifier(TEAMS_WEBHOOK_URL)
 
     conn_parts = parse_connection_string(POSTGRES_CONNECTION_STRING)
 
@@ -595,7 +595,7 @@ def main():
 
     if total_scripts == 0:
         logger.warning("No migration scripts found")
-        slack.send_notification(
+        teams.send_notification(
             "Migration Runner - No Scripts Found",
             f"No migration scripts found in {SCRIPTS_DIR}",
             "warning",
@@ -612,7 +612,7 @@ def main():
         },
     )
 
-    slack.send_notification(
+    teams.send_notification(
         "Migration Runner - Batch Started",
         f"Starting migration of {total_scripts} scripts (dry_run={DRY_RUN})",
         "info",
@@ -780,7 +780,7 @@ def main():
         },
     )
 
-    slack.send_notification(
+    teams.send_notification(
         f"Migration Runner - Batch Completed",
         f"Completed {total_scripts} migrations:\n✅ Success: {successful}\n❌ Failed: {failed}\n📊 Success Rate: {migration_log['SuccessRate']:.1f}%",
         status,

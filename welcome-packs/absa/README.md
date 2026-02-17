@@ -100,7 +100,7 @@ Absa Bank integration supports:
 
 - Email: support@korenet.cloud
 - Documentation: https://docs.korenet.cloud
-- Slack: #absa-integration
+- Teams: #absa-integration
 
 ## Version
 

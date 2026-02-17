@@ -609,7 +609,7 @@ POST /api/v1/visibility/alerts/configure
   "actions": [
     {
       "type": "NOTIFICATION",
-      "channel": "SLACK",
+      "channel": "TEAMS",
       "target": "#high-value-alerts"
     },
     {
