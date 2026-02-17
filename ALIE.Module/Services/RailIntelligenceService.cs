@@ -39,7 +39,8 @@ public sealed class RailIntelligenceService : IRailIntelligenceService
             railConfig = (RailType.Internal, 10m, 0.9m, 0.01m, 50m);
         }
 
-        var tickHash = (int)(DateTime.UtcNow.Ticks % 1000);
+        var railHash = railId.Aggregate(0, (acc, c) => acc * 31 + c);
+        var tickHash = (int)((DateTime.UtcNow.Ticks + railHash) % 1000);
         var jitter = (tickHash - 500m) / 10000m;
 
         var metrics = new RailMetrics

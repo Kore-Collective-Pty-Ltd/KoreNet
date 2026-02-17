@@ -17,11 +17,16 @@ namespace KoreNet.API.Services
     public class EnhancementsService : IEnhancementsService
     {
         private readonly ILogger<EnhancementsService> _logger;
+        private readonly HttpClient _httpClient;
+        private readonly string _enhancementUrl;
         private readonly List<Enhancement> _availableEnhancements;
 
-        public EnhancementsService(ILogger<EnhancementsService> logger)
+        public EnhancementsService(ILogger<EnhancementsService> logger, IHttpClientFactory httpClientFactory)
         {
             _logger = logger;
+            _httpClient = httpClientFactory.CreateClient("Enhancements");
+            _enhancementUrl = Environment.GetEnvironmentVariable("KORENET_ENHANCEMENT_API_URL")
+                ?? "http://enhancement-service.korenet.svc.cluster.local:5000";
             _availableEnhancements = InitializeEnhancements();
         }
 
@@ -185,164 +190,124 @@ namespace KoreNet.API.Services
         }
 
         private async Task ApplyFraudDetectionAsync(dynamic request)
-    {
-        var enhancementUrl = Environment.GetEnvironmentVariable("KORENET_ENHANCEMENT_API_URL")
-            ?? "http://enhancement-service.korenet.svc.cluster.local:5000";
-        using var httpClient = new HttpClient();
-        httpClient.Timeout = TimeSpan.FromSeconds(30);
-        var response = await httpClient.PostAsync(
-            $"{enhancementUrl}/api/enhancements/fraud-detection/apply",
-            new StringContent(
-                System.Text.Json.JsonSerializer.Serialize(new { request, timestamp = DateTime.UtcNow }),
-                System.Text.Encoding.UTF8,
-                "application/json"));
-        response.EnsureSuccessStatusCode();
-        _logger.LogInformation("AI fraud detection enhancement applied successfully");
-    }
+        {
+            var response = await _httpClient.PostAsync(
+                $"{_enhancementUrl}/api/enhancements/fraud-detection/apply",
+                new StringContent(
+                    System.Text.Json.JsonSerializer.Serialize(new { request, timestamp = DateTime.UtcNow }),
+                    System.Text.Encoding.UTF8,
+                    "application/json"));
+            response.EnsureSuccessStatusCode();
+            _logger.LogInformation("AI fraud detection enhancement applied successfully");
+        }
 
         private async Task ApplyRealTimeAnalyticsAsync(dynamic request)
-    {
-        var enhancementUrl = Environment.GetEnvironmentVariable("KORENET_ENHANCEMENT_API_URL")
-            ?? "http://enhancement-service.korenet.svc.cluster.local:5000";
-        using var httpClient = new HttpClient();
-        httpClient.Timeout = TimeSpan.FromSeconds(30);
-        var response = await httpClient.PostAsync(
-            $"{enhancementUrl}/api/enhancements/real-time-analytics/apply",
-            new StringContent(
-                System.Text.Json.JsonSerializer.Serialize(new { request, timestamp = DateTime.UtcNow }),
-                System.Text.Encoding.UTF8,
-                "application/json"));
-        response.EnsureSuccessStatusCode();
-        _logger.LogInformation("Real-time analytics enhancement applied successfully");
-    }
+        {
+            var response = await _httpClient.PostAsync(
+                $"{_enhancementUrl}/api/enhancements/real-time-analytics/apply",
+                new StringContent(
+                    System.Text.Json.JsonSerializer.Serialize(new { request, timestamp = DateTime.UtcNow }),
+                    System.Text.Encoding.UTF8,
+                    "application/json"));
+            response.EnsureSuccessStatusCode();
+            _logger.LogInformation("Real-time analytics enhancement applied successfully");
+        }
 
         private async Task ApplyPredictiveLiquidityAsync(dynamic request)
-    {
-        var enhancementUrl = Environment.GetEnvironmentVariable("KORENET_ENHANCEMENT_API_URL")
-            ?? "http://enhancement-service.korenet.svc.cluster.local:5000";
-        using var httpClient = new HttpClient();
-        httpClient.Timeout = TimeSpan.FromSeconds(30);
-        var response = await httpClient.PostAsync(
-            $"{enhancementUrl}/api/enhancements/predictive-liquidity/apply",
-            new StringContent(
-                System.Text.Json.JsonSerializer.Serialize(new { request, timestamp = DateTime.UtcNow }),
-                System.Text.Encoding.UTF8,
-                "application/json"));
-        response.EnsureSuccessStatusCode();
-        _logger.LogInformation("Predictive liquidity enhancement applied successfully");
-    }
+        {
+            var response = await _httpClient.PostAsync(
+                $"{_enhancementUrl}/api/enhancements/predictive-liquidity/apply",
+                new StringContent(
+                    System.Text.Json.JsonSerializer.Serialize(new { request, timestamp = DateTime.UtcNow }),
+                    System.Text.Encoding.UTF8,
+                    "application/json"));
+            response.EnsureSuccessStatusCode();
+            _logger.LogInformation("Predictive liquidity enhancement applied successfully");
+        }
 
         private async Task ApplyAutomatedComplianceAsync(dynamic request)
-    {
-        var enhancementUrl = Environment.GetEnvironmentVariable("KORENET_ENHANCEMENT_API_URL")
-            ?? "http://enhancement-service.korenet.svc.cluster.local:5000";
-        using var httpClient = new HttpClient();
-        httpClient.Timeout = TimeSpan.FromSeconds(30);
-        var response = await httpClient.PostAsync(
-            $"{enhancementUrl}/api/enhancements/automated-compliance/apply",
-            new StringContent(
-                System.Text.Json.JsonSerializer.Serialize(new { request, timestamp = DateTime.UtcNow }),
-                System.Text.Encoding.UTF8,
-                "application/json"));
-        response.EnsureSuccessStatusCode();
-        _logger.LogInformation("Automated compliance enhancement applied successfully");
-    }
+        {
+            var response = await _httpClient.PostAsync(
+                $"{_enhancementUrl}/api/enhancements/automated-compliance/apply",
+                new StringContent(
+                    System.Text.Json.JsonSerializer.Serialize(new { request, timestamp = DateTime.UtcNow }),
+                    System.Text.Encoding.UTF8,
+                    "application/json"));
+            response.EnsureSuccessStatusCode();
+            _logger.LogInformation("Automated compliance enhancement applied successfully");
+        }
 
         private async Task ApplySmartRoutingAsync(dynamic request)
-    {
-        var enhancementUrl = Environment.GetEnvironmentVariable("KORENET_ENHANCEMENT_API_URL")
-            ?? "http://enhancement-service.korenet.svc.cluster.local:5000";
-        using var httpClient = new HttpClient();
-        httpClient.Timeout = TimeSpan.FromSeconds(30);
-        var response = await httpClient.PostAsync(
-            $"{enhancementUrl}/api/enhancements/smart-routing/apply",
-            new StringContent(
-                System.Text.Json.JsonSerializer.Serialize(new { request, timestamp = DateTime.UtcNow }),
-                System.Text.Encoding.UTF8,
-                "application/json"));
-        response.EnsureSuccessStatusCode();
-        _logger.LogInformation("Smart routing enhancement applied successfully");
-    }
+        {
+            var response = await _httpClient.PostAsync(
+                $"{_enhancementUrl}/api/enhancements/smart-routing/apply",
+                new StringContent(
+                    System.Text.Json.JsonSerializer.Serialize(new { request, timestamp = DateTime.UtcNow }),
+                    System.Text.Encoding.UTF8,
+                    "application/json"));
+            response.EnsureSuccessStatusCode();
+            _logger.LogInformation("Smart routing enhancement applied successfully");
+        }
 
         private async Task ApplyQuantumSecurityAsync(dynamic request)
-    {
-        var enhancementUrl = Environment.GetEnvironmentVariable("KORENET_ENHANCEMENT_API_URL")
-            ?? "http://enhancement-service.korenet.svc.cluster.local:5000";
-        using var httpClient = new HttpClient();
-        httpClient.Timeout = TimeSpan.FromSeconds(30);
-        var response = await httpClient.PostAsync(
-            $"{enhancementUrl}/api/enhancements/quantum-security/apply",
-            new StringContent(
-                System.Text.Json.JsonSerializer.Serialize(new { request, timestamp = DateTime.UtcNow }),
-                System.Text.Encoding.UTF8,
-                "application/json"));
-        response.EnsureSuccessStatusCode();
-        _logger.LogInformation("Quantum security enhancement applied successfully");
-    }
+        {
+            var response = await _httpClient.PostAsync(
+                $"{_enhancementUrl}/api/enhancements/quantum-security/apply",
+                new StringContent(
+                    System.Text.Json.JsonSerializer.Serialize(new { request, timestamp = DateTime.UtcNow }),
+                    System.Text.Encoding.UTF8,
+                    "application/json"));
+            response.EnsureSuccessStatusCode();
+            _logger.LogInformation("Quantum security enhancement applied successfully");
+        }
 
         private async Task ApplyCrossChainBridgeAsync(dynamic request)
-    {
-        var enhancementUrl = Environment.GetEnvironmentVariable("KORENET_ENHANCEMENT_API_URL")
-            ?? "http://enhancement-service.korenet.svc.cluster.local:5000";
-        using var httpClient = new HttpClient();
-        httpClient.Timeout = TimeSpan.FromSeconds(30);
-        var response = await httpClient.PostAsync(
-            $"{enhancementUrl}/api/enhancements/cross-chain-bridge/apply",
-            new StringContent(
-                System.Text.Json.JsonSerializer.Serialize(new { request, timestamp = DateTime.UtcNow }),
-                System.Text.Encoding.UTF8,
-                "application/json"));
-        response.EnsureSuccessStatusCode();
-        _logger.LogInformation("Cross-chain bridge enhancement applied successfully");
-    }
+        {
+            var response = await _httpClient.PostAsync(
+                $"{_enhancementUrl}/api/enhancements/cross-chain-bridge/apply",
+                new StringContent(
+                    System.Text.Json.JsonSerializer.Serialize(new { request, timestamp = DateTime.UtcNow }),
+                    System.Text.Encoding.UTF8,
+                    "application/json"));
+            response.EnsureSuccessStatusCode();
+            _logger.LogInformation("Cross-chain bridge enhancement applied successfully");
+        }
 
         private async Task ApplyIntelligentCachingAsync(dynamic request)
-    {
-        var enhancementUrl = Environment.GetEnvironmentVariable("KORENET_ENHANCEMENT_API_URL")
-            ?? "http://enhancement-service.korenet.svc.cluster.local:5000";
-        using var httpClient = new HttpClient();
-        httpClient.Timeout = TimeSpan.FromSeconds(30);
-        var response = await httpClient.PostAsync(
-            $"{enhancementUrl}/api/enhancements/intelligent-caching/apply",
-            new StringContent(
-                System.Text.Json.JsonSerializer.Serialize(new { request, timestamp = DateTime.UtcNow }),
-                System.Text.Encoding.UTF8,
-                "application/json"));
-        response.EnsureSuccessStatusCode();
-        _logger.LogInformation("Intelligent caching enhancement applied successfully");
-    }
+        {
+            var response = await _httpClient.PostAsync(
+                $"{_enhancementUrl}/api/enhancements/intelligent-caching/apply",
+                new StringContent(
+                    System.Text.Json.JsonSerializer.Serialize(new { request, timestamp = DateTime.UtcNow }),
+                    System.Text.Encoding.UTF8,
+                    "application/json"));
+            response.EnsureSuccessStatusCode();
+            _logger.LogInformation("Intelligent caching enhancement applied successfully");
+        }
 
         private async Task ApplyAdaptiveRateLimitingAsync(dynamic request)
-    {
-        var enhancementUrl = Environment.GetEnvironmentVariable("KORENET_ENHANCEMENT_API_URL")
-            ?? "http://enhancement-service.korenet.svc.cluster.local:5000";
-        using var httpClient = new HttpClient();
-        httpClient.Timeout = TimeSpan.FromSeconds(30);
-        var response = await httpClient.PostAsync(
-            $"{enhancementUrl}/api/enhancements/adaptive-rate-limiting/apply",
-            new StringContent(
-                System.Text.Json.JsonSerializer.Serialize(new { request, timestamp = DateTime.UtcNow }),
-                System.Text.Encoding.UTF8,
-                "application/json"));
-        response.EnsureSuccessStatusCode();
-        _logger.LogInformation("Adaptive rate limiting enhancement applied successfully");
-    }
+        {
+            var response = await _httpClient.PostAsync(
+                $"{_enhancementUrl}/api/enhancements/adaptive-rate-limiting/apply",
+                new StringContent(
+                    System.Text.Json.JsonSerializer.Serialize(new { request, timestamp = DateTime.UtcNow }),
+                    System.Text.Encoding.UTF8,
+                    "application/json"));
+            response.EnsureSuccessStatusCode();
+            _logger.LogInformation("Adaptive rate limiting enhancement applied successfully");
+        }
 
         private async Task ApplyAdvancedMonitoringAsync(dynamic request)
-    {
-        var enhancementUrl = Environment.GetEnvironmentVariable("KORENET_ENHANCEMENT_API_URL")
-            ?? "http://enhancement-service.korenet.svc.cluster.local:5000";
-        using var httpClient = new HttpClient();
-        httpClient.Timeout = TimeSpan.FromSeconds(30);
-        var response = await httpClient.PostAsync(
-            $"{enhancementUrl}/api/enhancements/advanced-monitoring/apply",
-            new StringContent(
-                System.Text.Json.JsonSerializer.Serialize(new { request, timestamp = DateTime.UtcNow }),
-                System.Text.Encoding.UTF8,
-                "application/json"));
-        response.EnsureSuccessStatusCode();
-        _logger.LogInformation("Advanced monitoring enhancement applied successfully");
-    }
+        {
+            var response = await _httpClient.PostAsync(
+                $"{_enhancementUrl}/api/enhancements/advanced-monitoring/apply",
+                new StringContent(
+                    System.Text.Json.JsonSerializer.Serialize(new { request, timestamp = DateTime.UtcNow }),
+                    System.Text.Encoding.UTF8,
+                    "application/json"));
+            response.EnsureSuccessStatusCode();
+            _logger.LogInformation("Advanced monitoring enhancement applied successfully");
+        }
 
         public async Task<List<Enhancement>> GetAvailableEnhancementsAsync()
         {
