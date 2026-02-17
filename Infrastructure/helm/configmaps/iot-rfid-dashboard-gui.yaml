@@ -398,7 +398,7 @@ data:
             {"channel": "sms", "icon": "message-square", "enabled": true},
             {"channel": "push", "icon": "bell", "enabled": true},
             {"channel": "webhook", "icon": "link", "enabled": true},
-            {"channel": "slack", "icon": "hash", "enabled": false}
+            {"channel": "teams", "icon": "hash", "enabled": false}
           ],
           "dashboard": {
             "activeAlerts": {

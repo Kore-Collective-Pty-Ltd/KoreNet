@@ -438,7 +438,7 @@ def generate_korenet_architectural_blueprint():
         ["Backup Retention", "30 days (daily) + 12 months (monthly) + 7 years (annual)"],
         ["Failover Trigger", "Automatic on health check failure (3 consecutive)"],
         ["Failover Test", "Monthly automated DR drill"],
-        ["Communication", "StatusPage + PagerDuty + internal Slack"],
+        ["Communication", "StatusPage + PagerDuty + internal Teams"],
     ]
     dr_table = Table(wrap_cells(dr_data, styles), colWidths=[2.2*inch, 3.8*inch])
     dr_table.setStyle(create_table_style())

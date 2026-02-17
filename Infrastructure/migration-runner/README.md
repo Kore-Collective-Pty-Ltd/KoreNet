@@ -40,7 +40,7 @@ Enhanced PostgreSQL migration runner with comprehensive orchestration capabiliti
 - **Redis Caching**: Caches migration state with 24h TTL for tracking and recovery
   - Key format: `migration:state:{migration_id}`
 
-- **Slack Notifications**: Optional webhook notifications for batch status (configurable)
+- **Teams Notifications**: Optional webhook notifications for batch status (configurable)
 
 ### 🎯 Deployment Strategy
 - **Health Checks**: Kubernetes liveness and readiness probes for zero-downtime deployments
@@ -70,7 +70,7 @@ REDIS_SSL: "true"
 ```yaml
 DATABASE_CONNECTION_STRING: "Host=...;Port=5432;Database=korenet;Username=...;Password=..."
 RABBITMQ_PASSWORD: "..." (optional)
-SLACK_WEBHOOK_URL: "https://hooks.slack.com/..." (optional)
+TEAMS_WEBHOOK_URL: "https://hooks.teams.com/..." (optional)
 ```
 
 ## Deployment
@@ -164,8 +164,8 @@ kubectl logs -n korenet-prod $POD
 - Runner continues with graceful degradation
 - Verify `redis-master` service exists in cluster
 
-**Slack Notifications Not Sent**
-- Set `SLACK_WEBHOOK_URL` in secrets to enable
+**Teams Notifications Not Sent**
+- Set `TEAMS_WEBHOOK_URL` in secrets to enable
 - Optional feature, runner works without it
 
 ## Architecture
@@ -190,7 +190,7 @@ kubectl logs -n korenet-prod $POD
 │  │   - Redis state caching              │   │
 │  └─────────────────────────────────────┘   │
 │  ┌─────────────────────────────────────┐   │
-│  │   SlackNotifier                      │   │
+│  │   TeamsNotifier                      │   │
 │  │   - Webhook notifications            │   │
 │  └─────────────────────────────────────┘   │
 └─────────────────────────────────────────────┘
@@ -207,7 +207,7 @@ kubectl logs -n korenet-prod $POD
 - Added health check endpoints (/health, /ready, /live, /metrics)
 - Added RabbitMQ event publishing for migration lifecycle
 - Added Redis state caching for migration tracking
-- Added optional Slack webhook notifications
+- Added optional Teams webhook notifications
 - Added pre/post migration validation framework
 - Added ServiceMonitor for Prometheus integration
 - Added graceful degradation for optional services
