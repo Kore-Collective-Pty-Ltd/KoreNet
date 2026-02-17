@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Logging;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -13,10 +15,19 @@ namespace KoreNet.API.Controllers
     public class SAPaymentsReconciliationController : ControllerBase
     {
         private readonly ISAPaymentsReconciliationService _saReconciliationService;
+        private readonly ILogger<SAPaymentsReconciliationController> _logger;
+        private readonly IMemoryCache _metricsCache;
+        private const string MetricsCacheKey = "SA_RECONCILIATION_PORTFOLIO_METRICS";
+        private static readonly TimeSpan MetricsCacheDuration = TimeSpan.FromMinutes(5);
 
-        public SAPaymentsReconciliationController(ISAPaymentsReconciliationService saReconciliationService)
+        public SAPaymentsReconciliationController(
+            ISAPaymentsReconciliationService saReconciliationService,
+            ILogger<SAPaymentsReconciliationController> logger,
+            IMemoryCache metricsCache)
         {
             _saReconciliationService = saReconciliationService;
+            _logger = logger;
+            _metricsCache = metricsCache;
         }
 
         [HttpPost("directive/execute")]
@@ -87,10 +98,11 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "SA Reconciliation directive execution failed");
                 return StatusCode(500, new
                 {
                     success = false,
-                    error = ex.Message
+                    error = "An internal error occurred while executing the reconciliation directive."
                 });
             }
         }
@@ -128,7 +140,8 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { success = false, error = ex.Message });
+                _logger.LogError(ex, "SA Reconciliation Phase 1 extraction failed");
+                return StatusCode(500, new { success = false, error = "An internal error occurred during portfolio extraction." });
             }
         }
 
@@ -166,7 +179,8 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { success = false, error = ex.Message });
+                _logger.LogError(ex, "SA Reconciliation Phase 2 reconciliation failed");
+                return StatusCode(500, new { success = false, error = "An internal error occurred during reconciliation." });
             }
         }
 
@@ -202,7 +216,8 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { success = false, error = ex.Message });
+                _logger.LogError(ex, "SA Reconciliation Phase 3 visibility enforcement failed");
+                return StatusCode(500, new { success = false, error = "An internal error occurred during visibility enforcement." });
             }
         }
 
@@ -234,7 +249,8 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { success = false, error = ex.Message });
+                _logger.LogError(ex, "SA Reconciliation Phase 4 compliance clarification failed");
+                return StatusCode(500, new { success = false, error = "An internal error occurred during compliance clarification." });
             }
         }
 
@@ -269,19 +285,26 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { success = false, error = ex.Message });
+                _logger.LogError(ex, "SA Reconciliation Phase 5 evidence pack generation failed");
+                return StatusCode(500, new { success = false, error = "An internal error occurred during evidence pack generation." });
             }
         }
 
         [HttpGet("metrics")]
+        [ResponseCache(Duration = 300)]
         public async Task<IActionResult> GetPortfolioMetrics(CancellationToken ct)
         {
             try
             {
+                if (_metricsCache.TryGetValue(MetricsCacheKey, out object? cached) && cached != null)
+                {
+                    return Ok(cached);
+                }
+
                 var extraction = await _saReconciliationService.ExtractPortfolioAsync(
                     new SAPortfolioExtractionRequest { RequestedBy = User.Identity?.Name ?? "SYSTEM" }, ct);
 
-                return Ok(new
+                var metricsResult = new
                 {
                     success = extraction.Success,
                     totalSAPayments = extraction.TotalSAPaymentsProcessed,
@@ -293,11 +316,19 @@ namespace KoreNet.API.Controllers
                     bySuspense = extraction.CountBySuspenseGL,
                     byReversal = extraction.CountByReturnReversal,
                     queriedAt = DateTime.UtcNow.ToString("O")
-                });
+                };
+
+                if (extraction.Success)
+                {
+                    _metricsCache.Set(MetricsCacheKey, metricsResult, MetricsCacheDuration);
+                }
+
+                return Ok(metricsResult);
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { success = false, error = ex.Message });
+                _logger.LogError(ex, "SA Reconciliation metrics query failed");
+                return StatusCode(500, new { success = false, error = "An internal error occurred while fetching metrics." });
             }
         }
     }
