@@ -148,7 +148,7 @@ namespace MLG.AnomalyHunt.Module.Migrations
 
                     b.Property<decimal>("Amount")
                         .HasPrecision(18, 2)
-                        .HasColumnType("decimal(18,2)");
+                        .HasColumnType("numeric(18,2)");
 
                     b.Property<string>("BankAskJson")
                         .HasColumnType("jsonb");
@@ -382,7 +382,7 @@ namespace MLG.AnomalyHunt.Module.Migrations
 
                     b.Property<decimal>("ConfidenceScore")
                         .HasPrecision(5, 4)
-                        .HasColumnType("decimal(5,4)");
+                        .HasColumnType("numeric(5,4)");
 
                     b.Property<string>("CorrelationId")
                         .IsRequired()
@@ -442,7 +442,7 @@ namespace MLG.AnomalyHunt.Module.Migrations
 
                     b.Property<decimal?>("CreditAmount")
                         .HasPrecision(18, 2)
-                        .HasColumnType("decimal(18,2)");
+                        .HasColumnType("numeric(18,2)");
 
                     b.Property<string>("CreditDataJson")
                         .HasColumnType("jsonb");
@@ -1015,7 +1015,7 @@ namespace MLG.AnomalyHunt.Module.Migrations
 
                     b.Property<decimal>("Amount")
                         .HasPrecision(18, 2)
-                        .HasColumnType("decimal(18,2)");
+                        .HasColumnType("numeric(18,2)");
 
                     b.Property<string>("BankCode")
                         .IsRequired()
