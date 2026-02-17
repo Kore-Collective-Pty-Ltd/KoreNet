@@ -272,8 +272,7 @@ Alerts are sent as JSON payloads:
 ```
 
 Compatible with:
-- Teams incoming webhooks
-- Microsoft Teams webhooks
+- Microsoft Teams incoming webhooks
 - Custom webhook endpoints
 
 ## Troubleshooting

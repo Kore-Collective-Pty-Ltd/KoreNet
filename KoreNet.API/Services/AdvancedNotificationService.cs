@@ -124,6 +124,5 @@ namespace KoreNet.API.Services
         public string? Email { get; set; }
         public string? PhoneNumber { get; set; }
         public string? TeamsChannel { get; set; }
-        public string? TeamsWebhook { get; set; }
     }
 }
