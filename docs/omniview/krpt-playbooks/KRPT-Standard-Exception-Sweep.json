@@ -73,11 +73,11 @@
   },
   "alerts": {
     "on_completion": {
-      "slack_channel": "#omniview-exceptions",
+      "teams_channel": "#omniview-exceptions",
       "email_recipients": ["ops@korenet.cloud", "compliance@korenet.cloud"]
     },
     "on_failure": {
-      "slack_channel": "#omniview-alerts",
+      "teams_channel": "#omniview-alerts",
       "email_recipients": ["ops@korenet.cloud", "oncall@korenet.cloud"],
       "pagerduty": true
     }

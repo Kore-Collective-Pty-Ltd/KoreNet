@@ -209,7 +209,7 @@ All integrations require:
 
 ### 7.3 Alerting
 
-- **Warning**: Slack notification to integration team
+- **Warning**: Teams notification to integration team
 - **Degraded**: PagerDuty alert to on-call engineer
 - **Critical**: Immediate escalation + automatic circuit breaker
 

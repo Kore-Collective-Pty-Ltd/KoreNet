@@ -303,7 +303,7 @@ data:
         "notification_channels": [
           "email:bryan@korenet.cloud",
           "sms:+27-82-XXX-XXXX",
-          "slack:#korenet-security-alerts"
+          "teams:#korenet-security-alerts"
         ]
       }
     }

@@ -100,7 +100,7 @@ Standard Bank integration supports:
 
 - Email: support@korenet.cloud
 - Documentation: https://docs.korenet.cloud
-- Slack: #standard-bank-integration
+- Teams: #standard-bank-integration
 
 ## Version
 

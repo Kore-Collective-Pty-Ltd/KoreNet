@@ -164,7 +164,7 @@ korepulse:
     aggregation: "prometheus"
   alerting:
     channels:
-      - slack
+      - teams
       - email
       - webhook
     severity_levels:
