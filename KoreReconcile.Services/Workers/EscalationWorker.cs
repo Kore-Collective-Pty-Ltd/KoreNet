@@ -315,7 +315,6 @@ namespace KoreReconcile.Services.Workers
             {
                 EscalationChannels.WEBHOOK => await SendWebhookEscalationAsync(incident, payload, corridorConfig?.EscalationWebhookUrl, cancellationToken),
                 EscalationChannels.TEAMS => await SendTeamsEscalationAsync(incident, payload, corridorConfig?.EscalationTeamsChannel, cancellationToken),
-                EscalationChannels.TEAMS => await SendTeamsEscalationAsync(incident, payload, corridorConfig?.EscalationTeamsChannel, cancellationToken),
                 EscalationChannels.EMAIL => await SendEmailEscalationAsync(incident, payload, corridorConfig?.EscalationEmail, cancellationToken),
                 _ => true
             };
