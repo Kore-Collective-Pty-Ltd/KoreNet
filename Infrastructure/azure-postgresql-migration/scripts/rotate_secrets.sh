@@ -54,7 +54,7 @@ ROTATE_APP_USER=true
 PASSWORD_LENGTH="${PASSWORD_LENGTH:-32}"
 
 # Notification configuration
-SLACK_WEBHOOK_URL="${SLACK_WEBHOOK_URL:-}"
+TEAMS_WEBHOOK_URL="${TEAMS_WEBHOOK_URL:-}"
 
 # -----------------------------------------------------------------------------
 # Logging Functions
@@ -82,14 +82,14 @@ send_notification() {
     
     log_info "Notification: $message"
     
-    if [[ -n "$SLACK_WEBHOOK_URL" ]]; then
+    if [[ -n "$TEAMS_WEBHOOK_URL" ]]; then
         local color="good"
         case "$severity" in
             error) color="danger" ;;
             warning) color="warning" ;;
         esac
         
-        curl -s -X POST "$SLACK_WEBHOOK_URL" \
+        curl -s -X POST "$TEAMS_WEBHOOK_URL" \
             -H 'Content-type: application/json' \
             -d "{\"attachments\":[{\"color\":\"$color\",\"title\":\"PostgreSQL Secret Rotation\",\"text\":\"$message\",\"ts\":$(date +%s)}]}" \
             &> /dev/null || true

@@ -926,7 +926,7 @@ helm upgrade --install {module} ./charts/{module} \
 
 ### Alerting
 - PagerDuty integration
-- Slack notifications
+- Teams notifications
 - Email alerts
 - SMS for critical
 - AI-powered alert correlation (Sniff Sniff)

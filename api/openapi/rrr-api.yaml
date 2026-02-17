@@ -595,7 +595,7 @@ paths:
           in: query
           schema:
             type: string
-            enum: [email, sms, voice, push, webhook, slack, teams]
+            enum: [email, sms, voice, push, webhook, teams, teams]
         - name: priority_level
           in: query
           schema:

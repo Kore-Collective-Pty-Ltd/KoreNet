@@ -805,7 +805,7 @@ class KoreNetMonitoringPlatform:
                     # Here you would implement:
                     # - Email notifications
                     # - SMS alerts
-                    # - Slack/Teams notifications
+                    # - Teams notifications
                     # - Automated remediation actions
 
                     # For demo, we'll just log

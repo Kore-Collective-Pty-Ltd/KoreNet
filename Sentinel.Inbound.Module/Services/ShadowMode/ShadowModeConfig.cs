@@ -196,7 +196,7 @@ public class ShadowModeNotificationConfig
     public List<string> NotifyEmails { get; set; } = new() { "bryan@korenet.cloud" };
 
     /// <summary>
-    /// Slack webhook URL for notifications.
+    /// Teams webhook URL for notifications.
     /// </summary>
-    public string? SlackWebhookUrl { get; set; }
+    public string? TeamsWebhookUrl { get; set; }
 }

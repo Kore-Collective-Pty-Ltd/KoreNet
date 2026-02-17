@@ -121,7 +121,7 @@ namespace Common.Fabric.Services
         private static readonly List<string> NotificationChannels = new()
         {
             "EMAIL", "SMS", "PUSH", "WEBHOOK", "WEBSOCKET",
-            "SLACK", "TEAMS", "TELEGRAM", "WHATSAPP", "SIGNAL",
+            "TEAMS", "TELEGRAM", "WHATSAPP", "SIGNAL",
             "API-CALLBACK", "GRPC-STREAM", "RABBITMQ", "KAFKA", "REDIS-PUBSUB"
         };
 
