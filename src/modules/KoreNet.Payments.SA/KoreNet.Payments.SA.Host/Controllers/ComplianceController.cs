@@ -1,13 +1,11 @@
 using KoreNet.Compliance.SA.Application.Services;
 using KoreNet.Compliance.SA.Core.Enums;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace KoreNet.Payments.SA.Host.Controllers;
 
 [ApiController]
 [Route("compliance")]
-[Authorize]
 public sealed class ComplianceController : ControllerBase
 {
     private readonly IComplianceClassificationService _complianceSvc;
