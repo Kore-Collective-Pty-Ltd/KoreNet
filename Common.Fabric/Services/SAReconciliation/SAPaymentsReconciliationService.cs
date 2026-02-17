@@ -149,7 +149,7 @@ namespace Common.Fabric.Services.SAReconciliation
             {
                 _logger.LogError(ex, "SA RECONCILIATION Phase 1: Portfolio extraction failed. ExtractionId: {ExtractionId}", extractionId);
                 result.Success = false;
-                result.Errors.Add(ex.Message);
+                result.Errors.Add("Portfolio extraction failed. See logs for details.");
             }
 
             return result;
@@ -269,7 +269,7 @@ namespace Common.Fabric.Services.SAReconciliation
             {
                 _logger.LogError(ex, "SA RECONCILIATION Phase 2: Reconciliation layer failed. ReconciliationId: {ReconciliationId}", reconciliationId);
                 result.Success = false;
-                result.Errors.Add(ex.Message);
+                result.Errors.Add("Reconciliation layer failed. See logs for details.");
             }
 
             return result;
@@ -415,7 +415,7 @@ namespace Common.Fabric.Services.SAReconciliation
             {
                 _logger.LogError(ex, "SA RECONCILIATION Phase 3: Visibility enforcement failed. EnforcementId: {EnforcementId}", enforcementId);
                 result.Success = false;
-                result.Errors.Add(ex.Message);
+                result.Errors.Add("Visibility enforcement failed. See logs for details.");
             }
 
             return result;
@@ -488,7 +488,7 @@ namespace Common.Fabric.Services.SAReconciliation
             {
                 _logger.LogError(ex, "SA RECONCILIATION Phase 4: Compliance clarification failed. ClarificationId: {ClarificationId}", clarificationId);
                 result.Success = false;
-                result.Errors.Add(ex.Message);
+                result.Errors.Add("Compliance clarification failed. See logs for details.");
             }
 
             return result;
@@ -572,7 +572,7 @@ namespace Common.Fabric.Services.SAReconciliation
             {
                 _logger.LogError(ex, "SA RECONCILIATION Phase 5: Evidence pack generation failed. EvidencePackId: {EvidencePackId}", evidencePackId);
                 result.Success = false;
-                result.Errors.Add(ex.Message);
+                result.Errors.Add("Evidence pack generation failed. See logs for details.");
             }
 
             return result;
