@@ -139,7 +139,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .card h2 .badge{font-size:10px;padding:3px 10px;border-radius:12px;font-weight:600}
 .badge-live{background:#0a2a1a;color:#00ff88;border:1px solid #1a4a3a}
 .badge-warn{background:#2a2a0a;color:#ffd700;border:1px solid #4a4a1a}
-.badge-active{background:#0a1a2a;color:#667eea;border:1px solid #1a3a5a}
+.badge-expert{background:#0a1a2a;color:#667eea;border:1px solid #1a3a5a}
 .level-info{color:#58a6ff;font-weight:600}
 table{width:100%;border-collapse:collapse}
 th{text-align:left;padding:8px 10px;font-size:10px;color:#5a7a9e;text-transform:uppercase;letter-spacing:.8px;border-bottom:1px solid #1a2a4a}
@@ -304,7 +304,7 @@ td{padding:8px 10px;font-size:12px;border-bottom:1px solid #0d1f3c}
 
   <div class="grid" style="margin-top:28px">
     <div class="card" style="grid-column:1/-1">
-      <h2>Cross-Module Integration Matrix <span class="badge badge-active">WORLD EXPERT</span></h2>
+      <h2>Cross-Module Integration Matrix <span class="badge badge-expert">WORLD EXPERT</span></h2>
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:12px">
         <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreRouter</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
         <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreOracle</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
@@ -339,7 +339,7 @@ td{padding:8px 10px;font-size:12px;border-bottom:1px solid #0d1f3c}
   </div>
   <div class="grid" style="margin-top:20px">
     <div class="card">
-      <h2>Quantum Audit Trail <span class="badge badge-active">SHA3-512</span></h2>
+      <h2>Quantum Audit Trail <span class="badge badge-expert">SHA3-512</span></h2>
       <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[QAT]</span> Quantum ledger anchor - block #{{ quantum_block }} verified (Plonk proof)</div>
       <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[QAT]</span> Cross-layer settlement lock verified - all 6 ULL hubs ACK</div>
       <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[QAT]</span> LICK primeval-grandmaster auth cycle complete - HMAC-SHA256 valid</div>
@@ -348,7 +348,7 @@ td{padding:8px 10px;font-size:12px;border-bottom:1px solid #0d1f3c}
       <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[QAT]</span> Primeval grandmaster cascade - all tiers validated to genesis</div>
     </div>
     <div class="card">
-      <h2>Orchestration Status <span class="badge badge-active">APEX</span></h2>
+      <h2>Orchestration Status <span class="badge badge-expert">APEX</span></h2>
       <table>
         <thead><tr><th>Layer</th><th>Protocol</th><th>Status</th><th>Latency</th></tr></thead>
         <tbody>
