@@ -622,7 +622,7 @@ namespace Common.Fabric.Services.TreasuryTransfer
                     instruction.Beneficiary.BeneficiaryCountry ?? "");
 
                 result.Success = result.AmlCleared && result.SanctionsCleared;
-                result.ComplianceReference = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}".Substring(0, 32);
+                result.ComplianceReference = $"CMP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 32);
 
                 if (result.Success)
                 {
@@ -1275,7 +1275,7 @@ namespace Common.Fabric.Services.TreasuryTransfer
 
         private string GenerateTransferId()
         {
-            return $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}".Substring(0, 32).ToUpper();
+            return $"TT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 32).ToUpper();
         }
 
         private string GenerateIdempotencyKey(TreasuryTransferRequest request)
