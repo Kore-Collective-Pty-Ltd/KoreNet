@@ -99,8 +99,8 @@ public sealed class SentinelCaseEntity
     /// <summary>
     /// JSON array of ACK types seen.
     /// </summary>
-    [Column(TypeName = "text")]
-    public string AckTypesSeenJson{ get; set; } = "[]";
+    [Column(TypeName = "jsonb")]
+    public string AckTypesSeenJson { get; set; } = "[]";
 
     /// <summary>
     /// Current escalation tier (0-5).
@@ -116,8 +116,8 @@ public sealed class SentinelCaseEntity
     /// <summary>
     /// JSON array of risk flags.
     /// </summary>
-    [Column(TypeName = "text")]
-    public string RiskFlagsJson{ get; set; } = "[]";
+    [Column(TypeName = "jsonb")]
+    public string RiskFlagsJson { get; set; } = "[]";
 
     /// <summary>
     /// Last response classification from counterparty.
@@ -160,8 +160,8 @@ public sealed class SentinelCaseEntity
     /// <summary>
     /// JSON array of evidence pack URIs.
     /// </summary>
-    [Column(TypeName = "text")]
-    public string EvidencePackUrisJson{ get; set; } = "[]";
+    [Column(TypeName = "jsonb")]
+    public string EvidencePackUrisJson { get; set; } = "[]";
 
     /// <summary>
     /// URI to the audit hash manifest.
@@ -198,8 +198,8 @@ public sealed class SentinelCaseEntity
     /// <summary>
     /// JSON object containing the last evidence submitted.
     /// </summary>
-    [Column(TypeName = "text")]
-    public string? LastEvidenceJson{ get; set; }
+    [Column(TypeName = "jsonb")]
+    public string? LastEvidenceJson { get; set; }
 
     /// <summary>
     /// Navigation property to escalation events.

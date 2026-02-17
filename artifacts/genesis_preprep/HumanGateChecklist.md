@@ -253,7 +253,7 @@ To approve Genesis execution, Bryan (bryan@korenet.cloud) must:
 
 | Role | Contact | Method |
 |------|---------|--------|
-| Sovereign Controller | bryan@korenet.cloud | Email/Slack |
+| Sovereign Controller | bryan@korenet.cloud | Email/Teams |
 | KoreNet Operations | ops@korenet.cloud | Email |
 | Emergency Hotline | +27 XXX XXX XXXX | Phone |
 

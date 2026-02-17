@@ -26,7 +26,7 @@ EXPECTED_ENDPOINTS=(
 MONITOR_SCRIPT="/opt/korenet/monitor/payment_integrity_check.sh"
 WEBHOOK_URL="https://ops.korenet.io/hooks/payments"
 ALERT_EMAIL="alerts@korenet.io"
-SLACK_CHANNEL="#ops-core-payments"
+TEAMS_CHANNEL="#ops-core-payments"
 
 # environment variables that must be set externally:
 # PAYMENT_DB (psql connection string or DSN)

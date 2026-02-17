@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using KoreNet.Payments.SA.Application.Remediation.Models;
 using KoreNet.Payments.SA.Core.Entities;
 using KoreNet.Payments.SA.Core.Enums;
@@ -48,12 +47,9 @@ public sealed class GlobalRepairPlaybookExecutor : IGlobalRepairPlaybookExecutor
         var madeVisible = 0;
         var madeSpendable = 0;
         var errors = 0;
-        var stateBreakdown = new ConcurrentDictionary<string, int>();
-        var beneficiaryBreakdown = new ConcurrentDictionary<string, int>();
 
         using var scope = _scopeFactory.CreateScope();
         var txnRepo = scope.ServiceProvider.GetRequiredService<ITransactionRepository>();
-        var logRepo = scope.ServiceProvider.GetRequiredService<IVisibilityStateLogRepository>();
 
         var allIds = await txnRepo.GetAllIdsAsync(ct);
         var totalTransactions = allIds.Count;
@@ -131,11 +127,6 @@ public sealed class GlobalRepairPlaybookExecutor : IGlobalRepairPlaybookExecutor
                         if (originalState != VisibilityState.Spendable && transaction.VisibilityState == VisibilityState.Spendable)
                             Interlocked.Increment(ref madeSpendable);
 
-                        stateBreakdown.AddOrUpdate(transaction.VisibilityState.ToString(), 1, (_, v) => v + 1);
-
-                        var beneficiary = transaction.CreditorAccountHolder ?? "Unknown";
-                        beneficiaryBreakdown.AddOrUpdate(beneficiary, 1, (_, v) => v + 1);
-
                         if (modified)
                         {
                             innerTxnRepo.Update(transaction);
@@ -179,7 +170,8 @@ public sealed class GlobalRepairPlaybookExecutor : IGlobalRepairPlaybookExecutor
         var finalStateBreakdown = await finalTxnRepo.GetVisibilityStateCountsAsync(ct);
         var finalBeneficiaryBreakdown = await finalTxnRepo.GetBeneficiaryCountsAsync(ct);
         var spendableCount = finalStateBreakdown.GetValueOrDefault("Spendable", 0);
-        var healthPct = totalTransactions > 0 ? (double)spendableCount / totalTransactions * 100 : 100;
+        var finalTotal = finalStateBreakdown.Values.Sum();
+        var healthPct = finalTotal > 0 ? (double)spendableCount / finalTotal * 100 : 100;
 
         _logger.LogInformation(
             "Global repair {RunId} completed: total={Total}, uetrFixed={UetrFixed}, uipGenerated={UipGen}, visible={Visible}, spendable={Spendable}, errors={Errors}",
@@ -190,7 +182,7 @@ public sealed class GlobalRepairPlaybookExecutor : IGlobalRepairPlaybookExecutor
             RunId = runId,
             StartedAt = startedAt,
             EndedAt = DateTime.UtcNow,
-            TotalTransactions = totalTransactions,
+            TotalTransactions = finalTotal,
             UetrNormalized = uetrNormalized,
             UipGenerated = uipGenerated,
             MadeVisible = madeVisible,

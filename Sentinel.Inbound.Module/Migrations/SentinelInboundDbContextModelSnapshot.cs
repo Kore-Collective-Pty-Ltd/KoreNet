@@ -294,7 +294,11 @@ namespace Sentinel.Inbound.Module.Migrations
 
                     b.Property<decimal>("Amount")
                         .HasPrecision(18, 4)
+<<<<<<< devin/1771299263-ef-migrations-update
                         .HasColumnType("numeric(18,4)")
+=======
+                        .HasColumnType("decimal(18,4)")
+>>>>>>> main
                         .HasColumnName("amount");
 
                     b.Property<DateTime?>("ArmedAtUtc")
@@ -661,7 +665,11 @@ namespace Sentinel.Inbound.Module.Migrations
 
                     b.Property<decimal>("Amount")
                         .HasPrecision(18, 4)
+<<<<<<< devin/1771299263-ef-migrations-update
                         .HasColumnType("numeric(18,4)")
+=======
+                        .HasColumnType("decimal(18,4)")
+>>>>>>> main
                         .HasColumnName("amount");
 
                     b.Property<string>("BeneficiaryJson")

@@ -57,7 +57,7 @@ CRITICAL_TABLES="${CRITICAL_TABLES:-}"
 SMOKE_TEST_ENDPOINT="${SMOKE_TEST_ENDPOINT:-}"
 
 # Notification configuration
-SLACK_WEBHOOK_URL="${SLACK_WEBHOOK_URL:-}"
+TEAMS_WEBHOOK_URL="${TEAMS_WEBHOOK_URL:-}"
 NOTIFICATION_EMAIL="${NOTIFICATION_EMAIL:-}"
 
 # -----------------------------------------------------------------------------
@@ -86,17 +86,33 @@ send_notification() {
     
     log_info "Notification: $message"
     
-    # Send Slack notification if configured
-    if [[ -n "$SLACK_WEBHOOK_URL" ]]; then
+    # Send Teams notification if configured
+    if [[ -n "$TEAMS_WEBHOOK_URL" ]]; then
         local color="good"
         case "$severity" in
             error) color="danger" ;;
             warning) color="warning" ;;
         esac
         
-        curl -s -X POST "$SLACK_WEBHOOK_URL" \
+        local payload
+        payload=$(jq -n --arg msg "$message" '{
+            type: "message",
+            attachments: [{
+                contentType: "application/vnd.microsoft.card.adaptive",
+                content: {
+                    type: "AdaptiveCard",
+                    version: "1.4",
+                    body: [
+                        { type: "TextBlock", text: "PostgreSQL Migration Cutover", weight: "bolder", size: "medium" },
+                        { type: "TextBlock", text: $msg, wrap: true }
+                    ]
+                }
+            }]
+        }')
+        
+        curl -s -X POST "$TEAMS_WEBHOOK_URL" \
             -H 'Content-type: application/json' \
-            -d "{\"attachments\":[{\"color\":\"$color\",\"title\":\"PostgreSQL Migration Cutover\",\"text\":\"$message\",\"ts\":$(date +%s)}]}" \
+            -d "$payload" \
             &> /dev/null || true
     fi
 }
@@ -235,7 +251,7 @@ Environment Variables:
     TGT_HOST, TGT_PORT, TGT_DB, TGT_USER, TGT_PW    Target database
     RESOURCE_GROUP        Azure resource group
     KEY_VAULT_NAME        Azure Key Vault name
-    SLACK_WEBHOOK_URL     Slack webhook for notifications
+    TEAMS_WEBHOOK_URL     Teams webhook for notifications
 
 EOF
 }

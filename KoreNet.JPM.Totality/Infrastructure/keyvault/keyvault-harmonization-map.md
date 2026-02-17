@@ -94,7 +94,7 @@ This document provides a comprehensive mapping of all secrets, certificates, and
 |-------------|-----------|----------------|---------------------|-------------|
 | jpm-totality-appinsights-key | korenet-kv | All Services | APPINSIGHTS_INSTRUMENTATIONKEY | App Insights key |
 | jpm-totality-appinsights-conn | korenet-kv | All Services | APPLICATIONINSIGHTS_CONNECTION_STRING | App Insights connection |
-| slack-webhook-url | korenet-kv | All Services | SLACK_WEBHOOK_URL | Slack notifications |
+| teams-webhook-url | korenet-kv | All Services | TEAMS_WEBHOOK_URL | Teams notifications |
 | pagerduty-service-key | korenet-kv | All Services | PAGERDUTY_SERVICE_KEY | PagerDuty integration |
 
 ### 3.8 Storage Secrets
@@ -227,7 +227,7 @@ This document provides a comprehensive mapping of all secrets, certificates, and
 | servicebus-connection-string | Yes | Azure Service Bus |
 | RabbitMQ-ConnectionString | Yes | Message queue |
 | Redis-ConnectionString | Yes | Cache |
-| slack-webhook-url | No | Notifications |
+| teams-webhook-url | No | Notifications |
 
 ---
 
