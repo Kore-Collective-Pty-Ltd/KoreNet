@@ -136,23 +136,23 @@
   },
   "alerts": {
     "on_start": {
-      "slack_channel": "#sentinel-finality-ops",
+      "teams_channel": "#sentinel-finality-ops",
       "email_recipients": ["ops@korenet.cloud", "treasury@korenet.cloud"]
     },
     "on_batch_complete": {
-      "slack_channel": "#sentinel-finality-ops"
+      "teams_channel": "#sentinel-finality-ops"
     },
     "on_completion": {
-      "slack_channel": "#sentinel-finality-ops",
+      "teams_channel": "#sentinel-finality-ops",
       "email_recipients": ["ops@korenet.cloud", "treasury@korenet.cloud", "compliance@korenet.cloud"]
     },
     "on_exception": {
-      "slack_channel": "#sentinel-finality-alerts",
+      "teams_channel": "#sentinel-finality-alerts",
       "email_recipients": ["ops@korenet.cloud", "oncall@korenet.cloud"],
       "pagerduty": true
     },
     "on_failure": {
-      "slack_channel": "#sentinel-critical",
+      "teams_channel": "#sentinel-critical",
       "email_recipients": ["ops@korenet.cloud", "oncall@korenet.cloud", "executive@korenet.cloud"],
       "pagerduty": true
     }

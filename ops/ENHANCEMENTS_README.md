@@ -10,7 +10,7 @@ This enhanced version adds comprehensive integration orchestration, real-time mo
 ✅ **Real-time Monitoring Dashboard** - Web-based dashboard for live system metrics  
 ✅ **Prometheus Metrics Exporter** - Industry-standard metrics for monitoring tools  
 ✅ **Comprehensive Validation Suite** - Automated testing framework  
-✅ **Slack/Teams Notifications** - Real-time alerts for failures and recoveries  
+✅ **Teams Notifications** - Real-time alerts for failures and recoveries  
 ✅ **Multi-endpoint Health Checking** - Parallel health checks across 10+ endpoints  
 ✅ **Metrics Collection & Analysis** - Historical data with uptime calculations  
 ✅ **Systemd Services** - Production-ready background services  
@@ -61,7 +61,7 @@ This enhanced version adds comprehensive integration orchestration, real-time mo
 - Parallel health checks for 10+ API endpoints
 - Automatic autoheal/rollback trigger based on failure detection
 - Metrics collection with historical tracking
-- Slack/Teams notification integration
+- Teams notification integration
 - State persistence and recovery
 - Uptime percentage calculation
 
@@ -77,8 +77,8 @@ ENDPOINTS = {
     # ... add more endpoints as needed
 }
 
-# Slack Configuration (environment variable)
-export SLACK_WEBHOOK_URL="https://hooks.slack.com/services/YOUR/WEBHOOK/URL"
+# Teams Configuration (environment variable)
+export TEAMS_WEBHOOK_URL="https://hooks.teams.com/services/YOUR/WEBHOOK/URL"
 ```
 
 **Usage:**
@@ -297,7 +297,7 @@ sudo systemctl status korenet-prometheus-exporter
 
 2. **Configure Environment:**
    ```bash
-   export SLACK_WEBHOOK_URL="https://hooks.slack.com/services/YOUR/WEBHOOK/URL"
+   export TEAMS_WEBHOOK_URL="https://hooks.teams.com/services/YOUR/WEBHOOK/URL"
    ```
 
 3. **Install Systemd Services:**
@@ -369,12 +369,12 @@ cat /var/log/korenet/validation-results.json | jq
 
 ## 🔔 Notifications
 
-### Slack Integration
+### Teams Integration
 
-Configure Slack webhook for real-time notifications:
+Configure Teams webhook for real-time notifications:
 
 ```bash
-export SLACK_WEBHOOK_URL="https://hooks.slack.com/services/YOUR/WEBHOOK/URL"
+export TEAMS_WEBHOOK_URL="https://hooks.teams.com/services/YOUR/WEBHOOK/URL"
 ```
 
 **Notification Types:**
@@ -384,7 +384,7 @@ export SLACK_WEBHOOK_URL="https://hooks.slack.com/services/YOUR/WEBHOOK/URL"
 - 🛠️ **AutoHeal Triggered** - When automatic healing is initiated
 - 🔄 **Rollback Triggered** - When rollback is executed
 
-**Example Slack Message:**
+**Example Teams Message:**
 ```
 🔴 KoreNet AutoHeal
 Failure Detected
@@ -556,16 +556,16 @@ ls -la /var/log/korenet/orchestrator-metrics.json
 curl http://localhost:9090/metrics
 ```
 
-### Slack Notifications Not Sending
+### Teams Notifications Not Sending
 
 ```bash
 # Verify webhook URL is set
-echo $SLACK_WEBHOOK_URL
+echo $TEAMS_WEBHOOK_URL
 
 # Test webhook manually
 curl -X POST -H 'Content-type: application/json' \
   --data '{"text":"Test message"}' \
-  $SLACK_WEBHOOK_URL
+  $TEAMS_WEBHOOK_URL
 ```
 
 ### Orchestrator Failures
@@ -631,7 +631,7 @@ def dashboard():
 - [ ] All Python dependencies installed (`pip3 install flask requests`)
 - [ ] Scripts have correct permissions (755)
 - [ ] Systemd services installed and enabled
-- [ ] Slack webhook URL configured
+- [ ] Teams webhook URL configured
 - [ ] Log directory permissions set (640)
 - [ ] Cron configuration updated
 - [ ] Dashboard accessible on port 8088
@@ -678,7 +678,7 @@ sudo python3 ops/scripts/validation-suite.py
 - **Deployment Report:** `ops/DEPLOYMENT_REPORT.md`
 - **Prometheus Documentation:** https://prometheus.io/docs/
 - **Flask Documentation:** https://flask.palletsprojects.com/
-- **Slack Webhooks:** https://api.slack.com/messaging/webhooks
+- **Teams Webhooks:** https://api.teams.com/messaging/webhooks
 
 ---
 

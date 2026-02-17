@@ -367,7 +367,7 @@ For technical support:
 
 - Email: support@korenet.cloud
 - Documentation: https://docs.korenet.cloud
-- Slack: #capitec-integration
+- Teams: #capitec-integration
 
 For Capitec Bank support:
 

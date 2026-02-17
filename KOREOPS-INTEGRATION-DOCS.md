@@ -59,7 +59,7 @@ This document covers the full implementation, deployment, automation, observabil
 
 ## 3. Automation & Observability
 - **CronJobs**: For queue processing and health checks (see manifest for schedule and payload).
-- **Alerts**: PagerDuty and Slack integration via secrets.
+- **Alerts**: PagerDuty and Teams integration via secrets.
 - **Metrics**: Prometheus scrape endpoint `/metrics`.
 - **Tracing**: Jaeger endpoint and trace header (`kore-trace-id`).
 - **Logging**: Structured JSON logs to stdout.

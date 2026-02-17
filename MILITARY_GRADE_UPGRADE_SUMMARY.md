@@ -43,7 +43,7 @@ Required: Real Office 365 webhook URL
 | OVEX Integration | ✅ PRODUCTION | Mock fallbacks removed |
 | Blockchain Validators | ⚠️ PARTIAL | 6 chains ready, 12 need keys |
 | mTLS | ✅ ENABLED | KoreChain communications secured |
-| MS Teams | ✅ ENABLED | Replaces Slack notifications |
+| MS Teams | ✅ ENABLED | Replaces Teams notifications |
 | Helm Deployment | ✅ READY | All 67+ modules configured |
 | Security Level | ✅ MILITARY-GRADE | Post-quantum encryption |
 

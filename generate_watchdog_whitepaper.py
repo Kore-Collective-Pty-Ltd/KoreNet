@@ -137,7 +137,7 @@ def generate_watchdog_whitepaper():
           ["Health Check Interval", "5-second interval for critical services"],
           ["Uptime Target", "99.999% (five nines) for critical services"],
           ["MTTR Target", "< 5 minutes for auto-recoverable incidents"],
-          ["Alert Channels", "Email, SMS, Slack, PagerDuty, webhook"],
+          ["Alert Channels", "Email, SMS, Teams, PagerDuty, webhook"],
           ["Auto-Recovery", "50+ automated recovery playbooks"],
           ["SLA Reports", "Real-time SLA dashboard and monthly reports"]], "orange"),
         ("2. SERVICE RELIABILITY CHALLENGE",
@@ -198,7 +198,7 @@ def generate_watchdog_whitepaper():
           ["Escalation", "Auto-escalate unacknowledged alerts", "Configurable escalation chain"],
           ["Snooze", "Temporarily silence known issues", "Time-limited snooze"],
           ["Routing", "Route alerts to correct team based on service owner", "Service ownership map"],
-          ["Multi-Channel", "Send via email, SMS, Slack, PagerDuty, webhook", "Per-service configuration"]], "orange"),
+          ["Multi-Channel", "Send via email, SMS, Teams, PagerDuty, webhook", "Per-service configuration"]], "orange"),
         ("8. INCIDENT MANAGEMENT",
          "Watchdog provides a complete incident management lifecycle from detection through "
          "resolution, post-mortem, and prevention.",

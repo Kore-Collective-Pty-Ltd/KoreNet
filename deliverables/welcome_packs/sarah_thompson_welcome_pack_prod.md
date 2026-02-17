@@ -375,7 +375,7 @@ KoreNet operates under strict compliance frameworks:
 
 **Internal Resources:**
 - Team Wiki: (to be provided)
-- Slack Workspace: (to be provided)
+- Teams Workspace: (to be provided)
 - Jira Board: (to be provided)
 - Confluence: (to be provided)
 

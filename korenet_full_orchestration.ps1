@@ -69,7 +69,7 @@ foreach ($ep in $EXPECTED) { if ($MAPPINGS -notmatch $ep) { Write-Host "MISSING:
 "@
 Set-Content -Path "C:\opt\korenet\monitor\payment_integrity_check.ps1" -Value $healthScript
 # Schedule health check (Windows Task Scheduler)
-# Send notifications (webhook/email/Slack) - stub
+# Send notifications (webhook/email/Teams) - stub
 
 # --- E.S.C. (Escrow Smart Contract) Integration ---
 Write-Host "[E.S.C.] Integrating Escrow Smart Contract modules..."

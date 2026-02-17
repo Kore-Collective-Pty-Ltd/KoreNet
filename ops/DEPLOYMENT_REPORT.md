@@ -357,7 +357,7 @@ docker compose restart
 
 ### Future Enhancements
 
-- [ ] Implement Slack/Teams notifications for healing events
+- [ ] Implement Teams notifications for healing events
 - [ ] Add Prometheus metrics export for monitoring
 - [ ] Create dashboard for real-time status visualization
 - [ ] Implement certificate expiration alerting (30-day warning)

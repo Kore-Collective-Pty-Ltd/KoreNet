@@ -36,7 +36,7 @@ const CONFIG = {
   
   // Alerting
   ALERT_WEBHOOK: process.env.ALERT_WEBHOOK || 'https://alertmgr.internal/alerts',
-  SLACK_WEBHOOK: process.env.SLACK_WEBHOOK,
+  TEAMS_WEBHOOK: process.env.TEAMS_WEBHOOK,
   
   // Security
   KORENET_API_KEY: process.env.KORENET_API_KEY,
@@ -314,10 +314,10 @@ async function sendAlert(severity, message, metadata = {}) {
     }
   }
 
-  // Send to Slack if configured
-  if (CONFIG.SLACK_WEBHOOK) {
+  // Send to Teams if configured
+  if (CONFIG.TEAMS_WEBHOOK) {
     try {
-      const slackPayload = {
+      const teamsPayload = {
         text: `🚨 KoreNet Ledger Watcher Alert`,
         attachments: [{
           color: severity === 'high' ? 'danger' : severity === 'medium' ? 'warning' : 'good',
@@ -331,9 +331,9 @@ async function sendAlert(severity, message, metadata = {}) {
         }]
       };
       
-      await axios.post(CONFIG.SLACK_WEBHOOK, slackPayload, { timeout: 5000 });
+      await axios.post(CONFIG.TEAMS_WEBHOOK, teamsPayload, { timeout: 5000 });
     } catch (error) {
-      console.error('Failed to send Slack alert:', error.message);
+      console.error('Failed to send Teams alert:', error.message);
     }
   }
 }
