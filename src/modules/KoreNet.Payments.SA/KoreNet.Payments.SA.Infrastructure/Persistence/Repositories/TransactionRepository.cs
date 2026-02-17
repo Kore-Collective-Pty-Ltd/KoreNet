@@ -28,9 +28,17 @@ public sealed class TransactionRepository : ITransactionRepository
 
     public async Task<Transaction?> GetByUetrAsync(string uetr, CancellationToken ct = default)
     {
-        var normalized = uetr.ToLowerInvariant();
+        var normalized = NormalizeUetrInput(uetr);
         return await _context.Transactions
-            .FirstOrDefaultAsync(t => t.Uetr != null && t.Uetr.ToLower() == normalized, ct);
+            .FirstOrDefaultAsync(t => t.Uetr == normalized, ct);
+    }
+
+    private static string NormalizeUetrInput(string uetr)
+    {
+        var cleaned = uetr.Replace("-", "");
+        if (cleaned.Length == 32 && Guid.TryParse(cleaned, out var guid))
+            return guid.ToString("D");
+        return uetr.ToLowerInvariant();
     }
 
     public async Task<Transaction?> GetByUipAsync(string uip, CancellationToken ct = default)
