@@ -103,7 +103,7 @@ namespace MLG.AnomalyHunt.Module.Entities
         public string Direction { get; set; } = string.Empty;
 
         [Required]
-        [Column(TypeName = "decimal(18,2)")]
+        [Column(TypeName = "numeric(18,2)")]
         public decimal Amount { get; set; }
 
         [Required]
@@ -364,7 +364,7 @@ namespace MLG.AnomalyHunt.Module.Entities
         [MaxLength(500)]
         public string? RawPayloadLocation { get; set; }
 
-        [Column(TypeName = "decimal(18,2)")]
+        [Column(TypeName = "numeric(18,2)")]
         public decimal? CreditAmount { get; set; }
 
         [MaxLength(3)]
@@ -462,7 +462,7 @@ namespace MLG.AnomalyHunt.Module.Entities
         public string AccountToken { get; set; } = string.Empty;
 
         [Required]
-        [Column(TypeName = "decimal(18,2)")]
+        [Column(TypeName = "numeric(18,2)")]
         public decimal Amount { get; set; }
 
         [Required]
@@ -629,7 +629,7 @@ namespace MLG.AnomalyHunt.Module.Entities
         public string CorrelationType { get; set; } = string.Empty;
 
         [Required]
-        [Column(TypeName = "decimal(5,4)")]
+        [Column(TypeName = "numeric(5,4)")]
         public decimal ConfidenceScore { get; set; }
 
         [MaxLength(500)]
