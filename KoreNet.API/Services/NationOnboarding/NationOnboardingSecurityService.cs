@@ -36,7 +36,8 @@ namespace KoreNet.API.Services.NationOnboarding
 
             var secret = _configuration["NationOnboarding:HmacSecret"]
                 ?? Environment.GetEnvironmentVariable("NATION_ONBOARDING_HMAC_SECRET")
-                ?? "default-dev-key";
+                ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
+                ?? throw new InvalidOperationException("HMAC secret not configured. Set NationOnboarding:HmacSecret, NATION_ONBOARDING_HMAC_SECRET, or KORE_LICK_HMAC_KEY environment variable.");
 
             var dataToSign = $"{payload}\n{timestamp}";
             using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(secret));

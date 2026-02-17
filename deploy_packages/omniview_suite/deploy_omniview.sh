@@ -10,7 +10,7 @@ NAMESPACE="${NAMESPACE:-korenet}"
 RELEASE_NAME="${RELEASE_NAME:-omniview}"
 IMAGE_TAG="${IMAGE_TAG:-7.7.7}"
 REGISTRY="${REGISTRY:-korenetsacr.azurecr.io}"
-SLACK_WEBHOOK_URL="${SLACK_WEBHOOK_URL:-https://hooks.slack.com/triggers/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}"
+TEAMS_WEBHOOK_URL="${TEAMS_WEBHOOK_URL:-https://hooks.teams.com/triggers/T09BN1H6D37/9401233304756/5e1b67c692b1b445f2cbfc3ba1036977}"
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -34,12 +34,12 @@ log_error() {
     echo -e "${RED}[ERROR]${NC} $1"
 }
 
-send_slack_notification() {
+send_teams_notification() {
     local message="$1"
-    if [ -n "$SLACK_WEBHOOK_URL" ]; then
+    if [ -n "$TEAMS_WEBHOOK_URL" ]; then
         curl -s -X POST -H 'Content-type: application/json' \
             --data "{\"text\":\"$message\"}" \
-            "$SLACK_WEBHOOK_URL" > /dev/null 2>&1 || true
+            "$TEAMS_WEBHOOK_URL" > /dev/null 2>&1 || true
     fi
 }
 
@@ -119,7 +119,7 @@ deploy_omniview() {
             --timeout 10m; then
             
             log_success "OmniView deployed successfully"
-            send_slack_notification "OmniView v$IMAGE_TAG deployed successfully to $NAMESPACE namespace"
+            send_teams_notification "OmniView v$IMAGE_TAG deployed successfully to $NAMESPACE namespace"
             return 0
         else
             log_warning "Deployment attempt $attempt failed"
@@ -134,7 +134,7 @@ deploy_omniview() {
     done
     
     log_error "Deployment failed after $MAX_RETRIES attempts"
-    send_slack_notification "OmniView deployment FAILED after $MAX_RETRIES attempts"
+    send_teams_notification "OmniView deployment FAILED after $MAX_RETRIES attempts"
     return 1
 }
 

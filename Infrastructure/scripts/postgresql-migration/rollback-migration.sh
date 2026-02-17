@@ -155,10 +155,10 @@ verify_rollback() {
 send_notifications() {
     log "Sending rollback notifications..."
     
-    # Slack notification
-    SLACK_WEBHOOK="${SLACK_WEBHOOK:-https://hooks.slack.com/triggers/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}"
+    # Teams notification
+    TEAMS_WEBHOOK="${TEAMS_WEBHOOK:-https://hooks.teams.com/triggers/T09BN1H6D37/9401233304756/5e1b67c692b1b445f2cbfc3ba1036977}"
     
-    curl -X POST "$SLACK_WEBHOOK" \
+    curl -X POST "$TEAMS_WEBHOOK" \
         -H "Content-Type: application/json" \
         -d "{
             \"text\": \"KoreNet PostgreSQL Migration Rollback Executed\",
@@ -171,7 +171,7 @@ send_notifications() {
                     }
                 }
             ]
-        }" 2>/dev/null || log_warn "Could not send Slack notification"
+        }" 2>/dev/null || log_warn "Could not send Teams notification"
     
     log_success "Notifications sent"
 }

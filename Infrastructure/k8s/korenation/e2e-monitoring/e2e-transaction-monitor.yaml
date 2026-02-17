@@ -111,7 +111,7 @@ data:
           "success_rate_percent": 99.0
         },
         "channels": {
-          "slack": true,
+          "teams": true,
           "email": true,
           "pagerduty": true,
           "prometheus": true
