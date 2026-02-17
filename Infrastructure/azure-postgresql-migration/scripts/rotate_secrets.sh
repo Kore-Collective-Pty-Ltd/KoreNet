@@ -91,7 +91,7 @@ send_notification() {
         
         curl -s -X POST "$TEAMS_WEBHOOK_URL" \
             -H 'Content-type: application/json' \
-            -d "{\"attachments\":[{\"color\":\"$color\",\"title\":\"PostgreSQL Secret Rotation\",\"text\":\"$message\",\"ts\":$(date +%s)}]}" \
+            -d "{\"type\":\"message\",\"attachments\":[{\"contentType\":\"application/vnd.microsoft.card.adaptive\",\"content\":{\"type\":\"AdaptiveCard\",\"version\":\"1.4\",\"body\":[{\"type\":\"TextBlock\",\"text\":\"PostgreSQL Secret Rotation\",\"weight\":\"bolder\",\"size\":\"medium\"},{\"type\":\"TextBlock\",\"text\":\"$message\",\"wrap\":true}]}}]}" \
             &> /dev/null || true
     fi
 }
