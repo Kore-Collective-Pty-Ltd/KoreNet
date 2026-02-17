@@ -16,9 +16,9 @@
       "type": "string",
       "defaultValue": "https://forensic.korenet.cloud/api/generate"
     },
-    "slackWebhookUrl": {
+    "teamsWebhookUrl": {
       "type": "string",
-      "defaultValue": "https://hooks.slack.com/triggers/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"
+      "defaultValue": "https://outlook.office.com/webhook/PLACEHOLDER"
     },
     "humanGateEmail": {
       "type": "string",
@@ -123,18 +123,34 @@
               "type": "Http",
               "inputs": {
                 "method": "POST",
-                "uri": "@parameters('slackWebhookUrl')",
+                "uri": "@parameters('teamsWebhookUrl')",
                 "headers": {
                   "Content-Type": "application/json"
                 },
                 "body": {
-                  "text": "Sentinel Tier 1 - Technical Nudge",
-                  "blocks": [
+                  "type": "message",
+                  "attachments": [
                     {
-                      "type": "section",
-                      "text": {
-                        "type": "mrkdwn",
-                        "text": "*Sentinel Escalation - TECHNICAL_NUDGE*\nKoreID: @{body('Parse_Escalation_Event')?['koreId']}\nBank: @{body('Parse_Escalation_Event')?['sourceBank']}\nAmount: @{body('Parse_Escalation_Event')?['currency']} @{body('Parse_Escalation_Event')?['amount']}"
+                      "contentType": "application/vnd.microsoft.card.adaptive",
+                      "content": {
+                        "type": "AdaptiveCard",
+                        "version": "1.4",
+                        "body": [
+                          {
+                            "type": "TextBlock",
+                            "text": "Sentinel Escalation - TECHNICAL_NUDGE",
+                            "weight": "bolder",
+                            "size": "medium"
+                          },
+                          {
+                            "type": "FactSet",
+                            "facts": [
+                              { "title": "KoreID", "value": "@{body('Parse_Escalation_Event')?['koreId']}" },
+                              { "title": "Bank", "value": "@{body('Parse_Escalation_Event')?['sourceBank']}" },
+                              { "title": "Amount", "value": "@{body('Parse_Escalation_Event')?['currency']} @{body('Parse_Escalation_Event')?['amount']}" }
+                            ]
+                          }
+                        ]
                       }
                     }
                   ]
@@ -218,18 +234,36 @@
               "type": "Http",
               "inputs": {
                 "method": "POST",
-                "uri": "@parameters('slackWebhookUrl')",
+                "uri": "@parameters('teamsWebhookUrl')",
                 "headers": {
                   "Content-Type": "application/json"
                 },
                 "body": {
-                  "text": "URGENT: Sentinel Tier 4 - Executive Notice Required",
-                  "blocks": [
+                  "type": "message",
+                  "attachments": [
                     {
-                      "type": "section",
-                      "text": {
-                        "type": "mrkdwn",
-                        "text": "*URGENT: Sentinel Escalation - EXECUTIVE_NOTICE*\nKoreID: @{body('Parse_Escalation_Event')?['koreId']}\nBank: @{body('Parse_Escalation_Event')?['sourceBank']}\nAmount: @{body('Parse_Escalation_Event')?['currency']} @{body('Parse_Escalation_Event')?['amount']}\nSLA Duration: @{body('Parse_Escalation_Event')?['slaDurationHours']} hours"
+                      "contentType": "application/vnd.microsoft.card.adaptive",
+                      "content": {
+                        "type": "AdaptiveCard",
+                        "version": "1.4",
+                        "body": [
+                          {
+                            "type": "TextBlock",
+                            "text": "URGENT: Sentinel Escalation - EXECUTIVE_NOTICE",
+                            "weight": "bolder",
+                            "size": "medium",
+                            "color": "attention"
+                          },
+                          {
+                            "type": "FactSet",
+                            "facts": [
+                              { "title": "KoreID", "value": "@{body('Parse_Escalation_Event')?['koreId']}" },
+                              { "title": "Bank", "value": "@{body('Parse_Escalation_Event')?['sourceBank']}" },
+                              { "title": "Amount", "value": "@{body('Parse_Escalation_Event')?['currency']} @{body('Parse_Escalation_Event')?['amount']}" },
+                              { "title": "SLA Duration", "value": "@{body('Parse_Escalation_Event')?['slaDurationHours']} hours" }
+                            ]
+                          }
+                        ]
                       }
                     }
                   ]
@@ -251,18 +285,38 @@
                   "type": "Http",
                   "inputs": {
                     "method": "POST",
-                    "uri": "@parameters('slackWebhookUrl')",
+                    "uri": "@parameters('teamsWebhookUrl')",
                     "headers": {
                       "Content-Type": "application/json"
                     },
                     "body": {
-                      "text": "CRITICAL: Human Gate Approval Required - Regulatory Readiness",
-                      "blocks": [
+                      "type": "message",
+                      "attachments": [
                         {
-                          "type": "section",
-                          "text": {
-                            "type": "mrkdwn",
-                            "text": "*CRITICAL: HUMAN GATE REQUIRED*\n*Tier: REGULATORY_READINESS*\nKoreID: @{body('Parse_Escalation_Event')?['koreId']}\nBank: @{body('Parse_Escalation_Event')?['sourceBank']}\nAmount: @{body('Parse_Escalation_Event')?['currency']} @{body('Parse_Escalation_Event')?['amount']}\n\n*Required Actor:* bryan@korenet.cloud\n*Action:* Approve regulatory pack submission"
+                          "contentType": "application/vnd.microsoft.card.adaptive",
+                          "content": {
+                            "type": "AdaptiveCard",
+                            "version": "1.4",
+                            "body": [
+                              {
+                                "type": "TextBlock",
+                                "text": "CRITICAL: HUMAN GATE REQUIRED",
+                                "weight": "bolder",
+                                "size": "medium",
+                                "color": "attention"
+                              },
+                              {
+                                "type": "FactSet",
+                                "facts": [
+                                  { "title": "Tier", "value": "REGULATORY_READINESS" },
+                                  { "title": "KoreID", "value": "@{body('Parse_Escalation_Event')?['koreId']}" },
+                                  { "title": "Bank", "value": "@{body('Parse_Escalation_Event')?['sourceBank']}" },
+                                  { "title": "Amount", "value": "@{body('Parse_Escalation_Event')?['currency']} @{body('Parse_Escalation_Event')?['amount']}" },
+                                  { "title": "Required Actor", "value": "bryan@korenet.cloud" },
+                                  { "title": "Action", "value": "Approve regulatory pack submission" }
+                                ]
+                              }
+                            ]
                           }
                         }
                       ]

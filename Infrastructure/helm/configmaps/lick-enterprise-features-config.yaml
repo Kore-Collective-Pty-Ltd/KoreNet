@@ -114,7 +114,7 @@ data:
         grafana_dashboard_enabled: true
         jaeger_tracing_enabled: true
         alert_channels:
-          - slack
+          - teams
           - email
           - pagerduty
         

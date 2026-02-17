@@ -106,7 +106,7 @@ namespace Common.Fabric.Services
     public class ReportDeliveryOptions
     {
         public List<string> EmailRecipients { get; set; } = new();
-        public string SlackChannel { get; set; } = string.Empty;
+        public string TeamsChannel { get; set; } = string.Empty;
         public string WebhookUrl { get; set; } = string.Empty;
         public bool SaveToStorage { get; set; } = true;
         public string StoragePath { get; set; } = string.Empty;

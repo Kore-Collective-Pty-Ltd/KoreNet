@@ -588,7 +588,7 @@ Enable Postman Console (View → Show Postman Console) to see:
 - **API Reference**: https://api.korenet.cloud/swagger
 - **GitHub Issues**: https://github.com/Kore-Collective-Pty-Ltd/KoreNet/issues
 - **Email**: bryan@korechain.cloud
-- **Slack**: #korenet-support
+- **Teams**: #korenet-support
 
 ## 📈 Performance Benchmarks
 

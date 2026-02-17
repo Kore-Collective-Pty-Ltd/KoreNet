@@ -431,9 +431,9 @@ namespace KoreNet.API.Services
 
         private byte[] DeriveKeyForVariant(string variant, LickLevel level)
         {
-            var baseKey = string.IsNullOrEmpty(_lickHmacKey) 
-                ? Encoding.UTF8.GetBytes($"KORENET-LICK-{variant}-DEVELOPMENT-KEY-V1")
-                : Convert.FromBase64String(_lickHmacKey);
+            if (string.IsNullOrEmpty(_lickHmacKey))
+                throw new InvalidOperationException($"LICK HMAC key not configured for variant '{variant}'. Set KORE_LICK_HMAC_KEY environment variable.");
+            var baseKey = Convert.FromBase64String(_lickHmacKey);
 
             var levelBytes = BitConverter.GetBytes((int)level);
             var variantBytes = Encoding.UTF8.GetBytes(variant);
