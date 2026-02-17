@@ -151,7 +151,7 @@ Run the complete credit & compliance restoration workflow:
 
 ```bash
 ./korenet-cli.py ops update \
-  --channels "Teams,Teams" \
+  --channels "Teams" \
   --escalation 30m
 ```
 
