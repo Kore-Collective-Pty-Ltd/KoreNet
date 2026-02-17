@@ -40,7 +40,7 @@ public class SentinelInboundIncidentEntity
     public string Source { get; set; } = "KORENET_TRACE";
 
     [Required]
-    [Column("amount", TypeName = "decimal(18,4)")]
+    [Column("amount", TypeName = "numeric(18,4)")]
     public decimal Amount { get; set; }
 
     [Required]
@@ -821,7 +821,7 @@ public class SentinelInboundSignalEntity
     public string? Trn { get; set; }
 
     [Required]
-    [Column("amount", TypeName = "decimal(18,4)")]
+    [Column("amount", TypeName = "numeric(18,4)")]
     public decimal Amount { get; set; }
 
     [Required]
