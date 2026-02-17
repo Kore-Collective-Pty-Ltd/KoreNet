@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
@@ -21,8 +23,12 @@ namespace Common.Fabric.Services.SAReconciliation
         private readonly IComplianceService _complianceService;
         private readonly IEvidencePackService _evidencePackService;
         private readonly IAPOVisibilityPipelineService _apoVisibilityPipeline;
+        private readonly IHttpClientFactory _httpClientFactory;
+        private readonly IMemoryCache _metricsCache;
 
         private static readonly string[] SABanks = { "FNB", "ABSA", "STANDARD_BANK", "NEDBANK", "CAPITEC", "INVESTEC" };
+        private const string MetricsCacheKey = "SA_RECONCILIATION_PORTFOLIO_METRICS";
+        private static readonly TimeSpan MetricsCacheDuration = TimeSpan.FromMinutes(5);
 
         public SAPaymentsReconciliationService(
             IAuditTrail auditTrail,
@@ -31,7 +37,9 @@ namespace Common.Fabric.Services.SAReconciliation
             IReconciliationService reconciliationService,
             IComplianceService complianceService,
             IEvidencePackService evidencePackService,
-            IAPOVisibilityPipelineService apoVisibilityPipeline)
+            IAPOVisibilityPipelineService apoVisibilityPipeline,
+            IHttpClientFactory httpClientFactory,
+            IMemoryCache metricsCache)
         {
             _auditTrail = auditTrail;
             _logger = logger;
@@ -40,6 +48,8 @@ namespace Common.Fabric.Services.SAReconciliation
             _complianceService = complianceService;
             _evidencePackService = evidencePackService;
             _apoVisibilityPipeline = apoVisibilityPipeline;
+            _httpClientFactory = httpClientFactory;
+            _metricsCache = metricsCache;
         }
 
         public async Task<SAPortfolioExtractionResult> ExtractPortfolioAsync(
@@ -525,12 +535,24 @@ namespace Common.Fabric.Services.SAReconciliation
                 result.EscalationMatrix = BuildEscalationMatrix(extraction);
                 result.FinalMetrics = BuildFinalPortfolioMetrics(extraction);
 
-                var evidenceJson = JsonSerializer.Serialize(result);
+                result.Success = true;
+
+                var hashPayload = new
+                {
+                    result.EvidencePackId,
+                    result.GeneratedAt,
+                    result.PortfolioReport,
+                    result.VisibilitySummary,
+                    result.BlockerTable,
+                    result.SuspenseProofs,
+                    result.EscalationMatrix,
+                    result.FinalMetrics,
+                    result.Success
+                };
+                var evidenceJson = JsonSerializer.Serialize(hashPayload);
                 using var sha256 = SHA256.Create();
                 var hashBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(evidenceJson));
                 result.EvidenceHash = Convert.ToHexString(hashBytes);
-
-                result.Success = true;
 
                 _logger.LogInformation(
                     "SA RECONCILIATION Phase 5: Evidence pack generated. EvidencePackId: {EvidencePackId}, Hash: {Hash}",
@@ -654,10 +676,19 @@ namespace Common.Fabric.Services.SAReconciliation
                     result.EvidencePack.Success;
 
                 var signaturePayload = $"{directiveId}:{result.ExecutedAt:O}:{result.AllPhasesSucceeded}";
-                using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(
-                    Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? "SA-RECON-DEFAULT-KEY"));
-                var sigBytes = hmac.ComputeHash(Encoding.UTF8.GetBytes(signaturePayload));
-                result.LickSignature = Convert.ToHexString(sigBytes);
+                var lickKeyValue = _configuration["SAReconciliation:LickHmacKey"]
+                    ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY");
+                if (string.IsNullOrEmpty(lickKeyValue))
+                {
+                    _logger.LogError("KORE_LICK_HMAC_KEY is not configured. Cannot generate LICK signature.");
+                    result.LickSignature = "UNSIGNED_MISSING_KEY";
+                }
+                else
+                {
+                    using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(lickKeyValue));
+                    var sigBytes = hmac.ComputeHash(Encoding.UTF8.GetBytes(signaturePayload));
+                    result.LickSignature = Convert.ToHexString(sigBytes);
+                }
 
                 _logger.LogWarning(
                     "SA RECONCILIATION: GBCC DIRECTIVE COMPLETED. DirectiveId: {DirectiveId}, AllPhasesSucceeded: {Success}",
@@ -700,59 +731,57 @@ namespace Common.Fabric.Services.SAReconciliation
         {
             _logger.LogInformation("Querying SA transactions from Fabric.Data via production endpoint");
 
-            try
+            var httpClient = _httpClientFactory.CreateClient("FabricData");
+            var fabricEndpoint = _configuration["FabricData:Endpoint"]
+                ?? Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT")
+                ?? "https://api.korenet.cloud/api/v1/fabric";
+
+            var payload = new
             {
-                using var httpClient = new System.Net.Http.HttpClient();
-                var fabricEndpoint = _configuration["FabricData:Endpoint"]
-                    ?? Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT")
-                    ?? "https://api.korenet.cloud/api/v1/fabric";
+                region = "ZA",
+                from_date = request.FromDate?.ToString("O"),
+                to_date = request.ToDate?.ToString("O"),
+                rail_types = request.RailTypes?.Select(r => r.ToString()),
+                banks = request.Banks,
+                visibility_states = request.VisibilityStates?.Select(v => v.ToString())
+            };
 
-                var payload = new
-                {
-                    region = "ZA",
-                    from_date = request.FromDate?.ToString("O"),
-                    to_date = request.ToDate?.ToString("O"),
-                    rail_types = request.RailTypes?.Select(r => r.ToString()),
-                    banks = request.Banks,
-                    visibility_states = request.VisibilityStates?.Select(v => v.ToString())
-                };
+            var json = JsonSerializer.Serialize(payload);
+            var content = new StringContent(json, Encoding.UTF8, "application/json");
 
-                var json = JsonSerializer.Serialize(payload);
-                var content = new System.Net.Http.StringContent(json, Encoding.UTF8, "application/json");
+            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+            var lickKey = _configuration["SAReconciliation:LickHmacKey"]
+                ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
+                ?? string.Empty;
 
-                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
-                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+            using var requestMessage = new HttpRequestMessage(HttpMethod.Post, $"{fabricEndpoint}/sa-reconciliation/portfolio");
+            requestMessage.Content = content;
 
-                if (!string.IsNullOrEmpty(lickKey))
-                {
-                    var canonical = json + "\n" + timestamp;
-                    using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(lickKey));
-                    var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(canonical));
-                    var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
-
-                    httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp);
-                    httpClient.DefaultRequestHeaders.Add("x-lick-sig", signature);
-                    httpClient.DefaultRequestHeaders.Add("x-lick-variant", "omegaCelestial");
-                }
-
-                var response = await httpClient.PostAsync($"{fabricEndpoint}/sa-reconciliation/portfolio", content, ct);
-
-                if (response.IsSuccessStatusCode)
-                {
-                    var responseContent = await response.Content.ReadAsStringAsync(ct);
-                    var transactions = JsonSerializer.Deserialize<List<SATransactionSummary>>(responseContent,
-                        new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-                    return transactions ?? new List<SATransactionSummary>();
-                }
-
-                _logger.LogWarning("Fabric.Data returned {StatusCode} for SA portfolio query", response.StatusCode);
-                return new List<SATransactionSummary>();
-            }
-            catch (Exception ex)
+            if (!string.IsNullOrEmpty(lickKey))
             {
-                _logger.LogError(ex, "Failed to query SA transactions from Fabric.Data");
-                return new List<SATransactionSummary>();
+                var canonical = json + "\n" + timestamp;
+                using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(lickKey));
+                var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(canonical));
+                var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
+
+                requestMessage.Headers.Add("x-lick-ts", timestamp);
+                requestMessage.Headers.Add("x-lick-sig", signature);
+                requestMessage.Headers.Add("x-lick-variant", "omegaCelestial");
             }
+
+            var response = await httpClient.SendAsync(requestMessage, ct);
+
+            if (response.IsSuccessStatusCode)
+            {
+                var responseContent = await response.Content.ReadAsStringAsync(ct);
+                var transactions = JsonSerializer.Deserialize<List<SATransactionSummary>>(responseContent,
+                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                return transactions ?? new List<SATransactionSummary>();
+            }
+
+            var statusCode = response.StatusCode;
+            _logger.LogWarning("Fabric.Data returned {StatusCode} for SA portfolio query", statusCode);
+            throw new InvalidOperationException($"Fabric.Data returned {statusCode} for SA portfolio query");
         }
 
         #endregion
@@ -771,7 +800,7 @@ namespace Common.Fabric.Services.SAReconciliation
             catch (Exception ex)
             {
                 _logger.LogError(ex, "SettlementReconciler failed for {TransactionId}", txnId);
-                return (false, $"RECONCILER_ERROR: {ex.Message}");
+                return (false, "RECONCILER_ERROR");
             }
         }
 
@@ -781,13 +810,18 @@ namespace Common.Fabric.Services.SAReconciliation
 
             try
             {
-                using var httpClient = new System.Net.Http.HttpClient();
+                var httpClient = _httpClientFactory.CreateClient("FabricData");
                 var fabricEndpoint = _configuration["FabricData:Endpoint"]
                     ?? Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT")
                     ?? "https://api.korenet.cloud/api/v1/fabric";
 
+                using var requestMessage = new HttpRequestMessage(HttpMethod.Get,
+                    $"{fabricEndpoint}/posting/verify?transactionId={Uri.EscapeDataString(txnId)}");
+
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
-                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                var lickKey = _configuration["SAReconciliation:LickHmacKey"]
+                    ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
+                    ?? string.Empty;
 
                 if (!string.IsNullOrEmpty(lickKey))
                 {
@@ -796,12 +830,11 @@ namespace Common.Fabric.Services.SAReconciliation
                     var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(canonical));
                     var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
 
-                    httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp);
-                    httpClient.DefaultRequestHeaders.Add("x-lick-sig", signature);
+                    requestMessage.Headers.Add("x-lick-ts", timestamp);
+                    requestMessage.Headers.Add("x-lick-sig", signature);
                 }
 
-                var response = await httpClient.GetAsync(
-                    $"{fabricEndpoint}/posting/verify?transactionId={Uri.EscapeDataString(txnId)}", ct);
+                var response = await httpClient.SendAsync(requestMessage, ct);
 
                 if (response.IsSuccessStatusCode)
                 {
@@ -816,7 +849,7 @@ namespace Common.Fabric.Services.SAReconciliation
             catch (Exception ex)
             {
                 _logger.LogError(ex, "CorePostingVerifier failed for {TransactionId}", txnId);
-                return (false, $"POSTING_VERIFIER_ERROR: {ex.Message}");
+                return (false, "POSTING_VERIFIER_ERROR");
             }
         }
 
@@ -844,7 +877,7 @@ namespace Common.Fabric.Services.SAReconciliation
             catch (Exception ex)
             {
                 _logger.LogError(ex, "ComplianceFlagMapper failed for {TransactionId}", txnId);
-                return (false, $"COMPLIANCE_MAPPER_ERROR: {ex.Message}", new List<string> { ex.Message });
+                return (false, "COMPLIANCE_MAPPER_ERROR", new List<string> { "COMPLIANCE_CHECK_FAILED" });
             }
         }
 
@@ -854,13 +887,18 @@ namespace Common.Fabric.Services.SAReconciliation
 
             try
             {
-                using var httpClient = new System.Net.Http.HttpClient();
+                var httpClient = _httpClientFactory.CreateClient("FabricData");
                 var fabricEndpoint = _configuration["FabricData:Endpoint"]
                     ?? Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT")
                     ?? "https://api.korenet.cloud/api/v1/fabric";
 
+                using var requestMessage = new HttpRequestMessage(HttpMethod.Get,
+                    $"{fabricEndpoint}/channel/sync-status?transactionId={Uri.EscapeDataString(txnId)}");
+
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
-                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                var lickKey = _configuration["SAReconciliation:LickHmacKey"]
+                    ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
+                    ?? string.Empty;
 
                 if (!string.IsNullOrEmpty(lickKey))
                 {
@@ -869,12 +907,11 @@ namespace Common.Fabric.Services.SAReconciliation
                     var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(canonical));
                     var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
 
-                    httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp);
-                    httpClient.DefaultRequestHeaders.Add("x-lick-sig", signature);
+                    requestMessage.Headers.Add("x-lick-ts", timestamp);
+                    requestMessage.Headers.Add("x-lick-sig", signature);
                 }
 
-                var response = await httpClient.GetAsync(
-                    $"{fabricEndpoint}/channel/sync-status?transactionId={Uri.EscapeDataString(txnId)}", ct);
+                var response = await httpClient.SendAsync(requestMessage, ct);
 
                 if (response.IsSuccessStatusCode)
                 {
@@ -889,7 +926,7 @@ namespace Common.Fabric.Services.SAReconciliation
             catch (Exception ex)
             {
                 _logger.LogError(ex, "ChannelSyncValidator failed for {TransactionId}", txnId);
-                return (false, $"CHANNEL_SYNC_ERROR: {ex.Message}");
+                return (false, "CHANNEL_SYNC_ERROR");
             }
         }
 
