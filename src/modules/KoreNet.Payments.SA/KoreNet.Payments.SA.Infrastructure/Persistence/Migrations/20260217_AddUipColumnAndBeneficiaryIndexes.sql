@@ -30,16 +30,18 @@ CREATE INDEX IF NOT EXISTS ix_transactions_uip
 -- Enable pg_trgm extension for trigram GIN indexes (LIKE '%...%' support)
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
 
--- Index: ix_transactions_beneficiary_name (trigram GIN for case-insensitive LIKE search)
-CREATE INDEX IF NOT EXISTS ix_transactions_beneficiary_name
+-- Index: ix_transactions_beneficiary_name_trgm (trigram GIN for case-insensitive LIKE search)
+-- Named _trgm to avoid collision with EF-defined B-tree ix_transactions_beneficiary_name
+CREATE INDEX IF NOT EXISTS ix_transactions_beneficiary_name_trgm
     ON payments_sa.transactions USING gin (LOWER(creditor_account_holder) gin_trgm_ops);
 
 -- Index: ix_transactions_beneficiary_account
 CREATE INDEX IF NOT EXISTS ix_transactions_beneficiary_account
     ON payments_sa.transactions (creditor_account_number);
 
--- Index: ix_transactions_tenant_beneficiary (composite with functional lower)
-CREATE INDEX IF NOT EXISTS ix_transactions_tenant_beneficiary
+-- Index: ix_transactions_tenant_beneficiary_lower (composite with functional lower)
+-- Named _lower to avoid collision with EF-defined B-tree ix_transactions_tenant_beneficiary
+CREATE INDEX IF NOT EXISTS ix_transactions_tenant_beneficiary_lower
     ON payments_sa.transactions (tenant_id, LOWER(creditor_account_holder));
 
 COMMIT;
