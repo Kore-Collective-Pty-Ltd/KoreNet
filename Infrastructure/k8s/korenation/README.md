@@ -175,9 +175,9 @@ All services are exposed via NGINX Ingress with:
 
 ### Alerting
 
-Alerts are sent to Slack via webhook:
+Alerts are sent to Teams via webhook:
 - Channel: `#korenation-alerts`
-- Webhook URL: Configured via `SLACK_WEBHOOK_URL` environment variable
+- Webhook URL: Configured via `TEAMS_WEBHOOK_URL` environment variable
 
 ## Security
 

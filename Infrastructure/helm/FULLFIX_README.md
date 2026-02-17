@@ -129,7 +129,7 @@ export WILDCARD_CLOUD_CERT="wildcardcloudcert"  # Key Vault certificate name
 #### Alerting
 
 ```bash
-export ALERT_WEBHOOK_URL="https://hooks.slack.com/..."  # Slack/webhook URL
+export ALERT_WEBHOOK_URL="https://hooks.teams.com/..."  # Teams/webhook URL
 ```
 
 #### Application Secrets
@@ -272,7 +272,7 @@ Alerts are sent as JSON payloads:
 ```
 
 Compatible with:
-- Slack incoming webhooks
+- Teams incoming webhooks
 - Microsoft Teams webhooks
 - Custom webhook endpoints
 
@@ -408,7 +408,7 @@ jobs:
           AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
           AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
           AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
-          ALERT_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK }}
+          ALERT_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK }}
         run: |
           ./Infrastructure/helm/fullfix.sh
 ```
@@ -436,7 +436,7 @@ steps:
     scriptLocation: 'scriptPath'
     scriptPath: './Infrastructure/helm/fullfix.sh'
   env:
-    ALERT_WEBHOOK_URL: $(SLACK_WEBHOOK_URL)
+    ALERT_WEBHOOK_URL: $(TEAMS_WEBHOOK_URL)
 ```
 
 ## Best Practices

@@ -593,7 +593,7 @@ POST /api/v1/regulator/reports/submit
 
 - Email notifications
 - SMS alerts
-- Slack integration
+- Teams integration
 - PagerDuty escalation
 - Dashboard alerts
 

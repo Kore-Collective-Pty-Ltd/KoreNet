@@ -169,7 +169,7 @@ kubectl get jobs -n default | grep koredoctor
 ### 2. Integrate with Benjii Command Center
 Forward JSONL logs to BPU for:
 - Real-time monitoring dashboards
-- Slack/Teams alert notifications
+- Teams alert notifications
 - Approval workflow management
 - Audit trail compliance reporting
 

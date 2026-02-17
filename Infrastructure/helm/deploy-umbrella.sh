@@ -91,8 +91,8 @@ if [ -z "$RABBITMQ_PASSWORD" ]; then
     RABBITMQ_PASSWORD="korenet-rabbitmq-password"
 fi
 
-if [ -z "$SLACK_WEBHOOK_URL" ]; then
-    SLACK_WEBHOOK_URL="https://hooks.slack.com/services/XXXXX/YYYYY/ZZZZZ"
+if [ -z "$TEAMS_WEBHOOK_URL" ]; then
+    TEAMS_WEBHOOK_URL="https://hooks.teams.com/services/XXXXX/YYYYY/ZZZZZ"
 fi
 if [ -z "$LEDGER_API_KEY" ]; then
     LEDGER_API_KEY="your-ledger-api-key"

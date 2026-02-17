@@ -289,7 +289,7 @@ kubectl get ingress -n korenet
 
 - Monitor script output in real-time
 - Watch Kubernetes pod logs in parallel terminal
-- Check Slack notifications (if configured)
+- Check Teams notifications (if configured)
 - Verify ACK collection in real-time
 - Be prepared to trigger emergency vault lock
 
@@ -484,7 +484,7 @@ For issues or questions:
 - **Documentation**: `/home/ubuntu/repos/KoreNet/docs/`
 - **Runbooks**: `/home/ubuntu/repos/KoreNet/docs/runbooks/`
 - **GitHub Issues**: Create issue in KoreNet repository
-- **Slack**: #korenet-operations channel
+- **Teams**: #korenet-operations channel
 
 ## License
 

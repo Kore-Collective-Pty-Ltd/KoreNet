@@ -259,7 +259,7 @@ For technical support:
 
 - Email: support@korenet.cloud
 - Documentation: https://docs.korenet.cloud
-- Slack: #sarb-integration
+- Teams: #sarb-integration
 
 For regulatory inquiries:
 

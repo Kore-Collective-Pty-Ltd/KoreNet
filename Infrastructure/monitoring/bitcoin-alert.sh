@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-SLACK_WEBHOOK="${SLACK_WEBHOOK_URL:-}"
+TEAMS_WEBHOOK="${TEAMS_WEBHOOK_URL:-}"
 ALERT_EMAIL="${ALERT_EMAIL:-bryan@korechain.cloud}"
 MONITORING_REPORT="/home/ubuntu/repos/KoreNet/Infrastructure/monitoring/reports/bitcoin_monitoring_latest.json"
 
@@ -121,8 +121,8 @@ for ALERT in "${ALERTS[@]}"; do
 done
 ALERT_MESSAGE+="\nView dashboard: https://bitcoin-dashboard.korenet.cloud\n"
 
-if [ -n "$SLACK_WEBHOOK" ]; then
-    echo "Sending Slack notification..."
+if [ -n "$TEAMS_WEBHOOK" ]; then
+    echo "Sending Teams notification..."
     
     COLOR="#36a64f"  # green
     if [ "$ALERT_LEVEL" = "WARNING" ]; then
@@ -131,7 +131,7 @@ if [ -n "$SLACK_WEBHOOK" ]; then
         COLOR="#ff0000"  # red
     fi
     
-    SLACK_PAYLOAD=$(cat <<EOF
+    TEAMS_PAYLOAD=$(cat <<EOF
 {
     "username": "Bitcoin Monitor",
     "icon_emoji": ":bitcoin:",
@@ -149,8 +149,8 @@ EOF
 )
     
     curl -X POST -H 'Content-type: application/json' \
-        --data "$SLACK_PAYLOAD" \
-        "$SLACK_WEBHOOK" 2>/dev/null || echo "Failed to send Slack notification"
+        --data "$TEAMS_PAYLOAD" \
+        "$TEAMS_WEBHOOK" 2>/dev/null || echo "Failed to send Teams notification"
 fi
 
 ALERT_LOG="/home/ubuntu/repos/KoreNet/Infrastructure/monitoring/alerts.log"
