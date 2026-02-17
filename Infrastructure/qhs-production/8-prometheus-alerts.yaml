@@ -220,17 +220,13 @@ route:
 receivers:
 - name: 'qhs-alerts'
   webhook_configs:
-  - api_url: '{{ .TeamsWebhookURL }}'
-    channel: '#qhs-alerts'
-    title: 'QHS Alert: {{ .GroupLabels.alertname }}'
-    text: '{{ range .Alerts }}{{ .Annotations.summary }}{{ end }}'
+  - url: '{{ .TeamsWebhookURL }}'
+    send_resolved: true
 
 - name: 'qhs-critical'
   webhook_configs:
-  - api_url: '{{ .TeamsWebhookURL }}'
-    channel: '#qhs-critical'
-    title: '🚨 CRITICAL QHS Alert: {{ .GroupLabels.alertname }}'
-    text: '{{ range .Alerts }}{{ .Annotations.summary }}\n{{ .Annotations.description }}{{ end }}'
+  - url: '{{ .TeamsWebhookURL }}'
+    send_resolved: true
   pagerduty_configs:
   - routing_key: '{{ .PagerDutyRoutingKey }}'
     description: 'QHS Critical Alert: {{ .GroupLabels.alertname }}'
