@@ -850,6 +850,10 @@ builder.Services.AddScoped<IAdvancedOrchestrationService, AdvancedOrchestrationS
 builder.Services.AddScoped<IValidationMonitoringService, ValidationMonitoringService>();
 builder.Services.AddScoped<IExpertFeaturesService, ExpertFeaturesService>();
 builder.Services.AddScoped<IEnhancementsService, EnhancementsService>();
+builder.Services.AddHttpClient("Enhancements", client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
 builder.Services.AddSingleton<KoreNet.API.Services.WorldExpertService>();
 
 builder.Services.AddScoped<KoreNet.API.Services.IInvestecOnboardingService, KoreNet.API.Services.InvestecOnboardingService>();
