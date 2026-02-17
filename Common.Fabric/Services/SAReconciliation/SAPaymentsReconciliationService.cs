@@ -769,7 +769,7 @@ namespace Common.Fabric.Services.SAReconciliation
                 requestMessage.Headers.Add("x-lick-variant", "omegaCelestial");
             }
 
-            var response = await httpClient.SendAsync(requestMessage, ct);
+            using var response = await httpClient.SendAsync(requestMessage, ct);
 
             if (response.IsSuccessStatusCode)
             {
@@ -834,7 +834,7 @@ namespace Common.Fabric.Services.SAReconciliation
                     requestMessage.Headers.Add("x-lick-sig", signature);
                 }
 
-                var response = await httpClient.SendAsync(requestMessage, ct);
+                using var response = await httpClient.SendAsync(requestMessage, ct);
 
                 if (response.IsSuccessStatusCode)
                 {
@@ -911,7 +911,7 @@ namespace Common.Fabric.Services.SAReconciliation
                     requestMessage.Headers.Add("x-lick-sig", signature);
                 }
 
-                var response = await httpClient.SendAsync(requestMessage, ct);
+                using var response = await httpClient.SendAsync(requestMessage, ct);
 
                 if (response.IsSuccessStatusCode)
                 {
