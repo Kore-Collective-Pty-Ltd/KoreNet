@@ -95,7 +95,7 @@ public class Program
             }
             else
             {
-                // Use in-memory repositories for development
+                Log.Warning("PRODUCTION WARNING: Cosmos DB connection string not configured. Using in-memory repositories. Data will NOT persist across restarts. Set Cosmos:ConnectionString for production use.");
                 builder.Services.AddSingleton<IDecisionRepository, InMemoryDecisionRepository>();
                 builder.Services.AddSingleton<IEvidenceRepository, InMemoryEvidenceRepository>();
                 builder.Services.AddSingleton<IMerkleRootRepository, InMemoryMerkleRootRepository>();
@@ -112,6 +112,7 @@ public class Program
             }
             else
             {
+                Log.Warning("PRODUCTION WARNING: Blob storage connection string not configured. Using in-memory blob storage. Set BlobStorage:ConnectionString for production use.");
                 builder.Services.AddSingleton<IBlobStorageService, InMemoryBlobStorageService>();
             }
 
@@ -126,6 +127,7 @@ public class Program
             }
             else
             {
+                Log.Warning("PRODUCTION WARNING: Service Bus connection string not configured. Using in-memory publisher. Set ServiceBus:ConnectionString for production use.");
                 builder.Services.AddSingleton<IServiceBusPublisher, InMemoryServiceBusPublisher>();
             }
 
@@ -143,11 +145,7 @@ public class Program
             // Map gRPC service
             app.MapGrpcService<SentinelForceClearGrpcService>();
 
-            // Map gRPC reflection (for development)
-            if (app.Environment.IsDevelopment())
-            {
-                app.MapGrpcReflectionService();
-            }
+            app.MapGrpcReflectionService();
 
             // Health check endpoint
             app.MapHealthChecks("/health");
