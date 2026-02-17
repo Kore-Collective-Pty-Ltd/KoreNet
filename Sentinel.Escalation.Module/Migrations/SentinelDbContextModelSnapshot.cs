@@ -34,10 +34,10 @@ namespace Sentinel.Escalation.Module.Migrations
 
                     b.Property<string>("AckTypesSeenJson")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasColumnType("jsonb");
 
                     b.Property<decimal>("Amount")
-                        .HasColumnType("numeric(18,4)");
+                        .HasColumnType("decimal(18,4)");
 
                     b.Property<string>("AuditHashManifestUri")
                         .HasMaxLength(500)
@@ -82,7 +82,7 @@ namespace Sentinel.Escalation.Module.Migrations
 
                     b.Property<string>("EvidencePackUrisJson")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasColumnType("jsonb");
 
                     b.Property<bool>("IsTerminal")
                         .HasColumnType("boolean");
@@ -93,7 +93,7 @@ namespace Sentinel.Escalation.Module.Migrations
                         .HasColumnType("character varying(100)");
 
                     b.Property<string>("LastEvidenceJson")
-                        .HasColumnType("text");
+                        .HasColumnType("jsonb");
 
                     b.Property<string>("LastResponseClassification")
                         .HasColumnType("text");
@@ -125,7 +125,7 @@ namespace Sentinel.Escalation.Module.Migrations
 
                     b.Property<string>("RiskFlagsJson")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasColumnType("jsonb");
 
                     b.Property<DateTimeOffset>("SlaDeadlineAtUtc")
                         .HasColumnType("timestamp with time zone");
@@ -231,7 +231,7 @@ namespace Sentinel.Escalation.Module.Migrations
                         .HasColumnType("character varying(100)");
 
                     b.Property<string>("EvidenceJson")
-                        .HasColumnType("text");
+                        .HasColumnType("jsonb");
 
                     b.Property<string>("HashManifestUri")
                         .HasMaxLength(500)
@@ -276,7 +276,7 @@ namespace Sentinel.Escalation.Module.Migrations
                         .HasColumnType("character varying(100)");
 
                     b.Property<string>("RequestPayloadJson")
-                        .HasColumnType("text");
+                        .HasColumnType("jsonb");
 
                     b.Property<string>("Severity")
                         .HasMaxLength(20)

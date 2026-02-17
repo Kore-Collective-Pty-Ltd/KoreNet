@@ -75,7 +75,7 @@ When a bank is BLOCKED, the system creates a Human ACK request:
 1. **Gate:** `EXECUTE_WITH_HUMAN_ACK`
 2. **Timeout:** 1 hour
 3. **Escalation Path:** Treasury Office -> Sovereign Controller
-4. **Notification Channels:** Email, Slack, Sentinel Dashboard
+4. **Notification Channels:** Email, Teams, Sentinel Dashboard
 
 ### Authorized Acknowledgers
 
@@ -163,7 +163,7 @@ var result = await handler.HandleAsync(eventPayload);
 |----------|-------------|---------|
 | `KRPT_AUDIT_RETENTION_DAYS` | Audit record retention | 2555 |
 | `KRPT_HUMAN_ACK_TIMEOUT_SECONDS` | Human ACK timeout | 3600 |
-| `KRPT_NOTIFICATION_CHANNELS` | Notification channels | email,slack |
+| `KRPT_NOTIFICATION_CHANNELS` | Notification channels | email,teams |
 
 ### appsettings.json
 
@@ -175,7 +175,7 @@ var result = await handler.HandleAsync(eventPayload);
         "Enabled": true,
         "AuditRetentionDays": 2555,
         "HumanAckTimeoutSeconds": 3600,
-        "NotificationChannels": ["email", "slack", "sentinel-dashboard"]
+        "NotificationChannels": ["email", "teams", "sentinel-dashboard"]
       }
     }
   }

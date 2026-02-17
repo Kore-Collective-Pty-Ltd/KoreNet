@@ -35,26 +35,26 @@ data:
         "ai_metrics": ["inference_time", "model_accuracy", "gpu_utilization", "token_throughput"]
       },
       "alerting": {
-        "channels": ["slack", "email", "pagerduty", "teams"],
+        "channels": ["teams", "email", "pagerduty"],
         "severity_levels": ["critical", "high", "medium", "low", "info"],
         "alert_rules": [
           {
             "name": "high_error_rate",
             "condition": "error_rate > 0.05",
             "severity": "critical",
-            "notification_channels": ["slack", "pagerduty"]
+            "notification_channels": ["teams", "pagerduty"]
           },
           {
             "name": "high_latency",
             "condition": "latency_p99 > 5000",
             "severity": "high",
-            "notification_channels": ["slack", "email"]
+            "notification_channels": ["teams", "email"]
           },
           {
             "name": "low_transaction_volume",
             "condition": "transaction_volume < 100",
             "severity": "medium",
-            "notification_channels": ["slack"]
+            "notification_channels": ["teams"]
           }
         ]
       },

@@ -19,7 +19,7 @@ try:
     nostro_api_token = client.get_secret("nostro-api-token").value
     recon_db_uri = client.get_secret("recon-db-uri").value
     compliance_token = client.get_secret("compliance-token").value
-    alerts_slack_webhook = client.get_secret("alerts-slack-webhook").value
+    alerts_teams_webhook = client.get_secret("alerts-teams-webhook").value
     logging.info("Azure Key Vault secrets loaded successfully.")
 except Exception as e:
     logging.error(f"Failed to load secrets from Azure Key Vault: {e}")

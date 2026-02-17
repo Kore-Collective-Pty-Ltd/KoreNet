@@ -14,8 +14,7 @@ namespace KoreNet.API.Services
     public interface IAdvancedNotificationService
     {
         Task SendSmsNotificationAsync(string phoneNumber, string message, CancellationToken ct = default);
-        Task SendSlackNotificationAsync(string channel, string message, CancellationToken ct = default);
-        Task SendTeamsNotificationAsync(string webhookUrl, string message, CancellationToken ct = default);
+        Task SendTeamsNotificationAsync(string channelOrWebhookUrl, string message, CancellationToken ct = default);
         Task SendMultiChannelNotificationAsync(MultiChannelNotification notification, CancellationToken ct = default);
     }
 
@@ -49,34 +48,9 @@ namespace KoreNet.API.Services
         }
 
         [SuppressMessage("Security", "CA2254:Template should be a static expression", Justification = "Using structured logging with parameterized values prevents log injection")]
-        public async Task SendSlackNotificationAsync(string channel, string message, CancellationToken ct = default)
+        public async Task SendTeamsNotificationAsync(string channelOrWebhookUrl, string message, CancellationToken ct = default)
         {
-            _logger.LogInformation("Sending Slack notification to {Channel}", channel);
-
-            var payload = new
-            {
-                channel,
-                text = message,
-                username = "KoreNet Migration Bot",
-                icon_emoji = ":rocket:"
-            };
-
-            var content = new StringContent(
-                JsonSerializer.Serialize(payload),
-                Encoding.UTF8,
-                "application/json");
-
-            // PRODUCTION: Slack notification requires real Slack webhook integration
-            _logger.LogError("PRODUCTION: SendSlackNotificationAsync requires real Slack webhook integration for channel {Channel}", channel);
-            throw new InvalidOperationException(
-                $"Slack notification to channel '{channel}' requires real Slack webhook integration. " +
-                "No simulated Slack sends allowed in production.");
-        }
-
-        [SuppressMessage("Security", "CA2254:Template should be a static expression", Justification = "Using structured logging with parameterized values prevents log injection")]
-        public async Task SendTeamsNotificationAsync(string webhookUrl, string message, CancellationToken ct = default)
-        {
-            _logger.LogInformation("Sending Teams notification");
+            _logger.LogInformation("Sending Teams notification to {Channel}", channelOrWebhookUrl);
 
             var payload = new
             {
@@ -106,9 +80,9 @@ namespace KoreNet.API.Services
             };
 
             // PRODUCTION: Teams notification requires real Microsoft Teams webhook integration
-            _logger.LogError("PRODUCTION: SendTeamsNotificationAsync requires real Microsoft Teams webhook integration");
+            _logger.LogError("PRODUCTION: SendTeamsNotificationAsync requires real Microsoft Teams webhook integration for {Channel}", channelOrWebhookUrl);
             throw new InvalidOperationException(
-                "Teams notification requires real Microsoft Teams webhook integration. " +
+                $"Teams notification to '{channelOrWebhookUrl}' requires real Microsoft Teams webhook integration. " +
                 "No simulated Teams sends allowed in production.");
         }
 
@@ -125,14 +99,9 @@ namespace KoreNet.API.Services
                 tasks.Add(SendSmsNotificationAsync(notification.PhoneNumber, notification.Message, ct));
             }
 
-            if (!string.IsNullOrEmpty(notification.SlackChannel))
+            if (!string.IsNullOrEmpty(notification.TeamsChannel))
             {
-                tasks.Add(SendSlackNotificationAsync(notification.SlackChannel, notification.Message, ct));
-            }
-
-            if (!string.IsNullOrEmpty(notification.TeamsWebhook))
-            {
-                tasks.Add(SendTeamsNotificationAsync(notification.TeamsWebhook, notification.Message, ct));
+                tasks.Add(SendTeamsNotificationAsync(notification.TeamsChannel, notification.Message, ct));
             }
 
             await Task.WhenAll(tasks);
@@ -154,7 +123,6 @@ namespace KoreNet.API.Services
         public string Message { get; set; } = string.Empty;
         public string? Email { get; set; }
         public string? PhoneNumber { get; set; }
-        public string? SlackChannel { get; set; }
-        public string? TeamsWebhook { get; set; }
+        public string? TeamsChannel { get; set; }
     }
 }

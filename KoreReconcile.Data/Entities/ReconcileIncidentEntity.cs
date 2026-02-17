@@ -278,7 +278,7 @@ namespace KoreReconcile.Data.Entities
         public const string EMAIL = "EMAIL";
         public const string WEBHOOK = "WEBHOOK";
         public const string TEAMS = "TEAMS";
-        public const string SLACK = "SLACK";
+        public const string TEAMS = "TEAMS";
         public const string SMS = "SMS";
         public const string API = "API";
     }

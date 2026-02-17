@@ -279,7 +279,7 @@ alert_rules:
     actions:
       - type: PAGERDUTY
         service_key: "{{ secrets.PAGERDUTY_KEY }}"
-      - type: SLACK
+      - type: TEAMS
         channel: "#jpm-totality-alerts"
 
   - name: HighLatency
@@ -293,7 +293,7 @@ alert_rules:
       summary: "High latency detected on {{ $labels.service }}"
       description: "p99 latency is {{ $value | humanizeDuration }}"
     actions:
-      - type: SLACK
+      - type: TEAMS
         channel: "#jpm-totality-alerts"
 
   - name: PodNotReady
@@ -312,7 +312,7 @@ alert_rules:
 
 ```yaml
 alert_routing:
-  default_receiver: slack-jpm-totality
+  default_receiver: teams-jpm-totality
   routes:
     - match:
         severity: critical
@@ -320,10 +320,10 @@ alert_routing:
       continue: true
     - match:
         severity: critical
-      receiver: slack-jpm-totality-critical
+      receiver: teams-jpm-totality-critical
     - match:
         severity: warning
-      receiver: slack-jpm-totality
+      receiver: teams-jpm-totality
     - match:
         alertname: ComplianceAlert
       receiver: compliance-team
@@ -334,13 +334,13 @@ receivers:
       - service_key: "{{ secrets.PAGERDUTY_KEY }}"
         severity: critical
   
-  - name: slack-jpm-totality
-    slack_configs:
+  - name: teams-jpm-totality
+    teams_configs:
       - channel: "#jpm-totality-alerts"
         send_resolved: true
   
-  - name: slack-jpm-totality-critical
-    slack_configs:
+  - name: teams-jpm-totality-critical
+    teams_configs:
       - channel: "#jpm-totality-critical"
         send_resolved: true
   
@@ -355,7 +355,7 @@ receivers:
 | Action Type | Description | Configuration |
 |-------------|-------------|---------------|
 | PAGERDUTY | Create incident | Service key, severity |
-| SLACK | Send message | Channel, template |
+| TEAMS | Send message | Channel, template |
 | EMAIL | Send email | Recipients, template |
 | WEBHOOK | HTTP callback | URL, headers, body |
 | SMS | Send SMS | Phone numbers |
@@ -450,7 +450,7 @@ POST /api/v1/sentinel/maintenance/schedule
   "impact": "Brief service interruption during deployment",
   "notifications": {
     "advance_notice": "24h",
-    "channels": ["SLACK", "EMAIL"]
+    "channels": ["TEAMS", "EMAIL"]
   }
 }
 ```
@@ -539,7 +539,7 @@ escalation:
 | System | Integration Type | Purpose |
 |--------|------------------|---------|
 | PagerDuty | Webhook | Incident management |
-| Slack | Webhook | Notifications |
+| Teams | Webhook | Notifications |
 | Jira | API | Ticket creation |
 | ServiceNow | API | ITSM integration |
 | Grafana | Data source | Visualization |

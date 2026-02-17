@@ -86,16 +86,16 @@
   },
   "alerts": {
     "on_start": {
-      "slack_channel": "#omniview-godmode",
+      "teams_channel": "#omniview-godmode",
       "email_recipients": ["ops@korenet.cloud", "compliance@korenet.cloud", "security@korenet.cloud"],
       "sms_recipients": ["oncall-primary", "oncall-secondary"]
     },
     "on_completion": {
-      "slack_channel": "#omniview-godmode",
+      "teams_channel": "#omniview-godmode",
       "email_recipients": ["ops@korenet.cloud", "compliance@korenet.cloud", "security@korenet.cloud", "executive@korenet.cloud"]
     },
     "on_failure": {
-      "slack_channel": "#omniview-critical",
+      "teams_channel": "#omniview-critical",
       "email_recipients": ["ops@korenet.cloud", "oncall@korenet.cloud", "security@korenet.cloud"],
       "pagerduty": true,
       "sms_recipients": ["oncall-primary", "oncall-secondary", "cto"]

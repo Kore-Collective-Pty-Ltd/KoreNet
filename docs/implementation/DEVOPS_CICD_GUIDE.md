@@ -343,12 +343,14 @@ jobs:
           npm run test:monitoring -- --endpoint https://api.koregateway.com
 
       - name: Notify deployment
-        uses: 8398a7/action-slack@v3
-        with:
-          status: ${{ job.status }}
-          channel: '#deployments'
-          webhook_url: ${{ secrets.SLACK_WEBHOOK }}
         if: always()
+        run: |
+          STATUS="${{ job.status }}"
+          COLOR=$([[ "$STATUS" == "success" ]] && echo "good" || echo "attention")
+          curl -sS -X POST "${{ secrets.TEAMS_WEBHOOK_URL }}" \
+            -H 'Content-Type: application/json' \
+            -d "{\"type\":\"message\",\"attachments\":[{\"contentType\":\"application/vnd.microsoft.card.adaptive\",\"content\":{\"type\":\"AdaptiveCard\",\"version\":\"1.4\",\"body\":[{\"type\":\"TextBlock\",\"text\":\"Deployment ${STATUS}\",\"weight\":\"bolder\",\"size\":\"medium\",\"color\":\"${COLOR}\"},{\"type\":\"FactSet\",\"facts\":[{\"title\":\"Repository\",\"value\":\"${{ github.repository }}\"},{\"title\":\"Ref\",\"value\":\"${{ github.ref }}\"}]}]}}]}" \
+            || true
 ```
 
 ---
