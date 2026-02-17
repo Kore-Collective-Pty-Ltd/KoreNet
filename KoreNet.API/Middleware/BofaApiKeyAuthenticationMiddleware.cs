@@ -275,6 +275,7 @@ namespace KoreNet.API.Middleware
                 _barclaysApiKey ??= Environment.GetEnvironmentVariable("BARCLAYS_API_KEY");
                 _boaApiKey ??= Environment.GetEnvironmentVariable("BOA_API_KEY");
                 _eliteApiKey ??= Environment.GetEnvironmentVariable("ELITE_API_KEY");
+                _lastKeyRefresh = DateTime.UtcNow;
             }
         }
     }
