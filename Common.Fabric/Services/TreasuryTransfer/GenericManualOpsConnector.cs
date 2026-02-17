@@ -47,7 +47,7 @@ namespace Common.Fabric.Services.TreasuryTransfer
             var result = new BankConnectorValidationResult
             {
                 IsValid = true,
-                ValidationReference = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}".Substring(0, 32),
+                ValidationReference = $"VAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 32),
                 ValidatedAt = DateTime.UtcNow,
                 AccountExists = true,
                 SufficientFunds = true
@@ -194,7 +194,7 @@ namespace Common.Fabric.Services.TreasuryTransfer
             var mt103Request = new SwiftMT103Request
             {
                 KoreId = koreId,
-                TransactionReference = $"PAY-{DateTime.UtcNow:yyyyMMdd}-{instruction.TransferId.Substring(0, 4).ToUpper()}",
+                TransactionReference = $"PAY-{DateTime.UtcNow:yyyyMMdd}-{instruction.TransferId.Substring(0, Math.Min(4, instruction.TransferId.Length)).ToUpper()}",
                 UETR = uetr,
                 SenderBIC = instruction.IssuingBankBic,
                 ReceiverBIC = instruction.Beneficiary.BankBicSwift ?? "XXXXXXXX",
