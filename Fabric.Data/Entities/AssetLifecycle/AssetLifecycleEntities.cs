@@ -1149,4 +1149,105 @@ namespace Fabric.Data.Entities.AssetLifecycle
         [Column("audit_hash")]
         public string AuditHash { get; set; } = string.Empty;
     }
+
+    [Table("asset_network_tokens")]
+    public class AssetNetworkTokenEntity
+    {
+        [Key]
+        [MaxLength(64)]
+        [Column("network_token_id")]
+        public string NetworkTokenId { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(64)]
+        [Column("asset_id")]
+        public string AssetId { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(64)]
+        [Column("token_type")]
+        public string TokenType { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(64)]
+        [Column("token_state")]
+        public string TokenState { get; set; } = "INACTIVE";
+
+        [Required]
+        [MaxLength(128)]
+        [Column("token_reference")]
+        public string TokenReference { get; set; } = string.Empty;
+
+        [MaxLength(64)]
+        [Column("token_requestor_id")]
+        public string TokenRequestorId { get; set; } = string.Empty;
+
+        [MaxLength(128)]
+        [Column("token_requestor_name")]
+        public string TokenRequestorName { get; set; } = string.Empty;
+
+        [Column("domain_restrictions", TypeName = "jsonb")]
+        public string DomainRestrictions { get; set; } = "[]";
+
+        [MaxLength(64)]
+        [Column("network")]
+        public string Network { get; set; } = string.Empty;
+
+        [MaxLength(64)]
+        [Column("network_token_suffix")]
+        public string NetworkTokenSuffix { get; set; } = string.Empty;
+
+        [Column("cryptogram_config", TypeName = "jsonb")]
+        public string CryptogramConfig { get; set; } = "{}";
+
+        [MaxLength(128)]
+        [Column("provisioned_by")]
+        public string ProvisionedBy { get; set; } = string.Empty;
+
+        [MaxLength(64)]
+        [Column("correlation_id")]
+        public string CorrelationId { get; set; } = string.Empty;
+
+        [Column("evidence_hash")]
+        public string EvidenceHash { get; set; } = string.Empty;
+
+        [Column("last_cryptogram_at")]
+        public DateTime? LastCryptogramAt { get; set; }
+
+        [Column("cryptogram_count")]
+        public int CryptogramCount { get; set; }
+
+        [Column("suspended_at")]
+        public DateTime? SuspendedAt { get; set; }
+
+        [MaxLength(256)]
+        [Column("suspension_reason")]
+        public string SuspensionReason { get; set; } = string.Empty;
+
+        [Column("resumed_at")]
+        public DateTime? ResumedAt { get; set; }
+
+        [Column("deleted_at")]
+        public DateTime? DeletedAt { get; set; }
+
+        [MaxLength(256)]
+        [Column("deletion_reason")]
+        public string DeletionReason { get; set; } = string.Empty;
+
+        [Column("expires_at")]
+        public DateTime? ExpiresAt { get; set; }
+
+        [Column("provisioned_at")]
+        public DateTime ProvisionedAt { get; set; } = DateTime.UtcNow;
+
+        [Column("created_at")]
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+        [Column("updated_at")]
+        public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+
+        [MaxLength(64)]
+        [Column("audit_hash")]
+        public string AuditHash { get; set; } = string.Empty;
+    }
 }

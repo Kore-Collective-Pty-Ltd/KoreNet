@@ -1155,8 +1155,9 @@ builder.Services.AddScoped<KoreNet.API.Services.AssetLifecycle.IUniversalAssetRi
 builder.Services.AddScoped<KoreNet.API.Services.AssetLifecycle.IAssetIntegrationService, KoreNet.API.Services.AssetLifecycle.AssetIntegrationService>();
 builder.Services.AddScoped<KoreNet.API.Services.AssetLifecycle.IAssetReportingEngineService, KoreNet.API.Services.AssetLifecycle.AssetReportingEngineService>();
 builder.Services.AddScoped<KoreNet.API.Services.AssetLifecycle.IGoLiveGateService, KoreNet.API.Services.AssetLifecycle.GoLiveGateService>();
+builder.Services.AddScoped<KoreNet.API.Services.AssetLifecycle.INetworkTokenService, KoreNet.API.Services.AssetLifecycle.NetworkTokenService>();
 
-// Sovereign Onboarding Enhanced Platform - LICK, UV, Cross-Integration, Orchestration, Monitoring (Version 7.7.7)
+// Sovereign OnboardingEnhanced Platform - LICK, UV, Cross-Integration, Orchestration, Monitoring (Version 7.7.7)
 builder.Services.AddScoped<KoreNet.API.Services.NationOnboarding.ISovereignOnboardingLickService, KoreNet.API.Services.NationOnboarding.SovereignOnboardingLickService>();
 builder.Services.AddScoped<KoreNet.API.Services.NationOnboarding.ISovereignUniversalVerificationService, KoreNet.API.Services.NationOnboarding.SovereignUniversalVerificationService>();
 builder.Services.AddScoped<KoreNet.API.Services.NationOnboarding.ISovereignCrossIntegrationService, KoreNet.API.Services.NationOnboarding.SovereignCrossIntegrationService>();
