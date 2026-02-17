@@ -92,7 +92,7 @@ if [ -z "$RABBITMQ_PASSWORD" ]; then
 fi
 
 if [ -z "$TEAMS_WEBHOOK_URL" ]; then
-    TEAMS_WEBHOOK_URL="https://hooks.teams.com/services/XXXXX/YYYYY/ZZZZZ"
+    TEAMS_WEBHOOK_URL="https://outlook.office.com/webhook/PLACEHOLDER"
 fi
 if [ -z "$LEDGER_API_KEY" ]; then
     LEDGER_API_KEY="your-ledger-api-key"
