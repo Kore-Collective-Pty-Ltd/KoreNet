@@ -10,7 +10,7 @@ This enhanced version adds comprehensive integration orchestration, real-time mo
 ✅ **Real-time Monitoring Dashboard** - Web-based dashboard for live system metrics  
 ✅ **Prometheus Metrics Exporter** - Industry-standard metrics for monitoring tools  
 ✅ **Comprehensive Validation Suite** - Automated testing framework  
-✅ **Teams/Teams Notifications** - Real-time alerts for failures and recoveries  
+✅ **Teams Notifications** - Real-time alerts for failures and recoveries  
 ✅ **Multi-endpoint Health Checking** - Parallel health checks across 10+ endpoints  
 ✅ **Metrics Collection & Analysis** - Historical data with uptime calculations  
 ✅ **Systemd Services** - Production-ready background services  
@@ -61,7 +61,7 @@ This enhanced version adds comprehensive integration orchestration, real-time mo
 - Parallel health checks for 10+ API endpoints
 - Automatic autoheal/rollback trigger based on failure detection
 - Metrics collection with historical tracking
-- Teams/Teams notification integration
+- Teams notification integration
 - State persistence and recovery
 - Uptime percentage calculation
 

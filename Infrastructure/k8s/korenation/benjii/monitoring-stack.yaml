@@ -167,9 +167,7 @@ data:
     - name: 'teams-notifications'
       webhook_configs:
       - url: '${TEAMS_WEBHOOK_URL}'
-        channel: '#korenation-alerts'
-        title: 'KoreNation Alert'
-        text: '{{ range .Alerts }}{{ .Annotations.description }}{{ end }}'
+        send_resolved: true
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim

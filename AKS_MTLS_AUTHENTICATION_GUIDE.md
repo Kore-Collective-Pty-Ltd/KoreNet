@@ -348,7 +348,7 @@ Unable to connect to the server: x509: certificate signed by unknown authority
 
 **DO NOT:**
 - ❌ Email certificates in plain text
-- ❌ Share via Teams/Teams
+- ❌ Share via Teams
 - ❌ Commit to git
 
 **DO:**
