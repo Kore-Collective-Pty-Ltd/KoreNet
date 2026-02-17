@@ -264,7 +264,6 @@ data:
       smtp_from: 'alerts@korenet.internal'
       smtp_auth_username: 'alertmanager'
       smtp_auth_password: '${SMTP_PASSWORD}'
-      teams_webhook_url: '${TEAMS_WEBHOOK_URL}'
     
     route:
       group_by: ['alertname', 'service']

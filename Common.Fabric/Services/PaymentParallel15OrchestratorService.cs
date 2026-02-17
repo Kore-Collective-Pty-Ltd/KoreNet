@@ -117,11 +117,11 @@ namespace Common.Fabric.Services
             "ATOMIC", "CONDITIONAL", "SCHEDULED", "RECURRING", "INSTANT"
         };
 
-        // 14 Notification Channels
+        // 15 Notification Channels
         private static readonly List<string> NotificationChannels = new()
         {
             "EMAIL", "SMS", "PUSH", "WEBHOOK", "WEBSOCKET",
-            "TEAMS", "TELEGRAM", "WHATSAPP", "SIGNAL",
+            "TEAMS", "DISCORD", "TELEGRAM", "WHATSAPP", "SIGNAL",
             "API-CALLBACK", "GRPC-STREAM", "RABBITMQ", "KAFKA", "REDIS-PUBSUB"
         };
 
