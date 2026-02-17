@@ -432,15 +432,35 @@ class TeamsNotifier:
         }.get(status, "#808080")
 
         payload = {
+            "type": "message",
             "attachments": [
                 {
-                    "color": color,
-                    "title": title,
-                    "text": message,
-                    "footer": "KoreNet Migration Runner v7.7.7",
-                    "ts": int(time.time()),
+                    "contentType": "application/vnd.microsoft.card.adaptive",
+                    "content": {
+                        "type": "AdaptiveCard",
+                        "version": "1.4",
+                        "body": [
+                            {
+                                "type": "TextBlock",
+                                "text": title,
+                                "weight": "bolder",
+                                "size": "medium",
+                            },
+                            {
+                                "type": "TextBlock",
+                                "text": message,
+                                "wrap": True,
+                            },
+                            {
+                                "type": "TextBlock",
+                                "text": "KoreNet Migration Runner v7.7.7",
+                                "size": "small",
+                                "isSubtle": True,
+                            },
+                        ],
+                    },
                 }
-            ]
+            ],
         }
 
         try:
