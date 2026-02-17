@@ -121,7 +121,7 @@ BENEFICIARY_RESERVE = {
     "branch_code": "20-26-81",
     "sort_code": "20-26-81",
     "address": "Barclays House, Victoria Street, Douglas, Isle of Man, IM99 1AJ",
-    "currency": "EUR",
+    "currency": "GBP",
     "type": "Reserve Account - Institutional",
     "country": "Isle of Man",
     "jurisdiction": "Isle of Man (Crown Dependency)",
@@ -138,7 +138,7 @@ BENEFICIARY_CURRENT = {
     "branch_code": "20-26-81",
     "sort_code": "20-26-81",
     "address": "Barclays House, Victoria Street, Douglas, Isle of Man, IM99 1AJ",
-    "currency": "EUR",
+    "currency": "GBP",
     "type": "Current Account - Institutional",
     "country": "Isle of Man",
     "jurisdiction": "Isle of Man (Crown Dependency)",
@@ -381,7 +381,8 @@ def execute_dual_leg_transfer() -> Dict[str, Any]:
         print(f"[TRANSFER] API call error: {e}")
         transfer_result["api_response"] = {"error": str(e)}
     
-    transfer_result["status"] = "EXECUTED"
+    if transfer_result["status"] == "PENDING":
+        transfer_result["status"] = "EXECUTED"
     print(f"[TRANSFER] Dual-leg transfer recorded: {TRANSFER_ID}")
     return transfer_result
 
