@@ -37,6 +37,9 @@ namespace KoreNet.API.Services.AssetLifecycle
             { "THROTTLE", new() { "Risk", "TreasuryOps" } },
             { "UNLOCK", new() { "Compliance", "Risk" } },
             { "REBALANCE", new() { "TreasuryOps" } },
+            { "NTS_PROVISION", new() { "Issuer", "TreasuryOps" } },
+            { "NTS_SUSPEND", new() { "Compliance", "Risk", "Security" } },
+            { "NTS_DELETE", new() { "Compliance", "Security" } },
         };
 
         public AssetPermissionsService(FabricDbContext db, ILogger<AssetPermissionsService> logger)
