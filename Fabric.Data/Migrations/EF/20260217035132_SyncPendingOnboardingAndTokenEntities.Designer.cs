@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Fabric.Data.Migrations.EF
 {
     [DbContext(typeof(FabricDbContext))]
-    [Migration("20260217033859_AddSAReconciliationRuns")]
-    partial class AddSAReconciliationRuns
+    [Migration("20260217035132_SyncPendingOnboardingAndTokenEntities")]
+    partial class SyncPendingOnboardingAndTokenEntities
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
