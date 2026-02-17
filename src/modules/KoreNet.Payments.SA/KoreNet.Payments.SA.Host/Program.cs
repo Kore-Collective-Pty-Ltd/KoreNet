@@ -13,7 +13,6 @@ using KoreNet.VisibilityEngine.SA.Infrastructure;
 using KoreNet.Cases.Application;
 using KoreNet.Cases.Infrastructure;
 using KoreNet.Approvals.Infrastructure;
-using OpenTelemetry.Trace;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -35,12 +34,6 @@ builder.Services.AddApprovalsInfrastructure(builder.Configuration);
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
-
-builder.Services.AddOpenTelemetry()
-    .WithTracing(tracing => tracing
-        .AddAspNetCoreInstrumentation()
-        .AddHttpClientInstrumentation()
-        .AddOtlpExporter());
 
 var app = builder.Build();
 
