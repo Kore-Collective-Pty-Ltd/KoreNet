@@ -284,7 +284,7 @@ Deployed via `sre-monitoring` Helm chart (`korenetsacr.azurecr.io/sre-monitoring
 ### Alerting
 
 Alerts route to:
-- Slack: `https://hooks.slack.com/triggers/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`
+- Teams: `https://hooks.teams.com/triggers/T09BN1H6D37/9401233304756/5e1b67c692b1b445f2cbfc3ba1036977`
 - Primary contact: Bryan Maiden (bryan@korechain.cloud)
 
 **Alert Categories**:
@@ -413,7 +413,7 @@ All modules must:
 
 ### Alerts
 
-Alert conditions trigger notifications via Azure Service Bus to Slack webhook:
+Alert conditions trigger notifications via Azure Service Bus to Teams webhook:
 - SLO breach
 - Risk score threshold exceeded
 - Rail sync failure
@@ -675,7 +675,7 @@ Based on scores, the engine generates upgrade recommendations:
 | G10: Modules | All 5 optional modules register and heartbeat | QA |
 | G11: Reporting | Report subscription generates artifact on schedule | QA |
 | G12: Sentinel Chat | All 5 personas respond and escalate correctly | QA |
-| G13: Monitoring | SLO definitions active, alerts firing to Slack | SRE |
+| G13: Monitoring | SLO definitions active, alerts firing to Teams | SRE |
 | G14: Maturity | Rail scoring produces valid 7-dimension score | QA |
 | G15: Security | LICK validation, mTLS, MFA all operational | Security |
 | G16: Isolation | No cross-tenant data leakage | Security |
@@ -687,7 +687,7 @@ Based on scores, the engine generates upgrade recommendations:
 Final go-live requires Bryan Maiden approval via human gate:
 - All G1-G18 gates must be verified
 - Approval logged to audit trail
-- Notification sent via Slack webhook
+- Notification sent via Teams webhook
 
 ---
 

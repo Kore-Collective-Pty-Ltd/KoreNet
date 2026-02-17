@@ -522,7 +522,7 @@ namespace Common.Fabric.Services
 
                     EmailRecipientCount = options.EmailRecipients.Count,
 
-                    options.SlackChannel,
+                    options.TeamsChannel,
 
                     options.SaveToStorage
 
@@ -546,11 +546,11 @@ namespace Common.Fabric.Services
 
 
 
-                if (!string.IsNullOrEmpty(options.SlackChannel))
+                if (!string.IsNullOrEmpty(options.TeamsChannel))
 
                 {
 
-                    deliveredTo.Add($"Slack: {options.SlackChannel}");
+                    deliveredTo.Add($"Teams: {options.TeamsChannel}");
 
                 }
 

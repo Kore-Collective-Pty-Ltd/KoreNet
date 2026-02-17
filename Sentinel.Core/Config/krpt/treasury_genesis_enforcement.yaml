@@ -133,7 +133,7 @@ spec:
       - sovereign-controller
     notificationChannels:
       - email
-      - slack
+      - teams
       - sentinel-dashboard
 
 ---
