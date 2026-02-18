@@ -36,7 +36,7 @@ builder.Services.AddDbContext<GSSCDbContext>(options =>
         npgsqlOptions.EnableRetryOnFailure(3);
     }));
 
-builder.Services.AddScoped<ISimulationContext, SimulationContext>();
+builder.Services.AddScoped<ISimulationContext, ProductionSimulationContext>();
 builder.Services.AddScoped<ISignalIngestionService, SignalIngestionService>();
 builder.Services.AddScoped<ISRIComputationService, SRIComputationService>();
 builder.Services.AddScoped<IEvidencePacketService, EvidencePacketService>();
