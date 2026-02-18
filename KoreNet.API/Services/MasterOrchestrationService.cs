@@ -244,10 +244,10 @@ namespace KoreNet.API.Services
 
             var result = new CrossModuleTransaction
             {
-                TransactionId = data.TryGetProperty("transactionId", out var tid) ? tid.GetString() ?? $"CMT-{DateTime.UtcNow:yyyyMMddHHmmss}" : $"CMT-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                TransactionId = data.TryGetProperty("transactionId", out var tid) ? (tid.ValueKind == JsonValueKind.String ? tid.GetString() ?? $"CMT-{DateTime.UtcNow:yyyyMMddHHmmss}" : tid.ToString()) : $"CMT-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 TransactionType = transaction.TransactionType,
                 StartTime = DateTime.UtcNow,
-                Status = data.TryGetProperty("status", out var st) ? st.GetString() ?? "Completed" : "Completed",
+                Status = data.TryGetProperty("status", out var st) ? (st.ValueKind == JsonValueKind.String ? st.GetString() ?? "Completed" : st.ToString()) : "Completed",
                 Steps = new List<TransactionStep>()
             };
 
@@ -257,8 +257,8 @@ namespace KoreNet.API.Services
                 {
                     result.Steps.Add(new TransactionStep
                     {
-                        StepName = step.TryGetProperty("stepName", out var sn) ? sn.GetString() ?? "" : "",
-                        Status = step.TryGetProperty("status", out var ss) ? ss.GetString() ?? "" : "",
+                        StepName = step.TryGetProperty("stepName", out var sn) ? (sn.ValueKind == JsonValueKind.String ? sn.GetString() ?? "" : sn.ToString()) : "",
+                        Status = step.TryGetProperty("status", out var ss) ? (ss.ValueKind == JsonValueKind.String ? ss.GetString() ?? "" : ss.ToString()) : "",
                         Timestamp = DateTime.UtcNow
                     });
                 }
@@ -282,9 +282,9 @@ namespace KoreNet.API.Services
 
             var status = new GlobalCoordinationStatus
             {
-                CoordinationId = data.TryGetProperty("coordinationId", out var cid) ? cid.GetString() ?? $"COORD-{DateTime.UtcNow:yyyyMMddHHmmss}" : $"COORD-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                CoordinationId = data.TryGetProperty("coordinationId", out var cid) ? (cid.ValueKind == JsonValueKind.String ? cid.GetString() ?? $"COORD-{DateTime.UtcNow:yyyyMMddHHmmss}" : cid.ToString()) : $"COORD-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 Timestamp = DateTime.UtcNow,
-                OverallStatus = data.TryGetProperty("overallStatus", out var os) ? os.GetString() ?? "Unknown" : "Unknown",
+                OverallStatus = data.TryGetProperty("overallStatus", out var os) ? (os.ValueKind == JsonValueKind.String ? os.GetString() ?? "Unknown" : os.ToString()) : "Unknown",
                 ModuleStatuses = new List<ModuleCoordinationStatus>()
             };
 
@@ -294,11 +294,11 @@ namespace KoreNet.API.Services
                 {
                     status.ModuleStatuses.Add(new ModuleCoordinationStatus
                     {
-                        ModuleName = ms.TryGetProperty("moduleName", out var mn) ? mn.GetString() ?? "" : "",
-                        Status = ms.TryGetProperty("status", out var mss) ? mss.GetString() ?? "" : "",
+                        ModuleName = ms.TryGetProperty("moduleName", out var mn) ? (mn.ValueKind == JsonValueKind.String ? mn.GetString() ?? "" : mn.ToString()) : "",
+                        Status = ms.TryGetProperty("status", out var mss) ? (mss.ValueKind == JsonValueKind.String ? mss.GetString() ?? "" : mss.ToString()) : "",
                         LastSync = DateTime.UtcNow,
-                        Health = ms.TryGetProperty("health", out var mh) ? mh.GetString() ?? "" : "",
-                        Latency = ms.TryGetProperty("latency", out var ml) ? ml.GetInt32() : 0
+                        Health = ms.TryGetProperty("health", out var mh) ? (mh.ValueKind == JsonValueKind.String ? mh.GetString() ?? "" : mh.ToString()) : "",
+                        Latency = ms.TryGetProperty("latency", out var ml) && ml.ValueKind == JsonValueKind.Number && ml.TryGetInt32(out var mli) ? mli : 0
                     });
                 }
             }
@@ -325,11 +325,11 @@ namespace KoreNet.API.Services
                 {
                     result.Discrepancies.Add(new StateDiscrepancy
                     {
-                        RecordId = d.TryGetProperty("recordId", out var drid) ? drid.GetString() ?? "" : "",
-                        Module1 = d.TryGetProperty("module1", out var m1) ? m1.GetString() ?? "" : "",
-                        Module2 = d.TryGetProperty("module2", out var m2) ? m2.GetString() ?? "" : "",
-                        Difference = d.TryGetProperty("difference", out var diff) ? diff.GetString() ?? "" : "",
-                        Severity = d.TryGetProperty("severity", out var sev) ? sev.GetString() ?? "" : ""
+                        RecordId = d.TryGetProperty("recordId", out var drid) ? (drid.ValueKind == JsonValueKind.String ? drid.GetString() ?? "" : drid.ToString()) : "",
+                        Module1 = d.TryGetProperty("module1", out var m1) ? (m1.ValueKind == JsonValueKind.String ? m1.GetString() ?? "" : m1.ToString()) : "",
+                        Module2 = d.TryGetProperty("module2", out var m2) ? (m2.ValueKind == JsonValueKind.String ? m2.GetString() ?? "" : m2.ToString()) : "",
+                        Difference = d.TryGetProperty("difference", out var diff) ? (diff.ValueKind == JsonValueKind.String ? diff.GetString() ?? "" : diff.ToString()) : "",
+                        Severity = d.TryGetProperty("severity", out var sev) ? (sev.ValueKind == JsonValueKind.String ? sev.GetString() ?? "" : sev.ToString()) : ""
                     });
                 }
             }
