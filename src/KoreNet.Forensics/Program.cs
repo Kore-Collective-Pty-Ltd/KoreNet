@@ -25,8 +25,25 @@ builder.Services.AddGrpcReflection();
 
 builder.Services.AddHealthChecks();
 
-builder.Services.AddSingleton<IForensicLedgerRepository, InMemoryForensicLedgerRepository>();
-builder.Services.AddSingleton<IEvidenceBundleRepository, InMemoryEvidenceBundleRepository>();
+var fabricDataUrl = Environment.GetEnvironmentVariable("FABRIC_DATA_URL")
+    ?? builder.Configuration["FabricData:BaseUrl"]
+    ?? throw new InvalidOperationException("[PRODUCTION-ENFORCEMENT] FABRIC_DATA_URL is required. In-memory forensic repositories are not permitted in production.");
+
+builder.Services.AddHttpClient("FabricData", client =>
+{
+    client.BaseAddress = new Uri(fabricDataUrl);
+    client.Timeout = TimeSpan.FromSeconds(30);
+    client.DefaultRequestHeaders.Add("User-Agent", "KoreNet-Forensics/7.7.7");
+});
+
+builder.Services.AddSingleton<IForensicLedgerRepository>(sp =>
+    new FabricDataForensicLedgerRepository(
+        sp.GetRequiredService<IHttpClientFactory>(),
+        sp.GetRequiredService<ILogger<FabricDataForensicLedgerRepository>>()));
+builder.Services.AddSingleton<IEvidenceBundleRepository>(sp =>
+    new FabricDataEvidenceBundleRepository(
+        sp.GetRequiredService<IHttpClientFactory>(),
+        sp.GetRequiredService<ILogger<FabricDataEvidenceBundleRepository>>()));
 
 builder.Services.AddSingleton<IMerkleProofService, MerkleProofService>();
 builder.Services.AddSingleton<IForensicLedgerService, ForensicLedgerService>();
@@ -61,129 +78,166 @@ app.Run();
 
 namespace KoreNet.Forensics.Services
 {
-    public class InMemoryForensicLedgerRepository : IForensicLedgerRepository
+    public class FabricDataForensicLedgerRepository : IForensicLedgerRepository
     {
-        private readonly List<ForensicLedgerEntry> _entries = new();
-        private readonly object _lock = new();
+        private readonly IHttpClientFactory _httpClientFactory;
+        private readonly ILogger<FabricDataForensicLedgerRepository> _logger;
 
-        public Task InsertEntryAsync(ForensicLedgerEntry entry, CancellationToken ct = default)
+        public FabricDataForensicLedgerRepository(IHttpClientFactory httpClientFactory, ILogger<FabricDataForensicLedgerRepository> logger)
         {
-            lock (_lock)
-            {
-                entry.Id = _entries.Count + 1;
-                _entries.Add(entry);
-            }
-            return Task.CompletedTask;
+            _httpClientFactory = httpClientFactory;
+            _logger = logger;
         }
 
-        public Task<ForensicLedgerEntry?> GetEntryByIdAsync(string entryId, CancellationToken ct = default)
+        private HttpClient CreateClient() => _httpClientFactory.CreateClient("FabricData");
+
+        public async Task InsertEntryAsync(ForensicLedgerEntry entry, CancellationToken ct = default)
         {
-            lock (_lock)
-            {
-                return Task.FromResult(_entries.FirstOrDefault(e => e.EntryId == entryId));
-            }
+            var client = CreateClient();
+            var json = System.Text.Json.JsonSerializer.Serialize(entry);
+            var response = await client.PostAsync("/api/forensic-ledger/entries",
+                new StringContent(json, System.Text.Encoding.UTF8, "application/json"), ct);
+            response.EnsureSuccessStatusCode();
+            var body = await response.Content.ReadAsStringAsync(ct);
+            var result = System.Text.Json.JsonSerializer.Deserialize<ForensicLedgerEntry>(body,
+                new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+            if (result != null) entry.Id = result.Id;
         }
 
-        public Task<List<ForensicLedgerEntry>> GetEntriesForTransactionAsync(string transactionId, CancellationToken ct = default)
+        public async Task<ForensicLedgerEntry?> GetEntryByIdAsync(string entryId, CancellationToken ct = default)
         {
-            lock (_lock)
-            {
-                return Task.FromResult(_entries.Where(e => e.TransactionId == transactionId).ToList());
-            }
+            var client = CreateClient();
+            var response = await client.GetAsync($"/api/forensic-ledger/entries/{Uri.EscapeDataString(entryId)}", ct);
+            if (!response.IsSuccessStatusCode) return null;
+            var body = await response.Content.ReadAsStringAsync(ct);
+            return System.Text.Json.JsonSerializer.Deserialize<ForensicLedgerEntry>(body,
+                new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
         }
 
-        public Task<List<ForensicLedgerEntry>> GetEntriesForVaultAsync(string vaultId, CancellationToken ct = default)
+        public async Task<List<ForensicLedgerEntry>> GetEntriesForTransactionAsync(string transactionId, CancellationToken ct = default)
         {
-            lock (_lock)
-            {
-                return Task.FromResult(_entries.Where(e => e.VaultId == vaultId).ToList());
-            }
+            var client = CreateClient();
+            var response = await client.GetAsync($"/api/forensic-ledger/entries?transactionId={Uri.EscapeDataString(transactionId)}", ct);
+            response.EnsureSuccessStatusCode();
+            var body = await response.Content.ReadAsStringAsync(ct);
+            return System.Text.Json.JsonSerializer.Deserialize<List<ForensicLedgerEntry>>(body,
+                new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new();
         }
 
-        public Task<List<ForensicLedgerEntry>> GetEntriesForAnomalyAsync(string anomalyId, CancellationToken ct = default)
+        public async Task<List<ForensicLedgerEntry>> GetEntriesForVaultAsync(string vaultId, CancellationToken ct = default)
         {
-            lock (_lock)
-            {
-                return Task.FromResult(_entries.Where(e => e.AnomalyId == anomalyId).ToList());
-            }
+            var client = CreateClient();
+            var response = await client.GetAsync($"/api/forensic-ledger/entries?vaultId={Uri.EscapeDataString(vaultId)}", ct);
+            response.EnsureSuccessStatusCode();
+            var body = await response.Content.ReadAsStringAsync(ct);
+            return System.Text.Json.JsonSerializer.Deserialize<List<ForensicLedgerEntry>>(body,
+                new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new();
         }
 
-        public Task<List<ForensicLedgerEntry>> GetEntriesByTimeRangeAsync(DateTime startUtc, DateTime endUtc, CancellationToken ct = default)
+        public async Task<List<ForensicLedgerEntry>> GetEntriesForAnomalyAsync(string anomalyId, CancellationToken ct = default)
         {
-            lock (_lock)
-            {
-                return Task.FromResult(_entries.Where(e => 
-                    e.RecordedAtUtc >= startUtc && e.RecordedAtUtc <= endUtc).ToList());
-            }
+            var client = CreateClient();
+            var response = await client.GetAsync($"/api/forensic-ledger/entries?anomalyId={Uri.EscapeDataString(anomalyId)}", ct);
+            response.EnsureSuccessStatusCode();
+            var body = await response.Content.ReadAsStringAsync(ct);
+            return System.Text.Json.JsonSerializer.Deserialize<List<ForensicLedgerEntry>>(body,
+                new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new();
         }
 
-        public Task<ForensicLedgerEntry?> GetLatestEntryAsync(CancellationToken ct = default)
+        public async Task<List<ForensicLedgerEntry>> GetEntriesByTimeRangeAsync(DateTime startUtc, DateTime endUtc, CancellationToken ct = default)
         {
-            lock (_lock)
-            {
-                return Task.FromResult(_entries.OrderByDescending(e => e.RecordedAtUtc).FirstOrDefault());
-            }
+            var client = CreateClient();
+            var response = await client.GetAsync($"/api/forensic-ledger/entries?startUtc={startUtc:O}&endUtc={endUtc:O}", ct);
+            response.EnsureSuccessStatusCode();
+            var body = await response.Content.ReadAsStringAsync(ct);
+            return System.Text.Json.JsonSerializer.Deserialize<List<ForensicLedgerEntry>>(body,
+                new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new();
         }
 
-        public Task<List<ForensicLedgerEntry>> GetAllEntriesAsync(CancellationToken ct = default)
+        public async Task<ForensicLedgerEntry?> GetLatestEntryAsync(CancellationToken ct = default)
         {
-            lock (_lock)
-            {
-                return Task.FromResult(_entries.ToList());
-            }
+            var client = CreateClient();
+            var response = await client.GetAsync("/api/forensic-ledger/entries/latest", ct);
+            if (!response.IsSuccessStatusCode) return null;
+            var body = await response.Content.ReadAsStringAsync(ct);
+            return System.Text.Json.JsonSerializer.Deserialize<ForensicLedgerEntry>(body,
+                new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+        }
+
+        public async Task<List<ForensicLedgerEntry>> GetAllEntriesAsync(CancellationToken ct = default)
+        {
+            var client = CreateClient();
+            var response = await client.GetAsync("/api/forensic-ledger/entries", ct);
+            response.EnsureSuccessStatusCode();
+            var body = await response.Content.ReadAsStringAsync(ct);
+            return System.Text.Json.JsonSerializer.Deserialize<List<ForensicLedgerEntry>>(body,
+                new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new();
         }
     }
 
-    public class InMemoryEvidenceBundleRepository : IEvidenceBundleRepository
+    public class FabricDataEvidenceBundleRepository : IEvidenceBundleRepository
     {
-        private readonly List<EvidenceBundle> _bundles = new();
-        private readonly object _lock = new();
+        private readonly IHttpClientFactory _httpClientFactory;
+        private readonly ILogger<FabricDataEvidenceBundleRepository> _logger;
 
-        public Task InsertBundleAsync(EvidenceBundle bundle, CancellationToken ct = default)
+        public FabricDataEvidenceBundleRepository(IHttpClientFactory httpClientFactory, ILogger<FabricDataEvidenceBundleRepository> logger)
         {
-            lock (_lock)
-            {
-                bundle.Id = _bundles.Count + 1;
-                _bundles.Add(bundle);
-            }
-            return Task.CompletedTask;
+            _httpClientFactory = httpClientFactory;
+            _logger = logger;
         }
 
-        public Task UpdateBundleAsync(EvidenceBundle bundle, CancellationToken ct = default)
+        private HttpClient CreateClient() => _httpClientFactory.CreateClient("FabricData");
+
+        public async Task InsertBundleAsync(EvidenceBundle bundle, CancellationToken ct = default)
         {
-            lock (_lock)
-            {
-                var index = _bundles.FindIndex(b => b.BundleId == bundle.BundleId);
-                if (index >= 0)
-                {
-                    _bundles[index] = bundle;
-                }
-            }
-            return Task.CompletedTask;
+            var client = CreateClient();
+            var json = System.Text.Json.JsonSerializer.Serialize(bundle);
+            var response = await client.PostAsync("/api/evidence-bundles",
+                new StringContent(json, System.Text.Encoding.UTF8, "application/json"), ct);
+            response.EnsureSuccessStatusCode();
+            var body = await response.Content.ReadAsStringAsync(ct);
+            var result = System.Text.Json.JsonSerializer.Deserialize<EvidenceBundle>(body,
+                new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+            if (result != null) bundle.Id = result.Id;
         }
 
-        public Task<EvidenceBundle?> GetBundleByIdAsync(string bundleId, CancellationToken ct = default)
+        public async Task UpdateBundleAsync(EvidenceBundle bundle, CancellationToken ct = default)
         {
-            lock (_lock)
-            {
-                return Task.FromResult(_bundles.FirstOrDefault(b => b.BundleId == bundleId));
-            }
+            var client = CreateClient();
+            var json = System.Text.Json.JsonSerializer.Serialize(bundle);
+            var response = await client.PutAsync($"/api/evidence-bundles/{Uri.EscapeDataString(bundle.BundleId)}",
+                new StringContent(json, System.Text.Encoding.UTF8, "application/json"), ct);
+            response.EnsureSuccessStatusCode();
         }
 
-        public Task<List<EvidenceBundle>> GetBundlesForCaseAsync(string caseId, CancellationToken ct = default)
+        public async Task<EvidenceBundle?> GetBundleByIdAsync(string bundleId, CancellationToken ct = default)
         {
-            lock (_lock)
-            {
-                return Task.FromResult(_bundles.Where(b => b.CaseId == caseId).ToList());
-            }
+            var client = CreateClient();
+            var response = await client.GetAsync($"/api/evidence-bundles/{Uri.EscapeDataString(bundleId)}", ct);
+            if (!response.IsSuccessStatusCode) return null;
+            var body = await response.Content.ReadAsStringAsync(ct);
+            return System.Text.Json.JsonSerializer.Deserialize<EvidenceBundle>(body,
+                new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
         }
 
-        public Task<List<EvidenceBundle>> GetBundlesForAnomalyAsync(string anomalyId, CancellationToken ct = default)
+        public async Task<List<EvidenceBundle>> GetBundlesForCaseAsync(string caseId, CancellationToken ct = default)
         {
-            lock (_lock)
-            {
-                return Task.FromResult(_bundles.Where(b => b.AnomalyId == anomalyId).ToList());
-            }
+            var client = CreateClient();
+            var response = await client.GetAsync($"/api/evidence-bundles?caseId={Uri.EscapeDataString(caseId)}", ct);
+            response.EnsureSuccessStatusCode();
+            var body = await response.Content.ReadAsStringAsync(ct);
+            return System.Text.Json.JsonSerializer.Deserialize<List<EvidenceBundle>>(body,
+                new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new();
+        }
+
+        public async Task<List<EvidenceBundle>> GetBundlesForAnomalyAsync(string anomalyId, CancellationToken ct = default)
+        {
+            var client = CreateClient();
+            var response = await client.GetAsync($"/api/evidence-bundles?anomalyId={Uri.EscapeDataString(anomalyId)}", ct);
+            response.EnsureSuccessStatusCode();
+            var body = await response.Content.ReadAsStringAsync(ct);
+            return System.Text.Json.JsonSerializer.Deserialize<List<EvidenceBundle>>(body,
+                new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new();
         }
     }
 }

@@ -95,10 +95,7 @@ public class Program
             }
             else
             {
-                Log.Warning("PRODUCTION WARNING: Cosmos DB connection string not configured. Using in-memory repositories. Data will NOT persist across restarts. Set Cosmos:ConnectionString for production use.");
-                builder.Services.AddSingleton<IDecisionRepository, InMemoryDecisionRepository>();
-                builder.Services.AddSingleton<IEvidenceRepository, InMemoryEvidenceRepository>();
-                builder.Services.AddSingleton<IMerkleRootRepository, InMemoryMerkleRootRepository>();
+                throw new InvalidOperationException("[PRODUCTION-ENFORCEMENT] Cosmos:ConnectionString is required. In-memory repositories are not permitted in production.");
             }
 
             // Register Blob Storage
@@ -112,8 +109,7 @@ public class Program
             }
             else
             {
-                Log.Warning("PRODUCTION WARNING: Blob storage connection string not configured. Using in-memory blob storage. Set BlobStorage:ConnectionString for production use.");
-                builder.Services.AddSingleton<IBlobStorageService, InMemoryBlobStorageService>();
+                throw new InvalidOperationException("[PRODUCTION-ENFORCEMENT] BlobStorage:ConnectionString is required. In-memory blob storage is not permitted in production.");
             }
 
             // Register Service Bus
@@ -127,8 +123,7 @@ public class Program
             }
             else
             {
-                Log.Warning("PRODUCTION WARNING: Service Bus connection string not configured. Using in-memory publisher. Set ServiceBus:ConnectionString for production use.");
-                builder.Services.AddSingleton<IServiceBusPublisher, InMemoryServiceBusPublisher>();
+                throw new InvalidOperationException("[PRODUCTION-ENFORCEMENT] ServiceBus:ConnectionString is required. In-memory publisher is not permitted in production.");
             }
 
             // Register bank adapters
