@@ -337,12 +337,12 @@ namespace KoreReconcile.Services.Workers
                 timestamp = DateTime.UtcNow
             };
 
-            var content = new StringContent(
+            using var content = new StringContent(
                 JsonSerializer.Serialize(webhookPayload, _jsonOptions),
                 Encoding.UTF8,
                 "application/json");
 
-            var response = await _httpClient.PostAsync(webhookUrl, content, cancellationToken);
+            using var response = await _httpClient.PostAsync(webhookUrl, content, cancellationToken);
             return response.IsSuccessStatusCode;
         }
 
@@ -357,6 +357,7 @@ namespace KoreReconcile.Services.Workers
                 return false;
             }
 
+            var severityColor = incident.Severity switch
             var cardColor = incident.Severity switch
             {
                 IncidentSeverities.CRITICAL => "attention",
@@ -397,7 +398,7 @@ namespace KoreReconcile.Services.Workers
                 }
             };
 
-            var content = new StringContent(
+            using var content = new StringContent(
                 JsonSerializer.Serialize(teamsCard, _jsonOptions),
                 Encoding.UTF8,
                 "application/json");
