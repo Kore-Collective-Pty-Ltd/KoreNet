@@ -153,7 +153,7 @@ namespace KoreNet.API.Controllers
             var modules = new List<string> { "Fabric.Data", "KoreID", "KoreValues", "Treasury", "Blockchain", "Compliance", "Settlement" };
             if (request.ContainsKey("modules") && request["modules"] is JsonElement moduleElement && moduleElement.ValueKind == JsonValueKind.Array)
             {
-                modules = moduleElement.EnumerateArray().Select(m => m.GetString() ?? "").ToList();
+                modules = moduleElement.EnumerateArray().Select(m => m.GetString() ?? "").Where(s => !string.IsNullOrEmpty(s)).ToList();
             }
             var status = await _masterOrchestrationService.CoordinateGlobalOperationsAsync(modules);
             return Ok(new
