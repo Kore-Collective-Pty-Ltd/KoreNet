@@ -436,6 +436,8 @@ namespace Fabric.Data.Data
                 b.HasKey(e => e.Id);
                 b.Property(p => p.UllValue).HasPrecision(38, 18);
                 b.Property(p => p.Aggregated).HasPrecision(38, 18);
+                b.Property(p => p.SnapshotAt).HasColumnName("SnapshotAt");
+                b.Property(p => p.VaultId).HasMaxLength(100);
             });
 
             model.Entity<TreasuryPidCode>()
