@@ -199,8 +199,8 @@ public sealed class EscalationPackService : IEscalationPackService
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Failed to generate SAS URL for pack {PackId}, falling back to proxy URL", packId);
-            return $"{_options.Message.PackBaseUrl}/{packId}?expires={DateTime.UtcNow.AddMinutes(expirationMinutes):O}";
+            _logger.LogError(ex, "Failed to generate SAS URL for pack {PackId}", packId);
+            throw new InvalidOperationException($"Unable to generate authenticated download URL for pack {packId}. Azure Blob Storage SAS generation failed.", ex);
         }
     }
 
