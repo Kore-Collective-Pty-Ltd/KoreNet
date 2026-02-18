@@ -15,6 +15,7 @@ public static class CamtParser
         var statement = new MirrorStatement
         {
             GliId = gliId,
+            Format = StatementFormat.CAMT053,
             RawPayload = xml
         };
 
