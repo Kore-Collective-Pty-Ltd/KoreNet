@@ -94,12 +94,14 @@ stages:
               helm lint infra/helm/korenet-ops
               helm lint infra/helm/kore-orchestrator
               helm lint infra/helm/korenet-sentinel
+              helm lint deploy/korenet-correspondent
             displayName: 'Helm lint'
 
           - script: |
               helm template korenet infra/helm/korenet-ops > /dev/null
               helm template korenet infra/helm/kore-orchestrator > /dev/null
               helm template korenet infra/helm/korenet-sentinel > /dev/null
+              helm template korenet deploy/korenet-correspondent > /dev/null
             displayName: 'Helm template'
 
       - job: PlaceholderScan
