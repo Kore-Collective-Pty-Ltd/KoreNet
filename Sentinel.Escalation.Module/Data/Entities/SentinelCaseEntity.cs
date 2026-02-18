@@ -57,8 +57,8 @@ public sealed class SentinelCaseEntity
     /// <summary>
     /// Transaction amount.
     /// </summary>
-    [Column(TypeName = "decimal(18,4)")]
-    public decimal Amount { get; set; }
+    [Column(TypeName = "numeric(18,4)")]
+    public decimal Amount{ get; set; }
 
     /// <summary>
     /// Currency code (ISO 4217).
