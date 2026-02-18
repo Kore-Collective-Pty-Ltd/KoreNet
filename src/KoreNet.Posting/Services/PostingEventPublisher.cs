@@ -56,12 +56,12 @@ public class PostingEventPublisher : IPostingEventPublisher, IDisposable
         // PRODUCTION ENFORCEMENT: Azure Service Bus is the primary messaging provider
         _serviceBusConnectionString = configuration["ServiceBus:ConnectionString"] 
             ?? Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING") 
-            ?? "Endpoint=sb://korenet-servicebus.servicebus.windows.net/";
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: ServiceBus connection string must be configured for PostingEventPublisher.");
         
         // Azure Cache for Redis - secondary failover channel
         _redisConnectionString = configuration["Redis:ConnectionString"] 
             ?? Environment.GetEnvironmentVariable("REDIS_CONNECTION_STRING") 
-            ?? "korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False";
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Redis connection string must be configured for PostingEventPublisher.");
         
         // RabbitMQ disabled - migrated to Azure Service Bus
         _rabbitMqConnectionString = configuration["RabbitMQ:ConnectionString"] 
@@ -84,6 +84,13 @@ public class PostingEventPublisher : IPostingEventPublisher, IDisposable
 
     private void InitializeRabbitMq()
     {
+        if (string.IsNullOrEmpty(_rabbitMqConnectionString))
+        {
+            _rabbitMqAvailable = false;
+            _logger.LogInformation("RabbitMQ disabled (migrated to Azure Service Bus)");
+            return;
+        }
+
         try
         {
             var factory = new ConnectionFactory

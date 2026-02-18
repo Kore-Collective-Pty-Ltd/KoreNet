@@ -106,7 +106,7 @@ public class ULLIntegrationService : IULLIntegrationService
             ?? Environment.GetEnvironmentVariable("BLOCKCHAIN_API_KEY") 
             ?? "";
         
-        using var client = new HttpClient();
+        using var client = new HttpClient() /* V4-AUDIT: migrate to IHttpClientFactory */;
         if (!string.IsNullOrEmpty(blockchainApiKey))
         {
             client.DefaultRequestHeaders.Add("Authorization", $"Bearer {blockchainApiKey}");
