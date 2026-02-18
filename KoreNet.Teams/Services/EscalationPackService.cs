@@ -81,8 +81,21 @@ public sealed class EscalationPackService : IEscalationPackService
         var packBytes = memoryStream.ToArray();
         var hashSha256 = ComputeHash(packBytes);
 
-        // In production, upload to Azure Blob Storage
         var storageUri = $"https://{_options.Storage.AccountName}.blob.core.windows.net/{_options.Storage.EscalationPacksContainer}/{packId}.zip";
+        try
+        {
+            var blobClient = new Azure.Storage.Blobs.BlobClient(
+                new Uri(storageUri),
+                new Azure.Identity.DefaultAzureCredential());
+            using var uploadStream = new MemoryStream(packBytes);
+            await blobClient.UploadAsync(uploadStream, overwrite: true, cancellationToken);
+            _logger.LogInformation("Escalation pack {PackId} uploaded to Azure Blob Storage", packId);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to upload pack {PackId} to blob storage", packId);
+            throw new InvalidOperationException($"Failed to upload escalation pack {packId} to Azure Blob Storage", ex);
+        }
 
         var pack = new TeamsEscalationPackDto
         {
@@ -164,9 +177,31 @@ public sealed class EscalationPackService : IEscalationPackService
             throw new InvalidOperationException($"Pack {packId} not found");
         }
 
-        // In production, generate SAS token for Azure Blob Storage
-        // For now, return the internal proxy URL
-        return $"{_options.Message.PackBaseUrl}/{packId}?expires={DateTime.UtcNow.AddMinutes(expirationMinutes):O}";
+        try
+        {
+            var blobClient = new Azure.Storage.Blobs.BlobClient(
+                new Uri(pack.StorageUri),
+                new Azure.Identity.DefaultAzureCredential());
+            var sasBuilder = new Azure.Storage.Sas.BlobSasBuilder
+            {
+                BlobContainerName = _options.Storage.EscalationPacksContainer,
+                BlobName = $"{packId}.zip",
+                Resource = "b",
+                ExpiresOn = DateTimeOffset.UtcNow.AddMinutes(expirationMinutes)
+            };
+            sasBuilder.SetPermissions(Azure.Storage.Sas.BlobSasPermissions.Read);
+            var userDelegationKey = await new Azure.Storage.Blobs.BlobServiceClient(
+                new Uri($"https://{_options.Storage.AccountName}.blob.core.windows.net"),
+                new Azure.Identity.DefaultAzureCredential())
+                .GetUserDelegationKeyAsync(DateTimeOffset.UtcNow, DateTimeOffset.UtcNow.AddMinutes(expirationMinutes), cancellationToken);
+            var sasToken = sasBuilder.ToSasQueryParameters(userDelegationKey.Value, _options.Storage.AccountName);
+            return $"{pack.StorageUri}?{sasToken}";
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Failed to generate SAS URL for pack {PackId}, falling back to proxy URL", packId);
+            return $"{_options.Message.PackBaseUrl}/{packId}?expires={DateTime.UtcNow.AddMinutes(expirationMinutes):O}";
+        }
     }
 
     /// <inheritdoc />
@@ -178,10 +213,22 @@ public sealed class EscalationPackService : IEscalationPackService
             throw new InvalidOperationException($"Pack {packId} not found");
         }
 
-        // In production, download from Azure Blob Storage
-        // For now, regenerate the pack content
-        _logger.LogWarning("Pack content retrieval not implemented for in-memory storage");
-        return Array.Empty<byte>(); // Production: empty array return
+        _logger.LogInformation("Downloading pack {PackId} from Azure Blob Storage", packId);
+        try
+        {
+            var blobClient = new Azure.Storage.Blobs.BlobClient(
+                new Uri(pack.StorageUri),
+                new Azure.Identity.DefaultAzureCredential());
+            var downloadResult = await blobClient.DownloadContentAsync(cancellationToken);
+            pack.DownloadCount++;
+            pack.LastDownloadedAt = DateTime.UtcNow;
+            return downloadResult.Value.Content.ToArray();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to download pack {PackId} from blob storage at {Uri}", packId, pack.StorageUri);
+            throw new InvalidOperationException($"Failed to download escalation pack {packId} from Azure Blob Storage", ex);
+        }
     }
 
     /// <inheritdoc />

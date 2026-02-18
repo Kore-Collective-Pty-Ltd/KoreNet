@@ -294,7 +294,9 @@ namespace IFICH.Module.Services
         private static string GenerateLickSignature(string koreId, string messageHash, DateTime timestamp)
         {
             var payload = $"IFICH_MESSAGE|{koreId}|{messageHash}|{timestamp:O}|sovereign";
-            using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes("IFICH_SOVEREIGN_KEY"));
+            var hmacKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
+                ?? throw new InvalidOperationException("[PRODUCTION-ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required.");
+            using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(hmacKey));
             var signatureBytes = hmac.ComputeHash(Encoding.UTF8.GetBytes(payload));
             return Convert.ToBase64String(signatureBytes);
         }

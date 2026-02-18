@@ -13,7 +13,8 @@ namespace Sentinel.Inbound.Module.Data
                      ?? Environment.GetEnvironmentVariable("ConnectionStrings__SentinelDb");
 
             if (string.IsNullOrWhiteSpace(cs))
-                cs = "Host=localhost;Database=sentinel_inbound;Username=postgres;Password=postgres";
+                cs = Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
+                ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD")};SSL Mode=Require;Trust Server Certificate=true";
             var opts = new DbContextOptionsBuilder<SentinelInboundDbContext>()
                 .UseNpgsql(cs)
                 .Options;
