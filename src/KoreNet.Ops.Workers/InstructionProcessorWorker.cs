@@ -80,7 +80,7 @@ public sealed class InstructionProcessorWorker : BackgroundService
                 if (_orchestratorOptions.Enabled)
                 {
                     await _orchestratorClient.ReportStateAsync(
-                        instruction.WorkflowId, "INSTRUCTION_PROCESSING", instruction.InstructionId, stoppingToken);
+                        instruction.WorkflowId, "INSTRUCTION_PROCESSING", instruction.InstructionId, args.CancellationToken);
                 }
 
                 var evidence = new PostingEvidence
@@ -112,7 +112,7 @@ public sealed class InstructionProcessorWorker : BackgroundService
                     if (_orchestratorOptions.Enabled)
                     {
                         await _orchestratorClient.ReportStateAsync(
-                            instruction.WorkflowId, "INSTRUCTION_FAILED", evaluated.Reason.ToString(), stoppingToken);
+                            instruction.WorkflowId, "INSTRUCTION_FAILED", evaluated.Reason.ToString(), args.CancellationToken);
                     }
 
                     await args.DeadLetterMessageAsync(args.Message, evaluated.Reason.ToString(), cancellationToken: args.CancellationToken);
@@ -129,7 +129,7 @@ public sealed class InstructionProcessorWorker : BackgroundService
                 if (_orchestratorOptions.Enabled)
                 {
                     await _orchestratorClient.ReportStateAsync(
-                        instruction.WorkflowId, "INSTRUCTION_COMPLETED", instruction.InstructionId, stoppingToken);
+                        instruction.WorkflowId, "INSTRUCTION_COMPLETED", instruction.InstructionId, args.CancellationToken);
                 }
 
                 await args.CompleteMessageAsync(args.Message, args.CancellationToken);
