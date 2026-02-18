@@ -39,7 +39,7 @@ public sealed class AlieRoutingService
             {
                 if (corridorOverride.MinTrustScore.HasValue)
                 {
-                    threshold = corridorOverride.MinTrustScore.Value;
+                    threshold = Math.Max(effectiveMin, corridorOverride.MinTrustScore.Value);
                 }
                 if (corridorOverride.BandMinimums.TryGetValue(request.Band, out var overrideBandMin))
                 {
