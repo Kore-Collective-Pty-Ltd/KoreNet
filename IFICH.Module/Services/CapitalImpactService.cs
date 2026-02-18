@@ -34,9 +34,24 @@ namespace IFICH.Module.Services
 
         private static readonly ConcurrentDictionary<string, CapitalPosition> _positionsByParticipant = new();
         private static readonly ConcurrentDictionary<string, Dictionary<string, decimal>> _reservationsByParticipant = new();
+        private static byte[]? _cachedHmacKeyBytes;
+        private static readonly object _hmacKeyLock = new();
 
         private const decimal MinimumCapitalRatio = 0.08m;
         private const decimal WarningCapitalRatio = 0.10m;
+
+        private static byte[] GetHmacKeyBytes()
+        {
+            if (_cachedHmacKeyBytes is not null) return _cachedHmacKeyBytes;
+            lock (_hmacKeyLock)
+            {
+                if (_cachedHmacKeyBytes is not null) return _cachedHmacKeyBytes;
+                var key = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
+                    ?? throw new InvalidOperationException("[PRODUCTION-ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required.");
+                _cachedHmacKeyBytes = Encoding.UTF8.GetBytes(key);
+                return _cachedHmacKeyBytes;
+            }
+        }
 
         public CapitalImpactService(
             ILogger<CapitalImpactService> logger,
@@ -301,7 +316,7 @@ namespace IFICH.Module.Services
         private static string GenerateLickSignature(string participantId, string hash, DateTime timestamp)
         {
             var payload = $"IFICH_CAPITAL|{participantId}|{hash}|{timestamp:O}|sovereign";
-            using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes("IFICH_SOVEREIGN_KEY"));
+            using var hmac = new HMACSHA256(GetHmacKeyBytes());
             var signatureBytes = hmac.ComputeHash(Encoding.UTF8.GetBytes(payload));
             return Convert.ToBase64String(signatureBytes);
         }
