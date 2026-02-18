@@ -847,8 +847,13 @@ namespace Common.Fabric
             // Repository - Data persistence for all treasury crypto purchase entities
             // Note: In production, override with Fabric.Data.Services.TreasuryCryptoPurchaseRepository
             // which uses Entity Framework Core for persistent storage
+            services.AddHttpClient("FabricData", client =>
+            {
+                client.BaseAddress = new Uri(config["FabricData:BaseUrl"] ?? "http://fabric-data.korenet.svc.cluster.local:5000");
+                client.Timeout = TimeSpan.FromSeconds(30);
+            });
             services.AddScoped<Services.TreasuryCryptoPurchase.ITreasuryCryptoPurchaseRepository, 
-                Services.TreasuryCryptoPurchase.InMemoryTreasuryCryptoPurchaseRepository>();
+                Services.TreasuryCryptoPurchase.FabricDataTreasuryCryptoPurchaseRepository>();
             
             // Citi Fedwire Connector - Real Fedwire integration via Citi NY Treasury
             services.AddScoped<Services.TreasuryCryptoPurchase.ICitiFedwireConnector, 

@@ -9,7 +9,7 @@ public class DesignTimeLedgerFinalityDbContextFactory : IDesignTimeDbContextFact
     {
         var optionsBuilder = new DbContextOptionsBuilder<LedgerFinalityDbContext>();
         var connectionString = Environment.GetEnvironmentVariable("LEDGER_FINALITY_DB_CONNECTION")
-            ?? "Host=localhost;Database=korenet_ledger_finality;Username=postgres;Password=postgres";
+            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING") ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set POSTGRES_CONNECTION_STRING for EF migrations.");
         optionsBuilder.UseNpgsql(connectionString, npgsqlOptions =>
         {
             npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "ledger_finality");

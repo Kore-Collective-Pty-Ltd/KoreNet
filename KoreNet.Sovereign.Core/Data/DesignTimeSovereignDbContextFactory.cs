@@ -9,7 +9,7 @@ public class DesignTimeSovereignDbContextFactory : IDesignTimeDbContextFactory<S
     {
         var optionsBuilder = new DbContextOptionsBuilder<SovereignDbContext>();
         var connectionString = Environment.GetEnvironmentVariable("SOVEREIGN_DB_CONNECTION")
-            ?? "Host=localhost;Database=korenet_sovereign;Username=postgres;Password=postgres";
+            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING") ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set POSTGRES_CONNECTION_STRING for EF migrations.");
         optionsBuilder.UseNpgsql(connectionString);
         return new SovereignDbContext(optionsBuilder.Options);
     }
