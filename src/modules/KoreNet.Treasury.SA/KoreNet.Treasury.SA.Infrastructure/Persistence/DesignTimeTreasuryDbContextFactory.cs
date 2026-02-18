@@ -10,7 +10,7 @@ public class DesignTimeTreasuryDbContextFactory : IDesignTimeDbContextFactory<Tr
     {
         var cs = Environment.GetEnvironmentVariable("Treasury_SA_DB_CONNECTION")
                  ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-                 ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set Treasury_SA_DB_CONNECTION or POSTGRES_CONNECTION_STRING for EF migrations.")POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "S!exy!@#12345"};SSL Mode=Require;Trust Server Certificate=true";
+                 ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set Treasury_SA_DB_CONNECTION or POSTGRES_CONNECTION_STRING for EF migrations.");
         var opts = new DbContextOptionsBuilder<TreasuryDbContext>()
             .UseNpgsql(cs)
             .Options;
