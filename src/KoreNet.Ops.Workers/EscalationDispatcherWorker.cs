@@ -1,6 +1,7 @@
 namespace KoreNet.Ops.Workers;
 
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Azure.Messaging.ServiceBus;
 using KoreNet.Ops.Domain.Configuration;
 using KoreNet.Ops.Domain.Enums;
@@ -20,6 +21,11 @@ public sealed class EscalationDispatcherWorker : BackgroundService
     private readonly ILogger<EscalationDispatcherWorker> _logger;
 
     private const string QueueName = "korenet-escalations";
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        Converters = { new JsonStringEnumConverter() }
+    };
 
     public EscalationDispatcherWorker(
         ServiceBusClient serviceBusClient,
@@ -51,11 +57,11 @@ public sealed class EscalationDispatcherWorker : BackgroundService
             try
             {
                 var body = args.Message.Body.ToString();
-                var escalation = JsonSerializer.Deserialize<EscalationMessage>(body);
+                var escalation = JsonSerializer.Deserialize<EscalationMessage>(body, JsonOptions);
 
                 if (escalation is null)
                 {
-                    await args.DeadLetterMessageAsync(args.Message, "DeserializationFailed", cancellationToken: stoppingToken);
+                    await args.DeadLetterMessageAsync(args.Message, "DeserializationFailed", cancellationToken: args.CancellationToken);
                     return;
                 }
 
@@ -81,12 +87,12 @@ public sealed class EscalationDispatcherWorker : BackgroundService
                             escalation.EscalationId, stoppingToken);
                     }
 
-                    await args.CompleteMessageAsync(args.Message, stoppingToken);
+                    await args.CompleteMessageAsync(args.Message, args.CancellationToken);
                 }
                 else
                 {
                     _logger.LogWarning("Escalation {EscalationId} dispatch deferred", escalation.EscalationId);
-                    await args.AbandonMessageAsync(args.Message, cancellationToken: stoppingToken);
+                    await args.AbandonMessageAsync(args.Message, cancellationToken: args.CancellationToken);
                 }
             }
             catch (Exception ex)
@@ -115,6 +121,7 @@ public sealed class EscalationDispatcherWorker : BackgroundService
         }
 
         await processor.StopProcessingAsync();
+        await processor.DisposeAsync();
     }
 
     private Task<bool> DispatchByTierAsync(EscalationMessage escalation, CancellationToken ct)
