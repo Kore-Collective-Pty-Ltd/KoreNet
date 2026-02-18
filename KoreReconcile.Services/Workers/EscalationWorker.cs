@@ -291,11 +291,6 @@ namespace KoreReconcile.Services.Workers
                 channels.Add(EscalationChannels.TEAMS);
             }
 
-            if (!string.IsNullOrEmpty(corridorConfig?.EscalationTeamsChannel))
-            {
-                channels.Add(EscalationChannels.TEAMS);
-            }
-
             if (channels.Count == 0)
             {
                 channels.Add(EscalationChannels.API);
@@ -362,12 +357,12 @@ namespace KoreReconcile.Services.Workers
                 return false;
             }
 
-            var color = incident.Severity switch
+            var severityColor = incident.Severity switch
             {
-                IncidentSeverities.CRITICAL => "FF0000",
-                IncidentSeverities.HIGH => "FFA500",
-                IncidentSeverities.MEDIUM => "FFFF00",
-                _ => "00FF00"
+                IncidentSeverities.CRITICAL => "attention",
+                IncidentSeverities.HIGH => "warning",
+                IncidentSeverities.MEDIUM => "warning",
+                _ => "good"
             };
 
             var teamsCard = new
@@ -384,7 +379,7 @@ namespace KoreReconcile.Services.Workers
                             version = "1.4",
                             body = new object[]
                             {
-                                new { type = "TextBlock", text = $"Reconciliation Incident: {incident.IncidentId}", weight = "bolder", size = "large", color = "attention" },
+                                new { type = "TextBlock", text = $"Reconciliation Incident: {incident.IncidentId}", weight = "bolder", size = "large", color = severityColor },
                                 new { type = "TextBlock", text = incident.Title, wrap = true },
                                 new { type = "FactSet", facts = new[]
                                 {
