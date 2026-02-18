@@ -20,7 +20,7 @@ data:
   AZURE_AI_FOUNDRY_PROJECT: "rth"
   AZURE_ML_WORKSPACE: "korenet-ml"
   
-  SLACK_WEBHOOK_CHANNEL: "#korevault-alerts"
+  TEAMS_WEBHOOK_CHANNEL: "#korevault-alerts"
   NOTIFICATION_EMAIL: "ops@korenet.cloud"
   
   AUTO_CREDIT_ENABLED: "true"
@@ -41,7 +41,7 @@ stringData:
   AZURE_SIGNALR_CONNECTION_STRING: ""
   AZURE_AI_FOUNDRY_KEY: ""
   
-  SLACK_WEBHOOK_URL: ""
+  TEAMS_WEBHOOK_URL: ""
   EMAIL_SMTP_PASSWORD: ""
   
   KORENET_API_KEY: ""

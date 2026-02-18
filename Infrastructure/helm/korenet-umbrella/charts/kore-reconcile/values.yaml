@@ -76,12 +76,10 @@ ingress:
 env:
   - name: ASPNETCORE_ENVIRONMENT
     value: "Production"
+  # NOTE: ASPNETCORE_URLS is overridden at runtime by ConfigureKestrel in Program.cs
+  # (which binds port 8080 and 50051 explicitly). Kept here for operator visibility.
   - name: ASPNETCORE_URLS
     value: "http://+:8080"
-  - name: Kestrel__Endpoints__Grpc__Url
-    value: "http://+:50051"
-  - name: Kestrel__Endpoints__Grpc__Protocols
-    value: "Http2"
   - name: MessageBus__Type
     value: "AzureServiceBus"
   - name: MessageBus__Namespace

@@ -439,7 +439,7 @@ korenet_threat_incidents_detected_total
 For issues, questions, or feature requests:
 
 - **Email**: support@korenet.cloud
-- **Slack**: #korenet-api-support
+- **Teams**: #korenet-api-support
 - **GitHub**: https://github.com/Kore-Collective-Pty-Ltd/KoreNet/issues
 
 ---
