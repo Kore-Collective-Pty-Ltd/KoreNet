@@ -35,7 +35,7 @@ data:
         "ai_metrics": ["inference_time", "model_accuracy", "gpu_utilization", "token_throughput"]
       },
       "alerting": {
-        "channels": ["teams", "email", "pagerduty", "teams"],
+        "channels": ["teams", "email", "pagerduty"],
         "severity_levels": ["critical", "high", "medium", "low", "info"],
         "alert_rules": [
           {
