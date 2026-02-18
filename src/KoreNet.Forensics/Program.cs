@@ -147,7 +147,7 @@ namespace KoreNet.Forensics.Services
         public async Task<List<ForensicLedgerEntry>> GetEntriesByTimeRangeAsync(DateTime startUtc, DateTime endUtc, CancellationToken ct = default)
         {
             var client = CreateClient();
-            var response = await client.GetAsync($"/api/forensic-ledger/entries?startUtc={startUtc:O}&endUtc={endUtc:O}", ct);
+            var response = await client.GetAsync($"/api/forensic-ledger/entries?startUtc={Uri.EscapeDataString(startUtc.ToString("O"))}&endUtc={Uri.EscapeDataString(endUtc.ToString("O"))}", ct);
             response.EnsureSuccessStatusCode();
             var body = await response.Content.ReadAsStringAsync(ct);
             return System.Text.Json.JsonSerializer.Deserialize<List<ForensicLedgerEntry>>(body,
