@@ -53,7 +53,7 @@
     "secondary_pid": "PID-S-3A464EA0B164"
   },
   "documentation": {
-    "pay_pack_v777_pdf": "/home/ubuntu/repos/KoreNet/barclays_pmg_partners_hsbc_omnifinal_mx_20260218_193027/PAY_PACK_V777_PMG_PARTNERS_20260218_193027.pdf",
+    "pay_pack_v777_pdf": "./PAY_PACK_V777_PMG_PARTNERS_20260218_193027.pdf",
     "template": "Pay Pack v7.7.7 LOCKED"
   }
 }
