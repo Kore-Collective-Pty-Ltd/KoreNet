@@ -357,7 +357,6 @@ namespace KoreReconcile.Services.Workers
                 return false;
             }
 
-            var severityColor = incident.Severity switch
             var cardColor = incident.Severity switch
             {
                 IncidentSeverities.CRITICAL => "attention",
