@@ -38,7 +38,8 @@ builder.Services.AddSingleton(new ExecutionGateService(
 builder.Services.AddSingleton(new AlieRoutingService(
     builder.Configuration.GetValue<double>("Policy:GlobalMinCorridorTrustScore", 70)));
 
-builder.Services.AddScoped<EvidencePackService>();
+builder.Services.AddScoped<EvidencePackService>(sp =>
+    new EvidencePackService(sp.GetRequiredService<ICorrespondentRepository>()));
 
 builder.Services.AddControllers();
 
