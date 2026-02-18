@@ -10,7 +10,7 @@ public class DesignTimeApprovalsDbContextFactory : IDesignTimeDbContextFactory<A
     {
         var cs = Environment.GetEnvironmentVariable("Approvals_DB_CONNECTION")
                  ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-                 ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set Approvals_DB_CONNECTION or POSTGRES_CONNECTION_STRING for EF migrations.")POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "S!exy!@#12345"};SSL Mode=Require;Trust Server Certificate=true";
+                 ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set Approvals_DB_CONNECTION or POSTGRES_CONNECTION_STRING for EF migrations.");
         var opts = new DbContextOptionsBuilder<ApprovalsDbContext>()
             .UseNpgsql(cs)
             .Options;
