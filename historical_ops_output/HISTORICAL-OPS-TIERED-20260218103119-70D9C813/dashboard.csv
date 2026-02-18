@@ -1,0 +1,11 @@
+KPI,Value
+processed,0
+completed,0
+stuck,0
+compliance_blocked,0
+data_required,0
+completion_rate,0
+
+Bank,Total,Completed,Stuck
+
+Tier,Total,Completed,Stuck

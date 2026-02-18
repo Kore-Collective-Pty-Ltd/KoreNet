@@ -1,0 +1,15 @@
+{
+  "batch_summary": {
+    "audit_run_id": "HISTORICAL-OPS-TIERED-20260218103119-70D9C813",
+    "total_processed": 0,
+    "zero_value_excluded": 0,
+    "breakdown_by_bank": {},
+    "breakdown_by_tier": {},
+    "breakdown_by_state": {}
+  },
+  "current_active_tier": "A",
+  "per_bank_health_table": {},
+  "stuck_queue": [],
+  "dashboard_endpoint": "file://C:\\Code\\KoreNet\\KoreNet\\historical_ops_output\\HISTORICAL-OPS-TIERED-20260218103119-70D9C813\\dashboard.json",
+  "batch_certificate_reference": "file://C:\\Code\\KoreNet\\KoreNet\\historical_ops_output\\HISTORICAL-OPS-TIERED-20260218103119-70D9C813\\batch_certificate.json"
+}

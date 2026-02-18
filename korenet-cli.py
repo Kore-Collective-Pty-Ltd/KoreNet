@@ -16,7 +16,7 @@ import requests
 import uuid
 from datetime import datetime
 from typing import Dict, Any, Optional, Tuple
-import jwt
+import jwt # pyright: ignore[reportMissingImports]
 
 logging.basicConfig(
     level=logging.INFO,
