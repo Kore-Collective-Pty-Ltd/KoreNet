@@ -23,7 +23,7 @@ var busTopic = builder.Configuration.GetValue<string>("Bus:TopicEvents") ?? "kor
 
 if (!string.IsNullOrEmpty(busNamespace))
 {
-    builder.Services.AddSingleton<IEventPublisher>(new ServiceBusEventPublisher(busNamespace, busTopic));
+    builder.Services.AddSingleton<IEventPublisher>(sp => new ServiceBusEventPublisher(busNamespace, busTopic));
 }
 else
 {
