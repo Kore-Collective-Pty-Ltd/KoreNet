@@ -20,7 +20,7 @@ namespace KoreNet.API.Services
 
         public async Task<TreasuryTransfer> CreateTransferAsync(TreasuryTransfer transfer)
         {
-            transfer.TransferId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
+            transfer.TransferId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 32);
             transfer.CreatedAt = DateTime.UtcNow;
             transfer.Status = "processing";
 
