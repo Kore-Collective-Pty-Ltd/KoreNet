@@ -13,7 +13,7 @@ namespace Sentinel.Escalation.Module.Data
                      ?? Environment.GetEnvironmentVariable("ConnectionStrings__SentinelDb");
 
             if (string.IsNullOrWhiteSpace(cs))
-                cs = Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING") ?? "Host=" + (Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com") + ";Database=" + (Environment.GetEnvironmentVariable("POSTGRES_DB") ?? "korenet_fabric") + ";Username=" + (Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin") + ";Password=" + (Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "") + ";Ssl Mode=Require";
+                cs = Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING") ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set POSTGRES_CONNECTION_STRING for EF migrations.");
             var opts = new DbContextOptionsBuilder<SentinelDbContext>()
                 .UseNpgsql(cs)
                 .Options;

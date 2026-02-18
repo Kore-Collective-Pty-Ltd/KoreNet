@@ -9,7 +9,8 @@ namespace GSSC.Module.Data
         public GSSCDbContext CreateDbContext(string[] args)
         {
             var cs = Environment.GetEnvironmentVariable("GSSC_DB_CONNECTION")
-                     ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_gssc;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "S!exy!@#12345"};SSL Mode=Require;Trust Server Certificate=true";
+                     ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
+                     ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set GSSC_DB_CONNECTION or POSTGRES_CONNECTION_STRING for EF migrations.");
             var opts = new DbContextOptionsBuilder<GSSCDbContext>()
                 .UseNpgsql(cs)
                 .Options;
