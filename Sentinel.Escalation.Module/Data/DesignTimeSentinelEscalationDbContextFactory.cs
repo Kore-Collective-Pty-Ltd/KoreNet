@@ -13,7 +13,7 @@ namespace Sentinel.Escalation.Module.Data
                      ?? Environment.GetEnvironmentVariable("ConnectionStrings__SentinelDb");
 
             if (string.IsNullOrWhiteSpace(cs))
-                throw new InvalidOperationException("[DB-CONNECTION] Set SENTINEL_ESCALATION_DB_CONNECTION (PostgreSQL)");
+                cs = "Host=localhost;Database=sentinel_escalation;Username=postgres;Password=postgres";
             var opts = new DbContextOptionsBuilder<SentinelDbContext>()
                 .UseNpgsql(cs)
                 .Options;
