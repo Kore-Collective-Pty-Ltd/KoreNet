@@ -78,7 +78,7 @@ data:
               "enabled": true,
               "error_threshold_percent": 5,
               "latency_threshold_ms": 2000,
-              "alert_webhook": "https://hooks.slack.com/triggers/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"
+              "alert_webhook": "https://outlook.office.com/webhook/PLACEHOLDER"
             },
             "webhook_events": [
               "payment_intent.succeeded",

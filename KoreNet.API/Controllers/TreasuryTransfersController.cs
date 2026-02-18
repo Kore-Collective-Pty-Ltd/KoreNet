@@ -102,7 +102,8 @@ namespace KoreNet.API.Controllers
 
             var created = await _transferService.CreateTransferAsync(transfer);
 
-            await _transferService.UpdateTransferStatusAsync(created.TransferId, "success", $"DEVIN-TX-{created.TransferId.Substring(0, 8)}");
+            var shortId = created.TransferId.Length >= 8 ? created.TransferId.Substring(0, 8) : created.TransferId;
+            await _transferService.UpdateTransferStatusAsync(created.TransferId, "success", $"DEVIN-TX-{shortId}");
 
             return Ok(created);
         }

@@ -20,6 +20,7 @@ public sealed class TreasuryDbContext : DbContext
             e.ToTable("sa_liquidity_state");
             e.HasKey(x => x.Id);
             e.Property(x => x.TenantId).IsRequired();
+            e.Property(x => x.Rail).HasConversion<string>().HasMaxLength(50);
             e.Property(x => x.Bank).HasMaxLength(128);
             e.Property(x => x.Available).HasColumnType("numeric(19,4)");
             e.Property(x => x.Reserved).HasColumnType("numeric(19,4)");
@@ -33,6 +34,7 @@ public sealed class TreasuryDbContext : DbContext
             e.ToTable("sa_prefunding_events");
             e.HasKey(x => x.Id);
             e.Property(x => x.TenantId).IsRequired();
+            e.Property(x => x.Status).HasConversion<string>().HasMaxLength(50);
             e.Property(x => x.EvidenceJson).HasColumnType("jsonb");
             e.HasIndex(x => x.TenantId);
             e.HasIndex(x => new { x.TenantId, x.TransactionId });

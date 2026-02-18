@@ -25,7 +25,7 @@ This package contains everything needed to deploy the ConfigMap-driven complianc
 ```bash
 export KORENET_NAMESPACE="korenet"              # Target namespace
 export KORENET_RELEASE="korenet-umbrella"       # Helm release name
-export SLACK_WEBHOOK_URL="https://hooks.slack.com/..."  # Optional notifications
+export TEAMS_WEBHOOK_URL="https://hooks.teams.com/..."  # Optional notifications
 export DEPLOY_TIMEOUT="15m"                     # Deployment timeout
 ```
 

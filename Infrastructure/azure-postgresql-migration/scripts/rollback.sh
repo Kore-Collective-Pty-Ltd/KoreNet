@@ -59,7 +59,7 @@ SKIP_BACKUP=false
 SKIP_VALIDATION=false
 
 # Notification configuration
-SLACK_WEBHOOK_URL="${SLACK_WEBHOOK_URL:-}"
+TEAMS_WEBHOOK_URL="${TEAMS_WEBHOOK_URL:-}"
 
 # -----------------------------------------------------------------------------
 # Logging Functions
@@ -87,17 +87,33 @@ send_notification() {
     
     log_info "Notification: $message"
     
-    if [[ -n "$SLACK_WEBHOOK_URL" ]]; then
-        local color="good"
+    if [[ -n "$TEAMS_WEBHOOK_URL" ]]; then
+        local card_color="good"
         case "$severity" in
-            error) color="danger" ;;
-            warning) color="warning" ;;
+            error) card_color="attention" ;;
+            warning) card_color="warning" ;;
         esac
         
-        curl -s -X POST "$SLACK_WEBHOOK_URL" \
+        local payload
+        payload=$(jq -n --arg msg "$message" --arg clr "$card_color" '{
+            type: "message",
+            attachments: [{
+                contentType: "application/vnd.microsoft.card.adaptive",
+                content: {
+                    type: "AdaptiveCard",
+                    version: "1.4",
+                    body: [
+                        { type: "TextBlock", text: "PostgreSQL Migration ROLLBACK", weight: "bolder", size: "medium", color: $clr },
+                        { type: "TextBlock", text: $msg, wrap: true }
+                    ]
+                }
+            }]
+        }')
+        
+        curl -s -X POST "$TEAMS_WEBHOOK_URL" \
             -H 'Content-type: application/json' \
-            -d "{\"attachments\":[{\"color\":\"$color\",\"title\":\"PostgreSQL Migration ROLLBACK\",\"text\":\"$message\",\"ts\":$(date +%s)}]}" \
-            &> /dev/null || true
+            -d "$payload" \
+            &> /dev/null || echo "WARNING: Failed to send Teams notification" >&2
     fi
 }
 
@@ -232,7 +248,7 @@ Environment Variables:
     TGT_HOST, TGT_PORT, TGT_DB, TGT_USER, TGT_PW    Target (current primary)
     RESOURCE_GROUP        Azure resource group
     KEY_VAULT_NAME        Azure Key Vault name
-    SLACK_WEBHOOK_URL     Slack webhook for notifications
+    TEAMS_WEBHOOK_URL     Teams webhook for notifications
 
 IMPORTANT:
     This script will revert the database connection to the SOURCE database.

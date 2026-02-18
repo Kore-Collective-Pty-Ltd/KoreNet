@@ -100,7 +100,7 @@ Nedbank integration supports:
 
 - Email: support@korenet.cloud
 - Documentation: https://docs.korenet.cloud
-- Slack: #nedbank-integration
+- Teams: #nedbank-integration
 
 ## Version
 
