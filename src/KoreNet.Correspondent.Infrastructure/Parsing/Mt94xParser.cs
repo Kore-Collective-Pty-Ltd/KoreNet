@@ -54,7 +54,7 @@ public static class Mt94xParser
             {
                 MirrorStatementId = statement.Id,
                 ValueDate = ParseSwiftDate(m.Groups[1].Value),
-                Direction = m.Groups[3].Value.EndsWith("C") ? TransactionDirection.Credit : TransactionDirection.Debit,
+                Direction = m.Groups[3].Value.EndsWith("C") != m.Groups[3].Value.StartsWith("R") ? TransactionDirection.Credit : TransactionDirection.Debit,
                 Amount = ParseAmount(m.Groups[5].Value),
                 Currency = statement.Currency,
                 Reference = m.Groups.Count > 8 && m.Groups[8].Success ? m.Groups[8].Value.Trim() : string.Empty,
