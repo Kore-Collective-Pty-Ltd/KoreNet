@@ -124,13 +124,6 @@ ALERT_MESSAGE+="\nView dashboard: https://bitcoin-dashboard.korenet.cloud\n"
 if [ -n "$TEAMS_WEBHOOK" ]; then
     echo "Sending Teams notification..."
     
-    COLOR="#36a64f"  # green
-    if [ "$ALERT_LEVEL" = "WARNING" ]; then
-        COLOR="#ff9900"  # orange
-    elif [ "$ALERT_LEVEL" = "CRITICAL" ]; then
-        COLOR="#ff0000"  # red
-    fi
-    
     CARD_COLOR="good"
     if [ "$ALERT_LEVEL" = "WARNING" ]; then
         CARD_COLOR="warning"
@@ -159,7 +152,7 @@ if [ -n "$TEAMS_WEBHOOK" ]; then
     
     curl -X POST -H 'Content-type: application/json' \
         --data "$TEAMS_PAYLOAD" \
-        "$TEAMS_WEBHOOK" 2>/dev/null || echo "Failed to send Teams notification"
+        "$TEAMS_WEBHOOK" 2>/dev/null || echo "WARNING: Failed to send Teams notification"
 fi
 
 ALERT_LOG="/home/ubuntu/repos/KoreNet/Infrastructure/monitoring/alerts.log"
