@@ -393,12 +393,19 @@ namespace IFICH.Module.Services
             return Convert.ToBase64String(hashBytes);
         }
 
+        private static readonly byte[] CachedHmacKeyBytes = InitHmacKey();
+
+        private static byte[] InitHmacKey()
+        {
+            var key = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
+                ?? throw new InvalidOperationException("[PRODUCTION-ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required.");
+            return Encoding.UTF8.GetBytes(key);
+        }
+
         private static string GenerateLickSignature(string id, string hash, DateTime timestamp)
         {
             var payload = $"IFICH_LEGAL|{id}|{hash}|{timestamp:O}|sovereign";
-            var hmacKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
-                ?? throw new InvalidOperationException("[PRODUCTION-ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required.");
-            using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(hmacKey));
+            using var hmac = new HMACSHA256(CachedHmacKeyBytes);
             var signatureBytes = hmac.ComputeHash(Encoding.UTF8.GetBytes(payload));
             return Convert.ToBase64String(signatureBytes);
         }
