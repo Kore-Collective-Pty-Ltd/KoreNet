@@ -9,7 +9,7 @@ public class DesignTimeSentinelDbContextFactory : IDesignTimeDbContextFactory<Se
     {
         var optionsBuilder = new DbContextOptionsBuilder<SentinelDbContext>();
         var connectionString = Environment.GetEnvironmentVariable("SENTINEL_WORKER_DB_CONNECTION")
-            ?? "Host=localhost;Database=korenet_sentinel_worker;Username=postgres;Password=postgres";
+            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING") ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set POSTGRES_CONNECTION_STRING for EF migrations.");
         optionsBuilder.UseNpgsql(connectionString);
         return new SentinelDbContext(optionsBuilder.Options);
     }

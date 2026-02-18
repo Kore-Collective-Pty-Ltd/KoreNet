@@ -9,7 +9,7 @@ public class DesignTimeMLGAnomalyHuntDbContextFactory : IDesignTimeDbContextFact
     {
         var optionsBuilder = new DbContextOptionsBuilder<MLGAnomalyHuntDbContext>();
         var connectionString = Environment.GetEnvironmentVariable("MLG_ANOMALY_HUNT_DB_CONNECTION")
-            ?? "Host=localhost;Database=korenet_mlg_anomaly;Username=postgres;Password=postgres";
+            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING") ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set POSTGRES_CONNECTION_STRING for EF migrations.");
         optionsBuilder.UseNpgsql(connectionString);
         return new MLGAnomalyHuntDbContext(optionsBuilder.Options);
     }

@@ -9,7 +9,7 @@ public class DesignTimeAccountsOrchestratorDbContextFactory : IDesignTimeDbConte
     {
         var optionsBuilder = new DbContextOptionsBuilder<AccountsOrchestratorDbContext>();
         var connectionString = Environment.GetEnvironmentVariable("ACCOUNTS_ORCHESTRATOR_DB_CONNECTION")
-            ?? "Host=localhost;Database=korenet_accounts_orchestrator;Username=postgres;Password=postgres";
+            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING") ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set POSTGRES_CONNECTION_STRING for EF migrations.");
         optionsBuilder.UseNpgsql(connectionString);
         return new AccountsOrchestratorDbContext(optionsBuilder.Options);
     }

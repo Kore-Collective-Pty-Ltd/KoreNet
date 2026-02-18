@@ -64,7 +64,7 @@ public class ServiceBusEventBus : IEventBus
         }
         else
         {
-            _logger.LogWarning("ServiceBusEventBus: No connection string configured, running in offline mode");
+            throw new InvalidOperationException("PRODUCTION ENFORCEMENT: ServiceBus connection string must be configured. Set Messaging:ServiceBus:ConnectionString, ServiceBus:ConnectionString, MessageBus:ServiceBusConnectionString, or SERVICEBUS_CONNECTION_STRING.");
         }
     }
 
