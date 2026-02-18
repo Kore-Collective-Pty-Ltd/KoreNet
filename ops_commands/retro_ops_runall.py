@@ -1107,7 +1107,7 @@ class TransactionScanner:
             return TransactionRecord(
                 tx_id=str(item.get("id") or item.get("tx_id") or item.get("paymentId") or uuid.uuid4()),
                 uetr=str(item.get("uetr") or item.get("UETR") or uuid.uuid4().hex.upper()[:36]),
-                trn=str(item.get("trn") or item.get("reference") or f"PAY-{datetime.utcnow().strftime('%Y%m%d')}-0001"),
+                trn=str(item.get("trn") or item.get("reference") or f"PAY-{datetime.now(timezone.utc).strftime('%Y%m%d')}-0001"),
                 amount=float(item.get("amount") or item.get("value") or 0),
                 currency=str(item.get("currency") or item.get("ccy") or "USD"),
                 status=str(item.get("status") or "RELEASED"),
@@ -1117,7 +1117,7 @@ class TransactionScanner:
                     item.get("original_release_ts")
                     or item.get("releaseTimestamp")
                     or item.get("createdAt")
-                    or datetime.utcnow().isoformat()
+                    or datetime.now(timezone.utc).isoformat()
                 ),
                 sender_bic=str(item.get("senderBic") or item.get("sender_bic") or "INVEZAJJ"),
                 receiver_bic=str(item.get("receiverBic") or item.get("receiver_bic") or "KORENETVXXX"),
@@ -1162,13 +1162,13 @@ class TransactionScanner:
             TransactionRecord(
                 tx_id=f"TX-DRY-{i + 1:04d}",
                 uetr=uuid.uuid4().hex.upper()[:36],
-                trn=f"PAY-{datetime.utcnow().strftime('%Y%m%d')}-{i + 1:04d}",
+                trn=f"PAY-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{i + 1:04d}",
                 amount=10000.00 * (i + 1),
                 currency="USD",
                 status="RELEASED",
                 visibility_status="PENDING",
                 settlement_status="PENDING",
-                original_release_ts=datetime.utcnow().isoformat(),
+                original_release_ts=datetime.now(timezone.utc).isoformat(),
                 sender_bic="INVEZAJJ",
                 receiver_bic="KORENETVXXX",
                 beneficiary_name=f"Dry-Run Beneficiary {i + 1}",
@@ -1525,7 +1525,7 @@ class PDFRenderer:
                 "amount": Decimal(str(tx0.amount)),
                 "currency": tx0.currency,
                 "formatted_amount": f"{tx0.currency} {tx0.amount:,.2f}",
-                "value_date": datetime.utcnow().strftime("%Y-%m-%d"),
+                "value_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
                 "settlement_type": "T+0 IMMEDIATE SETTLEMENT",
             },
             kore_id=tx0.kore_id,
@@ -1632,14 +1632,14 @@ class PDFRenderer:
         story.append(Paragraph("DIGITAL SIGNATURES", styles["KoreTitle"]))
         story.append(Spacer(1, 0.3 * inch))
 
-        cc_number = f"CC-{datetime.utcnow().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}"
+        cc_number = f"CC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}"
         story.append(Paragraph(f"Compliance Certificate: {cc_number}", styles["KoreSub"]))
         story.append(Spacer(1, 0.2 * inch))
 
         for sig_name in DIGITAL_SIGNATORIES:
             story.append(Paragraph("_________________________", styles["KoreSub"]))
             story.append(Paragraph(sig_name, styles["KoreSub"]))
-            story.append(Paragraph(datetime.utcnow().strftime("%Y-%m-%d"), styles["KoreSub"]))
+            story.append(Paragraph(datetime.now(timezone.utc).strftime("%Y-%m-%d"), styles["KoreSub"]))
             story.append(Spacer(1, 0.2 * inch))
 
         doc.build(story)
@@ -1829,7 +1829,7 @@ class MT199SwiftBuilder:
             return False
 
     def _compose_mt199(self, tx: TransactionRecord, summary_text: str) -> str:
-        now = datetime.utcnow()
+        now = datetime.now(timezone.utc)
         return (
             f"{{1:F01KORENETVXXX0000000000}}"
             f"{{2:O199{now.strftime('%H%M')}{now.strftime('%y%m%d')}"
@@ -1862,7 +1862,7 @@ class EventBusPublisher:
         body = json.dumps({
             "event_type": event_type,
             "payload": payload,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "module_version": __version__,
         }, separators=(",", ":"))
 
