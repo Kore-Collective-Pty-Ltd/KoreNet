@@ -63,7 +63,7 @@ VALUE_DATE_SWIFT = TIMESTAMP.strftime("%y%m%d")
 COMPANY_NAME = "Kore Collective Pty Ltd"
 COMPANY_REG = "2020/118214/07"
 
-UETR = (uuid.uuid4().hex + uuid.uuid4().hex[:4]).upper()[:36]
+UETR = str(uuid.uuid4())
 KORE_ID = f"KORE-TXN-{TIMESTAMP.strftime('%d%m%y')}02/{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
 TRN = f"PAY-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
 MESSAGE_ID = f"PACS008-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
@@ -107,7 +107,7 @@ BENEFICIARY_RESERVE = {
     "branch_code": "20-26-81",
     "sort_code": "20-26-81",
     "address": "Barclays House, Victoria Street, Douglas, Isle of Man, IM99 1AJ",
-    "currency": "EUR",
+    "currency": "GBP",
     "type": "Reserve Account - Institutional",
     "country": "Isle of Man",
     "jurisdiction": "Isle of Man (Crown Dependency)",
@@ -124,7 +124,7 @@ BENEFICIARY_CURRENT = {
     "branch_code": "20-26-81",
     "sort_code": "20-26-81",
     "address": "Barclays House, Victoria Street, Douglas, Isle of Man, IM99 1AJ",
-    "currency": "EUR",
+    "currency": "GBP",
     "type": "Current Account - Institutional",
     "country": "Isle of Man",
     "jurisdiction": "Isle of Man (Crown Dependency)",
@@ -185,11 +185,15 @@ for s in SIGNATORIES:
     s["sig"] = hashlib.sha256(f"{s['name']}:{UETR}:{TIMESTAMP_ISO}".encode()).hexdigest()[:32]
 
 OUTPUT_DIR = Path(f"/home/ubuntu/repos/KoreNet/barclays_498m_gbp_iom_leighton_garnet_pay_pack_{TIMESTAMP_STR}")
-OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 KORENATION_CREST_PATH = "/home/ubuntu/repos/KoreNet/assets/korenation_crest.png"
 KORENATION_SEAL_PATH = "/home/ubuntu/repos/KoreNet/assets/korenation_seal.png"
 KORE_STAMP_PATH = "/home/ubuntu/repos/KoreNet/assets/kore_collective_stamp_signed_dated.png"
+
+
+def _esc(text: str) -> str:
+    """Escape XML entities for ReportLab Paragraph objects."""
+    return str(text).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
 def lick_signature(payload_str: str, variant: str = "any") -> tuple:
@@ -457,8 +461,8 @@ def generate_pay_pack_v777_for_beneficiary(beneficiary: Dict[str, Any], leg_labe
     story.append(Spacer(1, 0.1 * inch))
     story.append(Paragraph("1. INSTRUCTIONS ON LOCATING THE FUNDS", styles["InstructionBold"]))
     for inst in [
-        f"The funds have been credited to IBAN {beneficiary['iban']} at {beneficiary['bank']}.",
-        f"Account holder: {beneficiary['name']} ({beneficiary['account_type']}, Account: {beneficiary['number']}).",
+        f"The funds have been credited to IBAN {beneficiary['iban']} at {_esc(beneficiary['bank'])}.",
+        f"Account holder: {_esc(beneficiary['name'])} ({beneficiary['account_type']}, Account: {beneficiary['number']}).",
         f"Use UETR {UETR} to track the payment via SWIFT GPI.",
         f"Reference KoreID {KORE_ID} for internal tracking.",
         f"The payment was processed via {TRANSFER['settlement']} on {VALUE_DATE}.",
@@ -1176,6 +1180,8 @@ def save_execution_summary(pdf_reserve: str, pdf_current: str) -> str:
 
 
 def main():
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+
     print("=" * 80)
     print("PAY PACK PDF v7.7.7 - BARCLAYS TREASURY GBP 498,777,666")
     print("DUAL-LEG TRANSFER TO IoM ACCOUNTS - LEIGHTON & GARNET ASSET MANAGEMENT INC")
