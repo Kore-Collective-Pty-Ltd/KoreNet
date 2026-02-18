@@ -86,7 +86,7 @@ namespace KoreNet.API.Services
 
         private static List<string> GetStringList(JsonElement data, string propertyName)
         {
-            return data.TryGetProperty(propertyName, out var arr) && arr.ValueKind == JsonValueKind.Array ? arr.EnumerateArray().Select(f => f.GetString() ?? "").ToList() : new List<string>();
+            return data.TryGetProperty(propertyName, out var arr) && arr.ValueKind == JsonValueKind.Array ? arr.EnumerateArray().Select(f => f.ValueKind == JsonValueKind.String ? f.GetString() ?? "" : f.ToString()).ToList() : new List<string>();
         }
 
         private static string GetStr(JsonElement data, string propertyName, string defaultValue = "Unknown")
