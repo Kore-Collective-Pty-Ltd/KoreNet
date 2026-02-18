@@ -26,7 +26,7 @@ python3 -c "import requests, jwt" 2>/dev/null || {
 }
 
 echo ""
-python3 "$CLI_SCRIPT" workflow \
+python3  -m pip "$CLI_SCRIPT" workflow \
     --threshold 1000 \
     --invoice "FZX05TJI-0275" \
     --credit-amount 5000
