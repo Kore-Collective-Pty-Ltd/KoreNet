@@ -86,18 +86,25 @@ namespace KoreNet.API.Services
 
         private static List<string> GetStringList(JsonElement data, string propertyName)
         {
-            return data.TryGetProperty(propertyName, out var arr) ? arr.EnumerateArray().Select(f => f.GetString() ?? "").ToList() : new List<string>();
+            return data.TryGetProperty(propertyName, out var arr) && arr.ValueKind == JsonValueKind.Array ? arr.EnumerateArray().Select(f => f.GetString() ?? "").ToList() : new List<string>();
         }
 
         private static string GetStr(JsonElement data, string propertyName, string defaultValue = "Unknown")
         {
-            return data.TryGetProperty(propertyName, out var val) ? val.GetString() ?? defaultValue : defaultValue;
+            return data.TryGetProperty(propertyName, out var val) && val.ValueKind == JsonValueKind.String ? val.GetString() ?? defaultValue : defaultValue;
         }
 
-        private static int GetInt(JsonElement data, string propertyName) => data.TryGetProperty(propertyName, out var val) ? val.GetInt32() : 0;
-        private static long GetLong(JsonElement data, string propertyName) => data.TryGetProperty(propertyName, out var val) ? val.GetInt64() : 0;
-        private static double GetDbl(JsonElement data, string propertyName) => data.TryGetProperty(propertyName, out var val) ? val.GetDouble() : 0;
-        private static bool GetBool(JsonElement data, string propertyName) => data.TryGetProperty(propertyName, out var val) && val.GetBoolean();
+        private static int GetInt(JsonElement data, string propertyName)
+            => data.TryGetProperty(propertyName, out var val) && val.ValueKind == JsonValueKind.Number && val.TryGetInt32(out var i) ? i : 0;
+
+        private static long GetLong(JsonElement data, string propertyName)
+            => data.TryGetProperty(propertyName, out var val) && val.ValueKind == JsonValueKind.Number && val.TryGetInt64(out var l) ? l : 0;
+
+        private static double GetDbl(JsonElement data, string propertyName)
+            => data.TryGetProperty(propertyName, out var val) && val.ValueKind == JsonValueKind.Number && val.TryGetDouble(out var d) ? d : 0;
+
+        private static bool GetBool(JsonElement data, string propertyName)
+            => data.TryGetProperty(propertyName, out var val) && (val.ValueKind == JsonValueKind.True || val.ValueKind == JsonValueKind.False) && val.GetBoolean();
 
         private async Task<QuantumCapabilities> ExecuteQuantumExpertFeatures(WorldExpertRequest request)
         {
@@ -258,6 +265,8 @@ namespace KoreNet.API.Services
 
         private static Dictionary<string, double> DeserializeRiskMetrics(JsonElement element)
         {
+            if (element.ValueKind != JsonValueKind.Object)
+                return new Dictionary<string, double>();
             var metrics = new Dictionary<string, double>();
             foreach (var prop in element.EnumerateObject())
             {
