@@ -92,18 +92,60 @@ namespace KoreNet.API.Services
 
         private static List<string> DeserializeStringList(JsonElement element)
         {
+            if (element.ValueKind != JsonValueKind.Array)
+                return new List<string>();
             var list = new List<string>();
             foreach (var item in element.EnumerateArray())
-                list.Add(item.GetString() ?? "");
+            {
+                if (item.ValueKind == JsonValueKind.String)
+                    list.Add(item.GetString() ?? "");
+                else
+                    list.Add(item.ToString());
+            }
             return list;
         }
 
         private static Dictionary<string, object> DeserializeObjectDict(JsonElement element)
         {
+            if (element.ValueKind != JsonValueKind.Object)
+                return new Dictionary<string, object>();
             var dict = new Dictionary<string, object>();
             foreach (var prop in element.EnumerateObject())
-                dict[prop.Name] = prop.Value.ToString();
+                dict[prop.Name] = ConvertJsonElementToObject(prop.Value);
             return dict;
+        }
+
+        private static object ConvertJsonElementToObject(JsonElement element)
+        {
+            switch (element.ValueKind)
+            {
+                case JsonValueKind.Object:
+                    var obj = new Dictionary<string, object>();
+                    foreach (var p in element.EnumerateObject())
+                        obj[p.Name] = ConvertJsonElementToObject(p.Value);
+                    return obj;
+                case JsonValueKind.Array:
+                    var arr = new List<object>();
+                    foreach (var i in element.EnumerateArray())
+                        arr.Add(ConvertJsonElementToObject(i));
+                    return arr;
+                case JsonValueKind.String:
+                    return element.GetString() ?? "";
+                case JsonValueKind.Number:
+                    if (element.TryGetInt64(out var l))
+                        return l;
+                    if (element.TryGetDouble(out var d))
+                        return d;
+                    return element.ToString();
+                case JsonValueKind.True:
+                case JsonValueKind.False:
+                    return element.GetBoolean();
+                case JsonValueKind.Null:
+                case JsonValueKind.Undefined:
+                    return "";
+                default:
+                    return element.ToString();
+            }
         }
     }
 }
