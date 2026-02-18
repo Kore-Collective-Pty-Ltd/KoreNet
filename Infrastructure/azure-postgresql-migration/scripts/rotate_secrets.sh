@@ -83,16 +83,32 @@ send_notification() {
     log_info "Notification: $message"
     
     if [[ -n "$TEAMS_WEBHOOK_URL" ]]; then
-        local color="good"
+        local card_color="good"
         case "$severity" in
-            error) color="danger" ;;
-            warning) color="warning" ;;
+            error) card_color="attention" ;;
+            warning) card_color="warning" ;;
         esac
+        
+        local payload
+        payload=$(jq -n --arg msg "$message" --arg clr "$card_color" '{
+            type: "message",
+            attachments: [{
+                contentType: "application/vnd.microsoft.card.adaptive",
+                content: {
+                    type: "AdaptiveCard",
+                    version: "1.4",
+                    body: [
+                        { type: "TextBlock", text: "PostgreSQL Secret Rotation", weight: "bolder", size: "medium", color: $clr },
+                        { type: "TextBlock", text: $msg, wrap: true }
+                    ]
+                }
+            }]
+        }')
         
         curl -s -X POST "$TEAMS_WEBHOOK_URL" \
             -H 'Content-type: application/json' \
-            -d "{\"attachments\":[{\"color\":\"$color\",\"title\":\"PostgreSQL Secret Rotation\",\"text\":\"$message\",\"ts\":$(date +%s)}]}" \
-            &> /dev/null || true
+            -d "$payload" \
+            &> /dev/null || echo "WARNING: Failed to send Teams notification" >&2
     fi
 }
 
@@ -139,7 +155,7 @@ check_prerequisites() {
     log_info "Checking prerequisites..."
     
     local missing_tools=()
-    for tool in az psql openssl; do
+    for tool in az psql openssl jq; do
         if ! command -v "$tool" &> /dev/null; then
             missing_tools+=("$tool")
         fi

@@ -12,17 +12,23 @@ public class TreasuryService : ITreasuryService
     private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
     private readonly IUniversalVisibilityService _visibilityService;
+    private readonly HttpClient _httpClient;
+    private readonly string _fabricDataUrl;
 
     public TreasuryService(
         ILogger<TreasuryService> logger,
         IAuditTrail auditTrail,
         IStructuredLogger structuredLogger,
-        IUniversalVisibilityService visibilityService)
+        IUniversalVisibilityService visibilityService,
+        IHttpClientFactory httpClientFactory)
     {
         _logger = logger;
         _auditTrail = auditTrail;
         _structuredLogger = structuredLogger;
         _visibilityService = visibilityService;
+        _httpClient = httpClientFactory.CreateClient("FabricData");
+        _fabricDataUrl = Environment.GetEnvironmentVariable("FABRIC_DATA_API_URL")
+            ?? "http://fabric-data.korenet.svc.cluster.local:5000";
     }
 
     public async Task<TreasuryOperationResult> AllocateFundsAsync(FundAllocationRequest request, CancellationToken cancellationToken = default)
@@ -119,12 +125,8 @@ public class TreasuryService : ITreasuryService
         _logger.LogInformation("Getting balance for treasury {TreasuryId}", treasuryId);
         await _auditTrail.LogAsync("Treasury.GetBalance", new { treasuryId, timestamp = DateTime.UtcNow });
 
-        var fabricDataUrl = Environment.GetEnvironmentVariable("FABRIC_DATA_API_URL")
-            ?? "http://fabric-data.korenet.svc.cluster.local:5000";
-        using var httpClient = new HttpClient();
-        httpClient.Timeout = TimeSpan.FromSeconds(30);
-        var response = await httpClient.GetAsync(
-            $"{fabricDataUrl}/api/treasury/{Uri.EscapeDataString(treasuryId)}/balance",
+        var response = await _httpClient.GetAsync(
+            $"{_fabricDataUrl}/api/treasury/{Uri.EscapeDataString(treasuryId)}/balance",
             cancellationToken);
         response.EnsureSuccessStatusCode();
         var result = await response.Content.ReadFromJsonAsync<TreasuryBalanceResult>(cancellationToken: cancellationToken);
@@ -136,12 +138,8 @@ public class TreasuryService : ITreasuryService
         _logger.LogInformation("Getting aggregated treasury balance");
         await _auditTrail.LogAsync("Treasury.GetAggregatedBalance", new { timestamp = DateTime.UtcNow });
 
-        var fabricDataUrl = Environment.GetEnvironmentVariable("FABRIC_DATA_API_URL")
-            ?? "http://fabric-data.korenet.svc.cluster.local:5000";
-        using var httpClient = new HttpClient();
-        httpClient.Timeout = TimeSpan.FromSeconds(30);
-        var response = await httpClient.GetAsync(
-            $"{fabricDataUrl}/api/treasury/balance/aggregated",
+        var response = await _httpClient.GetAsync(
+            $"{_fabricDataUrl}/api/treasury/balance/aggregated",
             cancellationToken);
         response.EnsureSuccessStatusCode();
         var result = await response.Content.ReadFromJsonAsync<TreasuryBalanceResult>(cancellationToken: cancellationToken);
@@ -153,12 +151,8 @@ public class TreasuryService : ITreasuryService
         _logger.LogInformation("Getting reserve status for {ReserveType}", reserveType);
         await _auditTrail.LogAsync("Treasury.GetReserveStatus", new { reserveType, timestamp = DateTime.UtcNow });
 
-        var fabricDataUrl = Environment.GetEnvironmentVariable("FABRIC_DATA_API_URL")
-            ?? "http://fabric-data.korenet.svc.cluster.local:5000";
-        using var httpClient = new HttpClient();
-        httpClient.Timeout = TimeSpan.FromSeconds(30);
-        var response = await httpClient.GetAsync(
-            $"{fabricDataUrl}/api/treasury/reserves/{Uri.EscapeDataString(reserveType)}/status",
+        var response = await _httpClient.GetAsync(
+            $"{_fabricDataUrl}/api/treasury/reserves/{Uri.EscapeDataString(reserveType)}/status",
             cancellationToken);
         response.EnsureSuccessStatusCode();
         var result = await response.Content.ReadFromJsonAsync<ReserveStatusResult>(cancellationToken: cancellationToken);

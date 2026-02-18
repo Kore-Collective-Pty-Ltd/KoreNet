@@ -21,6 +21,10 @@ builder.Services.AddSwaggerGen();
 // Add module services
 builder.Services.AddScoped<ITreasuryService, TreasuryService>();
 builder.Services.AddScoped<ITreasuryCryptoService, TreasuryCryptoService>();
+builder.Services.AddHttpClient("FabricData", client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
 
 // Add OpenTelemetry
 builder.Services.AddOpenTelemetry()
