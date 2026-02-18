@@ -547,7 +547,7 @@ def generate_pay_pack_v777(gfo_results: Dict, post_transfer_result: Dict) -> str
     story.append(Spacer(1, 0.1 * inch))
     story.append(Paragraph(
         f"The following UETR and UIP details are visible, clear, searchable, and usable "
-        f"by the beneficiary ({BENEFICIARY['company_name']}) and their bank ({BENEFICIARY['bank']}).",
+        f"by the beneficiary ({BENEFICIARY['company_name'].replace('&', '&amp;')}) and their bank ({BENEFICIARY['bank']}).",
         styles["Body"],
     ))
     story.append(Spacer(1, 0.1 * inch))
@@ -616,7 +616,7 @@ def generate_pay_pack_v777(gfo_results: Dict, post_transfer_result: Dict) -> str
     story.append(Spacer(1, 0.1 * inch))
     story.append(Paragraph(
         f"This page certifies that all UETR and UIP details are visible, clear, "
-        f"searchable, and usable by the beneficiary {BENEFICIARY['company_name']} and "
+        f"searchable, and usable by the beneficiary {BENEFICIARY['company_name'].replace('&', '&amp;')} and "
         f"their bank {BENEFICIARY['bank']} ({BENEFICIARY['swift']}). No invisibility blankets, "
         f"restrictions, or holds are applied to this transaction.",
         styles["Body"],
@@ -651,7 +651,7 @@ def generate_pay_pack_v777(gfo_results: Dict, post_transfer_result: Dict) -> str
     story.append(Table(p2_data, colWidths=[2.2 * inch, 4.3 * inch], style=ts_main))
     story.append(PageBreak())
 
-    # PAGE 3: GFO Protocol Summary
+    # PAGE 5: GFO Protocol Summary
     story.append(Paragraph("GFO PROTOCOL EXECUTION SUMMARY", styles["SectionTitle"]))
     story.append(Spacer(1, 0.1 * inch))
     gfo_data = [["Operation", "Description", "Status"]]
@@ -666,7 +666,7 @@ def generate_pay_pack_v777(gfo_results: Dict, post_transfer_result: Dict) -> str
     story.append(Paragraph(f"CLSL: {gfo_results['clsl_status']} | LCR: {gfo_results['lcr_status']} | SHADE-tags: {gfo_results['shade_tags']}", styles["Body"]))
     story.append(PageBreak())
 
-    # PAGE 4: Post-Transfer Completion
+    # PAGE 6: Post-Transfer Completion
     story.append(Paragraph("POST-TRANSFER COMPLETION WORKFLOW", styles["SectionTitle"]))
     story.append(Spacer(1, 0.1 * inch))
     ptc_data = [["Step", "Description", "Status"]]
@@ -678,7 +678,7 @@ def generate_pay_pack_v777(gfo_results: Dict, post_transfer_result: Dict) -> str
     story.append(Paragraph(f"Blockchain Anchor: {BLOCKCHAIN_ANCHOR[:64]}...", styles["Body"]))
     story.append(PageBreak())
 
-    # PAGE 5: Release Codes
+    # PAGE 7: Release Codes
     story.append(Paragraph("RELEASE CODES & IDENTIFIERS", styles["SectionTitle"]))
     story.append(Spacer(1, 0.1 * inch))
     rc_data = [
