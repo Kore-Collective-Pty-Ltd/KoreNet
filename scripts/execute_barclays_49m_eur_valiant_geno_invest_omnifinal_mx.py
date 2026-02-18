@@ -64,8 +64,15 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade"
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
+JWT_SECRET = os.environ.get("JWT_SECRET")
+LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY")
+
+if not JWT_SECRET:
+    logger.error("JWT_SECRET environment variable is not set")
+    raise ValueError("JWT_SECRET environment variable must be set - no hardcoded fallbacks allowed")
+if not LICK_HMAC_KEY:
+    logger.error("KORE_LICK_HMAC_KEY environment variable is not set")
+    raise ValueError("KORE_LICK_HMAC_KEY environment variable must be set - no hardcoded fallbacks allowed")
 
 PAYMENT_AMOUNT = 49000000.00
 PAYMENT_CURRENCY = "EUR"
@@ -352,7 +359,10 @@ def get_server_timestamp():
             if server_time:
                 from datetime import datetime as dt
 
-                st = dt.fromisoformat(server_time.rstrip("Z") + "+00:00")
+                # Handle both "Z" suffix and explicit offset formats
+                if server_time.endswith("Z"):
+                    server_time = server_time[:-1] + "+00:00"
+                st = dt.fromisoformat(server_time)
                 return str(int(st.timestamp()))
     except Exception:
         pass
@@ -370,10 +380,10 @@ def csharp_canonicalize(json_str):
 
 
 def generate_lick_signature(payload_json_str, variant="universal"):
-    key = LICK_HMAC_KEY or "KoreVault-HMAC-Key-2024-Production"
+    key = LICK_HMAC_KEY
     timestamp = get_server_timestamp()
     canonical = csharp_canonicalize(payload_json_str)
-    canonical_string = canonical + "\n" + timestamp
+    canonical_string = canonical + "\n" + timestamp + "\n" + variant
     signature = hmac.new(
         key.encode(), canonical_string.encode(), hashlib.sha256
     ).hexdigest()
@@ -490,8 +500,8 @@ def generate_mt103_message(kore_id, uetr, trn):
         f"{{4:\n"
         f":20:{trn}\n"
         f":23B:CRED\n"
-        f":32A:{now.strftime('%y%m%d')}{PAYMENT_CURRENCY}{PAYMENT_AMOUNT:.2f}\n"
-        f":33B:{PAYMENT_CURRENCY}{PAYMENT_AMOUNT:.2f}\n"
+        f":32A:{now.strftime('%y%m%d')}{PAYMENT_CURRENCY}{f'{PAYMENT_AMOUNT:.2f}'.replace('.', ',')}\n"
+        f":33B:{PAYMENT_CURRENCY}{f'{PAYMENT_AMOUNT:.2f}'.replace('.', ',')}\n"
         f":50K:/{SOURCE_TREASURY['account_number']}\n"
         f"{SOURCE_TREASURY['account_name']}\n"
         f"70 KRUGER STREET PRESIDENT PARK AH\n"
@@ -1179,7 +1189,15 @@ def execute_post_settlement_monitoring(
             return {
                 "success": False,
                 "status": "FAILED",
-                "visibility_state": "PENDING",
+                "visibility_state": visibility_state,
+                "node_desk_crossed": node_desk_crossed,
+                "node_desk_status": node_desk_status,
+                "core_ledger_state": core_ledger_state,
+                "kore_ledger_state": kore_ledger_state,
+                "customer_flags": customer_flags,
+                "lick_signatures_applied": len(lick_signatures),
+                "uv_broadcasts_applied": len(uv_broadcasts),
+                "ull_anchor_hash": ull_anchor_hash,
                 "error": error_msg,
             }
     except RequestException as e:
@@ -1188,7 +1206,15 @@ def execute_post_settlement_monitoring(
         return {
             "success": False,
             "status": "FAILED",
-            "visibility_state": "PENDING",
+            "visibility_state": visibility_state,
+            "node_desk_crossed": node_desk_crossed,
+            "node_desk_status": node_desk_status,
+            "core_ledger_state": core_ledger_state,
+            "kore_ledger_state": kore_ledger_state,
+            "customer_flags": customer_flags,
+            "lick_signatures_applied": len(lick_signatures),
+            "uv_broadcasts_applied": len(uv_broadcasts),
+            "ull_anchor_hash": ull_anchor_hash,
             "error": error_msg,
         }
 
