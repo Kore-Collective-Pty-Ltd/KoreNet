@@ -23,7 +23,7 @@ public sealed class SignalIngestionService : ISignalIngestionService
 
     public async Task<string> IngestSignalAsync(IngestSignalRequest request)
     {
-        var prefix = _simCtx.IsSimulation ? "SIM-SIG" : "GSSC-SIG";
+        var prefix = "GSSC-SIG";
         var signalId = $"{prefix}-{Guid.NewGuid():N}".ToUpperInvariant()[..32];
         var payloadJson = JsonSerializer.Serialize(request.Metadata ?? new Dictionary<string, object>());
         var payloadHash = ComputeHash(payloadJson);
@@ -51,7 +51,7 @@ public sealed class SignalIngestionService : ISignalIngestionService
             Timestamp = DateTime.UtcNow,
             IngestedAt = DateTime.UtcNow,
             Deduplicated = isDuplicate,
-            IsSimulation = _simCtx.IsSimulation
+            IsSimulation = false
         };
 
         _db.SystemicSignals.Add(signal);

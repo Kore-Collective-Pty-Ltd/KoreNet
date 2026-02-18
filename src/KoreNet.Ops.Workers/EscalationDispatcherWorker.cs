@@ -89,10 +89,19 @@ public sealed class EscalationDispatcherWorker : BackgroundService
 
                     await args.CompleteMessageAsync(args.Message, args.CancellationToken);
                 }
+                else if (escalation.Tier == 5 && !escalation.HumanGateApproved)
+                {
+                    _logger.LogWarning("Escalation {EscalationId} requires human gate approval — dead-lettering", escalation.EscalationId);
+                    await args.DeadLetterMessageAsync(args.Message, "RequiresHumanGateApproval",
+                        $"Tier 5 escalation for {escalation.KoreId} requires human gate approval before dispatch",
+                        cancellationToken: args.CancellationToken);
+                }
                 else
                 {
-                    _logger.LogWarning("Escalation {EscalationId} dispatch deferred", escalation.EscalationId);
-                    await args.AbandonMessageAsync(args.Message, cancellationToken: args.CancellationToken);
+                    _logger.LogWarning("Escalation {EscalationId} dispatch failed (tier={Tier}) — dead-lettering", escalation.EscalationId, escalation.Tier);
+                    await args.DeadLetterMessageAsync(args.Message, "DispatchFailed",
+                        $"Escalation {escalation.EscalationId} for {escalation.KoreId} could not be dispatched (tier={escalation.Tier})",
+                        cancellationToken: args.CancellationToken);
                 }
             }
             catch (Exception ex)

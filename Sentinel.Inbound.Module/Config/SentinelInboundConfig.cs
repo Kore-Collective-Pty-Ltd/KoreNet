@@ -17,7 +17,7 @@ public class SentinelInboundConfig
     public string KeyVaultUri { get; set; } = "https://koreconfigsa.vault.azure.net/";
     public string ServiceBusNamespace { get; set; } = "korenet";
     public string ServiceBusConnectionString { get; set; } = string.Empty;
-    public string SqlConnectionString { get; set; } = string.Empty;
+    public string ConnectionString { get; set; } = string.Empty;
     public string StorageConnectionString { get; set; } = string.Empty;
     public string StorageContainerName { get; set; } = "sentinel-submissions";
     public string AppInsightsConnectionString { get; set; } = string.Empty;
@@ -193,7 +193,7 @@ public class SentinelConfigService : ISentinelConfigService
             var config = new SentinelInboundConfig
             {
                 ServiceBusConnectionString = await GetSecretSafeAsync("ServiceBusConnectionString"),
-                SqlConnectionString = await GetSecretSafeAsync("SqlConnectionString"),
+                ConnectionString = await GetConnectionStringSecretAsync(),
                 StorageConnectionString = await GetSecretSafeAsync("StorageConnectionString"),
                 AppInsightsConnectionString = await GetSecretSafeAsync("AppInsightsConnectionString"),
             };
@@ -266,7 +266,16 @@ public class SentinelConfigService : ISentinelConfigService
         catch (Exception ex)
         {
             _logger.LogDebug(ex, "Secret {SecretName} not found or inaccessible", secretName);
-            return string.Empty; // Production: empty string return
+            return string.Empty;
         }
+    }
+
+    private async Task<string> GetConnectionStringSecretAsync()
+    {
+        var value = await GetSecretSafeAsync("ConnectionString");
+        if (!string.IsNullOrEmpty(value))
+            return value;
+
+        return await GetSecretSafeAsync("SqlConnectionString");
     }
 }

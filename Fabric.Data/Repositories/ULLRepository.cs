@@ -25,7 +25,7 @@ namespace Fabric.Data.Repositories
             var e = new ULLSnapshotEntity
             {
                 Id = Guid.Empty,
-                Timestamp = ts,
+                SnapshotAt = ts.UtcDateTime,
                 UllValue = ullValue,
                 Aggregated = aggregated
             };
