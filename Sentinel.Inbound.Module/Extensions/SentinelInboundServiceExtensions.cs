@@ -23,7 +23,7 @@ public static class SentinelInboundServiceExtensions
     {
         var connectionString = configuration.GetConnectionString("SentinelDb")
             ?? configuration.GetConnectionString("DefaultConnection")
-            ?? configuration["SqlConnectionString"];
+            ?? configuration["ConnectionString"];
 
         if (!string.IsNullOrEmpty(connectionString))
         {

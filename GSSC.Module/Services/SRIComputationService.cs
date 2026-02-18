@@ -31,7 +31,7 @@ public sealed class SRIComputationService : ISRIComputationService
     public async Task<SRISnapshot> ComputeCurrentSRIAsync()
     {
         var windowStart = DateTime.UtcNow.AddHours(-1);
-        var isSimulation = _simCtx.IsSimulation;
+        var isSimulation = false;
         var signals = await _db.SystemicSignals
             .Where(s => s.Timestamp >= windowStart && !s.Deduplicated && s.IsSimulation == isSimulation)
             .ToListAsync();
@@ -54,7 +54,7 @@ public sealed class SRIComputationService : ISRIComputationService
         overall = Math.Clamp(overall, 0, 100);
 
         var riskTier = ClassifyRiskTier(overall);
-        var prefix = _simCtx.IsSimulation ? "SIM-SRI" : "GSSC-SRI";
+        var prefix = "GSSC-SRI";
         var indexId = $"{prefix}-{Guid.NewGuid():N}"[..28];
 
         var components = new Dictionary<string, double>
@@ -81,7 +81,7 @@ public sealed class SRIComputationService : ISRIComputationService
             RiskTier = riskTier.ToString(),
             ComponentsJson = JsonSerializer.Serialize(components),
             Signature = ComputeSignature(indexId, overall),
-            IsSimulation = _simCtx.IsSimulation,
+            IsSimulation = false,
             ComputedAt = DateTime.UtcNow
         };
 
@@ -115,7 +115,7 @@ public sealed class SRIComputationService : ISRIComputationService
 
     public async Task<SRISnapshot?> GetLatestSRIAsync()
     {
-        var isSimulation = _simCtx.IsSimulation;
+        var isSimulation = false;
         var latest = await _db.SystemicIndices
             .Where(i => i.IsSimulation == isSimulation)
             .OrderByDescending(i => i.ComputedAt)
