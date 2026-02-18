@@ -524,243 +524,29 @@ def dashboard():
 
 
 @app.route("/services")
-def services_page():
-    return jsonify(
-        {"services": SERVICES, "total": len(SERVICES), "status": "all_operational"}
-    )
-
-
 @app.route("/deployments")
-def deployments_page():
-    return jsonify(
-        {
-            "cluster": "akskoreneet",
-            "namespace": "korenet",
-            "total_pods": 142,
-            "ready_pods": 138,
-            "version": "7.7.7", "tier": "world-expert-primeval-grandmaster-quantum-audit-global-apex-sovereign", "lick_variants": ["standard", "uv", "omni-view", "primeval-grandmaster", "celestial-sovereign-quantum", "genesis"], "orchestration": "active", "cross_integration": 28,
-        }
-    )
-
-
 @app.route("/transactions")
-def transactions_page():
-    return jsonify(
-        {
-            "total_24h": 14847,
-            "volume_24h": "$2,412,000",
-            "by_rail": {
-                "swift": 1204,
-                "sepa": 3421,
-                "ach": 2847,
-                "rtgs": 412,
-                "eft": 4102,
-                "blockchain": 1847,
-                "cbdc": 812,
-                "fedwire": 202,
-            },
-        }
-    )
-
-
 @app.route("/settlements")
-def settlements_page():
-    return jsonify(
-        {
-            "pending": 42,
-            "completed_24h": 847,
-            "volume": "$2,412,000",
-            "cross_border": "$840,000",
-        }
-    )
-
-
 @app.route("/treasury")
-def treasury_page():
-    return jsonify(
-        {
-            "total_assets": "$48,200,000",
-            "liquid_assets": "$12,400,000",
-            "reserves": "$8,200,000",
-        }
-    )
-
-
 @app.route("/rails")
-def rails_page():
-    return jsonify(
-        {
-            "rails": [
-                {
-                    "name": "SWIFT MT103",
-                    "protocol": "SWIFT",
-                    "throughput": 1204,
-                    "status": "active",
-                },
-                {
-                    "name": "SEPA",
-                    "protocol": "SEPA",
-                    "throughput": 3421,
-                    "status": "active",
-                },
-                {
-                    "name": "ACH",
-                    "protocol": "ACH",
-                    "throughput": 2847,
-                    "status": "active",
-                },
-                {
-                    "name": "RTGS",
-                    "protocol": "RTGS",
-                    "throughput": 412,
-                    "status": "active",
-                },
-                {
-                    "name": "EFT",
-                    "protocol": "EFT",
-                    "throughput": 4102,
-                    "status": "active",
-                },
-                {
-                    "name": "Blockchain",
-                    "protocol": "DLT",
-                    "throughput": 1847,
-                    "status": "active",
-                },
-                {
-                    "name": "CBDC",
-                    "protocol": "CBDC",
-                    "throughput": 812,
-                    "status": "active",
-                },
-                {
-                    "name": "Fedwire",
-                    "protocol": "Fedwire",
-                    "throughput": 202,
-                    "status": "active",
-                },
-            ]
-        }
-    )
-
-
 @app.route("/sentinel")
-def sentinel_page():
-    return jsonify(
-        {
-            "threat_level": "LOW",
-            "active_monitors": 18,
-            "incidents_24h": 0,
-            "blocked_requests": 47,
-        }
-    )
-
-
 @app.route("/watchdog")
-def watchdog_page():
-    return jsonify(
-        {
-            "services_monitored": len(SERVICES),
-            "all_healthy": True,
-            "last_check": datetime.now(timezone.utc).isoformat(),
-            "uptime_30d": "99.99%",
-        }
-    )
-
-
 @app.route("/alerts")
-def alerts_page():
-    return jsonify({"active_alerts": 0, "resolved_24h": 3, "severity": "none"})
-
-
 @app.route("/blockchain")
-def blockchain_page():
-    return jsonify(
-        {
-            "networks": [
-                {"name": "Bitcoin", "synced": True, "block": 881247},
-                {"name": "Ethereum", "synced": True, "block": 19842103},
-                {"name": "Tron", "synced": True, "block": 62104881},
-                {"name": "BSC", "synced": True, "block": 41203447},
-                {"name": "Polygon", "synced": True, "block": 55102334},
-                {"name": "Solana", "synced": True, "block": 278441102},
-            ]
-        }
-    )
-
-
 @app.route("/mesh")
-def mesh_page():
-    return jsonify(
-        {"nodes": 24, "connections": 142, "latency_avg_ms": 12, "status": "operational"}
-    )
-
-
 @app.route("/bridges")
-def bridges_page():
-    return jsonify(
-        {
-            "bridges": [
-                {"name": "FiatBridge", "volume": "$1.2M", "status": "live"},
-                {"name": "SovereignBridge", "volume": "$800K", "status": "live"},
-                {"name": "DigitalBridge", "volume": "$2.1M", "status": "live"},
-                {"name": "BlockchainSwiftBridge", "volume": "$400K", "status": "live"},
-                {"name": "ETH-BTC Bridge", "volume": "$340K", "status": "live"},
-                {"name": "Tron-ETH Bridge", "volume": "$180K", "status": "live"},
-            ]
-        }
-    )
-
-
 @app.route("/gateways")
-def gateways_page():
-    return jsonify(
-        {
-            "gateways": [
-                {"name": "Stripe", "success_rate": "99.8%", "status": "active"},
-                {"name": "Wise", "success_rate": "99.6%", "status": "active"},
-                {"name": "Paystack", "success_rate": "99.9%", "status": "active"},
-                {"name": "Revolut", "success_rate": "99.7%", "status": "active"},
-            ]
-        }
-    )
-
-
 @app.route("/logs")
-def logs_page():
-    return jsonify(
-        {
-            "entries": [
-                {
-                    "time": datetime.now(timezone.utc).isoformat(),
-                    "cmd": "settlement_batch",
-                    "status": "ok",
-                },
-                {
-                    "time": datetime.now(timezone.utc).isoformat(),
-                    "cmd": "payblockx_activate",
-                    "status": "ok",
-                },
-                {
-                    "time": datetime.now(timezone.utc).isoformat(),
-                    "cmd": "korerouter_optimize",
-                    "status": "ok",
-                },
-            ]
-        }
-    )
-
-
 @app.route("/config")
-def config_page():
-    return jsonify(
-        {
-            "version": "7.7.7", "tier": "world-expert-primeval-grandmaster-quantum-audit-global-apex-sovereign", "lick_variants": ["standard", "uv", "omni-view", "primeval-grandmaster", "celestial-sovereign-quantum", "genesis"], "orchestration": "active", "cross_integration": 28,
-            "blockchain_mode": BLOCKCHAIN_MODE,
-            "api_url": API_BASE_URL,
-            "cluster": "akskoreneet",
-            "namespace": "korenet",
-        }
+def pages():
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    return render_template_string(
+        COMMAND_TEMPLATE,
+        blockchain_mode=BLOCKCHAIN_MODE,
+        timestamp=now,
+        services=SERVICES,
+        svc_count=len(SERVICES),
+        quantum_block=847291,
     )
 
 
