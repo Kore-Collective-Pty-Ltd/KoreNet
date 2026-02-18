@@ -29,13 +29,12 @@ import hashlib
 import hmac
 import json
 import os
-import sys
 import time
 import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict
 
 try:
     import requests
@@ -45,13 +44,12 @@ except ImportError:
 try:
     from reportlab.graphics.barcode.code128 import Code128
     from reportlab.lib import colors
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+    from reportlab.lib.enums import TA_CENTER
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
-    from reportlab.lib.units import inch, mm
+    from reportlab.lib.units import inch
     from reportlab.platypus import (
         Flowable,
-        KeepTogether,
         PageBreak,
         Paragraph,
         SimpleDocTemplate,
