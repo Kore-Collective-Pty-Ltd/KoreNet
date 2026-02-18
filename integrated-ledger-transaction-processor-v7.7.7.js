@@ -67,7 +67,7 @@ const CONFIG = {
   
   // Alerting
   ALERT_WEBHOOK: process.env.ALERT_WEBHOOK || 'https://alertmgr.internal/alerts',
-  SLACK_WEBHOOK: process.env.SLACK_WEBHOOK
+  TEAMS_WEBHOOK: process.env.TEAMS_WEBHOOK
 };
 
 // Event Emitter for cross-component communication

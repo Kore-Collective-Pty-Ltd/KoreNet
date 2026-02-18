@@ -187,7 +187,7 @@ All integrations implement:
 For technical support:
 - Email: support@korenet.cloud
 - Documentation: https://docs.korenet.cloud
-- Slack: #bank-integrations
+- Teams: #bank-integrations
 
 For bank-specific support, refer to each pack's README.md.
 

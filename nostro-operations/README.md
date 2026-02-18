@@ -102,7 +102,7 @@ The following secrets must exist in `koreconfigsa` Key Vault (created automatica
 - `SWIFT-DBS-SINGAPORE-API-KEY`: DBS Singapore SWIFT API key
 - `AML-COMPLIANCE-TOKEN`: Watchdog AML service token
 - `PAGERDUTY-NOSTRO-KEY`: PagerDuty integration key
-- `SLACK-WEBHOOK-NOSTRO`: Slack webhook URL for alerts
+- `TEAMS-WEBHOOK-NOSTRO`: Teams webhook URL for alerts
 
 ### Container Registry
 - Registry: `korenetsacr.azurecr.io`
@@ -294,7 +294,7 @@ Centralized logging via ELK stack:
 ### Alerts
 
 Alert channels:
-- **Slack**: `#ops-nostro-za`, `#compliance`, `#korenet-alerts`
+- **Teams**: `#ops-nostro-za`, `#compliance`, `#korenet-alerts`
 - **PagerDuty**: Critical alerts (recon_failed, swift_route_failed)
 - **Email**: bryan@korechain.cloud
 
@@ -456,7 +456,7 @@ The script will:
 ### Contacts
 - **All Operations, Alerts, Compliance, and Executive**: bryan@korechain.cloud
 
-### Slack Channels
+### Teams Channels
 - `#ops-nostro-za`: Operational updates
 - `#compliance`: Compliance issues
 - `#korenet-alerts`: All alerts

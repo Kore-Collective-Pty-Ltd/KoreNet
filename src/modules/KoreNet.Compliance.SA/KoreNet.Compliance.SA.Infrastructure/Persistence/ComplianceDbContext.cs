@@ -20,6 +20,9 @@ public sealed class ComplianceDbContext : DbContext
             e.ToTable("sa_compliance_flags");
             e.HasKey(x => x.Id);
             e.Property(x => x.TenantId).IsRequired();
+            e.Property(x => x.FlagType).HasConversion<string>().HasMaxLength(50);
+            e.Property(x => x.Source).HasConversion<string>().HasMaxLength(50);
+            e.Property(x => x.Status).HasConversion<string>().HasMaxLength(50);
             e.Property(x => x.AccountHash).HasMaxLength(256);
             e.HasIndex(x => x.TenantId);
             e.HasIndex(x => new { x.TenantId, x.TransactionId });

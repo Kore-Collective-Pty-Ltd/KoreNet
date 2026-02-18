@@ -43,7 +43,7 @@
 - Custom entity types and relationship types
 - Plugin system for domain-specific modules
 - Webhook notifications
-- Slack/Teams integration
+- Teams integration
 
 ## v5.0 - Scale & Compliance
 - Multi-region deployment

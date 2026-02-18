@@ -483,7 +483,7 @@ INTEGRITY=$(curl -s "$KORENET_API_URL/api/ops/gapa/{id}/integrity" \
 
 **Treasury Operations Team**
 - Email: treasury@korenet.cloud
-- Slack: #treasury-ops
+- Teams: #treasury-ops
 - On-call: +27 XXX XXX XXXX
 
 **Escalation Path**
