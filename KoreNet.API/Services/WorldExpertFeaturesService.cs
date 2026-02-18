@@ -107,12 +107,22 @@ namespace KoreNet.API.Services
 
         private static Dictionary<string, object> DeserializeObjectDict(JsonElement element)
         {
-            if (element.ValueKind != JsonValueKind.Object)
-                return new Dictionary<string, object>();
-            var dict = new Dictionary<string, object>();
-            foreach (var prop in element.EnumerateObject())
-                dict[prop.Name] = ConvertJsonElementToObject(prop.Value);
-            return dict;
+            if (element.ValueKind == JsonValueKind.Object)
+            {
+                var dict = new Dictionary<string, object>();
+                foreach (var prop in element.EnumerateObject())
+                    dict[prop.Name] = ConvertJsonElementToObject(prop.Value);
+                return dict;
+            }
+            if (element.ValueKind == JsonValueKind.Array)
+            {
+                var dict = new Dictionary<string, object>();
+                int idx = 0;
+                foreach (var item in element.EnumerateArray())
+                    dict[idx++.ToString()] = ConvertJsonElementToObject(item);
+                return dict;
+            }
+            return new Dictionary<string, object>();
         }
 
         private static object ConvertJsonElementToObject(JsonElement element)
