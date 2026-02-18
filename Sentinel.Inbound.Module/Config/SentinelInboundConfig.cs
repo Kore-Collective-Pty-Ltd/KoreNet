@@ -193,7 +193,7 @@ public class SentinelConfigService : ISentinelConfigService
             var config = new SentinelInboundConfig
             {
                 ServiceBusConnectionString = await GetSecretSafeAsync("ServiceBusConnectionString"),
-                ConnectionString = await GetSecretSafeAsync("ConnectionString") is var cs && !string.IsNullOrEmpty(cs) ? cs : await GetSecretSafeAsync("SqlConnectionString"),
+                ConnectionString = await GetConnectionStringSecretAsync(),
                 StorageConnectionString = await GetSecretSafeAsync("StorageConnectionString"),
                 AppInsightsConnectionString = await GetSecretSafeAsync("AppInsightsConnectionString"),
             };
@@ -266,7 +266,16 @@ public class SentinelConfigService : ISentinelConfigService
         catch (Exception ex)
         {
             _logger.LogDebug(ex, "Secret {SecretName} not found or inaccessible", secretName);
-            return string.Empty; // Production: empty string return
+            return string.Empty;
         }
+    }
+
+    private async Task<string> GetConnectionStringSecretAsync()
+    {
+        var value = await GetSecretSafeAsync("ConnectionString");
+        if (!string.IsNullOrEmpty(value))
+            return value;
+
+        return await GetSecretSafeAsync("SqlConnectionString");
     }
 }

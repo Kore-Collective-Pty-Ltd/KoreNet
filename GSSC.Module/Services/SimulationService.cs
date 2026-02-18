@@ -32,6 +32,12 @@ public sealed class SimulationService : ISimulationService
 
     public async Task<SimulationResult> RunScenarioAsync(SimulationScenario scenario)
     {
+        if (!_simCtx.IsSimulation)
+            throw new InvalidOperationException(
+                "Simulation mode is disabled in production. " +
+                "RunScenarioAsync cannot be called when IsSimulation=false because it would " +
+                "inject fake signals, corrupt SRI scores, trigger real mode transitions, and dispatch live directives.");
+
         var stopwatch = System.Diagnostics.Stopwatch.StartNew();
         _logger.LogInformation("Running scenario evaluation: {Scenario}", scenario.Name);
 
