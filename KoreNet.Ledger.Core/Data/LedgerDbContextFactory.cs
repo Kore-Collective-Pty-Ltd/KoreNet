@@ -8,7 +8,7 @@ public class LedgerDbContextFactory : IDesignTimeDbContextFactory<LedgerDbContex
     public LedgerDbContext CreateDbContext(string[] args)
     {
         var optionsBuilder = new DbContextOptionsBuilder<LedgerDbContext>();
-        optionsBuilder.UseNpgsql("Host=localhost;Database=korenet_ledger;Username=postgres;Password=postgres");
+        optionsBuilder.UseNpgsql(Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING") ?? "Host=" + (Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com") + ";Database=" + (Environment.GetEnvironmentVariable("POSTGRES_DB") ?? "korenet_fabric") + ";Username=" + (Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin") + ";Password=" + (Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "") + ";Ssl Mode=Require");
         
         return new LedgerDbContext(optionsBuilder.Options);
     }

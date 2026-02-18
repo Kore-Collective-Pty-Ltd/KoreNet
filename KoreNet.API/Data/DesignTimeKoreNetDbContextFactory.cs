@@ -9,7 +9,7 @@ namespace KoreNet.API.Data
         {
             var optionsBuilder = new DbContextOptionsBuilder<KoreNetDbContext>();
             var connectionString = Environment.GetEnvironmentVariable("KORENET_API_DB_CONNECTION")
-                ?? "Host=localhost;Database=korenet_api;Username=postgres;Password=postgres";
+                ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING") ?? "Host=" + (Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com") + ";Database=" + (Environment.GetEnvironmentVariable("POSTGRES_DB") ?? "korenet_fabric") + ";Username=" + (Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin") + ";Password=" + (Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "") + ";Ssl Mode=Require";
             optionsBuilder.UseNpgsql(connectionString);
             return new KoreNetDbContext(optionsBuilder.Options);
         }

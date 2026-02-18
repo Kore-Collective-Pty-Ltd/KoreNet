@@ -9,7 +9,7 @@ public class DesignTimeAccountsOrchestratorDbContextFactory : IDesignTimeDbConte
     {
         var optionsBuilder = new DbContextOptionsBuilder<AccountsOrchestratorDbContext>();
         var connectionString = Environment.GetEnvironmentVariable("ACCOUNTS_ORCHESTRATOR_DB_CONNECTION")
-            ?? "Host=localhost;Database=korenet_accounts_orchestrator;Username=postgres;Password=postgres";
+            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING") ?? "Host=" + (Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com") + ";Database=" + (Environment.GetEnvironmentVariable("POSTGRES_DB") ?? "korenet_fabric") + ";Username=" + (Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin") + ";Password=" + (Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "") + ";Ssl Mode=Require";
         optionsBuilder.UseNpgsql(connectionString);
         return new AccountsOrchestratorDbContext(optionsBuilder.Options);
     }

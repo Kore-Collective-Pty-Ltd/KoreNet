@@ -104,7 +104,7 @@ namespace Fabric.Data.Services
                 // PRODUCTION: Real identity verification via KoreNet Identity Provider
                 var identityApiUrl = Environment.GetEnvironmentVariable("KORENET_IDENTITY_URL") ?? "https://api.korenet.cloud/api/v1/identity";
                 
-                using var httpClient = new HttpClient();
+                using var httpClient = new HttpClient() /* V4-AUDIT: migrate to IHttpClientFactory */;
                 httpClient.Timeout = TimeSpan.FromSeconds(30);
                 
                 var verificationRequest = new { userId, verificationType = "FULL_KYC" };
@@ -183,7 +183,7 @@ namespace Fabric.Data.Services
                 }
                 else
                 {
-                    using var httpClient = new HttpClient();
+                    using var httpClient = new HttpClient() /* V4-AUDIT: migrate to IHttpClientFactory */;
                     httpClient.Timeout = TimeSpan.FromSeconds(30);
                     
                     var response = await httpClient.GetAsync($"{deviceApiUrl}/verify/{Uri.EscapeDataString(deviceId)}");
@@ -246,7 +246,7 @@ namespace Fabric.Data.Services
                 }
                 else
                 {
-                    using var httpClient = new HttpClient();
+                    using var httpClient = new HttpClient() /* V4-AUDIT: migrate to IHttpClientFactory */;
                     httpClient.Timeout = TimeSpan.FromSeconds(30);
                     
                     var response = await httpClient.GetAsync($"{securityApiUrl}/network/verify?ip={Uri.EscapeDataString(ipAddress)}");
@@ -310,7 +310,7 @@ namespace Fabric.Data.Services
                 }
                 else
                 {
-                    using var httpClient = new HttpClient();
+                    using var httpClient = new HttpClient() /* V4-AUDIT: migrate to IHttpClientFactory */;
                     httpClient.Timeout = TimeSpan.FromSeconds(30);
                     
                     var requestBody = new { userId, context };
