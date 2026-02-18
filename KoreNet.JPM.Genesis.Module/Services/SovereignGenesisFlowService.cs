@@ -565,7 +565,7 @@ public class SovereignGenesisFlowService : ISovereignGenesisFlowService
             (233, "Setup SMS Notifications", "Configure SMS notifications"),
             (234, "Initialize Push Notifications", "Setup push notifications"),
             (235, "Configure Webhook Notifications", "Setup webhook notifications"),
-            (236, "Setup Slack Integration", "Configure Slack integration"),
+            (236, "Setup Teams Integration", "Configure Teams integration"),
             (237, "Initialize Teams Integration", "Setup Teams integration"),
             (238, "Configure PagerDuty Integration", "Setup PagerDuty"),
             (239, "Setup OpsGenie Integration", "Configure OpsGenie"),

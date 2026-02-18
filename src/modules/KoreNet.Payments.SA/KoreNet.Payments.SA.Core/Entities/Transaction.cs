@@ -246,6 +246,8 @@ public sealed class Transaction : BaseEntity
 
     public void SetUip(string uip, string actor)
     {
+        if (string.IsNullOrWhiteSpace(uip))
+            throw new ArgumentException("UIP cannot be null or whitespace.", nameof(uip));
         Uip = NormalizeUuid(uip) ?? uip;
         SetAudit(actor);
     }
