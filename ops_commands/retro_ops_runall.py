@@ -1225,7 +1225,9 @@ class ReconciliationEngine:
             logger.info(f"Reconciling {tx.tx_id} (UETR: {tx.uetr})")
 
             if self.config.dry_run:
-                return self._dry_run_reconcile(tx, ts)
+                result = self._dry_run_reconcile(tx, ts)
+                self.idempotency.release_lock(idem_key, mark_processed=True)
+                return result
 
             ops_instruction = self._emit_ops_instruction(tx)
             ledger_hash = self._reconcile_ledger(tx)
@@ -1950,9 +1952,12 @@ class RetroOpsOrchestrator:
 
         results = self._process_transactions(transactions, run_dir)
 
+        result_by_tx_id = {r.tx_id: r for r in results}
         failed_txs = [
-            tx for tx, r in zip(transactions, results)
-            if not r.success and r.exception_reason
+            tx for tx in transactions
+            if tx.tx_id in result_by_tx_id
+            and not result_by_tx_id[tx.tx_id].success
+            and result_by_tx_id[tx.tx_id].exception_reason
         ]
         if failed_txs and self.config.enable_gfo_replay:
             logger.info(f"Running GFO replay for {len(failed_txs)} failed transactions")
@@ -2089,8 +2094,8 @@ class RetroOpsOrchestrator:
         results: List[ReconciliationResult], run_dir: str,
     ) -> Dict[str, Any]:
         successful = sum(1 for r in results if r.success)
-        failed = sum(1 for r in results if not r.success and not r.exception_reason)
-        exceptions = sum(1 for r in results if r.exception_reason)
+        failed = sum(1 for r in results if not r.success)
+        exceptions = sum(1 for r in results if not r.success and r.exception_reason)
 
         all_hashes = "".join(r.retro_ops_execution_hash for r in results)
         master_hash = hashlib.sha256(all_hashes.encode()).hexdigest()
