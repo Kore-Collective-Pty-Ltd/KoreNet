@@ -198,7 +198,7 @@ namespace KoreNet.API.Services
             _logger.LogInformation("Executing vault operation: {OperationName}", operation.OperationName);
             await PostToFabricDataAsync(
                 "/api/orchestration/vault/execute",
-                new { operationName = operation.OperationName, parameters = operation.Parameters?.ToString() ?? "{}" },
+                new { operationName = operation.OperationName, parameters = (object?)operation.Parameters ?? new {} },
                 "VaultOperation");
         }
 
@@ -207,7 +207,7 @@ namespace KoreNet.API.Services
             _logger.LogInformation("Executing settlement operation: {OperationName}", operation.OperationName);
             await PostToFabricDataAsync(
                 "/api/orchestration/settlement/execute",
-                new { operationName = operation.OperationName, parameters = operation.Parameters?.ToString() ?? "{}" },
+                new { operationName = operation.OperationName, parameters = (object?)operation.Parameters ?? new {} },
                 "SettlementOperation");
         }
 
@@ -216,7 +216,7 @@ namespace KoreNet.API.Services
             _logger.LogInformation("Executing blockchain operation: {OperationName}", operation.OperationName);
             await PostToFabricDataAsync(
                 "/api/orchestration/blockchain/execute",
-                new { operationName = operation.OperationName, parameters = operation.Parameters?.ToString() ?? "{}" },
+                new { operationName = operation.OperationName, parameters = (object?)operation.Parameters ?? new {} },
                 "BlockchainOperation");
         }
 
@@ -225,7 +225,7 @@ namespace KoreNet.API.Services
             _logger.LogInformation("Executing compliance operation: {OperationName}", operation.OperationName);
             await PostToFabricDataAsync(
                 "/api/orchestration/compliance/execute",
-                new { operationName = operation.OperationName, parameters = operation.Parameters?.ToString() ?? "{}" },
+                new { operationName = operation.OperationName, parameters = (object?)operation.Parameters ?? new {} },
                 "ComplianceOperation");
         }
 
