@@ -10,7 +10,7 @@ if ! command -v python3 &> /dev/null; then
 fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-CLI_SCRIPT="$SCRIPT_DIR/korenet-cli.py"
+CLI_SCRIPT="./korenet-cli.py"
 
 if [ ! -f "$CLI_SCRIPT" ]; then
     echo "Error: korenet-cli.py not found at $CLI_SCRIPT"
@@ -26,7 +26,7 @@ python3 -c "import requests, jwt" 2>/dev/null || {
 }
 
 echo ""
-python3  -m pip "$CLI_SCRIPT" workflow \
+python3 "$CLI_SCRIPT" workflow \
     --threshold 1000 \
     --invoice "FZX05TJI-0275" \
     --credit-amount 5000
