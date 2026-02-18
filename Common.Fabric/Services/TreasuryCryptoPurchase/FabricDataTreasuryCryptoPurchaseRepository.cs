@@ -223,7 +223,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                 _logger.LogError("Fabric.Data API error {StatusCode} for GetLastAuditHashAsync({Id})", (int)response.StatusCode, correlationId);
                 response.EnsureSuccessStatusCode();
             }
-            return await response.Content.ReadAsStringAsync(ct);
+            return await response.Content.ReadFromJsonAsync<string>(cancellationToken: ct);
         }
 
         public async Task SaveAuditEventAsync(TreasuryCryptoPurchaseAuditTrailModel auditEvent, CancellationToken ct = default)
