@@ -83,15 +83,32 @@ send_notification() {
     log_info "Notification: $message"
     
     if [[ -n "$TEAMS_WEBHOOK_URL" ]]; then
-        local color="good"
+        local card_color="default"
         case "$severity" in
-            error) color="danger" ;;
-            warning) color="warning" ;;
+            error) card_color="attention" ;;
+            warning) card_color="warning" ;;
+            *) card_color="good" ;;
         esac
+        
+        local payload
+        payload=$(jq -n --arg msg "$message" --arg clr "$card_color" '{
+            type: "message",
+            attachments: [{
+                contentType: "application/vnd.microsoft.card.adaptive",
+                content: {
+                    type: "AdaptiveCard",
+                    version: "1.4",
+                    body: [
+                        { type: "TextBlock", text: "PostgreSQL Secret Rotation", weight: "bolder", size: "medium", color: $clr },
+                        { type: "TextBlock", text: $msg, wrap: true }
+                    ]
+                }
+            }]
+        }')
         
         curl -s -X POST "$TEAMS_WEBHOOK_URL" \
             -H 'Content-type: application/json' \
-            -d "{\"type\":\"message\",\"attachments\":[{\"contentType\":\"application/vnd.microsoft.card.adaptive\",\"content\":{\"type\":\"AdaptiveCard\",\"version\":\"1.4\",\"body\":[{\"type\":\"TextBlock\",\"text\":\"PostgreSQL Secret Rotation\",\"weight\":\"bolder\",\"size\":\"medium\"},{\"type\":\"TextBlock\",\"text\":\"$message\",\"wrap\":true}]}}]}" \
+            -d "$payload" \
             &> /dev/null || true
     fi
 }
