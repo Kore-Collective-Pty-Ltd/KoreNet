@@ -10,7 +10,7 @@ public static class Mt94xParser
     private static readonly Regex Tag25Regex = new(@":25:(.+)", RegexOptions.Compiled);
     private static readonly Regex Tag60FRegex = new(@":60F:([CD])(\d{6})([A-Z]{3})([\d,]+)", RegexOptions.Compiled);
     private static readonly Regex Tag62FRegex = new(@":62F:([CD])(\d{6})([A-Z]{3})([\d,]+)", RegexOptions.Compiled);
-    private static readonly Regex Tag61Regex = new(@":61:(\d{6})(\d{4})?(R?[CD])([\d,]+)([A-Z]\d{3})(.+?)(?://(.+?))?(?:\r?\n(.+))?$", RegexOptions.Compiled | RegexOptions.Multiline);
+    private static readonly Regex Tag61Regex = new(@":61:(\d{6})(\d{4})?(R?[CD])([A-Za-z]?)([\d,]+)([A-Z]\d{3})(.+?)(?://(.+?))?(?:\r?\n(.+))?$", RegexOptions.Compiled | RegexOptions.Multiline);
 
     public static MirrorStatement Parse(string raw, string gliId)
     {
@@ -55,10 +55,10 @@ public static class Mt94xParser
                 MirrorStatementId = statement.Id,
                 ValueDate = ParseSwiftDate(m.Groups[1].Value),
                 Direction = m.Groups[3].Value.EndsWith("C") ? TransactionDirection.Credit : TransactionDirection.Debit,
-                Amount = ParseAmount(m.Groups[4].Value),
+                Amount = ParseAmount(m.Groups[5].Value),
                 Currency = statement.Currency,
-                Reference = m.Groups.Count > 7 && m.Groups[7].Success ? m.Groups[7].Value.Trim() : string.Empty,
-                Narrative = m.Groups.Count > 8 && m.Groups[8].Success ? m.Groups[8].Value.Trim() : string.Empty
+                Reference = m.Groups.Count > 8 && m.Groups[8].Success ? m.Groups[8].Value.Trim() : string.Empty,
+                Narrative = m.Groups.Count > 9 && m.Groups[9].Success ? m.Groups[9].Value.Trim() : string.Empty
             };
 
             if (txn.Direction == TransactionDirection.Debit)
