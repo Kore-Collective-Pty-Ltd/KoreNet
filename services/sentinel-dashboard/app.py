@@ -350,6 +350,11 @@ fetch('/health').then(r=>r.json()).then(d=>console.log('sentinel-dashboard',d)).
 @app.route("/compliance")
 @app.route("/reports")
 @app.route("/audit")
+@app.route("/policies")
+@app.route("/reporting")
+@app.route("/response")
+@app.route("/scanning")
+@app.route("/vulnerabilities")
 def pages():
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     html = TEMPLATE.replace("__TIMESTAMP__", now)

@@ -356,6 +356,8 @@ fetch('/health').then(r=>r.json()).then(d=>console.log('bank-dashboard',d)).catc
 @app.route("/settlements")
 @app.route("/compliance")
 @app.route("/audit")
+@app.route("/wire")
+@app.route("/messaging")
 def pages():
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     html = TEMPLATE.replace("__TIMESTAMP__", now)
