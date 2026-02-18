@@ -1,0 +1,38 @@
+using Azure.Messaging.ServiceBus;
+using KoreNet.Ops.Domain;
+using KoreNet.Ops.Dashboard.Services;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddKoreNetOpsDomain(builder.Configuration);
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
+    {
+        Title = "KoreNet Ops Dashboard API",
+        Version = "v1",
+        Description = "Dashboard API for KoreNet Ops Superstack — KPIs, queue health, instruction listing, connector governance status."
+    });
+});
+
+builder.Services.AddSingleton(_ =>
+{
+    var connectionString = builder.Configuration["ServiceBus:ConnectionString"]
+        ?? throw new InvalidOperationException("ServiceBus:ConnectionString is required.");
+    return new ServiceBusClient(connectionString);
+});
+
+builder.Services.AddSingleton<QueueHealthService>();
+builder.Services.AddApplicationInsightsTelemetry(options =>
+{
+    options.ConnectionString = builder.Configuration["ApplicationInsights:ConnectionString"];
+});
+
+var app = builder.Build();
+
+app.UseSwagger();
+app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "KoreNet Ops Dashboard v1"));
+app.MapControllers();
+app.Run();
