@@ -1,0 +1,31 @@
+{
+  "document_type": "GLOBAL_CREDIT_LINE_CERTIFICATE",
+  "document_id": "GLOBAL-CREDIT-1347C1429BAF",
+  "title": "GLOBAL CERTIFICATE OF CREDIT LINES",
+  "scope": "ALL_BANKS_REGULATORS_COUNTRIES",
+  "total_credit_lines": {
+    "USD": 50000000000.0,
+    "EUR": 10000000000.0,
+    "GBP": 5000000000.0,
+    "ZAR": 100000000000.0,
+    "AED": 10000000000.0
+  },
+  "beneficiary": {
+    "name": "Kore Collective Pty Ltd",
+    "registration_number": "2020/118214/07"
+  },
+  "terms": {
+    "type": "REVOLVING_CREDIT_FACILITY",
+    "status": "ACTIVE",
+    "drawdown_notice": "Same day",
+    "repayment": "On demand"
+  },
+  "signatories": [
+    "BW Maiden Governor",
+    "Kore Society Sovereign DAO Cooperative",
+    "General Benjii",
+    "Notary Public"
+  ],
+  "issue_date": "2026-02-18T14:04:04.301805+00:00",
+  "blockchain_anchor": "60ed600ce73aa59822bf38ec715b2d9d5a0efaa34ffb4ba9ad7d28b314a0bb02"
+}
