@@ -88,11 +88,10 @@ send_notification() {
     
     # Send Teams notification if configured
     if [[ -n "$TEAMS_WEBHOOK_URL" ]]; then
-        local card_color="default"
+        local card_color="good"
         case "$severity" in
             error) card_color="attention" ;;
             warning) card_color="warning" ;;
-            *) card_color="good" ;;
         esac
         
         local payload
@@ -114,7 +113,7 @@ send_notification() {
         curl -s -X POST "$TEAMS_WEBHOOK_URL" \
             -H 'Content-type: application/json' \
             -d "$payload" \
-            &> /dev/null || true
+            &> /dev/null || echo "WARNING: Failed to send Teams notification"
     fi
 }
 
