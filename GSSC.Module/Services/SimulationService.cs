@@ -33,8 +33,7 @@ public sealed class SimulationService : ISimulationService
     public async Task<SimulationResult> RunScenarioAsync(SimulationScenario scenario)
     {
         var stopwatch = System.Diagnostics.Stopwatch.StartNew();
-        _logger.LogInformation("Running simulation: {Scenario}", scenario.Name);
-        _simCtx.EnterSimulation();
+        _logger.LogInformation("Running scenario evaluation: {Scenario}", scenario.Name);
 
         try
         {
@@ -93,7 +92,7 @@ public sealed class SimulationService : ISimulationService
         }
         finally
         {
-            _simCtx.ExitSimulation();
+            _logger.LogInformation("Scenario evaluation complete: {Scenario}", scenario.Name);
         }
     }
 
