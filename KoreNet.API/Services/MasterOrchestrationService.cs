@@ -16,6 +16,7 @@ namespace KoreNet.API.Services
         Task<GlobalCoordinationStatus> CoordinateGlobalOperationsAsync(List<string> modules);
         Task<CrossModuleTransaction> ExecuteCrossModuleTransactionAsync(TransactionDefinition transaction);
         Task<MasterReconciliationResult> ReconcileGlobalStateAsync();
+        Task<MasterReconciliationResult> GetLatestReconciliationResultAsync();
     }
 
     public class MasterOrchestrationService : IMasterOrchestrationService
@@ -250,7 +251,7 @@ namespace KoreNet.API.Services
                 Steps = new List<TransactionStep>()
             };
 
-            if (data.TryGetProperty("steps", out var stepsArr))
+            if (data.TryGetProperty("steps", out var stepsArr) && stepsArr.ValueKind == JsonValueKind.Array)
             {
                 foreach (var step in stepsArr.EnumerateArray())
                 {
@@ -287,7 +288,7 @@ namespace KoreNet.API.Services
                 ModuleStatuses = new List<ModuleCoordinationStatus>()
             };
 
-            if (data.TryGetProperty("moduleStatuses", out var msArr))
+            if (data.TryGetProperty("moduleStatuses", out var msArr) && msArr.ValueKind == JsonValueKind.Array)
             {
                 foreach (var ms in msArr.EnumerateArray())
                 {
@@ -305,28 +306,20 @@ namespace KoreNet.API.Services
             return status;
         }
 
-        public async Task<MasterReconciliationResult> ReconcileGlobalStateAsync()
+        private static MasterReconciliationResult DeserializeReconciliationResult(JsonElement data)
         {
-            _logger.LogInformation("Reconciling global state across all modules");
-
-            var client = _httpClientFactory.CreateClient("MasterOrchestration");
-            var response = await client.PostAsync($"{FabricDataBaseUrl}/api/orchestration/reconcile/global", new StringContent("{}", Encoding.UTF8, "application/json"));
-            response.EnsureSuccessStatusCode();
-            var json = await response.Content.ReadAsStringAsync();
-            var data = JsonSerializer.Deserialize<JsonElement>(json);
-
             var result = new MasterReconciliationResult
             {
-                ReconciliationId = data.TryGetProperty("reconciliationId", out var rid) ? rid.GetString() ?? $"RECON-{DateTime.UtcNow:yyyyMMddHHmmss}" : $"RECON-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                ReconciliationId = data.TryGetProperty("reconciliationId", out var rid) && rid.ValueKind == JsonValueKind.String ? rid.GetString() ?? $"RECON-{DateTime.UtcNow:yyyyMMddHHmmss}" : $"RECON-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 Timestamp = DateTime.UtcNow,
-                TotalRecords = data.TryGetProperty("totalRecords", out var tr) ? tr.GetInt32() : 0,
-                ReconciledRecords = data.TryGetProperty("reconciledRecords", out var rr) ? rr.GetInt32() : 0,
-                DiscrepancyCount = data.TryGetProperty("discrepancyCount", out var dc) ? dc.GetInt32() : 0,
-                ReconciliationScore = data.TryGetProperty("reconciliationScore", out var rs) ? rs.GetDouble() : 0,
+                TotalRecords = data.TryGetProperty("totalRecords", out var tr) && tr.ValueKind == JsonValueKind.Number && tr.TryGetInt32(out var tri) ? tri : 0,
+                ReconciledRecords = data.TryGetProperty("reconciledRecords", out var rr) && rr.ValueKind == JsonValueKind.Number && rr.TryGetInt32(out var rri) ? rri : 0,
+                DiscrepancyCount = data.TryGetProperty("discrepancyCount", out var dc) && dc.ValueKind == JsonValueKind.Number && dc.TryGetInt32(out var dci) ? dci : 0,
+                ReconciliationScore = data.TryGetProperty("reconciliationScore", out var rs) && rs.ValueKind == JsonValueKind.Number && rs.TryGetDouble(out var rsDbl) ? rsDbl : 0,
                 Discrepancies = new List<StateDiscrepancy>()
             };
 
-            if (data.TryGetProperty("discrepancies", out var discArr))
+            if (data.TryGetProperty("discrepancies", out var discArr) && discArr.ValueKind == JsonValueKind.Array)
             {
                 foreach (var d in discArr.EnumerateArray())
                 {
@@ -342,6 +335,43 @@ namespace KoreNet.API.Services
             }
 
             return result;
+        }
+
+        private static async Task EnsureSuccessWithBodyAsync(HttpResponseMessage response, string operationName)
+        {
+            if (response.IsSuccessStatusCode)
+                return;
+
+            var body = await response.Content.ReadAsStringAsync();
+            throw new InvalidOperationException($"{operationName} failed: HTTP {(int)response.StatusCode} - {body}");
+        }
+
+        public async Task<MasterReconciliationResult> ReconcileGlobalStateAsync()
+        {
+            _logger.LogInformation("Reconciling global state across all modules");
+
+            var client = _httpClientFactory.CreateClient("MasterOrchestration");
+            var response = await client.PostAsync(
+                $"{FabricDataBaseUrl}/api/orchestration/reconcile/global",
+                new StringContent("{}", Encoding.UTF8, "application/json"));
+            await EnsureSuccessWithBodyAsync(response, "ReconcileGlobalState");
+
+            var json = await response.Content.ReadAsStringAsync();
+            var data = JsonSerializer.Deserialize<JsonElement>(json);
+            return DeserializeReconciliationResult(data);
+        }
+
+        public async Task<MasterReconciliationResult> GetLatestReconciliationResultAsync()
+        {
+            _logger.LogInformation("Fetching latest reconciliation result");
+
+            var client = _httpClientFactory.CreateClient("MasterOrchestration");
+            var response = await client.GetAsync($"{FabricDataBaseUrl}/api/orchestration/reconcile/latest");
+            await EnsureSuccessWithBodyAsync(response, "GetLatestReconciliationResult");
+
+            var json = await response.Content.ReadAsStringAsync();
+            var data = JsonSerializer.Deserialize<JsonElement>(json);
+            return DeserializeReconciliationResult(data);
         }
     }
 
