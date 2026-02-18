@@ -1,14 +1,26 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Fabric.Data.Entities
 {
     public class ULLSnapshotEntity
     {
         public Guid Id { get; set; }
-        public DateTimeOffset Timestamp { get; set; }
+
+        [Column("VaultId")]
+        [MaxLength(100)]
+        public string? VaultId { get; set; }
+
         public decimal UllValue { get; set; }
         public decimal Aggregated { get; set; }
+
+        [Column("SnapshotAt")]
+        public DateTime SnapshotAt { get; set; }
+
+        [Column("Metadata")]
+        public string? Metadata { get; set; }
     }
 
     public class ULLComplianceBroadcastEntity
