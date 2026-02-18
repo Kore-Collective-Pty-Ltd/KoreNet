@@ -113,7 +113,7 @@ send_notification() {
         curl -s -X POST "$TEAMS_WEBHOOK_URL" \
             -H 'Content-type: application/json' \
             -d "$payload" \
-            &> /dev/null || echo "WARNING: Failed to send Teams notification"
+            &> /dev/null || echo "WARNING: Failed to send Teams notification" >&2
     fi
 }
 

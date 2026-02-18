@@ -152,7 +152,7 @@ if [ -n "$TEAMS_WEBHOOK" ]; then
     
     curl -X POST -H 'Content-type: application/json' \
         --data "$TEAMS_PAYLOAD" \
-        "$TEAMS_WEBHOOK" 2>/dev/null || echo "WARNING: Failed to send Teams notification"
+        "$TEAMS_WEBHOOK" 2>/dev/null || echo "WARNING: Failed to send Teams notification" >&2
 fi
 
 ALERT_LOG="/home/ubuntu/repos/KoreNet/Infrastructure/monitoring/alerts.log"
