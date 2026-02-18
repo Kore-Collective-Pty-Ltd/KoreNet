@@ -95,10 +95,10 @@ public sealed class ConnectorGovernanceService
             return connector;
         }
 
-        if (connector.Mode == ConnectorMode.DISABLED)
+        if (connector.Mode != ConnectorMode.EXECUTION_ENABLED)
         {
             connector.Enable();
-            _logger.LogInformation("Connector {ConnectorId} enabled: score={Score:F1}, sla={Sla:F1}",
+            _logger.LogInformation("Connector {ConnectorId} promoted to EXECUTION_ENABLED: score={Score:F1}, sla={Sla:F1}",
                 connector.ConnectorId, scorecard.OverallScore, slaResult.Score);
         }
 
