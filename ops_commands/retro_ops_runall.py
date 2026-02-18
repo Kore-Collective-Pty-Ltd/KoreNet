@@ -590,6 +590,7 @@ class PostTransferCompletionEngine:
         if not self.session:
             return APOState.SPENDABLE.value
 
+        last_successful = "UNKNOWN"
         for state in self.APO_PROGRESSION:
             body = json.dumps({
                 "tx_id": tx.tx_id,
@@ -604,10 +605,11 @@ class PostTransferCompletionEngine:
             try:
                 resp = self.session.post(url, headers=headers, data=body, timeout=15)
                 resp.raise_for_status()
+                last_successful = state.value
                 logger.info(f"APO state -> {state.value} for {tx.tx_id}")
             except RequestException as e:
                 logger.warning(f"APO state update to {state.value} failed: {e}")
-                return state.value
+                return last_successful
 
         return APOState.SPENDABLE.value
 
@@ -1457,20 +1459,21 @@ class ReceiptWriter:
             self._csv_fh.close()
 
     def write_receipt(self, result: ReconciliationResult):
-        if self._jsonl_fh:
-            self._jsonl_fh.write(json.dumps(asdict(result)) + "\n")
-            self._jsonl_fh.flush()
-        if self._csv_writer:
-            self._csv_writer.writerow([
-                result.tx_id, result.uetr, result.success,
-                result.ops_instruction, result.ledger_reconciliation_hash,
-                result.retro_ops_execution_hash, result.retro_ops_execution_timestamp,
-                result.post_transfer_completion, result.vault_operations_completed,
-                result.pasa_rail_validated, result.apo_final_state,
-                result.exception_reason or "",
-            ])
-            if self._csv_fh:
-                self._csv_fh.flush()
+        with self._write_lock:
+            if self._jsonl_fh:
+                self._jsonl_fh.write(json.dumps(asdict(result)) + "\n")
+                self._jsonl_fh.flush()
+            if self._csv_writer:
+                self._csv_writer.writerow([
+                    result.tx_id, result.uetr, result.success,
+                    result.ops_instruction, result.ledger_reconciliation_hash,
+                    result.retro_ops_execution_hash, result.retro_ops_execution_timestamp,
+                    result.post_transfer_completion, result.vault_operations_completed,
+                    result.pasa_rail_validated, result.apo_final_state,
+                    result.exception_reason or "",
+                ])
+                if self._csv_fh:
+                    self._csv_fh.flush()
 
     def get_paths(self) -> Dict[str, str]:
         paths: Dict[str, str] = {}
