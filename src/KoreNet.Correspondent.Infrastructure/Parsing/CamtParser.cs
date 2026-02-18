@@ -86,7 +86,9 @@ public static class CamtParser
             txn.Direction = cdtDbtInd == "DBIT" ? TransactionDirection.Debit : TransactionDirection.Credit;
             if (txn.Direction == TransactionDirection.Debit) txn.Amount = -txn.Amount;
 
-            var valDt = entry.Descendants(ns + "ValDt").FirstOrDefault()?.Descendants(ns + "Dt").FirstOrDefault()?.Value;
+            var valDtEl = entry.Descendants(ns + "ValDt").FirstOrDefault();
+            var valDt = valDtEl?.Descendants(ns + "Dt").FirstOrDefault()?.Value
+                ?? valDtEl?.Descendants(ns + "DtTm").FirstOrDefault()?.Value;
             if (valDt is not null && DateTimeOffset.TryParse(valDt, CultureInfo.InvariantCulture, DateTimeStyles.None, out var vd))
             {
                 txn.ValueDate = vd;
