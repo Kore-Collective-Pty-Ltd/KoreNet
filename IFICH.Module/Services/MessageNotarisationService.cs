@@ -35,6 +35,14 @@ namespace IFICH.Module.Services
         private static readonly ConcurrentDictionary<string, NotarisedMessage> _messagesById = new();
         private static readonly ConcurrentDictionary<string, List<NotarisedMessage>> _messagesByKoreId = new();
         private static long _messageSequence = 0;
+        private static readonly byte[] CachedHmacKeyBytes = InitHmacKey();
+
+        private static byte[] InitHmacKey()
+        {
+            var key = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
+                ?? throw new InvalidOperationException("[PRODUCTION-ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required.");
+            return Encoding.UTF8.GetBytes(key);
+        }
 
         private static readonly HashSet<string> SupportedMessageTypes = new()
         {
@@ -294,9 +302,7 @@ namespace IFICH.Module.Services
         private static string GenerateLickSignature(string koreId, string messageHash, DateTime timestamp)
         {
             var payload = $"IFICH_MESSAGE|{koreId}|{messageHash}|{timestamp:O}|sovereign";
-            var hmacKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
-                ?? throw new InvalidOperationException("[PRODUCTION-ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required.");
-            using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(hmacKey));
+            using var hmac = new HMACSHA256(CachedHmacKeyBytes);
             var signatureBytes = hmac.ComputeHash(Encoding.UTF8.GetBytes(payload));
             return Convert.ToBase64String(signatureBytes);
         }
