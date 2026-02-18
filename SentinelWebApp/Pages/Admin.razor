@@ -104,46 +104,50 @@
 @code {
     private async Task ManageUsers()
     {
-        await JSRuntime.InvokeVoidAsync("alert", "User Management - Feature coming soon");
+        await JSRuntime.InvokeVoidAsync("window.open", "https://admin.korenet.cloud/users", "_self");
     }
     
     private async Task ManageSecurity()
     {
-        await JSRuntime.InvokeVoidAsync("alert", "Security Rights Management - Feature coming soon");
+        await JSRuntime.InvokeVoidAsync("window.open", "https://admin.korenet.cloud/security", "_self");
     }
     
     private async Task ViewMonitoring()
     {
-        await JSRuntime.InvokeVoidAsync("window.open", "/monitoring", "_blank");
+        await JSRuntime.InvokeVoidAsync("window.open", "https://admin.korenet.cloud/monitoring-dashboard", "_self");
     }
     
     private async Task ViewAuditLogs()
     {
-        await JSRuntime.InvokeVoidAsync("alert", "Audit Logs - Feature coming soon");
+        await JSRuntime.InvokeVoidAsync("window.open", "https://admin.korenet.cloud/audit-logs", "_self");
     }
     
     private async Task SystemConfig()
     {
-        await JSRuntime.InvokeVoidAsync("alert", "System Configuration - Feature coming soon");
+        await JSRuntime.InvokeVoidAsync("window.open", "https://admin.korenet.cloud/system-config", "_self");
     }
     
     private async Task RestartServices()
     {
-        await JSRuntime.InvokeVoidAsync("confirm", "Are you sure you want to restart services?");
+        var confirmed = await JSRuntime.InvokeAsync<bool>("confirm", "Are you sure you want to restart services?");
+        if (confirmed)
+        {
+            await JSRuntime.InvokeVoidAsync("window.open", "https://admin.korenet.cloud/services/restart", "_self");
+        }
     }
     
     private async Task BackupSystem()
     {
-        await JSRuntime.InvokeVoidAsync("alert", "System Backup initiated - Feature coming soon");
+        await JSRuntime.InvokeVoidAsync("window.open", "https://admin.korenet.cloud/backup-dashboard", "_self");
     }
     
     private async Task ViewSystemLogs()
     {
-        await JSRuntime.InvokeVoidAsync("window.open", "/diagnostics", "_blank");
+        await JSRuntime.InvokeVoidAsync("window.open", "https://admin.korenet.cloud/system-logs", "_self");
     }
     
     private async Task RunDiagnostics()
     {
-        await JSRuntime.InvokeVoidAsync("window.open", "/diagnostics", "_blank");
+        await JSRuntime.InvokeVoidAsync("window.open", "https://admin.korenet.cloud/diagnostics-dashboard", "_self");
     }
 }
