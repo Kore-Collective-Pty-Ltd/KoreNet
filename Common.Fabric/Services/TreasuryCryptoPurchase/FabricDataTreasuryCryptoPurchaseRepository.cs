@@ -14,7 +14,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
         private readonly IHttpClientFactory _httpClientFactory;
         private readonly ILogger<FabricDataTreasuryCryptoPurchaseRepository> _logger;
         private const string ClientName = "FabricData";
-        private const string BaseUrl = "http://fabric-data.korenet.svc.cluster.local:5000/api/treasury-crypto-purchase";
+        private const string BaseUrl = "http://fabric-data.korenet.svc.cluster.local:5000";
 
         public FabricDataTreasuryCryptoPurchaseRepository(
             IHttpClientFactory httpClientFactory,
@@ -29,7 +29,6 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
             var client = _httpClientFactory.CreateClient(ClientName);
             if (client.BaseAddress == null)
                 client.BaseAddress = new Uri(BaseUrl);
-            client.Timeout = TimeSpan.FromSeconds(30);
             return client;
         }
 

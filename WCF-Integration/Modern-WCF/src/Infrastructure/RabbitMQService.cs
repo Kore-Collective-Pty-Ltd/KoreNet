@@ -24,13 +24,13 @@ public class RabbitMQService : IRabbitMQService, IAsyncDisposable
     
     private void InitializeConnection()
     {
+        var connectionString = _configuration["ServiceBus:ConnectionString"]
+            ?? _configuration.GetConnectionString("ServiceBus")
+            ?? Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING")
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: ServiceBus connection string must be configured. Set ServiceBus:ConnectionString, ConnectionStrings:ServiceBus, or SERVICEBUS_CONNECTION_STRING.");
+        
         try
         {
-            var connectionString = _configuration["ServiceBus:ConnectionString"]
-                ?? _configuration.GetConnectionString("ServiceBus")
-                ?? Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING")
-                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: ServiceBus connection string must be configured. Set ServiceBus:ConnectionString, ConnectionStrings:ServiceBus, or SERVICEBUS_CONNECTION_STRING.");
-            
             _client = new ServiceBusClient(connectionString, new ServiceBusClientOptions
             {
                 TransportType = ServiceBusTransportType.AmqpTcp,

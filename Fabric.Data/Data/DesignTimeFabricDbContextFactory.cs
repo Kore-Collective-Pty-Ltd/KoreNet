@@ -10,7 +10,8 @@ namespace Fabric.Data.Data
         {
             // Always use Azure PostgreSQL
             var cs = Environment.GetEnvironmentVariable("KORENET_POSTGRESQL_CONNECTION")
-                     ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_fabric;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "S!exy!@#12345"};SSL Mode=Require;Trust Server Certificate=true";
+                     ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
+                     ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set KORENET_POSTGRESQL_CONNECTION or POSTGRES_CONNECTION_STRING for EF migrations.");
             var opts = new DbContextOptionsBuilder<FabricDbContext>()
                 .UseNpgsql(cs)
                 .Options;
