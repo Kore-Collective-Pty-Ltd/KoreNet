@@ -1,0 +1,4 @@
+apiVersion: v2
+name: korenet-worker
+description: KoreNet Worker Service
+version: 0.1.0
