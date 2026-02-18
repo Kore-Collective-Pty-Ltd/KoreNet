@@ -68,7 +68,7 @@ public sealed class EscalationDispatcherWorker : BackgroundService
                 _logger.LogInformation("Dispatching escalation {EscalationId} tier={Tier} for {KoreId}",
                     escalation.EscalationId, escalation.Tier, escalation.KoreId);
 
-                var dispatched = await DispatchByTierAsync(escalation, stoppingToken);
+                var dispatched = await DispatchByTierAsync(escalation, args.CancellationToken);
 
                 if (dispatched)
                 {
@@ -84,7 +84,7 @@ public sealed class EscalationDispatcherWorker : BackgroundService
                     {
                         await _orchestratorClient.ReportStateAsync(
                             escalation.WorkflowId, $"ESCALATION_TIER_{escalation.Tier}",
-                            escalation.EscalationId, stoppingToken);
+                            escalation.EscalationId, args.CancellationToken);
                     }
 
                     await args.CompleteMessageAsync(args.Message, args.CancellationToken);
