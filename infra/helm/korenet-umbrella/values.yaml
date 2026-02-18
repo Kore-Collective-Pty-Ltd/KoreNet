@@ -1,0 +1,31 @@
+korenet-ops:
+  enabled: true
+  global:
+    namespace: korenet
+    imagePullSecrets:
+      - name: korenetsacr-secret
+    azure:
+      vaultUri: "https://koreconfigsa.vault.azure.net"
+  image:
+    registry: korenetsaacr.azurecr.io
+    tag: "7.7.7"
+
+kore-orchestrator:
+  enabled: true
+  global:
+    namespace: korenet
+    imagePullSecrets:
+      - name: korenetsacr-secret
+  image:
+    registry: korenetsaacr.azurecr.io
+    tag: "7.7.7"
+
+korenet-sentinel:
+  enabled: true
+  global:
+    namespace: korenet
+    imagePullSecrets:
+      - name: korenetsacr-secret
+  image:
+    registry: korenetsaacr.azurecr.io
+    tag: "7.7.7"
