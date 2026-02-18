@@ -43,16 +43,19 @@ stages:
               dotnet restore src/KoreNet.Ops.Dashboard/KoreNet.Ops.Dashboard.csproj
               dotnet restore src/KoreNet.Ops.Workers/KoreNet.Ops.Workers.csproj
               dotnet restore tests/KoreNet.Connectors.Certification.Tests/KoreNet.Connectors.Certification.Tests.csproj
+              dotnet restore KoreNet.Correspondent.sln
             displayName: 'Restore NuGet packages'
 
           - script: |
               dotnet build src/KoreNet.Ops.Domain/KoreNet.Ops.Domain.csproj --configuration Release --no-restore
               dotnet build src/KoreNet.Ops.Dashboard/KoreNet.Ops.Dashboard.csproj --configuration Release --no-restore
               dotnet build src/KoreNet.Ops.Workers/KoreNet.Ops.Workers.csproj --configuration Release --no-restore
+              dotnet build KoreNet.Correspondent.sln --configuration Release --no-restore
             displayName: 'Build projects'
 
           - script: |
               dotnet test tests/KoreNet.Connectors.Certification.Tests/KoreNet.Connectors.Certification.Tests.csproj --configuration Release --no-restore --logger trx --results-directory $(Agent.TempDirectory)/TestResults
+              dotnet test KoreNet.Correspondent.sln --configuration Release --no-restore --logger trx --results-directory $(Agent.TempDirectory)/TestResults
             displayName: 'Run certification tests'
 
           - task: PublishTestResults@2
