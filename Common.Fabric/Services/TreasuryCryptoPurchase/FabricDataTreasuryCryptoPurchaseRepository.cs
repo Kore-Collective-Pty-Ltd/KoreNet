@@ -36,7 +36,12 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
         {
             var client = CreateClient();
             var response = await client.GetAsync($"/api/treasury-crypto-purchase/intents/idempotency/{Uri.EscapeDataString(idempotencyKey)}", ct);
-            if (!response.IsSuccessStatusCode) return null;
+            if (response.StatusCode == System.Net.HttpStatusCode.NotFound) return null;
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogError("Fabric.Data API error {StatusCode} for FindByIdempotencyKeyAsync({Key})", (int)response.StatusCode, idempotencyKey);
+                response.EnsureSuccessStatusCode();
+            }
             return await response.Content.ReadFromJsonAsync<TreasuryPaymentIntentModel>(cancellationToken: ct);
         }
 
@@ -44,7 +49,12 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
         {
             var client = CreateClient();
             var response = await client.GetAsync($"/api/treasury-crypto-purchase/intents/correlation/{Uri.EscapeDataString(correlationId)}", ct);
-            if (!response.IsSuccessStatusCode) return null;
+            if (response.StatusCode == System.Net.HttpStatusCode.NotFound) return null;
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogError("Fabric.Data API error {StatusCode} for GetIntentByCorrelationIdAsync({Id})", (int)response.StatusCode, correlationId);
+                response.EnsureSuccessStatusCode();
+            }
             return await response.Content.ReadFromJsonAsync<TreasuryPaymentIntentModel>(cancellationToken: ct);
         }
 
@@ -52,7 +62,12 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
         {
             var client = CreateClient();
             var response = await client.GetAsync($"/api/treasury-crypto-purchase/intents/{id}", ct);
-            if (!response.IsSuccessStatusCode) return null;
+            if (response.StatusCode == System.Net.HttpStatusCode.NotFound) return null;
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogError("Fabric.Data API error {StatusCode} for GetIntentByIdAsync({Id})", (int)response.StatusCode, id);
+                response.EnsureSuccessStatusCode();
+            }
             return await response.Content.ReadFromJsonAsync<TreasuryPaymentIntentModel>(cancellationToken: ct);
         }
 
@@ -74,7 +89,12 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
         {
             var client = CreateClient();
             var response = await client.GetAsync($"/api/treasury-crypto-purchase/approvals/intent/{intentId}", ct);
-            if (!response.IsSuccessStatusCode) return new List<TreasuryApprovalRecordModel>();
+            if (response.StatusCode == System.Net.HttpStatusCode.NotFound) return new List<TreasuryApprovalRecordModel>();
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogError("Fabric.Data API error {StatusCode} for GetApprovalsForIntentAsync({Id})", (int)response.StatusCode, intentId);
+                response.EnsureSuccessStatusCode();
+            }
             return await response.Content.ReadFromJsonAsync<List<TreasuryApprovalRecordModel>>(cancellationToken: ct) ?? new();
         }
 
@@ -89,7 +109,12 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
         {
             var client = CreateClient();
             var response = await client.GetAsync($"/api/treasury-crypto-purchase/fedwire/intent/{intentId}", ct);
-            if (!response.IsSuccessStatusCode) return null;
+            if (response.StatusCode == System.Net.HttpStatusCode.NotFound) return null;
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogError("Fabric.Data API error {StatusCode} for GetFedwireDetailsForIntentAsync({Id})", (int)response.StatusCode, intentId);
+                response.EnsureSuccessStatusCode();
+            }
             return await response.Content.ReadFromJsonAsync<FedwireDetailsModel>(cancellationToken: ct);
         }
 
@@ -111,7 +136,12 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
         {
             var client = CreateClient();
             var response = await client.GetAsync($"/api/treasury-crypto-purchase/liquidity-credits/intent/{intentId}", ct);
-            if (!response.IsSuccessStatusCode) return null;
+            if (response.StatusCode == System.Net.HttpStatusCode.NotFound) return null;
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogError("Fabric.Data API error {StatusCode} for GetLiquidityCreditForIntentAsync({Id})", (int)response.StatusCode, intentId);
+                response.EnsureSuccessStatusCode();
+            }
             return await response.Content.ReadFromJsonAsync<TreasuryLiquidityCreditModel>(cancellationToken: ct);
         }
 
@@ -133,7 +163,12 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
         {
             var client = CreateClient();
             var response = await client.GetAsync($"/api/treasury-crypto-purchase/market-orders/credit/{creditId}", ct);
-            if (!response.IsSuccessStatusCode) return null;
+            if (response.StatusCode == System.Net.HttpStatusCode.NotFound) return null;
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogError("Fabric.Data API error {StatusCode} for GetMarketOrderForCreditAsync({Id})", (int)response.StatusCode, creditId);
+                response.EnsureSuccessStatusCode();
+            }
             return await response.Content.ReadFromJsonAsync<MarketOrderModel>(cancellationToken: ct);
         }
 
@@ -155,7 +190,12 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
         {
             var client = CreateClient();
             var response = await client.GetAsync($"/api/treasury-crypto-purchase/withdrawals/order/{orderId}", ct);
-            if (!response.IsSuccessStatusCode) return null;
+            if (response.StatusCode == System.Net.HttpStatusCode.NotFound) return null;
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogError("Fabric.Data API error {StatusCode} for GetWithdrawalForOrderAsync({Id})", (int)response.StatusCode, orderId);
+                response.EnsureSuccessStatusCode();
+            }
             return await response.Content.ReadFromJsonAsync<TreasuryCryptoWithdrawalModel>(cancellationToken: ct);
         }
 
@@ -177,7 +217,12 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
         {
             var client = CreateClient();
             var response = await client.GetAsync($"/api/treasury-crypto-purchase/audit/last-hash/{Uri.EscapeDataString(correlationId)}", ct);
-            if (!response.IsSuccessStatusCode) return null;
+            if (response.StatusCode == System.Net.HttpStatusCode.NotFound) return null;
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogError("Fabric.Data API error {StatusCode} for GetLastAuditHashAsync({Id})", (int)response.StatusCode, correlationId);
+                response.EnsureSuccessStatusCode();
+            }
             return await response.Content.ReadAsStringAsync(ct);
         }
 
@@ -192,7 +237,12 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
         {
             var client = CreateClient();
             var response = await client.GetAsync($"/api/treasury-crypto-purchase/audit/{Uri.EscapeDataString(correlationId)}", ct);
-            if (!response.IsSuccessStatusCode) return new List<TreasuryCryptoPurchaseAuditTrailModel>();
+            if (response.StatusCode == System.Net.HttpStatusCode.NotFound) return new List<TreasuryCryptoPurchaseAuditTrailModel>();
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogError("Fabric.Data API error {StatusCode} for GetAuditEventsAsync({Id})", (int)response.StatusCode, correlationId);
+                response.EnsureSuccessStatusCode();
+            }
             return await response.Content.ReadFromJsonAsync<List<TreasuryCryptoPurchaseAuditTrailModel>>(cancellationToken: ct) ?? new();
         }
 
@@ -200,7 +250,12 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
         {
             var client = CreateClient();
             var response = await client.GetAsync($"/api/treasury-crypto-purchase/wallets/{Uri.EscapeDataString(address)}/{Uri.EscapeDataString(network)}", ct);
-            if (!response.IsSuccessStatusCode) return null;
+            if (response.StatusCode == System.Net.HttpStatusCode.NotFound) return null;
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogError("Fabric.Data API error {StatusCode} for GetWhitelistedWalletAsync({Addr}, {Net})", (int)response.StatusCode, address, network);
+                response.EnsureSuccessStatusCode();
+            }
             return await response.Content.ReadFromJsonAsync<WhitelistedWalletModel>(cancellationToken: ct);
         }
 
