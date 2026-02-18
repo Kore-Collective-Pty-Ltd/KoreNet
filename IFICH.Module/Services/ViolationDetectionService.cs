@@ -122,6 +122,10 @@ namespace IFICH.Module.Services
             var idBytes = new byte[16];
             rng.GetBytes(idBytes);
 
+            using var escRng = RandomNumberGenerator.Create();
+            var escIdBytes = new byte[16];
+            escRng.GetBytes(escIdBytes);
+
             var violation = new IFICHViolation
             {
                 Id = new Guid(idBytes),
@@ -137,28 +141,11 @@ namespace IFICH.Module.Services
                 Status = "OPEN",
                 ViolationHash = violationHash,
                 LickSignature = lickSignature,
-            using var escRng = RandomNumberGenerator.Create();
-            var escIdBytes = new byte[16];
-            escRng.GetBytes(escIdBytes);
-
-            var initialEscalation = new ViolationEscalation
-            {
-                Id = new Guid(escIdBytes),
-                ViolationId = Guid.Empty,
-                FromTier = EscalationTier.OBSERVATION,
-                ToTier = effectiveTier,
-                EscalatedAt = now,
-                Reason = $"Initial escalation based on violation type: {request.ViolationType}",
-                EscalatedBy = "IFICH_VIOLATION_DETECTION",
-                RequiresHumanGate = effectiveTier >= EscalationTier.REGULATORY_READINESS,
-                EscalationHash = violationHash,
-                LickSignature = lickSignature
-            };
-
-            violation.Escalations = new List<ViolationEscalation>
+                Escalations = new List<ViolationEscalation>
                 {
-                    initialEscalation
-                };
+                    new ViolationEscalation
+                    {
+                        Id = new Guid(escIdBytes),
                         ViolationId = Guid.Empty,
                         FromTier = EscalationTier.OBSERVATION,
                         ToTier = effectiveTier,
@@ -474,10 +461,26 @@ namespace IFICH.Module.Services
             return Convert.ToBase64String(hashBytes);
         }
 
+        private static byte[]? _cachedHmacKeyBytes;
+        private static readonly object _hmacKeyLock = new();
+
+        private static byte[] GetHmacKeyBytes()
+        {
+            if (_cachedHmacKeyBytes is not null) return _cachedHmacKeyBytes;
+            lock (_hmacKeyLock)
+            {
+                if (_cachedHmacKeyBytes is not null) return _cachedHmacKeyBytes;
+                var key = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
+                    ?? throw new InvalidOperationException("[PRODUCTION-ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required.");
+                _cachedHmacKeyBytes = Encoding.UTF8.GetBytes(key);
+                return _cachedHmacKeyBytes;
+            }
+        }
+
         private static string GenerateLickSignature(string koreId, string hash, DateTime timestamp)
         {
             var payload = $"IFICH_VIOLATION|{koreId}|{hash}|{timestamp:O}|sovereign";
-            using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes("IFICH_SOVEREIGN_KEY"));
+            using var hmac = new HMACSHA256(GetHmacKeyBytes());
             var signatureBytes = hmac.ComputeHash(Encoding.UTF8.GetBytes(payload));
             return Convert.ToBase64String(signatureBytes);
         }
