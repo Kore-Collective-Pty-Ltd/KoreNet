@@ -35,6 +35,21 @@ namespace IFICH.Module.Services
         private static readonly ConcurrentDictionary<string, NotarisedMessage> _messagesById = new();
         private static readonly ConcurrentDictionary<string, List<NotarisedMessage>> _messagesByKoreId = new();
         private static long _messageSequence = 0;
+        private static byte[]? _cachedHmacKeyBytes;
+        private static readonly object _hmacKeyLock = new();
+
+        private static byte[] GetHmacKeyBytes()
+        {
+            if (_cachedHmacKeyBytes is not null) return _cachedHmacKeyBytes;
+            lock (_hmacKeyLock)
+            {
+                if (_cachedHmacKeyBytes is not null) return _cachedHmacKeyBytes;
+                var key = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
+                    ?? throw new InvalidOperationException("[PRODUCTION-ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required.");
+                _cachedHmacKeyBytes = Encoding.UTF8.GetBytes(key);
+                return _cachedHmacKeyBytes;
+            }
+        }
 
         private static readonly HashSet<string> SupportedMessageTypes = new()
         {
@@ -294,9 +309,7 @@ namespace IFICH.Module.Services
         private static string GenerateLickSignature(string koreId, string messageHash, DateTime timestamp)
         {
             var payload = $"IFICH_MESSAGE|{koreId}|{messageHash}|{timestamp:O}|sovereign";
-            var hmacKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
-                ?? throw new InvalidOperationException("[PRODUCTION-ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required.");
-            using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(hmacKey));
+            using var hmac = new HMACSHA256(GetHmacKeyBytes());
             var signatureBytes = hmac.ComputeHash(Encoding.UTF8.GetBytes(payload));
             return Convert.ToBase64String(signatureBytes);
         }
