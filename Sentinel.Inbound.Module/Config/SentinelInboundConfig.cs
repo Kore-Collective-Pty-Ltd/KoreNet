@@ -17,7 +17,7 @@ public class SentinelInboundConfig
     public string KeyVaultUri { get; set; } = "https://koreconfigsa.vault.azure.net/";
     public string ServiceBusNamespace { get; set; } = "korenet";
     public string ServiceBusConnectionString { get; set; } = string.Empty;
-    public string SqlConnectionString { get; set; } = string.Empty;
+    public string ConnectionString { get; set; } = string.Empty;
     public string StorageConnectionString { get; set; } = string.Empty;
     public string StorageContainerName { get; set; } = "sentinel-submissions";
     public string AppInsightsConnectionString { get; set; } = string.Empty;
@@ -193,7 +193,7 @@ public class SentinelConfigService : ISentinelConfigService
             var config = new SentinelInboundConfig
             {
                 ServiceBusConnectionString = await GetSecretSafeAsync("ServiceBusConnectionString"),
-                SqlConnectionString = await GetSecretSafeAsync("SqlConnectionString"),
+                ConnectionString = await GetSecretSafeAsync("ConnectionString"),
                 StorageConnectionString = await GetSecretSafeAsync("StorageConnectionString"),
                 AppInsightsConnectionString = await GetSecretSafeAsync("AppInsightsConnectionString"),
             };
