@@ -90,7 +90,7 @@ public sealed class DirectiveDispatcherService : IDirectiveDispatcherService
                 continue;
             }
 
-            var prefix = _simCtx.IsSimulation ? "SIM-DIR" : "GSSC-DIR";
+            var prefix = "GSSC-DIR";
             var directiveId = $"{prefix}-{Guid.NewGuid():N}"[..30];
             var payload = new Dictionary<string, object>
             {
@@ -111,7 +111,7 @@ public sealed class DirectiveDispatcherService : IDirectiveDispatcherService
                 ["target_subsystem"] = target.ToString()
             } : new Dictionary<string, object>();
 
-            var status = _simCtx.IsSimulation ? "SIMULATED" : "DISPATCHED";
+            var status = "DISPATCHED";
 
             var directive = new SystemicDirective
             {
@@ -124,20 +124,16 @@ public sealed class DirectiveDispatcherService : IDirectiveDispatcherService
                 Status = status,
                 IsReversible = isReversible,
                 RollbackPayloadJson = JsonSerializer.Serialize(rollbackPayload),
-                IsSimulation = _simCtx.IsSimulation,
+                IsSimulation = false,
                 Signature = ComputeSignature(directiveId, action),
                 IssuedAt = DateTime.UtcNow,
-                AcknowledgedAt = _simCtx.IsSimulation ? null : DateTime.UtcNow
+                AcknowledgedAt = DateTime.UtcNow
             };
 
             _db.SystemicDirectives.Add(directive);
             directives.Add(MapToRecord(directive));
 
-            if (_simCtx.IsSimulation)
-                _logger.LogInformation("GSSC SIMULATION directive (NOT dispatched): {DirectiveId} -> {Target} action={Action}",
-                    directiveId, target, action);
-            else
-                _logger.LogWarning("GSSC Directive dispatched: {DirectiveId} -> {Target} action={Action}",
+            _logger.LogWarning("GSSC Directive dispatched: {DirectiveId} -> {Target} action={Action}",
                     directiveId, target, action);
         }
 

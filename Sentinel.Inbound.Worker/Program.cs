@@ -12,6 +12,7 @@ builder.Services.AddSentinelInboundServices(builder.Configuration);
 // Try multiple connection string sources
 var connectionString = builder.Configuration.GetConnectionString("SentinelDb")
     ?? builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? builder.Configuration["ConnectionString"]
     ?? builder.Configuration["SqlConnectionString"];
 
 // Build PostgreSQL connection string from environment variables if SQL Server not configured
