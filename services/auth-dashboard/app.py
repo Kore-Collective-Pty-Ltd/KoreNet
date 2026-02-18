@@ -383,6 +383,12 @@ def dashboard():
 @app.route("/audit")
 @app.route("/compliance")
 @app.route("/oauth")
+@app.route("/api-keys")
+@app.route("/logs")
+@app.route("/permissions")
+@app.route("/policies")
+@app.route("/settings")
+@app.route("/sso")
 def pages():
     return render_template_string(
         TEMPLATE,
