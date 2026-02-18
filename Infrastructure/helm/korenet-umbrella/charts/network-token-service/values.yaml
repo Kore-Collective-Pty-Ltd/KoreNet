@@ -1,5 +1,5 @@
 enabled: true
-replicaCount: 1
+replicaCount: 2
 image:
   repository: korenetsacr.azurecr.io/network-token-service
   tag: 7.7.7
@@ -18,7 +18,7 @@ ingress:
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: 'true'
     nginx.ingress.kubernetes.io/enable-http2: 'true'
-    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
   hosts:
   - host: nts.korenet.cloud
     paths:
@@ -29,6 +29,11 @@ ingress:
     hosts:
     - nts.korenet.cloud
 env:
+- name: ConnectionStrings__FabricDb
+  valueFrom:
+    secretKeyRef:
+      name: nts-db-connection
+      key: FABRIC_DB_CONNECTION_STRING
 - name: ASPNETCORE_ENVIRONMENT
   value: Production
 - name: ORCHESTRATION_LEVEL
@@ -53,6 +58,48 @@ env:
   value: 'true'
 - name: NVIDIA_FOUNDRY_PROJECT
   value: nvidia
+- name: SIMULATION_MODE
+  value: DISABLED
+- name: SCAFFOLDING_MODE
+  value: DISABLED
+- name: DRY_RUN
+  value: 'false'
+- name: PRODUCTION_GRADE
+  value: 'true'
+- name: STRICT_PRODUCTION
+  value: 'true'
+- name: ALLOW_MOCKS
+  value: 'false'
+- name: DATABASE_PROVIDER
+  value: AzurePostgreSQL
+- name: MESSAGING_PROVIDER
+  value: AzureServiceBus
+- name: CACHE_PROVIDER
+  value: AzureRedisCache
+- name: SECRETS_PROVIDER
+  value: AzureKeyVault
+- name: AZURE_KEYVAULT_NAME
+  value: korenet-kv
+- name: LICK_ENABLED
+  value: 'true'
+- name: LICK_SIGNATURE_REQUIRED
+  value: 'true'
+- name: CRYPTOGRAM_HMAC_PROVIDER
+  value: AzureKeyVault
+- name: AUDIT_RETENTION_DAYS
+  value: '2555'
+- name: TOKEN_TIER_RATE_LIMITING
+  value: 'true'
+- name: SOVEREIGN_GOVERNANCE_ENABLED
+  value: 'true'
+- name: EMERGENCY_CONTROLS_ENABLED
+  value: 'true'
+- name: MULTI_SIG_ENABLED
+  value: 'true'
+- name: GEOGRAPHIC_RESTRICTIONS_ENABLED
+  value: 'true'
+- name: COMPLIANCE_GATES_ENABLED
+  value: 'true'
 resources:
   limits:
     cpu: 1000m
