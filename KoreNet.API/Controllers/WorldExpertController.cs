@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
 using System.Collections.Generic;
+using System.Text.Json;
 using KoreNet.API.Services;
 
 namespace KoreNet.API.Controllers
@@ -150,9 +151,9 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> CoordinateGlobal([FromBody] Dictionary<string, object> request)
         {
             var modules = new List<string> { "Fabric.Data", "KoreID", "KoreValues", "Treasury", "Blockchain", "Compliance", "Settlement" };
-            if (request.ContainsKey("modules") && request["modules"] is List<object> moduleList)
+            if (request.ContainsKey("modules") && request["modules"] is JsonElement moduleElement && moduleElement.ValueKind == JsonValueKind.Array)
             {
-                modules = moduleList.ConvertAll(m => m?.ToString() ?? "");
+                modules = moduleElement.EnumerateArray().Select(m => m.GetString() ?? "").ToList();
             }
             var status = await _masterOrchestrationService.CoordinateGlobalOperationsAsync(modules);
             return Ok(new
