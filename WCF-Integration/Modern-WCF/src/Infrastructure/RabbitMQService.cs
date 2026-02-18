@@ -29,7 +29,7 @@ public class RabbitMQService : IRabbitMQService, IAsyncDisposable
             var connectionString = _configuration["ServiceBus:ConnectionString"]
                 ?? _configuration.GetConnectionString("ServiceBus")
                 ?? Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING")
-                ?? "Endpoint=sb://korenet-servicebus.servicebus.windows.net/";
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: ServiceBus connection string must be configured. Set ServiceBus:ConnectionString, ConnectionStrings:ServiceBus, or SERVICEBUS_CONNECTION_STRING.");
             
             _client = new ServiceBusClient(connectionString, new ServiceBusClientOptions
             {
