@@ -679,7 +679,7 @@ def generate_pay_pack_v777(gfo_results: Dict, post_transfer_result: Dict) -> str
     story.append(PageBreak())
 
     # PAGE 7: Release Codes
-    story.append(Paragraph("RELEASE CODES & IDENTIFIERS", styles["SectionTitle"]))
+    story.append(Paragraph("RELEASE CODES &amp; IDENTIFIERS", styles["SectionTitle"]))
     story.append(Spacer(1, 0.1 * inch))
     rc_data = [
         ["CODE TYPE", "VALUE"],
