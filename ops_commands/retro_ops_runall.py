@@ -47,6 +47,7 @@ try:
     from requests.exceptions import RequestException
     REQUESTS_AVAILABLE = True
 except ImportError:
+    requests = None  # type: ignore[assignment]
     REQUESTS_AVAILABLE = False
     RequestException = Exception
 
@@ -353,10 +354,12 @@ class IdempotencyManager:
         raw = f"{tx.tx_id}:{tx.uetr}:{tx.original_release_ts}"
         return hashlib.sha256(raw.encode()).hexdigest()[:32]
 
-    def acquire_lock(self, key: str) -> bool:
+    def acquire_lock(self, key: str) -> Optional[bool]:
+        """Acquire idempotency lock. Returns True if acquired, False if
+        another thread holds the lock, or None if already processed."""
         with self._global_lock:
             if key in self._processed:
-                return False
+                return None
             if key not in self._locks:
                 self._locks[key] = threading.Lock()
         return self._locks[key].acquire(blocking=False)
@@ -1203,7 +1206,10 @@ class ReconciliationEngine:
         ts = datetime.now(timezone.utc).isoformat()
         idem_key = self.idempotency.generate_key(tx)
 
-        if self.idempotency.is_processed(idem_key):
+        lock_result = self.idempotency.acquire_lock(idem_key)
+
+        if lock_result is None:
+            # Already processed by another thread — idempotent skip
             logger.info(f"Already processed {tx.tx_id}, skipping (idempotent)")
             return ReconciliationResult(
                 tx_id=tx.tx_id, uetr=tx.uetr, success=True,
@@ -1212,7 +1218,8 @@ class ReconciliationEngine:
                 retro_ops_execution_hash="", retro_ops_execution_timestamp=ts,
             )
 
-        if not self.idempotency.acquire_lock(idem_key):
+        if not lock_result:
+            # Another thread currently holds the lock
             return ReconciliationResult(
                 tx_id=tx.tx_id, uetr=tx.uetr, success=False,
                 ops_instruction="LOCK_FAILED",
@@ -1427,6 +1434,7 @@ class ReceiptWriter:
         self._jsonl_fh = None
         self._csv_writer = None
         self._csv_fh = None
+        self._write_lock = threading.Lock()
 
     def __enter__(self):
         if "jsonl" in self.formats:
@@ -1625,7 +1633,6 @@ class PDFRenderer:
                 ("FONTSIZE", (0, 0), (-1, -1), 8),
                 ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e0")),
                 ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f7fafc")),
-                ("WORDWRAP", (0, 0), (-1, -1), True),
             ]))
             story.append(t2)
             story.append(Spacer(1, 0.15 * inch))
