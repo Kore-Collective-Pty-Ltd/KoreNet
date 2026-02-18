@@ -400,6 +400,12 @@ def dashboard():
 @app.route("/swift-gateway")
 @app.route("/monitoring")
 @app.route("/audit")
+@app.route("/alerts")
+@app.route("/correspondents")
+@app.route("/fx")
+@app.route("/nostro")
+@app.route("/reports")
+@app.route("/vostro")
 def pages():
     return render_template_string(
         TEMPLATE,
