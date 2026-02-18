@@ -24338,12 +24338,20 @@ namespace Fabric.Data.Migrations.EF
                         .HasPrecision(38, 18)
                         .HasColumnType("numeric(38,18)");
 
-                    b.Property<DateTimeOffset>("Timestamp")
-                        .HasColumnType("timestamp with time zone");
+                    b.Property<string>("Metadata")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("SnapshotAt")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("SnapshotAt");
 
                     b.Property<decimal>("UllValue")
                         .HasPrecision(38, 18)
                         .HasColumnType("numeric(38,18)");
+
+                    b.Property<string>("VaultId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.HasKey("Id");
 
