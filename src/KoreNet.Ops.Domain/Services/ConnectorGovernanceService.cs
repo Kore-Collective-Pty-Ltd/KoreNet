@@ -93,9 +93,9 @@ public sealed class ConnectorGovernanceService
             }
             else
             {
-                connector.Demote(ConnectorMode.OBSERVATION_ONLY);
+                connector.Demote(ConnectorMode.MONITOR_ONLY);
                 _logger.LogWarning(
-                    "Connector {ConnectorId} demoted to OBSERVATION_ONLY (scorecard below threshold): score={Score:F1}, sla={Sla:F1}",
+                    "Connector {ConnectorId} demoted to MONITOR_ONLY (scorecard below threshold): score={Score:F1}, sla={Sla:F1}",
                     connector.ConnectorId, scorecard.OverallScore, slaResult.Score);
             }
 
