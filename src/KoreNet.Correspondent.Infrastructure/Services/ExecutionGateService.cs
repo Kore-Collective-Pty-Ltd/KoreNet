@@ -31,13 +31,13 @@ public sealed class ExecutionGateService
         if (visibility < VisibilityState.AVAILABLE)
             reasons.Add($"VISIBILITY_INSUFFICIENT:{visibility}");
 
-        if (corridorScore < _minCorridorScore)
+        if (double.IsNaN(corridorScore) || corridorScore < _minCorridorScore)
             reasons.Add($"CORRIDOR_SCORE_BELOW_MIN:{corridorScore}<{_minCorridorScore}");
 
-        if (connectorScore < _minConnectorScore)
+        if (double.IsNaN(connectorScore) || connectorScore < _minConnectorScore)
             reasons.Add($"CONNECTOR_SCORE_BELOW_MIN:{connectorScore}<{_minConnectorScore}");
 
-        if (rollingSla < _minRollingSla)
+        if (double.IsNaN(rollingSla) || rollingSla < _minRollingSla)
             reasons.Add($"ROLLING_SLA_BELOW_MIN:{rollingSla}<{_minRollingSla}");
 
         if (!amlPassing)
