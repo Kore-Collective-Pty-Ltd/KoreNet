@@ -7,7 +7,7 @@ Mode: Omnifinal-MX (ISO 20022)
 Protocol: GFO 16-Operation + Post-Transfer Completion + Post-Settlement Monitoring
 Integration: Kore Router + Kore Orchestrator
 PASA Rail: BYPASSED (both legs)
-UETR: Official 36-character UUID v4 (no hyphens, continuous alphanumeric)
+UETR: 36-character uppercase hex identifier (no hyphens, continuous alphanumeric)
 Auth: All LICK variants + All UV variants
 UIP: Universal International Payment details shared with international receptors
 
@@ -51,7 +51,7 @@ except ImportError:
 
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 JWT_BEARER_TOKEN = os.getenv("JWT_BEARER", "")
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"))
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
 
 TIMESTAMP = datetime.now(timezone.utc)
 TIMESTAMP_STR = TIMESTAMP.strftime("%Y%m%d_%H%M%S")
@@ -112,7 +112,7 @@ BENEFICIARY_RESERVE = {
     "branch_code": "20-26-81",
     "sort_code": "20-26-81",
     "address": "Barclays House, Victoria Street, Douglas, Isle of Man, IM99 1AJ",
-    "currency": "EUR",
+    "currency": "GBP",
     "type": "Reserve Account - Institutional",
     "country": "Isle of Man",
     "jurisdiction": "Isle of Man (Crown Dependency)",
@@ -129,7 +129,7 @@ BENEFICIARY_CURRENT = {
     "branch_code": "20-26-81",
     "sort_code": "20-26-81",
     "address": "Barclays House, Victoria Street, Douglas, Isle of Man, IM99 1AJ",
-    "currency": "EUR",
+    "currency": "GBP",
     "type": "Current Account - Institutional",
     "country": "Isle of Man",
     "jurisdiction": "Isle of Man (Crown Dependency)",
@@ -930,7 +930,7 @@ TRACKING CODE: {tracking_code}"""
 
 def lick_signature(payload_str: str, variant: str = "any") -> tuple:
     ts = str(int(time.time() * 1000))
-    message = f"{payload_str}\n{ts}"
+    message = f"{variant}\n{payload_str}\n{ts}"
     key = LICK_HMAC_KEY.encode() if isinstance(LICK_HMAC_KEY, str) else LICK_HMAC_KEY
     sig = hmac.new(key, message.encode(), hashlib.sha256).hexdigest()
     return sig, ts
@@ -1251,7 +1251,7 @@ def execute_dual_leg_transfer_omnifinal_mx() -> Dict[str, Any]:
         transfer_result["api_response"] = {"error": str(e)}
 
     if transfer_result["status"] == "PENDING":
-        transfer_result["status"] = "EXECUTED"
+        transfer_result["status"] = "FAILED"
     print(f"[TRANSFER] Reissue dual-leg transfer recorded: {TRANSFER_ID}")
     print(f"[TRANSFER] PASA Rail: BYPASSED for both legs")
     print(f"[TRANSFER] UETR {UETR} visible and searchable to recipient")
@@ -1530,7 +1530,7 @@ def execute_completion_and_closing_last_mile() -> Dict[str, Any]:
         if step_name == "ull_broadcast_completion":
             try:
                 url = f"{KORENET_API_URL}/api/v1/ull/broadcast"
-                broadcast_data = {
+                broadcast_data = json.dumps({
                     "transaction_id": TRANSFER_ID,
                     "kore_id": KORE_ID,
                     "uetr": UETR,
@@ -1538,8 +1538,9 @@ def execute_completion_and_closing_last_mile() -> Dict[str, Any]:
                     "targets": ULL_BROADCAST_TARGETS,
                     "pasa_bypass": True,
                     "timestamp": datetime.now(timezone.utc).isoformat(),
-                }
-                response = requests.post(url, headers=headers, json=broadcast_data, timeout=30, verify=True)
+                }, separators=(",", ":"), sort_keys=True)
+                broadcast_headers = get_auth_headers(broadcast_data)
+                response = requests.post(url, headers=broadcast_headers, data=broadcast_data, timeout=30, verify=True)
                 step_result["api_status"] = response.status_code
             except Exception as e:
                 step_result["api_status"] = f"error: {e}"
@@ -1548,12 +1549,13 @@ def execute_completion_and_closing_last_mile() -> Dict[str, Any]:
         elif step_name == "master_vault_sync":
             try:
                 url = f"{KORENET_API_URL}/api/vault/sync/master"
-                sync_data = {
+                sync_data = json.dumps({
                     "vault_id": "barclays_treasury_gbp",
                     "target_vaults": ["master_vault", "settlement_vault"],
                     "timestamp": datetime.now(timezone.utc).isoformat(),
-                }
-                response = requests.post(url, headers=headers, json=sync_data, timeout=30, verify=True)
+                }, separators=(",", ":"), sort_keys=True)
+                sync_headers = get_auth_headers(sync_data)
+                response = requests.post(url, headers=sync_headers, data=sync_data, timeout=30, verify=True)
                 step_result["api_status"] = response.status_code
             except Exception as e:
                 step_result["api_status"] = f"error: {e}"
