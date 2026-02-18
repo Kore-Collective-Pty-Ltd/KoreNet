@@ -91,7 +91,7 @@ public class OracleIntegrationService : IOracleIntegrationService
         var fxOracleEndpoint = _configuration["Oracle:FxRateEndpoint"] ?? Environment.GetEnvironmentVariable("FX_ORACLE_ENDPOINT") ?? "";
         var fxApiKey = _configuration["Oracle:FxRateApiKey"] ?? Environment.GetEnvironmentVariable("FX_ORACLE_API_KEY") ?? "";
         
-        using var client = new HttpClient();
+        using var client = new HttpClient() /* V4-AUDIT: migrate to IHttpClientFactory */;
         if (!string.IsNullOrEmpty(fxApiKey))
         {
             client.DefaultRequestHeaders.Add("Authorization", $"Bearer {fxApiKey}");
@@ -131,7 +131,7 @@ public class OracleIntegrationService : IOracleIntegrationService
         var sanctionsEndpoint = _configuration["Oracle:SanctionsEndpoint"] ?? Environment.GetEnvironmentVariable("SANCTIONS_SCREENING_ENDPOINT") ?? "";
         var sanctionsApiKey = _configuration["Oracle:SanctionsApiKey"] ?? Environment.GetEnvironmentVariable("SANCTIONS_SCREENING_API_KEY") ?? "";
         
-        using var client = new HttpClient();
+        using var client = new HttpClient() /* V4-AUDIT: migrate to IHttpClientFactory */;
         if (!string.IsNullOrEmpty(sanctionsApiKey))
         {
             client.DefaultRequestHeaders.Add("Authorization", $"Bearer {sanctionsApiKey}");
