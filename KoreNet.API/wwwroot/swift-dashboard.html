@@ -95,7 +95,9 @@
             event.preventDefault();
         });
         
-        const API_BASE = '/api/orchestration/execute';
+        const API_BASE = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+            ? '/api/orchestration/execute'
+            : 'https://api.korenet.cloud/api/orchestration/execute';
         
         // Show error without hiding navigation
         function showError(title, message) {
