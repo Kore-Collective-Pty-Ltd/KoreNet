@@ -34,7 +34,7 @@ namespace PaymentFinality.Module
             var dbConnectionString = configuration.GetConnectionString("PaymentFinalityDb")
                 ?? configuration["PAYMENT_FINALITY_DB_CONNECTION_STRING"]
                 ?? configuration.GetConnectionString("FabricDb")
-                ?? "Host=korenetprog.postgres.database.azure.com;Database=korenet_fabric;Username=bryanadmin;Password=${POSTGRES_PASSWORD};Ssl Mode=Require";
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: PaymentFinality database connection string must be configured.");
 
             services.AddDbContext<PaymentFinalityDbContext>(options =>
             {
@@ -51,7 +51,7 @@ namespace PaymentFinality.Module
             // Configure Azure Cache for Redis (never in-cluster Redis pods)
             var redisConnectionString = configuration.GetConnectionString("Redis")
                 ?? configuration["REDIS_CONNECTION_STRING"]
-                ?? "korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False";
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Redis connection string must be configured for PaymentFinality caching.");
 
             services.AddSingleton<IConnectionMultiplexer>(sp =>
             {
@@ -73,7 +73,7 @@ namespace PaymentFinality.Module
             var serviceBusConnectionString = configuration.GetConnectionString("ServiceBus")
                 ?? configuration["SERVICEBUS_CONNECTION_STRING"]
                 ?? configuration.GetConnectionString("AzureServiceBus")
-                ?? "Endpoint=sb://korenet-servicebus.servicebus.windows.net/";
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Service Bus connection string must be configured for PaymentFinality notifications.");
 
             // Register FinalityNotificationService with Azure Service Bus connection
             services.AddScoped<IFinalityNotificationService>(sp =>
