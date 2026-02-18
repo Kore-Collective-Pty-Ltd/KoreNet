@@ -156,7 +156,7 @@ check_prerequisites() {
     log_info "Checking prerequisites..."
     
     local missing_tools=()
-    for tool in az psql openssl; do
+    for tool in az psql openssl jq; do
         if ! command -v "$tool" &> /dev/null; then
             missing_tools+=("$tool")
         fi
