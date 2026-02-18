@@ -1,0 +1,93 @@
+{
+  "xmlns": "urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08",
+  "FIToFICstmrCdtTrf": {
+    "GrpHdr": {
+      "MsgId": "PACS008-20260218-F8122126",
+      "CreDtTm": "2026-02-18T04:12:40.690312+00:00",
+      "NbOfTxs": "1",
+      "SttlmInf": {
+        "SttlmMtd": "INDA",
+        "ClrSys": {
+          "Cd": "SIC"
+        }
+      }
+    },
+    "CdtTrfTxInf": {
+      "PmtId": {
+        "InstrId": "PACS008ID-20260218-8880B7EE",
+        "EndToEndId": "KORE-TXN-093DBC98-7DD1",
+        "UETR": "d398e27f-2fb3-477c-baf2-13ee242fb6c6",
+        "TxId": "PACS008ID-20260218-8880B7EE"
+      },
+      "PmtTpInf": {
+        "InstrPrty": "HIGH",
+        "SvcLvl": {
+          "Cd": "SDVA"
+        },
+        "LclInstrm": {
+          "Cd": "SWIFT_MX"
+        },
+        "CtgyPurp": {
+          "Cd": "CASH"
+        }
+      },
+      "IntrBkSttlmAmt": {
+        "Ccy": "EUR",
+        "value": "49000000.00"
+      },
+      "IntrBkSttlmDt": "2026-02-18",
+      "ChrgBr": "OUR",
+      "InstgAgt": {
+        "FinInstnId": {
+          "BICFI": "BARCGB2L",
+          "Nm": "Barclays Bank PLC"
+        }
+      },
+      "InstdAgt": {
+        "FinInstnId": {
+          "BICFI": "VABECH22XXX",
+          "Nm": "Valiant Bank AG, Bern"
+        }
+      },
+      "Dbtr": {
+        "Nm": "KORE COLLECTIVE PTY LTD",
+        "PstlAdr": {
+          "Ctry": "ZA"
+        }
+      },
+      "DbtrAcct": {
+        "Id": {
+          "Othr": {
+            "Id": "BARC-KC-TREASURY-1765030592"
+          }
+        }
+      },
+      "DbtrAgt": {
+        "FinInstnId": {
+          "BICFI": "BARCGB2L",
+          "Nm": "Barclays Bank PLC"
+        }
+      },
+      "CdtrAgt": {
+        "FinInstnId": {
+          "BICFI": "VABECH22XXX",
+          "Nm": "Valiant Bank AG, Bern"
+        }
+      },
+      "Cdtr": {
+        "Nm": "Genossenschaft GENO INVEST SUISSE",
+        "PstlAdr": {
+          "Ctry": "CH"
+        }
+      },
+      "CdtrAcct": {
+        "Id": {
+          "IBAN": "CH2006300506445804549"
+        }
+      },
+      "RmtInf": {
+        "Ustrd": "/KORE/KORE-TXN-093DBC98-7DD1/UETR/d398e27f-2fb3-477c-baf2-13ee242fb6c6/MX/PACS008/EUR49M/GENO-INVEST-SUISSE"
+      }
+    }
+  }
+}

@@ -129,7 +129,7 @@ export WILDCARD_CLOUD_CERT="wildcardcloudcert"  # Key Vault certificate name
 #### Alerting
 
 ```bash
-export ALERT_WEBHOOK_URL="https://hooks.teams.com/..."  # Teams/webhook URL
+export ALERT_WEBHOOK_URL="https://outlook.office.com/webhook/..."  # Teams/webhook URL
 ```
 
 #### Application Secrets
@@ -272,8 +272,7 @@ Alerts are sent as JSON payloads:
 ```
 
 Compatible with:
-- Teams incoming webhooks
-- Microsoft Teams webhooks
+- Microsoft Teams incoming webhooks
 - Custom webhook endpoints
 
 ## Troubleshooting

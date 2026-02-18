@@ -1,0 +1,15 @@
+apiVersion: v2
+name: korenet-sentinel
+description: KoreNet Sentinel - Escalation enforcement, SLA monitoring, regulatory readiness
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+keywords:
+  - korenet
+  - sentinel
+  - escalation
+  - sla
+  - compliance
+maintainers:
+  - name: KoreNet Team
+    email: devops@korenet.cloud
