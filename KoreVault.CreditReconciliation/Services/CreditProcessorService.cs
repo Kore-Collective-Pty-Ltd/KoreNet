@@ -229,7 +229,7 @@ public class CreditProcessorService : BackgroundService
             currency = transaction.Currency,
             txHash = transaction.TxHash,
             timestamp = DateTime.UtcNow,
-            channels = new[] { "dashboard", "slack", "email" }
+            channels = new[] { "dashboard", "teams", "email" }
         };
 
         _logger.LogInformation("KoreNow notification sent for transaction {TxHash}", transaction.TxHash);

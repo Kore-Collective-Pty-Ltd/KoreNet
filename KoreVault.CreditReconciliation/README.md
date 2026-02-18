@@ -9,7 +9,7 @@ The KoreVault Automated Credit Reconciliation System is a comprehensive, product
 ### Core Capabilities
 - **Multi-Currency Blockchain Monitoring**: ETH, USDT, BNB, BTC with real-time transaction detection
 - **Automated Credit Processing**: Duplicate detection, auto-credit, conflict resolution
-- **Comprehensive Audit Trail**: Full logging with Slack/email notifications
+- **Comprehensive Audit Trail**: Full logging with Teams/email notifications
 - **Emergency Override**: Manual credit actions with detailed audit logs
 - **High Availability**: Multi-node deployment with PostgreSQL replication
 - **Reconciliation Engine**: Auto-scan uncredited transactions with daily/hourly reporting
@@ -55,7 +55,7 @@ The KoreVault Automated Credit Reconciliation System is a comprehensive, product
 3. **Audit Trail Service**
    - Comprehensive logging to credit_audit table
    - Detailed transaction history
-   - Failure notifications (Slack/email)
+   - Failure notifications (Teams/email)
    - Processing time metrics
 
 4. **Integration Services**
@@ -215,7 +215,7 @@ GET /api/EmergencyOverride/uncredited-transactions?limit=100
 - Processing errors
 
 ### Channels
-- Slack webhooks
+- Teams webhooks
 - Email notifications
 - Dashboard alerts
 
@@ -257,7 +257,7 @@ GET /api/EmergencyOverride/uncredited-transactions?limit=100
 For issues or questions:
 - Email: ops@korenet.cloud
 - Documentation: https://docs.korenet.cloud
-- Slack: #korevault-support
+- Teams: #korevault-support
 
 ## License
 

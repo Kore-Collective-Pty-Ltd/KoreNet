@@ -45,9 +45,9 @@ public class InfinityDashboardOptions
 /// </summary>
 public class IntegrationOptions
 {
-    public bool UseFabricData { get; set; } = false;
+    public bool UseFabricData { get; set; } = true;
     public string FabricDataEndpoint { get; set; } = "fabric-data.korenet.svc.cluster.local:50051";
-    public bool UseInMemoryServices { get; set; } = true;
-    public bool EnableKoreAuth { get; set; } = false;
+    public bool UseInMemoryServices { get; set; } = false;
+    public bool EnableKoreAuth { get; set; } = true;
     public string KoreAuthEndpoint { get; set; } = "https://auth.korenet.cloud";
 }
