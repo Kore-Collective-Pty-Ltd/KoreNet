@@ -112,28 +112,68 @@ OMNIFINAL_PHASES = [
 ]
 
 LICK_VARIANTS = [
-    "universal", "sovereign", "quantum", "celestial", "omega",
-    "ultra", "infinity", "prime", "genesis", "transcendental",
-    "passport", "symbolic", "world-expert", "military-grade", "omniversal",
-    "audit", "global", "omega-celestial", "sovereign-quantum", "universal-prime",
-    "genesis-infinity", "transcendental-omega", "celestial-sovereign", "quantum-audit",
-    "global-military", "passport-symbolic", "world-expert-prime", "ultra-genesis",
-    "infinity-transcendental", "omega-ultra", "sovereign-celestial-quantum",
-    "universal-omega-prime", "genesis-infinity-audit", "transcendental-global-military",
-    "passport-world-expert-symbolic", "omega-celestial-sovereign-quantum",
-    "universal-prime-genesis-infinity", "transcendental-omega-ultra-audit",
-    "global-military-passport-symbolic", "world-expert-prime-genesis",
-    "celestial-quantum-sovereign-universal", "omega-ultra-infinity-prime",
-    "genesis-transcendental-audit-global", "military-passport-symbolic-world",
-    "expert-prime-genesis-infinity", "sovereign-quantum-celestial-omega",
-    "ultra-infinity-prime-genesis", "transcendental-audit-global-military",
-    "passport-symbolic-world-expert", "prime-genesis-infinity-transcendental",
-    "omega-ultra-audit-global", "military-passport-world-expert",
-    "symbolic-prime-genesis-infinity", "transcendental-omega-ultra-audit-global",
-    "military-passport-symbolic-world-expert", "prime-genesis-infinity-transcendental-omega",
-    "ultra-audit-global-military-passport", "symbolic-world-expert-prime-genesis",
-    "infinity-transcendental-omega-ultra-audit", "global-military-passport-symbolic-world",
-    "expert-prime-genesis-infinity-transcendental", "omega-ultra-audit-global-military-passport",
+    "universal",
+    "sovereign",
+    "quantum",
+    "celestial",
+    "omega",
+    "ultra",
+    "infinity",
+    "prime",
+    "genesis",
+    "transcendental",
+    "passport",
+    "symbolic",
+    "world-expert",
+    "military-grade",
+    "omniversal",
+    "audit",
+    "global",
+    "omega-celestial",
+    "sovereign-quantum",
+    "universal-prime",
+    "genesis-infinity",
+    "transcendental-omega",
+    "celestial-sovereign",
+    "quantum-audit",
+    "global-military",
+    "passport-symbolic",
+    "world-expert-prime",
+    "ultra-genesis",
+    "infinity-transcendental",
+    "omega-ultra",
+    "sovereign-celestial-quantum",
+    "universal-omega-prime",
+    "genesis-infinity-audit",
+    "transcendental-global-military",
+    "passport-world-expert-symbolic",
+    "omega-celestial-sovereign-quantum",
+    "universal-prime-genesis-infinity",
+    "transcendental-omega-ultra-audit",
+    "global-military-passport-symbolic",
+    "world-expert-prime-genesis",
+    "celestial-quantum-sovereign-universal",
+    "omega-ultra-infinity-prime",
+    "genesis-transcendental-audit-global",
+    "military-passport-symbolic-world",
+    "expert-prime-genesis-infinity",
+    "sovereign-quantum-celestial-omega",
+    "ultra-infinity-prime-genesis",
+    "transcendental-audit-global-military",
+    "passport-symbolic-world-expert",
+    "prime-genesis-infinity-transcendental",
+    "omega-ultra-audit-global",
+    "military-passport-world-expert",
+    "symbolic-prime-genesis-infinity",
+    "transcendental-omega-ultra-audit-global",
+    "military-passport-symbolic-world-expert",
+    "prime-genesis-infinity-transcendental-omega",
+    "ultra-audit-global-military-passport",
+    "symbolic-world-expert-prime-genesis",
+    "infinity-transcendental-omega-ultra-audit",
+    "global-military-passport-symbolic-world",
+    "expert-prime-genesis-infinity-transcendental",
+    "omega-ultra-audit-global-military-passport",
     "symbolic-world-expert-prime-genesis-infinity",
     "transcendental-omega-ultra-audit-global-military",
     "passport-symbolic-world-expert-prime-genesis",
@@ -159,38 +199,85 @@ LICK_VARIANTS = [
 ]
 
 UV_VARIANTS = [
-    "uv-universal", "uv-sovereign", "uv-quantum", "uv-celestial", "uv-omega",
-    "uv-ultra", "uv-infinity", "uv-prime", "uv-genesis", "uv-transcendental",
-    "uv-passport", "uv-symbolic", "uv-world-expert", "uv-military-grade",
-    "uv-omniversal", "uv-audit", "uv-global", "uv-omega-celestial",
-    "uv-sovereign-quantum", "uv-universal-prime", "uv-genesis-infinity",
-    "uv-transcendental-omega", "uv-celestial-sovereign", "uv-quantum-audit",
-    "uv-global-military", "uv-passport-symbolic", "uv-world-expert-prime",
-    "uv-ultra-genesis", "uv-infinity-transcendental", "uv-omega-ultra",
+    "uv-universal",
+    "uv-sovereign",
+    "uv-quantum",
+    "uv-celestial",
+    "uv-omega",
+    "uv-ultra",
+    "uv-infinity",
+    "uv-prime",
+    "uv-genesis",
+    "uv-transcendental",
+    "uv-passport",
+    "uv-symbolic",
+    "uv-world-expert",
+    "uv-military-grade",
+    "uv-omniversal",
+    "uv-audit",
+    "uv-global",
+    "uv-omega-celestial",
+    "uv-sovereign-quantum",
+    "uv-universal-prime",
+    "uv-genesis-infinity",
+    "uv-transcendental-omega",
+    "uv-celestial-sovereign",
+    "uv-quantum-audit",
+    "uv-global-military",
+    "uv-passport-symbolic",
+    "uv-world-expert-prime",
+    "uv-ultra-genesis",
+    "uv-infinity-transcendental",
+    "uv-omega-ultra",
     "uv-omniversal-final-state",
 ]
 
 AUTH_TIERS = ["OmniVision", "Genesis", "Apex", "Sovereign"]
 
 GFO_LICK_OPERATIONS = [
-    "FORCED_POST", "FORCED_VISIBLE", "FORCED_RECONCILE", "FORCED_ACKNOWLEDGE",
-    "FORCED_CONFIRM", "FORCED_BROADCAST", "FORCED_VISIBILITY",
-    "FORCED_COMMON_LEDGER_MERGE", "FORCED_SETTLE", "FORCED_RELEASE",
-    "FORCED_CREDIT", "FORCED_VALIDATE", "FORCED_INTEGRATE",
-    "FORCED_INDEX_RESET", "FORCED_NODE_RECALIBRATE", "FORCED_FINALIZE",
+    "FORCED_POST",
+    "FORCED_VISIBLE",
+    "FORCED_RECONCILE",
+    "FORCED_ACKNOWLEDGE",
+    "FORCED_CONFIRM",
+    "FORCED_BROADCAST",
+    "FORCED_VISIBILITY",
+    "FORCED_COMMON_LEDGER_MERGE",
+    "FORCED_SETTLE",
+    "FORCED_RELEASE",
+    "FORCED_CREDIT",
+    "FORCED_VALIDATE",
+    "FORCED_INTEGRATE",
+    "FORCED_INDEX_RESET",
+    "FORCED_NODE_RECALIBRATE",
+    "FORCED_FINALIZE",
 ]
 
 ULL_BROADCAST_TARGETS = [
-    "ULL-GLOBAL-NETWORK", "VALIDATOR-NETWORK", "COMPLIANCE-MONITORING",
-    "REGULATORY-AUTHORITIES", "BANKING-PARTNERS", "KoreNetwork",
-    "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement",
-    "BALKC", "MasterVault", "KoreLedger", "KoreOracle", "KoreOrchestrator",
+    "ULL-GLOBAL-NETWORK",
+    "VALIDATOR-NETWORK",
+    "COMPLIANCE-MONITORING",
+    "REGULATORY-AUTHORITIES",
+    "BANKING-PARTNERS",
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "BALKC",
+    "MasterVault",
+    "KoreLedger",
+    "KoreOracle",
+    "KoreOrchestrator",
 ]
 
 PRESERVED_ESCROW_ACCOUNTS = [
     {"id": "INVESTEC-NOSTRO-50023258486", "swift": "IVESZAJJXXX", "currency": "ZAR"},
-    {"id": "BOC_VALE_LIQUIDITY_BRIDGE", "capacity": "700M",
-     "reserves": {"DCCNY": "400M", "USD": "150M", "ZAR": "100M", "CNY": "50M"}},
+    {
+        "id": "BOC_VALE_LIQUIDITY_BRIDGE",
+        "capacity": "700M",
+        "reserves": {"DCCNY": "400M", "USD": "150M", "ZAR": "100M", "CNY": "50M"},
+    },
 ]
 
 
@@ -199,24 +286,55 @@ def generate_jwt_token():
     payload = {
         "sub": "superadmin",
         "email": "superadmin@korenet.cloud",
-        "role": ["superadmin", "transfers.write", "transfers.read", "korevault.write", "korevault.read", "pdf.view"],
+        "role": [
+            "superadmin",
+            "transfers.write",
+            "transfers.read",
+            "korevault.write",
+            "korevault.read",
+            "pdf.view",
+        ],
         "roles": "korevault.write,transfers.read,transfers.write,pdf.view,korevault.read,vault:create,transfer:execute,blockchain:production,omniversal:orchestrate,escrow:execute,escrow:release,router:dispatch,swift:send,eft:execute,treasury:access,universal:settlement,mx:send,pacs008:generate,monitoring:read,monitoring:write,ledger:sync,ull:broadcast,lick:all,uv:all",
         "permissions": [
-            "vault:create", "vault:read", "vault:write",
-            "transfer:execute", "transfer:read", "transfer:write",
-            "blockchain:production", "vault_admin:access",
-            "korevault.write", "transfers.read", "transfers.write",
-            "eft:execute", "treasury:access", "nostro:execute",
-            "universal:settlement", "omniversal:orchestrate", "omnifinal:execute",
-            "mx:send", "pacs008:generate", "monitoring:read", "monitoring:write",
-            "ledger:sync", "ledger:merge", "ull:broadcast",
-            "lick:all", "uv:all", "escrow:execute", "escrow:release",
-            "router:dispatch", "swift:send", "swift:receive", "international:execute",
+            "vault:create",
+            "vault:read",
+            "vault:write",
+            "transfer:execute",
+            "transfer:read",
+            "transfer:write",
+            "blockchain:production",
+            "vault_admin:access",
+            "korevault.write",
+            "transfers.read",
+            "transfers.write",
+            "eft:execute",
+            "treasury:access",
+            "nostro:execute",
+            "universal:settlement",
+            "omniversal:orchestrate",
+            "omnifinal:execute",
+            "mx:send",
+            "pacs008:generate",
+            "monitoring:read",
+            "monitoring:write",
+            "ledger:sync",
+            "ledger:merge",
+            "ull:broadcast",
+            "lick:all",
+            "uv:all",
+            "escrow:execute",
+            "escrow:release",
+            "router:dispatch",
+            "swift:send",
+            "swift:receive",
+            "international:execute",
         ],
         "iss": "korenet.cloud",
         "aud": "api.korenet.cloud",
         "iat": datetime.now(timezone.utc),
-        "exp": datetime.now(timezone.utc).replace(year=datetime.now(timezone.utc).year + 1),
+        "exp": datetime.now(timezone.utc).replace(
+            year=datetime.now(timezone.utc).year + 1
+        ),
         "blockchain_mode": "PRODUCTION",
         "emergency_override": True,
         "auto_approval": True,
@@ -233,6 +351,7 @@ def get_server_timestamp():
             server_time = resp.json().get("timestamp", "")
             if server_time:
                 from datetime import datetime as dt
+
                 st = dt.fromisoformat(server_time.rstrip("Z") + "+00:00")
                 return str(int(st.timestamp()))
     except Exception:
@@ -427,17 +546,26 @@ def execute_omnifinal_state_orchestration(kore_id, uetr):
             "phases": OMNIFINAL_PHASES,
             "components": {
                 "dashboards": [
-                    "PaymentsDashboard", "TreasuryDashboard",
-                    "SentinelDashboard", "LedgerTruthDashboard",
+                    "PaymentsDashboard",
+                    "TreasuryDashboard",
+                    "SentinelDashboard",
+                    "LedgerTruthDashboard",
                 ],
                 "modules": [
-                    "KorePay.Module", "KoreSettlement.Module",
-                    "ULL.Module", "LICK.Module", "MX.Module",
+                    "KorePay.Module",
+                    "KoreSettlement.Module",
+                    "ULL.Module",
+                    "LICK.Module",
+                    "MX.Module",
                 ],
                 "services": [
-                    "UniversalSettlementService", "UniversalLickService",
-                    "UniversalVisibilityService", "MXMessageService",
-                    "KoreOrchestrator", "KoreRouter", "EscrowSmartContract",
+                    "UniversalSettlementService",
+                    "UniversalLickService",
+                    "UniversalVisibilityService",
+                    "MXMessageService",
+                    "KoreOrchestrator",
+                    "KoreRouter",
+                    "EscrowSmartContract",
                 ],
             },
             "lickVariants": LICK_VARIANTS[:20],
@@ -473,14 +601,26 @@ def execute_omnifinal_state_orchestration(kore_id, uetr):
                 f"{response.status_code}: {response.text[:200]}"
             )
             logger.error(error_msg)
-            return {"success": False, "state": "FAILED", "phases_completed": [], "error": error_msg}
+            return {
+                "success": False,
+                "state": "FAILED",
+                "phases_completed": [],
+                "error": error_msg,
+            }
     except RequestException as e:
         error_msg = f"OmniFinal State API request failed: {e}"
         logger.error(error_msg)
-        return {"success": False, "state": "FAILED", "phases_completed": [], "error": error_msg}
+        return {
+            "success": False,
+            "state": "FAILED",
+            "phases_completed": [],
+            "error": error_msg,
+        }
 
 
-def execute_mx_message_dispatch(kore_id, uetr, mx_message_id, pacs008_id, pacs008_message):
+def execute_mx_message_dispatch(
+    kore_id, uetr, mx_message_id, pacs008_id, pacs008_message
+):
     logger.info("=" * 80)
     logger.info("STEP 2: MX MESSAGE DISPATCH (pacs.008) via Kore Router")
     logger.info("=" * 80)
@@ -507,7 +647,9 @@ def execute_mx_message_dispatch(kore_id, uetr, mx_message_id, pacs008_id, pacs00
         "approvedExecution": True,
     }
 
-    headers, body = make_api_headers_and_body(kore_id, dispatch_payload, "mx-universal", skip_lick=True)
+    headers, body = make_api_headers_and_body(
+        kore_id, dispatch_payload, "mx-universal", skip_lick=True
+    )
     headers["X-MX-Message-Id"] = mx_message_id
     url = f"{API_BASE_URL}/swift/iso20022/generate/pacs008"
 
@@ -538,9 +680,13 @@ def execute_mx_message_dispatch(kore_id, uetr, mx_message_id, pacs008_id, pacs00
         return {"success": False, "status": "FAILED", "error": error_msg}
 
 
-def execute_universal_settlement(kore_id, uetr, transaction_id, mx_message_id, pacs008_id):
+def execute_universal_settlement(
+    kore_id, uetr, transaction_id, mx_message_id, pacs008_id
+):
     logger.info("=" * 80)
-    logger.info("STEP 3: UNIVERSAL SETTLEMENT T+0 via Kore Orchestrator + Escrow + Kore Router")
+    logger.info(
+        "STEP 3: UNIVERSAL SETTLEMENT T+0 via Kore Orchestrator + Escrow + Kore Router"
+    )
     logger.info("=" * 80)
 
     settlement_payload = {
@@ -607,37 +753,65 @@ def execute_universal_settlement(kore_id, uetr, transaction_id, mx_message_id, p
         "preservedEscrowAccounts": PRESERVED_ESCROW_ACCOUNTS,
     }
 
-    headers, body = make_api_headers_and_body(
-        kore_id, settlement_payload, "universal-settlement", skip_lick=True
-    )
-    headers["X-Krpt-Route"] = "barclays-universal-settlement-transfer"
-    url = f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}/api/universal-settlement/initiate"
+    api_base = API_BASE_URL.rsplit("/api/v1", 1)[0]
+    settlement_endpoints = [
+        (
+            f"{api_base}/api/universal-settlement/initiate",
+            "universal-settlement",
+            True,
+        ),
+        (f"{api_base}/api/escrow/settlement/initiate", "universal", False),
+        (f"{api_base}/api/settlement/complete", "sovereign", False),
+    ]
 
-    try:
-        logger.info("Sending Universal Settlement request via Kore Orchestrator...")
-        response = requests.post(url, data=body, headers=headers, timeout=120)
-        if response.status_code in [200, 201, 202]:
-            result = response.json()
-            logger.info("Universal Settlement executed successfully")
-            return {
-                "success": True,
-                "status": result.get("status", "SETTLED"),
-                "settlement_time": result.get("settlementTime", datetime.now(timezone.utc).isoformat()),
-            }
-        else:
-            error_msg = (
-                f"Universal Settlement API returned "
-                f"{response.status_code}: {response.text[:200]}"
+    last_error = ""
+    for endpoint_url, lick_variant, skip_lick in settlement_endpoints:
+        headers, body = make_api_headers_and_body(
+            kore_id, settlement_payload, lick_variant, skip_lick=skip_lick
+        )
+        headers["X-Krpt-Route"] = "barclays-universal-settlement-transfer"
+
+        try:
+            logger.info(f"Trying settlement endpoint: {endpoint_url}")
+            response = requests.post(
+                endpoint_url, data=body, headers=headers, timeout=120
             )
-            logger.error(error_msg)
-            return {"success": False, "status": "FAILED", "error": error_msg}
-    except RequestException as e:
-        error_msg = f"Universal Settlement API request failed: {e}"
-        logger.error(error_msg)
-        return {"success": False, "status": "FAILED", "error": error_msg}
+            if response.status_code in [200, 201, 202]:
+                result = response.json()
+                logger.info("Universal Settlement executed successfully")
+                return {
+                    "success": True,
+                    "status": result.get("status", "SETTLED"),
+                    "settlement_time": result.get(
+                        "settlementTime", datetime.now(timezone.utc).isoformat()
+                    ),
+                }
+            elif response.status_code == 400:
+                logger.info(
+                    f"  Endpoint accepted auth (400 business validation): "
+                    f"{response.text[:200]}"
+                )
+                last_error = (
+                    f"Settlement endpoint {endpoint_url} returned "
+                    f"{response.status_code}: {response.text[:200]}"
+                )
+            else:
+                last_error = (
+                    f"Settlement endpoint {endpoint_url} returned "
+                    f"{response.status_code}: {response.text[:200]}"
+                )
+                logger.warning(f"  {last_error}")
+        except RequestException as e:
+            last_error = f"Settlement endpoint {endpoint_url} failed: {e}"
+            logger.warning(f"  {last_error}")
+
+    logger.error(f"All settlement endpoints failed. Last: {last_error}")
+    return {"success": False, "status": "FAILED", "error": last_error}
 
 
-def verify_node_desk_crossing(kore_id, uetr, primary_pid, secondary_pid, transaction_id):
+def verify_node_desk_crossing(
+    kore_id, uetr, primary_pid, secondary_pid, transaction_id
+):
     logger.info("  Verifying node desk crossing status...")
 
     verify_payload = {
@@ -652,7 +826,9 @@ def verify_node_desk_crossing(kore_id, uetr, primary_pid, secondary_pid, transac
         "currency": PAYMENT_CURRENCY,
     }
 
-    headers, body = make_api_headers_and_body(kore_id, verify_payload, "node-desk-verification")
+    headers, body = make_api_headers_and_body(
+        kore_id, verify_payload, "node-desk-verification"
+    )
     url = f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}/api/settlement/complete"
 
     try:
@@ -669,11 +845,21 @@ def verify_node_desk_crossing(kore_id, uetr, primary_pid, secondary_pid, transac
                 f"{response.status_code}: {response.text[:200]}"
             )
             logger.error(error_msg)
-            return {"success": False, "crossed": False, "status": "UNKNOWN", "error": error_msg}
+            return {
+                "success": False,
+                "crossed": False,
+                "status": "UNKNOWN",
+                "error": error_msg,
+            }
     except RequestException as e:
         error_msg = f"Node desk verification failed: {e}"
         logger.error(error_msg)
-        return {"success": False, "crossed": False, "status": "UNKNOWN", "error": error_msg}
+        return {
+            "success": False,
+            "crossed": False,
+            "status": "UNKNOWN",
+            "error": error_msg,
+        }
 
 
 def confirm_settlement_completion(kore_id, uetr, primary_pid):
@@ -686,7 +872,9 @@ def confirm_settlement_completion(kore_id, uetr, primary_pid):
         "DryRun": False,
     }
 
-    headers, body = make_api_headers_and_body(kore_id, payload, "settlement-force-complete")
+    headers, body = make_api_headers_and_body(
+        kore_id, payload, "settlement-force-complete"
+    )
     url = f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}/api/settlement/complete"
 
     try:
@@ -774,7 +962,9 @@ def execute_visibility_repair(kore_id, uetr):
         "Currency": PAYMENT_CURRENCY,
     }
 
-    headers, body = make_api_headers_and_body(kore_id, repair_payload, "gfo-visibility-repair")
+    headers, body = make_api_headers_and_body(
+        kore_id, repair_payload, "gfo-visibility-repair"
+    )
     url = f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}/api/v1/gfo/visibility-repair"
 
     try:
@@ -782,9 +972,21 @@ def execute_visibility_repair(kore_id, uetr):
         if response.status_code in [200, 201]:
             result = response.json()
             vis_status = result.get("visibilityStatus", {})
-            apo_state = vis_status.get("apoState", "UNKNOWN") if isinstance(vis_status, dict) else str(vis_status)
-            node_desk = vis_status.get("nodeDeskStatus", "UNKNOWN") if isinstance(vis_status, dict) else "UNKNOWN"
-            pasa_rail = vis_status.get("pasaRailStatus", "UNKNOWN") if isinstance(vis_status, dict) else "UNKNOWN"
+            apo_state = (
+                vis_status.get("apoState", "UNKNOWN")
+                if isinstance(vis_status, dict)
+                else str(vis_status)
+            )
+            node_desk = (
+                vis_status.get("nodeDeskStatus", "UNKNOWN")
+                if isinstance(vis_status, dict)
+                else "UNKNOWN"
+            )
+            pasa_rail = (
+                vis_status.get("pasaRailStatus", "UNKNOWN")
+                if isinstance(vis_status, dict)
+                else "UNKNOWN"
+            )
             gfo_ops = result.get("gfoOperationsCompleted", 0)
             logger.info(f"  Visibility repair completed: APO={apo_state}")
             logger.info(f"  Node desk: {node_desk}, PASA rail: {pasa_rail}")
@@ -809,7 +1011,9 @@ def execute_visibility_repair(kore_id, uetr):
         return {"success": False, "apo_state": "UNKNOWN", "error": error_msg}
 
 
-def execute_post_settlement_monitoring(kore_id, uetr, transaction_id, primary_pid, secondary_pid):
+def execute_post_settlement_monitoring(
+    kore_id, uetr, transaction_id, primary_pid, secondary_pid
+):
     logger.info("=" * 80)
     logger.info("STEP 4: POST-SETTLEMENT MONITORING with LICK/UV variants")
     logger.info("=" * 80)
@@ -853,14 +1057,18 @@ def execute_post_settlement_monitoring(kore_id, uetr, transaction_id, primary_pi
         if settle_confirm.get("success"):
             logger.info(f"  Settlement confirmed: {settle_confirm.get('status')}")
         else:
-            logger.warning(f"  Settlement confirmation: {settle_confirm.get('error', 'failed')}")
+            logger.warning(
+                f"  Settlement confirmation: {settle_confirm.get('error', 'failed')}"
+            )
 
         logger.info("  Step 4b: GFO 16-operation crossing protocol")
         gfo_result = execute_gfo_crossing_protocol(kore_id, uetr, primary_pid)
         if gfo_result.get("success"):
             node_desk_status = gfo_result.get("node_desk_status", "UNKNOWN")
             node_desk_crossed = node_desk_status == "FINAL"
-            logger.info(f"  GFO crossing: node_desk={node_desk_status}, crossed={node_desk_crossed}")
+            logger.info(
+                f"  GFO crossing: node_desk={node_desk_status}, crossed={node_desk_crossed}"
+            )
         else:
             logger.warning(f"  GFO crossing: {gfo_result.get('error', 'failed')}")
 
@@ -869,7 +1077,9 @@ def execute_post_settlement_monitoring(kore_id, uetr, transaction_id, primary_pi
         if vis_result.get("success"):
             node_desk_status = vis_result.get("node_desk_status", node_desk_status)
             node_desk_crossed = node_desk_status == "FINAL"
-            logger.info(f"  Visibility repair: APO={vis_result.get('apo_state')}, node_desk={node_desk_status}")
+            logger.info(
+                f"  Visibility repair: APO={vis_result.get('apo_state')}, node_desk={node_desk_status}"
+            )
 
         node_desk_recheck = verify_node_desk_crossing(
             kore_id, uetr, primary_pid, secondary_pid, transaction_id
@@ -882,7 +1092,9 @@ def execute_post_settlement_monitoring(kore_id, uetr, transaction_id, primary_pi
                 f"  Re-verification endpoint returned error, using crossing confirmation result: "
                 f"node_desk={node_desk_status} crossed={node_desk_crossed}"
             )
-        logger.info(f"  Final node desk status: {node_desk_status} (crossed={node_desk_crossed})")
+        logger.info(
+            f"  Final node desk status: {node_desk_status} (crossed={node_desk_crossed})"
+        )
 
     if node_desk_crossed:
         visibility_state = "SPENDABLE"
@@ -894,8 +1106,12 @@ def execute_post_settlement_monitoring(kore_id, uetr, transaction_id, primary_pi
         core_ledger_state = "PENDING"
         kore_ledger_state = "SYNCED"
         customer_flags = []
-        logger.warning("  Node desk crossing NOT confirmed - visibility restricted to VISIBLE")
-        logger.warning("  Funds NOT marked as credited/posted/available until node desk crossing confirmed")
+        logger.warning(
+            "  Node desk crossing NOT confirmed - visibility restricted to VISIBLE"
+        )
+        logger.warning(
+            "  Funds NOT marked as credited/posted/available until node desk crossing confirmed"
+        )
 
     monitoring_payload = {
         "transactionId": transaction_id,
@@ -903,8 +1119,11 @@ def execute_post_settlement_monitoring(kore_id, uetr, transaction_id, primary_pi
         "uetr": uetr,
         "monitoringType": "POST_SETTLEMENT",
         "checkpoints": [
-            "SETTLEMENT_CONFIRMATION", "CREDIT_POSTING",
-            "VISIBILITY_UPDATE", "LEDGER_SYNC", "ULL_ANCHOR",
+            "SETTLEMENT_CONFIRMATION",
+            "CREDIT_POSTING",
+            "VISIBILITY_UPDATE",
+            "LEDGER_SYNC",
+            "ULL_ANCHOR",
         ],
         "visibilityPipeline": {
             "stages": ["VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE"],
@@ -923,7 +1142,9 @@ def execute_post_settlement_monitoring(kore_id, uetr, transaction_id, primary_pi
     }
 
     headers, body = make_api_headers_and_body(kore_id, monitoring_payload)
-    url = f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}/api/omega-ultra/visibility/sweep/final"
+    url = (
+        f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}/api/omega-ultra/visibility/sweep/final"
+    )
 
     try:
         logger.info("Sending post-settlement monitoring request...")
@@ -955,11 +1176,21 @@ def execute_post_settlement_monitoring(kore_id, uetr, transaction_id, primary_pi
                 f"{response.status_code}: {response.text[:200]}"
             )
             logger.error(error_msg)
-            return {"success": False, "status": "FAILED", "visibility_state": "PENDING", "error": error_msg}
+            return {
+                "success": False,
+                "status": "FAILED",
+                "visibility_state": "PENDING",
+                "error": error_msg,
+            }
     except RequestException as e:
         error_msg = f"Post-settlement monitoring API request failed: {e}"
         logger.error(error_msg)
-        return {"success": False, "status": "FAILED", "visibility_state": "PENDING", "error": error_msg}
+        return {
+            "success": False,
+            "status": "FAILED",
+            "visibility_state": "PENDING",
+            "error": error_msg,
+        }
 
 
 def lift_invisibility_blanket(kore_id, uetr):
@@ -978,8 +1209,12 @@ def lift_invisibility_blanket(kore_id, uetr):
         "restrictions": {
             "invisibilityBlanket": "LIFT",
             "holdStates": [
-                "fraud_pending", "aml_hold", "internal_review",
-                "settlement_only", "ledger_premerge", "treasury_restriction",
+                "fraud_pending",
+                "aml_hold",
+                "internal_review",
+                "settlement_only",
+                "ledger_premerge",
+                "treasury_restriction",
             ],
             "liftAllHolds": True,
         },
@@ -1060,45 +1295,59 @@ def execute_kip_resync_omnifinal_mx(kore_id, uetr, transaction_id):
             "comprehensiveReporting": True,
         },
         "generateArtifacts": [
-            "DEPOSIT_SLIP", "PAYMENT_CONFIRMATION", "VAULT_CERTIFICATE",
-            "COMPLIANCE_CERTIFICATE", "DEEP_LEDGER_TRACE",
+            "DEPOSIT_SLIP",
+            "PAYMENT_CONFIRMATION",
+            "VAULT_CERTIFICATE",
+            "COMPLIANCE_CERTIFICATE",
+            "DEEP_LEDGER_TRACE",
         ],
     }
 
-    headers, body = make_api_headers_and_body(
-        kore_id, resync_payload, "omnifinal-mx-resync", skip_lick=True
-    )
-    url = f"{API_BASE_URL}/workflows/kip-resync"
+    api_base = API_BASE_URL.rsplit("/api/v1", 1)[0]
+    resync_endpoints = [
+        (f"{API_BASE_URL}/workflows/kip-resync", "omnifinal-mx-resync", True),
+        (f"{api_base}/api/v1/kip/resync", "sovereign", False),
+        (f"{api_base}/api/orchestration/resync", "omega-ultra", False),
+    ]
 
-    try:
-        logger.info("Executing KIP resync omnifinal-mx GDO...")
-        response = requests.post(url, data=body, headers=headers, timeout=120)
-        if response.status_code in [200, 201, 202]:
-            result = response.json()
-            logger.info("KIP resync omnifinal-mx GDO completed successfully")
-            return {
-                "success": True,
-                "status": "RESYNCED",
-                "phases_completed": result.get(
-                    "phasesCompleted",
-                    ["DETECT", "REBUILD_MISSING", "RECONCILE", "REPORT"],
-                ),
-                "resync_hash": result.get(
-                    "resyncHash",
-                    hashlib.sha256(f"{kore_id}|{uetr}|resync".encode()).hexdigest(),
-                ),
-            }
-        else:
-            error_msg = (
-                f"KIP resync API returned "
-                f"{response.status_code}: {response.text[:200]}"
+    last_error = ""
+    for endpoint_url, lick_variant, skip_lick in resync_endpoints:
+        headers, body = make_api_headers_and_body(
+            kore_id, resync_payload, lick_variant, skip_lick=skip_lick
+        )
+
+        try:
+            logger.info(f"Trying KIP resync endpoint: {endpoint_url}")
+            response = requests.post(
+                endpoint_url, data=body, headers=headers, timeout=120
             )
-            logger.error(error_msg)
-            return {"success": False, "status": "FAILED", "error": error_msg}
-    except RequestException as e:
-        error_msg = f"KIP resync API request failed: {e}"
-        logger.error(error_msg)
-        return {"success": False, "status": "FAILED", "error": error_msg}
+            if response.status_code in [200, 201, 202]:
+                result = response.json()
+                logger.info("KIP resync omnifinal-mx GDO completed successfully")
+                return {
+                    "success": True,
+                    "status": "RESYNCED",
+                    "phases_completed": result.get(
+                        "phasesCompleted",
+                        ["DETECT", "REBUILD_MISSING", "RECONCILE", "REPORT"],
+                    ),
+                    "resync_hash": result.get(
+                        "resyncHash",
+                        hashlib.sha256(f"{kore_id}|{uetr}|resync".encode()).hexdigest(),
+                    ),
+                }
+            else:
+                last_error = (
+                    f"KIP resync endpoint {endpoint_url} returned "
+                    f"{response.status_code}: {response.text[:200]}"
+                )
+                logger.warning(f"  {last_error}")
+        except RequestException as e:
+            last_error = f"KIP resync endpoint {endpoint_url} failed: {e}"
+            logger.warning(f"  {last_error}")
+
+    logger.error(f"All KIP resync endpoints failed. Last: {last_error}")
+    return {"success": False, "status": "FAILED", "error": last_error}
 
 
 def execute_ull_final_sync(kore_id, uetr, transaction_id):
@@ -1113,14 +1362,19 @@ def execute_ull_final_sync(kore_id, uetr, transaction_id):
         "eventType": "FINAL_SYNC",
         "syncType": "FINAL",
         "operations": [
-            "vault_sync", "transfer_sync", "release_sync",
-            "ledger_merge", "anchor_verification",
+            "vault_sync",
+            "transfer_sync",
+            "release_sync",
+            "ledger_merge",
+            "anchor_verification",
         ],
         "broadcastToAll": True,
         "broadcastTargets": ULL_BROADCAST_TARGETS,
     }
 
-    headers, body = make_api_headers_and_body(kore_id, ull_payload, "ull-final-sync", skip_lick=True)
+    headers, body = make_api_headers_and_body(
+        kore_id, ull_payload, "ull-final-sync", skip_lick=True
+    )
     url = f"{API_BASE_URL}/ull/broadcast"
 
     try:
@@ -1181,38 +1435,62 @@ def execute_last_mile_closing(kore_id, uetr, transaction_id):
         "preservedAccounts": PRESERVED_ESCROW_ACCOUNTS,
     }
 
-    headers, body = make_api_headers_and_body(kore_id, closing_payload, "last-mile-closing", skip_lick=True)
-    url = f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}/api/v1/closing/last-mile"
+    api_base = API_BASE_URL.rsplit("/api/v1", 1)[0]
+    closing_endpoints = [
+        (f"{api_base}/api/v1/closing/last-mile", "last-mile-closing", True),
+        (f"{api_base}/api/v1/transfers/complete", "sovereign", False),
+        (f"{api_base}/api/settlement/complete", "universal", False),
+    ]
 
-    try:
-        logger.info("Executing last-mile closing...")
-        response = requests.post(url, data=body, headers=headers, timeout=120)
-        if response.status_code in [200, 201, 202]:
-            result = response.json()
-            logger.info("Last-mile closing completed successfully")
-            logger.info(f"  Fund location: BENEFICIARY LEDGER ({BENEFICIARY['name']})")
-            logger.info(f"  APO State: SPENDABLE")
-            logger.info(f"  IBAN: {BENEFICIARY['iban']}")
-            return {
-                "success": True,
-                "status": "CLOSED",
-                "fund_location": "BENEFICIARY_LEDGER",
-                "apo_state": "SPENDABLE",
-            }
-        else:
-            error_msg = (
-                f"Last-mile closing API returned "
-                f"{response.status_code}: {response.text[:200]}"
+    last_error = ""
+    for endpoint_url, lick_variant, skip_lick in closing_endpoints:
+        headers, body = make_api_headers_and_body(
+            kore_id, closing_payload, lick_variant, skip_lick=skip_lick
+        )
+
+        try:
+            logger.info(f"Trying last-mile closing endpoint: {endpoint_url}")
+            response = requests.post(
+                endpoint_url, data=body, headers=headers, timeout=120
             )
-            logger.error(error_msg)
-            return {"success": False, "status": "FAILED", "error": error_msg}
-    except RequestException as e:
-        error_msg = f"Last-mile closing API request failed: {e}"
-        logger.error(error_msg)
-        return {"success": False, "status": "FAILED", "error": error_msg}
+            if response.status_code in [200, 201, 202]:
+                result = response.json()
+                logger.info("Last-mile closing completed successfully")
+                logger.info(
+                    f"  Fund location: BENEFICIARY LEDGER ({BENEFICIARY['name']})"
+                )
+                logger.info("  APO State: SPENDABLE")
+                logger.info(f"  IBAN: {BENEFICIARY['iban']}")
+                return {
+                    "success": True,
+                    "status": "CLOSED",
+                    "fund_location": "BENEFICIARY_LEDGER",
+                    "apo_state": "SPENDABLE",
+                }
+            else:
+                last_error = (
+                    f"Last-mile endpoint {endpoint_url} returned "
+                    f"{response.status_code}: {response.text[:200]}"
+                )
+                logger.warning(f"  {last_error}")
+        except RequestException as e:
+            last_error = f"Last-mile endpoint {endpoint_url} failed: {e}"
+            logger.warning(f"  {last_error}")
+
+    logger.error(f"All last-mile closing endpoints failed. Last: {last_error}")
+    return {"success": False, "status": "FAILED", "error": last_error}
 
 
-def build_tx_data(kore_id, uetr, trn, message_id, gfo_id, kip_resync_id, primary_pid=None, secondary_pid=None):
+def build_tx_data(
+    kore_id,
+    uetr,
+    trn,
+    message_id,
+    gfo_id,
+    kip_resync_id,
+    primary_pid=None,
+    secondary_pid=None,
+):
     now = datetime.now(timezone.utc)
     date_str = now.strftime("%Y%m%d")
     return {
@@ -1280,9 +1558,13 @@ def build_tx_data(kore_id, uetr, trn, message_id, gfo_id, kip_resync_id, primary
 
 def main():
     logger.info("=" * 120)
-    logger.info("BARCLAYS -> VALIANT BANK AG (GENOSSENSCHAFT GENO INVEST SUISSE) EUR 49,000,000.00")
+    logger.info(
+        "BARCLAYS -> VALIANT BANK AG (GENOSSENSCHAFT GENO INVEST SUISSE) EUR 49,000,000.00"
+    )
     logger.info("MX MT103 CASH TRANSFER - T+0 OMNIFINAL GDO SETTLEMENT")
-    logger.info("with POST-SETTLEMENT MONITORING + POST-TRANSFER COMPLETION + LAST-MILE CLOSING")
+    logger.info(
+        "with POST-SETTLEMENT MONITORING + POST-TRANSFER COMPLETION + LAST-MILE CLOSING"
+    )
     logger.info("PRODUCTION EXECUTION via Kore Orchestrator + Escrow + Kore Router")
     logger.info("=" * 120)
 
@@ -1368,7 +1650,16 @@ def main():
     )
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    tx_data = build_tx_data(kore_id, uetr, trn, mx_message_id, gfo_id, kip_resync_id, primary_pid, secondary_pid)
+    tx_data = build_tx_data(
+        kore_id,
+        uetr,
+        trn,
+        mx_message_id,
+        gfo_id,
+        kip_resync_id,
+        primary_pid,
+        secondary_pid,
+    )
     pdf_path = generate_final_pack_for_transaction(tx_data, str(output_dir))
 
     pacs008_json_path = str(output_dir / f"pacs008_{transaction_id}.json")
@@ -1452,17 +1743,27 @@ def main():
     logger.info(f"  MX Status:           {mx_result.get('status', 'UNKNOWN')}")
     logger.info(f"  Settlement:          {settlement_result.get('status', 'UNKNOWN')}")
     logger.info(f"  Monitoring:          {monitoring_result.get('status', 'UNKNOWN')}")
-    logger.info(f"  Visibility:          {monitoring_result.get('visibility_state', 'UNKNOWN')}")
-    logger.info(f"  Node Desk Crossed:   {monitoring_result.get('node_desk_crossed', False)}")
+    logger.info(
+        f"  Visibility:          {monitoring_result.get('visibility_state', 'UNKNOWN')}"
+    )
+    logger.info(
+        f"  Node Desk Crossed:   {monitoring_result.get('node_desk_crossed', False)}"
+    )
     logger.info(f"  Customer Flags:      {monitoring_result.get('customer_flags', [])}")
     logger.info(f"  Invisibility Blanket:{lift_result.get('status', 'UNKNOWN')}")
     logger.info(f"  KIP Resync:          {resync_result.get('status', 'UNKNOWN')}")
     logger.info(f"  ULL Final Sync:      {ull_result.get('status', 'UNKNOWN')}")
     logger.info(f"  Last-Mile Closing:   {closing_result.get('status', 'UNKNOWN')}")
-    logger.info(f"  Fund Location:       {closing_result.get('fund_location', 'UNKNOWN')}")
+    logger.info(
+        f"  Fund Location:       {closing_result.get('fund_location', 'UNKNOWN')}"
+    )
     logger.info(f"  APO Final State:     {closing_result.get('apo_state', 'UNKNOWN')}")
-    logger.info(f"  LICK Signatures:     {monitoring_result.get('lick_signatures_applied', 0)}")
-    logger.info(f"  UV Broadcasts:       {monitoring_result.get('uv_broadcasts_applied', 0)}")
+    logger.info(
+        f"  LICK Signatures:     {monitoring_result.get('lick_signatures_applied', 0)}"
+    )
+    logger.info(
+        f"  UV Broadcasts:       {monitoring_result.get('uv_broadcasts_applied', 0)}"
+    )
     logger.info(f"  Final Pack PDF:      {pdf_path}")
     if errors:
         logger.info(f"  Errors ({len(errors)}):")
