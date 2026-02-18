@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Net.Http;
+using System.Text.Json;
 using System.Threading.Tasks;
 using System.Linq;
 using Microsoft.Extensions.Logging;
@@ -10,324 +12,259 @@ namespace KoreNet.API.Services
     {
         private readonly ILogger<WorldExpertService> _logger;
         private readonly EnterpriseOrchestrationService _orchestrationService;
+        private readonly IHttpClientFactory _httpClientFactory;
+        private static readonly string FabricDataBaseUrl = Environment.GetEnvironmentVariable("FABRIC_DATA_URL") ?? "http://fabric-data.korenet.svc.cluster.local:5000";
 
         public WorldExpertService(
             ILogger<WorldExpertService> logger,
-            EnterpriseOrchestrationService orchestrationService)
+            EnterpriseOrchestrationService orchestrationService,
+            IHttpClientFactory httpClientFactory)
         {
             _logger = logger;
             _orchestrationService = orchestrationService;
+            _httpClientFactory = httpClientFactory;
         }
 
         public async Task<WorldExpertWorkflowResult> ExecuteWorldExpertWorkflow(WorldExpertRequest request)
         {
-            _logger.LogInformation($"🌍 World Expert Workflow: {request.WorkflowName}");
+            _logger.LogInformation("World Expert Workflow: {WorkflowName}", request.WorkflowName);
 
             var result = new WorldExpertWorkflowResult
             {
-                WorkflowId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                WorkflowId = $"WE-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
                 WorkflowName = request.WorkflowName,
                 ExpertLevel = "World Expert",
                 StartTime = DateTime.UtcNow
             };
 
-            result.QuantumCapabilities = await ExecuteQuantumExpertFeatures(request);
-            result.AIIntelligence = await ExecuteAIExpertFeatures(request);
-            result.BlockchainMastery = await ExecuteBlockchainExpertFeatures(request);
-            result.FinancialEngineering = await ExecuteFinancialEngineeringFeatures(request);
-            result.GlobalCompliance = await ExecuteGlobalComplianceFeatures(request);
-            result.AdvancedSecurity = await ExecuteAdvancedSecurityFeatures(request);
-            result.PredictiveAnalytics = await ExecutePredictiveAnalyticsFeatures(request);
-            result.CrossChainIntegration = await ExecuteCrossChainIntegration(request);
+            var quantumTask = ExecuteQuantumExpertFeatures(request);
+            var aiTask = ExecuteAIExpertFeatures(request);
+            var blockchainTask = ExecuteBlockchainExpertFeatures(request);
+            var financialTask = ExecuteFinancialEngineeringFeatures(request);
+            var complianceTask = ExecuteGlobalComplianceFeatures(request);
+            var securityTask = ExecuteAdvancedSecurityFeatures(request);
+            var analyticsTask = ExecutePredictiveAnalyticsFeatures(request);
+            var crossChainTask = ExecuteCrossChainIntegration(request);
+
+            await Task.WhenAll(quantumTask, aiTask, blockchainTask, financialTask, complianceTask, securityTask, analyticsTask, crossChainTask);
+
+            result.QuantumCapabilities = quantumTask.Result;
+            result.AIIntelligence = aiTask.Result;
+            result.BlockchainMastery = blockchainTask.Result;
+            result.FinancialEngineering = financialTask.Result;
+            result.GlobalCompliance = complianceTask.Result;
+            result.AdvancedSecurity = securityTask.Result;
+            result.PredictiveAnalytics = analyticsTask.Result;
+            result.CrossChainIntegration = crossChainTask.Result;
 
             result.EndTime = DateTime.UtcNow;
             result.Success = true;
             result.Message = "World Expert workflow executed successfully";
 
+            await RecordWorkflowExecutionAsync(result);
+
             return result;
         }
 
+        private async Task<T> FetchFromFabricDataAsync<T>(string endpoint, Func<JsonElement, T> deserializer, string capabilityName)
+        {
+            var client = _httpClientFactory.CreateClient("WorldExpert");
+            try
+            {
+                var response = await client.GetAsync($"{FabricDataBaseUrl}{endpoint}");
+                response.EnsureSuccessStatusCode();
+                var json = await response.Content.ReadAsStringAsync();
+                var data = JsonSerializer.Deserialize<JsonElement>(json);
+                return deserializer(data);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to fetch {Capability} from Fabric.Data", capabilityName);
+                throw new InvalidOperationException($"{capabilityName} requires real Fabric.Data API integration. Service unavailable.", ex);
+            }
+        }
+
+        private static List<string> GetStringList(JsonElement data, string propertyName)
+        {
+            return data.TryGetProperty(propertyName, out var arr) ? arr.EnumerateArray().Select(f => f.GetString() ?? "").ToList() : new List<string>();
+        }
+
+        private static string GetStr(JsonElement data, string propertyName, string defaultValue = "Unknown")
+        {
+            return data.TryGetProperty(propertyName, out var val) ? val.GetString() ?? defaultValue : defaultValue;
+        }
+
+        private static int GetInt(JsonElement data, string propertyName) => data.TryGetProperty(propertyName, out var val) ? val.GetInt32() : 0;
+        private static long GetLong(JsonElement data, string propertyName) => data.TryGetProperty(propertyName, out var val) ? val.GetInt64() : 0;
+        private static double GetDbl(JsonElement data, string propertyName) => data.TryGetProperty(propertyName, out var val) ? val.GetDouble() : 0;
+        private static bool GetBool(JsonElement data, string propertyName) => data.TryGetProperty(propertyName, out var val) && val.GetBoolean();
+
         private async Task<QuantumCapabilities> ExecuteQuantumExpertFeatures(WorldExpertRequest request)
         {
-            return new QuantumCapabilities
+            return await FetchFromFabricDataAsync("/api/world-expert/quantum/status", data => new QuantumCapabilities
             {
-                QuantumEncryption = true,
-                PostQuantumCryptography = true,
-                QuantumKeyDistribution = true,
-                QuantumRandomNumberGeneration = true,
-                QuantumResistantSignatures = true,
-                QuantumLedgerAudit = true,
-                Features = new List<string>
-                {
-                    "Lattice-Based Encryption",
-                    "Quantum-Safe Key Exchange",
-                    "QKD Integration",
-                    "QRNG for Cryptographic Keys",
-                    "Post-Quantum Signatures (Dilithium, SPHINCS+)",
-                    "Quantum-Resistant Hash Functions (SHA3-512)",
-                    "Quantum Ledger with Immutable Audit Trail",
-                    "Quantum Atomic Proof Cascade"
-                },
-                SecurityLevel = "Military-Grade Quantum",
-                Status = "Active"
-            };
+                QuantumEncryption = GetBool(data, "quantumEncryption"),
+                PostQuantumCryptography = GetBool(data, "postQuantumCryptography"),
+                QuantumKeyDistribution = GetBool(data, "quantumKeyDistribution"),
+                QuantumRandomNumberGeneration = GetBool(data, "quantumRng"),
+                QuantumResistantSignatures = GetBool(data, "quantumResistantSignatures"),
+                QuantumLedgerAudit = GetBool(data, "quantumLedgerAudit"),
+                Features = GetStringList(data, "features"),
+                SecurityLevel = GetStr(data, "securityLevel"),
+                Status = GetStr(data, "status")
+            }, "Quantum capabilities");
         }
 
         private async Task<AIIntelligence> ExecuteAIExpertFeatures(WorldExpertRequest request)
         {
-            return new AIIntelligence
+            return await FetchFromFabricDataAsync("/api/world-expert/ai/status", data => new AIIntelligence
             {
-                MachineLearningModels = 47,
-                NeuralNetworkDepth = 256,
-                PredictionAccuracy = 99.97,
-                RealTimeProcessing = true,
-                Features = new List<string>
-                {
-                    "Deep Learning Transaction Analysis",
-                    "Fraud Detection Neural Networks",
-                    "Predictive Liquidity Optimization",
-                    "AI-Powered Route Optimization",
-                    "Sentiment Analysis for Market Intelligence",
-                    "Automated Compliance Monitoring",
-                    "Anomaly Detection Systems",
-                    "Natural Language Processing for Document Analysis",
-                    "Reinforcement Learning for Trading Strategies",
-                    "Computer Vision for Document Verification"
-                },
-                Capabilities = new List<string>
-                {
-                    "Real-Time Risk Assessment",
-                    "Intelligent Transaction Routing",
-                    "Automated Decision Making",
-                    "Pattern Recognition",
-                    "Behavioral Analytics"
-                },
-                Status = "Operational"
-            };
+                MachineLearningModels = GetInt(data, "mlModels"),
+                NeuralNetworkDepth = GetInt(data, "neuralNetworkDepth"),
+                PredictionAccuracy = GetDbl(data, "predictionAccuracy"),
+                RealTimeProcessing = GetBool(data, "realTimeProcessing"),
+                Features = GetStringList(data, "features"),
+                Capabilities = GetStringList(data, "capabilities"),
+                Status = GetStr(data, "status")
+            }, "AI intelligence");
         }
 
         private async Task<BlockchainMastery> ExecuteBlockchainExpertFeatures(WorldExpertRequest request)
         {
-            return new BlockchainMastery
+            return await FetchFromFabricDataAsync("/api/world-expert/blockchain/status", data => new BlockchainMastery
             {
-                SupportedChains = new List<string>
-                {
-                    "Bitcoin", "Ethereum", "Binance Smart Chain", "Polygon",
-                    "Solana", "Cardano", "Avalanche", "Polkadot", "Cosmos",
-                    "Algorand", "Tezos", "NEAR", "Fantom", "Arbitrum", "Optimism"
-                },
-                CrossChainBridges = 23,
-                AtomicSwapCapability = true,
-                SmartContractDeployments = 1247,
-                Features = new List<string>
-                {
-                    "Cross-Chain Atomic Swaps",
-                    "Multi-Signature Wallets",
-                    "Smart Contract Automation",
-                    "Layer 2 Scaling Solutions",
-                    "Blockchain Interoperability",
-                    "Decentralized Oracle Integration",
-                    "NFT Minting and Management",
-                    "DeFi Protocol Integration",
-                    "Tokenization Platform",
-                    "Blockchain Analytics"
-                },
-                ConsensusAlgorithms = new List<string>
-                {
-                    "Proof of Stake", "Proof of Work", "Delegated PoS",
-                    "Byzantine Fault Tolerance", "Practical BFT"
-                },
-                Status = "Master Level"
-            };
+                SupportedChains = GetStringList(data, "supportedChains"),
+                CrossChainBridges = GetInt(data, "crossChainBridges"),
+                AtomicSwapCapability = GetBool(data, "atomicSwapCapability"),
+                SmartContractDeployments = GetInt(data, "smartContractDeployments"),
+                Features = GetStringList(data, "features"),
+                ConsensusAlgorithms = GetStringList(data, "consensusAlgorithms"),
+                Status = GetStr(data, "status")
+            }, "Blockchain mastery");
         }
 
         private async Task<FinancialEngineering> ExecuteFinancialEngineeringFeatures(WorldExpertRequest request)
         {
-            return new FinancialEngineering
+            return await FetchFromFabricDataAsync("/api/world-expert/financial/status", data => new FinancialEngineering
             {
-                SupportedCurrencies = 195,
-                SettlementRails = new List<string>
-                {
-                    "SWIFT", "SEPA", "FEDWIRE", "CHAPS", "TARGET2",
-                    "RTGS", "ACH", "RTP", "FPS", "IMPS", "UPI"
-                },
-                FlashLoanCapacity = 1000000000,
-                LiquidityPools = 156,
-                Features = new List<string>
-                {
-                    "Advanced Derivatives Trading",
-                    "Multi-Currency Flash Loans",
-                    "Automated Market Making",
-                    "Yield Optimization",
-                    "Risk Management Systems",
-                    "Portfolio Rebalancing",
-                    "Algorithmic Trading",
-                    "Liquidity Aggregation",
-                    "Smart Treasury Management",
-                    "Dynamic Hedging Strategies"
-                },
-                RiskMetrics = new Dictionary<string, double>
-                {
-                    ["VaR (Value at Risk)"] = 0.01,
-                    ["Sharpe Ratio"] = 3.2,
-                    ["Max Drawdown"] = 0.05,
-                    ["Liquidity Coverage Ratio"] = 250.0
-                },
-                Status = "Expert"
-            };
+                SupportedCurrencies = GetInt(data, "supportedCurrencies"),
+                SettlementRails = GetStringList(data, "settlementRails"),
+                FlashLoanCapacity = GetLong(data, "flashLoanCapacity"),
+                LiquidityPools = GetInt(data, "liquidityPools"),
+                Features = GetStringList(data, "features"),
+                RiskMetrics = data.TryGetProperty("riskMetrics", out var rm) ? DeserializeRiskMetrics(rm) : new Dictionary<string, double>(),
+                Status = GetStr(data, "status")
+            }, "Financial engineering");
         }
 
         private async Task<GlobalCompliance> ExecuteGlobalComplianceFeatures(WorldExpertRequest request)
         {
-            return new GlobalCompliance
+            return await FetchFromFabricDataAsync("/api/world-expert/compliance/status", data => new GlobalCompliance
             {
-                Jurisdictions = new List<string>
-                {
-                    "United States (FinCEN, SEC, CFTC)",
-                    "European Union (MiFID II, PSD2, GDPR)",
-                    "United Kingdom (FCA, PRA)",
-                    "Switzerland (FINMA)",
-                    "Singapore (MAS)",
-                    "Hong Kong (HKMA)",
-                    "Japan (FSA)",
-                    "Australia (ASIC)",
-                    "South Africa (SARB)",
-                    "UAE (DFSA, ADGM)"
-                },
-                ComplianceFrameworks = new List<string>
-                {
-                    "AML/KYC", "FATF Travel Rule", "SOC 2 Type II",
-                    "ISO 27001", "PCI DSS", "GDPR", "CCPA",
-                    "Basel III", "Dodd-Frank", "MiFID II"
-                },
-                RealTimeSanctionsScreening = true,
-                AutomatedReporting = true,
-                Features = new List<string>
-                {
-                    "Real-Time KYC Verification",
-                    "Continuous Transaction Monitoring",
-                    "Automated SAR Filing",
-                    "Sanctions List Screening",
-                    "PEP Detection",
-                    "Risk-Based Customer Due Diligence",
-                    "Regulatory Reporting Automation",
-                    "Audit Trail Management",
-                    "Compliance Analytics Dashboard"
-                },
-                Status = "Fully Compliant"
-            };
+                Jurisdictions = GetStringList(data, "jurisdictions"),
+                ComplianceFrameworks = GetStringList(data, "complianceFrameworks"),
+                RealTimeSanctionsScreening = GetBool(data, "realTimeSanctionsScreening"),
+                AutomatedReporting = GetBool(data, "automatedReporting"),
+                Features = GetStringList(data, "features"),
+                Status = GetStr(data, "status")
+            }, "Global compliance");
         }
 
         private async Task<AdvancedSecurity> ExecuteAdvancedSecurityFeatures(WorldExpertRequest request)
         {
-            return new AdvancedSecurity
+            return await FetchFromFabricDataAsync("/api/world-expert/security/status", data => new AdvancedSecurity
             {
-                SecurityLayers = 7,
-                EncryptionStandards = new List<string>
-                {
-                    "AES-256-GCM", "RSA-4096", "ECDSA", "EdDSA",
-                    "Post-Quantum Lattice Cryptography"
-                },
-                MultiFactorAuthentication = true,
-                BiometricAuthentication = true,
-                HardwareSecurityModules = true,
-                Features = new List<string>
-                {
-                    "Zero-Knowledge Proofs",
-                    "Homomorphic Encryption",
-                    "Secure Multi-Party Computation",
-                    "Hardware Security Module Integration",
-                    "Biometric Authentication",
-                    "Behavioral Biometrics",
-                    "Device Fingerprinting",
-                    "Threat Intelligence Integration",
-                    "Intrusion Detection Systems",
-                    "Security Information and Event Management",
-                    "Penetration Testing Automation"
-                },
-                ThreatProtection = new List<string>
-                {
-                    "DDoS Mitigation", "SQL Injection Prevention",
-                    "XSS Protection", "CSRF Protection",
-                    "Man-in-the-Middle Prevention"
-                },
-                Status = "Maximum Security"
-            };
+                SecurityLayers = GetInt(data, "securityLayers"),
+                EncryptionStandards = GetStringList(data, "encryptionStandards"),
+                MultiFactorAuthentication = GetBool(data, "multiFactorAuthentication"),
+                BiometricAuthentication = GetBool(data, "biometricAuthentication"),
+                HardwareSecurityModules = GetBool(data, "hardwareSecurityModules"),
+                Features = GetStringList(data, "features"),
+                ThreatProtection = GetStringList(data, "threatProtection"),
+                Status = GetStr(data, "status")
+            }, "Advanced security");
         }
 
         private async Task<PredictiveAnalytics> ExecutePredictiveAnalyticsFeatures(WorldExpertRequest request)
         {
-            return new PredictiveAnalytics
+            return await FetchFromFabricDataAsync("/api/world-expert/analytics/status", data => new PredictiveAnalytics
             {
-                ForecastAccuracy = 98.5,
-                DataPointsProcessed = 50000000,
-                RealTimeAnalytics = true,
-                Features = new List<string>
-                {
-                    "Market Trend Prediction",
-                    "Liquidity Forecasting",
-                    "Risk Prediction Models",
-                    "Customer Behavior Analytics",
-                    "Transaction Volume Forecasting",
-                    "Price Movement Prediction",
-                    "Churn Prediction",
-                    "Fraud Probability Scoring",
-                    "Operational Efficiency Analytics"
-                },
-                Algorithms = new List<string>
-                {
-                    "LSTM Neural Networks", "Random Forests",
-                    "Gradient Boosting", "Time Series Analysis",
-                    "Monte Carlo Simulation"
-                },
-                Status = "Advanced"
-            };
+                ForecastAccuracy = GetDbl(data, "forecastAccuracy"),
+                DataPointsProcessed = GetLong(data, "dataPointsProcessed"),
+                RealTimeAnalytics = GetBool(data, "realTimeAnalytics"),
+                Features = GetStringList(data, "features"),
+                Algorithms = GetStringList(data, "algorithms"),
+                Status = GetStr(data, "status")
+            }, "Predictive analytics");
         }
 
         private async Task<CrossChainIntegration> ExecuteCrossChainIntegration(WorldExpertRequest request)
         {
-            return new CrossChainIntegration
+            return await FetchFromFabricDataAsync("/api/world-expert/crosschain/status", data => new CrossChainIntegration
             {
-                ActiveBridges = 23,
-                SupportedProtocols = new List<string>
-                {
-                    "KoreBridge 2.0", "Polkadot XCM", "Cosmos IBC",
-                    "Avalanche Bridge", "Wormhole", "LayerZero"
-                },
-                CrossChainSettlementTime = 0.45,
-                Features = new List<string>
-                {
-                    "Atomic Cross-Chain Swaps",
-                    "Multi-Chain Asset Management",
-                    "Cross-Chain Liquidity Pools",
-                    "Interoperable Smart Contracts",
-                    "Bridge Security Monitoring",
-                    "Cross-Chain Oracle Integration"
-                },
-                Status = "Production Ready"
-            };
+                ActiveBridges = GetInt(data, "activeBridges"),
+                SupportedProtocols = GetStringList(data, "supportedProtocols"),
+                CrossChainSettlementTime = GetDbl(data, "crossChainSettlementTime"),
+                Features = GetStringList(data, "features"),
+                Status = GetStr(data, "status")
+            }, "Cross-chain integration");
         }
 
         public async Task<WorldExpertMetrics> GetWorldExpertMetrics()
         {
-            return new WorldExpertMetrics
+            return await FetchFromFabricDataAsync("/api/world-expert/metrics", data => new WorldExpertMetrics
             {
-                OverallExpertiseLevel = "World Expert",
-                ModulesIntegrated = 35,
-                TotalCapabilities = 247,
-                AdvancedFeatures = 89,
-                ExpertFeatures = 67,
-                MasterFeatures = 45,
-                WorldClassFeatures = 46,
-                QuantumReadiness = 100.0,
-                AIMaturityLevel = "Advanced",
-                BlockchainExpertise = "Master",
-                ComplianceScore = 100.0,
-                SecurityRating = "AAA+",
-                PerformanceScore = 99.99,
-                InnovationIndex = 98.7,
+                OverallExpertiseLevel = GetStr(data, "overallExpertiseLevel"),
+                ModulesIntegrated = GetInt(data, "modulesIntegrated"),
+                TotalCapabilities = GetInt(data, "totalCapabilities"),
+                AdvancedFeatures = GetInt(data, "advancedFeatures"),
+                ExpertFeatures = GetInt(data, "expertFeatures"),
+                MasterFeatures = GetInt(data, "masterFeatures"),
+                WorldClassFeatures = GetInt(data, "worldClassFeatures"),
+                QuantumReadiness = GetDbl(data, "quantumReadiness"),
+                AIMaturityLevel = GetStr(data, "aiMaturityLevel"),
+                BlockchainExpertise = GetStr(data, "blockchainExpertise"),
+                ComplianceScore = GetDbl(data, "complianceScore"),
+                SecurityRating = GetStr(data, "securityRating"),
+                PerformanceScore = GetDbl(data, "performanceScore"),
+                InnovationIndex = GetDbl(data, "innovationIndex"),
                 Timestamp = DateTime.UtcNow
-            };
+            }, "World expert metrics");
+        }
+
+        private async Task RecordWorkflowExecutionAsync(WorldExpertWorkflowResult result)
+        {
+            var client = _httpClientFactory.CreateClient("WorldExpert");
+            try
+            {
+                var payload = JsonSerializer.Serialize(new
+                {
+                    workflowId = result.WorkflowId,
+                    workflowName = result.WorkflowName,
+                    expertLevel = result.ExpertLevel,
+                    startTime = result.StartTime,
+                    endTime = result.EndTime,
+                    success = result.Success,
+                    message = result.Message
+                });
+                var content = new StringContent(payload, System.Text.Encoding.UTF8, "application/json");
+                await client.PostAsync($"{FabricDataBaseUrl}/api/world-expert/workflows", content);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to record workflow execution to Fabric.Data audit trail");
+            }
+        }
+
+        private static Dictionary<string, double> DeserializeRiskMetrics(JsonElement element)
+        {
+            var metrics = new Dictionary<string, double>();
+            foreach (var prop in element.EnumerateObject())
+            {
+                if (prop.Value.TryGetDouble(out var val))
+                    metrics[prop.Name] = val;
+            }
+            return metrics;
         }
     }
 
