@@ -461,19 +461,26 @@ namespace IFICH.Module.Services
             return Convert.ToBase64String(hashBytes);
         }
 
-        private static readonly byte[] CachedHmacKeyBytes = InitHmacKey();
+        private static byte[]? _cachedHmacKeyBytes;
+        private static readonly object _hmacKeyLock = new();
 
-        private static byte[] InitHmacKey()
+        private static byte[] GetHmacKeyBytes()
         {
-            var key = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
-                ?? throw new InvalidOperationException("[PRODUCTION-ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required.");
-            return Encoding.UTF8.GetBytes(key);
+            if (_cachedHmacKeyBytes is not null) return _cachedHmacKeyBytes;
+            lock (_hmacKeyLock)
+            {
+                if (_cachedHmacKeyBytes is not null) return _cachedHmacKeyBytes;
+                var key = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
+                    ?? throw new InvalidOperationException("[PRODUCTION-ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required.");
+                _cachedHmacKeyBytes = Encoding.UTF8.GetBytes(key);
+                return _cachedHmacKeyBytes;
+            }
         }
 
         private static string GenerateLickSignature(string koreId, string hash, DateTime timestamp)
         {
             var payload = $"IFICH_VIOLATION|{koreId}|{hash}|{timestamp:O}|sovereign";
-            using var hmac = new HMACSHA256(CachedHmacKeyBytes);
+            using var hmac = new HMACSHA256(GetHmacKeyBytes());
             var signatureBytes = hmac.ComputeHash(Encoding.UTF8.GetBytes(payload));
             return Convert.ToBase64String(signatureBytes);
         }
