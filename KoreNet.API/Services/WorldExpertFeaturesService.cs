@@ -44,8 +44,8 @@ namespace KoreNet.API.Services
 
             return new WorldExpertResult
             {
-                Success = data.TryGetProperty("success", out var s) && s.GetBoolean(),
-                Message = data.TryGetProperty("message", out var m) ? m.GetString() ?? "" : "",
+                Success = data.TryGetProperty("success", out var s) && (s.ValueKind == JsonValueKind.True || s.ValueKind == JsonValueKind.False) && s.GetBoolean(),
+                Message = data.TryGetProperty("message", out var m) ? (m.ValueKind == JsonValueKind.String ? m.GetString() ?? "" : m.ToString()) : "",
                 AnalysisType = analysisType,
                 Insights = data.TryGetProperty("insights", out var ins) ? DeserializeStringList(ins) : new List<string>(),
                 Recommendations = data.TryGetProperty("recommendations", out var rec) ? DeserializeObjectDict(rec) : new Dictionary<string, object>(),
