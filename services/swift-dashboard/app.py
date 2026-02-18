@@ -399,6 +399,16 @@ def dashboard():
 @app.route("/blockchain-bridge")
 @app.route("/monitoring")
 @app.route("/audit")
+@app.route("/compliance")
+@app.route("/configuration")
+@app.route("/gpi")
+@app.route("/mt-messages")
+@app.route("/mx-messages")
+@app.route("/partners")
+@app.route("/reports")
+@app.route("/sanctions")
+@app.route("/tracking")
+@app.route("/transfers")
 def pages():
     return render_template_string(
         TEMPLATE,
