@@ -193,7 +193,7 @@ public class SentinelConfigService : ISentinelConfigService
             var config = new SentinelInboundConfig
             {
                 ServiceBusConnectionString = await GetSecretSafeAsync("ServiceBusConnectionString"),
-                ConnectionString = await GetSecretSafeAsync("ConnectionString"),
+                ConnectionString = await GetSecretSafeAsync("ConnectionString") is var cs && !string.IsNullOrEmpty(cs) ? cs : await GetSecretSafeAsync("SqlConnectionString"),
                 StorageConnectionString = await GetSecretSafeAsync("StorageConnectionString"),
                 AppInsightsConnectionString = await GetSecretSafeAsync("AppInsightsConnectionString"),
             };
