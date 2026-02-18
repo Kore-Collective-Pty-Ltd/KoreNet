@@ -1,6 +1,7 @@
 namespace KoreNet.Ops.Workers;
 
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Azure.Messaging.ServiceBus;
 using KoreNet.Ops.Domain.Configuration;
 using KoreNet.Ops.Domain.Enums;
@@ -24,6 +25,11 @@ public sealed class InstructionProcessorWorker : BackgroundService
     private readonly ILogger<InstructionProcessorWorker> _logger;
 
     private const string QueueName = "korenet-instructions";
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        Converters = { new JsonStringEnumConverter() }
+    };
 
     public InstructionProcessorWorker(
         ServiceBusClient serviceBusClient,
@@ -59,12 +65,12 @@ public sealed class InstructionProcessorWorker : BackgroundService
             try
             {
                 var body = args.Message.Body.ToString();
-                var instruction = JsonSerializer.Deserialize<InstructionMessage>(body);
+                var instruction = JsonSerializer.Deserialize<InstructionMessage>(body, JsonOptions);
 
                 if (instruction is null)
                 {
                     _logger.LogError("Failed to deserialize instruction message");
-                    await args.DeadLetterMessageAsync(args.Message, "DeserializationFailed", cancellationToken: stoppingToken);
+                    await args.DeadLetterMessageAsync(args.Message, "DeserializationFailed", cancellationToken: args.CancellationToken);
                     return;
                 }
 
@@ -109,7 +115,7 @@ public sealed class InstructionProcessorWorker : BackgroundService
                             instruction.WorkflowId, "INSTRUCTION_FAILED", evaluated.Reason.ToString(), stoppingToken);
                     }
 
-                    await args.DeadLetterMessageAsync(args.Message, evaluated.Reason.ToString(), cancellationToken: stoppingToken);
+                    await args.DeadLetterMessageAsync(args.Message, evaluated.Reason.ToString(), cancellationToken: args.CancellationToken);
                     return;
                 }
 
@@ -126,7 +132,7 @@ public sealed class InstructionProcessorWorker : BackgroundService
                         instruction.WorkflowId, "INSTRUCTION_COMPLETED", instruction.InstructionId, stoppingToken);
                 }
 
-                await args.CompleteMessageAsync(args.Message, stoppingToken);
+                await args.CompleteMessageAsync(args.Message, args.CancellationToken);
             }
             catch (Exception ex)
             {
@@ -154,6 +160,7 @@ public sealed class InstructionProcessorWorker : BackgroundService
         }
 
         await processor.StopProcessingAsync();
+        await processor.DisposeAsync();
     }
 }
 

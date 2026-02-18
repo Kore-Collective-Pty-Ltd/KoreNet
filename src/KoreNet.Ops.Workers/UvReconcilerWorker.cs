@@ -1,6 +1,7 @@
 namespace KoreNet.Ops.Workers;
 
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Azure.Messaging.ServiceBus;
 using KoreNet.Ops.Domain.Configuration;
 using KoreNet.Ops.Domain.Enums;
@@ -22,6 +23,11 @@ public sealed class UvReconcilerWorker : BackgroundService
     private readonly ILogger<UvReconcilerWorker> _logger;
 
     private const string QueueName = "korenet-uv-reconciliation";
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        Converters = { new JsonStringEnumConverter() }
+    };
 
     public UvReconcilerWorker(
         ServiceBusClient serviceBusClient,
@@ -55,11 +61,11 @@ public sealed class UvReconcilerWorker : BackgroundService
             try
             {
                 var body = args.Message.Body.ToString();
-                var reconcileMsg = JsonSerializer.Deserialize<UvReconcileMessage>(body);
+                var reconcileMsg = JsonSerializer.Deserialize<UvReconcileMessage>(body, JsonOptions);
 
                 if (reconcileMsg is null)
                 {
-                    await args.DeadLetterMessageAsync(args.Message, "DeserializationFailed", cancellationToken: stoppingToken);
+                    await args.DeadLetterMessageAsync(args.Message, "DeserializationFailed", cancellationToken: args.CancellationToken);
                     return;
                 }
 
@@ -93,12 +99,23 @@ public sealed class UvReconcilerWorker : BackgroundService
 
                 var evaluated = _evidenceEvaluator.Evaluate(evidence);
 
-                var stateChain = GetStateChain(reconcileMsg.TargetState);
-
-                foreach (var targetState in stateChain)
+                if (reconcileMsg.TargetState == UvVisibilityState.EXCEPTION)
                 {
-                    record.TransitionTo(targetState, evaluated);
-                    _logger.LogInformation("UV transition {KoreId}: → {State}", reconcileMsg.KoreId, targetState);
+                    record.ForceException("Reconciliation target: EXCEPTION");
+                    _logger.LogInformation("UV forced EXCEPTION for {KoreId}", reconcileMsg.KoreId);
+                }
+                else if (reconcileMsg.TargetState == UvVisibilityState.NOT_VISIBLE)
+                {
+                    _logger.LogInformation("UV target NOT_VISIBLE for {KoreId}: no transitions needed", reconcileMsg.KoreId);
+                }
+                else
+                {
+                    var stateChain = GetStateChain(reconcileMsg.TargetState);
+                    foreach (var targetState in stateChain)
+                    {
+                        record.TransitionTo(targetState, evaluated);
+                        _logger.LogInformation("UV transition {KoreId}: → {State}", reconcileMsg.KoreId, targetState);
+                    }
                 }
 
                 _telemetryClient.TrackEvent("UvReconciled", new Dictionary<string, string>
@@ -112,10 +129,10 @@ public sealed class UvReconcilerWorker : BackgroundService
                 {
                     await _orchestratorClient.ReportStateAsync(
                         reconcileMsg.WorkflowId, "UV_RECONCILED",
-                        $"{reconcileMsg.KoreId}:{record.CurrentState}", stoppingToken);
+                        $"{reconcileMsg.KoreId}:{record.CurrentState}", args.CancellationToken);
                 }
 
-                await args.CompleteMessageAsync(args.Message, stoppingToken);
+                await args.CompleteMessageAsync(args.Message, args.CancellationToken);
             }
             catch (Exception ex)
             {
@@ -143,6 +160,7 @@ public sealed class UvReconcilerWorker : BackgroundService
         }
 
         await processor.StopProcessingAsync();
+        await processor.DisposeAsync();
     }
 
     private static List<UvVisibilityState> GetStateChain(UvVisibilityState target)

@@ -45,7 +45,7 @@ public sealed class DashboardController : ControllerBase
             ActiveQueues = queueHealth.Count,
             HealthyQueues = queueHealth.Count(q => q.IsHealthy),
             UnhealthyQueues = queueHealth.Count(q => !q.IsHealthy),
-            TotalMessageCount = queueHealth.Sum(q => q.ActiveMessageCount)
+            TotalMessageCount = queueHealth.Where(q => q.ActiveMessageCount >= 0).Sum(q => q.ActiveMessageCount)
         };
 
         return Ok(kpi);
