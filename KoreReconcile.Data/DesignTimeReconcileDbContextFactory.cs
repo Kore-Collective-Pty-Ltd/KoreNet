@@ -9,7 +9,7 @@ public class DesignTimeReconcileDbContextFactory : IDesignTimeDbContextFactory<R
     {
         var optionsBuilder = new DbContextOptionsBuilder<ReconcileDbContext>();
         var connectionString = Environment.GetEnvironmentVariable("RECONCILE_DB_CONNECTION")
-            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING") ?? "Host=" + (Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com") + ";Database=" + (Environment.GetEnvironmentVariable("POSTGRES_DB") ?? "korenet_fabric") + ";Username=" + (Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin") + ";Password=" + (Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "") + ";Ssl Mode=Require";
+            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING") ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set POSTGRES_CONNECTION_STRING for EF migrations.");
         optionsBuilder.UseNpgsql(connectionString);
         return new ReconcileDbContext(optionsBuilder.Options);
     }

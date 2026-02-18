@@ -9,7 +9,8 @@ public class DesignTimeChannelDbContextFactory : IDesignTimeDbContextFactory<Cha
     public ChannelDbContext CreateDbContext(string[] args)
     {
         var cs = Environment.GetEnvironmentVariable("Channel_SA_DB_CONNECTION")
-                 ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_channel;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "S!exy!@#12345"};SSL Mode=Require;Trust Server Certificate=true";
+                 ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
+                 ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set Channel_SA_DB_CONNECTION or POSTGRES_CONNECTION_STRING for EF migrations.")POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "S!exy!@#12345"};SSL Mode=Require;Trust Server Certificate=true";
         var opts = new DbContextOptionsBuilder<ChannelDbContext>()
             .UseNpgsql(cs)
             .Options;
