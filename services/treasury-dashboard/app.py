@@ -383,6 +383,11 @@ def dashboard():
 @app.route("/reporting")
 @app.route("/audit")
 @app.route("/assertions")
+@app.route("/bonds")
+@app.route("/cash-management")
+@app.route("/compliance")
+@app.route("/forecasting")
+@app.route("/investments")
 def pages():
     return render_template_string(
         TEMPLATE,
