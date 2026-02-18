@@ -1,7 +1,7 @@
 replicaCount: 2
 
 image:
-  repository: korenetsacr.azurecr.io/korenet/correspondent-api
+  repository: korenetsacr.azurecr.io/correspondent-api
   tag: "7.7.7"
   pullPolicy: IfNotPresent
 
@@ -20,14 +20,15 @@ ingress:
   enabled: true
   className: nginx
   annotations:
-    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTPS"
+    nginx.ingress.kubernetes.io/http2-push-preload: "true"
   hosts:
     - host: correspondent.korenet.cloud
       paths:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: correspondent-tls
+    - secretName: wildcardcloudcert
       hosts:
         - correspondent.korenet.cloud
 
