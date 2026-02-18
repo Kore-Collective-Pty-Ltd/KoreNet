@@ -11,11 +11,15 @@ public static class CorridorScoringService
 
     public static CorridorScoreResult Score(CorridorScoreInputs inputs)
     {
-        var slaComponent = inputs.SlaPerformance * WeightSla;
-        var rejectionComponent = (100.0 - inputs.RejectionRate) * WeightRejection;
+        var sla = Clamp(inputs.SlaPerformance, 0, 100);
+        var rejection = Clamp(inputs.RejectionRate, 0, 100);
+        var regVol = Clamp(inputs.RegulatoryVolatility, 0, 100);
+
+        var slaComponent = sla * WeightSla;
+        var rejectionComponent = (100.0 - rejection) * WeightRejection;
         var latencyIndex = 100.0 - Clamp(Math.Round(inputs.LatencyMs / 20.0), 0, 100);
         var latencyComponent = latencyIndex * WeightLatency;
-        var regulatoryComponent = (100.0 - inputs.RegulatoryVolatility) * WeightRegulatory;
+        var regulatoryComponent = (100.0 - regVol) * WeightRegulatory;
 
         var total = Clamp(slaComponent + rejectionComponent + latencyComponent + regulatoryComponent, 0, 100);
 

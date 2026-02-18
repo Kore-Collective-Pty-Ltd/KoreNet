@@ -8,6 +8,7 @@ using System.Text.Json;
 
 public sealed class ServiceBusEventPublisher : IEventPublisher, IAsyncDisposable
 {
+    private static readonly JsonSerializerOptions SerializerOptions = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
     private readonly ServiceBusSender _sender;
     private readonly ServiceBusClient _client;
 
@@ -19,7 +20,7 @@ public sealed class ServiceBusEventPublisher : IEventPublisher, IAsyncDisposable
 
     public async Task PublishAsync(KoreNetEvent evt, CancellationToken ct = default)
     {
-        var body = JsonSerializer.Serialize(evt.Payload, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
+        var body = JsonSerializer.Serialize(evt.Payload, SerializerOptions);
         var message = new ServiceBusMessage(body)
         {
             Subject = evt.EventType,
