@@ -23,7 +23,7 @@ public sealed class EvidencePacketService : IEvidencePacketService
 
     public async Task<EvidencePacketRecord> GeneratePacketAsync(string packetType, string triggerEvent, Dictionary<string, object> content)
     {
-        var prefix = _simCtx.IsSimulation ? "SIM-EVD" : "GSSC-EVD";
+        var prefix = "GSSC-EVD";
         var packetId = $"{prefix}-{Guid.NewGuid():N}"[..30];
         var contentJson = JsonSerializer.Serialize(content);
         var contentHash = ComputeHash(contentJson);
@@ -48,7 +48,7 @@ public sealed class EvidencePacketService : IEvidencePacketService
             ModeAtGeneration = latestMode?.Mode ?? "NORMAL",
             SriAtGeneration = latestSRI?.OverallScore ?? 0,
             GeneratedAt = DateTime.UtcNow,
-            IsSimulation = _simCtx.IsSimulation,
+            IsSimulation = false,
             RetainUntil = DateTime.UtcNow.AddDays(2555)
         };
 

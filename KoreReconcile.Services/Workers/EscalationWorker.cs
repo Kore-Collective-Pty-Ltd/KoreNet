@@ -358,6 +358,7 @@ namespace KoreReconcile.Services.Workers
             }
 
             var severityColor = incident.Severity switch
+            var cardColor = incident.Severity switch
             {
                 IncidentSeverities.CRITICAL => "attention",
                 IncidentSeverities.HIGH => "warning",
@@ -379,7 +380,7 @@ namespace KoreReconcile.Services.Workers
                             version = "1.4",
                             body = new object[]
                             {
-                                new { type = "TextBlock", text = $"Reconciliation Incident: {incident.IncidentId}", weight = "bolder", size = "large", color = severityColor },
+                                new { type = "TextBlock", text = $"Reconciliation Incident: {incident.IncidentId}", weight = "bolder", size = "large", color = cardColor },
                                 new { type = "TextBlock", text = incident.Title, wrap = true },
                                 new { type = "FactSet", facts = new[]
                                 {
@@ -402,9 +403,10 @@ namespace KoreReconcile.Services.Workers
                 Encoding.UTF8,
                 "application/json");
 
-            using var response = await _httpClient.PostAsync(teamsWebhookUrl, content, cancellationToken);
+            var response = await _httpClient.PostAsync(teamsWebhookUrl, content, cancellationToken);
             return response.IsSuccessStatusCode;
         }
+
 
         private Task<bool> SendEmailEscalationAsync(
             ReconcileIncidentEntity incident,
