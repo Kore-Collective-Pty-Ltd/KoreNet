@@ -189,9 +189,13 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics/comprehensive")]
         public async Task<IActionResult> GetComprehensiveMetrics()
         {
-            var reconciliation = await _masterOrchestrationService.ReconcileGlobalStateAsync();
-            var quantumReadiness = await _lickOrchestrationService.GetQuantumReadinessAsync();
-            var meshStatus = await _lickOrchestrationService.GetGlobalMeshCoordinationAsync();
+            var reconciliationTask = _masterOrchestrationService.ReconcileGlobalStateAsync();
+            var quantumReadinessTask = _lickOrchestrationService.GetQuantumReadinessAsync();
+            var meshStatusTask = _lickOrchestrationService.GetGlobalMeshCoordinationAsync();
+            await Task.WhenAll(reconciliationTask, quantumReadinessTask, meshStatusTask);
+            var reconciliation = reconciliationTask.Result;
+            var quantumReadiness = quantumReadinessTask.Result;
+            var meshStatus = meshStatusTask.Result;
 
             return Ok(new
             {
