@@ -89,6 +89,13 @@ public sealed class EscalationDispatcherWorker : BackgroundService
 
                     await args.CompleteMessageAsync(args.Message, args.CancellationToken);
                 }
+                else if (escalation.Tier == 5 && !escalation.HumanGateApproved)
+                {
+                    _logger.LogWarning("Escalation {EscalationId} requires human gate approval — dead-lettering", escalation.EscalationId);
+                    await args.DeadLetterMessageAsync(args.Message, "RequiresHumanGateApproval",
+                        $"Tier 5 escalation for {escalation.KoreId} requires human gate approval before dispatch",
+                        cancellationToken: args.CancellationToken);
+                }
                 else
                 {
                     _logger.LogWarning("Escalation {EscalationId} dispatch deferred", escalation.EscalationId);
