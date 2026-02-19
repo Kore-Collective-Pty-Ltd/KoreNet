@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http;
+using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Models;
@@ -13,6 +16,7 @@ namespace KoreNet.API.Services
         Task<GlobalCoordinationStatus> CoordinateGlobalOperationsAsync(List<string> modules);
         Task<CrossModuleTransaction> ExecuteCrossModuleTransactionAsync(TransactionDefinition transaction);
         Task<MasterReconciliationResult> ReconcileGlobalStateAsync();
+        Task<MasterReconciliationResult> GetLatestReconciliationResultAsync();
     }
 
     public class MasterOrchestrationService : IMasterOrchestrationService
@@ -21,17 +25,21 @@ namespace KoreNet.API.Services
         private readonly IAdvancedOrchestrationService _orchestrationService;
         private readonly ICrossModuleIntegrationService _crossModuleService;
         private readonly IWorldExpertFeaturesService _expertService;
+        private readonly IHttpClientFactory _httpClientFactory;
+        private static readonly string FabricDataBaseUrl = Environment.GetEnvironmentVariable("FABRIC_DATA_URL") ?? "http://fabric-data.korenet.svc.cluster.local:5000";
 
         public MasterOrchestrationService(
             ILogger<MasterOrchestrationService> logger,
             IAdvancedOrchestrationService orchestrationService,
             ICrossModuleIntegrationService crossModuleService,
-            IWorldExpertFeaturesService expertService)
+            IWorldExpertFeaturesService expertService,
+            IHttpClientFactory httpClientFactory)
         {
             _logger = logger;
             _orchestrationService = orchestrationService;
             _crossModuleService = crossModuleService;
             _expertService = expertService;
+            _httpClientFactory = httpClientFactory;
         }
 
         public async Task<MasterOrchestrationResult> ExecuteMasterWorkflowAsync(MasterWorkflowDefinition workflow)
@@ -45,7 +53,6 @@ namespace KoreNet.API.Services
                 Phases = new List<WorkflowPhase>()
             };
             _logger.LogInformation("Executing master workflow: {WorkflowName}", workflow.WorkflowName);
-
 
             try
             {
@@ -173,94 +180,198 @@ namespace KoreNet.API.Services
             return opResult;
         }
 
+        private async Task PostToFabricDataAsync(string endpoint, object payload, string operationName)
+        {
+            var client = _httpClientFactory.CreateClient("MasterOrchestration");
+            var jsonPayload = JsonSerializer.Serialize(payload);
+            var httpContent = new StringContent(jsonPayload, Encoding.UTF8, "application/json");
+            var response = await client.PostAsync($"{FabricDataBaseUrl}{endpoint}", httpContent);
+            if (!response.IsSuccessStatusCode)
+            {
+                var body = await response.Content.ReadAsStringAsync();
+                throw new InvalidOperationException($"{operationName} failed: HTTP {(int)response.StatusCode} - {body}");
+            }
+            _logger.LogInformation("{Operation} completed via Fabric.Data", operationName);
+        }
+
         private async Task ExecuteVaultOperationAsync(OperationDefinition operation)
         {
-            _logger.LogDebug("Executing vault operation");
-            await Task.CompletedTask; // Production: async operation completed
-            // PRODUCTION: Vault operation requires real vault service integration
-            // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
+            _logger.LogInformation("Executing vault operation: {OperationName}", operation.OperationName);
+            await PostToFabricDataAsync(
+                "/api/orchestration/vault/execute",
+                new { operationName = operation.OperationName, parameters = (object?)operation.Parameters ?? new {} },
+                "VaultOperation");
+        }
+
+        private async Task ExecuteSettlementOperationAsync(OperationDefinition operation)
+        {
+            _logger.LogInformation("Executing settlement operation: {OperationName}", operation.OperationName);
+            await PostToFabricDataAsync(
+                "/api/orchestration/settlement/execute",
+                new { operationName = operation.OperationName, parameters = (object?)operation.Parameters ?? new {} },
+                "SettlementOperation");
+        }
+
+        private async Task ExecuteBlockchainOperationAsync(OperationDefinition operation)
+        {
+            _logger.LogInformation("Executing blockchain operation: {OperationName}", operation.OperationName);
+            await PostToFabricDataAsync(
+                "/api/orchestration/blockchain/execute",
+                new { operationName = operation.OperationName, parameters = (object?)operation.Parameters ?? new {} },
+                "BlockchainOperation");
+        }
+
+        private async Task ExecuteComplianceOperationAsync(OperationDefinition operation)
+        {
+            _logger.LogInformation("Executing compliance operation: {OperationName}", operation.OperationName);
+            await PostToFabricDataAsync(
+                "/api/orchestration/compliance/execute",
+                new { operationName = operation.OperationName, parameters = (object?)operation.Parameters ?? new {} },
+                "ComplianceOperation");
         }
 
         public async Task<CrossModuleTransaction> ExecuteCrossModuleTransactionAsync(TransactionDefinition transaction)
         {
             _logger.LogInformation("Executing cross-module transaction: {TransactionType}", transaction.TransactionType);
 
+            var client = _httpClientFactory.CreateClient("MasterOrchestration");
+            var payload = JsonSerializer.Serialize(new { transactionType = transaction.TransactionType, parameters = transaction.Parameters });
+            var httpContent = new StringContent(payload, Encoding.UTF8, "application/json");
+            var response = await client.PostAsync($"{FabricDataBaseUrl}/api/orchestration/cross-module/execute", httpContent);
+            response.EnsureSuccessStatusCode();
+            var json = await response.Content.ReadAsStringAsync();
+            var data = JsonSerializer.Deserialize<JsonElement>(json);
+
             var result = new CrossModuleTransaction
             {
-                TransactionId = $"CMT-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                TransactionId = data.TryGetProperty("transactionId", out var tid) ? (tid.ValueKind == JsonValueKind.String ? tid.GetString() ?? $"CMT-{DateTime.UtcNow:yyyyMMddHHmmss}" : tid.ToString()) : $"CMT-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 TransactionType = transaction.TransactionType,
                 StartTime = DateTime.UtcNow,
-                Status = "Completed",
-                Steps = new List<TransactionStep>
-                {
-                    new TransactionStep { StepName = "Validation", Status = "Completed", Timestamp = DateTime.UtcNow },
-                    new TransactionStep { StepName = "Execution", Status = "Completed", Timestamp = DateTime.UtcNow },
-                    new TransactionStep { StepName = "Confirmation", Status = "Completed", Timestamp = DateTime.UtcNow }
-                }
+                Status = data.TryGetProperty("status", out var st) ? (st.ValueKind == JsonValueKind.String ? st.GetString() ?? "Completed" : st.ToString()) : "Completed",
+                Steps = new List<TransactionStep>()
             };
-            result.EndTime = DateTime.UtcNow;
 
-            return await Task.FromResult(result);
+            if (data.TryGetProperty("steps", out var stepsArr) && stepsArr.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var step in stepsArr.EnumerateArray())
+                {
+                    result.Steps.Add(new TransactionStep
+                    {
+                        StepName = step.TryGetProperty("stepName", out var sn) ? (sn.ValueKind == JsonValueKind.String ? sn.GetString() ?? "" : sn.ToString()) : "",
+                        Status = step.TryGetProperty("status", out var ss) ? (ss.ValueKind == JsonValueKind.String ? ss.GetString() ?? "" : ss.ToString()) : "",
+                        Timestamp = DateTime.UtcNow
+                    });
+                }
+            }
+
+            result.EndTime = DateTime.UtcNow;
+            return result;
         }
 
         public async Task<GlobalCoordinationStatus> CoordinateGlobalOperationsAsync(List<string> modules)
         {
             _logger.LogInformation("Coordinating global operations for {ModuleCount} modules", modules.Count);
 
+            var client = _httpClientFactory.CreateClient("MasterOrchestration");
+            var payload = JsonSerializer.Serialize(new { modules });
+            var httpContent = new StringContent(payload, Encoding.UTF8, "application/json");
+            var response = await client.PostAsync($"{FabricDataBaseUrl}/api/orchestration/coordinate/global", httpContent);
+            response.EnsureSuccessStatusCode();
+            var json = await response.Content.ReadAsStringAsync();
+            var data = JsonSerializer.Deserialize<JsonElement>(json);
+
             var status = new GlobalCoordinationStatus
             {
-                CoordinationId = $"COORD-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                CoordinationId = data.TryGetProperty("coordinationId", out var cid) ? (cid.ValueKind == JsonValueKind.String ? cid.GetString() ?? $"COORD-{DateTime.UtcNow:yyyyMMddHHmmss}" : cid.ToString()) : $"COORD-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 Timestamp = DateTime.UtcNow,
-                OverallStatus = "Healthy",
-                ModuleStatuses = modules.Select(m => new ModuleCoordinationStatus
-                {
-                    ModuleName = m,
-                    Status = "Active",
-                    LastSync = DateTime.UtcNow,
-                    Health = "Healthy",
-                    Latency = 25
-                }).ToList()
+                OverallStatus = data.TryGetProperty("overallStatus", out var os) ? (os.ValueKind == JsonValueKind.String ? os.GetString() ?? "Unknown" : os.ToString()) : "Unknown",
+                ModuleStatuses = new List<ModuleCoordinationStatus>()
             };
 
-            return await Task.FromResult(status);
+            if (data.TryGetProperty("moduleStatuses", out var msArr) && msArr.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var ms in msArr.EnumerateArray())
+                {
+                    status.ModuleStatuses.Add(new ModuleCoordinationStatus
+                    {
+                        ModuleName = ms.TryGetProperty("moduleName", out var mn) ? (mn.ValueKind == JsonValueKind.String ? mn.GetString() ?? "" : mn.ToString()) : "",
+                        Status = ms.TryGetProperty("status", out var mss) ? (mss.ValueKind == JsonValueKind.String ? mss.GetString() ?? "" : mss.ToString()) : "",
+                        LastSync = DateTime.UtcNow,
+                        Health = ms.TryGetProperty("health", out var mh) ? (mh.ValueKind == JsonValueKind.String ? mh.GetString() ?? "" : mh.ToString()) : "",
+                        Latency = ms.TryGetProperty("latency", out var ml) && ml.ValueKind == JsonValueKind.Number && ml.TryGetInt32(out var mli) ? mli : 0
+                    });
+                }
+            }
+
+            return status;
+        }
+
+        private static MasterReconciliationResult DeserializeReconciliationResult(JsonElement data)
+        {
+            var result = new MasterReconciliationResult
+            {
+                ReconciliationId = data.TryGetProperty("reconciliationId", out var rid) && rid.ValueKind == JsonValueKind.String ? rid.GetString() ?? $"RECON-{DateTime.UtcNow:yyyyMMddHHmmss}" : $"RECON-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                Timestamp = DateTime.UtcNow,
+                TotalRecords = data.TryGetProperty("totalRecords", out var tr) && tr.ValueKind == JsonValueKind.Number && tr.TryGetInt32(out var tri) ? tri : 0,
+                ReconciledRecords = data.TryGetProperty("reconciledRecords", out var rr) && rr.ValueKind == JsonValueKind.Number && rr.TryGetInt32(out var rri) ? rri : 0,
+                DiscrepancyCount = data.TryGetProperty("discrepancyCount", out var dc) && dc.ValueKind == JsonValueKind.Number && dc.TryGetInt32(out var dci) ? dci : 0,
+                ReconciliationScore = data.TryGetProperty("reconciliationScore", out var rs) && rs.ValueKind == JsonValueKind.Number && rs.TryGetDouble(out var rsDbl) ? rsDbl : 0,
+                Discrepancies = new List<StateDiscrepancy>()
+            };
+
+            if (data.TryGetProperty("discrepancies", out var discArr) && discArr.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var d in discArr.EnumerateArray())
+                {
+                    result.Discrepancies.Add(new StateDiscrepancy
+                    {
+                        RecordId = d.TryGetProperty("recordId", out var drid) ? (drid.ValueKind == JsonValueKind.String ? drid.GetString() ?? "" : drid.ToString()) : "",
+                        Module1 = d.TryGetProperty("module1", out var m1) ? (m1.ValueKind == JsonValueKind.String ? m1.GetString() ?? "" : m1.ToString()) : "",
+                        Module2 = d.TryGetProperty("module2", out var m2) ? (m2.ValueKind == JsonValueKind.String ? m2.GetString() ?? "" : m2.ToString()) : "",
+                        Difference = d.TryGetProperty("difference", out var diff) ? (diff.ValueKind == JsonValueKind.String ? diff.GetString() ?? "" : diff.ToString()) : "",
+                        Severity = d.TryGetProperty("severity", out var sev) ? (sev.ValueKind == JsonValueKind.String ? sev.GetString() ?? "" : sev.ToString()) : ""
+                    });
+                }
+            }
+
+            return result;
+        }
+
+        private static async Task EnsureSuccessWithBodyAsync(HttpResponseMessage response, string operationName)
+        {
+            if (response.IsSuccessStatusCode)
+                return;
+
+            var body = await response.Content.ReadAsStringAsync();
+            throw new InvalidOperationException($"{operationName} failed: HTTP {(int)response.StatusCode} - {body}");
         }
 
         public async Task<MasterReconciliationResult> ReconcileGlobalStateAsync()
         {
             _logger.LogInformation("Reconciling global state across all modules");
 
-            var result = new MasterReconciliationResult
-            {
-                ReconciliationId = $"RECON-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                Timestamp = DateTime.UtcNow,
-                TotalRecords = 10000,
-                ReconciledRecords = 9998,
-                DiscrepancyCount = 2,
-                ReconciliationScore = 99.98,
-                Discrepancies = new List<StateDiscrepancy>()
-            };
+            var client = _httpClientFactory.CreateClient("MasterOrchestration");
+            var response = await client.PostAsync(
+                $"{FabricDataBaseUrl}/api/orchestration/reconcile/global",
+                new StringContent("{}", Encoding.UTF8, "application/json"));
+            await EnsureSuccessWithBodyAsync(response, "ReconcileGlobalState");
 
-            return await Task.FromResult(result);
+            var json = await response.Content.ReadAsStringAsync();
+            var data = JsonSerializer.Deserialize<JsonElement>(json);
+            return DeserializeReconciliationResult(data);
         }
 
-        private async Task ExecuteSettlementOperationAsync(OperationDefinition operation)
+        public async Task<MasterReconciliationResult> GetLatestReconciliationResultAsync()
         {
-            _logger.LogDebug("Executing settlement operation: {OperationName}", operation.OperationName);
-            await Task.CompletedTask; // Production: async operation completed
-        }
+            _logger.LogInformation("Fetching latest reconciliation result");
 
-        private async Task ExecuteBlockchainOperationAsync(OperationDefinition operation)
-        {
-            _logger.LogDebug("Executing blockchain operation: {OperationName}", operation.OperationName);
-            await Task.CompletedTask; // Production: async operation completed
-        }
+            var client = _httpClientFactory.CreateClient("MasterOrchestration");
+            var response = await client.GetAsync($"{FabricDataBaseUrl}/api/orchestration/reconcile/latest");
+            await EnsureSuccessWithBodyAsync(response, "GetLatestReconciliationResult");
 
-        private async Task ExecuteComplianceOperationAsync(OperationDefinition operation)
-        {
-            _logger.LogDebug("Executing compliance operation: {OperationName}", operation.OperationName);
-            await Task.CompletedTask; // Production: async operation completed
+            var json = await response.Content.ReadAsStringAsync();
+            var data = JsonSerializer.Deserialize<JsonElement>(json);
+            return DeserializeReconciliationResult(data);
         }
     }
 
