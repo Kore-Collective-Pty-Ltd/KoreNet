@@ -141,3 +141,6 @@ fedaykin_50k_eur_currency_cloud_*/
 payment_confirmations/
 *.tgz
 *.tgz
+
+# Helm chart packages
+*.tgz
