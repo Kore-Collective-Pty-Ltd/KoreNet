@@ -167,3 +167,6 @@ canary:
     testEndpoint: http://stripehook/health
 affinity: {}
   - name: ASPNETCORE_ENVIRONMENT
+  - stripehook-secrets
+
+
