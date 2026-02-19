@@ -20,7 +20,7 @@ spec:
         - assets.korenet.cloud
         - entities.korenet.cloud
         - entitires.korenet.cloud
-        - KoreNation.korenet.cloud
+        - korenation.korenet.cloud
   rules:
     {{- range .Values.ingress.hosts }}
     - host: {{ .host }}
