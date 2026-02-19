@@ -38,7 +38,7 @@ ingress:
       paths:
         - path: /
           pathType: Prefix
-    - host: KoreNation.korenet.cloud
+    - host: korenation.korenet.cloud
       paths:
         - path: /
           pathType: Prefix
@@ -50,7 +50,7 @@ ingress:
         - assets.korenet.cloud
         - entities.korenet.cloud
         - entitires.korenet.cloud
-        - KoreNation.korenet.cloud
+        - korenation.korenet.cloud
 
 resources:
   limits:
