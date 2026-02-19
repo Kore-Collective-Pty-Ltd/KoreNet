@@ -16,7 +16,7 @@ spec:
         app: {{ .Chart.Name }}
         version: {{ .Chart.AppVersion }}
     spec:
-      serviceAccountName: {{ .Values.serviceAccount.name | default "korenet-deploy" }}
+      serviceAccountName: {{ if .Values.serviceAccount }}{{ .Values.serviceAccount.name | default "korenet-deploy" }}{{ else }}korenet-deploy{{ end }}
       containers:
         - name: {{ .Chart.Name }}
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
