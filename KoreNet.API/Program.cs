@@ -854,7 +854,17 @@ builder.Services.AddHttpClient("Enhancements", client =>
 {
     client.Timeout = TimeSpan.FromSeconds(30);
 });
-builder.Services.AddSingleton<KoreNet.API.Services.WorldExpertService>();
+builder.Services.AddScoped<KoreNet.API.Services.WorldExpertService>();
+builder.Services.AddScoped<KoreNet.API.Services.IWorldExpertFeaturesService, KoreNet.API.Services.WorldExpertFeaturesService>();
+builder.Services.AddScoped<KoreNet.API.Services.IMasterOrchestrationService, KoreNet.API.Services.MasterOrchestrationService>();
+builder.Services.AddHttpClient("WorldExpert", client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+builder.Services.AddHttpClient("MasterOrchestration", client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
 
 builder.Services.AddScoped<KoreNet.API.Services.IInvestecOnboardingService, KoreNet.API.Services.InvestecOnboardingService>();
 builder.Services.AddScoped<KoreNet.API.Services.IULLBroadcastService, KoreNet.API.Services.ULLBroadcastService>();
