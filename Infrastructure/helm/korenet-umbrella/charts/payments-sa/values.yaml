@@ -37,7 +37,7 @@ env:
 
 serviceAccount:
   create: false
-  name: "Korenet-deploy"
+  name: "korenet-deploy"
 
 probes:
   readiness:
