@@ -40,6 +40,9 @@ env:
   ASPNETCORE_ENVIRONMENT: Production
   ASPNETCORE_URLS: "http://+:8080"
 
+serviceAccount:
+  name: korenet-deploy
+
 nodeSelector: {}
 tolerations: []
 affinity: {}
