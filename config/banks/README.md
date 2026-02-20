@@ -139,14 +139,14 @@ helm upgrade --install korenet ./korenet-umbrella \
 | First National Bank | FNB | FIRNZAJJ | ZAR |
 | Capitec Bank | CAPITEC | CABLZAJJ | ZAR |
 | ABSA Bank | ABSA | ABSAZAJJ | ZAR |
-| Nedbank | NEDBANK | ABORJJXX | ZAR |
+| Nedbank | NEDBANK | NEDSZAJJ | ZAR |
 | Standard Bank | STANDARD_BANK | SBZAZAJJ | ZAR |
 
 ### International
 | Bank | Code | SWIFT | Currency | Regulator |
 |------|------|-------|----------|-----------|
 | HSBC Germany | HSBC_DE | TUBDDEDD | EUR | BaFin |
-| Barclays | BARCLAYS | BABORJJX | GBP | FCA |
+| Barclays | BARCLAYS | BARCGB22 | GBP | FCA |
 | Lloyds | LLOYDS | LOYDGB2L | GBP | FCA |
 | QNB | QNB | QNBAQAQA | QAR | QCB |
 | Citibank | CITI | CITIUS33 | USD | OCC |
