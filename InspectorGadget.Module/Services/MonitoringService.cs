@@ -8,22 +8,12 @@ public class MonitoringService : IMonitoringService
     private readonly ILogger<MonitoringService> _logger;
     private readonly IConfiguration _configuration;
 
-    private static readonly (string Name, string Path)[] MonitoredServices = new[]
+    private static readonly string[] MonitoredServiceNames = new[]
     {
-        ("InspectorGadget", "/health"),
-        ("KoreRouter", "/api/v1/korerouter/health"),
-        ("KoreOracle", "/api/v1/koreoracle/health"),
-        ("KoreID", "/api/v1/koreid/health"),
-        ("PayLockX", "/api/v1/paylockx/health"),
-        ("PayBlockX", "/api/v1/payblockx/health"),
-        ("KoreNation", "/api/v1/korenation/health"),
-        ("KoreNow", "/api/v1/korenow/health"),
-        ("KoreVault", "/api/v1/korevault/health"),
-        ("AccountsOrchestrator", "/api/v1/accountsorchestrator/health"),
-        ("CryptoHostService", "/api/v1/crypto/health"),
-        ("Escrow", "/api/v1/escrow/health"),
-        ("LICK", "/health/lick"),
-        ("Sentinel", "/api/v1/sentinel/health")
+        "InspectorGadget", "KoreRouter", "KoreOracle", "KoreID",
+        "PayLockX", "PayBlockX", "KoreNation", "KoreNow",
+        "KoreVault", "AccountsOrchestrator", "CryptoHostService",
+        "Escrow", "LICK", "Sentinel"
     };
 
     public MonitoringService(
@@ -86,23 +76,36 @@ public class MonitoringService : IMonitoringService
         return result;
     }
 
+    private string GetServiceHealthEndpoint(string serviceName)
+    {
+        var configuredUrl = _configuration[$"ModuleEndpoints:{serviceName}"];
+        var healthPath = _configuration[$"ModuleHealthPaths:{serviceName}"] ?? "/health";
+
+        if (!string.IsNullOrEmpty(configuredUrl))
+            return $"{configuredUrl}{healthPath}";
+
+        var fallbackBase = _configuration["Sentinel:KoreNetApiEndpoint"] ?? "https://api.korenet.cloud";
+        return serviceName == "InspectorGadget"
+            ? $"{fallbackBase}/health"
+            : $"{fallbackBase}/api/v1/{serviceName.ToLowerInvariant()}/health";
+    }
+
     public async Task<List<ServiceHealthStatus>> CheckAllServicesHealthAsync()
     {
-        var baseUrl = _configuration["Sentinel:KoreNetApiEndpoint"] ?? "https://api.korenet.cloud";
         var results = new List<ServiceHealthStatus>();
 
-        var tasks = MonitoredServices.Select(async service =>
+        var tasks = MonitoredServiceNames.Select(async serviceName =>
         {
             var sw = System.Diagnostics.Stopwatch.StartNew();
+            var endpoint = GetServiceHealthEndpoint(serviceName);
             try
             {
-                var endpoint = $"{baseUrl}{service.Path}";
                 var response = await _httpClient.GetAsync(endpoint);
                 sw.Stop();
 
                 return new ServiceHealthStatus
                 {
-                    ServiceName = service.Name,
+                    ServiceName = serviceName,
                     Endpoint = endpoint,
                     Status = response.IsSuccessStatusCode ? "HEALTHY" : $"HTTP_{(int)response.StatusCode}",
                     ResponseTimeMs = sw.Elapsed.TotalMilliseconds,
@@ -113,11 +116,11 @@ public class MonitoringService : IMonitoringService
             catch (Exception ex)
             {
                 sw.Stop();
-                _logger.LogWarning(ex, "Health check failed for: {ServiceName}", service.Name);
+                _logger.LogWarning(ex, "Health check failed for: {ServiceName}", serviceName);
                 return new ServiceHealthStatus
                 {
-                    ServiceName = service.Name,
-                    Endpoint = $"{baseUrl}{service.Path}",
+                    ServiceName = serviceName,
+                    Endpoint = endpoint,
                     Status = "UNREACHABLE",
                     ResponseTimeMs = sw.Elapsed.TotalMilliseconds,
                     Healthy = false,

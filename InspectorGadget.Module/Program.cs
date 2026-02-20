@@ -7,6 +7,36 @@ using Common.Fabric.Security;
 using Common.Fabric.Audit;
 var builder = WebApplication.CreateBuilder(args);
 
+// When ASPNETCORE_URLS is set (e.g. by Helm chart), it overrides Kestrel:Endpoints from appsettings.json.
+// We must still explicitly bind the gRPC port since ASPNETCORE_URLS only covers 8080.
+// Do NOT bind 8080 here to avoid double-bind conflict with ASPNETCORE_URLS.
+var aspnetCoreUrls = Environment.GetEnvironmentVariable("ASPNETCORE_URLS");
+if (!string.IsNullOrEmpty(aspnetCoreUrls))
+{
+    builder.WebHost.ConfigureKestrel(options =>
+    {
+        options.ListenAnyIP(50051, listenOptions =>
+        {
+            listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http2;
+        });
+    });
+}
+else
+{
+    // No ASPNETCORE_URLS — bind both ports explicitly (local dev / docker run)
+    builder.WebHost.ConfigureKestrel(options =>
+    {
+        options.ListenAnyIP(8080, listenOptions =>
+        {
+            listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http1AndHttp2;
+        });
+        options.ListenAnyIP(50051, listenOptions =>
+        {
+            listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http2;
+        });
+    });
+}
+
 // Add Common Fabric services
 builder.Services.AddCommonFabric(builder.Configuration);
 
@@ -76,19 +106,6 @@ builder.Services.AddHttpClient<IOrchestrationService, OrchestrationService>();
 builder.Services.AddHttpClient<IMonitoringService, MonitoringService>();
 builder.Services.AddHttpClient<IIntegrationService, IntegrationService>();
 
-
-builder.WebHost.ConfigureKestrel(options =>
-{
-    options.ListenAnyIP(8080, listenOptions =>
-    {
-        listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http1;
-    });
-    
-    options.ListenAnyIP(50051, listenOptions =>
-    {
-        listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http2;
-    });
-});
 
 var app = builder.Build();
 
