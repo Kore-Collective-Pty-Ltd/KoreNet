@@ -74,6 +74,7 @@ builder.Services.AddScoped<IOSINTProfilingService, OSINTProfilingService>();
 // Orchestration & Monitoring services
 builder.Services.AddHttpClient<IOrchestrationService, OrchestrationService>();
 builder.Services.AddHttpClient<IMonitoringService, MonitoringService>();
+builder.Services.AddHttpClient<IIntegrationService, IntegrationService>();
 
 
 builder.WebHost.ConfigureKestrel(options =>

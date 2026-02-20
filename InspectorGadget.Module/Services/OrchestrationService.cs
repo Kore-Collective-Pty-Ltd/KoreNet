@@ -31,26 +31,23 @@ public class OrchestrationService : IOrchestrationService
         _configuration = configuration;
     }
 
+    private static readonly HashSet<string> AllowedOperationTypes = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "health-check", "restart", "sync", "validate", "status", "configure", "refresh"
+    };
+
     public async Task<OrchestrationStatusResult> GetOrchestrationStatusAsync()
     {
         var orchestrationId = $"ORCH-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
         _logger.LogInformation("Gathering orchestration status: {OrchestrationId}", orchestrationId);
 
         var baseUrl = _configuration["Sentinel:KoreNetApiEndpoint"] ?? "https://api.korenet.cloud";
-        var moduleStatuses = new List<ModuleIntegrationStatus>();
 
-        foreach (var moduleName in KoreNetModules)
-        {
-            var status = await CheckModuleHealthAsync(baseUrl, moduleName);
-            moduleStatuses.Add(status);
-        }
+        var moduleTasks = KoreNetModules.Select(m => CheckModuleHealthAsync(baseUrl, m));
+        var blockchainTasks = BlockchainModules.Select(b => CheckBlockchainIntegrationAsync(baseUrl, b.Chain, b.Protocol));
 
-        var blockchainStatuses = new List<BlockchainIntegrationStatus>();
-        foreach (var (chain, protocol) in BlockchainModules)
-        {
-            var status = await CheckBlockchainIntegrationAsync(baseUrl, chain, protocol);
-            blockchainStatuses.Add(status);
-        }
+        var moduleStatuses = (await Task.WhenAll(moduleTasks)).ToList();
+        var blockchainStatuses = (await Task.WhenAll(blockchainTasks)).ToList();
 
         var settlementRails = await CheckSettlementRailsAsync(baseUrl);
         var escrow = await CheckEscrowStatusAsync(baseUrl);
@@ -82,6 +79,15 @@ public class OrchestrationService : IOrchestrationService
 
         try
         {
+            if (!AllowedOperationTypes.Contains(request.OperationType) || request.OperationType.Contains('/') || request.OperationType.Contains('\\'))
+                return new OrchestrationExecuteResult
+                {
+                    Success = false,
+                    OperationId = operationId,
+                    Status = "REJECTED",
+                    Message = $"Invalid operation type: {request.OperationType}"
+                };
+
             var baseUrl = _configuration["Sentinel:KoreNetApiEndpoint"] ?? "https://api.korenet.cloud";
             var endpoint = $"{baseUrl}/api/v1/orchestration/{request.OperationType}";
 
@@ -226,13 +232,20 @@ public class OrchestrationService : IOrchestrationService
 
     private async Task<SettlementRailStatus> CheckSettlementRailsAsync(string baseUrl)
     {
+        var swiftTask = CheckSingleRailAsync(baseUrl, "swift");
+        var sepaTask = CheckSingleRailAsync(baseUrl, "sepa");
+        var fedwireTask = CheckSingleRailAsync(baseUrl, "fedwire");
+        var chapsTask = CheckSingleRailAsync(baseUrl, "chaps");
+        var rtpTask = CheckSingleRailAsync(baseUrl, "rtp");
+        await Task.WhenAll(swiftTask, sepaTask, fedwireTask, chapsTask, rtpTask);
+
         return new SettlementRailStatus
         {
-            SWIFT = await CheckSingleRailAsync(baseUrl, "swift"),
-            SEPA = await CheckSingleRailAsync(baseUrl, "sepa"),
-            FEDWIRE = await CheckSingleRailAsync(baseUrl, "fedwire"),
-            CHAPS = await CheckSingleRailAsync(baseUrl, "chaps"),
-            RTP = await CheckSingleRailAsync(baseUrl, "rtp")
+            SWIFT = swiftTask.Result,
+            SEPA = sepaTask.Result,
+            FEDWIRE = fedwireTask.Result,
+            CHAPS = chapsTask.Result,
+            RTP = rtpTask.Result
         };
     }
 
