@@ -7988,7 +7988,7 @@
     "beneficiary_name": "Khadja Account",
     "beneficiary_account": "EIB-KHADJA-002",
     "beneficiary_bank": "Emirates Islamic Bank",
-    "beneficiary_swift": "MEABORJX",
+    "beneficiary_swift": "MEBLAEAD",
     "original_status": "COMPLETED",
     "operations": [
       {
@@ -8034,7 +8034,7 @@
           "beneficiary_name": "Khadja Account",
           "beneficiary_account": "EIB-KHADJA-002",
           "beneficiary_bank": "Emirates Islamic Bank",
-          "beneficiary_swift": "MEABORJX",
+          "beneficiary_swift": "MEBLAEAD",
           "validation": "PASSED"
         }
       },
@@ -8082,14 +8082,14 @@
         "status": "SUCCESS",
         "details": {
           "message_type": "MT103",
-          "field_20_trn": "MEABORJX-20251228040057",
+          "field_20_trn": "MEBLAEAD-20251228040057",
           "field_21_related_ref": "KORE-TXN-EIB-KHADJA-200M",
           "field_32a_value_date": "251228",
           "field_32a_currency": "USD",
           "field_32a_amount": "200,000,000.00",
           "field_50k_ordering_customer": "KoreNet INF-01-SOV Vault Custody",
           "field_52a_ordering_institution": "KORENETVXXX",
-          "field_57a_account_with_institution": "MEABORJX",
+          "field_57a_account_with_institution": "MEBLAEAD",
           "field_59_beneficiary": "Khadja Account",
           "field_70_remittance_info": "KORE-TXN-EIB-KHADJA-200M",
           "field_71a_charges": "OUR",

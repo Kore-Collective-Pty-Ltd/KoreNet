@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 ABN AMRO Treasury Dual 50M EUR SEPA CT Transfers
-=================================================
-
+-------------------------------------------------
 Executes dual 50M EUR SEPA Credit Transfers from ABN AMRO Treasury:
 1. HMK Notaries (Holdinga Matthijssen Kraak B.V.) - NL37 RABO 0172 9715 35
 2. ATREIDES PTE. LTD. (Malta) - MT42ICDR38874000597803970129047
@@ -613,7 +612,7 @@ class ABNAMRODual50MSEPAWorkflow:
                     "layer": 2,
                     "layer_name": "Clearing Layer",
                     "institution": "SEPA Clearing System (EBA CLEARING)",
-                    "bic": "EABORESS",
+                    "bic": "EBILAEAD",
                     "clearing_system": "STEP2",
                     "status": "COMPLETED",
                     "timestamp": (self.timestamp + timedelta(seconds=5)).isoformat(),
@@ -622,7 +621,7 @@ class ABNAMRODual50MSEPAWorkflow:
                     "layer": 3,
                     "layer_name": "Settlement Layer",
                     "institution": "TARGET2 Settlement",
-                    "bic": "TRABORESS",
+                    "bic": "TRWIGB2L",
                     "settlement_system": "TARGET2",
                     "status": "COMPLETED",
                     "timestamp": (self.timestamp + timedelta(seconds=10)).isoformat(),

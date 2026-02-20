@@ -53,7 +53,7 @@ CORPORATE_ACCOUNTS = {
     },
     "truist": {
         "bank_name": "TRUIST BANK",
-        "swift_bic": "SABOROAZAXXX",
+        "swift_bic": "SASFZAJJXXX",
         "account_number": "TRUA24D0CDE57",
         "account_name": "KORE COLLECTIVE PTY LTD",
         "region": "US"
@@ -67,7 +67,7 @@ CORPORATE_ACCOUNTS = {
     },
     "jpmorgan_private": {
         "bank_name": "J.P. MORGAN PRIVATE BANK",
-        "swift_bic": "CABOROAZAXXX",
+        "swift_bic": "CABLZAJJXXX",
         "account_number": "828221611",
         "account_name": "KORE COLLECTIVE PTY LTD",
         "region": "US"
@@ -77,10 +77,10 @@ CORPORATE_ACCOUNTS = {
 # European Banks for address sync
 EUROPEAN_BANKS = [
     {"bank_name": "HSBC UK", "swift_bic": "MIDLGB22XXX", "region": "EU"},
-    {"bank_name": "BARCLAYS BANK PLC", "swift_bic": "BABOROAZAXXX", "region": "EU"},
+    {"bank_name": "BARCLAYS BANK PLC", "swift_bic": "BARCGB22XXX", "region": "EU"},
     {"bank_name": "DEUTSCHE BANK AG", "swift_bic": "DEUTDEFFXXX", "region": "EU"},
     {"bank_name": "BNP PARIBAS", "swift_bic": "BNPAFRPPXXX", "region": "EU"},
-    {"bank_name": "CREDIT SUISSE", "swift_bic": "CRABOROAZAXXX", "region": "EU"},
+    {"bank_name": "CREDIT SUISSE", "swift_bic": "CRESCHZZ", "region": "EU"},
     {"bank_name": "UBS AG", "swift_bic": "UBSWCHZHXXX", "region": "EU"}
 ]
 

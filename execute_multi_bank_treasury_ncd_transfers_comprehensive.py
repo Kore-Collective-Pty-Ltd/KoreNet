@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Multi-Bank Treasury NCD Transfer Orchestration - Comprehensive Settlement
-==========================================================================
-
+--------------------------------------------------------------------------
 Execute treasury transfers from Kore Collective's Barclays Plc bank treasury account
 to multiple bank balance sheets in return for 5-Year 5% Coupon Negotiable Certificates
 of Deposit (NCDs) with full ISIN registration, Clearstream listing, escrow settlement,
@@ -346,7 +345,7 @@ BANK_CONFIGURATIONS = [
     },
     {
         "bank_name": "Banco Reservo",
-        "swift_code": "BABORKENX",
+        "swift_code": "ABCKKENA",
         "country_code": "DO",
         "currency": "USD",
         "amount": Decimal("130000000000"),  # 130B USD
@@ -436,7 +435,7 @@ BANK_CONFIGURATIONS = [
     },
     {
         "bank_name": "Bank Negara Indonesia",
-        "swift_code": "BABORKENX",
+        "swift_code": "ABCKKENA",
         "country_code": "ID",
         "currency": "USD",
         "amount": Decimal("260000000000"),  # 260B USD
@@ -661,7 +660,7 @@ BANK_CONFIGURATIONS = [
     },
     {
         "bank_name": "First Abu Dhabi Bank",
-        "swift_code": "NBABORKENX",
+        "swift_code": "NABCKKENA",
         "country_code": "AE",
         "currency": "USD",
         "amount": Decimal("260000000000"),  # 260B USD

@@ -126,7 +126,7 @@
       },
       {
         "bank": "HSBC Amanah",
-        "swift": "HABORAED",
+        "swift": "BBMEAEAD",
         "currency": "USD",
         "location": "Dubai",
         "islamic": true

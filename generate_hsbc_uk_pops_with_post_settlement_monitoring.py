@@ -209,7 +209,7 @@ def build_swift_message(deal):
 {deal.get('source_bank', 'Kore Collective Treasury')}
 {KORE_COLLECTIVE['address']}
 :52A:{deal.get('source_swift', 'KORENETVXXX')}
-:53A:BABOROBU
+:53A:BARCGB22
 :56A:{HSBC_UK['swift_code']}
 :57A:{HSBC_UK['swift_code']}
 :59:/{deal['beneficiary_account']}

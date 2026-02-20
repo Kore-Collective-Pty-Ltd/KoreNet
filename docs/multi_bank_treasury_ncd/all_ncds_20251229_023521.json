@@ -41,7 +41,7 @@
     "vault_id": "VAULT-FIRST-ABU-DHABI-C391E596",
     "bank": {
       "bank_name": "First Abu Dhabi Bank",
-      "swift_code": "NBABORKENX",
+      "swift_code": "NABCKKENA",
       "country_code": "AE",
       "currency": "USD",
       "amount": "260000000000",
@@ -91,7 +91,7 @@
         },
         "beneficiary": {
           "name": "First Abu Dhabi Bank",
-          "swift_code": "NBABORKENX",
+          "swift_code": "NABCKKENA",
           "jurisdiction": "United Arab Emirates"
         }
       },
