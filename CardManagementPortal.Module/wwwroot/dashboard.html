@@ -378,6 +378,11 @@
             color: #c53030;
         }
         
+        .status-pending {
+            background: #fefcbf;
+            color: #744210;
+        }
+        
         .loading {
             text-align: center;
             padding: 40px;
@@ -2323,6 +2328,7 @@
         async function loadBicDatabase() {
             try {
                 const response = await fetch('/data/bic-database.json');
+                if (!response.ok) throw new Error('BIC database fetch failed: ' + response.status);
                 BIC_DATABASE = await response.json();
                 const countries = new Set(BIC_DATABASE.map(b => b.c));
                 document.getElementById('bicTotalBanks').textContent = BIC_DATABASE.length.toLocaleString();
@@ -2415,11 +2421,17 @@
                 b.b.includes(query) || b.n.toUpperCase().includes(query) || b.c.includes(query)
             ).slice(0, 30);
             resultsEl.className = 'bic-results-list active';
-            resultsEl.innerHTML = results.map(b => 
-                '<div class="bic-result-item" onclick="selectPayBicBank(\'' + escapeHtml(b.b) + '\',\'' + escapeHtml(b.n.replace(/'/g, '')) + '\',\'' + escapeHtml(b.c) + '\')">' +
+            resultsEl.innerHTML = results.map((b, idx) => 
+                '<div class="bic-result-item" data-bic-idx="' + idx + '">' +
                 '<span>' + escapeHtml(b.n) + ' <span style="color:#a0aec0;">(' + escapeHtml(b.c) + ')</span></span>' +
                 '<span class="bic-code">' + escapeHtml(b.b) + '</span></div>'
             ).join('');
+            // Attach click handlers safely to avoid XSS from bank names with special characters
+            resultsEl.querySelectorAll('.bic-result-item[data-bic-idx]').forEach(el => {
+                const idx = parseInt(el.getAttribute('data-bic-idx'));
+                const bank = results[idx];
+                el.addEventListener('click', () => selectPayBicBank(bank.b, bank.n, bank.c));
+            });
             if (results.length === 0) {
                 resultsEl.innerHTML = '<div class="bic-result-item" style="color:#a0aec0;justify-content:center;">No banks found</div>';
             }
@@ -2461,7 +2473,9 @@
                     if (grid && railStatus.rails.length > 0) {
                         grid.innerHTML = railStatus.rails.map(r => {
                             const dotClass = r.status === 'active' ? 'active' : r.status === 'degraded' ? 'warning' : 'error';
-                            return '<div class="engine-status-item"><span class="label"><span class="engine-dot ' + dotClass + '"></span>' + escapeHtml(r.name) + '</span><span class="rail-tag ' + (r.type || 'swift') + '">' + escapeHtml(r.protocol || 'SWIFT') + '</span></div>';
+                            const validRailTypes = ['swift','sepa','fedwire','rtgs','ach','uipp'];
+                            const railType = validRailTypes.includes((r.type || '').toLowerCase()) ? r.type.toLowerCase() : 'swift';
+                            return '<div class="engine-status-item"><span class="label"><span class="engine-dot ' + dotClass + '"></span>' + escapeHtml(r.name) + '</span><span class="rail-tag ' + railType + '">' + escapeHtml(r.protocol || 'SWIFT') + '</span></div>';
                         }).join('');
                     }
                 }
@@ -2500,9 +2514,11 @@
                 }
                 
                 if (settlement && settlement.entries) {
-                    document.getElementById('settlementLedgerBody').innerHTML = settlement.entries.map(e =>
-                        '<tr><td>' + escapeHtml(e.id) + '</td><td><span class="rail-tag ' + (e.rail || 'swift').toLowerCase() + '">' + escapeHtml(e.rail) + '</span></td><td>' + formatCurrency(e.amount) + ' ' + escapeHtml(e.currency) + '</td><td>' + escapeHtml(e.valueDate) + '</td><td><span class="status-badge status-' + (e.status === 'SETTLED' ? 'active' : 'pending') + '">' + escapeHtml(e.status) + '</span></td><td>' + (e.pasaConfirmed ? '✓' : '✗') + '</td></tr>'
-                    ).join('');
+                    const validSettlementRails = ['swift','sepa','fedwire','rtgs','ach','uipp'];
+                    document.getElementById('settlementLedgerBody').innerHTML = settlement.entries.map(e => {
+                        const railCls = validSettlementRails.includes((e.rail || '').toLowerCase()) ? e.rail.toLowerCase() : 'swift';
+                        return '<tr><td>' + escapeHtml(e.id) + '</td><td><span class="rail-tag ' + railCls + '">' + escapeHtml(e.rail) + '</span></td><td>' + formatCurrency(e.amount) + ' ' + escapeHtml(e.currency) + '</td><td>' + escapeHtml(e.valueDate) + '</td><td><span class="status-badge status-' + (e.status === 'SETTLED' ? 'active' : 'pending') + '">' + escapeHtml(e.status) + '</span></td><td>' + (e.pasaConfirmed ? '✓' : '✗') + '</td></tr>';
+                    }).join('');
                 } else {
                     renderDefaultSettlementLedger();
                 }
@@ -2642,9 +2658,11 @@
                 const recent = await fetch(BANK_ENGINE_API + '/uipp/settlements/recent').then(r => r.json()).catch(() => null);
                 const body = document.getElementById('uippRecentBody');
                 if (recent && recent.settlements) {
-                    body.innerHTML = recent.settlements.map(s =>
-                        '<tr><td><span class="uetr-badge">' + escapeHtml(s.uetr.substring(0,8)) + '...</span></td><td>' + escapeHtml(s.from) + '</td><td>' + escapeHtml(s.to) + '</td><td>' + formatCurrency(s.amount) + ' ' + escapeHtml(s.currency) + '</td><td><span class="rail-tag ' + (s.rail || 'uipp') + '">' + escapeHtml(s.railLabel || 'UIPP') + '</span></td><td>' + escapeHtml(s.settlement || 'T+0') + '</td><td><span class="status-badge status-' + (s.apoStatus === 'SPENDABLE' ? 'active' : 'pending') + '">' + escapeHtml(s.apoStatus || 'AVAILABLE') + '</span></td></tr>'
-                    ).join('');
+                    const validRails = ['swift','sepa','fedwire','rtgs','ach','uipp'];
+                    body.innerHTML = recent.settlements.map(s => {
+                        const railCls = validRails.includes((s.rail || '').toLowerCase()) ? s.rail.toLowerCase() : 'uipp';
+                        return '<tr><td><span class="uetr-badge">' + escapeHtml(s.uetr.substring(0,8)) + '...</span></td><td>' + escapeHtml(s.from) + '</td><td>' + escapeHtml(s.to) + '</td><td>' + formatCurrency(s.amount) + ' ' + escapeHtml(s.currency) + '</td><td><span class="rail-tag ' + railCls + '">' + escapeHtml(s.railLabel || 'UIPP') + '</span></td><td>' + escapeHtml(s.settlement || 'T+0') + '</td><td><span class="status-badge status-' + (s.apoStatus === 'SPENDABLE' ? 'active' : 'pending') + '">' + escapeHtml(s.apoStatus || 'AVAILABLE') + '</span></td></tr>';
+                    }).join('');
                 } else {
                     body.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#a0aec0;">No recent UIPP settlements - transactions will appear here when processed via ISO 20022</td></tr>';
                 }
