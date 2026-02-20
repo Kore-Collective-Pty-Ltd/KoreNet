@@ -218,7 +218,7 @@ namespace KoreNet.API.Services
                 _logger.LogInformation("Capturing Razorpay payment: {PaymentId} for {Amount} {Currency}", paymentId, amount, currency);
 
                 var amountInSubunits = (long)Math.Round(amount * 100, MidpointRounding.AwayFromZero);
-                var capturePayload= new Dictionary<string, object>
+                var capturePayload = new Dictionary<string, object>
                 {
                     { "amount", amountInSubunits },
                     { "currency", currency }
@@ -375,7 +375,7 @@ namespace KoreNet.API.Services
                     request.Amount, request.Currency, request.FundAccountId);
 
                 var amountInSubunits = (long)Math.Round(request.Amount * 100, MidpointRounding.AwayFromZero);
-                var payoutPayload= new Dictionary<string, object>
+                var payoutPayload = new Dictionary<string, object>
                 {
                     { "account_number", request.AccountNumber },
                     { "fund_account_id", request.FundAccountId },
