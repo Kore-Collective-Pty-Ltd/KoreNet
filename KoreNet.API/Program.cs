@@ -533,6 +533,7 @@ builder.Services.AddSwaggerGen(c =>
     c.MapType<System.Text.Json.JsonElement>(() => new OpenApiSchema { Type = "object", AdditionalPropertiesAllowed = true });
     c.MapType<System.Text.Json.JsonDocument>(() => new OpenApiSchema { Type = "object", AdditionalPropertiesAllowed = true });
     c.MapType<Dictionary<string, object>>(() => new OpenApiSchema { Type = "object", AdditionalPropertiesAllowed = true });
+    c.MapType<object>(() => new OpenApiSchema { Type = "object", AdditionalPropertiesAllowed = true });
 
     c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
