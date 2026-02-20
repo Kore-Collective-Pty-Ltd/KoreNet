@@ -831,6 +831,10 @@ builder.Services.AddHttpClient<KoreNet.API.Services.WiseBridgeService>();
 builder.Services.AddScoped<KoreNet.API.Services.IRemyAlchemyService, KoreNet.API.Services.RemyAlchemyService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.RemyAlchemyService>();
 
+// Razorpay - Payment gateway integration for INR and international payments
+builder.Services.AddScoped<KoreNet.API.Services.IRazorpayService, KoreNet.API.Services.RazorpayService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.RazorpayService>();
+
 builder.Services.AddSignalR();
 builder.Services.AddScoped<KoreNet.API.Services.IUnifiedChatService, KoreNet.API.Services.UnifiedChatService>();
 builder.Services.AddScoped<KoreNet.API.Services.IUnifiedPortalService, KoreNet.API.Services.UnifiedPortalService>();
