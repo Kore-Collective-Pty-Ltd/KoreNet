@@ -46,17 +46,17 @@ SUPPORTED_BANKS = [
 BANK_SWIFT_CODES = {
     "FNB": "FNBSZAJJ",
     "ABSA": "ABSAZAJJ",
-    "Capitec": "CABORAZJX",
+    "Capitec": "CABLZAJJ",
     "Investec": "IVESZAJJ",
     "JPMorgan": "CHASUS33",
     "ABN_AMRO": "ABNANL2A",
     "HSBC": "HSBCHKHH",
-    "Barclays": "BABORJJ",
+    "Barclays": "BARCGB22",
     "Standard_Bank": "SBZAZAJJ",
     "Nedbank": "NEDSZAJJ",
     "Deutsche_Bank": "DEUTDEFF",
     "Citibank": "CITIUS33",
-    "Emirates_NBD": "EABORJJ",
+    "Emirates_NBD": "EBILAEAD",
     "BPER_Italy": "BPMOIT22"
 }
 
