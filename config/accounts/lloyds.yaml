@@ -3,7 +3,7 @@
 # Corresponding accounts for Lloyds (config/banks/lloyds.yaml)
 
 bankCode: LLOYDS
-bankName: "Lloyds Banking Group PLC"
+bankName: "Lloyds Bank PLC"
 swiftCode: "LOYDGB2L"
 baseCurrency: "GBP"
 ledgerModelType: "NOSTRO_VOSTRO"

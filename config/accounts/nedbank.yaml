@@ -4,7 +4,7 @@
 
 bankCode: NEDBANK
 bankName: "Nedbank Limited"
-swiftCode: "NEDSZAJJ"
+swiftCode: "ABORJJXX"
 baseCurrency: "ZAR"
 ledgerModelType: "NOSTRO_VOSTRO"
 

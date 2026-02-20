@@ -3,7 +3,7 @@
 # Corresponding accounts for QNB (config/banks/qnb.yaml)
 
 bankCode: QNB
-bankName: "Qatar National Bank Q.P.S.C."
+bankName: "Qatar National Bank (Q.P.S.C.)"
 swiftCode: "QNBAQAQA"
 baseCurrency: "QAR"
 ledgerModelType: "CORRESPONDENT"
