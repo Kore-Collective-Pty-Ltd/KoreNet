@@ -1694,14 +1694,14 @@ app.MapGet("/", () =>
     });
 });
 
-app.MapGet("/health", async (FabricDbContext? db) =>
+app.MapGet("/health", async (FabricDbContext? db, CancellationToken ct) =>
 {
     var dbStatus = "unknown";
     try
     {
         if (db != null)
         {
-            await db.Database.CanConnectAsync();
+            await db.Database.CanConnectAsync(ct);
             dbStatus = "connected";
         }
         else
@@ -1714,9 +1714,10 @@ app.MapGet("/health", async (FabricDbContext? db) =>
         dbStatus = "unreachable";
     }
 
-    return Results.Ok(new
+    var isHealthy = dbStatus == "connected" || dbStatus == "not_configured";
+    var payload = new
     {
-        status = dbStatus == "connected" || dbStatus == "not_configured" ? "healthy" : "degraded",
+        status = isHealthy ? "healthy" : "degraded",
         timestamp = DateTime.UtcNow,
         version = "7.7.7",
         environment = app.Environment.EnvironmentName,
@@ -1725,7 +1726,9 @@ app.MapGet("/health", async (FabricDbContext? db) =>
             database = dbStatus,
             uptime = (DateTime.UtcNow - System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime()).ToString(@"d\.hh\:mm\:ss")
         }
-    });
+    };
+
+    return isHealthy ? Results.Ok(payload) : Results.Json(payload, statusCode: 503);
 }).AllowAnonymous();
 
 app.MapGet("/health/ready", () => Results.Ok(new
