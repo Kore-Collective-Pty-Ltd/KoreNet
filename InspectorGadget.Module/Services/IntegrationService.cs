@@ -14,7 +14,7 @@ public class IntegrationService : IIntegrationService
     {
         _httpClient = httpClient;
         _logger = logger;
-        _apiBase = configuration["KoreNet:ApiBase"] ?? "https://api.korenet.cloud";
+        _apiBase = configuration["Sentinel:KoreNetApiEndpoint"] ?? "https://api.korenet.cloud";
     }
 
     public async Task<SentinelStatusResult> GetSentinelStatusAsync(SentinelStatusRequest request)
