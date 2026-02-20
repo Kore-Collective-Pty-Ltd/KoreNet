@@ -1,0 +1,218 @@
+# Lloyds Banking Group - Account Profile
+# KoreNet Bank Account Configuration
+# Corresponding accounts for Lloyds (config/banks/lloyds.yaml)
+
+bankCode: LLOYDS
+bankName: "Lloyds Bank PLC"
+swiftCode: "LOYDGB2L"
+baseCurrency: "GBP"
+ledgerModelType: "NOSTRO_VOSTRO"
+
+accounts:
+  - accountId: "LLOYDS-TREASURY-GBP"
+    accountName: "Lloyds Treasury Account"
+    accountType: "ASSET"
+    accountClass: "TREASURY"
+    currency: "GBP"
+    glCode: "GL-LLO-CR-001"
+    status: "ACTIVE"
+    koreId: "KORE-LLOYDS-TREASURY-GBP-001"
+    visibilityState: "SPENDABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+    overdraftAllowed: true
+    overdraftLimit: 40000000
+    minimumBalance: 10000
+    dailyLimit: 800000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "LLOYDS-SETTLEMENT-GBP"
+    accountName: "Lloyds Settlement Account"
+    accountType: "ASSET"
+    accountClass: "SETTLEMENT"
+    currency: "GBP"
+    glCode: "GL-LLO-CR-FPS"
+    status: "ACTIVE"
+    koreId: "KORE-LLOYDS-SETTLEMENT-GBP-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 800000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "LLOYDS-NOSTRO-GBP"
+    accountName: "Lloyds Nostro Account"
+    accountType: "NOSTRO"
+    accountClass: "OPERATING"
+    currency: "GBP"
+    glCode: "GL-LLO-CR-SWIFT"
+    status: "ACTIVE"
+    koreId: "KORE-LLOYDS-NOSTRO-GBP-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+    overdraftAllowed: true
+    overdraftLimit: 40000000
+    minimumBalance: 10000
+    dailyLimit: 800000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "LLOYDS-VOSTRO-GBP"
+    accountName: "Lloyds Vostro Account"
+    accountType: "VOSTRO"
+    accountClass: "OPERATING"
+    currency: "GBP"
+    glCode: "GL-LLO-CR-INT"
+    status: "ACTIVE"
+    koreId: "KORE-LLOYDS-VOSTRO-GBP-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 800000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "LLOYDS-SUSPENSE-GBP"
+    accountName: "Lloyds Suspense Account"
+    accountType: "SUSPENSE"
+    accountClass: "SUSPENSE"
+    currency: "GBP"
+    glCode: "GL-LLO-SUS-001"
+    status: "ACTIVE"
+    koreId: "KORE-LLOYDS-SUSPENSE-GBP-001"
+    visibilityState: "DEPENDABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 250000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "LLOYDS-ESCROW-GBP"
+    accountName: "Lloyds Escrow Account"
+    accountType: "LIABILITY"
+    accountClass: "ESCROW"
+    currency: "GBP"
+    glCode: "GL-LLO-ESC-001"
+    status: "ACTIVE"
+    koreId: "KORE-LLOYDS-ESCROW-GBP-001"
+    visibilityState: "DEPENDABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 250000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "LLOYDS-FEE-GBP"
+    accountName: "Lloyds Fee Collection Account"
+    accountType: "REVENUE"
+    accountClass: "FEE"
+    currency: "GBP"
+    glCode: "GL-LLO-FEE-001"
+    status: "ACTIVE"
+    koreId: "KORE-LLOYDS-FEE-GBP-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 60000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "LLOYDS-NOSTRO-USD"
+    accountName: "Lloyds Nostro USD Account"
+    accountType: "NOSTRO"
+    accountClass: "OPERATING"
+    currency: "USD"
+    glCode: "GL-LLO-CR-SWIFT-USD"
+    status: "ACTIVE"
+    koreId: "KORE-LLOYDS-NOSTRO-USD-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 80000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "LLOYDS-NOSTRO-EUR"
+    accountName: "Lloyds Nostro EUR Account"
+    accountType: "NOSTRO"
+    accountClass: "OPERATING"
+    currency: "EUR"
+    glCode: "GL-LLO-CR-SWIFT-EUR"
+    status: "ACTIVE"
+    koreId: "KORE-LLOYDS-NOSTRO-EUR-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 80000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+ledgerSyncTargets:
+  - "ULL"
+  - "UBL"
+  - "CoreLedger"
+  - "KoreLedger"
+  - "TreasuryLedger"
+
+complianceStatus:
+  kycStatus: "VERIFIED"
+  amlStatus: "CLEARED"
+  sanctionsScreening: "CLEARED"
+  lastReviewDate: "2026-02-20"
