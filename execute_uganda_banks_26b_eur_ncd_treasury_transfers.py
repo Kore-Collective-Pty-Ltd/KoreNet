@@ -118,7 +118,7 @@ UGANDA_BANKS = {
         "lei": "549300ABSAUGANDA01",
         "regulator": "Bank of Uganda",
         "intermediary_bank": "ABSA Bank Limited (South Africa)",
-        "intermediary_swift": "ABORUGKA",
+        "intermediary_swift": "EQBLUGKA",
         "colors": {"primary": (0.8, 0.0, 0.2), "secondary": (0.5, 0.0, 0.1)},
         "transfer_amount": 26_000_000_000.00,
     }

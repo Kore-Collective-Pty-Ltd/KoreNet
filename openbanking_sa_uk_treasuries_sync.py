@@ -210,7 +210,7 @@ SA_BANKS = {
 # =============================================================================
 
 # Verified UK SWIFT codes (standard BIC format with GB country code):
-# - Barclays: BABORJGB2L (Barclays Bank PLC)
+# - Barclays: BARCGB2L (Barclays Bank PLC)
 # - HSBC UK: MIDLGB2L (verified - Midland Bank legacy code)
 # - Lloyds: LOYDGB2L (verified - Lloyds Banking Group)
 # - RBS: RBOSGB2L (Royal Bank of Scotland)
@@ -218,7 +218,7 @@ SA_BANKS = {
 UK_BANKS = {
     "BARCLAYS": {
         "name": "Barclays",
-        "swift": "BABORJGB2L",  # Barclays Bank PLC
+        "swift": "BARCGB2L",  # Barclays Bank PLC
         "country": "United Kingdom",
         "currency": "GBP",
         "sort_code": "20-00-00",

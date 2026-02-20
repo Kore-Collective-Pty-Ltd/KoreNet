@@ -346,7 +346,7 @@ BANK_CONFIGURATIONS = [
     },
     {
         "bank_name": "Banco Reservo",
-        "swift_code": "BABORKENX",
+        "swift_code": "ABCKKENA",
         "country_code": "DO",
         "currency": "USD",
         "amount": Decimal("130000000000"),  # 130B USD
@@ -436,7 +436,7 @@ BANK_CONFIGURATIONS = [
     },
     {
         "bank_name": "Bank Negara Indonesia",
-        "swift_code": "BABORKENX",
+        "swift_code": "ABCKKENA",
         "country_code": "ID",
         "currency": "USD",
         "amount": Decimal("260000000000"),  # 260B USD
@@ -661,7 +661,7 @@ BANK_CONFIGURATIONS = [
     },
     {
         "bank_name": "First Abu Dhabi Bank",
-        "swift_code": "NBABORKENX",
+        "swift_code": "NABCKKENA",
         "country_code": "AE",
         "currency": "USD",
         "amount": Decimal("260000000000"),  # 260B USD

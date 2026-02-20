@@ -502,7 +502,7 @@ def generate_final_pack_investec(payment_data):
     # ==================== COVER PAGE ====================
     story.append(Spacer(1, 0.8*inch))
     story.append(Paragraph("INVESTEC BANK LIMITED", styles['InvestecHeader']))
-    story.append(Paragraph("SWIFT: ABORNETVXXX", styles['KoreFooter']))
+    story.append(Paragraph("SWIFT: IVESZAJJXXX", styles['KoreFooter']))
     story.append(Spacer(1, 0.2*inch))
     story.append(Paragraph("Out of the Ordinary", styles['KoreFooter']))
     story.append(Spacer(1, 0.4*inch))

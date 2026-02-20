@@ -36,7 +36,7 @@ BANKS = [
     {"name": "Capitec", "swift": "CABLZAJJ", "region": "Africa"},
     {"name": "Investec", "swift": "IVESZAJJ", "region": "Africa"},
     {"name": "Discovery Bank", "swift": "DISCZAJJ", "region": "Africa"},
-    {"name": "African Bank", "swift": "AABORAZAJJ", "region": "Africa"},
+    {"name": "African Bank", "swift": "AFRCZAJJ", "region": "Africa"},
     {"name": "Access Bank SA", "swift": "ABNGZAJJ", "region": "Africa"},
     {"name": "Stanbic Ghana", "swift": "SBICGHAC", "region": "Africa"},
     {"name": "Stanbic Uganda", "swift": "SBICUGKA", "region": "Africa"},

@@ -30,7 +30,7 @@ SENTINEL_MODE = "LIVE"
 
 BANKS = {
     "fnb": {"code": "FNB", "name": "First National Bank", "swift": "FIRNZAJJ", "country": "ZA", "currency": "ZAR"},
-    "capitec": {"code": "CAPITEC", "name": "Capitec Bank", "swift": "CABORJJ", "country": "ZA", "currency": "ZAR"},
+    "capitec": {"code": "CAPITEC", "name": "Capitec Bank", "swift": "CABLZAJJ", "country": "ZA", "currency": "ZAR"},
     "absa": {"code": "ABSA", "name": "ABSA Bank", "swift": "ABSAZAJJ", "country": "ZA", "currency": "ZAR"},
     "nedbank": {"code": "NEDBANK", "name": "Nedbank", "swift": "NEDSZAJJ", "country": "ZA", "currency": "ZAR"},
     "standard": {"code": "STANDARD", "name": "Standard Bank", "swift": "SBZAZAJJ", "country": "ZA", "currency": "ZAR"},

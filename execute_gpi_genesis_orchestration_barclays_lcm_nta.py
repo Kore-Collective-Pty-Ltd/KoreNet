@@ -60,7 +60,7 @@ PAYMENT = {
     "source_swift": "BARCGB2L",
     "beneficiary": "LCM-NTA TRUIST",
     "beneficiary_bank": "Truist Bank",
-    "beneficiary_swift": "SABORJX",
+    "beneficiary_swift": "SASFZAJJ",
 }
 
 class GPIGenesisOrchestrator:

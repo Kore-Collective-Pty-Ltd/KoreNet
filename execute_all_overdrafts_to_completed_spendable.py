@@ -203,7 +203,7 @@ OVERDRAFT_ACCOUNTS = [
         "accountName": "Bryan Maiden",
         "accountNumber": "53000838161",
         "bankName": "TymeBank",
-        "swiftCode": "TABORAZAJJ",
+        "swiftCode": "CBZAZAJJ",
         "branchCode": "678910",
         "branchName": "TymeBank Digital",
         "accountType": "Operational Account",

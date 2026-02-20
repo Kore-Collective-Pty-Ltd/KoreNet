@@ -37,7 +37,7 @@
     "playbook_id": "OMNIVIEW_GODMODE_EMIRATES_ISLAMIC",
     "bank_code": "EMIRATES_ISLAMIC",
     "bank_name": "Emirates Islamic Bank",
-    "swift_bic": "MEABORAEXXX",
+    "swift_bic": "MEBLAEADXXX",
     "country": "UAE",
     "risk_level": "HIGH",
     "requires_supervisor": true,

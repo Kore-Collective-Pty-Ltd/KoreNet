@@ -169,7 +169,7 @@ BANK_CONFIGURATIONS = [
     {"bank_code": "BOC", "bank_name": "Bank of China", "swift_code": "BKCHCNBJ", "country": "China", "currency": "CNY"},
     {"bank_code": "BANKCOM", "bank_name": "Bank of Commerce", "swift_code": "BCOMPHMMXXX", "country": "Philippines", "currency": "PHP"},
     {"bank_code": "CBA", "bank_name": "Commonwealth Bank of Australia", "swift_code": "CTBAAU2S", "country": "Australia", "currency": "AUD"},
-    {"bank_code": "PIRAEUS", "bank_name": "Piraeus Bank", "swift_code": "PIABORTWW", "country": "Greece", "currency": "EUR"},
+    {"bank_code": "PIRAEUS", "bank_name": "Piraeus Bank", "swift_code": "PIRBGRAA", "country": "Greece", "currency": "EUR"},
     {"bank_code": "ING", "bank_name": "ING Bank", "swift_code": "INGBNL2A", "country": "Netherlands", "currency": "EUR"},
     {"bank_code": "LGT", "bank_name": "LGT Bank", "swift_code": "BABORTWW", "country": "Liechtenstein", "currency": "CHF"},
     {"bank_code": "REVOLUT", "bank_name": "Revolut", "swift_code": "REVOGB2L", "country": "United Kingdom", "currency": "GBP"},

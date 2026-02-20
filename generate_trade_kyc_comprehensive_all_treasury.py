@@ -149,7 +149,7 @@ TREASURY_ACCOUNTS = [
     {
         "bank_name": "Capitec Bank Limited",
         "account_type": "Commercial Treasury",
-        "swift_code": "CABOROZAJJ",
+        "swift_code": "CABLZAJJ",
         "branch_code": "470005",
         "currency": "ZAR",
         "region": "South Africa",
@@ -176,7 +176,7 @@ TREASURY_ACCOUNTS = [
     {
         "bank_name": "TymeBank Limited",
         "account_type": "Commercial Treasury",
-        "swift_code": "TABOROZAJJ",
+        "swift_code": "CBZAZAJJ",
         "branch_code": "678910",
         "currency": "ZAR",
         "region": "South Africa",

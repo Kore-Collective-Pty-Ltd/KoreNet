@@ -333,7 +333,7 @@ DEUTSCHE_BANK_12_PAYMENTS = [
         "beneficiary_name": "Xapo Bank Limited",
         "beneficiary_account": "GI95XAPO00SROET654USD54",
         "beneficiary_bank": "Xapo Bank Limited",
-        "swift_bic": "XABORGI1XXX",
+        "swift_bic": "XAPOGIGIXXX",
         "amount": 10000000.00,
         "currency": "EUR",
         "reference": "XAPO/KRE/05.01.2026",

@@ -77,7 +77,7 @@ FUNDING_SOURCE = {
     "name": "Capitec Treasury Account",
     "type": "TREASURY_ACCOUNT",
     "bank": "Capitec Bank",
-    "swift": "CABORAZJ",
+    "swift": "CABLZAJJ",
     "account_type": "TREASURY",
     "currency": "ZAR",
     "limit": 100000000.00,

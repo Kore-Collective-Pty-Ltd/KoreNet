@@ -178,7 +178,7 @@ ABSA_26B_NCD = {
     },
     "intermediary": {
         "bank": "ABSA Bank Limited (South Africa)",
-        "swift": "ABORUGKA",
+        "swift": "EQBLUGKA",
     },
     "ledger_location": "CORELEDGER/EUR/ABSA-UGANDA-NCD-26B",
     "securities_ledger": "CLEARSTREAM-SECURITIES-ACCOUNT-ABSA-UG",
