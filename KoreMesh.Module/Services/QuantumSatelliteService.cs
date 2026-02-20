@@ -20,11 +20,6 @@ namespace KoreMesh.Module.Services
             ["Durban"] = new GeoCoordinates { Latitude = -29.8587, Longitude = 31.0218, AltitudeKm = 0.0 },
         };
 
-        private static readonly List<string> DefaultProviders = new()
-        {
-            "KoreSat", "Starlink", "OneWeb", "Kuiper", "Telesat"
-        };
-
         private static readonly List<string> ImageryProviders = new()
         {
             "KoreSat", "PlanetLabs", "Maxar", "AirbusDefenceSpace", "Sentinel"
@@ -162,20 +157,26 @@ namespace KoreMesh.Module.Services
                 regionName, providers.Count);
 
             var providerIndex = 0;
-            while (!context.CancellationToken.IsCancellationRequested)
+            try
             {
-                var provider = providers[providerIndex % providers.Count];
-                var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                var frame = BuildFeedFrame(provider, feedType, center, radiusKm, resolution, now);
+                while (!context.CancellationToken.IsCancellationRequested)
+                {
+                    var provider = providers[providerIndex % providers.Count];
+                    var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                    var frame = BuildFeedFrame(provider, feedType, center, radiusKm, resolution, now);
 
-                await responseStream.WriteAsync(frame);
+                    await responseStream.WriteAsync(frame);
 
-                _logger.LogDebug(
-                    "Streamed frame {FrameId} from {Provider} for region={Region}",
-                    frame.FrameId, provider, regionName);
+                    _logger.LogDebug(
+                        "Streamed frame {FrameId} from {Provider} for region={Region}",
+                        frame.FrameId, provider, regionName);
 
-                providerIndex++;
-                await Task.Delay(TimeSpan.FromSeconds(3.3), context.CancellationToken);
+                    providerIndex++;
+                    await Task.Delay(TimeSpan.FromSeconds(3.3), context.CancellationToken);
+                }
+            }
+            catch (OperationCanceledException)
+            {
             }
 
             _logger.LogInformation("StreamSatelliteFeed ended for region={Region}", regionName);
@@ -184,7 +185,7 @@ namespace KoreMesh.Module.Services
         private static GeoCoordinates ResolveRegionCoordinates(string regionName)
         {
             if (KnownRegions.TryGetValue(regionName, out var coords))
-                return coords;
+                return coords.Clone();
 
             return new GeoCoordinates { Latitude = -25.7479, Longitude = 28.2293, AltitudeKm = 1.339 };
         }

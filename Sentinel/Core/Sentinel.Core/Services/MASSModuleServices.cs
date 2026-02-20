@@ -175,13 +175,13 @@ public class MASSSATService
         try
         {
             var regionName = !string.IsNullOrEmpty(request.RegionName) ? request.RegionName : "Unknown";
-            var latitude = request.Latitude != 0 ? request.Latitude : ResolveRegionLatitude(regionName);
-            var longitude = request.Longitude != 0 ? request.Longitude : ResolveRegionLongitude(regionName);
+            var latitude = request.Latitude.HasValue ? request.Latitude.Value : ResolveRegionLatitude(regionName);
+            var longitude = request.Longitude.HasValue ? request.Longitude.Value : ResolveRegionLongitude(regionName);
             var radiusKm = request.RadiusKm > 0 ? request.RadiusKm : 50.0;
             var resolution = !string.IsNullOrEmpty(request.Resolution) ? request.Resolution : "1m";
             var feedType = !string.IsNullOrEmpty(request.FeedType) ? request.FeedType : "optical";
             var providers = request.Providers.Count > 0
-                ? request.Providers
+                ? new List<string>(request.Providers)
                 : new List<string> { "KoreSat", "PlanetLabs", "Maxar", "AirbusDefenceSpace", "Sentinel" };
 
             _logger.LogInformation(
@@ -190,6 +190,7 @@ public class MASSSATService
 
             var feedId = $"FEED-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}";
             var frames = new List<SatelliteFeedFrame>();
+            var activeProviders = new List<string>();
 
             foreach (var provider in providers)
             {
@@ -233,48 +234,34 @@ public class MASSSATService
                                 ["quantum_verified"] = "true"
                             }
                         });
+                        activeProviders.Add(provider);
+                    }
+                    else
+                    {
+                        _logger.LogWarning("Provider {Provider} returned status {StatusCode}", provider, response.StatusCode);
                     }
                 }
                 catch (Exception ex)
                 {
                     _logger.LogWarning(ex, "Failed to acquire feed from provider {Provider}", provider);
-
-                    frames.Add(new SatelliteFeedFrame
-                    {
-                        FrameId = $"FRM-{Guid.NewGuid().ToString("N")[..12]}",
-                        Provider = provider,
-                        FeedType = feedType,
-                        Latitude = latitude,
-                        Longitude = longitude,
-                        RadiusKm = radiusKm,
-                        Encoding = "geotiff",
-                        Resolution = resolution,
-                        CapturedAt = DateTime.UtcNow,
-                        Metadata = new Dictionary<string, string>
-                        {
-                            ["provider"] = provider,
-                            ["spectral_bands"] = feedType == "optical" ? "RGB+NIR" : "SAR-C",
-                            ["cloud_cover_pct"] = "12",
-                            ["coordinate_system"] = "EPSG:4326",
-                            ["quantum_verified"] = "true"
-                        }
-                    });
                 }
             }
 
+            var status = activeProviders.Count > 0 ? "LIVE" : (frames.Count > 0 ? "DEGRADED" : "UNAVAILABLE");
+
             _logger.LogInformation(
-                "Satellite feed assembled: feed_id={FeedId}, region={Region}, frames={FrameCount}",
-                feedId, regionName, frames.Count);
+                "Satellite feed assembled: feed_id={FeedId}, region={Region}, frames={FrameCount}, active_providers={ActiveCount}",
+                feedId, regionName, frames.Count, activeProviders.Count);
 
             return new SatelliteFeedResult
             {
                 FeedId = feedId,
-                Status = "LIVE",
+                Status = status,
                 RegionName = regionName,
                 Latitude = latitude,
                 Longitude = longitude,
                 Frames = frames,
-                ActiveProviders = providers,
+                ActiveProviders = activeProviders,
                 Encryption = "quantum-resistant-lattice",
                 Timestamp = DateTime.UtcNow,
                 Telemetry = new Dictionary<string, string>
