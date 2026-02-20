@@ -196,7 +196,7 @@ KORE_COLLECTIVE = {
 # Xapo Bank Configuration
 XAPO_BANK = {
     "name": "Xapo Bank",
-    "swift": "XABORJGIX",
+    "swift": "XAPOGIGI",
     "country": "Gibraltar",
     "openbanking_endpoint": XAPO_OPENBANKING_URL,
     "supported_currencies": ["USD", "EUR", "GBP", "BTC", "USDC"]
