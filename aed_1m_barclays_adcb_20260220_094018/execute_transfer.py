@@ -1,8 +1,11 @@
 import requests, json, uuid, hashlib, datetime, os, sys, time
 
 OUTDIR = os.path.dirname(os.path.abspath(__file__))
-CC_LOGIN = "tmm@ambientresources.co.za"
-CC_KEY = "b5c4b1a32c1c28e72d61b92e1c15fe8210c2caad205d04a479a67838c076a334"
+CC_LOGIN = os.environ.get("CC_LOGIN")
+CC_KEY = os.environ.get("CC_KEY")
+if not CC_LOGIN or not CC_KEY:
+    print("Error: CC_LOGIN and CC_KEY environment variables must be set.")
+    sys.exit(1)
 CC_BASE = "https://devapi.currencycloud.com"
 
 TRANSFER = {
@@ -70,9 +73,11 @@ pay_resp = requests.post(f"{CC_BASE}/v2/payments/create", headers=headers, data=
     "currency": TRANSFER["currency"],
     "beneficiary_id": bene_id,
     "amount": TRANSFER["amount"],
-    "reason": "Treasury settlement - T+0 omnifinal-mx",
+    "reason": "Treasury settlement T0 omnifinal-mx GFO",
     "reference": f"KORENET-{KORE_ID}",
-    "payment_type": "regular",
+    "payment_type": "priority",
+    "purpose_code": "TOF",
+    "charge_type": "shared",
     "unique_request_id": str(uuid.uuid4()),
 })
 pay_data = pay_resp.json()
