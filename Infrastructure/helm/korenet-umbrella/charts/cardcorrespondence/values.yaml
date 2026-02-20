@@ -5,8 +5,34 @@ serviceAccount:
 
 rbac:
   create: true
-  users:
-    - bryan@korenet.cloud
+  rules:
+  - apiGroups:
+    - ''
+    resources:
+    - pods
+    - services
+    - endpoints
+    - configmaps
+    verbs:
+    - get
+    - list
+    - watch
+  - apiGroups:
+    - ''
+    resources:
+    - secrets
+    verbs:
+    - get
+    - list
+  - apiGroups:
+    - apps
+    resources:
+    - deployments
+    - replicasets
+    verbs:
+    - get
+    - list
+    - watch
 
 replicaCount: 2
 image:
