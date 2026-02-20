@@ -73,8 +73,8 @@ BANK_SWIFT_CODES = {
     "ABSA": "ABSAZAJJ",
     "Nedbank": "NEDSZAJJ",
     "Standard Bank": "SBZAZAJJ",
-    "Capitec Business": "CABORAJJ",
-    "African Bank": "AABORAJJ",
+    "Capitec Business": "CABLZAJJ",
+    "African Bank": "AFRCZAJJ",
     "Access Bank": "ACBPZAJJ",
     "Tyme": "TYMEZAJJ",
     "Bidvest Bank": "BIDVZAJJ",
@@ -87,7 +87,7 @@ BANK_SWIFT_CODES = {
     "HSBC": "HSBCGB2L",
     "Wells Fargo": "WFBIUS6S",
     "Deutsche Bank": "DEUTDEFF",
-    "Barclays": "BABORAJJ",
+    "Barclays": "BARCGB22",
 }
 
 
