@@ -25,7 +25,7 @@ TRANSFER = {
     "beneficiary": {"name": "BW MAIDEN", "account_number": "63143136273", "currency": "ZAR",
         "bank": "First National Bank", "swift": "FIRNZAJJ", "branch": "250655",
         "address": "Johannesburg, South Africa", "country": "South Africa", "country_code": "ZA"},
-    "correspondent": {"bank": "South African Reserve Bank", "swift": "ABORJJXX"},
+    "correspondent": {"bank": "South African Reserve Bank", "swift": "NEDSZAJJ"},
 }
 
 LICK_VARIANTS = ["LICK_STANDARD", "LICK_ENHANCED", "LICK_SOVEREIGN", "LICK_CELESTIAL", "LICK_QUANTUM", 

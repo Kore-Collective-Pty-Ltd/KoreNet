@@ -36,7 +36,7 @@ TX_FUJAIRAH_USD = {
     'originator_name': 'KORE COLLECTIVE PTY LTD',
     'originator_account': 'INVESTEC-NOSTRO-MARJORIE-20B',
     'originator_bank': 'INVESTEC BANK LIMITED',
-    'originator_swift': 'ABORESS1',
+    'originator_swift': 'NBFUAEAF',
     'originator_branch': 'Treasury Operations',
     'originator_address': '100 Grayston Drive, Sandown, Sandton, 2196, South Africa',
     'originator_country': 'South Africa',

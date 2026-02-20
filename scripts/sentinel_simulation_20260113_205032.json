@@ -577,7 +577,7 @@
     "bank": {
       "code": "CAPITEC",
       "name": "Capitec Bank",
-      "swift": "CABORJJ",
+      "swift": "CABLZAJJ",
       "country": "ZA",
       "currency": "ZAR"
     },
@@ -586,7 +586,7 @@
       "bank": {
         "code": "CAPITEC",
         "name": "Capitec Bank",
-        "swift": "CABORJJ",
+        "swift": "CABLZAJJ",
         "country": "ZA",
         "currency": "ZAR"
       },
@@ -636,7 +636,7 @@
       "bank": {
         "code": "CAPITEC",
         "name": "Capitec Bank",
-        "swift": "CABORJJ",
+        "swift": "CABLZAJJ",
         "country": "ZA",
         "currency": "ZAR"
       },

@@ -125,7 +125,7 @@ def execute_sepa_transfer():
             "name": TRANSACTION["source_bank"]
         },
         "instructed_agent": {
-            "bic": "EABORUMM",
+            "bic": "EBILAEAD",
             "name": "EBA STEP2"
         },
         "credit_transfer_transaction": {
@@ -202,7 +202,7 @@ def execute_sepa_transfer():
         {
             "hop": 2,
             "bank": "EBA STEP2",
-            "swift": "EABORUMM",
+            "swift": "EBILAEAD",
             "role": "SEPA Clearing",
             "status": "CLEARED",
             "timestamp": timestamp.isoformat()

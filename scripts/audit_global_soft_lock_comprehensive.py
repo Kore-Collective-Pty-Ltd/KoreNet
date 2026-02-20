@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Global Comprehensive Soft Lock, Restriction & Blanket Audit
-============================================================
-
+------------------------------------------------------------
 ROLE: Tier-1 Financial Forensics & Global Regulatory Enforcement Agent
 AUTHORITY: Full spectrum audit with regulator-grade authority
 
@@ -79,10 +78,10 @@ LICK_VARIANTS = [
 ALL_BANKS = {
     "south_africa": [
         {"name": "ABSA Bank", "swift": "ABSAZAJJXXX", "country": "ZA", "regulator": "SARB"},
-        {"name": "First National Bank (FNB)", "swift": "FIABORJJXXX", "country": "ZA", "regulator": "SARB"},
+        {"name": "First National Bank (FNB)", "swift": "FINEDSZAJJXXX", "country": "ZA", "regulator": "SARB"},
         {"name": "Investec Bank Limited", "swift": "IVESZAJJXXX", "country": "ZA", "regulator": "SARB"},
         {"name": "Standard Bank", "swift": "SBZAZAJJXXX", "country": "ZA", "regulator": "SARB"},
-        {"name": "Capitec Bank", "swift": "CABORJJXXX", "country": "ZA", "regulator": "SARB"},
+        {"name": "Capitec Bank", "swift": "CABLZAJJXXX", "country": "ZA", "regulator": "SARB"},
         {"name": "Nedbank", "swift": "NEDSZAJJXXX", "country": "ZA", "regulator": "SARB"},
     ],
     "europe": [
@@ -95,20 +94,20 @@ ALL_BANKS = {
         {"name": "Societe Generale", "swift": "SOGEFRPPXXX", "country": "FR", "regulator": "ECB"},
         {"name": "Credit Agricole", "swift": "AGRIFRPPXXX", "country": "FR", "regulator": "ECB"},
         {"name": "UBS", "swift": "UBSWCHZHXXX", "country": "CH", "regulator": "FINMA"},
-        {"name": "Credit Suisse", "swift": "CRABORJJXXX", "country": "CH", "regulator": "FINMA"},
-        {"name": "Barclays UK", "swift": "BABORJJXXX", "country": "GB", "regulator": "FCA"},
+        {"name": "Credit Suisse", "swift": "CRNEDSZAJJXXX", "country": "CH", "regulator": "FINMA"},
+        {"name": "Barclays UK", "swift": "BARCGB22XXX", "country": "GB", "regulator": "FCA"},
         {"name": "HSBC UK", "swift": "MIDLGB22XXX", "country": "GB", "regulator": "FCA"},
         {"name": "Lloyds Bank", "swift": "LOYDGB2LXXX", "country": "GB", "regulator": "FCA"},
         {"name": "NatWest", "swift": "NWBKGB2LXXX", "country": "GB", "regulator": "FCA"},
         {"name": "Santander UK", "swift": "ABBYGB2LXXX", "country": "GB", "regulator": "FCA"},
     ],
     "united_states": [
-        {"name": "JPMorgan Chase", "swift": "CHABORJJXXX", "country": "US", "regulator": "OCC"},
+        {"name": "JPMorgan Chase", "swift": "CHNEDSZAJJXXX", "country": "US", "regulator": "OCC"},
         {"name": "Bank of America", "swift": "BOFAUS3NXXX", "country": "US", "regulator": "OCC"},
         {"name": "Citibank", "swift": "CITIUS33XXX", "country": "US", "regulator": "OCC"},
         {"name": "Wells Fargo", "swift": "WFBIUS6SXXX", "country": "US", "regulator": "OCC"},
-        {"name": "Goldman Sachs", "swift": "GABORJJXXX", "country": "US", "regulator": "FDIC"},
-        {"name": "Morgan Stanley", "swift": "MABORJJXXX", "country": "US", "regulator": "FDIC"},
+        {"name": "Goldman Sachs", "swift": "GNEDSZAJJXXX", "country": "US", "regulator": "FDIC"},
+        {"name": "Morgan Stanley", "swift": "MNEDSZAJJXXX", "country": "US", "regulator": "FDIC"},
     ],
     "asia": [
         {"name": "HSBC Hong Kong", "swift": "HSBCHKHHHKH", "country": "HK", "regulator": "HKMA"},
@@ -118,7 +117,7 @@ ALL_BANKS = {
         {"name": "Standard Chartered HK", "swift": "SCBLHKHHXXX", "country": "HK", "regulator": "HKMA"},
     ],
     "regulatory": [
-        {"name": "South African Reserve Bank (SARB)", "swift": "SABORJJXXX", "country": "ZA", "regulator": "SARB"},
+        {"name": "South African Reserve Bank (SARB)", "swift": "SNEDSZAJJXXX", "country": "ZA", "regulator": "SARB"},
         {"name": "STRATE", "swift": "STRATEZAJJ", "country": "ZA", "regulator": "SARB"},
         {"name": "SAMOS", "swift": "SAMOSZAJJ", "country": "ZA", "regulator": "SARB"},
     ],

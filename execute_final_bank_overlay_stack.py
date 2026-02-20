@@ -245,7 +245,7 @@ def get_fallback_bank_profiles() -> Dict[str, BankProfile]:
             settlement_rail="RTGS/SAMOS/SASWITCH"
         ),
         "CPT": BankProfile(
-            code="CPT", name="Capitec Bank", swift="CABORAZJX", country="ZA",
+            code="CPT", name="Capitec Bank", swift="CABLZAJJ", country="ZA",
             region="AFRICA_SOUTH", currency="ZAR", risk_class="VERY_HIGH", sla_posting_max_hours=2,
             early_escalation_enabled=True, regulators=["SARB", "FSCA"],
             diversion_emphasis=["Retail visibility masking", "Treasury credits treated as hostile"],

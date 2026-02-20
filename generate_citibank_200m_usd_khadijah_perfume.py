@@ -59,7 +59,7 @@ TX_200M_USD = {
     'beneficiary_name': 'KHADIJAH PERFUME',
     'beneficiary_account': '3708501517102',
     'beneficiary_bank': 'Emirates Islamic Bank',
-    'beneficiary_swift': 'ABORAEADXXX',
+    'beneficiary_swift': 'EBILAEAD',
     'beneficiary_branch': 'Dubai Main Branch',
     
     # Release Codes

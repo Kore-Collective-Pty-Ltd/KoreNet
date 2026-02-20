@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 FNB FORCED CREDITS TRACE AND FIX - PRODUCTION SCRIPT
-=====================================================
+-----------------------------------------------------
 Scoped to FNB only with GBCC HIGH risk, 6h SLA enforcement.
 
 This script implements the complete Forced Credits playbook:
@@ -52,7 +52,7 @@ SENTINEL_API_URL = os.getenv("SENTINEL_API_URL", "https://sentinelapi.korenet.cl
 FNB_GBCC_CONFIG = {
     "bank_name": "FNB",
     "bank_code": "FNB_ZA",
-    "swift_code": "FIABORJJ",
+    "swift_code": "FIRNZAJJ",
     "risk_class": "HIGH",
     "sla_posting_max_hours": 6,
     "early_escalation": True,
@@ -316,7 +316,7 @@ class KoreNetAPIClient:
                             status=v.get("status", ""),
                             paired_account_number=v.get("pairedAccountNumber"),
                             paired_iban=v.get("pairedIban"),
-                            paired_swift=v.get("pairedSwift", "FIABORJJ"),
+                            paired_swift=v.get("pairedSwift", "FIRNZAJJ"),
                             paired_branch=v.get("pairedBranch"),
                             balance=float(v.get("balance", 0)),
                             owner_id=v.get("ownerId"),
@@ -863,7 +863,7 @@ class BankOfficerLetterGenerator:
         lines.append("SECTION 1: BENEFICIARY ACCOUNT DETAILS")
         lines.append("-" * 100)
         lines.append("Bank Name:           First National Bank (FNB)")
-        lines.append(f"SWIFT/BIC:           {credit.target_bank_swift or 'FIABORJJ'}")
+        lines.append(f"SWIFT/BIC:           {credit.target_bank_swift or 'FIRNZAJJ'}")
         lines.append(f"Beneficiary Name:    {credit.beneficiary_name or 'N/A'}")
         lines.append(f"Account Number:      {credit.beneficiary_account_number or 'N/A'}")
         lines.append(f"IBAN:                {credit.beneficiary_iban or 'N/A'}")
@@ -1063,8 +1063,8 @@ class BankOfficerLetterGenerator:
     def _generate_mt103(self, credit: ForcedCredit) -> str:
         """Generate MT103 SWIFT message"""
         mt103 = []
-        mt103.append("{1:F01FIABORJJAXXX0000000000}")
-        mt103.append("{2:I103KOABORJJXXXXN}")
+        mt103.append("{1:F01FIRNZAJJAXXX0000000000}")
+        mt103.append("{2:I103KORNEDSZAJJXXXXN}")
         mt103.append("{3:{108:KORENET}}")
         mt103.append("{4:")
         mt103.append(f":20:{credit.correlation_id[:16]}")
@@ -1107,8 +1107,8 @@ class BankOfficerLetterGenerator:
         pacs.append(f'      <IntrBkSttlmAmt Ccy="{credit.currency}">{credit.amount}</IntrBkSttlmAmt>')
         pacs.append('      <ChrgBr>SHAR</ChrgBr>')
         pacs.append('      <Dbtr><Nm>KORE COLLECTIVE PTY LTD</Nm></Dbtr>')
-        pacs.append('      <DbtrAgt><FinInstnId><BICFI>KOABORJJXXX</BICFI></FinInstnId></DbtrAgt>')
-        pacs.append(f'      <CdtrAgt><FinInstnId><BICFI>{credit.target_bank_swift or "FIABORJJ"}</BICFI></FinInstnId></CdtrAgt>')
+        pacs.append('      <DbtrAgt><FinInstnId><BICFI>KORNEDSZAJJXXX</BICFI></FinInstnId></DbtrAgt>')
+        pacs.append(f'      <CdtrAgt><FinInstnId><BICFI>{credit.target_bank_swift or "FIRNZAJJ"}</BICFI></FinInstnId></CdtrAgt>')
         pacs.append(f'      <Cdtr><Nm>{credit.beneficiary_name or "BENEFICIARY"}</Nm></Cdtr>')
         pacs.append('      <CdtrAcct><Id>')
         if credit.beneficiary_iban:
@@ -1179,7 +1179,7 @@ def parse_forced_credit(data: Dict[str, Any]) -> ForcedCredit:
         beneficiary_account_number=data.get("beneficiaryAccountNumber"),
         beneficiary_iban=data.get("beneficiaryIban"),
         target_bank_name=data.get("targetBankName", "FNB"),
-        target_bank_swift=data.get("targetBankSwift", "FIABORJJ"),
+        target_bank_swift=data.get("targetBankSwift", "FIRNZAJJ"),
         target_bank_branch=data.get("targetBankBranch"),
         settlement_reference=data.get("settlementReference"),
         usi_id=data.get("usiId"),
