@@ -52,6 +52,21 @@ accounts:
     dailyLimit: 25000000000
     kycStatus: "VERIFIED"
     amlStatus: "CLEARED"
+  - accountId: "WFC-ESCROW-USD"
+    accountName: "Wells Fargo Escrow Account"
+    accountType: "LIABILITY"
+    accountClass: "ESCROW"
+    currency: "USD"
+    glCode: "GL-WFC-ESC-001"
+    status: "ACTIVE"
+    koreId: "KORE-WFC-ESCROW-USD-001"
+    visibilityState: "DEPENDABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger"]
+    overdraftAllowed: false
+    minimumBalance: 0
+    dailyLimit: 5000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
 
 ledgerSyncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "USComplianceLedger", "BALKC"]
 
