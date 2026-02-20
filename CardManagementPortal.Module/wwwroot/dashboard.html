@@ -1662,7 +1662,7 @@
                 if (result.jobId) {
                     pollPdfJob(result.jobId, statusEl);
                 } else if (result.downloadUrl) {
-                    statusEl.innerHTML = `<div class="pdf-status pdf-ready">PDF ready - <a href="${sanitizeUrl(result.downloadUrl)}" target="_blank" style="color: inherit; text-decoration: underline;">Download</a></div>`;
+                    statusEl.innerHTML = `<div class="pdf-status pdf-ready">PDF ready - <a href="${sanitizeUrl(result.downloadUrl)}" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline;">Download</a></div>`;
                 } else {
                     statusEl.innerHTML = '<div class="pdf-status pdf-ready">PDF documentation queued for generation</div>';
                 }
@@ -1686,7 +1686,7 @@
                 });
                 
                 if (result.downloadUrl) {
-                    statusEl.innerHTML = `<div class="pdf-status pdf-ready">PDF ready - <a href="${sanitizeUrl(result.downloadUrl)}" target="_blank" style="color: inherit; text-decoration: underline;">Download Comprehensive Pack</a></div>`;
+                    statusEl.innerHTML = `<div class="pdf-status pdf-ready">PDF ready - <a href="${sanitizeUrl(result.downloadUrl)}" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline;">Download Comprehensive Pack</a></div>`;
                 } else {
                     statusEl.innerHTML = '<div class="pdf-status pdf-ready">PDF documentation generated successfully</div>';
                 }
