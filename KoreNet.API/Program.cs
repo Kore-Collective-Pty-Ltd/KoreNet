@@ -530,6 +530,10 @@ builder.Services.AddSwaggerGen(c =>
     c.CustomSchemaIds(t => t.FullName);
     c.ResolveConflictingActions(apiDescriptions => apiDescriptions.First());
 
+    c.MapType<System.Text.Json.JsonElement>(() => new OpenApiSchema { Type = "object", AdditionalPropertiesAllowed = true });
+    c.MapType<System.Text.Json.JsonDocument>(() => new OpenApiSchema { Type = "object", AdditionalPropertiesAllowed = true });
+    c.MapType<Dictionary<string, object>>(() => new OpenApiSchema { Type = "object", AdditionalPropertiesAllowed = true });
+
     c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         Description = "JWT Authorization header using the Bearer scheme. Example: \"Authorization: Bearer {token}\"",
