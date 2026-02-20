@@ -120,6 +120,7 @@ public class InterceptionResult
     public bool Success { get; set; }
     public string OperationId { get; set; } = string.Empty;
     public string Status { get; set; } = string.Empty;
+    public string Message { get; set; } = string.Empty;
     public List<CommunicationRecord> Records { get; set; } = new();
 }
 
