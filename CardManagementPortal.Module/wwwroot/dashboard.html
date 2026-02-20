@@ -2453,6 +2453,8 @@
         
         function selectPayBicBank(bic, name, country) {
             selectedBicBank = { bic, name, country };
+            const bankSelect = document.getElementById('payBankSelect');
+            if (bankSelect) bankSelect.value = '';
             const swiftInput = document.getElementById('paySwiftCode');
             if (swiftInput) swiftInput.value = bic;
             const resultsEl = document.getElementById('payBicResults');
