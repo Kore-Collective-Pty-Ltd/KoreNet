@@ -227,15 +227,22 @@
         async function refreshEcosystem() {
             const container = document.getElementById('eco-services');
             if (!container) return;
-            for (const svc of ECOSYSTEM) {
+            ECOSYSTEM.forEach(svc => {
                 const el = document.getElementById('eco-' + svc.name);
+                if (el) el.querySelector('.health-dot').className = 'health-dot checking';
+            });
+            const results = await Promise.allSettled(
+                ECOSYSTEM.map(async svc => ({ name: svc.name, status: await checkHealth(svc.url) }))
+            );
+            results.forEach(r => {
+                if (r.status !== 'fulfilled') return;
+                const { name, status } = r.value;
+                const el = document.getElementById('eco-' + name);
                 if (el) {
-                    el.querySelector('.health-dot').className = 'health-dot checking';
-                    const s = await checkHealth(svc.url);
-                    el.querySelector('.health-dot').className = 'health-dot ' + s;
-                    el.querySelector('.status').innerHTML = '<span class="health-dot ' + s + '"></span> ' + (s === 'live' ? 'LIVE' : 'DOWN');
+                    el.querySelector('.health-dot').className = 'health-dot ' + status;
+                    el.querySelector('.status').innerHTML = '<span class="health-dot ' + status + '"></span> ' + (status === 'live' ? 'LIVE' : 'DOWN');
                 }
-            }
+            });
             const ts = document.getElementById('eco-ts');
             if (ts) ts.textContent = 'Last checked: ' + new Date().toLocaleString();
         }
