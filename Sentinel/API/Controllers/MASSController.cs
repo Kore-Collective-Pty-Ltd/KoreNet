@@ -295,4 +295,24 @@ public class MASSController : ControllerBase
             return StatusCode(500, new { error = "Failed to process fiat conversion" });
         }
     }
+    
+    [HttpPost("satellite/feed")]
+    public async Task<ActionResult<SatelliteFeedResult>> GetSatelliteFeed([FromBody] SatelliteFeedRequest request)
+    {
+        try
+        {
+            if (string.IsNullOrEmpty(request.RegionName) && request.Latitude == null && request.Longitude == null)
+            {
+                return BadRequest(new { error = "RegionName or Latitude/Longitude coordinates are required" });
+            }
+            
+            var result = await _massService.GetSatelliteFeedAsync(request);
+            return Ok(result);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error acquiring satellite feed");
+            return StatusCode(500, new { error = "Failed to acquire satellite feed" });
+        }
+    }
 }
