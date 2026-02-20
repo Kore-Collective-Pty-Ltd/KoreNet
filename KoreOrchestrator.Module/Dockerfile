@@ -1,7 +1,7 @@
 FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base
 LABEL version="7.7.7"
 WORKDIR /app
-EXPOSE 80
+EXPOSE 8080
 EXPOSE 443
 EXPOSE 50051
 
@@ -23,5 +23,5 @@ FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
 ENV ASPNETCORE_ENVIRONMENT=Production
-ENV ASPNETCORE_URLS=http://+:80;http://+:50051
+ENV ASPNETCORE_URLS=http://+:8080
 ENTRYPOINT ["dotnet", "KoreOrchestrator.Module.dll"]
