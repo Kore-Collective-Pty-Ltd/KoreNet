@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Global Vault Sync and Replication
-=================================
-
+---------------------------------
 Extends UAE banks vault synchronization to replicate globally across all banks and vaults.
 This script handles:
 - Global bank registry with comprehensive bank metadata
@@ -119,7 +118,7 @@ PRESERVED_ESCROW_ACCOUNTS = [
 GLOBAL_BANKS_REGISTRY = {
     "Middle_East": {
         "United_Arab_Emirates": [
-            {"name": "Emirates NBD", "swift_code": "EABORAEADXXX", "currency": "AED"},
+            {"name": "Emirates NBD", "swift_code": "EBILAEAD", "currency": "AED"},
             {"name": "Emirates Islamic Bank", "swift_code": "MEBLAEAD", "currency": "AED"},
             {"name": "Dubai Islamic Bank", "swift_code": "DUIBAEAA", "currency": "AED"},
             {"name": "First Abu Dhabi Bank", "swift_code": "NBADAEAA", "currency": "AED"},
@@ -136,10 +135,10 @@ GLOBAL_BANKS_REGISTRY = {
         "Qatar": [
             {"name": "Qatar National Bank", "swift_code": "QNBAQAQA", "currency": "QAR"},
             {"name": "Commercial Bank of Qatar", "swift_code": "CBQAQAQA", "currency": "QAR"},
-            {"name": "Qatar Islamic Bank", "swift_code": "QABORQAQA", "currency": "QAR"},
+            {"name": "Qatar Islamic Bank", "swift_code": "QISBBQQA", "currency": "QAR"},
         ],
         "Bahrain": [
-            {"name": "National Bank of Bahrain", "swift_code": "NABORHBM", "currency": "BHD"},
+            {"name": "National Bank of Bahrain", "swift_code": "NBOBBHBM", "currency": "BHD"},
             {"name": "Ahli United Bank", "swift_code": "AUBBBHBM", "currency": "BHD"},
             {"name": "Bank of Bahrain and Kuwait", "swift_code": "BBKUBHBM", "currency": "BHD"},
         ],
@@ -154,7 +153,7 @@ GLOBAL_BANKS_REGISTRY = {
             {"name": "Bank Dhofar", "swift_code": "BDOFOMOM", "currency": "OMR"},
         ],
         "Turkey": [
-            {"name": "Turkiye Is Bankasi", "swift_code": "ABORKTRIS", "currency": "TRY"},
+            {"name": "Turkiye Is Bankasi", "swift_code": "ISBKTRIS", "currency": "TRY"},
             {"name": "Garanti BBVA", "swift_code": "TGBATRIS", "currency": "TRY"},
             {"name": "Akbank", "swift_code": "AKBKTRIS", "currency": "TRY"},
             {"name": "Yapi Kredi", "swift_code": "YAPITRIS", "currency": "TRY"},
@@ -162,14 +161,14 @@ GLOBAL_BANKS_REGISTRY = {
             {"name": "VakifBank", "swift_code": "TVBATR2A", "currency": "TRY"},
         ],
         "Israel": [
-            {"name": "Bank Hapoalim", "swift_code": "POABORLIT", "currency": "ILS"},
+            {"name": "Bank Hapoalim", "swift_code": "POALILIT", "currency": "ILS"},
             {"name": "Bank Leumi", "swift_code": "LUMIILIT", "currency": "ILS"},
             {"name": "Mizrahi Tefahot Bank", "swift_code": "MIZBILIT", "currency": "ILS"},
             {"name": "Israel Discount Bank", "swift_code": "IDBLILITXXX", "currency": "ILS"},
         ],
         "Jordan": [
             {"name": "Arab Bank", "swift_code": "ARABJOAX", "currency": "JOD"},
-            {"name": "Housing Bank for Trade and Finance", "swift_code": "HBABORJO", "currency": "JOD"},
+            {"name": "Housing Bank for Trade and Finance", "swift_code": "HBHOJOAM", "currency": "JOD"},
             {"name": "Jordan Kuwait Bank", "swift_code": "JKBAJOAM", "currency": "JOD"},
         ],
         "Lebanon": [
@@ -192,7 +191,7 @@ GLOBAL_BANKS_REGISTRY = {
             {"name": "Zenith Bank", "swift_code": "ZEABORLA", "currency": "NGN"},
             {"name": "GTBank", "swift_code": "GTBINGLA", "currency": "NGN"},
             {"name": "Access Bank", "swift_code": "ABABORNGLA", "currency": "NGN"},
-            {"name": "United Bank for Africa", "swift_code": "UNABORNGLA", "currency": "NGN"},
+            {"name": "United Bank for Africa", "swift_code": "UNAFNGLA", "currency": "NGN"},
         ],
         "Kenya": [
             {"name": "Kenya Commercial Bank", "swift_code": "KCBLKENX", "currency": "KES"},
@@ -204,7 +203,7 @@ GLOBAL_BANKS_REGISTRY = {
             {"name": "National Bank of Egypt", "swift_code": "NBEGEGCX", "currency": "EGP"},
             {"name": "Commercial International Bank", "swift_code": "CIBEEGCX", "currency": "EGP"},
             {"name": "Banque Misr", "swift_code": "BMISEGCX", "currency": "EGP"},
-            {"name": "QNB Alahli", "swift_code": "QABOREGCX", "currency": "EGP"},
+            {"name": "QNB Alahli", "swift_code": "QNBAEGCX", "currency": "EGP"},
         ],
         "Morocco": [
             {"name": "Attijariwafa Bank", "swift_code": "BCMAMAMC", "currency": "MAD"},
@@ -220,7 +219,7 @@ GLOBAL_BANKS_REGISTRY = {
         "Uganda": [
             {"name": "Stanbic Uganda", "swift_code": "SBICUGKA", "currency": "UGX"},
             {"name": "Standard Chartered Uganda", "swift_code": "SCBLUGKA", "currency": "UGX"},
-            {"name": "Centenary Bank", "swift_code": "CABORUGKA", "currency": "UGX"},
+            {"name": "Centenary Bank", "swift_code": "CERUUGKA", "currency": "UGX"},
             {"name": "DFCU Bank", "swift_code": "DFCUUGKA", "currency": "UGX"},
         ],
         "Tanzania": [
@@ -236,7 +235,7 @@ GLOBAL_BANKS_REGISTRY = {
         "Ethiopia": [
             {"name": "Commercial Bank of Ethiopia", "swift_code": "CBETETAA", "currency": "ETB"},
             {"name": "Dashen Bank", "swift_code": "DASHETAA", "currency": "ETB"},
-            {"name": "Awash Bank", "swift_code": "AABORETAA", "currency": "ETB"},
+            {"name": "Awash Bank", "swift_code": "AWSHETET", "currency": "ETB"},
         ],
         "Tunisia": [
             {"name": "BIAT", "swift_code": "BIATTNTX", "currency": "TND"},
@@ -265,7 +264,7 @@ GLOBAL_BANKS_REGISTRY = {
             {"name": "SBM Bank Mauritius", "swift_code": "STCBMUMU", "currency": "MUR"},
         ],
         "Botswana": [
-            {"name": "First National Bank Botswana", "swift_code": "FIABORWGX", "currency": "BWP"},
+            {"name": "First National Bank Botswana", "swift_code": "FIRNBWGX", "currency": "BWP"},
             {"name": "Standard Chartered Botswana", "swift_code": "SCBLBWGX", "currency": "BWP"},
         ],
         "Namibia": [
@@ -294,7 +293,7 @@ GLOBAL_BANKS_REGISTRY = {
             {"name": "Deutsche Bank", "swift_code": "DEUTDEFF", "currency": "EUR"},
             {"name": "Commerzbank", "swift_code": "COBADEFF", "currency": "EUR"},
             {"name": "DZ Bank", "swift_code": "GENODEFF", "currency": "EUR"},
-            {"name": "KfW", "swift_code": "KABOREFF", "currency": "EUR"},
+            {"name": "KfW", "swift_code": "KFWIDEFF", "currency": "EUR"},
             {"name": "Landesbank Baden-Wuerttemberg", "swift_code": "SOLADEST", "currency": "EUR"},
         ],
         "France": [
@@ -308,7 +307,7 @@ GLOBAL_BANKS_REGISTRY = {
             {"name": "UBS", "swift_code": "UBSWCHZH", "currency": "CHF"},
             {"name": "Credit Suisse", "swift_code": "CRESCHZZ", "currency": "CHF"},
             {"name": "Zuercher Kantonalbank", "swift_code": "ZKBKCHZZ", "currency": "CHF"},
-            {"name": "Raiffeisen Switzerland", "swift_code": "RAABORCHZZ", "currency": "CHF"},
+            {"name": "Raiffeisen Switzerland", "swift_code": "RAIFCHZZ", "currency": "CHF"},
         ],
         "Netherlands": [
             {"name": "ING Bank", "swift_code": "INGBNL2A", "currency": "EUR"},
@@ -340,7 +339,7 @@ GLOBAL_BANKS_REGISTRY = {
         ],
         "Austria": [
             {"name": "Erste Group Bank", "swift_code": "GIBAATWW", "currency": "EUR"},
-            {"name": "Raiffeisen Bank International", "swift_code": "RABORATWW", "currency": "EUR"},
+            {"name": "Raiffeisen Bank International", "swift_code": "RZBAATWW", "currency": "EUR"},
             {"name": "UniCredit Bank Austria", "swift_code": "BKAUATWW", "currency": "EUR"},
         ],
         "Sweden": [
@@ -352,7 +351,7 @@ GLOBAL_BANKS_REGISTRY = {
         "Denmark": [
             {"name": "Danske Bank", "swift_code": "DABADKKK", "currency": "DKK"},
             {"name": "Nordea Denmark", "swift_code": "NDEADKKK", "currency": "DKK"},
-            {"name": "Jyske Bank", "swift_code": "JABORKKH", "currency": "DKK"},
+            {"name": "Jyske Bank", "swift_code": "JYBADKKK", "currency": "DKK"},
         ],
         "Norway": [
             {"name": "DNB", "swift_code": "DNBANOKK", "currency": "NOK"},
@@ -389,9 +388,9 @@ GLOBAL_BANKS_REGISTRY = {
         ],
         "Greece": [
             {"name": "National Bank of Greece", "swift_code": "ETHNGRAA", "currency": "EUR"},
-            {"name": "Piraeus Bank", "swift_code": "PIABORGRAA", "currency": "EUR"},
+            {"name": "Piraeus Bank", "swift_code": "PIRBGRAA", "currency": "EUR"},
             {"name": "Alpha Bank", "swift_code": "CRBAGRAA", "currency": "EUR"},
-            {"name": "Eurobank", "swift_code": "ABORGRAA", "currency": "EUR"},
+            {"name": "Eurobank", "swift_code": "EFGBGRAA", "currency": "EUR"},
         ],
         "Portugal": [
             {"name": "Caixa Geral de Depositos", "swift_code": "CGDIPTPL", "currency": "EUR"},
@@ -400,11 +399,11 @@ GLOBAL_BANKS_REGISTRY = {
             {"name": "Santander Totta", "swift_code": "TOTAPTPL", "currency": "EUR"},
         ],
         "Luxembourg": [
-            {"name": "BGL BNP Paribas", "swift_code": "BABORLLULL", "currency": "EUR"},
+            {"name": "BGL BNP Paribas", "swift_code": "BGLLLULL", "currency": "EUR"},
             {"name": "Banque Internationale a Luxembourg", "swift_code": "BILLLULL", "currency": "EUR"},
         ],
         "Russia": [
-            {"name": "Sberbank", "swift_code": "SABORRUMM", "currency": "RUB"},
+            {"name": "Sberbank", "swift_code": "SABRRUMM", "currency": "RUB"},
             {"name": "VTB Bank", "swift_code": "VTBRRUMM", "currency": "RUB"},
             {"name": "Gazprombank", "swift_code": "GAZPRUMM", "currency": "RUB"},
         ],
@@ -456,7 +455,7 @@ GLOBAL_BANKS_REGISTRY = {
             {"name": "Mitsubishi UFJ", "swift_code": "BOTKJPJT", "currency": "JPY"},
             {"name": "Sumitomo Mitsui", "swift_code": "SMBCJPJT", "currency": "JPY"},
             {"name": "Mizuho Bank", "swift_code": "MHCBJPJT", "currency": "JPY"},
-            {"name": "Resona Bank", "swift_code": "DABORJPJT", "currency": "JPY"},
+            {"name": "Resona Bank", "swift_code": "DIWAJPJT", "currency": "JPY"},
             {"name": "Norinchukin Bank", "swift_code": "NOCUJPJT", "currency": "JPY"},
         ],
         "Australia": [
@@ -475,7 +474,7 @@ GLOBAL_BANKS_REGISTRY = {
             {"name": "Punjab National Bank", "swift_code": "PUNBINBB", "currency": "INR"},
         ],
         "South_Korea": [
-            {"name": "KB Kookmin Bank", "swift_code": "ABORKKRSE", "currency": "KRW"},
+            {"name": "KB Kookmin Bank", "swift_code": "CITIKRSX", "currency": "KRW"},
             {"name": "Shinhan Bank", "swift_code": "SHBKKRSE", "currency": "KRW"},
             {"name": "Hana Bank", "swift_code": "HNBNKRSE", "currency": "KRW"},
             {"name": "Woori Bank", "swift_code": "HVBKKRSE", "currency": "KRW"},
@@ -484,9 +483,9 @@ GLOBAL_BANKS_REGISTRY = {
         "Indonesia": [
             {"name": "Bank Mandiri", "swift_code": "BMRIIDJA", "currency": "IDR"},
             {"name": "Bank Central Asia", "swift_code": "CENAIDJA", "currency": "IDR"},
-            {"name": "Bank Rakyat Indonesia", "swift_code": "BABORIDJA", "currency": "IDR"},
+            {"name": "Bank Rakyat Indonesia", "swift_code": "BRINIDJA", "currency": "IDR"},
             {"name": "Bank Negara Indonesia", "swift_code": "BNINIDJA", "currency": "IDR"},
-            {"name": "CIMB Niaga", "swift_code": "BABORIDJA", "currency": "IDR"},
+            {"name": "CIMB Niaga", "swift_code": "BRINIDJA", "currency": "IDR"},
         ],
         "Malaysia": [
             {"name": "Maybank", "swift_code": "MABORYMYKL", "currency": "MYR"},
@@ -499,7 +498,7 @@ GLOBAL_BANKS_REGISTRY = {
             {"name": "Bangkok Bank", "swift_code": "BKKBTHBK", "currency": "THB"},
             {"name": "Siam Commercial Bank", "swift_code": "SICOTHBK", "currency": "THB"},
             {"name": "Kasikornbank", "swift_code": "KASITHBK", "currency": "THB"},
-            {"name": "Krung Thai Bank", "swift_code": "KRABORHBK", "currency": "THB"},
+            {"name": "Krung Thai Bank", "swift_code": "KRTHTHBK", "currency": "THB"},
             {"name": "Bank of Ayudhya", "swift_code": "AYUDTHBK", "currency": "THB"},
         ],
         "Vietnam": [
@@ -509,13 +508,13 @@ GLOBAL_BANKS_REGISTRY = {
             {"name": "Techcombank", "swift_code": "VTCBVNVX", "currency": "VND"},
         ],
         "Philippines": [
-            {"name": "BDO Unibank", "swift_code": "ABOROPHMM", "currency": "PHP"},
+            {"name": "BDO Unibank", "swift_code": "BNORPHMM", "currency": "PHP"},
             {"name": "Bank of the Philippine Islands", "swift_code": "BABORPHMM", "currency": "PHP"},
             {"name": "Metrobank", "swift_code": "MBTCPHMM", "currency": "PHP"},
             {"name": "Land Bank of the Philippines", "swift_code": "TLBPPHMM", "currency": "PHP"},
         ],
         "Pakistan": [
-            {"name": "Habib Bank Limited", "swift_code": "HABORPKKA", "currency": "PKR"},
+            {"name": "Habib Bank Limited", "swift_code": "HABBPKKA", "currency": "PKR"},
             {"name": "MCB Bank", "swift_code": "MUCBPKKA", "currency": "PKR"},
             {"name": "United Bank Limited", "swift_code": "UNILPKKA", "currency": "PKR"},
             {"name": "National Bank of Pakistan", "swift_code": "NBPAPKKA", "currency": "PKR"},
@@ -538,7 +537,7 @@ GLOBAL_BANKS_REGISTRY = {
             {"name": "ASB Bank", "swift_code": "ASBBNZ2A", "currency": "NZD"},
             {"name": "BNZ", "swift_code": "BKNZNZ22", "currency": "NZD"},
             {"name": "Westpac New Zealand", "swift_code": "WPACNZ2W", "currency": "NZD"},
-            {"name": "Kiwibank", "swift_code": "KIABORZ22", "currency": "NZD"},
+            {"name": "Kiwibank", "swift_code": "KIWINZ22", "currency": "NZD"},
         ],
     },
     "Latin_America": {
@@ -546,8 +545,8 @@ GLOBAL_BANKS_REGISTRY = {
             {"name": "Itau Unibanco", "swift_code": "ITAUBRSP", "currency": "BRL"},
             {"name": "Banco do Brasil", "swift_code": "BRASBRRJ", "currency": "BRL"},
             {"name": "Bradesco", "swift_code": "BBDEBRSP", "currency": "BRL"},
-            {"name": "Caixa Economica Federal", "swift_code": "CABORBRSP", "currency": "BRL"},
-            {"name": "Santander Brasil", "swift_code": "BABORBRSP", "currency": "BRL"},
+            {"name": "Caixa Economica Federal", "swift_code": "CEFXBRSP", "currency": "BRL"},
+            {"name": "Santander Brasil", "swift_code": "BSCHBRSP", "currency": "BRL"},
         ],
         "Mexico": [
             {"name": "BBVA Mexico", "swift_code": "BCMRMXMM", "currency": "MXN"},
@@ -559,17 +558,17 @@ GLOBAL_BANKS_REGISTRY = {
         "Argentina": [
             {"name": "Banco de la Nacion Argentina", "swift_code": "NACNARBABUE", "currency": "ARS"},
             {"name": "Banco Galicia", "swift_code": "GABAARBA", "currency": "ARS"},
-            {"name": "Banco Santander Rio", "swift_code": "BABORARBA", "currency": "ARS"},
+            {"name": "Banco Santander Rio", "swift_code": "BSCHARBAXXX", "currency": "ARS"},
             {"name": "BBVA Argentina", "swift_code": "BFRAARBABUE", "currency": "ARS"},
         ],
         "Chile": [
-            {"name": "Banco de Chile", "swift_code": "BABORCLRM", "currency": "CLP"},
+            {"name": "Banco de Chile", "swift_code": "BCHICLRM", "currency": "CLP"},
             {"name": "Santander Chile", "swift_code": "BSCHCLRM", "currency": "CLP"},
             {"name": "BCI", "swift_code": "CREDCLRM", "currency": "CLP"},
-            {"name": "Scotiabank Chile", "swift_code": "BABORCLRM", "currency": "CLP"},
+            {"name": "Scotiabank Chile", "swift_code": "BCHICLRM", "currency": "CLP"},
         ],
         "Colombia": [
-            {"name": "Bancolombia", "swift_code": "COABOROBB", "currency": "COP"},
+            {"name": "Bancolombia", "swift_code": "COLOCOBM", "currency": "COP"},
             {"name": "Banco de Bogota", "swift_code": "BBOGCOBB", "currency": "COP"},
             {"name": "Davivienda", "swift_code": "CAFECOBB", "currency": "COP"},
             {"name": "BBVA Colombia", "swift_code": "BBVACOBB", "currency": "COP"},
@@ -577,8 +576,8 @@ GLOBAL_BANKS_REGISTRY = {
         "Peru": [
             {"name": "Banco de Credito del Peru", "swift_code": "BCPLPEPL", "currency": "PEN"},
             {"name": "Interbank", "swift_code": "BINPPEPL", "currency": "PEN"},
-            {"name": "Scotiabank Peru", "swift_code": "BABORPEPL", "currency": "PEN"},
-            {"name": "BBVA Peru", "swift_code": "BABORPEPL", "currency": "PEN"},
+            {"name": "Scotiabank Peru", "swift_code": "BCONPEPL", "currency": "PEN"},
+            {"name": "BBVA Peru", "swift_code": "BCONPEPL", "currency": "PEN"},
         ],
         "Ecuador": [
             {"name": "Banco Pichincha", "swift_code": "PICHECEC", "currency": "USD"},
@@ -602,7 +601,7 @@ GLOBAL_BANKS_REGISTRY = {
         ],
         "Jamaica": [
             {"name": "National Commercial Bank Jamaica", "swift_code": "JNCBJMKX", "currency": "JMD"},
-            {"name": "Scotiabank Jamaica", "swift_code": "NABORJMKX", "currency": "JMD"},
+            {"name": "Scotiabank Jamaica", "swift_code": "NOSCJMKN", "currency": "JMD"},
         ],
         "Trinidad_and_Tobago": [
             {"name": "Republic Bank", "swift_code": "RABORTTPS", "currency": "TTD"},
@@ -618,8 +617,8 @@ GLOBAL_BANKS_REGISTRY = {
             {"name": "Banrural", "swift_code": "BRRLGTGC", "currency": "GTQ"},
         ],
         "Venezuela": [
-            {"name": "Banco de Venezuela", "swift_code": "BABORVECA", "currency": "VES"},
-            {"name": "Banesco", "swift_code": "BABORVECA", "currency": "VES"},
+            {"name": "Banco de Venezuela", "swift_code": "BRVEVECA", "currency": "VES"},
+            {"name": "Banesco", "swift_code": "BRVEVECA", "currency": "VES"},
         ],
     },
 }

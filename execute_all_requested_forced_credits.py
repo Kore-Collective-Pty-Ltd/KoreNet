@@ -151,7 +151,7 @@ TRANSFERS = [
         "beneficiary_name": "Emirates NBD Corporate Account",
         "account_number": "ENBD-AED-001",
         "bank_name": "Emirates NBD Bank PJSC",
-        "swift_code": "EABORAEA",
+        "swift_code": "EBILAEAD",
         "branch_code": "001",
         "amount": 200000000.00,
         "currency": "AED",

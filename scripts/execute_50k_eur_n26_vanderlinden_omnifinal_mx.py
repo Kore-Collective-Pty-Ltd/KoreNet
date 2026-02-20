@@ -135,7 +135,7 @@ def build_transaction_data():
         "originator_name": "KORE COLLECTIVE PTY LTD",
         "originator_account": "KORENET-TREASURY-EUR-01",
         "originator_bank": "KORE COLLECTIVE INSTITUTIONAL BANKING",
-        "originator_swift": "ABORJJXX",
+        "originator_swift": "NEDSZAJJ",
         "originator_branch": "TREASURY",
         "originator_address": "Kore Collective Treasury Operations, South Africa",
         "originator_country": "South Africa",

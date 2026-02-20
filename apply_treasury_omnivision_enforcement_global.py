@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Global Treasury OmniVision Enforcement
-=======================================
-
+---------------------------------------
 Applies Treasury OmniVision enforcement to ALL vaults attached to treasury accounts globally.
 This is a mandatory requirement - all treasury-attached vaults MUST have OmniVision enabled.
 
@@ -165,7 +164,7 @@ TREASURY_VAULTS = {
         "vault_id": "capitec-commercial-treasury",
         "vault_name": "Capitec Commercial Treasury Vault",
         "bank": "Capitec Bank Limited",
-        "swift_code": "CABOROZAJJ",
+        "swift_code": "CABLZAJJ",
         "branch_code": "470010",
         "vault_type": "COMMERCIAL_TREASURY",
         "jurisdiction": "South Africa",
@@ -179,7 +178,7 @@ TREASURY_VAULTS = {
         "vault_id": "african-bank-commercial-treasury",
         "vault_name": "African Bank Commercial Treasury Vault",
         "bank": "African Bank Limited",
-        "swift_code": "ABOROZAJJ",
+        "swift_code": "NEDSZAJJ",
         "branch_code": "430000",
         "vault_type": "COMMERCIAL_TREASURY",
         "jurisdiction": "South Africa",
@@ -207,7 +206,7 @@ TREASURY_VAULTS = {
         "vault_id": "tymebank-commercial-treasury",
         "vault_name": "TymeBank Commercial Treasury Vault",
         "bank": "TymeBank Limited",
-        "swift_code": "TABOROZAJJ",
+        "swift_code": "CBZAZAJJ",
         "branch_code": "678910",
         "vault_type": "COMMERCIAL_TREASURY",
         "jurisdiction": "South Africa",
@@ -221,7 +220,7 @@ TREASURY_VAULTS = {
         "vault_id": "access-bank-commercial-treasury",
         "vault_name": "Access Bank Commercial Treasury Vault",
         "bank": "Access Bank South Africa Limited",
-        "swift_code": "ABOROZAJJ",
+        "swift_code": "NEDSZAJJ",
         "branch_code": "410506",
         "vault_type": "COMMERCIAL_TREASURY",
         "jurisdiction": "South Africa",
@@ -319,7 +318,7 @@ TREASURY_VAULTS = {
         "vault_id": "barclays-institutional-vault",
         "vault_name": "Barclays Institutional Vault",
         "bank": "Barclays Bank plc",
-        "swift_code": "BABOROZAJJ",
+        "swift_code": "BNEDSZAJJ",
         "branch_code": "203002",
         "vault_type": "INSTITUTIONAL_RESERVE",
         "jurisdiction": "UK",

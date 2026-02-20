@@ -1,6 +1,6 @@
 {
   "type": "MT103",
-  "sender": "ABORJJX",
+  "sender": "NEDSZAJJ",
   "receiver": "CABLZAJJ",
   "fields": {
     "20": "PAY-20260127-462016",
@@ -8,8 +8,8 @@
     "32A": "260127ZAR40000.00",
     "33B": "ZAR40000.00",
     "50K": "/10012345678\nKoreNet Treasury Operations - Marjorie Nostro\nKoreNet Primary Settlement Node",
-    "52A": "ABORJJX",
-    "53A": "ABORJJX",
+    "52A": "NEDSZAJJ",
+    "53A": "NEDSZAJJ",
     "57A": "/470010\nCABLZAJJ",
     "59": "/1476485516\nAsindile Sipungu\nSouth Africa",
     "70": "Payment to Asindile Sipungu\nKoreID: KORE-TXN-01272657/4048-9405",

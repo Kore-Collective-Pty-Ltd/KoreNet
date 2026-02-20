@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Kore Collective Sovereign Treasury - Genesis Celestial Quantum Final State
-==========================================================================
-
+--------------------------------------------------------------------------
 COMPREHENSIVE SOVEREIGN TREASURY ORCHESTRATION
 Complete ecosystem integration, validation, monitoring, and deployment
 for KoreNet sovereignty and korenation completion.
@@ -466,7 +465,7 @@ BANK_CONFIGURATIONS = [
     {
         "code": "PIRAEUS",
         "name": "Piraeus Bank",
-        "swift_code": "PIABORTWW",
+        "swift_code": "PIRBGRAA",
         "country": "GR",
         "currency": "EUR",
         "account_prefix": "KCPIRA",

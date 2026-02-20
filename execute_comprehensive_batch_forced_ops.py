@@ -177,7 +177,7 @@ TRANSACTIONS = [
         "beneficiary": "Khadja Account",
         "account_number": "EIB-KHADJA-002",
         "bank": "Emirates Islamic Bank",
-        "swift": "MEABORJX",
+        "swift": "MEBLAEAD",
         "risk_classification": "international"
     },
     # From PDF: WARARA Transaction
