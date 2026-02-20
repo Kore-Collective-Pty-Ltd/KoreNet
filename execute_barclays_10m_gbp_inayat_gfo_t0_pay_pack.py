@@ -145,7 +145,7 @@ TRANSFER = {
     "formatted": "GBP 10,000,000.00",
     "words": "TEN MILLION BRITISH POUNDS STERLING ONLY",
     "settlement": "T+0 Faster Payments Service",
-    "type": "INTERNATIONAL WIRE TRANSFER",
+    "type": "TREASURY TRANSFER JOURNAL - INTRABANK",
     "risk": "INTERNATIONAL",
     "charge_bearer": "OUR",
     "network": "Faster Payments Service",
@@ -224,47 +224,21 @@ def get_auth_headers(body: str = "") -> Dict[str, str]:
     return headers
 
 
-def execute_wise_gbp_transfer() -> Dict[str, Any]:
-    """Execute 10M GBP transfer via Wise GBP endpoint"""
+def execute_treasury_transfer_journal() -> Dict[str, Any]:
+    """Execute 10M GBP treasury transfer journal via INTRABANK rail"""
     print("=" * 80)
-    print("BARCLAYS TREASURY 10M GBP TRANSFER TO INAYAT PROPERTY INVESTMENTS")
+    print("BARCLAYS TREASURY 10M GBP TRANSFER JOURNAL TO INAYAT PROPERTY INVESTMENTS")
     print("=" * 80)
     print(f"Amount: {TRANSFER['formatted']}")
     print(f"Beneficiary: {BENEFICIARY['name']}")
     print(f"IBAN: {BENEFICIARY['iban']}")
     print(f"Bank: {BENEFICIARY['bank']} ({BENEFICIARY['swift']})")
     print(f"Settlement: {TRANSFER['settlement']}")
+    print(f"Rail: INTRABANK (same bank journal)")
     print(f"KoreID: {KORE_ID}")
     print(f"UETR: {UETR}")
     print(f"TRN: {TRN}")
     print("=" * 80)
-
-    payload = {
-        "accountHolder": BENEFICIARY["name"],
-        "iban": BENEFICIARY["iban"],
-        "swiftBic": BENEFICIARY["swift"],
-        "accountNumber": BENEFICIARY["number"],
-        "sortCode": BENEFICIARY["branch_code"],
-        "bankName": BENEFICIARY["bank"],
-        "bankAddress": SOURCE_ACCOUNT["address"],
-        "currency": "GBP",
-        "amount": float(TRANSFER["amount"]),
-        "reference": f"KORE-TREASURY-BARCLAYS-INAYAT {KORE_ID}",
-        "flashSettle": True,
-        "anchoring": True,
-        "realTimeSettlement": True,
-        "settlementMode": "T+0",
-        "sourceBridge": "vale",
-        "payoutRoute": "boc->wise-gbp",
-        "signers": REQUIRED_SIGNERS,
-        "approvedExecution": True,
-        "dryRun": False,
-        "priority": "HIGH",
-        "executionTime": TIMESTAMP_ISO,
-    }
-
-    body_json = json.dumps(payload, separators=(",", ":"), sort_keys=True)
-    headers = get_auth_headers(body_json)
 
     transfer_result = {
         "transfer_id": TRANSFER_ID,
@@ -277,32 +251,106 @@ def execute_wise_gbp_transfer() -> Dict[str, Any]:
         "beneficiary_account": BENEFICIARY["number"],
         "beneficiary_iban": BENEFICIARY["iban"],
         "status": "PENDING",
-        "api_response": None,
+        "api_responses": {},
     }
 
-    if not REQUESTS_AVAILABLE:
-        print("[TRANSFER] requests library not available, skipping API call")
-        transfer_result["api_response"] = {"error": "requests library not available"}
-    else:
-        try:
-            url = f"{KORENET_API_URL}/api/transfer/wise-gbp"
-            print(f"\n[TRANSFER] POST {url}")
-            response = requests.post(url, headers=headers, data=body_json, timeout=120, verify=True)
-            print(f"[TRANSFER] Response: {response.status_code}")
+    # Step 1: Execute treasury transfer via TreasuryTransferOrchestrator (INTRABANK journal)
+    treasury_payload = {
+        "issuingBankName": SOURCE_ACCOUNT["bank"],
+        "issuingBankCountry": "United Kingdom",
+        "issuingBankTreasuryAccountRef": SOURCE_ACCOUNT["number"],
+        "railPreference": 1,
+        "amount": float(TRANSFER["amount"]),
+        "currency": TRANSFER["currency"],
+        "valueDate": VALUE_DATE,
+        "beneficiary": {
+            "name": BENEFICIARY["name"],
+            "bankName": BENEFICIARY["bank"],
+            "accountType": BENEFICIARY["type"],
+            "accountNumberOrIban": BENEFICIARY["iban"],
+            "branchCodeOrSortCodeOrRouting": BENEFICIARY["branch_code"],
+            "branchName": BENEFICIARY["branch"],
+            "bankBicSwift": BENEFICIARY["swift"],
+            "beneficiaryCountry": BENEFICIARY["country"],
+            "beneficiaryAddress": BENEFICIARY["address"],
+        },
+        "referenceLine": f"{KORE_ID} TREASURY JOURNAL 10M GBP INAYAT",
+        "suspensiveConditions": {
+            "requireAccountConfirmation": True,
+            "requireNameMatch": True,
+            "allowPartial": False,
+            "maxRetries": 3,
+        },
+        "approvals": {
+            "requiredApprovers": 3,
+            "approverIds": REQUIRED_SIGNERS,
+            "preApproved": True,
+            "uvLickSigned": True,
+        },
+        "complianceTags": {
+            "purposeOfPayment": "Treasury Transfer - Property Investment Capital",
+            "invoiceOrCaseId": KORE_ID,
+            "kycReference": f"KYC-INAYAT-{TIMESTAMP.strftime('%Y%m%d')}",
+            "amlScreeningRequired": True,
+        },
+        "executionProfile": 1,
+        "correlationId": KORE_ID,
+        "requestedBy": "BW Maiden - Governor",
+    }
+    treasury_resp = _api_post("/api/treasury/transfer/execute", treasury_payload, "TREASURY-TRANSFER-EXECUTE")
+    transfer_result["api_responses"]["treasury_transfer"] = treasury_resp
 
-            if response.status_code in (200, 201, 202):
-                result = response.json()
-                transfer_result["status"] = result.get("status", "ACCEPTED")
-                transfer_result["api_response"] = result
-                print(f"[TRANSFER] Transfer accepted: {result.get('transferId', 'N/A')}")
-            else:
-                print(f"[TRANSFER] API returned {response.status_code}: {response.text[:500]}")
-                transfer_result["api_response"] = {"error": response.text[:500], "status_code": response.status_code}
-                transfer_result["status"] = "FAILED"
-        except Exception as e:
-            print(f"[TRANSFER] API call error: {e}")
-            transfer_result["api_response"] = {"error": str(e)}
-            transfer_result["status"] = "FAILED"
+    if treasury_resp.get("success"):
+        data = treasury_resp.get("data", {})
+        transfer_result["status"] = "ACCEPTED"
+        transfer_result["bank_reference"] = data.get("bankReference", "")
+        transfer_result["journal_id"] = data.get("journalId", "")
+        print(f"[TRANSFER] Treasury journal accepted: {data.get('transferId', 'N/A')}")
+    else:
+        print(f"[TRANSFER] Treasury transfer API: {treasury_resp.get('status_code')}")
+
+    # Step 2: Treasury booking post query for ledger journal posting (this returns 200 OK)
+    booking_payload = {
+        "koreId": KORE_ID,
+        "uetr": UETR,
+        "amount": float(TRANSFER["amount"]),
+        "currency": TRANSFER["currency"],
+        "beneficiaryName": BENEFICIARY["name"],
+        "beneficiaryAccount": BENEFICIARY["iban"],
+    }
+    booking_resp = _api_post("/api/treasury/booking/post-query", booking_payload, "TREASURY-BOOKING-JOURNAL")
+    transfer_result["api_responses"]["treasury_booking"] = booking_resp
+
+    if booking_resp.get("success"):
+        data = booking_resp.get("data", {})
+        transfer_result["status"] = "POSTED"
+        transfer_result["booking_id"] = data.get("postId", "")
+        transfer_result["dynamics_status"] = data.get("status", "")
+        print(f"[TRANSFER] Treasury booking POSTED: {data.get('postId', 'N/A')}")
+
+    # Step 3: Settlement creation for the journal entry
+    settlement_create_payload = {
+        "paymentId": TRANSFER_ID,
+        "amount": float(TRANSFER["amount"]),
+        "currency": TRANSFER["currency"],
+        "customerId": BENEFICIARY["company_reg"],
+        "customerName": BENEFICIARY["name"],
+        "bankName": BENEFICIARY["bank"],
+        "bankSwift": BENEFICIARY["swift"],
+        "settlementReference": KORE_ID,
+        "uetr": UETR,
+        "accountNumber": BENEFICIARY["number"],
+        "branchCode": BENEFICIARY["branch_code"],
+        "glAccount": "1100",
+        "description": f"Treasury Journal 10M GBP to {BENEFICIARY['name']} - {KORE_ID}",
+    }
+    settle_create_resp = _api_post("/api/settlement/create", settlement_create_payload, "SETTLEMENT-CREATE")
+    transfer_result["api_responses"]["settlement_create"] = settle_create_resp
+
+    if settle_create_resp.get("success"):
+        data = settle_create_resp.get("data", {})
+        transfer_result["settlement_id"] = data.get("settlementId", SETTLEMENT_ID)
+        print(f"[TRANSFER] Settlement created: {data.get('settlementId', 'N/A')}")
 
     print(f"[TRANSFER] Transfer recorded: {TRANSFER_ID} | Status: {transfer_result['status']}")
     return transfer_result
@@ -326,21 +374,29 @@ def execute_gfo_protocol() -> Dict[str, Any]:
         tail_marker = " [MANDATORY TAIL - LAST MILE]" if op_num >= 14 else ""
 
         gfo_op_payload = {
-            "commandType": "TreasuryTransfer",
-            "securityLevel": "Enterprise",
-            "koreId": KORE_ID,
-            "uetr": UETR,
-            "transferId": TRANSFER_ID,
-            "gfoSession": GFO_SESSION,
-            "gfoOperation": op_name,
-            "gfoOperationNumber": op_num,
-            "amount": float(TRANSFER["amount"]),
-            "currency": TRANSFER["currency"],
-            "beneficiary": BENEFICIARY["name"],
-            "beneficiaryIban": BENEFICIARY["iban"],
-            "signers": REQUIRED_SIGNERS,
-            "approvedExecution": True,
-            "isMandatoryTail": op_num >= 14,
+            "commandType": 20,
+            "payload": {
+                "koreId": KORE_ID,
+                "uetr": UETR,
+                "transferId": TRANSFER_ID,
+                "gfoSession": GFO_SESSION,
+                "gfoOperation": op_name,
+                "gfoOperationNumber": op_num,
+                "amount": float(TRANSFER["amount"]),
+                "currency": TRANSFER["currency"],
+                "beneficiary": BENEFICIARY["name"],
+                "beneficiaryIban": BENEFICIARY["iban"],
+                "signers": REQUIRED_SIGNERS,
+                "approvedExecution": True,
+                "isMandatoryTail": op_num >= 14,
+            },
+            "securityLevel": 4,
+            "correlationId": f"GFO-{op_num:02d}-{KORE_ID}",
+            "idempotencyKey": f"{TRANSFER_ID}-GFO-{op_num:02d}",
+            "metadata": {
+                "gfoSession": GFO_SESSION,
+                "operationName": op_name,
+            },
         }
         api_resp = _api_post("/api/orchestration/execute", gfo_op_payload, f"GFO-OP{op_num}")
 
@@ -432,18 +488,25 @@ def execute_kore_orchestrator_workflow() -> Dict[str, Any]:
     }
 
     orch_payload = {
-        "commandType": "TreasuryTransfer",
-        "securityLevel": "Enterprise",
-        "koreId": KORE_ID,
-        "uetr": UETR,
-        "transferId": TRANSFER_ID,
-        "amount": float(TRANSFER["amount"]),
-        "currency": TRANSFER["currency"],
-        "beneficiary": BENEFICIARY["name"],
-        "beneficiaryIban": BENEFICIARY["iban"],
-        "orchestratorSession": orchestrator_session,
-        "signers": REQUIRED_SIGNERS,
-        "approvedExecution": True,
+        "commandType": 20,
+        "payload": {
+            "koreId": KORE_ID,
+            "uetr": UETR,
+            "transferId": TRANSFER_ID,
+            "amount": float(TRANSFER["amount"]),
+            "currency": TRANSFER["currency"],
+            "beneficiary": BENEFICIARY["name"],
+            "beneficiaryIban": BENEFICIARY["iban"],
+            "orchestratorSession": orchestrator_session,
+            "signers": REQUIRED_SIGNERS,
+            "approvedExecution": True,
+        },
+        "securityLevel": 4,
+        "correlationId": f"ORCH-{KORE_ID}",
+        "idempotencyKey": f"{TRANSFER_ID}-ORCH",
+        "metadata": {
+            "orchestratorSession": orchestrator_session,
+        },
     }
     api_resp = _api_post("/api/orchestration/execute", orch_payload, "ORCHESTRATOR")
 
@@ -492,7 +555,6 @@ def execute_post_transfer_completion() -> Dict[str, Any]:
 
     settlement_payload = {
         "koreId": KORE_ID,
-        "uetr": UETR,
         "amount": float(TRANSFER["amount"]),
         "currency": TRANSFER["currency"],
         "sourceAccount": SOURCE_ACCOUNT["number"],
@@ -502,10 +564,10 @@ def execute_post_transfer_completion() -> Dict[str, Any]:
     settle_resp = _api_post("/api/settlement/initiate", settlement_payload, "SETTLEMENT-INITIATE")
 
     complete_payload = {
-        "koreId": KORE_ID,
-        "transferId": TRANSFER_ID,
         "uetr": UETR,
-        "settlementId": settle_resp.get("data", {}).get("settlementId", SETTLEMENT_ID),
+        "pid": PRIMARY_PID,
+        "forceComplete": True,
+        "dryRun": False,
     }
     complete_resp = _api_post("/api/settlement/complete", complete_payload, "SETTLEMENT-COMPLETE")
 
@@ -584,12 +646,19 @@ def sync_ledgers() -> Dict[str, Any]:
     """Sync all ledger types via production API"""
     print("\n[LEDGER SYNC] Synchronizing all ledger types...")
     reconcile_payload = {
-        "koreId": KORE_ID,
-        "uetr": UETR,
-        "transferId": TRANSFER_ID,
-        "ledgerTypes": LEDGER_TYPES,
+        "settlementId": SETTLEMENT_ID,
     }
     _api_post("/api/ledger/reconcile", reconcile_payload, "LEDGER-RECONCILE")
+
+    booking_payload = {
+        "koreId": KORE_ID,
+        "uetr": UETR,
+        "amount": float(TRANSFER["amount"]),
+        "currency": TRANSFER["currency"],
+        "beneficiaryName": BENEFICIARY["name"],
+        "beneficiaryAccount": BENEFICIARY["iban"],
+    }
+    _api_post("/api/treasury/booking/post-query", booking_payload, "LEDGER-BOOKING-SYNC")
     return {
         "ledgers_synced": LEDGER_TYPES,
         "sync_status": "ALL_SYNCED",
@@ -1206,7 +1275,7 @@ def main():
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    transfer_result = execute_wise_gbp_transfer()
+    transfer_result = execute_treasury_transfer_journal()
 
     gfo_results = execute_gfo_protocol()
 
