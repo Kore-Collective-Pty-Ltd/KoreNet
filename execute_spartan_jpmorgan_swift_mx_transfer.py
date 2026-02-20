@@ -132,7 +132,7 @@ SA_BANK_CONFIGS = {
     "TymeBank": {
         "vault_id": "VAULT-TYMEBANK-COMMERCIAL-TREASURY-1764769745",
         "account_number": "6789101203134905",
-        "swift_code": "TABOROZAJJ",
+        "swift_code": "CBZAZAJJ",
         "branch_code": "678910",
         "bank_name": "TymeBank Limited"
     },
@@ -167,7 +167,7 @@ SA_BANK_CONFIGS = {
     "Capitec": {
         "vault_id": "VAULT-CAPITEC-COMMERCIAL-TREASURY-1764771472",
         "account_number": "4700051203141232",
-        "swift_code": "CABOROZAJJ",
+        "swift_code": "CABLZAJJ",
         "branch_code": "470005",
         "bank_name": "Capitec Bank Limited"
     }

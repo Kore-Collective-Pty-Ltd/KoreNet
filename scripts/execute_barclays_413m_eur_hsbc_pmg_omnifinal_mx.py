@@ -71,7 +71,7 @@ PAYMENT_RAIL = "SWIFT_MX"
 SOURCE_TREASURY = {
     "vault_id": "VAULT-BARCLAYS-KC-EUR-01",
     "bank_name": "Barclays Bank PLC",
-    "swift_bic": "BABORJXX",
+    "swift_bic": "BARCGB22X",
     "account_number": "BARC-KC-TREASURY-1765030592",
     "account_name": "KORE COLLECTIVE PTY LTD",
     "country": "ZA",

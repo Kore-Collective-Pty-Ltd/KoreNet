@@ -45,7 +45,7 @@ TRANSACTIONS = [
         "beneficiary": "Equity Bank Uganda Beneficiary",
         "account_number": "EQUITY-UG-001",
         "bank": "Equity Bank Uganda",
-        "swift": "EABORUGKA",
+        "swift": "EQBLUGKA",
         "risk_classification": "international"
     },
     {
@@ -57,7 +57,7 @@ TRANSACTIONS = [
         "beneficiary": "Equity Bank Uganda Corporate",
         "account_number": "EQUITY-UG-002",
         "bank": "Equity Bank Uganda",
-        "swift": "EABORUGKA",
+        "swift": "EQBLUGKA",
         "risk_classification": "international"
     },
     # FAB (First Abu Dhabi Bank)
@@ -70,7 +70,7 @@ TRANSACTIONS = [
         "beneficiary": "FAB Corporate Account",
         "account_number": "FAB-DUBAI-001",
         "bank": "First Abu Dhabi Bank",
-        "swift": "NBABORJX",
+        "swift": "NBADAEAA",
         "risk_classification": "international"
     },
     {
@@ -82,7 +82,7 @@ TRANSACTIONS = [
         "beneficiary": "FAB Institutional",
         "account_number": "FAB-DUBAI-002",
         "bank": "First Abu Dhabi Bank",
-        "swift": "NBABORJX",
+        "swift": "NBADAEAA",
         "risk_classification": "international"
     },
     # Dubai Islamic Bank

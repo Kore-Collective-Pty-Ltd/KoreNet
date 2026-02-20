@@ -132,7 +132,7 @@ KORE_COLLECTIVE = {
 # Xapo Bank Configuration
 XAPO_BANK = {
     "name": "Xapo Bank",
-    "swift": "XABORJGIX",
+    "swift": "XAPOGIGI",
     "country": "Gibraltar",
     "openbanking_endpoint": XAPO_OPENBANKING_URL,
     "supported_currencies": ["USD", "EUR", "GBP", "BTC", "USDC"]
@@ -361,7 +361,7 @@ class XapoUMADavidFordPaymentExecutor:
             account_number="GI04XABO000001012345678",
             account_holder="Kore Collective Pty Ltd Treasury",
             bank_name="Xapo Bank",
-            swift_bic="XABORJGIX",
+            swift_bic="XAPOGIGI",
             iban="GI04XABO000001012345678",
             branch_code="0001",
             account_type="TREASURY",
@@ -409,7 +409,7 @@ class XapoUMADavidFordPaymentExecutor:
             account_number="GI12XABO000001087654321",
             account_holder="David Ford",
             bank_name="Xapo Bank",
-            swift_bic="XABORJGIX",
+            swift_bic="XAPOGIGI",
             iban="GI12XABO000001087654321",
             branch_code="0001",
             account_type="PERSONAL",
@@ -836,7 +836,7 @@ GIBRALTAR
         1. XAPO-TREASURY-VAULT (GI04XABO000001012345678) - Kore Collective Pty Ltd Treasury
            -> Debit: {result.amount:,.2f} {result.currency}
         
-        2. XAPO-INTERNAL-CLEARING (XABORJGIX)
+        2. XAPO-INTERNAL-CLEARING (XAPOGIGI)
            -> Internal Settlement Processing
         
         3. XAPO-BENEFICIARY-ACCOUNT (GI12XABO000001087654321) - David Ford

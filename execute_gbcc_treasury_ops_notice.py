@@ -366,7 +366,7 @@ def load_bank_directory() -> List[BankContact]:
         "TRUIST BANK": BankContact(
             bank_name="Truist Bank",
             bank_code="TRUIST",
-            swift_code="SABORJJ",
+            swift_code="SASFZAJJ",
             country="United States",
             country_code="US",
             treasury_ops_emails=["treasury@truist.com"],

@@ -117,7 +117,7 @@ KORE_COLLECTIVE = {
 # Xapo Bank Configuration
 XAPO_BANK = {
     "name": "Xapo Bank",
-    "swift": "XABORJGIX",
+    "swift": "XAPOGIGI",
     "country": "Gibraltar",
     "openbanking_endpoint": XAPO_OPENBANKING_URL,
     "supported_currencies": ["USD", "EUR", "GBP", "BTC", "USDC"]
@@ -551,7 +551,7 @@ class XapoUMALrgcrypto535TreasuryTransferExecutor:
             account_number="GI04XABO000001098765432",
             account_holder="Kore Collective Pty Ltd Treasury",
             bank_name="Xapo Bank",
-            swift_bic="XABORJGIX",
+            swift_bic="XAPOGIGI",
             iban="GI04XABO000001098765432",
             branch_code="0001",
             account_type="TREASURY",
@@ -618,7 +618,7 @@ class XapoUMALrgcrypto535TreasuryTransferExecutor:
         mt910_id = f"MT910-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         
         # Generate MT910 SWIFT FIN message
-        mt910_message = f"""{{1:F01UMANETXXXXXX0000000000}}{{2:O9100000{datetime.now(timezone.utc).strftime('%y%m%d')}XABORJGIX00000000002601040000N}}{{3:{{108:{result.uetr}}}}}{{4:
+        mt910_message = f"""{{1:F01UMANETXXXXXX0000000000}}{{2:O9100000{datetime.now(timezone.utc).strftime('%y%m%d')}XAPOGIGI00000000002601040000N}}{{3:{{108:{result.uetr}}}}}{{4:
 :20:{result.trn}
 :21:{result.kore_id}
 :25:{result.receiving_account.account_number}

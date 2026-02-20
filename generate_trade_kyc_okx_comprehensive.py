@@ -146,7 +146,7 @@ class ComprehensiveTradeKYCOKXGenerator:
                 "bank": "First National Bank (FNB)",
                 "account_name": "KORE COLLECTIVE PTY LTD",
                 "account_number": "62890744953",
-                "swift": "FIABORJX",
+                "swift": "FIRNZAJJ",
                 "currency": "ZAR",
                 "balance": "On File",
                 "status": "ACTIVE"
@@ -218,7 +218,7 @@ class ComprehensiveTradeKYCOKXGenerator:
                 "bank": "First Abu Dhabi Bank (FAB)",
                 "account_name": "KORE COLLECTIVE PTY LTD - Abu Dhabi",
                 "account_number": "On File",
-                "swift": "NBABORJX",
+                "swift": "NBADAEAA",
                 "currency": "AED/USD",
                 "balance": "On File",
                 "status": "ACTIVE"
@@ -344,7 +344,7 @@ class ComprehensiveTradeKYCOKXGenerator:
                 "bank": "Sohar International Bank",
                 "account_name": "KORE COLLECTIVE PTY LTD - Oman",
                 "account_number": "On File",
-                "swift": "SABORJX",
+                "swift": "SASFZAJJ",
                 "currency": "OMR/USD",
                 "balance": "On File",
                 "status": "ACTIVE"
@@ -353,7 +353,7 @@ class ComprehensiveTradeKYCOKXGenerator:
                 "bank": "Bank of Commerce (Philippines)",
                 "account_name": "KORE COLLECTIVE PTY LTD - Philippines",
                 "account_number": "On File",
-                "swift": "BABORJX",
+                "swift": "BARCGB22",
                 "currency": "PHP/USD",
                 "balance": "On File",
                 "status": "ACTIVE"
@@ -371,7 +371,7 @@ class ComprehensiveTradeKYCOKXGenerator:
                 "bank": "Piraeus Bank",
                 "account_name": "KORE COLLECTIVE PTY LTD - Greece",
                 "account_number": "On File",
-                "swift": "PIABORJX",
+                "swift": "PIRBGRAA",
                 "currency": "EUR",
                 "balance": "On File",
                 "status": "ACTIVE"
@@ -380,7 +380,7 @@ class ComprehensiveTradeKYCOKXGenerator:
                 "bank": "LGT Bank (Liechtenstein)",
                 "account_name": "KORE COLLECTIVE PTY LTD - Private Banking",
                 "account_number": "On File",
-                "swift": "BABORJX",
+                "swift": "BARCGB22",
                 "currency": "CHF/EUR/USD",
                 "balance": "On File",
                 "status": "ACTIVE"
@@ -1347,7 +1347,7 @@ class ComprehensiveTradeKYCOKXGenerator:
   [4] JP MORGAN CHASE | SWIFT: CHASUS33 | Status: VERIFIED
 
   [5] FIRST NATIONAL BANK (FNB)
-      Account: 62890744953 | SWIFT: FIABORJX | Currency: ZAR"""
+      Account: 62890744953 | SWIFT: FIRNZAJJ | Currency: ZAR"""
         
         accounts_table = Table([[accounts_content]], colWidths=[6.5*inch])
         accounts_table.setStyle(blackscreen_style)

@@ -101,7 +101,7 @@ CITIBANK_TRANSFER = {
         "account_holder": "KHADIJA ISLAM PERFUME TRADING L.L.C",
         "iban": "AE100340003708501517102",
         "bank_name": "Emirates Islamic Bank",
-        "swift_code": "MEABOREA",
+        "swift_code": "MEBLAEAD",
         "country": "AE"
     }
 }

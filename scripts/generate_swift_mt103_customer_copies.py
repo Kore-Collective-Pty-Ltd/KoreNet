@@ -46,17 +46,17 @@ SENDER_BANKS = {
 # Receiver bank configurations by region
 RECEIVER_BANKS = {
     'SA': {
-        'swift_code': 'FIABORJJXXX',
+        'swift_code': 'FINEDSZAJJXXX',
         'bank_name': 'FIRST NATIONAL BANK',
         'bank_address': '4 FIRST PLACE, BANK CITY, JOHANNESBURG, 2001, SOUTH AFRICA'
     },
     'ZA': {
-        'swift_code': 'FIABORJJXXX',
+        'swift_code': 'FINEDSZAJJXXX',
         'bank_name': 'FIRST NATIONAL BANK',
         'bank_address': '4 FIRST PLACE, BANK CITY, JOHANNESBURG, 2001, SOUTH AFRICA'
     },
     'UK': {
-        'swift_code': 'BABORJJXXX',
+        'swift_code': 'BARCGB22XXX',
         'bank_name': 'BARCLAYS BANK UK PLC',
         'bank_address': '1 CHURCHILL PLACE, LONDON, E14 5HP, UNITED KINGDOM'
     },

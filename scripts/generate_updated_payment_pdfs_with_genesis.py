@@ -162,7 +162,7 @@ PAYMENTS = [
         "name": "ABN AMRO 98M EUR Piraeus GPI",
         "beneficiary": "Nyath Holdings",
         "beneficiary_bank": "Piraeus Bank S.A.",
-        "beneficiary_swift": "PIABORAAXXX",
+        "beneficiary_swift": "PIRBGRAAXXX",
         "amount": 98_000_000.00,
         "currency": "EUR",
         "trn": "ABN98MEUR0126001",
