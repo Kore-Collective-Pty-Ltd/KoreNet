@@ -25,6 +25,8 @@ namespace KoreNet.API.Services
         private readonly string _apiKey;
         private readonly string _baseUrl;
         private readonly string _fallbackUrl;
+        private readonly string? _fallbackLoginId;
+        private readonly string? _fallbackApiKey;
         private readonly string _environment;
         private readonly bool _allowSandboxFallback;
         private string? _authToken;
@@ -48,7 +50,9 @@ namespace KoreNet.API.Services
             _environment = _configuration["CurrencyCloud:Environment"] ?? "production";
             _baseUrl = _configuration["CurrencyCloud:BaseUrl"] ?? "https://api.currencycloud.com";
             _fallbackUrl = _configuration["CurrencyCloud:FallbackUrl"] ?? "https://devapi.currencycloud.com";
-            _allowSandboxFallback = _configuration.GetValue<bool>("CurrencyCloud:AllowSandboxFallback", true);
+            _fallbackLoginId = _configuration["CurrencyCloud:FallbackLoginId"];
+            _fallbackApiKey = _configuration["CurrencyCloud:FallbackApiKey"];
+            _allowSandboxFallback = _configuration.GetValue<bool>("CurrencyCloud:AllowSandboxFallback", false);
             _activeBaseUrl = _baseUrl;
 
             _httpClient.DefaultRequestHeaders.Add("User-Agent", "korenet/1.0");
@@ -74,12 +78,6 @@ namespace KoreNet.API.Services
             {
                 _logger.LogInformation("Authenticating with Currency Cloud API");
 
-                var authPayload = new Dictionary<string, string>
-                {
-                    { "login_id", _loginId },
-                    { "api_key", _apiKey }
-                };
-
                 var urlsToTry = _allowSandboxFallback
                     ? new[] { _baseUrl, _fallbackUrl }
                     : new[] { _baseUrl };
@@ -88,6 +86,24 @@ namespace KoreNet.API.Services
                 {
                     try
                     {
+                        var isFallback = baseUrl != _baseUrl;
+
+                        // Use separate credentials for fallback/sandbox to avoid leaking production secrets
+                        var loginId = isFallback && !string.IsNullOrEmpty(_fallbackLoginId) ? _fallbackLoginId : _loginId;
+                        var apiKey = isFallback && !string.IsNullOrEmpty(_fallbackApiKey) ? _fallbackApiKey : _apiKey;
+
+                        if (isFallback && string.IsNullOrEmpty(_fallbackLoginId))
+                        {
+                            _logger.LogWarning("No separate FallbackLoginId configured — using primary credentials for sandbox endpoint. " +
+                                "Configure CurrencyCloud:FallbackLoginId and CurrencyCloud:FallbackApiKey to avoid sending production credentials to sandbox.");
+                        }
+
+                        var authPayload = new Dictionary<string, string>
+                        {
+                            { "login_id", loginId },
+                            { "api_key", apiKey }
+                        };
+
                         _logger.LogInformation("Trying Currency Cloud authentication at {BaseUrl}", baseUrl);
                         var content = new FormUrlEncodedContent(authPayload);
                         var response = await _httpClient.PostAsync($"{baseUrl}/v2/authenticate/api", content);
@@ -282,6 +298,18 @@ namespace KoreNet.API.Services
             {
                 await EnsureAuthenticatedAsync();
 
+                if (_resolvedEnvironment != "production")
+                {
+                    _logger.LogError("Refusing to create conversion on sandbox environment ({Environment}). " +
+                        "Sandbox conversions do not move real funds. Fix production credentials or set AllowSandboxFallback to false.",
+                        _resolvedEnvironment);
+                    return new CurrencyCloudConversionResult
+                    {
+                        Success = false,
+                        Error = $"Conversion rejected: authenticated against sandbox environment ({_resolvedEnvironment}). No real funds would be converted."
+                    };
+                }
+
                 _logger.LogInformation("Creating Currency Cloud conversion: {SellCurrency} to {BuyCurrency} for {Amount}",
                     request.SellCurrency, request.BuyCurrency, request.Amount);
 
@@ -346,6 +374,18 @@ namespace KoreNet.API.Services
             try
             {
                 await EnsureAuthenticatedAsync();
+
+                if (_resolvedEnvironment != "production")
+                {
+                    _logger.LogError("Refusing to create beneficiary on sandbox environment ({Environment}). " +
+                        "Sandbox beneficiaries are not usable for real payments.",
+                        _resolvedEnvironment);
+                    return new CurrencyCloudBeneficiaryResult
+                    {
+                        Success = false,
+                        Error = $"Beneficiary creation rejected: authenticated against sandbox environment ({_resolvedEnvironment})."
+                    };
+                }
 
                 _logger.LogInformation("Creating Currency Cloud beneficiary: {Name} in {Currency}",
                     request.BeneficiaryName, request.Currency);
@@ -437,6 +477,20 @@ namespace KoreNet.API.Services
             try
             {
                 await EnsureAuthenticatedAsync();
+
+                if (_resolvedEnvironment != "production")
+                {
+                    _logger.LogError("Refusing to create payment on sandbox environment ({Environment}). " +
+                        "Sandbox payments do not move real funds. Fix production credentials or set AllowSandboxFallback to false.",
+                        _resolvedEnvironment);
+                    return new CurrencyCloudTransferResult
+                    {
+                        Success = false,
+                        Error = $"Payment rejected: authenticated against sandbox environment ({_resolvedEnvironment}). No real funds would be transferred.",
+                        Environment = _resolvedEnvironment,
+                        IsSandbox = true
+                    };
+                }
 
                 _logger.LogInformation("Creating Currency Cloud payment: {Amount} {Currency} to {BeneficiaryId}",
                     request.Amount, request.Currency, request.BeneficiaryId);
