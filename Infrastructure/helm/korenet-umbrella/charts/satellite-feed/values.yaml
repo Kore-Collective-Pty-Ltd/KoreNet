@@ -18,7 +18,7 @@ ingress:
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: 'true'
     nginx.ingress.kubernetes.io/enable-http2: 'true'
-    nginx.ingress.kubernetes.io/backend-protocol: GRPC
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
   hosts:
   - host: satellite-feed.korenet.cloud
     paths:
