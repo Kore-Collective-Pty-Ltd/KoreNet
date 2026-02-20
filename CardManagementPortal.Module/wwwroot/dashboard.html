@@ -2742,6 +2742,11 @@
             const swiftInput = document.getElementById('paySwiftCode');
             const selectedBank = GLOBAL_BANKS.find(b => b.code === bankSelect.value);
             if (selectedBank && swiftInput) swiftInput.value = selectedBank.swift;
+            selectedBicBank = null;
+            const bicInfo = document.getElementById('paySelectedBankInfo');
+            if (bicInfo) { bicInfo.style.display = 'none'; bicInfo.innerHTML = ''; }
+            const bicSearch = document.getElementById('payBicSearch');
+            if (bicSearch) bicSearch.value = '';
         }
         
         function onLoadBankSelected() {
