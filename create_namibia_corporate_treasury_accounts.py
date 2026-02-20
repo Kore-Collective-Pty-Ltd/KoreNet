@@ -128,7 +128,7 @@ NAMIBIA_BANK_CONFIGS = {
         "bank_legal_name": "First National Bank of Namibia Limited",
         "bank_address": "209 Independence Avenue, Windhoek, Namibia",
         "bank_lei": "529900FNBNAM1KXQJUQ28",
-        "swift_code": "FIABORNANX",
+        "swift_code": "FIRNNANX",
         "branch_code": "282672",
         "branch_name": "FNB Namibia Corporate Banking",
         "bank_regulator": "Bank of Namibia (BON)",

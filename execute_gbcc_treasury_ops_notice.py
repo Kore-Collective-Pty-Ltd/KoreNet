@@ -135,7 +135,7 @@ def load_bank_directory() -> List[BankContact]:
         "SOUTH AFRICAN RESERVE BANK": BankContact(
             bank_name="South African Reserve Bank",
             bank_code="SARB",
-            swift_code="ABORZA",
+            swift_code="NEDSZAJJ",
             country="South Africa",
             country_code="ZA",
             treasury_ops_emails=["treasury@resbank.co.za"],
@@ -196,7 +196,7 @@ def load_bank_directory() -> List[BankContact]:
         "CAPITEC BANK": BankContact(
             bank_name="Capitec Bank",
             bank_code="CAPITEC",
-            swift_code="CABORZA",
+            swift_code="CABLZAJJ",
             country="South Africa",
             country_code="ZA",
             treasury_ops_emails=["treasury@capitecbank.co.za"],
@@ -296,7 +296,7 @@ def load_bank_directory() -> List[BankContact]:
         "EMIRATES NBD": BankContact(
             bank_name="Emirates NBD",
             bank_code="ENBD",
-            swift_code="EABORZA",
+            swift_code="EBILAEAD",
             country="United Arab Emirates",
             country_code="AE",
             treasury_ops_emails=["treasury@emiratesnbd.com"],
@@ -346,7 +346,7 @@ def load_bank_directory() -> List[BankContact]:
         "GOLDMAN SACHS": BankContact(
             bank_name="Goldman Sachs",
             bank_code="GS",
-            swift_code="GABORJJ",
+            swift_code="NEDSZAJJ",
             country="United States",
             country_code="US",
             treasury_ops_emails=["treasury@goldmansachs.com"],

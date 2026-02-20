@@ -209,7 +209,7 @@ class ComprehensiveTradeKYCOKXGenerator:
                 "bank": "Emirates NBD",
                 "account_name": "KORE COLLECTIVE PTY LTD - UAE Treasury",
                 "account_number": "On File",
-                "swift": "ABORAEADXXX",
+                "swift": "EBILAEAD",
                 "currency": "AED/USD",
                 "balance": "On File",
                 "status": "ACTIVE"
