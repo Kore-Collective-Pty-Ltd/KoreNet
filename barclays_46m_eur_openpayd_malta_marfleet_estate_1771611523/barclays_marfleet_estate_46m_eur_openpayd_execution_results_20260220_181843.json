@@ -1809,16 +1809,16 @@
         "id": "22e41da3-dae5-416c-bfa5-fb68fd230b6e",
         "type": "REGULAR",
         "status": "PENDING",
-        "user": 88490440,
-        "profile": 70201339
+        "user": "[REDACTED]",
+        "profile": "[REDACTED]"
       }
     },
     "recipient": {
       "success": true,
       "data": {
-        "id": 1354125447,
-        "business": 70201339,
-        "profile": 70201339,
+        "id": "[REDACTED]",
+        "business": "[REDACTED]",
+        "profile": "[REDACTED]",
         "accountHolderName": "MARFLEET ESTATE INVESTMENTS LIMITED",
         "currency": "EUR",
         "country": "MT",
@@ -1888,7 +1888,7 @@
           "bic": "CFTEMTM1XXX",
           "BIC": "CFTEMTM1XXX"
         },
-        "user": 88490440,
+        "user": "[REDACTED]",
         "active": true,
         "ownedByCustomer": false,
         "confirmations": {
