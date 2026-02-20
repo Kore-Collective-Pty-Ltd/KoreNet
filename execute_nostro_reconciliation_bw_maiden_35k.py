@@ -66,7 +66,7 @@ NOSTRO_ACCOUNTS = {
         "account_id": "NOSTRO-FNB-SARB-001",
         "account_name": "FNB Treasury Nostro at SARB",
         "bank": "South African Reserve Bank",
-        "swift": "ABORZA4X",
+        "swift": "NEDSZAJJ4X",
         "currency": "ZAR",
         "account_type": "NOSTRO",
         "clearing_system": "SAMOS",

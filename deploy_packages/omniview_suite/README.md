@@ -128,7 +128,7 @@ OmniView monitors the following banks by default:
 - JPMorgan Chase (JPMCUS33)
 - Wise (TRWIGB2L)
 - VX Financial (VXFINUS33)
-- Capitec (CABORWJX)
+- Capitec (CABLZAJJ)
 - Standard Bank (SBZAZAJJ)
 - FNB (FIRNZAJJ)
 - ABSA (ABSAZAJJ)

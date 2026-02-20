@@ -227,7 +227,7 @@ AFRICAN_BANKS: List[AfricanBank] = [
     # ==========================================================================
     AfricanBank("First National Bank Botswana", "FIRNBWGX", "Botswana", "BW", "BWP", "commercial", "282067", "Bank of Botswana"),
     AfricanBank("Standard Chartered Botswana", "SCBLBWGX", "Botswana", "BW", "BWP", "commercial", "282167", "Bank of Botswana"),
-    AfricanBank("Bank of Botswana", "BABORWGX", "Botswana", "BW", "BWP", "central", "000001", "Bank of Botswana"),
+    AfricanBank("Bank of Botswana", "BBGBBWGX", "Botswana", "BW", "BWP", "central", "000001", "Bank of Botswana"),
     
     # ==========================================================================
     # ANGOLA (3 banks)
@@ -330,7 +330,7 @@ def get_african_country_banks() -> List[AfricanCountryBank]:
         "ZA": ("South African Reserve Bank", "RESIZAJJ"),
         "NA": ("Bank of Namibia", "BONANAMX"),
         "MZ": ("Banco de Mocambique", "BMOZMPMX"),
-        "BW": ("Bank of Botswana", "BABORWGX"),
+        "BW": ("Bank of Botswana", "BBGBBWGX"),
         "AO": ("Banco Nacional de Angola", "BNARAOLU"),
         "ZM": ("Bank of Zambia", "BABORZMLU"),
         "UG": ("Bank of Uganda", "BORUGKA"),
