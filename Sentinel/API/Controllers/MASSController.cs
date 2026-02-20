@@ -301,7 +301,7 @@ public class MASSController : ControllerBase
     {
         try
         {
-            if (string.IsNullOrEmpty(request.RegionName) && request.Latitude == 0 && request.Longitude == 0)
+            if (string.IsNullOrEmpty(request.RegionName) && request.Latitude == null && request.Longitude == null)
             {
                 return BadRequest(new { error = "RegionName or Latitude/Longitude coordinates are required" });
             }

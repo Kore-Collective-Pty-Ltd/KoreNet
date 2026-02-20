@@ -455,8 +455,8 @@ public class AIDefenseRequest
 public class SatelliteFeedRequest
 {
     public string RegionName { get; set; }
-    public double Latitude { get; set; }
-    public double Longitude { get; set; }
+    public double? Latitude { get; set; }
+    public double? Longitude { get; set; }
     public double RadiusKm { get; set; } = 50.0;
     public string Resolution { get; set; } = "1m";
     public string FeedType { get; set; } = "optical";
