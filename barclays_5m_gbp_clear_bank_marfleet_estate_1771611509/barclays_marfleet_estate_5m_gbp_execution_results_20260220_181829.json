@@ -1955,16 +1955,16 @@
         "id": "d22341e3-08da-43f5-b164-adc4565f7a69",
         "type": "REGULAR",
         "status": "PENDING",
-        "user": 88490440,
-        "profile": 70201339
+        "user": "[REDACTED]",
+        "profile": "[REDACTED]"
       }
     },
     "recipient": {
       "success": true,
       "data": {
-        "id": 1354125280,
-        "business": 70201339,
-        "profile": 70201339,
+        "id": "[REDACTED]",
+        "business": "[REDACTED]",
+        "profile": "[REDACTED]",
         "accountHolderName": "MARFLEET ESTATE INVESTMENTS LIMITED",
         "currency": "GBP",
         "country": "GB",
@@ -2034,7 +2034,7 @@
           "bic": null,
           "BIC": null
         },
-        "user": 88490440,
+        "user": "[REDACTED]",
         "active": true,
         "ownedByCustomer": false,
         "confirmations": null
