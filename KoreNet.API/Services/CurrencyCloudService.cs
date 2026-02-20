@@ -24,8 +24,10 @@ namespace KoreNet.API.Services
         private readonly string _loginId;
         private readonly string _apiKey;
         private readonly string _baseUrl;
+        private readonly string _fallbackUrl;
         private readonly string _environment;
         private string? _authToken;
+        private string _activeBaseUrl;
         private DateTime _tokenExpiry = DateTime.MinValue;
 
         public CurrencyCloudService(
@@ -43,6 +45,8 @@ namespace KoreNet.API.Services
             _apiKey = _configuration["CurrencyCloud:ApiKey"] ?? throw new InvalidOperationException("Currency Cloud API Key not configured"); // Production: operation guard
             _environment = _configuration["CurrencyCloud:Environment"] ?? "production";
             _baseUrl = _configuration["CurrencyCloud:BaseUrl"] ?? "https://api.currencycloud.com";
+            _fallbackUrl = _configuration["CurrencyCloud:FallbackUrl"] ?? "https://devapi.currencycloud.com";
+            _activeBaseUrl = _baseUrl;
 
             _httpClient.DefaultRequestHeaders.Add("User-Agent", "korenet/1.0");
         }
@@ -73,38 +77,56 @@ namespace KoreNet.API.Services
                     { "api_key", _apiKey }
                 };
 
-                var content = new FormUrlEncodedContent(authPayload);
-                var response = await _httpClient.PostAsync($"{_baseUrl}/v2/authenticate/api", content);
-                var responseContent = await response.Content.ReadAsStringAsync();
+                var urlsToTry = new[] { _baseUrl, _fallbackUrl };
 
-                if (!response.IsSuccessStatusCode)
+                foreach (var baseUrl in urlsToTry)
                 {
-                    _logger.LogError("Currency Cloud authentication failed: {StatusCode} - {Content}", response.StatusCode, responseContent);
-                    return new CurrencyCloudAuthResult { Success = false, Error = $"Authentication failed: {response.StatusCode}" };
+                    try
+                    {
+                        _logger.LogInformation("Trying Currency Cloud authentication at {BaseUrl}", baseUrl);
+                        var content = new FormUrlEncodedContent(authPayload);
+                        var response = await _httpClient.PostAsync($"{baseUrl}/v2/authenticate/api", content);
+                        var responseContent = await response.Content.ReadAsStringAsync();
+
+                        if (response.IsSuccessStatusCode)
+                        {
+                            var authResponse = JsonSerializer.Deserialize<JsonElement>(responseContent);
+                            _authToken = authResponse.GetProperty("auth_token").GetString();
+                            _tokenExpiry = DateTime.UtcNow.AddMinutes(25);
+                            _activeBaseUrl = baseUrl;
+
+                            _httpClient.DefaultRequestHeaders.Remove("X-Auth-Token");
+                            _httpClient.DefaultRequestHeaders.Add("X-Auth-Token", _authToken);
+
+                            var resolvedEnvironment = baseUrl == _baseUrl ? "production" : "demo";
+                            await _auditTrail.LogAsync("CurrencyCloudAuthentication", new
+                            {
+                                loginId = _loginId,
+                                environment = resolvedEnvironment,
+                                baseUrl,
+                                timestamp = DateTime.UtcNow
+                            });
+
+                            _logger.LogInformation("Currency Cloud authentication successful on {Environment} ({BaseUrl})", resolvedEnvironment, baseUrl);
+
+                            return new CurrencyCloudAuthResult
+                            {
+                                Success = true,
+                                AuthToken = _authToken,
+                                ExpiresAt = _tokenExpiry
+                            };
+                        }
+
+                        _logger.LogWarning("Currency Cloud authentication failed at {BaseUrl}: {StatusCode} - {Content}", baseUrl, response.StatusCode, responseContent);
+                    }
+                    catch (Exception urlEx)
+                    {
+                        _logger.LogWarning(urlEx, "Currency Cloud connection error at {BaseUrl}", baseUrl);
+                    }
                 }
 
-                var authResponse = JsonSerializer.Deserialize<JsonElement>(responseContent);
-                _authToken = authResponse.GetProperty("auth_token").GetString();
-                _tokenExpiry = DateTime.UtcNow.AddMinutes(25);
-
-                _httpClient.DefaultRequestHeaders.Remove("X-Auth-Token");
-                _httpClient.DefaultRequestHeaders.Add("X-Auth-Token", _authToken);
-
-                await _auditTrail.LogAsync("CurrencyCloudAuthentication", new
-                {
-                    loginId = _loginId,
-                    environment = _environment,
-                    timestamp = DateTime.UtcNow
-                });
-
-                _logger.LogInformation("Currency Cloud authentication successful");
-
-                return new CurrencyCloudAuthResult
-                {
-                    Success = true,
-                    AuthToken = _authToken,
-                    ExpiresAt = _tokenExpiry
-                };
+                _logger.LogError("Currency Cloud authentication failed on all environments");
+                return new CurrencyCloudAuthResult { Success = false, Error = "Authentication failed on all environments (production and fallback)" };
             }
             catch (Exception ex)
             {
@@ -119,7 +141,7 @@ namespace KoreNet.API.Services
             {
                 await EnsureAuthenticatedAsync();
 
-                var response = await _httpClient.GetAsync($"{_baseUrl}/v2/balances/find");
+                var response = await _httpClient.GetAsync($"{_activeBaseUrl}/v2/balances/find");
                 var responseContent = await response.Content.ReadAsStringAsync();
 
                 if (!response.IsSuccessStatusCode)
@@ -163,7 +185,7 @@ namespace KoreNet.API.Services
             {
                 await EnsureAuthenticatedAsync();
 
-                var response = await _httpClient.GetAsync($"{_baseUrl}/v2/balances/{currency}");
+                var response = await _httpClient.GetAsync($"{_activeBaseUrl}/v2/balances/{currency}");
                 var responseContent = await response.Content.ReadAsStringAsync();
 
                 if (!response.IsSuccessStatusCode)
@@ -208,7 +230,7 @@ namespace KoreNet.API.Services
                 };
 
                 var content = new FormUrlEncodedContent(quotePayload);
-                var response = await _httpClient.PostAsync($"{_baseUrl}/v2/rates/detailed", content);
+                var response = await _httpClient.PostAsync($"{_activeBaseUrl}/v2/rates/detailed", content);
                 var responseContent = await response.Content.ReadAsStringAsync();
 
                 if (!response.IsSuccessStatusCode)
@@ -261,7 +283,7 @@ namespace KoreNet.API.Services
                 }
 
                 var content = new FormUrlEncodedContent(conversionPayload);
-                var response = await _httpClient.PostAsync($"{_baseUrl}/v2/conversions/create", content);
+                var response = await _httpClient.PostAsync($"{_activeBaseUrl}/v2/conversions/create", content);
                 var responseContent = await response.Content.ReadAsStringAsync();
 
                 if (!response.IsSuccessStatusCode)
@@ -356,7 +378,7 @@ namespace KoreNet.API.Services
                 }
 
                 var content = new FormUrlEncodedContent(beneficiaryPayload);
-                var response = await _httpClient.PostAsync($"{_baseUrl}/v2/beneficiaries/create", content);
+                var response = await _httpClient.PostAsync($"{_activeBaseUrl}/v2/beneficiaries/create", content);
                 var responseContent = await response.Content.ReadAsStringAsync();
 
                 if (!response.IsSuccessStatusCode)
@@ -422,7 +444,7 @@ namespace KoreNet.API.Services
                 }
 
                 var content = new FormUrlEncodedContent(paymentPayload);
-                var response = await _httpClient.PostAsync($"{_baseUrl}/v2/payments/create", content);
+                var response = await _httpClient.PostAsync($"{_activeBaseUrl}/v2/payments/create", content);
                 var responseContent = await response.Content.ReadAsStringAsync();
 
                 if (!response.IsSuccessStatusCode)
