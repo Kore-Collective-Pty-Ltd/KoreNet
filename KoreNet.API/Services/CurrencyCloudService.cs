@@ -26,8 +26,10 @@ namespace KoreNet.API.Services
         private readonly string _baseUrl;
         private readonly string _fallbackUrl;
         private readonly string _environment;
+        private readonly bool _allowSandboxFallback;
         private string? _authToken;
         private string _activeBaseUrl;
+        private string _resolvedEnvironment = "production";
         private DateTime _tokenExpiry = DateTime.MinValue;
 
         public CurrencyCloudService(
@@ -46,6 +48,7 @@ namespace KoreNet.API.Services
             _environment = _configuration["CurrencyCloud:Environment"] ?? "production";
             _baseUrl = _configuration["CurrencyCloud:BaseUrl"] ?? "https://api.currencycloud.com";
             _fallbackUrl = _configuration["CurrencyCloud:FallbackUrl"] ?? "https://devapi.currencycloud.com";
+            _allowSandboxFallback = _configuration.GetValue<bool>("CurrencyCloud:AllowSandboxFallback", true);
             _activeBaseUrl = _baseUrl;
 
             _httpClient.DefaultRequestHeaders.Add("User-Agent", "korenet/1.0");
@@ -77,7 +80,9 @@ namespace KoreNet.API.Services
                     { "api_key", _apiKey }
                 };
 
-                var urlsToTry = new[] { _baseUrl, _fallbackUrl };
+                var urlsToTry = _allowSandboxFallback
+                    ? new[] { _baseUrl, _fallbackUrl }
+                    : new[] { _baseUrl };
 
                 foreach (var baseUrl in urlsToTry)
                 {
@@ -98,22 +103,34 @@ namespace KoreNet.API.Services
                             _httpClient.DefaultRequestHeaders.Remove("X-Auth-Token");
                             _httpClient.DefaultRequestHeaders.Add("X-Auth-Token", _authToken);
 
-                            var resolvedEnvironment = baseUrl == _baseUrl ? "production" : "demo";
+                            _resolvedEnvironment = baseUrl == _baseUrl ? "production" : "demo";
+                            var isSandbox = _resolvedEnvironment != "production";
+
                             await _auditTrail.LogAsync("CurrencyCloudAuthentication", new
                             {
                                 loginId = _loginId,
-                                environment = resolvedEnvironment,
+                                environment = _resolvedEnvironment,
+                                isSandbox,
                                 baseUrl,
                                 timestamp = DateTime.UtcNow
                             });
 
-                            _logger.LogInformation("Currency Cloud authentication successful on {Environment} ({BaseUrl})", resolvedEnvironment, baseUrl);
+                            if (isSandbox)
+                            {
+                                _logger.LogWarning("Currency Cloud authenticated on SANDBOX/DEMO ({BaseUrl}) - financial operations will NOT move real funds", baseUrl);
+                            }
+                            else
+                            {
+                                _logger.LogInformation("Currency Cloud authentication successful on PRODUCTION ({BaseUrl})", baseUrl);
+                            }
 
                             return new CurrencyCloudAuthResult
                             {
                                 Success = true,
                                 AuthToken = _authToken,
-                                ExpiresAt = _tokenExpiry
+                                ExpiresAt = _tokenExpiry,
+                                ResolvedEnvironment = _resolvedEnvironment,
+                                IsSandbox = isSandbox
                             };
                         }
 
@@ -474,7 +491,9 @@ namespace KoreNet.API.Services
                     Amount = request.Amount,
                     Currency = request.Currency,
                     Status = paymentResponse.TryGetProperty("status", out var status) ? status.GetString() ?? "" : "",
-                    Reference = request.Reference ?? ""
+                    Reference = request.Reference ?? "",
+                    Environment = _resolvedEnvironment,
+                    IsSandbox = _resolvedEnvironment != "production"
                 };
             }
             catch (Exception ex)
@@ -499,6 +518,8 @@ namespace KoreNet.API.Services
         public bool Success { get; set; }
         public string AuthToken { get; set; } = string.Empty;
         public DateTime ExpiresAt { get; set; }
+        public string ResolvedEnvironment { get; set; } = "production";
+        public bool IsSandbox { get; set; }
         public string Error { get; set; } = string.Empty;
     }
 
@@ -592,6 +613,8 @@ namespace KoreNet.API.Services
         public string Currency { get; set; } = string.Empty;
         public string Status { get; set; } = string.Empty;
         public string Reference { get; set; } = string.Empty;
+        public string Environment { get; set; } = "production";
+        public bool IsSandbox { get; set; }
         public string Error { get; set; } = string.Empty;
     }
 }
