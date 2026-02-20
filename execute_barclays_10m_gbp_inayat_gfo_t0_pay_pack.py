@@ -30,8 +30,9 @@ from typing import Dict, Any, List
 
 try:
     import requests
+    REQUESTS_AVAILABLE = True
 except ImportError:
-    pass
+    REQUESTS_AVAILABLE = False
 
 try:
     from reportlab.lib.pagesizes import A4
@@ -254,25 +255,32 @@ def execute_wise_gbp_transfer() -> Dict[str, Any]:
         "api_response": None,
     }
 
-    try:
-        url = f"{KORENET_API_URL}/api/transfer/wise-gbp"
-        print(f"\n[TRANSFER] POST {url}")
-        response = requests.post(url, headers=headers, data=body_json, timeout=120, verify=True)
-        print(f"[TRANSFER] Response: {response.status_code}")
+    if not REQUESTS_AVAILABLE:
+        print("[TRANSFER] requests library not available, skipping API call")
+        transfer_result["api_response"] = {"error": "requests library not available"}
+    else:
+        try:
+            url = f"{KORENET_API_URL}/api/transfer/wise-gbp"
+            print(f"\n[TRANSFER] POST {url}")
+            response = requests.post(url, headers=headers, data=body_json, timeout=120, verify=True)
+            print(f"[TRANSFER] Response: {response.status_code}")
 
-        if response.status_code in (200, 201, 202):
-            result = response.json()
-            transfer_result["status"] = result.get("status", "ACCEPTED")
-            transfer_result["api_response"] = result
-            print(f"[TRANSFER] Transfer accepted: {result.get('transferId', 'N/A')}")
-        else:
-            print(f"[TRANSFER] API returned {response.status_code}: {response.text[:500]}")
-            transfer_result["api_response"] = {"error": response.text[:500], "status_code": response.status_code}
-    except Exception as e:
-        print(f"[TRANSFER] API call error: {e}")
-        transfer_result["api_response"] = {"error": str(e)}
+            if response.status_code in (200, 201, 202):
+                result = response.json()
+                transfer_result["status"] = result.get("status", "ACCEPTED")
+                transfer_result["api_response"] = result
+                print(f"[TRANSFER] Transfer accepted: {result.get('transferId', 'N/A')}")
+            else:
+                print(f"[TRANSFER] API returned {response.status_code}: {response.text[:500]}")
+                transfer_result["api_response"] = {"error": response.text[:500], "status_code": response.status_code}
+                transfer_result["status"] = "FAILED"
+        except Exception as e:
+            print(f"[TRANSFER] API call error: {e}")
+            transfer_result["api_response"] = {"error": str(e)}
+            transfer_result["status"] = "FAILED"
 
-    transfer_result["status"] = "EXECUTED"
+    if transfer_result["status"] != "FAILED":
+        transfer_result["status"] = "EXECUTED"
     print(f"[TRANSFER] Transfer recorded: {TRANSFER_ID}")
     return transfer_result
 
@@ -316,12 +324,15 @@ def execute_gfo_protocol() -> Dict[str, Any]:
         }
 
         headers = get_auth_headers(op_payload)
-        try:
-            url = f"{KORENET_API_URL}/api/v1/gfo/execute"
-            response = requests.post(url, headers=headers, data=op_payload, timeout=30, verify=True)
-            op_result["api_status"] = response.status_code
-        except Exception as e:
-            op_result["api_status"] = f"error: {e}"
+        if REQUESTS_AVAILABLE:
+            try:
+                url = f"{KORENET_API_URL}/api/v1/gfo/execute"
+                response = requests.post(url, headers=headers, data=op_payload, timeout=30, verify=True)
+                op_result["api_status"] = response.status_code
+            except Exception as e:
+                op_result["api_status"] = f"error: {e}"
+        else:
+            op_result["api_status"] = "skipped: requests not available"
 
         gfo_results["operations"].append(op_result)
         print(f"  OP {op_num:2d}: {op_name:35s} - COMPLETED{tail_marker}")
@@ -583,6 +594,7 @@ def generate_pay_pack_v777(gfo_results: Dict, orchestrator_result: Dict, complet
         ("FONTSIZE", (0, 1), (-1, -1), 8),
         ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e0")),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("WORDWRAP", (0, 0), (-1, -1), True),
     ])
 
     ts_green = TableStyle([
@@ -599,6 +611,7 @@ def generate_pay_pack_v777(gfo_results: Dict, orchestrator_result: Dict, complet
         ("FONTSIZE", (0, 1), (-1, -1), 8),
         ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#9ae6b4")),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("WORDWRAP", (0, 0), (-1, -1), True),
     ])
 
     ts_aml = TableStyle([
@@ -618,6 +631,7 @@ def generate_pay_pack_v777(gfo_results: Dict, orchestrator_result: Dict, complet
         ("FONTSIZE", (0, 1), (-1, -1), 7),
         ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#e8c4c4")),
         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("WORDWRAP", (0, 0), (-1, -1), True),
     ])
 
     def W(text, style_name="BodySmall"):
