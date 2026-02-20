@@ -103,7 +103,8 @@ AMOUNT_WORDS = "Five Hundred Billion South African Rand"
 
 
 def _uetr():
-    return uuid.uuid4().hex[:36]
+    raw = uuid.uuid4().hex + uuid.uuid4().hex[:4]
+    return raw[:36]
 
 
 def _ref(prefix):
@@ -159,7 +160,6 @@ def make_table(data, col_widths=None, header_color=colors.HexColor("#1a1a2e")):
         ("LEFTPADDING", (0, 0), (-1, -1), 6),
         ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#E8F0FE")),
         ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-        ("WORDWRAP", (0, 0), (-1, -1), True),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
     ]
     if len(data) > 0 and len(data[0]) > 2:
