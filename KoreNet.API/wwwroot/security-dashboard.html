@@ -369,11 +369,17 @@
             if (c) { c.appendChild(t); setTimeout(() => t.remove(), 4000); }
         }
 
+        function escapeHtml(str) {
+            const d = document.createElement('div');
+            d.textContent = str;
+            return d.innerHTML;
+        }
+
         function renderActivityLog() {
             const el = document.getElementById('activity-log');
             if (!el) return;
             el.innerHTML = activityLog.slice(0, 20).map(a =>
-                '<div class="log-entry log-' + a.level + '"><span class="log-ts">' + a.ts.substring(11, 19) + '</span> ' + a.msg + '</div>'
+                '<div class="log-entry log-' + escapeHtml(a.level) + '"><span class="log-ts">' + escapeHtml(a.ts.substring(11, 19)) + '</span> ' + escapeHtml(a.msg) + '</div>'
             ).join('');
         }
 
