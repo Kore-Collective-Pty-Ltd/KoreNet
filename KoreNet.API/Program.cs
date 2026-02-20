@@ -1591,6 +1591,9 @@ app.Use(async (context, next) =>
 });
 AUTH DISABLED */
 
+app.UseMiddleware<KoreNet.API.Middleware.CorrelationIdMiddleware>();
+app.UseMiddleware<KoreNet.API.Middleware.RequestTimingMiddleware>();
+
 app.UseHttpMetrics();
 
 /* AUTH DISABLED - ZeroTrust middleware bypassed
@@ -1691,13 +1694,39 @@ app.MapGet("/", () =>
     });
 });
 
-app.MapGet("/health", () => Results.Ok(new
+app.MapGet("/health", async (FabricDbContext? db) =>
 {
-    status = "healthy",
-    timestamp = DateTime.UtcNow,
-    version = "7.7.7",
-    environment = app.Environment.EnvironmentName
-})).AllowAnonymous();
+    var dbStatus = "unknown";
+    try
+    {
+        if (db != null)
+        {
+            await db.Database.CanConnectAsync();
+            dbStatus = "connected";
+        }
+        else
+        {
+            dbStatus = "not_configured";
+        }
+    }
+    catch
+    {
+        dbStatus = "unreachable";
+    }
+
+    return Results.Ok(new
+    {
+        status = dbStatus == "connected" || dbStatus == "not_configured" ? "healthy" : "degraded",
+        timestamp = DateTime.UtcNow,
+        version = "7.7.7",
+        environment = app.Environment.EnvironmentName,
+        dependencies = new
+        {
+            database = dbStatus,
+            uptime = (DateTime.UtcNow - System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime()).ToString(@"d\.hh\:mm\:ss")
+        }
+    });
+}).AllowAnonymous();
 
 app.MapGet("/health/ready", () => Results.Ok(new
 {
@@ -1714,8 +1743,19 @@ app.MapGet("/health/live", () => Results.Ok(new
 app.MapGet("/api/info", () => Results.Ok(new
 {
     service = "KoreNet.API",
-    version = "7.7.10",
-    domains = new[] { "hooks.korenet.cloud", "api.korenet.cloud" },
+    version = "7.7.7",
+    build = "2026.02.20",
+    runtime = System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription,
+    domains = new[] { "api.korenet.cloud", "hooks.korenet.cloud" },
+    modules = new[]
+    {
+        "TreasuryTransfer", "GFO Protocol", "Settlement", "Orchestration",
+        "Ledger", "PostPaymentReport", "TransactionLookup", "LICK Auth",
+        "ULL Broadcast", "KoreDoctor", "Sentinel", "Vault",
+        "ComplianceDigest", "SWIFT", "PACS", "BankOnboarding"
+    },
+    rails = new[] { "INTRABANK", "DOMESTIC", "SWIFT_MT103", "FASTER_PAYMENTS", "RTGS" },
+    uptime = (DateTime.UtcNow - System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime()).ToString(@"d\.hh\:mm\:ss"),
     timestamp = DateTime.UtcNow
 }));
 
