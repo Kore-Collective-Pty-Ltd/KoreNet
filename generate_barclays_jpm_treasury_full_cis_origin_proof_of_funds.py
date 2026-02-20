@@ -175,7 +175,8 @@ def build_styles():
     return custom
 
 
-def make_table(data, col_widths=None, header_color=colors.HexColor("#003366")):
+def make_table(data, col_widths=None, header_color=colors.HexColor("#003366"),
+               has_header=None):
     if col_widths is None:
         col_widths = [2.2 * inch, 4.8 * inch]
     t = Table(data, colWidths=col_widths)
@@ -188,7 +189,12 @@ def make_table(data, col_widths=None, header_color=colors.HexColor("#003366")):
         ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#E8F0FE")),
         ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
     ]
-    if len(data) > 0 and len(data[0]) > 2:
+    # Determine whether to apply header-row styling: explicit flag wins,
+    # otherwise fall back to the original heuristic (>2 columns).
+    apply_header = has_header if has_header is not None else (
+        len(data) > 0 and len(data[0]) > 2
+    )
+    if apply_header:
         style_commands.append(("BACKGROUND", (0, 0), (-1, 0), header_color))
         style_commands.append(("TEXTCOLOR", (0, 0), (-1, 0), colors.white))
         style_commands.append(("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"))
@@ -310,7 +316,7 @@ def generate_cis_pdf(timestamp, output_dir, document_id):
     ne_rows = [["Name", "Title / Role"]]
     for ne in NON_EXEC:
         ne_rows.append([ne["name"], ne["title"]])
-    content.append(make_table(ne_rows, col_widths=[3 * inch, 4 * inch], header_color=colors.HexColor("#006633")))
+    content.append(make_table(ne_rows, col_widths=[3 * inch, 4 * inch], header_color=colors.HexColor("#006633"), has_header=True))
     content.append(PageBreak())
 
     # ========== 3. IDENTITY EVIDENCE ==========
