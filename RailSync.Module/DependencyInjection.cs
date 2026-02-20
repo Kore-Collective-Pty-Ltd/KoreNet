@@ -47,8 +47,7 @@ namespace RailSync.Module
             // Evidence bundle service
             services.AddScoped<IEvidenceBundleService, EvidenceBundleService>();
 
-            // Escalation service (placeholder - implement based on Azure Service Bus)
-            services.AddScoped<IEscalationService, DefaultEscalationService>();
+            services.AddSingleton<IEscalationService, DefaultEscalationService>();
 
             // UETR Sync service
             services.AddScoped<IUetrSyncService, UetrSyncService>();
