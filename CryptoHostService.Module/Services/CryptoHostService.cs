@@ -137,17 +137,55 @@ public class CryptoHostService : ICryptoHostService
         }
         var transactionId = $"TX-{timestamp:yyyyMMddHHmmss}-{BitConverter.ToString(secureBytes).Replace("-", "").Substring(0, 8).ToUpper()}";
         
-        // PRODUCTION: Real transaction hash must come from blockchain broadcast
-        // This placeholder will be replaced by actual blockchain response
-        var txHash = $"PENDING-BROADCAST-{transactionId}";
-        
-        var fee = request.Symbol switch
+        string txHash;
+        decimal fee;
+        try
         {
-            "BTC" => 0.0001m,
-            "ETH" => 0.005m,
-            "USDT" => 1m,
-            _ => 0.01m
-        };
+            var client = _httpClientFactory.CreateClient();
+            client.DefaultRequestHeaders.Add("X-API-Key", blockchainApiKey);
+            client.Timeout = TimeSpan.FromSeconds(60);
+
+            var broadcastPayload = new
+            {
+                from_wallet = request.WalletId,
+                to_address = request.ToAddress,
+                amount = request.Amount,
+                symbol = request.Symbol,
+                network = request.Network,
+                transaction_ref = transactionId
+            };
+
+            var jsonContent = new System.Net.Http.StringContent(
+                System.Text.Json.JsonSerializer.Serialize(broadcastPayload),
+                System.Text.Encoding.UTF8, "application/json");
+
+            var response = await client.PostAsync($"{blockchainRpcEndpoint}/broadcast", jsonContent);
+            var responseBody = await response.Content.ReadAsStringAsync();
+
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogError("Blockchain broadcast failed: {StatusCode} - {Body}", response.StatusCode, responseBody);
+                throw new InvalidOperationException($"Blockchain broadcast failed: {response.StatusCode} - {responseBody}");
+            }
+
+            var broadcastResult = System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(responseBody);
+            txHash = broadcastResult.GetProperty("tx_hash").GetString()
+                ?? throw new InvalidOperationException("Blockchain RPC returned null tx_hash");
+            fee = broadcastResult.TryGetProperty("fee", out var feeEl) ? feeEl.GetDecimal() : 0m;
+
+            _logger.LogInformation("Blockchain broadcast successful: TxHash={TxHash}, Fee={Fee}", txHash, fee);
+        }
+        catch (InvalidOperationException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "PRODUCTION: Blockchain RPC call failed for {Network}", request.Network);
+            throw new InvalidOperationException(
+                $"Blockchain broadcast failed for {request.Network}. Endpoint: {blockchainRpcEndpoint}. " +
+                "No fallback/placeholder hashes allowed.", ex);
+        }
 
         var transactionRecord = new CryptoTransactionRecord
         {
@@ -181,23 +219,71 @@ public class CryptoHostService : ICryptoHostService
     public async Task<DepositAddress> GenerateDepositAddressAsync(string walletId, string network)
     {
         _logger.LogInformation("Generating deposit address for wallet {WalletId} on {Network}", walletId, network);
-        
-        var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-        var secureBytes = new byte[16];
-        using (var rng = System.Security.Cryptography.RandomNumberGenerator.Create())
+
+        var blockchainRpcEndpoint = Environment.GetEnvironmentVariable($"{network.ToUpper()}_RPC_ENDPOINT")
+            ?? Environment.GetEnvironmentVariable("BLOCKCHAIN_RPC_ENDPOINT")
+            ?? _configuration[$"Blockchain:{network}:RpcEndpoint"]
+            ?? _configuration["Blockchain:RpcEndpoint"];
+        var blockchainApiKey = Environment.GetEnvironmentVariable($"{network.ToUpper()}_API_KEY")
+            ?? Environment.GetEnvironmentVariable("BLOCKCHAIN_API_KEY")
+            ?? _configuration[$"Blockchain:{network}:ApiKey"]
+            ?? _configuration["Blockchain:ApiKey"];
+
+        if (string.IsNullOrEmpty(blockchainRpcEndpoint))
         {
-            rng.GetBytes(secureBytes);
+            _logger.LogError("PRODUCTION: {Network}_RPC_ENDPOINT / BLOCKCHAIN_RPC_ENDPOINT not configured for address generation", network);
+            throw new InvalidOperationException(
+                $"Deposit address generation requires {network.ToUpper()}_RPC_ENDPOINT or BLOCKCHAIN_RPC_ENDPOINT. " +
+                "No locally-generated addresses allowed in production.");
         }
-        var hexString = BitConverter.ToString(secureBytes).Replace("-", "").ToLowerInvariant();
-        
-        var address = network switch
+
+        string address;
+        string? derivationPath = null;
+        try
         {
-            "Bitcoin" => $"bc1q{hexString}".Substring(0, 42),
-            "Ethereum" => $"0x{hexString}",
-            "TRON" => $"T{hexString}".Substring(0, 34),
-            "Solana" => $"{hexString}{hexString}".Substring(0, 44),
-            _ => $"0x{hexString}"
-        };
+            var client = _httpClientFactory.CreateClient();
+            if (!string.IsNullOrEmpty(blockchainApiKey))
+                client.DefaultRequestHeaders.Add("X-API-Key", blockchainApiKey);
+            client.Timeout = TimeSpan.FromSeconds(30);
+
+            var payload = new
+            {
+                wallet_id = walletId,
+                network = network,
+                label = $"deposit-{walletId}-{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}"
+            };
+
+            var jsonContent = new System.Net.Http.StringContent(
+                System.Text.Json.JsonSerializer.Serialize(payload),
+                System.Text.Encoding.UTF8, "application/json");
+
+            var response = await client.PostAsync($"{blockchainRpcEndpoint}/addresses/generate", jsonContent);
+            var responseBody = await response.Content.ReadAsStringAsync();
+
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogError("Blockchain address generation failed: {StatusCode} - {Body}", response.StatusCode, responseBody);
+                throw new InvalidOperationException($"Blockchain address generation failed: {response.StatusCode} - {responseBody}");
+            }
+
+            var result = System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(responseBody);
+            address = result.GetProperty("address").GetString()
+                ?? throw new InvalidOperationException("Blockchain API returned null address");
+            derivationPath = result.TryGetProperty("derivation_path", out var dp) ? dp.GetString() : null;
+
+            _logger.LogInformation("Blockchain address generated: {Address} for {Network}", address, network);
+        }
+        catch (InvalidOperationException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "PRODUCTION: Blockchain address generation API call failed for {Network}", network);
+            throw new InvalidOperationException(
+                $"Blockchain address generation failed for {network}. Endpoint: {blockchainRpcEndpoint}. " +
+                "No locally-generated/fake addresses allowed in production.", ex);
+        }
 
         var depositAddressRecord = new CryptoDepositAddressRecord
         {
@@ -214,7 +300,7 @@ public class CryptoHostService : ICryptoHostService
 
         _logger.LogInformation("Deposit address {Address} generated and persisted for wallet {WalletId}", address, walletId);
 
-        return new DepositAddress(walletId, address, network, null, DateTime.UtcNow, null);
+        return new DepositAddress(walletId, address, network, derivationPath, DateTime.UtcNow, null);
     }
 
     public async Task<IEnumerable<CryptoTransaction>> GetTransactionHistoryAsync(string walletId, DateTime from, DateTime to)

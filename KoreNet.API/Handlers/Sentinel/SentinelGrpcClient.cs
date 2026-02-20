@@ -394,34 +394,80 @@ public class SentinelGrpcClient : ISentinelGrpcClient, IDisposable
         }
     }
 
-    /// <summary>
-    /// Get Merkle root - maps to GetTransactionTimeline for period
-    /// Note: This is a simplified implementation; full Merkle root calculation may require additional service
-    /// </summary>
     public async Task<MerkleRootResponse?> GetMerkleRootAsync(DateTime periodStart, DateTime periodEnd)
     {
         try
         {
             _logger.LogInformation("GetMerkleRootAsync: PeriodStart={PeriodStart}, PeriodEnd={PeriodEnd}", 
                 periodStart, periodEnd);
-            
-            // For Merkle root, we would typically need a dedicated endpoint
-            // This implementation returns a placeholder indicating the feature requires server-side support
-            _logger.LogWarning("GetMerkleRootAsync: Merkle root calculation requires dedicated server-side implementation");
-            
-            return await Task.FromResult(new MerkleRootResponse
+
+            var timelineRequest = new GetTransactionTimelineRequest
+            {
+                TransactionId = $"PERIOD-{periodStart:yyyyMMdd}-{periodEnd:yyyyMMdd}"
+            };
+
+            var timelineResponse = await _client.GetTransactionTimelineAsync(timelineRequest);
+
+            var evidenceHashes = new List<byte[]>();
+            foreach (var transition in timelineResponse.StateTransitions)
+            {
+                if (!string.IsNullOrEmpty(transition.EvidenceId))
+                {
+                    var hashBytes = System.Text.Encoding.UTF8.GetBytes(transition.EvidenceId);
+                    evidenceHashes.Add(SHA256.HashData(hashBytes));
+                }
+            }
+
+            if (evidenceHashes.Count == 0)
+            {
+                _logger.LogWarning("No evidence hashes found for period {PeriodStart} to {PeriodEnd}", periodStart, periodEnd);
+                return new MerkleRootResponse
+                {
+                    PeriodStart = periodStart,
+                    PeriodEnd = periodEnd,
+                    MerkleRoot = "",
+                    EvidenceCount = 0
+                };
+            }
+
+            var merkleRoot = ComputeMerkleRoot(evidenceHashes);
+
+            return new MerkleRootResponse
             {
                 PeriodStart = periodStart,
                 PeriodEnd = periodEnd,
-                MerkleRoot = "", // Server-side calculation required
-                EvidenceCount = 0
-            });
+                MerkleRoot = BitConverter.ToString(merkleRoot).Replace("-", "").ToLowerInvariant(),
+                EvidenceCount = evidenceHashes.Count
+            };
+        }
+        catch (Grpc.Core.RpcException ex)
+        {
+            _logger.LogError(ex, "gRPC error in GetMerkleRootAsync: {Status}", ex.Status);
+            return null;
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error in GetMerkleRootAsync");
             return null;
         }
+    }
+
+    private static byte[] ComputeMerkleRoot(List<byte[]> hashes)
+    {
+        if (hashes.Count == 0)
+            throw new ArgumentException("Cannot compute Merkle root of an empty hash list.", nameof(hashes));
+        if (hashes.Count == 1) return hashes[0];
+        var nextLevel = new List<byte[]>();
+        for (var i = 0; i < hashes.Count; i += 2)
+        {
+            var left = hashes[i];
+            var right = (i + 1 < hashes.Count) ? hashes[i + 1] : hashes[i];
+            var combined = new byte[left.Length + right.Length];
+            Buffer.BlockCopy(left, 0, combined, 0, left.Length);
+            Buffer.BlockCopy(right, 0, combined, left.Length, right.Length);
+            nextLevel.Add(SHA256.HashData(combined));
+        }
+        return ComputeMerkleRoot(nextLevel);
     }
 
     #endregion
