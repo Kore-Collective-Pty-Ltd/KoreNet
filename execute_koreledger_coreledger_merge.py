@@ -69,7 +69,7 @@ BANKS_LEDGER = [
     {"name": "Revolut", "swift": "REVOGB21", "ledger_type": "MULTI", "integration": "FULL"},
     {"name": "Stanbic Ghana", "swift": "SBICGHAC", "ledger_type": "GHS", "integration": "FULL"},
     {"name": "Stanbic Uganda", "swift": "SBICUGKA", "ledger_type": "UGX", "integration": "FULL"},
-    {"name": "UBA", "swift": "UNABORANG", "ledger_type": "NGN", "integration": "FULL"},
+    {"name": "UBA", "swift": "UNAFNGLA", "ledger_type": "NGN", "integration": "FULL"},
     {"name": "Ecobank", "swift": "EABOROCI", "ledger_type": "XOF", "integration": "FULL"},
 ]
 
