@@ -605,7 +605,7 @@ class ProductionFabricChannelManager:
             },
             "capitec": {
                 "name": "Capitec Bank",
-                "swift_code": "CABORJJ",
+                "swift_code": "CABLZAJJ",
                 "role": "intermediary"
             },
             "jpmorgan": {

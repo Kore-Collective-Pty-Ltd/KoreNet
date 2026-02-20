@@ -18,7 +18,7 @@
     "vault_id": "FNB-TREASURY-VAULT-001",
     "vault_type": "TREASURY",
     "bank": "First National Bank",
-    "swift": "FIABORJJ",
+    "swift": "FIRNZAJJ",
     "branch_code": "250655",
     "address": "FNB Bank City, Simmonds Street, Johannesburg",
     "country": "South Africa",
@@ -34,7 +34,7 @@
     "account_type": "Cheque Account",
     "branch_code": "250655",
     "bank": "First National Bank",
-    "swift": "FIABORJJ",
+    "swift": "FIRNZAJJ",
     "beneficiary_address": "South Africa",
     "country": "South Africa"
   },
@@ -52,10 +52,10 @@
     "treasuryAuthCode": "TAUTH-5218CCA5"
   },
   "messages": {
-    "eft": "SOUTH AFRICAN EFT MESSAGE\n================================================================================\nMessage Type: PAYMENT\nTransaction Reference: EFT-20260106-C662\nKoreID: KORE-TXN-572074C1-26010619\nUETR: BD35CA4C-8BA9-4AC8-AF50-C4205EF06FA7\n\nORIGINATOR DETAILS:\nBank: First National Bank\nBranch Code: 250655\nAccount Name: FNB Treasury Account\nSWIFT: FIABORJJ\n\nBENEFICIARY DETAILS:\nBank: First National Bank\nBranch Code: 250655\nAccount Number: 62143100001\nAccount Name: BW Maiden\nAccount Type: Cheque Account\n\nPAYMENT DETAILS:\nAmount: ZAR 1,000,000.00\nReference: FNB Treasury Transfer\nPurpose: Payment to BW Maiden\n\nSETTLEMENT:\nSettlement Type: T+0 Flash Settlement\nEFT Confirmation: EFT176772923380A910\nStatus: COMPLETED\n================================================================================",
-    "mt103": "{1:F01FIABORJJXXXX0000000000}\n{2:O1030900260106FIABORJJXXXX000000000000002601060900N}\n{3:{108:BD35CA4C-8BA9-4AC8-AF50-C4205EF06FA7}}\n{4:\n:20:EFT-20260106-C662\n:23B:CRED\n:32A:260106ZAR1,000,000.00\n:33B:ZAR1,000,000.00\n:50K:/FNB-TREASURY-VAULT-001\nFNB Treasury Account\nFNB Bank City, Simmonds Street, Johannesburg\n:52A:FIABORJJ\n:53A:FIABORJJ\n:57A:FIABORJJ\n:59:/62143100001\nBW Maiden\nSouth Africa\n:70:FNB Treasury Transfer\nKORE-TXN-572074C1-26010619\n:71A:OUR\n:72:/ACC/FNB TREASURY TRANSFER\n/ACK/REQUEST ACKNOWLEDGMENT\n-}\n{5:{MAC:00000000}{CHK:890BA1EEDDF1}}",
-    "pacs008": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\n  <FIToFICstmrCdtTrf>\n    <GrpHdr>\n      <MsgId>EFT-20260106-C662</MsgId>\n      <CreDtTm>2026-01-06T19:53:53.363042+00:00</CreDtTm>\n      <NbOfTxs>1</NbOfTxs>\n      <SttlmInf>\n        <SttlmMtd>INDA</SttlmMtd>\n      </SttlmInf>\n    </GrpHdr>\n    <CdtTrfTxInf>\n      <PmtId>\n        <InstrId>EFT-20260106-C662</InstrId>\n        <EndToEndId>KORE-TXN-572074C1-26010619</EndToEndId>\n        <UETR>BD35CA4C-8BA9-4AC8-AF50-C4205EF06FA7</UETR>\n      </PmtId>\n      <IntrBkSttlmAmt Ccy=\"ZAR\">1000000.0</IntrBkSttlmAmt>\n      <IntrBkSttlmDt>2026-01-06</IntrBkSttlmDt>\n      <ChrgBr>DEBT</ChrgBr>\n      <InstgAgt>\n        <FinInstnId>\n          <BICFI>FIABORJJ</BICFI>\n        </FinInstnId>\n      </InstgAgt>\n      <InstdAgt>\n        <FinInstnId>\n          <BICFI>FIABORJJ</BICFI>\n        </FinInstnId>\n      </InstdAgt>\n      <Dbtr>\n        <Nm>FNB Treasury Account</Nm>\n      </Dbtr>\n      <DbtrAcct>\n        <Id>\n          <Othr>\n            <Id>FNB-TREASURY-VAULT-001</Id>\n          </Othr>\n        </Id>\n      </DbtrAcct>\n      <DbtrAgt>\n        <FinInstnId>\n          <BICFI>FIABORJJ</BICFI>\n        </FinInstnId>\n      </DbtrAgt>\n      <CdtrAgt>\n        <FinInstnId>\n          <BICFI>FIABORJJ</BICFI>\n        </FinInstnId>\n      </CdtrAgt>\n      <Cdtr>\n        <Nm>BW Maiden</Nm>\n      </Cdtr>\n      <CdtrAcct>\n        <Id>\n          <Othr>\n            <Id>62143100001</Id>\n          </Othr>\n        </Id>\n      </CdtrAcct>\n      <RmtInf>\n        <Ustrd>FNB Treasury Transfer | KORE-TXN-572074C1-26010619</Ustrd>\n      </RmtInf>\n    </CdtTrfTxInf>\n  </FIToFICstmrCdtTrf>\n</Document>",
-    "mt199_ack": "{1:F01FIABORJJXXXX0000000000}\n{2:O1990900260106FIABORJJXXXX000000000000002601060900N}\n{3:{108:BD35CA4C-8BA9-4AC8-AF50-C4205EF06FA7}}\n{4:\n:20:EFT-20260106-C662\n:21:KORE-TXN-572074C1-26010619\n:79:REQUEST FOR ACKNOWLEDGMENT\nUETR: BD35CA4C-8BA9-4AC8-AF50-C4205EF06FA7\nTRANSFER ID: EFT-20260106-C662\nAMOUNT: ZAR 1,000,000.00\nBENEFICIARY: BW Maiden\nSTATUS: AWAITING ACK\n-}"
+    "eft": "SOUTH AFRICAN EFT MESSAGE\n================================================================================\nMessage Type: PAYMENT\nTransaction Reference: EFT-20260106-C662\nKoreID: KORE-TXN-572074C1-26010619\nUETR: BD35CA4C-8BA9-4AC8-AF50-C4205EF06FA7\n\nORIGINATOR DETAILS:\nBank: First National Bank\nBranch Code: 250655\nAccount Name: FNB Treasury Account\nSWIFT: FIRNZAJJ\n\nBENEFICIARY DETAILS:\nBank: First National Bank\nBranch Code: 250655\nAccount Number: 62143100001\nAccount Name: BW Maiden\nAccount Type: Cheque Account\n\nPAYMENT DETAILS:\nAmount: ZAR 1,000,000.00\nReference: FNB Treasury Transfer\nPurpose: Payment to BW Maiden\n\nSETTLEMENT:\nSettlement Type: T+0 Flash Settlement\nEFT Confirmation: EFT176772923380A910\nStatus: COMPLETED\n================================================================================",
+    "mt103": "{1:F01FIRNZAJJXXXX0000000000}\n{2:O1030900260106FIRNZAJJXXXX000000000000002601060900N}\n{3:{108:BD35CA4C-8BA9-4AC8-AF50-C4205EF06FA7}}\n{4:\n:20:EFT-20260106-C662\n:23B:CRED\n:32A:260106ZAR1,000,000.00\n:33B:ZAR1,000,000.00\n:50K:/FNB-TREASURY-VAULT-001\nFNB Treasury Account\nFNB Bank City, Simmonds Street, Johannesburg\n:52A:FIRNZAJJ\n:53A:FIRNZAJJ\n:57A:FIRNZAJJ\n:59:/62143100001\nBW Maiden\nSouth Africa\n:70:FNB Treasury Transfer\nKORE-TXN-572074C1-26010619\n:71A:OUR\n:72:/ACC/FNB TREASURY TRANSFER\n/ACK/REQUEST ACKNOWLEDGMENT\n-}\n{5:{MAC:00000000}{CHK:890BA1EEDDF1}}",
+    "pacs008": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\n  <FIToFICstmrCdtTrf>\n    <GrpHdr>\n      <MsgId>EFT-20260106-C662</MsgId>\n      <CreDtTm>2026-01-06T19:53:53.363042+00:00</CreDtTm>\n      <NbOfTxs>1</NbOfTxs>\n      <SttlmInf>\n        <SttlmMtd>INDA</SttlmMtd>\n      </SttlmInf>\n    </GrpHdr>\n    <CdtTrfTxInf>\n      <PmtId>\n        <InstrId>EFT-20260106-C662</InstrId>\n        <EndToEndId>KORE-TXN-572074C1-26010619</EndToEndId>\n        <UETR>BD35CA4C-8BA9-4AC8-AF50-C4205EF06FA7</UETR>\n      </PmtId>\n      <IntrBkSttlmAmt Ccy=\"ZAR\">1000000.0</IntrBkSttlmAmt>\n      <IntrBkSttlmDt>2026-01-06</IntrBkSttlmDt>\n      <ChrgBr>DEBT</ChrgBr>\n      <InstgAgt>\n        <FinInstnId>\n          <BICFI>FIRNZAJJ</BICFI>\n        </FinInstnId>\n      </InstgAgt>\n      <InstdAgt>\n        <FinInstnId>\n          <BICFI>FIRNZAJJ</BICFI>\n        </FinInstnId>\n      </InstdAgt>\n      <Dbtr>\n        <Nm>FNB Treasury Account</Nm>\n      </Dbtr>\n      <DbtrAcct>\n        <Id>\n          <Othr>\n            <Id>FNB-TREASURY-VAULT-001</Id>\n          </Othr>\n        </Id>\n      </DbtrAcct>\n      <DbtrAgt>\n        <FinInstnId>\n          <BICFI>FIRNZAJJ</BICFI>\n        </FinInstnId>\n      </DbtrAgt>\n      <CdtrAgt>\n        <FinInstnId>\n          <BICFI>FIRNZAJJ</BICFI>\n        </FinInstnId>\n      </CdtrAgt>\n      <Cdtr>\n        <Nm>BW Maiden</Nm>\n      </Cdtr>\n      <CdtrAcct>\n        <Id>\n          <Othr>\n            <Id>62143100001</Id>\n          </Othr>\n        </Id>\n      </CdtrAcct>\n      <RmtInf>\n        <Ustrd>FNB Treasury Transfer | KORE-TXN-572074C1-26010619</Ustrd>\n      </RmtInf>\n    </CdtTrfTxInf>\n  </FIToFICstmrCdtTrf>\n</Document>",
+    "mt199_ack": "{1:F01FIRNZAJJXXXX0000000000}\n{2:O1990900260106FIRNZAJJXXXX000000000000002601060900N}\n{3:{108:BD35CA4C-8BA9-4AC8-AF50-C4205EF06FA7}}\n{4:\n:20:EFT-20260106-C662\n:21:KORE-TXN-572074C1-26010619\n:79:REQUEST FOR ACKNOWLEDGMENT\nUETR: BD35CA4C-8BA9-4AC8-AF50-C4205EF06FA7\nTRANSFER ID: EFT-20260106-C662\nAMOUNT: ZAR 1,000,000.00\nBENEFICIARY: BW Maiden\nSTATUS: AWAITING ACK\n-}"
   },
   "traces": {
     "deep_ledger": {
@@ -69,13 +69,13 @@
         "source": {
           "account": "FNB-TREASURY-VAULT-001",
           "bank": "First National Bank",
-          "swift": "FIABORJJ"
+          "swift": "FIRNZAJJ"
         },
         "destination": {
           "account_name": "BW Maiden",
           "account_number": "62143100001",
           "bank": "First National Bank",
-          "swift": "FIABORJJ"
+          "swift": "FIRNZAJJ"
         },
         "amount": 1000000.0,
         "currency": "ZAR",
@@ -83,21 +83,21 @@
           {
             "hop": 1,
             "institution": "First National Bank Treasury",
-            "swift": "FIABORJJ",
+            "swift": "FIRNZAJJ",
             "status": "COMPLETED",
             "timestamp": "2026-01-06T19:53:53.363042+00:00"
           },
           {
             "hop": 2,
             "institution": "SARB (South African Reserve Bank)",
-            "swift": "ABORJJXX",
+            "swift": "NEDSZAJJ",
             "status": "COMPLETED",
             "timestamp": "2026-01-06T19:53:53.363042+00:00"
           },
           {
             "hop": 3,
             "institution": "First National Bank",
-            "swift": "FIABORJJ",
+            "swift": "FIRNZAJJ",
             "status": "COMPLETED",
             "timestamp": "2026-01-06T19:53:53.363042+00:00"
           }
@@ -117,13 +117,13 @@
         "source": {
           "account": "FNB-TREASURY-VAULT-001",
           "bank": "First National Bank",
-          "swift": "FIABORJJ"
+          "swift": "FIRNZAJJ"
         },
         "destination": {
           "account_name": "BW Maiden",
           "account_number": "62143100001",
           "bank": "First National Bank",
-          "swift": "FIABORJJ"
+          "swift": "FIRNZAJJ"
         },
         "amount": 1000000.0,
         "currency": "ZAR",
@@ -131,21 +131,21 @@
           {
             "hop": 1,
             "institution": "First National Bank Treasury",
-            "swift": "FIABORJJ",
+            "swift": "FIRNZAJJ",
             "status": "COMPLETED",
             "timestamp": "2026-01-06T19:53:53.363042+00:00"
           },
           {
             "hop": 2,
             "institution": "SARB (South African Reserve Bank)",
-            "swift": "ABORJJXX",
+            "swift": "NEDSZAJJ",
             "status": "COMPLETED",
             "timestamp": "2026-01-06T19:53:53.363042+00:00"
           },
           {
             "hop": 3,
             "institution": "First National Bank",
-            "swift": "FIABORJJ",
+            "swift": "FIRNZAJJ",
             "status": "COMPLETED",
             "timestamp": "2026-01-06T19:53:53.363042+00:00"
           }
@@ -165,13 +165,13 @@
         "source": {
           "account": "FNB-TREASURY-VAULT-001",
           "bank": "First National Bank",
-          "swift": "FIABORJJ"
+          "swift": "FIRNZAJJ"
         },
         "destination": {
           "account_name": "BW Maiden",
           "account_number": "62143100001",
           "bank": "First National Bank",
-          "swift": "FIABORJJ"
+          "swift": "FIRNZAJJ"
         },
         "amount": 1000000.0,
         "currency": "ZAR",
@@ -179,21 +179,21 @@
           {
             "hop": 1,
             "institution": "First National Bank Treasury",
-            "swift": "FIABORJJ",
+            "swift": "FIRNZAJJ",
             "status": "COMPLETED",
             "timestamp": "2026-01-06T19:53:53.363042+00:00"
           },
           {
             "hop": 2,
             "institution": "SARB (South African Reserve Bank)",
-            "swift": "ABORJJXX",
+            "swift": "NEDSZAJJ",
             "status": "COMPLETED",
             "timestamp": "2026-01-06T19:53:53.363042+00:00"
           },
           {
             "hop": 3,
             "institution": "First National Bank",
-            "swift": "FIABORJJ",
+            "swift": "FIRNZAJJ",
             "status": "COMPLETED",
             "timestamp": "2026-01-06T19:53:53.363042+00:00"
           }
@@ -365,7 +365,7 @@
       "acknowledgments": [
         {
           "bank": "First National Bank Treasury",
-          "swift": "FIABORJJ",
+          "swift": "FIRNZAJJ",
           "type": "SENDING_BANK_ACK",
           "status": "CONFIRMED",
           "timestamp": "2026-01-06T19:53:53.363042+00:00",
@@ -373,7 +373,7 @@
         },
         {
           "bank": "South African Reserve Bank",
-          "swift": "SABORJJX",
+          "swift": "SASFZAJJ",
           "type": "CLEARING_ACK",
           "status": "CONFIRMED",
           "timestamp": "2026-01-06T19:53:53.363042+00:00",
@@ -381,7 +381,7 @@
         },
         {
           "bank": "First National Bank",
-          "swift": "FIABORJJ",
+          "swift": "FIRNZAJJ",
           "type": "RECEIVING_BANK_ACK",
           "status": "CONFIRMED",
           "timestamp": "2026-01-06T19:53:53.363042+00:00",
@@ -416,13 +416,13 @@
       "source": {
         "name": "FNB Treasury Account",
         "bank": "First National Bank",
-        "swift": "FIABORJJ"
+        "swift": "FIRNZAJJ"
       },
       "beneficiary": {
         "name": "BW Maiden",
         "account": "62143100001",
         "bank": "First National Bank",
-        "swift": "FIABORJJ"
+        "swift": "FIRNZAJJ"
       },
       "payment_status": "COMPLETED",
       "settlement_status": "SETTLED",
@@ -490,7 +490,7 @@
       "timestamp": "2026-01-06T19:53:53.363042+00:00",
       "event": "RECEIVING_BANK_ACK",
       "status": "SUCCESS",
-      "actor": "FIABORJJ",
+      "actor": "FIRNZAJJ",
       "details": "First National Bank acknowledged receipt"
     },
     {
@@ -498,7 +498,7 @@
       "timestamp": "2026-01-06T19:53:53.363042+00:00",
       "event": "BENEFICIARY_CREDITED",
       "status": "SUCCESS",
-      "actor": "FIABORJJ",
+      "actor": "FIRNZAJJ",
       "details": "Account 62143100001 credited"
     },
     {

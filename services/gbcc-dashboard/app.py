@@ -14,7 +14,7 @@ BANKS = [
     {"name": "ABSA Bank", "swift": "ABSAZAJJ", "country": "ZA", "status": "active", "clearing": "RTGS/EFT"},
     {"name": "First National Bank", "swift": "FIRNZAJJ", "country": "ZA", "status": "active", "clearing": "RTGS/EFT"},
     {"name": "Standard Bank", "swift": "SBZAZAJJ", "country": "ZA", "status": "active", "clearing": "RTGS/EFT"},
-    {"name": "Capitec Bank", "swift": "CABORAJJ", "country": "ZA", "status": "active", "clearing": "EFT"},
+    {"name": "Capitec Bank", "swift": "CABLZAJJ", "country": "ZA", "status": "active", "clearing": "EFT"},
     {"name": "Nedbank", "swift": "NEDSZAJJ", "country": "ZA", "status": "active", "clearing": "RTGS/EFT"},
     {"name": "HSBC", "swift": "HSBCGB2L", "country": "GB", "status": "active", "clearing": "CHAPS/BACS"},
     {"name": "Barclays", "swift": "BARCGB22", "country": "GB", "status": "active", "clearing": "CHAPS/BACS"},

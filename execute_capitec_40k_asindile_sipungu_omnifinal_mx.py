@@ -107,7 +107,7 @@ PAYMENT_RAIL = "DOMESTIC_EFT"
 SOURCE_TREASURY = {
     "vault_id": "INVESTEC-NOSTRO-MARJORIE-20B",
     "bank_name": "Investec Bank Limited",
-    "swift_bic": "ABORJJX",
+    "swift_bic": "NEDSZAJJ",
     "branch_code": "580105",
     "account_number": "10012345678",
     "account_name": "KoreNet Treasury Operations - Marjorie Nostro",
