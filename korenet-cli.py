@@ -14,7 +14,6 @@ import argparse
 import logging
 import requests
 import uuid
-from datetime import datetime
 from typing import Dict, Any, Optional, Tuple
 import jwt
 
@@ -338,7 +337,12 @@ class KoreNetCLI:
         """Create a new vault"""
         logger.info(f"[VAULT] Creating vault {vault_id}...")
 
-        data = {"ownerId": owner_id, "initialBalance": initial_balance}
+        data = {
+            "ownerId": owner_id,
+            "initialBalance": initial_balance,
+            "currency": currency,
+            "vaultType": vault_type,
+        }
 
         success, result = self._api_call("Vault/paylockx", data)
 
