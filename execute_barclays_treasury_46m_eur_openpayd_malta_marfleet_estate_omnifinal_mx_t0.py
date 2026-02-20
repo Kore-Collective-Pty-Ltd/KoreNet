@@ -70,7 +70,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-WISE_API_URL = "https://api.transferwise.com"
+WISE_API_URL = "https://api.wise.com"
 WISE_API_TOKEN = os.environ.get("WISE_API", "")
 WISE_PROFILE_ID = os.environ.get("WISE_PROFILEID", "")
 
@@ -299,7 +299,8 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    return str(uuid.uuid4())
+    raw = uuid.uuid4().hex.upper()
+    return (raw + raw[:4])[:36]
 
 
 def generate_trn() -> str:
@@ -675,35 +676,13 @@ class BarclaysOpenPaydMaltaMarfleetEstateOmnifinalMxT0Executor:
             logger.error(f"  Balance check failed: {e}")
             wise_results["balance_before"] = {"error": str(e)}
 
-        logger.info("  Step 2: Creating Wise quote...")
-        quote_id = None
-        try:
-            quote_payload = {
-                "sourceCurrency": "EUR", "targetCurrency": "EUR",
-                "sourceAmount": PAYMENT_AMOUNT,
-                "profile": int(self.wise_profile_id), "payOut": "BANK_TRANSFER",
-            }
-            quote_resp = requests.post(
-                f"{WISE_API_URL}/v3/profiles/{self.wise_profile_id}/quotes",
-                headers=headers, json=quote_payload, timeout=30,
-            )
-            if quote_resp.status_code in [200, 201]:
-                quote_data = quote_resp.json()
-                quote_id = quote_data.get("id")
-                logger.info(f"  Quote created: {quote_id}")
-                wise_results["quote"] = {"success": True, "data": quote_data}
-            else:
-                wise_results["quote"] = {"success": False, "api_status": quote_resp.status_code, "response": quote_resp.text[:500]}
-        except Exception as e:
-            wise_results["quote"] = {"success": False, "error": str(e)}
-
-        logger.info("  Step 3: Creating Wise recipient...")
+        logger.info("  Step 2: Creating Wise recipient...")
         recipient_id = None
         try:
             recipient_payload = {
                 "profile": int(self.wise_profile_id),
                 "accountHolderName": BENEFICIARY["account_holder"],
-                "currency": "EUR", "type": "iban",
+                "currency": PAYMENT_CURRENCY, "type": "iban",
                 "details": {
                     "legalType": BENEFICIARY["legal_type"],
                     "IBAN": BENEFICIARY["iban"],
@@ -723,35 +702,69 @@ class BarclaysOpenPaydMaltaMarfleetEstateOmnifinalMxT0Executor:
         except Exception as e:
             wise_results["recipient"] = {"success": False, "error": str(e)}
 
-        logger.info("  Step 4: Creating Wise transfer...")
+        logger.info("  Step 3: Creating Wise quote + transfer (with retry for expiry)...")
         wise_transfer_id = None
-        if quote_id and recipient_id:
+        quote_id = None
+        for attempt in range(3):
+            if attempt > 0:
+                logger.info(f"  Retry {attempt + 1}/3 - fresh quote...")
             try:
-                transfer_payload = {
-                    "targetAccount": recipient_id,
-                    "quoteUuid": quote_id,
-                    "customerTransactionId": str(uuid.uuid4()),
-                    "details": {
-                        "reference": PAYMENT_REFERENCE,
-                        "transferPurpose": "verification.transfers.purpose.pay.bills",
-                        "sourceOfFunds": "verification.source.of.funds.other",
-                    },
+                quote_payload = {
+                    "sourceCurrency": "EUR", "targetCurrency": PAYMENT_CURRENCY,
+                    "sourceAmount": PAYMENT_AMOUNT,
+                    "profile": int(self.wise_profile_id), "payOut": "BANK_TRANSFER",
+                    "preferredPayIn": "BALANCE",
                 }
-                xfer_resp = requests.post(
-                    f"{WISE_API_URL}/v1/transfers",
-                    headers=headers, json=transfer_payload, timeout=30,
+                quote_resp = requests.post(
+                    f"{WISE_API_URL}/v3/profiles/{self.wise_profile_id}/quotes",
+                    headers=headers, json=quote_payload, timeout=30,
                 )
-                if xfer_resp.status_code in [200, 201]:
-                    xfer_data = xfer_resp.json()
-                    wise_transfer_id = xfer_data.get("id")
-                    logger.info(f"  Transfer created: {wise_transfer_id}")
-                    wise_results["transfer"] = {"success": True, "data": xfer_data}
+                if quote_resp.status_code in [200, 201]:
+                    quote_data = quote_resp.json()
+                    quote_id = quote_data.get("id")
+                    logger.info(f"  Quote created: {quote_id}")
+                    wise_results["quote"] = {"success": True, "data": quote_data}
                 else:
-                    wise_results["transfer"] = {"success": False, "api_status": xfer_resp.status_code, "response": xfer_resp.text[:500]}
+                    wise_results["quote"] = {"success": False, "api_status": quote_resp.status_code, "response": quote_resp.text[:500]}
+                    continue
             except Exception as e:
-                wise_results["transfer"] = {"success": False, "error": str(e)}
-        else:
-            wise_results["transfer"] = {"success": False, "error": "Missing quote or recipient ID"}
+                wise_results["quote"] = {"success": False, "error": str(e)}
+                continue
+
+            if quote_id and recipient_id:
+                try:
+                    transfer_payload = {
+                        "targetAccount": recipient_id,
+                        "quoteUuid": quote_id,
+                        "details": {
+                            "reference": PAYMENT_REFERENCE,
+                            "transferPurpose": "verification.transfers.purpose.pay.bills",
+                            "sourceOfFunds": "verification.source.of.funds.other",
+                        },
+                    }
+                    xfer_resp = requests.post(
+                        f"{WISE_API_URL}/v1/transfers",
+                        headers=headers, json=transfer_payload, timeout=60,
+                    )
+                    if xfer_resp.status_code in [200, 201]:
+                        xfer_data = xfer_resp.json()
+                        wise_transfer_id = xfer_data.get("id")
+                        logger.info(f"  Transfer created: {wise_transfer_id}")
+                        wise_results["transfer"] = {"success": True, "data": xfer_data}
+                        break
+                    else:
+                        error_text = xfer_resp.text[:500]
+                        logger.warning(f"  Transfer API returned {xfer_resp.status_code}: {error_text[:300]}")
+                        wise_results["transfer"] = {"success": False, "api_status": xfer_resp.status_code, "response": error_text}
+                        if "expired" not in error_text.lower():
+                            break
+                except Exception as e:
+                    logger.error(f"  Transfer creation failed: {e}")
+                    wise_results["transfer"] = {"success": False, "error": str(e)}
+                    break
+            else:
+                wise_results["transfer"] = {"success": False, "error": "Missing quote or recipient ID"}
+                break
 
         logger.info("  Step 5: Funding Wise transfer...")
         if wise_transfer_id:
