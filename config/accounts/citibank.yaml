@@ -2,8 +2,8 @@
 # KoreNet Bank Account Configuration
 # Corresponding accounts for Citibank (config/banks/citibank.yaml)
 
-bankCode: CITIBANK
-bankName: "Citibank N.A."
+bankCode: CITI
+bankName: "Citibank, N.A."
 swiftCode: "CITIUS33"
 baseCurrency: "USD"
 ledgerModelType: "NOSTRO_VOSTRO"
