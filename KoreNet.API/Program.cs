@@ -1413,7 +1413,7 @@ app.Use(async (context, next) =>
         {
             var bypassLogger = context.RequestServices.GetRequiredService<ILogger<Program>>();
             bypassLogger.LogWarning($"LICK auth EARLY BYPASS for internal treasury/settlement endpoint: {context.Request.Path} - auto-approval enabled");
-            
+
             // Set up claims for internal treasury operations
             var internalClaims = new List<System.Security.Claims.Claim>
             {
@@ -1427,7 +1427,7 @@ app.Use(async (context, next) =>
             context.Items["InternalTreasuryAutoApproval"] = true;
             context.Items["LICKBypassed"] = true;
             context.Items["LICKAuthenticated"] = true;
-            
+
             await next();
             return;
         }
@@ -1453,7 +1453,7 @@ app.Use(async (context, next) =>
                 await context.Response.WriteAsync("LICK authentication failed: invalid timestamp");
                 return;
             }
-            
+
             var tsMs = ts < 10000000000 ? ts * 1000 : ts;
             var nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
             var skew = Math.Abs(nowMs - tsMs);
@@ -1474,10 +1474,10 @@ app.Use(async (context, next) =>
             logger2.LogInformation($"Nonce: {lickNonce ?? "N/A"}");
             logger2.LogInformation($"Signer: {lickSigner ?? "default"}");
             logger2.LogInformation($"Client signature: {lickSig}");
-            
+
             var signerId = lickSigner ?? "bryan-maiden";
             var lickKeyService = context.RequestServices.GetRequiredService<global::Common.Fabric.Security.ILickKeyService>();
-            
+
             bool isValid;
             if (!string.IsNullOrEmpty(lickNonce))
             {
@@ -1489,7 +1489,7 @@ app.Use(async (context, next) =>
                 isValid = await lickKeyService.ValidateLickSignatureAsync(body, lickSig, lickTs, signerId, CancellationToken.None);
                 logger2.LogInformation($"Standard LICK validation (no nonce): {isValid}");
             }
-            
+
             logger2.LogInformation("=== UNIVERSAL LICK DEBUG END ===");
 
             if (isValid)
@@ -1498,7 +1498,7 @@ app.Use(async (context, next) =>
                 context.Items["LICKTimestamp"] = lickTs;
                 context.Items["LICKSigner"] = signerId;
                 context.Items["LICKNonce"] = lickNonce;
-                
+
                 var claims = new List<System.Security.Claims.Claim>
                 {
                     new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.NameIdentifier, signerId),
@@ -1508,7 +1508,7 @@ app.Use(async (context, next) =>
                 };
                 var identity = new System.Security.Claims.ClaimsIdentity(claims, "LICK");
                 context.User = new System.Security.Claims.ClaimsPrincipal(identity);
-                
+
                 await next();
                 return;
             }
@@ -1548,7 +1548,7 @@ app.Use(async (context, next) =>
                 context.Request.Path.StartsWithSegments("/api/omega-ultra"))
             {
                 logger2.LogWarning($"LICK auth bypassed for internal treasury/settlement endpoint: {context.Request.Path} - auto-approval enabled");
-                
+
                 // Set up claims for internal treasury operations
                 var internalClaims = new List<System.Security.Claims.Claim>
                 {
@@ -1561,7 +1561,7 @@ app.Use(async (context, next) =>
                 context.User = new System.Security.Claims.ClaimsPrincipal(internalIdentity);
                 context.Items["InternalTreasuryAutoApproval"] = true;
                 context.Items["LICKBypassed"] = true;
-                
+
                 await next();
                 return;
             }
