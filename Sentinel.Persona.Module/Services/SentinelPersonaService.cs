@@ -53,12 +53,12 @@ public class SentinelPersonaService : ISentinelPersonaService
         var body = JsonSerializer.Serialize(payload, CamelCaseOptions);
         var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
         var signature = GenerateLickSignature(body, timestamp);
-        var request = new HttpRequestMessage(HttpMethod.Post, $"{_fabricApiEndpoint}/{endpoint}")
+        using var request = new HttpRequestMessage(HttpMethod.Post, $"{_fabricApiEndpoint}/{endpoint}")
         { Content = new StringContent(body, Encoding.UTF8, "application/json") };
         request.Headers.Add("x-lick-ts", timestamp);
         request.Headers.Add("x-lick-sig", signature);
         request.Headers.Add("x-sentinel-trace", Guid.NewGuid().ToString());
-        var response = await client.SendAsync(request);
+        using var response = await client.SendAsync(request);
         var content = await response.Content.ReadAsStringAsync();
         if (!response.IsSuccessStatusCode)
         {
@@ -74,11 +74,11 @@ public class SentinelPersonaService : ISentinelPersonaService
         client.Timeout = TimeSpan.FromSeconds(30);
         var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
         var signature = GenerateLickSignature("", timestamp);
-        var request = new HttpRequestMessage(HttpMethod.Get, $"{_fabricApiEndpoint}/{endpoint}");
+        using var request = new HttpRequestMessage(HttpMethod.Get, $"{_fabricApiEndpoint}/{endpoint}");
         request.Headers.Add("x-lick-ts", timestamp);
         request.Headers.Add("x-lick-sig", signature);
         request.Headers.Add("x-sentinel-trace", Guid.NewGuid().ToString());
-        var response = await client.SendAsync(request);
+        using var response = await client.SendAsync(request);
         var content = await response.Content.ReadAsStringAsync();
         if (!response.IsSuccessStatusCode)
         {
