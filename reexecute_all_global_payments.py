@@ -35,7 +35,6 @@ import requests
 from datetime import datetime, timezone, timedelta
 from typing import Dict, Any, List, Optional, Tuple
 from pathlib import Path
-from concurrent.futures import ThreadPoolExecutor, as_completed
 from requests.exceptions import RequestException
 
 from reportlab.lib.pagesizes import A4
@@ -187,8 +186,8 @@ class GlobalPaymentReexecutor:
 
             except Exception as e:
                 logger.warning(f"Azure Key Vault access failed: {e}")
-                self.jwt_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
-                self.hmac_key_bytes = b"korenet-lick-hmac-key-production"
+                self.jwt_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER") or ""
+                self.hmac_key_bytes = os.getenv("KORE_LICK_HMAC_KEY", "").encode("utf-8") or b"fallback-hmac-key"
                 logger.info("Using fallback credentials from environment")
 
     def _generate_superadmin_jwt(self, jwt_secret: str) -> str:
@@ -620,7 +619,8 @@ GLOBAL PAYMENT REEXECUTION - LICK AUTH
         ben_clean = payment.get("beneficiary_name", "Unknown").replace(" ", "_")[:20]
         rail = result.get("settlement_rail", "SWIFT_GPI")
 
-        filename = self.output_dir / f"Global_Reexec_{bank_short}_{ben_clean}_{amount_int}_{payment.get('currency', 'USD')}.pdf"
+        pay_idx = result.get("payment_index", 0)
+        filename = self.output_dir / f"Global_Reexec_{pay_idx:04d}_{bank_short}_{ben_clean}_{amount_int}_{payment.get('currency', 'USD')}.pdf"
 
         doc = SimpleDocTemplate(str(filename), pagesize=A4)
         elements = []
