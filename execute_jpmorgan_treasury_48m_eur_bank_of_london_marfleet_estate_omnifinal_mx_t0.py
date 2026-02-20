@@ -901,6 +901,7 @@ class JPMorganMarfleetEstateOmnifinalMxT0Executor:
             "gfo_id": self.gfo_id,
             "mode": "GFO-EXECUTE:MODE=PRODUCTION",
             "reason": f"Post-transfer completion for MARFLEET ESTATE {PAYMENT_AMOUNT:,.2f} EUR SWIFT GPI T+0",
+            "payment_reference": PAYMENT_REFERENCE,
             "kore_id": self.kore_id,
             "uetr": self.uetr,
             "timestamp": self.timestamp.isoformat(),
@@ -970,6 +971,7 @@ class JPMorganMarfleetEstateOmnifinalMxT0Executor:
             "kip_resync_id": self.kip_resync_id,
             "mode": "OMNIFINAL-MX",
             "format": "ISO_20022",
+            "payment_reference": PAYMENT_REFERENCE,
             "kore_id": self.kore_id,
             "uetr": self.uetr,
             "trn": self.trn,
@@ -1070,6 +1072,7 @@ class JPMorganMarfleetEstateOmnifinalMxT0Executor:
 
         release_result = {
             "release_id": self.release_id,
+            "payment_reference": PAYMENT_REFERENCE,
             "kore_id": self.kore_id,
             "uetr": self.uetr,
             "settlement_type": "T+0",
@@ -1248,6 +1251,7 @@ class JPMorganMarfleetEstateOmnifinalMxT0Executor:
             "closing_id": self.closing_id,
             "closing_date": self.timestamp.strftime("%Y-%m-%d"),
             "version": "7.7.7",
+            "payment_reference": PAYMENT_REFERENCE,
             "kore_id": self.kore_id,
             "uetr": self.uetr,
             "timestamp": self.timestamp.isoformat(),
