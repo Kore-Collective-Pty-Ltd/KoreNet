@@ -419,7 +419,7 @@ def generate_ledger_cascading_pdf(timestamp, output_dir, document_id):
         ["Treasury Debit Timestamp", "T-04:00:00", "N/A", "POSTED"],
         ["CoreLedger ACK Timestamp", "T-03:59:13", "N/A", "RECEIVED"],
         ["Time Delta", "47 seconds", "60s (max) / 30s (preferred)", "WITHIN TOLERANCE"],
-        ["Reconciliation Entry", "Required", "Auto if < 30s", "MANUAL REQUIRED"],
+        ["Reconciliation Entry", "Required", "Auto if &lt; 30s", "MANUAL REQUIRED"],
         ["Treasury Balance (Post)", "0.00 EUR", "N/A", "CONFIRMED"],
         ["CoreLedger Balance", "500,000,000,000.00 EUR", "N/A", "CONFIRMED"],
     ]
@@ -645,7 +645,7 @@ def generate_ledger_cascading_pdf(timestamp, output_dir, document_id):
         ["3", "BALKC Resync", "T+0.5h", "30 min", "T+1h", "Step 1"],
         ["4", "PASA Rail Override", "T+0h", "2 hours", "T+2h", "SARB coordination"],
         ["5", "TreasuryLedger Sign-off", "T+0h", "1 hour", "T+1h", "None"],
-        ["6", "APO Advancement", "T+2h", "Auto (< 5 min)", "T+2.1h", "Steps 1-4"],
+        ["6", "APO Advancement", "T+2h", "Auto (&lt; 5 min)", "T+2.1h", "Steps 1-4"],
     ]
     content.append(make_table(timeline_data, col_widths=[0.4 * inch, 1.2 * inch, 0.6 * inch, 0.7 * inch, 0.6 * inch, 1.3 * inch]))
     content.append(Spacer(1, 0.15 * inch))
