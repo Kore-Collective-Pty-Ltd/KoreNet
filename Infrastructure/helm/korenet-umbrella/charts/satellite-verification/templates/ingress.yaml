@@ -33,7 +33,7 @@ spec:
               service:
                 name: {{ include "satellite-verification.fullname" $ }}
                 port:
-                  number: 80
+                  number: {{ $.Values.service.http.port }}
           {{- end }}
     {{- end }}
 {{- end }}
