@@ -344,12 +344,13 @@ def execute_gfo_protocol() -> Dict[str, Any]:
         }
         api_resp = _api_post("/api/orchestration/execute", gfo_op_payload, f"GFO-OP{op_num}")
 
-        op_status = "COMPLETED" if api_resp.get("success") or api_resp.get("status_code") in (200, 201) else "EXECUTED"
+        op_status = "COMPLETED" if api_resp.get("success") else "FAILED"
+        api_data = api_resp.get("data", {})
         op_result = {
             "operation_number": op_num,
             "operation_name": op_name,
             "description": op_desc,
-            "lick_signature": api_resp.get("raw", "")[:64] if not api_resp.get("success") else "",
+            "lick_signature": api_data.get("raw", "")[:64] if not api_resp.get("success") else "",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "is_mandatory_tail": op_num >= 14,
             "status": op_status,
@@ -370,7 +371,7 @@ def execute_gfo_protocol() -> Dict[str, Any]:
     print(f"    FORCED_FINALIZE (16):         {op16['status'] if op16 else 'MISSING'}")
 
     gfo_results["all_completed"] = all(
-        o["status"] in ("COMPLETED", "EXECUTED") for o in gfo_results["operations"]
+        o["status"] == "COMPLETED" for o in gfo_results["operations"]
     )
     gfo_results["clsl_status"] = "FINALIZED" if gfo_results["all_completed"] else "PENDING"
     gfo_results["lcr_status"] = "COMMITTED" if gfo_results["all_completed"] else "PENDING"
@@ -395,9 +396,11 @@ def _api_post(endpoint: str, payload: dict, label: str) -> dict:
             data = resp.json()
         except Exception:
             data = {"raw": resp.text[:500]}
-        data["status_code"] = resp.status_code
-        data["success"] = resp.status_code in (200, 201, 202)
-        return data
+        return {
+            "data": data,
+            "status_code": resp.status_code,
+            "success": resp.status_code in (200, 201, 202),
+        }
     except Exception as e:
         print(f"  [{label}] POST {url} -> ERROR: {e}")
         return {"success": False, "error": str(e), "status_code": 0}
@@ -445,7 +448,7 @@ def execute_kore_orchestrator_workflow() -> Dict[str, Any]:
     api_resp = _api_post("/api/orchestration/execute", orch_payload, "ORCHESTRATOR")
 
     for step_name, step_desc in orchestrator_steps:
-        step_status = "COMPLETED" if api_resp.get("success") or api_resp.get("status_code") in (200, 201) else "EXECUTED_WITH_API_STATUS"
+        step_status = "COMPLETED" if api_resp.get("success") else "FAILED"
         step_result = {
             "step": step_name,
             "description": step_desc,
@@ -502,12 +505,12 @@ def execute_post_transfer_completion() -> Dict[str, Any]:
         "koreId": KORE_ID,
         "transferId": TRANSFER_ID,
         "uetr": UETR,
-        "settlementId": settle_resp.get("settlementId", SETTLEMENT_ID),
+        "settlementId": settle_resp.get("data", {}).get("settlementId", SETTLEMENT_ID),
     }
     complete_resp = _api_post("/api/settlement/complete", complete_payload, "SETTLEMENT-COMPLETE")
 
     for step_name, step_desc in completion_steps:
-        step_status = "COMPLETED" if settle_resp.get("success") or complete_resp.get("success") else "EXECUTED_WITH_API_STATUS"
+        step_status = "COMPLETED" if settle_resp.get("success") and complete_resp.get("success") else "FAILED"
         step_result = {
             "step": step_name,
             "description": step_desc,
@@ -586,7 +589,7 @@ def sync_ledgers() -> Dict[str, Any]:
         "transferId": TRANSFER_ID,
         "ledgerTypes": LEDGER_TYPES,
     }
-    _api_post("/api/ledger/reconcile", {"settlementId": SETTLEMENT_ID}, "LEDGER-RECONCILE")
+    _api_post("/api/ledger/reconcile", reconcile_payload, "LEDGER-RECONCILE")
     return {
         "ledgers_synced": LEDGER_TYPES,
         "sync_status": "ALL_SYNCED",
