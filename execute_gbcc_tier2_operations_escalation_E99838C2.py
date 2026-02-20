@@ -9,7 +9,7 @@ Banking activation following continued non-response after Tier 1 Technical Nudge
 Escalation Context:
 - Original Reference: OPS-IB-ACT-20260119_061250
 - UETR: 33071a7b-158d-47c9-8c4a-b8a17d1e4778
-- Bank: Investec Bank Limited (ABORJJJX)
+- Bank: Investec Bank Limited (IVESZAJJ)
 - Request: Internet Banking Activation for 35 accounts (29 Individual + 6 Company)
 - Authorized: Bryan Wayne Maiden, Governor, Kore Collective Pty Ltd
 
@@ -42,7 +42,7 @@ TIER1_EXECUTION_ID = "GBCC-EXEC-20260120145634-9CBAE7C1"
 REFERENCE = "OPS-IB-ACT-20260119_061250"
 UETR = "33071a7b-158d-47c9-8c4a-b8a17d1e4778"
 BANK = "Investec Bank Limited"
-SWIFT_BIC = "ABORJJJX"
+SWIFT_BIC = "IVESZAJJ"
 
 FOUR_SIGNATORIES = ["BW Maiden", "Governor", "Kore Society Sovereign DAO Cooperative", "General Benjii"]
 
@@ -291,8 +291,7 @@ def generate_email_tier2_content() -> Dict[str, str]:
     body = f"""
 GLOBAL BANKING CONTROL CENTER (GBCC)
 TIER 2 OPERATIONS ESCALATION
-================================================================================
-
+--------------------------------------------------------------------------------
 Escalation Reference: {TIER2_ESCALATION_ID}
 Original Request Reference: {REFERENCE}
 UETR: {UETR}
@@ -384,7 +383,7 @@ RESPONSE INSTRUCTIONS
 
 Please respond to this escalation by:
 1. Email: gbcc-ops@korenet.cloud
-2. SWIFT MT199 to: KOABOROBOT (Reference: {TIER2_ESCALATION_ID})
+2. SWIFT MT199 to: KORENETVXXX (Reference: {TIER2_ESCALATION_ID})
 
 Include the block classification and all required information in your response.
 
@@ -396,10 +395,10 @@ GBCC Operations: gbcc-ops@korenet.cloud
 Treasury Operations: treasury-ops@korenet.cloud
 Sentinel Monitoring: sentinel-ops@korenet.cloud
 
-================================================================================
+--------------------------------------------------------------------------------
 This is an automated Tier 2 Operations Escalation from the KoreNet GBCC System.
 Reference Hash: {hashlib.sha256(TIER2_ESCALATION_ID.encode()).hexdigest()[:16]}
-================================================================================
+--------------------------------------------------------------------------------
 """
     
     return {

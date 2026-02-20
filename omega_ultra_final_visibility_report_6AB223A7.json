@@ -50,7 +50,7 @@
       "accountId": "ACC-ZAR-001",
       "accountName": "ZAR Treasury Account",
       "bankName": "First National Bank",
-      "bankSwiftCode": "FIABORJX",
+      "bankSwiftCode": "FIRNZAJJ",
       "chainId": "",
       "chainName": "",
       "currency": "ZAR",
@@ -90,7 +90,7 @@
       "accountId": "ACC-AED-001",
       "accountName": "AED Treasury Account",
       "bankName": "Emirates NBD",
-      "bankSwiftCode": "EABORAED",
+      "bankSwiftCode": "EBILAEAD",
       "chainId": "",
       "chainName": "",
       "currency": "AED",
@@ -208,14 +208,14 @@
     {
       "bankId": "BANK-FNB-ZA",
       "bankName": "First National Bank",
-      "swiftCode": "FIABORJX",
+      "swiftCode": "FIRNZAJJ",
       "country": "ZA",
       "overallStatus": "FINAL_VISIBILITY_COMPLETE"
     },
     {
       "bankId": "BANK-CAPITEC-ZA",
       "bankName": "Capitec Bank",
-      "swiftCode": "CABORJX",
+      "swiftCode": "CABLZAJJ",
       "country": "ZA",
       "overallStatus": "FINAL_VISIBILITY_COMPLETE"
     },
@@ -250,7 +250,7 @@
     {
       "bankId": "BANK-EMIRATES-AE",
       "bankName": "Emirates NBD",
-      "swiftCode": "EABORAED",
+      "swiftCode": "EBILAEAD",
       "country": "AE",
       "overallStatus": "FINAL_VISIBILITY_COMPLETE"
     },

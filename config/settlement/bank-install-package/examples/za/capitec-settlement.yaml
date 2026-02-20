@@ -4,7 +4,7 @@
 
 bankCode: CAPITEC
 bankName: "Capitec Bank Limited"
-swiftCode: CABORJJX
+swiftCode: "CABLZAJJ"
 
 description: |
   Capitec Bank settlement configuration for KoreNet integration.
