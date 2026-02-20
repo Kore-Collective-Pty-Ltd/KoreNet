@@ -195,7 +195,7 @@ class TestIdempotencyManager(unittest.TestCase):
         self.manager.release_lock(key, mark_processed=True)
 
         acquired = self.manager.acquire_lock(key)
-        self.assertFalse(acquired)
+        self.assertIsNone(acquired)
 
 
 class TestTransactionScanner(unittest.TestCase):
@@ -437,13 +437,60 @@ class TestPDFRenderer(unittest.TestCase):
     """Tests for PDFRenderer."""
 
     def test_render_creates_pdf(self):
-        """Test PDF rendering with ReportLab."""
+        """Test PDF rendering constructs correctly and renders if ReportLab is available."""
         with tempfile.TemporaryDirectory() as tmpdir:
             config = RetroOpsConfig(dry_run=True)
             renderer = PDFRenderer(config, tmpdir)
 
             self.assertTrue(os.path.isdir(renderer.pdf_dir))
             self.assertEqual(renderer.config.pdf_branding, "kore")
+
+            # If ReportLab is available, test actual rendering
+            try:
+                from reportlab.lib.pagesizes import A4  # noqa: F401
+                reportlab_available = True
+            except ImportError:
+                reportlab_available = False
+
+            if reportlab_available:
+                summary = {
+                    "run_id": "TEST-RUN-001",
+                    "total_transactions": 2,
+                    "successful": 2,
+                    "failed": 0,
+                    "exceptions": 0,
+                    "master_execution_hash": "abc123def456",
+                    "start_time": "2024-12-21T12:00:00Z",
+                    "end_time": "2024-12-21T12:05:00Z",
+                }
+                results = [
+                    ReconciliationResult(
+                        tx_id=f"TX-{i:03d}",
+                        uetr=f"UETR-{i:03d}",
+                        success=True,
+                        ops_instruction="DRY_RUN_RECONCILE",
+                        ledger_reconciliation_hash=f"hash{i}",
+                        visibility_confirmations={"core_ledger": True},
+                        retro_ops_execution_hash=f"exec{i}",
+                        retro_ops_execution_timestamp="2024-12-21T12:00:00Z",
+                    )
+                    for i in range(2)
+                ]
+                transactions = [
+                    TransactionRecord(
+                        tx_id=f"TX-{i:03d}", uetr=f"UETR-{i:03d}", trn=f"TRN{i:03d}",
+                        amount=10000.0, currency="USD", status="RELEASED",
+                        visibility_status="PENDING", settlement_status="PENDING",
+                        original_release_ts="2024-12-21T12:00:00Z",
+                        sender_bic="INVEZAJJ", receiver_bic="KORENETVXXX",
+                        beneficiary_name=f"Beneficiary {i}", beneficiary_account=f"123456{i}",
+                        kore_id=f"KORE-{i:03d}",
+                    )
+                    for i in range(2)
+                ]
+                pdf_path = renderer.render(results, transactions, summary)
+                self.assertTrue(os.path.exists(pdf_path))
+                self.assertTrue(pdf_path.endswith(".pdf"))
 
 
 class TestEmailBuilder(unittest.TestCase):
@@ -530,38 +577,25 @@ class TestHashDeterminism(unittest.TestCase):
     """Tests for hash determinism across the system."""
 
     def test_master_hash_determinism(self):
-        """Test that master hash is deterministic for same results."""
-        import hashlib
+        """Test that master hash produced by the orchestrator is deterministic."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            config = RetroOpsConfig(
+                dry_run=True,
+                output_dir=tmpdir,
+                max_items=2,
+                concurrency=1,
+                tag="hash_test",
+            )
 
-        results = [
-            ReconciliationResult(
-                tx_id="TX-001",
-                uetr="UETR-001",
-                success=True,
-                ops_instruction="OPS",
-                ledger_reconciliation_hash="hash1",
-                visibility_confirmations={},
-                retro_ops_execution_hash="exec1",
-                retro_ops_execution_timestamp="2024-12-21T12:00:00Z",
-            ),
-            ReconciliationResult(
-                tx_id="TX-002",
-                uetr="UETR-002",
-                success=True,
-                ops_instruction="OPS",
-                ledger_reconciliation_hash="hash2",
-                visibility_confirmations={},
-                retro_ops_execution_hash="exec2",
-                retro_ops_execution_timestamp="2024-12-21T12:00:00Z",
-            ),
-        ]
+            summary1 = RetroOpsOrchestrator(config).execute()
+            summary2 = RetroOpsOrchestrator(config).execute()
 
-        all_hashes = "".join(r.retro_ops_execution_hash for r in results)
-        hash1 = hashlib.sha256(all_hashes.encode()).hexdigest()
-        hash2 = hashlib.sha256(all_hashes.encode()).hexdigest()
-
-        self.assertEqual(hash1, hash2)
-        self.assertEqual(len(hash1), 64)
+            # Both runs process the same dry-run transactions, so their
+            # master execution hashes must be identical and non-empty.
+            self.assertTrue(summary1.master_execution_hash)
+            self.assertTrue(summary2.master_execution_hash)
+            self.assertEqual(summary1.master_execution_hash, summary2.master_execution_hash)
+            self.assertEqual(len(summary1.master_execution_hash), 64)
 
 
 class TestLICKAuthenticator(unittest.TestCase):
