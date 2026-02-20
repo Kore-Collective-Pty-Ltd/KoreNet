@@ -13,7 +13,7 @@ public class MonitoringService : IMonitoringService
         "InspectorGadget", "KoreRouter", "KoreOracle", "KoreID",
         "PayLockX", "PayBlockX", "KoreNation", "KoreNow",
         "KoreVault", "AccountsOrchestrator", "CryptoHostService",
-        "Escrow", "LICK", "Sentinel"
+        "Escrow", "LICK", "Sentinel", "KMA"
     };
 
     public MonitoringService(
