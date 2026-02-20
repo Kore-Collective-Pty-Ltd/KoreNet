@@ -874,6 +874,13 @@ public class MASSOrchestrationService
         return await _fiatBridgeService.ProcessFiatConversionAsync(request);
     }
     
+    public async Task<SatelliteFeedResult> GetSatelliteFeedAsync(SatelliteFeedRequest request)
+    {
+        _logger.LogInformation("Acquiring satellite feed via MASS_SAT for region={Region}", request.RegionName);
+        
+        return await _satService.GetSatelliteFeedAsync(request);
+    }
+    
     private async Task<long> GetCurrentTPSAsync()
     {
         try
