@@ -1,0 +1,77 @@
+bankCode: DBS
+bankName: "DBS Bank Ltd."
+swiftCode: "DBSSSGSG"
+baseCurrency: "SGD"
+ledgerModelType: "CORRESPONDENT"
+
+accounts:
+  - accountId: "DBS-TREASURY-SGD"
+    accountName: "DBS Bank Ltd. Treasury Account"
+    accountType: "ASSET"
+    accountClass: "TREASURY"
+    currency: "SGD"
+    glCode: "GL-DBS-TR-001"
+    status: "ACTIVE"
+    koreId: "KORE-DBS-TREASURY-SGD-001"
+    visibilityState: "SPENDABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "AsiaComplianceLedger", "BALKC"]
+    overdraftAllowed: true
+    overdraftLimit: 500000000
+    minimumBalance: 250000
+    dailyLimit: 25000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+  - accountId: "DBS-SETTLEMENT-SGD"
+    accountName: "DBS Bank Ltd. Settlement Account"
+    accountType: "ASSET"
+    accountClass: "SETTLEMENT"
+    currency: "SGD"
+    glCode: "GL-DBS-ST-001"
+    status: "ACTIVE"
+    koreId: "KORE-DBS-SETTLEMENT-SGD-001"
+    visibilityState: "AVAILABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "BALKC"]
+    overdraftAllowed: false
+    minimumBalance: 0
+    dailyLimit: 25000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+  - accountId: "DBS-NOSTRO-SGD"
+    accountName: "DBS Bank Ltd. Nostro Account"
+    accountType: "NOSTRO"
+    accountClass: "OPERATING"
+    currency: "SGD"
+    glCode: "GL-DBS-NS-001"
+    status: "ACTIVE"
+    koreId: "KORE-DBS-NOSTRO-SGD-001"
+    visibilityState: "AVAILABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "BALKC"]
+    overdraftAllowed: true
+    overdraftLimit: 500000000
+    minimumBalance: 250000
+    dailyLimit: 25000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+  - accountId: "DBS-ESCROW-SGD"
+    accountName: "DBS Bank Ltd. Escrow Account"
+    accountType: "LIABILITY"
+    accountClass: "ESCROW"
+    currency: "SGD"
+    glCode: "GL-DBS-ESC-001"
+    status: "ACTIVE"
+    koreId: "KORE-DBS-ESCROW-SGD-001"
+    visibilityState: "DEPENDABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger"]
+    overdraftAllowed: false
+    minimumBalance: 0
+    dailyLimit: 5000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+ledgerSyncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "AsiaComplianceLedger", "BALKC"]
+
+complianceStatus:
+  kycStatus: "VERIFIED"
+  amlStatus: "CLEARED"
+  sanctionsScreening: "CLEARED"
+  lastReviewDate: "2026-02-20"
