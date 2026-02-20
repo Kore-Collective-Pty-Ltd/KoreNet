@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-const API_BASE = import.meta.env.VITE_API_BASE || 'https://gadget.korenet.cloud/api/v1'
+const API_BASE = import.meta.env.VITE_API_URL || 'https://gadget.korenet.cloud/api/v1'
 
 interface MASSStream { streamId: string; target: string; status: string; dataType: string; throughputMbps: number; startedAt: string }
 interface MASSAnalytics { totalDataProcessed: number; alertsGenerated: number; patternsDetected: number; anomalyScore: number; detectedPatterns: string[] }
