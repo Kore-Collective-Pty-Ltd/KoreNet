@@ -11,7 +11,9 @@ public class OrchestrationService : IOrchestrationService
     private static readonly string[] KoreNetModules = new[]
     {
         "KoreRouter", "KoreOracle", "KoreID", "PayLockX", "PayBlockX",
-        "KoreNation", "KoreNow", "KoreVault", "AccountsOrchestrator", "KMA"
+        "KoreNation", "KoreNow", "KoreVault", "AccountsOrchestrator", "KMA",
+        "Sentinel", "GlobalMesh", "KoreMesh", "CardPortal", "AdminPortal",
+        "Stripe", "Wise", "LICK", "KoreChain", "Treasury", "Quest"
     };
 
     private static readonly (string Chain, string Protocol)[] BlockchainModules = new[]
