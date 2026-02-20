@@ -16,6 +16,8 @@
 # Production credentials - NEVER commit
 # Python cache
 # Python cache directories
+# Python virtual environment
+.venv/
 # Settlement documentation files (can contain decorative separators that trigger false positive conflict marker detection)
 **/Chart.lock
 **/bin/
