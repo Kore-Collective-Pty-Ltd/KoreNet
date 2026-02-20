@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Kore Collective Pty Ltd - OpenBanking API Integration for SA & UK Treasuries
-=============================================================================
-
+-----------------------------------------------------------------------------
 Retrieves bank account numbers for all SA and UK treasuries via OpenBanking API
 and syncs with KoreLedger and GlobalLedger.
 

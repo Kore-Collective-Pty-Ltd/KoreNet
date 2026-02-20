@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Generate FINAL PACK PDF - Consolidated Comprehensive Documentation
-===================================================================
+-------------------------------------------------------------------
 All Transfers: Pharaohs Auto, Khadija Perfume, Media Law IOLTA (BofA & Wells)
 Single consolidated PDF containing all documentation with template and stamp
 """

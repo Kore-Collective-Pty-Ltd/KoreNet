@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 KRPT.1.1 PAIR-REPAIR Execution Script
-======================================
+--------------------------------------
 Comprehensive KRPT operation for nostro/vostro pair reconciliation with:
 - ExecutionUnfreeze: TRUE
 - ReconcileNostroVostroPairs: TRUE

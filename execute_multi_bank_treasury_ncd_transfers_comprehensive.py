@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Multi-Bank Treasury NCD Transfer Orchestration - Comprehensive Settlement
-==========================================================================
-
+--------------------------------------------------------------------------
 Execute treasury transfers from Kore Collective's Barclays Plc bank treasury account
 to multiple bank balance sheets in return for 5-Year 5% Coupon Negotiable Certificates
 of Deposit (NCDs) with full ISIN registration, Clearstream listing, escrow settlement,

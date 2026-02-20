@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Generate Comprehensive PDF Documentation for 4B ZAR ABSA Transaction
-=====================================================================
+---------------------------------------------------------------------
 Generates: MT103, PACS.008, GPI Tracker, Ledgers, Audit Log, POP, Credit Confirmation, ACKs
 """
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Send Investec Ops Request via MT199 and Event Bus
-==================================================
+--------------------------------------------------
 Sends the internet banking activation request via:
 1. MT199 SWIFT free-format message to Investec
 2. Event bus (RabbitMQ -> Redis -> gRPC failover chain)

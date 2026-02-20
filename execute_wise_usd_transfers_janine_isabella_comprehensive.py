@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Comprehensive SWIFT pain.001 USD Transfers to Wise Accounts
-============================================================
-
+------------------------------------------------------------
 Executes two 50,000 USD transfers via SWIFT pain.001 MX format with:
 - Escrow Smart Contract integration
 - Kore Router optimization

@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Global Nostro Flush Rollback
-============================
-
+----------------------------
 Rolls back the global nostro flush operation, restoring all flushed
 nostro accounts to their pre-flush balances with LICK and UV authentication.
 

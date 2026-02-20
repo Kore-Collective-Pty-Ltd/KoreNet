@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Add Jonathan Adams as Relationship Manager to Capitec Commercial Treasury Account
-==================================================================================
-
+----------------------------------------------------------------------------------
 This script:
 1. Adds Jonathan Adams as Relationship Manager to Capitec Commercial Treasury
 2. Syncs with CoreLedger

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Generate T+0 Final Pack PDFs and Deposit Slips
-===============================================
+-----------------------------------------------
 Bank of America Kairos 1B USD and Charles Schwab 24B USD
 - Final Pack PDFs: Sender branded (Investec/Charles Schwab)
 - Deposit Slips: Receiver branded (Bank of America/KoreNet)

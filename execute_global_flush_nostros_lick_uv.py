@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Global Flush Nostros with LICK and UV Authentication
-=====================================================
-
+-----------------------------------------------------
 Executes a global flush of all nostro accounts with:
 - Universal LICK authentication
 - Sovereign LICK authentication

@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Settlement Transactions Migration Script
-=========================================
-
+-----------------------------------------
 This script populates the SettlementTransactions table from all available
 historical data sources in the KoreNet database:
 

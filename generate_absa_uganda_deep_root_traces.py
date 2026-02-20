@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Generate Deep Root Trace PDFs for ABSA Uganda Payments
-=======================================================
-
+-------------------------------------------------------
 1. ABSA Uganda 100K USD to Joel Cox Advocate (Pending Confirmation)
 2. ABSA Uganda 150K USD to Joel Cox Advocates (Executed)
 3. ABSA Uganda 26B EUR NCD (5-Year 5% Coupon)

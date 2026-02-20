@@ -1320,7 +1320,7 @@ class ComprehensiveTradeKYCOKXGenerator:
   KORENET TREASURY MANAGEMENT SYSTEM - BLACK SCREEN TERMINAL
   Session: {self.document_id}
   Timestamp: {self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')}
-================================================================================
+--------------------------------------------------------------------------------
 > ENTITY: KORE COLLECTIVE PTY LTD
 > REG NO: 2020/118214/07
 > STATUS: ACTIVE | VERIFIED | COMPLIANT"""
@@ -1382,9 +1382,9 @@ class ComprehensiveTradeKYCOKXGenerator:
 --------------------------------------------------------------------------------
   SYSTEM STATUS: Treasury Gateway: ONLINE | Settlement: OPERATIONAL
   Compliance: VERIFIED | Blockchain Bridge: CONNECTED | OKX: ACTIVE
-================================================================================
+--------------------------------------------------------------------------------
   END OF BLACK SCREEN OUTPUT | Generated: {self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')}
-================================================================================"""
+--------------------------------------------------------------------------------"""
         
         facilities_table = Table([[facilities_content]], colWidths=[6.5*inch])
         facilities_table.setStyle(blackscreen_style)
