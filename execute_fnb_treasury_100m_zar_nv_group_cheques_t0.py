@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 FNB Treasury Transfer - R100,000,000 ZAR (R100M)
-================================================
-
+------------------------------------------------
 Execute R100M ZAR treasury transfer from FNB Treasury Account
 to N V Group Pty Ltd Cheques Account via T+0 settlement.
 

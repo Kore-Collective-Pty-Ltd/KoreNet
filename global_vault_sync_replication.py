@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Global Vault Sync and Replication
-=================================
-
+---------------------------------
 Extends UAE banks vault synchronization to replicate globally across all banks and vaults.
 This script handles:
 - Global bank registry with comprehensive bank metadata

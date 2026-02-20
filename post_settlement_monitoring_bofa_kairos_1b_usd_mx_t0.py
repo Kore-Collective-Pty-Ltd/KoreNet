@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Post-Settlement Monitoring for Bank of America - Kairos Solutions 1B USD MX T+0 Transfer
-========================================================================================
+----------------------------------------------------------------------------------------
 Monitors settlement status for:
 - Transfer: USD 1,000,000,000.00 to Kairos Solutions, Inc at Bank of America
 

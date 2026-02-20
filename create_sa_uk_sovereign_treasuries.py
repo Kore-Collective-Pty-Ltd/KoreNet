@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Kore Collective Pty Ltd - South Africa & UK Sovereign Treasury Creation
-========================================================================
-
+------------------------------------------------------------------------
 Creates sovereign treasuries for Kore Collective Pty Ltd at:
 
 SOUTH AFRICAN BANKS (Bank Officer: Mark Ndlovu):

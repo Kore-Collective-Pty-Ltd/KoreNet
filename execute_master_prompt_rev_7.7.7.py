@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 KORE NATION MASTER PROMPT REV 7.7.7 - EXECUTION SCRIPT
-=======================================================
-
+-------------------------------------------------------
 This script executes the following operations:
 1. Issue Go-Live notices to ALL 14 banks
 2. Trigger Sentinel enforcement for 4B to BW Maiden transaction

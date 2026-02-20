@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Generate FINAL PACK PDF - Consolidated Comprehensive Documentation
-===================================================================
+-------------------------------------------------------------------
 4B ZAR ABSA Transaction to JUKRUTI LOGISTICS PTY LTD
 Single consolidated PDF containing all documentation
 """

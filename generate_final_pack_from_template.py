@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Generate Final Pack PDFs from Exact DOCX Template
-==================================================
+--------------------------------------------------
 Uses the locked-in Kore Collective DOCX template exactly as-is,
 populates with transfer data, and converts to PDF.
 """

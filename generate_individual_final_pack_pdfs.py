@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Generate Individual FINAL PACK PDFs - One Per Deal
-===================================================
+---------------------------------------------------
 Each transfer gets its own comprehensive final pack PDF with:
 - Kore Collective letterhead and stamp
 - Full 16-section format per locked-in template

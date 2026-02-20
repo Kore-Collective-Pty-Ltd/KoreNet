@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Kore Collective Pty Ltd - Comprehensive Sovereign Treasury Creation
-====================================================================
-
+--------------------------------------------------------------------
 Creates a new sovereign treasury for Kore Collective Pty Ltd with EVERY possible feature
 of the KoreNet Access Platform including:
 

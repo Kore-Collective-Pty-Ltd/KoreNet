@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Nostro Reconciliation for BW Maiden R35,000 Treasury Transfer
-==============================================================
+--------------------------------------------------------------
 Controller: KoreNet Treasury Operations
 Ops Mailbox: ops@korenet.cloud
 

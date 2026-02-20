@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 KoreNet FNB Technician Pack Generator
-=====================================
+-------------------------------------
 Generates a comprehensive technician pack for FNB (First National Bank) operations.
 
 Includes:

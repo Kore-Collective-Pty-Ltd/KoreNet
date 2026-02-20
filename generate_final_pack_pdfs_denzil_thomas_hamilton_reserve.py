@@ -338,9 +338,9 @@ class FinalPackPDFGenerator:
         
         # Terminal header
         terminal_header = f"""
-================================================================================
+--------------------------------------------------------------------------------
                     SWIFT ALLIANCE LITE2 - TERMINAL VIEW
-================================================================================
+--------------------------------------------------------------------------------
 SESSION: {source_bank['swift_code']}-{timestamp.strftime('%Y%m%d%H%M%S')}
 OPERATOR: KORENET.TREASURY.OPS
 TIMESTAMP: {datetime_str}
@@ -348,8 +348,7 @@ TIMESTAMP: {datetime_str}
 MESSAGE TYPE: MT103 - SINGLE CUSTOMER CREDIT TRANSFER
 DIRECTION: OUTGOING
 STATUS: ACK RECEIVED - NETWORK CONFIRMED
-================================================================================
-
+--------------------------------------------------------------------------------
 {'-'*80}
                          MT103 SWIFT MESSAGE CONTENT
 {'-'*80}
@@ -391,7 +390,7 @@ UETR: {uetr}
 {'-'*80}
 ROUTING: {source_bank['swift_code']} -> BARCGB22XXX -> {correspondent.get('swift_code', 'IRVTUS3N')} -> {payment['swift_code']}
 SETTLEMENT: MX (ISO 20022) via Universal Settlement -> NY Mellon -> Hamilton Reserve
-================================================================================
+--------------------------------------------------------------------------------
 """
         
         # Create black screen table

@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Deutsche Bank 12 Payments - Comprehensive Documentation Generator
-==================================================================
-
+------------------------------------------------------------------
 Generates comprehensive PDF documentation for all 12 Deutsche Bank payments including:
 - POP (Proof of Payment)
 - LOOP (Ledger of Outstanding Payments)

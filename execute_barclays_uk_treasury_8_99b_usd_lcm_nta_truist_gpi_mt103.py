@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 8.997B USD GPI Automatic MT103 Transfer: Barclays UK Treasury -> LCM-NTA TRUIST
-================================================================================
-
+--------------------------------------------------------------------------------
 T+0 E2E Escrow Smart Contract Settlement with:
 - KoreRouter Integration for intelligent payment routing
 - KoreOrchestrator for workflow coordination

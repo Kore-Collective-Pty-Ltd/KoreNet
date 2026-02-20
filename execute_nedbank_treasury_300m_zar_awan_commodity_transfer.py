@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Nedbank Treasury Transfer - R300,000,000 ZAR
-=============================================
-
+---------------------------------------------
 Execute R300,000,000 ZAR internal book transfer from Nedbank Treasury
 to Awan Commodity Group via Global Account Orchestrator.
 
