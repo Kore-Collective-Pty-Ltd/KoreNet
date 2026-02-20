@@ -451,3 +451,42 @@ public class AIDefenseRequest
     public string ThreatType { get; set; }
     public string DefenseLevel { get; set; } = "MAXIMUM";
 }
+
+public class SatelliteFeedRequest
+{
+    public string RegionName { get; set; }
+    public double? Latitude { get; set; }
+    public double? Longitude { get; set; }
+    public double RadiusKm { get; set; } = 50.0;
+    public string Resolution { get; set; } = "1m";
+    public string FeedType { get; set; } = "optical";
+    public List<string> Providers { get; set; } = new();
+}
+
+public class SatelliteFeedFrame
+{
+    public string FrameId { get; set; }
+    public string Provider { get; set; }
+    public string FeedType { get; set; }
+    public double Latitude { get; set; }
+    public double Longitude { get; set; }
+    public double RadiusKm { get; set; }
+    public string Encoding { get; set; }
+    public string Resolution { get; set; }
+    public DateTime CapturedAt { get; set; }
+    public Dictionary<string, string> Metadata { get; set; } = new();
+}
+
+public class SatelliteFeedResult
+{
+    public string FeedId { get; set; }
+    public string Status { get; set; }
+    public string RegionName { get; set; }
+    public double Latitude { get; set; }
+    public double Longitude { get; set; }
+    public List<SatelliteFeedFrame> Frames { get; set; } = new();
+    public List<string> ActiveProviders { get; set; } = new();
+    public string Encryption { get; set; }
+    public DateTime Timestamp { get; set; }
+    public Dictionary<string, string> Telemetry { get; set; } = new();
+}
