@@ -971,7 +971,7 @@ class SAPaymentReexecutor:
             logger.info(f"   + KIP Phase {i}: {phase}")
 
         result = {
-            "success": True,
+            "success": execution_mode == "api" and api_response is not None,
             "payment_index": index,
             "payment": payment,
             "transfer_id": transfer_id,
@@ -1225,7 +1225,7 @@ SA PAYMENT REEXECUTION - LICK AUTH
         elements.append(r_table)
         elements.append(Spacer(1, 12))
 
-        elements.append(Paragraph("GFO 16 Operations Summary", self.pdf_styles["KoreSubHeader"]))
+        elements.append(Paragraph(f"GFO {len(result['forced_operations'])} Operations Summary", self.pdf_styles["KoreSubHeader"]))
         ops_data = [["#", "Operation", "Status"]]
         for i, op in enumerate(result["forced_operations"], 1):
             ops_data.append([str(i), op["operation"], op["status"]])
@@ -1298,12 +1298,19 @@ SA PAYMENT REEXECUTION - LICK AUTH
                 pdf_file = self.generate_comprehensive_pdf(result)
                 result["pdf_file"] = pdf_file
                 all_results.append(result)
-                successful += 1
 
-                if payment["currency"] == "ZAR":
-                    total_zar += payment["amount"]
-                elif payment["currency"] == "USD":
-                    total_usd += payment["amount"]
+                if result.get("success"):
+                    successful += 1
+                    if payment["currency"] == "ZAR":
+                        total_zar += payment["amount"]
+                    elif payment["currency"] == "USD":
+                        total_usd += payment["amount"]
+                else:
+                    failed += 1
+                    logger.warning(
+                        f"Payment {payment['name']} completed in "
+                        f"'{result.get('execution_mode')}' mode — not confirmed as settled"
+                    )
 
             except Exception as e:
                 logger.error(f"Failed to process {payment['name']}: {e}")
