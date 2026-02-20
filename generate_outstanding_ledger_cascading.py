@@ -91,7 +91,7 @@ def make_table(data, col_widths=None, header_color=colors.HexColor("#8B0000")):
         for c_idx, cell in enumerate(row):
             if is_multi_col and r_idx == 0:
                 new_row.append(_wrap_cell(cell, header_style))
-            elif c_idx == 0 and not is_multi_col:
+            elif c_idx == 0:
                 new_row.append(_wrap_cell(cell, bold_style))
             else:
                 new_row.append(_wrap_cell(cell, cell_style))

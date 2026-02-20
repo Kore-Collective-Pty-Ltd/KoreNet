@@ -168,7 +168,7 @@ def make_table(data, col_widths=None, header_color=colors.HexColor("#1a1a2e")):
         for c_idx, cell in enumerate(row):
             if is_multi_col and r_idx == 0:
                 new_row.append(_wrap_cell(cell, header_style))
-            elif c_idx == 0 and not is_multi_col:
+            elif c_idx == 0:
                 new_row.append(_wrap_cell(cell, bold_style))
             else:
                 new_row.append(_wrap_cell(cell, cell_style))
@@ -420,7 +420,7 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
             "txn_type": "TREASURY_DISSOLUTION",
             "settlement_rail": "Internal Vault Dissolution",
             "timestamp": (wednesday_rollback - timedelta(hours=4)).strftime("%Y-%m-%d %H:%M:%S UTC"),
-            "description": "Dissolution of ZAR 500B from Sasfin Treasury Account into the KCSA (Kore Collective Sovereign Account) Vault. Treasury balance debited and vault credited via CoreLedger posting with full LICK authentication.",
+            "description": "Dissolution of EUR 500B from Sasfin Treasury Account into the KCSA (Kore Collective Sovereign Account) Vault. Treasury balance debited and vault credited via CoreLedger posting with full LICK authentication.",
         },
         {
             "num": 5, "title": "LEG 2: KCSA VAULT TO SARB NOSTRO ACCOUNT",
@@ -542,7 +542,7 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
             ["UETR", leg["uetr"]],
             ["Transaction Type", leg["txn_type"]],
             ["Amount", AMOUNT_FORMATTED],
-            ["Currency", "ZAR"],
+            ["Currency", "EUR"],
             ["Settlement Rail", leg["settlement_rail"]],
             ["Timestamp", leg["timestamp"]],
             ["Status", "COMPLETED"],
