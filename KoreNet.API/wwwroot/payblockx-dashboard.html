@@ -233,7 +233,6 @@
                 const { name, status } = r.value;
                 const el = document.getElementById('eco-' + name);
                 if (el) {
-                    el.querySelector('.health-dot').className = 'health-dot ' + status;
                     el.querySelector('.status').innerHTML = '<span class="health-dot ' + status + '"></span> ' + (status === 'live' ? 'LIVE' : 'DOWN');
                 }
             });
