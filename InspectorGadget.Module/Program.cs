@@ -77,19 +77,6 @@ builder.Services.AddHttpClient<IMonitoringService, MonitoringService>();
 builder.Services.AddHttpClient<IIntegrationService, IntegrationService>();
 
 
-builder.WebHost.ConfigureKestrel(options =>
-{
-    options.ListenAnyIP(8080, listenOptions =>
-    {
-        listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http1;
-    });
-    
-    options.ListenAnyIP(50051, listenOptions =>
-    {
-        listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http2;
-    });
-});
-
 var app = builder.Build();
 
 // Configure HTTP pipeline
