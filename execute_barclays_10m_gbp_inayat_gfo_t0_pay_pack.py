@@ -62,7 +62,7 @@ VALUE_DATE_SWIFT = TIMESTAMP.strftime("%y%m%d")
 COMPANY_NAME = "Kore Collective Pty Ltd"
 COMPANY_REG = "2020/118214/07"
 
-UETR = str(uuid.uuid4()).upper()
+UETR = (uuid.uuid4().hex + uuid.uuid4().hex[:4]).upper()
 KORE_ID = f"KORE-TXN-{TIMESTAMP.strftime('%d%m%y')}02/{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
 TRN = f"TRN{TIMESTAMP.strftime('%Y%m%d%H%M%S')}{uuid.uuid4().hex[:6].upper()}"
 MESSAGE_ID = f"PACS008-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
@@ -168,8 +168,8 @@ SIGNATORIES = [
 for s in SIGNATORIES:
     s["sig"] = hashlib.sha256(f"{s['name']}:{UETR}:{TIMESTAMP_ISO}".encode()).hexdigest()[:32]
 
-OUTPUT_DIR = Path(f"/home/ubuntu/repos/KoreNet/barclays_10m_gbp_inayat_gfo_t0_{TIMESTAMP_STR}")
-OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+SCRIPT_DIR = Path(__file__).resolve().parent
+OUTPUT_DIR = SCRIPT_DIR / f"barclays_10m_gbp_inayat_gfo_t0_{TIMESTAMP_STR}"
 
 
 def lick_signature(payload_str: str, variant: str = "any") -> tuple:
@@ -620,6 +620,18 @@ def generate_pay_pack_v777(gfo_results: Dict, orchestrator_result: Dict, complet
         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
     ])
 
+    def W(text, style_name="BodySmall"):
+        return Paragraph(str(text).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"), styles[style_name])
+
+    def wrap_row(row, header=False):
+        sn = "SubHeader" if header else "BodySmall"
+        return [W(c, sn) for c in row]
+
+    def wrap_table(data):
+        if not data:
+            return data
+        return [wrap_row(data[0], header=True)] + [wrap_row(r) for r in data[1:]]
+
     story = []
     date_str = TIMESTAMP.strftime("%d/%m/%Y")
     time_str = TIMESTAMP.strftime("%H:%M:%S")
@@ -657,7 +669,7 @@ def generate_pay_pack_v777(gfo_results: Dict, orchestrator_result: Dict, complet
         ["Escrow Status", "RELEASED"],
         ["Escrow Amount", TRANSFER["formatted"]],
     ]
-    story.append(Table(p1_data, colWidths=[2.2 * inch, 4.3 * inch], style=ts_main))
+    story.append(Table(wrap_table(p1_data), colWidths=[2.2 * inch, 4.3 * inch], style=ts_main))
     story.append(Spacer(1, 0.1 * inch))
     story.append(Paragraph(f"Generated: {TIMESTAMP_ISO}", styles["Footer"]))
     story.append(PageBreak())
@@ -725,7 +737,7 @@ def generate_pay_pack_v777(gfo_results: Dict, orchestrator_result: Dict, complet
         [f"{VALUE_DATE}T06:08:13Z", "ULL Broadcast (15 targets)", "COMPLETED"],
         [f"{VALUE_DATE}T06:08:13Z", "Master Vault Sync", "SYNCED"],
     ]
-    story.append(Table(audit_data, colWidths=[2 * inch, 2.8 * inch, 1.5 * inch], style=ts_main))
+    story.append(Table(wrap_table(audit_data), colWidths=[2 * inch, 2.8 * inch, 1.5 * inch], style=ts_main))
     story.append(PageBreak())
 
     # Continue with remaining pages (Originator, Beneficiary, AML/KYC, MT910, Payment Slip, etc.)
@@ -752,7 +764,7 @@ def generate_pay_pack_v777(gfo_results: Dict, orchestrator_result: Dict, complet
         ["PEP Screening", "NOT APPLICABLE"],
         ["Source of Funds", "Treasury Operations"],
     ]
-    story.append(Table(p4_data, colWidths=[2.2 * inch, 4.3 * inch], style=ts_main))
+    story.append(Table(wrap_table(p4_data), colWidths=[2.2 * inch, 4.3 * inch], style=ts_main))
     story.append(PageBreak())
 
     # PAGE 5: Beneficiary Details
@@ -779,7 +791,7 @@ def generate_pay_pack_v777(gfo_results: Dict, orchestrator_result: Dict, complet
         ["AML Screening", "CLEARED"],
         ["Sanctions Check", "CLEARED"],
     ]
-    story.append(Table(p5_data, colWidths=[2.2 * inch, 4.3 * inch], style=ts_green))
+    story.append(Table(wrap_table(p5_data), colWidths=[2.2 * inch, 4.3 * inch], style=ts_green))
     story.append(PageBreak())
 
     # PAGE 6: AML/KYC Certifications
@@ -802,7 +814,7 @@ def generate_pay_pack_v777(gfo_results: Dict, orchestrator_result: Dict, complet
         ["FATF Compliance", "COMPLIANT", VALUE_DATE, f"FATF-{uuid.uuid4().hex[:8].upper()}"],
         ["Risk Assessment", "INTERNATIONAL", VALUE_DATE, f"RISK-{uuid.uuid4().hex[:8].upper()}"],
     ]
-    story.append(Table(p6_data, colWidths=[2.3 * inch, 0.9 * inch, 1.1 * inch, 1.9 * inch], style=ts_aml))
+    story.append(Table(wrap_table(p6_data), colWidths=[2.3 * inch, 0.9 * inch, 1.1 * inch, 1.9 * inch], style=ts_aml))
     story.append(Spacer(1, 0.1 * inch))
     story.append(Paragraph("COMPLIANCE CERTIFICATE", styles["SubHeader"]))
     cert_text = (
@@ -818,7 +830,7 @@ def generate_pay_pack_v777(gfo_results: Dict, orchestrator_result: Dict, complet
     # PAGE 7: MT103 Official Customer Copy with Barcode
     story.append(Paragraph("MT103 OFFICIAL CUSTOMER COPY", styles["SectionTitle"]))
     story.append(Spacer(1, 0.1 * inch))
-    tracking_code = f"TRK{UETR[:12].replace('-', '')}"
+    tracking_code = f"TRK{UETR[:12]}"
     story.append(BarcodeFlowable(tracking_code, width=180, height=25))
     story.append(Spacer(1, 0.1 * inch))
     mt103 = f"""{'-' * 70}
@@ -870,7 +882,7 @@ TRACKING CODE: {tracking_code}"""
     for op_num, op_name, op_desc in GFO_16_OPERATIONS:
         tail = " [TAIL]" if op_num >= 14 else ""
         gfo_data.append([f"{op_num:02d}", op_name, op_desc, f"COMPLETED{tail}"])
-    story.append(Table(gfo_data, colWidths=[0.4 * inch, 1.8 * inch, 2.5 * inch, 1.5 * inch], style=ts_main))
+    story.append(Table(wrap_table(gfo_data), colWidths=[0.4 * inch, 1.8 * inch, 2.5 * inch, 1.5 * inch], style=ts_main))
     story.append(Spacer(1, 0.1 * inch))
     story.append(Paragraph(f"GFO Session: {GFO_SESSION}", styles["Body"]))
     story.append(Paragraph("CLSL: FINALIZED | LCR: COMMITTED | SHADE-tags: CLEARED", styles["Body"]))
@@ -892,7 +904,7 @@ TRACKING CODE: {tracking_code}"""
         ["Settlement Orchestration", "Orchestrate T+0 settlement", "COMPLETED"],
         ["Post-Settlement Monitoring", "Monitor post-settlement status", "PASSED"],
     ]
-    story.append(Table(orch_data, colWidths=[1.8 * inch, 3.2 * inch, 1.5 * inch], style=ts_main))
+    story.append(Table(wrap_table(orch_data), colWidths=[1.8 * inch, 3.2 * inch, 1.5 * inch], style=ts_main))
     story.append(Spacer(1, 0.1 * inch))
     story.append(Paragraph(f"Orchestrator Session: {orchestrator_result['orchestrator_session']}", styles["Body"]))
     story.append(PageBreak())
@@ -912,7 +924,7 @@ TRACKING CODE: {tracking_code}"""
         ["Documentation Generation", "Generate comprehensive documentation", "COMPLETED"],
         ["Final ULL Sync", "Final ULL synchronization", "COMPLETED"],
     ]
-    story.append(Table(comp_data, colWidths=[1.8 * inch, 3.2 * inch, 1.5 * inch], style=ts_main))
+    story.append(Table(wrap_table(comp_data), colWidths=[1.8 * inch, 3.2 * inch, 1.5 * inch], style=ts_main))
     story.append(Spacer(1, 0.15 * inch))
     story.append(Paragraph("Post-Settlement Monitoring Checks", styles["SubHeader"]))
     mon_data = [
@@ -926,7 +938,7 @@ TRACKING CODE: {tracking_code}"""
         ["Escrow Conclusion", "Escrow Smart Contract Conclusion", "CONCLUDED"],
         ["Blockchain Anchoring", "Blockchain Anchoring", "ANCHORED"],
     ]
-    story.append(Table(mon_data, colWidths=[1.6 * inch, 3.4 * inch, 1.5 * inch], style=ts_main))
+    story.append(Table(wrap_table(mon_data), colWidths=[1.6 * inch, 3.4 * inch, 1.5 * inch], style=ts_main))
     story.append(Spacer(1, 0.1 * inch))
     story.append(Paragraph(f"Completion ID: {completion_result['completion_id']}", styles["Body"]))
     story.append(Paragraph(f"Monitoring Session: {monitoring_result['monitoring_session']}", styles["Body"]))
@@ -1060,6 +1072,8 @@ def main():
     print(f"Output Directory: {OUTPUT_DIR}")
     print(f"Timestamp: {TIMESTAMP_ISO}")
     print()
+
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
     transfer_result = execute_wise_gbp_transfer()
 
