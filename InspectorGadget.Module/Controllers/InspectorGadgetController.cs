@@ -173,7 +173,6 @@ public class InspectorGadgetController : ControllerBase
             _logger.LogInformation("Executing full SS7 exploitation: {Network}, Modules: {Modules}",
                 request.TargetNetwork, string.Join(",", request.ExploitModules));
 
-            var tasks = new List<Task>();
             var exploitResult = new SS7ExploitResult
             {
                 OperationId = $"SS7-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}",

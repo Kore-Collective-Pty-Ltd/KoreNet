@@ -189,9 +189,13 @@ public class IntegrationController : ControllerBase
             var qsmTask = _integrationService.GetQuantumSatelliteMeshStatusAsync(new QuantumSatelliteMeshRequest());
             var massTask = _integrationService.GetMASSStatusAsync(new MASSStatusRequest());
             var benhiiTask = _integrationService.GetBenhiiStatusAsync(new BenhiiStatusRequest());
+            var admiralTogoTask = _integrationService.ExecuteAdmiralTogoAsync(new AdmiralTogoRequest());
+            var captainBentonTask = _integrationService.ExecuteCaptainBentonAsync(new CaptainBentonRequest());
+            var kingKongTask = _integrationService.ExecuteKingKongAsync(new KingKongRequest());
+            var generalBenjiiTask = _integrationService.ExecuteGeneralBenjiiAsync(new GeneralBenjiiRequest());
             var hachikoTask = _integrationService.ExecuteHachikoAsync(new HachikoRequest());
 
-            await Task.WhenAll(sentinelTask, koreMeshTask, qsmTask, massTask, benhiiTask, hachikoTask);
+            await Task.WhenAll(sentinelTask, koreMeshTask, qsmTask, massTask, benhiiTask, admiralTogoTask, captainBentonTask, kingKongTask, generalBenjiiTask, hachikoTask);
 
             return Ok(new
             {
@@ -200,6 +204,10 @@ public class IntegrationController : ControllerBase
                 quantumSatelliteMesh = await qsmTask,
                 mass = await massTask,
                 benhii = await benhiiTask,
+                admiralTogo = await admiralTogoTask,
+                captainBenton = await captainBentonTask,
+                kingKong = await kingKongTask,
+                generalBenjii = await generalBenjiiTask,
                 hachiko = await hachikoTask,
                 timestamp = DateTime.UtcNow
             });
