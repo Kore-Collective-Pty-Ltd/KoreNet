@@ -1808,16 +1808,16 @@
         "id": "5cc19086-6adb-41fd-bf35-67e8d5336762",
         "type": "REGULAR",
         "status": "PENDING",
-        "user": 88490440,
-        "profile": 70201339
+        "user": "[REDACTED]",
+        "profile": "[REDACTED]"
       }
     },
     "recipient": {
       "success": true,
       "data": {
-        "id": 1354125086,
-        "business": 70201339,
-        "profile": 70201339,
+        "id": "[REDACTED]",
+        "business": "[REDACTED]",
+        "profile": "[REDACTED]",
         "accountHolderName": "The Bank of London",
         "currency": "EUR",
         "country": "GB",
@@ -1887,7 +1887,7 @@
           "bic": "CHASGB2LXXX",
           "BIC": "CHASGB2LXXX"
         },
-        "user": 88490440,
+        "user": "[REDACTED]",
         "active": true,
         "ownedByCustomer": false,
         "confirmations": null
