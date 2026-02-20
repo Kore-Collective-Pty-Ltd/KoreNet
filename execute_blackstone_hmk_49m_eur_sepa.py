@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Execute 49M EUR SEPA CT Transfer from Blackstone UK Investments Limited
-========================================================================
-
+------------------------------------------------------------------------
 Beneficiary: HMK Notaries (Holdinga Matthijssen Kraak B.V.)
 IBAN: NL37 RABO 0172 9715 35
 BIC: RABONL2U
@@ -73,7 +72,7 @@ SENDER = {
     "name": "Blackstone UK Investments Limited",
     "address": "40 Berkeley Square, London W1J 5AL, United Kingdom",
     "registration": "Company No. 05765014",
-    "swift": "BABORJGIX",
+    "swift": "TRWIGB2L",
     "bank": "Wise Business",
     "account_type": "Treasury Account",
     "jurisdiction": "United Kingdom"
@@ -304,8 +303,8 @@ class BlackstoneHMK49MSEPAWorkflow:
         timestamp = self.execution_timestamp
         amount = transfer_result.get("amount") or PAYMENT.get("amount") or 0
         
-        mt103 = f"""{{1:F01BABORJGIXAXXX0000000000}}
-{{2:O1030900{timestamp.strftime('%y%m%d')}BABORJGIXAXXX00000000000000{timestamp.strftime('%y%m%d')}0900N}}
+        mt103 = f"""{{1:F01TRWIGB2LXAXXX0000000000}}
+{{2:O1030900{timestamp.strftime('%y%m%d')}TRWIGB2LXAXXX00000000000000{timestamp.strftime('%y%m%d')}0900N}}
 {{3:{{108:{self.payment_ids['uetr']}}}}}
 {{4:
 :20:{self.payment_ids['trn']}

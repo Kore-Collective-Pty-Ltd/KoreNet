@@ -18,7 +18,7 @@ requireUserApproval: true
 adapterConfig:
   endpoint: "https://api.korenet.cloud/adapters/capitec"
   bankCode: "CAPITEC"
-  swiftCode: "CABORJJXXX"
+  swiftCode: "CABLZAJJXXX"
   timeout: "30000"
   retryCount: "3"
 

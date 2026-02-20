@@ -80,7 +80,7 @@ class FinalPackPDFGenerator:
             "bank_address": "New York, NY, United States",
             "beneficiary_address": "New York, NY, United States",
             "source_bank": {
-                "swift_code": "BABORJJXXX",
+                "swift_code": "BARCGB22XXX",
                 "bank_name": "BARCLAYS BANK PLC",
                 "bank_address": "1 Churchill Place, London E14 5HP, United Kingdom",
                 "account_name": "KORENET HAMILTON VAULT",
@@ -310,7 +310,7 @@ class FinalPackPDFGenerator:
             (":33B:", f"{payment['currency']}{amount_str}", "Currency/Instructed Amount"),
             (":50K:", f"/{source_bank['account_number']}\n{source_bank['account_name']}\n{source_bank['bank_address']}", "Ordering Customer"),
             (":52A:", source_bank['swift_code'], "Ordering Institution"),
-            (":53A:", "BABORJJXXX", "Sender's Correspondent (Barclays)"),
+            (":53A:", "BARCGB22XXX", "Sender's Correspondent (Barclays)"),
             (":54A:", correspondent.get('swift_code', 'IRVTUS3N'), f"Receiver's Correspondent ({correspondent.get('bank_name', 'NY Mellon')})"),
             (":57A:", payment['swift_code'], "Account With Institution"),
             (":59:", f"/{payment['account_number']}\n{payment['beneficiary_name']}\n{payment['beneficiary_address']}", "Beneficiary Customer"),
@@ -338,9 +338,9 @@ class FinalPackPDFGenerator:
         
         # Terminal header
         terminal_header = f"""
-================================================================================
+--------------------------------------------------------------------------------
                     SWIFT ALLIANCE LITE2 - TERMINAL VIEW
-================================================================================
+--------------------------------------------------------------------------------
 SESSION: {source_bank['swift_code']}-{timestamp.strftime('%Y%m%d%H%M%S')}
 OPERATOR: KORENET.TREASURY.OPS
 TIMESTAMP: {datetime_str}
@@ -348,8 +348,7 @@ TIMESTAMP: {datetime_str}
 MESSAGE TYPE: MT103 - SINGLE CUSTOMER CREDIT TRANSFER
 DIRECTION: OUTGOING
 STATUS: ACK RECEIVED - NETWORK CONFIRMED
-================================================================================
-
+--------------------------------------------------------------------------------
 {'-'*80}
                          MT103 SWIFT MESSAGE CONTENT
 {'-'*80}
@@ -363,7 +362,7 @@ STATUS: ACK RECEIVED - NETWORK CONFIRMED
      {source_bank['account_name']}
      {source_bank['bank_address'][:50]}
 :52A:{source_bank['swift_code']}
-:53A:BABORJJXXX
+:53A:BARCGB22XXX
 :54A:{correspondent.get('swift_code', 'IRVTUS3N')}
 :57A:{payment['swift_code']}
 :59:/{payment['account_number']}
@@ -389,9 +388,9 @@ OMAD: {settlement['confirmation']['omad']}
 CHK: {chk_code}
 UETR: {uetr}
 {'-'*80}
-ROUTING: {source_bank['swift_code']} -> BABORJJXXX -> {correspondent.get('swift_code', 'IRVTUS3N')} -> {payment['swift_code']}
+ROUTING: {source_bank['swift_code']} -> BARCGB22XXX -> {correspondent.get('swift_code', 'IRVTUS3N')} -> {payment['swift_code']}
 SETTLEMENT: MX (ISO 20022) via Universal Settlement -> NY Mellon -> Hamilton Reserve
-================================================================================
+--------------------------------------------------------------------------------
 """
         
         # Create black screen table
@@ -443,7 +442,7 @@ SETTLEMENT: MX (ISO 20022) via Universal Settlement -> NY Mellon -> Hamilton Res
             ["AMOUNT:", f"{payment['currency']} {payment['amount']:,.2f}"],
             ["BENEFICIARY:", payment['beneficiary_name']],
             ["ACCOUNT:", payment['account_number']],
-            ["ROUTING PATH:", f"{source_bank['swift_code']} -> BABORJJXXX -> {correspondent.get('swift_code', 'IRVTUS3N')} -> {payment['swift_code']}"],
+            ["ROUTING PATH:", f"{source_bank['swift_code']} -> BARCGB22XXX -> {correspondent.get('swift_code', 'IRVTUS3N')} -> {payment['swift_code']}"],
         ]
         
         ack_table = Table(ack_data, colWidths=[180, 350])

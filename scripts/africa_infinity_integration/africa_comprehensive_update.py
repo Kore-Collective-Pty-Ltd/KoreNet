@@ -116,7 +116,7 @@ DEPLOYED_NOSTRO_ACCOUNTS = [
     {"nostro_id": "STANDARD-BANK-NOSTRO", "bank_name": "Standard Bank", "swift_code": "SBZAZAJJ", "account_number": "421058796", "currency": "ZAR", "type": "VOSTRO"},
     {"nostro_id": "CAPITEC-OPERATIONAL", "bank_name": "Capitec Bank", "swift_code": "CABLZAJJ", "account_number": "1234567890", "currency": "ZAR", "type": "OPERATIONAL"},
     {"nostro_id": "ABSA-NOSTRO", "bank_name": "ABSA Bank", "swift_code": "ABSAZAJJ", "account_number": "4110296083", "currency": "ZAR", "type": "NOSTRO"},
-    {"nostro_id": "EMIRATES-NBD-NOSTRO", "bank_name": "Emirates NBD", "swift_code": "EABORAED", "account_number": "1017889456", "currency": "AED", "type": "NOSTRO"},
+    {"nostro_id": "EMIRATES-NBD-NOSTRO", "bank_name": "Emirates NBD", "swift_code": "EBILAEAD", "account_number": "1017889456", "currency": "AED", "type": "NOSTRO"},
     {"nostro_id": "BPER-BANCA-NOSTRO", "bank_name": "BPER Banca", "swift_code": "BPMOIT22", "account_number": "IT60X0538712900000000123456", "currency": "EUR", "type": "NOSTRO"},
 ]
 

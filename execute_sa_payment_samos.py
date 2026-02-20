@@ -37,12 +37,12 @@ SA_BANK_SWIFT_CODES = {
     "ABSA": "ABSAZAJJ",
     "STANDARD_BANK": "SBZAZAJJ",
     "NEDBANK": "NEDSZAJJ",
-    "CAPITEC": "CABORAJJ",
+    "CAPITEC": "CABLZAJJ",
     "INVESTEC": "IVESZAJJ",
-    "AFRICAN_BANK": "AABORAJJ",
+    "AFRICAN_BANK": "AFRCZAJJ",
     "BIDVEST": "BIDVZAJJ",
     "DISCOVERY": "DISCZAJJ",
-    "TYME": "TABORAJJ",
+    "TYME": "CBZAZAJJ",
 }
 
 def get_swift_code(bank_name: str) -> str:

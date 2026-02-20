@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Global Nostro Reconciliation with UETR Integrity Validation
-============================================================
+------------------------------------------------------------
 Controller: KoreNet Treasury Operations
 Ops Mailbox: ops@korenet.cloud
 
@@ -90,7 +90,7 @@ GLOBAL_NOSTRO_ACCOUNTS = {
         "account_name": "FNB Treasury Nostro at SARB",
         "account_number": "SARB-FNB-TREAS-001",
         "bank": "South African Reserve Bank",
-        "swift": "ABORZA4X",
+        "swift": "NEDSZAJJ4X",
         "currency": "ZAR",
         "country": "ZA",
         "clearing_system": "SAMOS",
@@ -112,7 +112,7 @@ GLOBAL_NOSTRO_ACCOUNTS = {
         "account_name": "Investec Marjorie Nostro Account",
         "account_number": "10012345678",
         "bank": "Investec Bank Limited",
-        "swift": "ABORZA4X",
+        "swift": "NEDSZAJJ4X",
         "currency": "ZAR",
         "country": "ZA",
         "clearing_system": "SAMOS",
@@ -214,7 +214,7 @@ GLOBAL_NOSTRO_ACCOUNTS = {
         "account_name": "Barclays GBP Nostro Account",
         "account_number": "20123456789012",
         "bank": "Barclays Bank PLC",
-        "swift": "BABORZA4X",
+        "swift": "BNEDSZAJJ4X",
         "currency": "GBP",
         "country": "GB",
         "clearing_system": "CHAPS",
@@ -249,7 +249,7 @@ GLOBAL_NOSTRO_ACCOUNTS = {
         "account_name": "Emirates NBD AED Nostro Account",
         "account_number": "AE070331234567890123456",
         "bank": "Emirates NBD Bank PJSC",
-        "swift": "EABORZA4X",
+        "swift": "EBILAEAD4X",
         "currency": "AED",
         "country": "AE",
         "clearing_system": "UAEFTS",

@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Global Nostro Flush Rollback
-============================
-
+----------------------------
 Rolls back the global nostro flush operation, restoring all flushed
 nostro accounts to their pre-flush balances with LICK and UV authentication.
 
@@ -81,7 +80,7 @@ NOSTRO_ACCOUNTS_ROLLBACK = [
         "id": "FNB-NOSTRO",
         "name": "First National Bank Nostro",
         "account": "FNB-NOSTRO-001",
-        "swift": "FIABOROAXXX",
+        "swift": "FIRNZAJJXXX",
         "bank": "FIRST NATIONAL BANK",
         "currency": "ZAR",
         "pre_flush_balance": 1000000000.00,
