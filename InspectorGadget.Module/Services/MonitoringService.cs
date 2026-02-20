@@ -57,7 +57,8 @@ public class MonitoringService : IMonitoringService
             MonitoringId = monitoringId,
             HealthSummary = new SystemHealthSummary
             {
-                OverallStatus = downCount == 0 && degradedCount == 0 ? "HEALTHY" :
+                OverallStatus = filteredServices.Count == 0 ? "NO_SERVICES_MATCHED" :
+                    downCount == 0 && degradedCount == 0 ? "HEALTHY" :
                     downCount > filteredServices.Count / 2 ? "CRITICAL" : "DEGRADED",
                 TotalServices = filteredServices.Count,
                 HealthyServices = healthyCount,
