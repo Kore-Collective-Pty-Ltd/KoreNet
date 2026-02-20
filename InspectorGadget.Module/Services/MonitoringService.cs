@@ -143,10 +143,7 @@ public class MonitoringService : IMonitoringService
             {
                 var pipelineData = await response.Content.ReadFromJsonAsync<APOPipelineStatus>();
                 if (pipelineData != null)
-                {
-                    pipelineData.PipelineHealthy = true;
                     return pipelineData;
-                }
             }
 
             return new APOPipelineStatus
@@ -224,18 +221,9 @@ public class MonitoringService : IMonitoringService
 
             if (response.IsSuccessStatusCode)
             {
-                return new LICKMonitoringStatus
-                {
-                    Authenticated = true,
-                    ActiveVariant = "omniversal",
-                    StandardLick = new LICKVariantStatus { Enabled = true, Status = "ACTIVE" },
-                    UVLick = new LICKVariantStatus { Enabled = true, Status = "ACTIVE" },
-                    OmniViewLick = new LICKVariantStatus { Enabled = true, Status = "ACTIVE" },
-                    OmegaCelestialLick = new LICKVariantStatus { Enabled = true, Status = "ACTIVE" },
-                    SovereignLick = new LICKVariantStatus { Enabled = true, Status = "ACTIVE" },
-                    LiquidityLick = new LICKVariantStatus { Enabled = true, Status = "ACTIVE" },
-                    SettlementLick = new LICKVariantStatus { Enabled = true, Status = "ACTIVE" }
-                };
+                var lickData = await response.Content.ReadFromJsonAsync<LICKMonitoringStatus>();
+                if (lickData != null)
+                    return lickData;
             }
 
             return new LICKMonitoringStatus { Authenticated = false, ActiveVariant = "none" };
