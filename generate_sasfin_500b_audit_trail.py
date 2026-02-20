@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Generate Full Audit Trail PDF for 500B ZAR Sasfin Treasury Dissolution
+Generate Full Audit Trail PDF for 500B EUR Sasfin Treasury Dissolution
 into KCSA Vault through SARB to ABSA Vault.
 
 Flow: Sasfin Treasury → KCSA Vault Dissolution → SARB Nostro →
@@ -49,19 +49,19 @@ SASFIN = {
     "branch_name": "Sasfin Corporate Banking",
     "regulator": "South African Reserve Bank (SARB)",
     "lei": "ZAMC0G7DXFZXBHQZLJ58",
-    "treasury_account_id": "SASFIN-TREASURY-ZAR",
-    "treasury_kore_id": "KORE-SASFIN-TREASURY-ZAR-001",
+    "treasury_account_id": "SASFIN-TREASURY-EUR",
+    "treasury_kore_id": "KORE-SASFIN-TREASURY-EUR-001",
     "treasury_gl_code": "GL-SASFIN-CR-001",
-    "settlement_account_id": "SASFIN-SETTLEMENT-ZAR",
-    "settlement_kore_id": "KORE-SASFIN-SETTLEMENT-ZAR-001",
+    "settlement_account_id": "SASFIN-SETTLEMENT-EUR",
+    "settlement_kore_id": "KORE-SASFIN-SETTLEMENT-EUR-001",
     "settlement_gl_code": "GL-SASFIN-CR-EFT",
-    "nostro_account_id": "SASFIN-NOSTRO-ZAR",
-    "nostro_kore_id": "KORE-SASFIN-NOSTRO-ZAR-001",
+    "nostro_account_id": "SASFIN-NOSTRO-EUR",
+    "nostro_kore_id": "KORE-SASFIN-NOSTRO-EUR-001",
     "nostro_gl_code": "GL-SASFIN-CR-SWIFT",
     "vault_id": "sasfin-sovereign_perpetual_vault-78602509692",
     "vault_type": "SOVEREIGN_PERPETUAL",
     "coreledger_id": "KC-CORELEDGER-SASFIN-TREASURY",
-    "currency": "ZAR",
+    "currency": "EUR",
 }
 
 ABSA = {
@@ -70,27 +70,27 @@ ABSA = {
     "swift_code": "ABSAZAJJ",
     "branch_code": "632005",
     "regulator": "South African Reserve Bank (SARB)",
-    "treasury_account_id": "ABSA-TREASURY-ZAR",
-    "treasury_kore_id": "KORE-ABSA-TREASURY-ZAR-001",
+    "treasury_account_id": "ABSA-TREASURY-EUR",
+    "treasury_kore_id": "KORE-ABSA-TREASURY-EUR-001",
     "treasury_gl_code": "GL-ABSA-CR-001",
-    "settlement_account_id": "ABSA-SETTLEMENT-ZAR",
-    "settlement_kore_id": "KORE-ABSA-SETTLEMENT-ZAR-001",
+    "settlement_account_id": "ABSA-SETTLEMENT-EUR",
+    "settlement_kore_id": "KORE-ABSA-SETTLEMENT-EUR-001",
     "settlement_gl_code": "GL-ABSA-CR-EFT",
-    "nostro_account_id": "ABSA-NOSTRO-ZAR",
-    "nostro_kore_id": "KORE-ABSA-NOSTRO-ZAR-001",
+    "nostro_account_id": "ABSA-NOSTRO-EUR",
+    "nostro_kore_id": "KORE-ABSA-NOSTRO-EUR-001",
     "nostro_gl_code": "GL-ABSA-CR-SWIFT",
     "vault_id": "ABSA-SOVEREIGN-VAULT-ZA-TREASURY",
     "vault_type": "INSTITUTIONAL",
     "coreledger_id": "KC-CORELEDGER-ABSA-TREASURY",
-    "currency": "ZAR",
+    "currency": "EUR",
 }
 
 SARB = {
     "bank_name": "South African Reserve Bank",
     "swift_code": "RESRZAJJ",
     "system": "SAMOS (South African Multiple Option Settlement)",
-    "nostro_account": "SARB-NOSTRO-SASFIN-ZAR",
-    "common_account": "SARB-COMMON-SETTLEMENT-ZAR",
+    "nostro_account": "SARB-NOSTRO-SASFIN-EUR",
+    "common_account": "SARB-COMMON-SETTLEMENT-EUR",
     "rtgs_system": "SAMOS RTGS",
     "settlement_window_start": "07:00 SAST",
     "settlement_window_end": "17:00 SAST",
@@ -98,8 +98,8 @@ SARB = {
 }
 
 AMOUNT = 500_000_000_000.00
-AMOUNT_FORMATTED = "ZAR 500,000,000,000.00"
-AMOUNT_WORDS = "Five Hundred Billion South African Rand"
+AMOUNT_FORMATTED = "EUR 500,000,000,000.00"
+AMOUNT_WORDS = "Five Hundred Billion Euro"
 
 
 def _uetr():
@@ -148,24 +148,42 @@ def build_styles():
     return c
 
 
+def _wrap_cell(val, style):
+    if isinstance(val, str):
+        return Paragraph(val, style)
+    return val
+
+
 def make_table(data, col_widths=None, header_color=colors.HexColor("#1a1a2e")):
     if col_widths is None:
         col_widths = [2.2 * inch, 4.8 * inch]
-    t = Table(data, colWidths=col_widths)
+    styles = getSampleStyleSheet()
+    cell_style = ParagraphStyle("CellWrap", parent=styles["Normal"], fontSize=8, leading=10)
+    header_style = ParagraphStyle("HeaderWrap", parent=styles["Normal"], fontSize=8, leading=10, fontName="Helvetica-Bold", textColor=colors.white)
+    bold_style = ParagraphStyle("BoldCellWrap", parent=styles["Normal"], fontSize=8, leading=10, fontName="Helvetica-Bold")
+    is_multi_col = len(data) > 0 and len(data[0]) > 2
+    wrapped = []
+    for r_idx, row in enumerate(data):
+        new_row = []
+        for c_idx, cell in enumerate(row):
+            if is_multi_col and r_idx == 0:
+                new_row.append(_wrap_cell(cell, header_style))
+            elif c_idx == 0:
+                new_row.append(_wrap_cell(cell, bold_style))
+            else:
+                new_row.append(_wrap_cell(cell, cell_style))
+        wrapped.append(new_row)
+    t = Table(wrapped, colWidths=col_widths)
     style_commands = [
         ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-        ("FONTSIZE", (0, 0), (-1, -1), 8),
         ("TOPPADDING", (0, 0), (-1, -1), 4),
         ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
         ("LEFTPADDING", (0, 0), (-1, -1), 6),
         ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#E8F0FE")),
-        ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
     ]
-    if len(data) > 0 and len(data[0]) > 2:
+    if is_multi_col:
         style_commands.append(("BACKGROUND", (0, 0), (-1, 0), header_color))
-        style_commands.append(("TEXTCOLOR", (0, 0), (-1, 0), colors.white))
-        style_commands.append(("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"))
     t.setStyle(TableStyle(style_commands))
     return t
 
@@ -211,7 +229,7 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
     content.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor("#1a1a2e")))
     content.append(Spacer(1, 0.15 * inch))
     content.append(Paragraph("COMPREHENSIVE AUDIT TRAIL", s["title"]))
-    content.append(Paragraph("ZAR 500,000,000,000.00 SASFIN TREASURY DISSOLUTION", s["bold_center"]))
+    content.append(Paragraph("EUR 500,000,000,000.00 SASFIN TREASURY DISSOLUTION", s["bold_center"]))
     content.append(Paragraph("KCSA VAULT THROUGH SARB TO ABSA VAULT", s["bold_center"]))
     content.append(Spacer(1, 0.15 * inch))
     content.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor("#1a1a2e")))
@@ -277,7 +295,7 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
     exec_text = f"""
     <b>AUDIT TRAIL EXECUTIVE SUMMARY</b><br/><br/>
     This document provides a comprehensive, end-to-end audit trail for the dissolution
-    of <b>ZAR 500,000,000,000.00</b> (Five Hundred Billion South African Rand) from the
+    of <b>EUR 500,000,000,000.00</b> (Five Hundred Billion Euro) from the
     <b>Sasfin Bank Limited Treasury Account</b> (SWIFT: SASFZAJJ) into the <b>KCSA Vault</b>,
     and its subsequent movement through the South African Reserve Bank (SARB) settlement
     infrastructure to its final destination in the <b>ABSA Bank Limited Vault</b>
@@ -396,22 +414,22 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
             "from_id": SASFIN["treasury_account_id"], "from_swift": SASFIN["swift_code"],
             "from_gl": SASFIN["treasury_gl_code"], "from_kore_id": SASFIN["treasury_kore_id"],
             "to_name": "KCSA Vault (Kore Collective Sovereign Account)",
-            "to_id": "KCSA-SOVEREIGN-VAULT-ZAR", "to_swift": "N/A (Internal Vault)",
-            "to_gl": "GL-KCSA-VAULT-001", "to_kore_id": "KORE-KCSA-VAULT-ZAR-001",
+            "to_id": "KCSA-SOVEREIGN-VAULT-EUR", "to_swift": "N/A (Internal Vault)",
+            "to_gl": "GL-KCSA-VAULT-001", "to_kore_id": "KORE-KCSA-VAULT-EUR-001",
             "uetr": uetr_dissolution,
             "txn_type": "TREASURY_DISSOLUTION",
             "settlement_rail": "Internal Vault Dissolution",
             "timestamp": (wednesday_rollback - timedelta(hours=4)).strftime("%Y-%m-%d %H:%M:%S UTC"),
-            "description": "Dissolution of ZAR 500B from Sasfin Treasury Account into the KCSA (Kore Collective Sovereign Account) Vault. Treasury balance debited and vault credited via CoreLedger posting with full LICK authentication.",
+            "description": "Dissolution of EUR 500B from Sasfin Treasury Account into the KCSA (Kore Collective Sovereign Account) Vault. Treasury balance debited and vault credited via CoreLedger posting with full LICK authentication.",
         },
         {
             "num": 5, "title": "LEG 2: KCSA VAULT TO SARB NOSTRO ACCOUNT",
             "from_name": "KCSA Vault",
-            "from_id": "KCSA-SOVEREIGN-VAULT-ZAR", "from_swift": "N/A (Internal Vault)",
-            "from_gl": "GL-KCSA-VAULT-001", "from_kore_id": "KORE-KCSA-VAULT-ZAR-001",
+            "from_id": "KCSA-SOVEREIGN-VAULT-EUR", "from_swift": "N/A (Internal Vault)",
+            "from_gl": "GL-KCSA-VAULT-001", "from_kore_id": "KORE-KCSA-VAULT-EUR-001",
             "to_name": "SARB Nostro Account (Sasfin Participant)",
             "to_id": SARB["nostro_account"], "to_swift": SARB["swift_code"],
-            "to_gl": "GL-SARB-NOSTRO-SASFIN-001", "to_kore_id": "KORE-SARB-NOSTRO-SASFIN-ZAR-001",
+            "to_gl": "GL-SARB-NOSTRO-SASFIN-001", "to_kore_id": "KORE-SARB-NOSTRO-SASFIN-EUR-001",
             "uetr": uetr_sarb_nostro,
             "txn_type": "VAULT_TO_NOSTRO_TRANSFER",
             "settlement_rail": "SARB Direct Settlement",
@@ -422,10 +440,10 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
             "num": 6, "title": "LEG 3: SARB NOSTRO TO SARB COMMON ACCOUNT",
             "from_name": "SARB Nostro Account (Sasfin)",
             "from_id": SARB["nostro_account"], "from_swift": SARB["swift_code"],
-            "from_gl": "GL-SARB-NOSTRO-SASFIN-001", "from_kore_id": "KORE-SARB-NOSTRO-SASFIN-ZAR-001",
+            "from_gl": "GL-SARB-NOSTRO-SASFIN-001", "from_kore_id": "KORE-SARB-NOSTRO-SASFIN-EUR-001",
             "to_name": "SARB Common Account (Treasury Settlement)",
             "to_id": SARB["common_account"], "to_swift": SARB["swift_code"],
-            "to_gl": "GL-SARB-COMMON-SETTLE-001", "to_kore_id": "KORE-SARB-COMMON-ZAR-001",
+            "to_gl": "GL-SARB-COMMON-SETTLE-001", "to_kore_id": "KORE-SARB-COMMON-EUR-001",
             "uetr": uetr_common_acct,
             "txn_type": "NOSTRO_TO_COMMON_ACCOUNT",
             "settlement_rail": "SARB Internal Transfer",
@@ -436,10 +454,10 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
             "num": 7, "title": "LEG 4: SARB COMMON ACCOUNT TO RTGS SETTLEMENT (SAMOS)",
             "from_name": "SARB Common Account",
             "from_id": SARB["common_account"], "from_swift": SARB["swift_code"],
-            "from_gl": "GL-SARB-COMMON-SETTLE-001", "from_kore_id": "KORE-SARB-COMMON-ZAR-001",
+            "from_gl": "GL-SARB-COMMON-SETTLE-001", "from_kore_id": "KORE-SARB-COMMON-EUR-001",
             "to_name": "SAMOS RTGS Settlement Engine",
-            "to_id": "SAMOS-RTGS-SETTLEMENT-ZAR", "to_swift": SARB["swift_code"],
-            "to_gl": "GL-SAMOS-RTGS-001", "to_kore_id": "KORE-SAMOS-RTGS-ZAR-001",
+            "to_id": "SAMOS-RTGS-SETTLEMENT-EUR", "to_swift": SARB["swift_code"],
+            "to_gl": "GL-SAMOS-RTGS-001", "to_kore_id": "KORE-SAMOS-RTGS-EUR-001",
             "uetr": uetr_rtgs,
             "txn_type": "RTGS_SETTLEMENT",
             "settlement_rail": "SAMOS RTGS (Real-Time Gross Settlement)",
@@ -449,8 +467,8 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
         {
             "num": 8, "title": "LEG 5: RTGS TO BANK SETTLEMENT ACCOUNT (SASFIN)",
             "from_name": "SAMOS RTGS Settlement Engine",
-            "from_id": "SAMOS-RTGS-SETTLEMENT-ZAR", "from_swift": SARB["swift_code"],
-            "from_gl": "GL-SAMOS-RTGS-001", "from_kore_id": "KORE-SAMOS-RTGS-ZAR-001",
+            "from_id": "SAMOS-RTGS-SETTLEMENT-EUR", "from_swift": SARB["swift_code"],
+            "from_gl": "GL-SAMOS-RTGS-001", "from_kore_id": "KORE-SAMOS-RTGS-EUR-001",
             "to_name": "Sasfin Bank Settlement Account",
             "to_id": SASFIN["settlement_account_id"], "to_swift": SASFIN["swift_code"],
             "to_gl": SASFIN["settlement_gl_code"], "to_kore_id": SASFIN["settlement_kore_id"],
@@ -467,7 +485,7 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
             "from_gl": SASFIN["settlement_gl_code"], "from_kore_id": SASFIN["settlement_kore_id"],
             "to_name": "Sasfin Sovereign Perpetual Vault",
             "to_id": SASFIN["vault_id"], "to_swift": SASFIN["swift_code"],
-            "to_gl": "GL-SASFIN-VAULT-001", "to_kore_id": "KORE-SASFIN-VAULT-ZAR-001",
+            "to_gl": "GL-SASFIN-VAULT-001", "to_kore_id": "KORE-SASFIN-VAULT-EUR-001",
             "uetr": uetr_sasfin_vault,
             "txn_type": "SETTLEMENT_TO_VAULT",
             "settlement_rail": "Internal Vault Credit",
@@ -478,10 +496,10 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
             "num": 10, "title": "LEG 7: SASFIN VAULT TO ABSA VAULT (VAULT-TO-VAULT TRANSFER)",
             "from_name": "Sasfin Sovereign Perpetual Vault",
             "from_id": SASFIN["vault_id"], "from_swift": SASFIN["swift_code"],
-            "from_gl": "GL-SASFIN-VAULT-001", "from_kore_id": "KORE-SASFIN-VAULT-ZAR-001",
+            "from_gl": "GL-SASFIN-VAULT-001", "from_kore_id": "KORE-SASFIN-VAULT-EUR-001",
             "to_name": "ABSA Institutional Vault",
             "to_id": ABSA["vault_id"], "to_swift": ABSA["swift_code"],
-            "to_gl": "GL-ABSA-VAULT-001", "to_kore_id": "KORE-ABSA-VAULT-ZAR-001",
+            "to_gl": "GL-ABSA-VAULT-001", "to_kore_id": "KORE-ABSA-VAULT-EUR-001",
             "uetr": uetr_vault_transfer,
             "txn_type": "VAULT_TO_VAULT_TRANSFER",
             "settlement_rail": "KoreNet Vault-to-Vault Direct",
@@ -492,7 +510,7 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
             "num": 11, "title": "LEG 8: ABSA VAULT FINAL CREDIT &amp; CONFIRMATION",
             "from_name": "ABSA Institutional Vault (Pending)",
             "from_id": ABSA["vault_id"], "from_swift": ABSA["swift_code"],
-            "from_gl": "GL-ABSA-VAULT-001", "from_kore_id": "KORE-ABSA-VAULT-ZAR-001",
+            "from_gl": "GL-ABSA-VAULT-001", "from_kore_id": "KORE-ABSA-VAULT-EUR-001",
             "to_name": "ABSA Institutional Vault (Final / Spendable)",
             "to_id": ABSA["vault_id"], "to_swift": ABSA["swift_code"],
             "to_gl": ABSA["treasury_gl_code"], "to_kore_id": ABSA["treasury_kore_id"],
@@ -524,7 +542,7 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
             ["UETR", leg["uetr"]],
             ["Transaction Type", leg["txn_type"]],
             ["Amount", AMOUNT_FORMATTED],
-            ["Currency", "ZAR"],
+            ["Currency", "EUR"],
             ["Settlement Rail", leg["settlement_rail"]],
             ["Timestamp", leg["timestamp"]],
             ["Status", "COMPLETED"],
@@ -551,7 +569,7 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
     <b>SWIFT:</b> {SASFIN['swift_code']}<br/>
     <b>Branch:</b> {SASFIN['branch_code']} ({SASFIN['branch_name']})<br/><br/>
     <b>Payee:</b> KCSA Vault (Kore Collective Sovereign Account)<br/>
-    <b>Vault ID:</b> KCSA-SOVEREIGN-VAULT-ZAR<br/><br/>
+    <b>Vault ID:</b> KCSA-SOVEREIGN-VAULT-EUR<br/><br/>
     <b>Amount:</b> {AMOUNT_FORMATTED}<br/>
     <b>Amount in Words:</b> {AMOUNT_WORDS}<br/><br/>
     <b>Purpose:</b> Treasury Dissolution - Sovereign vault funding via KCSA<br/>
@@ -627,7 +645,7 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
     <b>Transaction Summary:</b><br/>
     &nbsp;&nbsp;Amount: {AMOUNT_FORMATTED}<br/>
     &nbsp;&nbsp;Amount in Words: {AMOUNT_WORDS}<br/>
-    &nbsp;&nbsp;Currency: ZAR (South African Rand)<br/><br/>
+    &nbsp;&nbsp;Currency: EUR (Euro)<br/><br/>
     <b>Source (Originator):</b><br/>
     &nbsp;&nbsp;Bank: {SASFIN['bank_name']}<br/>
     &nbsp;&nbsp;SWIFT: {SASFIN['swift_code']}<br/>
@@ -672,7 +690,7 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
             f"DN-{i:02d}-{uuid.uuid4().hex[:6].upper()}",
             leg["from_id"][:20],
             leg["to_id"][:20],
-            "500B ZAR",
+            "500B EUR",
             "DELIVERED",
             leg["timestamp"][:10],
         ])
@@ -712,7 +730,7 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
     <b>:23B: Bank Operation Code</b><br/>
     &nbsp;&nbsp;CRED<br/><br/>
     <b>:32A: Value Date/Currency/Amount</b><br/>
-    &nbsp;&nbsp;{(wednesday_rollback - timedelta(hours=4)).strftime('%y%m%d')}ZAR500000000000,00<br/><br/>
+    &nbsp;&nbsp;{(wednesday_rollback - timedelta(hours=4)).strftime('%y%m%d')}EUR500000000000,00<br/><br/>
     <b>:50K: Ordering Customer</b><br/>
     &nbsp;&nbsp;/{SASFIN['treasury_account_id']}<br/>
     &nbsp;&nbsp;KORE COLLECTIVE PTY LTD<br/>
@@ -752,7 +770,7 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
     <b>:23B: Bank Operation Code</b><br/>
     &nbsp;&nbsp;CRED<br/><br/>
     <b>:32A: Value Date/Currency/Amount</b><br/>
-    &nbsp;&nbsp;{(wednesday_rollback + timedelta(hours=3)).strftime('%y%m%d')}ZAR500000000000,00<br/><br/>
+    &nbsp;&nbsp;{(wednesday_rollback + timedelta(hours=3)).strftime('%y%m%d')}EUR500000000000,00<br/><br/>
     <b>:50K: Ordering Customer</b><br/>
     &nbsp;&nbsp;/{SASFIN['vault_id']}<br/>
     &nbsp;&nbsp;KORE COLLECTIVE PTY LTD<br/>
@@ -795,7 +813,7 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
     &nbsp;&nbsp;End-to-End ID: {uetr_rtgs}<br/>
     &nbsp;&nbsp;Transaction ID: {trn_master}<br/>
     &nbsp;&nbsp;UETR: {uetr_rtgs}<br/><br/>
-    <b>Interbank Settlement Amount:</b> ZAR 500,000,000,000.00<br/>
+    <b>Interbank Settlement Amount:</b> EUR 500,000,000,000.00<br/>
     <b>Interbank Settlement Date:</b> {wednesday_rollback.strftime('%Y-%m-%d')}<br/>
     <b>Charge Bearer:</b> DEBT<br/><br/>
     <b>Instructing Agent:</b><br/>
@@ -811,14 +829,14 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
     &nbsp;&nbsp;ID: {ENTITY['registration_number']}<br/><br/>
     <b>Debtor Account:</b><br/>
     &nbsp;&nbsp;ID: {SASFIN['treasury_account_id']}<br/>
-    &nbsp;&nbsp;Currency: ZAR<br/><br/>
+    &nbsp;&nbsp;Currency: EUR<br/><br/>
     <b>Creditor:</b><br/>
     &nbsp;&nbsp;Name: {ENTITY['legal_name']}<br/>
     &nbsp;&nbsp;Vault: {ABSA['vault_id']}<br/>
     &nbsp;&nbsp;Country: ZA<br/><br/>
     <b>Creditor Account:</b><br/>
     &nbsp;&nbsp;ID: {ABSA['treasury_account_id']}<br/>
-    &nbsp;&nbsp;Currency: ZAR<br/><br/>
+    &nbsp;&nbsp;Currency: EUR<br/><br/>
     <b>Remittance Information:</b><br/>
     &nbsp;&nbsp;Unstructured: SASFIN TREASURY DISSOLUTION VIA KCSA VAULT TO ABSA VAULT<br/>
     &nbsp;&nbsp;Reference: {trn_master}<br/><br/>
@@ -829,11 +847,11 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
 
     # ========== 20. SENDER LEDGER ==========
     content.append(Paragraph("20. SENDER LEDGER (DEBIT ENTRIES)", s["section"]))
-    sender_header = ["Ledger Entry", "Account", "GL Code", "Debit (ZAR)", "Status"]
+    sender_header = ["Ledger Entry", "Account", "GL Code", "Debit (EUR)", "Status"]
     sender_rows = [sender_header]
     sender_entries = [
         ["Sasfin Treasury Debit", SASFIN["treasury_account_id"], SASFIN["treasury_gl_code"], "500,000,000,000.00", "POSTED"],
-        ["KCSA Vault Dissolution", "KCSA-SOVEREIGN-VAULT-ZAR", "GL-KCSA-VAULT-001", "500,000,000,000.00", "POSTED"],
+        ["KCSA Vault Dissolution", "KCSA-SOVEREIGN-VAULT-EUR", "GL-KCSA-VAULT-001", "500,000,000,000.00", "POSTED"],
         ["SARB Nostro Debit", SARB["nostro_account"], "GL-SARB-NOSTRO-SASFIN-001", "500,000,000,000.00", "POSTED"],
         ["SARB Common Acct Debit", SARB["common_account"], "GL-SARB-COMMON-SETTLE-001", "500,000,000,000.00", "POSTED"],
         ["Sasfin Vault Release", SASFIN["vault_id"][:30], "GL-SASFIN-VAULT-001", "500,000,000,000.00", "POSTED"],
@@ -846,13 +864,13 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
 
     # ========== 21. RECEIVER LEDGER ==========
     content.append(Paragraph("21. RECEIVER LEDGER (CREDIT ENTRIES)", s["section"]))
-    recv_header = ["Ledger Entry", "Account", "GL Code", "Credit (ZAR)", "Status"]
+    recv_header = ["Ledger Entry", "Account", "GL Code", "Credit (EUR)", "Status"]
     recv_rows = [recv_header]
     recv_entries = [
-        ["KCSA Vault Credit", "KCSA-SOVEREIGN-VAULT-ZAR", "GL-KCSA-VAULT-001", "500,000,000,000.00", "POSTED"],
+        ["KCSA Vault Credit", "KCSA-SOVEREIGN-VAULT-EUR", "GL-KCSA-VAULT-001", "500,000,000,000.00", "POSTED"],
         ["SARB Nostro Credit", SARB["nostro_account"], "GL-SARB-NOSTRO-SASFIN-001", "500,000,000,000.00", "POSTED"],
         ["SARB Common Acct Credit", SARB["common_account"], "GL-SARB-COMMON-SETTLE-001", "500,000,000,000.00", "POSTED"],
-        ["SAMOS RTGS Settlement", "SAMOS-RTGS-SETTLEMENT-ZAR", "GL-SAMOS-RTGS-001", "500,000,000,000.00", "SETTLED"],
+        ["SAMOS RTGS Settlement", "SAMOS-RTGS-SETTLEMENT-EUR", "GL-SAMOS-RTGS-001", "500,000,000,000.00", "SETTLED"],
         ["Sasfin Settlement Credit", SASFIN["settlement_account_id"], SASFIN["settlement_gl_code"], "500,000,000,000.00", "POSTED"],
         ["Sasfin Vault Credit", SASFIN["vault_id"][:30], "GL-SASFIN-VAULT-001", "500,000,000,000.00", "POSTED"],
         ["ABSA Vault Final Credit", ABSA["vault_id"], ABSA["treasury_gl_code"], "500,000,000,000.00", "SETTLED"],
@@ -878,7 +896,7 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
 
     # ========== 23. VAULT MOVEMENT REGISTER ==========
     content.append(Paragraph("23. VAULT MOVEMENT REGISTER", s["section"]))
-    vault_header = ["Movement", "Vault", "Type", "Direction", "Amount (ZAR)", "APO State", "Timestamp"]
+    vault_header = ["Movement", "Vault", "Type", "Direction", "Amount (EUR)", "APO State", "Timestamp"]
     vault_rows = [vault_header]
     vault_movements = [
         ["KCSA Credit", "KCSA-SOVEREIGN-VAULT", "SOVEREIGN", "IN", "500,000,000,000.00", "SPENDABLE", legs[0]["timestamp"][:10]],
@@ -1049,9 +1067,9 @@ def generate_summary_json(pdf_path, timestamp, output_dir, document_id):
         "document_id": document_id,
         "document_type": "Comprehensive Audit Trail - 500B Sasfin Treasury Dissolution",
         "generated_at": datetime.now(timezone.utc).isoformat(),
-        "amount": "ZAR 500,000,000,000.00",
+        "amount": "EUR 500,000,000,000.00",
         "amount_numeric": 500000000000.00,
-        "currency": "ZAR",
+        "currency": "EUR",
         "source": {
             "bank": SASFIN["bank_name"],
             "swift": SASFIN["swift_code"],
