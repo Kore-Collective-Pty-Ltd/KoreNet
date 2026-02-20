@@ -1746,6 +1746,7 @@
         let BIC_DATABASE = [];
         let bicSearchPage = 0;
         const BIC_PAGE_SIZE = 50;
+        let selectedBicBank = null;
         
         const GLOBAL_BANKS = [
             { code: 'JPM', name: 'JPMorgan Chase', swift: 'CHASUS33', currency: 'USD', region: 'americas', country: 'US', model: 'NOSTRO_VOSTRO', gbccRisk: 'MEDIUM', slaMax: '6h' },
@@ -2226,6 +2227,12 @@
                         payload.bankName = selectedBank.name;
                         payload.gbccRiskClass = selectedBank.gbccRisk;
                         payload.gbccSlaMax = selectedBank.slaMax;
+                    } else if (selectedBicBank) {
+                        payload.bankCode = selectedBicBank.bic;
+                        payload.bankName = selectedBicBank.name;
+                        payload.bankCountry = selectedBicBank.country;
+                        const rail = getRailForCountry(selectedBicBank.country);
+                        payload.paymentRail = rail.label;
                     }
                 }
                 
@@ -2374,7 +2381,7 @@
         function renderBicResults(banks, totalCount) {
             const grid = document.getElementById('bicResultsGrid');
             if (!grid) return;
-            const total = totalCount || BIC_DATABASE.length;
+            const total = totalCount !== undefined ? totalCount : BIC_DATABASE.length;
             grid.innerHTML = banks.map(bank => {
                 const rail = getRailForCountry(bank.c);
                 return '<div class="bank-card">' +
@@ -2426,6 +2433,7 @@
         }
         
         function selectPayBicBank(bic, name, country) {
+            selectedBicBank = { bic, name, country };
             const swiftInput = document.getElementById('paySwiftCode');
             if (swiftInput) swiftInput.value = bic;
             const resultsEl = document.getElementById('payBicResults');
