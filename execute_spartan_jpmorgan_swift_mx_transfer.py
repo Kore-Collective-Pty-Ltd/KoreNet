@@ -118,7 +118,7 @@ SA_BANK_CONFIGS = {
     "AfricanBank": {
         "vault_id": "VAULT-AFRICANBANK-COMMERCIAL-TREASURY-1764769745",
         "account_number": "4300001203134905",
-        "swift_code": "ABOROZAJJ",
+        "swift_code": "NEDSZAJJ",
         "branch_code": "430000",
         "bank_name": "African Bank Limited"
     },
@@ -146,7 +146,7 @@ SA_BANK_CONFIGS = {
     "AccessBank": {
         "vault_id": "VAULT-ACCESSBANK-COMMERCIAL-TREASURY-1764769745",
         "account_number": "4105061203134905",
-        "swift_code": "ABOROZAJJ",
+        "swift_code": "NEDSZAJJ",
         "branch_code": "410506",
         "bank_name": "Access Bank South Africa"
     },

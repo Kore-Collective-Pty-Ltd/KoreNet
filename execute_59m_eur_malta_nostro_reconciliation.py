@@ -381,7 +381,7 @@ class NostroReconciliationService:
         print("\nPhase 4: Validating correspondent chain...")
         correspondent_chain = [
             {"bic": "DEUTDEFF", "bank": "Deutsche Bank AG", "role": "Originator", "status": "ACSP"},
-            {"bic": "TRABORZA4X", "bank": "TARGET2 Clearing", "role": "Clearing", "status": "ACSP"},
+            {"bic": "NEDSZAJJ", "bank": "TARGET2 Clearing", "role": "Clearing", "status": "ACSP"},
             {"bic": "VALLMTMT", "bank": "Bank of Valletta p.l.c.", "role": "Beneficiary Bank", "status": "ACSC"},
         ]
         for bank in correspondent_chain:

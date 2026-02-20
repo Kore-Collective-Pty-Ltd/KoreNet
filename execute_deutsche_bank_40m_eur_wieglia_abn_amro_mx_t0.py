@@ -475,7 +475,7 @@ def build_deep_ledger_trace(
             {
                 "hop": 2,
                 "institution": "TARGET2 / EURO1",
-                "bic": "TRABORB1XXX",
+                "bic": "TRWIGB2LXXX",
                 "role": "CLEARING_SYSTEM",
                 "timestamp": (timestamp + timedelta(seconds=30)).isoformat()
             },

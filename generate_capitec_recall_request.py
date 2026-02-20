@@ -16,7 +16,7 @@ def generate_mt192_message():
                         SWIFT MT192 - REQUEST FOR CANCELLATION
 ================================================================================
 
-{{1}}:F01ABORPLPWAXXX0000000000
+{{1}}:F01CABLZAJJXXX0000000000
 {{2}}:I192CABLZAJJXXXXN
 {{3}}:{{{{108:KORE-PDN-20251222-001}}}}
 {{4}}:
@@ -53,7 +53,7 @@ def generate_mt199_amendment():
                     SWIFT MT199 - FREE FORMAT AMENDMENT REQUEST
 ================================================================================
 
-{{1}}:F01KORABORPLPWAXXX0000000000
+{{1}}:F01CABLZAJJXXX0000000000
 {{2}}:I199CABLZAJJXXXXN
 {{3}}:{{{{108:AMD-{timestamp[:8]}-001}}}}
 {{4}}:

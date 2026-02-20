@@ -93,7 +93,7 @@ SA_BANKS = {
     "AfricanBank": {
         "bank_name": "African Bank",
         "bank_legal_name": "African Bank Limited",
-        "swift_code": "ABOROZAJJ",
+        "swift_code": "NEDSZAJJ",
         "branch_code": "430000",
         "branch_name": "African Bank Corporate",
         "bank_address": "59 16th Road, Midrand, 1685, South Africa",
@@ -145,7 +145,7 @@ SA_BANKS = {
     "AccessBank": {
         "bank_name": "Access Bank",
         "bank_legal_name": "Access Bank South Africa Limited",
-        "swift_code": "ABOROZAJJ",
+        "swift_code": "NEDSZAJJ",
         "branch_code": "410506",
         "branch_name": "Access Bank Corporate",
         "bank_address": "114 West Street, Sandton, 2196, South Africa",

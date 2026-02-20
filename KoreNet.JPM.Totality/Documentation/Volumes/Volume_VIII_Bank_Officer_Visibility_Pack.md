@@ -130,7 +130,7 @@ GET /api/v1/officer/transactions/{transaction_id}
     "sender": {
       "name": "KORE COLLECTIVE PTY LTD",
       "account": "ZA123456789012",
-      "bic": "ABORZA12XXX",
+      "bic": "NEDSZAJJ12XXX",
       "country": "ZA"
     },
     "receiver": {

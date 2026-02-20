@@ -140,7 +140,7 @@ TREASURY_ACCOUNTS = [
     {
         "bank_name": "First National Bank (FNB)",
         "account_type": "Commercial Treasury",
-        "swift_code": "FIABORNANX",
+        "swift_code": "FIRNNANX",
         "branch_code": "250655",
         "currency": "ZAR",
         "region": "South Africa",
@@ -158,7 +158,7 @@ TREASURY_ACCOUNTS = [
     {
         "bank_name": "African Bank Limited",
         "account_type": "Commercial Treasury",
-        "swift_code": "ABOROZAJJ",
+        "swift_code": "NEDSZAJJ",
         "branch_code": "430000",
         "currency": "ZAR",
         "region": "South Africa",
@@ -338,7 +338,7 @@ TREASURY_ACCOUNTS = [
     {
         "bank_name": "First National Bank of Namibia Limited",
         "account_type": "Corporate Treasury",
-        "swift_code": "FIABORNANX",
+        "swift_code": "FIRNNANX",
         "branch_code": "282672",
         "currency": "NAD",
         "region": "Namibia",

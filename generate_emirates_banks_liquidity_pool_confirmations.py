@@ -610,7 +610,7 @@ Authorized Signatories:
                 {"bank": "Al Rajhi Bank", "swift": "RJHISARI", "currency": "SAR", "location": "Riyadh", "islamic": True},
                 {"bank": "Qatar Islamic Bank", "swift": "QISBQAQA", "currency": "QAR", "location": "Doha", "islamic": True},
                 {"bank": "Bank Islam Malaysia", "swift": "BIMBMYKL", "currency": "MYR", "location": "Kuala Lumpur", "islamic": True},
-                {"bank": "HSBC Amanah", "swift": "HABORAED", "currency": "USD", "location": "Dubai", "islamic": True}
+                {"bank": "HSBC Amanah", "swift": "BBMEAEAD", "currency": "USD", "location": "Dubai", "islamic": True}
             ],
             "regulatory_compliance": {
                 "uae_central_bank": "COMPLIANT",

@@ -61,17 +61,17 @@ BANKS = [
     # Asia
     {"name": "Bank of China HK", "swift": "BKCHHKHH", "country": "HK", "pool": "BOC-HK-50B-HKD-POOL"},
     {"name": "HSBC HK", "swift": "HSBCHKHH", "country": "HK", "pool": "HSBC-HK-30B-HKD-POOL"},
-    {"name": "Metrobank Manila", "swift": "MABORAPH", "country": "PH", "pool": "METROBANK-MANILA-10B-PHP-POOL"},
+    {"name": "Metrobank Manila", "swift": "MBTCPHMM", "country": "PH", "pool": "METROBANK-MANILA-10B-PHP-POOL"},
     {"name": "CDC Manila", "swift": "CDCMPHM1", "country": "PH", "pool": "CDC-MANILA-5B-PHP-POOL"},
     {"name": "Macquarie Bank", "swift": "MACQAU2S", "country": "AU", "pool": "MACQUARIE-20B-AUD-POOL"},
     {"name": "Kasikorn Bank", "swift": "KASITHBK", "country": "TH", "pool": "KASIKORN-20B-THB-POOL"},
-    {"name": "KB Bank", "swift": "KOABORAKR", "country": "KR", "pool": "KB-BANK-30B-KRW-POOL"},
+    {"name": "KB Bank", "swift": "HNBNKRSE", "country": "KR", "pool": "KB-BANK-30B-KRW-POOL"},
     {"name": "Bank Mandiri", "swift": "BMRIIDJA", "country": "ID", "pool": "MANDIRI-50B-IDR-POOL"},
     {"name": "Standard Chartered HK", "swift": "SCBLHKHH", "country": "HK", "pool": "STANCHART-HK-30B-HKD-POOL"},
     {"name": "Standard Chartered Singapore", "swift": "SCBLSGSG", "country": "SG", "pool": "STANCHART-SINGAPORE-50B-SGD-POOL"},
     # Africa
     {"name": "Stanbic Uganda", "swift": "SBICUGKA", "country": "UG", "pool": "STANBIC-UGANDA-5B-UGX-POOL"},
-    {"name": "UBA", "swift": "UNABORANG", "country": "NG", "pool": "UBA-20B-NGN-POOL"},
+    {"name": "UBA", "swift": "UNAFNGLA", "country": "NG", "pool": "UBA-20B-NGN-POOL"},
     {"name": "Ecobank", "swift": "EABOROCI", "country": "CI", "pool": "ECOBANK-15B-XOF-POOL"},
     {"name": "Standard Chartered Botswana", "swift": "SCBLBWGX", "country": "BW", "pool": "STANCHART-BOTSWANA-5B-BWP-POOL"},
     # Fintech
