@@ -1,0 +1,225 @@
+# ABN AMRO - Account Profile
+# KoreNet Bank Account Configuration
+# Corresponding accounts for ABN AMRO (config/banks/abn-amro.yaml)
+
+bankCode: ABN_AMRO
+bankName: "ABN AMRO Bank N.V."
+swiftCode: "ABNANL2A"
+baseCurrency: "EUR"
+ledgerModelType: "NOSTRO_VOSTRO"
+
+accounts:
+  - accountId: "ABN-TREASURY-EUR"
+    accountName: "ABN AMRO Treasury Account"
+    accountType: "ASSET"
+    accountClass: "TREASURY"
+    currency: "EUR"
+    glCode: "GL-ABN-CR-001"
+    status: "ACTIVE"
+    koreId: "KORE-ABN-TREASURY-EUR-001"
+    visibilityState: "SPENDABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+      - "EUComplianceLedger"
+    overdraftAllowed: true
+    overdraftLimit: 50000000
+    minimumBalance: 15000
+    dailyLimit: 1000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "ABN-SETTLEMENT-EUR"
+    accountName: "ABN AMRO Settlement Account"
+    accountType: "ASSET"
+    accountClass: "SETTLEMENT"
+    currency: "EUR"
+    glCode: "GL-ABN-CR-SEPA"
+    status: "ACTIVE"
+    koreId: "KORE-ABN-SETTLEMENT-EUR-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+      - "EUComplianceLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 1000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "ABN-NOSTRO-EUR"
+    accountName: "ABN AMRO Nostro Account"
+    accountType: "NOSTRO"
+    accountClass: "OPERATING"
+    currency: "EUR"
+    glCode: "GL-ABN-CR-SWIFT"
+    status: "ACTIVE"
+    koreId: "KORE-ABN-NOSTRO-EUR-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+      - "EUComplianceLedger"
+    overdraftAllowed: true
+    overdraftLimit: 50000000
+    minimumBalance: 15000
+    dailyLimit: 1000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "ABN-VOSTRO-EUR"
+    accountName: "ABN AMRO Vostro Account"
+    accountType: "VOSTRO"
+    accountClass: "OPERATING"
+    currency: "EUR"
+    glCode: "GL-ABN-CR-INT"
+    status: "ACTIVE"
+    koreId: "KORE-ABN-VOSTRO-EUR-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+      - "EUComplianceLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 1000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "ABN-SUSPENSE-EUR"
+    accountName: "ABN AMRO Suspense Account"
+    accountType: "SUSPENSE"
+    accountClass: "SUSPENSE"
+    currency: "EUR"
+    glCode: "GL-ABN-SUS-001"
+    status: "ACTIVE"
+    koreId: "KORE-ABN-SUSPENSE-EUR-001"
+    visibilityState: "DEPENDABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 300000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "ABN-ESCROW-EUR"
+    accountName: "ABN AMRO Escrow Account"
+    accountType: "LIABILITY"
+    accountClass: "ESCROW"
+    currency: "EUR"
+    glCode: "GL-ABN-ESC-001"
+    status: "ACTIVE"
+    koreId: "KORE-ABN-ESCROW-EUR-001"
+    visibilityState: "DEPENDABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 300000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "ABN-FEE-EUR"
+    accountName: "ABN AMRO Fee Collection Account"
+    accountType: "REVENUE"
+    accountClass: "FEE"
+    currency: "EUR"
+    glCode: "GL-ABN-FEE-001"
+    status: "ACTIVE"
+    koreId: "KORE-ABN-FEE-EUR-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 75000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "ABN-NOSTRO-USD"
+    accountName: "ABN AMRO Nostro USD Account"
+    accountType: "NOSTRO"
+    accountClass: "OPERATING"
+    currency: "USD"
+    glCode: "GL-ABN-CR-SWIFT-USD"
+    status: "ACTIVE"
+    koreId: "KORE-ABN-NOSTRO-USD-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+      - "EUComplianceLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 500000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "ABN-NOSTRO-GBP"
+    accountName: "ABN AMRO Nostro GBP Account"
+    accountType: "NOSTRO"
+    accountClass: "OPERATING"
+    currency: "GBP"
+    glCode: "GL-ABN-CR-SWIFT-GBP"
+    status: "ACTIVE"
+    koreId: "KORE-ABN-NOSTRO-GBP-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+      - "EUComplianceLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 500000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+ledgerSyncTargets:
+  - "ULL"
+  - "UBL"
+  - "CoreLedger"
+  - "KoreLedger"
+  - "TreasuryLedger"
+  - "EUComplianceLedger"
+
+complianceStatus:
+  kycStatus: "VERIFIED"
+  amlStatus: "CLEARED"
+  sanctionsScreening: "CLEARED"
+  lastReviewDate: "2026-02-20"
