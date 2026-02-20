@@ -216,7 +216,7 @@ namespace RailSync.Module
             var body = JsonSerializer.Serialize(payload);
             var message = new ServiceBusMessage(body)
             {
-                MessageId = $"RAILSYNC-{eventType}-{breakId}-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                MessageId = $"RAILSYNC-{eventType}-{breakId}-{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}",
                 Subject = $"RailSync.{eventType}",
                 ContentType = "application/json",
                 CorrelationId = breakId
