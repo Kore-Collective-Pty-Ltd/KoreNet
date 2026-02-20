@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using InspectorGadget.Module.Models;
 
 namespace InspectorGadget.Module.Services;
@@ -9,12 +10,20 @@ public class IntegrationService : IIntegrationService
     private readonly HttpClient _httpClient;
     private readonly ILogger<IntegrationService> _logger;
     private readonly string _apiBase;
+    private static readonly Regex SafePathSegment = new(@"^[a-zA-Z0-9_\-\.]+$", RegexOptions.Compiled);
 
     public IntegrationService(HttpClient httpClient, ILogger<IntegrationService> logger, IConfiguration configuration)
     {
         _httpClient = httpClient;
         _logger = logger;
-        _apiBase = configuration["KoreNet:ApiBase"] ?? "https://api.korenet.cloud";
+        _apiBase = configuration["Sentinel:KoreNetApiEndpoint"] ?? "https://api.korenet.cloud";
+    }
+
+    private static string SanitizePathSegment(string input)
+    {
+        if (string.IsNullOrWhiteSpace(input) || !SafePathSegment.IsMatch(input))
+            throw new ArgumentException($"Invalid path segment: {input}");
+        return input;
     }
 
     public async Task<SentinelStatusResult> GetSentinelStatusAsync(SentinelStatusRequest request)
@@ -45,7 +54,7 @@ public class IntegrationService : IIntegrationService
         {
             var moduleTasks = request.Modules.Select(async m =>
             {
-                var resp = await CallServiceAsync($"{_apiBase}/sentinel/module/{m}/health");
+                var resp = await CallServiceAsync($"{_apiBase}/sentinel/module/{SanitizePathSegment(m)}/health");
                 return new SentinelModuleHealth
                 {
                     ModuleName = m,
@@ -89,7 +98,7 @@ public class IntegrationService : IIntegrationService
         {
             var nodeTasks = request.NodeIds.Select(async id =>
             {
-                var resp = await CallServiceAsync($"{_apiBase}/koremesh/node/{id}");
+                var resp = await CallServiceAsync($"{_apiBase}/koremesh/node/{SanitizePathSegment(id)}");
                 return DeserializeOrDefault<MeshNode>(resp) ?? new MeshNode { NodeId = id, Status = "unknown" };
             });
             result.Nodes = (await Task.WhenAll(nodeTasks)).ToList();
@@ -125,7 +134,7 @@ public class IntegrationService : IIntegrationService
         _logger.LogInformation("QuantumSatelliteMesh status check {OperationId}", operationId);
 
         var meshTask = CallServiceAsync($"{_apiBase}/quantum-satellite-mesh/status");
-        var encTask = CallServiceAsync($"{_apiBase}/quantum-satellite-mesh/encryption/{request.EncryptionMode}");
+        var encTask = CallServiceAsync($"{_apiBase}/quantum-satellite-mesh/encryption/{SanitizePathSegment(request.EncryptionMode)}");
 
         await Task.WhenAll(meshTask, encTask);
 
@@ -141,7 +150,7 @@ public class IntegrationService : IIntegrationService
         {
             var satTasks = request.SatelliteIds.Select(async id =>
             {
-                var resp = await CallServiceAsync($"{_apiBase}/quantum-satellite-mesh/satellite/{id}");
+                var resp = await CallServiceAsync($"{_apiBase}/quantum-satellite-mesh/satellite/{SanitizePathSegment(id)}");
                 return DeserializeOrDefault<SatelliteNode>(resp) ?? new SatelliteNode { SatelliteId = id, Status = "unknown" };
             });
             result.Satellites = (await Task.WhenAll(satTasks)).ToList();
@@ -184,7 +193,7 @@ public class IntegrationService : IIntegrationService
         {
             var streamTasks = request.Targets.Select(async t =>
             {
-                var resp = await CallServiceAsync($"{_apiBase}/mass/stream/{t}");
+                var resp = await CallServiceAsync($"{_apiBase}/mass/stream/{SanitizePathSegment(t)}");
                 return DeserializeOrDefault<MASSStream>(resp) ?? new MASSStream { Target = t, Status = "pending" };
             });
             result.Streams = (await Task.WhenAll(streamTasks)).ToList();
@@ -208,11 +217,11 @@ public class IntegrationService : IIntegrationService
         _logger.LogInformation("Benhii command {OperationId} cmd={Command}", operationId, request.Command);
 
         var body = new StringContent(JsonSerializer.Serialize(request), Encoding.UTF8, "application/json");
-        var resp = await CallServicePostAsync($"{_apiBase}/benhii/execute", body);
+        var (resp, succeeded) = await CallServicePostAsync($"{_apiBase}/benhii/execute", body);
 
         var result = DeserializeOrDefault<BenhiiStatusResult>(resp) ?? new BenhiiStatusResult();
         result.OperationId = operationId;
-        result.Success = true;
+        result.Success = succeeded;
         result.Timestamp = DateTime.UtcNow;
         return result;
     }
@@ -223,11 +232,11 @@ public class IntegrationService : IIntegrationService
         _logger.LogInformation("Admiral Togo mission {OperationId} strategy={Strategy}", operationId, request.Strategy);
 
         var body = new StringContent(JsonSerializer.Serialize(request), Encoding.UTF8, "application/json");
-        var resp = await CallServicePostAsync($"{_apiBase}/admiral-togo/execute", body);
+        var (resp, succeeded) = await CallServicePostAsync($"{_apiBase}/admiral-togo/execute", body);
 
         var result = DeserializeOrDefault<AdmiralTogoResult>(resp) ?? new AdmiralTogoResult();
         result.OperationId = operationId;
-        result.Success = true;
+        result.Success = succeeded;
         result.Timestamp = DateTime.UtcNow;
         return result;
     }
@@ -238,11 +247,11 @@ public class IntegrationService : IIntegrationService
         _logger.LogInformation("Captain Benton op {OperationId} mode={TacticalMode}", operationId, request.TacticalMode);
 
         var body = new StringContent(JsonSerializer.Serialize(request), Encoding.UTF8, "application/json");
-        var resp = await CallServicePostAsync($"{_apiBase}/captain-benton/execute", body);
+        var (resp, succeeded) = await CallServicePostAsync($"{_apiBase}/captain-benton/execute", body);
 
         var result = DeserializeOrDefault<CaptainBentonResult>(resp) ?? new CaptainBentonResult();
         result.OperationId = operationId;
-        result.Success = true;
+        result.Success = succeeded;
         result.Timestamp = DateTime.UtcNow;
         return result;
     }
@@ -253,11 +262,11 @@ public class IntegrationService : IIntegrationService
         _logger.LogInformation("King Kong cmd {OperationId} power={PowerLevel}", operationId, request.PowerLevel);
 
         var body = new StringContent(JsonSerializer.Serialize(request), Encoding.UTF8, "application/json");
-        var resp = await CallServicePostAsync($"{_apiBase}/king-kong/execute", body);
+        var (resp, succeeded) = await CallServicePostAsync($"{_apiBase}/king-kong/execute", body);
 
         var result = DeserializeOrDefault<KingKongResult>(resp) ?? new KingKongResult();
         result.OperationId = operationId;
-        result.Success = true;
+        result.Success = succeeded;
         result.Timestamp = DateTime.UtcNow;
         return result;
     }
@@ -268,11 +277,11 @@ public class IntegrationService : IIntegrationService
         _logger.LogInformation("General Benjii directive {OperationId} level={CommandLevel}", operationId, request.CommandLevel);
 
         var body = new StringContent(JsonSerializer.Serialize(request), Encoding.UTF8, "application/json");
-        var resp = await CallServicePostAsync($"{_apiBase}/general-benjii/execute", body);
+        var (resp, succeeded) = await CallServicePostAsync($"{_apiBase}/general-benjii/execute", body);
 
         var result = DeserializeOrDefault<GeneralBenjiiResult>(resp) ?? new GeneralBenjiiResult();
         result.OperationId = operationId;
-        result.Success = true;
+        result.Success = succeeded;
         result.Timestamp = DateTime.UtcNow;
         return result;
     }
@@ -283,11 +292,11 @@ public class IntegrationService : IIntegrationService
         _logger.LogInformation("Hachiko cmd {OperationId} mode={LoyaltyMode}", operationId, request.LoyaltyMode);
 
         var body = new StringContent(JsonSerializer.Serialize(request), Encoding.UTF8, "application/json");
-        var resp = await CallServicePostAsync($"{_apiBase}/hachiko/execute", body);
+        var (resp, succeeded) = await CallServicePostAsync($"{_apiBase}/hachiko/execute", body);
 
         var result = DeserializeOrDefault<HachikoResult>(resp) ?? new HachikoResult();
         result.OperationId = operationId;
-        result.Success = true;
+        result.Success = succeeded;
         result.Timestamp = DateTime.UtcNow;
         return result;
     }
@@ -306,17 +315,18 @@ public class IntegrationService : IIntegrationService
         }
     }
 
-    private async Task<string> CallServicePostAsync(string url, HttpContent content)
+    private async Task<(string Body, bool Succeeded)> CallServicePostAsync(string url, HttpContent content)
     {
         try
         {
             var response = await _httpClient.PostAsync(url, content);
-            return await response.Content.ReadAsStringAsync();
+            var body = await response.Content.ReadAsStringAsync();
+            return (body, response.IsSuccessStatusCode);
         }
         catch (Exception ex)
         {
             _logger.LogWarning(ex, "Service POST call failed: {Url}", url);
-            return "{}";
+            return ("{}", false);
         }
     }
 
