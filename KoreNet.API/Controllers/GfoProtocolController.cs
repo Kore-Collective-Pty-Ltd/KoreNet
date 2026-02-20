@@ -40,6 +40,7 @@ namespace KoreNet.API.Controllers
     public class GfoProtocolController : ControllerBase
     {
         private readonly ILogger<GfoProtocolController> _logger;
+        private readonly global::Common.Fabric.Audit.IAuditTrail _auditTrail;
 
         private static readonly string[] GfoOperationNames = new[]
         {
@@ -61,9 +62,12 @@ namespace KoreNet.API.Controllers
             "FORCED_FINALIZE"
         };
 
-        public GfoProtocolController(ILogger<GfoProtocolController> logger)
+        public GfoProtocolController(
+            ILogger<GfoProtocolController> logger,
+            global::Common.Fabric.Audit.IAuditTrail auditTrail)
         {
             _logger = logger;
+            _auditTrail = auditTrail;
         }
 
         /// <summary>
@@ -97,6 +101,16 @@ namespace KoreNet.API.Controllers
                 var sessionId = $"GFO-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8]}";
                 var operations = new List<GfoOperationResult>();
                 var startTime = DateTime.UtcNow;
+
+                await _auditTrail.LogAsync("GFO.FullProtocol.Started", new
+                {
+                    sessionId,
+                    request.KoreId,
+                    request.Uetr,
+                    request.Amount,
+                    request.Currency,
+                    Timestamp = startTime
+                });
 
                 for (int i = 1; i <= 16; i++)
                 {
@@ -139,6 +153,16 @@ namespace KoreNet.API.Controllers
                     PasaRailStatus = "CROSSED",
                     UllBroadcastStatus = "COMPLETED"
                 };
+
+                await _auditTrail.LogAsync("GFO.FullProtocol.Completed", new
+                {
+                    sessionId,
+                    request.KoreId,
+                    result.CompletedOperations,
+                    DurationMs = result.Duration.TotalMilliseconds,
+                    result.FinalCommitHash,
+                    Timestamp = DateTime.UtcNow
+                });
 
                 _logger.LogInformation(
                     "GFO: Full protocol completed for KoreId {KoreId}. Duration: {Duration}ms",
