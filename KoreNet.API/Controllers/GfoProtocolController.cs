@@ -124,6 +124,16 @@ namespace KoreNet.API.Controllers
 
                     if (!opResult.Success)
                     {
+                        await _auditTrail.LogAsync("GFO.FullProtocol.Failed", new
+                        {
+                            sessionId,
+                            request.KoreId,
+                            FailedOperation = i,
+                            OperationName = opResult.OperationName,
+                            CompletedOperations = i - 1,
+                            Timestamp = DateTime.UtcNow
+                        });
+
                         return BadRequest(new
                         {
                             error = $"GFO operation {i} ({opResult.OperationName}) failed",
