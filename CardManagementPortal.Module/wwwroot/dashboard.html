@@ -1329,24 +1329,25 @@
             const expiryDate = card.expiryDate || card.expiry || 'MM/YY';
             const cardType = card.cardType || card.type || card.cardNetwork || 'KoreOne Black';
             
+            const safeCardId = escapeHtml(card.cardId || card.id || '');
             div.innerHTML = `
                 <div class="card-visual">
-                    <div class="card-brand">${cardType}</div>
-                    <div class="card-number">${formatCardNumber(cardNumber)}</div>
+                    <div class="card-brand">${escapeHtml(cardType)}</div>
+                    <div class="card-number">${escapeHtml(formatCardNumber(cardNumber))}</div>
                     <div class="card-details">
-                        <div class="card-holder">${cardHolder}</div>
-                        <div class="card-expiry">${expiryDate}</div>
+                        <div class="card-holder">${escapeHtml(cardHolder)}</div>
+                        <div class="card-expiry">${escapeHtml(expiryDate)}</div>
                     </div>
                 </div>
                 <div style="margin-bottom: 15px;">
-                    <span class="status-badge ${statusClass}">${status.toUpperCase()}</span>
+                    <span class="status-badge ${statusClass}">${escapeHtml(status.toUpperCase())}</span>
                 </div>
                 <div class="card-actions">
-                    <button class="btn btn-small" onclick="viewCardDetails('${card.cardId || card.id}')">View Details</button>
-                    <button class="btn btn-small btn-secondary" onclick="freezeCard('${card.cardId || card.id}')">
+                    <button class="btn btn-small" onclick="viewCardDetails('${safeCardId}')">View Details</button>
+                    <button class="btn btn-small btn-secondary" onclick="freezeCard('${safeCardId}')">
                         ${status.toLowerCase() === 'active' ? 'Freeze' : 'Unfreeze'}
                     </button>
-                    <button class="btn btn-small" onclick="generateCVV('${card.cardId || card.id}')">Get CVV</button>
+                    <button class="btn btn-small" onclick="generateCVV('${safeCardId}')">Get CVV</button>
                 </div>
             `;
             
@@ -1462,23 +1463,46 @@
             document.getElementById(id).classList.remove('active');
         }
         
+        function sanitizeUrl(url) {
+            try {
+                const parsed = new URL(url, window.location.origin);
+                if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return '#';
+                return url.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#x27;');
+            } catch {
+                return '#';
+            }
+        }
+        
+        function escapeHtml(str) {
+            if (typeof str !== 'string') return '';
+            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#x27;');
+        }
+        
         function togglePayFields() {
             const payType = document.getElementById('payType').value;
             const bankGroup = document.getElementById('payBankGroup');
             const swiftGroup = document.getElementById('paySwiftGroup');
             const recipientInput = document.getElementById('payRecipient');
+            const beneficiaryInput = document.getElementById('payBeneficiaryName');
+            const swiftInput = document.getElementById('paySwiftCode');
             
             if (payType === 'bank') {
                 bankGroup.style.display = 'block';
                 swiftGroup.style.display = 'block';
+                beneficiaryInput.required = true;
+                swiftInput.required = true;
                 recipientInput.placeholder = 'Account number / IBAN';
             } else if (payType === 'kma') {
                 bankGroup.style.display = 'none';
                 swiftGroup.style.display = 'none';
+                beneficiaryInput.required = false;
+                swiftInput.required = false;
                 recipientInput.placeholder = '$recipient@kma.korenet.cloud';
             } else {
                 bankGroup.style.display = 'none';
                 swiftGroup.style.display = 'none';
+                beneficiaryInput.required = false;
+                swiftInput.required = false;
                 recipientInput.placeholder = 'Vault ID';
             }
         }
@@ -1573,12 +1597,15 @@
                 const payload = {
                     type: payType,
                     recipient,
-                    beneficiaryName: document.getElementById('payBeneficiaryName').value || null,
-                    swiftCode: document.getElementById('paySwiftCode').value || null,
                     amount, currency, source, reference,
                     uetr, generatePdf,
                     timestamp: new Date().toISOString()
                 };
+                
+                if (payType === 'bank') {
+                    payload.beneficiaryName = document.getElementById('payBeneficiaryName').value || null;
+                    payload.swiftCode = document.getElementById('paySwiftCode').value || null;
+                }
                 
                 let endpoint = '/vaults/transfer';
                 if (payType === 'kma') endpoint = '/kma/transfer';
@@ -1635,7 +1662,7 @@
                 if (result.jobId) {
                     pollPdfJob(result.jobId, statusEl);
                 } else if (result.downloadUrl) {
-                    statusEl.innerHTML = `<div class="pdf-status pdf-ready">PDF ready - <a href="${result.downloadUrl}" target="_blank" style="color: inherit; text-decoration: underline;">Download</a></div>`;
+                    statusEl.innerHTML = `<div class="pdf-status pdf-ready">PDF ready - <a href="${sanitizeUrl(result.downloadUrl)}" target="_blank" style="color: inherit; text-decoration: underline;">Download</a></div>`;
                 } else {
                     statusEl.innerHTML = '<div class="pdf-status pdf-ready">PDF documentation queued for generation</div>';
                 }
@@ -1659,7 +1686,7 @@
                 });
                 
                 if (result.downloadUrl) {
-                    statusEl.innerHTML = `<div class="pdf-status pdf-ready">PDF ready - <a href="${result.downloadUrl}" target="_blank" style="color: inherit; text-decoration: underline;">Download Comprehensive Pack</a></div>`;
+                    statusEl.innerHTML = `<div class="pdf-status pdf-ready">PDF ready - <a href="${sanitizeUrl(result.downloadUrl)}" target="_blank" style="color: inherit; text-decoration: underline;">Download Comprehensive Pack</a></div>`;
                 } else {
                     statusEl.innerHTML = '<div class="pdf-status pdf-ready">PDF documentation generated successfully</div>';
                 }
@@ -1856,10 +1883,10 @@
             
             if (isSecure) {
                 element.className = 'security-indicator secure';
-                textDiv.innerHTML = `<h4>${secureTitle}</h4><span>${secureDesc}</span>`;
+                textDiv.innerHTML = `<h4>${escapeHtml(secureTitle)}</h4><span>${escapeHtml(secureDesc)}</span>`;
             } else {
                 element.className = 'security-indicator warning';
-                textDiv.innerHTML = `<h4>${warningTitle}</h4><span>${warningDesc}</span>`;
+                textDiv.innerHTML = `<h4>${escapeHtml(warningTitle)}</h4><span>${escapeHtml(warningDesc)}</span>`;
             }
         }
         
@@ -1915,9 +1942,9 @@
                 const icon = isCredit ? '↓' : '↑';
                 const sign = isCredit ? '+' : '-';
                 const amount = Math.abs(tx.amount || 0);
-                const currency = tx.currency || 'ZAR';
-                const description = tx.description || tx.merchant || tx.reference || 'Transaction';
-                const date = tx.date ? new Date(tx.date).toLocaleDateString() : 'Recent';
+                const currency = escapeHtml(tx.currency || 'ZAR');
+                const description = escapeHtml(tx.description || tx.merchant || tx.reference || 'Transaction');
+                const date = tx.date ? escapeHtml(new Date(tx.date).toLocaleDateString()) : 'Recent';
                 
                 return `
                     <div class="transaction-item">
