@@ -132,7 +132,7 @@ TRANSFER_CONFIG = {
 # ============================================================================
 KORENET_SOURCE = {
     "bank_name": "Investec Bank Limited",
-    "swift_code": "ABORNETVXXX",
+    "swift_code": "IVESZAJJXXX",
     "account_name": "KoreNet INF-01-SOV Vault Custody",
     "account_type": "Treasury / Sovereign Vault",
     "vault_id": "INVESTEC-NOSTRO-MARJORIE-20B",
@@ -767,7 +767,7 @@ def build_mt103_message(
 {KORE_COLLECTIVE_NAME}
 KoreNet Primary Settlement Node
 Reference: {TRANSFER_CONFIG['reference']}
-:52A:ABORNETVXXX
+:52A:IVESZAJJXXX
 :53A:KORENETVXXX
 :56A:{INVESTEC_NOSTRO['swift_code']}
 {INVESTEC_NOSTRO['bank_name']}

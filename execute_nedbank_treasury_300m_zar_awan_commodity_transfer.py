@@ -59,7 +59,7 @@ SOURCE_ACCOUNT = {
     "account_number": "NEDBANK-TREASURY-ZAR",
     "account_name": "Kore Collective Pty Ltd - Nedbank Treasury",
     "bank_name": "Nedbank Limited",
-    "swift_code": "ABORJJXX",
+    "swift_code": "NEDSZAJJ",
     "branch_code": "198765",
     "vault_id": "NEDBANK-ZAR-VAULT-TREASURY",
     "core_ledger_id": "KC-CORELEDGER-NEDBANK-TREASURY"
