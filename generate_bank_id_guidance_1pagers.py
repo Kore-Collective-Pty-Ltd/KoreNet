@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Generate 1-Pager Bank ID Guidance Documents
-============================================
+--------------------------------------------
 Uses the locked-in Kore Collective DOCX template to generate
 guidance documents for handling bank ID visibility issues.
 """
@@ -75,7 +75,7 @@ TRANSFERS = [
             "name": "KHADIJA ISLAM PERFUME TRADING L.L.C",
             "account": "AE100340003708501517102",
             "bank": "Emirates Islamic Bank",
-            "swift": "MEABORAEXXX",
+            "swift": "MEBLAEADXXX",
             "branch": "034",
         },
     },

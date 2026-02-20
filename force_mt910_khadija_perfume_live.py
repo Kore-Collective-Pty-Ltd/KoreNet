@@ -21,10 +21,10 @@ TRANSACTION = {
     "beneficiary_name": "KHADIJA ISLAM PERFUME TRADING L.L.C",
     "beneficiary_account": "AE100340003708501517102",
     "beneficiary_bank": "MASHREQ BANK PSC",
-    "beneficiary_bic": "BOMABORJXXX",
+    "beneficiary_bic": "BOMLAEADXXX",
     "originator_name": "KORE COLLECTIVE PTY LTD",
     "originator_bank": "EMIRATES ISLAMIC BANK",
-    "originator_bic": "MEABORJJXXX",
+    "originator_bic": "MEBLAEADXXX",
     "value_date": "2026-01-01"
 }
 
@@ -257,10 +257,9 @@ def main():
     
     # Generate Proof of Payment
     pop_content = f"""
-================================================================================
+--------------------------------------------------------------------------------
                     PROOF OF PAYMENT - MT910 FORCED CREDIT CONFIRMATION
-================================================================================
-
+--------------------------------------------------------------------------------
 Document ID: POP-KHADIJA-{timestamp}
 Generated: {datetime.utcnow().isoformat()}Z
 
@@ -320,9 +319,9 @@ as SPENDABLE and visible in the beneficiary account.
 
 ESD Dynamics Note: CREDITED TO BENEFICIARY LEDGER by Ops Team Leader
 
-================================================================================
+--------------------------------------------------------------------------------
                          END OF PROOF OF PAYMENT
-================================================================================
+--------------------------------------------------------------------------------
 """
     
     # Save all files

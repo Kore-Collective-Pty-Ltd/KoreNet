@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Generate Emirates NBD and Emirates Islamic Bank Liquidity Pool Confirmations
-============================================================================
-
+----------------------------------------------------------------------------
 Generates comprehensive liquidity pool confirmations with all details for:
 1. Emirates NBD Bank PJSC
 2. Emirates Islamic Bank (P.J.S.C)
@@ -357,19 +356,17 @@ class EmiratesBanksLiquidityPoolGenerator:
             correspondent_text += f"  - {cb['bank']} ({cb['swift']}) - {cb['currency']} - {cb['location']}\n"
         
         return f"""
-================================================================================
+--------------------------------------------------------------------------------
                           EMIRATES NBD BANK PJSC
                     LIQUIDITY POOL CONFIRMATION
                          [OFFICIAL BANK DOCUMENT]
-================================================================================
-
+--------------------------------------------------------------------------------
                           EMIRATES NBD BANK PJSC
                     Emirates NBD Building, Baniyas Road
                               Dubai, UAE
                     SWIFT: {bank['swift_code']} | License: {bank['license_number']}
 
-================================================================================
-
+--------------------------------------------------------------------------------
 Date: {self.timestamp.strftime('%B %d, %Y')}
 Reference: {doc_data['confirmation_id']}
 
@@ -379,10 +376,9 @@ This document serves as official confirmation of the liquidity pool access and
 details for the below-referenced account holder. This confirmation is issued by
 Emirates NBD Bank PJSC and bears our official bank seal.
 
-================================================================================
+--------------------------------------------------------------------------------
                            ACCOUNT HOLDER DETAILS
-================================================================================
-
+--------------------------------------------------------------------------------
 Account Holder:     {account['account_holder']}
 Registration No:    {account['registration_number']}
 Account Number:     {account['account_number']}
@@ -392,10 +388,9 @@ Currency:           {account['currency']}
 Vault ID:           {account['vault_id']}
 Pairing ID:         {account['pairing_id']}
 
-================================================================================
+--------------------------------------------------------------------------------
                            FINANCIAL DETAILS
-================================================================================
-
+--------------------------------------------------------------------------------
 Account Balance (AED):  {format_currency(Decimal(financial['account_balance_aed']))}
 Account Balance (USD):  {format_currency(Decimal(financial['account_balance_usd']), 'USD')}
 Credit Line (AED):      {format_currency(Decimal(financial['credit_line_aed']))}
@@ -405,10 +400,9 @@ Total Available (USD):  {format_currency(Decimal(financial['total_available_usd'
 Exchange Rate:          1 USD = {financial['exchange_rate']} AED
 Balance As Of:          {financial['balance_as_of']}
 
-================================================================================
+--------------------------------------------------------------------------------
                         LIQUIDITY POOL DETAILS
-================================================================================
-
+--------------------------------------------------------------------------------
 Pool Name:          {liquidity['pool_name']}
 Pool ID:            {liquidity['pool_id']}
 Pool Type:          {liquidity['pool_type']}
@@ -443,35 +437,32 @@ Regulatory Compliance:
   OFAC Sanctions:    {liquidity['regulatory_compliance']['ofac_sanctions']}
   EU Sanctions:      {liquidity['regulatory_compliance']['eu_sanctions']}
 
-================================================================================
+--------------------------------------------------------------------------------
                         RELATIONSHIP MANAGER
-================================================================================
-
+--------------------------------------------------------------------------------
 Name:               {rm['name']}
 Title:              {rm['title']}
 Email:              {rm['email']}
 Phone:              {rm['phone']}
 Department:         {rm['department']}
 
-================================================================================
+--------------------------------------------------------------------------------
                         COMPLIANCE OFFICER
-================================================================================
-
+--------------------------------------------------------------------------------
 Name:               {co['name']}
 Title:              {co['title']}
 Email:              {co['email']}
 Phone:              {co['phone']}
 Department:         {co['department']}
 
-================================================================================
+--------------------------------------------------------------------------------
                               AUDIT TRAIL
-================================================================================
+--------------------------------------------------------------------------------
 {audit_text}
 
-================================================================================
+--------------------------------------------------------------------------------
                          OFFICIAL BANK SEAL
-================================================================================
-
+--------------------------------------------------------------------------------
                     ╔═══════════════════════════════════╗
                     ║                                   ║
                     ║      EMIRATES NBD BANK PJSC       ║
@@ -486,10 +477,9 @@ Department:         {co['department']}
 
 Digital Signature:  {seal['digital_signature'][:32]}...
 
-================================================================================
+--------------------------------------------------------------------------------
                            CERTIFICATION
-================================================================================
-
+--------------------------------------------------------------------------------
 We, Emirates NBD Bank PJSC, hereby certify that:
 
 1. The account referenced above is maintained at our institution in good standing.
@@ -503,17 +493,16 @@ We, Emirates NBD Bank PJSC, hereby certify that:
 
 5. This confirmation is valid for 90 days from the date of issue.
 
-================================================================================
-
+--------------------------------------------------------------------------------
 Authorized Signatories:
 
 {self._generate_signature_block()}
 
-================================================================================
+--------------------------------------------------------------------------------
                     EMIRATES NBD BANK PJSC
                     Regulated by UAE Central Bank
                     Member of Emirates NBD Group
-================================================================================
+--------------------------------------------------------------------------------
 """
 
     def generate_emirates_islamic_liquidity_pool(self) -> Dict[str, Any]:
@@ -610,7 +599,7 @@ Authorized Signatories:
                 {"bank": "Al Rajhi Bank", "swift": "RJHISARI", "currency": "SAR", "location": "Riyadh", "islamic": True},
                 {"bank": "Qatar Islamic Bank", "swift": "QISBQAQA", "currency": "QAR", "location": "Doha", "islamic": True},
                 {"bank": "Bank Islam Malaysia", "swift": "BIMBMYKL", "currency": "MYR", "location": "Kuala Lumpur", "islamic": True},
-                {"bank": "HSBC Amanah", "swift": "HABORAED", "currency": "USD", "location": "Dubai", "islamic": True}
+                {"bank": "HSBC Amanah", "swift": "BBMEAEAD", "currency": "USD", "location": "Dubai", "islamic": True}
             ],
             "regulatory_compliance": {
                 "uae_central_bank": "COMPLIANT",
@@ -722,13 +711,12 @@ Authorized Signatories:
             correspondent_text += f"  - {cb['bank']} ({cb['swift']}) - {cb['currency']} - {cb['location']}{islamic_tag}\n"
         
         return f"""
-================================================================================
+--------------------------------------------------------------------------------
                      EMIRATES ISLAMIC BANK (P.J.S.C)
                     ISLAMIC LIQUIDITY POOL CONFIRMATION
                          [OFFICIAL BANK DOCUMENT]
                     SHARIA-COMPLIANT | AAOIFI CERTIFIED
-================================================================================
-
+--------------------------------------------------------------------------------
                      EMIRATES ISLAMIC BANK (P.J.S.C)
                     Emirates Islamic Bank Building, Al Rigga Road
                               Deira, Dubai, UAE
@@ -736,8 +724,7 @@ Authorized Signatories:
 
                     Sharia Board: {bank['sharia_board']}
 
-================================================================================
-
+--------------------------------------------------------------------------------
 Date: {self.timestamp.strftime('%B %d, %Y')}
 Reference: {doc_data['confirmation_id']}
 
@@ -751,10 +738,9 @@ and details for the below-referenced account holder. This confirmation is issued
 by Emirates Islamic Bank (P.J.S.C) and bears our official bank seal and Sharia
 certification.
 
-================================================================================
+--------------------------------------------------------------------------------
                            ACCOUNT HOLDER DETAILS
-================================================================================
-
+--------------------------------------------------------------------------------
 Account Holder:     {account['account_holder']}
 Registration No:    {account['registration_number']}
 Account Number:     {account['account_number']}
@@ -765,10 +751,9 @@ Sharia Compliant:   {'Yes' if account['sharia_compliant'] else 'No'}
 Vault ID:           {account['vault_id']}
 Pairing ID:         {account['pairing_id']}
 
-================================================================================
+--------------------------------------------------------------------------------
                            FINANCIAL DETAILS
-================================================================================
-
+--------------------------------------------------------------------------------
 Account Balance (AED):  {format_currency(Decimal(financial['account_balance_aed']))}
 Account Balance (USD):  {format_currency(Decimal(financial['account_balance_usd']), 'USD')}
 Credit Line (AED):      {format_currency(Decimal(financial['credit_line_aed']))}
@@ -778,10 +763,9 @@ Total Available (USD):  {format_currency(Decimal(financial['total_available_usd'
 Exchange Rate:          1 USD = {financial['exchange_rate']} AED
 Balance As Of:          {financial['balance_as_of']}
 
-================================================================================
+--------------------------------------------------------------------------------
                     ISLAMIC LIQUIDITY POOL DETAILS
-================================================================================
-
+--------------------------------------------------------------------------------
 Pool Name:          {liquidity['pool_name']}
 Pool ID:            {liquidity['pool_id']}
 Pool Type:          {liquidity['pool_type']}
@@ -823,35 +807,32 @@ Regulatory & Sharia Compliance:
   EU Sanctions:          {liquidity['regulatory_compliance']['eu_sanctions']}
   Sharia Board Approval: {liquidity['regulatory_compliance']['sharia_board_approval']}
 
-================================================================================
+--------------------------------------------------------------------------------
                         RELATIONSHIP MANAGER
-================================================================================
-
+--------------------------------------------------------------------------------
 Name:               {rm['name']}
 Title:              {rm['title']}
 Email:              {rm['email']}
 Phone:              {rm['phone']}
 Department:         {rm['department']}
 
-================================================================================
+--------------------------------------------------------------------------------
                     SHARIA COMPLIANCE OFFICER
-================================================================================
-
+--------------------------------------------------------------------------------
 Name:               {co['name']}
 Title:              {co['title']}
 Email:              {co['email']}
 Phone:              {co['phone']}
 Department:         {co['department']}
 
-================================================================================
+--------------------------------------------------------------------------------
                               AUDIT TRAIL
-================================================================================
+--------------------------------------------------------------------------------
 {audit_text}
 
-================================================================================
+--------------------------------------------------------------------------------
                     OFFICIAL BANK SEAL & SHARIA CERTIFICATION
-================================================================================
-
+--------------------------------------------------------------------------------
                     ╔═══════════════════════════════════╗
                     ║                                   ║
                     ║   EMIRATES ISLAMIC BANK (P.J.S.C) ║
@@ -867,10 +848,9 @@ Department:         {co['department']}
 
 Digital Signature:  {seal['digital_signature'][:32]}...
 
-================================================================================
+--------------------------------------------------------------------------------
                            CERTIFICATION
-================================================================================
-
+--------------------------------------------------------------------------------
 We, Emirates Islamic Bank (P.J.S.C), hereby certify that:
 
 1. The account referenced above is maintained at our institution in good standing
@@ -889,18 +869,17 @@ We, Emirates Islamic Bank (P.J.S.C), hereby certify that:
 والله ولي التوفيق
 And Allah is the Source of Success
 
-================================================================================
-
+--------------------------------------------------------------------------------
 Authorized Signatories:
 
 {self._generate_signature_block()}
 
-================================================================================
+--------------------------------------------------------------------------------
                     EMIRATES ISLAMIC BANK (P.J.S.C)
                     Regulated by UAE Central Bank
                     Sharia Supervised by AAOIFI
                     Member of Emirates NBD Group
-================================================================================
+--------------------------------------------------------------------------------
 """
 
     def _generate_signature_block(self) -> str:

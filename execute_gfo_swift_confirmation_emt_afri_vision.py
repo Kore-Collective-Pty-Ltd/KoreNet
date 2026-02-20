@@ -191,7 +191,7 @@ class GFOSwiftConfirmation:
                 "33B": f"ZAR{self.original_transfer['amount']:,.2f}".replace(",", ""),
                 "50K": f"/{self.source['vault_id']}\n{self.source['holder']}\nJOHANNESBURG, SOUTH AFRICA",
                 "52A": self.source["swift"],
-                "53A": "ABORJJXX",
+                "53A": "NEDSZAJJ",
                 "57A": self.beneficiary["swift"],
                 "59": f"/{self.beneficiary['account']}\n{self.beneficiary['holder']}\n{self.beneficiary['bank']}\nJOHANNESBURG, SOUTH AFRICA",
                 "70": f"/KORE/{self.original_transfer['kore_id']}\n/UETR/{self.original_transfer['uetr']}\n/REF/{self.original_transfer['swift_ref']}\nTREASURY TRANSFER T+0 SETTLEMENT",

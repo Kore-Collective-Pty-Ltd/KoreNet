@@ -36,7 +36,7 @@ INFINITY_BANKS = [
     {"bank": "MetroBank - Metropolitan Bank & Trust Company", "swift": "MABORPH", "country": "Philippines", "currency": "PHP"},
     {"bank": "ABN AMRO Bank N.V.", "swift": "ABNANL2A", "country": "Netherlands", "currency": "EUR"},
     {"bank": "ING Bank N.V.", "swift": "INGBNL2A", "country": "Netherlands", "currency": "EUR"},
-    {"bank": "Bank Negara Indonesia (BNI)", "swift": "BABORIDJA", "country": "Indonesia", "currency": "IDR"},
+    {"bank": "Bank Negara Indonesia (BNI)", "swift": "BRINIDJA", "country": "Indonesia", "currency": "IDR"},
     {"bank": "KB Kookmin Bank", "swift": "ABORKKSE", "country": "South Korea", "currency": "KRW"},
     {"bank": "Emirates Islamic Bank", "swift": "MABORAED", "country": "UAE", "currency": "AED"},
     {"bank": "KEB Hana Bank", "swift": "KOABOREX", "country": "South Korea", "currency": "KRW"},
