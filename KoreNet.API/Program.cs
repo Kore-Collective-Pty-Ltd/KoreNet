@@ -530,10 +530,10 @@ builder.Services.AddSwaggerGen(c =>
     c.CustomSchemaIds(t => t.FullName);
     c.ResolveConflictingActions(apiDescriptions => apiDescriptions.First());
 
-    c.MapType<System.Text.Json.JsonElement>(() => new OpenApiSchema { Type = "object", AdditionalPropertiesAllowed = true });
-    c.MapType<System.Text.Json.JsonDocument>(() => new OpenApiSchema { Type = "object", AdditionalPropertiesAllowed = true });
-    c.MapType<Dictionary<string, object>>(() => new OpenApiSchema { Type = "object", AdditionalPropertiesAllowed = true });
-    c.MapType<object>(() => new OpenApiSchema { Type = "object", AdditionalPropertiesAllowed = true });
+    c.MapType<System.Text.Json.JsonElement>(() => new OpenApiSchema { Type = "object", AdditionalPropertiesAllowed = true, AdditionalProperties = new OpenApiSchema() });
+    c.MapType<System.Text.Json.JsonDocument>(() => new OpenApiSchema { Type = "object", AdditionalPropertiesAllowed = true, AdditionalProperties = new OpenApiSchema() });
+    c.MapType<Dictionary<string, object>>(() => new OpenApiSchema { Type = "object", AdditionalPropertiesAllowed = true, AdditionalProperties = new OpenApiSchema() });
+    c.MapType<object>(() => new OpenApiSchema { Type = "object", AdditionalPropertiesAllowed = true, AdditionalProperties = new OpenApiSchema() });
 
     c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
