@@ -1,383 +1,489 @@
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
 using Common.Fabric.Audit;
 using Common.Fabric.Logging;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
 namespace KoreVirtualCardManager.Module.Services;
 
 public class VirtualCardService : IVirtualCardService
 {
+    private static readonly JsonSerializerOptions CamelCaseOptions = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
     private readonly ILogger<VirtualCardService> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
+    private readonly IHttpClientFactory _httpClientFactory;
+    private readonly string _fabricApiEndpoint;
+    private readonly string? _lickHmacKey;
 
     public VirtualCardService(
         ILogger<VirtualCardService> logger,
         IAuditTrail auditTrail,
-        IStructuredLogger structuredLogger)
+        IStructuredLogger structuredLogger,
+        IHttpClientFactory httpClientFactory,
+        IConfiguration configuration)
     {
         _logger = logger;
         _auditTrail = auditTrail;
         _structuredLogger = structuredLogger;
+        _httpClientFactory = httpClientFactory;
+        _fabricApiEndpoint = configuration["Fabric:DataApiEndpoint"]
+            ?? Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT")
+            ?? "https://api.korenet.cloud/api/v1/fabric";
+        _lickHmacKey = configuration["Fabric:LickHmacKey"]
+            ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY");
+    }
+
+    private string GenerateLickSignature(string body, string timestamp)
+    {
+        if (string.IsNullOrEmpty(_lickHmacKey))
+            throw new InvalidOperationException("KORE_LICK_HMAC_KEY not configured for card provider API access");
+        var canonical = body + "\n" + timestamp;
+        using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(_lickHmacKey));
+        var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(canonical));
+        return BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
+    }
+
+    private async Task<JsonElement> FabricPostAsync(string endpoint, object payload)
+    {
+        var client = _httpClientFactory.CreateClient();
+        client.Timeout = TimeSpan.FromSeconds(30);
+        var body = JsonSerializer.Serialize(payload, CamelCaseOptions);
+        var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+        var signature = GenerateLickSignature(body, timestamp);
+        using var request = new HttpRequestMessage(HttpMethod.Post, $"{_fabricApiEndpoint}/{endpoint}")
+        { Content = new StringContent(body, Encoding.UTF8, "application/json") };
+        request.Headers.Add("x-lick-ts", timestamp);
+        request.Headers.Add("x-lick-sig", signature);
+        request.Headers.Add("x-sentinel-trace", Guid.NewGuid().ToString());
+        using var response = await client.SendAsync(request);
+        var content = await response.Content.ReadAsStringAsync();
+        if (!response.IsSuccessStatusCode)
+        {
+            _logger.LogError("Card provider API call failed: {Endpoint} - {StatusCode} - {Error}", endpoint, response.StatusCode, content);
+            throw new InvalidOperationException($"Card provider API call to {endpoint} failed: {response.StatusCode} - {content}");
+        }
+        return JsonSerializer.Deserialize<JsonElement>(content);
+    }
+
+    private async Task<JsonElement> FabricGetAsync(string endpoint)
+    {
+        var client = _httpClientFactory.CreateClient();
+        client.Timeout = TimeSpan.FromSeconds(30);
+        var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+        var signature = GenerateLickSignature("", timestamp);
+        using var request = new HttpRequestMessage(HttpMethod.Get, $"{_fabricApiEndpoint}/{endpoint}");
+        request.Headers.Add("x-lick-ts", timestamp);
+        request.Headers.Add("x-lick-sig", signature);
+        request.Headers.Add("x-sentinel-trace", Guid.NewGuid().ToString());
+        using var response = await client.SendAsync(request);
+        var content = await response.Content.ReadAsStringAsync();
+        if (!response.IsSuccessStatusCode)
+        {
+            _logger.LogError("Card provider API GET failed: {Endpoint} - {StatusCode} - {Error}", endpoint, response.StatusCode, content);
+            throw new InvalidOperationException($"Card provider API GET {endpoint} failed: {response.StatusCode} - {content}");
+        }
+        return JsonSerializer.Deserialize<JsonElement>(content);
     }
 
     public Task<HealthCheckResult> GetHealthAsync()
         => Task.FromResult(new HealthCheckResult(true, "7.7.7", DateTime.UtcNow, 0, 0));
 
-    // Card Management - PRODUCTION: All methods require real card provider integration
-    public Task<VirtualCard> CreateCardAsync(CreateCardRequest request)
+    public async Task<VirtualCard> CreateCardAsync(CreateCardRequest request)
     {
-        _logger.LogError("PRODUCTION: CreateCardAsync requires real card provider integration");
-        throw new InvalidOperationException(
-            $"Card creation requires real card provider integration. " +
-            $"UserId: {request.UserId}, CardName: {request.CardName}. " +
-            "No stub implementations allowed in production.");
+        _logger.LogInformation("Creating card for user {UserId}: {CardName}", request.UserId, request.CardName);
+        var result = await FabricPostAsync("cards/create", new { request.UserId, request.CardName, request.CardType, request.Currency, request.SpendingLimit });
+        var cardId = result.GetProperty("cardId").GetString()!;
+        await _auditTrail.LogAsync("CardCreated", $"Card {cardId} created for user {request.UserId}");
+        return DeserializeCard(result);
     }
 
-    public Task<VirtualCard> GetCardAsync(string cardId)
+    public async Task<VirtualCard> GetCardAsync(string cardId)
     {
-        _logger.LogError("PRODUCTION: GetCardAsync requires real Fabric.Data gRPC integration");
-        throw new InvalidOperationException(
-            $"Card retrieval requires real Fabric.Data gRPC integration. " +
-            $"CardId: {cardId}. " +
-            "No hardcoded card data allowed in production.");
+        _logger.LogInformation("Getting card: {CardId}", cardId);
+        var result = await FabricGetAsync($"cards/{cardId}");
+        return DeserializeCard(result);
     }
 
-    public Task<IEnumerable<VirtualCard>> ListCardsAsync(CardQuery query)
+    public async Task<IEnumerable<VirtualCard>> ListCardsAsync(CardQuery query)
     {
-        _logger.LogError("PRODUCTION: ListCardsAsync requires real Fabric.Data gRPC integration");
-        throw new InvalidOperationException(
-            "Card listing requires real Fabric.Data gRPC integration. " +
-            "No stub implementations allowed in production.");
+        _logger.LogInformation("Listing cards for user: {UserId}", query.UserId);
+        var result = await FabricPostAsync("cards/list", new { query.UserId, query.Status, query.CardType, query.Limit, query.Offset });
+        var cards = new List<VirtualCard>();
+        if (result.TryGetProperty("cards", out var arr) && arr.ValueKind == JsonValueKind.Array)
+            foreach (var c in arr.EnumerateArray()) cards.Add(DeserializeCard(c));
+        return cards;
     }
 
-    public Task<bool> UpdateCardAsync(string cardId, CardUpdate update)
+    public async Task<bool> UpdateCardAsync(string cardId, CardUpdate update)
     {
-        _logger.LogError("PRODUCTION: UpdateCardAsync requires real card provider integration");
-        throw new InvalidOperationException(
-            $"Card update requires real card provider integration. " +
-            $"CardId: {cardId}. " +
-            "No stub implementations allowed in production.");
+        _logger.LogInformation("Updating card: {CardId}", cardId);
+        await FabricPostAsync($"cards/{cardId}/update", new { update.CardName, update.SpendingLimit, update.Currency });
+        await _auditTrail.LogAsync("CardUpdated", $"Card {cardId} updated");
+        return true;
     }
 
-    public Task<bool> ActivateCardAsync(string cardId)
+    public async Task<bool> ActivateCardAsync(string cardId)
     {
-        _logger.LogError("PRODUCTION: ActivateCardAsync requires real card provider integration");
-        throw new InvalidOperationException(
-            $"Card activation requires real card provider integration. " +
-            $"CardId: {cardId}. " +
-            "No stub implementations allowed in production.");
+        _logger.LogInformation("Activating card: {CardId}", cardId);
+        await FabricPostAsync($"cards/{cardId}/activate", new { cardId });
+        await _auditTrail.LogAsync("CardActivated", $"Card {cardId} activated");
+        return true;
     }
 
-    public Task<bool> DeactivateCardAsync(string cardId)
+    public async Task<bool> DeactivateCardAsync(string cardId)
     {
-        _logger.LogError("PRODUCTION: DeactivateCardAsync requires real card provider integration");
-        throw new InvalidOperationException(
-            $"Card deactivation requires real card provider integration. " +
-            $"CardId: {cardId}. " +
-            "No stub implementations allowed in production.");
+        _logger.LogInformation("Deactivating card: {CardId}", cardId);
+        await FabricPostAsync($"cards/{cardId}/deactivate", new { cardId });
+        await _auditTrail.LogAsync("CardDeactivated", $"Card {cardId} deactivated");
+        return true;
     }
 
-    public Task<bool> FreezeCardAsync(string cardId, string reason)
+    public async Task<bool> FreezeCardAsync(string cardId, string reason)
     {
-        _logger.LogError("PRODUCTION: FreezeCardAsync requires real card provider integration");
-        throw new InvalidOperationException(
-            $"Card freezing requires real card provider integration. " +
-            $"CardId: {cardId}. " +
-            "No stub implementations allowed in production.");
+        _logger.LogInformation("Freezing card: {CardId}, Reason: {Reason}", cardId, reason);
+        await FabricPostAsync($"cards/{cardId}/freeze", new { cardId, reason });
+        await _auditTrail.LogAsync("CardFrozen", $"Card {cardId} frozen: {reason}");
+        return true;
     }
 
-    public Task<bool> UnfreezeCardAsync(string cardId)
+    public async Task<bool> UnfreezeCardAsync(string cardId)
     {
-        _logger.LogError("PRODUCTION: UnfreezeCardAsync requires real card provider integration");
-        throw new InvalidOperationException(
-            $"Card unfreezing requires real card provider integration. " +
-            $"CardId: {cardId}. " +
-            "No stub implementations allowed in production.");
+        _logger.LogInformation("Unfreezing card: {CardId}", cardId);
+        await FabricPostAsync($"cards/{cardId}/unfreeze", new { cardId });
+        await _auditTrail.LogAsync("CardUnfrozen", $"Card {cardId} unfrozen");
+        return true;
     }
 
-    public Task<bool> CancelCardAsync(string cardId, string reason)
+    public async Task<bool> CancelCardAsync(string cardId, string reason)
     {
-        _logger.LogError("PRODUCTION: CancelCardAsync requires real card provider integration");
-        throw new InvalidOperationException(
-            $"Card cancellation requires real card provider integration. " +
-            $"CardId: {cardId}. " +
-            "No stub implementations allowed in production.");
+        _logger.LogInformation("Cancelling card: {CardId}, Reason: {Reason}", cardId, reason);
+        await FabricPostAsync($"cards/{cardId}/cancel", new { cardId, reason });
+        await _auditTrail.LogAsync("CardCancelled", $"Card {cardId} cancelled: {reason}");
+        return true;
     }
 
-    // Card Details - PRODUCTION: All methods require real card provider integration
-    public Task<CardDetails> GetCardDetailsAsync(string cardId)
+    public async Task<CardDetails> GetCardDetailsAsync(string cardId)
     {
-        _logger.LogError("PRODUCTION: GetCardDetailsAsync requires real card provider integration");
-        throw new InvalidOperationException(
-            $"Card details retrieval requires real card provider integration. " +
-            $"CardId: {cardId}. " +
-            "No hardcoded card numbers allowed in production.");
+        _logger.LogInformation("Getting card details: {CardId}", cardId);
+        var result = await FabricGetAsync($"cards/{cardId}/details");
+        return new CardDetails(
+            cardId,
+            result.GetProperty("cardNumber").GetString()!,
+            result.GetProperty("expirationMonth").GetInt32(),
+            result.GetProperty("expirationYear").GetInt32(),
+            result.GetProperty("cvv").GetString()!,
+            result.GetProperty("cardholderName").GetString()!,
+            result.TryGetProperty("billingAddress", out var ba) ? ba.GetString() : null);
     }
 
-    public Task<bool> RegenerateCardNumberAsync(string cardId)
+    public async Task<bool> RegenerateCardNumberAsync(string cardId)
     {
-        _logger.LogError("PRODUCTION: RegenerateCardNumberAsync requires real card provider integration");
-        throw new InvalidOperationException(
-            $"Card number regeneration requires real card provider integration. " +
-            $"CardId: {cardId}. " +
-            "No stub implementations allowed in production.");
+        _logger.LogInformation("Regenerating card number: {CardId}", cardId);
+        await FabricPostAsync($"cards/{cardId}/regenerate", new { cardId });
+        await _auditTrail.LogAsync("CardNumberRegenerated", $"Card {cardId} number regenerated");
+        return true;
     }
 
-    public Task<bool> UpdateExpirationAsync(string cardId, DateTime newExpiration)
+    public async Task<bool> UpdateExpirationAsync(string cardId, DateTime newExpiration)
     {
-        _logger.LogError("PRODUCTION: UpdateExpirationAsync requires real card provider integration");
-        throw new InvalidOperationException(
-            $"Expiration update requires real card provider integration. " +
-            $"CardId: {cardId}. " +
-            "No stub implementations allowed in production.");
+        _logger.LogInformation("Updating expiration: {CardId} to {Expiration}", cardId, newExpiration);
+        await FabricPostAsync($"cards/{cardId}/expiration", new { cardId, newExpiration = newExpiration.ToString("O") });
+        await _auditTrail.LogAsync("CardExpirationUpdated", $"Card {cardId} expiration updated to {newExpiration:yyyy-MM}");
+        return true;
     }
 
-    public Task<bool> UpdateCVVAsync(string cardId)
+    public async Task<bool> UpdateCVVAsync(string cardId)
     {
-        _logger.LogError("PRODUCTION: UpdateCVVAsync requires real card provider integration");
-        throw new InvalidOperationException(
-            $"CVV update requires real card provider integration. " +
-            $"CardId: {cardId}. " +
-            "No stub implementations allowed in production.");
+        _logger.LogInformation("Updating CVV: {CardId}", cardId);
+        await FabricPostAsync($"cards/{cardId}/cvv/regenerate", new { cardId });
+        await _auditTrail.LogAsync("CardCVVUpdated", $"Card {cardId} CVV regenerated");
+        return true;
     }
 
-    // Spending Controls - PRODUCTION: All methods require real card provider integration
-    public Task<SpendingLimits> GetSpendingLimitsAsync(string cardId)
+    public async Task<SpendingLimits> GetSpendingLimitsAsync(string cardId)
     {
-        _logger.LogError("PRODUCTION: GetSpendingLimitsAsync requires real card provider integration");
-        throw new InvalidOperationException(
-            $"Spending limits retrieval requires real card provider integration. " +
-            $"CardId: {cardId}. " +
-            "No hardcoded limits allowed in production.");
+        _logger.LogInformation("Getting spending limits: {CardId}", cardId);
+        var result = await FabricGetAsync($"cards/{cardId}/spending-limits");
+        return new SpendingLimits(
+            result.TryGetProperty("dailyLimit", out var dl) ? dl.GetDecimal() : 0m,
+            result.TryGetProperty("monthlyLimit", out var ml) ? ml.GetDecimal() : 0m,
+            result.TryGetProperty("transactionLimit", out var tl) ? tl.GetDecimal() : 0m,
+            result.TryGetProperty("currency", out var cur) ? cur.GetString()! : "USD");
     }
 
-    public Task<bool> SetSpendingLimitsAsync(string cardId, SpendingLimits limits)
+    public async Task<bool> SetSpendingLimitsAsync(string cardId, SpendingLimits limits)
     {
-        _logger.LogError("PRODUCTION: SetSpendingLimitsAsync requires real card provider integration");
-        throw new InvalidOperationException(
-            $"Spending limits setting requires real card provider integration. " +
-            $"CardId: {cardId}. " +
-            "No stub implementations allowed in production.");
+        _logger.LogInformation("Setting spending limits: {CardId}", cardId);
+        await FabricPostAsync($"cards/{cardId}/spending-limits", new { limits.DailyLimit, limits.MonthlyLimit, limits.TransactionLimit, limits.Currency });
+        await _auditTrail.LogAsync("SpendingLimitsSet", $"Card {cardId} spending limits updated");
+        return true;
     }
 
-    public Task<bool> SetMerchantRestrictionsAsync(string cardId, MerchantRestrictions restrictions)
+    public async Task<bool> SetMerchantRestrictionsAsync(string cardId, MerchantRestrictions restrictions)
     {
-        _logger.LogError("PRODUCTION: SetMerchantRestrictionsAsync requires real card provider integration");
-        throw new InvalidOperationException(
-            $"Merchant restrictions setting requires real card provider integration. " +
-            $"CardId: {cardId}. " +
-            "No stub implementations allowed in production.");
+        _logger.LogInformation("Setting merchant restrictions: {CardId}", cardId);
+        await FabricPostAsync($"cards/{cardId}/merchant-restrictions", new { restrictions.AllowedCategories, restrictions.BlockedCategories, restrictions.AllowedMerchants, restrictions.BlockedMerchants });
+        await _auditTrail.LogAsync("MerchantRestrictionsSet", $"Card {cardId} merchant restrictions updated");
+        return true;
     }
 
-    public Task<MerchantRestrictions> GetMerchantRestrictionsAsync(string cardId)
+    public async Task<MerchantRestrictions> GetMerchantRestrictionsAsync(string cardId)
     {
-        _logger.LogError("PRODUCTION: GetMerchantRestrictionsAsync requires real card provider integration");
-        throw new InvalidOperationException(
-            $"Merchant restrictions retrieval requires real card provider integration. " +
-            $"CardId: {cardId}. " +
-            "No hardcoded restrictions allowed in production.");
+        _logger.LogInformation("Getting merchant restrictions: {CardId}", cardId);
+        var result = await FabricGetAsync($"cards/{cardId}/merchant-restrictions");
+        return new MerchantRestrictions(
+            result.TryGetProperty("allowedCategories", out var ac) ? DeserializeStringArray(ac) : Array.Empty<string>(),
+            result.TryGetProperty("blockedCategories", out var bc) ? DeserializeStringArray(bc) : Array.Empty<string>(),
+            result.TryGetProperty("allowedMerchants", out var am) ? DeserializeStringArray(am) : Array.Empty<string>(),
+            result.TryGetProperty("blockedMerchants", out var bm) ? DeserializeStringArray(bm) : Array.Empty<string>());
     }
 
-    public Task<bool> SetGeographicRestrictionsAsync(string cardId, GeographicRestrictions restrictions)
+    public async Task<bool> SetGeographicRestrictionsAsync(string cardId, GeographicRestrictions restrictions)
     {
-        _logger.LogError("PRODUCTION: SetGeographicRestrictionsAsync requires real card provider integration");
-        throw new InvalidOperationException(
-            $"Geographic restrictions setting requires real card provider integration. " +
-            $"CardId: {cardId}. " +
-            "No stub implementations allowed in production.");
+        _logger.LogInformation("Setting geographic restrictions: {CardId}", cardId);
+        await FabricPostAsync($"cards/{cardId}/geographic-restrictions", new { restrictions.AllowedCountries, restrictions.BlockedCountries, restrictions.AllowedRegions });
+        await _auditTrail.LogAsync("GeographicRestrictionsSet", $"Card {cardId} geographic restrictions updated");
+        return true;
     }
 
-    public Task<GeographicRestrictions> GetGeographicRestrictionsAsync(string cardId)
+    public async Task<GeographicRestrictions> GetGeographicRestrictionsAsync(string cardId)
     {
-        _logger.LogError("PRODUCTION: GetGeographicRestrictionsAsync requires real card provider integration");
-        throw new InvalidOperationException(
-            $"Geographic restrictions retrieval requires real card provider integration. " +
-            $"CardId: {cardId}. " +
-            "No hardcoded restrictions allowed in production.");
+        _logger.LogInformation("Getting geographic restrictions: {CardId}", cardId);
+        var result = await FabricGetAsync($"cards/{cardId}/geographic-restrictions");
+        return new GeographicRestrictions(
+            result.TryGetProperty("allowedCountries", out var ac) ? DeserializeStringArray(ac) : Array.Empty<string>(),
+            result.TryGetProperty("blockedCountries", out var bc) ? DeserializeStringArray(bc) : Array.Empty<string>(),
+            result.TryGetProperty("allowedRegions", out var ar) ? DeserializeStringArray(ar) : Array.Empty<string>());
     }
 
-    // Transactions - PRODUCTION: All methods require real card provider integration
-    public Task<CardTransaction> GetTransactionAsync(string transactionId)
+    public async Task<CardTransaction> GetTransactionAsync(string transactionId)
     {
-        _logger.LogError("PRODUCTION: GetTransactionAsync requires real Fabric.Data gRPC integration");
-        throw new InvalidOperationException(
-            $"Transaction retrieval requires real Fabric.Data gRPC integration. " +
-            $"TransactionId: {transactionId}. " +
-            "No hardcoded transactions allowed in production.");
+        _logger.LogInformation("Getting transaction: {TransactionId}", transactionId);
+        var result = await FabricGetAsync($"cards/transactions/{transactionId}");
+        return DeserializeTransaction(result);
     }
 
-    public Task<IEnumerable<CardTransaction>> GetCardTransactionsAsync(string cardId, TransactionQuery query)
+    public async Task<IEnumerable<CardTransaction>> GetCardTransactionsAsync(string cardId, TransactionQuery query)
     {
-        _logger.LogError("PRODUCTION: GetCardTransactionsAsync requires real Fabric.Data gRPC integration");
-        throw new InvalidOperationException(
-            $"Card transactions retrieval requires real Fabric.Data gRPC integration. " +
-            $"CardId: {cardId}. " +
-            "No stub implementations allowed in production.");
+        _logger.LogInformation("Getting card transactions: {CardId}", cardId);
+        var result = await FabricPostAsync($"cards/{cardId}/transactions", new { query.From, query.To, query.Status, query.Limit, query.Offset });
+        var txns = new List<CardTransaction>();
+        if (result.TryGetProperty("transactions", out var arr) && arr.ValueKind == JsonValueKind.Array)
+            foreach (var t in arr.EnumerateArray()) txns.Add(DeserializeTransaction(t));
+        return txns;
     }
 
-    public Task<TransactionAuthorization> AuthorizeTransactionAsync(AuthorizationRequest request)
+    public async Task<TransactionAuthorization> AuthorizeTransactionAsync(AuthorizationRequest request)
     {
-        _logger.LogError("PRODUCTION: AuthorizeTransactionAsync requires real card provider integration");
-        throw new InvalidOperationException(
-            $"Transaction authorization requires real card provider integration. " +
-            $"CardId: {request.CardId}, Amount: {request.Amount}. " +
-            "No stub implementations allowed in production.");
+        _logger.LogInformation("Authorizing transaction: CardId={CardId}, Amount={Amount} {Currency}", request.CardId, request.Amount, request.Currency);
+        var result = await FabricPostAsync("cards/transactions/authorize", new { request.CardId, request.Amount, request.Currency, request.MerchantId, request.MerchantName, request.Description });
+        await _auditTrail.LogAsync("TransactionAuthorized", $"Card {request.CardId} auth for {request.Amount} {request.Currency}");
+        return new TransactionAuthorization(
+            result.GetProperty("authorizationId").GetString()!,
+            result.TryGetProperty("approved", out var ap) && ap.GetBoolean(),
+            result.TryGetProperty("declineReason", out var dr) ? dr.GetString() : null,
+            result.TryGetProperty("availableBalance", out var ab) ? ab.GetDecimal() : 0m);
     }
 
-    public Task<bool> CaptureTransactionAsync(string authorizationId, decimal amount)
+    public async Task<bool> CaptureTransactionAsync(string authorizationId, decimal amount)
     {
-        _logger.LogError("PRODUCTION: CaptureTransactionAsync requires real card provider integration");
-        throw new InvalidOperationException(
-            $"Transaction capture requires real card provider integration. " +
-            $"AuthorizationId: {authorizationId}, Amount: {amount}. " +
-            "No stub implementations allowed in production.");
+        _logger.LogInformation("Capturing transaction: {AuthorizationId} for {Amount}", authorizationId, amount);
+        await FabricPostAsync("cards/transactions/capture", new { authorizationId, amount });
+        await _auditTrail.LogAsync("TransactionCaptured", $"Authorization {authorizationId} captured for {amount}");
+        return true;
     }
 
-    public Task<bool> VoidTransactionAsync(string transactionId, string reason)
+    public async Task<bool> VoidTransactionAsync(string transactionId, string reason)
     {
-        _logger.LogError("PRODUCTION: VoidTransactionAsync requires real card provider integration");
-        throw new InvalidOperationException(
-            $"Transaction void requires real card provider integration. " +
-            $"TransactionId: {transactionId}. " +
-            "No stub implementations allowed in production.");
+        _logger.LogInformation("Voiding transaction: {TransactionId}, Reason: {Reason}", transactionId, reason);
+        await FabricPostAsync("cards/transactions/void", new { transactionId, reason });
+        await _auditTrail.LogAsync("TransactionVoided", $"Transaction {transactionId} voided: {reason}");
+        return true;
     }
 
-    public Task<RefundResult> RefundTransactionAsync(string transactionId, RefundRequest request)
+    public async Task<RefundResult> RefundTransactionAsync(string transactionId, RefundRequest request)
     {
-        _logger.LogError("PRODUCTION: RefundTransactionAsync requires real card provider integration");
-        throw new InvalidOperationException(
-            $"Transaction refund requires real card provider integration. " +
-            $"TransactionId: {transactionId}, Amount: {request.Amount}. " +
-            "No stub implementations allowed in production.");
+        _logger.LogInformation("Refunding transaction: {TransactionId} for {Amount}", transactionId, request.Amount);
+        var result = await FabricPostAsync("cards/transactions/refund", new { transactionId, request.Amount, request.Reason });
+        await _auditTrail.LogAsync("TransactionRefunded", $"Transaction {transactionId} refunded: {request.Amount}");
+        return new RefundResult(
+            result.GetProperty("refundId").GetString()!,
+            result.TryGetProperty("status", out var st) ? st.GetString()! : "Completed",
+            request.Amount, DateTime.UtcNow);
     }
 
-    // Balance & Funding - PRODUCTION: All methods require real card provider integration
-    public Task<CardBalance> GetBalanceAsync(string cardId)
+    public async Task<CardBalance> GetBalanceAsync(string cardId)
     {
-        _logger.LogError("PRODUCTION: GetBalanceAsync requires real card provider integration");
-        throw new InvalidOperationException(
-            $"Balance retrieval requires real card provider integration. " +
-            $"CardId: {cardId}. " +
-            "No hardcoded balances allowed in production.");
+        _logger.LogInformation("Getting balance: {CardId}", cardId);
+        var result = await FabricGetAsync($"cards/{cardId}/balance");
+        return new CardBalance(
+            result.GetProperty("available").GetDecimal(),
+            result.TryGetProperty("pending", out var p) ? p.GetDecimal() : 0m,
+            result.TryGetProperty("total", out var t) ? t.GetDecimal() : 0m,
+            result.TryGetProperty("currency", out var c) ? c.GetString()! : "USD",
+            DateTime.UtcNow);
     }
 
-    public Task<bool> LoadFundsAsync(string cardId, LoadFundsRequest request)
+    public async Task<bool> LoadFundsAsync(string cardId, LoadFundsRequest request)
     {
-        _logger.LogError("PRODUCTION: LoadFundsAsync requires real card provider integration");
-        throw new InvalidOperationException(
-            $"Fund loading requires real card provider integration. " +
-            $"CardId: {cardId}. " +
-            "No stub implementations allowed in production.");
+        _logger.LogInformation("Loading funds: {CardId} with {Amount} {Currency}", cardId, request.Amount, request.Currency);
+        await FabricPostAsync($"cards/{cardId}/load", new { request.Amount, request.Currency, request.SourceAccountId, request.Reference });
+        await _auditTrail.LogAsync("FundsLoaded", $"Card {cardId} loaded with {request.Amount} {request.Currency}");
+        return true;
     }
 
-    public Task<bool> UnloadFundsAsync(string cardId, UnloadFundsRequest request)
+    public async Task<bool> UnloadFundsAsync(string cardId, UnloadFundsRequest request)
     {
-        _logger.LogError("PRODUCTION: UnloadFundsAsync requires real card provider integration");
-        throw new InvalidOperationException(
-            $"Fund unloading requires real card provider integration. " +
-            $"CardId: {cardId}. " +
-            "No stub implementations allowed in production.");
+        _logger.LogInformation("Unloading funds: {CardId} for {Amount} {Currency}", cardId, request.Amount, request.Currency);
+        await FabricPostAsync($"cards/{cardId}/unload", new { request.Amount, request.Currency, request.DestinationAccountId, request.Reference });
+        await _auditTrail.LogAsync("FundsUnloaded", $"Card {cardId} unloaded {request.Amount} {request.Currency}");
+        return true;
     }
 
-    public Task<IEnumerable<FundingTransaction>> GetFundingHistoryAsync(string cardId, FundingQuery query)
+    public async Task<IEnumerable<FundingTransaction>> GetFundingHistoryAsync(string cardId, FundingQuery query)
     {
-        _logger.LogError("PRODUCTION: GetFundingHistoryAsync requires real Fabric.Data gRPC integration");
-        throw new InvalidOperationException(
-            $"Funding history retrieval requires real Fabric.Data gRPC integration. " +
-            $"CardId: {cardId}. " +
-            "No stub implementations allowed in production.");
+        _logger.LogInformation("Getting funding history: {CardId}", cardId);
+        var result = await FabricPostAsync($"cards/{cardId}/funding-history", new { query.From, query.To, query.Type, query.Limit });
+        var txns = new List<FundingTransaction>();
+        if (result.TryGetProperty("transactions", out var arr) && arr.ValueKind == JsonValueKind.Array)
+            foreach (var t in arr.EnumerateArray())
+                txns.Add(new FundingTransaction(
+                    t.GetProperty("transactionId").GetString()!, t.GetProperty("type").GetString()!,
+                    t.GetProperty("amount").GetDecimal(), t.GetProperty("currency").GetString()!,
+                    t.GetProperty("status").GetString()!, t.GetProperty("timestamp").GetDateTime()));
+        return txns;
     }
 
-    // Notifications & Alerts - PRODUCTION: All methods require real notification service integration
-    public Task<bool> ConfigureAlertsAsync(string cardId, AlertConfiguration config)
+    public async Task<bool> ConfigureAlertsAsync(string cardId, AlertConfiguration config)
     {
-        _logger.LogError("PRODUCTION: ConfigureAlertsAsync requires real notification service integration");
-        throw new InvalidOperationException(
-            $"Alert configuration requires real notification service integration. " +
-            $"CardId: {cardId}. " +
-            "No stub implementations allowed in production.");
+        _logger.LogInformation("Configuring alerts: {CardId}", cardId);
+        await FabricPostAsync($"cards/{cardId}/alerts/configure", new { config.TransactionAlerts, config.BalanceAlerts, config.FraudAlerts, config.ThresholdAmount });
+        return true;
     }
 
-    public Task<AlertConfiguration> GetAlertConfigurationAsync(string cardId)
+    public async Task<AlertConfiguration> GetAlertConfigurationAsync(string cardId)
     {
-        _logger.LogError("PRODUCTION: GetAlertConfigurationAsync requires real notification service integration");
-        throw new InvalidOperationException(
-            $"Alert configuration retrieval requires real notification service integration. " +
-            $"CardId: {cardId}. " +
-            "No hardcoded configurations allowed in production.");
+        _logger.LogInformation("Getting alert configuration: {CardId}", cardId);
+        var result = await FabricGetAsync($"cards/{cardId}/alerts/config");
+        return new AlertConfiguration(
+            result.TryGetProperty("transactionAlerts", out var ta) && ta.GetBoolean(),
+            result.TryGetProperty("balanceAlerts", out var ba) && ba.GetBoolean(),
+            result.TryGetProperty("fraudAlerts", out var fa) && fa.GetBoolean(),
+            result.TryGetProperty("thresholdAmount", out var th) ? th.GetDecimal() : 0m);
     }
 
-    public Task<IEnumerable<CardAlert>> GetCardAlertsAsync(string cardId, AlertQuery query)
+    public async Task<IEnumerable<CardAlert>> GetCardAlertsAsync(string cardId, AlertQuery query)
     {
-        _logger.LogError("PRODUCTION: GetCardAlertsAsync requires real notification service integration");
-        throw new InvalidOperationException(
-            $"Card alerts retrieval requires real notification service integration. " +
-            $"CardId: {cardId}. " +
-            "No stub implementations allowed in production.");
+        _logger.LogInformation("Getting card alerts: {CardId}", cardId);
+        var result = await FabricPostAsync($"cards/{cardId}/alerts", new { query.From, query.To, query.Type, query.Acknowledged });
+        var alerts = new List<CardAlert>();
+        if (result.TryGetProperty("alerts", out var arr) && arr.ValueKind == JsonValueKind.Array)
+            foreach (var a in arr.EnumerateArray())
+                alerts.Add(new CardAlert(a.GetProperty("alertId").GetString()!, a.GetProperty("type").GetString()!,
+                    a.GetProperty("message").GetString()!, a.GetProperty("timestamp").GetDateTime(),
+                    a.TryGetProperty("acknowledged", out var ack) && ack.GetBoolean()));
+        return alerts;
     }
 
-    public Task<bool> AcknowledgeAlertAsync(string alertId)
+    public async Task<bool> AcknowledgeAlertAsync(string alertId)
     {
-        _logger.LogError("PRODUCTION: AcknowledgeAlertAsync requires real notification service integration");
-        throw new InvalidOperationException(
-            $"Alert acknowledgment requires real notification service integration. " +
-            $"AlertId: {alertId}. " +
-            "No stub implementations allowed in production.");
+        _logger.LogInformation("Acknowledging alert: {AlertId}", alertId);
+        await FabricPostAsync("cards/alerts/acknowledge", new { alertId });
+        return true;
     }
 
-    // Fraud Detection - PRODUCTION: All methods require real fraud detection service integration
-    public Task<FraudAnalysis> AnalyzeTransactionAsync(string transactionId)
+    public async Task<FraudAnalysis> AnalyzeTransactionAsync(string transactionId)
     {
-        _logger.LogError("PRODUCTION: AnalyzeTransactionAsync requires real fraud detection service integration");
-        throw new InvalidOperationException(
-            $"Fraud analysis requires real fraud detection service integration. " +
-            $"TransactionId: {transactionId}. " +
-            "No hardcoded fraud scores allowed in production.");
+        _logger.LogInformation("Analyzing transaction for fraud: {TransactionId}", transactionId);
+        var result = await FabricPostAsync("cards/fraud/analyze", new { transactionId });
+        return new FraudAnalysis(
+            transactionId,
+            result.GetProperty("riskScore").GetDecimal(),
+            result.TryGetProperty("riskLevel", out var rl) ? rl.GetString()! : "Unknown",
+            result.TryGetProperty("flagged", out var fl) && fl.GetBoolean(),
+            result.TryGetProperty("reasons", out var rs) && rs.ValueKind == JsonValueKind.Array
+                ? rs.EnumerateArray().Select(r => r.GetString()!).ToArray() : Array.Empty<string>());
     }
 
-    public Task<IEnumerable<FraudAlert>> GetFraudAlertsAsync(string cardId)
+    public async Task<IEnumerable<FraudAlert>> GetFraudAlertsAsync(string cardId)
     {
-        _logger.LogError("PRODUCTION: GetFraudAlertsAsync requires real fraud detection service integration");
-        throw new InvalidOperationException(
-            $"Fraud alerts retrieval requires real fraud detection service integration. " +
-            $"CardId: {cardId}. " +
-            "No stub implementations allowed in production.");
+        _logger.LogInformation("Getting fraud alerts: {CardId}", cardId);
+        var result = await FabricGetAsync($"cards/{cardId}/fraud/alerts");
+        var alerts = new List<FraudAlert>();
+        if (result.TryGetProperty("alerts", out var arr) && arr.ValueKind == JsonValueKind.Array)
+            foreach (var a in arr.EnumerateArray())
+                alerts.Add(new FraudAlert(a.GetProperty("alertId").GetString()!, a.GetProperty("transactionId").GetString()!,
+                    a.GetProperty("riskScore").GetDecimal(), a.GetProperty("reason").GetString()!,
+                    a.GetProperty("status").GetString()!, a.GetProperty("timestamp").GetDateTime()));
+        return alerts;
     }
 
-    public Task<bool> ReportFraudAsync(string cardId, FraudReport report)
+    public async Task<bool> ReportFraudAsync(string cardId, FraudReport report)
     {
-        _logger.LogError("PRODUCTION: ReportFraudAsync requires real fraud detection service integration");
-        throw new InvalidOperationException(
-            $"Fraud reporting requires real fraud detection service integration. " +
-            $"CardId: {cardId}. " +
-            "No stub implementations allowed in production.");
+        _logger.LogInformation("Reporting fraud: {CardId}", cardId);
+        await FabricPostAsync($"cards/{cardId}/fraud/report", new { report.TransactionId, report.Description, report.Category });
+        await _auditTrail.LogAsync("FraudReported", $"Fraud reported for card {cardId}: {report.Category}");
+        return true;
     }
 
-    public Task<bool> ResolveFraudAlertAsync(string alertId, FraudResolution resolution)
+    public async Task<bool> ResolveFraudAlertAsync(string alertId, FraudResolution resolution)
     {
-        _logger.LogError("PRODUCTION: ResolveFraudAlertAsync requires real fraud detection service integration");
-        throw new InvalidOperationException(
-            $"Fraud alert resolution requires real fraud detection service integration. " +
-            $"AlertId: {alertId}. " +
-            "No stub implementations allowed in production.");
+        _logger.LogInformation("Resolving fraud alert: {AlertId}", alertId);
+        await FabricPostAsync("cards/fraud/resolve", new { alertId, resolution.Decision, resolution.Notes });
+        await _auditTrail.LogAsync("FraudAlertResolved", $"Fraud alert {alertId} resolved: {resolution.Decision}");
+        return true;
     }
 
-    // Reporting - PRODUCTION: All methods require real reporting service integration
-    public Task<CardStatement> GenerateStatementAsync(string cardId, DateTime from, DateTime to)
+    public async Task<CardStatement> GenerateStatementAsync(string cardId, DateTime from, DateTime to)
     {
-        _logger.LogError("PRODUCTION: GenerateStatementAsync requires real reporting service integration");
-        throw new InvalidOperationException(
-            $"Statement generation requires real reporting service integration. " +
-            $"CardId: {cardId}. " +
-            "No hardcoded statements allowed in production.");
+        _logger.LogInformation("Generating statement: {CardId} from {From} to {To}", cardId, from, to);
+        var result = await FabricPostAsync($"cards/{cardId}/statement", new { from = from.ToString("O"), to = to.ToString("O") });
+        return new CardStatement(
+            result.GetProperty("statementId").GetString()!,
+            cardId, from, to,
+            result.GetProperty("openingBalance").GetDecimal(),
+            result.GetProperty("closingBalance").GetDecimal(),
+            result.TryGetProperty("totalDebits", out var td) ? td.GetDecimal() : 0m,
+            result.TryGetProperty("totalCredits", out var tc) ? tc.GetDecimal() : 0m,
+            result.TryGetProperty("transactionCount", out var txc) ? txc.GetInt32() : 0);
     }
 
-    public Task<SpendingReport> GenerateSpendingReportAsync(string cardId, DateTime from, DateTime to)
+    public async Task<SpendingReport> GenerateSpendingReportAsync(string cardId, DateTime from, DateTime to)
     {
-        _logger.LogError("PRODUCTION: GenerateSpendingReportAsync requires real reporting service integration");
-        throw new InvalidOperationException(
-            $"Spending report generation requires real reporting service integration. " +
-            $"CardId: {cardId}. " +
-            "No hardcoded reports allowed in production.");
+        _logger.LogInformation("Generating spending report: {CardId} from {From} to {To}", cardId, from, to);
+        var result = await FabricPostAsync($"cards/{cardId}/spending-report", new { from = from.ToString("O"), to = to.ToString("O") });
+        return new SpendingReport(
+            cardId, from, to,
+            result.GetProperty("totalSpent").GetDecimal(),
+            result.TryGetProperty("currency", out var cur) ? cur.GetString()! : "USD",
+            result.TryGetProperty("transactionCount", out var txc) ? txc.GetInt32() : 0,
+            result.TryGetProperty("topCategory", out var cat) ? cat.GetString() : null);
     }
+
+    private static VirtualCard DeserializeCard(JsonElement el) => new(
+        el.GetProperty("cardId").GetString()!,
+        el.TryGetProperty("userId", out var uid) ? uid.GetString()! : "",
+        el.TryGetProperty("cardName", out var cn) ? cn.GetString()! : "",
+        el.TryGetProperty("cardType", out var ct) ? ct.GetString()! : "Virtual",
+        el.TryGetProperty("status", out var st) ? st.GetString()! : "Active",
+        el.TryGetProperty("currency", out var cur) ? cur.GetString()! : "USD",
+        el.TryGetProperty("spendingLimit", out var sl) ? sl.GetDecimal() : 0m,
+        el.TryGetProperty("createdAt", out var ca) ? ca.GetDateTime() : DateTime.UtcNow,
+        el.TryGetProperty("lastUsed", out var lu) ? lu.GetDateTime() : (DateTime?)null);
+
+    private static CardTransaction DeserializeTransaction(JsonElement el) => new(
+        el.GetProperty("transactionId").GetString()!,
+        el.TryGetProperty("cardId", out var cid) ? cid.GetString()! : "",
+        el.TryGetProperty("type", out var t) ? t.GetString()! : "Purchase",
+        el.GetProperty("amount").GetDecimal(),
+        el.TryGetProperty("currency", out var cur) ? cur.GetString()! : "USD",
+        el.TryGetProperty("merchantName", out var mn) ? mn.GetString() : null,
+        el.TryGetProperty("status", out var st) ? st.GetString()! : "Completed",
+        el.TryGetProperty("timestamp", out var ts) ? ts.GetDateTime() : DateTime.UtcNow);
+
+    private static string[] DeserializeStringArray(JsonElement el)
+        => el.ValueKind == JsonValueKind.Array ? el.EnumerateArray().Select(e => e.GetString()!).ToArray() : Array.Empty<string>();
 }
