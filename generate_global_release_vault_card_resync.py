@@ -79,7 +79,7 @@ VAULT_TYPES = [
 # Card Types for Global Resync
 CARD_TYPES = [
     {"type": "CAPITEC", "bank": "Capitec Business", "swift": "CABLZAJJ", "count": 5},
-    {"type": "TYME", "bank": "Morrison/Tyme Bank", "swift": "TABORJX", "count": 3},
+    {"type": "TYME", "bank": "Morrison/Tyme Bank", "swift": "CBZAZAJJ", "count": 3},
     {"type": "WISE", "bank": "Wise", "swift": "TRWIGB2L", "count": 4},
     {"type": "STANDARD_BANK", "bank": "Standard Bank", "swift": "SBZAZAJJ", "count": 2},
     {"type": "FNB", "bank": "First National Bank", "swift": "FIRNZAJJ", "count": 3},

@@ -141,7 +141,7 @@ SA_BANK_RAILS = {
         "ledger_layer": "SA_DIGITAL"
     },
     "AfricanBank": {
-        "swift_code": "AABORJJX",
+        "swift_code": "ANEDSZAJJ",
         "api_endpoint": "https://api.africanbank.co.za/v1",
         "connection_type": "PASA",
         "settlement_type": "T1",
@@ -213,7 +213,7 @@ INTERNATIONAL_BANK_RAILS = {
         "ledger_layer": "US_INSTITUTIONAL"
     },
     "Barclays": {
-        "swift_code": "BABORJJX",
+        "swift_code": "BARCGB22",
         "api_endpoint": "https://api.barclays.com/v1",
         "connection_type": "CHAPS",
         "settlement_type": "T0",

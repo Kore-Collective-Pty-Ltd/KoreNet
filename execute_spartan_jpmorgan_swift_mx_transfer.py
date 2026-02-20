@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Kore Collective Pty Ltd Vault to JP Morgan Chase SWIFT MX PACS.008 Transfer
-===================================================================
-
+-------------------------------------------------------------------
 Executes 89.768M USD transfer via SWIFT MX (ISO 20022) PACS.008 message from
 Kore Collective Pty Ltd Vault to JP Morgan Chase with:
 1. Vault release workflow
@@ -118,7 +117,7 @@ SA_BANK_CONFIGS = {
     "AfricanBank": {
         "vault_id": "VAULT-AFRICANBANK-COMMERCIAL-TREASURY-1764769745",
         "account_number": "4300001203134905",
-        "swift_code": "ABOROZAJJ",
+        "swift_code": "NEDSZAJJ",
         "branch_code": "430000",
         "bank_name": "African Bank Limited"
     },
@@ -132,7 +131,7 @@ SA_BANK_CONFIGS = {
     "TymeBank": {
         "vault_id": "VAULT-TYMEBANK-COMMERCIAL-TREASURY-1764769745",
         "account_number": "6789101203134905",
-        "swift_code": "TABOROZAJJ",
+        "swift_code": "CBZAZAJJ",
         "branch_code": "678910",
         "bank_name": "TymeBank Limited"
     },
@@ -146,7 +145,7 @@ SA_BANK_CONFIGS = {
     "AccessBank": {
         "vault_id": "VAULT-ACCESSBANK-COMMERCIAL-TREASURY-1764769745",
         "account_number": "4105061203134905",
-        "swift_code": "ABOROZAJJ",
+        "swift_code": "NEDSZAJJ",
         "branch_code": "410506",
         "bank_name": "Access Bank South Africa"
     },
@@ -167,7 +166,7 @@ SA_BANK_CONFIGS = {
     "Capitec": {
         "vault_id": "VAULT-CAPITEC-COMMERCIAL-TREASURY-1764771472",
         "account_number": "4700051203141232",
-        "swift_code": "CABOROZAJJ",
+        "swift_code": "CABLZAJJ",
         "branch_code": "470005",
         "bank_name": "Capitec Bank Limited"
     }

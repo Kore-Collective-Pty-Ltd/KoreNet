@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Add Jonathan Adams as Relationship Manager to Capitec Commercial Treasury Account
-==================================================================================
-
+----------------------------------------------------------------------------------
 This script:
 1. Adds Jonathan Adams as Relationship Manager to Capitec Commercial Treasury
 2. Syncs with CoreLedger
@@ -11,7 +10,7 @@ This script:
 5. Generates comprehensive PDF documentation
 
 Owner: Kore Collective Pty Ltd (2020/118214/07)
-Bank: Capitec Bank Limited (CABOROZAJJ)
+Bank: Capitec Bank Limited (CABLZAJJ)
 
 NO SIMULATION - PRODUCTION MODE ONLY
 
@@ -59,7 +58,7 @@ CAPITEC_CONFIG = {
     "bank_legal_name": "Capitec Bank Limited",
     "bank_address": "5 Neutron Road, Techno Park, Stellenbosch, 7600, South Africa",
     "bank_lei": "ZAMC0G7DXFZXBHQZLJ60",
-    "swift_code": "CABOROZAJJ",
+    "swift_code": "CABLZAJJ",
     "branch_code": "470005",
     "branch_name": "Capitec Corporate Banking",
     "bank_regulator": "South African Reserve Bank (SARB)",

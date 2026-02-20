@@ -3653,7 +3653,7 @@
     "vault_id": "VAULT-BANCO-RESERVO-A1A2DC8C",
     "bank": {
       "bank_name": "Banco Reservo",
-      "swift_code": "BABORKENX",
+      "swift_code": "ABCKKENA",
       "country_code": "DO",
       "currency": "USD",
       "amount": "130000000000",
@@ -3703,7 +3703,7 @@
         },
         "beneficiary": {
           "name": "Banco Reservo",
-          "swift_code": "BABORKENX",
+          "swift_code": "ABCKKENA",
           "jurisdiction": "Dominican Republic"
         }
       },
@@ -8297,7 +8297,7 @@
     "vault_id": "VAULT-BANK-NEGARA-IND-2621076F",
     "bank": {
       "bank_name": "Bank Negara Indonesia",
-      "swift_code": "BABORKENX",
+      "swift_code": "ABCKKENA",
       "country_code": "ID",
       "currency": "USD",
       "amount": "260000000000",
@@ -8347,7 +8347,7 @@
         },
         "beneficiary": {
           "name": "Bank Negara Indonesia",
-          "swift_code": "BABORKENX",
+          "swift_code": "ABCKKENA",
           "jurisdiction": "Indonesia"
         }
       },

@@ -29,7 +29,7 @@ banks:
   fnb:
     enabled: true
     name: "First National Bank"
-    swiftCode: "FIABORJJ"
+    swiftCode: "FIRNZAJJ"
     country: "ZA"
     currency: "ZAR"
     rtgsEnabled: true
@@ -55,7 +55,7 @@ banks:
   capitec:
     enabled: true
     name: "Capitec Bank"
-    swiftCode: "CABORJJ"
+    swiftCode: "CABLZAJJ"
     country: "ZA"
     currency: "ZAR"
     rtgsEnabled: true
@@ -94,7 +94,7 @@ banks:
   emirates:
     enabled: true
     name: "Emirates NBD"
-    swiftCode: "EABORJJ"
+    swiftCode: "EBILAEAD"
     country: "AE"
     currency: "AED"
     rtgsEnabled: true
@@ -120,7 +120,7 @@ banks:
   barclays:
     enabled: true
     name: "Barclays"
-    swiftCode: "BABORJJ"
+    swiftCode: "BARCGB22"
     country: "GB"
     currency: "GBP"
     rtgsEnabled: true

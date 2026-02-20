@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Settlement Transactions Migration Script
-=========================================
-
+-----------------------------------------
 This script populates the SettlementTransactions table from all available
 historical data sources in the KoreNet database:
 
@@ -76,10 +75,10 @@ BANK_PROFILE_MAPPING = {
     'NEDSZAJJ': 'ABSA_GROUP',
     'NEDBANK': 'ABSA_GROUP',
     # Capitec
-    'CABORAJJ': 'ABSA_GROUP',
+    'CABLZAJJ': 'ABSA_GROUP',
     'CAPITEC': 'ABSA_GROUP',
     # Emirates NBD
-    'EABORAJJ': 'CITIBANK_GLOBAL',
+    'EBILAEAD': 'CITIBANK_GLOBAL',
     'EMIRATES': 'CITIBANK_GLOBAL',
     # Bank of China
     'BKCHCNBJ': 'CITIBANK_GLOBAL',

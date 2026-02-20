@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Nedbank Treasury-to-Treasury Transfer and JPM/Citibank Welcome Emails
-======================================================================
-
+----------------------------------------------------------------------
 1. Treasury-to-Treasury T+0 R2.5M transfer from Nedbank treasury to Khutjo Moloto
    - Account: 1285256190
    - Account Type: CA (Current Account)
@@ -60,7 +59,7 @@ BENEFICIARY = {
     "account_type": "CA",
     "bank_name": "Nedbank",
     "branch_code": "198765",
-    "swift_code": "ABORNEDJXXX",
+    "swift_code": "NEDSZAJJXXX",
     "country": "ZA"
 }
 
@@ -441,11 +440,10 @@ class WelcomeEmailGenerator:
         ])
         
         email_content = f"""
-================================================================================
+--------------------------------------------------------------------------------
                         {bank_name.upper()} TREASURY SERVICES
                            WELCOME TO YOUR NEW ACCOUNT
-================================================================================
-
+--------------------------------------------------------------------------------
 Dear {PRIMARY_CONTACT['name']},
 
 On behalf of {bank_name}, I am pleased to welcome you as a valued Treasury 
@@ -500,11 +498,11 @@ Warm regards,
 {officer['title']}
 {bank_name}
 
-================================================================================
+--------------------------------------------------------------------------------
 This is an automated welcome email from {bank_name} Treasury Services.
 Reference: {email_id}
 Generated: {datetime.now(timezone.utc).isoformat()}
-================================================================================
+--------------------------------------------------------------------------------
 """
         
         email_result = {

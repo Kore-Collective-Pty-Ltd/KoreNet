@@ -59,7 +59,7 @@ SOURCE_ACCOUNT = {
     "vault_id": "nedbank-treasury-sovereign-perpetual",
     "vault_type": "Treasury Sovereign Perpetual Vault",
     "bank": "Nedbank Limited",
-    "swift": "ABORJJXXX",
+    "swift": "NEDSZAJJXXX",
     "branch_code": "198765",
     "address": "135 Rivonia Road, Sandown, Sandton, 2196, South Africa",
     "country": "ZA",
@@ -287,7 +287,7 @@ def build_deep_ledger_trace(level: int) -> Dict[str, Any]:
         "destination": {"account_name": beneficiary['name'], "account_number": beneficiary['account'], "bank": beneficiary['bank'], "swift": beneficiary['swift'], "branch_code": beneficiary['branch_code']},
         "routing_path": [
             {"hop": 1, "institution": SOURCE_ACCOUNT['bank'], "swift": SOURCE_ACCOUNT['swift'], "status": "DEBITED", "timestamp": timestamp.isoformat()},
-            {"hop": 2, "institution": "South African Reserve Bank (SARB)", "swift": "ABORJJXXX", "status": "PROCESSED", "timestamp": timestamp.isoformat()},
+            {"hop": 2, "institution": "South African Reserve Bank (SARB)", "swift": "NEDSZAJJXXX", "status": "PROCESSED", "timestamp": timestamp.isoformat()},
             {"hop": 3, "institution": beneficiary['bank'], "swift": beneficiary['swift'], "status": "CREDITED", "timestamp": timestamp.isoformat()}
         ],
         "ledger_status": "SETTLED",
@@ -342,7 +342,7 @@ def build_bank_acknowledgment() -> Dict[str, Any]:
         "uetr": UETR,
         "acknowledgments": [
             {"bank": SOURCE_ACCOUNT['bank'], "swift": SOURCE_ACCOUNT['swift'], "type": "DEBIT_CONFIRMATION", "status": "ACKNOWLEDGED", "timestamp": timestamp.isoformat()},
-            {"bank": "South African Reserve Bank", "swift": "ABORJJXXX", "type": "EFT_PROCESSING", "status": "PROCESSED", "timestamp": timestamp.isoformat()},
+            {"bank": "South African Reserve Bank", "swift": "NEDSZAJJXXX", "type": "EFT_PROCESSING", "status": "PROCESSED", "timestamp": timestamp.isoformat()},
             {"bank": beneficiary['bank'], "swift": beneficiary['swift'], "type": "CREDIT_CONFIRMATION", "status": "ACKNOWLEDGED", "timestamp": timestamp.isoformat()}
         ]
     }
