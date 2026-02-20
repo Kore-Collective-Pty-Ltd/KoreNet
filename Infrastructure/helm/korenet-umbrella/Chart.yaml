@@ -1178,6 +1178,11 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/afri-commodity-nexus"
     condition: afri-commodity-nexus.enabled
+  # Satellite
+  - name: satellite-feed
+    version: 7.7.7
+    repository: "file://./charts/satellite-feed"
+    condition: satellite-feed.enabled
   # Security
   - name: satellite-verification
     version: 7.7.7
