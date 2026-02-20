@@ -60,7 +60,7 @@ class FNBTechnicianPackGenerator:
             "mt103": {
                 "message_type": "MT103",
                 "sender_bic": SWIFT_CODE,
-                "receiver_bic": "ABORJJXX",
+                "receiver_bic": "NEDSZAJJ",
                 "reference": f"REF{datetime.now().strftime('%Y%m%d%H%M%S')}",
                 "kore_id_reference": self.kore_id,
                 "status": "SENT",

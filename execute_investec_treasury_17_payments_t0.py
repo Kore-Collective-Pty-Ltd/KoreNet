@@ -247,7 +247,7 @@ PAYMENTS = [
         "bankName": "Capitec Business",
         "accountNumber": "1053597150",
         "branchCode": "470010",
-        "swiftCode": "CABORAZAJJ",
+        "swiftCode": "CABLZAJJ",
         "amount": 50000000.00,
         "currency": "ZAR",
         "reference": "Kore Collective",
@@ -692,7 +692,7 @@ def generate_mt103_message(payment: Dict[str, Any], kore_id: str, uetr: str, trn
     amount_str = f"{payment['amount']:,.2f}".replace(",", "")
     
     mt103 = f"""{{1:F01{SOURCE_ACCOUNT['swift']}0000000000}}
-{{2:O1030000{timestamp.strftime('%y%m%d%H%M')}{payment.get('swiftCode', 'ABORNETVXXX')}0000000000{timestamp.strftime('%y%m%d%H%M')}N}}
+{{2:O1030000{timestamp.strftime('%y%m%d%H%M')}{payment.get('swiftCode', 'IVESZAJJXXX')}0000000000{timestamp.strftime('%y%m%d%H%M')}N}}
 {{3:{{108:{uetr}}}}}
 {{4:
 :20:{trn}
@@ -749,7 +749,7 @@ def generate_pacs008_message(payment: Dict[str, Any], kore_id: str, uetr: str, t
       </InstgAgt>
       <InstdAgt>
         <FinInstnId>
-          <BICFI>{payment.get('swiftCode', 'ABORNETVXXX')}</BICFI>
+          <BICFI>{payment.get('swiftCode', 'IVESZAJJXXX')}</BICFI>
         </FinInstnId>
       </InstdAgt>
       <Dbtr>

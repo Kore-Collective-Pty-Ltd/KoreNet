@@ -101,7 +101,7 @@ This report documents the Genesis Pre-Prep reconciliation analysis for the KoreN
 - Wells Fargo (WFBIUS6S)
 - Citibank (CITIUS33)
 - HSBC (HSBCGB2L)
-- Emirates NBD (EABORAED)
+- Emirates NBD (EBILAEAD)
 - Bank of China (BKCHCNBJ)
 
 ### Card Processors
@@ -169,7 +169,7 @@ This report documents the Genesis Pre-Prep reconciliation analysis for the KoreN
 | WFBIUS6S | Wells Fargo | TBD | TBD | USD |
 | CITIUS33 | Citibank | TBD | TBD | USD |
 | HSBCGB2L | HSBC | TBD | TBD | GBP |
-| EABORAED | Emirates NBD | TBD | TBD | AED/USD |
+| EBILAEAD | Emirates NBD | TBD | TBD | AED/USD |
 | BKCHCNBJ | Bank of China | TBD | TBD | CNY/USD |
 
 ---

@@ -9,7 +9,7 @@ Banking activation following continued non-response after Tier 2 Operations Esca
 Escalation Context:
 - Original Reference: OPS-IB-ACT-20260119_061250
 - UETR: 33071a7b-158d-47c9-8c4a-b8a17d1e4778
-- Bank: Investec Bank Limited (ABORJJJX)
+- Bank: Investec Bank Limited (IVESZAJJ)
 - Request: Internet Banking Activation for 35 accounts (29 Individual + 6 Company)
 - Authorized: Bryan Wayne Maiden, Governor, Kore Collective Pty Ltd
 
@@ -43,7 +43,7 @@ ORIGINAL_ESCALATION_ID = "GBCC-URGENT-EXEC-20260119112122-E99838C2"
 REFERENCE = "OPS-IB-ACT-20260119_061250"
 UETR = "33071a7b-158d-47c9-8c4a-b8a17d1e4778"
 BANK = "Investec Bank Limited"
-SWIFT_BIC = "ABORJJJX"
+SWIFT_BIC = "IVESZAJJ"
 REGULATOR = "FSCA"  # Financial Sector Conduct Authority (South Africa)
 REGULATOR_SECONDARY = "SARB"  # South African Reserve Bank
 
@@ -267,7 +267,7 @@ RESPONSE INSTRUCTIONS
 
 Please respond to this notice by:
 1. Email: compliance@korenet.cloud, gbcc-ops@korenet.cloud
-2. SWIFT MT199 to: KOABOROBOT (Reference: {notice_id})
+2. SWIFT MT199 to: KORENETVXXX (Reference: {notice_id})
 
 All responses will be logged and form part of the formal record.
 
@@ -446,7 +446,7 @@ RESPONSE INSTRUCTIONS
 
 Please respond to this notice by:
 1. Email: compliance@korenet.cloud, gbcc-ops@korenet.cloud
-2. SWIFT MT199 to: KOABOROBOT (Reference: {TIER3_ESCALATION_ID})
+2. SWIFT MT199 to: KORENETVXXX (Reference: {TIER3_ESCALATION_ID})
 
 All responses will be logged and form part of the formal record.
 

@@ -4,7 +4,7 @@
 bankProfile:
   code: "BARCLAYS"
   name: "Barclays"
-  swiftCode: "BABORJJ"
+  swiftCode: "BARCGB22"
   country: "GB"
   currency: "GBP"
   regulator: "FCA"
@@ -14,7 +14,7 @@ banks:
   barclays:
     enabled: true
     name: "Barclays"
-    swiftCode: "BABORJJ"
+    swiftCode: "BARCGB22"
     country: "GB"
     currency: "GBP"
     rtgsEnabled: true

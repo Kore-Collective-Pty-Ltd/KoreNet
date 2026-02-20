@@ -48,7 +48,7 @@ BANKS = [
     {"bank_id": "Nedbank", "swift": "NEDSZAJJ", "country": "ZA", "region": "Africa"},
     {"bank_id": "Standard Bank", "swift": "SBZAZAJJ", "country": "ZA", "region": "Africa"},
     {"bank_id": "Investec", "swift": "IVESZAJJ", "country": "ZA", "region": "Africa"},
-    {"bank_id": "African Bank", "swift": "AABORAZAJJ", "country": "ZA", "region": "Africa"},
+    {"bank_id": "African Bank", "swift": "AFRCZAJJ", "country": "ZA", "region": "Africa"},
     {"bank_id": "Access Bank SA", "swift": "ABNGZAJJ", "country": "ZA", "region": "Africa"},
     {"bank_id": "Discovery Bank", "swift": "DISCZAJJ", "country": "ZA", "region": "Africa"},
     {"bank_id": "Standard Chartered SA", "swift": "SCBLZAJJ", "country": "ZA", "region": "Africa"},

@@ -36,7 +36,7 @@ ESCALATION_ID = "GBCC-URGENT-EXEC-20260119112122-E99838C2"
 REFERENCE = "OPS-IB-ACT-20260119_061250"
 UETR = "33071a7b-158d-47c9-8c4a-b8a17d1e4778"
 BANK = "Investec Bank Limited"
-SWIFT_BIC = "ABORJJJX"
+SWIFT_BIC = "IVESZAJJ"
 
 FOUR_SIGNATORIES = ["BW Maiden", "Governor", "Kore Society Sovereign DAO Cooperative", "General Benjii"]
 

@@ -104,7 +104,7 @@ class FinalPackPDFGenerator:
             "bank_name": "EMIRATES ISLAMIC BANK PJSC",
             "account_number": "AE100340003708501517102",
             "routing_number": "N/A",
-            "swift_code": "MEABORJJXXX",
+            "swift_code": "MEBLAEADXXX",
             "amount": 234000000.00,
             "currency": "USD",
             "jurisdiction": "UAE",
@@ -113,7 +113,7 @@ class FinalPackPDFGenerator:
             "bank_address": "Dubai, United Arab Emirates",
             "beneficiary_address": "Dubai, UAE",
             "source_bank": {
-                "swift_code": "MEABORJJXXX",
+                "swift_code": "MEBLAEADXXX",
                 "bank_name": "EMIRATES ISLAMIC BANK PJSC",
                 "bank_address": "Dubai, United Arab Emirates",
                 "account_name": "KORE COLLECTIVE PTY LTD",
@@ -141,7 +141,7 @@ class FinalPackPDFGenerator:
             "bank_address": "1 First Place, Johannesburg, South Africa",
             "beneficiary_address": "South Africa",
             "source_bank": {
-                "swift_code": "ABORJJXXX",
+                "swift_code": "NEDSZAJJXXX",
                 "bank_name": "SOUTH AFRICAN RESERVE BANK",
                 "bank_address": "370 Helen Joseph St, Pretoria, South Africa",
                 "account_name": "KORENET SARB RTGS SETTLEMENT",

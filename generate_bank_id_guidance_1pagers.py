@@ -75,7 +75,7 @@ TRANSFERS = [
             "name": "KHADIJA ISLAM PERFUME TRADING L.L.C",
             "account": "AE100340003708501517102",
             "bank": "Emirates Islamic Bank",
-            "swift": "MEABORAEXXX",
+            "swift": "MEBLAEADXXX",
             "branch": "034",
         },
     },

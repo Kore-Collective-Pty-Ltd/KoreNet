@@ -136,7 +136,7 @@ OmniView monitors the following banks by default:
 - HSBC (HSBCGB2L)
 - Citibank (CITIUS33)
 - BPER (BPMOIT22)
-- Emirates NBD (EABORWJX)
+- Emirates NBD (EBILAEAD)
 - Wells Fargo (WFBIUS6S)
 
 ## APO Visibility Pipeline

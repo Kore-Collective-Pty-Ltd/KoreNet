@@ -466,7 +466,7 @@ BANK_CONFIGURATIONS = [
     {
         "code": "PIRAEUS",
         "name": "Piraeus Bank",
-        "swift_code": "PIABORTWW",
+        "swift_code": "PIRBGRAA",
         "country": "GR",
         "currency": "EUR",
         "account_prefix": "KCPIRA",
