@@ -1,0 +1,77 @@
+bankCode: WFC
+bankName: "Wells Fargo Bank, N.A."
+swiftCode: "WFBIUS6S"
+baseCurrency: "USD"
+ledgerModelType: "NOSTRO_VOSTRO"
+
+accounts:
+  - accountId: "WFC-TREASURY-USD"
+    accountName: "Wells Fargo Treasury Account"
+    accountType: "ASSET"
+    accountClass: "TREASURY"
+    currency: "USD"
+    glCode: "GL-WFC-TR-001"
+    status: "ACTIVE"
+    koreId: "KORE-WFC-TREASURY-USD-001"
+    visibilityState: "SPENDABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "USComplianceLedger", "BALKC"]
+    overdraftAllowed: true
+    overdraftLimit: 500000000
+    minimumBalance: 250000
+    dailyLimit: 25000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+  - accountId: "WFC-SETTLEMENT-USD"
+    accountName: "Wells Fargo Settlement Account"
+    accountType: "ASSET"
+    accountClass: "SETTLEMENT"
+    currency: "USD"
+    glCode: "GL-WFC-ST-001"
+    status: "ACTIVE"
+    koreId: "KORE-WFC-SETTLEMENT-USD-001"
+    visibilityState: "AVAILABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "BALKC"]
+    overdraftAllowed: false
+    minimumBalance: 0
+    dailyLimit: 25000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+  - accountId: "WFC-NOSTRO-USD"
+    accountName: "Wells Fargo Nostro Account"
+    accountType: "NOSTRO"
+    accountClass: "OPERATING"
+    currency: "USD"
+    glCode: "GL-WFC-NS-001"
+    status: "ACTIVE"
+    koreId: "KORE-WFC-NOSTRO-USD-001"
+    visibilityState: "AVAILABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "BALKC"]
+    overdraftAllowed: true
+    overdraftLimit: 500000000
+    minimumBalance: 250000
+    dailyLimit: 25000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+  - accountId: "WFC-ESCROW-USD"
+    accountName: "Wells Fargo Escrow Account"
+    accountType: "LIABILITY"
+    accountClass: "ESCROW"
+    currency: "USD"
+    glCode: "GL-WFC-ESC-001"
+    status: "ACTIVE"
+    koreId: "KORE-WFC-ESCROW-USD-001"
+    visibilityState: "DEPENDABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger"]
+    overdraftAllowed: false
+    minimumBalance: 0
+    dailyLimit: 5000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+ledgerSyncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "USComplianceLedger", "BALKC"]
+
+complianceStatus:
+  kycStatus: "VERIFIED"
+  amlStatus: "CLEARED"
+  sanctionsScreening: "CLEARED"
+  lastReviewDate: "2026-02-20"
