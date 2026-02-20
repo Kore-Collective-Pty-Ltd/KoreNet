@@ -14,7 +14,6 @@ import argparse
 import logging
 import requests
 import uuid
-from datetime import datetime
 from typing import Dict, Any, Optional, Tuple
 import jwt
 
@@ -25,7 +24,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 JWT_SECRET = os.getenv(
     "KORENET_JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
 )
@@ -338,7 +337,12 @@ class KoreNetCLI:
         """Create a new vault"""
         logger.info(f"[VAULT] Creating vault {vault_id}...")
 
-        data = {"ownerId": owner_id, "initialBalance": initial_balance}
+        data = {
+            "ownerId": owner_id,
+            "initialBalance": initial_balance,
+            "currency": currency,
+            "vaultType": vault_type,
+        }
 
         success, result = self._api_call("Vault/paylockx", data)
 
