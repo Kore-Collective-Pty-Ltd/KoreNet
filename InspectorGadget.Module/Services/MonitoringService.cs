@@ -79,8 +79,10 @@ public class MonitoringService : IMonitoringService
     private string GetServiceHealthEndpoint(string serviceName)
     {
         var configuredUrl = _configuration[$"ModuleEndpoints:{serviceName}"];
+        var healthPath = _configuration[$"ModuleHealthPaths:{serviceName}"] ?? "/health";
+
         if (!string.IsNullOrEmpty(configuredUrl))
-            return $"{configuredUrl}/health";
+            return $"{configuredUrl}{healthPath}";
 
         var fallbackBase = _configuration["Sentinel:KoreNetApiEndpoint"] ?? "https://api.korenet.cloud";
         return serviceName == "InspectorGadget"
