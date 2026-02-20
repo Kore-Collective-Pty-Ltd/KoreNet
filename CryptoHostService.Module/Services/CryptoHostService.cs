@@ -220,16 +220,20 @@ public class CryptoHostService : ICryptoHostService
     {
         _logger.LogInformation("Generating deposit address for wallet {WalletId} on {Network}", walletId, network);
 
-        var blockchainRpcEndpoint = Environment.GetEnvironmentVariable("BLOCKCHAIN_RPC_ENDPOINT")
+        var blockchainRpcEndpoint = Environment.GetEnvironmentVariable($"{network.ToUpper()}_RPC_ENDPOINT")
+            ?? Environment.GetEnvironmentVariable("BLOCKCHAIN_RPC_ENDPOINT")
+            ?? _configuration[$"Blockchain:{network}:RpcEndpoint"]
             ?? _configuration["Blockchain:RpcEndpoint"];
-        var blockchainApiKey = Environment.GetEnvironmentVariable("BLOCKCHAIN_API_KEY")
+        var blockchainApiKey = Environment.GetEnvironmentVariable($"{network.ToUpper()}_API_KEY")
+            ?? Environment.GetEnvironmentVariable("BLOCKCHAIN_API_KEY")
+            ?? _configuration[$"Blockchain:{network}:ApiKey"]
             ?? _configuration["Blockchain:ApiKey"];
 
         if (string.IsNullOrEmpty(blockchainRpcEndpoint))
         {
-            _logger.LogError("PRODUCTION: BLOCKCHAIN_RPC_ENDPOINT not configured for address generation");
+            _logger.LogError("PRODUCTION: {Network}_RPC_ENDPOINT / BLOCKCHAIN_RPC_ENDPOINT not configured for address generation", network);
             throw new InvalidOperationException(
-                "Deposit address generation requires BLOCKCHAIN_RPC_ENDPOINT. " +
+                $"Deposit address generation requires {network.ToUpper()}_RPC_ENDPOINT or BLOCKCHAIN_RPC_ENDPOINT. " +
                 "No locally-generated addresses allowed in production.");
         }
 

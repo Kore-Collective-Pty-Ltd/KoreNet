@@ -10,6 +10,7 @@ namespace KoreValues.Module.Services;
 
 public class KoreValuesService : IKoreValuesService
 {
+    private static readonly JsonSerializerOptions CamelCaseOptions = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
     private readonly ILogger<KoreValuesService> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
@@ -49,7 +50,7 @@ public class KoreValuesService : IKoreValuesService
     {
         var client = _httpClientFactory.CreateClient();
         client.Timeout = TimeSpan.FromSeconds(30);
-        var body = JsonSerializer.Serialize(payload, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
+        var body = JsonSerializer.Serialize(payload, CamelCaseOptions);
         var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
         var signature = GenerateLickSignature(body, timestamp);
 
@@ -355,6 +356,7 @@ public class KoreValuesService : IKoreValuesService
     {
         _logger.LogInformation("Subscribing to market data: {Symbol}", symbol);
         await FabricPostAsync("market/subscribe", new { symbol });
+        _logger.LogWarning("MarketDataCallback for {Symbol} registered server-side only; real-time push requires WebSocket/SSE listener", symbol);
         return true;
     }
 

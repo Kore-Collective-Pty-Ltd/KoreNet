@@ -10,6 +10,7 @@ namespace KoreVirtualCardManager.Module.Services;
 
 public class VirtualCardService : IVirtualCardService
 {
+    private static readonly JsonSerializerOptions CamelCaseOptions = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
     private readonly ILogger<VirtualCardService> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
@@ -49,7 +50,7 @@ public class VirtualCardService : IVirtualCardService
     {
         var client = _httpClientFactory.CreateClient();
         client.Timeout = TimeSpan.FromSeconds(30);
-        var body = JsonSerializer.Serialize(payload, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
+        var body = JsonSerializer.Serialize(payload, CamelCaseOptions);
         var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
         var signature = GenerateLickSignature(body, timestamp);
         var request = new HttpRequestMessage(HttpMethod.Post, $"{_fabricApiEndpoint}/{endpoint}")
