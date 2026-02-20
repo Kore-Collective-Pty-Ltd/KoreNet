@@ -1,0 +1,21 @@
+{{- if .Values.rbac.create }}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ include "cardcorrespondence.fullname" . }}-cluster-admin
+  labels:
+    {{- include "cardcorrespondence.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-admin
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "cardcorrespondence.serviceAccountName" . }}
+    namespace: {{ .Release.Namespace }}
+  {{- range .Values.rbac.users }}
+  - kind: User
+    name: {{ . }}
+    apiGroup: rbac.authorization.k8s.io
+  {{- end }}
+{{- end }}
