@@ -300,7 +300,8 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    return str(uuid.uuid4()).replace("-", "")[:36]
+    raw = uuid.uuid4().hex.upper()
+    return (raw + raw[:4])[:36]
 
 
 def generate_trn() -> str:
@@ -751,7 +752,7 @@ class JPMorganMarfleetEstateOmnifinalMxT0Executor:
                 logger.info(f"  Retry {attempt + 1}/3 - fresh quote...")
             try:
                 quote_payload = {
-                    "sourceCurrency": "GBP",
+                    "sourceCurrency": "EUR",
                     "targetCurrency": PAYMENT_CURRENCY,
                     "sourceAmount": PAYMENT_AMOUNT,
                     "profile": int(self.wise_profile_id),
