@@ -659,7 +659,7 @@ def generate_ledger_cascading_pdf(timestamp, output_dir, document_id):
     <b>DIGITAL NOTARIZATION CERTIFICATE</b><br/><br/>
     <b>Document ID:</b> {document_id}<br/>
     <b>Document Hash (SHA-256):</b> {doc_hash}<br/>
-    <b>Blockchain Anchor:</b> KoreChain Block #{hash(document_id) % 1000000 + 9000000}<br/>
+    <b>Blockchain Anchor:</b> KoreChain Block #{int(doc_hash[:6], 16) % 1000000 + 9000000}<br/>
     <b>Timestamp:</b> {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}<br/><br/>
     This rectification report has been reviewed, authorized, and digitally
     signed by the following signatories.
