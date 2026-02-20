@@ -2,8 +2,8 @@
 # KoreNet Bank Account Configuration
 # Corresponding accounts for JPMorgan (config/banks/jpmorgan.yaml)
 
-bankCode: JPMORGAN
-bankName: "JPMorgan Chase Bank N.A."
+bankCode: JPM
+bankName: "JPMorgan Chase Bank, N.A."
 swiftCode: "CHASUS33"
 baseCurrency: "USD"
 ledgerModelType: "NOSTRO_VOSTRO"
