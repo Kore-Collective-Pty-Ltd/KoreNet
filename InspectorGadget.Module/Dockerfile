@@ -45,5 +45,6 @@ COPY --from=build /app/publish .
 ENV ASPNETCORE_ENVIRONMENT=Production
 
 EXPOSE 8080
+EXPOSE 50051
 
 ENTRYPOINT ["dotnet", "InspectorGadget.Module.dll"]
