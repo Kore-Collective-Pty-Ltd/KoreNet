@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Open Banking Account Balance Retrieval with All LICK, UV, OmniVision, and Genesis Authentication
-================================================================================================
-
+------------------------------------------------------------------------------------------------
 Retrieves all account balances from Open Banking APIs for Kore Collective Pty Ltd
 sovereign treasury accounts across all configured banks using comprehensive
 authentication including:

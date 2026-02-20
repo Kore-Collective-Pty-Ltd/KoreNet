@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 POST-RELEASE OPERATIONAL FINALISATION Execution Script
-=======================================================
-
+-------------------------------------------------------
 SYSTEM: Devin Sentinel / Treasury Orchestrator
 MODE: LIVE EXECUTION
 PRIORITY: CRITICAL

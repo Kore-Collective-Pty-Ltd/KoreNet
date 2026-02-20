@@ -2,8 +2,7 @@
 """
 Consolidated SA Commercial Treasury Account Confirmations PDF Generator
 with UV and LICK Authentication
-========================================================================
-
+------------------------------------------------------------------------
 Generates a SINGLE comprehensive PDF containing all 12 SA Commercial
 Treasury account confirmations with relationship compliance and bank officer details.
 

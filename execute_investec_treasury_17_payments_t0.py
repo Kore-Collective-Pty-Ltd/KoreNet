@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 KoreNet Investec Treasury T+0 Payments Execution
-=================================================
-
+-------------------------------------------------
 Execute 17 payments from Investec Treasury Account as T+0 settlements:
 - 6 International USD payments via SWIFT/Fedwire
 - 11 South African ZAR payments via local clearing

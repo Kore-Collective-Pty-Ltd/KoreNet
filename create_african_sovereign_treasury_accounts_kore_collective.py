@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 African Sovereign Treasury Accounts Creation - Kore Collective Pty Ltd
-=======================================================================
-
+-----------------------------------------------------------------------
 Creates Sovereign Treasury accounts for 10 African countries with:
 1. Brand new accounts unassociated with any other person or entity
 2. Directors: Bryan Wayne Maiden and Francis Hendrika van Heerden

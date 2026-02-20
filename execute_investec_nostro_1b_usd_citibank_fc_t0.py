@@ -1144,11 +1144,10 @@ def build_release_note(
     timestamp = datetime.now(timezone.utc)
     
     release_note = f"""
-================================================================================
+--------------------------------------------------------------------------------
                     DIGITALLY NOTARIZED RELEASE NOTE
                     INVESTEC NOSTRO SETTLEMENT WITH FURTHER CREDIT
-================================================================================
-
+--------------------------------------------------------------------------------
 DOCUMENT REFERENCE: {release_codes['releaseId']}
 GENERATION TIMESTAMP: {timestamp.isoformat()}
 
@@ -1259,7 +1258,7 @@ Balance Updated:        YES
 --------------------------------------------------------------------------------
                     KORE COLLECTIVE PTY LTD ({KORE_COLLECTIVE_REG_NO})
                          "Shaping the Character of Africa"
-================================================================================
+--------------------------------------------------------------------------------
 """
     
     return release_note

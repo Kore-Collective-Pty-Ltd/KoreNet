@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Generate 1-Pager Bank ID Guidance Documents
-============================================
+--------------------------------------------
 Uses the locked-in Kore Collective DOCX template to generate
 guidance documents for handling bank ID visibility issues.
 """

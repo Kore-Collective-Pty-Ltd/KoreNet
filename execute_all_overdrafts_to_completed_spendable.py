@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Execute All Overdrafts to Completed Spendable Status
-=====================================================
-
+-----------------------------------------------------
 Production script to activate ALL overdraft accounts to COMPLETED and SPENDABLE
 status on CoreLedger with full LICK authentication and comprehensive documentation.
 

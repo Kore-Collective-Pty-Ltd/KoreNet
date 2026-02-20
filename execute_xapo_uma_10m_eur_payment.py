@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Xapo Treasury to $sarelroets739@xapobank.com 10M EUR UMA Payment Execution
-==========================================================================
-
+--------------------------------------------------------------------------
 This script executes a 10,000,000 EUR payment from the Xapo treasury account
 to $sarelroets739@xapobank.com via UMA (Universal Money Address) with T+0 settlement.
 

@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Global Comprehensive Soft Lock, Restriction & Blanket Audit
-============================================================
-
+------------------------------------------------------------
 ROLE: Tier-1 Financial Forensics & Global Regulatory Enforcement Agent
 AUTHORITY: Full spectrum audit with regulator-grade authority
 

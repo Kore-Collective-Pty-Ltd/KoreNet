@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 South Africa Universal Treasury Enablement Orchestrator
-=========================================================
-
+---------------------------------------------------------
 Generates complete Treasury Account Enablement Ops Pack for ANY South African bank
 or foreign bank operating in South Africa.
 
@@ -987,8 +986,7 @@ This communication is confidential and intended for Treasury Operations only.
     def generate_ops_task_description(self) -> Dict[str, str]:
         """Generate Ops Task Description for ticketing systems."""
         task_description = f"""TREASURY ACCOUNT ENABLEMENT TASK
-================================
-
+--------------------------------
 OBJECTIVE:
 Enable {self.legal_entity_name} treasury account as a fully operational treasury operating account with sole signatory authority.
 
