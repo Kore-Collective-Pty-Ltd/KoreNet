@@ -407,6 +407,66 @@
                     <span class="status-icon">✓</span>
                     IMAX
                 </div>
+                <div class="matrix-cell connected">
+                    <span class="status-icon">✓</span>
+                    Sentinel
+                </div>
+                <div class="matrix-cell connected">
+                    <span class="status-icon">✓</span>
+                    GlobalMesh
+                </div>
+                <div class="matrix-cell connected">
+                    <span class="status-icon">✓</span>
+                    KoreMesh
+                </div>
+                <div class="matrix-cell connected">
+                    <span class="status-icon">✓</span>
+                    KMA
+                </div>
+                <div class="matrix-cell connected">
+                    <span class="status-icon">✓</span>
+                    Stripe
+                </div>
+                <div class="matrix-cell connected">
+                    <span class="status-icon">✓</span>
+                    Wise
+                </div>
+                <div class="matrix-cell connected">
+                    <span class="status-icon">✓</span>
+                    LICK
+                </div>
+                <div class="matrix-cell connected">
+                    <span class="status-icon">✓</span>
+                    KoreChain
+                </div>
+                <div class="matrix-cell connected">
+                    <span class="status-icon">✓</span>
+                    CardPortal
+                </div>
+                <div class="matrix-cell connected">
+                    <span class="status-icon">✓</span>
+                    AdminPortal
+                </div>
+                <div class="matrix-cell connected">
+                    <span class="status-icon">✓</span>
+                    PayLockX
+                </div>
+                <div class="matrix-cell connected">
+                    <span class="status-icon">✓</span>
+                    PayBlockX
+                </div>
+                <div class="matrix-cell connected">
+                    <span class="status-icon">✓</span>
+                    CryptoHost
+                </div>
+                <div class="matrix-cell connected">
+                    <span class="status-icon">✓</span>
+                    SwiftBridge
+                </div>
+                <div class="matrix-cell connected">
+                    <span class="status-icon">✓</span>
+                    KoreVault
+                </div>
             </div>
             
             <div class="pipeline-container">
@@ -672,6 +732,183 @@
                 </ul>
                 <button class="btn" onclick="viewImaxMonitoring()">View IMAX</button>
                 <div id="imax-result" class="result-box"></div>
+            </div>
+
+            <!-- Sentinel Integration -->
+            <div class="card">
+                <h2>
+                    <div class="card-icon" style="background:linear-gradient(135deg,#e53e3e,#c53030);">🛡️</div>
+                    Sentinel
+                </h2>
+                <p class="info-text">Real-time threat detection, enforcement, and compliance monitoring</p>
+                <ul class="feature-list">
+                    <li>Threat Detection &amp; Response</li>
+                    <li>Force-Clear Engine</li>
+                    <li>Live Monitor &amp; Omniview</li>
+                    <li>Persona &amp; Inbound Workers</li>
+                </ul>
+                <div style="margin:8px 0;display:flex;align-items:center;gap:8px;">
+                    <a href="https://sentinel.korenet.cloud" target="_blank" style="color:#e53e3e;font-size:13px;">Sentinel Portal</a>
+                    <span id="sentinel-health-status" style="font-size:11px;padding:2px 8px;border-radius:10px;background:#e2e8f0;color:#4a5568;">Checking...</span>
+                </div>
+                <button class="btn" style="background:linear-gradient(135deg,#e53e3e,#c53030);" onclick="checkServiceHealth('sentinel','https://sentinel.korenet.cloud/health')">Check Sentinel</button>
+                <div id="sentinel-result" class="result-box"></div>
+            </div>
+
+            <!-- GlobalMesh -->
+            <div class="card">
+                <h2>
+                    <div class="card-icon" style="background:linear-gradient(135deg,#38b2ac,#319795);">🌐</div>
+                    GlobalMesh
+                </h2>
+                <p class="info-text">Global infinity mesh with Investec hub, VAELE liquidity bridge</p>
+                <ul class="feature-list">
+                    <li>Primary &amp; Secondary Cluster Nodes</li>
+                    <li>Investec Central Hub</li>
+                    <li>VAELE Liquidity Bridge</li>
+                    <li>Cross-Border Mesh Routing</li>
+                </ul>
+                <div style="margin:8px 0;display:flex;align-items:center;gap:8px;">
+                    <a href="https://globalmesh.korenet.cloud" target="_blank" style="color:#38b2ac;font-size:13px;">GlobalMesh Dashboard</a>
+                    <span id="globalmesh-health-status" style="font-size:11px;padding:2px 8px;border-radius:10px;background:#e2e8f0;color:#4a5568;">Checking...</span>
+                </div>
+                <button class="btn" style="background:linear-gradient(135deg,#38b2ac,#319795);" onclick="checkServiceHealth('globalmesh','https://globalmesh.korenet.cloud/health')">Check GlobalMesh</button>
+                <div id="globalmesh-result" class="result-box"></div>
+            </div>
+
+            <!-- Stripe Gateway -->
+            <div class="card">
+                <h2>
+                    <div class="card-icon" style="background:linear-gradient(135deg,#6366f1,#4f46e5);">💳</div>
+                    Stripe Gateway
+                </h2>
+                <p class="info-text">Payment processing, webhooks, card issuing integration</p>
+                <ul class="feature-list">
+                    <li>Payment Intent Processing</li>
+                    <li>Webhook Event Handling</li>
+                    <li>Card Issuing &amp; Tokenization</li>
+                    <li>3D Secure Authentication</li>
+                </ul>
+                <button class="btn" style="background:linear-gradient(135deg,#6366f1,#4f46e5);" onclick="checkServiceHealth('stripe','https://api.korenet.cloud/api/v1/stripe/health')">Check Stripe</button>
+                <div id="stripe-result" class="result-box"></div>
+            </div>
+
+            <!-- Wise Gateway -->
+            <div class="card">
+                <h2>
+                    <div class="card-icon" style="background:linear-gradient(135deg,#9ccc65,#7cb342);">🌍</div>
+                    Wise Gateway
+                </h2>
+                <p class="info-text">Cross-border transfers, multi-currency, real-time FX rates</p>
+                <ul class="feature-list">
+                    <li>Multi-Currency Transfers</li>
+                    <li>Real-Time FX Rates</li>
+                    <li>Batch Payments</li>
+                    <li>Recipient Management</li>
+                </ul>
+                <button class="btn" style="background:linear-gradient(135deg,#9ccc65,#7cb342);" onclick="checkServiceHealth('wise','https://api.korenet.cloud/api/v1/wise/health')">Check Wise</button>
+                <div id="wise-result" class="result-box"></div>
+            </div>
+
+            <!-- LICK Authentication -->
+            <div class="card">
+                <h2>
+                    <div class="card-icon" style="background:linear-gradient(135deg,#f59e0b,#d97706);">🔑</div>
+                    LICK Authentication
+                </h2>
+                <p class="info-text">Universal, Sovereign, Omega Ultra LICK - all authentication variants</p>
+                <ul class="feature-list">
+                    <li>Universal LICK</li>
+                    <li>Sovereign LICK</li>
+                    <li>Omega Ultra LICK</li>
+                    <li>HMAC Key Vault Integration</li>
+                </ul>
+                <div style="margin:8px 0;display:flex;align-items:center;gap:8px;">
+                    <a href="https://lick.korenet.cloud" target="_blank" style="color:#f59e0b;font-size:13px;">LICK Portal</a>
+                    <span id="lick-health-status" style="font-size:11px;padding:2px 8px;border-radius:10px;background:#e2e8f0;color:#4a5568;">Checking...</span>
+                </div>
+                <button class="btn" style="background:linear-gradient(135deg,#f59e0b,#d97706);" onclick="checkServiceHealth('lick','https://lick.korenet.cloud/health')">Check LICK</button>
+                <div id="lick-result" class="result-box"></div>
+            </div>
+
+            <!-- KoreChain Blockchain -->
+            <div class="card">
+                <h2>
+                    <div class="card-icon" style="background:linear-gradient(135deg,#f97316,#ea580c);">⛓️</div>
+                    KoreChain Blockchain
+                </h2>
+                <p class="info-text">Multi-chain integration: Bitcoin, Ethereum, Tron, Polygon, Solana</p>
+                <ul class="feature-list">
+                    <li>Bitcoin Core Node</li>
+                    <li>Ethereum &amp; EVM Chains</li>
+                    <li>Cross-Chain Bridges</li>
+                    <li>Atomic Swap Engine</li>
+                </ul>
+                <div style="margin:8px 0;display:flex;align-items:center;gap:8px;">
+                    <a href="https://korechain.korenet.cloud" target="_blank" style="color:#f97316;font-size:13px;">KoreChain Explorer</a>
+                    <span id="korechain-health-status" style="font-size:11px;padding:2px 8px;border-radius:10px;background:#e2e8f0;color:#4a5568;">Checking...</span>
+                </div>
+                <button class="btn" style="background:linear-gradient(135deg,#f97316,#ea580c);" onclick="checkServiceHealth('korechain','https://korechain.korenet.cloud/health')">Check KoreChain</button>
+                <div id="korechain-result" class="result-box"></div>
+            </div>
+
+            <!-- KoreVault -->
+            <div class="card">
+                <h2>
+                    <div class="card-icon" style="background:linear-gradient(135deg,#0ea5e9,#0284c7);">🏦</div>
+                    KoreVault
+                </h2>
+                <p class="info-text">Secure fund custody, KoreSafe wallets, vault operations</p>
+                <ul class="feature-list">
+                    <li>Multi-Vault Architecture</li>
+                    <li>KoreSafe Wallet Integration</li>
+                    <li>HSM-Backed Key Management</li>
+                    <li>Automated Treasury Yield</li>
+                </ul>
+                <div style="margin:8px 0;display:flex;align-items:center;gap:8px;">
+                    <a href="https://vault.korenet.cloud" target="_blank" style="color:#0ea5e9;font-size:13px;">Vault Portal</a>
+                    <span id="korevault-health-status" style="font-size:11px;padding:2px 8px;border-radius:10px;background:#e2e8f0;color:#4a5568;">Checking...</span>
+                </div>
+                <button class="btn" style="background:linear-gradient(135deg,#0ea5e9,#0284c7);" onclick="checkServiceHealth('korevault','https://vault.korenet.cloud/health')">Check KoreVault</button>
+                <div id="korevault-result" class="result-box"></div>
+            </div>
+
+            <!-- PayLockX -->
+            <div class="card">
+                <h2>
+                    <div class="card-icon" style="background:linear-gradient(135deg,#ec4899,#db2777);">🔐</div>
+                    PayLockX
+                </h2>
+                <p class="info-text">Payment locking, vault operations, secure custody</p>
+                <ul class="feature-list">
+                    <li>Payment Lock &amp; Hold</li>
+                    <li>Vault Lock Operations</li>
+                    <li>Multi-Signature Auth</li>
+                    <li>Time-Lock Release</li>
+                </ul>
+                <button class="btn" style="background:linear-gradient(135deg,#ec4899,#db2777);" onclick="checkServiceHealth('paylockx','https://paylockx.korenet.cloud/health')">Check PayLockX</button>
+                <div id="paylockx-result" class="result-box"></div>
+            </div>
+
+            <!-- SwiftBridge -->
+            <div class="card">
+                <h2>
+                    <div class="card-icon" style="background:linear-gradient(135deg,#8b5cf6,#7c3aed);">📡</div>
+                    SwiftBridge
+                </h2>
+                <p class="info-text">SWIFT MT103/202/910 integration, cross-border settlement</p>
+                <ul class="feature-list">
+                    <li>SWIFT GPI Tracking</li>
+                    <li>MT103/202/910 Processing</li>
+                    <li>SEPA &amp; FEDWIRE Rails</li>
+                    <li>ISO 20022 Compliance</li>
+                </ul>
+                <div style="margin:8px 0;display:flex;align-items:center;gap:8px;">
+                    <a href="https://swift.korenet.cloud" target="_blank" style="color:#8b5cf6;font-size:13px;">SwiftBridge Portal</a>
+                    <span id="swift-health-status" style="font-size:11px;padding:2px 8px;border-radius:10px;background:#e2e8f0;color:#4a5568;">Checking...</span>
+                </div>
+                <button class="btn" style="background:linear-gradient(135deg,#8b5cf6,#7c3aed);" onclick="checkServiceHealth('swift','https://swift.korenet.cloud/health')">Check SwiftBridge</button>
+                <div id="swift-result" class="result-box"></div>
             </div>
         </div>
     </div>
@@ -1136,6 +1373,29 @@
             }
         }
 
+        async function checkServiceHealth(serviceName, healthUrl) {
+            const statusEl = document.getElementById(serviceName + '-health-status');
+            const resultEl = document.getElementById(serviceName + '-result');
+            try {
+                const resp = await fetch(healthUrl, { mode: 'cors' });
+                if (resp.ok) {
+                    if (statusEl) { statusEl.textContent = 'LIVE'; statusEl.style.background = '#c6f6d5'; statusEl.style.color = '#276749'; }
+                    const data = await resp.json().catch(() => null);
+                    if (resultEl) {
+                        resultEl.innerHTML = '<div style="color:#276749;font-weight:600;">' + serviceName.toUpperCase() + ' OPERATIONAL</div>' +
+                            (data ? '<pre style="font-size:11px;margin-top:4px;">' + JSON.stringify(data, null, 2) + '</pre>' : '');
+                        resultEl.classList.add('show');
+                    }
+                } else {
+                    if (statusEl) { statusEl.textContent = 'HTTP ' + resp.status; statusEl.style.background = '#fed7d7'; statusEl.style.color = '#9b2c2c'; }
+                    if (resultEl) { resultEl.innerHTML = '<div style="color:#9b2c2c;">' + serviceName.toUpperCase() + ' returned HTTP ' + resp.status + '</div>'; resultEl.classList.add('show'); }
+                }
+            } catch (e) {
+                if (statusEl) { statusEl.textContent = 'Unreachable'; statusEl.style.background = '#fed7d7'; statusEl.style.color = '#9b2c2c'; }
+                if (resultEl) { resultEl.innerHTML = '<div style="color:#9b2c2c;">' + serviceName.toUpperCase() + ' unreachable: ' + e.message + '</div>'; resultEl.classList.add('show'); }
+            }
+        }
+
         async function checkKMAHealth() {
             const statusEl = document.getElementById('kma-health-status');
             const resultEl = document.getElementById('kma-result');
@@ -1180,10 +1440,16 @@
             }
         }
 
-        // Auto-refresh ecosystem status every 30 seconds
+        // Auto-refresh all health checks every 30 seconds
         setInterval(refreshEcosystemStatus, 30000);
         setInterval(checkKoreOrchHealth, 30000);
         setInterval(checkKMAHealth, 30000);
+        setInterval(() => checkServiceHealth('sentinel','https://sentinel.korenet.cloud/health'), 30000);
+        setInterval(() => checkServiceHealth('globalmesh','https://globalmesh.korenet.cloud/health'), 30000);
+        setInterval(() => checkServiceHealth('lick','https://lick.korenet.cloud/health'), 30000);
+        setInterval(() => checkServiceHealth('korechain','https://korechain.korenet.cloud/health'), 30000);
+        setInterval(() => checkServiceHealth('korevault','https://vault.korenet.cloud/health'), 30000);
+        setInterval(() => checkServiceHealth('swift','https://swift.korenet.cloud/health'), 30000);
     </script>
     <script src="/js/kore-chat-widget.js"></script>
 </body>
