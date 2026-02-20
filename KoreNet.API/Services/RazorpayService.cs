@@ -109,9 +109,9 @@ namespace KoreNet.API.Services
 
                 _logger.LogInformation("Creating Razorpay order: {Amount} {Currency}", request.Amount, request.Currency);
 
-                var amountInSubunits = (long)(request.Amount * 100);
+                                var amountInSubunits = (long)Math.Round(request.Amount * 100);
 
-                var orderPayload = new Dictionary<string, object>
+                                var orderPayload= new Dictionary<string, object>
                 {
                     { "amount", amountInSubunits },
                     { "currency", request.Currency },
@@ -217,8 +217,8 @@ namespace KoreNet.API.Services
 
                 _logger.LogInformation("Capturing Razorpay payment: {PaymentId} for {Amount} {Currency}", paymentId, amount, currency);
 
-                var amountInSubunits = (long)(amount * 100);
-                var capturePayload = new Dictionary<string, object>
+                                var amountInSubunits = (long)Math.Round(amount * 100);
+                                var capturePayload= new Dictionary<string, object>
                 {
                     { "amount", amountInSubunits },
                     { "currency", currency }
@@ -273,7 +273,7 @@ namespace KoreNet.API.Services
                 var refundPayload = new Dictionary<string, object>();
                 if (amount.HasValue)
                 {
-                    refundPayload["amount"] = (long)(amount.Value * 100);
+                    refundPayload["amount"] = (long)Math.Round(amount.Value * 100);
                 }
 
                 var content = new StringContent(JsonSerializer.Serialize(refundPayload), Encoding.UTF8, "application/json");
@@ -374,8 +374,8 @@ namespace KoreNet.API.Services
                 _logger.LogInformation("Creating Razorpay payout: {Amount} {Currency} to {FundAccountId}",
                     request.Amount, request.Currency, request.FundAccountId);
 
-                var amountInSubunits = (long)(request.Amount * 100);
-                var payoutPayload = new Dictionary<string, object>
+                                var amountInSubunits = (long)Math.Round(request.Amount * 100);
+                                var payoutPayload= new Dictionary<string, object>
                 {
                     { "account_number", request.AccountNumber },
                     { "fund_account_id", request.FundAccountId },
@@ -385,10 +385,10 @@ namespace KoreNet.API.Services
                     { "purpose", request.Purpose ?? "payout" }
                 };
 
-                if (!string.IsNullOrEmpty(request.QueueIfLowBalance))
-                {
-                    payoutPayload["queue_if_low_balance"] = request.QueueIfLowBalance == "true";
-                }
+                                if (request.QueueIfLowBalance.HasValue)
+                                {
+                                    payoutPayload["queue_if_low_balance"] = request.QueueIfLowBalance.Value;
+                                }
 
                 if (!string.IsNullOrEmpty(request.ReferenceId))
                 {
@@ -523,7 +523,7 @@ namespace KoreNet.API.Services
         public string Currency { get; set; } = "INR";
         public string? Mode { get; set; }
         public string? Purpose { get; set; }
-        public string? QueueIfLowBalance { get; set; }
+        public bool? QueueIfLowBalance { get; set; }
         public string? ReferenceId { get; set; }
         public string? Narration { get; set; }
     }
