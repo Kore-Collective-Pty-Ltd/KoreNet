@@ -665,8 +665,8 @@ class CorneKotzeFNBForceCredit:
             ["Field 32A", f"Value Date/Currency/Amount: {datetime.datetime.now().strftime('%y%m%d')}/ZAR/{self.amount:,.2f}"],
             ["Field 33B", f"Currency/Instructed Amount: ZAR/{self.amount:,.2f}"],
             ["Field 50K", f"Ordering Customer: INVESTEC NOSTRO MARJORIE"],
-            ["Field 52A", "Ordering Institution:ABORNETVXXX"],
-            ["Field 53A", "Sender's Correspondent:ABORNETVXXX"],
+            ["Field 52A", "Ordering Institution:IVESZAJJXXX"],
+            ["Field 53A", "Sender's Correspondent:IVESZAJJXXX"],
             ["Field 56A", f"Intermediary Institution: {self.swift_code}"],
             ["Field 57A", f"Account With Institution: {self.swift_code}"],
             ["Field 59", f"Beneficiary: /{self.beneficiary_account}\n{self.beneficiary_name}"],
@@ -889,7 +889,7 @@ Field 23B:  Bank Operation Code: CRED
 Field 32A:  Value Date/Currency/Amount: {datetime.datetime.now().strftime('%y%m%d')}/ZAR/{self.amount:,.2f}
 Field 33B:  Currency/Instructed Amount: ZAR/{self.amount:,.2f}
 Field 50K:  Ordering Customer: INVESTEC NOSTRO MARJORIE
-Field 52A:  Ordering Institution: ABORNETVXXX
+Field 52A:  Ordering Institution: IVESZAJJXXX
 Field 57A:  Account With Institution: {self.swift_code}
 Field 59:   Beneficiary: /{self.beneficiary_account}
             {self.beneficiary_name}

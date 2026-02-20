@@ -706,7 +706,7 @@ class SARBClearanceCertificateGenerator:
             ["Role", "Institution", "Account", "SWIFT/BIC"],
             ["Originator", "KoreNet Settlement Node", TRANSFER_DETAILS["source_account"], "KORENETVXXX"],
             ["Beneficiary", TRANSFER_DETAILS["beneficiary_bank"], TRANSFER_DETAILS["beneficiary_account"], TRANSFER_DETAILS["beneficiary_swift"]],
-            ["Clearing Agent", "SARB SAMOS", "SARB-RTGS-001", "ABORESZJ"],
+            ["Clearing Agent", "SARB SAMOS", "SARB-RTGS-001", "RESIZAJJ"],
         ]
 
         participants_table = Table(participants_data, colWidths=[1.3 * inch, 2.2 * inch, 1.5 * inch, 1.5 * inch])

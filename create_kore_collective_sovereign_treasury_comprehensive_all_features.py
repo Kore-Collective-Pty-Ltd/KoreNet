@@ -611,7 +611,7 @@ BANK_CONFIGURATIONS = [
     {
         "bank_name": "Piraeus Bank",
         "bank_code": "PIRAEUS",
-        "swift_code": "PIABORTWW",
+        "swift_code": "PIRBGRAA",
         "country": "Greece",
         "currency": "EUR",
         "officer": {

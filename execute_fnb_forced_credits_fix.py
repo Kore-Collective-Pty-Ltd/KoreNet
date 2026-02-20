@@ -1064,7 +1064,7 @@ class BankOfficerLetterGenerator:
         """Generate MT103 SWIFT message"""
         mt103 = []
         mt103.append("{1:F01FIRNZAJJAXXX0000000000}")
-        mt103.append("{2:I103KOABORJJXXXXN}")
+        mt103.append("{2:I103KORNEDSZAJJXXXXN}")
         mt103.append("{3:{108:KORENET}}")
         mt103.append("{4:")
         mt103.append(f":20:{credit.correlation_id[:16]}")
@@ -1107,7 +1107,7 @@ class BankOfficerLetterGenerator:
         pacs.append(f'      <IntrBkSttlmAmt Ccy="{credit.currency}">{credit.amount}</IntrBkSttlmAmt>')
         pacs.append('      <ChrgBr>SHAR</ChrgBr>')
         pacs.append('      <Dbtr><Nm>KORE COLLECTIVE PTY LTD</Nm></Dbtr>')
-        pacs.append('      <DbtrAgt><FinInstnId><BICFI>KOABORJJXXX</BICFI></FinInstnId></DbtrAgt>')
+        pacs.append('      <DbtrAgt><FinInstnId><BICFI>KORNEDSZAJJXXX</BICFI></FinInstnId></DbtrAgt>')
         pacs.append(f'      <CdtrAgt><FinInstnId><BICFI>{credit.target_bank_swift or "FIRNZAJJ"}</BICFI></FinInstnId></CdtrAgt>')
         pacs.append(f'      <Cdtr><Nm>{credit.beneficiary_name or "BENEFICIARY"}</Nm></Cdtr>')
         pacs.append('      <CdtrAcct><Id>')

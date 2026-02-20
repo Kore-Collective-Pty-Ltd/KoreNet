@@ -165,7 +165,7 @@ TRANSFER_CONFIG = {
 # ============================================================================
 KORENET_SOURCE = {
     "bank_name": "Investec Bank Limited",
-    "swift_code": "ABORNETVXXX",
+    "swift_code": "IVESZAJJXXX",
     "account_name": "KoreNet INF-01-SOV Vault Custody",
     "account_type": "Treasury / Sovereign Vault",
     "vault_id": "INVESTEC-NOSTRO-MARJORIE-20B",

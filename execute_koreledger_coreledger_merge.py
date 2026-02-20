@@ -52,7 +52,7 @@ BANKS_LEDGER = [
     {"name": "Capitec", "swift": "CABLZAJJ", "ledger_type": "ZAR", "integration": "FULL"},
     {"name": "Investec", "swift": "IVESZAJJ", "ledger_type": "MULTI", "integration": "FULL"},
     {"name": "Discovery Bank", "swift": "DISCZAJJ", "ledger_type": "ZAR", "integration": "FULL"},
-    {"name": "African Bank", "swift": "AABORAZAJJ", "ledger_type": "ZAR", "integration": "FULL"},
+    {"name": "African Bank", "swift": "AFRCZAJJ", "ledger_type": "ZAR", "integration": "FULL"},
     {"name": "JPMorgan Chase", "swift": "CHASUS33", "ledger_type": "USD", "integration": "FULL"},
     {"name": "Citibank", "swift": "CITIUS33", "ledger_type": "USD", "integration": "FULL"},
     {"name": "Bank of America", "swift": "BOFAUS3N", "ledger_type": "USD", "integration": "FULL"},

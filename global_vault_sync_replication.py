@@ -119,7 +119,7 @@ PRESERVED_ESCROW_ACCOUNTS = [
 GLOBAL_BANKS_REGISTRY = {
     "Middle_East": {
         "United_Arab_Emirates": [
-            {"name": "Emirates NBD", "swift_code": "EABORAEADXXX", "currency": "AED"},
+            {"name": "Emirates NBD", "swift_code": "EBILAEAD", "currency": "AED"},
             {"name": "Emirates Islamic Bank", "swift_code": "MEBLAEAD", "currency": "AED"},
             {"name": "Dubai Islamic Bank", "swift_code": "DUIBAEAA", "currency": "AED"},
             {"name": "First Abu Dhabi Bank", "swift_code": "NBADAEAA", "currency": "AED"},
@@ -220,7 +220,7 @@ GLOBAL_BANKS_REGISTRY = {
         "Uganda": [
             {"name": "Stanbic Uganda", "swift_code": "SBICUGKA", "currency": "UGX"},
             {"name": "Standard Chartered Uganda", "swift_code": "SCBLUGKA", "currency": "UGX"},
-            {"name": "Centenary Bank", "swift_code": "CABORUGKA", "currency": "UGX"},
+            {"name": "Centenary Bank", "swift_code": "CERUUGKA", "currency": "UGX"},
             {"name": "DFCU Bank", "swift_code": "DFCUUGKA", "currency": "UGX"},
         ],
         "Tanzania": [
@@ -265,7 +265,7 @@ GLOBAL_BANKS_REGISTRY = {
             {"name": "SBM Bank Mauritius", "swift_code": "STCBMUMU", "currency": "MUR"},
         ],
         "Botswana": [
-            {"name": "First National Bank Botswana", "swift_code": "FIABORWGX", "currency": "BWP"},
+            {"name": "First National Bank Botswana", "swift_code": "FIRNBWGX", "currency": "BWP"},
             {"name": "Standard Chartered Botswana", "swift_code": "SCBLBWGX", "currency": "BWP"},
         ],
         "Namibia": [
@@ -389,7 +389,7 @@ GLOBAL_BANKS_REGISTRY = {
         ],
         "Greece": [
             {"name": "National Bank of Greece", "swift_code": "ETHNGRAA", "currency": "EUR"},
-            {"name": "Piraeus Bank", "swift_code": "PIABORGRAA", "currency": "EUR"},
+            {"name": "Piraeus Bank", "swift_code": "PIRBGRAA", "currency": "EUR"},
             {"name": "Alpha Bank", "swift_code": "CRBAGRAA", "currency": "EUR"},
             {"name": "Eurobank", "swift_code": "ABORGRAA", "currency": "EUR"},
         ],

@@ -743,7 +743,7 @@ def generate_mt103(
         ),
         "field50K": f"KoreNet INF-01-SOV Vault Custody\nKoreNet Primary Settlement Node\n{SOURCE_VAULT}",
         "field52A": "KORENETVXXX",
-        "field53A": "BABOROBB",  # Intermediary bank
+        "field53A": "BARCGB22",  # Intermediary bank
         "field56A": beneficiary["swift_bic"],
         "field57A": f"{beneficiary['swift_bic']}\n{beneficiary['bank_name']}",
         "field59": f"/{beneficiary['account_number']}\n{beneficiary['name']}\n{beneficiary['bank_address']}",

@@ -4,7 +4,7 @@ UAE Banks Vault Sync and Production Deployment
 ===============================================
 
 Comprehensive vault synchronization and production deployment for UAE banks:
-- Emirates NBD (SWIFT: EABORAEADXXX)
+- Emirates NBD (SWIFT: EBILAEAD)
 - Emirates Islamic Bank (SWIFT: MEBLAEAD)
 - Dubai Islamic Bank (SWIFT: DUIBAEAA)
 - First Abu Dhabi Bank (SWIFT: NBADAEAA)
@@ -247,7 +247,7 @@ class UAEBank:
 UAE_BANKS = [
     UAEBank(
         name="Emirates NBD",
-        swift_code="EABORAEADXXX",
+        swift_code="EBILAEAD",
         bank_type="commercial",
         central_bank_code="ENBD",
     ),

@@ -93,7 +93,7 @@ class FinalPackPDFGenerator:
                 "branch_code": "250655"
             },
             "correspondent_bank": {
-                "swift_code": "ABORJJXX",
+                "swift_code": "NEDSZAJJ",
                 "bank_name": "South African Reserve Bank",
                 "bank_address": "370 Helen Joseph Street, Pretoria, 0002, South Africa"
             },
@@ -127,7 +127,7 @@ class FinalPackPDFGenerator:
                 "branch_code": "470010"
             },
             "correspondent_bank": {
-                "swift_code": "ABORJJXX",
+                "swift_code": "NEDSZAJJ",
                 "bank_name": "South African Reserve Bank",
                 "bank_address": "370 Helen Joseph Street, Pretoria, 0002, South Africa"
             },

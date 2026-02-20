@@ -60,7 +60,7 @@ BENEFICIARY = {
     "account_type": "CA",
     "bank_name": "Nedbank",
     "branch_code": "198765",
-    "swift_code": "ABORNEDJXXX",
+    "swift_code": "NEDSZAJJXXX",
     "country": "ZA"
 }
 
