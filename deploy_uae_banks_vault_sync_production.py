@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 UAE Banks Vault Sync and Production Deployment
-===============================================
-
+-----------------------------------------------
 Comprehensive vault synchronization and production deployment for UAE banks:
 - Emirates NBD (SWIFT: EBILAEAD)
 - Emirates Islamic Bank (SWIFT: MEBLAEAD)

@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Global Force Ledger Merge - KoreLedger + CoreLedger + All Ledgers
-=================================================================
-
+-----------------------------------------------------------------
 Executes comprehensive global force workflow against everything on KoreLedger and CoreLedger,
 then merges all ledgers into one transparent global finance system.
 

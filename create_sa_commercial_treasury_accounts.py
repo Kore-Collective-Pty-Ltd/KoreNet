@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 South African Commercial Treasury Accounts Creation - Multi-Bank Parallel Execution
-====================================================================================
-
+------------------------------------------------------------------------------------
 Creates Commercial Treasury accounts for 10 South African banks with:
 1. Unlimited funds in/out (no limits)
 2. Vault sync and initialization

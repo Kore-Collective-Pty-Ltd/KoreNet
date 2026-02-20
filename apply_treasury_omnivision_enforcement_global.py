@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Global Treasury OmniVision Enforcement
-=======================================
-
+---------------------------------------
 Applies Treasury OmniVision enforcement to ALL vaults attached to treasury accounts globally.
 This is a mandatory requirement - all treasury-attached vaults MUST have OmniVision enabled.
 

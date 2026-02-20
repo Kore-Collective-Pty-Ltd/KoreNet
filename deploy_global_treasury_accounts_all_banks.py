@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Global Treasury Account Deployment for Every Bank in the World
-==============================================================
-
+--------------------------------------------------------------
 This script creates KoreNet treasury accounts for every bank globally with:
 - 1B USD equivalent in local currency
 - 2B USD liquidity pool

@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Create Namibia Corporate Treasury Accounts - Bank Windhoek & FNB Namibia
-=========================================================================
-
+-------------------------------------------------------------------------
 Creates Corporate Treasury accounts for Namibian banks with:
 1. 5B ZAR cash deposit per account
 2. 5B ZAR credit line per account

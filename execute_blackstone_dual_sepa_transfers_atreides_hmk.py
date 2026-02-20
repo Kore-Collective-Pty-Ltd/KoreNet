@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Execute Dual SEPA CT Transfers from Blackstone UK Investments Limited
-=====================================================================
-
+---------------------------------------------------------------------
 Payment 1: HMK Notaries (Holdinga Matthijssen Kraak B.V.)
 - IBAN: NL37 RABO 0172 9715 35
 - BIC: RABONL2U

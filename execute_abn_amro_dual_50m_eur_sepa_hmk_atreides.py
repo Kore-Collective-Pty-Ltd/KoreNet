@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 ABN AMRO Treasury Dual 50M EUR SEPA CT Transfers
-=================================================
-
+-------------------------------------------------
 Executes dual 50M EUR SEPA Credit Transfers from ABN AMRO Treasury:
 1. HMK Notaries (Holdinga Matthijssen Kraak B.V.) - NL37 RABO 0172 9715 35
 2. ATREIDES PTE. LTD. (Malta) - MT42ICDR38874000597803970129047

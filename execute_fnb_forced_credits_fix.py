@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 FNB FORCED CREDITS TRACE AND FIX - PRODUCTION SCRIPT
-=====================================================
+-----------------------------------------------------
 Scoped to FNB only with GBCC HIGH risk, 6h SLA enforcement.
 
 This script implements the complete Forced Credits playbook:
