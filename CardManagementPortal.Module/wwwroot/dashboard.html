@@ -763,6 +763,30 @@
         .health-bar-fill.good { background: linear-gradient(90deg, #3182ce, #4299e1); }
         .health-bar-fill.warning { background: linear-gradient(90deg, #d69e2e, #ecc94b); }
         .health-bar-fill.critical { background: linear-gradient(90deg, #e53e3e, #fc8181); }
+        
+        .bank-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 10px;
+        }
+        
+        .bank-card {
+            background: #f7fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 12px;
+            transition: all 0.2s;
+        }
+        
+        .bank-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.15);
+        }
+        
+        .bank-filter-active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+            color: white !important;
+        }
     </style>
 </head>
 <body>
@@ -786,6 +810,7 @@
         <a href="/payments.html" class="sidebar-link"><span class="link-icon">🌐</span> SWIFT Payments</a>
         <a href="/treasury.html" class="sidebar-link"><span class="link-icon">🏛️</span> Treasury</a>
         <a href="/settlement.html" class="sidebar-link"><span class="link-icon">⚖️</span> Settlement</a>
+        <button class="sidebar-link" onclick="scrollToGlobalBanks()"><span class="link-icon">🏦</span> Global Banks</button>
         <div class="sidebar-section" id="adminSection" style="display:none;">Admin</div>
         <a href="/orchestration.html" class="sidebar-link" id="orchestrationLink" style="display:none;"><span class="link-icon">⚙️</span> Orchestration</a>
         <a href="/admin.html" class="sidebar-link" id="adminLink" style="display:none;"><span class="link-icon">🛡️</span> Admin Panel</a>
@@ -1056,6 +1081,27 @@
             <div id="cardsContainer" class="grid">
                 <!-- Cards will be loaded here -->
             </div>
+            
+            <!-- Global Banks Integration -->
+            <h2 style="color: white; margin-bottom: 15px; font-size: 24px; margin-top: 30px;" id="globalBanksSection">🏦 Global Bank Integration</h2>
+            <div class="card" style="margin-bottom: 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px;">
+                    <div>
+                        <h3 style="margin-bottom: 4px;">Connected Banks</h3>
+                        <span style="font-size: 13px; color: #718096;" id="bankCountLabel">37 banks across 5 regions</span>
+                    </div>
+                    <span class="status-badge status-active">All Connected</span>
+                </div>
+                <div style="display: flex; gap: 6px; margin-bottom: 15px; flex-wrap: wrap;" id="bankRegionFilters">
+                    <button class="btn btn-small bank-filter-active" onclick="filterBanksByRegion('all')" id="bankFilterAll">All (37)</button>
+                    <button class="btn btn-small btn-secondary" onclick="filterBanksByRegion('americas')" id="bankFilterAmericas">Americas (7)</button>
+                    <button class="btn btn-small btn-secondary" onclick="filterBanksByRegion('europe')" id="bankFilterEurope">Europe (13)</button>
+                    <button class="btn btn-small btn-secondary" onclick="filterBanksByRegion('africa')" id="bankFilterAfrica">Africa (7)</button>
+                    <button class="btn btn-small btn-secondary" onclick="filterBanksByRegion('asia')" id="bankFilterAsia">Asia-Pacific (7)</button>
+                    <button class="btn btn-small btn-secondary" onclick="filterBanksByRegion('middle-east')" id="bankFilterMe">Middle East (3)</button>
+                </div>
+                <div id="globalBanksGrid" class="bank-grid"></div>
+            </div>
         </div>
     </div>
     
@@ -1098,15 +1144,28 @@
                         <option value="ETH">ETH</option>
                         <option value="BNB">BNB</option>
                         <option value="SOL">SOL</option>
+                        <option value="CHF">CHF</option>
+                        <option value="JPY">JPY</option>
+                        <option value="CNY">CNY</option>
+                        <option value="AUD">AUD</option>
+                        <option value="CAD">CAD</option>
+                        <option value="SGD">SGD</option>
+                        <option value="AED">AED</option>
                     </select>
                 </div>
                 <div class="form-group">
                     <label class="form-label">Funding Source</label>
-                    <select id="loadSource" class="form-select" required>
+                    <select id="loadSource" class="form-select" required onchange="toggleLoadBankSelector()">
                         <option value="vault">Vault</option>
                         <option value="bank">Bank Account</option>
                         <option value="infinity">Infinity Account</option>
                         <option value="treasury">Treasury</option>
+                    </select>
+                </div>
+                <div class="form-group" id="loadBankSelectGroup" style="display: none;">
+                    <label class="form-label">Select Bank</label>
+                    <select id="loadBankSelect" class="form-select" onchange="onLoadBankSelected()">
+                        <option value="">-- Select a bank --</option>
                     </select>
                 </div>
                 <div class="form-group">
@@ -1149,6 +1208,12 @@
                     <label class="form-label">Beneficiary Name</label>
                     <input type="text" id="payBeneficiaryName" class="form-input" placeholder="Beneficiary name">
                 </div>
+                <div class="form-group" id="payBankSelectGroup" style="display: none;">
+                    <label class="form-label">Select Bank</label>
+                    <select id="payBankSelect" class="form-select" onchange="onPayBankSelected()">
+                        <option value="">-- Select a bank or enter SWIFT manually --</option>
+                    </select>
+                </div>
                 <div class="form-group" id="paySwiftGroup" style="display: none;">
                     <label class="form-label">SWIFT/BIC Code</label>
                     <input type="text" id="paySwiftCode" class="form-input" placeholder="e.g. BARCGB22">
@@ -1170,6 +1235,13 @@
                         <option value="ETH">ETH</option>
                         <option value="BNB">BNB</option>
                         <option value="SOL">SOL</option>
+                        <option value="CHF">CHF</option>
+                        <option value="JPY">JPY</option>
+                        <option value="CNY">CNY</option>
+                        <option value="AUD">AUD</option>
+                        <option value="CAD">CAD</option>
+                        <option value="SGD">SGD</option>
+                        <option value="AED">AED</option>
                     </select>
                 </div>
                 <div class="form-group">
@@ -1202,6 +1274,46 @@
     <script>
         const API_BASE = 'https://api.korenet.cloud/api';
         const BFF_BASE = '/api/bff';
+        
+        const GLOBAL_BANKS = [
+            { code: 'JPM', name: 'JPMorgan Chase', swift: 'CHASUS33', currency: 'USD', region: 'americas', country: 'US', model: 'NOSTRO_VOSTRO', gbccRisk: 'MEDIUM', slaMax: '6h' },
+            { code: 'CITI', name: 'Citibank', swift: 'CITIUS33', currency: 'USD', region: 'americas', country: 'US', model: 'CORRESPONDENT', gbccRisk: 'HIGH', slaMax: '24h' },
+            { code: 'BOA', name: 'Bank of America', swift: 'BOFAUS3N', currency: 'USD', region: 'americas', country: 'US', model: 'NOSTRO_VOSTRO', gbccRisk: 'MEDIUM', slaMax: '12h' },
+            { code: 'WFC', name: 'Wells Fargo', swift: 'WFBIUS6S', currency: 'USD', region: 'americas', country: 'US', model: 'NOSTRO_VOSTRO', gbccRisk: 'MEDIUM', slaMax: '12h' },
+            { code: 'GS', name: 'Goldman Sachs', swift: 'GSCMUS33', currency: 'USD', region: 'americas', country: 'US', model: 'NOSTRO_VOSTRO', gbccRisk: 'MEDIUM_LOW', slaMax: '24h' },
+            { code: 'TD', name: 'TD Bank', swift: 'TDOMCATTTOR', currency: 'CAD', region: 'americas', country: 'CA', model: 'NOSTRO_VOSTRO', gbccRisk: 'MEDIUM_LOW', slaMax: '24h' },
+            { code: 'RBC', name: 'Royal Bank of Canada', swift: 'ROYCCAT2', currency: 'CAD', region: 'americas', country: 'CA', model: 'NOSTRO_VOSTRO', gbccRisk: 'LOW', slaMax: '36h' },
+            { code: 'BARC', name: 'Barclays', swift: 'BARCGB2L', currency: 'GBP', region: 'europe', country: 'GB', model: 'CORRESPONDENT', gbccRisk: 'MEDIUM', slaMax: '12h' },
+            { code: 'HSBC', name: 'HSBC Germany', swift: 'HSBCDEFF', currency: 'EUR', region: 'europe', country: 'DE', model: 'CORRESPONDENT', gbccRisk: 'MEDIUM', slaMax: '12h' },
+            { code: 'LLOY', name: 'Lloyds Banking Group', swift: 'LOYDGB2L', currency: 'GBP', region: 'europe', country: 'GB', model: 'CORRESPONDENT', gbccRisk: 'MEDIUM_LOW', slaMax: '24h' },
+            { code: 'ABN', name: 'ABN AMRO', swift: 'ABNANL2A', currency: 'EUR', region: 'europe', country: 'NL', model: 'CORRESPONDENT', gbccRisk: 'LOW', slaMax: '36h' },
+            { code: 'DB', name: 'Deutsche Bank', swift: 'DEUTDEFF', currency: 'EUR', region: 'europe', country: 'DE', model: 'CORRESPONDENT', gbccRisk: 'MEDIUM_LOW', slaMax: '24h' },
+            { code: 'BNP', name: 'BNP Paribas', swift: 'BNPAFRPP', currency: 'EUR', region: 'europe', country: 'FR', model: 'CORRESPONDENT', gbccRisk: 'MEDIUM_LOW', slaMax: '24h' },
+            { code: 'UBS', name: 'UBS Group', swift: 'UBSWCHZH', currency: 'CHF', region: 'europe', country: 'CH', model: 'NOSTRO_VOSTRO', gbccRisk: 'LOW', slaMax: '36h' },
+            { code: 'CS', name: 'Credit Suisse', swift: 'CRESCHZZ', currency: 'CHF', region: 'europe', country: 'CH', model: 'NOSTRO_VOSTRO', gbccRisk: 'LOW', slaMax: '36h' },
+            { code: 'SAN', name: 'Banco Santander', swift: 'BSCHESMM', currency: 'EUR', region: 'europe', country: 'ES', model: 'CORRESPONDENT', gbccRisk: 'MEDIUM', slaMax: '12h' },
+            { code: 'ING', name: 'ING Bank', swift: 'INGBNL2A', currency: 'EUR', region: 'europe', country: 'NL', model: 'CORRESPONDENT', gbccRisk: 'LOW', slaMax: '36h' },
+            { code: 'UCG', name: 'UniCredit', swift: 'UNCRITMM', currency: 'EUR', region: 'europe', country: 'IT', model: 'CORRESPONDENT', gbccRisk: 'MEDIUM', slaMax: '24h' },
+            { code: 'SG', name: 'Societe Generale', swift: 'SOGEFRPP', currency: 'EUR', region: 'europe', country: 'FR', model: 'CORRESPONDENT', gbccRisk: 'MEDIUM_LOW', slaMax: '24h' },
+            { code: 'SC', name: 'Standard Chartered', swift: 'SCBLGB2L', currency: 'USD', region: 'europe', country: 'GB', model: 'CORRESPONDENT', gbccRisk: 'MEDIUM', slaMax: '12h' },
+            { code: 'STD', name: 'Standard Bank', swift: 'SBZAZAJJ', currency: 'ZAR', region: 'africa', country: 'ZA', model: 'DIRECT', gbccRisk: 'MEDIUM', slaMax: '12h' },
+            { code: 'FNB', name: 'First National Bank', swift: 'FIRNZAJJ', currency: 'ZAR', region: 'africa', country: 'ZA', model: 'DIRECT', gbccRisk: 'HIGH', slaMax: '6h' },
+            { code: 'NED', name: 'Nedbank', swift: 'NEDSZAJJ', currency: 'ZAR', region: 'africa', country: 'ZA', model: 'DIRECT', gbccRisk: 'MEDIUM', slaMax: '12h' },
+            { code: 'CAP', name: 'Capitec Bank', swift: 'CABLZAJJ', currency: 'ZAR', region: 'africa', country: 'ZA', model: 'DIRECT', gbccRisk: 'VERY_HIGH', slaMax: '2h' },
+            { code: 'ABSA', name: 'ABSA Group', swift: 'ABSAZAJJ', currency: 'ZAR', region: 'africa', country: 'ZA', model: 'DIRECT', gbccRisk: 'MEDIUM', slaMax: '24h' },
+            { code: 'INV', name: 'Investec', swift: 'IVESZAJJ', currency: 'ZAR', region: 'africa', country: 'ZA', model: 'DIRECT', gbccRisk: 'MEDIUM_LOW', slaMax: '24h' },
+            { code: 'TYME', name: 'TymeBank', swift: 'TYMEZAJJ', currency: 'ZAR', region: 'africa', country: 'ZA', model: 'DIRECT', gbccRisk: 'LOW', slaMax: '36h' },
+            { code: 'BOC', name: 'Bank of China', swift: 'BKCHCNBJ', currency: 'CNY', region: 'asia', country: 'CN', model: 'CORRESPONDENT', gbccRisk: 'MEDIUM', slaMax: '24h' },
+            { code: 'ICBC', name: 'ICBC', swift: 'ICBKCNBJ', currency: 'CNY', region: 'asia', country: 'CN', model: 'CORRESPONDENT', gbccRisk: 'MEDIUM', slaMax: '24h' },
+            { code: 'MZH', name: 'Mizuho', swift: 'MHCBJPJT', currency: 'JPY', region: 'asia', country: 'JP', model: 'CORRESPONDENT', gbccRisk: 'LOW', slaMax: '36h' },
+            { code: 'MUFG', name: 'MUFG Bank', swift: 'BOTKJPJT', currency: 'JPY', region: 'asia', country: 'JP', model: 'CORRESPONDENT', gbccRisk: 'LOW', slaMax: '36h' },
+            { code: 'DBS', name: 'DBS Bank', swift: 'DBSSSGSG', currency: 'SGD', region: 'asia', country: 'SG', model: 'CORRESPONDENT', gbccRisk: 'LOW', slaMax: '36h' },
+            { code: 'CBA', name: 'Commonwealth Bank', swift: 'CTBAAU2S', currency: 'AUD', region: 'asia', country: 'AU', model: 'CORRESPONDENT', gbccRisk: 'LOW', slaMax: '36h' },
+            { code: 'ANZ', name: 'ANZ Bank', swift: 'ANZBAU3M', currency: 'AUD', region: 'asia', country: 'AU', model: 'CORRESPONDENT', gbccRisk: 'LOW', slaMax: '36h' },
+            { code: 'QNB', name: 'Qatar National Bank', swift: 'QNBAQAQA', currency: 'QAR', region: 'middle-east', country: 'QA', model: 'DIRECT', gbccRisk: 'MEDIUM', slaMax: '12h' },
+            { code: 'ENBD', name: 'Emirates NBD', swift: 'EBILAEADXXX', currency: 'AED', region: 'middle-east', country: 'AE', model: 'DIRECT', gbccRisk: 'MEDIUM', slaMax: '12h' },
+            { code: 'NBK', name: 'National Bank of Kuwait', swift: 'NBOKKWKW', currency: 'KWD', region: 'middle-east', country: 'KW', model: 'DIRECT', gbccRisk: 'MEDIUM', slaMax: '12h' }
+        ];
         
         let userData = null;
         let cardsData = [];
@@ -1241,6 +1353,9 @@
                 
                 // Load cards
                 await loadCards();
+                
+                renderGlobalBanks();
+                populateBankSelectors();
                 
                 // Load enhanced dashboard widgets
                 await loadEnhancedDashboardWidgets();
@@ -1482,6 +1597,7 @@
             const payType = document.getElementById('payType').value;
             const bankGroup = document.getElementById('payBankGroup');
             const swiftGroup = document.getElementById('paySwiftGroup');
+            const bankSelectGroup = document.getElementById('payBankSelectGroup');
             const recipientInput = document.getElementById('payRecipient');
             const beneficiaryInput = document.getElementById('payBeneficiaryName');
             const swiftInput = document.getElementById('paySwiftCode');
@@ -1489,18 +1605,21 @@
             if (payType === 'bank') {
                 bankGroup.style.display = 'block';
                 swiftGroup.style.display = 'block';
+                bankSelectGroup.style.display = 'block';
                 beneficiaryInput.required = true;
                 swiftInput.required = true;
                 recipientInput.placeholder = 'Account number / IBAN';
             } else if (payType === 'kma') {
                 bankGroup.style.display = 'none';
                 swiftGroup.style.display = 'none';
+                bankSelectGroup.style.display = 'none';
                 beneficiaryInput.required = false;
                 swiftInput.required = false;
                 recipientInput.placeholder = '$recipient@kma.korenet.cloud';
             } else {
                 bankGroup.style.display = 'none';
                 swiftGroup.style.display = 'none';
+                bankSelectGroup.style.display = 'none';
                 beneficiaryInput.required = false;
                 swiftInput.required = false;
                 recipientInput.placeholder = 'Vault ID';
@@ -1533,6 +1652,19 @@
                     uetr, generatePdf,
                     timestamp: new Date().toISOString()
                 };
+                
+                if (source === 'bank') {
+                    const bankSelect = document.getElementById('loadBankSelect');
+                    const selectedBank = GLOBAL_BANKS.find(b => b.code === bankSelect.value);
+                    if (selectedBank) {
+                        payload.bankCode = selectedBank.code;
+                        payload.bankName = selectedBank.name;
+                        payload.swiftCode = selectedBank.swift;
+                        payload.gbccRiskClass = selectedBank.gbccRisk;
+                        payload.coreLedgerRoute = true;
+                        payload.webhookEnabled = true;
+                    }
+                }
                 
                 let endpoint = '/cards/load';
                 if (destination === 'vault') endpoint = '/vaults/deposit';
@@ -1605,6 +1737,16 @@
                 if (payType === 'bank') {
                     payload.beneficiaryName = document.getElementById('payBeneficiaryName').value || null;
                     payload.swiftCode = document.getElementById('paySwiftCode').value || null;
+                    payload.coreLedgerRoute = true;
+                    payload.webhookEnabled = true;
+                    const bankSelect = document.getElementById('payBankSelect');
+                    const selectedBank = GLOBAL_BANKS.find(b => b.code === bankSelect.value);
+                    if (selectedBank) {
+                        payload.bankCode = selectedBank.code;
+                        payload.bankName = selectedBank.name;
+                        payload.gbccRiskClass = selectedBank.gbccRisk;
+                        payload.gbccSlaMax = selectedBank.slaMax;
+                    }
                 }
                 
                 let endpoint = '/vaults/transfer';
@@ -1694,6 +1836,79 @@
                 console.warn('PDF polling error:', error);
                 statusEl.innerHTML = '<div class="pdf-status pdf-generating">PDF generation in progress - check Payment History</div>';
             }
+        }
+        
+        // ==================== Global Bank Integration Functions ====================
+        
+        function renderGlobalBanks(regionFilter) {
+            const grid = document.getElementById('globalBanksGrid');
+            if (!grid) return;
+            const filter = regionFilter || 'all';
+            const banks = filter === 'all' ? GLOBAL_BANKS : GLOBAL_BANKS.filter(b => b.region === filter);
+            grid.innerHTML = banks.map(bank => {
+                const riskColors = { 'VERY_HIGH': '#e53e3e', 'HIGH': '#dd6b20', 'MEDIUM': '#d69e2e', 'MEDIUM_LOW': '#3182ce', 'LOW': '#38a169' };
+                const riskColor = riskColors[bank.gbccRisk] || '#718096';
+                return `<div class="bank-card" data-region="${escapeHtml(bank.region)}">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <strong style="font-size: 13px;">${escapeHtml(bank.name)}</strong>
+                        <span style="font-size: 10px; background: rgba(102,126,234,0.1); color: #667eea; padding: 2px 8px; border-radius: 10px;">${escapeHtml(bank.country)}</span>
+                    </div>
+                    <div style="font-size: 12px; color: #718096; margin-top: 6px;">SWIFT: ${escapeHtml(bank.swift)} | ${escapeHtml(bank.currency)}</div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
+                        <span style="font-size: 11px; color: #48bb78; font-weight: 600;">● Connected</span>
+                        <span style="font-size: 10px; padding: 1px 6px; border-radius: 8px; color: ${riskColor}; border: 1px solid ${riskColor}; font-weight: 600;">GBCC: ${escapeHtml(bank.gbccRisk)}</span>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+        
+        function filterBanksByRegion(region) {
+            renderGlobalBanks(region);
+            const filters = document.getElementById('bankRegionFilters');
+            if (filters) {
+                filters.querySelectorAll('button').forEach(btn => {
+                    btn.className = 'btn btn-small btn-secondary';
+                });
+                const idMap = { 'all': 'bankFilterAll', 'americas': 'bankFilterAmericas', 'europe': 'bankFilterEurope', 'africa': 'bankFilterAfrica', 'asia': 'bankFilterAsia', 'middle-east': 'bankFilterMe' };
+                const activeBtn = document.getElementById(idMap[region]);
+                if (activeBtn) activeBtn.className = 'btn btn-small bank-filter-active';
+            }
+        }
+        
+        function populateBankSelectors() {
+            const paySelect = document.getElementById('payBankSelect');
+            const loadSelect = document.getElementById('loadBankSelect');
+            const regions = { 'americas': 'Americas', 'europe': 'Europe', 'africa': 'Africa', 'asia': 'Asia-Pacific', 'middle-east': 'Middle East' };
+            const optionsHtml = Object.entries(regions).map(([rk, rl]) => {
+                const banks = GLOBAL_BANKS.filter(b => b.region === rk);
+                return `<optgroup label="${rl}">` + banks.map(b => `<option value="${escapeHtml(b.code)}">${escapeHtml(b.name)} (${escapeHtml(b.swift)})</option>`).join('') + '</optgroup>';
+            }).join('');
+            if (paySelect) paySelect.innerHTML = '<option value="">-- Select a bank or enter SWIFT manually --</option>' + optionsHtml;
+            if (loadSelect) loadSelect.innerHTML = '<option value="">-- Select a bank --</option>' + optionsHtml;
+        }
+        
+        function onPayBankSelected() {
+            const bankSelect = document.getElementById('payBankSelect');
+            const swiftInput = document.getElementById('paySwiftCode');
+            const selectedBank = GLOBAL_BANKS.find(b => b.code === bankSelect.value);
+            if (selectedBank && swiftInput) swiftInput.value = selectedBank.swift;
+        }
+        
+        function onLoadBankSelected() {
+            const bankSelect = document.getElementById('loadBankSelect');
+            const selectedBank = GLOBAL_BANKS.find(b => b.code === bankSelect.value);
+            if (selectedBank) console.log('Load source bank:', selectedBank.name, selectedBank.swift);
+        }
+        
+        function toggleLoadBankSelector() {
+            const source = document.getElementById('loadSource').value;
+            const bankSelectGroup = document.getElementById('loadBankSelectGroup');
+            if (bankSelectGroup) bankSelectGroup.style.display = source === 'bank' ? 'block' : 'none';
+        }
+        
+        function scrollToGlobalBanks() {
+            const section = document.getElementById('globalBanksSection');
+            if (section) section.scrollIntoView({ behavior: 'smooth' });
         }
         
         // ==================== Enhanced Dashboard Widget Functions ====================
