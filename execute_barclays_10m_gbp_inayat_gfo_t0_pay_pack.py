@@ -219,7 +219,6 @@ def get_auth_headers(body: str = "") -> Dict[str, str]:
         "X-Request-ID": str(uuid.uuid4()),
         "x-sentinel-trace": str(uuid.uuid4()),
         "x-krpt-route": "production",
-        "idempotency_key": str(uuid.uuid4()),
     }
     return headers
 
@@ -445,6 +444,9 @@ def _api_post(endpoint: str, payload: dict, label: str) -> dict:
         return {"success": False, "error": "requests library not available", "status_code": 0}
     body_json = json.dumps(payload, separators=(",", ":"), sort_keys=True)
     headers = get_auth_headers(body_json)
+    # Use deterministic idempotency key from payload if present, otherwise generate one
+    idempotency_key = payload.get("idempotencyKey", str(uuid.uuid4()))
+    headers["idempotency_key"] = idempotency_key
     url = f"{KORENET_API_URL}{endpoint}"
     try:
         resp = requests.post(url, headers=headers, data=body_json, timeout=60, verify=True)
@@ -529,7 +531,7 @@ def execute_kore_orchestrator_workflow() -> Dict[str, Any]:
     return orchestrator_result
 
 
-def execute_post_transfer_completion() -> Dict[str, Any]:
+def execute_post_transfer_completion(transfer_result: Dict[str, Any] = None) -> Dict[str, Any]:
     """Execute post-transfer completion workflow via production API"""
     print("\n" + "=" * 80)
     print("POST-TRANSFER COMPLETION WORKFLOW")
@@ -565,11 +567,21 @@ def execute_post_transfer_completion() -> Dict[str, Any]:
     }
     settle_resp = _api_post("/api/settlement/initiate", settlement_payload, "SETTLEMENT-INITIATE")
 
+    # Only force-complete if the treasury transfer actually succeeded (ACCEPTED or POSTED)
+    transfer_succeeded = (
+        transfer_result is not None
+        and transfer_result.get("status") in ("ACCEPTED", "POSTED")
+    )
+    resolved_settlement_id = (
+        transfer_result.get("settlement_id", SETTLEMENT_ID)
+        if transfer_result else SETTLEMENT_ID
+    )
     complete_payload = {
         "uetr": UETR,
         "pid": PRIMARY_PID,
-        "forceComplete": True,
-        "dryRun": False,
+        "settlementId": resolved_settlement_id,
+        "forceComplete": transfer_succeeded,
+        "dryRun": not transfer_succeeded,
     }
     complete_resp = _api_post("/api/settlement/complete", complete_payload, "SETTLEMENT-COMPLETE")
 
@@ -1283,7 +1295,7 @@ def main():
 
     orchestrator_result = execute_kore_orchestrator_workflow()
 
-    completion_result = execute_post_transfer_completion()
+    completion_result = execute_post_transfer_completion(transfer_result)
 
     monitoring_result = execute_post_settlement_monitoring()
 
