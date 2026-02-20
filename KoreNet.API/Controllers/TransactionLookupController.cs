@@ -103,8 +103,8 @@ namespace KoreNet.API.Controllers
 
             var transactions = await query
                 .OrderByDescending(t => t.CreatedAt)
-                .Skip(offset)
-                .Take(Math.Min(limit, 200))
+                .Skip(Math.Max(offset, 0))
+                .Take(Math.Clamp(limit, 0, 200))
                 .ToListAsync(ct);
 
             return Ok(new
