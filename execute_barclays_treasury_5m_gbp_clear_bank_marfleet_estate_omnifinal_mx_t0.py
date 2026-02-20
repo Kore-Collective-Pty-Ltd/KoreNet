@@ -322,7 +322,8 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    return str(uuid.uuid4()).replace("-", "")[:36]
+    raw = uuid.uuid4().hex.upper()
+    return (raw + raw[:4])[:36]
 
 
 def generate_trn() -> str:
