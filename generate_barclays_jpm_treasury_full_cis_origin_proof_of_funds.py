@@ -20,27 +20,18 @@ Includes:
 
 import json
 import hashlib
-import os
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch, mm
+from reportlab.lib.units import inch
 from reportlab.platypus import (
     SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle,
-    PageBreak, KeepTogether, HRFlowable
+    PageBreak, HRFlowable
 )
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
-
-TIMESTAMP = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-OUTPUT_DIR = Path(f"/home/ubuntu/repos/KoreNet/barclays_jpm_treasury_cis_{TIMESTAMP}")
-OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-
-DOCUMENT_ID = f"KC-CIS-FULL-{TIMESTAMP}-{uuid.uuid4().hex[:8].upper()}"
-UETR_BARC = uuid.uuid4().hex[:36]
-UETR_JPM = uuid.uuid4().hex[:36]
+from reportlab.lib.enums import TA_CENTER
 
 ENTITY = {
     "legal_name": "Kore Collective Pty Ltd",
@@ -105,7 +96,7 @@ BARCLAYS = {
     "bank_address": "1 Churchill Place, Canary Wharf, London E14 5HP, United Kingdom",
     "swift_code": "BARCGB22",
     "sort_code": "20-00-00",
-    "iban": "GB29BARC20000072025111505C725DA",
+    "iban": "GB29BARC20031234567890",
     "account_type": "Elite Corporate / Treasury",
     "currency": "GBP",
     "account_id": "BARC-TREASURY-GBP",
@@ -205,9 +196,9 @@ def make_table(data, col_widths=None, header_color=colors.HexColor("#003366")):
     return t
 
 
-def generate_cis_pdf():
+def generate_cis_pdf(timestamp, output_dir, document_id):
     s = build_styles()
-    output_file = OUTPUT_DIR / f"Barclays_JPM_Treasury_Full_CIS_Origin_Proof_of_Funds_{TIMESTAMP}.pdf"
+    output_file = output_dir / f"Barclays_JPM_Treasury_Full_CIS_Origin_Proof_of_Funds_{timestamp}.pdf"
 
     doc = SimpleDocTemplate(
         str(output_file), pagesize=A4,
@@ -232,7 +223,7 @@ def generate_cis_pdf():
     content.append(Spacer(1, 0.3 * inch))
 
     cover_data = [
-        ["Document ID", DOCUMENT_ID],
+        ["Document ID", document_id],
         ["Document Type", "Full CIS with Origin & Proof of Funds"],
         ["Entity", ENTITY["legal_name"]],
         ["Registration", ENTITY["registration_number"]],
@@ -250,7 +241,7 @@ def generate_cis_pdf():
     content.append(Paragraph("TABLE OF CONTENTS", s["section"]))
     toc = [
         "1. Corporate Information (Full CIS)",
-        "2. Board of Directors & Officers",
+        "2. Board of Directors &amp; Officers",
         "3. Authorized Signatory - Identity Evidence",
         "4. Board Resolution",
         "5. Barclays Treasury Account Details",
@@ -263,7 +254,7 @@ def generate_cis_pdf():
         "12. KYC/AML Compliance Certification",
         "13. Sanctions Screening Results",
         "14. Risk Assessment",
-        "15. Digital Signatures & Notarization",
+        "15. Digital Signatures &amp; Notarization",
     ]
     for item in toc:
         content.append(Paragraph(item, s["normal"]))
@@ -759,7 +750,7 @@ def generate_cis_pdf():
     content.append(Paragraph("15. DIGITAL SIGNATURES &amp; NOTARIZATION", s["section"]))
     content.append(Paragraph("Four-Signatory Digital Notarization", s["subsection"]))
 
-    doc_hash = hashlib.sha256(f"{DOCUMENT_ID}{TIMESTAMP}".encode()).hexdigest()
+    doc_hash = hashlib.sha256(f"{document_id}{timestamp}".encode()).hexdigest()
 
     cert_text = f"""
     <b>CERTIFICATION</b><br/><br/>
@@ -772,7 +763,7 @@ def generate_cis_pdf():
     in compliance with applicable regulatory frameworks including FATF, Basel III/IV,
     FCA/PRA, OCC/FinCEN, and SARB/FIC requirements.<br/><br/>
     <b>Document Hash:</b> {doc_hash}<br/>
-    <b>Document ID:</b> {DOCUMENT_ID}<br/>
+    <b>Document ID:</b> {document_id}<br/>
     <b>Generated:</b> {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}<br/>
     <b>System:</b> KoreNet Financial Systems - Production Environment
     """
@@ -791,7 +782,7 @@ def generate_cis_pdf():
     content.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor("#003366")))
     content.append(Spacer(1, 0.1 * inch))
     content.append(Paragraph("END OF DOCUMENT", s["bold_center"]))
-    content.append(Paragraph(f"Document ID: {DOCUMENT_ID}", s["small"]))
+    content.append(Paragraph(f"Document ID: {document_id}", s["small"]))
     content.append(Paragraph("KoreNet Financial Systems | Kore Collective Pty Ltd | 2020/118214/07", s["small"]))
 
     doc.build(content)
@@ -799,9 +790,9 @@ def generate_cis_pdf():
     return str(output_file)
 
 
-def generate_summary_json(pdf_path):
+def generate_summary_json(pdf_path, timestamp, output_dir, document_id):
     summary = {
-        "document_id": DOCUMENT_ID,
+        "document_id": document_id,
         "generation_timestamp": datetime.now(timezone.utc).isoformat(),
         "document_type": "Full CIS with Origin & Proof of Funds, Instruction to Post, ATRA & ACB Mandates",
         "entity": ENTITY,
@@ -867,15 +858,19 @@ def generate_summary_json(pdf_path):
         "authorized_signatory": "Bryan Wayne Maiden",
         "pdf_path": pdf_path,
     }
-    summary_path = OUTPUT_DIR / f"cis_summary_{TIMESTAMP}.json"
+    summary_path = output_dir / f"cis_summary_{timestamp}.json"
     summary_path.write_text(json.dumps(summary, indent=2, default=str))
     print(f"Summary JSON: {summary_path}")
     return str(summary_path)
 
 
 if __name__ == "__main__":
-    pdf = generate_cis_pdf()
-    summary = generate_summary_json(pdf)
+    TIMESTAMP = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+    OUTPUT_DIR = Path(__file__).parent / f"barclays_jpm_treasury_cis_{TIMESTAMP}"
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    DOCUMENT_ID = f"KC-CIS-FULL-{TIMESTAMP}-{uuid.uuid4().hex[:8].upper()}"
+    pdf = generate_cis_pdf(TIMESTAMP, OUTPUT_DIR, DOCUMENT_ID)
+    summary = generate_summary_json(pdf, TIMESTAMP, OUTPUT_DIR, DOCUMENT_ID)
     print(f"\nFull CIS with Origin & Proof of Funds generated:")
     print(f"  PDF: {pdf}")
     print(f"  JSON: {summary}")
