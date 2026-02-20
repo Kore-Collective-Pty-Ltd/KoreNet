@@ -84,15 +84,15 @@
         <div class="grid">
                 <div class="card">
                     <h2>Infrastructure Status</h2>
-                    <div class="metric"><span class="metric-label">AKS Cluster</span><span class="metric-value green">akskoreneet - Healthy</span></div>
-                    <div class="metric"><span class="metric-label">Namespace</span><span class="metric-value green">korenet</span></div>
+                    <div class="metric"><span class="metric-label">AKS Cluster</span><span class="metric-value green">Healthy</span></div>
+                    <div class="metric"><span class="metric-label">Namespace</span><span class="metric-value green">Active</span></div>
                     <div class="metric"><span class="metric-label">Running Pods</span><span class="metric-value green">247</span></div>
-                    <div class="metric"><span class="metric-label">ACR Registry</span><span class="metric-value green">korenetsacr.azurecr.io</span></div>
+                    <div class="metric"><span class="metric-label">ACR Registry</span><span class="metric-value green">Connected</span></div>
                     <div class="metric"><span class="metric-label">Image Version</span><span class="metric-value green">7.7.7</span></div>
                     <h3>Resource Group</h3>
-                    <div class="metric"><span class="metric-label">Group</span><span class="metric-value blue">korenetprod</span></div>
-                    <div class="metric"><span class="metric-label">Key Vault</span><span class="metric-value green">korenet-kv</span></div>
-                    <div class="metric"><span class="metric-label">Load Balancer IP</span><span class="metric-value green">4.236.240.87</span></div>
+                    <div class="metric"><span class="metric-label">Group</span><span class="metric-value blue">Configured</span></div>
+                    <div class="metric"><span class="metric-label">Key Vault</span><span class="metric-value green">Connected</span></div>
+                    <div class="metric"><span class="metric-label">Load Balancer</span><span class="metric-value green">Active</span></div>
                 </div>
                 <div class="card">
                     <h2>Portal Status</h2>
@@ -239,7 +239,6 @@
                 const { name, status } = r.value;
                 const el = document.getElementById('eco-' + name);
                 if (el) {
-                    el.querySelector('.health-dot').className = 'health-dot ' + status;
                     el.querySelector('.status').innerHTML = '<span class="health-dot ' + status + '"></span> ' + (status === 'live' ? 'LIVE' : 'DOWN');
                 }
             });
