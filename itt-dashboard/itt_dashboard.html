@@ -458,9 +458,110 @@
 
     </div>
     
+    <!-- Ecosystem Integration Section -->
+    <div class="transfers-section" style="margin-top:30px;">
+        <h2>Ecosystem Cross-Integration</h2>
+        <div class="metrics-grid">
+            <div class="metric-card" style="border-left:4px solid #e53e3e;">
+                <h3>Sentinel</h3>
+                <div class="value" id="sentinel-itt-status" style="font-size:18px;">Checking...</div>
+                <div class="subvalue">Threat Detection &amp; Compliance</div>
+            </div>
+            <div class="metric-card" style="border-left:4px solid #3182ce;">
+                <h3>GlobalMesh</h3>
+                <div class="value" id="globalmesh-itt-status" style="font-size:18px;">Checking...</div>
+                <div class="subvalue">Global Infinity Mesh Network</div>
+            </div>
+            <div class="metric-card" style="border-left:4px solid #805ad5;">
+                <h3>KMA</h3>
+                <div class="value" id="kma-itt-status" style="font-size:18px;">Checking...</div>
+                <div class="subvalue">Kore Money Access</div>
+            </div>
+            <div class="metric-card" style="border-left:4px solid #dd6b20;">
+                <h3>KoreRouter</h3>
+                <div class="value" id="korerouter-itt-status" style="font-size:18px;">Checking...</div>
+                <div class="subvalue">Optimal Payment Routing</div>
+            </div>
+            <div class="metric-card" style="border-left:4px solid #38a169;">
+                <h3>KoreOracle</h3>
+                <div class="value" id="koreoracle-itt-status" style="font-size:18px;">Checking...</div>
+                <div class="subvalue">Price Feeds &amp; Data</div>
+            </div>
+            <div class="metric-card" style="border-left:4px solid #d69e2e;">
+                <h3>Escrow</h3>
+                <div class="value" id="escrow-itt-status" style="font-size:18px;">Checking...</div>
+                <div class="subvalue">Smart Contract Custody</div>
+            </div>
+            <div class="metric-card" style="border-left:4px solid #319795;">
+                <h3>KoreChain</h3>
+                <div class="value" id="korechain-itt-status" style="font-size:18px;">Checking...</div>
+                <div class="subvalue">Blockchain Confirmations</div>
+            </div>
+            <div class="metric-card" style="border-left:4px solid #667eea;">
+                <h3>LICK</h3>
+                <div class="value" id="lick-itt-status" style="font-size:18px;">Checking...</div>
+                <div class="subvalue">Liquidity &amp; Key Management</div>
+            </div>
+            <div class="metric-card" style="border-left:4px solid #9f7aea;">
+                <h3>Stripe</h3>
+                <div class="value" id="stripe-itt-status" style="font-size:18px;">Checking...</div>
+                <div class="subvalue">Payment Gateway</div>
+            </div>
+            <div class="metric-card" style="border-left:4px solid #48bb78;">
+                <h3>Wise</h3>
+                <div class="value" id="wise-itt-status" style="font-size:18px;">Checking...</div>
+                <div class="subvalue">International Transfers</div>
+            </div>
+            <div class="metric-card" style="border-left:4px solid #ed64a6;">
+                <h3>PayLockX</h3>
+                <div class="value" id="paylockx-itt-status" style="font-size:18px;">Checking...</div>
+                <div class="subvalue">Vault Operations</div>
+            </div>
+            <div class="metric-card" style="border-left:4px solid #4299e1;">
+                <h3>SwiftBridge</h3>
+                <div class="value" id="swift-itt-status" style="font-size:18px;">Checking...</div>
+                <div class="subvalue">SWIFT Message Relay</div>
+            </div>
+        </div>
+        <div style="margin-top:15px;display:flex;gap:10px;flex-wrap:wrap;">
+            <a href="https://cards.korenet.cloud/orchestration.html" style="padding:8px 16px;background:#003366;color:white;border-radius:6px;text-decoration:none;font-size:13px;">Orchestration Portal</a>
+            <a href="https://gadget.korenet.cloud" style="padding:8px 16px;background:#2d3748;color:white;border-radius:6px;text-decoration:none;font-size:13px;">InspectorGadget</a>
+            <a href="https://globalmesh.korenet.cloud" style="padding:8px 16px;background:#3182ce;color:white;border-radius:6px;text-decoration:none;font-size:13px;">GlobalMesh</a>
+            <a href="https://sentinel.korenet.cloud" style="padding:8px 16px;background:#e53e3e;color:white;border-radius:6px;text-decoration:none;font-size:13px;">Sentinel</a>
+            <a href="https://kma.korenet.cloud" style="padding:8px 16px;background:#805ad5;color:white;border-radius:6px;text-decoration:none;font-size:13px;">KMA Portal</a>
+        </div>
+    </div>
+
     <div class="footer">
         <p>ITT Dashboard - Military-Grade Orchestration System</p>
-        <p>KoreNet Enhanced ITT Framework v2.0</p>
+        <p>KoreNet Enhanced ITT Framework v3.0 - Full Ecosystem Cross-Integration</p>
     </div>
+
+    <script>
+        async function checkITTService(name, url, elId) {
+            var el = document.getElementById(elId);
+            try {
+                var r = await fetch(url, { mode: 'cors' });
+                if (r.ok) { el.textContent = 'OPERATIONAL'; el.style.color = '#38a169'; }
+                else { el.textContent = 'HTTP ' + r.status; el.style.color = '#e53e3e'; }
+            } catch(e) { el.textContent = 'OFFLINE'; el.style.color = '#a0aec0'; }
+        }
+        var services = [
+            ['Sentinel','https://sentinel.korenet.cloud/health','sentinel-itt-status'],
+            ['GlobalMesh','https://globalmesh.korenet.cloud/health','globalmesh-itt-status'],
+            ['KMA','https://kma.korenet.cloud/health','kma-itt-status'],
+            ['KoreRouter','https://korerouter.korenet.cloud/health','korerouter-itt-status'],
+            ['KoreOracle','https://koreoracle.korenet.cloud/health','koreoracle-itt-status'],
+            ['Escrow','https://escrow.korenet.cloud/health','escrow-itt-status'],
+            ['KoreChain','https://korechain.korenet.cloud/health','korechain-itt-status'],
+            ['LICK','https://lick.korenet.cloud/health','lick-itt-status'],
+            ['Stripe','https://stripe.korenet.cloud/health','stripe-itt-status'],
+            ['Wise','https://wise.korenet.cloud/health','wise-itt-status'],
+            ['PayLockX','https://paylockx.korenet.cloud/health','paylockx-itt-status'],
+            ['SwiftBridge','https://swift.korenet.cloud/health','swift-itt-status']
+        ];
+        services.forEach(function(s){ checkITTService(s[0],s[1],s[2]); });
+        setInterval(function(){ services.forEach(function(s){ checkITTService(s[0],s[1],s[2]); }); }, 30000);
+    </script>
 </body>
 </html>
