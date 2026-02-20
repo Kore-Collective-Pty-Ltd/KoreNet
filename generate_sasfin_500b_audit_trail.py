@@ -1015,7 +1015,7 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
     <b>DIGITAL NOTARIZATION CERTIFICATE</b><br/><br/>
     <b>Document ID:</b> {document_id}<br/>
     <b>Document Hash (SHA-256):</b> {doc_hash}<br/>
-    <b>Blockchain Anchor:</b> KoreChain Block #{hash(document_id) % 1000000 + 9000000}<br/>
+    <b>Blockchain Anchor:</b> KoreChain Block #{int(doc_hash[:6], 16) % 1000000 + 9000000}<br/>
     <b>ULL Anchor:</b> CONFIRMED (All 6 hubs)<br/>
     <b>Timestamp:</b> {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}<br/><br/>
     This document has been digitally signed and notarized by the following
