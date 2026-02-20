@@ -1328,8 +1328,8 @@ class JPMorganMarfleetEstateOmnifinalMxT0Executor:
         return f"""{{1:F01CHASGB2LAXXX0000000000}}{{2:O103{value_date}0000CHASGB2LXXXX00000000000000000000N}}{{3:{{108:{self.uetr}}}{{121:{self.uetr}}}}}{{4:
 :20:{self.trn}
 :23B:CRED
-:32A:{value_date}EUR{PAYMENT_AMOUNT:,.2f}
-:33B:EUR{PAYMENT_AMOUNT:,.2f}
+:32A:{value_date}EUR{PAYMENT_AMOUNT:.2f}
+:33B:EUR{PAYMENT_AMOUNT:.2f}
 :50K:/{SOURCE_TREASURY['vault_id']}
 KORE COLLECTIVE PTY LTD
 {SOURCE_TREASURY['address']}
