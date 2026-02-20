@@ -127,7 +127,7 @@ const ecosystemServices = [
   { name: "Stripe", url: "https://stripe.korenet.cloud/health", color: "#9f7aea", desc: "Payment Gateway" },
   { name: "Wise", url: "https://wise.korenet.cloud/health", color: "#48bb78", desc: "Intl Transfers" },
   { name: "SwiftBridge", url: "https://swift.korenet.cloud/health", color: "#4299e1", desc: "SWIFT Relay" },
-  { name: "Treasury", url: "https://koreTreasury.korenet.cloud/health", color: "#b7791f", desc: "Treasury Mgmt" },
+  { name: "Treasury", url: "https://treasury.korenet.cloud/health", color: "#b7791f", desc: "Treasury Mgmt" },
   { name: "Watchdog", url: "https://watchdog.korenet.cloud/health", color: "#c05621", desc: "Service Monitor" },
   { name: "InspectorGadget", url: "https://gadget.korenet.cloud/health", color: "#2d3748", desc: "Intelligence" },
 ];
