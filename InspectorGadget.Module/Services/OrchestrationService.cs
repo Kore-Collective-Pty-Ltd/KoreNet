@@ -43,7 +43,7 @@ public class OrchestrationService : IOrchestrationService
 
         var baseUrl = _configuration["Sentinel:KoreNetApiEndpoint"] ?? "https://api.korenet.cloud";
 
-        var moduleTasks = KoreNetModules.Select(m => CheckModuleHealthAsync(baseUrl, m));
+        var moduleTasks = KoreNetModules.Select(m => CheckModuleHealthAsync(m));
         var blockchainTasks = BlockchainModules.Select(b => CheckBlockchainIntegrationAsync(baseUrl, b.Chain, b.Protocol));
 
         var moduleStatuses = (await Task.WhenAll(moduleTasks)).ToList();
@@ -160,12 +160,24 @@ public class OrchestrationService : IOrchestrationService
         };
     }
 
-    private async Task<ModuleIntegrationStatus> CheckModuleHealthAsync(string baseUrl, string moduleName)
+    private string GetModuleHealthEndpoint(string moduleName)
+    {
+        var configuredUrl = _configuration[$"ModuleEndpoints:{moduleName}"];
+        var healthPath = _configuration[$"ModuleHealthPaths:{moduleName}"] ?? "/health";
+
+        if (!string.IsNullOrEmpty(configuredUrl))
+            return $"{configuredUrl}{healthPath}";
+
+        var fallbackBase = _configuration["Sentinel:KoreNetApiEndpoint"] ?? "https://api.korenet.cloud";
+        return $"{fallbackBase}/api/v1/{moduleName.ToLowerInvariant()}/health";
+    }
+
+    private async Task<ModuleIntegrationStatus> CheckModuleHealthAsync(string moduleName)
     {
         var sw = System.Diagnostics.Stopwatch.StartNew();
+        var endpoint = GetModuleHealthEndpoint(moduleName);
         try
         {
-            var endpoint = $"{baseUrl}/api/v1/{moduleName.ToLowerInvariant()}/health";
             var response = await _httpClient.GetAsync(endpoint);
             sw.Stop();
 
@@ -186,7 +198,7 @@ public class OrchestrationService : IOrchestrationService
             return new ModuleIntegrationStatus
             {
                 ModuleName = moduleName,
-                Endpoint = $"{baseUrl}/api/v1/{moduleName.ToLowerInvariant()}/health",
+                Endpoint = endpoint,
                 Status = "UNREACHABLE",
                 LatencyMs = sw.Elapsed.TotalMilliseconds,
                 Healthy = false,
@@ -285,12 +297,12 @@ public class OrchestrationService : IOrchestrationService
         }
     }
 
-    private async Task<ValidationCheckResult> RunModuleValidationCheckAsync(string baseUrl, string moduleName)
+    private async Task<ValidationCheckResult> RunModuleValidationCheckAsync(string moduleName)
     {
         var sw = System.Diagnostics.Stopwatch.StartNew();
+        var endpoint = GetModuleHealthEndpoint(moduleName);
         try
         {
-            var endpoint = $"{baseUrl}/api/v1/{moduleName.ToLowerInvariant()}/health";
             var response = await _httpClient.GetAsync(endpoint);
             sw.Stop();
             return new ValidationCheckResult

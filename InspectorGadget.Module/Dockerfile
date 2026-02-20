@@ -8,11 +8,13 @@ COPY Directory.Build.targets ./
 COPY Directory.Packages.props ./
 COPY global.json ./
 
-# Copy project files
+# Copy project files (including transitive dependencies)
 COPY InspectorGadget.Module/InspectorGadget.Module.csproj InspectorGadget.Module/
 COPY Common.Fabric/Common.Fabric.csproj Common.Fabric/
 COPY Sentinel.Core/Sentinel.Core.csproj Sentinel.Core/
 COPY Fabric.Data/Fabric.Data.csproj Fabric.Data/
+COPY KoreCardGateway.Module/KoreCardGateway.Module.csproj KoreCardGateway.Module/
+COPY RailSync.Module/RailSync.Module.csproj RailSync.Module/
 
 # Copy proto files needed by Common.Fabric
 COPY Fabric.Data/Protos/ Fabric.Data/Protos/
@@ -26,6 +28,8 @@ COPY Common.Fabric/ Common.Fabric/
 COPY KoreNet.Common/ KoreNet.Common/
 COPY Sentinel.Core/ Sentinel.Core/
 COPY Fabric.Data/ Fabric.Data/
+COPY KoreCardGateway.Module/ KoreCardGateway.Module/
+COPY RailSync.Module/ RailSync.Module/
 
 # Build and publish - explicitly target net9.0 to skip android
 WORKDIR /src/InspectorGadget.Module
@@ -38,7 +42,6 @@ WORKDIR /app
 COPY --from=build /app/publish .
 
 # Set environment variables
-ENV ASPNETCORE_URLS=http://+:8080
 ENV ASPNETCORE_ENVIRONMENT=Production
 
 EXPOSE 8080
