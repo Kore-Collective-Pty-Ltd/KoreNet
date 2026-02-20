@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-const API_BASE = import.meta.env.VITE_API_BASE || 'https://gadget.korenet.cloud/api/v1'
+const API_BASE = import.meta.env.VITE_API_URL || 'https://gadget.korenet.cloud/api/v1'
 
 interface HachikoWatcher { watcherId: string; target: string; status: string; mode: string; uptimeHours: number; alertsTriggered: number }
 interface HachikoSentinel { connected: boolean; sentinelNodeId: string; syncLatencyMs: number; lastSyncStatus: string }
