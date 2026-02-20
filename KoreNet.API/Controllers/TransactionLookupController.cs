@@ -1,6 +1,5 @@
 using System.Text.Json;
 using Fabric.Data.Data;
-using Fabric.Data.Repositories;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,16 +9,13 @@ namespace KoreNet.API.Controllers
     [Route("api/v1/transactions")]
     public class TransactionLookupController : ControllerBase
     {
-        private readonly ISettlementTransactionRepository _settlementRepo;
         private readonly FabricDbContext _dbContext;
         private readonly ILogger<TransactionLookupController> _logger;
 
         public TransactionLookupController(
-            ISettlementTransactionRepository settlementRepo,
             FabricDbContext dbContext,
             ILogger<TransactionLookupController> logger)
         {
-            _settlementRepo = settlementRepo;
             _dbContext = dbContext;
             _logger = logger;
         }
