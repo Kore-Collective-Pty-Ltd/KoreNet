@@ -2425,6 +2425,9 @@
         }
         
         function searchPayBicModal() {
+            selectedBicBank = null;
+            const infoEl = document.getElementById('paySelectedBankInfo');
+            if (infoEl) { infoEl.style.display = 'none'; infoEl.innerHTML = ''; }
             const query = (document.getElementById('payBicSearch').value || '').trim().toUpperCase();
             const resultsEl = document.getElementById('payBicResults');
             if (!query || query.length < 2) {
