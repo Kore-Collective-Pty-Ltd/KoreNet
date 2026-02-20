@@ -331,7 +331,7 @@ class KoreOrchestrator:
             VaultConfig("BOFA-DSTAR-SOVEREIGN", "DSTAR INC Institutional Vault", "institutional", "Bank of America", "BOFAUS3N", "USD", "100,000,000,000.00", services=["nostro", "stp", "ledger_sync", "escrow"]),
             VaultConfig("FNB-INSTITUTIONAL-ZAR", "FNB Institutional ZAR", "institutional", "First National Bank", "FIRNZAJJ", "ZAR", "10,000,000,000.00", services=["nostro", "stp", "ledger_sync"]),
             VaultConfig("CAPITEC-INSTITUTIONAL-ZAR", "Capitec Institutional ZAR", "institutional", "Capitec Bank", "CABLZAJJ", "ZAR", "5,000,000,000.00", services=["nostro", "stp", "ledger_sync"]),
-            VaultConfig("EMIRATES-NBD-AED", "Emirates NBD AED", "institutional", "Emirates NBD", "EABORAED", "AED", "15,000,000,000.00", services=["nostro", "stp", "ledger_sync"]),
+            VaultConfig("EMIRATES-NBD-AED", "Emirates NBD AED", "institutional", "Emirates NBD", "EBILAEAD", "AED", "15,000,000,000.00", services=["nostro", "stp", "ledger_sync"]),
             VaultConfig("BPER-INSTITUTIONAL-EUR", "BPER Banca EUR", "institutional", "BPER Banca", "BPMOIT22", "EUR", "10,000,000,000.00", services=["nostro", "stp", "ledger_sync"]),
             
             # Bridge Vaults

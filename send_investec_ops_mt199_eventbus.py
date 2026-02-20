@@ -32,7 +32,7 @@ TOKEN = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER", "")
 LICK_HMAC_KEY = os.getenv("LICK_HMAC_KEY", "GENERAL_BENJII_LICK_AUTH_2025")
 
 # Investec SWIFT BIC
-INVESTEC_SWIFT = "ABORJJJX"  # Investec Bank Limited South Africa
+INVESTEC_SWIFT = "IVESZAJJ"  # Investec Bank Limited South Africa
 
 # RabbitMQ Configuration (from .env)
 RABBITMQ_HOST = os.getenv("RABBITMQ_HOST", "localhost")

@@ -125,7 +125,7 @@ NOSTRO_ACCOUNTS = [
         "id": "FNB-NOSTRO",
         "name": "First National Bank Nostro",
         "account": "FNB-NOSTRO-001",
-        "swift": "FIABOROAXXX",
+        "swift": "FIRNZAJJXXX",
         "bank": "FIRST NATIONAL BANK",
         "currency": "ZAR",
         "balance": 1000000000.00,

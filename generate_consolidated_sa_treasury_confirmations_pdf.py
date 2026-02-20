@@ -119,7 +119,7 @@ SA_BANKS = {
     "TymeBank": {
         "bank_name": "TymeBank",
         "bank_legal_name": "TymeBank Limited",
-        "swift_code": "TABOROZAJJ",
+        "swift_code": "CBZAZAJJ",
         "branch_code": "678910",
         "branch_name": "TymeBank Digital Corporate",
         "bank_address": "The Bank, 28 Harrison Street, Johannesburg, 2001, South Africa",

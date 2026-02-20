@@ -330,7 +330,7 @@ bankConnectorRegistry:
         beneficiaries: "/beneficiaries"
     - bankName: "First National Bank"
       connectorName: "fnb-openbanking"
-      bic: "FIABORJJ"
+      bic: "FIRNZAJJ"
       baseUrlSecretRef: "kv:FNB-API-BASE-URL"
       auth:
         mode: "oauth2"
@@ -360,7 +360,7 @@ bankConnectorRegistry:
         scopesSecretRef: "kv:INVESTEC-SCOPES"
     - bankName: "Capitec"
       connectorName: "capitec-openbanking"
-      bic: "CABORJJ"
+      bic: "CABLZAJJ"
       baseUrlSecretRef: "kv:CAPITEC-API-BASE-URL"
       auth:
         mode: "oauth2"
@@ -446,7 +446,7 @@ bankConnectorRegistry:
         scopesSecretRef: "kv:HSBC-SCOPES"
     - bankName: "Barclays"
       connectorName: "barclays-openbanking"
-      bic: "BABORJJ"
+      bic: "BARCGB22"
       baseUrlSecretRef: "kv:BARCLAYS-API-BASE-URL"
       auth:
         mode: "oauth2"
@@ -579,7 +579,7 @@ bankConnectorRegistry:
     # Middle East Banks
     - bankName: "Emirates NBD"
       connectorName: "emiratesnbd-swift"
-      bic: "EABORJJ"
+      bic: "EBILAEAD"
       baseUrlSecretRef: "kv:EMIRATESNBD-API-BASE-URL"
       auth:
         mode: "oauth2"

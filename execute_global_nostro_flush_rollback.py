@@ -81,7 +81,7 @@ NOSTRO_ACCOUNTS_ROLLBACK = [
         "id": "FNB-NOSTRO",
         "name": "First National Bank Nostro",
         "account": "FNB-NOSTRO-001",
-        "swift": "FIABOROAXXX",
+        "swift": "FIRNZAJJXXX",
         "bank": "FIRST NATIONAL BANK",
         "currency": "ZAR",
         "pre_flush_balance": 1000000000.00,
