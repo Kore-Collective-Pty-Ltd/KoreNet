@@ -250,8 +250,7 @@ class GlobalPaymentReexecutor:
         return f"KORE-TXN-{date_part}/{seq[:4].upper()}-{seq[4:8].upper()}"
 
     def generate_uetr(self) -> str:
-        raw = uuid.uuid4().hex
-        return raw[:36]
+        return str(uuid.uuid4())
 
     def generate_lick_signature(self, body: str, timestamp: str) -> str:
         try:
