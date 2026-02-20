@@ -3,7 +3,7 @@
 Generate Outstanding Ledger Cascading Report PDF.
 
 Documents all ledger cascading that is outstanding and needs to be
-rectified for the 500B ZAR Sasfin Treasury Dissolution flow through
+rectified for the 500B EUR Sasfin Treasury Dissolution flow through
 SARB to ABSA Vault.
 
 Covers: CoreLedger, KoreLedger, ULL, BALKC, TreasuryLedger sync states,
@@ -27,7 +27,7 @@ from reportlab.platypus import (
 from reportlab.lib.enums import TA_CENTER
 
 
-AMOUNT_FORMATTED = "ZAR 500,000,000,000.00"
+AMOUNT_FORMATTED = "EUR 500,000,000,000.00"
 
 
 def build_styles():
@@ -71,24 +71,42 @@ def build_styles():
     return c
 
 
+def _wrap_cell(val, style):
+    if isinstance(val, str):
+        return Paragraph(val, style)
+    return val
+
+
 def make_table(data, col_widths=None, header_color=colors.HexColor("#8B0000")):
     if col_widths is None:
         col_widths = [2.2 * inch, 4.8 * inch]
-    t = Table(data, colWidths=col_widths)
+    styles = getSampleStyleSheet()
+    cell_style = ParagraphStyle("LCCellWrap", parent=styles["Normal"], fontSize=8, leading=10)
+    header_style = ParagraphStyle("LCHeaderWrap", parent=styles["Normal"], fontSize=8, leading=10, fontName="Helvetica-Bold", textColor=colors.white)
+    bold_style = ParagraphStyle("LCBoldCellWrap", parent=styles["Normal"], fontSize=8, leading=10, fontName="Helvetica-Bold")
+    is_multi_col = len(data) > 0 and len(data[0]) > 2
+    wrapped = []
+    for r_idx, row in enumerate(data):
+        new_row = []
+        for c_idx, cell in enumerate(row):
+            if is_multi_col and r_idx == 0:
+                new_row.append(_wrap_cell(cell, header_style))
+            elif c_idx == 0:
+                new_row.append(_wrap_cell(cell, bold_style))
+            else:
+                new_row.append(_wrap_cell(cell, cell_style))
+        wrapped.append(new_row)
+    t = Table(wrapped, colWidths=col_widths)
     style_commands = [
         ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-        ("FONTSIZE", (0, 0), (-1, -1), 8),
         ("TOPPADDING", (0, 0), (-1, -1), 4),
         ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
         ("LEFTPADDING", (0, 0), (-1, -1), 6),
         ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#FFF0F0")),
-        ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
     ]
-    if len(data) > 0 and len(data[0]) > 2:
+    if is_multi_col:
         style_commands.append(("BACKGROUND", (0, 0), (-1, 0), header_color))
-        style_commands.append(("TEXTCOLOR", (0, 0), (-1, 0), colors.white))
-        style_commands.append(("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"))
     t.setStyle(TableStyle(style_commands))
     return t
 
@@ -119,7 +137,7 @@ def generate_ledger_cascading_pdf(timestamp, output_dir, document_id):
     content.append(Spacer(1, 0.15 * inch))
     content.append(Paragraph("OUTSTANDING LEDGER CASCADING", s["title"]))
     content.append(Paragraph("RECTIFICATION REPORT", s["bold_center"]))
-    content.append(Paragraph("500B ZAR SASFIN TREASURY DISSOLUTION FLOW", s["bold_center"]))
+    content.append(Paragraph("500B EUR SASFIN TREASURY DISSOLUTION FLOW", s["bold_center"]))
     content.append(Spacer(1, 0.15 * inch))
     content.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor("#8B0000")))
     content.append(Spacer(1, 0.3 * inch))
@@ -201,7 +219,7 @@ def generate_ledger_cascading_pdf(timestamp, output_dir, document_id):
     content.append(Paragraph("2. LEDGER CASCADE ARCHITECTURE OVERVIEW", s["section"]))
     arch_text = """
     <b>LEDGER CASCADE LAYERS</b><br/><br/>
-    The 500B ZAR transaction cascades through the following ledger layers,
+    The 500B EUR transaction cascades through the following ledger layers,
     each of which must reach its target state for full settlement finality:<br/><br/>
     <b>Layer 1 - CoreLedger:</b> Primary settlement ledger<br/>
     &nbsp;&nbsp;Target State: POSTED -> SETTLED<br/>
@@ -246,7 +264,7 @@ def generate_ledger_cascading_pdf(timestamp, output_dir, document_id):
     cl_text = """
     <b>CORELEDGER ASSESSMENT</b><br/><br/>
     The CoreLedger layer has completed successfully for all 8 legs of the
-    500B ZAR transaction flow. All entries have progressed from PENDING to
+    500B EUR transaction flow. All entries have progressed from PENDING to
     POSTED to SETTLED state.<br/><br/>
     <b>Status: COMPLETE - No Outstanding Items</b>
     """
@@ -255,17 +273,17 @@ def generate_ledger_cascading_pdf(timestamp, output_dir, document_id):
 
     cl_data = [
         ["Leg", "Account", "Direction", "CoreStatus", "Timestamp"],
-        ["1", "SASFIN-TREASURY-ZAR", "DEBIT", "SETTLED", "Complete"],
-        ["1", "KCSA-SOVEREIGN-VAULT-ZAR", "CREDIT", "SETTLED", "Complete"],
-        ["2", "KCSA-SOVEREIGN-VAULT-ZAR", "DEBIT", "SETTLED", "Complete"],
-        ["2", "SARB-NOSTRO-SASFIN-ZAR", "CREDIT", "SETTLED", "Complete"],
-        ["3", "SARB-NOSTRO-SASFIN-ZAR", "DEBIT", "SETTLED", "Complete"],
-        ["3", "SARB-COMMON-SETTLEMENT-ZAR", "CREDIT", "SETTLED", "Complete"],
-        ["4", "SARB-COMMON-SETTLEMENT-ZAR", "DEBIT", "SETTLED", "Complete"],
-        ["4", "SAMOS-RTGS-SETTLEMENT-ZAR", "CREDIT", "SETTLED", "Complete"],
-        ["5", "SAMOS-RTGS-SETTLEMENT-ZAR", "DEBIT", "SETTLED", "Complete"],
-        ["5", "SASFIN-SETTLEMENT-ZAR", "CREDIT", "SETTLED", "Complete"],
-        ["6", "SASFIN-SETTLEMENT-ZAR", "DEBIT", "SETTLED", "Complete"],
+        ["1", "SASFIN-TREASURY-EUR", "DEBIT", "SETTLED", "Complete"],
+        ["1", "KCSA-SOVEREIGN-VAULT-EUR", "CREDIT", "SETTLED", "Complete"],
+        ["2", "KCSA-SOVEREIGN-VAULT-EUR", "DEBIT", "SETTLED", "Complete"],
+        ["2", "SARB-NOSTRO-SASFIN-EUR", "CREDIT", "SETTLED", "Complete"],
+        ["3", "SARB-NOSTRO-SASFIN-EUR", "DEBIT", "SETTLED", "Complete"],
+        ["3", "SARB-COMMON-SETTLEMENT-EUR", "CREDIT", "SETTLED", "Complete"],
+        ["4", "SARB-COMMON-SETTLEMENT-EUR", "DEBIT", "SETTLED", "Complete"],
+        ["4", "SAMOS-RTGS-SETTLEMENT-EUR", "CREDIT", "SETTLED", "Complete"],
+        ["5", "SAMOS-RTGS-SETTLEMENT-EUR", "DEBIT", "SETTLED", "Complete"],
+        ["5", "SASFIN-SETTLEMENT-EUR", "CREDIT", "SETTLED", "Complete"],
+        ["6", "SASFIN-SETTLEMENT-EUR", "DEBIT", "SETTLED", "Complete"],
         ["6", "sasfin-sovereign_perpetual_vault", "CREDIT", "SETTLED", "Complete"],
         ["7", "sasfin-sovereign_perpetual_vault", "DEBIT", "SETTLED", "Complete"],
         ["7", "ABSA-SOVEREIGN-VAULT-ZA", "CREDIT", "SETTLED", "Complete"],
@@ -384,9 +402,9 @@ def generate_ledger_cascading_pdf(timestamp, output_dir, document_id):
     between the treasury debit posting timestamp and the CoreLedger acknowledgment
     timestamp. While this is within the standard tolerance window of 60 seconds,
     it exceeds the preferred threshold of 30 seconds.<br/><br/>
-    <b>Root Cause:</b> The high transaction value (500B ZAR) triggered an
+    <b>Root Cause:</b> The high transaction value (500B EUR) triggered an
     additional dual-approval verification step at the Sasfin treasury level
-    (per ABSA threshold configuration: dual approval > 750M ZAR). This
+    (per ABSA threshold configuration: dual approval > 750M EUR). This
     verification introduced the 47-second delay before the CoreLedger
     acknowledgment was dispatched.<br/><br/>
     <b>Impact:</b> The timing discrepancy creates a reconciliation entry in the
@@ -401,9 +419,9 @@ def generate_ledger_cascading_pdf(timestamp, output_dir, document_id):
         ["Treasury Debit Timestamp", "T-04:00:00", "N/A", "POSTED"],
         ["CoreLedger ACK Timestamp", "T-03:59:13", "N/A", "RECEIVED"],
         ["Time Delta", "47 seconds", "60s (max) / 30s (preferred)", "WITHIN TOLERANCE"],
-        ["Reconciliation Entry", "Required", "Auto if < 30s", "MANUAL REQUIRED"],
-        ["Treasury Balance (Post)", "0.00 ZAR", "N/A", "CONFIRMED"],
-        ["CoreLedger Balance", "500,000,000,000.00 ZAR", "N/A", "CONFIRMED"],
+        ["Reconciliation Entry", "Required", "Auto if &lt; 30s", "MANUAL REQUIRED"],
+        ["Treasury Balance (Post)", "0.00 EUR", "N/A", "CONFIRMED"],
+        ["CoreLedger Balance", "500,000,000,000.00 EUR", "N/A", "CONFIRMED"],
     ]
     content.append(make_table(tl_data, col_widths=[1.5 * inch, 1.5 * inch, 1.5 * inch, 1.2 * inch]))
     content.append(Spacer(1, 0.1 * inch))
@@ -420,7 +438,7 @@ def generate_ledger_cascading_pdf(timestamp, output_dir, document_id):
     is received at the node desk.<br/><br/>
     <b>Current APO State:</b> DEPENDABLE (blocked at PASA verification)<br/>
     <b>Required APO State:</b> AVAILABLE -> SPENDABLE<br/><br/>
-    <b>Root Cause:</b> The 500B ZAR transaction exceeds the standard PASA EFT
+    <b>Root Cause:</b> The 500B EUR transaction exceeds the standard PASA EFT
     batch processing limit and was routed through SAMOS RTGS instead. However,
     the PASA rail confirmation subsystem still expects a node desk crossing
     event for the ABSA settlement account. The RTGS settlement bypassed the
@@ -627,7 +645,7 @@ def generate_ledger_cascading_pdf(timestamp, output_dir, document_id):
         ["3", "BALKC Resync", "T+0.5h", "30 min", "T+1h", "Step 1"],
         ["4", "PASA Rail Override", "T+0h", "2 hours", "T+2h", "SARB coordination"],
         ["5", "TreasuryLedger Sign-off", "T+0h", "1 hour", "T+1h", "None"],
-        ["6", "APO Advancement", "T+2h", "Auto (< 5 min)", "T+2.1h", "Steps 1-4"],
+        ["6", "APO Advancement", "T+2h", "Auto (&lt; 5 min)", "T+2.1h", "Steps 1-4"],
     ]
     content.append(make_table(timeline_data, col_widths=[0.4 * inch, 1.2 * inch, 0.6 * inch, 0.7 * inch, 0.6 * inch, 1.3 * inch]))
     content.append(Spacer(1, 0.15 * inch))
@@ -689,7 +707,7 @@ def generate_summary_json(pdf_path, timestamp, output_dir, document_id):
         "document_id": document_id,
         "document_type": "Outstanding Ledger Cascading - Rectification Report",
         "generated_at": datetime.now(timezone.utc).isoformat(),
-        "reference_transaction": "ZAR 500,000,000,000.00 Sasfin Treasury Dissolution",
+        "reference_transaction": "EUR 500,000,000,000.00 Sasfin Treasury Dissolution",
         "outstanding_items": [
             {
                 "id": "OLC-001",
