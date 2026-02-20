@@ -2054,6 +2054,13 @@
             document.getElementById('payPdfStatus').innerHTML = '';
             document.getElementById('payForm').reset();
             document.getElementById('payGeneratePdf').checked = true;
+            selectedBicBank = null;
+            const bicInfo = document.getElementById('paySelectedBankInfo');
+            if (bicInfo) { bicInfo.style.display = 'none'; bicInfo.innerHTML = ''; }
+            const bicSearch = document.getElementById('payBicSearch');
+            if (bicSearch) bicSearch.value = '';
+            const bicResults = document.getElementById('payBicResults');
+            if (bicResults) bicResults.className = 'bic-results-list';
             document.getElementById('payModal').classList.add('active');
             togglePayFields();
         }
