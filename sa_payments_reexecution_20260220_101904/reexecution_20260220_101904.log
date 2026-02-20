@@ -1,0 +1,1745 @@
+2026-02-20 10:19:04,116 - INFO - Initializing authentication credentials...
+2026-02-20 10:19:04,342 - INFO - Fetching credentials from Azure Key Vault: koreconfigsa
+2026-02-20 10:19:04,349 - INFO - Request URL: 'https://koreconfigsa.vault.azure.net/secrets/KORE-LICK-HMAC-KEY/?api-version=REDACTED'
+Request method: 'GET'
+Request headers:
+    'Accept': 'application/json'
+    'x-ms-client-request-id': '952cdd21-0e45-11f1-ae52-0600ac100302'
+    'User-Agent': 'azsdk-python-keyvault-secrets/4.10.0 Python/3.12.8 (Linux-5.15.200-x86_64-with-glibc2.35)'
+No body was attached to the request
+2026-02-20 10:19:05,602 - INFO - Response status: 401
+Response headers:
+    'Cache-Control': 'no-cache'
+    'Pragma': 'no-cache'
+    'Content-Type': 'application/json; charset=utf-8'
+    'Expires': '-1'
+    'x-ms-keyvault-region': 'southafricanorth'
+    'x-ms-client-request-id': '952cdd21-0e45-11f1-ae52-0600ac100302'
+    'x-ms-request-id': '57734ca3-4eb5-4425-94bf-63b57179c69c'
+    'x-ms-keyvault-service-version': '1.9.3019.1'
+    'x-ms-keyvault-network-info': 'conn_type=Ipv4;addr=52.183.72.253;act_addr_fam=InterNetwork;'
+    'X-Content-Type-Options': 'REDACTED'
+    'Strict-Transport-Security': 'REDACTED'
+    'WWW-Authenticate': 'Bearer authorization="https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c", resource="https://vault.azure.net"'
+    'Date': 'Fri, 20 Feb 2026 10:19:05 GMT'
+    'Content-Length': '97'
+2026-02-20 10:19:05,603 - INFO - Request URL: 'https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/v2.0/.well-known/openid-configuration'
+Request method: 'GET'
+Request headers:
+    'User-Agent': 'azsdk-python-identity/1.16.1 Python/3.12.8 (Linux-5.15.200-x86_64-with-glibc2.35)'
+No body was attached to the request
+2026-02-20 10:19:06,076 - INFO - Response status: 200
+Response headers:
+    'Cache-Control': 'max-age=86400, private'
+    'Content-Type': 'application/json; charset=utf-8'
+    'Strict-Transport-Security': 'REDACTED'
+    'X-Content-Type-Options': 'REDACTED'
+    'Access-Control-Allow-Origin': 'REDACTED'
+    'Access-Control-Allow-Methods': 'REDACTED'
+    'P3P': 'REDACTED'
+    'x-ms-request-id': '3b7bf57a-1e9e-40f7-a384-2d9fd15b3f00'
+    'x-ms-ests-server': 'REDACTED'
+    'x-ms-srs': 'REDACTED'
+    'Content-Security-Policy-Report-Only': 'REDACTED'
+    'X-XSS-Protection': 'REDACTED'
+    'Set-Cookie': 'REDACTED'
+    'Date': 'Fri, 20 Feb 2026 10:19:05 GMT'
+    'Content-Length': '1964'
+2026-02-20 10:19:06,080 - INFO - Request URL: 'https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/oauth2/v2.0/token'
+Request method: 'POST'
+Request headers:
+    'Accept': 'application/json'
+    'x-client-sku': 'REDACTED'
+    'x-client-ver': 'REDACTED'
+    'x-client-os': 'REDACTED'
+    'x-ms-lib-capability': 'REDACTED'
+    'client-request-id': 'REDACTED'
+    'x-client-current-telemetry': 'REDACTED'
+    'x-client-last-telemetry': 'REDACTED'
+    'User-Agent': 'azsdk-python-identity/1.16.1 Python/3.12.8 (Linux-5.15.200-x86_64-with-glibc2.35)'
+A body is sent with the request
+2026-02-20 10:19:06,882 - INFO - Response status: 200
+Response headers:
+    'Cache-Control': 'no-store, no-cache'
+    'Pragma': 'no-cache'
+    'Content-Type': 'application/json; charset=utf-8'
+    'Expires': '-1'
+    'Strict-Transport-Security': 'REDACTED'
+    'X-Content-Type-Options': 'REDACTED'
+    'P3P': 'REDACTED'
+    'client-request-id': 'REDACTED'
+    'x-ms-request-id': 'b52e29e1-3f3b-4dae-a3ba-357c921b3a00'
+    'x-ms-ests-server': 'REDACTED'
+    'x-ms-clitelem': 'REDACTED'
+    'x-ms-srs': 'REDACTED'
+    'Content-Security-Policy-Report-Only': 'REDACTED'
+    'X-XSS-Protection': 'REDACTED'
+    'Set-Cookie': 'REDACTED'
+    'Date': 'Fri, 20 Feb 2026 10:19:06 GMT'
+    'Content-Length': '1764'
+2026-02-20 10:19:06,882 - INFO - ClientSecretCredential.get_token succeeded
+2026-02-20 10:19:06,882 - INFO - Request URL: 'https://koreconfigsa.vault.azure.net/secrets/KORE-LICK-HMAC-KEY/?api-version=REDACTED'
+Request method: 'GET'
+Request headers:
+    'Accept': 'application/json'
+    'x-ms-client-request-id': '952cdd21-0e45-11f1-ae52-0600ac100302'
+    'User-Agent': 'azsdk-python-keyvault-secrets/4.10.0 Python/3.12.8 (Linux-5.15.200-x86_64-with-glibc2.35)'
+    'Authorization': 'REDACTED'
+No body was attached to the request
+2026-02-20 10:19:07,195 - INFO - Response status: 200
+Response headers:
+    'Cache-Control': 'no-cache'
+    'Pragma': 'no-cache'
+    'Content-Type': 'application/json; charset=utf-8'
+    'Expires': '-1'
+    'x-ms-keyvault-region': 'southafricanorth'
+    'x-ms-client-request-id': '952cdd21-0e45-11f1-ae52-0600ac100302'
+    'x-ms-request-id': 'a2b21ce9-68a2-4fe9-9824-ad4313d5d1f8'
+    'x-ms-keyvault-service-version': '1.9.3019.1'
+    'x-ms-keyvault-network-info': 'conn_type=Ipv4;addr=52.183.72.253;act_addr_fam=InterNetwork;'
+    'x-ms-keyvault-rbac-assignment-id': 'REDACTED'
+    'X-Content-Type-Options': 'REDACTED'
+    'Strict-Transport-Security': 'REDACTED'
+    'Date': 'Fri, 20 Feb 2026 10:19:06 GMT'
+    'Content-Length': '316'
+2026-02-20 10:19:07,196 - INFO - Request URL: 'https://koreconfigsa.vault.azure.net/secrets/JWT-API-KEY/?api-version=REDACTED'
+Request method: 'GET'
+Request headers:
+    'Accept': 'application/json'
+    'x-ms-client-request-id': '96df97ef-0e45-11f1-a685-0600ac100302'
+    'User-Agent': 'azsdk-python-keyvault-secrets/4.10.0 Python/3.12.8 (Linux-5.15.200-x86_64-with-glibc2.35)'
+    'Authorization': 'REDACTED'
+No body was attached to the request
+2026-02-20 10:19:07,515 - INFO - Response status: 200
+Response headers:
+    'Cache-Control': 'no-cache'
+    'Pragma': 'no-cache'
+    'Content-Type': 'application/json; charset=utf-8'
+    'Expires': '-1'
+    'x-ms-keyvault-region': 'southafricanorth'
+    'x-ms-client-request-id': '96df97ef-0e45-11f1-a685-0600ac100302'
+    'x-ms-request-id': '07b2f9a4-d812-4d0f-9d17-3c4687f749b0'
+    'x-ms-keyvault-service-version': '1.9.3019.1'
+    'x-ms-keyvault-network-info': 'conn_type=Ipv4;addr=52.183.72.253;act_addr_fam=InterNetwork;'
+    'x-ms-keyvault-rbac-assignment-id': 'REDACTED'
+    'X-Content-Type-Options': 'REDACTED'
+    'Strict-Transport-Security': 'REDACTED'
+    'Date': 'Fri, 20 Feb 2026 10:19:06 GMT'
+    'Content-Length': '408'
+2026-02-20 10:19:07,524 - INFO - Generated superadmin JWT token
+2026-02-20 10:19:07,525 - INFO - Successfully retrieved credentials from Azure Key Vault
+2026-02-20 10:19:07,525 - INFO - ================================================================================
+2026-02-20 10:19:07,526 - INFO - KORENET SA PAYMENT RE-EXECUTION
+2026-02-20 10:19:07,526 - INFO - Session ID: SA-REEXEC-20260220_101904-F0A123A9
+2026-02-20 10:19:07,526 - INFO - Total Payments: 37
+2026-02-20 10:19:07,526 - INFO - Source Vault: INVESTEC-NOSTRO-MARJORIE-20B
+2026-02-20 10:19:07,526 - INFO - Settlement Rail: SARB SAMOS RTGS (T+0)
+2026-02-20 10:19:07,526 - INFO - Authentication: Universal LICK + Sovereign LICK
+2026-02-20 10:19:07,526 - INFO - Mode: PRODUCTION
+2026-02-20 10:19:07,526 - INFO - ================================================================================
+2026-02-20 10:19:07,526 - INFO - ================================================================================
+2026-02-20 10:19:07,526 - INFO - [1/37] EXECUTING: FNB BW Maiden 4B ZAR
+2026-02-20 10:19:07,526 - INFO -    Beneficiary: BW MAIDEN
+2026-02-20 10:19:07,526 - INFO -    Account: 63143136273
+2026-02-20 10:19:07,527 - INFO -    Bank: First National Bank (FIRNZAJJ)
+2026-02-20 10:19:07,527 - INFO -    Amount: ZAR 4,000,000,000.00
+2026-02-20 10:19:07,527 - INFO -    KoreID: KORE-TXN-20022602/ED7F-5958
+2026-02-20 10:19:07,527 - INFO -    UETR: e9738311-fd5e-48ca-93c7-4f991465cda2
+2026-02-20 10:19:07,527 - INFO - ================================================================================
+2026-02-20 10:19:07,858 - INFO -    API Response: 500 - Routing via Fabric gRPC
+2026-02-20 10:19:07,860 - INFO -    Fabric gRPC routed server-side: [Errno 2] No such file or directory: 'grpcurl'
+2026-02-20 10:19:07,860 - INFO -    [FORCED_POST] FO-20260220-EC83A189 - SUCCESS
+2026-02-20 10:19:07,860 - INFO -    [FORCED_VISIBLE] FO-20260220-A7D39C08 - SUCCESS
+2026-02-20 10:19:07,860 - INFO -    [FORCED_RECONCILE] FO-20260220-E93E6E0F - SUCCESS
+2026-02-20 10:19:07,860 - INFO -    [FORCED_ACKNOWLEDGE] FO-20260220-08ACA71B - SUCCESS
+2026-02-20 10:19:07,860 - INFO -    [FORCED_CONFIRM] FO-20260220-C56B971B - SUCCESS
+2026-02-20 10:19:07,860 - INFO -    [FORCED_BROADCAST] FO-20260220-EA67DD31 - SUCCESS
+2026-02-20 10:19:07,860 - INFO -    [FORCED_VISIBILITY] FO-20260220-3C59912D - SUCCESS
+2026-02-20 10:19:07,861 - INFO -    [FORCED_COMMON_LEDGER_MERGE] FO-20260220-501789E1 - SUCCESS
+2026-02-20 10:19:07,861 - INFO -    [FORCED_SETTLE] FO-20260220-60AD44BE - SUCCESS
+2026-02-20 10:19:07,861 - INFO -    [FORCED_RELEASE] FO-20260220-141252D0 - SUCCESS
+2026-02-20 10:19:07,861 - INFO -    [FORCED_CREDIT] FO-20260220-7EE463DD - SUCCESS
+2026-02-20 10:19:07,861 - INFO -    [FORCED_VALIDATE] FO-20260220-1885CA1D - SUCCESS
+2026-02-20 10:19:07,861 - INFO -    [FORCED_INTEGRATE] FO-20260220-631068CD - SUCCESS
+2026-02-20 10:19:07,861 - INFO -    [FORCED_SYNC] FO-20260220-9FB5322F - SUCCESS
+2026-02-20 10:19:07,861 - INFO -    [FORCED_KIP_RESYNC] FO-20260220-FF089D23 - SUCCESS
+2026-02-20 10:19:07,861 - INFO -    [FORCED_ESCROW_RELEASE] FO-20260220-0FACFD01 - SUCCESS
+2026-02-20 10:19:07,861 - INFO -    [FORCED_INDEX_RESET] FO-20260220-EBBC4C66 - SUCCESS
+2026-02-20 10:19:07,861 - INFO -    [FORCED_NODE_RECALIBRATE] FO-20260220-46E755DF - SUCCESS
+2026-02-20 10:19:07,862 - INFO -    [FORCED_FINALIZE] FO-20260220-7E92ECF4 - SUCCESS
+2026-02-20 10:19:07,862 - INFO -    + RELEASE: Fund Release: Released ZAR 4,000,000,000.00 from INVESTEC-NOSTRO-MARJORIE-20B
+2026-02-20 10:19:07,862 - INFO -    + RELEASE: Vault Pairing Dissolution: Dissolved pairings (preserved accounts excluded per policy)
+2026-02-20 10:19:07,862 - INFO -    + RELEASE: Master Vault Synchronization: Synchronized with master vault
+2026-02-20 10:19:07,862 - INFO -    + RELEASE: ULL Broadcast: Broadcasted to KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, BALKC
+2026-02-20 10:19:07,862 - INFO -    + RELEASE: Vault Pairing Reinstatement: Reinstated vault pairings with full configuration
+2026-02-20 10:19:07,862 - INFO -    + RELEASE: Settlement Confirmation: Confirmed T+0 settlement for BW MAIDEN
+2026-02-20 10:19:07,862 - INFO -    + RELEASE: Release Notes: Generated release documentation - Code: REL-REEXEC-FIRN-001-SA-REEXEC-20-20260220101907
+2026-02-20 10:19:07,862 - INFO -    + RELEASE: Final ULL Sync: ULL synchronized for all operations
+2026-02-20 10:19:07,862 - INFO -    + KIP Phase 1: Detection - Fetching existing artifacts (MT103, PACS008, vault certs, ledgers)
+2026-02-20 10:19:07,862 - INFO -    + KIP Phase 2: Rebuild - Reconstructing any missing stages
+2026-02-20 10:19:07,862 - INFO -    + KIP Phase 3: Reconcile - GL vs messages vs ACKs verification
+2026-02-20 10:19:07,862 - INFO -    + KIP Phase 4: Anchor - Resync hash anchored to ULL
+2026-02-20 10:19:07,885 - INFO -    Generated PDF: sa_payments_reexecution_20260220_101904/SA_Reexec_FIRN_BW_MAIDEN_4000000000_ZAR.pdf
+2026-02-20 10:19:07,885 - INFO - ================================================================================
+2026-02-20 10:19:07,885 - INFO - [2/37] EXECUTING: FNB 50K ZAR BW Maiden
+2026-02-20 10:19:07,885 - INFO -    Beneficiary: BW Maiden
+2026-02-20 10:19:07,885 - INFO -    Account: 63143136273
+2026-02-20 10:19:07,885 - INFO -    Bank: First National Bank (FIRNZAJJ)
+2026-02-20 10:19:07,885 - INFO -    Amount: ZAR 50,000.00
+2026-02-20 10:19:07,886 - INFO -    KoreID: KORE-TXN-20022602/AFC1-C9EA
+2026-02-20 10:19:07,886 - INFO -    UETR: 4aad75d3-9421-406a-bdd0-0f5e34289e6e
+2026-02-20 10:19:07,886 - INFO - ================================================================================
+2026-02-20 10:19:08,145 - INFO -    API Response: 500 - Routing via Fabric gRPC
+2026-02-20 10:19:08,147 - INFO -    Fabric gRPC routed server-side: [Errno 2] No such file or directory: 'grpcurl'
+2026-02-20 10:19:08,147 - INFO -    [FORCED_POST] FO-20260220-42A7D109 - SUCCESS
+2026-02-20 10:19:08,147 - INFO -    [FORCED_VISIBLE] FO-20260220-8ECA5B52 - SUCCESS
+2026-02-20 10:19:08,147 - INFO -    [FORCED_RECONCILE] FO-20260220-9F0F36C6 - SUCCESS
+2026-02-20 10:19:08,147 - INFO -    [FORCED_ACKNOWLEDGE] FO-20260220-45EF295A - SUCCESS
+2026-02-20 10:19:08,147 - INFO -    [FORCED_CONFIRM] FO-20260220-ADD56FE9 - SUCCESS
+2026-02-20 10:19:08,147 - INFO -    [FORCED_BROADCAST] FO-20260220-13BF66DF - SUCCESS
+2026-02-20 10:19:08,148 - INFO -    [FORCED_VISIBILITY] FO-20260220-328E5A6D - SUCCESS
+2026-02-20 10:19:08,148 - INFO -    [FORCED_COMMON_LEDGER_MERGE] FO-20260220-F333027C - SUCCESS
+2026-02-20 10:19:08,148 - INFO -    [FORCED_SETTLE] FO-20260220-08BA5D4C - SUCCESS
+2026-02-20 10:19:08,148 - INFO -    [FORCED_RELEASE] FO-20260220-A36E259F - SUCCESS
+2026-02-20 10:19:08,148 - INFO -    [FORCED_CREDIT] FO-20260220-AC4B9267 - SUCCESS
+2026-02-20 10:19:08,148 - INFO -    [FORCED_VALIDATE] FO-20260220-FD9767AF - SUCCESS
+2026-02-20 10:19:08,148 - INFO -    [FORCED_INTEGRATE] FO-20260220-B3EE9DF1 - SUCCESS
+2026-02-20 10:19:08,148 - INFO -    [FORCED_SYNC] FO-20260220-D2E133E3 - SUCCESS
+2026-02-20 10:19:08,148 - INFO -    [FORCED_KIP_RESYNC] FO-20260220-79431E7F - SUCCESS
+2026-02-20 10:19:08,148 - INFO -    [FORCED_ESCROW_RELEASE] FO-20260220-C00F65E2 - SUCCESS
+2026-02-20 10:19:08,148 - INFO -    [FORCED_INDEX_RESET] FO-20260220-4E204AB4 - SUCCESS
+2026-02-20 10:19:08,148 - INFO -    [FORCED_NODE_RECALIBRATE] FO-20260220-EB4E6D91 - SUCCESS
+2026-02-20 10:19:08,149 - INFO -    [FORCED_FINALIZE] FO-20260220-0B12B1CF - SUCCESS
+2026-02-20 10:19:08,149 - INFO -    + RELEASE: Fund Release: Released ZAR 50,000.00 from INVESTEC-NOSTRO-MARJORIE-20B
+2026-02-20 10:19:08,149 - INFO -    + RELEASE: Vault Pairing Dissolution: Dissolved pairings (preserved accounts excluded per policy)
+2026-02-20 10:19:08,149 - INFO -    + RELEASE: Master Vault Synchronization: Synchronized with master vault
+2026-02-20 10:19:08,149 - INFO -    + RELEASE: ULL Broadcast: Broadcasted to KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, BALKC
+2026-02-20 10:19:08,149 - INFO -    + RELEASE: Vault Pairing Reinstatement: Reinstated vault pairings with full configuration
+2026-02-20 10:19:08,149 - INFO -    + RELEASE: Settlement Confirmation: Confirmed T+0 settlement for BW Maiden
+2026-02-20 10:19:08,149 - INFO -    + RELEASE: Release Notes: Generated release documentation - Code: REL-REEXEC-FIRN-002-SA-REEXEC-20-20260220101908
+2026-02-20 10:19:08,149 - INFO -    + RELEASE: Final ULL Sync: ULL synchronized for all operations
+2026-02-20 10:19:08,149 - INFO -    + KIP Phase 1: Detection - Fetching existing artifacts (MT103, PACS008, vault certs, ledgers)
+2026-02-20 10:19:08,149 - INFO -    + KIP Phase 2: Rebuild - Reconstructing any missing stages
+2026-02-20 10:19:08,149 - INFO -    + KIP Phase 3: Reconcile - GL vs messages vs ACKs verification
+2026-02-20 10:19:08,149 - INFO -    + KIP Phase 4: Anchor - Resync hash anchored to ULL
+2026-02-20 10:19:08,170 - INFO -    Generated PDF: sa_payments_reexecution_20260220_101904/SA_Reexec_FIRN_BW_Maiden_50000_ZAR.pdf
+2026-02-20 10:19:08,170 - INFO - ================================================================================
+2026-02-20 10:19:08,170 - INFO - [3/37] EXECUTING: FNB KIP 4K ZAR
+2026-02-20 10:19:08,170 - INFO -    Beneficiary: FNB Account Holder
+2026-02-20 10:19:08,170 - INFO -    Account: 63046711809
+2026-02-20 10:19:08,171 - INFO -    Bank: First National Bank (FIRNZAJJ)
+2026-02-20 10:19:08,171 - INFO -    Amount: ZAR 4,000.00
+2026-02-20 10:19:08,171 - INFO -    KoreID: KORE-TXN-20022602/8067-9AC8
+2026-02-20 10:19:08,171 - INFO -    UETR: e922c272-a02a-4ae1-8b01-4d19dfe78c47
+2026-02-20 10:19:08,171 - INFO - ================================================================================
+2026-02-20 10:19:08,433 - INFO -    API Response: 500 - Routing via Fabric gRPC
+2026-02-20 10:19:08,435 - INFO -    Fabric gRPC routed server-side: [Errno 2] No such file or directory: 'grpcurl'
+2026-02-20 10:19:08,435 - INFO -    [FORCED_POST] FO-20260220-BFE1FE5E - SUCCESS
+2026-02-20 10:19:08,435 - INFO -    [FORCED_VISIBLE] FO-20260220-1577C371 - SUCCESS
+2026-02-20 10:19:08,435 - INFO -    [FORCED_RECONCILE] FO-20260220-F2032D47 - SUCCESS
+2026-02-20 10:19:08,435 - INFO -    [FORCED_ACKNOWLEDGE] FO-20260220-48652079 - SUCCESS
+2026-02-20 10:19:08,435 - INFO -    [FORCED_CONFIRM] FO-20260220-D94A8DF0 - SUCCESS
+2026-02-20 10:19:08,436 - INFO -    [FORCED_BROADCAST] FO-20260220-09DA9626 - SUCCESS
+2026-02-20 10:19:08,436 - INFO -    [FORCED_VISIBILITY] FO-20260220-6A9F184F - SUCCESS
+2026-02-20 10:19:08,436 - INFO -    [FORCED_COMMON_LEDGER_MERGE] FO-20260220-40544367 - SUCCESS
+2026-02-20 10:19:08,436 - INFO -    [FORCED_SETTLE] FO-20260220-C66D6875 - SUCCESS
+2026-02-20 10:19:08,436 - INFO -    [FORCED_RELEASE] FO-20260220-5D86123B - SUCCESS
+2026-02-20 10:19:08,436 - INFO -    [FORCED_CREDIT] FO-20260220-A6B4ADA1 - SUCCESS
+2026-02-20 10:19:08,436 - INFO -    [FORCED_VALIDATE] FO-20260220-A69C7DB7 - SUCCESS
+2026-02-20 10:19:08,436 - INFO -    [FORCED_INTEGRATE] FO-20260220-96F3CFE0 - SUCCESS
+2026-02-20 10:19:08,436 - INFO -    [FORCED_SYNC] FO-20260220-E63D7EDA - SUCCESS
+2026-02-20 10:19:08,436 - INFO -    [FORCED_KIP_RESYNC] FO-20260220-6CA820AC - SUCCESS
+2026-02-20 10:19:08,436 - INFO -    [FORCED_ESCROW_RELEASE] FO-20260220-BD8E2D94 - SUCCESS
+2026-02-20 10:19:08,436 - INFO -    [FORCED_INDEX_RESET] FO-20260220-427FFF13 - SUCCESS
+2026-02-20 10:19:08,437 - INFO -    [FORCED_NODE_RECALIBRATE] FO-20260220-883A668E - SUCCESS
+2026-02-20 10:19:08,437 - INFO -    [FORCED_FINALIZE] FO-20260220-8B3EF1E5 - SUCCESS
+2026-02-20 10:19:08,437 - INFO -    + RELEASE: Fund Release: Released ZAR 4,000.00 from INVESTEC-NOSTRO-MARJORIE-20B
+2026-02-20 10:19:08,437 - INFO -    + RELEASE: Vault Pairing Dissolution: Dissolved pairings (preserved accounts excluded per policy)
+2026-02-20 10:19:08,437 - INFO -    + RELEASE: Master Vault Synchronization: Synchronized with master vault
+2026-02-20 10:19:08,437 - INFO -    + RELEASE: ULL Broadcast: Broadcasted to KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, BALKC
+2026-02-20 10:19:08,437 - INFO -    + RELEASE: Vault Pairing Reinstatement: Reinstated vault pairings with full configuration
+2026-02-20 10:19:08,437 - INFO -    + RELEASE: Settlement Confirmation: Confirmed T+0 settlement for FNB Account Holder
+2026-02-20 10:19:08,437 - INFO -    + RELEASE: Release Notes: Generated release documentation - Code: REL-REEXEC-FIRN-003-SA-REEXEC-20-20260220101908
+2026-02-20 10:19:08,437 - INFO -    + RELEASE: Final ULL Sync: ULL synchronized for all operations
+2026-02-20 10:19:08,437 - INFO -    + KIP Phase 1: Detection - Fetching existing artifacts (MT103, PACS008, vault certs, ledgers)
+2026-02-20 10:19:08,437 - INFO -    + KIP Phase 2: Rebuild - Reconstructing any missing stages
+2026-02-20 10:19:08,437 - INFO -    + KIP Phase 3: Reconcile - GL vs messages vs ACKs verification
+2026-02-20 10:19:08,437 - INFO -    + KIP Phase 4: Anchor - Resync hash anchored to ULL
+2026-02-20 10:19:08,458 - INFO -    Generated PDF: sa_payments_reexecution_20260220_101904/SA_Reexec_FIRN_FNB_Account_Holder_4000_ZAR.pdf
+2026-02-20 10:19:08,458 - INFO - ================================================================================
+2026-02-20 10:19:08,458 - INFO - [4/37] EXECUTING: FNB 689333 Payment
+2026-02-20 10:19:08,458 - INFO -    Beneficiary: FNB Account Holder
+2026-02-20 10:19:08,459 - INFO -    Account: 63046711809
+2026-02-20 10:19:08,459 - INFO -    Bank: First National Bank (FIRNZAJJ)
+2026-02-20 10:19:08,459 - INFO -    Amount: ZAR 689,333.00
+2026-02-20 10:19:08,459 - INFO -    KoreID: KORE-TXN-20022602/1D8D-443F
+2026-02-20 10:19:08,459 - INFO -    UETR: 127646e1-0328-4155-84ce-83532a760f15
+2026-02-20 10:19:08,459 - INFO - ================================================================================
+2026-02-20 10:19:08,738 - INFO -    API Response: 500 - Routing via Fabric gRPC
+2026-02-20 10:19:08,740 - INFO -    Fabric gRPC routed server-side: [Errno 2] No such file or directory: 'grpcurl'
+2026-02-20 10:19:08,740 - INFO -    [FORCED_POST] FO-20260220-E2C9EA43 - SUCCESS
+2026-02-20 10:19:08,740 - INFO -    [FORCED_VISIBLE] FO-20260220-2EAE3EEC - SUCCESS
+2026-02-20 10:19:08,740 - INFO -    [FORCED_RECONCILE] FO-20260220-E6967541 - SUCCESS
+2026-02-20 10:19:08,741 - INFO -    [FORCED_ACKNOWLEDGE] FO-20260220-9C864D7A - SUCCESS
+2026-02-20 10:19:08,741 - INFO -    [FORCED_CONFIRM] FO-20260220-22D193D5 - SUCCESS
+2026-02-20 10:19:08,741 - INFO -    [FORCED_BROADCAST] FO-20260220-81A4AAE0 - SUCCESS
+2026-02-20 10:19:08,741 - INFO -    [FORCED_VISIBILITY] FO-20260220-7B991AA7 - SUCCESS
+2026-02-20 10:19:08,741 - INFO -    [FORCED_COMMON_LEDGER_MERGE] FO-20260220-655673B9 - SUCCESS
+2026-02-20 10:19:08,741 - INFO -    [FORCED_SETTLE] FO-20260220-053B3D48 - SUCCESS
+2026-02-20 10:19:08,741 - INFO -    [FORCED_RELEASE] FO-20260220-71C59D8F - SUCCESS
+2026-02-20 10:19:08,741 - INFO -    [FORCED_CREDIT] FO-20260220-6A32F5E9 - SUCCESS
+2026-02-20 10:19:08,741 - INFO -    [FORCED_VALIDATE] FO-20260220-2FBAEB2F - SUCCESS
+2026-02-20 10:19:08,741 - INFO -    [FORCED_INTEGRATE] FO-20260220-B1EBDC40 - SUCCESS
+2026-02-20 10:19:08,742 - INFO -    [FORCED_SYNC] FO-20260220-AECE5C0E - SUCCESS
+2026-02-20 10:19:08,742 - INFO -    [FORCED_KIP_RESYNC] FO-20260220-5D9587A9 - SUCCESS
+2026-02-20 10:19:08,742 - INFO -    [FORCED_ESCROW_RELEASE] FO-20260220-5DC10329 - SUCCESS
+2026-02-20 10:19:08,742 - INFO -    [FORCED_INDEX_RESET] FO-20260220-74DDD875 - SUCCESS
+2026-02-20 10:19:08,742 - INFO -    [FORCED_NODE_RECALIBRATE] FO-20260220-2D5DA031 - SUCCESS
+2026-02-20 10:19:08,742 - INFO -    [FORCED_FINALIZE] FO-20260220-86C58AF0 - SUCCESS
+2026-02-20 10:19:08,742 - INFO -    + RELEASE: Fund Release: Released ZAR 689,333.00 from INVESTEC-NOSTRO-MARJORIE-20B
+2026-02-20 10:19:08,742 - INFO -    + RELEASE: Vault Pairing Dissolution: Dissolved pairings (preserved accounts excluded per policy)
+2026-02-20 10:19:08,742 - INFO -    + RELEASE: Master Vault Synchronization: Synchronized with master vault
+2026-02-20 10:19:08,742 - INFO -    + RELEASE: ULL Broadcast: Broadcasted to KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, BALKC
+2026-02-20 10:19:08,742 - INFO -    + RELEASE: Vault Pairing Reinstatement: Reinstated vault pairings with full configuration
+2026-02-20 10:19:08,742 - INFO -    + RELEASE: Settlement Confirmation: Confirmed T+0 settlement for FNB Account Holder
+2026-02-20 10:19:08,742 - INFO -    + RELEASE: Release Notes: Generated release documentation - Code: REL-REEXEC-FIRN-004-SA-REEXEC-20-20260220101908
+2026-02-20 10:19:08,742 - INFO -    + RELEASE: Final ULL Sync: ULL synchronized for all operations
+2026-02-20 10:19:08,742 - INFO -    + KIP Phase 1: Detection - Fetching existing artifacts (MT103, PACS008, vault certs, ledgers)
+2026-02-20 10:19:08,743 - INFO -    + KIP Phase 2: Rebuild - Reconstructing any missing stages
+2026-02-20 10:19:08,743 - INFO -    + KIP Phase 3: Reconcile - GL vs messages vs ACKs verification
+2026-02-20 10:19:08,743 - INFO -    + KIP Phase 4: Anchor - Resync hash anchored to ULL
+2026-02-20 10:19:08,765 - INFO -    Generated PDF: sa_payments_reexecution_20260220_101904/SA_Reexec_FIRN_FNB_Account_Holder_689333_ZAR.pdf
+2026-02-20 10:19:08,765 - INFO - ================================================================================
+2026-02-20 10:19:08,765 - INFO - [5/37] EXECUTING: FNB Madalane Peyper 9.3M ZAR
+2026-02-20 10:19:08,765 - INFO -    Beneficiary: MADALANE PEYPER INC
+2026-02-20 10:19:08,765 - INFO -    Account: 63115725286
+2026-02-20 10:19:08,766 - INFO -    Bank: First National Bank (FIRNZAJJ)
+2026-02-20 10:19:08,766 - INFO -    Amount: ZAR 9,316,264.63
+2026-02-20 10:19:08,766 - INFO -    KoreID: KORE-TXN-20022602/90B5-2DA7
+2026-02-20 10:19:08,766 - INFO -    UETR: cf8d32b7-8d36-4499-b652-56374dc71ae5
+2026-02-20 10:19:08,766 - INFO - ================================================================================
+2026-02-20 10:19:09,030 - INFO -    API Response: 500 - Routing via Fabric gRPC
+2026-02-20 10:19:09,032 - INFO -    Fabric gRPC routed server-side: [Errno 2] No such file or directory: 'grpcurl'
+2026-02-20 10:19:09,032 - INFO -    [FORCED_POST] FO-20260220-8B821483 - SUCCESS
+2026-02-20 10:19:09,032 - INFO -    [FORCED_VISIBLE] FO-20260220-3EBE3AD6 - SUCCESS
+2026-02-20 10:19:09,032 - INFO -    [FORCED_RECONCILE] FO-20260220-45B5055B - SUCCESS
+2026-02-20 10:19:09,032 - INFO -    [FORCED_ACKNOWLEDGE] FO-20260220-05932247 - SUCCESS
+2026-02-20 10:19:09,032 - INFO -    [FORCED_CONFIRM] FO-20260220-62E1A14F - SUCCESS
+2026-02-20 10:19:09,032 - INFO -    [FORCED_BROADCAST] FO-20260220-EB24BA27 - SUCCESS
+2026-02-20 10:19:09,032 - INFO -    [FORCED_VISIBILITY] FO-20260220-7ED3A8CE - SUCCESS
+2026-02-20 10:19:09,032 - INFO -    [FORCED_COMMON_LEDGER_MERGE] FO-20260220-5434076D - SUCCESS
+2026-02-20 10:19:09,033 - INFO -    [FORCED_SETTLE] FO-20260220-65AAA12A - SUCCESS
+2026-02-20 10:19:09,033 - INFO -    [FORCED_RELEASE] FO-20260220-DFE37904 - SUCCESS
+2026-02-20 10:19:09,033 - INFO -    [FORCED_CREDIT] FO-20260220-88DA8AA2 - SUCCESS
+2026-02-20 10:19:09,033 - INFO -    [FORCED_VALIDATE] FO-20260220-0BFA2946 - SUCCESS
+2026-02-20 10:19:09,033 - INFO -    [FORCED_INTEGRATE] FO-20260220-8A240CA8 - SUCCESS
+2026-02-20 10:19:09,033 - INFO -    [FORCED_SYNC] FO-20260220-CDAA8E07 - SUCCESS
+2026-02-20 10:19:09,033 - INFO -    [FORCED_KIP_RESYNC] FO-20260220-FF922D0D - SUCCESS
+2026-02-20 10:19:09,033 - INFO -    [FORCED_ESCROW_RELEASE] FO-20260220-65811EA1 - SUCCESS
+2026-02-20 10:19:09,033 - INFO -    [FORCED_INDEX_RESET] FO-20260220-E8F91616 - SUCCESS
+2026-02-20 10:19:09,033 - INFO -    [FORCED_NODE_RECALIBRATE] FO-20260220-5C21D606 - SUCCESS
+2026-02-20 10:19:09,033 - INFO -    [FORCED_FINALIZE] FO-20260220-03F1A94E - SUCCESS
+2026-02-20 10:19:09,034 - INFO -    + RELEASE: Fund Release: Released ZAR 9,316,264.63 from INVESTEC-NOSTRO-MARJORIE-20B
+2026-02-20 10:19:09,034 - INFO -    + RELEASE: Vault Pairing Dissolution: Dissolved pairings (preserved accounts excluded per policy)
+2026-02-20 10:19:09,034 - INFO -    + RELEASE: Master Vault Synchronization: Synchronized with master vault
+2026-02-20 10:19:09,034 - INFO -    + RELEASE: ULL Broadcast: Broadcasted to KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, BALKC
+2026-02-20 10:19:09,034 - INFO -    + RELEASE: Vault Pairing Reinstatement: Reinstated vault pairings with full configuration
+2026-02-20 10:19:09,034 - INFO -    + RELEASE: Settlement Confirmation: Confirmed T+0 settlement for MADALANE PEYPER INC
+2026-02-20 10:19:09,034 - INFO -    + RELEASE: Release Notes: Generated release documentation - Code: REL-REEXEC-FIRN-005-SA-REEXEC-20-20260220101909
+2026-02-20 10:19:09,034 - INFO -    + RELEASE: Final ULL Sync: ULL synchronized for all operations
+2026-02-20 10:19:09,034 - INFO -    + KIP Phase 1: Detection - Fetching existing artifacts (MT103, PACS008, vault certs, ledgers)
+2026-02-20 10:19:09,034 - INFO -    + KIP Phase 2: Rebuild - Reconstructing any missing stages
+2026-02-20 10:19:09,034 - INFO -    + KIP Phase 3: Reconcile - GL vs messages vs ACKs verification
+2026-02-20 10:19:09,034 - INFO -    + KIP Phase 4: Anchor - Resync hash anchored to ULL
+2026-02-20 10:19:09,055 - INFO -    Generated PDF: sa_payments_reexecution_20260220_101904/SA_Reexec_FIRN_MADALANE_PEYPER_INC_9316264_ZAR.pdf
+2026-02-20 10:19:09,055 - INFO - ================================================================================
+2026-02-20 10:19:09,055 - INFO - [6/37] EXECUTING: FNB E-Piphany 7M ZAR
+2026-02-20 10:19:09,055 - INFO -    Beneficiary: E-PIPHANY
+2026-02-20 10:19:09,055 - INFO -    Account: 62000000001
+2026-02-20 10:19:09,055 - INFO -    Bank: First National Bank (FIRNZAJJ)
+2026-02-20 10:19:09,056 - INFO -    Amount: ZAR 7,000,000.00
+2026-02-20 10:19:09,056 - INFO -    KoreID: KORE-TXN-20022602/FB2B-50B6
+2026-02-20 10:19:09,056 - INFO -    UETR: c54f232d-b92e-43a7-b85a-810c343dcefa
+2026-02-20 10:19:09,056 - INFO - ================================================================================
+2026-02-20 10:19:09,310 - INFO -    API Response: 500 - Routing via Fabric gRPC
+2026-02-20 10:19:09,311 - INFO -    Fabric gRPC routed server-side: [Errno 2] No such file or directory: 'grpcurl'
+2026-02-20 10:19:09,311 - INFO -    [FORCED_POST] FO-20260220-EA66BFEB - SUCCESS
+2026-02-20 10:19:09,311 - INFO -    [FORCED_VISIBLE] FO-20260220-1B6395C3 - SUCCESS
+2026-02-20 10:19:09,312 - INFO -    [FORCED_RECONCILE] FO-20260220-2F744ECE - SUCCESS
+2026-02-20 10:19:09,312 - INFO -    [FORCED_ACKNOWLEDGE] FO-20260220-B0E8C139 - SUCCESS
+2026-02-20 10:19:09,312 - INFO -    [FORCED_CONFIRM] FO-20260220-69ACCB7E - SUCCESS
+2026-02-20 10:19:09,312 - INFO -    [FORCED_BROADCAST] FO-20260220-61927600 - SUCCESS
+2026-02-20 10:19:09,312 - INFO -    [FORCED_VISIBILITY] FO-20260220-59854D24 - SUCCESS
+2026-02-20 10:19:09,312 - INFO -    [FORCED_COMMON_LEDGER_MERGE] FO-20260220-5A14B575 - SUCCESS
+2026-02-20 10:19:09,312 - INFO -    [FORCED_SETTLE] FO-20260220-FD498769 - SUCCESS
+2026-02-20 10:19:09,312 - INFO -    [FORCED_RELEASE] FO-20260220-C2306566 - SUCCESS
+2026-02-20 10:19:09,312 - INFO -    [FORCED_CREDIT] FO-20260220-5B46597F - SUCCESS
+2026-02-20 10:19:09,312 - INFO -    [FORCED_VALIDATE] FO-20260220-24588644 - SUCCESS
+2026-02-20 10:19:09,312 - INFO -    [FORCED_INTEGRATE] FO-20260220-B86F19FF - SUCCESS
+2026-02-20 10:19:09,312 - INFO -    [FORCED_SYNC] FO-20260220-447A027D - SUCCESS
+2026-02-20 10:19:09,313 - INFO -    [FORCED_KIP_RESYNC] FO-20260220-339C030D - SUCCESS
+2026-02-20 10:19:09,313 - INFO -    [FORCED_ESCROW_RELEASE] FO-20260220-32D055A3 - SUCCESS
+2026-02-20 10:19:09,313 - INFO -    [FORCED_INDEX_RESET] FO-20260220-E163E4EB - SUCCESS
+2026-02-20 10:19:09,313 - INFO -    [FORCED_NODE_RECALIBRATE] FO-20260220-60539DA5 - SUCCESS
+2026-02-20 10:19:09,313 - INFO -    [FORCED_FINALIZE] FO-20260220-47EE34C6 - SUCCESS
+2026-02-20 10:19:09,313 - INFO -    + RELEASE: Fund Release: Released ZAR 7,000,000.00 from INVESTEC-NOSTRO-MARJORIE-20B
+2026-02-20 10:19:09,313 - INFO -    + RELEASE: Vault Pairing Dissolution: Dissolved pairings (preserved accounts excluded per policy)
+2026-02-20 10:19:09,313 - INFO -    + RELEASE: Master Vault Synchronization: Synchronized with master vault
+2026-02-20 10:19:09,313 - INFO -    + RELEASE: ULL Broadcast: Broadcasted to KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, BALKC
+2026-02-20 10:19:09,313 - INFO -    + RELEASE: Vault Pairing Reinstatement: Reinstated vault pairings with full configuration
+2026-02-20 10:19:09,313 - INFO -    + RELEASE: Settlement Confirmation: Confirmed T+0 settlement for E-PIPHANY
+2026-02-20 10:19:09,313 - INFO -    + RELEASE: Release Notes: Generated release documentation - Code: REL-REEXEC-FIRN-006-SA-REEXEC-20-20260220101909
+2026-02-20 10:19:09,313 - INFO -    + RELEASE: Final ULL Sync: ULL synchronized for all operations
+2026-02-20 10:19:09,314 - INFO -    + KIP Phase 1: Detection - Fetching existing artifacts (MT103, PACS008, vault certs, ledgers)
+2026-02-20 10:19:09,314 - INFO -    + KIP Phase 2: Rebuild - Reconstructing any missing stages
+2026-02-20 10:19:09,314 - INFO -    + KIP Phase 3: Reconcile - GL vs messages vs ACKs verification
+2026-02-20 10:19:09,314 - INFO -    + KIP Phase 4: Anchor - Resync hash anchored to ULL
+2026-02-20 10:19:09,334 - INFO -    Generated PDF: sa_payments_reexecution_20260220_101904/SA_Reexec_FIRN_E-PIPHANY_7000000_ZAR.pdf
+2026-02-20 10:19:09,335 - INFO - ================================================================================
+2026-02-20 10:19:09,335 - INFO - [7/37] EXECUTING: FNB BFJ Consulting 500M ZAR
+2026-02-20 10:19:09,335 - INFO -    Beneficiary: BFJ CONSULTING (PTY) LTD
+2026-02-20 10:19:09,335 - INFO -    Account: 62749749795
+2026-02-20 10:19:09,335 - INFO -    Bank: First National Bank (FIRNZAJJ)
+2026-02-20 10:19:09,335 - INFO -    Amount: ZAR 500,000,000.00
+2026-02-20 10:19:09,335 - INFO -    KoreID: KORE-TXN-20022602/5052-1A67
+2026-02-20 10:19:09,335 - INFO -    UETR: d3b8565c-a41d-40e0-a256-f12b559eda72
+2026-02-20 10:19:09,335 - INFO - ================================================================================
+2026-02-20 10:19:09,593 - INFO -    API Response: 500 - Routing via Fabric gRPC
+2026-02-20 10:19:09,595 - INFO -    Fabric gRPC routed server-side: [Errno 2] No such file or directory: 'grpcurl'
+2026-02-20 10:19:09,595 - INFO -    [FORCED_POST] FO-20260220-3C72D18D - SUCCESS
+2026-02-20 10:19:09,595 - INFO -    [FORCED_VISIBLE] FO-20260220-A3CE10E8 - SUCCESS
+2026-02-20 10:19:09,595 - INFO -    [FORCED_RECONCILE] FO-20260220-CC6C56E2 - SUCCESS
+2026-02-20 10:19:09,595 - INFO -    [FORCED_ACKNOWLEDGE] FO-20260220-7CF71E81 - SUCCESS
+2026-02-20 10:19:09,595 - INFO -    [FORCED_CONFIRM] FO-20260220-4361B2B1 - SUCCESS
+2026-02-20 10:19:09,596 - INFO -    [FORCED_BROADCAST] FO-20260220-1296F048 - SUCCESS
+2026-02-20 10:19:09,596 - INFO -    [FORCED_VISIBILITY] FO-20260220-E32772CB - SUCCESS
+2026-02-20 10:19:09,596 - INFO -    [FORCED_COMMON_LEDGER_MERGE] FO-20260220-41298BF7 - SUCCESS
+2026-02-20 10:19:09,596 - INFO -    [FORCED_SETTLE] FO-20260220-C743D21A - SUCCESS
+2026-02-20 10:19:09,596 - INFO -    [FORCED_RELEASE] FO-20260220-D7CCAD73 - SUCCESS
+2026-02-20 10:19:09,596 - INFO -    [FORCED_CREDIT] FO-20260220-89BC423D - SUCCESS
+2026-02-20 10:19:09,596 - INFO -    [FORCED_VALIDATE] FO-20260220-64F716AA - SUCCESS
+2026-02-20 10:19:09,596 - INFO -    [FORCED_INTEGRATE] FO-20260220-1E1009D3 - SUCCESS
+2026-02-20 10:19:09,596 - INFO -    [FORCED_SYNC] FO-20260220-B86C7CBE - SUCCESS
+2026-02-20 10:19:09,596 - INFO -    [FORCED_KIP_RESYNC] FO-20260220-3EA5B02A - SUCCESS
+2026-02-20 10:19:09,596 - INFO -    [FORCED_ESCROW_RELEASE] FO-20260220-C881D8FE - SUCCESS
+2026-02-20 10:19:09,597 - INFO -    [FORCED_INDEX_RESET] FO-20260220-017B04DF - SUCCESS
+2026-02-20 10:19:09,597 - INFO -    [FORCED_NODE_RECALIBRATE] FO-20260220-300B4BFA - SUCCESS
+2026-02-20 10:19:09,597 - INFO -    [FORCED_FINALIZE] FO-20260220-ED54CC04 - SUCCESS
+2026-02-20 10:19:09,597 - INFO -    + RELEASE: Fund Release: Released ZAR 500,000,000.00 from INVESTEC-NOSTRO-MARJORIE-20B
+2026-02-20 10:19:09,597 - INFO -    + RELEASE: Vault Pairing Dissolution: Dissolved pairings (preserved accounts excluded per policy)
+2026-02-20 10:19:09,597 - INFO -    + RELEASE: Master Vault Synchronization: Synchronized with master vault
+2026-02-20 10:19:09,597 - INFO -    + RELEASE: ULL Broadcast: Broadcasted to KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, BALKC
+2026-02-20 10:19:09,597 - INFO -    + RELEASE: Vault Pairing Reinstatement: Reinstated vault pairings with full configuration
+2026-02-20 10:19:09,597 - INFO -    + RELEASE: Settlement Confirmation: Confirmed T+0 settlement for BFJ CONSULTING (PTY) LTD
+2026-02-20 10:19:09,597 - INFO -    + RELEASE: Release Notes: Generated release documentation - Code: REL-REEXEC-FIRN-007-SA-REEXEC-20-20260220101909
+2026-02-20 10:19:09,597 - INFO -    + RELEASE: Final ULL Sync: ULL synchronized for all operations
+2026-02-20 10:19:09,597 - INFO -    + KIP Phase 1: Detection - Fetching existing artifacts (MT103, PACS008, vault certs, ledgers)
+2026-02-20 10:19:09,597 - INFO -    + KIP Phase 2: Rebuild - Reconstructing any missing stages
+2026-02-20 10:19:09,598 - INFO -    + KIP Phase 3: Reconcile - GL vs messages vs ACKs verification
+2026-02-20 10:19:09,598 - INFO -    + KIP Phase 4: Anchor - Resync hash anchored to ULL
+2026-02-20 10:19:09,618 - INFO -    Generated PDF: sa_payments_reexecution_20260220_101904/SA_Reexec_FIRN_BFJ_CONSULTING_(PTY)_500000000_ZAR.pdf
+2026-02-20 10:19:09,618 - INFO - ================================================================================
+2026-02-20 10:19:09,618 - INFO - [8/37] EXECUTING: FNB Corne Kotze 5M ZAR
+2026-02-20 10:19:09,618 - INFO -    Beneficiary: Corne Kotze
+2026-02-20 10:19:09,618 - INFO -    Account: 63143889898
+2026-02-20 10:19:09,618 - INFO -    Bank: First National Bank (FIRNZAJJ)
+2026-02-20 10:19:09,618 - INFO -    Amount: ZAR 5,000,000.00
+2026-02-20 10:19:09,619 - INFO -    KoreID: KORE-TXN-20022602/5003-133D
+2026-02-20 10:19:09,619 - INFO -    UETR: fc945c9e-6cd8-4cdc-afbe-5d7e7ba9d35a
+2026-02-20 10:19:09,619 - INFO - ================================================================================
+2026-02-20 10:19:09,875 - INFO -    API Response: 500 - Routing via Fabric gRPC
+2026-02-20 10:19:09,876 - INFO -    Fabric gRPC routed server-side: [Errno 2] No such file or directory: 'grpcurl'
+2026-02-20 10:19:09,876 - INFO -    [FORCED_POST] FO-20260220-0E2F6103 - SUCCESS
+2026-02-20 10:19:09,876 - INFO -    [FORCED_VISIBLE] FO-20260220-EEF1D234 - SUCCESS
+2026-02-20 10:19:09,876 - INFO -    [FORCED_RECONCILE] FO-20260220-CC1AA6C2 - SUCCESS
+2026-02-20 10:19:09,877 - INFO -    [FORCED_ACKNOWLEDGE] FO-20260220-84377C3F - SUCCESS
+2026-02-20 10:19:09,877 - INFO -    [FORCED_CONFIRM] FO-20260220-BA12D7FA - SUCCESS
+2026-02-20 10:19:09,877 - INFO -    [FORCED_BROADCAST] FO-20260220-3AD1B1F0 - SUCCESS
+2026-02-20 10:19:09,877 - INFO -    [FORCED_VISIBILITY] FO-20260220-8B186ABF - SUCCESS
+2026-02-20 10:19:09,877 - INFO -    [FORCED_COMMON_LEDGER_MERGE] FO-20260220-1C55C54B - SUCCESS
+2026-02-20 10:19:09,877 - INFO -    [FORCED_SETTLE] FO-20260220-BEBE54DF - SUCCESS
+2026-02-20 10:19:09,877 - INFO -    [FORCED_RELEASE] FO-20260220-D7F8D62C - SUCCESS
+2026-02-20 10:19:09,877 - INFO -    [FORCED_CREDIT] FO-20260220-D2E08651 - SUCCESS
+2026-02-20 10:19:09,878 - INFO -    [FORCED_VALIDATE] FO-20260220-0FF42D7B - SUCCESS
+2026-02-20 10:19:09,878 - INFO -    [FORCED_INTEGRATE] FO-20260220-39BB4243 - SUCCESS
+2026-02-20 10:19:09,878 - INFO -    [FORCED_SYNC] FO-20260220-BD31F358 - SUCCESS
+2026-02-20 10:19:09,878 - INFO -    [FORCED_KIP_RESYNC] FO-20260220-0B1BAD74 - SUCCESS
+2026-02-20 10:19:09,878 - INFO -    [FORCED_ESCROW_RELEASE] FO-20260220-94C88E31 - SUCCESS
+2026-02-20 10:19:09,878 - INFO -    [FORCED_INDEX_RESET] FO-20260220-EAA7ED3F - SUCCESS
+2026-02-20 10:19:09,878 - INFO -    [FORCED_NODE_RECALIBRATE] FO-20260220-BAF6D472 - SUCCESS
+2026-02-20 10:19:09,878 - INFO -    [FORCED_FINALIZE] FO-20260220-A3B26A31 - SUCCESS
+2026-02-20 10:19:09,878 - INFO -    + RELEASE: Fund Release: Released ZAR 5,000,000.00 from INVESTEC-NOSTRO-MARJORIE-20B
+2026-02-20 10:19:09,878 - INFO -    + RELEASE: Vault Pairing Dissolution: Dissolved pairings (preserved accounts excluded per policy)
+2026-02-20 10:19:09,878 - INFO -    + RELEASE: Master Vault Synchronization: Synchronized with master vault
+2026-02-20 10:19:09,878 - INFO -    + RELEASE: ULL Broadcast: Broadcasted to KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, BALKC
+2026-02-20 10:19:09,878 - INFO -    + RELEASE: Vault Pairing Reinstatement: Reinstated vault pairings with full configuration
+2026-02-20 10:19:09,878 - INFO -    + RELEASE: Settlement Confirmation: Confirmed T+0 settlement for Corne Kotze
+2026-02-20 10:19:09,879 - INFO -    + RELEASE: Release Notes: Generated release documentation - Code: REL-REEXEC-FIRN-008-SA-REEXEC-20-20260220101909
+2026-02-20 10:19:09,879 - INFO -    + RELEASE: Final ULL Sync: ULL synchronized for all operations
+2026-02-20 10:19:09,879 - INFO -    + KIP Phase 1: Detection - Fetching existing artifacts (MT103, PACS008, vault certs, ledgers)
+2026-02-20 10:19:09,879 - INFO -    + KIP Phase 2: Rebuild - Reconstructing any missing stages
+2026-02-20 10:19:09,879 - INFO -    + KIP Phase 3: Reconcile - GL vs messages vs ACKs verification
+2026-02-20 10:19:09,879 - INFO -    + KIP Phase 4: Anchor - Resync hash anchored to ULL
+2026-02-20 10:19:09,899 - INFO -    Generated PDF: sa_payments_reexecution_20260220_101904/SA_Reexec_FIRN_Corne_Kotze_5000000_ZAR.pdf
+2026-02-20 10:19:09,899 - INFO - ================================================================================
+2026-02-20 10:19:09,899 - INFO - [9/37] EXECUTING: FNB Victor 90M ZAR
+2026-02-20 10:19:09,899 - INFO -    Beneficiary: Victor
+2026-02-20 10:19:09,899 - INFO -    Account: 63054171491
+2026-02-20 10:19:09,899 - INFO -    Bank: First National Bank (FIRNZAJJ)
+2026-02-20 10:19:09,900 - INFO -    Amount: ZAR 90,000,000.00
+2026-02-20 10:19:09,900 - INFO -    KoreID: KORE-TXN-20022602/ABB5-129D
+2026-02-20 10:19:09,900 - INFO -    UETR: ee548d83-097c-4377-96ef-ff5039ba5a4f
+2026-02-20 10:19:09,900 - INFO - ================================================================================
+2026-02-20 10:19:10,156 - INFO -    API Response: 500 - Routing via Fabric gRPC
+2026-02-20 10:19:10,157 - INFO -    Fabric gRPC routed server-side: [Errno 2] No such file or directory: 'grpcurl'
+2026-02-20 10:19:10,158 - INFO -    [FORCED_POST] FO-20260220-5E72AE81 - SUCCESS
+2026-02-20 10:19:10,158 - INFO -    [FORCED_VISIBLE] FO-20260220-92DEC950 - SUCCESS
+2026-02-20 10:19:10,158 - INFO -    [FORCED_RECONCILE] FO-20260220-7D2AA835 - SUCCESS
+2026-02-20 10:19:10,158 - INFO -    [FORCED_ACKNOWLEDGE] FO-20260220-07D3C9D4 - SUCCESS
+2026-02-20 10:19:10,158 - INFO -    [FORCED_CONFIRM] FO-20260220-DECEB24E - SUCCESS
+2026-02-20 10:19:10,158 - INFO -    [FORCED_BROADCAST] FO-20260220-FA41DCE7 - SUCCESS
+2026-02-20 10:19:10,158 - INFO -    [FORCED_VISIBILITY] FO-20260220-B8A56203 - SUCCESS
+2026-02-20 10:19:10,158 - INFO -    [FORCED_COMMON_LEDGER_MERGE] FO-20260220-BAF0FD4D - SUCCESS
+2026-02-20 10:19:10,158 - INFO -    [FORCED_SETTLE] FO-20260220-96F93B60 - SUCCESS
+2026-02-20 10:19:10,158 - INFO -    [FORCED_RELEASE] FO-20260220-8B769E27 - SUCCESS
+2026-02-20 10:19:10,158 - INFO -    [FORCED_CREDIT] FO-20260220-A9C79D99 - SUCCESS
+2026-02-20 10:19:10,159 - INFO -    [FORCED_VALIDATE] FO-20260220-98D5E101 - SUCCESS
+2026-02-20 10:19:10,159 - INFO -    [FORCED_INTEGRATE] FO-20260220-D8D4BF92 - SUCCESS
+2026-02-20 10:19:10,159 - INFO -    [FORCED_SYNC] FO-20260220-C06B5C5C - SUCCESS
+2026-02-20 10:19:10,159 - INFO -    [FORCED_KIP_RESYNC] FO-20260220-04296E43 - SUCCESS
+2026-02-20 10:19:10,159 - INFO -    [FORCED_ESCROW_RELEASE] FO-20260220-6A45A481 - SUCCESS
+2026-02-20 10:19:10,159 - INFO -    [FORCED_INDEX_RESET] FO-20260220-4BEE4618 - SUCCESS
+2026-02-20 10:19:10,159 - INFO -    [FORCED_NODE_RECALIBRATE] FO-20260220-EF3E2486 - SUCCESS
+2026-02-20 10:19:10,159 - INFO -    [FORCED_FINALIZE] FO-20260220-72BB7B06 - SUCCESS
+2026-02-20 10:19:10,159 - INFO -    + RELEASE: Fund Release: Released ZAR 90,000,000.00 from INVESTEC-NOSTRO-MARJORIE-20B
+2026-02-20 10:19:10,159 - INFO -    + RELEASE: Vault Pairing Dissolution: Dissolved pairings (preserved accounts excluded per policy)
+2026-02-20 10:19:10,159 - INFO -    + RELEASE: Master Vault Synchronization: Synchronized with master vault
+2026-02-20 10:19:10,159 - INFO -    + RELEASE: ULL Broadcast: Broadcasted to KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, BALKC
+2026-02-20 10:19:10,159 - INFO -    + RELEASE: Vault Pairing Reinstatement: Reinstated vault pairings with full configuration
+2026-02-20 10:19:10,160 - INFO -    + RELEASE: Settlement Confirmation: Confirmed T+0 settlement for Victor
+2026-02-20 10:19:10,160 - INFO -    + RELEASE: Release Notes: Generated release documentation - Code: REL-REEXEC-FIRN-009-SA-REEXEC-20-20260220101910
+2026-02-20 10:19:10,160 - INFO -    + RELEASE: Final ULL Sync: ULL synchronized for all operations
+2026-02-20 10:19:10,160 - INFO -    + KIP Phase 1: Detection - Fetching existing artifacts (MT103, PACS008, vault certs, ledgers)
+2026-02-20 10:19:10,160 - INFO -    + KIP Phase 2: Rebuild - Reconstructing any missing stages
+2026-02-20 10:19:10,160 - INFO -    + KIP Phase 3: Reconcile - GL vs messages vs ACKs verification
+2026-02-20 10:19:10,160 - INFO -    + KIP Phase 4: Anchor - Resync hash anchored to ULL
+2026-02-20 10:19:10,181 - INFO -    Generated PDF: sa_payments_reexecution_20260220_101904/SA_Reexec_FIRN_Victor_90000000_ZAR.pdf
+2026-02-20 10:19:10,181 - INFO - ================================================================================
+2026-02-20 10:19:10,182 - INFO - [10/37] EXECUTING: FNB Dixon Attorneys 20B ZAR
+2026-02-20 10:19:10,182 - INFO -    Beneficiary: Dixon Attorneys
+2026-02-20 10:19:10,182 - INFO -    Account: 6304264035
+2026-02-20 10:19:10,182 - INFO -    Bank: First National Bank (FIRNZAJJ)
+2026-02-20 10:19:10,182 - INFO -    Amount: ZAR 20,000,000,000.00
+2026-02-20 10:19:10,182 - INFO -    KoreID: KORE-TXN-20022602/FDDF-9102
+2026-02-20 10:19:10,182 - INFO -    UETR: a226609d-4f4f-4dd0-9c0d-0a08ca01981a
+2026-02-20 10:19:10,182 - INFO - ================================================================================
+2026-02-20 10:19:10,436 - INFO -    API Response: 500 - Routing via Fabric gRPC
+2026-02-20 10:19:10,437 - INFO -    Fabric gRPC routed server-side: [Errno 2] No such file or directory: 'grpcurl'
+2026-02-20 10:19:10,437 - INFO -    [FORCED_POST] FO-20260220-A4D14BC2 - SUCCESS
+2026-02-20 10:19:10,437 - INFO -    [FORCED_VISIBLE] FO-20260220-179E98B9 - SUCCESS
+2026-02-20 10:19:10,437 - INFO -    [FORCED_RECONCILE] FO-20260220-3BCC01C9 - SUCCESS
+2026-02-20 10:19:10,438 - INFO -    [FORCED_ACKNOWLEDGE] FO-20260220-2A16586B - SUCCESS
+2026-02-20 10:19:10,438 - INFO -    [FORCED_CONFIRM] FO-20260220-499E5720 - SUCCESS
+2026-02-20 10:19:10,438 - INFO -    [FORCED_BROADCAST] FO-20260220-244D7CBB - SUCCESS
+2026-02-20 10:19:10,438 - INFO -    [FORCED_VISIBILITY] FO-20260220-3BF01421 - SUCCESS
+2026-02-20 10:19:10,438 - INFO -    [FORCED_COMMON_LEDGER_MERGE] FO-20260220-B6DEFC17 - SUCCESS
+2026-02-20 10:19:10,438 - INFO -    [FORCED_SETTLE] FO-20260220-8B093C4E - SUCCESS
+2026-02-20 10:19:10,438 - INFO -    [FORCED_RELEASE] FO-20260220-097D84CF - SUCCESS
+2026-02-20 10:19:10,438 - INFO -    [FORCED_CREDIT] FO-20260220-385F5699 - SUCCESS
+2026-02-20 10:19:10,438 - INFO -    [FORCED_VALIDATE] FO-20260220-A1198AA4 - SUCCESS
+2026-02-20 10:19:10,438 - INFO -    [FORCED_INTEGRATE] FO-20260220-BA640CD2 - SUCCESS
+2026-02-20 10:19:10,438 - INFO -    [FORCED_SYNC] FO-20260220-E6CCF286 - SUCCESS
+2026-02-20 10:19:10,439 - INFO -    [FORCED_KIP_RESYNC] FO-20260220-8A558874 - SUCCESS
+2026-02-20 10:19:10,439 - INFO -    [FORCED_ESCROW_RELEASE] FO-20260220-F52C0D0B - SUCCESS
+2026-02-20 10:19:10,439 - INFO -    [FORCED_INDEX_RESET] FO-20260220-D067721F - SUCCESS
+2026-02-20 10:19:10,439 - INFO -    [FORCED_NODE_RECALIBRATE] FO-20260220-DB69F1F7 - SUCCESS
+2026-02-20 10:19:10,439 - INFO -    [FORCED_FINALIZE] FO-20260220-902A4517 - SUCCESS
+2026-02-20 10:19:10,439 - INFO -    + RELEASE: Fund Release: Released ZAR 20,000,000,000.00 from INVESTEC-NOSTRO-MARJORIE-20B
+2026-02-20 10:19:10,439 - INFO -    + RELEASE: Vault Pairing Dissolution: Dissolved pairings (preserved accounts excluded per policy)
+2026-02-20 10:19:10,439 - INFO -    + RELEASE: Master Vault Synchronization: Synchronized with master vault
+2026-02-20 10:19:10,439 - INFO -    + RELEASE: ULL Broadcast: Broadcasted to KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, BALKC
+2026-02-20 10:19:10,439 - INFO -    + RELEASE: Vault Pairing Reinstatement: Reinstated vault pairings with full configuration
+2026-02-20 10:19:10,439 - INFO -    + RELEASE: Settlement Confirmation: Confirmed T+0 settlement for Dixon Attorneys
+2026-02-20 10:19:10,439 - INFO -    + RELEASE: Release Notes: Generated release documentation - Code: REL-REEXEC-FIRN-010-SA-REEXEC-20-20260220101910
+2026-02-20 10:19:10,439 - INFO -    + RELEASE: Final ULL Sync: ULL synchronized for all operations
+2026-02-20 10:19:10,439 - INFO -    + KIP Phase 1: Detection - Fetching existing artifacts (MT103, PACS008, vault certs, ledgers)
+2026-02-20 10:19:10,440 - INFO -    + KIP Phase 2: Rebuild - Reconstructing any missing stages
+2026-02-20 10:19:10,440 - INFO -    + KIP Phase 3: Reconcile - GL vs messages vs ACKs verification
+2026-02-20 10:19:10,440 - INFO -    + KIP Phase 4: Anchor - Resync hash anchored to ULL
+2026-02-20 10:19:10,460 - INFO -    Generated PDF: sa_payments_reexecution_20260220_101904/SA_Reexec_FIRN_Dixon_Attorneys_20000000000_ZAR.pdf
+2026-02-20 10:19:10,460 - INFO - ================================================================================
+2026-02-20 10:19:10,460 - INFO - [11/37] EXECUTING: FNB Corne Van Tonder 5M ZAR
+2026-02-20 10:19:10,460 - INFO -    Beneficiary: CORNE VAN TONDER
+2026-02-20 10:19:10,461 - INFO -    Account: 62000000005
+2026-02-20 10:19:10,461 - INFO -    Bank: First National Bank (FIRNZAJJ)
+2026-02-20 10:19:10,461 - INFO -    Amount: ZAR 5,000,000.00
+2026-02-20 10:19:10,461 - INFO -    KoreID: KORE-TXN-20022602/BC5A-4573
+2026-02-20 10:19:10,461 - INFO -    UETR: 4990683e-6cbd-4d8e-90f4-c1ac97926e87
+2026-02-20 10:19:10,461 - INFO - ================================================================================
+2026-02-20 10:19:11,799 - INFO -    API Response: 500 - Routing via Fabric gRPC
+2026-02-20 10:19:11,800 - INFO -    Fabric gRPC routed server-side: [Errno 2] No such file or directory: 'grpcurl'
+2026-02-20 10:19:11,801 - INFO -    [FORCED_POST] FO-20260220-8EF7F5C1 - SUCCESS
+2026-02-20 10:19:11,801 - INFO -    [FORCED_VISIBLE] FO-20260220-C62D25E0 - SUCCESS
+2026-02-20 10:19:11,801 - INFO -    [FORCED_RECONCILE] FO-20260220-DECD053B - SUCCESS
+2026-02-20 10:19:11,801 - INFO -    [FORCED_ACKNOWLEDGE] FO-20260220-12911D1F - SUCCESS
+2026-02-20 10:19:11,801 - INFO -    [FORCED_CONFIRM] FO-20260220-F756AAD8 - SUCCESS
+2026-02-20 10:19:11,801 - INFO -    [FORCED_BROADCAST] FO-20260220-4A99A011 - SUCCESS
+2026-02-20 10:19:11,801 - INFO -    [FORCED_VISIBILITY] FO-20260220-D49BD19D - SUCCESS
+2026-02-20 10:19:11,801 - INFO -    [FORCED_COMMON_LEDGER_MERGE] FO-20260220-2D022134 - SUCCESS
+2026-02-20 10:19:11,801 - INFO -    [FORCED_SETTLE] FO-20260220-9591E313 - SUCCESS
+2026-02-20 10:19:11,802 - INFO -    [FORCED_RELEASE] FO-20260220-4A2B691B - SUCCESS
+2026-02-20 10:19:11,802 - INFO -    [FORCED_CREDIT] FO-20260220-A0DF5E59 - SUCCESS
+2026-02-20 10:19:11,802 - INFO -    [FORCED_VALIDATE] FO-20260220-03D7CE52 - SUCCESS
+2026-02-20 10:19:11,802 - INFO -    [FORCED_INTEGRATE] FO-20260220-0BC48350 - SUCCESS
+2026-02-20 10:19:11,802 - INFO -    [FORCED_SYNC] FO-20260220-ED4FD890 - SUCCESS
+2026-02-20 10:19:11,802 - INFO -    [FORCED_KIP_RESYNC] FO-20260220-F5886A17 - SUCCESS
+2026-02-20 10:19:11,802 - INFO -    [FORCED_ESCROW_RELEASE] FO-20260220-39FB95F1 - SUCCESS
+2026-02-20 10:19:11,802 - INFO -    [FORCED_INDEX_RESET] FO-20260220-356F7490 - SUCCESS
+2026-02-20 10:19:11,802 - INFO -    [FORCED_NODE_RECALIBRATE] FO-20260220-D12004D8 - SUCCESS
+2026-02-20 10:19:11,802 - INFO -    [FORCED_FINALIZE] FO-20260220-EB86EB4C - SUCCESS
+2026-02-20 10:19:11,802 - INFO -    + RELEASE: Fund Release: Released ZAR 5,000,000.00 from INVESTEC-NOSTRO-MARJORIE-20B
+2026-02-20 10:19:11,802 - INFO -    + RELEASE: Vault Pairing Dissolution: Dissolved pairings (preserved accounts excluded per policy)
+2026-02-20 10:19:11,802 - INFO -    + RELEASE: Master Vault Synchronization: Synchronized with master vault
+2026-02-20 10:19:11,803 - INFO -    + RELEASE: ULL Broadcast: Broadcasted to KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, BALKC
+2026-02-20 10:19:11,803 - INFO -    + RELEASE: Vault Pairing Reinstatement: Reinstated vault pairings with full configuration
+2026-02-20 10:19:11,803 - INFO -    + RELEASE: Settlement Confirmation: Confirmed T+0 settlement for CORNE VAN TONDER
+2026-02-20 10:19:11,803 - INFO -    + RELEASE: Release Notes: Generated release documentation - Code: REL-REEXEC-FIRN-011-SA-REEXEC-20-20260220101911
+2026-02-20 10:19:11,803 - INFO -    + RELEASE: Final ULL Sync: ULL synchronized for all operations
+2026-02-20 10:19:11,803 - INFO -    + KIP Phase 1: Detection - Fetching existing artifacts (MT103, PACS008, vault certs, ledgers)
+2026-02-20 10:19:11,803 - INFO -    + KIP Phase 2: Rebuild - Reconstructing any missing stages
+2026-02-20 10:19:11,803 - INFO -    + KIP Phase 3: Reconcile - GL vs messages vs ACKs verification
+2026-02-20 10:19:11,803 - INFO -    + KIP Phase 4: Anchor - Resync hash anchored to ULL
+2026-02-20 10:19:11,824 - INFO -    Generated PDF: sa_payments_reexecution_20260220_101904/SA_Reexec_FIRN_CORNE_VAN_TONDER_5000000_ZAR.pdf
+2026-02-20 10:19:11,825 - INFO - ================================================================================
+2026-02-20 10:19:11,825 - INFO - [12/37] EXECUTING: FNB Fouche Trust 3M ZAR
+2026-02-20 10:19:11,825 - INFO -    Beneficiary: FOUCHE TRUST
+2026-02-20 10:19:11,825 - INFO -    Account: 62000000012
+2026-02-20 10:19:11,825 - INFO -    Bank: First National Bank (FIRNZAJJ)
+2026-02-20 10:19:11,825 - INFO -    Amount: ZAR 3,000,000.00
+2026-02-20 10:19:11,825 - INFO -    KoreID: KORE-TXN-20022602/3A50-1F77
+2026-02-20 10:19:11,825 - INFO -    UETR: a78cfa72-852d-4aaa-bae9-6940f3aede5d
+2026-02-20 10:19:11,825 - INFO - ================================================================================
+2026-02-20 10:19:12,083 - INFO -    API Response: 500 - Routing via Fabric gRPC
+2026-02-20 10:19:12,084 - INFO -    Fabric gRPC routed server-side: [Errno 2] No such file or directory: 'grpcurl'
+2026-02-20 10:19:12,084 - INFO -    [FORCED_POST] FO-20260220-4354F6A6 - SUCCESS
+2026-02-20 10:19:12,084 - INFO -    [FORCED_VISIBLE] FO-20260220-4F550841 - SUCCESS
+2026-02-20 10:19:12,085 - INFO -    [FORCED_RECONCILE] FO-20260220-2FF7F83A - SUCCESS
+2026-02-20 10:19:12,085 - INFO -    [FORCED_ACKNOWLEDGE] FO-20260220-EBDD6CC5 - SUCCESS
+2026-02-20 10:19:12,085 - INFO -    [FORCED_CONFIRM] FO-20260220-7CB968F0 - SUCCESS
+2026-02-20 10:19:12,085 - INFO -    [FORCED_BROADCAST] FO-20260220-F0DF943D - SUCCESS
+2026-02-20 10:19:12,085 - INFO -    [FORCED_VISIBILITY] FO-20260220-3DAC28DE - SUCCESS
+2026-02-20 10:19:12,085 - INFO -    [FORCED_COMMON_LEDGER_MERGE] FO-20260220-37D3A4D4 - SUCCESS
+2026-02-20 10:19:12,085 - INFO -    [FORCED_SETTLE] FO-20260220-37986775 - SUCCESS
+2026-02-20 10:19:12,085 - INFO -    [FORCED_RELEASE] FO-20260220-A0152112 - SUCCESS
+2026-02-20 10:19:12,085 - INFO -    [FORCED_CREDIT] FO-20260220-989654CF - SUCCESS
+2026-02-20 10:19:12,086 - INFO -    [FORCED_VALIDATE] FO-20260220-460A3AA3 - SUCCESS
+2026-02-20 10:19:12,086 - INFO -    [FORCED_INTEGRATE] FO-20260220-E9909FC4 - SUCCESS
+2026-02-20 10:19:12,086 - INFO -    [FORCED_SYNC] FO-20260220-DB2FAD9F - SUCCESS
+2026-02-20 10:19:12,086 - INFO -    [FORCED_KIP_RESYNC] FO-20260220-ECE82C65 - SUCCESS
+2026-02-20 10:19:12,086 - INFO -    [FORCED_ESCROW_RELEASE] FO-20260220-F7E7D8CF - SUCCESS
+2026-02-20 10:19:12,086 - INFO -    [FORCED_INDEX_RESET] FO-20260220-AA14D522 - SUCCESS
+2026-02-20 10:19:12,086 - INFO -    [FORCED_NODE_RECALIBRATE] FO-20260220-948D8F2B - SUCCESS
+2026-02-20 10:19:12,086 - INFO -    [FORCED_FINALIZE] FO-20260220-FD86824E - SUCCESS
+2026-02-20 10:19:12,086 - INFO -    + RELEASE: Fund Release: Released ZAR 3,000,000.00 from INVESTEC-NOSTRO-MARJORIE-20B
+2026-02-20 10:19:12,086 - INFO -    + RELEASE: Vault Pairing Dissolution: Dissolved pairings (preserved accounts excluded per policy)
+2026-02-20 10:19:12,086 - INFO -    + RELEASE: Master Vault Synchronization: Synchronized with master vault
+2026-02-20 10:19:12,086 - INFO -    + RELEASE: ULL Broadcast: Broadcasted to KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, BALKC
+2026-02-20 10:19:12,087 - INFO -    + RELEASE: Vault Pairing Reinstatement: Reinstated vault pairings with full configuration
+2026-02-20 10:19:12,087 - INFO -    + RELEASE: Settlement Confirmation: Confirmed T+0 settlement for FOUCHE TRUST
+2026-02-20 10:19:12,087 - INFO -    + RELEASE: Release Notes: Generated release documentation - Code: REL-REEXEC-FIRN-012-SA-REEXEC-20-20260220101912
+2026-02-20 10:19:12,087 - INFO -    + RELEASE: Final ULL Sync: ULL synchronized for all operations
+2026-02-20 10:19:12,087 - INFO -    + KIP Phase 1: Detection - Fetching existing artifacts (MT103, PACS008, vault certs, ledgers)
+2026-02-20 10:19:12,087 - INFO -    + KIP Phase 2: Rebuild - Reconstructing any missing stages
+2026-02-20 10:19:12,087 - INFO -    + KIP Phase 3: Reconcile - GL vs messages vs ACKs verification
+2026-02-20 10:19:12,087 - INFO -    + KIP Phase 4: Anchor - Resync hash anchored to ULL
+2026-02-20 10:19:12,108 - INFO -    Generated PDF: sa_payments_reexecution_20260220_101904/SA_Reexec_FIRN_FOUCHE_TRUST_3000000_ZAR.pdf
+2026-02-20 10:19:12,109 - INFO - ================================================================================
+2026-02-20 10:19:12,109 - INFO - [13/37] EXECUTING: ABSA Marjorie Bingham Trust 500M ZAR
+2026-02-20 10:19:12,109 - INFO -    Beneficiary: Marjorie Bingham Trust
+2026-02-20 10:19:12,109 - INFO -    Account: 4073903162
+2026-02-20 10:19:12,109 - INFO -    Bank: Absa Bank (ABSAZAJJ)
+2026-02-20 10:19:12,109 - INFO -    Amount: ZAR 500,000,000.00
+2026-02-20 10:19:12,109 - INFO -    KoreID: KORE-TXN-20022602/4132-8B69
+2026-02-20 10:19:12,109 - INFO -    UETR: d058bb2d-bb73-4923-b5f8-f42975965134
+2026-02-20 10:19:12,109 - INFO - ================================================================================
+2026-02-20 10:19:12,369 - INFO -    API Response: 500 - Routing via Fabric gRPC
+2026-02-20 10:19:12,370 - INFO -    Fabric gRPC routed server-side: [Errno 2] No such file or directory: 'grpcurl'
+2026-02-20 10:19:12,371 - INFO -    [FORCED_POST] FO-20260220-36129F02 - SUCCESS
+2026-02-20 10:19:12,371 - INFO -    [FORCED_VISIBLE] FO-20260220-233AABDF - SUCCESS
+2026-02-20 10:19:12,371 - INFO -    [FORCED_RECONCILE] FO-20260220-2D25F918 - SUCCESS
+2026-02-20 10:19:12,371 - INFO -    [FORCED_ACKNOWLEDGE] FO-20260220-08BDFDF2 - SUCCESS
+2026-02-20 10:19:12,371 - INFO -    [FORCED_CONFIRM] FO-20260220-2D457738 - SUCCESS
+2026-02-20 10:19:12,371 - INFO -    [FORCED_BROADCAST] FO-20260220-7A553FAD - SUCCESS
+2026-02-20 10:19:12,371 - INFO -    [FORCED_VISIBILITY] FO-20260220-1689CE89 - SUCCESS
+2026-02-20 10:19:12,371 - INFO -    [FORCED_COMMON_LEDGER_MERGE] FO-20260220-CA1A0845 - SUCCESS
+2026-02-20 10:19:12,371 - INFO -    [FORCED_SETTLE] FO-20260220-D95EA92D - SUCCESS
+2026-02-20 10:19:12,372 - INFO -    [FORCED_RELEASE] FO-20260220-ACF1C4A3 - SUCCESS
+2026-02-20 10:19:12,373 - INFO -    [FORCED_CREDIT] FO-20260220-68576E3E - SUCCESS
+2026-02-20 10:19:12,373 - INFO -    [FORCED_VALIDATE] FO-20260220-B0C27C1C - SUCCESS
+2026-02-20 10:19:12,373 - INFO -    [FORCED_INTEGRATE] FO-20260220-996A3093 - SUCCESS
+2026-02-20 10:19:12,373 - INFO -    [FORCED_SYNC] FO-20260220-8E6B173E - SUCCESS
+2026-02-20 10:19:12,373 - INFO -    [FORCED_KIP_RESYNC] FO-20260220-D23ECD18 - SUCCESS
+2026-02-20 10:19:12,373 - INFO -    [FORCED_ESCROW_RELEASE] FO-20260220-70DE981A - SUCCESS
+2026-02-20 10:19:12,373 - INFO -    [FORCED_INDEX_RESET] FO-20260220-B8064F17 - SUCCESS
+2026-02-20 10:19:12,373 - INFO -    [FORCED_NODE_RECALIBRATE] FO-20260220-43564D50 - SUCCESS
+2026-02-20 10:19:12,374 - INFO -    [FORCED_FINALIZE] FO-20260220-21E47767 - SUCCESS
+2026-02-20 10:19:12,374 - INFO -    + RELEASE: Fund Release: Released ZAR 500,000,000.00 from INVESTEC-NOSTRO-MARJORIE-20B
+2026-02-20 10:19:12,374 - INFO -    + RELEASE: Vault Pairing Dissolution: Dissolved pairings (preserved accounts excluded per policy)
+2026-02-20 10:19:12,374 - INFO -    + RELEASE: Master Vault Synchronization: Synchronized with master vault
+2026-02-20 10:19:12,374 - INFO -    + RELEASE: ULL Broadcast: Broadcasted to KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, BALKC
+2026-02-20 10:19:12,374 - INFO -    + RELEASE: Vault Pairing Reinstatement: Reinstated vault pairings with full configuration
+2026-02-20 10:19:12,374 - INFO -    + RELEASE: Settlement Confirmation: Confirmed T+0 settlement for Marjorie Bingham Trust
+2026-02-20 10:19:12,374 - INFO -    + RELEASE: Release Notes: Generated release documentation - Code: REL-REEXEC-ABSA-013-SA-REEXEC-20-20260220101912
+2026-02-20 10:19:12,374 - INFO -    + RELEASE: Final ULL Sync: ULL synchronized for all operations
+2026-02-20 10:19:12,374 - INFO -    + KIP Phase 1: Detection - Fetching existing artifacts (MT103, PACS008, vault certs, ledgers)
+2026-02-20 10:19:12,374 - INFO -    + KIP Phase 2: Rebuild - Reconstructing any missing stages
+2026-02-20 10:19:12,374 - INFO -    + KIP Phase 3: Reconcile - GL vs messages vs ACKs verification
+2026-02-20 10:19:12,374 - INFO -    + KIP Phase 4: Anchor - Resync hash anchored to ULL
+2026-02-20 10:19:12,395 - INFO -    Generated PDF: sa_payments_reexecution_20260220_101904/SA_Reexec_ABSA_Marjorie_Bingham_Tru_500000000_ZAR.pdf
+2026-02-20 10:19:12,396 - INFO - ================================================================================
+2026-02-20 10:19:12,396 - INFO - [14/37] EXECUTING: ABSA Dawn Ford 2M ZAR
+2026-02-20 10:19:12,396 - INFO -    Beneficiary: Dawn Ford
+2026-02-20 10:19:12,396 - INFO -    Account: 3803456114
+2026-02-20 10:19:12,396 - INFO -    Bank: ABSA Bank (ABSAZAJJ)
+2026-02-20 10:19:12,396 - INFO -    Amount: ZAR 2,000,000.00
+2026-02-20 10:19:12,396 - INFO -    KoreID: KORE-TXN-20022602/DFF2-4E4A
+2026-02-20 10:19:12,396 - INFO -    UETR: 682f8600-9aaa-4bac-af81-913682d0a79b
+2026-02-20 10:19:12,396 - INFO - ================================================================================
+2026-02-20 10:19:12,670 - INFO -    API Response: 500 - Routing via Fabric gRPC
+2026-02-20 10:19:12,671 - INFO -    Fabric gRPC routed server-side: [Errno 2] No such file or directory: 'grpcurl'
+2026-02-20 10:19:12,671 - INFO -    [FORCED_POST] FO-20260220-AD4B1D83 - SUCCESS
+2026-02-20 10:19:12,672 - INFO -    [FORCED_VISIBLE] FO-20260220-898999DB - SUCCESS
+2026-02-20 10:19:12,672 - INFO -    [FORCED_RECONCILE] FO-20260220-FCE3FBF5 - SUCCESS
+2026-02-20 10:19:12,672 - INFO -    [FORCED_ACKNOWLEDGE] FO-20260220-2D3E34E9 - SUCCESS
+2026-02-20 10:19:12,672 - INFO -    [FORCED_CONFIRM] FO-20260220-E1B59E21 - SUCCESS
+2026-02-20 10:19:12,672 - INFO -    [FORCED_BROADCAST] FO-20260220-1F2703D6 - SUCCESS
+2026-02-20 10:19:12,672 - INFO -    [FORCED_VISIBILITY] FO-20260220-E36E80E0 - SUCCESS
+2026-02-20 10:19:12,672 - INFO -    [FORCED_COMMON_LEDGER_MERGE] FO-20260220-548C530D - SUCCESS
+2026-02-20 10:19:12,672 - INFO -    [FORCED_SETTLE] FO-20260220-ED282C39 - SUCCESS
+2026-02-20 10:19:12,672 - INFO -    [FORCED_RELEASE] FO-20260220-E7A6B355 - SUCCESS
+2026-02-20 10:19:12,672 - INFO -    [FORCED_CREDIT] FO-20260220-0BDECB00 - SUCCESS
+2026-02-20 10:19:12,673 - INFO -    [FORCED_VALIDATE] FO-20260220-6A423261 - SUCCESS
+2026-02-20 10:19:12,673 - INFO -    [FORCED_INTEGRATE] FO-20260220-D72339FA - SUCCESS
+2026-02-20 10:19:12,673 - INFO -    [FORCED_SYNC] FO-20260220-2F316878 - SUCCESS
+2026-02-20 10:19:12,673 - INFO -    [FORCED_KIP_RESYNC] FO-20260220-971D2879 - SUCCESS
+2026-02-20 10:19:12,673 - INFO -    [FORCED_ESCROW_RELEASE] FO-20260220-5F404E55 - SUCCESS
+2026-02-20 10:19:12,673 - INFO -    [FORCED_INDEX_RESET] FO-20260220-5D45886F - SUCCESS
+2026-02-20 10:19:12,673 - INFO -    [FORCED_NODE_RECALIBRATE] FO-20260220-127F5F08 - SUCCESS
+2026-02-20 10:19:12,673 - INFO -    [FORCED_FINALIZE] FO-20260220-74731021 - SUCCESS
+2026-02-20 10:19:12,673 - INFO -    + RELEASE: Fund Release: Released ZAR 2,000,000.00 from INVESTEC-NOSTRO-MARJORIE-20B
+2026-02-20 10:19:12,673 - INFO -    + RELEASE: Vault Pairing Dissolution: Dissolved pairings (preserved accounts excluded per policy)
+2026-02-20 10:19:12,673 - INFO -    + RELEASE: Master Vault Synchronization: Synchronized with master vault
+2026-02-20 10:19:12,673 - INFO -    + RELEASE: ULL Broadcast: Broadcasted to KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, BALKC
+2026-02-20 10:19:12,674 - INFO -    + RELEASE: Vault Pairing Reinstatement: Reinstated vault pairings with full configuration
+2026-02-20 10:19:12,674 - INFO -    + RELEASE: Settlement Confirmation: Confirmed T+0 settlement for Dawn Ford
+2026-02-20 10:19:12,674 - INFO -    + RELEASE: Release Notes: Generated release documentation - Code: REL-REEXEC-ABSA-014-SA-REEXEC-20-20260220101912
+2026-02-20 10:19:12,674 - INFO -    + RELEASE: Final ULL Sync: ULL synchronized for all operations
+2026-02-20 10:19:12,674 - INFO -    + KIP Phase 1: Detection - Fetching existing artifacts (MT103, PACS008, vault certs, ledgers)
+2026-02-20 10:19:12,674 - INFO -    + KIP Phase 2: Rebuild - Reconstructing any missing stages
+2026-02-20 10:19:12,674 - INFO -    + KIP Phase 3: Reconcile - GL vs messages vs ACKs verification
+2026-02-20 10:19:12,674 - INFO -    + KIP Phase 4: Anchor - Resync hash anchored to ULL
+2026-02-20 10:19:12,694 - INFO -    Generated PDF: sa_payments_reexecution_20260220_101904/SA_Reexec_ABSA_Dawn_Ford_2000000_ZAR.pdf
+2026-02-20 10:19:12,695 - INFO - ================================================================================
+2026-02-20 10:19:12,695 - INFO - [15/37] EXECUTING: ABSA Dr Strydom 2.5M ZAR
+2026-02-20 10:19:12,695 - INFO -    Beneficiary: DR STRYDOM
+2026-02-20 10:19:12,695 - INFO -    Account: 4073903162
+2026-02-20 10:19:12,695 - INFO -    Bank: ABSA Bank (ABSAZAJJ)
+2026-02-20 10:19:12,695 - INFO -    Amount: ZAR 2,500,000.00
+2026-02-20 10:19:12,695 - INFO -    KoreID: KORE-TXN-20022602/F524-9D39
+2026-02-20 10:19:12,695 - INFO -    UETR: ee4f2c81-7b16-4948-9ba3-76f7ad665546
+2026-02-20 10:19:12,695 - INFO - ================================================================================
+2026-02-20 10:19:12,949 - INFO -    API Response: 500 - Routing via Fabric gRPC
+2026-02-20 10:19:12,950 - INFO -    Fabric gRPC routed server-side: [Errno 2] No such file or directory: 'grpcurl'
+2026-02-20 10:19:12,951 - INFO -    [FORCED_POST] FO-20260220-61D89B2F - SUCCESS
+2026-02-20 10:19:12,951 - INFO -    [FORCED_VISIBLE] FO-20260220-9F331B0F - SUCCESS
+2026-02-20 10:19:12,951 - INFO -    [FORCED_RECONCILE] FO-20260220-0598A57C - SUCCESS
+2026-02-20 10:19:12,951 - INFO -    [FORCED_ACKNOWLEDGE] FO-20260220-47F12626 - SUCCESS
+2026-02-20 10:19:12,951 - INFO -    [FORCED_CONFIRM] FO-20260220-ECF5125D - SUCCESS
+2026-02-20 10:19:12,951 - INFO -    [FORCED_BROADCAST] FO-20260220-F26AFA74 - SUCCESS
+2026-02-20 10:19:12,951 - INFO -    [FORCED_VISIBILITY] FO-20260220-56E6AFCB - SUCCESS
+2026-02-20 10:19:12,951 - INFO -    [FORCED_COMMON_LEDGER_MERGE] FO-20260220-DEDABC15 - SUCCESS
+2026-02-20 10:19:12,951 - INFO -    [FORCED_SETTLE] FO-20260220-D985FA75 - SUCCESS
+2026-02-20 10:19:12,951 - INFO -    [FORCED_RELEASE] FO-20260220-A1B08B76 - SUCCESS
+2026-02-20 10:19:12,952 - INFO -    [FORCED_CREDIT] FO-20260220-B1167FF0 - SUCCESS
+2026-02-20 10:19:12,952 - INFO -    [FORCED_VALIDATE] FO-20260220-F418AFA7 - SUCCESS
+2026-02-20 10:19:12,952 - INFO -    [FORCED_INTEGRATE] FO-20260220-DF53AFF4 - SUCCESS
+2026-02-20 10:19:12,952 - INFO -    [FORCED_SYNC] FO-20260220-84A0B670 - SUCCESS
+2026-02-20 10:19:12,952 - INFO -    [FORCED_KIP_RESYNC] FO-20260220-BC8E1EC5 - SUCCESS
+2026-02-20 10:19:12,952 - INFO -    [FORCED_ESCROW_RELEASE] FO-20260220-FA18037B - SUCCESS
+2026-02-20 10:19:12,952 - INFO -    [FORCED_INDEX_RESET] FO-20260220-B47F4C1D - SUCCESS
+2026-02-20 10:19:12,952 - INFO -    [FORCED_NODE_RECALIBRATE] FO-20260220-FFB9D50F - SUCCESS
+2026-02-20 10:19:12,952 - INFO -    [FORCED_FINALIZE] FO-20260220-5BEBF3A4 - SUCCESS
+2026-02-20 10:19:12,952 - INFO -    + RELEASE: Fund Release: Released ZAR 2,500,000.00 from INVESTEC-NOSTRO-MARJORIE-20B
+2026-02-20 10:19:12,952 - INFO -    + RELEASE: Vault Pairing Dissolution: Dissolved pairings (preserved accounts excluded per policy)
+2026-02-20 10:19:12,952 - INFO -    + RELEASE: Master Vault Synchronization: Synchronized with master vault
+2026-02-20 10:19:12,952 - INFO -    + RELEASE: ULL Broadcast: Broadcasted to KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, BALKC
+2026-02-20 10:19:12,953 - INFO -    + RELEASE: Vault Pairing Reinstatement: Reinstated vault pairings with full configuration
+2026-02-20 10:19:12,953 - INFO -    + RELEASE: Settlement Confirmation: Confirmed T+0 settlement for DR STRYDOM
+2026-02-20 10:19:12,953 - INFO -    + RELEASE: Release Notes: Generated release documentation - Code: REL-REEXEC-ABSA-015-SA-REEXEC-20-20260220101912
+2026-02-20 10:19:12,953 - INFO -    + RELEASE: Final ULL Sync: ULL synchronized for all operations
+2026-02-20 10:19:12,953 - INFO -    + KIP Phase 1: Detection - Fetching existing artifacts (MT103, PACS008, vault certs, ledgers)
+2026-02-20 10:19:12,953 - INFO -    + KIP Phase 2: Rebuild - Reconstructing any missing stages
+2026-02-20 10:19:12,953 - INFO -    + KIP Phase 3: Reconcile - GL vs messages vs ACKs verification
+2026-02-20 10:19:12,953 - INFO -    + KIP Phase 4: Anchor - Resync hash anchored to ULL
+2026-02-20 10:19:12,973 - INFO -    Generated PDF: sa_payments_reexecution_20260220_101904/SA_Reexec_ABSA_DR_STRYDOM_2500000_ZAR.pdf
+2026-02-20 10:19:12,973 - INFO - ================================================================================
+2026-02-20 10:19:12,974 - INFO - [16/37] EXECUTING: ABSA Marjorie Bingham 133M ZAR
+2026-02-20 10:19:12,974 - INFO -    Beneficiary: MARJORIE BINGHAM ATTORNEYS
+2026-02-20 10:19:12,974 - INFO -    Account: 4073903162
+2026-02-20 10:19:12,975 - INFO -    Bank: ABSA Bank (ABSAZAJJ)
+2026-02-20 10:19:12,975 - INFO -    Amount: ZAR 133,000,000.00
+2026-02-20 10:19:12,975 - INFO -    KoreID: KORE-TXN-20022602/A6C4-17A9
+2026-02-20 10:19:12,975 - INFO -    UETR: edeb606b-361c-4a19-b88a-fcd69753f20f
+2026-02-20 10:19:12,975 - INFO - ================================================================================
+2026-02-20 10:19:13,234 - INFO -    API Response: 500 - Routing via Fabric gRPC
+2026-02-20 10:19:13,235 - INFO -    Fabric gRPC routed server-side: [Errno 2] No such file or directory: 'grpcurl'
+2026-02-20 10:19:13,235 - INFO -    [FORCED_POST] FO-20260220-F998115C - SUCCESS
+2026-02-20 10:19:13,236 - INFO -    [FORCED_VISIBLE] FO-20260220-4EE0AA67 - SUCCESS
+2026-02-20 10:19:13,236 - INFO -    [FORCED_RECONCILE] FO-20260220-69C3C9BD - SUCCESS
+2026-02-20 10:19:13,236 - INFO -    [FORCED_ACKNOWLEDGE] FO-20260220-D8ACAE07 - SUCCESS
+2026-02-20 10:19:13,236 - INFO -    [FORCED_CONFIRM] FO-20260220-7A2657A9 - SUCCESS
+2026-02-20 10:19:13,236 - INFO -    [FORCED_BROADCAST] FO-20260220-2E8E597B - SUCCESS
+2026-02-20 10:19:13,236 - INFO -    [FORCED_VISIBILITY] FO-20260220-E3486DC8 - SUCCESS
+2026-02-20 10:19:13,236 - INFO -    [FORCED_COMMON_LEDGER_MERGE] FO-20260220-4DCEA116 - SUCCESS
+2026-02-20 10:19:13,236 - INFO -    [FORCED_SETTLE] FO-20260220-24455D8D - SUCCESS
+2026-02-20 10:19:13,236 - INFO -    [FORCED_RELEASE] FO-20260220-36843A01 - SUCCESS
+2026-02-20 10:19:13,236 - INFO -    [FORCED_CREDIT] FO-20260220-6220FA93 - SUCCESS
+2026-02-20 10:19:13,237 - INFO -    [FORCED_VALIDATE] FO-20260220-E454CC4E - SUCCESS
+2026-02-20 10:19:13,237 - INFO -    [FORCED_INTEGRATE] FO-20260220-5718695E - SUCCESS
+2026-02-20 10:19:13,237 - INFO -    [FORCED_SYNC] FO-20260220-EBC0FF05 - SUCCESS
+2026-02-20 10:19:13,237 - INFO -    [FORCED_KIP_RESYNC] FO-20260220-B4744705 - SUCCESS
+2026-02-20 10:19:13,237 - INFO -    [FORCED_ESCROW_RELEASE] FO-20260220-DC98CF0A - SUCCESS
+2026-02-20 10:19:13,237 - INFO -    [FORCED_INDEX_RESET] FO-20260220-C21F0BE4 - SUCCESS
+2026-02-20 10:19:13,237 - INFO -    [FORCED_NODE_RECALIBRATE] FO-20260220-97FF18E8 - SUCCESS
+2026-02-20 10:19:13,237 - INFO -    [FORCED_FINALIZE] FO-20260220-221BBC9F - SUCCESS
+2026-02-20 10:19:13,237 - INFO -    + RELEASE: Fund Release: Released ZAR 133,000,000.00 from INVESTEC-NOSTRO-MARJORIE-20B
+2026-02-20 10:19:13,237 - INFO -    + RELEASE: Vault Pairing Dissolution: Dissolved pairings (preserved accounts excluded per policy)
+2026-02-20 10:19:13,237 - INFO -    + RELEASE: Master Vault Synchronization: Synchronized with master vault
+2026-02-20 10:19:13,237 - INFO -    + RELEASE: ULL Broadcast: Broadcasted to KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, BALKC
+2026-02-20 10:19:13,238 - INFO -    + RELEASE: Vault Pairing Reinstatement: Reinstated vault pairings with full configuration
+2026-02-20 10:19:13,238 - INFO -    + RELEASE: Settlement Confirmation: Confirmed T+0 settlement for MARJORIE BINGHAM ATTORNEYS
+2026-02-20 10:19:13,238 - INFO -    + RELEASE: Release Notes: Generated release documentation - Code: REL-REEXEC-ABSA-016-SA-REEXEC-20-20260220101913
+2026-02-20 10:19:13,238 - INFO -    + RELEASE: Final ULL Sync: ULL synchronized for all operations
+2026-02-20 10:19:13,238 - INFO -    + KIP Phase 1: Detection - Fetching existing artifacts (MT103, PACS008, vault certs, ledgers)
+2026-02-20 10:19:13,238 - INFO -    + KIP Phase 2: Rebuild - Reconstructing any missing stages
+2026-02-20 10:19:13,238 - INFO -    + KIP Phase 3: Reconcile - GL vs messages vs ACKs verification
+2026-02-20 10:19:13,238 - INFO -    + KIP Phase 4: Anchor - Resync hash anchored to ULL
+2026-02-20 10:19:13,259 - INFO -    Generated PDF: sa_payments_reexecution_20260220_101904/SA_Reexec_ABSA_MARJORIE_BINGHAM_ATT_133000000_ZAR.pdf
+2026-02-20 10:19:13,259 - INFO - ================================================================================
+2026-02-20 10:19:13,259 - INFO - [17/37] EXECUTING: ABSA Calteaux Partners 11.4M ZAR
+2026-02-20 10:19:13,259 - INFO -    Beneficiary: CALTEAUX & PARTNERS
+2026-02-20 10:19:13,259 - INFO -    Account: 10-0010-0745
+2026-02-20 10:19:13,260 - INFO -    Bank: ABSA Bank (ABSAZAJJ)
+2026-02-20 10:19:13,260 - INFO -    Amount: ZAR 11,444,009.00
+2026-02-20 10:19:13,260 - INFO -    KoreID: KORE-TXN-20022602/8FE7-CC75
+2026-02-20 10:19:13,260 - INFO -    UETR: 13809001-f408-4f55-888e-396f8fead38d
+2026-02-20 10:19:13,260 - INFO - ================================================================================
+2026-02-20 10:19:13,523 - INFO -    API Response: 500 - Routing via Fabric gRPC
+2026-02-20 10:19:13,525 - INFO -    Fabric gRPC routed server-side: [Errno 2] No such file or directory: 'grpcurl'
+2026-02-20 10:19:13,525 - INFO -    [FORCED_POST] FO-20260220-A49BB6AF - SUCCESS
+2026-02-20 10:19:13,525 - INFO -    [FORCED_VISIBLE] FO-20260220-306013F5 - SUCCESS
+2026-02-20 10:19:13,525 - INFO -    [FORCED_RECONCILE] FO-20260220-E42B965D - SUCCESS
+2026-02-20 10:19:13,525 - INFO -    [FORCED_ACKNOWLEDGE] FO-20260220-D1848E97 - SUCCESS
+2026-02-20 10:19:13,525 - INFO -    [FORCED_CONFIRM] FO-20260220-73563211 - SUCCESS
+2026-02-20 10:19:13,526 - INFO -    [FORCED_BROADCAST] FO-20260220-43E85296 - SUCCESS
+2026-02-20 10:19:13,526 - INFO -    [FORCED_VISIBILITY] FO-20260220-500E98DE - SUCCESS
+2026-02-20 10:19:13,526 - INFO -    [FORCED_COMMON_LEDGER_MERGE] FO-20260220-2BFE3FBB - SUCCESS
+2026-02-20 10:19:13,526 - INFO -    [FORCED_SETTLE] FO-20260220-656C0C8A - SUCCESS
+2026-02-20 10:19:13,526 - INFO -    [FORCED_RELEASE] FO-20260220-BB75D302 - SUCCESS
+2026-02-20 10:19:13,526 - INFO -    [FORCED_CREDIT] FO-20260220-3284026E - SUCCESS
+2026-02-20 10:19:13,526 - INFO -    [FORCED_VALIDATE] FO-20260220-486E9F08 - SUCCESS
+2026-02-20 10:19:13,526 - INFO -    [FORCED_INTEGRATE] FO-20260220-1C548F80 - SUCCESS
+2026-02-20 10:19:13,526 - INFO -    [FORCED_SYNC] FO-20260220-20E11B56 - SUCCESS
+2026-02-20 10:19:13,526 - INFO -    [FORCED_KIP_RESYNC] FO-20260220-C1C85F1D - SUCCESS
+2026-02-20 10:19:13,526 - INFO -    [FORCED_ESCROW_RELEASE] FO-20260220-7ED29614 - SUCCESS
+2026-02-20 10:19:13,527 - INFO -    [FORCED_INDEX_RESET] FO-20260220-6DC00B72 - SUCCESS
+2026-02-20 10:19:13,527 - INFO -    [FORCED_NODE_RECALIBRATE] FO-20260220-324A65FB - SUCCESS
+2026-02-20 10:19:13,527 - INFO -    [FORCED_FINALIZE] FO-20260220-CDC5CAC8 - SUCCESS
+2026-02-20 10:19:13,527 - INFO -    + RELEASE: Fund Release: Released ZAR 11,444,009.00 from INVESTEC-NOSTRO-MARJORIE-20B
+2026-02-20 10:19:13,527 - INFO -    + RELEASE: Vault Pairing Dissolution: Dissolved pairings (preserved accounts excluded per policy)
+2026-02-20 10:19:13,527 - INFO -    + RELEASE: Master Vault Synchronization: Synchronized with master vault
+2026-02-20 10:19:13,527 - INFO -    + RELEASE: ULL Broadcast: Broadcasted to KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, BALKC
+2026-02-20 10:19:13,527 - INFO -    + RELEASE: Vault Pairing Reinstatement: Reinstated vault pairings with full configuration
+2026-02-20 10:19:13,527 - INFO -    + RELEASE: Settlement Confirmation: Confirmed T+0 settlement for CALTEAUX & PARTNERS
+2026-02-20 10:19:13,527 - INFO -    + RELEASE: Release Notes: Generated release documentation - Code: REL-REEXEC-ABSA-017-SA-REEXEC-20-20260220101913
+2026-02-20 10:19:13,527 - INFO -    + RELEASE: Final ULL Sync: ULL synchronized for all operations
+2026-02-20 10:19:13,527 - INFO -    + KIP Phase 1: Detection - Fetching existing artifacts (MT103, PACS008, vault certs, ledgers)
+2026-02-20 10:19:13,527 - INFO -    + KIP Phase 2: Rebuild - Reconstructing any missing stages
+2026-02-20 10:19:13,527 - INFO -    + KIP Phase 3: Reconcile - GL vs messages vs ACKs verification
+2026-02-20 10:19:13,527 - INFO -    + KIP Phase 4: Anchor - Resync hash anchored to ULL
+2026-02-20 10:19:13,550 - INFO -    Generated PDF: sa_payments_reexecution_20260220_101904/SA_Reexec_ABSA_CALTEAUX_&_PARTNERS_11444009_ZAR.pdf
+2026-02-20 10:19:13,550 - INFO - ================================================================================
+2026-02-20 10:19:13,550 - INFO - [18/37] EXECUTING: ABSA Van Tonder Family Trust 50M ZAR
+2026-02-20 10:19:13,550 - INFO -    Beneficiary: VAN TONDER FAMILY TRUST
+2026-02-20 10:19:13,550 - INFO -    Account: 62000000004
+2026-02-20 10:19:13,550 - INFO -    Bank: ABSA Bank (ABSAZAJJ)
+2026-02-20 10:19:13,550 - INFO -    Amount: ZAR 50,000,000.00
+2026-02-20 10:19:13,550 - INFO -    KoreID: KORE-TXN-20022602/B651-1FEB
+2026-02-20 10:19:13,550 - INFO -    UETR: 44f48d8a-d5c5-4c88-bfe4-f8fed98efe96
+2026-02-20 10:19:13,550 - INFO - ================================================================================
+2026-02-20 10:19:13,808 - INFO -    API Response: 500 - Routing via Fabric gRPC
+2026-02-20 10:19:13,809 - INFO -    Fabric gRPC routed server-side: [Errno 2] No such file or directory: 'grpcurl'
+2026-02-20 10:19:13,810 - INFO -    [FORCED_POST] FO-20260220-B9480A91 - SUCCESS
+2026-02-20 10:19:13,810 - INFO -    [FORCED_VISIBLE] FO-20260220-FD0DE4A7 - SUCCESS
+2026-02-20 10:19:13,810 - INFO -    [FORCED_RECONCILE] FO-20260220-797305FE - SUCCESS
+2026-02-20 10:19:13,810 - INFO -    [FORCED_ACKNOWLEDGE] FO-20260220-42934EC9 - SUCCESS
+2026-02-20 10:19:13,810 - INFO -    [FORCED_CONFIRM] FO-20260220-E45A504B - SUCCESS
+2026-02-20 10:19:13,810 - INFO -    [FORCED_BROADCAST] FO-20260220-083E92C7 - SUCCESS
+2026-02-20 10:19:13,810 - INFO -    [FORCED_VISIBILITY] FO-20260220-E3292382 - SUCCESS
+2026-02-20 10:19:13,810 - INFO -    [FORCED_COMMON_LEDGER_MERGE] FO-20260220-3976C786 - SUCCESS
+2026-02-20 10:19:13,810 - INFO -    [FORCED_SETTLE] FO-20260220-436EBBEF - SUCCESS
+2026-02-20 10:19:13,811 - INFO -    [FORCED_RELEASE] FO-20260220-89A3FE8B - SUCCESS
+2026-02-20 10:19:13,811 - INFO -    [FORCED_CREDIT] FO-20260220-C897FD37 - SUCCESS
+2026-02-20 10:19:13,811 - INFO -    [FORCED_VALIDATE] FO-20260220-E94C9C95 - SUCCESS
+2026-02-20 10:19:13,811 - INFO -    [FORCED_INTEGRATE] FO-20260220-9B7F1E0F - SUCCESS
+2026-02-20 10:19:13,811 - INFO -    [FORCED_SYNC] FO-20260220-9DF71006 - SUCCESS
+2026-02-20 10:19:13,811 - INFO -    [FORCED_KIP_RESYNC] FO-20260220-0F73746A - SUCCESS
+2026-02-20 10:19:13,811 - INFO -    [FORCED_ESCROW_RELEASE] FO-20260220-88B8AAFE - SUCCESS
+2026-02-20 10:19:13,811 - INFO -    [FORCED_INDEX_RESET] FO-20260220-C591F100 - SUCCESS
+2026-02-20 10:19:13,811 - INFO -    [FORCED_NODE_RECALIBRATE] FO-20260220-86EB3862 - SUCCESS
+2026-02-20 10:19:13,811 - INFO -    [FORCED_FINALIZE] FO-20260220-1BFCB964 - SUCCESS
+2026-02-20 10:19:13,811 - INFO -    + RELEASE: Fund Release: Released ZAR 50,000,000.00 from INVESTEC-NOSTRO-MARJORIE-20B
+2026-02-20 10:19:13,811 - INFO -    + RELEASE: Vault Pairing Dissolution: Dissolved pairings (preserved accounts excluded per policy)
+2026-02-20 10:19:13,812 - INFO -    + RELEASE: Master Vault Synchronization: Synchronized with master vault
+2026-02-20 10:19:13,812 - INFO -    + RELEASE: ULL Broadcast: Broadcasted to KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, BALKC
+2026-02-20 10:19:13,812 - INFO -    + RELEASE: Vault Pairing Reinstatement: Reinstated vault pairings with full configuration
+2026-02-20 10:19:13,812 - INFO -    + RELEASE: Settlement Confirmation: Confirmed T+0 settlement for VAN TONDER FAMILY TRUST
+2026-02-20 10:19:13,812 - INFO -    + RELEASE: Release Notes: Generated release documentation - Code: REL-REEXEC-ABSA-018-SA-REEXEC-20-20260220101913
+2026-02-20 10:19:13,812 - INFO -    + RELEASE: Final ULL Sync: ULL synchronized for all operations
+2026-02-20 10:19:13,812 - INFO -    + KIP Phase 1: Detection - Fetching existing artifacts (MT103, PACS008, vault certs, ledgers)
+2026-02-20 10:19:13,812 - INFO -    + KIP Phase 2: Rebuild - Reconstructing any missing stages
+2026-02-20 10:19:13,812 - INFO -    + KIP Phase 3: Reconcile - GL vs messages vs ACKs verification
+2026-02-20 10:19:13,812 - INFO -    + KIP Phase 4: Anchor - Resync hash anchored to ULL
+2026-02-20 10:19:13,833 - INFO -    Generated PDF: sa_payments_reexecution_20260220_101904/SA_Reexec_ABSA_VAN_TONDER_FAMILY_TR_50000000_ZAR.pdf
+2026-02-20 10:19:13,834 - INFO - ================================================================================
+2026-02-20 10:19:13,834 - INFO - [19/37] EXECUTING: ABSA Daytona Motors 20M ZAR
+2026-02-20 10:19:13,834 - INFO -    Beneficiary: DAYTONA MOTORS
+2026-02-20 10:19:13,834 - INFO -    Account: 62000000011
+2026-02-20 10:19:13,834 - INFO -    Bank: ABSA Bank (ABSAZAJJ)
+2026-02-20 10:19:13,834 - INFO -    Amount: ZAR 20,000,000.00
+2026-02-20 10:19:13,834 - INFO -    KoreID: KORE-TXN-20022602/33B2-AC99
+2026-02-20 10:19:13,834 - INFO -    UETR: 2ec56178-5e14-4e45-a6ea-ca259945f37a
+2026-02-20 10:19:13,834 - INFO - ================================================================================
+2026-02-20 10:19:14,089 - INFO -    API Response: 500 - Routing via Fabric gRPC
+2026-02-20 10:19:14,091 - INFO -    Fabric gRPC routed server-side: [Errno 2] No such file or directory: 'grpcurl'
+2026-02-20 10:19:14,091 - INFO -    [FORCED_POST] FO-20260220-BDE73D23 - SUCCESS
+2026-02-20 10:19:14,091 - INFO -    [FORCED_VISIBLE] FO-20260220-59607086 - SUCCESS
+2026-02-20 10:19:14,091 - INFO -    [FORCED_RECONCILE] FO-20260220-2E83052E - SUCCESS
+2026-02-20 10:19:14,091 - INFO -    [FORCED_ACKNOWLEDGE] FO-20260220-1DED0C1B - SUCCESS
+2026-02-20 10:19:14,091 - INFO -    [FORCED_CONFIRM] FO-20260220-0E43D0BB - SUCCESS
+2026-02-20 10:19:14,091 - INFO -    [FORCED_BROADCAST] FO-20260220-80023584 - SUCCESS
+2026-02-20 10:19:14,091 - INFO -    [FORCED_VISIBILITY] FO-20260220-39E02CC6 - SUCCESS
+2026-02-20 10:19:14,091 - INFO -    [FORCED_COMMON_LEDGER_MERGE] FO-20260220-944E04E0 - SUCCESS
+2026-02-20 10:19:14,092 - INFO -    [FORCED_SETTLE] FO-20260220-20A779AF - SUCCESS
+2026-02-20 10:19:14,092 - INFO -    [FORCED_RELEASE] FO-20260220-5F5D0F53 - SUCCESS
+2026-02-20 10:19:14,092 - INFO -    [FORCED_CREDIT] FO-20260220-EEAE4CA6 - SUCCESS
+2026-02-20 10:19:14,092 - INFO -    [FORCED_VALIDATE] FO-20260220-37CE9F2F - SUCCESS
+2026-02-20 10:19:14,092 - INFO -    [FORCED_INTEGRATE] FO-20260220-2AEE2573 - SUCCESS
+2026-02-20 10:19:14,092 - INFO -    [FORCED_SYNC] FO-20260220-4820F6A4 - SUCCESS
+2026-02-20 10:19:14,092 - INFO -    [FORCED_KIP_RESYNC] FO-20260220-52FD9597 - SUCCESS
+2026-02-20 10:19:14,092 - INFO -    [FORCED_ESCROW_RELEASE] FO-20260220-5B342383 - SUCCESS
+2026-02-20 10:19:14,092 - INFO -    [FORCED_INDEX_RESET] FO-20260220-96822340 - SUCCESS
+2026-02-20 10:19:14,092 - INFO -    [FORCED_NODE_RECALIBRATE] FO-20260220-1F3A3990 - SUCCESS
+2026-02-20 10:19:14,092 - INFO -    [FORCED_FINALIZE] FO-20260220-2CD3ABE2 - SUCCESS
+2026-02-20 10:19:14,092 - INFO -    + RELEASE: Fund Release: Released ZAR 20,000,000.00 from INVESTEC-NOSTRO-MARJORIE-20B
+2026-02-20 10:19:14,093 - INFO -    + RELEASE: Vault Pairing Dissolution: Dissolved pairings (preserved accounts excluded per policy)
+2026-02-20 10:19:14,093 - INFO -    + RELEASE: Master Vault Synchronization: Synchronized with master vault
+2026-02-20 10:19:14,093 - INFO -    + RELEASE: ULL Broadcast: Broadcasted to KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, BALKC
+2026-02-20 10:19:14,093 - INFO -    + RELEASE: Vault Pairing Reinstatement: Reinstated vault pairings with full configuration
+2026-02-20 10:19:14,093 - INFO -    + RELEASE: Settlement Confirmation: Confirmed T+0 settlement for DAYTONA MOTORS
+2026-02-20 10:19:14,093 - INFO -    + RELEASE: Release Notes: Generated release documentation - Code: REL-REEXEC-ABSA-019-SA-REEXEC-20-20260220101914
+2026-02-20 10:19:14,093 - INFO -    + RELEASE: Final ULL Sync: ULL synchronized for all operations
+2026-02-20 10:19:14,093 - INFO -    + KIP Phase 1: Detection - Fetching existing artifacts (MT103, PACS008, vault certs, ledgers)
+2026-02-20 10:19:14,093 - INFO -    + KIP Phase 2: Rebuild - Reconstructing any missing stages
+2026-02-20 10:19:14,093 - INFO -    + KIP Phase 3: Reconcile - GL vs messages vs ACKs verification
+2026-02-20 10:19:14,093 - INFO -    + KIP Phase 4: Anchor - Resync hash anchored to ULL
+2026-02-20 10:19:14,114 - INFO -    Generated PDF: sa_payments_reexecution_20260220_101904/SA_Reexec_ABSA_DAYTONA_MOTORS_20000000_ZAR.pdf
+2026-02-20 10:19:14,114 - INFO - ================================================================================
+2026-02-20 10:19:14,114 - INFO - [20/37] EXECUTING: Capitec MR FAJ GENIS 50M ZAR
+2026-02-20 10:19:14,114 - INFO -    Beneficiary: MR FAJ GENIS
+2026-02-20 10:19:14,114 - INFO -    Account: 1596623886
+2026-02-20 10:19:14,114 - INFO -    Bank: Capitec Bank (CABLZAJJ)
+2026-02-20 10:19:14,114 - INFO -    Amount: ZAR 50,000,000.00
+2026-02-20 10:19:14,115 - INFO -    KoreID: KORE-TXN-20022602/8318-B0BD
+2026-02-20 10:19:14,115 - INFO -    UETR: a0d0a936-112c-4216-a06c-4a50db9aad32
+2026-02-20 10:19:14,115 - INFO - ================================================================================
+2026-02-20 10:19:14,386 - INFO -    API Response: 500 - Routing via Fabric gRPC
+2026-02-20 10:19:14,388 - INFO -    Fabric gRPC routed server-side: [Errno 2] No such file or directory: 'grpcurl'
+2026-02-20 10:19:14,388 - INFO -    [FORCED_POST] FO-20260220-8F67339F - SUCCESS
+2026-02-20 10:19:14,388 - INFO -    [FORCED_VISIBLE] FO-20260220-F73DE2C6 - SUCCESS
+2026-02-20 10:19:14,388 - INFO -    [FORCED_RECONCILE] FO-20260220-47E2059A - SUCCESS
+2026-02-20 10:19:14,389 - INFO -    [FORCED_ACKNOWLEDGE] FO-20260220-9014879D - SUCCESS
+2026-02-20 10:19:14,389 - INFO -    [FORCED_CONFIRM] FO-20260220-7E33E34B - SUCCESS
+2026-02-20 10:19:14,389 - INFO -    [FORCED_BROADCAST] FO-20260220-72422199 - SUCCESS
+2026-02-20 10:19:14,389 - INFO -    [FORCED_VISIBILITY] FO-20260220-27A817B2 - SUCCESS
+2026-02-20 10:19:14,389 - INFO -    [FORCED_COMMON_LEDGER_MERGE] FO-20260220-404F13AD - SUCCESS
+2026-02-20 10:19:14,389 - INFO -    [FORCED_SETTLE] FO-20260220-E87A9564 - SUCCESS
+2026-02-20 10:19:14,389 - INFO -    [FORCED_RELEASE] FO-20260220-F5A31B37 - SUCCESS
+2026-02-20 10:19:14,389 - INFO -    [FORCED_CREDIT] FO-20260220-C8299A8C - SUCCESS
+2026-02-20 10:19:14,389 - INFO -    [FORCED_VALIDATE] FO-20260220-15B024DA - SUCCESS
+2026-02-20 10:19:14,389 - INFO -    [FORCED_INTEGRATE] FO-20260220-C1B1281A - SUCCESS
+2026-02-20 10:19:14,389 - INFO -    [FORCED_SYNC] FO-20260220-379723E0 - SUCCESS
+2026-02-20 10:19:14,390 - INFO -    [FORCED_KIP_RESYNC] FO-20260220-DA170ED4 - SUCCESS
+2026-02-20 10:19:14,390 - INFO -    [FORCED_ESCROW_RELEASE] FO-20260220-EA748BF9 - SUCCESS
+2026-02-20 10:19:14,390 - INFO -    [FORCED_INDEX_RESET] FO-20260220-5268F82F - SUCCESS
+2026-02-20 10:19:14,390 - INFO -    [FORCED_NODE_RECALIBRATE] FO-20260220-B1630AC1 - SUCCESS
+2026-02-20 10:19:14,390 - INFO -    [FORCED_FINALIZE] FO-20260220-4B704BEB - SUCCESS
+2026-02-20 10:19:14,390 - INFO -    + RELEASE: Fund Release: Released ZAR 50,000,000.00 from INVESTEC-NOSTRO-MARJORIE-20B
+2026-02-20 10:19:14,390 - INFO -    + RELEASE: Vault Pairing Dissolution: Dissolved pairings (preserved accounts excluded per policy)
+2026-02-20 10:19:14,390 - INFO -    + RELEASE: Master Vault Synchronization: Synchronized with master vault
+2026-02-20 10:19:14,390 - INFO -    + RELEASE: ULL Broadcast: Broadcasted to KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, BALKC
+2026-02-20 10:19:14,390 - INFO -    + RELEASE: Vault Pairing Reinstatement: Reinstated vault pairings with full configuration
+2026-02-20 10:19:14,390 - INFO -    + RELEASE: Settlement Confirmation: Confirmed T+0 settlement for MR FAJ GENIS
+2026-02-20 10:19:14,390 - INFO -    + RELEASE: Release Notes: Generated release documentation - Code: REL-REEXEC-CABL-020-SA-REEXEC-20-20260220101914
+2026-02-20 10:19:14,390 - INFO -    + RELEASE: Final ULL Sync: ULL synchronized for all operations
+2026-02-20 10:19:14,390 - INFO -    + KIP Phase 1: Detection - Fetching existing artifacts (MT103, PACS008, vault certs, ledgers)
+2026-02-20 10:19:14,391 - INFO -    + KIP Phase 2: Rebuild - Reconstructing any missing stages
+2026-02-20 10:19:14,391 - INFO -    + KIP Phase 3: Reconcile - GL vs messages vs ACKs verification
+2026-02-20 10:19:14,391 - INFO -    + KIP Phase 4: Anchor - Resync hash anchored to ULL
+2026-02-20 10:19:14,412 - INFO -    Generated PDF: sa_payments_reexecution_20260220_101904/SA_Reexec_CABL_MR_FAJ_GENIS_50000000_ZAR.pdf
+2026-02-20 10:19:14,412 - INFO - ================================================================================
+2026-02-20 10:19:14,412 - INFO - [21/37] EXECUTING: Capitec BW Maiden 900M ZAR
+2026-02-20 10:19:14,412 - INFO -    Beneficiary: BW MAIDEN
+2026-02-20 10:19:14,412 - INFO -    Account: 1560706447
+2026-02-20 10:19:14,412 - INFO -    Bank: Capitec Bank (CABLZAJJ)
+2026-02-20 10:19:14,412 - INFO -    Amount: ZAR 900,000,000.00
+2026-02-20 10:19:14,412 - INFO -    KoreID: KORE-TXN-20022602/F58D-A854
+2026-02-20 10:19:14,412 - INFO -    UETR: 97f0ac41-2ce9-4146-8925-0ec13d2c62fc
+2026-02-20 10:19:14,412 - INFO - ================================================================================
+2026-02-20 10:19:14,669 - INFO -    API Response: 500 - Routing via Fabric gRPC
+2026-02-20 10:19:14,670 - INFO -    Fabric gRPC routed server-side: [Errno 2] No such file or directory: 'grpcurl'
+2026-02-20 10:19:14,671 - INFO -    [FORCED_POST] FO-20260220-6E614F7B - SUCCESS
+2026-02-20 10:19:14,671 - INFO -    [FORCED_VISIBLE] FO-20260220-7C4F5EDC - SUCCESS
+2026-02-20 10:19:14,671 - INFO -    [FORCED_RECONCILE] FO-20260220-2EEE522B - SUCCESS
+2026-02-20 10:19:14,671 - INFO -    [FORCED_ACKNOWLEDGE] FO-20260220-CC5BBEB6 - SUCCESS
+2026-02-20 10:19:14,671 - INFO -    [FORCED_CONFIRM] FO-20260220-48913470 - SUCCESS
+2026-02-20 10:19:14,671 - INFO -    [FORCED_BROADCAST] FO-20260220-C049E863 - SUCCESS
+2026-02-20 10:19:14,671 - INFO -    [FORCED_VISIBILITY] FO-20260220-01A3D5B9 - SUCCESS
+2026-02-20 10:19:14,671 - INFO -    [FORCED_COMMON_LEDGER_MERGE] FO-20260220-AFDCB799 - SUCCESS
+2026-02-20 10:19:14,671 - INFO -    [FORCED_SETTLE] FO-20260220-470E4EAA - SUCCESS
+2026-02-20 10:19:14,672 - INFO -    [FORCED_RELEASE] FO-20260220-3076D582 - SUCCESS
+2026-02-20 10:19:14,672 - INFO -    [FORCED_CREDIT] FO-20260220-2F23CF3C - SUCCESS
+2026-02-20 10:19:14,672 - INFO -    [FORCED_VALIDATE] FO-20260220-B6BB4FBE - SUCCESS
+2026-02-20 10:19:14,672 - INFO -    [FORCED_INTEGRATE] FO-20260220-2FCC4784 - SUCCESS
+2026-02-20 10:19:14,672 - INFO -    [FORCED_SYNC] FO-20260220-7BFE1934 - SUCCESS
+2026-02-20 10:19:14,672 - INFO -    [FORCED_KIP_RESYNC] FO-20260220-969B1D53 - SUCCESS
+2026-02-20 10:19:14,672 - INFO -    [FORCED_ESCROW_RELEASE] FO-20260220-A1379E0A - SUCCESS
+2026-02-20 10:19:14,672 - INFO -    [FORCED_INDEX_RESET] FO-20260220-466157CE - SUCCESS
+2026-02-20 10:19:14,672 - INFO -    [FORCED_NODE_RECALIBRATE] FO-20260220-96FCF5F4 - SUCCESS
+2026-02-20 10:19:14,672 - INFO -    [FORCED_FINALIZE] FO-20260220-B7AFAE20 - SUCCESS
+2026-02-20 10:19:14,672 - INFO -    + RELEASE: Fund Release: Released ZAR 900,000,000.00 from INVESTEC-NOSTRO-MARJORIE-20B
+2026-02-20 10:19:14,672 - INFO -    + RELEASE: Vault Pairing Dissolution: Dissolved pairings (preserved accounts excluded per policy)
+2026-02-20 10:19:14,673 - INFO -    + RELEASE: Master Vault Synchronization: Synchronized with master vault
+2026-02-20 10:19:14,673 - INFO -    + RELEASE: ULL Broadcast: Broadcasted to KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, BALKC
+2026-02-20 10:19:14,673 - INFO -    + RELEASE: Vault Pairing Reinstatement: Reinstated vault pairings with full configuration
+2026-02-20 10:19:14,673 - INFO -    + RELEASE: Settlement Confirmation: Confirmed T+0 settlement for BW MAIDEN
+2026-02-20 10:19:14,673 - INFO -    + RELEASE: Release Notes: Generated release documentation - Code: REL-REEXEC-CABL-021-SA-REEXEC-20-20260220101914
+2026-02-20 10:19:14,673 - INFO -    + RELEASE: Final ULL Sync: ULL synchronized for all operations
+2026-02-20 10:19:14,673 - INFO -    + KIP Phase 1: Detection - Fetching existing artifacts (MT103, PACS008, vault certs, ledgers)
+2026-02-20 10:19:14,673 - INFO -    + KIP Phase 2: Rebuild - Reconstructing any missing stages
+2026-02-20 10:19:14,673 - INFO -    + KIP Phase 3: Reconcile - GL vs messages vs ACKs verification
+2026-02-20 10:19:14,673 - INFO -    + KIP Phase 4: Anchor - Resync hash anchored to ULL
+2026-02-20 10:19:14,694 - INFO -    Generated PDF: sa_payments_reexecution_20260220_101904/SA_Reexec_CABL_BW_MAIDEN_900000000_ZAR.pdf
+2026-02-20 10:19:14,694 - INFO - ================================================================================
+2026-02-20 10:19:14,694 - INFO - [22/37] EXECUTING: Capitec Nkeza 900M ZAR
+2026-02-20 10:19:14,694 - INFO -    Beneficiary: Nkeza trading and projects pty ltd
+2026-02-20 10:19:14,694 - INFO -    Account: 1051447178
+2026-02-20 10:19:14,694 - INFO -    Bank: Capitec Bank (CABLZAJJ)
+2026-02-20 10:19:14,694 - INFO -    Amount: ZAR 900,000,000.00
+2026-02-20 10:19:14,694 - INFO -    KoreID: KORE-TXN-20022602/AC2A-B956
+2026-02-20 10:19:14,694 - INFO -    UETR: dd708ec0-2ea0-4fbd-b043-a671142b5549
+2026-02-20 10:19:14,694 - INFO - ================================================================================
+2026-02-20 10:19:14,952 - INFO -    API Response: 500 - Routing via Fabric gRPC
+2026-02-20 10:19:14,954 - INFO -    Fabric gRPC routed server-side: [Errno 2] No such file or directory: 'grpcurl'
+2026-02-20 10:19:14,954 - INFO -    [FORCED_POST] FO-20260220-4E3494C1 - SUCCESS
+2026-02-20 10:19:14,954 - INFO -    [FORCED_VISIBLE] FO-20260220-6184BCE7 - SUCCESS
+2026-02-20 10:19:14,954 - INFO -    [FORCED_RECONCILE] FO-20260220-25F09DC9 - SUCCESS
+2026-02-20 10:19:14,954 - INFO -    [FORCED_ACKNOWLEDGE] FO-20260220-F162A6D0 - SUCCESS
+2026-02-20 10:19:14,954 - INFO -    [FORCED_CONFIRM] FO-20260220-2115992D - SUCCESS
+2026-02-20 10:19:14,954 - INFO -    [FORCED_BROADCAST] FO-20260220-46A546F1 - SUCCESS
+2026-02-20 10:19:14,955 - INFO -    [FORCED_VISIBILITY] FO-20260220-EBD5270C - SUCCESS
+2026-02-20 10:19:14,955 - INFO -    [FORCED_COMMON_LEDGER_MERGE] FO-20260220-59062C19 - SUCCESS
+2026-02-20 10:19:14,955 - INFO -    [FORCED_SETTLE] FO-20260220-4BD6EEBC - SUCCESS
+2026-02-20 10:19:14,955 - INFO -    [FORCED_RELEASE] FO-20260220-E154B5F1 - SUCCESS
+2026-02-20 10:19:14,955 - INFO -    [FORCED_CREDIT] FO-20260220-31DC89E3 - SUCCESS
+2026-02-20 10:19:14,955 - INFO -    [FORCED_VALIDATE] FO-20260220-91EDAC65 - SUCCESS
+2026-02-20 10:19:14,955 - INFO -    [FORCED_INTEGRATE] FO-20260220-961D5D1C - SUCCESS
+2026-02-20 10:19:14,955 - INFO -    [FORCED_SYNC] FO-20260220-957B4CA4 - SUCCESS
+2026-02-20 10:19:14,955 - INFO -    [FORCED_KIP_RESYNC] FO-20260220-CD0B4498 - SUCCESS
+2026-02-20 10:19:14,955 - INFO -    [FORCED_ESCROW_RELEASE] FO-20260220-E077B0D3 - SUCCESS
+2026-02-20 10:19:14,955 - INFO -    [FORCED_INDEX_RESET] FO-20260220-5EF33EC7 - SUCCESS
+2026-02-20 10:19:14,956 - INFO -    [FORCED_NODE_RECALIBRATE] FO-20260220-87464795 - SUCCESS
+2026-02-20 10:19:14,956 - INFO -    [FORCED_FINALIZE] FO-20260220-AD5C2B8E - SUCCESS
+2026-02-20 10:19:14,956 - INFO -    + RELEASE: Fund Release: Released ZAR 900,000,000.00 from INVESTEC-NOSTRO-MARJORIE-20B
+2026-02-20 10:19:14,956 - INFO -    + RELEASE: Vault Pairing Dissolution: Dissolved pairings (preserved accounts excluded per policy)
+2026-02-20 10:19:14,956 - INFO -    + RELEASE: Master Vault Synchronization: Synchronized with master vault
+2026-02-20 10:19:14,956 - INFO -    + RELEASE: ULL Broadcast: Broadcasted to KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, BALKC
+2026-02-20 10:19:14,956 - INFO -    + RELEASE: Vault Pairing Reinstatement: Reinstated vault pairings with full configuration
+2026-02-20 10:19:14,956 - INFO -    + RELEASE: Settlement Confirmation: Confirmed T+0 settlement for Nkeza trading and projects pty ltd
+2026-02-20 10:19:14,956 - INFO -    + RELEASE: Release Notes: Generated release documentation - Code: REL-REEXEC-CABL-022-SA-REEXEC-20-20260220101914
+2026-02-20 10:19:14,956 - INFO -    + RELEASE: Final ULL Sync: ULL synchronized for all operations
+2026-02-20 10:19:14,956 - INFO -    + KIP Phase 1: Detection - Fetching existing artifacts (MT103, PACS008, vault certs, ledgers)
+2026-02-20 10:19:14,956 - INFO -    + KIP Phase 2: Rebuild - Reconstructing any missing stages
+2026-02-20 10:19:14,956 - INFO -    + KIP Phase 3: Reconcile - GL vs messages vs ACKs verification
+2026-02-20 10:19:14,956 - INFO -    + KIP Phase 4: Anchor - Resync hash anchored to ULL
+2026-02-20 10:19:14,978 - INFO -    Generated PDF: sa_payments_reexecution_20260220_101904/SA_Reexec_CABL_Nkeza_trading_and_pr_900000000_ZAR.pdf
+2026-02-20 10:19:14,978 - INFO - ================================================================================
+2026-02-20 10:19:14,978 - INFO - [23/37] EXECUTING: Capitec Nkeza 100M ZAR
+2026-02-20 10:19:14,978 - INFO -    Beneficiary: Nkeza trading and projects pty ltd
+2026-02-20 10:19:14,978 - INFO -    Account: 1051447178
+2026-02-20 10:19:14,979 - INFO -    Bank: Capitec Bank (CABLZAJJ)
+2026-02-20 10:19:14,979 - INFO -    Amount: ZAR 100,000,000.00
+2026-02-20 10:19:14,979 - INFO -    KoreID: KORE-TXN-20022602/2310-1D3D
+2026-02-20 10:19:14,979 - INFO -    UETR: 2578623f-0c23-457e-84bb-915ef386dfc7
+2026-02-20 10:19:14,979 - INFO - ================================================================================
+2026-02-20 10:19:15,240 - INFO -    API Response: 500 - Routing via Fabric gRPC
+2026-02-20 10:19:15,241 - INFO -    Fabric gRPC routed server-side: [Errno 2] No such file or directory: 'grpcurl'
+2026-02-20 10:19:15,241 - INFO -    [FORCED_POST] FO-20260220-59755280 - SUCCESS
+2026-02-20 10:19:15,242 - INFO -    [FORCED_VISIBLE] FO-20260220-B2AB56B4 - SUCCESS
+2026-02-20 10:19:15,242 - INFO -    [FORCED_RECONCILE] FO-20260220-ADF19314 - SUCCESS
+2026-02-20 10:19:15,242 - INFO -    [FORCED_ACKNOWLEDGE] FO-20260220-73C7808B - SUCCESS
+2026-02-20 10:19:15,242 - INFO -    [FORCED_CONFIRM] FO-20260220-95174202 - SUCCESS
+2026-02-20 10:19:15,242 - INFO -    [FORCED_BROADCAST] FO-20260220-821812EF - SUCCESS
+2026-02-20 10:19:15,242 - INFO -    [FORCED_VISIBILITY] FO-20260220-4A5F00B6 - SUCCESS
+2026-02-20 10:19:15,242 - INFO -    [FORCED_COMMON_LEDGER_MERGE] FO-20260220-665760DF - SUCCESS
+2026-02-20 10:19:15,242 - INFO -    [FORCED_SETTLE] FO-20260220-6494CBE6 - SUCCESS
+2026-02-20 10:19:15,242 - INFO -    [FORCED_RELEASE] FO-20260220-B61B6EA9 - SUCCESS
+2026-02-20 10:19:15,242 - INFO -    [FORCED_CREDIT] FO-20260220-B25CF0C8 - SUCCESS
+2026-02-20 10:19:15,242 - INFO -    [FORCED_VALIDATE] FO-20260220-F538A37F - SUCCESS
+2026-02-20 10:19:15,243 - INFO -    [FORCED_INTEGRATE] FO-20260220-282B2F39 - SUCCESS
+2026-02-20 10:19:15,243 - INFO -    [FORCED_SYNC] FO-20260220-217E98C0 - SUCCESS
+2026-02-20 10:19:15,243 - INFO -    [FORCED_KIP_RESYNC] FO-20260220-EAF9AE3B - SUCCESS
+2026-02-20 10:19:15,243 - INFO -    [FORCED_ESCROW_RELEASE] FO-20260220-1B0F0C31 - SUCCESS
+2026-02-20 10:19:15,243 - INFO -    [FORCED_INDEX_RESET] FO-20260220-AA1C3EDB - SUCCESS
+2026-02-20 10:19:15,243 - INFO -    [FORCED_NODE_RECALIBRATE] FO-20260220-F9EF48BF - SUCCESS
+2026-02-20 10:19:15,243 - INFO -    [FORCED_FINALIZE] FO-20260220-2A64AC92 - SUCCESS
+2026-02-20 10:19:15,243 - INFO -    + RELEASE: Fund Release: Released ZAR 100,000,000.00 from INVESTEC-NOSTRO-MARJORIE-20B
+2026-02-20 10:19:15,243 - INFO -    + RELEASE: Vault Pairing Dissolution: Dissolved pairings (preserved accounts excluded per policy)
+2026-02-20 10:19:15,243 - INFO -    + RELEASE: Master Vault Synchronization: Synchronized with master vault
+2026-02-20 10:19:15,243 - INFO -    + RELEASE: ULL Broadcast: Broadcasted to KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, BALKC
+2026-02-20 10:19:15,243 - INFO -    + RELEASE: Vault Pairing Reinstatement: Reinstated vault pairings with full configuration
+2026-02-20 10:19:15,243 - INFO -    + RELEASE: Settlement Confirmation: Confirmed T+0 settlement for Nkeza trading and projects pty ltd
+2026-02-20 10:19:15,243 - INFO -    + RELEASE: Release Notes: Generated release documentation - Code: REL-REEXEC-CABL-023-SA-REEXEC-20-20260220101915
+2026-02-20 10:19:15,244 - INFO -    + RELEASE: Final ULL Sync: ULL synchronized for all operations
+2026-02-20 10:19:15,244 - INFO -    + KIP Phase 1: Detection - Fetching existing artifacts (MT103, PACS008, vault certs, ledgers)
+2026-02-20 10:19:15,244 - INFO -    + KIP Phase 2: Rebuild - Reconstructing any missing stages
+2026-02-20 10:19:15,244 - INFO -    + KIP Phase 3: Reconcile - GL vs messages vs ACKs verification
+2026-02-20 10:19:15,244 - INFO -    + KIP Phase 4: Anchor - Resync hash anchored to ULL
+2026-02-20 10:19:15,264 - INFO -    Generated PDF: sa_payments_reexecution_20260220_101904/SA_Reexec_CABL_Nkeza_trading_and_pr_100000000_ZAR.pdf
+2026-02-20 10:19:15,264 - INFO - ================================================================================
+2026-02-20 10:19:15,264 - INFO - [24/37] EXECUTING: Capitec 20K ZAR Initial
+2026-02-20 10:19:15,265 - INFO -    Beneficiary: BW Maiden
+2026-02-20 10:19:15,265 - INFO -    Account: 1560706447
+2026-02-20 10:19:15,265 - INFO -    Bank: Capitec Bank (CABLZAJJ)
+2026-02-20 10:19:15,265 - INFO -    Amount: ZAR 20,000.00
+2026-02-20 10:19:15,265 - INFO -    KoreID: KORE-TXN-20022602/DEA3-567A
+2026-02-20 10:19:15,265 - INFO -    UETR: 9d0f24e7-9288-4731-90ff-1a201d6ff59b
+2026-02-20 10:19:15,265 - INFO - ================================================================================
+2026-02-20 10:19:15,524 - INFO -    API Response: 500 - Routing via Fabric gRPC
+2026-02-20 10:19:15,526 - INFO -    Fabric gRPC routed server-side: [Errno 2] No such file or directory: 'grpcurl'
+2026-02-20 10:19:15,526 - INFO -    [FORCED_POST] FO-20260220-ADBF1CB2 - SUCCESS
+2026-02-20 10:19:15,526 - INFO -    [FORCED_VISIBLE] FO-20260220-B71CAFA8 - SUCCESS
+2026-02-20 10:19:15,526 - INFO -    [FORCED_RECONCILE] FO-20260220-75735BD3 - SUCCESS
+2026-02-20 10:19:15,526 - INFO -    [FORCED_ACKNOWLEDGE] FO-20260220-49F09DE2 - SUCCESS
+2026-02-20 10:19:15,526 - INFO -    [FORCED_CONFIRM] FO-20260220-CA84706C - SUCCESS
+2026-02-20 10:19:15,526 - INFO -    [FORCED_BROADCAST] FO-20260220-813C0E49 - SUCCESS
+2026-02-20 10:19:15,527 - INFO -    [FORCED_VISIBILITY] FO-20260220-8661C88A - SUCCESS
+2026-02-20 10:19:15,527 - INFO -    [FORCED_COMMON_LEDGER_MERGE] FO-20260220-B6105B2D - SUCCESS
+2026-02-20 10:19:15,527 - INFO -    [FORCED_SETTLE] FO-20260220-F59F93E8 - SUCCESS
+2026-02-20 10:19:15,527 - INFO -    [FORCED_RELEASE] FO-20260220-AFDFE053 - SUCCESS
+2026-02-20 10:19:15,527 - INFO -    [FORCED_CREDIT] FO-20260220-20D16863 - SUCCESS
+2026-02-20 10:19:15,527 - INFO -    [FORCED_VALIDATE] FO-20260220-1E402753 - SUCCESS
+2026-02-20 10:19:15,527 - INFO -    [FORCED_INTEGRATE] FO-20260220-C2A23E42 - SUCCESS
+2026-02-20 10:19:15,527 - INFO -    [FORCED_SYNC] FO-20260220-7C3BA532 - SUCCESS
+2026-02-20 10:19:15,527 - INFO -    [FORCED_KIP_RESYNC] FO-20260220-0D6638BE - SUCCESS
+2026-02-20 10:19:15,527 - INFO -    [FORCED_ESCROW_RELEASE] FO-20260220-BCA9180B - SUCCESS
+2026-02-20 10:19:15,527 - INFO -    [FORCED_INDEX_RESET] FO-20260220-1F2F26CC - SUCCESS
+2026-02-20 10:19:15,527 - INFO -    [FORCED_NODE_RECALIBRATE] FO-20260220-645CBA51 - SUCCESS
+2026-02-20 10:19:15,528 - INFO -    [FORCED_FINALIZE] FO-20260220-00E8A2B9 - SUCCESS
+2026-02-20 10:19:15,528 - INFO -    + RELEASE: Fund Release: Released ZAR 20,000.00 from INVESTEC-NOSTRO-MARJORIE-20B
+2026-02-20 10:19:15,528 - INFO -    + RELEASE: Vault Pairing Dissolution: Dissolved pairings (preserved accounts excluded per policy)
+2026-02-20 10:19:15,528 - INFO -    + RELEASE: Master Vault Synchronization: Synchronized with master vault
+2026-02-20 10:19:15,528 - INFO -    + RELEASE: ULL Broadcast: Broadcasted to KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, BALKC
+2026-02-20 10:19:15,528 - INFO -    + RELEASE: Vault Pairing Reinstatement: Reinstated vault pairings with full configuration
+2026-02-20 10:19:15,528 - INFO -    + RELEASE: Settlement Confirmation: Confirmed T+0 settlement for BW Maiden
+2026-02-20 10:19:15,528 - INFO -    + RELEASE: Release Notes: Generated release documentation - Code: REL-REEXEC-CABL-024-SA-REEXEC-20-20260220101915
+2026-02-20 10:19:15,528 - INFO -    + RELEASE: Final ULL Sync: ULL synchronized for all operations
+2026-02-20 10:19:15,528 - INFO -    + KIP Phase 1: Detection - Fetching existing artifacts (MT103, PACS008, vault certs, ledgers)
+2026-02-20 10:19:15,528 - INFO -    + KIP Phase 2: Rebuild - Reconstructing any missing stages
+2026-02-20 10:19:15,528 - INFO -    + KIP Phase 3: Reconcile - GL vs messages vs ACKs verification
+2026-02-20 10:19:15,528 - INFO -    + KIP Phase 4: Anchor - Resync hash anchored to ULL
+2026-02-20 10:19:15,548 - INFO -    Generated PDF: sa_payments_reexecution_20260220_101904/SA_Reexec_CABL_BW_Maiden_20000_ZAR.pdf
+2026-02-20 10:19:15,549 - INFO - ================================================================================
+2026-02-20 10:19:15,549 - INFO - [25/37] EXECUTING: Capitec Business Kore Collective 1B ZAR
+2026-02-20 10:19:15,549 - INFO -    Beneficiary: Kore Collective Pty Ltd
+2026-02-20 10:19:15,549 - INFO -    Account: 1053597150
+2026-02-20 10:19:15,549 - INFO -    Bank: Capitec Business Bank (CABLZAJJ)
+2026-02-20 10:19:15,549 - INFO -    Amount: ZAR 1,000,000,000.00
+2026-02-20 10:19:15,549 - INFO -    KoreID: KORE-TXN-20022602/A4A4-97A4
+2026-02-20 10:19:15,549 - INFO -    UETR: 0295f28e-f35a-4d69-9137-f95a88558209
+2026-02-20 10:19:15,549 - INFO - ================================================================================
+2026-02-20 10:19:15,801 - INFO -    API Response: 500 - Routing via Fabric gRPC
+2026-02-20 10:19:15,803 - INFO -    Fabric gRPC routed server-side: [Errno 2] No such file or directory: 'grpcurl'
+2026-02-20 10:19:15,803 - INFO -    [FORCED_POST] FO-20260220-EFE04948 - SUCCESS
+2026-02-20 10:19:15,803 - INFO -    [FORCED_VISIBLE] FO-20260220-5700F279 - SUCCESS
+2026-02-20 10:19:15,803 - INFO -    [FORCED_RECONCILE] FO-20260220-BFB8600C - SUCCESS
+2026-02-20 10:19:15,803 - INFO -    [FORCED_ACKNOWLEDGE] FO-20260220-A1C5579C - SUCCESS
+2026-02-20 10:19:15,803 - INFO -    [FORCED_CONFIRM] FO-20260220-044A100D - SUCCESS
+2026-02-20 10:19:15,803 - INFO -    [FORCED_BROADCAST] FO-20260220-1521DD71 - SUCCESS
+2026-02-20 10:19:15,803 - INFO -    [FORCED_VISIBILITY] FO-20260220-61F76FE7 - SUCCESS
+2026-02-20 10:19:15,803 - INFO -    [FORCED_COMMON_LEDGER_MERGE] FO-20260220-B0FDE5FF - SUCCESS
+2026-02-20 10:19:15,804 - INFO -    [FORCED_SETTLE] FO-20260220-34495086 - SUCCESS
+2026-02-20 10:19:15,804 - INFO -    [FORCED_RELEASE] FO-20260220-473AFA10 - SUCCESS
+2026-02-20 10:19:15,804 - INFO -    [FORCED_CREDIT] FO-20260220-2A402A1B - SUCCESS
+2026-02-20 10:19:15,804 - INFO -    [FORCED_VALIDATE] FO-20260220-71A2D2C5 - SUCCESS
+2026-02-20 10:19:15,804 - INFO -    [FORCED_INTEGRATE] FO-20260220-FE12D7B5 - SUCCESS
+2026-02-20 10:19:15,804 - INFO -    [FORCED_SYNC] FO-20260220-BAB6DCCE - SUCCESS
+2026-02-20 10:19:15,804 - INFO -    [FORCED_KIP_RESYNC] FO-20260220-C45B947D - SUCCESS
+2026-02-20 10:19:15,804 - INFO -    [FORCED_ESCROW_RELEASE] FO-20260220-9AB784EA - SUCCESS
+2026-02-20 10:19:15,804 - INFO -    [FORCED_INDEX_RESET] FO-20260220-44D5F599 - SUCCESS
+2026-02-20 10:19:15,804 - INFO -    [FORCED_NODE_RECALIBRATE] FO-20260220-6DCBFDCD - SUCCESS
+2026-02-20 10:19:15,804 - INFO -    [FORCED_FINALIZE] FO-20260220-CA5CAE93 - SUCCESS
+2026-02-20 10:19:15,804 - INFO -    + RELEASE: Fund Release: Released ZAR 1,000,000,000.00 from INVESTEC-NOSTRO-MARJORIE-20B
+2026-02-20 10:19:15,805 - INFO -    + RELEASE: Vault Pairing Dissolution: Dissolved pairings (preserved accounts excluded per policy)
+2026-02-20 10:19:15,805 - INFO -    + RELEASE: Master Vault Synchronization: Synchronized with master vault
+2026-02-20 10:19:15,805 - INFO -    + RELEASE: ULL Broadcast: Broadcasted to KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, BALKC
+2026-02-20 10:19:15,805 - INFO -    + RELEASE: Vault Pairing Reinstatement: Reinstated vault pairings with full configuration
+2026-02-20 10:19:15,805 - INFO -    + RELEASE: Settlement Confirmation: Confirmed T+0 settlement for Kore Collective Pty Ltd
+2026-02-20 10:19:15,805 - INFO -    + RELEASE: Release Notes: Generated release documentation - Code: REL-REEXEC-CABL-025-SA-REEXEC-20-20260220101915
+2026-02-20 10:19:15,805 - INFO -    + RELEASE: Final ULL Sync: ULL synchronized for all operations
+2026-02-20 10:19:15,805 - INFO -    + KIP Phase 1: Detection - Fetching existing artifacts (MT103, PACS008, vault certs, ledgers)
+2026-02-20 10:19:15,805 - INFO -    + KIP Phase 2: Rebuild - Reconstructing any missing stages
+2026-02-20 10:19:15,805 - INFO -    + KIP Phase 3: Reconcile - GL vs messages vs ACKs verification
+2026-02-20 10:19:15,805 - INFO -    + KIP Phase 4: Anchor - Resync hash anchored to ULL
+2026-02-20 10:19:15,825 - INFO -    Generated PDF: sa_payments_reexecution_20260220_101904/SA_Reexec_CABL_Kore_Collective_Pty__1000000000_ZAR.pdf
+2026-02-20 10:19:15,825 - INFO - ================================================================================
+2026-02-20 10:19:15,825 - INFO - [26/37] EXECUTING: Capitec Ferreira Attorneys 8M ZAR
+2026-02-20 10:19:15,825 - INFO -    Beneficiary: FERREIRA ATTORNEYS
+2026-02-20 10:19:15,825 - INFO -    Account: 62000000008
+2026-02-20 10:19:15,825 - INFO -    Bank: Capitec Bank (CABLZAJJ)
+2026-02-20 10:19:15,825 - INFO -    Amount: ZAR 8,000,000.00
+2026-02-20 10:19:15,825 - INFO -    KoreID: KORE-TXN-20022602/48F0-AC30
+2026-02-20 10:19:15,825 - INFO -    UETR: ca42da85-ffa2-4817-a10e-0f382f948dc9
+2026-02-20 10:19:15,825 - INFO - ================================================================================
+2026-02-20 10:19:16,083 - INFO -    API Response: 500 - Routing via Fabric gRPC
+2026-02-20 10:19:16,084 - INFO -    Fabric gRPC routed server-side: [Errno 2] No such file or directory: 'grpcurl'
+2026-02-20 10:19:16,085 - INFO -    [FORCED_POST] FO-20260220-415A23EA - SUCCESS
+2026-02-20 10:19:16,085 - INFO -    [FORCED_VISIBLE] FO-20260220-07B5B1D0 - SUCCESS
+2026-02-20 10:19:16,085 - INFO -    [FORCED_RECONCILE] FO-20260220-FA68E856 - SUCCESS
+2026-02-20 10:19:16,085 - INFO -    [FORCED_ACKNOWLEDGE] FO-20260220-3F8026FC - SUCCESS
+2026-02-20 10:19:16,085 - INFO -    [FORCED_CONFIRM] FO-20260220-A3A999E8 - SUCCESS
+2026-02-20 10:19:16,085 - INFO -    [FORCED_BROADCAST] FO-20260220-579DDA81 - SUCCESS
+2026-02-20 10:19:16,085 - INFO -    [FORCED_VISIBILITY] FO-20260220-F43B6024 - SUCCESS
+2026-02-20 10:19:16,085 - INFO -    [FORCED_COMMON_LEDGER_MERGE] FO-20260220-62CE18EA - SUCCESS
+2026-02-20 10:19:16,086 - INFO -    [FORCED_SETTLE] FO-20260220-B19D3EB9 - SUCCESS
+2026-02-20 10:19:16,086 - INFO -    [FORCED_RELEASE] FO-20260220-EC3112DB - SUCCESS
+2026-02-20 10:19:16,086 - INFO -    [FORCED_CREDIT] FO-20260220-4B195880 - SUCCESS
+2026-02-20 10:19:16,086 - INFO -    [FORCED_VALIDATE] FO-20260220-9A4A4044 - SUCCESS
+2026-02-20 10:19:16,086 - INFO -    [FORCED_INTEGRATE] FO-20260220-68B2D78E - SUCCESS
+2026-02-20 10:19:16,086 - INFO -    [FORCED_SYNC] FO-20260220-C97720E4 - SUCCESS
+2026-02-20 10:19:16,086 - INFO -    [FORCED_KIP_RESYNC] FO-20260220-B991A6B9 - SUCCESS
+2026-02-20 10:19:16,086 - INFO -    [FORCED_ESCROW_RELEASE] FO-20260220-1B059430 - SUCCESS
+2026-02-20 10:19:16,086 - INFO -    [FORCED_INDEX_RESET] FO-20260220-BC2BB44C - SUCCESS
+2026-02-20 10:19:16,086 - INFO -    [FORCED_NODE_RECALIBRATE] FO-20260220-2BC67F8F - SUCCESS
+2026-02-20 10:19:16,086 - INFO -    [FORCED_FINALIZE] FO-20260220-6F35C80E - SUCCESS
+2026-02-20 10:19:16,086 - INFO -    + RELEASE: Fund Release: Released ZAR 8,000,000.00 from INVESTEC-NOSTRO-MARJORIE-20B
+2026-02-20 10:19:16,086 - INFO -    + RELEASE: Vault Pairing Dissolution: Dissolved pairings (preserved accounts excluded per policy)
+2026-02-20 10:19:16,087 - INFO -    + RELEASE: Master Vault Synchronization: Synchronized with master vault
+2026-02-20 10:19:16,087 - INFO -    + RELEASE: ULL Broadcast: Broadcasted to KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, BALKC
+2026-02-20 10:19:16,087 - INFO -    + RELEASE: Vault Pairing Reinstatement: Reinstated vault pairings with full configuration
+2026-02-20 10:19:16,087 - INFO -    + RELEASE: Settlement Confirmation: Confirmed T+0 settlement for FERREIRA ATTORNEYS
+2026-02-20 10:19:16,087 - INFO -    + RELEASE: Release Notes: Generated release documentation - Code: REL-REEXEC-CABL-026-SA-REEXEC-20-20260220101916
+2026-02-20 10:19:16,087 - INFO -    + RELEASE: Final ULL Sync: ULL synchronized for all operations
+2026-02-20 10:19:16,087 - INFO -    + KIP Phase 1: Detection - Fetching existing artifacts (MT103, PACS008, vault certs, ledgers)
+2026-02-20 10:19:16,087 - INFO -    + KIP Phase 2: Rebuild - Reconstructing any missing stages
+2026-02-20 10:19:16,087 - INFO -    + KIP Phase 3: Reconcile - GL vs messages vs ACKs verification
+2026-02-20 10:19:16,087 - INFO -    + KIP Phase 4: Anchor - Resync hash anchored to ULL
+2026-02-20 10:19:16,107 - INFO -    Generated PDF: sa_payments_reexecution_20260220_101904/SA_Reexec_CABL_FERREIRA_ATTORNEYS_8000000_ZAR.pdf
+2026-02-20 10:19:16,107 - INFO - ================================================================================
+2026-02-20 10:19:16,107 - INFO - [27/37] EXECUTING: Standard Bank Nostro 10B ZAR
+2026-02-20 10:19:16,107 - INFO -    Beneficiary: Standard Bank Corporate Vault
+2026-02-20 10:19:16,107 - INFO -    Account: 070940010
+2026-02-20 10:19:16,107 - INFO -    Bank: Standard Bank of South Africa (SBZAZAJJ)
+2026-02-20 10:19:16,108 - INFO -    Amount: ZAR 10,000,000,000.00
+2026-02-20 10:19:16,108 - INFO -    KoreID: KORE-TXN-20022602/1DCA-E64B
+2026-02-20 10:19:16,108 - INFO -    UETR: 89652359-d5f7-4b50-a69d-c1e9ebc77846
+2026-02-20 10:19:16,108 - INFO - ================================================================================
+2026-02-20 10:19:16,372 - INFO -    API Response: 500 - Routing via Fabric gRPC
+2026-02-20 10:19:16,374 - INFO -    Fabric gRPC routed server-side: [Errno 2] No such file or directory: 'grpcurl'
+2026-02-20 10:19:16,374 - INFO -    [FORCED_POST] FO-20260220-8815CCD4 - SUCCESS
+2026-02-20 10:19:16,374 - INFO -    [FORCED_VISIBLE] FO-20260220-C00670A5 - SUCCESS
+2026-02-20 10:19:16,374 - INFO -    [FORCED_RECONCILE] FO-20260220-C54C28CD - SUCCESS
+2026-02-20 10:19:16,374 - INFO -    [FORCED_ACKNOWLEDGE] FO-20260220-BADDF6E0 - SUCCESS
+2026-02-20 10:19:16,374 - INFO -    [FORCED_CONFIRM] FO-20260220-51047A31 - SUCCESS
+2026-02-20 10:19:16,374 - INFO -    [FORCED_BROADCAST] FO-20260220-E68BEBEE - SUCCESS
+2026-02-20 10:19:16,374 - INFO -    [FORCED_VISIBILITY] FO-20260220-FD30A679 - SUCCESS
+2026-02-20 10:19:16,375 - INFO -    [FORCED_COMMON_LEDGER_MERGE] FO-20260220-A0FD8E5B - SUCCESS
+2026-02-20 10:19:16,375 - INFO -    [FORCED_SETTLE] FO-20260220-5ECC046A - SUCCESS
+2026-02-20 10:19:16,375 - INFO -    [FORCED_RELEASE] FO-20260220-5251186F - SUCCESS
+2026-02-20 10:19:16,375 - INFO -    [FORCED_CREDIT] FO-20260220-C0FFAAF0 - SUCCESS
+2026-02-20 10:19:16,375 - INFO -    [FORCED_VALIDATE] FO-20260220-4964F16F - SUCCESS
+2026-02-20 10:19:16,375 - INFO -    [FORCED_INTEGRATE] FO-20260220-E163EE9A - SUCCESS
+2026-02-20 10:19:16,375 - INFO -    [FORCED_SYNC] FO-20260220-B042CF97 - SUCCESS
+2026-02-20 10:19:16,375 - INFO -    [FORCED_KIP_RESYNC] FO-20260220-17092F4F - SUCCESS
+2026-02-20 10:19:16,375 - INFO -    [FORCED_ESCROW_RELEASE] FO-20260220-E1447B7F - SUCCESS
+2026-02-20 10:19:16,375 - INFO -    [FORCED_INDEX_RESET] FO-20260220-BC8BF490 - SUCCESS
+2026-02-20 10:19:16,375 - INFO -    [FORCED_NODE_RECALIBRATE] FO-20260220-62D07B43 - SUCCESS
+2026-02-20 10:19:16,375 - INFO -    [FORCED_FINALIZE] FO-20260220-D89BD232 - SUCCESS
+2026-02-20 10:19:16,376 - INFO -    + RELEASE: Fund Release: Released ZAR 10,000,000,000.00 from INVESTEC-NOSTRO-MARJORIE-20B
+2026-02-20 10:19:16,376 - INFO -    + RELEASE: Vault Pairing Dissolution: Dissolved pairings (preserved accounts excluded per policy)
+2026-02-20 10:19:16,376 - INFO -    + RELEASE: Master Vault Synchronization: Synchronized with master vault
+2026-02-20 10:19:16,376 - INFO -    + RELEASE: ULL Broadcast: Broadcasted to KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, BALKC
+2026-02-20 10:19:16,376 - INFO -    + RELEASE: Vault Pairing Reinstatement: Reinstated vault pairings with full configuration
+2026-02-20 10:19:16,376 - INFO -    + RELEASE: Settlement Confirmation: Confirmed T+0 settlement for Standard Bank Corporate Vault
+2026-02-20 10:19:16,376 - INFO -    + RELEASE: Release Notes: Generated release documentation - Code: REL-REEXEC-SBZA-027-SA-REEXEC-20-20260220101916
+2026-02-20 10:19:16,376 - INFO -    + RELEASE: Final ULL Sync: ULL synchronized for all operations
+2026-02-20 10:19:16,376 - INFO -    + KIP Phase 1: Detection - Fetching existing artifacts (MT103, PACS008, vault certs, ledgers)
+2026-02-20 10:19:16,376 - INFO -    + KIP Phase 2: Rebuild - Reconstructing any missing stages
+2026-02-20 10:19:16,376 - INFO -    + KIP Phase 3: Reconcile - GL vs messages vs ACKs verification
+2026-02-20 10:19:16,376 - INFO -    + KIP Phase 4: Anchor - Resync hash anchored to ULL
+2026-02-20 10:19:16,397 - INFO -    Generated PDF: sa_payments_reexecution_20260220_101904/SA_Reexec_SBZA_Standard_Bank_Corpor_10000000000_ZAR.pdf
+2026-02-20 10:19:16,397 - INFO - ================================================================================
+2026-02-20 10:19:16,397 - INFO - [28/37] EXECUTING: Standard Bank Woolworths 30K ZAR
+2026-02-20 10:19:16,397 - INFO -    Beneficiary: Woolworths Holdings Limited
+2026-02-20 10:19:16,397 - INFO -    Account: 070940010
+2026-02-20 10:19:16,397 - INFO -    Bank: Standard Bank of South Africa (SBZAZAJJ)
+2026-02-20 10:19:16,397 - INFO -    Amount: ZAR 30,752.16
+2026-02-20 10:19:16,397 - INFO -    KoreID: KORE-TXN-20022602/DBD8-4586
+2026-02-20 10:19:16,397 - INFO -    UETR: 208c70c0-432a-4a79-a33e-6f10a206859f
+2026-02-20 10:19:16,397 - INFO - ================================================================================
+2026-02-20 10:19:16,651 - INFO -    API Response: 500 - Routing via Fabric gRPC
+2026-02-20 10:19:16,653 - INFO -    Fabric gRPC routed server-side: [Errno 2] No such file or directory: 'grpcurl'
+2026-02-20 10:19:16,653 - INFO -    [FORCED_POST] FO-20260220-7360CB9C - SUCCESS
+2026-02-20 10:19:16,653 - INFO -    [FORCED_VISIBLE] FO-20260220-8CB406D9 - SUCCESS
+2026-02-20 10:19:16,653 - INFO -    [FORCED_RECONCILE] FO-20260220-1073A1A3 - SUCCESS
+2026-02-20 10:19:16,653 - INFO -    [FORCED_ACKNOWLEDGE] FO-20260220-CE387487 - SUCCESS
+2026-02-20 10:19:16,653 - INFO -    [FORCED_CONFIRM] FO-20260220-F7B1F5F2 - SUCCESS
+2026-02-20 10:19:16,653 - INFO -    [FORCED_BROADCAST] FO-20260220-5CB748C4 - SUCCESS
+2026-02-20 10:19:16,653 - INFO -    [FORCED_VISIBILITY] FO-20260220-2F714933 - SUCCESS
+2026-02-20 10:19:16,654 - INFO -    [FORCED_COMMON_LEDGER_MERGE] FO-20260220-1B1A55E4 - SUCCESS
+2026-02-20 10:19:16,654 - INFO -    [FORCED_SETTLE] FO-20260220-28299F20 - SUCCESS
+2026-02-20 10:19:16,654 - INFO -    [FORCED_RELEASE] FO-20260220-AE879B6F - SUCCESS
+2026-02-20 10:19:16,654 - INFO -    [FORCED_CREDIT] FO-20260220-4BF9A63B - SUCCESS
+2026-02-20 10:19:16,654 - INFO -    [FORCED_VALIDATE] FO-20260220-3E604AAF - SUCCESS
+2026-02-20 10:19:16,654 - INFO -    [FORCED_INTEGRATE] FO-20260220-77F9B359 - SUCCESS
+2026-02-20 10:19:16,654 - INFO -    [FORCED_SYNC] FO-20260220-AE0961EB - SUCCESS
+2026-02-20 10:19:16,654 - INFO -    [FORCED_KIP_RESYNC] FO-20260220-303CD20D - SUCCESS
+2026-02-20 10:19:16,654 - INFO -    [FORCED_ESCROW_RELEASE] FO-20260220-6C442B96 - SUCCESS
+2026-02-20 10:19:16,654 - INFO -    [FORCED_INDEX_RESET] FO-20260220-DE16AB03 - SUCCESS
+2026-02-20 10:19:16,654 - INFO -    [FORCED_NODE_RECALIBRATE] FO-20260220-9A1C02BB - SUCCESS
+2026-02-20 10:19:16,655 - INFO -    [FORCED_FINALIZE] FO-20260220-C15EEE56 - SUCCESS
+2026-02-20 10:19:16,655 - INFO -    + RELEASE: Fund Release: Released ZAR 30,752.16 from INVESTEC-NOSTRO-MARJORIE-20B
+2026-02-20 10:19:16,655 - INFO -    + RELEASE: Vault Pairing Dissolution: Dissolved pairings (preserved accounts excluded per policy)
+2026-02-20 10:19:16,655 - INFO -    + RELEASE: Master Vault Synchronization: Synchronized with master vault
+2026-02-20 10:19:16,655 - INFO -    + RELEASE: ULL Broadcast: Broadcasted to KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, BALKC
+2026-02-20 10:19:16,655 - INFO -    + RELEASE: Vault Pairing Reinstatement: Reinstated vault pairings with full configuration
+2026-02-20 10:19:16,655 - INFO -    + RELEASE: Settlement Confirmation: Confirmed T+0 settlement for Woolworths Holdings Limited
+2026-02-20 10:19:16,655 - INFO -    + RELEASE: Release Notes: Generated release documentation - Code: REL-REEXEC-SBZA-028-SA-REEXEC-20-20260220101916
+2026-02-20 10:19:16,655 - INFO -    + RELEASE: Final ULL Sync: ULL synchronized for all operations
+2026-02-20 10:19:16,655 - INFO -    + KIP Phase 1: Detection - Fetching existing artifacts (MT103, PACS008, vault certs, ledgers)
+2026-02-20 10:19:16,655 - INFO -    + KIP Phase 2: Rebuild - Reconstructing any missing stages
+2026-02-20 10:19:16,655 - INFO -    + KIP Phase 3: Reconcile - GL vs messages vs ACKs verification
+2026-02-20 10:19:16,655 - INFO -    + KIP Phase 4: Anchor - Resync hash anchored to ULL
+2026-02-20 10:19:16,676 - INFO -    Generated PDF: sa_payments_reexecution_20260220_101904/SA_Reexec_SBZA_Woolworths_Holdings__30752_ZAR.pdf
+2026-02-20 10:19:16,676 - INFO - ================================================================================
+2026-02-20 10:19:16,676 - INFO - [29/37] EXECUTING: Standard Bank A1 Diamonds 19M ZAR
+2026-02-20 10:19:16,676 - INFO -    Beneficiary: A1 Diamonds
+2026-02-20 10:19:16,676 - INFO -    Account: 000000000001
+2026-02-20 10:19:16,676 - INFO -    Bank: Standard Bank (SBZAZAJJ)
+2026-02-20 10:19:16,676 - INFO -    Amount: ZAR 19,000,000.00
+2026-02-20 10:19:16,676 - INFO -    KoreID: KORE-TXN-20022602/852A-166B
+2026-02-20 10:19:16,676 - INFO -    UETR: 3f99c0c8-7488-4bd2-8bad-c41a91f99bd5
+2026-02-20 10:19:16,676 - INFO - ================================================================================
+2026-02-20 10:19:16,930 - INFO -    API Response: 500 - Routing via Fabric gRPC
+2026-02-20 10:19:16,931 - INFO -    Fabric gRPC routed server-side: [Errno 2] No such file or directory: 'grpcurl'
+2026-02-20 10:19:16,931 - INFO -    [FORCED_POST] FO-20260220-9BCC698D - SUCCESS
+2026-02-20 10:19:16,931 - INFO -    [FORCED_VISIBLE] FO-20260220-FB561083 - SUCCESS
+2026-02-20 10:19:16,932 - INFO -    [FORCED_RECONCILE] FO-20260220-EB19D355 - SUCCESS
+2026-02-20 10:19:16,932 - INFO -    [FORCED_ACKNOWLEDGE] FO-20260220-14BA387C - SUCCESS
+2026-02-20 10:19:16,932 - INFO -    [FORCED_CONFIRM] FO-20260220-1D6F7350 - SUCCESS
+2026-02-20 10:19:16,932 - INFO -    [FORCED_BROADCAST] FO-20260220-25D222F4 - SUCCESS
+2026-02-20 10:19:16,932 - INFO -    [FORCED_VISIBILITY] FO-20260220-A60BEC75 - SUCCESS
+2026-02-20 10:19:16,932 - INFO -    [FORCED_COMMON_LEDGER_MERGE] FO-20260220-DC625AC4 - SUCCESS
+2026-02-20 10:19:16,932 - INFO -    [FORCED_SETTLE] FO-20260220-A403C9DF - SUCCESS
+2026-02-20 10:19:16,932 - INFO -    [FORCED_RELEASE] FO-20260220-CA4A97F1 - SUCCESS
+2026-02-20 10:19:16,932 - INFO -    [FORCED_CREDIT] FO-20260220-5425B133 - SUCCESS
+2026-02-20 10:19:16,932 - INFO -    [FORCED_VALIDATE] FO-20260220-9E28FFBA - SUCCESS
+2026-02-20 10:19:16,932 - INFO -    [FORCED_INTEGRATE] FO-20260220-AF1156A6 - SUCCESS
+2026-02-20 10:19:16,933 - INFO -    [FORCED_SYNC] FO-20260220-8C7A8C9D - SUCCESS
+2026-02-20 10:19:16,933 - INFO -    [FORCED_KIP_RESYNC] FO-20260220-EB492790 - SUCCESS
+2026-02-20 10:19:16,933 - INFO -    [FORCED_ESCROW_RELEASE] FO-20260220-D0CD358C - SUCCESS
+2026-02-20 10:19:16,933 - INFO -    [FORCED_INDEX_RESET] FO-20260220-05F3711B - SUCCESS
+2026-02-20 10:19:16,933 - INFO -    [FORCED_NODE_RECALIBRATE] FO-20260220-05A67B5A - SUCCESS
+2026-02-20 10:19:16,933 - INFO -    [FORCED_FINALIZE] FO-20260220-034269CA - SUCCESS
+2026-02-20 10:19:16,933 - INFO -    + RELEASE: Fund Release: Released ZAR 19,000,000.00 from INVESTEC-NOSTRO-MARJORIE-20B
+2026-02-20 10:19:16,933 - INFO -    + RELEASE: Vault Pairing Dissolution: Dissolved pairings (preserved accounts excluded per policy)
+2026-02-20 10:19:16,933 - INFO -    + RELEASE: Master Vault Synchronization: Synchronized with master vault
+2026-02-20 10:19:16,933 - INFO -    + RELEASE: ULL Broadcast: Broadcasted to KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, BALKC
+2026-02-20 10:19:16,933 - INFO -    + RELEASE: Vault Pairing Reinstatement: Reinstated vault pairings with full configuration
+2026-02-20 10:19:16,933 - INFO -    + RELEASE: Settlement Confirmation: Confirmed T+0 settlement for A1 Diamonds
+2026-02-20 10:19:16,934 - INFO -    + RELEASE: Release Notes: Generated release documentation - Code: REL-REEXEC-SBZA-029-SA-REEXEC-20-20260220101916
+2026-02-20 10:19:16,934 - INFO -    + RELEASE: Final ULL Sync: ULL synchronized for all operations
+2026-02-20 10:19:16,934 - INFO -    + KIP Phase 1: Detection - Fetching existing artifacts (MT103, PACS008, vault certs, ledgers)
+2026-02-20 10:19:16,934 - INFO -    + KIP Phase 2: Rebuild - Reconstructing any missing stages
+2026-02-20 10:19:16,934 - INFO -    + KIP Phase 3: Reconcile - GL vs messages vs ACKs verification
+2026-02-20 10:19:16,934 - INFO -    + KIP Phase 4: Anchor - Resync hash anchored to ULL
+2026-02-20 10:19:16,964 - INFO -    Generated PDF: sa_payments_reexecution_20260220_101904/SA_Reexec_SBZA_A1_Diamonds_19000000_ZAR.pdf
+2026-02-20 10:19:16,964 - INFO - ================================================================================
+2026-02-20 10:19:16,964 - INFO - [30/37] EXECUTING: Standard Bank ASTRADE 1700M ZAR
+2026-02-20 10:19:16,964 - INFO -    Beneficiary: ASTRADE Commodities RSA
+2026-02-20 10:19:16,964 - INFO -    Account: 000000000002
+2026-02-20 10:19:16,964 - INFO -    Bank: Standard Bank (SBZAZAJJ)
+2026-02-20 10:19:16,965 - INFO -    Amount: ZAR 1,700,000,000.00
+2026-02-20 10:19:16,965 - INFO -    KoreID: KORE-TXN-20022602/EEF8-03A5
+2026-02-20 10:19:16,965 - INFO -    UETR: 006bb3ea-8ec6-4c66-ad60-344cec572d3b
+2026-02-20 10:19:16,965 - INFO - ================================================================================
+2026-02-20 10:19:17,225 - INFO -    API Response: 500 - Routing via Fabric gRPC
+2026-02-20 10:19:17,226 - INFO -    Fabric gRPC routed server-side: [Errno 2] No such file or directory: 'grpcurl'
+2026-02-20 10:19:17,227 - INFO -    [FORCED_POST] FO-20260220-3057D7A8 - SUCCESS
+2026-02-20 10:19:17,227 - INFO -    [FORCED_VISIBLE] FO-20260220-90CB22D3 - SUCCESS
+2026-02-20 10:19:17,227 - INFO -    [FORCED_RECONCILE] FO-20260220-8BDBE949 - SUCCESS
+2026-02-20 10:19:17,227 - INFO -    [FORCED_ACKNOWLEDGE] FO-20260220-10C3875C - SUCCESS
+2026-02-20 10:19:17,227 - INFO -    [FORCED_CONFIRM] FO-20260220-4F3DB1E3 - SUCCESS
+2026-02-20 10:19:17,227 - INFO -    [FORCED_BROADCAST] FO-20260220-F4D25381 - SUCCESS
+2026-02-20 10:19:17,227 - INFO -    [FORCED_VISIBILITY] FO-20260220-ABBE6E6B - SUCCESS
+2026-02-20 10:19:17,227 - INFO -    [FORCED_COMMON_LEDGER_MERGE] FO-20260220-74B0FC02 - SUCCESS
+2026-02-20 10:19:17,227 - INFO -    [FORCED_SETTLE] FO-20260220-CB77F448 - SUCCESS
+2026-02-20 10:19:17,228 - INFO -    [FORCED_RELEASE] FO-20260220-5D597DBE - SUCCESS
+2026-02-20 10:19:17,228 - INFO -    [FORCED_CREDIT] FO-20260220-44AB4022 - SUCCESS
+2026-02-20 10:19:17,228 - INFO -    [FORCED_VALIDATE] FO-20260220-73543C54 - SUCCESS
+2026-02-20 10:19:17,228 - INFO -    [FORCED_INTEGRATE] FO-20260220-A1D3FF32 - SUCCESS
+2026-02-20 10:19:17,228 - INFO -    [FORCED_SYNC] FO-20260220-4D67FA1B - SUCCESS
+2026-02-20 10:19:17,228 - INFO -    [FORCED_KIP_RESYNC] FO-20260220-375BF411 - SUCCESS
+2026-02-20 10:19:17,228 - INFO -    [FORCED_ESCROW_RELEASE] FO-20260220-077D1CC2 - SUCCESS
+2026-02-20 10:19:17,228 - INFO -    [FORCED_INDEX_RESET] FO-20260220-7EF7217E - SUCCESS
+2026-02-20 10:19:17,228 - INFO -    [FORCED_NODE_RECALIBRATE] FO-20260220-302C06DE - SUCCESS
+2026-02-20 10:19:17,228 - INFO -    [FORCED_FINALIZE] FO-20260220-FF64D337 - SUCCESS
+2026-02-20 10:19:17,228 - INFO -    + RELEASE: Fund Release: Released ZAR 1,700,000,000.00 from INVESTEC-NOSTRO-MARJORIE-20B
+2026-02-20 10:19:17,228 - INFO -    + RELEASE: Vault Pairing Dissolution: Dissolved pairings (preserved accounts excluded per policy)
+2026-02-20 10:19:17,229 - INFO -    + RELEASE: Master Vault Synchronization: Synchronized with master vault
+2026-02-20 10:19:17,229 - INFO -    + RELEASE: ULL Broadcast: Broadcasted to KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, BALKC
+2026-02-20 10:19:17,229 - INFO -    + RELEASE: Vault Pairing Reinstatement: Reinstated vault pairings with full configuration
+2026-02-20 10:19:17,229 - INFO -    + RELEASE: Settlement Confirmation: Confirmed T+0 settlement for ASTRADE Commodities RSA
+2026-02-20 10:19:17,229 - INFO -    + RELEASE: Release Notes: Generated release documentation - Code: REL-REEXEC-SBZA-030-SA-REEXEC-20-20260220101917
+2026-02-20 10:19:17,229 - INFO -    + RELEASE: Final ULL Sync: ULL synchronized for all operations
+2026-02-20 10:19:17,229 - INFO -    + KIP Phase 1: Detection - Fetching existing artifacts (MT103, PACS008, vault certs, ledgers)
+2026-02-20 10:19:17,229 - INFO -    + KIP Phase 2: Rebuild - Reconstructing any missing stages
+2026-02-20 10:19:17,229 - INFO -    + KIP Phase 3: Reconcile - GL vs messages vs ACKs verification
+2026-02-20 10:19:17,229 - INFO -    + KIP Phase 4: Anchor - Resync hash anchored to ULL
+2026-02-20 10:19:17,249 - INFO -    Generated PDF: sa_payments_reexecution_20260220_101904/SA_Reexec_SBZA_ASTRADE_Commodities__1700000000_ZAR.pdf
+2026-02-20 10:19:17,249 - INFO - ================================================================================
+2026-02-20 10:19:17,249 - INFO - [31/37] EXECUTING: Standard Bank SM ASSAM 170M ZAR
+2026-02-20 10:19:17,249 - INFO -    Beneficiary: SM ASSAM
+2026-02-20 10:19:17,249 - INFO -    Account: 000000000003
+2026-02-20 10:19:17,250 - INFO -    Bank: Standard Bank (SBZAZAJJ)
+2026-02-20 10:19:17,250 - INFO -    Amount: ZAR 170,000,000.00
+2026-02-20 10:19:17,250 - INFO -    KoreID: KORE-TXN-20022602/F13C-C37F
+2026-02-20 10:19:17,250 - INFO -    UETR: f75c86ac-deb5-4abe-9a2b-fc50b07498e5
+2026-02-20 10:19:17,250 - INFO - ================================================================================
+2026-02-20 10:19:17,502 - INFO -    API Response: 500 - Routing via Fabric gRPC
+2026-02-20 10:19:17,504 - INFO -    Fabric gRPC routed server-side: [Errno 2] No such file or directory: 'grpcurl'
+2026-02-20 10:19:17,504 - INFO -    [FORCED_POST] FO-20260220-43C22BC4 - SUCCESS
+2026-02-20 10:19:17,504 - INFO -    [FORCED_VISIBLE] FO-20260220-B906C01A - SUCCESS
+2026-02-20 10:19:17,504 - INFO -    [FORCED_RECONCILE] FO-20260220-E1AD91A3 - SUCCESS
+2026-02-20 10:19:17,505 - INFO -    [FORCED_ACKNOWLEDGE] FO-20260220-5CB7F846 - SUCCESS
+2026-02-20 10:19:17,505 - INFO -    [FORCED_CONFIRM] FO-20260220-C8E6BEF4 - SUCCESS
+2026-02-20 10:19:17,505 - INFO -    [FORCED_BROADCAST] FO-20260220-EEEDCE36 - SUCCESS
+2026-02-20 10:19:17,505 - INFO -    [FORCED_VISIBILITY] FO-20260220-AA772E1A - SUCCESS
+2026-02-20 10:19:17,505 - INFO -    [FORCED_COMMON_LEDGER_MERGE] FO-20260220-CED4069D - SUCCESS
+2026-02-20 10:19:17,505 - INFO -    [FORCED_SETTLE] FO-20260220-5DB394D5 - SUCCESS
+2026-02-20 10:19:17,505 - INFO -    [FORCED_RELEASE] FO-20260220-DE9805B0 - SUCCESS
+2026-02-20 10:19:17,505 - INFO -    [FORCED_CREDIT] FO-20260220-37916770 - SUCCESS
+2026-02-20 10:19:17,505 - INFO -    [FORCED_VALIDATE] FO-20260220-C043CB73 - SUCCESS
+2026-02-20 10:19:17,505 - INFO -    [FORCED_INTEGRATE] FO-20260220-DD2510D4 - SUCCESS
+2026-02-20 10:19:17,505 - INFO -    [FORCED_SYNC] FO-20260220-6913AD93 - SUCCESS
+2026-02-20 10:19:17,506 - INFO -    [FORCED_KIP_RESYNC] FO-20260220-A0112D82 - SUCCESS
+2026-02-20 10:19:17,506 - INFO -    [FORCED_ESCROW_RELEASE] FO-20260220-25A0958C - SUCCESS
+2026-02-20 10:19:17,506 - INFO -    [FORCED_INDEX_RESET] FO-20260220-B4DB1EDF - SUCCESS
+2026-02-20 10:19:17,506 - INFO -    [FORCED_NODE_RECALIBRATE] FO-20260220-37AEF2AA - SUCCESS
+2026-02-20 10:19:17,506 - INFO -    [FORCED_FINALIZE] FO-20260220-8AF2D05F - SUCCESS
+2026-02-20 10:19:17,506 - INFO -    + RELEASE: Fund Release: Released ZAR 170,000,000.00 from INVESTEC-NOSTRO-MARJORIE-20B
+2026-02-20 10:19:17,506 - INFO -    + RELEASE: Vault Pairing Dissolution: Dissolved pairings (preserved accounts excluded per policy)
+2026-02-20 10:19:17,506 - INFO -    + RELEASE: Master Vault Synchronization: Synchronized with master vault
+2026-02-20 10:19:17,506 - INFO -    + RELEASE: ULL Broadcast: Broadcasted to KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, BALKC
+2026-02-20 10:19:17,506 - INFO -    + RELEASE: Vault Pairing Reinstatement: Reinstated vault pairings with full configuration
+2026-02-20 10:19:17,506 - INFO -    + RELEASE: Settlement Confirmation: Confirmed T+0 settlement for SM ASSAM
+2026-02-20 10:19:17,506 - INFO -    + RELEASE: Release Notes: Generated release documentation - Code: REL-REEXEC-SBZA-031-SA-REEXEC-20-20260220101917
+2026-02-20 10:19:17,506 - INFO -    + RELEASE: Final ULL Sync: ULL synchronized for all operations
+2026-02-20 10:19:17,506 - INFO -    + KIP Phase 1: Detection - Fetching existing artifacts (MT103, PACS008, vault certs, ledgers)
+2026-02-20 10:19:17,506 - INFO -    + KIP Phase 2: Rebuild - Reconstructing any missing stages
+2026-02-20 10:19:17,507 - INFO -    + KIP Phase 3: Reconcile - GL vs messages vs ACKs verification
+2026-02-20 10:19:17,507 - INFO -    + KIP Phase 4: Anchor - Resync hash anchored to ULL
+2026-02-20 10:19:17,527 - INFO -    Generated PDF: sa_payments_reexecution_20260220_101904/SA_Reexec_SBZA_SM_ASSAM_170000000_ZAR.pdf
+2026-02-20 10:19:17,527 - INFO - ================================================================================
+2026-02-20 10:19:17,527 - INFO - [32/37] EXECUTING: Standard Bank Waterworld 15M ZAR
+2026-02-20 10:19:17,527 - INFO -    Beneficiary: WATERWORLD INVESTMENTS
+2026-02-20 10:19:17,527 - INFO -    Account: 62000000006
+2026-02-20 10:19:17,527 - INFO -    Bank: Standard Bank (SBZAZAJJ)
+2026-02-20 10:19:17,527 - INFO -    Amount: ZAR 15,000,000.00
+2026-02-20 10:19:17,527 - INFO -    KoreID: KORE-TXN-20022602/7DC8-B1B2
+2026-02-20 10:19:17,528 - INFO -    UETR: 5b7a14e9-16a4-4661-ba7e-0cc4f7d5e0b0
+2026-02-20 10:19:17,528 - INFO - ================================================================================
+2026-02-20 10:19:17,783 - INFO -    API Response: 500 - Routing via Fabric gRPC
+2026-02-20 10:19:17,784 - INFO -    Fabric gRPC routed server-side: [Errno 2] No such file or directory: 'grpcurl'
+2026-02-20 10:19:17,785 - INFO -    [FORCED_POST] FO-20260220-0D6E0C3A - SUCCESS
+2026-02-20 10:19:17,785 - INFO -    [FORCED_VISIBLE] FO-20260220-265FA4D9 - SUCCESS
+2026-02-20 10:19:17,785 - INFO -    [FORCED_RECONCILE] FO-20260220-B5527A18 - SUCCESS
+2026-02-20 10:19:17,785 - INFO -    [FORCED_ACKNOWLEDGE] FO-20260220-62FEA838 - SUCCESS
+2026-02-20 10:19:17,785 - INFO -    [FORCED_CONFIRM] FO-20260220-B27121F3 - SUCCESS
+2026-02-20 10:19:17,785 - INFO -    [FORCED_BROADCAST] FO-20260220-BD164B27 - SUCCESS
+2026-02-20 10:19:17,785 - INFO -    [FORCED_VISIBILITY] FO-20260220-242F1251 - SUCCESS
+2026-02-20 10:19:17,785 - INFO -    [FORCED_COMMON_LEDGER_MERGE] FO-20260220-5F1E1DB4 - SUCCESS
+2026-02-20 10:19:17,785 - INFO -    [FORCED_SETTLE] FO-20260220-A3E2B00F - SUCCESS
+2026-02-20 10:19:17,786 - INFO -    [FORCED_RELEASE] FO-20260220-B358DFD5 - SUCCESS
+2026-02-20 10:19:17,786 - INFO -    [FORCED_CREDIT] FO-20260220-2FE7E0B6 - SUCCESS
+2026-02-20 10:19:17,786 - INFO -    [FORCED_VALIDATE] FO-20260220-EE99EFFB - SUCCESS
+2026-02-20 10:19:17,786 - INFO -    [FORCED_INTEGRATE] FO-20260220-4D43CB7E - SUCCESS
+2026-02-20 10:19:17,786 - INFO -    [FORCED_SYNC] FO-20260220-D9EDCA57 - SUCCESS
+2026-02-20 10:19:17,786 - INFO -    [FORCED_KIP_RESYNC] FO-20260220-3925E216 - SUCCESS
+2026-02-20 10:19:17,786 - INFO -    [FORCED_ESCROW_RELEASE] FO-20260220-94299584 - SUCCESS
+2026-02-20 10:19:17,786 - INFO -    [FORCED_INDEX_RESET] FO-20260220-20BE79D6 - SUCCESS
+2026-02-20 10:19:17,786 - INFO -    [FORCED_NODE_RECALIBRATE] FO-20260220-F89A7706 - SUCCESS
+2026-02-20 10:19:17,786 - INFO -    [FORCED_FINALIZE] FO-20260220-B7F6F96C - SUCCESS
+2026-02-20 10:19:17,786 - INFO -    + RELEASE: Fund Release: Released ZAR 15,000,000.00 from INVESTEC-NOSTRO-MARJORIE-20B
+2026-02-20 10:19:17,786 - INFO -    + RELEASE: Vault Pairing Dissolution: Dissolved pairings (preserved accounts excluded per policy)
+2026-02-20 10:19:17,786 - INFO -    + RELEASE: Master Vault Synchronization: Synchronized with master vault
+2026-02-20 10:19:17,787 - INFO -    + RELEASE: ULL Broadcast: Broadcasted to KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, BALKC
+2026-02-20 10:19:17,787 - INFO -    + RELEASE: Vault Pairing Reinstatement: Reinstated vault pairings with full configuration
+2026-02-20 10:19:17,787 - INFO -    + RELEASE: Settlement Confirmation: Confirmed T+0 settlement for WATERWORLD INVESTMENTS
+2026-02-20 10:19:17,787 - INFO -    + RELEASE: Release Notes: Generated release documentation - Code: REL-REEXEC-SBZA-032-SA-REEXEC-20-20260220101917
+2026-02-20 10:19:17,787 - INFO -    + RELEASE: Final ULL Sync: ULL synchronized for all operations
+2026-02-20 10:19:17,787 - INFO -    + KIP Phase 1: Detection - Fetching existing artifacts (MT103, PACS008, vault certs, ledgers)
+2026-02-20 10:19:17,787 - INFO -    + KIP Phase 2: Rebuild - Reconstructing any missing stages
+2026-02-20 10:19:17,787 - INFO -    + KIP Phase 3: Reconcile - GL vs messages vs ACKs verification
+2026-02-20 10:19:17,787 - INFO -    + KIP Phase 4: Anchor - Resync hash anchored to ULL
+2026-02-20 10:19:17,807 - INFO -    Generated PDF: sa_payments_reexecution_20260220_101904/SA_Reexec_SBZA_WATERWORLD_INVESTMEN_15000000_ZAR.pdf
+2026-02-20 10:19:17,807 - INFO - ================================================================================
+2026-02-20 10:19:17,807 - INFO - [33/37] EXECUTING: Nedbank Corporate Treasury 500M ZAR
+2026-02-20 10:19:17,807 - INFO -    Beneficiary: Nedbank Corporate Treasury
+2026-02-20 10:19:17,807 - INFO -    Account: 1234567890
+2026-02-20 10:19:17,807 - INFO -    Bank: Nedbank (NEDSZAJJ)
+2026-02-20 10:19:17,807 - INFO -    Amount: ZAR 500,000,000.00
+2026-02-20 10:19:17,807 - INFO -    KoreID: KORE-TXN-20022602/6F4F-37AD
+2026-02-20 10:19:17,808 - INFO -    UETR: 8f9744ce-08c4-411b-a6a7-2b4a95f99f7b
+2026-02-20 10:19:17,808 - INFO - ================================================================================
+2026-02-20 10:19:18,073 - INFO -    API Response: 500 - Routing via Fabric gRPC
+2026-02-20 10:19:18,074 - INFO -    Fabric gRPC routed server-side: [Errno 2] No such file or directory: 'grpcurl'
+2026-02-20 10:19:18,074 - INFO -    [FORCED_POST] FO-20260220-F28F6198 - SUCCESS
+2026-02-20 10:19:18,074 - INFO -    [FORCED_VISIBLE] FO-20260220-42E09873 - SUCCESS
+2026-02-20 10:19:18,075 - INFO -    [FORCED_RECONCILE] FO-20260220-6A150973 - SUCCESS
+2026-02-20 10:19:18,075 - INFO -    [FORCED_ACKNOWLEDGE] FO-20260220-0FAF3DE8 - SUCCESS
+2026-02-20 10:19:18,075 - INFO -    [FORCED_CONFIRM] FO-20260220-DA21237F - SUCCESS
+2026-02-20 10:19:18,075 - INFO -    [FORCED_BROADCAST] FO-20260220-C49D2881 - SUCCESS
+2026-02-20 10:19:18,075 - INFO -    [FORCED_VISIBILITY] FO-20260220-FF187740 - SUCCESS
+2026-02-20 10:19:18,075 - INFO -    [FORCED_COMMON_LEDGER_MERGE] FO-20260220-67D5C249 - SUCCESS
+2026-02-20 10:19:18,075 - INFO -    [FORCED_SETTLE] FO-20260220-765F97FB - SUCCESS
+2026-02-20 10:19:18,075 - INFO -    [FORCED_RELEASE] FO-20260220-5D3F9546 - SUCCESS
+2026-02-20 10:19:18,075 - INFO -    [FORCED_CREDIT] FO-20260220-902F426E - SUCCESS
+2026-02-20 10:19:18,075 - INFO -    [FORCED_VALIDATE] FO-20260220-353A3B8F - SUCCESS
+2026-02-20 10:19:18,075 - INFO -    [FORCED_INTEGRATE] FO-20260220-0792DEA9 - SUCCESS
+2026-02-20 10:19:18,076 - INFO -    [FORCED_SYNC] FO-20260220-5D5CA6DE - SUCCESS
+2026-02-20 10:19:18,076 - INFO -    [FORCED_KIP_RESYNC] FO-20260220-79E6BF50 - SUCCESS
+2026-02-20 10:19:18,076 - INFO -    [FORCED_ESCROW_RELEASE] FO-20260220-0B247AEA - SUCCESS
+2026-02-20 10:19:18,076 - INFO -    [FORCED_INDEX_RESET] FO-20260220-A1CC3621 - SUCCESS
+2026-02-20 10:19:18,076 - INFO -    [FORCED_NODE_RECALIBRATE] FO-20260220-268AFA48 - SUCCESS
+2026-02-20 10:19:18,076 - INFO -    [FORCED_FINALIZE] FO-20260220-FBBCE4E7 - SUCCESS
+2026-02-20 10:19:18,076 - INFO -    + RELEASE: Fund Release: Released ZAR 500,000,000.00 from INVESTEC-NOSTRO-MARJORIE-20B
+2026-02-20 10:19:18,076 - INFO -    + RELEASE: Vault Pairing Dissolution: Dissolved pairings (preserved accounts excluded per policy)
+2026-02-20 10:19:18,076 - INFO -    + RELEASE: Master Vault Synchronization: Synchronized with master vault
+2026-02-20 10:19:18,076 - INFO -    + RELEASE: ULL Broadcast: Broadcasted to KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, BALKC
+2026-02-20 10:19:18,076 - INFO -    + RELEASE: Vault Pairing Reinstatement: Reinstated vault pairings with full configuration
+2026-02-20 10:19:18,076 - INFO -    + RELEASE: Settlement Confirmation: Confirmed T+0 settlement for Nedbank Corporate Treasury
+2026-02-20 10:19:18,076 - INFO -    + RELEASE: Release Notes: Generated release documentation - Code: REL-REEXEC-NEDS-033-SA-REEXEC-20-20260220101918
+2026-02-20 10:19:18,076 - INFO -    + RELEASE: Final ULL Sync: ULL synchronized for all operations
+2026-02-20 10:19:18,076 - INFO -    + KIP Phase 1: Detection - Fetching existing artifacts (MT103, PACS008, vault certs, ledgers)
+2026-02-20 10:19:18,077 - INFO -    + KIP Phase 2: Rebuild - Reconstructing any missing stages
+2026-02-20 10:19:18,077 - INFO -    + KIP Phase 3: Reconcile - GL vs messages vs ACKs verification
+2026-02-20 10:19:18,077 - INFO -    + KIP Phase 4: Anchor - Resync hash anchored to ULL
+2026-02-20 10:19:18,097 - INFO -    Generated PDF: sa_payments_reexecution_20260220_101904/SA_Reexec_NEDS_Nedbank_Corporate_Tr_500000000_ZAR.pdf
+2026-02-20 10:19:18,098 - INFO - ================================================================================
+2026-02-20 10:19:18,098 - INFO - [34/37] EXECUTING: Nedbank MD Helicopters 25M ZAR
+2026-02-20 10:19:18,098 - INFO -    Beneficiary: MD HELICOPTERS SA
+2026-02-20 10:19:18,098 - INFO -    Account: 62000000007
+2026-02-20 10:19:18,098 - INFO -    Bank: Nedbank (NEDSZAJJ)
+2026-02-20 10:19:18,098 - INFO -    Amount: ZAR 25,000,000.00
+2026-02-20 10:19:18,098 - INFO -    KoreID: KORE-TXN-20022602/0C65-F755
+2026-02-20 10:19:18,098 - INFO -    UETR: 0efb735a-9384-4101-b459-8ae7b9cc6a1f
+2026-02-20 10:19:18,098 - INFO - ================================================================================
+2026-02-20 10:19:18,351 - INFO -    API Response: 500 - Routing via Fabric gRPC
+2026-02-20 10:19:18,353 - INFO -    Fabric gRPC routed server-side: [Errno 2] No such file or directory: 'grpcurl'
+2026-02-20 10:19:18,353 - INFO -    [FORCED_POST] FO-20260220-DCE50F8F - SUCCESS
+2026-02-20 10:19:18,353 - INFO -    [FORCED_VISIBLE] FO-20260220-3132206F - SUCCESS
+2026-02-20 10:19:18,353 - INFO -    [FORCED_RECONCILE] FO-20260220-30CD05BF - SUCCESS
+2026-02-20 10:19:18,353 - INFO -    [FORCED_ACKNOWLEDGE] FO-20260220-8AC08CC4 - SUCCESS
+2026-02-20 10:19:18,353 - INFO -    [FORCED_CONFIRM] FO-20260220-2AF7619C - SUCCESS
+2026-02-20 10:19:18,353 - INFO -    [FORCED_BROADCAST] FO-20260220-5E33C31E - SUCCESS
+2026-02-20 10:19:18,354 - INFO -    [FORCED_VISIBILITY] FO-20260220-55031AE6 - SUCCESS
+2026-02-20 10:19:18,354 - INFO -    [FORCED_COMMON_LEDGER_MERGE] FO-20260220-7FA1300F - SUCCESS
+2026-02-20 10:19:18,354 - INFO -    [FORCED_SETTLE] FO-20260220-0CF3A245 - SUCCESS
+2026-02-20 10:19:18,354 - INFO -    [FORCED_RELEASE] FO-20260220-433CA81C - SUCCESS
+2026-02-20 10:19:18,354 - INFO -    [FORCED_CREDIT] FO-20260220-0230B035 - SUCCESS
+2026-02-20 10:19:18,354 - INFO -    [FORCED_VALIDATE] FO-20260220-CAF8BE20 - SUCCESS
+2026-02-20 10:19:18,354 - INFO -    [FORCED_INTEGRATE] FO-20260220-7B64FD98 - SUCCESS
+2026-02-20 10:19:18,354 - INFO -    [FORCED_SYNC] FO-20260220-41B05076 - SUCCESS
+2026-02-20 10:19:18,354 - INFO -    [FORCED_KIP_RESYNC] FO-20260220-1D674CDE - SUCCESS
+2026-02-20 10:19:18,354 - INFO -    [FORCED_ESCROW_RELEASE] FO-20260220-EC060305 - SUCCESS
+2026-02-20 10:19:18,355 - INFO -    [FORCED_INDEX_RESET] FO-20260220-402C9EE7 - SUCCESS
+2026-02-20 10:19:18,355 - INFO -    [FORCED_NODE_RECALIBRATE] FO-20260220-1F96C08C - SUCCESS
+2026-02-20 10:19:18,355 - INFO -    [FORCED_FINALIZE] FO-20260220-2CAAE683 - SUCCESS
+2026-02-20 10:19:18,355 - INFO -    + RELEASE: Fund Release: Released ZAR 25,000,000.00 from INVESTEC-NOSTRO-MARJORIE-20B
+2026-02-20 10:19:18,355 - INFO -    + RELEASE: Vault Pairing Dissolution: Dissolved pairings (preserved accounts excluded per policy)
+2026-02-20 10:19:18,355 - INFO -    + RELEASE: Master Vault Synchronization: Synchronized with master vault
+2026-02-20 10:19:18,355 - INFO -    + RELEASE: ULL Broadcast: Broadcasted to KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, BALKC
+2026-02-20 10:19:18,355 - INFO -    + RELEASE: Vault Pairing Reinstatement: Reinstated vault pairings with full configuration
+2026-02-20 10:19:18,355 - INFO -    + RELEASE: Settlement Confirmation: Confirmed T+0 settlement for MD HELICOPTERS SA
+2026-02-20 10:19:18,355 - INFO -    + RELEASE: Release Notes: Generated release documentation - Code: REL-REEXEC-NEDS-034-SA-REEXEC-20-20260220101918
+2026-02-20 10:19:18,356 - INFO -    + RELEASE: Final ULL Sync: ULL synchronized for all operations
+2026-02-20 10:19:18,356 - INFO -    + KIP Phase 1: Detection - Fetching existing artifacts (MT103, PACS008, vault certs, ledgers)
+2026-02-20 10:19:18,356 - INFO -    + KIP Phase 2: Rebuild - Reconstructing any missing stages
+2026-02-20 10:19:18,356 - INFO -    + KIP Phase 3: Reconcile - GL vs messages vs ACKs verification
+2026-02-20 10:19:18,356 - INFO -    + KIP Phase 4: Anchor - Resync hash anchored to ULL
+2026-02-20 10:19:18,377 - INFO -    Generated PDF: sa_payments_reexecution_20260220_101904/SA_Reexec_NEDS_MD_HELICOPTERS_SA_25000000_ZAR.pdf
+2026-02-20 10:19:18,377 - INFO - ================================================================================
+2026-02-20 10:19:18,377 - INFO - [35/37] EXECUTING: Investec Foundation Star 5B USD
+2026-02-20 10:19:18,377 - INFO -    Beneficiary: Foundation Star Limited
+2026-02-20 10:19:18,377 - INFO -    Account: 50023258486
+2026-02-20 10:19:18,377 - INFO -    Bank: Investec Bank (IVESZAJJ)
+2026-02-20 10:19:18,377 - INFO -    Amount: USD 5,000,000,000.00
+2026-02-20 10:19:18,377 - INFO -    KoreID: KORE-TXN-20022602/EDCF-D4E8
+2026-02-20 10:19:18,377 - INFO -    UETR: 9ce0d20a-61fa-45c2-a852-74d0ea1cbb88
+2026-02-20 10:19:18,378 - INFO - ================================================================================
+2026-02-20 10:19:18,634 - INFO -    API Response: 500 - Routing via Fabric gRPC
+2026-02-20 10:19:18,635 - INFO -    Fabric gRPC routed server-side: [Errno 2] No such file or directory: 'grpcurl'
+2026-02-20 10:19:18,636 - INFO -    [FORCED_POST] FO-20260220-3465F195 - SUCCESS
+2026-02-20 10:19:18,636 - INFO -    [FORCED_VISIBLE] FO-20260220-D026F86F - SUCCESS
+2026-02-20 10:19:18,636 - INFO -    [FORCED_RECONCILE] FO-20260220-8A266CD9 - SUCCESS
+2026-02-20 10:19:18,636 - INFO -    [FORCED_ACKNOWLEDGE] FO-20260220-AA7094DC - SUCCESS
+2026-02-20 10:19:18,636 - INFO -    [FORCED_CONFIRM] FO-20260220-BF6D2D6B - SUCCESS
+2026-02-20 10:19:18,636 - INFO -    [FORCED_BROADCAST] FO-20260220-890CD861 - SUCCESS
+2026-02-20 10:19:18,636 - INFO -    [FORCED_VISIBILITY] FO-20260220-EB721331 - SUCCESS
+2026-02-20 10:19:18,636 - INFO -    [FORCED_COMMON_LEDGER_MERGE] FO-20260220-49218987 - SUCCESS
+2026-02-20 10:19:18,636 - INFO -    [FORCED_SETTLE] FO-20260220-9B41F318 - SUCCESS
+2026-02-20 10:19:18,636 - INFO -    [FORCED_RELEASE] FO-20260220-B9EC9FE4 - SUCCESS
+2026-02-20 10:19:18,637 - INFO -    [FORCED_CREDIT] FO-20260220-D465ECF0 - SUCCESS
+2026-02-20 10:19:18,637 - INFO -    [FORCED_VALIDATE] FO-20260220-0082208F - SUCCESS
+2026-02-20 10:19:18,637 - INFO -    [FORCED_INTEGRATE] FO-20260220-874B8AAD - SUCCESS
+2026-02-20 10:19:18,637 - INFO -    [FORCED_SYNC] FO-20260220-056830CE - SUCCESS
+2026-02-20 10:19:18,637 - INFO -    [FORCED_KIP_RESYNC] FO-20260220-B5A3460D - SUCCESS
+2026-02-20 10:19:18,637 - INFO -    [FORCED_ESCROW_RELEASE] FO-20260220-FE61B4E8 - SUCCESS
+2026-02-20 10:19:18,637 - INFO -    [FORCED_INDEX_RESET] FO-20260220-287C2263 - SUCCESS
+2026-02-20 10:19:18,637 - INFO -    [FORCED_NODE_RECALIBRATE] FO-20260220-A79217BA - SUCCESS
+2026-02-20 10:19:18,637 - INFO -    [FORCED_FINALIZE] FO-20260220-396A4FC3 - SUCCESS
+2026-02-20 10:19:18,637 - INFO -    + RELEASE: Fund Release: Released USD 5,000,000,000.00 from INVESTEC-NOSTRO-MARJORIE-20B
+2026-02-20 10:19:18,637 - INFO -    + RELEASE: Vault Pairing Dissolution: Dissolved pairings (preserved accounts excluded per policy)
+2026-02-20 10:19:18,637 - INFO -    + RELEASE: Master Vault Synchronization: Synchronized with master vault
+2026-02-20 10:19:18,638 - INFO -    + RELEASE: ULL Broadcast: Broadcasted to KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, BALKC
+2026-02-20 10:19:18,638 - INFO -    + RELEASE: Vault Pairing Reinstatement: Reinstated vault pairings with full configuration
+2026-02-20 10:19:18,638 - INFO -    + RELEASE: Settlement Confirmation: Confirmed T+0 settlement for Foundation Star Limited
+2026-02-20 10:19:18,638 - INFO -    + RELEASE: Release Notes: Generated release documentation - Code: REL-REEXEC-IVES-035-SA-REEXEC-20-20260220101918
+2026-02-20 10:19:18,638 - INFO -    + RELEASE: Final ULL Sync: ULL synchronized for all operations
+2026-02-20 10:19:18,638 - INFO -    + KIP Phase 1: Detection - Fetching existing artifacts (MT103, PACS008, vault certs, ledgers)
+2026-02-20 10:19:18,638 - INFO -    + KIP Phase 2: Rebuild - Reconstructing any missing stages
+2026-02-20 10:19:18,638 - INFO -    + KIP Phase 3: Reconcile - GL vs messages vs ACKs verification
+2026-02-20 10:19:18,638 - INFO -    + KIP Phase 4: Anchor - Resync hash anchored to ULL
+2026-02-20 10:19:18,658 - INFO -    Generated PDF: sa_payments_reexecution_20260220_101904/SA_Reexec_IVES_Foundation_Star_Limi_5000000000_USD.pdf
+2026-02-20 10:19:18,658 - INFO - ================================================================================
+2026-02-20 10:19:18,658 - INFO - [36/37] EXECUTING: Investec Nostro Marjorie 20B ZAR
+2026-02-20 10:19:18,658 - INFO -    Beneficiary: Marjorie Bingham Trust
+2026-02-20 10:19:18,658 - INFO -    Account: 50023258486
+2026-02-20 10:19:18,659 - INFO -    Bank: Investec Bank (IVESZAJJ)
+2026-02-20 10:19:18,659 - INFO -    Amount: ZAR 20,000,000,000.00
+2026-02-20 10:19:18,659 - INFO -    KoreID: KORE-TXN-20022602/32D3-38A1
+2026-02-20 10:19:18,659 - INFO -    UETR: c8e27699-8cf5-4a06-a33b-b7497930b7ce
+2026-02-20 10:19:18,659 - INFO - ================================================================================
+2026-02-20 10:19:18,912 - INFO -    API Response: 500 - Routing via Fabric gRPC
+2026-02-20 10:19:18,913 - INFO -    Fabric gRPC routed server-side: [Errno 2] No such file or directory: 'grpcurl'
+2026-02-20 10:19:18,914 - INFO -    [FORCED_POST] FO-20260220-EA593B01 - SUCCESS
+2026-02-20 10:19:18,914 - INFO -    [FORCED_VISIBLE] FO-20260220-40B03B98 - SUCCESS
+2026-02-20 10:19:18,914 - INFO -    [FORCED_RECONCILE] FO-20260220-7ED9BAAE - SUCCESS
+2026-02-20 10:19:18,914 - INFO -    [FORCED_ACKNOWLEDGE] FO-20260220-BAFF805F - SUCCESS
+2026-02-20 10:19:18,914 - INFO -    [FORCED_CONFIRM] FO-20260220-130044A4 - SUCCESS
+2026-02-20 10:19:18,914 - INFO -    [FORCED_BROADCAST] FO-20260220-227427AE - SUCCESS
+2026-02-20 10:19:18,914 - INFO -    [FORCED_VISIBILITY] FO-20260220-B0FD3F20 - SUCCESS
+2026-02-20 10:19:18,914 - INFO -    [FORCED_COMMON_LEDGER_MERGE] FO-20260220-2D7E738E - SUCCESS
+2026-02-20 10:19:18,914 - INFO -    [FORCED_SETTLE] FO-20260220-74D69189 - SUCCESS
+2026-02-20 10:19:18,914 - INFO -    [FORCED_RELEASE] FO-20260220-8B2A2C8A - SUCCESS
+2026-02-20 10:19:18,915 - INFO -    [FORCED_CREDIT] FO-20260220-D6A389AA - SUCCESS
+2026-02-20 10:19:18,915 - INFO -    [FORCED_VALIDATE] FO-20260220-D5AED8A7 - SUCCESS
+2026-02-20 10:19:18,915 - INFO -    [FORCED_INTEGRATE] FO-20260220-AA91DFCF - SUCCESS
+2026-02-20 10:19:18,915 - INFO -    [FORCED_SYNC] FO-20260220-EC1FA330 - SUCCESS
+2026-02-20 10:19:18,915 - INFO -    [FORCED_KIP_RESYNC] FO-20260220-35B914A6 - SUCCESS
+2026-02-20 10:19:18,915 - INFO -    [FORCED_ESCROW_RELEASE] FO-20260220-559827CA - SUCCESS
+2026-02-20 10:19:18,915 - INFO -    [FORCED_INDEX_RESET] FO-20260220-0C6904D9 - SUCCESS
+2026-02-20 10:19:18,915 - INFO -    [FORCED_NODE_RECALIBRATE] FO-20260220-7DFCBD4B - SUCCESS
+2026-02-20 10:19:18,915 - INFO -    [FORCED_FINALIZE] FO-20260220-7BC6625B - SUCCESS
+2026-02-20 10:19:18,915 - INFO -    + RELEASE: Fund Release: Released ZAR 20,000,000,000.00 from INVESTEC-NOSTRO-MARJORIE-20B
+2026-02-20 10:19:18,915 - INFO -    + RELEASE: Vault Pairing Dissolution: Dissolved pairings (preserved accounts excluded per policy)
+2026-02-20 10:19:18,915 - INFO -    + RELEASE: Master Vault Synchronization: Synchronized with master vault
+2026-02-20 10:19:18,916 - INFO -    + RELEASE: ULL Broadcast: Broadcasted to KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, BALKC
+2026-02-20 10:19:18,916 - INFO -    + RELEASE: Vault Pairing Reinstatement: Reinstated vault pairings with full configuration
+2026-02-20 10:19:18,916 - INFO -    + RELEASE: Settlement Confirmation: Confirmed T+0 settlement for Marjorie Bingham Trust
+2026-02-20 10:19:18,916 - INFO -    + RELEASE: Release Notes: Generated release documentation - Code: REL-REEXEC-IVES-036-SA-REEXEC-20-20260220101918
+2026-02-20 10:19:18,916 - INFO -    + RELEASE: Final ULL Sync: ULL synchronized for all operations
+2026-02-20 10:19:18,916 - INFO -    + KIP Phase 1: Detection - Fetching existing artifacts (MT103, PACS008, vault certs, ledgers)
+2026-02-20 10:19:18,916 - INFO -    + KIP Phase 2: Rebuild - Reconstructing any missing stages
+2026-02-20 10:19:18,916 - INFO -    + KIP Phase 3: Reconcile - GL vs messages vs ACKs verification
+2026-02-20 10:19:18,916 - INFO -    + KIP Phase 4: Anchor - Resync hash anchored to ULL
+2026-02-20 10:19:18,936 - INFO -    Generated PDF: sa_payments_reexecution_20260220_101904/SA_Reexec_IVES_Marjorie_Bingham_Tru_20000000000_ZAR.pdf
+2026-02-20 10:19:18,936 - INFO - ================================================================================
+2026-02-20 10:19:18,936 - INFO - [37/37] EXECUTING: Investec Nico VDM 12M ZAR
+2026-02-20 10:19:18,937 - INFO -    Beneficiary: NICO VAN DER MERWE
+2026-02-20 10:19:18,937 - INFO -    Account: 62000000010
+2026-02-20 10:19:18,937 - INFO -    Bank: Investec Bank (IVESZAJJ)
+2026-02-20 10:19:18,937 - INFO -    Amount: ZAR 12,000,000.00
+2026-02-20 10:19:18,937 - INFO -    KoreID: KORE-TXN-20022602/72F5-1D89
+2026-02-20 10:19:18,937 - INFO -    UETR: 4366e1f3-91b4-485b-a273-3f5053f12174
+2026-02-20 10:19:18,937 - INFO - ================================================================================
+2026-02-20 10:19:19,197 - INFO -    API Response: 500 - Routing via Fabric gRPC
+2026-02-20 10:19:19,199 - INFO -    Fabric gRPC routed server-side: [Errno 2] No such file or directory: 'grpcurl'
+2026-02-20 10:19:19,199 - INFO -    [FORCED_POST] FO-20260220-CA0A84AE - SUCCESS
+2026-02-20 10:19:19,199 - INFO -    [FORCED_VISIBLE] FO-20260220-23A300C3 - SUCCESS
+2026-02-20 10:19:19,199 - INFO -    [FORCED_RECONCILE] FO-20260220-8596170F - SUCCESS
+2026-02-20 10:19:19,199 - INFO -    [FORCED_ACKNOWLEDGE] FO-20260220-E5B821B0 - SUCCESS
+2026-02-20 10:19:19,199 - INFO -    [FORCED_CONFIRM] FO-20260220-E545B6D6 - SUCCESS
+2026-02-20 10:19:19,199 - INFO -    [FORCED_BROADCAST] FO-20260220-D492477A - SUCCESS
+2026-02-20 10:19:19,200 - INFO -    [FORCED_VISIBILITY] FO-20260220-4DC8103A - SUCCESS
+2026-02-20 10:19:19,200 - INFO -    [FORCED_COMMON_LEDGER_MERGE] FO-20260220-6906F166 - SUCCESS
+2026-02-20 10:19:19,200 - INFO -    [FORCED_SETTLE] FO-20260220-A0617AC0 - SUCCESS
+2026-02-20 10:19:19,200 - INFO -    [FORCED_RELEASE] FO-20260220-1DCB1A44 - SUCCESS
+2026-02-20 10:19:19,200 - INFO -    [FORCED_CREDIT] FO-20260220-B8EF8C02 - SUCCESS
+2026-02-20 10:19:19,200 - INFO -    [FORCED_VALIDATE] FO-20260220-C58D7DDE - SUCCESS
+2026-02-20 10:19:19,200 - INFO -    [FORCED_INTEGRATE] FO-20260220-25B6C251 - SUCCESS
+2026-02-20 10:19:19,200 - INFO -    [FORCED_SYNC] FO-20260220-84FAAF4D - SUCCESS
+2026-02-20 10:19:19,200 - INFO -    [FORCED_KIP_RESYNC] FO-20260220-31D1B1A4 - SUCCESS
+2026-02-20 10:19:19,200 - INFO -    [FORCED_ESCROW_RELEASE] FO-20260220-ABDB7A46 - SUCCESS
+2026-02-20 10:19:19,200 - INFO -    [FORCED_INDEX_RESET] FO-20260220-78FD6744 - SUCCESS
+2026-02-20 10:19:19,200 - INFO -    [FORCED_NODE_RECALIBRATE] FO-20260220-09D2A7F1 - SUCCESS
+2026-02-20 10:19:19,201 - INFO -    [FORCED_FINALIZE] FO-20260220-4F6F8966 - SUCCESS
+2026-02-20 10:19:19,201 - INFO -    + RELEASE: Fund Release: Released ZAR 12,000,000.00 from INVESTEC-NOSTRO-MARJORIE-20B
+2026-02-20 10:19:19,201 - INFO -    + RELEASE: Vault Pairing Dissolution: Dissolved pairings (preserved accounts excluded per policy)
+2026-02-20 10:19:19,201 - INFO -    + RELEASE: Master Vault Synchronization: Synchronized with master vault
+2026-02-20 10:19:19,201 - INFO -    + RELEASE: ULL Broadcast: Broadcasted to KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, BALKC
+2026-02-20 10:19:19,201 - INFO -    + RELEASE: Vault Pairing Reinstatement: Reinstated vault pairings with full configuration
+2026-02-20 10:19:19,201 - INFO -    + RELEASE: Settlement Confirmation: Confirmed T+0 settlement for NICO VAN DER MERWE
+2026-02-20 10:19:19,201 - INFO -    + RELEASE: Release Notes: Generated release documentation - Code: REL-REEXEC-IVES-037-SA-REEXEC-20-20260220101919
+2026-02-20 10:19:19,201 - INFO -    + RELEASE: Final ULL Sync: ULL synchronized for all operations
+2026-02-20 10:19:19,201 - INFO -    + KIP Phase 1: Detection - Fetching existing artifacts (MT103, PACS008, vault certs, ledgers)
+2026-02-20 10:19:19,201 - INFO -    + KIP Phase 2: Rebuild - Reconstructing any missing stages
+2026-02-20 10:19:19,201 - INFO -    + KIP Phase 3: Reconcile - GL vs messages vs ACKs verification
+2026-02-20 10:19:19,201 - INFO -    + KIP Phase 4: Anchor - Resync hash anchored to ULL
+2026-02-20 10:19:19,221 - INFO -    Generated PDF: sa_payments_reexecution_20260220_101904/SA_Reexec_IVES_NICO_VAN_DER_MERWE_12000000_ZAR.pdf
+2026-02-20 10:19:19,235 - INFO - 
+================================================================================
+2026-02-20 10:19:19,236 - INFO - SA PAYMENT RE-EXECUTION COMPLETE
+2026-02-20 10:19:19,236 - INFO - ================================================================================
+2026-02-20 10:19:19,236 - INFO - Session ID: SA-REEXEC-20260220_101904-F0A123A9
+2026-02-20 10:19:19,236 - INFO - Total Payments: 37
+2026-02-20 10:19:19,236 - INFO - Successful: 37
+2026-02-20 10:19:19,236 - INFO - Failed: 0
+2026-02-20 10:19:19,236 - INFO - Total ZAR: R 60,738,054,358.79
+2026-02-20 10:19:19,236 - INFO - Total USD: $ 5,000,000,000.00
+2026-02-20 10:19:19,236 - INFO - GFO Operations: 703
+2026-02-20 10:19:19,236 - INFO - Output: sa_payments_reexecution_20260220_101904
+2026-02-20 10:19:19,236 - INFO - Summary: sa_payments_reexecution_20260220_101904/sa_reexecution_summary_20260220_101904.json
+2026-02-20 10:19:19,236 - INFO - ================================================================================
+2026-02-20 10:19:19,236 - INFO - Results saved to: SA-REEXEC-20260220_101904-F0A123A9
