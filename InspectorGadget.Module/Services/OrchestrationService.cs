@@ -11,7 +11,7 @@ public class OrchestrationService : IOrchestrationService
     private static readonly string[] KoreNetModules = new[]
     {
         "KoreRouter", "KoreOracle", "KoreID", "PayLockX", "PayBlockX",
-        "KoreNation", "KoreNow", "KoreVault", "AccountsOrchestrator"
+        "KoreNation", "KoreNow", "KoreVault", "AccountsOrchestrator", "KMA"
     };
 
     private static readonly (string Chain, string Protocol)[] BlockchainModules = new[]
@@ -133,7 +133,7 @@ public class OrchestrationService : IOrchestrationService
 
         var baseUrl = _configuration["Sentinel:KoreNetApiEndpoint"] ?? "https://api.korenet.cloud";
 
-        var moduleTasks = KoreNetModules.Select(m => RunModuleValidationCheckAsync(baseUrl, m));
+        var moduleTasks = KoreNetModules.Select(m => RunModuleValidationCheckAsync(m));
         var railTasks = new[] { "SWIFT", "SEPA", "FEDWIRE", "CHAPS", "RTP" }.Select(r => RunSettlementRailValidationAsync(baseUrl, r));
         var infraTasks = new[]
         {
