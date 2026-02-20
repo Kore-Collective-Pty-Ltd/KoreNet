@@ -80,7 +80,7 @@
       "bank_name": "Barclays Bank PLC",
       "swift_code": "BARCGB22",
       "sort_code": "20-00-00",
-      "iban": "GB29BARC20000072025111505C725DA",
+      "iban": "GB29BARC20031234567890",
       "account_type": "Elite Corporate / Treasury",
       "currency": "GBP",
       "account_id": "BARC-TREASURY-GBP",
@@ -133,5 +133,5 @@
   },
   "board_resolution_included": true,
   "authorized_signatory": "Bryan Wayne Maiden",
-  "pdf_path": "/home/ubuntu/repos/KoreNet/barclays_jpm_treasury_cis_20260220_183538/Barclays_JPM_Treasury_Full_CIS_Origin_Proof_of_Funds_20260220_183538.pdf"
+  "pdf_path": "barclays_jpm_treasury_cis_20260220_183538/Barclays_JPM_Treasury_Full_CIS_Origin_Proof_of_Funds_20260220_183538.pdf"
 }
