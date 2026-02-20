@@ -1148,15 +1148,18 @@
                     resultEl.innerHTML = '<div style="color:#276749;font-weight:600;">KMA OPERATIONAL</div>' +
                         '<div style="font-size:12px;margin-top:4px;">Money Visibility: ACTIVE | Infinity Pull: ACTIVE | Treasury Pull: ACTIVE | Crypto Conversion: ACTIVE</div>' +
                         (data ? '<pre style="font-size:11px;margin-top:4px;">' + JSON.stringify(data, null, 2) + '</pre>' : '');
+                    resultEl.classList.add('show');
                 } else {
                     statusEl.textContent = 'HTTP ' + resp.status;
                     statusEl.style.background = '#fed7d7'; statusEl.style.color = '#9b2c2c';
                     resultEl.innerHTML = '<div style="color:#9b2c2c;">KMA returned HTTP ' + resp.status + '</div>';
+                    resultEl.classList.add('show');
                 }
             } catch (e) {
                 statusEl.textContent = 'Unreachable';
                 statusEl.style.background = '#fed7d7'; statusEl.style.color = '#9b2c2c';
                 resultEl.innerHTML = '<div style="color:#9b2c2c;">KMA unreachable: ' + e.message + '</div>';
+                resultEl.classList.add('show');
             }
         }
 
@@ -1180,6 +1183,7 @@
         // Auto-refresh ecosystem status every 30 seconds
         setInterval(refreshEcosystemStatus, 30000);
         setInterval(checkKoreOrchHealth, 30000);
+        setInterval(checkKMAHealth, 30000);
     </script>
     <script src="/js/kore-chat-widget.js"></script>
 </body>
