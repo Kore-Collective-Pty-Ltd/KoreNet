@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 KoreNet Sentinel Non-Posting Case Simulation
-=============================================
+---------------------------------------------
 Simulates a non-posting case to ensure Sentinel produces evidence bundle.
 
 Sentinel operates in LIVE mode with 6-tier escalation:

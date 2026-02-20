@@ -2,8 +2,7 @@
 """
 RESEND 2x USD 500,000 Payments from Barclays Treasury to ABSA Tanzania
 OmniFinal-MX (NO ANCHOR) + Post-Transfer Completion + Pay Pack PDF v7.7.7
-===========================================================================
-
+---------------------------------------------------------------------------
 PAYMENT EXECUTION with:
 - Source: Barclays Bank PLC (BARCGB22XXX) Treasury Account
 - Beneficiary: ABSA Tanzania

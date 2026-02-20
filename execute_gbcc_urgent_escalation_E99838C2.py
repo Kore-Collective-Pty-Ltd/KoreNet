@@ -184,8 +184,7 @@ def generate_email_content() -> Dict[str, str]:
     body = f"""
 GLOBAL BANKING CONTROL CENTER (GBCC)
 URGENT ESCALATION NOTICE
-================================================================================
-
+--------------------------------------------------------------------------------
 Escalation Reference: {ESCALATION_ID}
 Original Request Reference: {REFERENCE}
 UETR: {UETR}
@@ -247,10 +246,10 @@ For immediate response, contact:
 - Treasury Operations: treasury-ops@korenet.cloud
 - Sentinel Monitoring: sentinel-ops@korenet.cloud
 
-================================================================================
+--------------------------------------------------------------------------------
 This is an automated escalation notice from the KoreNet GBCC System.
 Reference Hash: {hashlib.sha256(ESCALATION_ID.encode()).hexdigest()[:16]}
-================================================================================
+--------------------------------------------------------------------------------
 """
     
     return {

@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Kore Collective Pty Ltd Vault to JP Morgan Chase SWIFT MX PACS.008 Transfer
-===================================================================
-
+-------------------------------------------------------------------
 Executes 89.768M USD transfer via SWIFT MX (ISO 20022) PACS.008 message from
 Kore Collective Pty Ltd Vault to JP Morgan Chase with:
 1. Vault release workflow

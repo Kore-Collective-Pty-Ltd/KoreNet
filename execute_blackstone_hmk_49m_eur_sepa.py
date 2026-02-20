@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Execute 49M EUR SEPA CT Transfer from Blackstone UK Investments Limited
-========================================================================
-
+------------------------------------------------------------------------
 Beneficiary: HMK Notaries (Holdinga Matthijssen Kraak B.V.)
 IBAN: NL37 RABO 0172 9715 35
 BIC: RABONL2U

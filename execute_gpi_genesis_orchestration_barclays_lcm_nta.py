@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 GPI GENESIS ORCHESTRATION - Barclays UK Treasury -> LCM-NTA TRUIST
-===================================================================
-
+-------------------------------------------------------------------
 Genesis-tier orchestration for $8,997,678,463 USD GPI MT103 transfer with:
 - Genesis LICK Authentication (all variants)
 - 6 Critical Signal Monitoring

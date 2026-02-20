@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Execute FNB Treasury Transfer - 1M ZAR to BW Maiden
-===================================================
+---------------------------------------------------
 South African EFT transfer with T+0 settlement
 
 Transfer Details:
@@ -100,7 +100,7 @@ def generate_release_codes() -> dict:
 
 def build_eft_message(config: dict, release_codes: dict) -> str:
     return f"""SOUTH AFRICAN EFT MESSAGE
-================================================================================
+--------------------------------------------------------------------------------
 Message Type: PAYMENT
 Transaction Reference: {config['transfer_id']}
 KoreID: {config['kore_id']}
@@ -128,7 +128,7 @@ SETTLEMENT:
 Settlement Type: {config['settlement_type']}
 EFT Confirmation: {release_codes['eftConfirmationNumber']}
 Status: COMPLETED
-================================================================================"""
+--------------------------------------------------------------------------------"""
 
 
 def build_mt103_message(config: dict, release_codes: dict) -> str:

@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Execute 50M EUR Transfer from Barclays to Malta with Comprehensive Nostro Reconciliation
-=========================================================================================
-
+-----------------------------------------------------------------------------------------
 Production-grade EUR transfer from Barclays to Malta with full nostro account reconciliation,
 SWIFT gpi tracking, and comprehensive documentation generation.
 

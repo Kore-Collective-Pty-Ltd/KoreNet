@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Global Nostro Reconciliation with UETR Integrity Validation
-============================================================
+------------------------------------------------------------
 Controller: KoreNet Treasury Operations
 Ops Mailbox: ops@korenet.cloud
 

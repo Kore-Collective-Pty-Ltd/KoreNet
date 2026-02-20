@@ -291,8 +291,7 @@ def generate_email_tier2_content() -> Dict[str, str]:
     body = f"""
 GLOBAL BANKING CONTROL CENTER (GBCC)
 TIER 2 OPERATIONS ESCALATION
-================================================================================
-
+--------------------------------------------------------------------------------
 Escalation Reference: {TIER2_ESCALATION_ID}
 Original Request Reference: {REFERENCE}
 UETR: {UETR}
@@ -396,10 +395,10 @@ GBCC Operations: gbcc-ops@korenet.cloud
 Treasury Operations: treasury-ops@korenet.cloud
 Sentinel Monitoring: sentinel-ops@korenet.cloud
 
-================================================================================
+--------------------------------------------------------------------------------
 This is an automated Tier 2 Operations Escalation from the KoreNet GBCC System.
 Reference Hash: {hashlib.sha256(TIER2_ESCALATION_ID.encode()).hexdigest()[:16]}
-================================================================================
+--------------------------------------------------------------------------------
 """
     
     return {

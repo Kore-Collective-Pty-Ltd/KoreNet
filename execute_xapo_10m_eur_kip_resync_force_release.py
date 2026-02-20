@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Xapo Bank 10M EUR KIP Resync Force Release with Comprehensive Settlement
-=========================================================================
-
+-------------------------------------------------------------------------
 This script executes:
 - KIP resync workflow
 - Force release and forced final release
