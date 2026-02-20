@@ -1751,6 +1751,7 @@
         let BIC_DATABASE = [];
         let bicSearchPage = 0;
         const BIC_PAGE_SIZE = 50;
+        let selectedBicBank = null;
         
         const GLOBAL_BANKS = [
             { code: 'JPM', name: 'JPMorgan Chase', swift: 'CHASUS33', currency: 'USD', region: 'americas', country: 'US', model: 'NOSTRO_VOSTRO', gbccRisk: 'MEDIUM', slaMax: '6h' },
@@ -2054,6 +2055,13 @@
             document.getElementById('payPdfStatus').innerHTML = '';
             document.getElementById('payForm').reset();
             document.getElementById('payGeneratePdf').checked = true;
+            selectedBicBank = null;
+            const bicInfo = document.getElementById('paySelectedBankInfo');
+            if (bicInfo) { bicInfo.style.display = 'none'; bicInfo.innerHTML = ''; }
+            const bicSearch = document.getElementById('payBicSearch');
+            if (bicSearch) bicSearch.value = '';
+            const bicResults = document.getElementById('payBicResults');
+            if (bicResults) { bicResults.className = 'bic-results-list'; bicResults.innerHTML = ''; }
             document.getElementById('payModal').classList.add('active');
             togglePayFields();
         }
@@ -2231,6 +2239,12 @@
                         payload.bankName = selectedBank.name;
                         payload.gbccRiskClass = selectedBank.gbccRisk;
                         payload.gbccSlaMax = selectedBank.slaMax;
+                    } else if (selectedBicBank) {
+                        payload.bankCode = selectedBicBank.bic;
+                        payload.bankName = selectedBicBank.name;
+                        payload.bankCountry = selectedBicBank.country;
+                        const rail = getRailForCountry(selectedBicBank.country);
+                        payload.paymentRail = rail.label;
                     }
                 }
                 
@@ -2380,7 +2394,7 @@
         function renderBicResults(banks, totalCount) {
             const grid = document.getElementById('bicResultsGrid');
             if (!grid) return;
-            const total = totalCount || BIC_DATABASE.length;
+            const total = totalCount !== undefined ? totalCount : BIC_DATABASE.length;
             grid.innerHTML = banks.map(bank => {
                 const rail = getRailForCountry(bank.c);
                 return '<div class="bank-card">' +
@@ -2391,7 +2405,7 @@
                     '<div style="font-size:11px;color:#718096;margin-top:4px;">BIC: <span style="font-family:monospace;font-weight:600;color:#4a5568;">' + escapeHtml(bank.b) + '</span></div>' +
                     '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">' +
                     '<span style="font-size:10px;color:#48bb78;font-weight:600;">● Connected</span>' +
-                    '<span class="rail-tag ' + rail.cls + '">' + rail.label + '</span>' +
+                    '<span class="rail-tag ' + escapeHtml(rail.cls) + '">' + escapeHtml(rail.label) + '</span>' +
                     '</div></div>';
             }).join('');
             const pagination = document.getElementById('bicPagination');
@@ -2411,6 +2425,9 @@
         }
         
         function searchPayBicModal() {
+            selectedBicBank = null;
+            const infoEl = document.getElementById('paySelectedBankInfo');
+            if (infoEl) { infoEl.style.display = 'none'; infoEl.innerHTML = ''; }
             const query = (document.getElementById('payBicSearch').value || '').trim().toUpperCase();
             const resultsEl = document.getElementById('payBicResults');
             if (!query || query.length < 2) {
@@ -2438,6 +2455,9 @@
         }
         
         function selectPayBicBank(bic, name, country) {
+            selectedBicBank = { bic, name, country };
+            const bankSelect = document.getElementById('payBankSelect');
+            if (bankSelect) bankSelect.value = '';
             const swiftInput = document.getElementById('paySwiftCode');
             if (swiftInput) swiftInput.value = bic;
             const resultsEl = document.getElementById('payBicResults');
@@ -2447,7 +2467,7 @@
             if (infoEl) {
                 const rail = getRailForCountry(country);
                 infoEl.style.display = 'block';
-                infoEl.innerHTML = '<strong>' + escapeHtml(name) + '</strong> · BIC: <span style="font-family:monospace;">' + escapeHtml(bic) + '</span> · ' + escapeHtml(country) + ' · <span class="rail-tag ' + rail.cls + '">' + rail.label + '</span>';
+                infoEl.innerHTML = '<strong>' + escapeHtml(name) + '</strong> · BIC: <span style="font-family:monospace;">' + escapeHtml(bic) + '</span> · ' + escapeHtml(country) + ' · <span class="rail-tag ' + escapeHtml(rail.cls) + '">' + escapeHtml(rail.label) + '</span>';
             }
         }
         
@@ -2727,6 +2747,13 @@
             const swiftInput = document.getElementById('paySwiftCode');
             const selectedBank = GLOBAL_BANKS.find(b => b.code === bankSelect.value);
             if (selectedBank && swiftInput) swiftInput.value = selectedBank.swift;
+            if (bankSelect.value) {
+                selectedBicBank = null;
+                const bicInfo = document.getElementById('paySelectedBankInfo');
+                if (bicInfo) { bicInfo.style.display = 'none'; bicInfo.innerHTML = ''; }
+                const bicSearch = document.getElementById('payBicSearch');
+                if (bicSearch) bicSearch.value = '';
+            }
         }
         
         function onLoadBankSelected() {
