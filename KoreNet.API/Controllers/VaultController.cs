@@ -790,6 +790,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("{vaultId}/compliance/ucc-filing")]
+        [Consumes("multipart/form-data")]
         public async Task<IActionResult> AttachUccFiling(string vaultId, [FromForm] AttachUccFilingRequest request)
         {
             try

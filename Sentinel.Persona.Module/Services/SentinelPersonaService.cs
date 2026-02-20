@@ -1,311 +1,453 @@
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
 using Common.Fabric.Audit;
 using Common.Fabric.Logging;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
 namespace Sentinel.Persona.Module.Services;
 
-/// <summary>
-/// PRODUCTION Sentinel Persona Service
-/// All methods require real Fabric.Data gRPC integration - no hardcoded data allowed
-/// </summary>
 public class SentinelPersonaService : ISentinelPersonaService
 {
+    private static readonly JsonSerializerOptions CamelCaseOptions = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
     private readonly ILogger<SentinelPersonaService> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
     private readonly IHttpClientFactory _httpClientFactory;
+    private readonly string _fabricApiEndpoint;
+    private readonly string? _lickHmacKey;
 
     public SentinelPersonaService(
         ILogger<SentinelPersonaService> logger,
         IAuditTrail auditTrail,
         IStructuredLogger structuredLogger,
-        IHttpClientFactory httpClientFactory)
+        IHttpClientFactory httpClientFactory,
+        IConfiguration configuration)
     {
         _logger = logger;
         _auditTrail = auditTrail;
         _structuredLogger = structuredLogger;
         _httpClientFactory = httpClientFactory;
+        _fabricApiEndpoint = configuration["Fabric:DataApiEndpoint"]
+            ?? Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT")
+            ?? "https://api.korenet.cloud/api/v1/fabric";
+        _lickHmacKey = configuration["Fabric:LickHmacKey"]
+            ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY");
+    }
+
+    private string GenerateLickSignature(string body, string timestamp)
+    {
+        if (string.IsNullOrEmpty(_lickHmacKey))
+            throw new InvalidOperationException("KORE_LICK_HMAC_KEY not configured for Sentinel.Persona Fabric.Data access");
+        var canonical = body + "\n" + timestamp;
+        using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(_lickHmacKey));
+        var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(canonical));
+        return BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
+    }
+
+    private async Task<JsonElement> FabricPostAsync(string endpoint, object payload)
+    {
+        var client = _httpClientFactory.CreateClient();
+        client.Timeout = TimeSpan.FromSeconds(30);
+        var body = JsonSerializer.Serialize(payload, CamelCaseOptions);
+        var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+        var signature = GenerateLickSignature(body, timestamp);
+        using var request = new HttpRequestMessage(HttpMethod.Post, $"{_fabricApiEndpoint}/{endpoint}")
+        { Content = new StringContent(body, Encoding.UTF8, "application/json") };
+        request.Headers.Add("x-lick-ts", timestamp);
+        request.Headers.Add("x-lick-sig", signature);
+        request.Headers.Add("x-sentinel-trace", Guid.NewGuid().ToString());
+        using var response = await client.SendAsync(request);
+        var content = await response.Content.ReadAsStringAsync();
+        if (!response.IsSuccessStatusCode)
+        {
+            _logger.LogError("Sentinel.Persona API call failed: {Endpoint} - {StatusCode} - {Error}", endpoint, response.StatusCode, content);
+            throw new InvalidOperationException($"Sentinel.Persona API call to {endpoint} failed: {response.StatusCode} - {content}");
+        }
+        return JsonSerializer.Deserialize<JsonElement>(content);
+    }
+
+    private async Task<JsonElement> FabricGetAsync(string endpoint)
+    {
+        var client = _httpClientFactory.CreateClient();
+        client.Timeout = TimeSpan.FromSeconds(30);
+        var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+        var signature = GenerateLickSignature("", timestamp);
+        using var request = new HttpRequestMessage(HttpMethod.Get, $"{_fabricApiEndpoint}/{endpoint}");
+        request.Headers.Add("x-lick-ts", timestamp);
+        request.Headers.Add("x-lick-sig", signature);
+        request.Headers.Add("x-sentinel-trace", Guid.NewGuid().ToString());
+        using var response = await client.SendAsync(request);
+        var content = await response.Content.ReadAsStringAsync();
+        if (!response.IsSuccessStatusCode)
+        {
+            _logger.LogError("Sentinel.Persona API GET failed: {Endpoint} - {StatusCode} - {Error}", endpoint, response.StatusCode, content);
+            throw new InvalidOperationException($"Sentinel.Persona API GET {endpoint} failed: {response.StatusCode} - {content}");
+        }
+        return JsonSerializer.Deserialize<JsonElement>(content);
     }
 
     public Task<HealthCheckResult> GetHealthAsync()
         => Task.FromResult(new HealthCheckResult(true, "7.7.7", DateTime.UtcNow, 0, 0));
 
-    // Persona Management
-    public Task<Persona> CreatePersonaAsync(CreatePersonaRequest request)
+    public async Task<Persona> CreatePersonaAsync(CreatePersonaRequest request)
     {
-        _logger.LogError("PRODUCTION: CreatePersonaAsync requires real Fabric.Data gRPC integration");
-        throw new InvalidOperationException(
-            "Persona creation requires real Fabric.Data gRPC integration. " +
-            "No local persona generation allowed in production.");
+        _logger.LogInformation("Creating persona: {FullName}, Type: {Type}", request.FullName, request.PersonaType);
+        var result = await FabricPostAsync("personas/create", new { request.FullName, request.PersonaType, request.Email, request.DateOfBirth, request.Nationality, request.Metadata });
+        var personaId = result.GetProperty("personaId").GetString()!;
+        await _auditTrail.LogAsync("PersonaCreated", $"Persona {personaId} created: {request.FullName}");
+        return DeserializePersona(result);
     }
 
-    public Task<Persona> GetPersonaAsync(string personaId)
+    public async Task<Persona> GetPersonaAsync(string personaId)
     {
-        _logger.LogError("PRODUCTION: GetPersonaAsync requires real Fabric.Data gRPC integration");
-        throw new InvalidOperationException(
-            "Persona retrieval requires real Fabric.Data gRPC integration. " +
-            "No hardcoded persona data allowed in production.");
+        _logger.LogInformation("Getting persona: {PersonaId}", personaId);
+        var result = await FabricGetAsync($"personas/{personaId}");
+        return DeserializePersona(result);
     }
 
-    public Task<IEnumerable<Persona>> ListPersonasAsync(PersonaQuery query)
+    public async Task<IEnumerable<Persona>> ListPersonasAsync(PersonaQuery query)
     {
-        _logger.LogError("PRODUCTION: ListPersonasAsync requires real Fabric.Data gRPC integration");
-        throw new InvalidOperationException(
-            "Persona listing requires real Fabric.Data gRPC integration. " +
-            "No empty array returns allowed in production.");
+        _logger.LogInformation("Listing personas: Type={Type}, Status={Status}", query.PersonaType, query.Status);
+        var result = await FabricPostAsync("personas/list", new { query.PersonaType, query.Status, query.Limit, query.Offset });
+        var personas = new List<Persona>();
+        if (result.TryGetProperty("personas", out var arr) && arr.ValueKind == JsonValueKind.Array)
+            foreach (var p in arr.EnumerateArray()) personas.Add(DeserializePersona(p));
+        return personas;
     }
 
-    public Task<bool> UpdatePersonaAsync(string personaId, PersonaUpdate update)
+    public async Task<bool> UpdatePersonaAsync(string personaId, PersonaUpdate update)
     {
-        _logger.LogError("PRODUCTION: UpdatePersonaAsync requires real Fabric.Data gRPC integration");
-        throw new InvalidOperationException(
-            "Persona update requires real Fabric.Data gRPC integration. " +
-            "No simulated updates allowed in production.");
+        _logger.LogInformation("Updating persona: {PersonaId}", personaId);
+        await FabricPostAsync($"personas/{personaId}/update", new { update.FullName, update.Email, update.Metadata });
+        await _auditTrail.LogAsync("PersonaUpdated", $"Persona {personaId} updated");
+        return true;
     }
 
-    public Task<bool> DeletePersonaAsync(string personaId)
+    public async Task<bool> DeletePersonaAsync(string personaId)
     {
-        _logger.LogError("PRODUCTION: DeletePersonaAsync requires real Fabric.Data gRPC integration");
-        throw new InvalidOperationException(
-            "Persona deletion requires real Fabric.Data gRPC integration. " +
-            "No simulated deletions allowed in production.");
+        _logger.LogInformation("Deleting persona: {PersonaId}", personaId);
+        await FabricPostAsync($"personas/{personaId}/delete", new { personaId });
+        await _auditTrail.LogAsync("PersonaDeleted", $"Persona {personaId} deleted");
+        return true;
     }
 
-    public Task<bool> ActivatePersonaAsync(string personaId)
+    public async Task<bool> ActivatePersonaAsync(string personaId)
     {
-        _logger.LogError("PRODUCTION: ActivatePersonaAsync requires real Fabric.Data gRPC integration");
-        throw new InvalidOperationException(
-            "Persona activation requires real Fabric.Data gRPC integration. " +
-            "No simulated activations allowed in production.");
+        _logger.LogInformation("Activating persona: {PersonaId}", personaId);
+        await FabricPostAsync($"personas/{personaId}/activate", new { personaId });
+        await _auditTrail.LogAsync("PersonaActivated", $"Persona {personaId} activated");
+        return true;
     }
 
-    public Task<bool> DeactivatePersonaAsync(string personaId)
+    public async Task<bool> DeactivatePersonaAsync(string personaId)
     {
-        _logger.LogError("PRODUCTION: DeactivatePersonaAsync requires real Fabric.Data gRPC integration");
-        throw new InvalidOperationException(
-            "Persona deactivation requires real Fabric.Data gRPC integration. " +
-            "No simulated deactivations allowed in production.");
+        _logger.LogInformation("Deactivating persona: {PersonaId}", personaId);
+        await FabricPostAsync($"personas/{personaId}/deactivate", new { personaId });
+        await _auditTrail.LogAsync("PersonaDeactivated", $"Persona {personaId} deactivated");
+        return true;
     }
 
-    // Identity Verification
-    public Task<VerificationResult> VerifyIdentityAsync(VerifyIdentityRequest request)
+    public async Task<VerificationResult> VerifyIdentityAsync(VerifyIdentityRequest request)
     {
-        _logger.LogError("PRODUCTION: VerifyIdentityAsync requires real identity verification provider integration");
-        throw new InvalidOperationException(
-            "Identity verification requires real provider integration (Onfido, Jumio, etc.). " +
-            "No simulated verification results allowed in production.");
+        _logger.LogInformation("Verifying identity for persona: {PersonaId}", request.PersonaId);
+        var result = await FabricPostAsync("personas/verify-identity", new { request.PersonaId, request.VerificationType, request.DocumentType, request.DocumentData });
+        await _auditTrail.LogAsync("IdentityVerified", $"Identity verification initiated for {request.PersonaId}");
+        return new VerificationResult(
+            result.GetProperty("verificationId").GetString()!,
+            result.TryGetProperty("status", out var st) ? st.GetString()! : "Pending",
+            result.TryGetProperty("score", out var sc) ? sc.GetDecimal() : 0m,
+            result.TryGetProperty("provider", out var pr) ? pr.GetString()! : "Fabric",
+            DateTime.UtcNow);
     }
 
-    public Task<VerificationStatus> GetVerificationStatusAsync(string verificationId)
+    public async Task<VerificationStatus> GetVerificationStatusAsync(string verificationId)
     {
-        _logger.LogError("PRODUCTION: GetVerificationStatusAsync requires real Fabric.Data gRPC integration");
-        throw new InvalidOperationException(
-            "Verification status retrieval requires real Fabric.Data gRPC integration. " +
-            "No hardcoded verification status allowed in production.");
+        _logger.LogInformation("Getting verification status: {VerificationId}", verificationId);
+        var result = await FabricGetAsync($"personas/verifications/{verificationId}/status");
+        return new VerificationStatus(
+            verificationId,
+            result.GetProperty("status").GetString()!,
+            result.TryGetProperty("completedAt", out var ca) ? ca.GetDateTime() : (DateTime?)null,
+            result.TryGetProperty("failureReason", out var fr) ? fr.GetString() : null);
     }
 
-    public Task<IEnumerable<VerificationRecord>> GetVerificationHistoryAsync(string personaId)
+    public async Task<IEnumerable<VerificationRecord>> GetVerificationHistoryAsync(string personaId)
     {
-        _logger.LogError("PRODUCTION: GetVerificationHistoryAsync requires real Fabric.Data gRPC integration");
-        throw new InvalidOperationException(
-            "Verification history retrieval requires real Fabric.Data gRPC integration. " +
-            "No empty array returns allowed in production.");
+        _logger.LogInformation("Getting verification history: {PersonaId}", personaId);
+        var result = await FabricGetAsync($"personas/{personaId}/verifications");
+        var records = new List<VerificationRecord>();
+        if (result.TryGetProperty("verifications", out var arr) && arr.ValueKind == JsonValueKind.Array)
+            foreach (var v in arr.EnumerateArray())
+                records.Add(new VerificationRecord(v.GetProperty("verificationId").GetString()!, v.GetProperty("type").GetString()!,
+                    v.GetProperty("status").GetString()!, v.GetProperty("timestamp").GetDateTime(),
+                    v.TryGetProperty("provider", out var pr) ? pr.GetString()! : "Fabric"));
+        return records;
     }
 
-    public Task<bool> RequestReVerificationAsync(string personaId, string reason)
+    public async Task<bool> RequestReVerificationAsync(string personaId, string reason)
     {
-        _logger.LogError("PRODUCTION: RequestReVerificationAsync requires real identity verification provider integration");
-        throw new InvalidOperationException(
-            "Re-verification request requires real provider integration. " +
-            "No simulated re-verification allowed in production.");
+        _logger.LogInformation("Requesting re-verification: {PersonaId}, Reason: {Reason}", personaId, reason);
+        await FabricPostAsync($"personas/{personaId}/reverify", new { personaId, reason });
+        await _auditTrail.LogAsync("ReVerificationRequested", $"Re-verification requested for {personaId}: {reason}");
+        return true;
     }
 
-    // KYC/AML
-    public Task<KYCResult> PerformKYCAsync(KYCRequest request)
+    public async Task<KYCResult> PerformKYCAsync(KYCRequest request)
     {
-        _logger.LogError("PRODUCTION: PerformKYCAsync requires real KYC provider integration");
-        throw new InvalidOperationException(
-            "KYC verification requires real provider integration (Onfido, Jumio, ComplyAdvantage, etc.). " +
-            "No simulated KYC results allowed in production.");
+        _logger.LogInformation("Performing KYC for persona: {PersonaId}", request.PersonaId);
+        var result = await FabricPostAsync("personas/kyc/perform", new { request.PersonaId, request.Level, request.Documents, request.Provider });
+        await _auditTrail.LogAsync("KYCPerformed", $"KYC performed for {request.PersonaId}, level: {request.Level}");
+        return new KYCResult(
+            result.GetProperty("kycId").GetString()!,
+            result.TryGetProperty("status", out var st) ? st.GetString()! : "Pending",
+            result.TryGetProperty("level", out var lv) ? lv.GetString()! : request.Level,
+            result.TryGetProperty("score", out var sc) ? sc.GetDecimal() : 0m,
+            DateTime.UtcNow);
     }
 
-    public Task<KYCStatus> GetKYCStatusAsync(string personaId)
+    public async Task<KYCStatus> GetKYCStatusAsync(string personaId)
     {
-        _logger.LogError("PRODUCTION: GetKYCStatusAsync requires real Fabric.Data gRPC integration");
-        throw new InvalidOperationException(
-            "KYC status retrieval requires real Fabric.Data gRPC integration. " +
-            "No hardcoded KYC status allowed in production.");
+        _logger.LogInformation("Getting KYC status: {PersonaId}", personaId);
+        var result = await FabricGetAsync($"personas/{personaId}/kyc/status");
+        return new KYCStatus(
+            personaId,
+            result.GetProperty("status").GetString()!,
+            result.TryGetProperty("level", out var lv) ? lv.GetString()! : "Unknown",
+            result.TryGetProperty("lastChecked", out var lc) ? lc.GetDateTime() : DateTime.UtcNow,
+            result.TryGetProperty("expiresAt", out var ea) ? ea.GetDateTime() : (DateTime?)null);
     }
 
-    public Task<AMLScreeningResult> PerformAMLScreeningAsync(string personaId)
+    public async Task<AMLScreeningResult> PerformAMLScreeningAsync(string personaId)
     {
-        _logger.LogError("PRODUCTION: PerformAMLScreeningAsync requires real AML screening provider integration");
-        throw new InvalidOperationException(
-            "AML screening requires real provider integration (ComplyAdvantage, Refinitiv, etc.). " +
-            "No simulated AML results allowed in production.");
+        _logger.LogInformation("Performing AML screening: {PersonaId}", personaId);
+        var result = await FabricPostAsync("personas/aml/screen", new { personaId });
+        await _auditTrail.LogAsync("AMLScreeningPerformed", $"AML screening performed for {personaId}");
+        return new AMLScreeningResult(
+            result.GetProperty("screeningId").GetString()!,
+            personaId,
+            result.TryGetProperty("status", out var st) ? st.GetString()! : "Clear",
+            result.TryGetProperty("matchCount", out var mc) ? mc.GetInt32() : 0,
+            result.TryGetProperty("riskLevel", out var rl) ? rl.GetString()! : "Low",
+            DateTime.UtcNow);
     }
 
-    public Task<IEnumerable<AMLAlert>> GetAMLAlertsAsync(string personaId)
+    public async Task<IEnumerable<AMLAlert>> GetAMLAlertsAsync(string personaId)
     {
-        _logger.LogError("PRODUCTION: GetAMLAlertsAsync requires real Fabric.Data gRPC integration");
-        throw new InvalidOperationException(
-            "AML alerts retrieval requires real Fabric.Data gRPC integration. " +
-            "No empty array returns allowed in production.");
+        _logger.LogInformation("Getting AML alerts: {PersonaId}", personaId);
+        var result = await FabricGetAsync($"personas/{personaId}/aml/alerts");
+        var alerts = new List<AMLAlert>();
+        if (result.TryGetProperty("alerts", out var arr) && arr.ValueKind == JsonValueKind.Array)
+            foreach (var a in arr.EnumerateArray())
+                alerts.Add(new AMLAlert(a.GetProperty("alertId").GetString()!, a.GetProperty("type").GetString()!,
+                    a.GetProperty("severity").GetString()!, a.GetProperty("description").GetString()!,
+                    a.GetProperty("status").GetString()!, a.GetProperty("timestamp").GetDateTime()));
+        return alerts;
     }
 
-    public Task<bool> ResolveAMLAlertAsync(string alertId, AMLResolution resolution)
+    public async Task<bool> ResolveAMLAlertAsync(string alertId, AMLResolution resolution)
     {
-        _logger.LogError("PRODUCTION: ResolveAMLAlertAsync requires real Fabric.Data gRPC integration");
-        throw new InvalidOperationException(
-            "AML alert resolution requires real Fabric.Data gRPC integration. " +
-            "No simulated resolutions allowed in production.");
+        _logger.LogInformation("Resolving AML alert: {AlertId}", alertId);
+        await FabricPostAsync("personas/aml/resolve", new { alertId, resolution.Decision, resolution.Notes, resolution.ResolvedBy });
+        await _auditTrail.LogAsync("AMLAlertResolved", $"AML alert {alertId} resolved: {resolution.Decision}");
+        return true;
     }
 
-    // Risk Assessment
-    public Task<RiskProfile> GetRiskProfileAsync(string personaId)
+    public async Task<RiskProfile> GetRiskProfileAsync(string personaId)
     {
-        _logger.LogError("PRODUCTION: GetRiskProfileAsync requires real Fabric.Data gRPC integration");
-        throw new InvalidOperationException(
-            "Risk profile retrieval requires real Fabric.Data gRPC integration. " +
-            "No hardcoded risk profiles allowed in production.");
+        _logger.LogInformation("Getting risk profile: {PersonaId}", personaId);
+        var result = await FabricGetAsync($"personas/{personaId}/risk");
+        return new RiskProfile(
+            personaId,
+            result.GetProperty("riskScore").GetDecimal(),
+            result.GetProperty("riskLevel").GetString()!,
+            result.TryGetProperty("lastAssessed", out var la) ? la.GetDateTime() : DateTime.UtcNow);
     }
 
-    public Task<RiskProfile> UpdateRiskProfileAsync(string personaId, RiskAssessment assessment)
+    public async Task<RiskProfile> UpdateRiskProfileAsync(string personaId, RiskAssessment assessment)
     {
-        _logger.LogError("PRODUCTION: UpdateRiskProfileAsync requires real Fabric.Data gRPC integration");
-        throw new InvalidOperationException(
-            "Risk profile update requires real Fabric.Data gRPC integration. " +
-            "No simulated risk updates allowed in production.");
+        _logger.LogInformation("Updating risk profile: {PersonaId}", personaId);
+        var result = await FabricPostAsync($"personas/{personaId}/risk/update", new { assessment.RiskScore, assessment.RiskLevel, assessment.Factors, assessment.AssessedBy });
+        await _auditTrail.LogAsync("RiskProfileUpdated", $"Risk profile updated for {personaId}: {assessment.RiskLevel}");
+        return new RiskProfile(personaId, result.GetProperty("riskScore").GetDecimal(), result.GetProperty("riskLevel").GetString()!, DateTime.UtcNow);
     }
 
-    public Task<IEnumerable<RiskFactor>> GetRiskFactorsAsync(string personaId)
+    public async Task<IEnumerable<RiskFactor>> GetRiskFactorsAsync(string personaId)
     {
-        _logger.LogError("PRODUCTION: GetRiskFactorsAsync requires real Fabric.Data gRPC integration");
-        throw new InvalidOperationException(
-            "Risk factors retrieval requires real Fabric.Data gRPC integration. " +
-            "No empty array returns allowed in production.");
+        _logger.LogInformation("Getting risk factors: {PersonaId}", personaId);
+        var result = await FabricGetAsync($"personas/{personaId}/risk/factors");
+        var factors = new List<RiskFactor>();
+        if (result.TryGetProperty("factors", out var arr) && arr.ValueKind == JsonValueKind.Array)
+            foreach (var f in arr.EnumerateArray())
+                factors.Add(new RiskFactor(f.GetProperty("factorId").GetString()!, f.GetProperty("type").GetString()!,
+                    f.GetProperty("description").GetString()!, f.GetProperty("impact").GetDecimal(),
+                    f.TryGetProperty("addedAt", out var aa) ? aa.GetDateTime() : DateTime.UtcNow));
+        return factors;
     }
 
-    public Task<bool> AddRiskFactorAsync(string personaId, RiskFactor factor)
+    public async Task<bool> AddRiskFactorAsync(string personaId, RiskFactor factor)
     {
-        _logger.LogError("PRODUCTION: AddRiskFactorAsync requires real Fabric.Data gRPC integration");
-        throw new InvalidOperationException(
-            "Risk factor addition requires real Fabric.Data gRPC integration. " +
-            "No simulated additions allowed in production.");
+        _logger.LogInformation("Adding risk factor: {PersonaId}, Type: {Type}", personaId, factor.Type);
+        await FabricPostAsync($"personas/{personaId}/risk/factors/add", new { factor.Type, factor.Description, factor.Impact });
+        await _auditTrail.LogAsync("RiskFactorAdded", $"Risk factor added to {personaId}: {factor.Type}");
+        return true;
     }
 
-    public Task<bool> RemoveRiskFactorAsync(string personaId, string factorId)
+    public async Task<bool> RemoveRiskFactorAsync(string personaId, string factorId)
     {
-        _logger.LogError("PRODUCTION: RemoveRiskFactorAsync requires real Fabric.Data gRPC integration");
-        throw new InvalidOperationException(
-            "Risk factor removal requires real Fabric.Data gRPC integration. " +
-            "No simulated removals allowed in production.");
+        _logger.LogInformation("Removing risk factor: {PersonaId}, FactorId: {FactorId}", personaId, factorId);
+        await FabricPostAsync($"personas/{personaId}/risk/factors/remove", new { factorId });
+        await _auditTrail.LogAsync("RiskFactorRemoved", $"Risk factor {factorId} removed from {personaId}");
+        return true;
     }
 
-    // Document Management
-    public Task<Document> UploadDocumentAsync(string personaId, UploadDocumentRequest request)
+    public async Task<Document> UploadDocumentAsync(string personaId, UploadDocumentRequest request)
     {
-        _logger.LogError("PRODUCTION: UploadDocumentAsync requires real document storage integration");
-        throw new InvalidOperationException(
-            "Document upload requires real storage integration (Azure Blob, S3, etc.). " +
-            "No simulated document uploads allowed in production.");
+        _logger.LogInformation("Uploading document for persona: {PersonaId}, Type: {DocType}", personaId, request.DocumentType);
+        var result = await FabricPostAsync($"personas/{personaId}/documents/upload", new { request.DocumentType, request.FileName, request.ContentType, request.DataBase64 });
+        await _auditTrail.LogAsync("DocumentUploaded", $"Document uploaded for {personaId}: {request.DocumentType}");
+        return DeserializeDocument(result);
     }
 
-    public Task<Document> GetDocumentAsync(string documentId)
+    public async Task<Document> GetDocumentAsync(string documentId)
     {
-        _logger.LogError("PRODUCTION: GetDocumentAsync requires real Fabric.Data gRPC integration");
-        throw new InvalidOperationException(
-            "Document retrieval requires real Fabric.Data gRPC integration. " +
-            "No hardcoded document data allowed in production.");
+        _logger.LogInformation("Getting document: {DocumentId}", documentId);
+        var result = await FabricGetAsync($"personas/documents/{documentId}");
+        return DeserializeDocument(result);
     }
 
-    public Task<IEnumerable<Document>> GetPersonaDocumentsAsync(string personaId)
+    public async Task<IEnumerable<Document>> GetPersonaDocumentsAsync(string personaId)
     {
-        _logger.LogError("PRODUCTION: GetPersonaDocumentsAsync requires real Fabric.Data gRPC integration");
-        throw new InvalidOperationException(
-            "Persona documents retrieval requires real Fabric.Data gRPC integration. " +
-            "No empty array returns allowed in production.");
+        _logger.LogInformation("Getting persona documents: {PersonaId}", personaId);
+        var result = await FabricGetAsync($"personas/{personaId}/documents");
+        var docs = new List<Document>();
+        if (result.TryGetProperty("documents", out var arr) && arr.ValueKind == JsonValueKind.Array)
+            foreach (var d in arr.EnumerateArray()) docs.Add(DeserializeDocument(d));
+        return docs;
     }
 
-    public Task<bool> VerifyDocumentAsync(string documentId)
+    public async Task<bool> VerifyDocumentAsync(string documentId)
     {
-        _logger.LogError("PRODUCTION: VerifyDocumentAsync requires real document verification provider integration");
-        throw new InvalidOperationException(
-            "Document verification requires real provider integration. " +
-            "No simulated verifications allowed in production.");
+        _logger.LogInformation("Verifying document: {DocumentId}", documentId);
+        await FabricPostAsync($"personas/documents/{documentId}/verify", new { documentId });
+        await _auditTrail.LogAsync("DocumentVerified", $"Document {documentId} verified");
+        return true;
     }
 
-    public Task<bool> RejectDocumentAsync(string documentId, string reason)
+    public async Task<bool> RejectDocumentAsync(string documentId, string reason)
     {
-        _logger.LogError("PRODUCTION: RejectDocumentAsync requires real Fabric.Data gRPC integration");
-        throw new InvalidOperationException(
-            "Document rejection requires real Fabric.Data gRPC integration. " +
-            "No simulated rejections allowed in production.");
+        _logger.LogInformation("Rejecting document: {DocumentId}, Reason: {Reason}", documentId, reason);
+        await FabricPostAsync($"personas/documents/{documentId}/reject", new { documentId, reason });
+        await _auditTrail.LogAsync("DocumentRejected", $"Document {documentId} rejected: {reason}");
+        return true;
     }
 
-    public Task<bool> DeleteDocumentAsync(string documentId)
+    public async Task<bool> DeleteDocumentAsync(string documentId)
     {
-        _logger.LogError("PRODUCTION: DeleteDocumentAsync requires real document storage integration");
-        throw new InvalidOperationException(
-            "Document deletion requires real storage integration. " +
-            "No simulated deletions allowed in production.");
+        _logger.LogInformation("Deleting document: {DocumentId}", documentId);
+        await FabricPostAsync($"personas/documents/{documentId}/delete", new { documentId });
+        await _auditTrail.LogAsync("DocumentDeleted", $"Document {documentId} deleted");
+        return true;
     }
 
-    // Watchlist Management
-    public Task<bool> AddToWatchlistAsync(string personaId, WatchlistEntry entry)
+    public async Task<bool> AddToWatchlistAsync(string personaId, WatchlistEntry entry)
     {
-        _logger.LogError("PRODUCTION: AddToWatchlistAsync requires real Fabric.Data gRPC integration");
-        throw new InvalidOperationException(
-            "Watchlist addition requires real Fabric.Data gRPC integration. " +
-            "No simulated additions allowed in production.");
+        _logger.LogInformation("Adding persona to watchlist: {PersonaId}, List: {ListName}", personaId, entry.ListName);
+        await FabricPostAsync($"personas/{personaId}/watchlist/add", new { entry.ListName, entry.Reason, entry.ExpiresAt });
+        await _auditTrail.LogAsync("WatchlistAdded", $"Persona {personaId} added to watchlist: {entry.ListName}");
+        return true;
     }
 
-    public Task<bool> RemoveFromWatchlistAsync(string personaId, string watchlistId)
+    public async Task<bool> RemoveFromWatchlistAsync(string personaId, string watchlistId)
     {
-        _logger.LogError("PRODUCTION: RemoveFromWatchlistAsync requires real Fabric.Data gRPC integration");
-        throw new InvalidOperationException(
-            "Watchlist removal requires real Fabric.Data gRPC integration. " +
-            "No simulated removals allowed in production.");
+        _logger.LogInformation("Removing from watchlist: {PersonaId}, WatchlistId: {WatchlistId}", personaId, watchlistId);
+        await FabricPostAsync($"personas/{personaId}/watchlist/remove", new { watchlistId });
+        await _auditTrail.LogAsync("WatchlistRemoved", $"Persona {personaId} removed from watchlist {watchlistId}");
+        return true;
     }
 
-    public Task<IEnumerable<WatchlistEntry>> GetWatchlistEntriesAsync(string personaId)
+    public async Task<IEnumerable<WatchlistEntry>> GetWatchlistEntriesAsync(string personaId)
     {
-        _logger.LogError("PRODUCTION: GetWatchlistEntriesAsync requires real Fabric.Data gRPC integration");
-        throw new InvalidOperationException(
-            "Watchlist entries retrieval requires real Fabric.Data gRPC integration. " +
-            "No empty array returns allowed in production.");
+        _logger.LogInformation("Getting watchlist entries: {PersonaId}", personaId);
+        var result = await FabricGetAsync($"personas/{personaId}/watchlist");
+        var entries = new List<WatchlistEntry>();
+        if (result.TryGetProperty("entries", out var arr) && arr.ValueKind == JsonValueKind.Array)
+            foreach (var e in arr.EnumerateArray())
+                entries.Add(new WatchlistEntry(e.GetProperty("watchlistId").GetString()!, e.GetProperty("listName").GetString()!,
+                    e.GetProperty("reason").GetString()!, e.TryGetProperty("addedAt", out var aa) ? aa.GetDateTime() : DateTime.UtcNow,
+                    e.TryGetProperty("expiresAt", out var ea) ? ea.GetDateTime() : (DateTime?)null));
+        return entries;
     }
 
-    public Task<WatchlistScreeningResult> ScreenAgainstWatchlistsAsync(string personaId)
+    public async Task<WatchlistScreeningResult> ScreenAgainstWatchlistsAsync(string personaId)
     {
-        _logger.LogError("PRODUCTION: ScreenAgainstWatchlistsAsync requires real watchlist screening provider integration");
-        throw new InvalidOperationException(
-            "Watchlist screening requires real provider integration (Dow Jones, Refinitiv, etc.). " +
-            "No simulated screening results allowed in production.");
+        _logger.LogInformation("Screening against watchlists: {PersonaId}", personaId);
+        var result = await FabricPostAsync("personas/watchlist/screen", new { personaId });
+        await _auditTrail.LogAsync("WatchlistScreening", $"Watchlist screening performed for {personaId}");
+        return new WatchlistScreeningResult(
+            result.GetProperty("screeningId").GetString()!,
+            personaId,
+            result.TryGetProperty("matchCount", out var mc) ? mc.GetInt32() : 0,
+            result.TryGetProperty("status", out var st) ? st.GetString()! : "Clear",
+            DateTime.UtcNow);
     }
 
-    // Audit & Compliance
-    public Task<IEnumerable<AuditEvent>> GetAuditEventsAsync(string personaId, AuditQuery query)
+    public async Task<IEnumerable<AuditEvent>> GetAuditEventsAsync(string personaId, AuditQuery query)
     {
-        _logger.LogError("PRODUCTION: GetAuditEventsAsync requires real Fabric.Data gRPC integration");
-        throw new InvalidOperationException(
-            "Audit events retrieval requires real Fabric.Data gRPC integration. " +
-            "No empty array returns allowed in production.");
+        _logger.LogInformation("Getting audit events: {PersonaId}", personaId);
+        var result = await FabricPostAsync($"personas/{personaId}/audit", new { query.From, query.To, query.EventType, query.Limit });
+        var events = new List<AuditEvent>();
+        if (result.TryGetProperty("events", out var arr) && arr.ValueKind == JsonValueKind.Array)
+            foreach (var e in arr.EnumerateArray())
+                events.Add(new AuditEvent(e.GetProperty("eventId").GetString()!, e.GetProperty("eventType").GetString()!,
+                    e.GetProperty("description").GetString()!, e.GetProperty("timestamp").GetDateTime(),
+                    e.TryGetProperty("performedBy", out var pb) ? pb.GetString()! : "System"));
+        return events;
     }
 
-    public Task<ComplianceReport> GenerateComplianceReportAsync(string personaId)
+    public async Task<ComplianceReport> GenerateComplianceReportAsync(string personaId)
     {
-        _logger.LogError("PRODUCTION: GenerateComplianceReportAsync requires real Fabric.Data gRPC integration");
-        throw new InvalidOperationException(
-            "Compliance report generation requires real Fabric.Data gRPC integration. " +
-            "No hardcoded compliance reports allowed in production.");
+        _logger.LogInformation("Generating compliance report: {PersonaId}", personaId);
+        var result = await FabricPostAsync($"personas/{personaId}/compliance/report", new { personaId });
+        return new ComplianceReport(
+            result.GetProperty("reportId").GetString()!,
+            personaId,
+            result.TryGetProperty("kycStatus", out var ks) ? ks.GetString()! : "Unknown",
+            result.TryGetProperty("amlStatus", out var as2) ? as2.GetString()! : "Unknown",
+            result.TryGetProperty("riskLevel", out var rl) ? rl.GetString()! : "Unknown",
+            result.TryGetProperty("issueCount", out var ic) ? ic.GetInt32() : 0,
+            DateTime.UtcNow);
     }
 
-    public Task<IEnumerable<ComplianceIssue>> GetComplianceIssuesAsync(string personaId)
+    public async Task<IEnumerable<ComplianceIssue>> GetComplianceIssuesAsync(string personaId)
     {
-        _logger.LogError("PRODUCTION: GetComplianceIssuesAsync requires real Fabric.Data gRPC integration");
-        throw new InvalidOperationException(
-            "Compliance issues retrieval requires real Fabric.Data gRPC integration. " +
-            "No empty array returns allowed in production.");
+        _logger.LogInformation("Getting compliance issues: {PersonaId}", personaId);
+        var result = await FabricGetAsync($"personas/{personaId}/compliance/issues");
+        var issues = new List<ComplianceIssue>();
+        if (result.TryGetProperty("issues", out var arr) && arr.ValueKind == JsonValueKind.Array)
+            foreach (var i in arr.EnumerateArray())
+                issues.Add(new ComplianceIssue(i.GetProperty("issueId").GetString()!, i.GetProperty("type").GetString()!,
+                    i.GetProperty("severity").GetString()!, i.GetProperty("description").GetString()!,
+                    i.GetProperty("status").GetString()!, i.TryGetProperty("detectedAt", out var da) ? da.GetDateTime() : DateTime.UtcNow));
+        return issues;
     }
+
+    private static Persona DeserializePersona(JsonElement el) => new(
+        el.GetProperty("personaId").GetString()!,
+        el.TryGetProperty("fullName", out var fn) ? fn.GetString()! : "",
+        el.TryGetProperty("personaType", out var pt) ? pt.GetString()! : "Individual",
+        el.TryGetProperty("email", out var em) ? em.GetString() : null,
+        el.TryGetProperty("status", out var st) ? st.GetString()! : "Active",
+        el.TryGetProperty("kycLevel", out var kl) ? kl.GetString()! : "None",
+        el.TryGetProperty("riskLevel", out var rl) ? rl.GetString()! : "Unknown",
+        el.TryGetProperty("createdAt", out var ca) ? ca.GetDateTime() : DateTime.UtcNow);
+
+    private static Document DeserializeDocument(JsonElement el) => new(
+        el.GetProperty("documentId").GetString()!,
+        el.TryGetProperty("documentType", out var dt) ? dt.GetString()! : "Unknown",
+        el.TryGetProperty("fileName", out var fn) ? fn.GetString()! : "",
+        el.TryGetProperty("status", out var st) ? st.GetString()! : "Uploaded",
+        el.TryGetProperty("uploadedAt", out var ua) ? ua.GetDateTime() : DateTime.UtcNow,
+        el.TryGetProperty("verifiedAt", out var va) ? va.GetDateTime() : (DateTime?)null);
 }
