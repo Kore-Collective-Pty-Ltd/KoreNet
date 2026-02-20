@@ -4,7 +4,7 @@
 
 bankCode: NEDBANK
 bankName: "Nedbank Limited"
-swiftCode:ABORJJXX
+swiftCode: "NEDSZAJJ"
 
 description: |
   Nedbank settlement configuration for KoreNet integration.
