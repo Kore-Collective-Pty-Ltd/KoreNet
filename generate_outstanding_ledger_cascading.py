@@ -83,7 +83,6 @@ def make_table(data, col_widths=None, header_color=colors.HexColor("#8B0000")):
         ("LEFTPADDING", (0, 0), (-1, -1), 6),
         ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#FFF0F0")),
         ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-        ("WORDWRAP", (0, 0), (-1, -1), True),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
     ]
     if len(data) > 0 and len(data[0]) > 2:
