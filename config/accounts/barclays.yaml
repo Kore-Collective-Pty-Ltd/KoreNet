@@ -4,7 +4,7 @@
 
 bankCode: BARCLAYS
 bankName: "Barclays Bank PLC"
-swiftCode: "BARCGB22"
+swiftCode: "BABORJJX"
 baseCurrency: "GBP"
 ledgerModelType: "NOSTRO_VOSTRO"
 
