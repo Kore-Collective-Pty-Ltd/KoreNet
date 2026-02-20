@@ -13,7 +13,7 @@ public class OrchestrationService : IOrchestrationService
         "KoreRouter", "KoreOracle", "KoreID", "PayLockX", "PayBlockX",
         "KoreNation", "KoreNow", "KoreVault", "AccountsOrchestrator", "KMA",
         "Sentinel", "GlobalMesh", "KoreMesh", "CardPortal", "AdminPortal",
-        "Stripe", "Wise", "LICK", "KoreChain", "Treasury"
+        "Stripe", "Wise", "LICK", "KoreChain", "Treasury", "Quest"
     };
 
     private static readonly (string Chain, string Protocol)[] BlockchainModules = new[]
