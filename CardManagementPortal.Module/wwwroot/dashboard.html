@@ -2405,7 +2405,7 @@
                     '<div style="font-size:11px;color:#718096;margin-top:4px;">BIC: <span style="font-family:monospace;font-weight:600;color:#4a5568;">' + escapeHtml(bank.b) + '</span></div>' +
                     '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">' +
                     '<span style="font-size:10px;color:#48bb78;font-weight:600;">● Connected</span>' +
-                    '<span class="rail-tag ' + rail.cls + '">' + rail.label + '</span>' +
+                    '<span class="rail-tag ' + escapeHtml(rail.cls) + '">' + escapeHtml(rail.label) + '</span>' +
                     '</div></div>';
             }).join('');
             const pagination = document.getElementById('bicPagination');
@@ -2467,7 +2467,7 @@
             if (infoEl) {
                 const rail = getRailForCountry(country);
                 infoEl.style.display = 'block';
-                infoEl.innerHTML = '<strong>' + escapeHtml(name) + '</strong> · BIC: <span style="font-family:monospace;">' + escapeHtml(bic) + '</span> · ' + escapeHtml(country) + ' · <span class="rail-tag ' + rail.cls + '">' + rail.label + '</span>';
+                infoEl.innerHTML = '<strong>' + escapeHtml(name) + '</strong> · BIC: <span style="font-family:monospace;">' + escapeHtml(bic) + '</span> · ' + escapeHtml(country) + ' · <span class="rail-tag ' + escapeHtml(rail.cls) + '">' + escapeHtml(rail.label) + '</span>';
             }
         }
         
