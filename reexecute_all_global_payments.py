@@ -554,7 +554,7 @@ class GlobalPaymentReexecutor:
         ben_country = payment.get("country", "US")
         risk = "domestic" if ben_country == "ZA" else "international"
         return f"""{{1:F01{SOURCE_VAULT['swift_code']}0000000000}}
-{{2:O1031200{datetime.now().strftime('%y%m%d')}{payment.get('swift_code', 'INTLXXXX')}XXXX{datetime.now().strftime('%H%M')}N}}
+{{2:O1031200{datetime.now().strftime('%y%m%d')}{payment.get('swift_code', 'INTLXXXXXXX')[:11].ljust(12, 'X')}{datetime.now().strftime('%H%M')}N}}
 {{3:{{108:{uetr}}}}}
 {{4:
 :20:{transfer_id[:16]}
