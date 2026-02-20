@@ -160,12 +160,32 @@ public class OrchestrationService : IOrchestrationService
         };
     }
 
+    private string GetModuleBaseUrl(string moduleName)
+    {
+        var configuredUrl = _configuration[$"ModuleEndpoints:{moduleName}"];
+        if (!string.IsNullOrEmpty(configuredUrl))
+            return configuredUrl;
+
+        var fallbackBase = _configuration["Sentinel:KoreNetApiEndpoint"] ?? "https://api.korenet.cloud";
+        return fallbackBase;
+    }
+
+    private string GetModuleHealthEndpoint(string moduleName)
+    {
+        var configuredUrl = _configuration[$"ModuleEndpoints:{moduleName}"];
+        if (!string.IsNullOrEmpty(configuredUrl))
+            return $"{configuredUrl}/health";
+
+        var fallbackBase = _configuration["Sentinel:KoreNetApiEndpoint"] ?? "https://api.korenet.cloud";
+        return $"{fallbackBase}/api/v1/{moduleName.ToLowerInvariant()}/health";
+    }
+
     private async Task<ModuleIntegrationStatus> CheckModuleHealthAsync(string baseUrl, string moduleName)
     {
         var sw = System.Diagnostics.Stopwatch.StartNew();
+        var endpoint = GetModuleHealthEndpoint(moduleName);
         try
         {
-            var endpoint = $"{baseUrl}/api/v1/{moduleName.ToLowerInvariant()}/health";
             var response = await _httpClient.GetAsync(endpoint);
             sw.Stop();
 
@@ -186,7 +206,7 @@ public class OrchestrationService : IOrchestrationService
             return new ModuleIntegrationStatus
             {
                 ModuleName = moduleName,
-                Endpoint = $"{baseUrl}/api/v1/{moduleName.ToLowerInvariant()}/health",
+                Endpoint = endpoint,
                 Status = "UNREACHABLE",
                 LatencyMs = sw.Elapsed.TotalMilliseconds,
                 Healthy = false,
@@ -288,9 +308,9 @@ public class OrchestrationService : IOrchestrationService
     private async Task<ValidationCheckResult> RunModuleValidationCheckAsync(string baseUrl, string moduleName)
     {
         var sw = System.Diagnostics.Stopwatch.StartNew();
+        var endpoint = GetModuleHealthEndpoint(moduleName);
         try
         {
-            var endpoint = $"{baseUrl}/api/v1/{moduleName.ToLowerInvariant()}/health";
             var response = await _httpClient.GetAsync(endpoint);
             sw.Stop();
             return new ValidationCheckResult
