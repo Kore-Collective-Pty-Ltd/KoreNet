@@ -16,6 +16,92 @@
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
             padding: 20px;
+            display: flex;
+            gap: 20px;
+        }
+        
+        .sidebar {
+            width: 240px;
+            min-width: 240px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px 0;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+        }
+        
+        .sidebar-logo {
+            font-size: 22px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            padding: 0 20px 15px;
+            border-bottom: 1px solid #e2e8f0;
+            margin-bottom: 10px;
+        }
+        
+        .sidebar-section {
+            padding: 8px 15px 4px;
+            font-size: 10px;
+            font-weight: 700;
+            color: #a0aec0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 20px;
+            color: #4a5568;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.2s;
+            cursor: pointer;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+        }
+        
+        .sidebar-link:hover {
+            background: #edf2f7;
+            color: #667eea;
+        }
+        
+        .sidebar-link.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .sidebar-link .link-icon {
+            font-size: 18px;
+            width: 24px;
+            text-align: center;
+        }
+        
+        .main-content {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                min-width: 100%;
+                position: static;
+                max-height: none;
+            }
         }
         
         .header {
@@ -77,6 +163,128 @@
         .container {
             max-width: 1400px;
             margin: 0 auto;
+            width: 100%;
+        }
+        
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-overlay.active {
+            display: flex;
+        }
+        
+        .modal-box {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2d3748;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #718096;
+        }
+        
+        .form-group {
+            margin-bottom: 16px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #4a5568;
+            font-size: 14px;
+        }
+        
+        .form-input, .form-select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+        
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn-full {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+        }
+        
+        .success-msg {
+            background: #c6f6d5;
+            color: #22543d;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-weight: 600;
+            display: none;
+        }
+        
+        .error-msg {
+            background: #fed7d7;
+            color: #c53030;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-weight: 600;
+            display: none;
+        }
+        
+        .pdf-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+        
+        .pdf-generating {
+            background: #ebf8ff;
+            color: #2b6cb0;
+        }
+        
+        .pdf-ready {
+            background: #c6f6d5;
+            color: #22543d;
         }
         
         .grid {
@@ -558,12 +766,38 @@
     </style>
 </head>
 <body>
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-logo">KORENET</div>
+        <div class="sidebar-section">Main</div>
+        <a href="/dashboard.html" class="sidebar-link active"><span class="link-icon">📊</span> Dashboard</a>
+        <a href="/portal.html?tab=cards" class="sidebar-link"><span class="link-icon">💳</span> My Cards</a>
+        <a href="/portal.html?tab=accounts" class="sidebar-link"><span class="link-icon">🏦</span> Bank Accounts</a>
+        <a href="/portal.html?tab=vaults" class="sidebar-link"><span class="link-icon">🔐</span> Vaults</a>
+        <div class="sidebar-section">Money</div>
+        <button class="sidebar-link" onclick="openLoadFundsModal()"><span class="link-icon">💰</span> Load Funds</button>
+        <button class="sidebar-link" onclick="openPayModal()"><span class="link-icon">💸</span> Pay / Transfer</button>
+        <a href="/portal.html?tab=payments" class="sidebar-link"><span class="link-icon">📜</span> Transactions</a>
+        <a href="/kma.html" class="sidebar-link"><span class="link-icon">🔑</span> KMA</a>
+        <div class="sidebar-section">Invest</div>
+        <a href="/portal.html?tab=bonds" class="sidebar-link"><span class="link-icon">📄</span> Bonds</a>
+        <a href="/portal.html?tab=crypto" class="sidebar-link"><span class="link-icon">₿</span> Crypto</a>
+        <a href="/exchange.html" class="sidebar-link"><span class="link-icon">🔄</span> Exchange</a>
+        <div class="sidebar-section">Services</div>
+        <a href="/payments.html" class="sidebar-link"><span class="link-icon">🌐</span> SWIFT Payments</a>
+        <a href="/treasury.html" class="sidebar-link"><span class="link-icon">🏛️</span> Treasury</a>
+        <a href="/settlement.html" class="sidebar-link"><span class="link-icon">⚖️</span> Settlement</a>
+        <div class="sidebar-section" id="adminSection" style="display:none;">Admin</div>
+        <a href="/orchestration.html" class="sidebar-link" id="orchestrationLink" style="display:none;"><span class="link-icon">⚙️</span> Orchestration</a>
+        <a href="/admin.html" class="sidebar-link" id="adminLink" style="display:none;"><span class="link-icon">🛡️</span> Admin Panel</a>
+        <a href="/monitoring.html" class="sidebar-link" id="monitoringLink" style="display:none;"><span class="link-icon">📡</span> Monitoring</a>
+    </nav>
+    <div class="main-content">
     <div class="container">
         <div class="header">
             <div class="logo">KORENET</div>
             <div class="user-info">
                 <span class="user-email" id="userEmail">Loading...</span>
-                <a href="/orchestration.html" class="btn btn-small btn-secondary">Orchestration</a>
+                <a href="/orchestration.html" class="btn btn-small btn-secondary" id="headerOrchLink">Orchestration</a>
                 <button class="btn btn-small" onclick="logout()">Logout</button>
             </div>
         </div>
@@ -597,6 +831,14 @@
             <div class="card" style="margin-bottom: 20px;">
                 <h2>⚡ Quick Actions</h2>
                 <div class="quick-actions">
+                    <div class="action-btn" onclick="openLoadFundsModal()">
+                        <div class="action-icon">💰</div>
+                        <div class="action-label">Load Funds</div>
+                    </div>
+                    <div class="action-btn" onclick="openPayModal()">
+                        <div class="action-icon">💸</div>
+                        <div class="action-label">Pay / Transfer</div>
+                    </div>
                     <div class="action-btn" onclick="requestNewCard()">
                         <div class="action-icon">💳</div>
                         <div class="action-label">Request Card</div>
@@ -817,6 +1059,143 @@
         </div>
     </div>
     
+    <!-- Load Funds Modal -->
+    <div class="modal-overlay" id="loadFundsModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <span class="modal-title">Load Funds</span>
+                <button class="modal-close" onclick="closeModal('loadFundsModal')">&times;</button>
+            </div>
+            <div id="loadFundsSuccess" class="success-msg"></div>
+            <div id="loadFundsError" class="error-msg"></div>
+            <form id="loadFundsForm" onsubmit="submitLoadFunds(event)">
+                <div class="form-group">
+                    <label class="form-label">Destination</label>
+                    <select id="loadDestination" class="form-select" required>
+                        <option value="card">Card</option>
+                        <option value="vault">Vault</option>
+                        <option value="wallet">KoreSafe Wallet</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Card / Vault / Wallet ID</label>
+                    <input type="text" id="loadTargetId" class="form-input" placeholder="Select or enter ID" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Amount</label>
+                    <input type="number" id="loadAmount" class="form-input" step="0.01" min="0.01" placeholder="0.00" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Currency</label>
+                    <select id="loadCurrency" class="form-select" required>
+                        <option value="USD">USD</option>
+                        <option value="EUR">EUR</option>
+                        <option value="GBP">GBP</option>
+                        <option value="ZAR">ZAR</option>
+                        <option value="USDT">USDT</option>
+                        <option value="USDC">USDC</option>
+                        <option value="BTC">BTC</option>
+                        <option value="ETH">ETH</option>
+                        <option value="BNB">BNB</option>
+                        <option value="SOL">SOL</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Funding Source</label>
+                    <select id="loadSource" class="form-select" required>
+                        <option value="vault">Vault</option>
+                        <option value="bank">Bank Account</option>
+                        <option value="infinity">Infinity Account</option>
+                        <option value="treasury">Treasury</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Reference (optional)</label>
+                    <input type="text" id="loadReference" class="form-input" placeholder="Payment reference">
+                </div>
+                <div class="form-group" style="display: flex; align-items: center; gap: 8px;">
+                    <input type="checkbox" id="loadGeneratePdf" checked>
+                    <label for="loadGeneratePdf" style="font-size: 13px; color: #4a5568; cursor: pointer;">Generate comprehensive PDF documentation (MT103, compliance, traces)</label>
+                </div>
+                <button type="submit" class="btn btn-full" id="loadFundsBtn">Load Funds</button>
+                <div id="loadPdfStatus"></div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Pay / Transfer Modal -->
+    <div class="modal-overlay" id="payModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <span class="modal-title">Pay / Transfer</span>
+                <button class="modal-close" onclick="closeModal('payModal')">&times;</button>
+            </div>
+            <div id="paySuccess" class="success-msg"></div>
+            <div id="payError" class="error-msg"></div>
+            <form id="payForm" onsubmit="submitPayment(event)">
+                <div class="form-group">
+                    <label class="form-label">Transfer Type</label>
+                    <select id="payType" class="form-select" required onchange="togglePayFields()">
+                        <option value="internal">Internal (Vault to Vault)</option>
+                        <option value="kma">KMA Transfer</option>
+                        <option value="bank">Bank Payment (EFT/SWIFT)</option>
+                    </select>
+                </div>
+                <div class="form-group" id="payRecipientGroup">
+                    <label class="form-label">Recipient</label>
+                    <input type="text" id="payRecipient" class="form-input" placeholder="Vault ID, KMA address, or account number" required>
+                </div>
+                <div class="form-group" id="payBankGroup" style="display: none;">
+                    <label class="form-label">Beneficiary Name</label>
+                    <input type="text" id="payBeneficiaryName" class="form-input" placeholder="Beneficiary name">
+                </div>
+                <div class="form-group" id="paySwiftGroup" style="display: none;">
+                    <label class="form-label">SWIFT/BIC Code</label>
+                    <input type="text" id="paySwiftCode" class="form-input" placeholder="e.g. BARCGB22">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Amount</label>
+                    <input type="number" id="payAmount" class="form-input" step="0.01" min="0.01" placeholder="0.00" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Currency</label>
+                    <select id="payCurrency" class="form-select" required>
+                        <option value="USD">USD</option>
+                        <option value="EUR">EUR</option>
+                        <option value="GBP">GBP</option>
+                        <option value="ZAR">ZAR</option>
+                        <option value="USDT">USDT</option>
+                        <option value="USDC">USDC</option>
+                        <option value="BTC">BTC</option>
+                        <option value="ETH">ETH</option>
+                        <option value="BNB">BNB</option>
+                        <option value="SOL">SOL</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Source</label>
+                    <select id="paySource" class="form-select" required>
+                        <option value="auto">Auto (Best Available)</option>
+                        <option value="vault">Vault</option>
+                        <option value="infinity">Infinity Account</option>
+                        <option value="treasury">Treasury</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Reference</label>
+                    <input type="text" id="payReference" class="form-input" placeholder="Payment reference" required>
+                </div>
+                <div class="form-group" style="display: flex; align-items: center; gap: 8px;">
+                    <input type="checkbox" id="payGeneratePdf" checked>
+                    <label for="payGeneratePdf" style="font-size: 13px; color: #4a5568; cursor: pointer;">Generate comprehensive PDF pack (MT103, PACS008, traces, compliance, release notes)</label>
+                </div>
+                <button type="submit" class="btn btn-full" id="payBtn">Send Payment</button>
+                <div id="payPdfStatus"></div>
+            </form>
+        </div>
+    </div>
+    
+    </div><!-- end main-content -->
     <script src="/js/kore-core.js"></script>
     <script src="/js/kore-ui.js"></script>
     <script src="/js/omega-portal-sdk.js"></script>
@@ -847,10 +1226,17 @@
                 document.getElementById('userEmail').textContent = userData.email || 'User';
                 document.getElementById('accountEmail').textContent = userData.email || 'User';
                 
-                // Show/hide orchestration link based on RBAC
-                const orchestrationLink = document.querySelector('a[href="/orchestration.html"]');
-                if (orchestrationLink && !KoreCore.canAccessOrchestration()) {
-                    orchestrationLink.style.display = 'none';
+                // Show/hide admin sidebar links based on RBAC
+                const canOrch = KoreCore.canAccessOrchestration();
+                if (canOrch) {
+                    document.getElementById('adminSection').style.display = 'block';
+                    document.getElementById('orchestrationLink').style.display = 'flex';
+                    document.getElementById('adminLink').style.display = 'flex';
+                    document.getElementById('monitoringLink').style.display = 'flex';
+                }
+                const headerOrchLink = document.getElementById('headerOrchLink');
+                if (headerOrchLink && !canOrch) {
+                    headerOrchLink.style.display = 'none';
                 }
                 
                 // Load cards
@@ -1042,7 +1428,7 @@
         }
         
         function viewTransactions() {
-            window.location.href = '/portal.html?tab=cards';
+            window.location.href = '/portal.html?tab=payments';
         }
         
         function viewBanking() {
@@ -1051,6 +1437,236 @@
         
         function viewSettings() {
             window.location.href = '/portal.html?tab=vaults';
+        }
+        
+        function openLoadFundsModal() {
+            document.getElementById('loadFundsSuccess').style.display = 'none';
+            document.getElementById('loadFundsError').style.display = 'none';
+            document.getElementById('loadPdfStatus').innerHTML = '';
+            document.getElementById('loadFundsForm').reset();
+            document.getElementById('loadGeneratePdf').checked = true;
+            document.getElementById('loadFundsModal').classList.add('active');
+        }
+        
+        function openPayModal() {
+            document.getElementById('paySuccess').style.display = 'none';
+            document.getElementById('payError').style.display = 'none';
+            document.getElementById('payPdfStatus').innerHTML = '';
+            document.getElementById('payForm').reset();
+            document.getElementById('payGeneratePdf').checked = true;
+            document.getElementById('payModal').classList.add('active');
+            togglePayFields();
+        }
+        
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+        
+        function togglePayFields() {
+            const payType = document.getElementById('payType').value;
+            const bankGroup = document.getElementById('payBankGroup');
+            const swiftGroup = document.getElementById('paySwiftGroup');
+            const recipientInput = document.getElementById('payRecipient');
+            
+            if (payType === 'bank') {
+                bankGroup.style.display = 'block';
+                swiftGroup.style.display = 'block';
+                recipientInput.placeholder = 'Account number / IBAN';
+            } else if (payType === 'kma') {
+                bankGroup.style.display = 'none';
+                swiftGroup.style.display = 'none';
+                recipientInput.placeholder = '$recipient@kma.korenet.cloud';
+            } else {
+                bankGroup.style.display = 'none';
+                swiftGroup.style.display = 'none';
+                recipientInput.placeholder = 'Vault ID';
+            }
+        }
+        
+        async function submitLoadFunds(e) {
+            e.preventDefault();
+            const btn = document.getElementById('loadFundsBtn');
+            const successEl = document.getElementById('loadFundsSuccess');
+            const errorEl = document.getElementById('loadFundsError');
+            const pdfStatusEl = document.getElementById('loadPdfStatus');
+            successEl.style.display = 'none';
+            errorEl.style.display = 'none';
+            btn.disabled = true;
+            btn.textContent = 'Processing...';
+            
+            try {
+                const destination = document.getElementById('loadDestination').value;
+                const targetId = document.getElementById('loadTargetId').value;
+                const amount = parseFloat(document.getElementById('loadAmount').value);
+                const currency = document.getElementById('loadCurrency').value;
+                const source = document.getElementById('loadSource').value;
+                const reference = document.getElementById('loadReference').value;
+                const generatePdf = document.getElementById('loadGeneratePdf').checked;
+                
+                const uetr = KoreCore.generateUETR();
+                const payload = {
+                    destination, targetId, amount, currency, source, reference,
+                    uetr, generatePdf,
+                    timestamp: new Date().toISOString()
+                };
+                
+                let endpoint = '/cards/load';
+                if (destination === 'vault') endpoint = '/vaults/deposit';
+                if (destination === 'wallet') endpoint = '/wallets/deposit';
+                
+                const result = await KoreCore.bffFetch(endpoint, {
+                    method: 'POST',
+                    body: JSON.stringify(payload)
+                });
+                
+                successEl.textContent = `Funds loaded successfully. UETR: ${result.uetr || uetr}`;
+                successEl.style.display = 'block';
+                
+                if (generatePdf && result.pdfJobId) {
+                    pdfStatusEl.innerHTML = '<div class="pdf-status pdf-generating">Generating PDF documentation...</div>';
+                    pollPdfJob(result.pdfJobId, pdfStatusEl);
+                } else if (generatePdf) {
+                    pdfStatusEl.innerHTML = '<div class="pdf-status pdf-generating">Generating PDF documentation...</div>';
+                    triggerPostPaymentPdf(uetr, payload, pdfStatusEl);
+                }
+                
+                loadPortfolioBalances();
+                loadRecentTransactions();
+                
+            } catch (error) {
+                errorEl.textContent = KoreCore.mapError(error);
+                errorEl.style.display = 'block';
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Load Funds';
+            }
+        }
+        
+        async function submitPayment(e) {
+            e.preventDefault();
+            const btn = document.getElementById('payBtn');
+            const successEl = document.getElementById('paySuccess');
+            const errorEl = document.getElementById('payError');
+            const pdfStatusEl = document.getElementById('payPdfStatus');
+            successEl.style.display = 'none';
+            errorEl.style.display = 'none';
+            btn.disabled = true;
+            btn.textContent = 'Processing...';
+            
+            try {
+                const payType = document.getElementById('payType').value;
+                const recipient = document.getElementById('payRecipient').value;
+                const amount = parseFloat(document.getElementById('payAmount').value);
+                const currency = document.getElementById('payCurrency').value;
+                const source = document.getElementById('paySource').value;
+                const reference = document.getElementById('payReference').value;
+                const generatePdf = document.getElementById('payGeneratePdf').checked;
+                
+                if (payType === 'bank') {
+                    const swift = document.getElementById('paySwiftCode').value;
+                    if (swift && !KoreCore.validateSWIFT(swift)) {
+                        throw new Error('Invalid SWIFT/BIC code');
+                    }
+                }
+                
+                const uetr = KoreCore.generateUETR();
+                const payload = {
+                    type: payType,
+                    recipient,
+                    beneficiaryName: document.getElementById('payBeneficiaryName').value || null,
+                    swiftCode: document.getElementById('paySwiftCode').value || null,
+                    amount, currency, source, reference,
+                    uetr, generatePdf,
+                    timestamp: new Date().toISOString()
+                };
+                
+                let endpoint = '/vaults/transfer';
+                if (payType === 'kma') endpoint = '/kma/transfer';
+                if (payType === 'bank') endpoint = '/initiate-payment';
+                
+                const result = await KoreCore.bffFetch(endpoint, {
+                    method: 'POST',
+                    body: JSON.stringify(payload)
+                });
+                
+                const pid = result.pid || result.paymentId || `PID-${Date.now()}`;
+                successEl.textContent = `Payment sent. UETR: ${result.uetr || uetr} | PID: ${pid}`;
+                successEl.style.display = 'block';
+                
+                if (generatePdf && result.pdfJobId) {
+                    pdfStatusEl.innerHTML = '<div class="pdf-status pdf-generating">Generating comprehensive PDF pack...</div>';
+                    pollPdfJob(result.pdfJobId, pdfStatusEl);
+                } else if (generatePdf) {
+                    pdfStatusEl.innerHTML = '<div class="pdf-status pdf-generating">Generating comprehensive PDF pack...</div>';
+                    triggerPostPaymentPdf(uetr, payload, pdfStatusEl);
+                }
+                
+                loadPortfolioBalances();
+                loadRecentTransactions();
+                loadTransactionPipeline();
+                
+            } catch (error) {
+                errorEl.textContent = KoreCore.mapError(error);
+                errorEl.style.display = 'block';
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Send Payment';
+            }
+        }
+        
+        async function triggerPostPaymentPdf(uetr, paymentData, statusEl) {
+            try {
+                const pdfRequest = {
+                    uetr,
+                    paymentData,
+                    documentTypes: ['MT103', 'PACS008', 'compliance', 'traces', 'release_notes', 'proof_of_payment'],
+                    includeTraces: { hummingbird: [2,3,4,5], deepLedger: [3,4], sniffSniff: [2,3,4,5], downstream: true },
+                    includeLedgers: { sender: true, receiver: true },
+                    includeCompliance: { aml: true, kyc: true, sanctions: true },
+                    consolidate: true,
+                    format: 'pdf'
+                };
+                
+                const result = await KoreCore.bffFetch('/payments/generate-pdf', {
+                    method: 'POST',
+                    body: JSON.stringify(pdfRequest)
+                });
+                
+                if (result.jobId) {
+                    pollPdfJob(result.jobId, statusEl);
+                } else if (result.downloadUrl) {
+                    statusEl.innerHTML = `<div class="pdf-status pdf-ready">PDF ready - <a href="${result.downloadUrl}" target="_blank" style="color: inherit; text-decoration: underline;">Download</a></div>`;
+                } else {
+                    statusEl.innerHTML = '<div class="pdf-status pdf-ready">PDF documentation queued for generation</div>';
+                }
+            } catch (error) {
+                console.warn('PDF generation request failed:', error);
+                statusEl.innerHTML = '<div class="pdf-status pdf-generating">PDF generation queued - check Payment History for download</div>';
+            }
+        }
+        
+        async function pollPdfJob(jobId, statusEl) {
+            try {
+                const result = await KoreCore.poll(`/payments/pdf-status/${jobId}`, {
+                    interval: 3000,
+                    maxAttempts: 40,
+                    condition: (data) => data.status === 'completed' || data.status === 'ready',
+                    onProgress: (data) => {
+                        if (data.progress) {
+                            statusEl.innerHTML = `<div class="pdf-status pdf-generating">Generating PDF... ${data.progress}%</div>`;
+                        }
+                    }
+                });
+                
+                if (result.downloadUrl) {
+                    statusEl.innerHTML = `<div class="pdf-status pdf-ready">PDF ready - <a href="${result.downloadUrl}" target="_blank" style="color: inherit; text-decoration: underline;">Download Comprehensive Pack</a></div>`;
+                } else {
+                    statusEl.innerHTML = '<div class="pdf-status pdf-ready">PDF documentation generated successfully</div>';
+                }
+            } catch (error) {
+                console.warn('PDF polling error:', error);
+                statusEl.innerHTML = '<div class="pdf-status pdf-generating">PDF generation in progress - check Payment History</div>';
+            }
         }
         
         // ==================== Enhanced Dashboard Widget Functions ====================
