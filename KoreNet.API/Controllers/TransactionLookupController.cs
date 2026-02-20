@@ -101,17 +101,20 @@ namespace KoreNet.API.Controllers
 
             var total = await query.CountAsync(ct);
 
+            var effectiveLimit = Math.Clamp(limit, 0, 200);
+            var effectiveOffset = Math.Max(offset, 0);
+
             var transactions = await query
                 .OrderByDescending(t => t.CreatedAt)
-                .Skip(Math.Max(offset, 0))
-                .Take(Math.Clamp(limit, 0, 200))
+                .Skip(effectiveOffset)
+                .Take(effectiveLimit)
                 .ToListAsync(ct);
 
             return Ok(new
             {
                 total,
-                offset,
-                limit,
+                offset = effectiveOffset,
+                limit = effectiveLimit,
                 count = transactions.Count,
                 transactions = transactions.Select(MapTransaction)
             });
