@@ -21,7 +21,12 @@ namespace KoreNet.API.Middleware
                 ?? Guid.NewGuid().ToString("N");
 
             context.Items["CorrelationId"] = correlationId;
-            context.Response.Headers[CorrelationIdHeader] = correlationId;
+
+            context.Response.OnStarting(() =>
+            {
+                context.Response.Headers[CorrelationIdHeader] = correlationId;
+                return Task.CompletedTask;
+            });
 
             using (_logger.BeginScope(new Dictionary<string, object> { ["CorrelationId"] = correlationId }))
             {
