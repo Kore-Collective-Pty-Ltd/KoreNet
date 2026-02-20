@@ -36,7 +36,7 @@ ESCALATION_ID = "GBCC-URGENT-EXEC-20260119112122-E99838C2"
 REFERENCE = "OPS-IB-ACT-20260119_061250"
 UETR = "33071a7b-158d-47c9-8c4a-b8a17d1e4778"
 BANK = "Investec Bank Limited"
-SWIFT_BIC = "ABORJJJX"
+SWIFT_BIC = "IVESZAJJ"
 
 FOUR_SIGNATORIES = ["BW Maiden", "Governor", "Kore Society Sovereign DAO Cooperative", "General Benjii"]
 
@@ -184,8 +184,7 @@ def generate_email_content() -> Dict[str, str]:
     body = f"""
 GLOBAL BANKING CONTROL CENTER (GBCC)
 URGENT ESCALATION NOTICE
-================================================================================
-
+--------------------------------------------------------------------------------
 Escalation Reference: {ESCALATION_ID}
 Original Request Reference: {REFERENCE}
 UETR: {UETR}
@@ -247,10 +246,10 @@ For immediate response, contact:
 - Treasury Operations: treasury-ops@korenet.cloud
 - Sentinel Monitoring: sentinel-ops@korenet.cloud
 
-================================================================================
+--------------------------------------------------------------------------------
 This is an automated escalation notice from the KoreNet GBCC System.
 Reference Hash: {hashlib.sha256(ESCALATION_ID.encode()).hexdigest()[:16]}
-================================================================================
+--------------------------------------------------------------------------------
 """
     
     return {

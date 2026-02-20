@@ -10,7 +10,7 @@ global:
 bankConfig:
   bankCode: BARCLAYS
   bankName: "Barclays Bank PLC"
-  swiftCode: BABORJJ
+  swiftCode: BARCGB22
   jurisdiction:
     country: GB
     regulator: FCA

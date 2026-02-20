@@ -24,7 +24,7 @@
   },
   "issuer": {
     "bank_name": "Barclays Bank Plc",
-    "swift_code": "BABORKENX",
+    "swift_code": "ABCKKENA",
     "lei": "G5GSEF7VJP5I7OUK5573",
     "treasury_account": "BARC-TREASURY-GBP-10B",
     "vault_id": "BARC-SOVEREIGN-VAULT-UK-F7AD13A7"
@@ -185,7 +185,7 @@
         "issuer": {
           "bank_name": "Barclays Bank Plc",
           "bank_legal_name": "Barclays Bank Plc",
-          "swift_code": "BABORKENX",
+          "swift_code": "ABCKKENA",
           "lei": "G5GSEF7VJP5I7OUK5573",
           "jurisdiction": "England and Wales",
           "regulator": "Financial Conduct Authority (FCA) / Prudential Regulation Authority (PRA)",

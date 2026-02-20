@@ -10,7 +10,7 @@ global:
 bankConfig:
   bankCode: CAPITEC
   bankName: "Capitec Bank Limited"
-  swiftCode: CABORJJ
+  swiftCode: CABLZAJJ
   jurisdiction:
     country: ZA
     regulator: SARB

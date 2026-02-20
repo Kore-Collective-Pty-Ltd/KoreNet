@@ -458,9 +458,9 @@ class CelestialHolographicSovereignCodex:
                 {"bank": "Bank of China", "swift": "BKCHCNBJ", "corrections": 290, "value": 22_000_000_000.00},
                 {"bank": "Investec", "swift": "IVESZAJJ", "corrections": 250, "value": 12_500_000_000.00},
                 {"bank": "ABSA", "swift": "ABSAZAJJ", "corrections": 220, "value": 8_500_000_000.00},
-                {"bank": "FNB", "swift": "FIABORJJ", "corrections": 180, "value": 6_200_000_000.00},
+                {"bank": "FNB", "swift": "FIRNZAJJ", "corrections": 180, "value": 6_200_000_000.00},
                 {"bank": "Standard Bank", "swift": "SBZAZAJJ", "corrections": 160, "value": 5_800_000_000.00},
-                {"bank": "Emirates NBD", "swift": "EABORAED", "corrections": 140, "value": 7_500_000_000.00},
+                {"bank": "Emirates NBD", "swift": "EBILAEAD", "corrections": 140, "value": 7_500_000_000.00},
                 {"bank": "Wells Fargo", "swift": "WFBIUS6S", "corrections": 120, "value": 9_000_000_000.00}
             ],
             "vostro_reconciliation": {

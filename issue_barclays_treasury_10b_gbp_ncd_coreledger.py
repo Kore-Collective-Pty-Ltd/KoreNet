@@ -3,7 +3,7 @@
 Issue 10B GBP Negotiable Certificate of Deposit (NCD) from Barclays Treasury
 Courtesy Deposit on CoreLedger with Registered ISIN
 
-Issuer: Barclays Bank PLC (SWIFT: BABORB2L)
+Issuer: Barclays Bank PLC (SWIFT: BARCGB2L)
 Holder: Kore Collective Pty Ltd (Registration: 2020/118214/07)
 Treasury Account: BARC-TREASURY-GBP-001
 CoreLedger Integration: Full sync with registered ISIN

@@ -7988,7 +7988,7 @@
     "beneficiary_name": "Khadja Account",
     "beneficiary_account": "EIB-KHADJA-002",
     "beneficiary_bank": "Emirates Islamic Bank",
-    "beneficiary_swift": "MEABORJX",
+    "beneficiary_swift": "MEBLAEAD",
     "original_status": "COMPLETED",
     "operations": [
       {
@@ -8034,7 +8034,7 @@
           "beneficiary_name": "Khadja Account",
           "beneficiary_account": "EIB-KHADJA-002",
           "beneficiary_bank": "Emirates Islamic Bank",
-          "beneficiary_swift": "MEABORJX",
+          "beneficiary_swift": "MEBLAEAD",
           "validation": "PASSED"
         }
       },
@@ -8082,14 +8082,14 @@
         "status": "SUCCESS",
         "details": {
           "message_type": "MT103",
-          "field_20_trn": "MEABORJX-20251228040057",
+          "field_20_trn": "MEBLAEAD-20251228040057",
           "field_21_related_ref": "KORE-TXN-EIB-KHADJA-200M",
           "field_32a_value_date": "251228",
           "field_32a_currency": "USD",
           "field_32a_amount": "200,000,000.00",
           "field_50k_ordering_customer": "KoreNet INF-01-SOV Vault Custody",
           "field_52a_ordering_institution": "KORENETVXXX",
-          "field_57a_account_with_institution": "MEABORJX",
+          "field_57a_account_with_institution": "MEBLAEAD",
           "field_59_beneficiary": "Khadja Account",
           "field_70_remittance_info": "KORE-TXN-EIB-KHADJA-200M",
           "field_71a_charges": "OUR",
@@ -23264,7 +23264,7 @@
     "beneficiary_name": "Equity Bank Uganda Beneficiary",
     "beneficiary_account": "EQUITY-UG-001",
     "beneficiary_bank": "Equity Bank Uganda",
-    "beneficiary_swift": "EABORUGKA",
+    "beneficiary_swift": "EQBLUGKA",
     "original_status": "COMPLETED",
     "operations": [
       {
@@ -23310,7 +23310,7 @@
           "beneficiary_name": "Equity Bank Uganda Beneficiary",
           "beneficiary_account": "EQUITY-UG-001",
           "beneficiary_bank": "Equity Bank Uganda",
-          "beneficiary_swift": "EABORUGKA",
+          "beneficiary_swift": "EQBLUGKA",
           "validation": "PASSED"
         }
       },
@@ -23358,14 +23358,14 @@
         "status": "SUCCESS",
         "details": {
           "message_type": "MT103",
-          "field_20_trn": "EABORUGKA-20251228040057",
+          "field_20_trn": "EQBLUGKA-20251228040057",
           "field_21_related_ref": "KORE-TXN-EQUITY-UG-5M",
           "field_32a_value_date": "251228",
           "field_32a_currency": "USD",
           "field_32a_amount": "5,000,000.00",
           "field_50k_ordering_customer": "KoreNet INF-01-SOV Vault Custody",
           "field_52a_ordering_institution": "KORENETVXXX",
-          "field_57a_account_with_institution": "EABORUGKA",
+          "field_57a_account_with_institution": "EQBLUGKA",
           "field_59_beneficiary": "Equity Bank Uganda Beneficiary",
           "field_70_remittance_info": "KORE-TXN-EQUITY-UG-5M",
           "field_71a_charges": "OUR",
@@ -23492,7 +23492,7 @@
     "beneficiary_name": "Equity Bank Uganda Corporate",
     "beneficiary_account": "EQUITY-UG-002",
     "beneficiary_bank": "Equity Bank Uganda",
-    "beneficiary_swift": "EABORUGKA",
+    "beneficiary_swift": "EQBLUGKA",
     "original_status": "COMPLETED",
     "operations": [
       {
@@ -23538,7 +23538,7 @@
           "beneficiary_name": "Equity Bank Uganda Corporate",
           "beneficiary_account": "EQUITY-UG-002",
           "beneficiary_bank": "Equity Bank Uganda",
-          "beneficiary_swift": "EABORUGKA",
+          "beneficiary_swift": "EQBLUGKA",
           "validation": "PASSED"
         }
       },
@@ -23586,14 +23586,14 @@
         "status": "SUCCESS",
         "details": {
           "message_type": "MT103",
-          "field_20_trn": "EABORUGKA-20251228040057",
+          "field_20_trn": "EQBLUGKA-20251228040057",
           "field_21_related_ref": "KORE-TXN-EQUITY-UG-10M",
           "field_32a_value_date": "251228",
           "field_32a_currency": "USD",
           "field_32a_amount": "10,000,000.00",
           "field_50k_ordering_customer": "KoreNet INF-01-SOV Vault Custody",
           "field_52a_ordering_institution": "KORENETVXXX",
-          "field_57a_account_with_institution": "EABORUGKA",
+          "field_57a_account_with_institution": "EQBLUGKA",
           "field_59_beneficiary": "Equity Bank Uganda Corporate",
           "field_70_remittance_info": "KORE-TXN-EQUITY-UG-10M",
           "field_71a_charges": "OUR",
@@ -23720,7 +23720,7 @@
     "beneficiary_name": "FAB Corporate Account",
     "beneficiary_account": "FAB-DUBAI-001",
     "beneficiary_bank": "First Abu Dhabi Bank",
-    "beneficiary_swift": "NBABORJX",
+    "beneficiary_swift": "NBADAEAA",
     "original_status": "COMPLETED",
     "operations": [
       {
@@ -23766,7 +23766,7 @@
           "beneficiary_name": "FAB Corporate Account",
           "beneficiary_account": "FAB-DUBAI-001",
           "beneficiary_bank": "First Abu Dhabi Bank",
-          "beneficiary_swift": "NBABORJX",
+          "beneficiary_swift": "NBADAEAA",
           "validation": "PASSED"
         }
       },
@@ -23814,14 +23814,14 @@
         "status": "SUCCESS",
         "details": {
           "message_type": "MT103",
-          "field_20_trn": "NBABORJX-20251228040057",
+          "field_20_trn": "NBADAEAA-20251228040057",
           "field_21_related_ref": "KORE-TXN-FAB-50M",
           "field_32a_value_date": "251228",
           "field_32a_currency": "USD",
           "field_32a_amount": "50,000,000.00",
           "field_50k_ordering_customer": "KoreNet INF-01-SOV Vault Custody",
           "field_52a_ordering_institution": "KORENETVXXX",
-          "field_57a_account_with_institution": "NBABORJX",
+          "field_57a_account_with_institution": "NBADAEAA",
           "field_59_beneficiary": "FAB Corporate Account",
           "field_70_remittance_info": "KORE-TXN-FAB-50M",
           "field_71a_charges": "OUR",
@@ -23948,7 +23948,7 @@
     "beneficiary_name": "FAB Institutional",
     "beneficiary_account": "FAB-DUBAI-002",
     "beneficiary_bank": "First Abu Dhabi Bank",
-    "beneficiary_swift": "NBABORJX",
+    "beneficiary_swift": "NBADAEAA",
     "original_status": "COMPLETED",
     "operations": [
       {
@@ -23994,7 +23994,7 @@
           "beneficiary_name": "FAB Institutional",
           "beneficiary_account": "FAB-DUBAI-002",
           "beneficiary_bank": "First Abu Dhabi Bank",
-          "beneficiary_swift": "NBABORJX",
+          "beneficiary_swift": "NBADAEAA",
           "validation": "PASSED"
         }
       },
@@ -24042,14 +24042,14 @@
         "status": "SUCCESS",
         "details": {
           "message_type": "MT103",
-          "field_20_trn": "NBABORJX-20251228040057",
+          "field_20_trn": "NBADAEAA-20251228040057",
           "field_21_related_ref": "KORE-TXN-FAB-100M-AED",
           "field_32a_value_date": "251228",
           "field_32a_currency": "AED",
           "field_32a_amount": "100,000,000.00",
           "field_50k_ordering_customer": "KoreNet INF-01-SOV Vault Custody",
           "field_52a_ordering_institution": "KORENETVXXX",
-          "field_57a_account_with_institution": "NBABORJX",
+          "field_57a_account_with_institution": "NBADAEAA",
           "field_59_beneficiary": "FAB Institutional",
           "field_70_remittance_info": "KORE-TXN-FAB-100M-AED",
           "field_71a_charges": "OUR",
