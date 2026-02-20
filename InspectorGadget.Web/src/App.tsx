@@ -1,11 +1,13 @@
 import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom'
-import { Activity, MapPin, Search, Bitcoin, Radio, Shield } from 'lucide-react'
+import { Activity, MapPin, Search, Bitcoin, Radio, Shield, Network, BarChart3 } from 'lucide-react'
 import Dashboard from './pages/Dashboard'
 import SS7Exploitation from './pages/SS7Exploitation'
 import CellularTracking from './pages/CellularTracking'
 import OSINTProfile from './pages/OSINTProfile'
 import BlockchainTracking from './pages/BlockchainTracking'
 import Training from './pages/Training'
+import Orchestration from './pages/Orchestration'
+import Monitoring from './pages/Monitoring'
 
 function App() {
   return (
@@ -23,6 +25,14 @@ function App() {
                 <Link to="/" className="flex items-center px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-700">
                   <Activity className="h-4 w-4 mr-2" />
                   Dashboard
+                </Link>
+                <Link to="/orchestration" className="flex items-center px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-700">
+                  <Network className="h-4 w-4 mr-2" />
+                  Orchestration
+                </Link>
+                <Link to="/monitoring" className="flex items-center px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-700">
+                  <BarChart3 className="h-4 w-4 mr-2" />
+                  Monitoring
                 </Link>
                 <Link to="/ss7" className="flex items-center px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-700">
                   <Radio className="h-4 w-4 mr-2" />
@@ -51,6 +61,8 @@ function App() {
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <Routes>
             <Route path="/" element={<Dashboard />} />
+            <Route path="/orchestration" element={<Orchestration />} />
+            <Route path="/monitoring" element={<Monitoring />} />
             <Route path="/ss7" element={<SS7Exploitation />} />
             <Route path="/cellular" element={<CellularTracking />} />
             <Route path="/osint" element={<OSINTProfile />} />
