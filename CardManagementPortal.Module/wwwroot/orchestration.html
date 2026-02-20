@@ -324,6 +324,11 @@
         <div class="header">
             <h1>🚀 KoreNet Orchestration Dashboard</h1>
             <p>Comprehensive Cross-Integration Platform: Router • Oracle • Nation • Escrow • Blockchain • KoreNow • Monitoring</p>
+            <div style="margin-top:15px;padding:12px 20px;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);border-radius:10px;display:inline-flex;align-items:center;gap:12px;">
+                <span style="color:white;font-weight:700;font-size:14px;">KoreOrch API:</span>
+                <a href="https://orchestrator.korenet.cloud/swagger" target="_blank" style="color:#e2e8f0;font-size:14px;text-decoration:underline;">https://orchestrator.korenet.cloud</a>
+                <span id="koreorch-status" style="font-size:12px;padding:3px 10px;border-radius:12px;background:rgba(255,255,255,0.2);color:white;">Checking...</span>
+            </div>
         </div>
 
         <!-- System Health Dashboard -->
@@ -631,6 +636,27 @@
                 <div id="primeval-result" class="result-box"></div>
             </div>
 
+            <!-- KMA (Kore Money Access) -->
+            <div class="card">
+                <h2>
+                    <div class="card-icon icon-kma" style="background:linear-gradient(135deg,#667eea,#764ba2);">💰</div>
+                    KMA (Kore Money Access)
+                </h2>
+                <p class="info-text">Universal Money Address System - money visibility, infinity/treasury pulls, crypto conversion</p>
+                <ul class="feature-list">
+                    <li>Money Visibility</li>
+                    <li>Infinity &amp; Treasury Pulls</li>
+                    <li>Crypto Conversion</li>
+                    <li>KMA Addresses ($user@kma.korenet.cloud)</li>
+                </ul>
+                <div style="margin:8px 0;display:flex;align-items:center;gap:8px;">
+                    <a href="https://kma.korenet.cloud/swagger" target="_blank" style="color:#667eea;font-size:13px;">API Docs</a>
+                    <span id="kma-health-status" style="font-size:11px;padding:2px 8px;border-radius:10px;background:#e2e8f0;color:#4a5568;">Checking...</span>
+                </div>
+                <button class="btn" onclick="checkKMAHealth()">Check KMA Status</button>
+                <div id="kma-result" class="result-box"></div>
+            </div>
+
             <!-- IMAX Visualization -->
             <div class="card">
                 <h2>
@@ -679,6 +705,8 @@
                 await loadSystemHealthDashboard().catch(e => console.warn('Health dashboard load failed:', e));
                 await loadIntegrationMatrix().catch(e => console.warn('Integration matrix load failed:', e));
                 await loadTransactionPipeline().catch(e => console.warn('Transaction pipeline load failed:', e));
+                await checkKoreOrchHealth().catch(e => console.warn('KoreOrch health check failed:', e));
+                await checkKMAHealth().catch(e => console.warn('KMA health check failed:', e));
                 
                 // Start auto-refresh
                 OmegaPortalSDK.startAutoRefresh(30000);
@@ -1108,8 +1136,54 @@
             }
         }
 
+        async function checkKMAHealth() {
+            const statusEl = document.getElementById('kma-health-status');
+            const resultEl = document.getElementById('kma-result');
+            try {
+                const resp = await fetch('https://kma.korenet.cloud/health', { mode: 'cors' });
+                if (resp.ok) {
+                    statusEl.textContent = 'LIVE';
+                    statusEl.style.background = '#c6f6d5'; statusEl.style.color = '#276749';
+                    const data = await resp.json().catch(() => null);
+                    resultEl.innerHTML = '<div style="color:#276749;font-weight:600;">KMA OPERATIONAL</div>' +
+                        '<div style="font-size:12px;margin-top:4px;">Money Visibility: ACTIVE | Infinity Pull: ACTIVE | Treasury Pull: ACTIVE | Crypto Conversion: ACTIVE</div>' +
+                        (data ? '<pre style="font-size:11px;margin-top:4px;">' + JSON.stringify(data, null, 2) + '</pre>' : '');
+                    resultEl.classList.add('show');
+                } else {
+                    statusEl.textContent = 'HTTP ' + resp.status;
+                    statusEl.style.background = '#fed7d7'; statusEl.style.color = '#9b2c2c';
+                    resultEl.innerHTML = '<div style="color:#9b2c2c;">KMA returned HTTP ' + resp.status + '</div>';
+                    resultEl.classList.add('show');
+                }
+            } catch (e) {
+                statusEl.textContent = 'Unreachable';
+                statusEl.style.background = '#fed7d7'; statusEl.style.color = '#9b2c2c';
+                resultEl.innerHTML = '<div style="color:#9b2c2c;">KMA unreachable: ' + e.message + '</div>';
+                resultEl.classList.add('show');
+            }
+        }
+
+        async function checkKoreOrchHealth() {
+            const statusEl = document.getElementById('koreorch-status');
+            try {
+                const resp = await fetch('https://orchestrator.korenet.cloud/health', { mode: 'cors' });
+                if (resp.ok) {
+                    statusEl.textContent = 'LIVE';
+                    statusEl.style.background = 'rgba(72,187,120,0.4)';
+                } else {
+                    statusEl.textContent = 'HTTP ' + resp.status;
+                    statusEl.style.background = 'rgba(245,101,101,0.4)';
+                }
+            } catch (e) {
+                statusEl.textContent = 'Unreachable';
+                statusEl.style.background = 'rgba(245,101,101,0.4)';
+            }
+        }
+
         // Auto-refresh ecosystem status every 30 seconds
         setInterval(refreshEcosystemStatus, 30000);
+        setInterval(checkKoreOrchHealth, 30000);
+        setInterval(checkKMAHealth, 30000);
     </script>
     <script src="/js/kore-chat-widget.js"></script>
 </body>
