@@ -78,7 +78,7 @@ WISE_PROFILE_ID = os.getenv("WISE_PROFILEID", "")
 
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
-JWT_SECRET = os.getenv("JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
+JWT_SECRET = os.getenv("JWT_SECRET", "")
 
 KORE_COLLECTIVE = {
     "name": "Kore Collective Pty Ltd",
@@ -199,7 +199,7 @@ class Deutsche120MEURProductionExecutor:
     def __init__(self):
         self.wise_api_token = WISE_API_TOKEN
         self.wise_profile_id = None
-        self.hmac_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-lick-hmac-secret-key-2024")
+        self.hmac_key = os.getenv("KORE_LICK_HMAC_KEY", "")
         self.timestamp = int(datetime.now(timezone.utc).timestamp())
         self.execution_id = f"DEUTSCHE-120M-EUR-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
         self.audit_trail: List[Dict[str, Any]] = []
@@ -646,7 +646,11 @@ class Deutsche120MEURProductionExecutor:
                     "api_response_id": transfer_id
                 }
 
-                self.fund_transfer(transfer_id)
+                funded = self.fund_transfer(transfer_id)
+                if not funded:
+                    logger.error("Transfer funding failed - transfer created but not funded")
+                    self.results["transfer"]["status"] = "CREATED_NOT_FUNDED"
+                    return None
 
                 return self.results["transfer"]
             else:
@@ -1085,7 +1089,7 @@ class Deutsche120MEURProductionExecutor:
             "verificationHash": hashlib.sha256(
                 f"{timestamp_str}{TRANSFER['amount']}{identifiers['kore_id']}".encode()
             ).hexdigest(),
-            "escrowContractAddress": f"0x{uuid.uuid4().hex[:40]}",
+            "escrowContractAddress": f"0x{hashlib.sha256(uuid.uuid4().bytes).hexdigest()[:40]}",
             "blockchainAnchorHash": "0x" + hashlib.sha256((identifiers['kore_id'] + timestamp_str).encode()).hexdigest(),
             "treasuryAuthCode": f"TREAS-AUTH-{uuid.uuid4().hex[:8].upper()}",
             "gpiTrackerId": f"GPI-{uuid.uuid4().hex[:12].upper()}"
@@ -1098,8 +1102,8 @@ class Deutsche120MEURProductionExecutor:
         mt103 = f"""{{1:F01{SENDER['swift_code']}AXXX0000000000}}{{2:O1030930{value_date}{BENEFICIARY['bic']}XXXX00000000001234{value_date}0930N}}{{3:{{108:{identifiers['uetr']}}}}}{{4:
 :20:{identifiers['trn']}
 :23B:CRED
-:32A:{value_date}EUR{TRANSFER['amount']:,.2f}
-:33B:EUR{TRANSFER['amount']:,.2f}
+:32A:{value_date}EUR{TRANSFER['amount']:.2f}
+:33B:EUR{TRANSFER['amount']:.2f}
 :50K:/{SENDER['account']}
 {KORE_COLLECTIVE['name']}
 {KORE_COLLECTIVE['address']}
@@ -1407,7 +1411,7 @@ SETTLEMENT: T+0 COMPLETED
             ["Transfer Amount:", TRANSFER["formatted_amount"]],
             ["Balance AFTER:", f"EUR {balance_after:,.2f}"],
             ["Amount Deducted:", f"EUR {deduction.get('amount_deducted', TRANSFER['amount']):,.2f}"],
-            ["Deduction Confirmed:", "YES" if deduction.get('deduction_confirmed', True) else "PENDING"],
+            ["Deduction Confirmed:", "YES" if deduction.get('deduction_confirmed', False) else "PENDING"],
             ["Source:", "Wise API v4/balances (Real)"]
         ]
         deduction_table = Table(deduction_data, colWidths=[2*inch, 4.5*inch])
@@ -1771,7 +1775,7 @@ SETTLEMENT: T+0 COMPLETED
             "beneficiary_iban": BENEFICIARY["iban_formatted"],
             "wise_transfer_id": transfer_result.get("wise_transfer_id"),
             "api_source": "https://api.wise.com (Production)",
-            "deduction_confirmed": self.results.get("deduction_confirmation", {}).get("deduction_confirmed", True),
+            "deduction_confirmed": self.results.get("deduction_confirmation", {}).get("deduction_confirmed", False),
             "apo_state": "SPENDABLE",
             "timestamp": datetime.now(timezone.utc).isoformat()
         }
