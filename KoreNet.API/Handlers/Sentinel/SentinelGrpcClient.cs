@@ -454,7 +454,8 @@ public class SentinelGrpcClient : ISentinelGrpcClient, IDisposable
 
     private static byte[] ComputeMerkleRoot(List<byte[]> hashes)
     {
-        if (hashes.Count == 0) throw new ArgumentException("Cannot compute Merkle root from empty hash list", nameof(hashes));
+        if (hashes.Count == 0)
+            throw new ArgumentException("Cannot compute Merkle root of an empty hash list.", nameof(hashes));
         if (hashes.Count == 1) return hashes[0];
         var nextLevel = new List<byte[]>();
         for (var i = 0; i < hashes.Count; i += 2)
