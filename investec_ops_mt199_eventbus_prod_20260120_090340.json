@@ -41,7 +41,7 @@
     "messageHeader": {
       "applicationHeader": {
         "messageType": "199",
-        "destinationAddress": "ABORJJJX",
+        "destinationAddress": "IVESZAJJ",
         "priority": "U"
       },
       "userHeader": {
@@ -60,7 +60,7 @@
       "uetr": "33071a7b-158d-47c9-8c4a-b8a17d1e4778",
       "reference": "OPS-IB-ACT-20260119_061250",
       "bank": "Investec Bank Limited",
-      "swift": "ABORJJJX"
+      "swift": "IVESZAJJ"
     }
   },
   "eventMessage": {

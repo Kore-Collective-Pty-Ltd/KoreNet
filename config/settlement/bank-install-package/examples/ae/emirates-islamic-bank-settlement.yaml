@@ -9,7 +9,7 @@
 
 bankCode: EIB
 bankName: "Emirates Islamic Bank PJSC"
-swiftCode:ABORJJXX
+swiftCode: "MEBLAEAD"
 
 description: |
   Emirates Islamic Bank settlement configuration for KoreNet integration.

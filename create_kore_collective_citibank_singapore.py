@@ -338,7 +338,7 @@ bank_linkages = {
         "bridgeName": "Vale Liquidity Bridge",
         "connectedBanks": [
             {"bank": "Citibank", "swiftCode": "CITIUS33"},
-            {"bank": "Capitec", "swiftCode": "CABORAZJ"},
+            {"bank": "Capitec", "swiftCode": "CABLZAJJ"},
             {"bank": "JP Morgan", "swiftCode": "CHASUS33"},
             {"bank": "Bank of China", "swiftCode": "BKCHCNBJ"}
         ],
