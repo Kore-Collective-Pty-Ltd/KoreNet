@@ -131,24 +131,19 @@ public class OrchestrationService : IOrchestrationService
         var validationId = $"VAL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
         _logger.LogInformation("Running cross-integration validation: {ValidationId}", validationId);
 
-        var checks = new List<ValidationCheckResult>();
         var baseUrl = _configuration["Sentinel:KoreNetApiEndpoint"] ?? "https://api.korenet.cloud";
 
-        foreach (var moduleName in KoreNetModules)
+        var moduleTasks = KoreNetModules.Select(m => RunModuleValidationCheckAsync(baseUrl, m));
+        var railTasks = new[] { "SWIFT", "SEPA", "FEDWIRE", "CHAPS", "RTP" }.Select(r => RunSettlementRailValidationAsync(baseUrl, r));
+        var infraTasks = new[]
         {
-            var check = await RunModuleValidationCheckAsync(baseUrl, moduleName);
-            checks.Add(check);
-        }
+            RunLedgerValidationCheckAsync(baseUrl),
+            RunHubNodeValidationCheckAsync(baseUrl),
+            RunEscrowValidationCheckAsync(baseUrl)
+        };
 
-        checks.Add(await RunSettlementRailValidationAsync(baseUrl, "SWIFT"));
-        checks.Add(await RunSettlementRailValidationAsync(baseUrl, "SEPA"));
-        checks.Add(await RunSettlementRailValidationAsync(baseUrl, "FEDWIRE"));
-        checks.Add(await RunSettlementRailValidationAsync(baseUrl, "CHAPS"));
-        checks.Add(await RunSettlementRailValidationAsync(baseUrl, "RTP"));
-
-        checks.Add(await RunLedgerValidationCheckAsync(baseUrl));
-        checks.Add(await RunHubNodeValidationCheckAsync(baseUrl));
-        checks.Add(await RunEscrowValidationCheckAsync(baseUrl));
+        var allTasks = moduleTasks.Concat(railTasks).Concat(infraTasks);
+        var checks = (await Task.WhenAll(allTasks)).ToList();
 
         var passed = checks.Count(c => c.Passed);
         var failed = checks.Count(c => !c.Passed);
