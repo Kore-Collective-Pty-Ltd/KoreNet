@@ -307,6 +307,7 @@ def execute_treasury_transfer_journal() -> Dict[str, Any]:
         transfer_result["journal_id"] = data.get("journalId", "")
         print(f"[TRANSFER] Treasury journal accepted: {data.get('transferId', 'N/A')}")
     else:
+        transfer_result["status"] = "FAILED"
         print(f"[TRANSFER] Treasury transfer API: {treasury_resp.get('status_code')}")
 
     # Step 2: Treasury booking post query for ledger journal posting (this returns 200 OK)
@@ -321,7 +322,7 @@ def execute_treasury_transfer_journal() -> Dict[str, Any]:
     booking_resp = _api_post("/api/treasury/booking/post-query", booking_payload, "TREASURY-BOOKING-JOURNAL")
     transfer_result["api_responses"]["treasury_booking"] = booking_resp
 
-    if booking_resp.get("success"):
+    if booking_resp.get("success") and transfer_result["status"] == "ACCEPTED":
         data = booking_resp.get("data", {})
         transfer_result["status"] = "POSTED"
         transfer_result["booking_id"] = data.get("postId", "")
@@ -555,6 +556,7 @@ def execute_post_transfer_completion() -> Dict[str, Any]:
 
     settlement_payload = {
         "koreId": KORE_ID,
+        "uetr": UETR,
         "amount": float(TRANSFER["amount"]),
         "currency": TRANSFER["currency"],
         "sourceAccount": SOURCE_ACCOUNT["number"],
