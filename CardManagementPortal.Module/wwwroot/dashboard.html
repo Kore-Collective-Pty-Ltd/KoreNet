@@ -1561,6 +1561,7 @@
             document.getElementById('loadPdfStatus').innerHTML = '';
             document.getElementById('loadFundsForm').reset();
             document.getElementById('loadGeneratePdf').checked = true;
+            toggleLoadBankSelector();
             document.getElementById('loadFundsModal').classList.add('active');
         }
         
@@ -1661,6 +1662,7 @@
                         payload.bankName = selectedBank.name;
                         payload.swiftCode = selectedBank.swift;
                         payload.gbccRiskClass = selectedBank.gbccRisk;
+                        payload.gbccSlaMax = selectedBank.slaMax;
                         payload.coreLedgerRoute = true;
                         payload.webhookEnabled = true;
                     }
