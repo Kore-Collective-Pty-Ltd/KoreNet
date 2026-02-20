@@ -255,7 +255,8 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("upload/{applicationId}")]
-        public async Task<IActionResult> Upload(string applicationId, [FromForm] Microsoft.AspNetCore.Http.IFormFile file, [FromQuery] string documentType = "general")
+        [Consumes("multipart/form-data")]
+        public async Task<IActionResult> Upload(string applicationId, IFormFile file, [FromQuery] string documentType = "general")
         {
             try
             {
