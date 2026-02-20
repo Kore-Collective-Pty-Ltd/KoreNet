@@ -1,0 +1,11 @@
+{
+  "uetr": "cf1604cc-4c6b-46fd-a285-76f43fddaee2",
+  "trn": "PAY-20260220-496D5878",
+  "kore_id": "KORE-TXN-3A300A13-87A5",
+  "msg_id": "PACS008-20260220094850-F93D5A",
+  "instr_id": "INSTR-20260220-3F8E48A2",
+  "e2e_id": "E2E-20260220-17CDEAA4",
+  "payment_id": "6823771f-5257-431f-93c6-f8ae1410e5d4",
+  "short_reference": "260220-YBGZBP277",
+  "reference_hash": "1fcac23e201df64b9c71ef220926b0e970b5640298381a3309353feb890187a9"
+}
