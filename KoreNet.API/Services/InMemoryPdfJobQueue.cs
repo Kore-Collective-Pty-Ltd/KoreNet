@@ -41,8 +41,11 @@ namespace KoreNet.API.Services
                 }
                 else
                 {
-                    // Fall back to managed identity
-                    _client = new ServiceBusClient(ServiceBusNamespace, new DefaultAzureCredential());
+                    var managedIdentityClientId = Environment.GetEnvironmentVariable("AZURE_CLIENT_ID");
+                    var credential = !string.IsNullOrEmpty(managedIdentityClientId)
+                        ? new DefaultAzureCredential(new DefaultAzureCredentialOptions { ManagedIdentityClientId = managedIdentityClientId })
+                        : new DefaultAzureCredential();
+                    _client = new ServiceBusClient(ServiceBusNamespace, credential);
                     _logger?.LogInformation("ServiceBusPdfJobQueue initialized with managed identity for {Namespace}", ServiceBusNamespace);
                 }
 
@@ -145,7 +148,7 @@ namespace KoreNet.API.Services
             }
             catch (Exception ex)
             {
-                _logger?.LogError(ex, "Failed to dequeue PDF job from Service Bus");
+                _logger?.LogDebug(ex, "Failed to dequeue PDF job from Service Bus");
             }
 
             return false;
