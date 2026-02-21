@@ -315,7 +315,7 @@ namespace KoreNet.API.Controllers
                 {
                     Success = false,
                     ErrorCode = "TRANSFER_ERROR",
-                    Message = $"Error executing transfer: {ex.Message}",
+                    Message = "An internal error occurred while executing the transfer",
                     TransferId = transferId
                 });
             }
@@ -356,7 +356,7 @@ namespace KoreNet.API.Controllers
                 {
                     Success = false,
                     ErrorCode = "STATUS_ERROR",
-                    Message = $"Error getting status: {ex.Message}",
+                    Message = "An internal error occurred while retrieving transfer status",
                     TransferId = transferId
                 });
             }
