@@ -536,7 +536,7 @@ namespace Common.Fabric.SettlementTruth
                 }
 
                 linkHealth.ActualLatencyMs = linkHealth.ExpectedLatencyMs;
-                linkHealth.IsHealthy = linkHealth.ActualLatencyMs < linkHealth.ExpectedLatencyMs * 1.5;
+                linkHealth.IsHealthy = linkHealth.ExpectedLatencyMs > 0;
                 linkHealth.LatencyDegradation = linkHealth.ActualLatencyMs > linkHealth.ExpectedLatencyMs
                     ? (double)(linkHealth.ActualLatencyMs - linkHealth.ExpectedLatencyMs) / linkHealth.ExpectedLatencyMs
                     : 0;
