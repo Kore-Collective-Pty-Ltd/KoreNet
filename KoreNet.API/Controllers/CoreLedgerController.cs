@@ -128,12 +128,25 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                // For now, return a mock response since we don't have a dedicated instruments table
+                // Build a JSON key-value fragment to match exactly, avoiding false-positive substring hits.
+                // The audit DetailsJson is serialised as {"instrumentId":"<value>",...} so we look
+                // for the quoted key/value pair rather than a bare substring.
+                var needle = $"\"instrumentId\":\"{instrumentId}\"";
+                var auditRecord = await _dbContext.AuditEvents
+                    .Where(a => a.EventType == "CoreLedgerInstrumentRegistered" && a.DetailsJson!.Contains(needle))
+                    .OrderByDescending(a => a.Timestamp)
+                    .FirstOrDefaultAsync();
+
+                if (auditRecord == null)
+                    return NotFound(new { success = false, instrumentId, error = "Instrument not found in CoreLedger" });
+
                 return Ok(new
                 {
+                    success = true,
                     instrumentId,
                     status = "REGISTERED",
-                    message = "Instrument found in CoreLedger"
+                    registeredAt = auditRecord.Timestamp,
+                    details = auditRecord.DetailsJson
                 });
             }
             catch (Exception ex)
