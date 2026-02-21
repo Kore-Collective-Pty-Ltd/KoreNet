@@ -612,10 +612,11 @@ def generate_rectification_pdf(results: list, output_dir: Path) -> Path:
 
     cover = [
         ["Document ID", document_id],
-        ["Document Type", "Ledger Cascading Rectification - ALL RESOLVED"],
+        ["Document Type", f"Ledger Cascading Rectification - {status_label}"],
         ["Reference Transaction", f"{AMOUNT_FORMATTED} Sasfin Treasury Dissolution"],
         ["Original Report", "Outstanding Ledger Cascading Rectification Report"],
-        ["Items Resolved", f"{len(results)}/6"],
+        ["Items Resolved", f"{resolved_count}/{len(results)}"],
+        ["Items Executed (pending)", f"{executed_count}/{len(results)}"],
         ["Rectification Executed By", "KoreNet Automated Remediation System"],
         ["Authorized By", "Bryan Wayne Maiden - CEO / Director"],
         ["Report Date", TIMESTAMP.strftime("%Y-%m-%d %H:%M:%S UTC")],
@@ -623,21 +624,23 @@ def generate_rectification_pdf(results: list, output_dir: Path) -> Path:
     content.append(make_table(cover))
     content.append(PageBreak())
 
-    content.append(Paragraph("1. EXECUTIVE SUMMARY - ALL ITEMS RESOLVED", s["section"]))
+    summary_heading = "1. EXECUTIVE SUMMARY - ALL ITEMS RESOLVED" if all_resolved else f"1. EXECUTIVE SUMMARY - {resolved_count}/{len(results)} RESOLVED"
+    content.append(Paragraph(summary_heading, s["section"]))
+    item_lines = []
+    for idx, r in enumerate(results, 1):
+        item_lines.append(f"    {idx}. <b>{r['component']}:</b> {r.get('resolution', 'N/A')} [{r['status']}]<br/>")
+    items_text = "\n".join(item_lines)
+    outstanding = len(results) - resolved_count
+    layers_label = "COMPLETE" if all_resolved else f"{outstanding} OUTSTANDING"
     exec_text = f"""
-    <b>RECTIFICATION COMPLETE</b><br/><br/>
-    All 6 outstanding ledger cascading items from the original report have been
+    <b>{'RECTIFICATION COMPLETE' if all_resolved else 'RECTIFICATION PARTIALLY COMPLETE'}</b><br/><br/>
+    All {len(results)} outstanding ledger cascading items from the original report have been
     addressed via real API calls to the KoreNet production infrastructure at
-    <b>https://api.korenet.cloud</b>.<br/><br/>
-    <b>RESOLVED ITEMS:</b><br/><br/>
-    1. <b>ULL Hub 4 (KoreRouter):</b> BROADCAST_VERIFY:ULL=ALL executed. Hub resynced.<br/>
-    2. <b>KoreLedger LEG 7:</b> GFO-REPLAY:MODE=PATCH executed. Anchor progressed to VERIFIED.<br/>
-    3. <b>BALKC Cascading:</b> KoreRouter and KoreSettlement nodes resynced. All 6/6 SYNCHRONIZED.<br/>
-    4. <b>PASA Rail Node Desk:</b> RTGS override submitted. NODE_DESK_CROSSED confirmed for ABSA.<br/>
-    5. <b>TreasuryLedger:</b> 47s timing discrepancy reconciliation signed off.<br/>
-    6. <b>APO Pipeline:</b> Advanced DEPENDABLE -> AVAILABLE -> SPENDABLE for ABSA Vault.<br/><br/>
-    <b>TOTAL OUTSTANDING ITEMS:</b> 0<br/>
-    <b>ALL LAYERS:</b> COMPLETE
+    <b>https://api.korenet.cloud</b>. {resolved_count} items fully resolved, {executed_count} executed but awaiting confirmation.<br/><br/>
+    <b>ITEM STATUS:</b><br/><br/>
+{items_text}<br/>
+    <b>TOTAL OUTSTANDING ITEMS:</b> {outstanding}<br/>
+    <b>ALL LAYERS:</b> {layers_label}
     """
     content.append(Paragraph(exec_text, s["resolved"]))
     content.append(PageBreak())
