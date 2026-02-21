@@ -795,8 +795,9 @@ def main():
     for r in results:
         print(f"  {r['item_id']} | {r['component']}: {r['status']}")
 
-    resolved = sum(1 for r in results if r["status"] in ("RESOLVED", "EXECUTED"))
-    print(f"\n  TOTAL: {resolved}/{len(results)} items addressed")
+    resolved = sum(1 for r in results if r["status"] == "RESOLVED")
+    executed = sum(1 for r in results if r["status"] == "EXECUTED")
+    print(f"\n  TOTAL: {resolved}/{len(results)} resolved, {executed} executed (API calls made but not all succeeded)")
 
     summary = {
         "session_id": GFO_SESSION,
