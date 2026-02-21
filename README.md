@@ -1,3 +1,4 @@
+
 KoreNet Omega Ultra — Universal Payment Gateway & Settlement System v7.7.7
 
 [![CI](https://github.com/Kore-Collective-Pty-Ltd/KoreNet/actions/workflows/ci.yml/badge.svg)](https://github.com/Kore-Collective-Pty-Ltd/KoreNet/actions/workflows/ci.yml)
@@ -481,3 +482,35 @@ docker build -t kip-reports:local .
 docker run --rm -v ${PWD}\kip_reports:/data kip-reports:local --output-dir /data --formats pdf,xlsx,csv,json
 ```
 # Trigger deployment for PACS.008
+
+# Koredoctor
+
+Production-grade Kubernetes diagnosis and self-healing utility for AKS clusters.
+
+## Quickstart
+
+```
+koredoctor scan --context akskoreneet
+koredoctor repair --context akskoreneet --apply --force-prod --confirm I_UNDERSTAND_KOREDOCTOR_WILL_MUTATE_AKSKORENEET
+```
+
+## Examples for scoped namespaces
+
+```
+koredoctor scan --namespace kore-api --namespace kore-fabric
+koredoctor scan --namespace-include 'kore-.*' --namespace-exclude 'kore-dev-.*'
+```
+
+## DRY RUN vs APPLY
+- By default, koredoctor runs in DRY RUN mode (no mutations).
+- To perform repairs, use `--apply` with all required prod guardrails.
+
+## Flags
+- `--allow-image-mutation` — allow changing image tags
+- `--allow-config-copy` — allow copying ConfigMaps/Secrets
+- `--allow-probe-tuning` — allow patching probe configs
+- `--allow-resource-tuning` — allow patching resource requests/limits
+- `--allow-scheduling-mutation` — allow patching tolerations/affinity
+- `--allow-node-actions` — allow node cordon/uncordon
+
+See the full documentation for more details.
