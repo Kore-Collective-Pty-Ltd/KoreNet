@@ -15,11 +15,12 @@ Usage:
 import os
 import sys
 import json
+import glob
 import argparse
 import logging
 import requests
 from datetime import datetime, timezone
-from typing import Dict, Any, Optional, List
+from typing import Dict, Any, Optional, List, Tuple
 
 logging.basicConfig(
     level=logging.INFO,
@@ -33,14 +34,14 @@ LOGIC_APP_MERGE_URL = os.environ.get("LOGIC_APP_GLOBAL_MERGE_URL", "")
 
 # Plausible API paths for status and banks (adjust if your API differs)
 STATUS_ENDPOINTS = [
-    "/api/v1/ledger-sync/status",
-    "/api/v1/treasury/merge/status",
-    "/api/v1/ledger/merge-status",
+    "/api/ledger-sync/status",
+    "/api/treasury/merge/status",
+    "/api/ledger/merge-status",
 ]
 BANKS_ENDPOINTS = [
-    "/api/v1/treasury/banks",
-    "/api/v1/banks",
-    "/api/v1/ledger-sync/banks",
+    "/api/treasury/banks",
+    "/api/banks",
+    "/api/ledger-sync/banks",
 ]
 
 # Global bank ledger sync – auto sync all (override via env for different base path)
@@ -48,6 +49,9 @@ GLOBAL_BANK_LEDGER_SYNC_ALL_AUTO_PATH = os.environ.get(
     "GLOBAL_BANK_LEDGER_SYNC_PATH",
     "/global-bank-ledger-sync/sync-all-auto",
 )
+
+# Repo path for scanning merge manifests (script directory)
+REPO_PATH = os.path.dirname(os.path.abspath(__file__))
 
 
 def get_headers() -> Dict[str, str]:
@@ -61,29 +65,119 @@ def get_headers() -> Dict[str, str]:
     return headers
 
 
-def fetch_merge_status() -> Optional[Dict[str, Any]]:
-    """Try to get merge status from API."""
+def _load_merge_status_from_repo_manifests(repo_path: str) -> Optional[Dict[str, Any]]:
+    """Load merge status from existing global ledger merge manifests on disk (no stubs)."""
+    candidates: List[Tuple[float, str, Dict[str, Any]]] = []
+
+    # 1) Global ledger merge manifests (from execute_global_force_ledger_merge_kore_core_all_ledgers)
+    for filepath in glob.glob(os.path.join(repo_path, "global_ledger_merge_manifest_*.json")):
+        try:
+            with open(filepath, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            mtime = os.path.getmtime(filepath)
+            candidates.append((mtime, filepath, data))
+        except (json.JSONDecodeError, OSError) as e:
+            logger.debug("Skip manifest %s: %s", filepath, e)
+
+    # 2) Global force manifests (legacy naming)
+    for filepath in glob.glob(os.path.join(repo_path, "*global_force*manifest*.json")):
+        if filepath in [c[1] for c in candidates]:
+            continue
+        try:
+            with open(filepath, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            mtime = os.path.getmtime(filepath)
+            stats = data.get("stats", {})
+            if "banks_processed" in stats or "ledgers_merged" in stats:
+                candidates.append((mtime, filepath, data))
+        except (json.JSONDecodeError, OSError) as e:
+            logger.debug("Skip manifest %s: %s", filepath, e)
+
+    if not candidates:
+        return None
+
+    # Latest by mtime
+    candidates.sort(key=lambda x: x[0], reverse=True)
+    _, latest_path, data = candidates[0]
+
+    stats = data.get("stats", {})
+    status = data.get("status", "UNKNOWN")
+    run_id = data.get("run_id", "")
+    completed_at = data.get("completed_at", "")
+
+    return {
+        "status": status,
+        "run_id": run_id,
+        "completed_at": completed_at,
+        "source": "repo_manifest",
+        "manifest_file": os.path.basename(latest_path),
+        "banks_processed": stats.get("banks_processed"),
+        "ledgers_merged": stats.get("ledgers_merged"),
+        "global_ledger_entries": stats.get("global_ledger_entries"),
+        "phases_completed": stats.get("phases_completed"),
+        "phase_results": {k: {"status": v.get("status") if isinstance(v, dict) else None} for k, v in (data.get("phase_results") or {}).items()},
+    }
+
+
+def fetch_merge_status(repo_path: Optional[str] = None) -> Optional[Dict[str, Any]]:
+    """Get merge status: try API first, then load from repo global ledger merge manifests (no stubs)."""
+    repo_path = repo_path or REPO_PATH
+
+    # 1) API
     for path in STATUS_ENDPOINTS:
         url = f"{API_BASE_URL.rstrip('/')}{path}"
         try:
             r = requests.get(url, headers=get_headers(), timeout=15)
             if r.status_code == 200:
-                return r.json()
+                out = r.json()
+                if isinstance(out, dict):
+                    out["source"] = "api"
+                return out
         except requests.exceptions.RequestException as e:
             logger.debug("GET %s: %s", path, e)
-    return None
+
+    # 2) Repo manifests (real files written by global force ledger merge)
+    return _load_merge_status_from_repo_manifests(repo_path)
 
 
-def fetch_bank_count() -> Optional[Dict[str, Any]]:
-    """Try to get bank list or count from API."""
+def fetch_bank_count(repo_path: Optional[str] = None) -> Optional[Dict[str, Any]]:
+    """Get bank list/count: try API first, then BANK_REGISTRY from global force ledger merge (no stubs)."""
+    repo_path = repo_path or REPO_PATH
+
+    # 1) API
     for path in BANKS_ENDPOINTS:
         url = f"{API_BASE_URL.rstrip('/')}{path}"
         try:
             r = requests.get(url, headers=get_headers(), timeout=15)
             if r.status_code == 200:
-                return r.json()
+                out = r.json()
+                if isinstance(out, dict):
+                    out["source"] = "api"
+                return out
         except requests.exceptions.RequestException as e:
             logger.debug("GET %s: %s", path, e)
+
+    # 2) Authoritative BANK_REGISTRY from global force ledger merge script
+    try:
+        from execute_global_force_ledger_merge_kore_core_all_ledgers import BANK_REGISTRY
+        banks_list = list(BANK_REGISTRY.keys())
+        return {
+            "count": len(banks_list),
+            "banks": banks_list,
+            "source": "BANK_REGISTRY",
+            "details": {name: {"swift": info.get("swift"), "country": info.get("country"), "regulator": info.get("regulator")} for name, info in BANK_REGISTRY.items()},
+        }
+    except ImportError:
+        pass
+
+    # 3) From latest merge manifest if available
+    manifest_status = _load_merge_status_from_repo_manifests(repo_path)
+    if manifest_status and manifest_status.get("banks_processed") is not None:
+        return {
+            "count": int(manifest_status["banks_processed"]),
+            "source": "repo_manifest",
+            "run_id": manifest_status.get("run_id"),
+        }
     return None
 
 
@@ -132,28 +226,33 @@ def trigger_logic_app_merge(url: str) -> Optional[Dict[str, Any]]:
         return {"error": str(e)}
 
 
-def run_ledger_sync_and_report() -> Dict[str, Any]:
-    """Run comprehensive ledger sync (sync phase only) and return summary."""
+def run_ledger_sync_and_report(repo_path: Optional[str] = None) -> Dict[str, Any]:
+    """Run full global force ledger merge (GlobalForceLedgerMergeOrchestrator.execute) and return real manifest (no stubs)."""
+    repo_path = repo_path or REPO_PATH
     try:
-        from execute_comprehensive_ledger_sync_orchestrator import (
-            ComprehensiveLedgerSyncOrchestrator,
-            get_auth_headers,
-        )
-    except ImportError:
-        return {"error": "execute_comprehensive_ledger_sync_orchestrator not found"}
+        from execute_global_force_ledger_merge_kore_core_all_ledgers import GlobalForceLedgerMergeOrchestrator
+    except ImportError as e:
+        return {"error": f"execute_global_force_ledger_merge_kore_core_all_ledgers not found: {e}"}
 
-    orch = ComprehensiveLedgerSyncOrchestrator()
-    result = orch.execute_comprehensive_sync(
-        sync_vaults=True,
-        broadcast_after_sync=True,
-    )
+    orchestrator = GlobalForceLedgerMergeOrchestrator(repo_path)
+    manifest = orchestrator.execute()
+
+    stats = manifest.get("stats", {})
+    status = manifest.get("status", "")
+    ledgers_merged = status == "LEDGER_MERGE_COMPLETED"
+
     return {
-        "ledgers_merged": result.success,
-        "sync_id": result.sync_id,
-        "total_ledgers_synced": result.total_ledgers_synced,
-        "total_entries_synced": result.total_entries_synced,
-        "duration_seconds": result.duration_seconds,
-        "errors": result.errors,
+        "ledgers_merged": ledgers_merged,
+        "sync_id": manifest.get("run_id", ""),
+        "status": status,
+        "banks_processed": stats.get("banks_processed"),
+        "ledgers_merged_count": stats.get("ledgers_merged"),
+        "global_ledger_entries": stats.get("global_ledger_entries"),
+        "phases_completed": stats.get("phases_completed"),
+        "total_ledgers_synced": stats.get("ledgers_merged"),
+        "total_entries_synced": stats.get("global_ledger_entries"),
+        "phase_results": {k: {"status": v.get("status") if isinstance(v, dict) else None} for k, v in (manifest.get("phase_results") or {}).items()},
+        "errors": [] if ledgers_merged else [status or "MERGE_INCOMPLETE"],
     }
 
 
@@ -185,7 +284,7 @@ def main():
     parser.add_argument(
         "--run-sync",
         action="store_true",
-        help="Run full ledger sync orchestration and report whether ledgers merged",
+        help="Run full global ledger merge (GlobalForceLedgerMergeOrchestrator) and report real manifest",
     )
     parser.add_argument(
         "--sync-all-auto",
@@ -205,22 +304,22 @@ def main():
         "sync_all_auto_response": None,
     }
 
-    # 1) Merge status from API
-    status_data = fetch_merge_status()
+    # 1) Merge status (API then repo manifests)
+    status_data = fetch_merge_status(REPO_PATH)
     if status_data is not None:
         out["merge_status"] = status_data
         if not args.quiet:
-            logger.info("Merge status (API): %s", json.dumps(status_data, indent=2)[:500])
+            logger.info("Merge status (%s): %s", status_data.get("source", "api"), json.dumps(status_data, indent=2)[:500])
 
-    # 2) Bank count from API
-    banks_data = fetch_bank_count()
+    # 2) Bank count (API then BANK_REGISTRY then repo manifest)
+    banks_data = fetch_bank_count(REPO_PATH)
     if banks_data is not None:
         out["banks_response"] = banks_data
         count = infer_bank_count(banks_data)
         if count is not None:
             out["bank_count"] = count
             if not args.quiet:
-                logger.info("Bank count (API): %s", count)
+                logger.info("Bank count (%s): %s", banks_data.get("source", "api"), count)
         elif not args.quiet:
             logger.info("Banks response: %s", json.dumps(banks_data, indent=2)[:500])
 
@@ -249,15 +348,17 @@ def main():
     # 5) Optional: run full ledger sync
     if args.run_sync:
         if not args.quiet:
-            logger.info("Running comprehensive ledger sync...")
-        out["ledger_sync_result"] = run_ledger_sync_and_report()
+            logger.info("Running global ledger merge (GlobalForceLedgerMergeOrchestrator)...")
+        out["ledger_sync_result"] = run_ledger_sync_and_report(REPO_PATH)
         if not args.quiet and "error" not in out["ledger_sync_result"]:
             r = out["ledger_sync_result"]
             logger.info(
-                "Ledger sync: ledgers_merged=%s, ledgers_synced=%s, entries=%s",
+                "Global ledger merge: ledgers_merged=%s, banks_processed=%s, ledgers=%s, entries=%s, phases=%s",
                 r.get("ledgers_merged"),
-                r.get("total_ledgers_synced"),
-                r.get("total_entries_synced"),
+                r.get("banks_processed"),
+                r.get("ledgers_merged_count"),
+                r.get("global_ledger_entries"),
+                r.get("phases_completed"),
             )
 
     # Summary
@@ -265,7 +366,7 @@ def main():
         print()
         print("--- Summary ---")
         print("Merge status:", "available" if out["merge_status"] else "not available (no API or Logic App)")
-        print("Bank count:  ", out["bank_count"] if out["bank_count"] is not None else "not available (no API)")
+        print("Bank count:  ", out["bank_count"] if out["bank_count"] is not None else "not available (no API/BANK_REGISTRY/manifest)")
         if out.get("ledger_sync_result") and "ledgers_merged" in out["ledger_sync_result"]:
             print("Ledgers merged (sync run):", out["ledger_sync_result"]["ledgers_merged"])
         if out.get("sync_all_auto_response"):
