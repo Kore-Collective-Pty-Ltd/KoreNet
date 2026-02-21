@@ -1,7 +1,11 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Configuration;
 using System;
 using System.ComponentModel.DataAnnotations;
+using System.Net.Http;
+using System.Text;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Common.Fabric.Audit;
@@ -23,15 +27,21 @@ namespace KoreNet.API.Controllers
         private readonly ILogger<FlashMintController> _logger;
         private readonly IAuditTrail _auditTrail;
         private readonly IUniversalVisibilityService _visibilityService;
+        private readonly IHttpClientFactory _httpClientFactory;
+        private readonly IConfiguration _configuration;
 
         public FlashMintController(
             ILogger<FlashMintController> logger,
             IAuditTrail auditTrail,
-            IUniversalVisibilityService visibilityService)
+            IUniversalVisibilityService visibilityService,
+            IHttpClientFactory httpClientFactory,
+            IConfiguration configuration)
         {
             _logger = logger;
             _auditTrail = auditTrail;
             _visibilityService = visibilityService;
+            _httpClientFactory = httpClientFactory;
+            _configuration = configuration;
         }
 
         /// <summary>
@@ -46,9 +56,9 @@ namespace KoreNet.API.Controllers
             [FromHeader(Name = "x-lick-variant")] string? lickVariant,
             CancellationToken cancellationToken = default)
         {
-            var mintId = $"FLASHMINT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
-            var koreId = $"KORE-MINT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
-            var txHash = $"0x{Guid.NewGuid().ToString("N")}{Guid.NewGuid().ToString("N")[..32]}";
+            var secureBytes = RandomNumberGenerator.GetBytes(8);
+            var mintId = $"FLASHMINT-{DateTime.UtcNow:yyyyMMddHHmmss}-{BitConverter.ToString(secureBytes).Replace("-", "")[..8]}";
+            var koreId = $"KORE-MINT-{DateTime.UtcNow:yyyyMMddHHmmss}-{BitConverter.ToString(RandomNumberGenerator.GetBytes(6)).Replace("-", "")}";
 
             _logger.LogInformation(
                 "PRODUCTION: Executing FlashMint for {Amount} KORE coin, MintId: {MintId}",
@@ -78,22 +88,83 @@ namespace KoreNet.API.Controllers
                     });
                 }
 
-                // Log the flash mint operation
+                var chain = request.Chain ?? "KoreChain";
+                var rpcEndpoint = Environment.GetEnvironmentVariable($"{chain.ToUpper()}_RPC_ENDPOINT")
+                    ?? _configuration[$"Blockchain:{chain}:RpcEndpoint"];
+                var rpcApiKey = Environment.GetEnvironmentVariable($"{chain.ToUpper()}_API_KEY")
+                    ?? _configuration[$"Blockchain:{chain}:ApiKey"];
+
+                if (string.IsNullOrEmpty(rpcEndpoint) || string.IsNullOrEmpty(rpcApiKey))
+                {
+                    _logger.LogError("PRODUCTION: {Chain}_RPC_ENDPOINT and {Chain}_API_KEY not configured for flash minting", chain, chain);
+                    return StatusCode(503, new FlashMintErrorResponse
+                    {
+                        Success = false,
+                        ErrorCode = "CHAIN_NOT_CONFIGURED",
+                        Message = $"Flash minting requires {chain.ToUpper()}_RPC_ENDPOINT and {chain.ToUpper()}_API_KEY. No fake tx hashes allowed.",
+                        MintId = mintId
+                    });
+                }
+
+                var client = _httpClientFactory.CreateClient();
+                client.DefaultRequestHeaders.Add("X-API-Key", rpcApiKey);
+                client.Timeout = TimeSpan.FromSeconds(60);
+
+                var mintPayload = new
+                {
+                    operation = "flash_mint",
+                    mint_id = mintId,
+                    kore_id = koreId,
+                    symbol = "KORE",
+                    amount = request.Amount,
+                    recipient_address = request.RecipientAddress,
+                    requested_by = request.RequestedBy ?? "SYSTEM",
+                    reference = request.Reference
+                };
+
+                var jsonContent = new StringContent(
+                    JsonSerializer.Serialize(mintPayload),
+                    Encoding.UTF8, "application/json");
+
+                var rpcResponse = await client.PostAsync($"{rpcEndpoint}/mint", jsonContent, cancellationToken);
+                var responseBody = await rpcResponse.Content.ReadAsStringAsync(cancellationToken);
+
+                if (!rpcResponse.IsSuccessStatusCode)
+                {
+                    _logger.LogError("Flash mint RPC failed: {StatusCode} - {Body}", rpcResponse.StatusCode, responseBody);
+                    return StatusCode(502, new FlashMintErrorResponse
+                    {
+                        Success = false,
+                        ErrorCode = "MINT_RPC_FAILED",
+                        Message = $"Flash mint blockchain call failed: {rpcResponse.StatusCode}",
+                        MintId = mintId
+                    });
+                }
+
+                var mintResult = JsonSerializer.Deserialize<JsonElement>(responseBody);
+                var txHash = mintResult.GetProperty("tx_hash").GetString()
+                    ?? throw new InvalidOperationException("Blockchain RPC returned null tx_hash for flash mint");
+                var blockNumber = mintResult.TryGetProperty("block_number", out var bn) ? bn.GetUInt64() : 0UL;
+                var gasUsed = mintResult.TryGetProperty("gas_used", out var gu) ? gu.GetUInt64() : 0UL;
+                var mintFee = mintResult.TryGetProperty("fee", out var feeEl) ? feeEl.GetDecimal() : 0m;
+                var totalSupply = mintResult.TryGetProperty("total_supply", out var ts) ? ts.GetDecimal() : 0m;
+
                 await _auditTrail.LogAsync("FlashMint.Execute", new
                 {
                     mintId,
                     koreId,
+                    txHash,
                     symbol = "KORE",
                     amount = request.Amount,
                     recipientAddress = request.RecipientAddress,
-                    chain = request.Chain ?? "KoreChain",
+                    chain,
+                    blockNumber,
                     requestedBy = request.RequestedBy ?? "SYSTEM",
                     reference = request.Reference,
                     lickVariant = lickVariant ?? "standard",
                     timestamp = DateTime.UtcNow
                 });
 
-                // Broadcast to ULL for universal visibility
                 await _visibilityService.BroadcastOperationAsync("FLASHMINT_EXECUTED", new Dictionary<string, object>
                 {
                     ["mintId"] = mintId,
@@ -101,10 +172,10 @@ namespace KoreNet.API.Controllers
                     ["symbol"] = "KORE",
                     ["amount"] = request.Amount,
                     ["recipientAddress"] = request.RecipientAddress,
-                    ["chain"] = request.Chain ?? "KoreChain",
+                    ["chain"] = chain,
                     ["txHash"] = txHash,
                     ["status"] = "MINTED",
-                    ["apoState"] = "SPENDABLE"
+                    ["apoState"] = "VISIBLE"
                 });
 
                 var response = new FlashMintResponse
@@ -115,18 +186,18 @@ namespace KoreNet.API.Controllers
                     Symbol = "KORE",
                     Amount = request.Amount,
                     RecipientAddress = request.RecipientAddress,
-                    Chain = request.Chain ?? "KoreChain",
+                    Chain = chain,
                     TxHash = txHash,
                     Status = "MINTED",
-                    ApoState = "SPENDABLE",
+                    ApoState = "VISIBLE",
                     Message = $"Successfully flash minted {request.Amount:N0} KORE coin",
-                    BlockNumber = (ulong)(DateTime.UtcNow.Ticks % 1000000000),
-                    GasUsed = 21000UL,
-                    Confirmations = 1,
+                    BlockNumber = blockNumber,
+                    GasUsed = gasUsed,
+                    Confirmations = 0,
                     MintedAt = DateTime.UtcNow,
-                    TotalSupplyAfterMint = 1000000000m + request.Amount,
-                    MintFee = 0m,
-                    NetAmount = request.Amount,
+                    TotalSupplyAfterMint = totalSupply,
+                    MintFee = mintFee,
+                    NetAmount = request.Amount - mintFee,
                     Reference = request.Reference,
                     AuditTrail = new FlashMintAuditTrail
                     {
@@ -139,8 +210,8 @@ namespace KoreNet.API.Controllers
                 };
 
                 _logger.LogInformation(
-                    "PRODUCTION: FlashMint completed successfully. MintId: {MintId}, Amount: {Amount} KORE, TxHash: {TxHash}",
-                    mintId, request.Amount, txHash);
+                    "PRODUCTION: FlashMint completed. MintId: {MintId}, Amount: {Amount} KORE, TxHash: {TxHash}, Block: {BlockNumber}",
+                    mintId, request.Amount, txHash, blockNumber);
 
                 return Ok(response);
             }
