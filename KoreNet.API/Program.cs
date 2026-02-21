@@ -73,12 +73,12 @@ if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("STRIPE_API_KEY")))
 }
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WISE_API_TOKEN")))
 {
-    var wt = Environment.GetEnvironmentVariable("WISE_API_TOKEN");
+    var wt = Environment.GetEnvironmentVariable("WISE_PROD_TOKEN");
     if (!string.IsNullOrEmpty(wt)) Environment.SetEnvironmentVariable("WISE_API_TOKEN", wt);
 }
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WISE_PROFILE_ID")))
 {
-    var wp = Environment.GetEnvironmentVariable("WISE_PROFILE_ID");
+    var wp = Environment.GetEnvironmentVariable("WISE_PROD_PROFILE_ID");
     if (!string.IsNullOrEmpty(wp)) Environment.SetEnvironmentVariable("WISE_PROFILE_ID", wp);
 }
 
