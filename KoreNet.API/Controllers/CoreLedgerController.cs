@@ -128,12 +128,21 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                // For now, return a mock response since we don't have a dedicated instruments table
+                var auditRecord = await _dbContext.AuditEvents
+                    .Where(a => a.EventType == "CoreLedgerInstrumentRegistered" && a.DetailsJson!.Contains(instrumentId))
+                    .OrderByDescending(a => a.Timestamp)
+                    .FirstOrDefaultAsync();
+
+                if (auditRecord == null)
+                    return NotFound(new { success = false, instrumentId, error = "Instrument not found in CoreLedger" });
+
                 return Ok(new
                 {
+                    success = true,
                     instrumentId,
                     status = "REGISTERED",
-                    message = "Instrument found in CoreLedger"
+                    registeredAt = auditRecord.Timestamp,
+                    details = auditRecord.DetailsJson
                 });
             }
             catch (Exception ex)

@@ -278,13 +278,19 @@ public class AdversarialScenarioService : IAdversarialScenarioService
 
     public async Task<ScenarioSimulation> SimulateScenarioAsync(AdversarialScenario scenario, CancellationToken ct = default)
     {
-        await _auditTrail.LogAsync($"Scenario simulated: {scenario}", new { scenario });
+        var state = await GetScenarioStateAsync(ct);
+        var scenarioDef = state.Scenarios.FirstOrDefault(s => s.Type == scenario);
+        var probability = scenarioDef?.Probability ?? 0.1m;
+        var simulatedLoss = state.WorstCaseLoss * probability;
+        var survived = simulatedLoss < state.WorstCaseLoss * 0.5m;
+
+        await _auditTrail.LogAsync($"Scenario simulated: {scenario}", new { scenario, simulatedLoss, survived });
         return new ScenarioSimulation
         {
             ScenarioId = scenario.ToString(),
             SimulationDate = DateTime.UtcNow,
-            SimulatedLoss = 100_000_000m,
-            SystemSurvived = true
+            SimulatedLoss = simulatedLoss,
+            SystemSurvived = survived
         };
     }
 
