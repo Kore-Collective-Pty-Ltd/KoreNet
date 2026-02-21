@@ -148,7 +148,7 @@ namespace KoreNet.API.Services
             }
             catch (Exception ex)
             {
-                _logger?.LogDebug(ex, "Failed to dequeue PDF job from Service Bus");
+                _logger?.LogWarning(ex, "Failed to dequeue PDF job from Service Bus");
             }
 
             return false;

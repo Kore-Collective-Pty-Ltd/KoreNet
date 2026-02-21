@@ -295,7 +295,7 @@ namespace KoreNet.API.Services.PartnerIntegration
                 CredentialId = _koreIdService.GenerateEntityKoreId(),
                 PartnerId = partnerId,
                 CredentialType = credentialType,
-                CredentialValue = credentialType == "signing_key" ? value : ComputeHash(value),
+                CredentialValue = credentialType is "signing_key" or "mtls_certificate" ? value : ComputeHash(value),
                 Status = "active",
                 IssuedAt = DateTime.UtcNow,
                 ExpiresAt = expiresAt,
