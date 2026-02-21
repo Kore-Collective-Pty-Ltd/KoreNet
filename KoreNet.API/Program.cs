@@ -1694,7 +1694,7 @@ app.MapGet("/", () =>
     });
 });
 
-app.MapGet("/health", async (FabricDbContext? db, CancellationToken ct) =>
+app.MapGet("/health", async (Fabric.Data.Data.FabricDbContext? db, CancellationToken ct) =>
 {
     var dbStatus = "unknown";
     try
