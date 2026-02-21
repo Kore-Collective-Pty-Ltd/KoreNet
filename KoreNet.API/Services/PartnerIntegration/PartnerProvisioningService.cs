@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
@@ -277,7 +278,7 @@ namespace KoreNet.API.Services.PartnerIntegration
                 "api_key" => GenerateApiKey(),
                 "jwt_token" => GenerateSecureToken(64),
                 "webhook_secret" => GenerateSecureToken(32),
-                "mtls_certificate" => "mtls_cert_placeholder",
+                "mtls_certificate" => GenerateSelfSignedMtlsCertificateBase64(),
                 "signing_key" => GenerateSigningKeyPair().publicKey,
                 _ => throw new ArgumentException($"Unknown credential type: {credentialType}")
             };
@@ -413,6 +414,35 @@ namespace KoreNet.API.Services.PartnerIntegration
         {
             var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(input));
             return Convert.ToHexString(bytes).ToLower()[..16];
+        }
+
+        private static string GenerateSelfSignedMtlsCertificateBase64()
+        {
+            using var ecdsa = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+            var request = new CertificateRequest(
+                "CN=KoreNet Partner mTLS, O=KoreNet, OU=Partners",
+                ecdsa,
+                HashAlgorithmName.SHA256);
+
+            request.CertificateExtensions.Add(
+                new X509KeyUsageExtension(
+                    X509KeyUsageFlags.DigitalSignature | X509KeyUsageFlags.KeyAgreement,
+                    critical: true));
+
+            request.CertificateExtensions.Add(
+                new X509EnhancedKeyUsageExtension(
+                    new OidCollection
+                    {
+                        new("1.3.6.1.5.5.7.3.2"), // Client Authentication
+                        new("1.3.6.1.5.5.7.3.1")  // Server Authentication
+                    },
+                    critical: false));
+
+            using var cert = request.CreateSelfSigned(
+                DateTimeOffset.UtcNow,
+                DateTimeOffset.UtcNow.AddYears(2));
+
+            return Convert.ToBase64String(cert.Export(X509ContentType.Pfx, string.Empty));
         }
 
         private static List<string> ParsePlatforms(string json)
