@@ -89,6 +89,18 @@ namespace KoreNet.API.Controllers
                 }
 
                 var chain = request.Chain ?? "KoreChain";
+                var allowedChains = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "KoreChain", "Ethereum", "Polygon", "Solana", "Avalanche" };
+                if (!allowedChains.Contains(chain))
+                {
+                    return BadRequest(new FlashMintErrorResponse
+                    {
+                        Success = false,
+                        ErrorCode = "INVALID_CHAIN",
+                        Message = $"Unsupported chain: {chain}",
+                        MintId = mintId
+                    });
+                }
+
                 var rpcEndpoint = Environment.GetEnvironmentVariable($"{chain.ToUpper()}_RPC_ENDPOINT")
                     ?? _configuration[$"Blockchain:{chain}:RpcEndpoint"];
                 var rpcApiKey = Environment.GetEnvironmentVariable($"{chain.ToUpper()}_API_KEY")
@@ -222,7 +234,7 @@ namespace KoreNet.API.Controllers
                 {
                     Success = false,
                     ErrorCode = "MINT_ERROR",
-                    Message = $"Error executing flash mint: {ex.Message}",
+                    Message = "An internal error occurred while executing the flash mint",
                     MintId = mintId
                 });
             }
@@ -263,7 +275,7 @@ namespace KoreNet.API.Controllers
                 {
                     Success = false,
                     ErrorCode = "STATUS_ERROR",
-                    Message = $"Error getting status: {ex.Message}",
+                    Message = "An internal error occurred while retrieving flash mint status",
                     MintId = mintId
                 });
             }
