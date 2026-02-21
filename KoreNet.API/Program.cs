@@ -17,6 +17,7 @@ using KoreNet.API.Handlers;
 using global::Common.Fabric.Configuration;
 using global::Common.Fabric.HealthChecks;
 using Fabric.Data;
+using Fabric.Data.Data;
 using Fabric.Data.Protos;
 using Grpc.Net.Client;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
