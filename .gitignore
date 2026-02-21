@@ -108,7 +108,6 @@ sdist/
 secrets/
 var/
 wheels/
-*.tgz
 **/*.tgz
 transaction_repair_summary_*.json
 live_repair_execution.log
@@ -118,9 +117,7 @@ diagnostic_final_output.log
 credit_line_activations/
 citibank_ny_confirmations/
 jpmorgan_chase_forced_credits_*/
-*.tgz
 jpmorgan_chase_post_settlement_*/
-*.tgz
 
 # Script execution results (contain sensitive data)
 abn_amro_*_results_*.json
@@ -128,21 +125,10 @@ abn_amro_*_results_*.json
 # Payment artifacts (transaction-specific generated files)
 payment_artifacts/
 
-*.tgz
-
 # Helm chart packages
-*.tgz
 *.tfplan
 tfplan
-*.tgz
 bofa_treasury_10m_kairos_mx_t0_*/
 jpm_treasury_12m_media_law_iolta_fedwire_t0_*/
-*.tgz
 fedaykin_50k_eur_currency_cloud_*/
-*.tgz
 payment_confirmations/
-*.tgz
-*.tgz
-
-# Helm chart packages
-*.tgz
