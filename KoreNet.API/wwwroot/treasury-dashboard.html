@@ -239,10 +239,34 @@
                 <div class="card">
                     <h2>🏦 Vault Management</h2>
                     <p style="color: #8b9dc3; margin: 15px 0;">Manage institutional vaults, business accounts, and treasury operations.</p>
-                    <button class="btn" onclick="alert('Create Vault feature coming soon')">➕ Create New Vault</button>
-                    <button class="btn" onclick="alert('View All Vaults feature coming soon')">📋 View All Vaults</button>
+                    <div id="vault-list" style="margin:15px 0"><p style="color:#8b9dc3">Loading vaults...</p></div>
+                    <button class="btn" onclick="createVault()">➕ Create New Vault</button>
+                    <button class="btn" onclick="loadVaults()">📋 View All Vaults</button>
                 </div>
             `;
+            loadVaults();
+        }
+        async function loadVaults() {
+            const el = document.getElementById('vault-list');
+            if (!el) return;
+            try {
+                const r = await fetch('https://api.korenet.cloud/api/vaults', {mode:'cors',signal:AbortSignal.timeout(8000)});
+                if (r.ok) {
+                    const data = await r.json();
+                    const vaults = Array.isArray(data) ? data : (data.vaults || data.items || []);
+                    if (vaults.length === 0) { el.innerHTML = '<p style="color:#ffaa00">No vaults found. Create one to get started.</p>'; return; }
+                    el.innerHTML = '<div style="display:grid;gap:8px">' + vaults.slice(0,20).map(v => '<div style="background:rgba(0,0,0,0.3);padding:10px;border-radius:6px;display:flex;justify-content:space-between"><span style="color:#00d4ff">' + (v.name||v.vaultId||v.id||'Vault') + '</span><span style="color:#00ff88">' + (v.status||'ACTIVE') + '</span></div>').join('') + '</div>';
+                } else { el.innerHTML = '<p style="color:#ff4444">Vault API returned ' + r.status + '</p>'; }
+            } catch(e) { el.innerHTML = '<p style="color:#ff4444">Failed to reach Vault API: ' + e.message + '</p>'; }
+        }
+        async function createVault() {
+            const name = prompt('Enter vault name:');
+            if (!name) return;
+            try {
+                const r = await fetch('https://api.korenet.cloud/api/vaults', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name,type:'INSTITUTIONAL'}),mode:'cors',signal:AbortSignal.timeout(10000)});
+                if (r.ok) { alert('Vault "' + name + '" created successfully'); loadVaults(); }
+                else { const err = await r.text(); alert('Failed to create vault: ' + err); }
+            } catch(e) { alert('Vault creation failed: ' + e.message); }
         }
         
         function showPayments() {
@@ -251,11 +275,61 @@
                 <div class="card">
                     <h2>💸 Payment Operations</h2>
                     <p style="color: #8b9dc3; margin: 15px 0;">Execute payments, transfers, and settlements with escrow smart contracts.</p>
-                    <button class="btn" onclick="alert('Local Transfer feature coming soon')">🏦 Local Transfer</button>
-                    <button class="btn" onclick="alert('International Transfer feature coming soon')">🌍 International Transfer</button>
-                    <button class="btn" onclick="alert('Bulk Payments feature coming soon')">📦 Bulk Payments</button>
+                    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:15px 0">
+                        <div class="card" style="background:rgba(0,0,0,0.3);cursor:pointer" onclick="initiateTransfer('LOCAL')">
+                            <h4 style="color:#00d4ff">🏦 Local Transfer</h4>
+                            <p style="color:#8b9dc3;font-size:0.85em">ZAR domestic via PASA rails, FNB/ABSA/CAPITEC/Investec</p>
+                        </div>
+                        <div class="card" style="background:rgba(0,0,0,0.3);cursor:pointer" onclick="initiateTransfer('INTERNATIONAL')">
+                            <h4 style="color:#00d4ff">🌍 International Transfer</h4>
+                            <p style="color:#8b9dc3;font-size:0.85em">SWIFT MT103/PACS.008 cross-border via KoreRouter</p>
+                        </div>
+                        <div class="card" style="background:rgba(0,0,0,0.3);cursor:pointer" onclick="initiateTransfer('BULK')">
+                            <h4 style="color:#00d4ff">📦 Bulk Payments</h4>
+                            <p style="color:#8b9dc3;font-size:0.85em">Batch processing with escrow smart contract settlement</p>
+                        </div>
+                    </div>
+                    <div id="transfer-form" style="display:none;margin-top:15px"></div>
+                    <div id="recent-payments" style="margin-top:15px"><p style="color:#8b9dc3">Loading recent payments...</p></div>
                 </div>
             `;
+            loadRecentPayments();
+        }
+        function initiateTransfer(type) {
+            const form = document.getElementById('transfer-form');
+            if (!form) return;
+            const labels = {LOCAL:'Local Transfer (ZAR)',INTERNATIONAL:'International Transfer (SWIFT)',BULK:'Bulk Payment Batch'};
+            form.style.display = 'block';
+            form.innerHTML = '<div class="card" style="background:rgba(0,212,255,0.05);border:1px solid rgba(0,212,255,0.3)"><h3 style="color:#00d4ff;margin-bottom:12px">' + labels[type] + '</h3>' +
+                '<div style="display:grid;gap:8px"><input id="tf-beneficiary" style="background:rgba(0,0,0,0.3);border:1px solid rgba(0,212,255,0.2);padding:8px;border-radius:4px;color:#fff" placeholder="Beneficiary Name"/>' +
+                '<input id="tf-account" style="background:rgba(0,0,0,0.3);border:1px solid rgba(0,212,255,0.2);padding:8px;border-radius:4px;color:#fff" placeholder="Account Number / IBAN"/>' +
+                '<div style="display:flex;gap:8px"><input id="tf-amount" type="number" step="0.01" style="flex:1;background:rgba(0,0,0,0.3);border:1px solid rgba(0,212,255,0.2);padding:8px;border-radius:4px;color:#fff" placeholder="Amount"/>' +
+                '<select id="tf-currency" style="background:rgba(0,0,0,0.3);border:1px solid rgba(0,212,255,0.2);padding:8px;border-radius:4px;color:#fff"><option>ZAR</option><option>USD</option><option>EUR</option><option>GBP</option></select></div>' +
+                (type==='INTERNATIONAL'?'<input id="tf-swift" style="background:rgba(0,0,0,0.3);border:1px solid rgba(0,212,255,0.2);padding:8px;border-radius:4px;color:#fff" placeholder="SWIFT/BIC Code"/>':'') +
+                '<input id="tf-ref" style="background:rgba(0,0,0,0.3);border:1px solid rgba(0,212,255,0.2);padding:8px;border-radius:4px;color:#fff" placeholder="Payment Reference"/>' +
+                '<button class="btn" onclick="submitTransfer(\'' + type + '\')" style="margin-top:8px">Submit ' + labels[type] + '</button></div></div>';
+        }
+        async function submitTransfer(type) {
+            const payload = {type:type,beneficiary:document.getElementById('tf-beneficiary')?.value,account:document.getElementById('tf-account')?.value,amount:parseFloat(document.getElementById('tf-amount')?.value||'0'),currency:document.getElementById('tf-currency')?.value||'ZAR',swiftCode:document.getElementById('tf-swift')?.value||'',reference:document.getElementById('tf-ref')?.value||'',nostroAccount:'INVESTEC-NOSTRO-MARJORIE-20B',timestamp:new Date().toISOString()};
+            if (!payload.beneficiary||!payload.account||!payload.amount) { alert('Please fill in beneficiary, account, and amount'); return; }
+            try {
+                const r = await fetch('https://api.korenet.cloud/api/payments/transfer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),mode:'cors',signal:AbortSignal.timeout(15000)});
+                if (r.ok) { const d = await r.json(); alert('Transfer submitted. UETR: ' + (d.uetr||d.transactionId||'pending')); loadRecentPayments(); }
+                else { const err = await r.text(); alert('Transfer failed: ' + err); }
+            } catch(e) { alert('Transfer submission error: ' + e.message); }
+        }
+        async function loadRecentPayments() {
+            const el = document.getElementById('recent-payments');
+            if (!el) return;
+            try {
+                const r = await fetch('https://api.korenet.cloud/api/payments/recent',{mode:'cors',signal:AbortSignal.timeout(8000)});
+                if (r.ok) {
+                    const data = await r.json();
+                    const payments = Array.isArray(data) ? data : (data.payments||data.items||[]);
+                    if (payments.length===0) { el.innerHTML='<p style="color:#ffaa00">No recent payments found.</p>'; return; }
+                    el.innerHTML='<h3 style="color:#00d4ff;margin-bottom:8px">Recent Payments</h3><div style="display:grid;gap:6px">' + payments.slice(0,10).map(p=>'<div style="background:rgba(0,0,0,0.3);padding:8px 12px;border-radius:6px;display:flex;justify-content:space-between;align-items:center"><span style="color:#fff">'+(p.beneficiary||p.reference||p.id||'Payment')+'</span><span style="color:#00d4ff">'+(p.amount||'')+ ' '+(p.currency||'')+'</span><span style="color:'+(p.status==='COMPLETED'||p.status==='SETTLED'?'#00ff88':'#ffaa00')+'">'+(p.status||'PENDING')+'</span></div>').join('')+'</div>';
+                } else { el.innerHTML='<p style="color:#ff4444">Payments API returned '+r.status+'</p>'; }
+            } catch(e) { el.innerHTML='<p style="color:#ff4444">Failed to reach Payments API: '+e.message+'</p>'; }
         }
         
         function showCompliance() {
@@ -278,11 +352,43 @@
                 <div class="card">
                     <h2>📋 Reports & Documentation</h2>
                     <p style="color: #8b9dc3; margin: 15px 0;">Generate comprehensive reports, KIP packs, and financial documentation.</p>
-                    <button class="btn" onclick="alert('KIP Report Pack feature coming soon')">📄 Generate KIP Pack</button>
-                    <button class="btn" onclick="alert('Transaction Report feature coming soon')">📊 Transaction Report</button>
-                    <button class="btn" onclick="alert('Compliance Report feature coming soon')">✅ Compliance Report</button>
+                    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:15px 0">
+                        <div class="card" style="background:rgba(0,0,0,0.3);cursor:pointer" onclick="generateReport('kip')">
+                            <h4 style="color:#00d4ff">📄 KIP Report Pack</h4>
+                            <p style="color:#8b9dc3;font-size:0.85em">Full pack PDF with PACS008, MT103, ledger traces, compliance certs, blockchain anchoring</p>
+                        </div>
+                        <div class="card" style="background:rgba(0,0,0,0.3);cursor:pointer" onclick="generateReport('transaction')">
+                            <h4 style="color:#00d4ff">📊 Transaction Report</h4>
+                            <p style="color:#8b9dc3;font-size:0.85em">UETR tracking, TRN, PID codes, settlement status, APO visibility pipeline</p>
+                        </div>
+                        <div class="card" style="background:rgba(0,0,0,0.3);cursor:pointer" onclick="generateReport('compliance')">
+                            <h4 style="color:#00d4ff">✅ Compliance Report</h4>
+                            <p style="color:#8b9dc3;font-size:0.85em">AML screening, KYC verification, SARB regulatory, OFAC, sanctions check</p>
+                        </div>
+                    </div>
+                    <div id="report-output" style="margin-top:15px"></div>
                 </div>
             `;
+        }
+        async function generateReport(type) {
+            const output = document.getElementById('report-output');
+            if (!output) return;
+            output.innerHTML = '<p style="color:#ffaa00">Generating ' + type + ' report...</p>';
+            const endpoints = {kip:'/api/reports/kip-pack',transaction:'/api/reports/transactions',compliance:'/api/reports/compliance'};
+            try {
+                const r = await fetch('https://api.korenet.cloud' + endpoints[type],{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({format:'pdf',includeMetadata:true,includeTraces:true,includeCompliance:true,nostroAccount:'INVESTEC-NOSTRO-MARJORIE-20B',timestamp:new Date().toISOString()}),mode:'cors',signal:AbortSignal.timeout(30000)});
+                if (r.ok) {
+                    const ct = r.headers.get('content-type')||'';
+                    if (ct.includes('application/pdf')) {
+                        const blob = await r.blob();
+                        const url = URL.createObjectURL(blob);
+                        output.innerHTML = '<p style="color:#00ff88">Report generated successfully.</p><a href="'+url+'" download="korenet-'+type+'-report.pdf" class="btn" style="display:inline-block;text-decoration:none;margin-top:8px">Download PDF</a>';
+                    } else {
+                        const data = await r.json();
+                        output.innerHTML = '<p style="color:#00ff88">Report generated: ' + (data.message||data.reportId||'Success') + '</p>' + (data.downloadUrl ? '<a href="'+data.downloadUrl+'" class="btn" style="display:inline-block;text-decoration:none;margin-top:8px" target="_blank">Download Report</a>' : '');
+                    }
+                } else { const err = await r.text(); output.innerHTML = '<p style="color:#ff4444">Report generation failed: ' + err + '</p>'; }
+            } catch(e) { output.innerHTML = '<p style="color:#ff4444">Report generation error: ' + e.message + '</p>'; }
         }
         
         // Initialize dashboard on load with error handling
