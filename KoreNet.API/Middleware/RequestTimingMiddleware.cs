@@ -19,19 +19,25 @@ namespace KoreNet.API.Middleware
 
             context.Response.OnStarting(() =>
             {
-                sw.Stop();
                 context.Response.Headers["X-Response-Time-Ms"] = sw.ElapsedMilliseconds.ToString();
                 context.Response.Headers["X-Api-Version"] = "7.7.7";
                 return Task.CompletedTask;
             });
 
-            await _next(context);
-
-            if (sw.ElapsedMilliseconds > 5000)
+            try
             {
-                _logger.LogWarning(
-                    "Slow request: {Method} {Path} took {ElapsedMs}ms",
-                    context.Request.Method, context.Request.Path, sw.ElapsedMilliseconds);
+                await _next(context);
+            }
+            finally
+            {
+                sw.Stop();
+
+                if (sw.ElapsedMilliseconds > 5000)
+                {
+                    _logger.LogWarning(
+                        "Slow request: {Method} {Path} took {ElapsedMs}ms",
+                        context.Request.Method, context.Request.Path, sw.ElapsedMilliseconds);
+                }
             }
         }
     }

@@ -1731,18 +1731,6 @@ app.MapGet("/health", async (FabricDbContext? db, CancellationToken ct) =>
     return isHealthy ? Results.Ok(payload) : Results.Json(payload, statusCode: 503);
 }).AllowAnonymous();
 
-app.MapGet("/health/ready", () => Results.Ok(new
-{
-    status = "ready",
-    timestamp = DateTime.UtcNow
-})).AllowAnonymous();
-
-app.MapGet("/health/live", () => Results.Ok(new
-{
-    status = "live",
-    timestamp = DateTime.UtcNow
-})).AllowAnonymous();
-
 app.MapGet("/api/info", () => Results.Ok(new
 {
     service = "KoreNet.API",
@@ -1807,7 +1795,7 @@ app.MapHealthChecks("/health/startup", new HealthCheckOptions
 {
     Predicate = check => check.Tags.Contains("startup")
 }).AllowAnonymous();
-app.MapHealthChecks("/health", new HealthCheckOptions
+app.MapHealthChecks("/health/detailed", new HealthCheckOptions
 {
     ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
 }).AllowAnonymous();
