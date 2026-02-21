@@ -140,7 +140,7 @@ namespace Fabric.Data.Entities.PartnerIntegration
         [Column(TypeName = "jsonb")]
         public string PlatformSigningKeys { get; set; } = "{}";
 
-        [MaxLength(512)]
+        [MaxLength(4096)]
         public string CredentialValue { get; set; } = string.Empty;
 
         [Column(TypeName = "jsonb")]
