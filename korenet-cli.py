@@ -126,9 +126,9 @@ class KoreNetCLI:
         logger.info("[1/7] Checking current balance...")
 
         if vault_id:
-            success, result = self._api_call(f"Vault/{vault_id}/balance", method="GET")
+            success, result = self._api_call(f"vaults/{vault_id}", method="GET")
         else:
-            success, result = self._api_call("Vault/balance", method="GET")
+            success, result = self._api_call("omniview/status", method="GET")
 
         if success and result:
             balance = result.get("balance", 0)
@@ -149,9 +149,12 @@ class KoreNetCLI:
             "creditType": "EMERGENCY_DEPLOYMENT",
             "priority": "HIGH",
             "autoApprove": True,
+            "operator": os.getenv("KORENET_OPERATOR", "bryan-maiden"),
+            "signedBy": os.getenv("KORENET_OPERATOR", "bryan-maiden"),
+            "idempotencyKey": str(uuid.uuid4()),
         }
 
-        success, result = self._api_call("credit/issue", data)
+        success, result = self._api_call("payment/execute", data)
 
         if success:
             logger.info(f"✅ Credit issued: {amount} for invoice {invoice}")
@@ -171,7 +174,7 @@ class KoreNetCLI:
             "regulatoryFramework": "SARB_BASEL_III",
         }
 
-        success, result = self._api_call("compliance/verify", data)
+        success, result = self._api_call("swift/compliance/validate", data)
 
         if success:
             logger.info("✅ Compliance verification completed")
@@ -191,20 +194,32 @@ class KoreNetCLI:
         """Send transaction (cryptocurrency or fiat)"""
         logger.info(f"[3/7] Authorizing {asset} Transfer...")
 
-        data = {
-            "asset": asset,
-            "amount": amount,
-            "destination": to,
-            "purpose": purpose,
-            "autoApprove": autoapprove,
-            "priority": "EMERGENCY",
-            "blockchainMode": "PRODUCTION",
-        }
-
         if asset.upper() in ["BTC", "ETH", "USDT", "USDC"]:
-            endpoint = "blockchain/transfer"
+            data = {
+                "Cryptocurrency": asset.upper(),
+                "Amount": amount,
+                "DestinationAddress": to,
+                "Memo": purpose,
+                "Network": "ERC20" if asset.upper() in ["ETH", "USDT", "USDC"] else "BTC",
+                "VaultId": os.getenv("KORENET_VAULT_ID", "default-vault"),
+                "Operator": os.getenv("KORENET_OPERATOR", "bryan-maiden"),
+                "SignedBy": os.getenv("KORENET_OPERATOR", "bryan-maiden"),
+                "IdempotencyKey": str(uuid.uuid4()),
+                "AutoApprove": autoapprove,
+                "Priority": "EMERGENCY",
+            }
+            endpoint = "transfer/crypto-withdraw"
         else:
-            endpoint = "transfer/execute"
+            data = {
+                "asset": asset,
+                "amount": amount,
+                "destination": to,
+                "purpose": purpose,
+                "autoApprove": autoapprove,
+                "priority": "EMERGENCY",
+                "blockchainMode": "PRODUCTION",
+            }
+            endpoint = "transfer/kore/execute"
 
         success, result = self._api_call(endpoint, data)
 
@@ -234,7 +249,7 @@ class KoreNetCLI:
             ],
         }
 
-        success, result = self._api_call("ledger/sync", data)
+        success, result = self._api_call("ledger-sync/sync", data)
 
         if success:
             logger.info("✅ Ledger sync completed")
@@ -265,7 +280,7 @@ class KoreNetCLI:
             "enableAllOracles": True,
         }
 
-        success, result = self._api_call("deploy/production", data)
+        success, result = self._api_call("migration/deployment/deploy", data)
 
         if success:
             logger.info(f"✅ Production deployed to: {', '.join(domain_list)}")
@@ -291,7 +306,7 @@ class KoreNetCLI:
             ],
         }
 
-        success, result = self._api_call("ops/update", data)
+        success, result = self._api_call("sentinel/evaluate", data)
 
         if success:
             logger.info(f"✅ Ops channels updated: {', '.join(channel_list)}")
@@ -317,7 +332,7 @@ class KoreNetCLI:
             ],
         }
 
-        success, result = self._api_call("verify/all", data)
+        success, result = self._api_call("omniview/status", method="GET")
 
         if success:
             logger.info("✅ Final verification completed")
