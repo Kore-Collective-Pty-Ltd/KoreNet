@@ -282,9 +282,13 @@ public class AdversarialScenarioService : IAdversarialScenarioService
         var scenarioDef = state.Scenarios.FirstOrDefault(s => s.Type == scenario);
         var probability = scenarioDef?.Probability ?? 0.1m;
         var simulatedLoss = state.WorstCaseLoss * probability;
-        var survived = simulatedLoss < state.WorstCaseLoss * 0.5m;
 
-        await _auditTrail.LogAsync($"Scenario simulated: {scenario}", new { scenario, simulatedLoss, survived });
+        // Compare simulated loss against available liquidity rather than a fraction
+        // of the same WorstCaseLoss used to derive it (which would be a tautology).
+        var availableLiquidity = await _dataAccess.GetUnlockedVaultBalanceAsync(ct);
+        var survived = availableLiquidity > 0 && simulatedLoss < availableLiquidity;
+
+        await _auditTrail.LogAsync($"Scenario simulated: {scenario}", new { scenario, simulatedLoss, survived, availableLiquidity });
         return new ScenarioSimulation
         {
             ScenarioId = scenario.ToString(),
