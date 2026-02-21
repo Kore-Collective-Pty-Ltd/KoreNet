@@ -8,6 +8,8 @@ using System.Threading.Tasks;
 using Fabric.Data.Data;
 using Microsoft.EntityFrameworkCore;
 using global::Common.Fabric.Audit;
+using Fabric.Data.Entities;
+using System.Text.Json;
 
 namespace KoreNet.API.Controllers
 {
@@ -73,7 +75,7 @@ namespace KoreNet.API.Controllers
                 };
 
                 // Log to audit trail
-                await _auditTrail.LogAsync("CoreLedgerInstrumentRegistered", new
+                var auditDetails = new
                 {
                     instrumentId,
                     instrumentType = instrument.InstrumentType,
@@ -83,7 +85,21 @@ namespace KoreNet.API.Controllers
                     currency = instrument.Currency,
                     anchorHash,
                     registeredAt = instrument.RegisteredAt
+                };
+
+                await _auditTrail.LogAsync("CoreLedgerInstrumentRegistered", auditDetails);
+
+                _dbContext.AuditEvents.Add(new AuditEventEntity
+                {
+                    Id = Guid.NewGuid(),
+                    EventType = "CoreLedgerInstrumentRegistered",
+                    EntityId = instrumentId,
+                    EntityType = "Instrument",
+                    Action = "Register",
+                    DetailsJson = JsonSerializer.Serialize(auditDetails),
+                    Timestamp = DateTime.UtcNow
                 });
+                await _dbContext.SaveChangesAsync();
 
                 _logger.LogInformation("Instrument registered successfully: {InstrumentId} with anchor hash {AnchorHash}", 
                     instrumentId, anchorHash);

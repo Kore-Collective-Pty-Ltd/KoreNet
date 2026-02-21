@@ -278,7 +278,7 @@ namespace KoreNet.API.Services.PartnerIntegration
                 "api_key" => GenerateApiKey(),
                 "jwt_token" => GenerateSecureToken(64),
                 "webhook_secret" => GenerateSecureToken(32),
-                "mtls_certificate" => GenerateSelfSignedMtlsCertificateBase64(),
+                "mtls_certificate" => GenerateSelfSignedMtlsCertificateBase64(partnerId),
                 "signing_key" => GenerateSigningKeyPair().publicKey,
                 _ => throw new ArgumentException($"Unknown credential type: {credentialType}")
             };
@@ -416,11 +416,11 @@ namespace KoreNet.API.Services.PartnerIntegration
             return Convert.ToHexString(bytes).ToLower()[..16];
         }
 
-        private static string GenerateSelfSignedMtlsCertificateBase64()
+        private static string GenerateSelfSignedMtlsCertificateBase64(string partnerId)
         {
             using var ecdsa = ECDsa.Create(ECCurve.NamedCurves.nistP256);
             var request = new CertificateRequest(
-                "CN=KoreNet Partner mTLS, O=KoreNet, OU=Partners",
+                $"CN={partnerId}, O=KoreNet, OU=Partners",
                 ecdsa,
                 HashAlgorithmName.SHA256);
 
