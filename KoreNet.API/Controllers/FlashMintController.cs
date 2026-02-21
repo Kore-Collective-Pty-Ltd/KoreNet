@@ -197,7 +197,7 @@ namespace KoreNet.API.Controllers
                     MintedAt = DateTime.UtcNow,
                     TotalSupplyAfterMint = totalSupply,
                     MintFee = mintFee,
-                    NetAmount = request.Amount - mintFee,
+                    NetAmount = mintFee <= request.Amount ? request.Amount - mintFee : 0m,
                     Reference = request.Reference,
                     AuditTrail = new FlashMintAuditTrail
                     {
@@ -252,8 +252,8 @@ namespace KoreNet.API.Controllers
                     Success = true,
                     MintId = mintId,
                     Status = "MINTED",
-                    ApoState = "SPENDABLE",
-                    Message = "Flash mint operation completed successfully"
+                    ApoState = "VISIBLE",
+                    Message = "Flash mint posted - awaiting PASA rail confirmation for spendability"
                 });
             }
             catch (Exception ex)
