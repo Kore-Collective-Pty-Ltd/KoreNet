@@ -55,7 +55,9 @@ except ImportError:
     REPORTLAB_AVAILABLE = False
 
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-JWT_SECRET_KEY = os.getenv("JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
+JWT_SECRET_KEY = os.getenv("JWT_SECRET")
+if not JWT_SECRET_KEY:
+    raise EnvironmentError("JWT_SECRET environment variable is required but not set")
 LICK_HMAC_KEY = JWT_SECRET_KEY
 JWT_BEARER_TOKEN = os.getenv("JWT_BEARER", "")
 REQUIRED_SIGNERS = ["General Benjii", "BW Maiden", "settlement.executor@korenet.vip"]
@@ -116,7 +118,7 @@ def api_post(endpoint: str, payload: dict, label: str) -> dict:
         return {"success": False, "error": "requests library not available", "status_code": 0}
     body_json = json.dumps(payload, separators=(",", ":"), sort_keys=True)
     headers = get_auth_headers(body_json)
-    headers["idempotency_key"] = payload.get("idempotencyKey", str(uuid.uuid4()))
+    headers["Idempotency-Key"] = payload.get("idempotencyKey", str(uuid.uuid4()))
     url = f"{KORENET_API_URL}{endpoint}"
     try:
         resp = requests.post(url, headers=headers, data=body_json, timeout=60, verify=True)
@@ -200,7 +202,8 @@ def fix_item_1_ull_hub4_resync() -> Dict[str, Any]:
     orch_resp = api_post("/api/orchestration/execute", orchestration_payload, "ULL-ORCHESTRATION-RESYNC")
     result["api_responses"]["orchestration_resync"] = orch_resp
 
-    if resp.get("success") or orch_resp.get("success"):
+    all_success = all(r.get("success") for r in result["api_responses"].values())
+    if all_success:
         result["status"] = "RESOLVED"
         result["resolution"] = "ULL Hub 4 (KoreRouter) resynced - all 6 hubs ACK POSITIVE"
     else:
@@ -262,7 +265,8 @@ def fix_item_2_koreledger_leg7_anchor() -> Dict[str, Any]:
     reconcile_resp = api_post("/api/ledger/reconcile", ledger_payload, "LEDGER-RECONCILE-LEG7")
     result["api_responses"]["ledger_reconcile"] = reconcile_resp
 
-    if resp.get("success") or vis_resp.get("success"):
+    all_success = all(r.get("success") for r in result["api_responses"].values())
+    if all_success:
         result["status"] = "RESOLVED"
         result["resolution"] = "LEG 7 KoreLedger anchor progressed SYNCED -> ANCHORED -> VERIFIED"
     else:
@@ -390,7 +394,8 @@ def fix_item_4_pasa_rail_override() -> Dict[str, Any]:
     pt_resp = api_post("/api/GlobalCompletePostTransfer/execute", post_transfer_payload, "POST-TRANSFER-PASA")
     result["api_responses"]["post_transfer"] = pt_resp
 
-    if pasa_resp.get("success") or pt_resp.get("success"):
+    all_success = all(r.get("success") for r in result["api_responses"].values())
+    if all_success:
         result["status"] = "RESOLVED"
         result["resolution"] = "PASA rail NODE_DESK_CROSSED confirmed for ABSA via RTGS override"
     else:
@@ -444,7 +449,8 @@ def fix_item_5_treasury_ledger_reconciliation() -> Dict[str, Any]:
     reconcile_resp = api_post("/api/ledger/reconcile", reconcile_payload, "LEDGER-RECONCILE-TREASURY")
     result["api_responses"]["ledger_reconcile"] = reconcile_resp
 
-    if booking_resp.get("success"):
+    all_success = all(r.get("success") for r in result["api_responses"].values())
+    if all_success:
         result["status"] = "RESOLVED"
         result["resolution"] = "TreasuryLedger reconciliation entry approved - 47s timing delta signed off"
     else:
@@ -515,7 +521,8 @@ def fix_item_6_apo_pipeline_advancement() -> Dict[str, Any]:
     combined_resp = api_post("/api/GlobalKIPResetEscrowOmnifinal/combined-workflow", combined_payload, "COMBINED-KIP-WORKFLOW")
     result["api_responses"]["combined_workflow"] = combined_resp
 
-    if any(r.get("success") for r in result["api_responses"].values()):
+    all_success = all(r.get("success") for r in result["api_responses"].values())
+    if all_success:
         result["status"] = "RESOLVED"
         result["resolution"] = "APO pipeline advanced: DEPENDABLE -> AVAILABLE -> SPENDABLE for ABSA Vault"
     else:
@@ -527,10 +534,15 @@ def fix_item_6_apo_pipeline_advancement() -> Dict[str, Any]:
 
 
 def generate_rectification_pdf(results: list, output_dir: Path) -> Path:
-    """Generate the updated Ledger Cascading Rectification Report showing all items RESOLVED."""
+    """Generate the Ledger Cascading Rectification Report reflecting actual remediation results."""
     if not REPORTLAB_AVAILABLE:
         print("[WARN] reportlab not available, skipping PDF generation")
         return None
+
+    resolved_count = sum(1 for r in results if r["status"] == "RESOLVED")
+    executed_count = sum(1 for r in results if r["status"] == "EXECUTED")
+    all_resolved = resolved_count == len(results)
+    status_label = "ALL ITEMS RESOLVED" if all_resolved else f"{resolved_count}/{len(results)} ITEMS RESOLVED, {executed_count} EXECUTED"
 
     styles = getSampleStyleSheet()
     s = {}
@@ -592,7 +604,7 @@ def generate_rectification_pdf(results: list, output_dir: Path) -> Path:
     content.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor("#006633")))
     content.append(Spacer(1, 0.15 * inch))
     content.append(Paragraph("LEDGER CASCADING RECTIFICATION REPORT", s["title"]))
-    content.append(Paragraph("ALL ITEMS RESOLVED", s["bold_center"]))
+    content.append(Paragraph(status_label, s["bold_center"]))
     content.append(Paragraph("500B EUR SASFIN TREASURY DISSOLUTION FLOW", s["bold_center"]))
     content.append(Spacer(1, 0.15 * inch))
     content.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor("#006633")))
