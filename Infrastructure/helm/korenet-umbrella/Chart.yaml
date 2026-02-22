@@ -404,6 +404,11 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/rememberme"
     condition: rememberme.enabled
+  # Razorpay - Payment Gateway Integration Service
+  - name: razorpay
+    version: 7.7.7
+    repository: "file://./charts/razorpay"
+    condition: razorpay.enabled
   # KorePayX - Payment Processing Service
   - name: korepayx
     version: 7.7.7
