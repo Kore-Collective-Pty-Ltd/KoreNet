@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import './PaymentsManagement.css';
+import RazorpayCheckout from './RazorpayCheckout';
 
 interface User {
   email: string;
@@ -585,6 +586,12 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
         >
           Send Payment
         </button>
+        <button
+          className={`tab ${activeTab === 'razorpay' ? 'active' : ''}`}
+          onClick={() => setActiveTab('razorpay')}
+        >
+          Razorpay
+        </button>
       </div>
 
       <div className="payments-content">
@@ -599,6 +606,17 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
             {activeTab === 'cards' && renderCards()}
             {activeTab === 'crypto' && renderCrypto()}
             {activeTab === 'send' && renderSendPayment()}
+            {activeTab === 'razorpay' && (
+              <RazorpayCheckout
+                token={token}
+                onPaymentSuccess={(result) => {
+                  setSuccess(`Razorpay payment successful: ${result.paymentId}`);
+                }}
+                onPaymentError={(err) => {
+                  setError(`Razorpay payment error: ${err}`);
+                }}
+              />
+            )}
           </>
         )}
       </div>
