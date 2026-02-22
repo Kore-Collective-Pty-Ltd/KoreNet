@@ -301,35 +301,47 @@ namespace KoreNet.API.Services
 
         private async Task PublishEventWithFailoverAsync(string eventName, object eventData)
         {
-            try
+            const int maxRetries = 3;
+            var baseDelay = TimeSpan.FromMilliseconds(200);
+
+            for (int attempt = 1; attempt <= maxRetries; attempt++)
             {
                 try
                 {
                     await _messageBus.PublishAsync(eventName, eventData);
-                    _logger.LogDebug("Published {EventName} to message bus", eventName);
+                    _logger.LogDebug("Published {EventName} to message bus (attempt {Attempt})", eventName, attempt);
+                    return;
                 }
-                catch (Exception publishEx)
+                catch (Exception ex) when (attempt < maxRetries)
                 {
-                    _logger.LogWarning(publishEx, "Message bus publish failed, trying Redis failover");
-                    
-                    try
-                    {
-                        _logger.LogWarning("Redis failover not yet implemented for event publishing");
-                        
-                        _logger.LogWarning("gRPC failover not yet implemented for event publishing");
-                        
-                        throw;
-                    }
-                    catch (Exception failoverEx)
-                    {
-                        _logger.LogError(failoverEx, "All event publishing methods failed for {EventName}", eventName);
-                        throw;
-                    }
+                    var delay = baseDelay * Math.Pow(2, attempt - 1);
+                    _logger.LogWarning(ex, "Message bus publish attempt {Attempt}/{MaxRetries} failed for {EventName}, retrying in {Delay}ms",
+                        attempt, maxRetries, eventName, delay.TotalMilliseconds);
+                    await Task.Delay(delay);
                 }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Failed to publish event {EventName}", eventName);
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "All {MaxRetries} message bus publish attempts failed for {EventName}, persisting to audit trail for recovery",
+                        maxRetries, eventName);
+
+                    await _auditTrail.LogAsync("WiseWebhookPublishFailover", new
+                    {
+                        eventName,
+                        eventData,
+                        failedAttempts = maxRetries,
+                        timestamp = DateTime.UtcNow,
+                        requiresManualReplay = true,
+                        error = ex.Message
+                    });
+
+                    await _messageBus.PublishSecurityEventAsync("wise.publish.failure", new
+                    {
+                        eventName,
+                        error = ex.Message,
+                        timestamp = DateTime.UtcNow,
+                        severity = "HIGH"
+                    });
+                }
             }
         }
     }
