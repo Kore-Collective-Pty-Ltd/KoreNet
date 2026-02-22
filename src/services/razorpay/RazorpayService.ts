@@ -166,10 +166,14 @@ export class RazorpayService extends EventEmitter {
             .update(message)
             .digest('hex');
 
-        return crypto.timingSafeEqual(
-            Buffer.from(verification.razorpay_signature),
-            Buffer.from(expectedSignature)
-        );
+        const sigBuffer = Buffer.from(verification.razorpay_signature);
+        const expectedBuffer = Buffer.from(expectedSignature);
+
+        if (sigBuffer.length !== expectedBuffer.length) {
+            return false;
+        }
+
+        return crypto.timingSafeEqual(sigBuffer, expectedBuffer);
     }
 
     /**
@@ -269,8 +273,12 @@ export class RazorpayService extends EventEmitter {
     verifyWebhookSignature(body: string, signature: string, webhookSecret?: string): boolean {
         const secret = webhookSecret || process.env.RAZORPAY_WEBHOOK_SECRET || '';
         if (!secret) {
-            console.warn('[RazorpayService] No webhook secret configured, skipping verification');
-            return true;
+            console.error('[RazorpayService] No webhook secret configured, rejecting webhook');
+            return false;
+        }
+
+        if (!signature) {
+            return false;
         }
 
         const expectedSignature = crypto
@@ -278,10 +286,14 @@ export class RazorpayService extends EventEmitter {
             .update(body)
             .digest('hex');
 
-        return crypto.timingSafeEqual(
-            Buffer.from(signature),
-            Buffer.from(expectedSignature)
-        );
+        const sigBuffer = Buffer.from(signature);
+        const expectedBuffer = Buffer.from(expectedSignature);
+
+        if (sigBuffer.length !== expectedBuffer.length) {
+            return false;
+        }
+
+        return crypto.timingSafeEqual(sigBuffer, expectedBuffer);
     }
 
     /**
