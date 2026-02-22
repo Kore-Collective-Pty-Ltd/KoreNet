@@ -234,6 +234,8 @@ global:
     rpcPassword: korenet-bitcoin-rpc-password
     rpcHost: bitcoin-core.korenet.svc.cluster.local
     rpcPort: 8332
+razorpay:
+  enabled: true
 common-fabric:
   enabled: true
 kcsa:
