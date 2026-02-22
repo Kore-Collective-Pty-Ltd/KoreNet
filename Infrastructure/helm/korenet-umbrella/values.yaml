@@ -2054,9 +2054,6 @@ global-restriction-revocation:
         riskClass: MEDIUM
         slaPostingMaxHours: 12
         earlyEscalationEnabled: true
-  gbcc-transactionflow:
-    enabled: true
-    endpoint: https://gbcc-transactionflow.korenet.cloud
   sentinel:
     enabled: true
     escalationTiers:
@@ -2172,6 +2169,9 @@ global-restriction-revocation:
     value: PRODUCTION
   - name: MASTER_PROMPT_REV
     value: 7.7.7
+gbcc-transactionflow:
+  enabled: true
+  endpoint: https://gbcc-transactionflow.korenet.cloud
 bank-onboarding:
   enabled: true
   replicaCount: 2
