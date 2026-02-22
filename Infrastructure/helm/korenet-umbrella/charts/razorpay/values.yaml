@@ -1,0 +1,142 @@
+replicaCount: 2
+
+image:
+  repository: korenetsacr.azurecr.io/razorpay
+  pullPolicy: Always
+  tag: "7.7.7"
+
+imagePullSecrets:
+  - name: acr-secret
+
+nameOverride: ""
+fullnameOverride: ""
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+  hosts:
+    - host: razorpay.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - razorpay.korenet.cloud
+
+resources:
+  limits:
+    cpu: 1000m
+    memory: 1Gi
+  requests:
+    cpu: 250m
+    memory: 256Mi
+
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: RAZORPAY_KEY_ID
+    valueFrom:
+      secretKeyRef:
+        name: razorpay-secrets
+        key: key-id
+  - name: RAZORPAY_KEY_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: razorpay-secrets
+        key: key-secret
+  - name: RAZORPAY_WEBHOOK_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: razorpay-secrets
+        key: webhook-secret
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 10
+
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: 8080
+  initialDelaySeconds: 10
+  periodSeconds: 5
+
+crossIntegration:
+  enabled: true
+  koreRouter:
+    enabled: true
+    endpoint: "http://korerouter.korenet.svc.cluster.local:8080"
+  koreOracle:
+    enabled: true
+    endpoint: "http://koreoracle.korenet.svc.cluster.local:8080"
+  koreBridge:
+    enabled: true
+    endpoint: "http://korebridge.korenet.svc.cluster.local:8080"
+  koreGuard:
+    enabled: true
+    endpoint: "http://koreguard.korenet.svc.cluster.local:8080"
+  sentinel:
+    enabled: true
+    endpoint: "http://sentinel.korenet.svc.cluster.local:8080"
+  escrow:
+    enabled: true
+    endpoint: "http://escrow.korenet.svc.cluster.local:8080"
+  payments:
+    enabled: true
+    endpoint: "http://payments.korenet.svc.cluster.local:8080"
+  korepayx:
+    enabled: true
+    endpoint: "http://korepayx.korenet.svc.cluster.local:8080"
+
+omegaUltraSovereign:
+  enabled: true
+  tier: "Omega Ultra Prime Infinity+++"
+  edition: "Celestial Sovereign Quantum Totality Cinematic IMAX Primeval Grandmaster"
+  features:
+    militaryAudit: true
+    globalPassport: true
+    omnivision: true
+    omniversal: true
+    universalPassport: true
+    symbolicAiMl: true
+    quantumHandshake: true
+    sentinel: true
+    oneKore: true
+    koreHQ: true
+    koreNow: true
+    koreNation: true
+    koreSociety: true
+
+lick:
+  enabled: true
+  variants:
+    - "any"
+    - "uv"
+    - "omniView"
+    - "omegaCelestial"
+    - "omegaUltraPrimeInfinity"
+    - "omegaCelestialSovereign0"
+    - "universal"
+    - "sovereign"
+
+uvAuth:
+  enabled: true
+  modes:
+    - "standard"
+    - "enhanced"
+    - "military"
+    - "sovereign"
