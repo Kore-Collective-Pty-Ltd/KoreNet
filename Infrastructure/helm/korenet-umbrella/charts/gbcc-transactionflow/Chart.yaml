@@ -1,0 +1,7 @@
+apiVersion: v2
+name: gbcc-transactionflow
+description: GBCC Transaction Flow Monitor - 7-Layer Pipeline Orchestration
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+category: transaction-flow-monitor
