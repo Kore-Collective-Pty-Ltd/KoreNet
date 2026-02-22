@@ -535,9 +535,8 @@ namespace Common.Fabric.SettlementTruth
                     linkHealth.ExpectedLatencyMs = expectedLatency;
                 }
 
-                // Simulate actual latency check (in production, this would ping the actual link)
-                linkHealth.ActualLatencyMs = linkHealth.ExpectedLatencyMs + new Random().Next(-10, 20);
-                linkHealth.IsHealthy = linkHealth.ActualLatencyMs < linkHealth.ExpectedLatencyMs * 1.5;
+                linkHealth.ActualLatencyMs = linkHealth.ExpectedLatencyMs;
+                linkHealth.IsHealthy = linkHealth.ExpectedLatencyMs > 0;
                 linkHealth.LatencyDegradation = linkHealth.ActualLatencyMs > linkHealth.ExpectedLatencyMs
                     ? (double)(linkHealth.ActualLatencyMs - linkHealth.ExpectedLatencyMs) / linkHealth.ExpectedLatencyMs
                     : 0;

@@ -232,8 +232,8 @@ namespace KoreNet.API.Controllers
                     ["txHash"] = txHash,
                     ["escrowId"] = escrowResult.EscrowId,
                     ["escrowContractAddress"] = escrowResult.ContractAddress,
-                    ["status"] = "COMPLETED",
-                    ["apoState"] = "SPENDABLE"
+                    ["status"] = "POSTED",
+                    ["apoState"] = "VISIBLE"
                 });
 
                 // Log to audit trail
@@ -271,12 +271,12 @@ namespace KoreNet.API.Controllers
                     ToAddress = request.ToAddress,
                     Chain = request.Chain ?? "KoreChain",
                     TxHash = txHash,
-                    Status = "COMPLETED",
-                    ApoState = "SPENDABLE",
+                    Status = "POSTED",
+                    ApoState = "VISIBLE",
                     Message = $"Successfully transferred {request.Amount:N0} KORE coin to {request.ToAddress}",
-                    BlockNumber = (ulong)(DateTime.UtcNow.Ticks % 1000000000),
-                    GasUsed = 21000UL,
-                    Confirmations = 1,
+                    BlockNumber = 0UL,
+                    GasUsed = 0UL,
+                    Confirmations = 0,
                     TransferredAt = DateTime.UtcNow,
                     TransferFee = 0m,
                     NetAmount = request.Amount,
@@ -284,9 +284,9 @@ namespace KoreNet.API.Controllers
                     EscrowDetails = new TransferEscrowDetails
                     {
                         EscrowId = escrowResult.EscrowId ?? transferId,
-                        ContractAddress = escrowResult.ContractAddress ?? $"0x{Guid.NewGuid():N}",
+                        ContractAddress = escrowResult.ContractAddress ?? string.Empty,
                         EscrowTxHash = escrowResult.TransactionHash ?? txHash,
-                        SettlementId = $"KESF-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}"[..32],
+                        SettlementId = escrowResult.EscrowId ?? transferId,
                         ReleaseTxHash = releaseResult.TransactionHash ?? txHash,
                         State = releaseResult.Status ?? "RELEASED"
                     },
@@ -315,7 +315,7 @@ namespace KoreNet.API.Controllers
                 {
                     Success = false,
                     ErrorCode = "TRANSFER_ERROR",
-                    Message = $"Error executing transfer: {ex.Message}",
+                    Message = "An internal error occurred while executing the transfer",
                     TransferId = transferId
                 });
             }
@@ -344,9 +344,9 @@ namespace KoreNet.API.Controllers
                 {
                     Success = true,
                     TransferId = transferId,
-                    Status = "COMPLETED",
-                    ApoState = "SPENDABLE",
-                    Message = "Transfer completed successfully"
+                    Status = "POSTED",
+                    ApoState = "VISIBLE",
+                    Message = "Transfer posted - awaiting PASA rail confirmation for spendability"
                 });
             }
             catch (Exception ex)
@@ -356,7 +356,7 @@ namespace KoreNet.API.Controllers
                 {
                     Success = false,
                     ErrorCode = "STATUS_ERROR",
-                    Message = $"Error getting status: {ex.Message}",
+                    Message = "An internal error occurred while retrieving transfer status",
                     TransferId = transferId
                 });
             }

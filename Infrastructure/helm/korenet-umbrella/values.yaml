@@ -234,6 +234,8 @@ global:
     rpcPassword: korenet-bitcoin-rpc-password
     rpcHost: bitcoin-core.korenet.svc.cluster.local
     rpcPort: 8332
+razorpay:
+  enabled: true
 common-fabric:
   enabled: true
 kcsa:
@@ -2169,6 +2171,9 @@ global-restriction-revocation:
     value: PRODUCTION
   - name: MASTER_PROMPT_REV
     value: 7.7.7
+gbcc-transactionflow:
+  enabled: true
+  endpoint: https://transactionmonitor.korenet.cloud
 bank-onboarding:
   enabled: true
   replicaCount: 2
