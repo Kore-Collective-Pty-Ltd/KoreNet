@@ -28,6 +28,7 @@ Operations:
 - Omega-Celestial-Sovereign-Quantum Audit - Full audit trail with quantum verification
 
 Workflow:
+
 1. Release funds from vaults
 2. Dissolve pairings (excluding preserved escrows)
 3. Sync with master vault
@@ -225,7 +226,7 @@ def get_lick_hmac_key() -> bytes:
             return LICK_HMAC_KEY.encode('utf-8')
     
     try:
-        from azure.identity import DefaultAzureCredential
+        from azure.identity import DefaultAzureCredential 
         from azure.keyvault.secrets import SecretClient
         
         credential = DefaultAzureCredential()
