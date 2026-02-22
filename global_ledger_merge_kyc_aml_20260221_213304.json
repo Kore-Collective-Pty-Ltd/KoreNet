@@ -1,0 +1,17 @@
+{
+  "document_type": "GLOBAL_KYC_AML_INSTRUCTION",
+  "instruction_id": "KYC-AML-GLOBAL-5BF36467E69F",
+  "run_id": "GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561",
+  "entity": "Kore Collective Pty Ltd",
+  "kyc_status": "VERIFIED",
+  "aml_status": "CLEARED",
+  "sanctions_status": "CLEARED",
+  "risk_rating": "LOW",
+  "compliance_frameworks": [
+    "FATF",
+    "OFAC",
+    "Basel III",
+    "EU AML Directive"
+  ],
+  "blockchain_anchor": "17e53afd8d85be511e5a3c9a9518bbc48ddaa1745cae51046972a8cce06e789b"
+}
