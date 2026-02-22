@@ -36,9 +36,10 @@ public class L3IntelligenceService : IL3IntelligenceService
     private readonly IStructuredLogger _structuredLogger;
     private readonly IHttpClientFactory _httpClientFactory;
 
-    // Track recent IBANs for duplicate detection
-    private readonly Dictionary<string, List<string>> _recentIbanTransactions = new();
+    // Track recent IBANs for duplicate detection with time-based eviction
+    private readonly Dictionary<string, List<(string TxId, DateTime Timestamp)>> _recentIbanTransactions = new();
     private readonly object _ibanLock = new();
+    private static readonly TimeSpan IbanWindowDuration = TimeSpan.FromHours(1);
 
     public L3IntelligenceService(
         ILogger<L3IntelligenceService> logger,
@@ -136,20 +137,24 @@ public class L3IntelligenceService : IL3IntelligenceService
 
         lock (_ibanLock)
         {
-            if (!_recentIbanTransactions.TryGetValue(iban, out var txIds))
+            if (!_recentIbanTransactions.TryGetValue(iban, out var entries))
             {
-                txIds = new List<string>();
-                _recentIbanTransactions[iban] = txIds;
+                entries = new List<(string TxId, DateTime Timestamp)>();
+                _recentIbanTransactions[iban] = entries;
             }
 
-            // Check for duplicate IBAN within recent window
-            if (txIds.Contains(transaction.TransactionId))
+            // Evict entries outside the time window
+            var cutoff = DateTime.UtcNow - IbanWindowDuration;
+            entries.RemoveAll(e => e.Timestamp < cutoff);
+
+            // Check for duplicate transaction ID within window
+            if (entries.Any(e => e.TxId == transaction.TransactionId))
                 return Task.FromResult(IntelligenceOutcome.FLAGGED_DUPLICATE_IBAN);
 
-            txIds.Add(transaction.TransactionId);
+            entries.Add((transaction.TransactionId, DateTime.UtcNow));
 
             // If same IBAN received multiple times in short period, flag
-            if (txIds.Count > 3)
+            if (entries.Count > 3)
                 return Task.FromResult(IntelligenceOutcome.FLAGGED_DUPLICATE_IBAN);
         }
 
