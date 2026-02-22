@@ -179,6 +179,22 @@ export const gatewayService = {
   
   wiseTransfer: (data: any, token: string) =>
     api.post('/gateway/wise/transfer', data, token),
+
+  // Razorpay Payment Gateway
+  razorpayCreateOrder: (data: any, token: string) =>
+    api.post('/gateway/razorpay/order', data, token),
+
+  razorpayVerifyPayment: (data: any, token: string) =>
+    api.post('/gateway/razorpay/verify', data, token),
+
+  razorpayRefund: (data: any, token: string) =>
+    api.post('/gateway/razorpay/refund', data, token),
+
+  razorpayGetPayment: (paymentId: string, token: string) =>
+    api.get(`/gateway/razorpay/payment/${paymentId}`, token),
+
+  razorpayHealth: (token: string) =>
+    api.get('/gateway/razorpay/health', token),
 };
 
 export const accountService = {
