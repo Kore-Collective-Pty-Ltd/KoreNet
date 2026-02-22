@@ -74,7 +74,7 @@ app.UseAuthorization();
 
 // Map gRPC services
 app.MapGrpcService<GbccGrpcService>();
-// gRPC reflection is automatically available after AddGrpcReflection() - no explicit mapping needed
+app.MapGrpcReflectionService();
 
 // Map REST controllers
 app.MapControllers();
