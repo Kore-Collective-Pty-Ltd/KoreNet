@@ -879,6 +879,11 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/gbcc"
     condition: gbcc.enabled
+  # GBCC Transaction Flow Monitor - 7-Layer Pipeline Orchestration
+  - name: gbcc-transactionflow
+    version: 7.7.7
+    repository: "file://./charts/gbcc-transactionflow"
+    condition: gbcc-transactionflow.enabled
   # Sentinel Force Clear - Bank Ledger Suppression Detection & Force Clear System
   - name: sentinel-forceclear
     version: 7.7.7
