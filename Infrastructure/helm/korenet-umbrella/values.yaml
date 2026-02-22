@@ -2171,7 +2171,7 @@ global-restriction-revocation:
     value: 7.7.7
 gbcc-transactionflow:
   enabled: true
-  endpoint: https://gbcc-transactionflow.korenet.cloud
+  endpoint: https://transactionmonitor.korenet.cloud
 bank-onboarding:
   enabled: true
   replicaCount: 2
