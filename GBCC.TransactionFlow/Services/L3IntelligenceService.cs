@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Text;
 using Common.Fabric.Audit;
@@ -37,7 +38,8 @@ public class L3IntelligenceService : IL3IntelligenceService
     private readonly IHttpClientFactory _httpClientFactory;
 
     // Track recent IBANs for duplicate detection with time-based eviction
-    private readonly Dictionary<string, List<(string TxId, DateTime Timestamp)>> _recentIbanTransactions = new();
+    // Uses ConcurrentDictionary for consistency with other services (L1, L5, L6, GbccAuthority)
+    private readonly ConcurrentDictionary<string, List<(string TxId, DateTime Timestamp)>> _recentIbanTransactions = new();
     private readonly object _ibanLock = new();
     private static readonly TimeSpan IbanWindowDuration = TimeSpan.FromHours(1);
 
