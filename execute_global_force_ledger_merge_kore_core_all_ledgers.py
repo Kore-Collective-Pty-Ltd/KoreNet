@@ -103,8 +103,9 @@ ULL_BROADCAST_TARGETS = [
     'BALKC'
 ]
 
-# Global Force Operations
+# Global Force Operations: ledger-merge level + all from execute_global_forced_operations_all_transactions (19) + further steps
 GLOBAL_FORCE_OPERATIONS = [
+    # Ledger-merge level (original)
     "GLOBAL_FORCE_RELEASE",
     "GLOBAL_FORCE_KIP_RESYNC",
     "GLOBAL_FORCE_SETTLE",
@@ -113,11 +114,37 @@ GLOBAL_FORCE_OPERATIONS = [
     "GLOBAL_FORCE_AUDIT",
     "GLOBAL_FORCE_LIFT_BLANKET",
     "GLOBAL_FORCE_ULL_BROADCAST",
-    "GLOBAL_FORCE_LEDGER_MERGE"
+    "GLOBAL_FORCE_LEDGER_MERGE",
+    # All 19 from execute_global_forced_operations_all_transactions (transaction-level forced ops)
+    "FORCED_POST",
+    "FORCED_VISIBLE",
+    "FORCED_RECONCILE",
+    "FORCED_ACKNOWLEDGE",
+    "FORCED_CONFIRM",
+    "FORCED_BROADCAST",
+    "FORCED_VISIBILITY",
+    "FORCED_COMMON_LEDGER_MERGE",
+    "FORCED_SETTLE",
+    "FORCED_RELEASE",
+    "FORCED_CREDIT",
+    "FORCED_VALIDATE",
+    "FORCED_INTEGRATE",
+    "FORCED_INDEX_RESET",
+    "FORCED_NODE_RECALIBRATE",
+    "FORCED_FINALIZE",
+    "FORCED_SYNC",
+    "FORCED_KIP_RESYNC",
+    "FORCED_ESCROW_RELEASE",
+    # Further steps (ledger merge / orchestration)
+    "GLOBAL_FORCE_RECONCILE",
+    "GLOBAL_FORCE_VALIDATE",
+    "GLOBAL_FORCE_DOCUMENTATION",
+    "GLOBAL_FORCE_MANIFEST_GENERATION",
+    "GLOBAL_FORCE_ANCHOR",
 ]
 
-# Bank Registry (from existing global force script)
-BANK_REGISTRY = {
+# Built-in bank registry (fallback / preferred for known banks)
+BANK_REGISTRY_BUILTIN = {
     "ABSA": {"swift": "ABSAZAJJ", "country": "South Africa", "regulator": "SARB"},
     "FNB": {"swift": "FIRNZAJJ", "country": "South Africa", "regulator": "SARB"},
     "Standard Bank": {"swift": "SBZAZAJJ", "country": "South Africa", "regulator": "SARB"},
@@ -146,6 +173,83 @@ BANK_REGISTRY = {
     "ING Bank": {"swift": "INGBNL2A", "country": "Netherlands", "regulator": "DNB"},
     "Rabobank": {"swift": "RABONL2U", "country": "Netherlands", "regulator": "DNB"},
 }
+
+# BIC directory: file (NDJSON) or directory of JSON files (override via env)
+_REPO_PATH = os.path.dirname(os.path.abspath(__file__))
+BIC_DIRECTORY_PATH = os.getenv("BIC_DIRECTORY_PATH", _REPO_PATH)
+BIC_DIRECTORY_FILE = os.getenv("BIC_DIRECTORY_FILE", "bic_directory_raw.json")
+
+
+def _load_banks_from_bic_directory(repo_path: str) -> Dict[str, Dict[str, str]]:
+    """Load all banks from BIC directory (bic_directory_raw.json NDJSON or directory of JSON files)."""
+    banks: Dict[str, Dict[str, str]] = {}
+    # 1) Single NDJSON file (e.g. bic_directory_raw.json)
+    ndjson_path = os.path.join(repo_path, BIC_DIRECTORY_FILE)
+    if os.path.isfile(ndjson_path):
+        try:
+            with open(ndjson_path, "r", encoding="utf-8") as f:
+                for line in f:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    try:
+                        obj = json.loads(line)
+                        props = obj.get("properties") or {}
+                        name_list = props.get("name") or [obj.get("caption", "")]
+                        name = (name_list[0] if name_list else obj.get("caption", "")).strip()
+                        swift_list = props.get("swiftBic") or []
+                        swift = (swift_list[0] if swift_list else "N/A").strip()
+                        country_list = props.get("country") or []
+                        country_code = (country_list[0] if country_list else "").upper()
+                        if not name or not swift:
+                            continue
+                        # Dedupe by name: keep first seen (or use name + swift if needed)
+                        if name not in banks:
+                            banks[name] = {
+                                "swift": swift,
+                                "country": country_code or "N/A",
+                                "regulator": "N/A",
+                            }
+                    except (json.JSONDecodeError, KeyError, IndexError):
+                        continue
+        except OSError:
+            pass
+    # 2) Directory of JSON files
+    bic_dir = os.path.join(repo_path, "bic_directory") if os.path.isdir(os.path.join(repo_path, "bic_directory")) else None
+    if bic_dir:
+        for fp in glob.glob(os.path.join(bic_dir, "*.json")):
+            try:
+                with open(fp, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                items = data if isinstance(data, list) else [data]
+                for obj in items:
+                    props = obj.get("properties") or {}
+                    name_list = props.get("name") or [obj.get("caption", "")]
+                    name = (name_list[0] if name_list else obj.get("caption", "")).strip()
+                    swift_list = props.get("swiftBic") or []
+                    swift = (swift_list[0] if swift_list else "N/A").strip()
+                    country_list = props.get("country") or []
+                    country_code = (country_list[0] if country_list else "").upper()
+                    if name and swift and name not in banks:
+                        banks[name] = {"swift": swift, "country": country_code or "N/A", "regulator": "N/A"}
+            except (json.JSONDecodeError, OSError, KeyError, IndexError):
+                continue
+    return banks
+
+
+def _build_bank_registry(repo_path: Optional[str] = None) -> Dict[str, Dict[str, str]]:
+    """Build BANK_REGISTRY: built-in first, then all banks from BIC directory (no duplicates by name)."""
+    repo_path = repo_path or _REPO_PATH
+    registry = dict(BANK_REGISTRY_BUILTIN)
+    bic_banks = _load_banks_from_bic_directory(repo_path)
+    for name, info in bic_banks.items():
+        if name not in registry:
+            registry[name] = info
+    return registry
+
+
+# Bank Registry: built-in + all banks from BIC directory
+BANK_REGISTRY = _build_bank_registry()
 
 
 @dataclass
