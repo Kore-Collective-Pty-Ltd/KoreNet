@@ -31,7 +31,7 @@ builder.Services.AddHttpClient("FabricData", client =>
 // Register GBCC Transaction Flow services - 7-Layer Pipeline
 builder.Services.AddSingleton<IL1IngestionService, L1IngestionService>();
 builder.Services.AddSingleton<IL2OrchestrationService, L2OrchestrationService>();
-builder.Services.AddScoped<IL3IntelligenceService, L3IntelligenceService>();
+builder.Services.AddSingleton<IL3IntelligenceService, L3IntelligenceService>();
 builder.Services.AddScoped<IL4ReconciliationService, L4ReconciliationService>();
 builder.Services.AddSingleton<IL5LedgerAuthorityService, L5LedgerAuthorityService>();
 builder.Services.AddSingleton<IL6AuditService, L6AuditService>();
@@ -74,10 +74,7 @@ app.UseAuthorization();
 
 // Map gRPC services
 app.MapGrpcService<GbccGrpcService>();
-if (app.Environment.IsDevelopment())
-{
-    app.MapGrpcReflectionService();
-}
+// gRPC reflection is automatically available after AddGrpcReflection() - no explicit mapping needed
 
 // Map REST controllers
 app.MapControllers();

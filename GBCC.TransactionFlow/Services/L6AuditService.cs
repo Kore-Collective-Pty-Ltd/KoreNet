@@ -31,8 +31,7 @@ public class L6AuditService : IL6AuditService
     private readonly IStructuredLogger _structuredLogger;
 
     private readonly ConcurrentDictionary<string, List<GbccAuditEntry>> _auditStore = new();
-    private string _lastGlobalHash = "";
-    private readonly object _hashLock = new();
+    private readonly ConcurrentDictionary<string, string> _lastTransactionHash = new();
 
     public L6AuditService(
         ILogger<L6AuditService> logger,
@@ -54,11 +53,7 @@ public class L6AuditService : IL6AuditService
         _logger.LogInformation("L6-AUDIT: Recording audit entry for {TransactionId} - {Action}",
             transaction.TransactionId, action);
 
-        string previousHash;
-        lock (_hashLock)
-        {
-            previousHash = _lastGlobalHash;
-        }
+        var previousHash = _lastTransactionHash.GetValueOrDefault(transaction.TransactionId, "");
 
         var entry = new GbccAuditEntry
         {
@@ -84,10 +79,7 @@ public class L6AuditService : IL6AuditService
             $"{entry.AuditId}|{entry.TransactionId}|{entry.Action}|{entry.Details}|{previousHash}|{entry.Timestamp:O}");
         entry.LickSignature = GenerateLickSignature(entry.RecordHash);
 
-        lock (_hashLock)
-        {
-            _lastGlobalHash = entry.RecordHash;
-        }
+        _lastTransactionHash[transaction.TransactionId] = entry.RecordHash;
 
         // Store audit entry
         var txAudit = _auditStore.GetOrAdd(transaction.TransactionId, _ => new List<GbccAuditEntry>());
