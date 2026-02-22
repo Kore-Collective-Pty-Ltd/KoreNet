@@ -17378,8 +17378,8 @@ namespace Fabric.Data.Migrations.EF
                         .HasColumnType("character varying(64)");
 
                     b.Property<string>("CredentialValue")
-                        .HasMaxLength(512)
-                        .HasColumnType("character varying(512)");
+                        .HasMaxLength(4096)
+                        .HasColumnType("character varying(4096)");
 
                     b.Property<DateTime?>("ExpiresAt")
                         .HasColumnType("timestamp with time zone");
