@@ -185,7 +185,8 @@ public class GbccPipelineOrchestrator : IGbccPipelineOrchestrator
             $"Decision: {transaction.PromotionDecision} - {transaction.PromotionReason}",
             transaction.PromotionDecision == PromotionDecision.PROMOTED ? AuditSeverity.INFO : AuditSeverity.WARNING, ct);
 
-        if (transaction.PromotionDecision == PromotionDecision.PROMOTED)
+        if (transaction.PromotionDecision == PromotionDecision.PROMOTED
+            && transaction.CurrentState == TransactionState.BANK_CONFIRMED)
         {
             await _orchestration.TransitionStateAsync(transaction, TransactionState.PROMOTED,
                 "L5_LEDGER_AUTHORITY", "Promoted to Settlement Ledger", ct);
