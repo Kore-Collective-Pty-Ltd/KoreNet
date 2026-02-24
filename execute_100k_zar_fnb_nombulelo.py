@@ -48,9 +48,9 @@ PAYMENT_PURPOSE = "R4,000,000 ZAR Payment to NOMBULELO (TANDEKA) FNB Account"
 def generate_proper_jwt_token():
     """Generate JWT token using production secret key"""
     try:
-        secret_key = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
-        issuer = "korenet.cloud"
-        audience = "api.korenet.cloud"
+        secret_key = os.getenv("KORENET_JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing")
+        issuer = os.getenv("KORENET_JWT_ISSUER", "korenet.cloud")
+        audience = os.getenv("KORENET_JWT_AUDIENCE", "api.korenet.cloud")
 
         now = int(time.time())
         payload = {
@@ -82,8 +82,8 @@ def generate_kore_id():
 
 
 def generate_uetr():
-    """Generate UETR for SWIFT tracking"""
-    return str(uuid.uuid4()).upper()
+    """Generate UETR for SWIFT tracking (36 chars, no hyphens)"""
+    return (uuid.uuid4().hex + uuid.uuid4().hex[:4]).upper()
 
 
 def execute_fnb_4m_zar_payment():
@@ -117,7 +117,7 @@ def execute_fnb_4m_zar_payment():
         "beneficiaryName": FNB_BENEFICIARY["beneficiary_name"],
         "branchCode": FNB_BENEFICIARY["branch_code"],
         "accountType": FNB_BENEFICIARY["account_type"],
-        "settlementMode": "STANDARD",
+        "settlementMode": "T+0",
         "priority": "HIGH",
         "signers": ["bryan@korenet.cloud"],
         "generateSwiftMT103": True,
@@ -216,7 +216,7 @@ def generate_fnb_kip_documentation(transfer_result):
             "beneficiary_bank": f"{FNB_BENEFICIARY['bank_name']} ({FNB_BENEFICIARY['swift_code']})",
             "account_type": FNB_BENEFICIARY["account_type"],
             "branch_code": FNB_BENEFICIARY["branch_code"],
-            "settlement_mode": "Standard Settlement",
+            "settlement_mode": "T+0 Real-Time Settlement",
             "payment_purpose": PAYMENT_PURPOSE,
             "payment_status": transfer_result.get("status", "PROCESSED"),
             "country": FNB_BENEFICIARY["country"],
