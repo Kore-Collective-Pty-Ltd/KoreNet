@@ -82,8 +82,8 @@ def generate_kore_id():
 
 
 def generate_uetr():
-    """Generate UETR for SWIFT tracking (36 chars, no hyphens)"""
-    return (uuid.uuid4().hex + uuid.uuid4().hex[:4]).upper()
+    """Generate UETR for SWIFT tracking (32 chars, no hyphens)"""
+    return uuid.uuid4().hex.upper()
 
 
 def execute_fnb_4m_zar_payment():
