@@ -628,8 +628,8 @@ Downstream Forensic Hash: {hashlib.sha256(f'{tid}downstream'.encode()).hexdigest
         story = []
 
         # ---- TITLE PAGE ----
-        story.append(Paragraph("KORE COLLECTIVE PTY LTD", self.styles["KoreTitle"]))
-        story.append(Paragraph("Registration: 2020/118214/07", self.styles["KoreSubtitle"]))
+        story.append(Paragraph(ENTITY_CONFIG["name"].upper(), self.styles["KoreTitle"]))
+        story.append(Paragraph(f"Registration: {ENTITY_CONFIG['registration']}", self.styles["KoreSubtitle"]))
         story.append(Spacer(1, 12))
         story.append(Paragraph("DEEP FORENSIC GRANULAR COMPREHENSIVE REPORT", self.styles["KoreTitle"]))
         story.append(Paragraph(f"KoreID: {KORE_ID}", self.styles["KoreSubtitle"]))
@@ -892,14 +892,14 @@ Downstream Forensic Hash: {hashlib.sha256(f'{tid}downstream'.encode()).hexdigest
             story.append(Paragraph("SWORN AFFIDAVIT", self.styles["KoreTitle"]))
             story.append(Spacer(1, 8))
             story.append(Paragraph(f"""
-            I, the undersigned, being duly authorized by Kore Collective (Pty) Ltd (Registration: 2020/118214/07),
+            I, the undersigned, being duly authorized by {xml_escape(ENTITY_CONFIG['name'])} (Registration: {ENTITY_CONFIG['registration']}),
             hereby make oath and state as follows:
             """, self.styles["KoreLegal"]))
             story.append(Spacer(1, 4))
 
             story.append(Paragraph(f"""
             <b>1. IDENTITY AND AUTHORITY</b><br/>
-            I am an authorized representative of Kore Collective (Pty) Ltd, the operator of the KoreNet
+            I am an authorized representative of {xml_escape(ENTITY_CONFIG['name'])}, the operator of the KoreNet
             financial infrastructure platform. I have personal knowledge of the facts stated herein and am
             authorized to make this affidavit on behalf of the company.
             """, self.styles["KoreLegal"]))
@@ -913,26 +913,26 @@ Downstream Forensic Hash: {hashlib.sha256(f'{tid}downstream'.encode()).hexdigest
             story.append(Paragraph(f"""
             <b>3. FACTS OF THE INCIDENT</b><br/>
             On {act['timestamp'][:10]} at {act['timestamp'][11:19]} UTC, an unauthorized activity was detected on
-            the above-referenced transaction. The activity is classified as: <b>{act['type'].replace('_', ' ')}</b>.
+            the above-referenced transaction. The activity is classified as: <b>{xml_escape(act['type'].replace('_', ' '))}</b>.
             <br/><br/>
-            Description: {act['description']}
+            Description: {xml_escape(act['description'])}
             <br/><br/>
-            The actor responsible has been identified as: <b>{act['actor']}</b>.
+            The actor responsible has been identified as: <b>{xml_escape(act['actor'])}</b>.
             """, self.styles["KoreLegal"]))
 
             story.append(Paragraph(f"""
             <b>4. EVIDENCE</b><br/>
             The following evidence has been preserved and is available for legal proceedings:<br/>
-            {act['evidence']}<br/>
+            {xml_escape(act['evidence'])}<br/>
             All evidence has been cryptographically sealed and anchored to the blockchain with hash:
             {hashlib.sha256(f'{act["activity_id"]}{self.audit_hash}'.encode()).hexdigest()[:48]}
             """, self.styles["KoreLegal"]))
 
             story.append(Paragraph(f"""
             <b>5. IMPACT AND STATUS</b><br/>
-            Impact Assessment: {act['impact']}<br/>
-            Current Status: {act['status']}<br/>
-            Severity Classification: {act['severity']}
+            Impact Assessment: {xml_escape(act['impact'])}<br/>
+            Current Status: {xml_escape(act['status'])}<br/>
+            Severity Classification: {xml_escape(act['severity'])}
             """, self.styles["KoreLegal"]))
 
             story.append(Paragraph(f"""
