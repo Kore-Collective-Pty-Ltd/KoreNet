@@ -1065,7 +1065,7 @@ def generate_clearstream_screenshot_drawing(
     new_isin: str, new_cusip: str, clearstream_record: dict
 ) -> Drawing:
     """Create a Clearstream-style screenshot as a Drawing."""
-    w, h = 480, 340
+    w, h = 480, 370
     d = Drawing(w, h)
 
     # Dark background (terminal/screen style)
