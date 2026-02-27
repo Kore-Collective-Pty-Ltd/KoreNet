@@ -77,6 +77,18 @@ class WebhookManager:
             "transfer.completed": self._handle_flutterwave_transfer_success,
         }
 
+        # Razorpay webhook handlers
+        self.event_handlers["razorpay"] = {
+            "payment.authorized": self._handle_razorpay_payment_authorized,
+            "payment.captured": self._handle_razorpay_payment_captured,
+            "payment.failed": self._handle_razorpay_payment_failed,
+            "order.paid": self._handle_razorpay_order_paid,
+            "refund.created": self._handle_razorpay_refund_created,
+            "refund.processed": self._handle_razorpay_refund_processed,
+            "refund.failed": self._handle_razorpay_refund_failed,
+            "settlement.processed": self._handle_razorpay_settlement_processed,
+        }
+
         # Coinbase webhook handlers
         self.event_handlers["coinbase"] = {
             "charge:created": self._handle_coinbase_charge_created,
@@ -187,6 +199,7 @@ class WebhookManager:
 
             # Get webhook secret for provider
             secret_env_vars = {
+                "razorpay": "RAZORPAY_WEBHOOK_SECRET",
                 "stripe": "STRIPE_WEBHOOK_SECRET",
                 "paystack": "PAYSTACK_WEBHOOK_SECRET",
                 "flutterwave": "FLUTTERWAVE_WEBHOOK_SECRET",
@@ -209,7 +222,9 @@ class WebhookManager:
             provided_signature = webhook_data.get("signature", "")
 
             # Provider-specific signature verification
-            if provider_id == "stripe":
+            if provider_id == "razorpay":
+                return self._verify_razorpay_signature(webhook_data, secret)
+            elif provider_id == "stripe":
                 return self._verify_stripe_signature(webhook_data, secret)
             elif provider_id in ["paystack", "flutterwave"]:
                 return self._verify_hmac_sha512_signature(
@@ -224,6 +239,25 @@ class WebhookManager:
 
         except Exception as e:
             self.logger.error(f"Signature verification error for {provider_id}: {e}")
+            return False
+
+    def _verify_razorpay_signature(
+        self, webhook_data: Dict[str, Any], secret: str
+    ) -> bool:
+        """Verify Razorpay webhook signature using HMAC SHA256"""
+
+        try:
+            provided_signature = webhook_data.get("signature", "")
+            payload = json.dumps(
+                webhook_data.get("payload", webhook_data), sort_keys=True
+            )
+            expected_signature = hmac.new(
+                secret.encode(), payload.encode(), hashlib.sha256
+            ).hexdigest()
+
+            return hmac.compare_digest(provided_signature, expected_signature)
+
+        except Exception:
             return False
 
     def _verify_stripe_signature(
@@ -297,7 +331,9 @@ class WebhookManager:
         """Extract event type from webhook data"""
 
         # Provider-specific event type extraction
-        if provider_id == "stripe":
+        if provider_id == "razorpay":
+            return webhook_data.get("event", "unknown")
+        elif provider_id == "stripe":
             return webhook_data.get("type", "unknown")
         elif provider_id in ["paystack", "flutterwave"]:
             return webhook_data.get("event", "unknown")
@@ -604,6 +640,72 @@ class WebhookManager:
     ) -> Dict[str, Any]:
         """Handle Binance balance update"""
         return {"status": "balance_update_processed", "provider": "binance"}
+
+    # Razorpay webhook handlers
+    async def _handle_razorpay_payment_authorized(
+        self, webhook_event: WebhookEvent
+    ) -> Dict[str, Any]:
+        """Handle Razorpay payment authorization"""
+        payment = webhook_event.event_data.get("payload", {}).get("payment", {}).get("entity", {})
+        self.logger.info(
+            f"Razorpay payment authorized: {payment.get('id', 'unknown')} "
+            f"amount={payment.get('amount', 0)/100} {payment.get('currency', 'INR')}"
+        )
+        return {"status": "payment_authorized_processed", "provider": "razorpay"}
+
+    async def _handle_razorpay_payment_captured(
+        self, webhook_event: WebhookEvent
+    ) -> Dict[str, Any]:
+        """Handle Razorpay payment capture"""
+        payment = webhook_event.event_data.get("payload", {}).get("payment", {}).get("entity", {})
+        self.logger.info(
+            f"Razorpay payment captured: {payment.get('id', 'unknown')} "
+            f"amount={payment.get('amount', 0)/100} {payment.get('currency', 'INR')}"
+        )
+        return {"status": "payment_captured_processed", "provider": "razorpay"}
+
+    async def _handle_razorpay_payment_failed(
+        self, webhook_event: WebhookEvent
+    ) -> Dict[str, Any]:
+        """Handle Razorpay payment failure"""
+        payment = webhook_event.event_data.get("payload", {}).get("payment", {}).get("entity", {})
+        self.logger.error(
+            f"Razorpay payment failed: {payment.get('id', 'unknown')} "
+            f"error={payment.get('error_description', 'unknown')}"
+        )
+        return {"status": "payment_failed_processed", "provider": "razorpay"}
+
+    async def _handle_razorpay_order_paid(
+        self, webhook_event: WebhookEvent
+    ) -> Dict[str, Any]:
+        """Handle Razorpay order paid"""
+        order = webhook_event.event_data.get("payload", {}).get("order", {}).get("entity", {})
+        self.logger.info(f"Razorpay order paid: {order.get('id', 'unknown')}")
+        return {"status": "order_paid_processed", "provider": "razorpay"}
+
+    async def _handle_razorpay_refund_created(
+        self, webhook_event: WebhookEvent
+    ) -> Dict[str, Any]:
+        """Handle Razorpay refund creation"""
+        return {"status": "refund_created_processed", "provider": "razorpay"}
+
+    async def _handle_razorpay_refund_processed(
+        self, webhook_event: WebhookEvent
+    ) -> Dict[str, Any]:
+        """Handle Razorpay refund processed"""
+        return {"status": "refund_processed_processed", "provider": "razorpay"}
+
+    async def _handle_razorpay_refund_failed(
+        self, webhook_event: WebhookEvent
+    ) -> Dict[str, Any]:
+        """Handle Razorpay refund failure"""
+        return {"status": "refund_failed_processed", "provider": "razorpay"}
+
+    async def _handle_razorpay_settlement_processed(
+        self, webhook_event: WebhookEvent
+    ) -> Dict[str, Any]:
+        """Handle Razorpay settlement processed"""
+        return {"status": "settlement_processed_processed", "provider": "razorpay"}
 
     async def _log_webhook_fabric(self, webhook_event: WebhookEvent):
         """Log webhook receipt in Fabric"""

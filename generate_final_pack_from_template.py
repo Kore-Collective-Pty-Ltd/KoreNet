@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Generate Final Pack PDFs from Exact DOCX Template
-==================================================
+--------------------------------------------------
 Uses the locked-in Kore Collective DOCX template exactly as-is,
 populates with transfer data, and converts to PDF.
 """
@@ -88,7 +88,7 @@ TRANSFERS = [
             "name": "KHADIJA ISLAM PERFUME TRADING L.L.C",
             "account": "AE100340003708501517102",
             "bank": "Emirates Islamic Bank",
-            "swift": "MEABORAEXXX",
+            "swift": "MEBLAEADXXX",
             "branch": "034",
             "address": "Dubai, UAE",
         },

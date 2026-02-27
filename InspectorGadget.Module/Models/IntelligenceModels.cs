@@ -120,6 +120,7 @@ public class InterceptionResult
     public bool Success { get; set; }
     public string OperationId { get; set; } = string.Empty;
     public string Status { get; set; } = string.Empty;
+    public string Message { get; set; } = string.Empty;
     public List<CommunicationRecord> Records { get; set; } = new();
 }
 
@@ -173,4 +174,113 @@ public class BehavioralAnalysis
     public Dictionary<string, double> BehavioralPatterns { get; set; } = new();
     public List<string> Predictions { get; set; } = new();
     public string Summary { get; set; } = string.Empty;
+}
+
+public class MultiAgentOSINTRequest
+{
+    public string TargetIdentifier { get; set; } = string.Empty;
+    public string[] Sources { get; set; } = Array.Empty<string>();
+    public int AnalysisDepth { get; set; } = 7;
+    public bool IncludeSocialMedia { get; set; } = true;
+    public bool IncludeFinancial { get; set; } = true;
+    public bool IncludeDarkWeb { get; set; } = false;
+    public bool IncludeTelecommunications { get; set; } = false;
+    public string[] AgentTypes { get; set; } = new[] { "ProfileAgent", "RiskAgent", "BehaviorAgent" };
+    public int MaxConcurrentAgents { get; set; } = 5;
+}
+
+public class MultiAgentOSINTResult
+{
+    public bool Success { get; set; }
+    public string OperationId { get; set; } = string.Empty;
+    public string TargetIdentifier { get; set; } = string.Empty;
+    public List<AgentResult> AgentResults { get; set; } = new();
+    public OSINTProfileResult? AggregatedProfile { get; set; }
+    public RiskAssessment? AggregatedRisk { get; set; }
+    public BehavioralAnalysis? AggregatedBehavior { get; set; }
+    public double OverallConfidence { get; set; }
+    public string Status { get; set; } = string.Empty;
+    public DateTime Timestamp { get; set; } = DateTime.UtcNow;
+    public int TotalAgentsDeployed { get; set; }
+    public int AgentsCompleted { get; set; }
+    public TimeSpan ElapsedTime { get; set; }
+}
+
+public class AgentResult
+{
+    public string AgentId { get; set; } = string.Empty;
+    public string AgentType { get; set; } = string.Empty;
+    public string Status { get; set; } = string.Empty;
+    public double Confidence { get; set; }
+    public Dictionary<string, string> Findings { get; set; } = new();
+    public List<string> Indicators { get; set; } = new();
+    public DateTime StartedAt { get; set; }
+    public DateTime CompletedAt { get; set; }
+    public string Summary { get; set; } = string.Empty;
+}
+
+public class SS7ExploitRequest
+{
+    public string TargetNetwork { get; set; } = string.Empty;
+    public string OperationType { get; set; } = string.Empty;
+    public string GTCodeLevel { get; set; } = "Level0";
+    public Dictionary<string, string> Parameters { get; set; } = new();
+    public string[] ExploitModules { get; set; } = Array.Empty<string>();
+    public bool EnableInterconnectAcquisition { get; set; }
+    public bool EnableGTCodeTower { get; set; }
+    public string[] TargetOperators { get; set; } = Array.Empty<string>();
+}
+
+public class SS7ExploitResult
+{
+    public bool Success { get; set; }
+    public string OperationId { get; set; } = string.Empty;
+    public string Status { get; set; } = string.Empty;
+    public string Message { get; set; } = string.Empty;
+    public Dictionary<string, string> Data { get; set; } = new();
+    public SS7NetworkAnalysis? NetworkAnalysis { get; set; }
+    public GTCodeTowerResult? GTCodeTower { get; set; }
+    public InterconnectResult? InterconnectTokens { get; set; }
+    public List<SS7VulnerabilityFinding> Vulnerabilities { get; set; } = new();
+    public DateTime Timestamp { get; set; } = DateTime.UtcNow;
+}
+
+public class SS7NetworkAnalysis
+{
+    public string NetworkId { get; set; } = string.Empty;
+    public string Protocol { get; set; } = string.Empty;
+    public string[] DiscoveredNodes { get; set; } = Array.Empty<string>();
+    public string[] SignalingPoints { get; set; } = Array.Empty<string>();
+    public string MAPVersion { get; set; } = string.Empty;
+    public string TCAPStatus { get; set; } = string.Empty;
+    public string SCCPStatus { get; set; } = string.Empty;
+    public string HLRStatus { get; set; } = string.Empty;
+    public string VLRStatus { get; set; } = string.Empty;
+    public double SecurityScore { get; set; }
+}
+
+public class GTCodeTowerResult
+{
+    public bool Built { get; set; }
+    public string Level { get; set; } = string.Empty;
+    public string[] GTCodes { get; set; } = Array.Empty<string>();
+    public string RoutingStatus { get; set; } = string.Empty;
+    public string SCCPAddressValidation { get; set; } = string.Empty;
+}
+
+public class InterconnectResult
+{
+    public bool Acquired { get; set; }
+    public string[] Operators { get; set; } = Array.Empty<string>();
+    public string[] Tokens { get; set; } = Array.Empty<string>();
+    public string FirewallStatus { get; set; } = string.Empty;
+}
+
+public class SS7VulnerabilityFinding
+{
+    public string VulnerabilityId { get; set; } = string.Empty;
+    public string Category { get; set; } = string.Empty;
+    public string Severity { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
+    public string Remediation { get; set; } = string.Empty;
 }

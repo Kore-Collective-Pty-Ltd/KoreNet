@@ -42,7 +42,7 @@ env:
   DirectSettlementEnabled: "true"
   BankCode: EIB
   BankName: "Emirates Islamic Bank"
-  SwiftBic: MEABORUXXX
+  SwiftBic: MEBLAEADXXX
   Country: AE
   DefaultCurrency: AED
   KeyVaultUrl: "https://koreconfigsa.vault.azure.net/"

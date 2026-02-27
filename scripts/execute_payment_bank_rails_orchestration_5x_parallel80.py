@@ -161,7 +161,7 @@ SA_BANK_RAILS = {
         "samos_participant": False
     },
     "AfricanBank": {
-        "swift_code": "AABORJJX",
+        "swift_code": "ANEDSZAJJ",
         "api_endpoint": "https://api.africanbank.co.za/v1",
         "connection_type": "PASA",
         "settlement_type": "T1",
@@ -256,7 +256,7 @@ INTERNATIONAL_BANK_RAILS = {
         "correspondent_banks": ["CHASUS33", "BOFAUS3N", "CITIUS33"]
     },
     "Barclays": {
-        "swift_code": "BABORJJX",
+        "swift_code": "BARCGB22",
         "api_endpoint": "https://api.barclays.com/v1",
         "connection_type": "CHAPS",
         "settlement_type": "T0",
@@ -265,7 +265,7 @@ INTERNATIONAL_BANK_RAILS = {
         "ledger_layer": "UK_INSTITUTIONAL",
         "payment_rails": ["CHAPS", "SWIFT", "BACS", "FPS"],
         "gpi_enabled": True,
-        "correspondent_banks": ["LOYDGB2L", "NWBKGB2L", "HABORJJX"]
+        "correspondent_banks": ["LOYDGB2L", "NWBKGB2L", "HNEDSZAJJ"]
     },
     "DeutscheBank": {
         "swift_code": "DEUTDEFF",
@@ -370,7 +370,7 @@ INTERNATIONAL_BANK_RAILS = {
         "ledger_layer": "UK_INSTITUTIONAL",
         "payment_rails": ["CHAPS", "SWIFT", "BACS", "FPS"],
         "gpi_enabled": True,
-        "correspondent_banks": ["BABORJJX", "NWBKGB2L", "HSBCGB2L"]
+        "correspondent_banks": ["BARCGB22", "NWBKGB2L", "HSBCGB2L"]
     },
     "Natwest": {
         "swift_code": "NWBKGB2L",
@@ -382,10 +382,10 @@ INTERNATIONAL_BANK_RAILS = {
         "ledger_layer": "UK_INSTITUTIONAL",
         "payment_rails": ["CHAPS", "SWIFT", "BACS", "FPS"],
         "gpi_enabled": True,
-        "correspondent_banks": ["LOYDGB2L", "BABORJJX", "HSBCGB2L"]
+        "correspondent_banks": ["LOYDGB2L", "BARCGB22", "HSBCGB2L"]
     },
     "RBS": {
-        "swift_code": "RABORJJX",
+        "swift_code": "RNEDSZAJJ",
         "api_endpoint": "https://api.rbs.co.uk/v1",
         "connection_type": "CHAPS",
         "settlement_type": "T0",
@@ -394,7 +394,7 @@ INTERNATIONAL_BANK_RAILS = {
         "ledger_layer": "UK_INSTITUTIONAL",
         "payment_rails": ["CHAPS", "SWIFT", "BACS", "FPS"],
         "gpi_enabled": True,
-        "correspondent_banks": ["NWBKGB2L", "LOYDGB2L", "BABORJJX"]
+        "correspondent_banks": ["NWBKGB2L", "LOYDGB2L", "BARCGB22"]
     },
     # US Banks
     "Truist": {
@@ -458,12 +458,12 @@ INTERNATIONAL_BANK_RAILS = {
         "ledger_layer": "UK_INSTITUTIONAL",
         "payment_rails": ["FPS", "SWIFT", "SEPA", "OPEN_BANKING"],
         "gpi_enabled": True,
-        "correspondent_banks": ["LOYDGB2L", "BABORJJX"],
+        "correspondent_banks": ["LOYDGB2L", "BARCGB22"],
         "fintech": True,
         "multi_currency": True
     },
     "Wise": {
-        "swift_code": "TRABORJJX",
+        "swift_code": "TRNEDSZAJJ",
         "api_endpoint": "https://api.wise.com/v1",
         "connection_type": "OPEN_BANKING",
         "settlement_type": "T0",
@@ -487,7 +487,7 @@ INTERNATIONAL_BANK_RAILS = {
         "ledger_layer": "UK_INSTITUTIONAL",
         "payment_rails": ["FPS", "SWIFT", "SEPA", "ACH", "OPEN_BANKING"],
         "gpi_enabled": True,
-        "correspondent_banks": ["LOYDGB2L", "BABORJJX", "DEUTDEFF"],
+        "correspondent_banks": ["LOYDGB2L", "BARCGB22", "DEUTDEFF"],
         "fintech": True,
         "b2b_payments": True
     },

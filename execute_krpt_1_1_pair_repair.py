@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 KRPT.1.1 PAIR-REPAIR Execution Script
-======================================
+--------------------------------------
 Comprehensive KRPT operation for nostro/vostro pair reconciliation with:
 - ExecutionUnfreeze: TRUE
 - ReconcileNostroVostroPairs: TRUE
@@ -241,7 +241,7 @@ class KRPT11PairRepairExecutor:
                 "nostro_balance": Decimal("0"),
                 "vostro_account_id": "FNB-VOSTRO-GBP-62854789123",
                 "vostro_bank": "First National Bank",
-                "vostro_swift": "FIABORJJ",
+                "vostro_swift": "FIRNZAJJ",
                 "vostro_currency": "GBP",
                 "vostro_balance": Decimal("0"),
                 "vault_id": "BARCLAYS-UK-NOSTRO-VAULT-GBP",
@@ -283,7 +283,7 @@ class KRPT11PairRepairExecutor:
                 "nostro_balance": Decimal("0"),
                 "vostro_account_id": "FNB-VOSTRO-ZAR-62854789123",
                 "vostro_bank": "First National Bank",
-                "vostro_swift": "FIABORJJ",
+                "vostro_swift": "FIRNZAJJ",
                 "vostro_currency": "ZAR",
                 "vostro_balance": Decimal("0"),
                 "vault_id": "CAPITEC-INSTITUTIONAL-VAULT-ZAR",
@@ -292,7 +292,7 @@ class KRPT11PairRepairExecutor:
                 "pair_id": "NV-EMIRATES-NBD-AED",
                 "nostro_account_id": "EMIRATES-NBD-NOSTRO-1017878278",
                 "nostro_bank": "Emirates NBD",
-                "nostro_swift": "EABORJJ",
+                "nostro_swift": "EBILAEAD",
                 "nostro_currency": "AED",
                 "nostro_balance": Decimal("0"),
                 "vostro_account_id": "INVESTEC-VOSTRO-AED-50023258486",

@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 South African Commercial Treasury Accounts Creation - Multi-Bank Parallel Execution
-====================================================================================
-
+------------------------------------------------------------------------------------
 Creates Commercial Treasury accounts for 10 South African banks with:
 1. Unlimited funds in/out (no limits)
 2. Vault sync and initialization
@@ -104,7 +103,7 @@ BANK_CONFIGS = {
         "bank_legal_name": "African Bank Limited",
         "bank_address": "59 16th Road, Midrand, 1685, South Africa",
         "bank_lei": "ZAMC0G7DXFZXBHQZLJ53",
-        "swift_code": "ABOROZAJJ",
+        "swift_code": "NEDSZAJJ",
         "branch_code": "430000",
         "branch_name": "African Bank Head Office",
         "bank_regulator": "South African Reserve Bank (SARB)",
@@ -124,7 +123,7 @@ BANK_CONFIGS = {
         "bank_legal_name": "TymeBank Limited",
         "bank_address": "3 Magwa Crescent, Waterfall City, Midrand, 2090, South Africa",
         "bank_lei": "ZAMC0G7DXFZXBHQZLJ55",
-        "swift_code": "TABOROZAJJ",
+        "swift_code": "CBZAZAJJ",
         "branch_code": "678910",
         "branch_name": "TymeBank Digital Banking",
         "bank_regulator": "South African Reserve Bank (SARB)",
@@ -144,7 +143,7 @@ BANK_CONFIGS = {
         "bank_legal_name": "Access Bank South Africa Limited",
         "bank_address": "114 West Street, Sandton, 2196, South Africa",
         "bank_lei": "ZAMC0G7DXFZXBHQZLJ57",
-        "swift_code": "ABOROZAJJ",
+        "swift_code": "NEDSZAJJ",
         "branch_code": "410506",
         "branch_name": "Access Bank Corporate",
         "bank_regulator": "South African Reserve Bank (SARB)",
@@ -174,7 +173,7 @@ BANK_CONFIGS = {
         "bank_legal_name": "Capitec Bank Limited",
         "bank_address": "5 Neutron Road, Techno Park, Stellenbosch, 7600, South Africa",
         "bank_lei": "ZAMC0G7DXFZXBHQZLJ60",
-        "swift_code": "CABOROZAJJ",
+        "swift_code": "CABLZAJJ",
         "branch_code": "470005",
         "branch_name": "Capitec Corporate Banking",
         "bank_regulator": "South African Reserve Bank (SARB)",

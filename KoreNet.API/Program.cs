@@ -17,6 +17,7 @@ using KoreNet.API.Handlers;
 using global::Common.Fabric.Configuration;
 using global::Common.Fabric.HealthChecks;
 using Fabric.Data;
+using Fabric.Data.Data;
 using Fabric.Data.Protos;
 using Grpc.Net.Client;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -72,12 +73,12 @@ if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("STRIPE_API_KEY")))
 }
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WISE_API_TOKEN")))
 {
-    var wt = Environment.GetEnvironmentVariable("WISE_API_TOKEN");
+    var wt = Environment.GetEnvironmentVariable("WISE_PROD_TOKEN");
     if (!string.IsNullOrEmpty(wt)) Environment.SetEnvironmentVariable("WISE_API_TOKEN", wt);
 }
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WISE_PROFILE_ID")))
 {
-    var wp = Environment.GetEnvironmentVariable("WISE_PROFILE_ID");
+    var wp = Environment.GetEnvironmentVariable("WISE_PROD_PROFILE_ID");
     if (!string.IsNullOrEmpty(wp)) Environment.SetEnvironmentVariable("WISE_PROFILE_ID", wp);
 }
 
@@ -530,6 +531,11 @@ builder.Services.AddSwaggerGen(c =>
     c.CustomSchemaIds(t => t.FullName);
     c.ResolveConflictingActions(apiDescriptions => apiDescriptions.First());
 
+    c.MapType<System.Text.Json.JsonElement>(() => new OpenApiSchema { Type = "object", AdditionalPropertiesAllowed = true, AdditionalProperties = new OpenApiSchema() });
+    c.MapType<System.Text.Json.JsonDocument>(() => new OpenApiSchema { Type = "object", AdditionalPropertiesAllowed = true, AdditionalProperties = new OpenApiSchema() });
+    c.MapType<Dictionary<string, object>>(() => new OpenApiSchema { Type = "object", AdditionalPropertiesAllowed = true, AdditionalProperties = new OpenApiSchema() });
+    c.MapType<object>(() => new OpenApiSchema { Type = "object", AdditionalPropertiesAllowed = true, AdditionalProperties = new OpenApiSchema() });
+
     c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         Description = "JWT Authorization header using the Bearer scheme. Example: \"Authorization: Bearer {token}\"",
@@ -830,6 +836,10 @@ builder.Services.AddHttpClient<KoreNet.API.Services.WiseBridgeService>();
 // Supports ERC20 (USDT, USDC) and ETH transfers via Ethereum mainnet
 builder.Services.AddScoped<KoreNet.API.Services.IRemyAlchemyService, KoreNet.API.Services.RemyAlchemyService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.RemyAlchemyService>();
+
+// Razorpay - Payment gateway integration for INR and international payments
+builder.Services.AddScoped<KoreNet.API.Services.IRazorpayService, KoreNet.API.Services.RazorpayService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.RazorpayService>();
 
 builder.Services.AddSignalR();
 builder.Services.AddScoped<KoreNet.API.Services.IUnifiedChatService, KoreNet.API.Services.UnifiedChatService>();
@@ -1409,7 +1419,7 @@ app.Use(async (context, next) =>
         {
             var bypassLogger = context.RequestServices.GetRequiredService<ILogger<Program>>();
             bypassLogger.LogWarning($"LICK auth EARLY BYPASS for internal treasury/settlement endpoint: {context.Request.Path} - auto-approval enabled");
-            
+
             // Set up claims for internal treasury operations
             var internalClaims = new List<System.Security.Claims.Claim>
             {
@@ -1423,7 +1433,7 @@ app.Use(async (context, next) =>
             context.Items["InternalTreasuryAutoApproval"] = true;
             context.Items["LICKBypassed"] = true;
             context.Items["LICKAuthenticated"] = true;
-            
+
             await next();
             return;
         }
@@ -1449,7 +1459,7 @@ app.Use(async (context, next) =>
                 await context.Response.WriteAsync("LICK authentication failed: invalid timestamp");
                 return;
             }
-            
+
             var tsMs = ts < 10000000000 ? ts * 1000 : ts;
             var nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
             var skew = Math.Abs(nowMs - tsMs);
@@ -1470,10 +1480,10 @@ app.Use(async (context, next) =>
             logger2.LogInformation($"Nonce: {lickNonce ?? "N/A"}");
             logger2.LogInformation($"Signer: {lickSigner ?? "default"}");
             logger2.LogInformation($"Client signature: {lickSig}");
-            
+
             var signerId = lickSigner ?? "bryan-maiden";
             var lickKeyService = context.RequestServices.GetRequiredService<global::Common.Fabric.Security.ILickKeyService>();
-            
+
             bool isValid;
             if (!string.IsNullOrEmpty(lickNonce))
             {
@@ -1485,7 +1495,7 @@ app.Use(async (context, next) =>
                 isValid = await lickKeyService.ValidateLickSignatureAsync(body, lickSig, lickTs, signerId, CancellationToken.None);
                 logger2.LogInformation($"Standard LICK validation (no nonce): {isValid}");
             }
-            
+
             logger2.LogInformation("=== UNIVERSAL LICK DEBUG END ===");
 
             if (isValid)
@@ -1494,7 +1504,7 @@ app.Use(async (context, next) =>
                 context.Items["LICKTimestamp"] = lickTs;
                 context.Items["LICKSigner"] = signerId;
                 context.Items["LICKNonce"] = lickNonce;
-                
+
                 var claims = new List<System.Security.Claims.Claim>
                 {
                     new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.NameIdentifier, signerId),
@@ -1504,7 +1514,7 @@ app.Use(async (context, next) =>
                 };
                 var identity = new System.Security.Claims.ClaimsIdentity(claims, "LICK");
                 context.User = new System.Security.Claims.ClaimsPrincipal(identity);
-                
+
                 await next();
                 return;
             }
@@ -1544,7 +1554,7 @@ app.Use(async (context, next) =>
                 context.Request.Path.StartsWithSegments("/api/omega-ultra"))
             {
                 logger2.LogWarning($"LICK auth bypassed for internal treasury/settlement endpoint: {context.Request.Path} - auto-approval enabled");
-                
+
                 // Set up claims for internal treasury operations
                 var internalClaims = new List<System.Security.Claims.Claim>
                 {
@@ -1557,7 +1567,7 @@ app.Use(async (context, next) =>
                 context.User = new System.Security.Claims.ClaimsPrincipal(internalIdentity);
                 context.Items["InternalTreasuryAutoApproval"] = true;
                 context.Items["LICKBypassed"] = true;
-                
+
                 await next();
                 return;
             }
@@ -1581,6 +1591,9 @@ app.Use(async (context, next) =>
     await next();
 });
 AUTH DISABLED */
+
+app.UseMiddleware<KoreNet.API.Middleware.CorrelationIdMiddleware>();
+app.UseMiddleware<KoreNet.API.Middleware.RequestTimingMiddleware>();
 
 app.UseHttpMetrics();
 
@@ -1682,31 +1695,59 @@ app.MapGet("/", () =>
     });
 });
 
-app.MapGet("/health", () => Results.Ok(new
+app.MapGet("/health", async (Fabric.Data.Data.FabricDbContext? db, CancellationToken ct) =>
 {
-    status = "healthy",
-    timestamp = DateTime.UtcNow,
-    version = "7.7.7",
-    environment = app.Environment.EnvironmentName
-})).AllowAnonymous();
+    var dbStatus = "unknown";
+    try
+    {
+        if (db != null)
+        {
+            await db.Database.CanConnectAsync(ct);
+            dbStatus = "connected";
+        }
+        else
+        {
+            dbStatus = "not_configured";
+        }
+    }
+    catch
+    {
+        dbStatus = "unreachable";
+    }
 
-app.MapGet("/health/ready", () => Results.Ok(new
-{
-    status = "ready",
-    timestamp = DateTime.UtcNow
-})).AllowAnonymous();
+    var isHealthy = dbStatus == "connected" || dbStatus == "not_configured";
+    var payload = new
+    {
+        status = isHealthy ? "healthy" : "degraded",
+        timestamp = DateTime.UtcNow,
+        version = "7.7.7",
+        environment = app.Environment.EnvironmentName,
+        dependencies = new
+        {
+            database = dbStatus,
+            uptime = (DateTime.UtcNow - System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime()).ToString(@"d\.hh\:mm\:ss")
+        }
+    };
 
-app.MapGet("/health/live", () => Results.Ok(new
-{
-    status = "live",
-    timestamp = DateTime.UtcNow
-})).AllowAnonymous();
+    return isHealthy ? Results.Ok(payload) : Results.Json(payload, statusCode: 503);
+}).AllowAnonymous();
 
 app.MapGet("/api/info", () => Results.Ok(new
 {
     service = "KoreNet.API",
-    version = "7.7.10",
-    domains = new[] { "hooks.korenet.cloud", "api.korenet.cloud" },
+    version = "7.7.7",
+    build = "2026.02.20",
+    runtime = System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription,
+    domains = new[] { "api.korenet.cloud", "hooks.korenet.cloud" },
+    modules = new[]
+    {
+        "TreasuryTransfer", "GFO Protocol", "Settlement", "Orchestration",
+        "Ledger", "PostPaymentReport", "TransactionLookup", "LICK Auth",
+        "ULL Broadcast", "KoreDoctor", "Sentinel", "Vault",
+        "ComplianceDigest", "SWIFT", "PACS", "BankOnboarding"
+    },
+    rails = new[] { "INTRABANK", "DOMESTIC", "SWIFT_MT103", "FASTER_PAYMENTS", "RTGS" },
+    uptime = (DateTime.UtcNow - System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime()).ToString(@"d\.hh\:mm\:ss"),
     timestamp = DateTime.UtcNow
 }));
 
@@ -1755,7 +1796,7 @@ app.MapHealthChecks("/health/startup", new HealthCheckOptions
 {
     Predicate = check => check.Tags.Contains("startup")
 }).AllowAnonymous();
-app.MapHealthChecks("/health", new HealthCheckOptions
+app.MapHealthChecks("/health/detailed", new HealthCheckOptions
 {
     ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
 }).AllowAnonymous();
