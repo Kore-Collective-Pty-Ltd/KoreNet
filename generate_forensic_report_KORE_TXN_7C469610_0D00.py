@@ -1150,9 +1150,7 @@ Downstream Forensic Hash: {hashlib.sha256(f'{tid}downstream'.encode()).hexdigest
             "timestamp": self.timestamp.isoformat(),
             "audit_hash": self.audit_hash,
             "illicit_activities": ILLICIT_ACTIVITIES,
-            "persons_of_interest": [
-                {k: v for k, v in p.items()} for p in PERSONS_OF_INTEREST
-            ],
+            "persons_of_interest": PERSONS_OF_INTEREST,
             "fund_viewers": FUND_VIEWERS,
             "signatories": SIGNATORIES,
             "blockchain_anchor": f"0x{hashlib.sha256(self.audit_hash.encode()).hexdigest()}",
