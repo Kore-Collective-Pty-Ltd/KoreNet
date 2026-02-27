@@ -27,6 +27,7 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
 from typing import Any, Dict
+from xml.sax.saxutils import escape as xml_escape
 
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY
@@ -816,7 +817,7 @@ Downstream Forensic Hash: {hashlib.sha256(f'{tid}downstream'.encode()).hexdigest
             trace = self._gen_deep_root_trace(level)
             for line in trace.strip().split("\n"):
                 if line.strip():
-                    story.append(Paragraph(line, self.styles["KoreCode"]))
+                    story.append(Paragraph(xml_escape(line), self.styles["KoreCode"]))
             story.append(PageBreak())
 
         # ---- 7. SNIFFSNIFF TRACES ----
@@ -826,7 +827,7 @@ Downstream Forensic Hash: {hashlib.sha256(f'{tid}downstream'.encode()).hexdigest
             trace = self._gen_sniff_sniff_trace(level)
             for line in trace.strip().split("\n"):
                 if line.strip():
-                    story.append(Paragraph(line, self.styles["KoreCode"]))
+                    story.append(Paragraph(xml_escape(line), self.styles["KoreCode"]))
             story.append(PageBreak())
 
         # ---- 8. GPI TRACE ----
@@ -834,7 +835,7 @@ Downstream Forensic Hash: {hashlib.sha256(f'{tid}downstream'.encode()).hexdigest
         gpi = self._gen_gpi_trace()
         for line in gpi.strip().split("\n"):
             if line.strip():
-                story.append(Paragraph(line, self.styles["KoreCode"]))
+                story.append(Paragraph(xml_escape(line), self.styles["KoreCode"]))
         story.append(PageBreak())
 
         # ---- 9. HUMMINGBIRD TRACES ----
@@ -844,7 +845,7 @@ Downstream Forensic Hash: {hashlib.sha256(f'{tid}downstream'.encode()).hexdigest
             trace = self._gen_hummingbird_trace(level)
             for line in trace.strip().split("\n"):
                 if line.strip():
-                    story.append(Paragraph(line, self.styles["KoreCode"]))
+                    story.append(Paragraph(xml_escape(line), self.styles["KoreCode"]))
             story.append(PageBreak())
 
         # ---- 10. DOWNSTREAM TRACE ----
@@ -852,7 +853,7 @@ Downstream Forensic Hash: {hashlib.sha256(f'{tid}downstream'.encode()).hexdigest
         downstream = self._gen_forensic_downstream_trace()
         for line in downstream.strip().split("\n"):
             if line.strip():
-                story.append(Paragraph(line, self.styles["KoreCode"]))
+                story.append(Paragraph(xml_escape(line), self.styles["KoreCode"]))
         story.append(PageBreak())
 
         # ---- 11. INSIGHTS AND PREDICTIONS ----
@@ -950,7 +951,9 @@ Downstream Forensic Hash: {hashlib.sha256(f'{tid}downstream'.encode()).hexdigest
             story.append(Paragraph("Commissioner of Oaths: _______________________________", self.styles["KoreLegal"]))
             story.append(Spacer(1, 6))
             story.append(Paragraph(f"Affidavit Reference: AFF-{act['activity_id']}-{self.timestamp_str}", self.styles["KoreCode"]))
-            story.append(Paragraph(f"Document Hash: {hashlib.sha256(f'AFF{act['activity_id']}'.encode()).hexdigest()[:40]}", self.styles["KoreCode"]))
+            aff_hash_input = "AFF" + act["activity_id"]
+            aff_doc_hash = hashlib.sha256(aff_hash_input.encode()).hexdigest()[:40]
+            story.append(Paragraph(f"Document Hash: {aff_doc_hash}", self.styles["KoreCode"]))
             story.append(PageBreak())
             affidavit_num += 1
 
@@ -1064,7 +1067,9 @@ Downstream Forensic Hash: {hashlib.sha256(f'{tid}downstream'.encode()).hexdigest
 
             story.append(Spacer(1, 10))
             story.append(Paragraph(f"Charge Sheet Reference: CS-{charge_num}-{self.timestamp_str}", self.styles["KoreCode"]))
-            story.append(Paragraph(f"Document Hash: {hashlib.sha256(f'CS{charge_num}{cs['subject']}'.encode()).hexdigest()[:40]}", self.styles["KoreCode"]))
+            cs_hash_input = "CS" + str(charge_num) + cs["subject"]
+            cs_doc_hash = hashlib.sha256(cs_hash_input.encode()).hexdigest()[:40]
+            story.append(Paragraph(f"Document Hash: {cs_doc_hash}", self.styles["KoreCode"]))
             story.append(PageBreak())
             charge_num += 1
 
@@ -1097,7 +1102,7 @@ Downstream Forensic Hash: {hashlib.sha256(f'{tid}downstream'.encode()).hexdigest
             sig_data = [
                 [f"Name: {sig['name']}", f"Title: {sig['title']}"],
                 [f"Organization: {sig['organization']}", f"Date: {self.timestamp.strftime('%Y-%m-%d')}"],
-                [f"Digital Signature: {hashlib.sha256(f'{sig['name']}{self.audit_hash}'.encode()).hexdigest()[:32]}", ""],
+                [f"Digital Signature: {hashlib.sha256((sig['name'] + self.audit_hash).encode()).hexdigest()[:32]}", ""],
                 ["Signature: _______________________________", ""],
             ]
             sig_table = Table(sig_data, colWidths=[3.25 * inch, 3.25 * inch])
