@@ -35,7 +35,13 @@ function Login({ onLogin }) {
         setError('Invalid response from server');
       }
     } catch (err) {
-      setError(err.response?.data?.message || 'Login failed. Please check your credentials.');
+      if (err.response) {
+        setError(err.response.data?.message || 'Login failed. Please check your credentials.');
+      } else if (err.request) {
+        setError('Network error: Unable to reach the server. Please check your connection and try again.');
+      } else {
+        setError('An unexpected error occurred. Please try again.');
+      }
     } finally {
       setLoading(false);
     }
