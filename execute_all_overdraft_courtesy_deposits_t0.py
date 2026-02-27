@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Execute ALL Overdraft Courtesy Deposits - T+0 Settlement
-=========================================================
-
+---------------------------------------------------------
 Production script to pay courtesy deposits equal to overdraft limits for ALL accounts
 to make overdraft facilities available on CoreLedger OmniVision UV.
 
@@ -257,7 +256,7 @@ ALL_OVERDRAFT_ACCOUNTS = [
         "accountName": "Bryan Maiden",
         "accountNumber": "53000838161",
         "bankName": "TymeBank",
-        "swiftCode": "ABORZA21",
+        "swiftCode": "NEDSZAJJ21",
         "branchCode": "678910",
         "branchName": "TymeBank Digital",
         "accountType": "EveryDay Account",

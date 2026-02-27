@@ -11,7 +11,7 @@
   "beneficiary_bic": "BOFAUS3N",
   "source_vault": "INVESTEC-NOSTRO-MARJORIE-20B",
   "source_bank": "Investec Bank Limited",
-  "source_bic": "ABORNETVXXX",
+  "source_bic": "IVESZAJJXXX",
   "mx_message_id": "MX-MSG-93F3C1B9AA6C",
   "execution_timestamp": "2026-01-14T03:23:38.925906+00:00",
   "core_ledger_state": "PENDING",

@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Kore Collective Pty Ltd - South Africa & UK Sovereign Treasury Creation
-========================================================================
-
+------------------------------------------------------------------------
 Creates sovereign treasuries for Kore Collective Pty Ltd at:
 
 SOUTH AFRICAN BANKS (Bank Officer: Mark Ndlovu):
@@ -146,7 +145,7 @@ SA_BANKS = {
     "INVESTEC": {
         "name": "Investec",
         "code": "INVESTEC",
-        "swift": "ABORJJXXX",
+        "swift": "NEDSZAJJXXX",
         "country": "South Africa",
         "currency": "ZAR",
         "branch_code": "580105",
@@ -224,7 +223,7 @@ SA_BANKS = {
     "ACCESS_SA": {
         "name": "Access Bank South Africa",
         "code": "ACCESS_SA",
-        "swift": "ABORJJXXX",
+        "swift": "NEDSZAJJXXX",
         "country": "South Africa",
         "currency": "ZAR",
         "branch_code": "410506",
@@ -240,7 +239,7 @@ UK_BANKS = {
     "BARCLAYS": {
         "name": "Barclays",
         "code": "BARCLAYS",
-        "swift": "BABORJJXXX",
+        "swift": "BARCGB22XXX",
         "country": "United Kingdom",
         "currency": "GBP",
         "sort_code": "20-00-00",
@@ -300,7 +299,7 @@ UK_BANKS = {
     "RBS": {
         "name": "Royal Bank of Scotland",
         "code": "RBS",
-        "swift": "RABORJJXXX",
+        "swift": "RNEDSZAJJXXX",
         "country": "United Kingdom",
         "currency": "GBP",
         "sort_code": "83-00-00",

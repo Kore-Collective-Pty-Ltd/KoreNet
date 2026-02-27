@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Generate T+0 Final Pack PDFs and Deposit Slips
-===============================================
+-----------------------------------------------
 Bank of America Kairos 1B USD and Charles Schwab 24B USD
 - Final Pack PDFs: Sender branded (Investec/Charles Schwab)
 - Deposit Slips: Receiver branded (Bank of America/KoreNet)
@@ -502,7 +502,7 @@ def generate_final_pack_investec(payment_data):
     # ==================== COVER PAGE ====================
     story.append(Spacer(1, 0.8*inch))
     story.append(Paragraph("INVESTEC BANK LIMITED", styles['InvestecHeader']))
-    story.append(Paragraph("SWIFT: ABORNETVXXX", styles['KoreFooter']))
+    story.append(Paragraph("SWIFT: IVESZAJJXXX", styles['KoreFooter']))
     story.append(Spacer(1, 0.2*inch))
     story.append(Paragraph("Out of the Ordinary", styles['KoreFooter']))
     story.append(Spacer(1, 0.4*inch))

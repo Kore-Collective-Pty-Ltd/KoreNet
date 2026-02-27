@@ -1,0 +1,144 @@
+enabled: true
+replicaCount: 2
+image:
+  repository: korenetsacr.azurecr.io/satellite-feed
+  tag: 7.7.7
+  pullPolicy: Always
+service:
+  type: ClusterIP
+  http:
+    port: 80
+    targetPort: 8080
+  grpc:
+    port: 50051
+    targetPort: 50051
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+  hosts:
+  - host: satellite-feed.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  tls:
+  - secretName: korenetcloud
+    hosts:
+    - satellite-feed.korenet.cloud
+env:
+- name: ASPNETCORE_ENVIRONMENT
+  value: Production
+- name: BLOCKCHAIN_MODE
+  value: PRODUCTION
+- name: NO_MOCKS
+  value: 'true'
+- name: NO_STUBS
+  value: 'true'
+- name: NO_SIMULATION
+  value: 'true'
+- name: ORCHESTRATION_LEVEL
+  value: Military
+- name: CATEGORY
+  value: satellite
+- name: GRPC_ENABLED
+  value: 'true'
+- name: HTTP2_ENABLED
+  value: 'true'
+- name: MTLS_ENABLED
+  value: 'true'
+- name: TLS_ENABLED
+  value: 'true'
+- name: AI_ENABLED
+  value: 'true'
+- name: SATELLITE_PROVIDERS
+  value: KoreSat,PlanetLabs,Maxar,AirbusDefenceSpace,Sentinel
+- name: DEFAULT_REGION
+  value: Pretoria
+- name: DEFAULT_LATITUDE
+  value: '-25.7479'
+- name: DEFAULT_LONGITUDE
+  value: '28.2293'
+- name: DEFAULT_RADIUS_KM
+  value: '50'
+- name: DEFAULT_RESOLUTION
+  value: 1m
+- name: DEFAULT_FEED_TYPE
+  value: optical
+- name: GROUND_STATION
+  value: southafricanorth
+- name: ENCRYPTION_PROTOCOL
+  value: CRYSTALS-Kyber
+- name: QUANTUM_RESISTANT
+  value: 'true'
+- name: SENTINEL_PERSONAS_ENABLED
+  value: 'true'
+- name: SENTINEL_PERSONAS_ENDPOINT
+  value: http://sentinel-persona.korenet.svc:80
+- name: SNIFFSNIFF_ENABLED
+  value: 'true'
+- name: SNIFFSNIFF_ENDPOINT
+  value: http://sniffsniff.korenet.svc:80
+- name: HUMMINGBIRD_ENABLED
+  value: 'true'
+- name: HUMMINGBIRD_ENDPOINT
+  value: http://hummingbird.korenet.svc:80
+- name: KOREAI_ENABLED
+  value: 'true'
+- name: KOREAI_ENDPOINT
+  value: http://koreai-integration.korenet.svc:80
+- name: DEVINAI_ENABLED
+  value: 'true'
+- name: MICROSOFT_FABRIC_ENABLED
+  value: 'true'
+- name: EVENTGRID_ENABLED
+  value: 'true'
+- name: SIGNALR_ENABLED
+  value: 'true'
+- name: NVIDIA_AI_ENABLED
+  value: 'true'
+- name: NVIDIA_FOUNDRY_PROJECT
+  value: korenet-ai-models
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 20
+  targetCPUUtilizationPercentage: 70
+resources:
+  limits:
+    cpu: 1000m
+    memory: 1Gi
+  requests:
+    cpu: 100m
+    memory: 256Mi
+omniversalIntegration:
+  enabled: true
+  aiMl:
+    enabled: true
+    sentinelPersonas: true
+    sniffSniff: true
+    hummingbird: true
+    koreAI: true
+    devinAI: true
+    nvidiaAI: true
+  monitoring:
+    enabled: true
+    korePulse: true
+    structuredLogging: true
+    auditTrail: true
+  orchestration:
+    enabled: true
+    messageBus: true
+    eventDriven: true
+  validation:
+    enabled: true
+    koreId: true
+    compliance: true
+    policy: true
+  crossModule:
+    enabled: true
+    grpc: true
+    azureServiceBus: true
+    redis: true

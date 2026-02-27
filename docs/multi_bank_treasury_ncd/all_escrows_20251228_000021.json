@@ -408,7 +408,7 @@
       },
       "beneficiary": {
         "name": "Banco Reservo",
-        "swift_code": "BABORKENX",
+        "swift_code": "ABCKKENA",
         "jurisdiction": "Dominican Republic"
       }
     },
@@ -672,7 +672,7 @@
       },
       "beneficiary": {
         "name": "Bank Negara Indonesia",
-        "swift_code": "BABORKENX",
+        "swift_code": "ABCKKENA",
         "jurisdiction": "Indonesia"
       }
     },

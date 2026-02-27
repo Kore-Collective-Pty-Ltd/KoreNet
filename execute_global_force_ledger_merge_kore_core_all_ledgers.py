@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Global Force Ledger Merge - KoreLedger + CoreLedger + All Ledgers
-=================================================================
-
+-----------------------------------------------------------------
 Executes comprehensive global force workflow against everything on KoreLedger and CoreLedger,
 then merges all ledgers into one transparent global finance system.
 
@@ -117,15 +116,15 @@ BANK_REGISTRY = {
     "FNB": {"swift": "FIRNZAJJ", "country": "South Africa", "regulator": "SARB"},
     "Standard Bank": {"swift": "SBZAZAJJ", "country": "South Africa", "regulator": "SARB"},
     "Nedbank": {"swift": "NEDSZAJJ", "country": "South Africa", "regulator": "SARB"},
-    "Capitec": {"swift": "CABORAJJ", "country": "South Africa", "regulator": "SARB"},
+    "Capitec": {"swift": "CABLZAJJ", "country": "South Africa", "regulator": "SARB"},
     "Investec": {"swift": "LOLOAEAD", "country": "South Africa", "regulator": "SARB"},
     "African Banking Corporation": {"swift": "ABORKENX", "country": "Kenya", "regulator": "CBK"},
     "JP Morgan Chase": {"swift": "CHASUS33", "country": "United States", "regulator": "FED"},
     "Wells Fargo": {"swift": "WFBIUS6S", "country": "United States", "regulator": "FED"},
     "Citibank": {"swift": "CITIUS33", "country": "United States", "regulator": "FED"},
     "HSBC": {"swift": "HSBCHKHH", "country": "Hong Kong", "regulator": "HKMA"},
-    "Emirates NBD": {"swift": "EABORAEA", "country": "UAE", "regulator": "CBUAE"},
-    "Emirates Islamic": {"swift": "MABORAEA", "country": "UAE", "regulator": "CBUAE"},
+    "Emirates NBD": {"swift": "EBILAEAD", "country": "UAE", "regulator": "CBUAE"},
+    "Emirates Islamic": {"swift": "MEBLAEAD", "country": "UAE", "regulator": "CBUAE"},
     "BPER Banca": {"swift": "BPMOIT22", "country": "Italy", "regulator": "ECB"},
     "Deutsche Bank": {"swift": "DEUTDEFF", "country": "Germany", "regulator": "ECB"},
     "Barclays": {"swift": "BABORAEA", "country": "United Kingdom", "regulator": "FCA"},

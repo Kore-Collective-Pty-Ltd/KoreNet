@@ -14,6 +14,7 @@ import { SwiftTranslationService } from './services/swift/SwiftTranslationServic
 import { ElectronicSovereignCloudService } from './services/sovereignty/ElectronicSovereignCloudService';
 import { KoreGatewayApplications } from './applications/KoreGatewayApplications';
 import { FrontlinersArbitrationSystem } from './services/crisis/FrontlinersArbitrationSystem';
+import { RazorpayService } from './services/razorpay/RazorpayService';
 
 /**
  * Main KoreGateway PASSPORT Server
@@ -291,6 +292,98 @@ export class KoreGatewayServer {
                 res.json({ success: true, data });
             } catch (error) {
                 this.logger.error('Oracle data retrieval error', { error });
+                res.status(500).json({ success: false, error: error.message });
+            }
+        });
+
+        // ========== Razorpay Payment Gateway Routes ==========
+        const razorpayService = new RazorpayService();
+
+        // Create Razorpay order
+        this.app.post('/gateway/razorpay/order', async (req, res) => {
+            try {
+                const order = await razorpayService.createOrder(req.body);
+                res.json({
+                    success: true,
+                    order,
+                    keyId: razorpayService.getKeyId(),
+                });
+            } catch (error) {
+                this.logger.error('Razorpay order creation error', { error });
+                res.status(500).json({ success: false, error: error.message });
+            }
+        });
+
+        // Verify Razorpay payment
+        this.app.post('/gateway/razorpay/verify', async (req, res) => {
+            try {
+                const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
+                const result = await razorpayService.verifyAndFetchPayment({
+                    razorpay_order_id,
+                    razorpay_payment_id,
+                    razorpay_signature,
+                });
+
+                if (result.verified) {
+                    res.json({ success: true, verified: true, payment: result.payment });
+                } else {
+                    res.status(400).json({ success: false, verified: false, error: 'Payment verification failed' });
+                }
+            } catch (error) {
+                this.logger.error('Razorpay verification error', { error });
+                res.status(500).json({ success: false, error: error.message });
+            }
+        });
+
+        // Razorpay refund
+        this.app.post('/gateway/razorpay/refund', async (req, res) => {
+            try {
+                const refund = await razorpayService.refund(req.body);
+                res.json({ success: true, refund });
+            } catch (error) {
+                this.logger.error('Razorpay refund error', { error });
+                res.status(500).json({ success: false, error: error.message });
+            }
+        });
+
+        // Fetch Razorpay payment details
+        this.app.get('/gateway/razorpay/payment/:id', async (req, res) => {
+            try {
+                const payment = await razorpayService.fetchPayment(req.params.id);
+                res.json({ success: true, payment });
+            } catch (error) {
+                this.logger.error('Razorpay payment fetch error', { error });
+                res.status(500).json({ success: false, error: error.message });
+            }
+        });
+
+        // Razorpay webhook handler
+        this.app.post('/gateway/razorpay/webhook', async (req, res) => {
+            try {
+                const signature = req.headers['x-razorpay-signature'] as string;
+                const body = JSON.stringify(req.body);
+
+                const isValid = razorpayService.verifyWebhookSignature(body, signature);
+                if (!isValid) {
+                    return res.status(400).json({ success: false, error: 'Invalid webhook signature' });
+                }
+
+                const eventType = req.body.event;
+                const result = await razorpayService.processWebhook(eventType, req.body.payload);
+                res.json({ success: true, result });
+            } catch (error) {
+                this.logger.error('Razorpay webhook error', { error });
+                res.status(500).json({ success: false, error: error.message });
+            }
+        });
+
+        // Razorpay health check
+        this.app.get('/gateway/razorpay/health', async (req, res) => {
+            try {
+                const health = await razorpayService.healthCheck();
+                res.json({ success: true, ...health });
+            } catch (error) {
+                this.logger.error('Razorpay health check error', { error });
                 res.status(500).json({ success: false, error: error.message });
             }
         });

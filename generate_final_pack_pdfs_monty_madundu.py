@@ -93,7 +93,7 @@ class FinalPackPDFGenerator:
                 "branch_code": "250655"
             },
             "correspondent_bank": {
-                "swift_code": "ABORJJXX",
+                "swift_code": "NEDSZAJJ",
                 "bank_name": "South African Reserve Bank",
                 "bank_address": "370 Helen Joseph Street, Pretoria, 0002, South Africa"
             },
@@ -127,7 +127,7 @@ class FinalPackPDFGenerator:
                 "branch_code": "470010"
             },
             "correspondent_bank": {
-                "swift_code": "ABORJJXX",
+                "swift_code": "NEDSZAJJ",
                 "bank_name": "South African Reserve Bank",
                 "bank_address": "370 Helen Joseph Street, Pretoria, 0002, South Africa"
             },
@@ -408,9 +408,9 @@ class FinalPackPDFGenerator:
         
         # Terminal header
         terminal_header = f"""
-================================================================================
+--------------------------------------------------------------------------------
                     SWIFT ALLIANCE LITE2 - TERMINAL VIEW
-================================================================================
+--------------------------------------------------------------------------------
 SESSION: {source_bank['swift_code']}-{timestamp.strftime('%Y%m%d%H%M%S')}
 OPERATOR: KORENET.TREASURY.OPS
 TIMESTAMP: {datetime_str}
@@ -418,8 +418,7 @@ TIMESTAMP: {datetime_str}
 MESSAGE TYPE: PACS.008.001.08 - CUSTOMER CREDIT TRANSFER (ISO 20022 MX)
 DIRECTION: OUTGOING
 STATUS: ACK RECEIVED - NETWORK CONFIRMED
-================================================================================
-
+--------------------------------------------------------------------------------
 {'-'*80}
                          PACS.008 MX MESSAGE CONTENT
 {'-'*80}
@@ -459,7 +458,7 @@ UETR: {uetr}
 {'-'*80}
 ROUTING: {routing}
 SETTLEMENT: MX (ISO 20022) via Universal Settlement -> SARB SAMOS -> FNB
-================================================================================
+--------------------------------------------------------------------------------
 """
         
         # Create black screen table

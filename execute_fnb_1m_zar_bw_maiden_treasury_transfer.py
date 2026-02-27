@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Execute FNB Treasury Transfer - 1M ZAR to BW Maiden
-===================================================
+---------------------------------------------------
 South African EFT transfer with T+0 settlement
 
 Transfer Details:
@@ -55,7 +55,7 @@ TRANSFER_CONFIG = {
         "vault_id": "FNB-TREASURY-VAULT-001",
         "vault_type": "TREASURY",
         "bank": "First National Bank",
-        "swift": "FIABORJJ",
+        "swift": "FIRNZAJJ",
         "branch_code": "250655",
         "address": "FNB Bank City, Simmonds Street, Johannesburg",
         "country": "South Africa",
@@ -67,7 +67,7 @@ TRANSFER_CONFIG = {
         "account_type": "Cheque Account",
         "branch_code": "250655",
         "bank": "First National Bank",
-        "swift": "FIABORJJ",
+        "swift": "FIRNZAJJ",
         "beneficiary_address": "South Africa",
         "country": "South Africa"
     }
@@ -100,7 +100,7 @@ def generate_release_codes() -> dict:
 
 def build_eft_message(config: dict, release_codes: dict) -> str:
     return f"""SOUTH AFRICAN EFT MESSAGE
-================================================================================
+--------------------------------------------------------------------------------
 Message Type: PAYMENT
 Transaction Reference: {config['transfer_id']}
 KoreID: {config['kore_id']}
@@ -128,12 +128,12 @@ SETTLEMENT:
 Settlement Type: {config['settlement_type']}
 EFT Confirmation: {release_codes['eftConfirmationNumber']}
 Status: COMPLETED
-================================================================================"""
+--------------------------------------------------------------------------------"""
 
 
 def build_mt103_message(config: dict, release_codes: dict) -> str:
-    return f"""{{1:F01FIABORJJXXXX0000000000}}
-{{2:O1030900{TIMESTAMP.strftime('%y%m%d')}FIABORJJXXXX00000000000000{TIMESTAMP.strftime('%y%m%d')}0900N}}
+    return f"""{{1:F01FIRNZAJJXXXX0000000000}}
+{{2:O1030900{TIMESTAMP.strftime('%y%m%d')}FIRNZAJJXXXX00000000000000{TIMESTAMP.strftime('%y%m%d')}0900N}}
 {{3:{{108:{config['uetr']}}}}}
 {{4:
 :20:{config['transfer_id']}
@@ -143,9 +143,9 @@ def build_mt103_message(config: dict, release_codes: dict) -> str:
 :50K:/{config['source_account']['vault_id']}
 {config['source_account']['name']}
 {config['source_account']['address']}
-:52A:FIABORJJ
-:53A:FIABORJJ
-:57A:FIABORJJ
+:52A:FIRNZAJJ
+:53A:FIRNZAJJ
+:57A:FIRNZAJJ
 :59:/{config['beneficiary']['account']}
 {config['beneficiary']['name']}
 {config['beneficiary']['beneficiary_address']}
@@ -228,8 +228,8 @@ def build_pacs008_message(config: dict, release_codes: dict) -> str:
 
 
 def build_mt199_ack_request(config: dict) -> str:
-    return f"""{{1:F01FIABORJJXXXX0000000000}}
-{{2:O1990900{TIMESTAMP.strftime('%y%m%d')}FIABORJJXXXX00000000000000{TIMESTAMP.strftime('%y%m%d')}0900N}}
+    return f"""{{1:F01FIRNZAJJXXXX0000000000}}
+{{2:O1990900{TIMESTAMP.strftime('%y%m%d')}FIRNZAJJXXXX00000000000000{TIMESTAMP.strftime('%y%m%d')}0900N}}
 {{3:{{108:{config['uetr']}}}}}
 {{4:
 :20:{config['transfer_id']}
@@ -268,9 +268,9 @@ def build_deep_ledger_traces(config: dict, release_codes: dict) -> dict:
             "amount": config['amount'],
             "currency": config['currency'],
             "routing_path": [
-                {"hop": 1, "institution": "First National Bank Treasury", "swift": "FIABORJJ", "status": "COMPLETED", "timestamp": TIMESTAMP.isoformat()},
-                {"hop": 2, "institution": "SARB (South African Reserve Bank)", "swift": "ABORJJXX", "status": "COMPLETED", "timestamp": TIMESTAMP.isoformat()},
-                {"hop": 3, "institution": "First National Bank", "swift": "FIABORJJ", "status": "COMPLETED", "timestamp": TIMESTAMP.isoformat()}
+                {"hop": 1, "institution": "First National Bank Treasury", "swift": "FIRNZAJJ", "status": "COMPLETED", "timestamp": TIMESTAMP.isoformat()},
+                {"hop": 2, "institution": "SARB (South African Reserve Bank)", "swift": "NEDSZAJJ", "status": "COMPLETED", "timestamp": TIMESTAMP.isoformat()},
+                {"hop": 3, "institution": "First National Bank", "swift": "FIRNZAJJ", "status": "COMPLETED", "timestamp": TIMESTAMP.isoformat()}
             ],
             "ledger_status": "SETTLED",
             "verification_status": "VERIFIED",
@@ -339,7 +339,7 @@ def build_bank_acknowledgments(config: dict, release_codes: dict) -> dict:
         "acknowledgments": [
             {
                 "bank": "First National Bank Treasury",
-                "swift": "FIABORJJ",
+                "swift": "FIRNZAJJ",
                 "type": "SENDING_BANK_ACK",
                 "status": "CONFIRMED",
                 "timestamp": TIMESTAMP.isoformat(),
@@ -347,7 +347,7 @@ def build_bank_acknowledgments(config: dict, release_codes: dict) -> dict:
             },
             {
                 "bank": "South African Reserve Bank",
-                "swift": "SABORJJX",
+                "swift": "SASFZAJJ",
                 "type": "CLEARING_ACK",
                 "status": "CONFIRMED",
                 "timestamp": TIMESTAMP.isoformat(),
@@ -355,7 +355,7 @@ def build_bank_acknowledgments(config: dict, release_codes: dict) -> dict:
             },
             {
                 "bank": "First National Bank",
-                "swift": "FIABORJJ",
+                "swift": "FIRNZAJJ",
                 "type": "RECEIVING_BANK_ACK",
                 "status": "CONFIRMED",
                 "timestamp": TIMESTAMP.isoformat(),
@@ -425,8 +425,8 @@ def build_audit_log(config: dict, release_codes: dict) -> list:
         {"sequence": 4, "timestamp": TIMESTAMP.isoformat(), "event": "COMPLIANCE_CHECK", "status": "PASSED", "actor": "COMPLIANCE_ENGINE", "details": "AML/FICA/SARB checks passed"},
         {"sequence": 5, "timestamp": TIMESTAMP.isoformat(), "event": "EFT_SUBMITTED", "status": "SUCCESS", "actor": "KORE_ROUTER", "details": f"EFT message submitted: {release_codes['eftConfirmationNumber']}"},
         {"sequence": 6, "timestamp": TIMESTAMP.isoformat(), "event": "SARB_CLEARED", "status": "SUCCESS", "actor": "SARB", "details": "South African Reserve Bank cleared transfer"},
-        {"sequence": 7, "timestamp": TIMESTAMP.isoformat(), "event": "RECEIVING_BANK_ACK", "status": "SUCCESS", "actor": "FIABORJJ", "details": "First National Bank acknowledged receipt"},
-        {"sequence": 8, "timestamp": TIMESTAMP.isoformat(), "event": "BENEFICIARY_CREDITED", "status": "SUCCESS", "actor": "FIABORJJ", "details": f"Account {config['beneficiary']['account']} credited"},
+        {"sequence": 7, "timestamp": TIMESTAMP.isoformat(), "event": "RECEIVING_BANK_ACK", "status": "SUCCESS", "actor": "FIRNZAJJ", "details": "First National Bank acknowledged receipt"},
+        {"sequence": 8, "timestamp": TIMESTAMP.isoformat(), "event": "BENEFICIARY_CREDITED", "status": "SUCCESS", "actor": "FIRNZAJJ", "details": f"Account {config['beneficiary']['account']} credited"},
         {"sequence": 9, "timestamp": TIMESTAMP.isoformat(), "event": "ESCROW_RELEASED", "status": "SUCCESS", "actor": "ESCROW_CONTRACT", "details": "Escrow funds released"},
         {"sequence": 10, "timestamp": TIMESTAMP.isoformat(), "event": "BLOCKCHAIN_ANCHORED", "status": "SUCCESS", "actor": "KORECHAIN", "details": f"Transaction anchored: {release_codes['blockchainAnchorHash'][:16]}..."},
         {"sequence": 11, "timestamp": TIMESTAMP.isoformat(), "event": "ULL_BROADCAST", "status": "SUCCESS", "actor": "ULL_SERVICE", "details": "Broadcast to Universal Liquidity Ledger completed"},

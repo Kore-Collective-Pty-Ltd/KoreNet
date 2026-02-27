@@ -2,10 +2,9 @@
 """
 RESEND 2x USD 500,000 Payments from Barclays Treasury to ABSA Tanzania
 OmniFinal-MX (NO ANCHOR) + Post-Transfer Completion + Pay Pack PDF v7.7.7
-===========================================================================
-
+---------------------------------------------------------------------------
 PAYMENT EXECUTION with:
-- Source: Barclays Bank PLC (BABORLGXXX) Treasury Account
+- Source: Barclays Bank PLC (BARCGB22XXX) Treasury Account
 - Beneficiary: ABSA Tanzania
 - Amount: 2x USD 500,000.00 (Total: USD 1,000,000.00)
 - Settlement: T+0 Flash Settlement
@@ -57,7 +56,7 @@ BARCLAYS_COLOR = '#00AEEF'
 
 BARCLAYS_SOURCE = {
     "bank_name": "Barclays Bank PLC",
-    "swift_code": "BABORLGXXX",
+    "swift_code": "BARCGB22XXX",
     "account_number": "20456789012",
     "account_name": "Kore Collective Pty Ltd - Barclays Treasury",
     "account_type": "Treasury / Institutional",
@@ -427,7 +426,7 @@ def generate_pay_pack_pdf_v777(tx: Dict[str, Any], output_path: str) -> str:
         canvas.setFillColor(colors.white)
         canvas.drawString(0.5 * inch, A4[1] - 0.3 * inch, "BARCLAYS BANK PLC")
         canvas.setFont('Helvetica', 8)
-        canvas.drawString(0.5 * inch, A4[1] - 0.45 * inch, "TREASURY SERVICES | SWIFT: BABORLGXXX")
+        canvas.drawString(0.5 * inch, A4[1] - 0.45 * inch, "TREASURY SERVICES | SWIFT: BARCGB22XXX")
         canvas.setFont('Helvetica-Bold', 8)
         canvas.drawRightString(A4[0] - 0.5 * inch, A4[1] - 0.3 * inch, 'KORE COLLECTIVE (PTY) LTD')
         canvas.setFont('Helvetica', 7)
@@ -543,7 +542,7 @@ def generate_pay_pack_pdf_v777(tx: Dict[str, Any], output_path: str) -> str:
         ['Account Holder Name', 'BARCLAYS BANK PLC TREASURY'],
         ['Account Number', tx['originator_account']],
         ['Bank Name', 'Barclays Bank PLC'],
-        ['SWIFT/BIC Code', 'BABORLGXXX'],
+        ['SWIFT/BIC Code', 'BARCGB22XXX'],
         ['Sort Code', BARCLAYS_SOURCE['sort_code']],
         ['Bank Address', BARCLAYS_SOURCE['address']],
         ['Country', 'United Kingdom'],

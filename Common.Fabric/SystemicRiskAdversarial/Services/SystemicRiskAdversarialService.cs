@@ -278,13 +278,23 @@ public class AdversarialScenarioService : IAdversarialScenarioService
 
     public async Task<ScenarioSimulation> SimulateScenarioAsync(AdversarialScenario scenario, CancellationToken ct = default)
     {
-        await _auditTrail.LogAsync($"Scenario simulated: {scenario}", new { scenario });
+        var state = await GetScenarioStateAsync(ct);
+        var scenarioDef = state.Scenarios.FirstOrDefault(s => s.Type == scenario);
+        var probability = scenarioDef?.Probability ?? 0.1m;
+        var simulatedLoss = state.WorstCaseLoss * probability;
+
+        // Compare simulated loss against available liquidity rather than a fraction
+        // of the same WorstCaseLoss used to derive it (which would be a tautology).
+        var availableLiquidity = await _dataAccess.GetUnlockedVaultBalanceAsync(ct);
+        var survived = availableLiquidity > 0 && simulatedLoss < availableLiquidity;
+
+        await _auditTrail.LogAsync($"Scenario simulated: {scenario}", new { scenario, simulatedLoss, survived, availableLiquidity });
         return new ScenarioSimulation
         {
             ScenarioId = scenario.ToString(),
             SimulationDate = DateTime.UtcNow,
-            SimulatedLoss = 100_000_000m,
-            SystemSurvived = true
+            SimulatedLoss = simulatedLoss,
+            SystemSurvived = survived
         };
     }
 
