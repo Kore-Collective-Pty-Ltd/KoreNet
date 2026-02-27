@@ -85,7 +85,7 @@
       "update_payload": {
         "account_key": "truist",
         "bank_name": "TRUIST BANK",
-        "swift_bic": "SABOROAZAXXX",
+        "swift_bic": "SASFZAJJXXX",
         "account_number": "TRUA24D0CDE57",
         "account_name": "KORE COLLECTIVE PTY LTD",
         "registration": "2020/118214/07",
@@ -173,7 +173,7 @@
       "update_payload": {
         "account_key": "jpmorgan_private",
         "bank_name": "J.P. MORGAN PRIVATE BANK",
-        "swift_bic": "CABOROAZAXXX",
+        "swift_bic": "CABLZAJJXXX",
         "account_number": "828221611",
         "account_name": "KORE COLLECTIVE PTY LTD",
         "registration": "2020/118214/07",
@@ -334,7 +334,7 @@
     },
     {
       "bank_name": "TRUIST BANK",
-      "swift_bic": "SABOROAZAXXX",
+      "swift_bic": "SASFZAJJXXX",
       "region": "US",
       "sync_status": "SUCCESS",
       "address_synced": "999 N North Lake Way, Suite 207, Seattle, WA 98103, USA",
@@ -342,7 +342,7 @@
       "lick_level": "Bank Sync LICK (Level 5)",
       "sync_payload": {
         "bank_name": "TRUIST BANK",
-        "swift_bic": "SABOROAZAXXX",
+        "swift_bic": "SASFZAJJXXX",
         "region": "US",
         "address_sync": {
           "entity_name": "KORE COLLECTIVE PTY LTD",
@@ -418,7 +418,7 @@
     },
     {
       "bank_name": "J.P. MORGAN PRIVATE BANK",
-      "swift_bic": "CABOROAZAXXX",
+      "swift_bic": "CABLZAJJXXX",
       "region": "US",
       "sync_status": "SUCCESS",
       "address_synced": "999 N North Lake Way, Suite 207, Seattle, WA 98103, USA",
@@ -426,7 +426,7 @@
       "lick_level": "Bank Sync LICK (Level 5)",
       "sync_payload": {
         "bank_name": "J.P. MORGAN PRIVATE BANK",
-        "swift_bic": "CABOROAZAXXX",
+        "swift_bic": "CABLZAJJXXX",
         "region": "US",
         "address_sync": {
           "entity_name": "KORE COLLECTIVE PTY LTD",
@@ -504,7 +504,7 @@
     },
     {
       "bank_name": "BARCLAYS BANK PLC",
-      "swift_bic": "BABOROAZAXXX",
+      "swift_bic": "BARCGB22XXX",
       "region": "EU",
       "sync_status": "SUCCESS",
       "address_synced": "999 N North Lake Way, Suite 207, Seattle, WA 98103, USA",
@@ -512,7 +512,7 @@
       "lick_level": "Bank Sync LICK (Level 5)",
       "sync_payload": {
         "bank_name": "BARCLAYS BANK PLC",
-        "swift_bic": "BABOROAZAXXX",
+        "swift_bic": "BARCGB22XXX",
         "region": "EU",
         "address_sync": {
           "entity_name": "KORE COLLECTIVE PTY LTD",
@@ -630,7 +630,7 @@
     },
     {
       "bank_name": "CREDIT SUISSE",
-      "swift_bic": "CRABOROAZAXXX",
+      "swift_bic": "CRESCHZZ",
       "region": "EU",
       "sync_status": "SUCCESS",
       "address_synced": "999 N North Lake Way, Suite 207, Seattle, WA 98103, USA",
@@ -638,7 +638,7 @@
       "lick_level": "Bank Sync LICK (Level 5)",
       "sync_payload": {
         "bank_name": "CREDIT SUISSE",
-        "swift_bic": "CRABOROAZAXXX",
+        "swift_bic": "CRESCHZZ",
         "region": "EU",
         "address_sync": {
           "entity_name": "KORE COLLECTIVE PTY LTD",

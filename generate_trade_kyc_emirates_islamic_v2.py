@@ -407,7 +407,7 @@ def create_trade_kyc_pdf():
         ['Al Rajhi Bank', 'RJHISARI', 'SAR', 'Riyadh'],
         ['Qatar Islamic Bank', 'QISBQAQA', 'QAR', 'Doha'],
         ['Bank Islam Malaysia', 'BIMBMYKL', 'MYR', 'Kuala Lumpur'],
-        ['HSBC Amanah', 'HABORAED', 'USD', 'Dubai'],
+        ['HSBC Amanah', 'BBMEAEAD', 'USD', 'Dubai'],
     ]
     
     correspondent_table = Table(correspondent_data, colWidths=[50*mm, 35*mm, 25*mm, 40*mm])

@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Kore Collective Sovereign Treasury - Genesis Celestial Quantum 5x Parallel-20
-==============================================================================
-
+------------------------------------------------------------------------------
 ENHANCED SOVEREIGN TREASURY ORCHESTRATION WITH 5x REPEAT AND PARALLEL-20
 Complete ecosystem integration with maximum throughput orchestration.
 
@@ -354,7 +353,7 @@ BANK_CONFIGURATIONS = [
     {"code": "BOC", "name": "Bank of China", "swift_code": "BKCHCNBJ", "country": "CN", "currency": "CNY", "account_prefix": "KCBOC", "credit_line": 1_000_000_000, "initial_balance": 1_000_000_000},
     {"code": "BANKCOM", "name": "Bank of Commerce", "swift_code": "BCOMPHMMXXX", "country": "PH", "currency": "PHP", "account_prefix": "KCBANK", "credit_line": 1_000_000_000, "initial_balance": 1_000_000_000},
     {"code": "CBA", "name": "Commonwealth Bank of Australia", "swift_code": "CTBAAU2S", "country": "AU", "currency": "AUD", "account_prefix": "KCCBA", "credit_line": 1_000_000_000, "initial_balance": 1_000_000_000},
-    {"code": "PIRAEUS", "name": "Piraeus Bank", "swift_code": "PIABORTWW", "country": "GR", "currency": "EUR", "account_prefix": "KCPIRA", "credit_line": 1_000_000_000, "initial_balance": 1_000_000_000},
+    {"code": "PIRAEUS", "name": "Piraeus Bank", "swift_code": "PIRBGRAA", "country": "GR", "currency": "EUR", "account_prefix": "KCPIRA", "credit_line": 1_000_000_000, "initial_balance": 1_000_000_000},
     {"code": "ING", "name": "ING Bank", "swift_code": "INGBNL2A", "country": "NL", "currency": "EUR", "account_prefix": "KCING", "credit_line": 1_000_000_000, "initial_balance": 1_000_000_000},
     {"code": "LGT", "name": "LGT Bank", "swift_code": "BLFLLI2X", "country": "LI", "currency": "CHF", "account_prefix": "KCLGT", "credit_line": 1_000_000_000, "initial_balance": 1_000_000_000},
     {"code": "REVOLUT", "name": "Revolut", "swift_code": "REVOGB2L", "country": "GB", "currency": "EUR", "account_prefix": "KCREVO", "credit_line": 1_000_000_000, "initial_balance": 1_000_000_000},

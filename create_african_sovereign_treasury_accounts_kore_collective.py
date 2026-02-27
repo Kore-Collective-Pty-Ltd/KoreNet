@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 African Sovereign Treasury Accounts Creation - Kore Collective Pty Ltd
-=======================================================================
-
+-----------------------------------------------------------------------
 Creates Sovereign Treasury accounts for 10 African countries with:
 1. Brand new accounts unassociated with any other person or entity
 2. Directors: Bryan Wayne Maiden and Francis Hendrika van Heerden
@@ -206,7 +205,7 @@ AFRICAN_BANKS: List[AfricanBank] = [
     AfricanBank("Bidvest Bank", "BIDVZAJJ", "South Africa", "ZA", "ZAR", "commercial", "462005", "SARB"),
     AfricanBank("Rand Merchant Bank", "FIRNZAJJ", "South Africa", "ZA", "ZAR", "commercial", "250655", "SARB"),
     AfricanBank("Ithala Development Finance", "ITHLZAJJ", "South Africa", "ZA", "ZAR", "development", "754000", "SARB"),
-    AfricanBank("South African Reserve Bank", "SABORZA", "South Africa", "ZA", "ZAR", "central", "000001", "SARB"),
+    AfricanBank("South African Reserve Bank", "RESIZAJJ", "South Africa", "ZA", "ZAR", "central", "000001", "SARB"),
     
     # ==========================================================================
     # NAMIBIA (3 banks)
@@ -225,9 +224,9 @@ AFRICAN_BANKS: List[AfricanBank] = [
     # ==========================================================================
     # BOTSWANA (3 banks)
     # ==========================================================================
-    AfricanBank("First National Bank Botswana", "FIABORWGX", "Botswana", "BW", "BWP", "commercial", "282067", "Bank of Botswana"),
+    AfricanBank("First National Bank Botswana", "FIRNBWGX", "Botswana", "BW", "BWP", "commercial", "282067", "Bank of Botswana"),
     AfricanBank("Standard Chartered Botswana", "SCBLBWGX", "Botswana", "BW", "BWP", "commercial", "282167", "Bank of Botswana"),
-    AfricanBank("Bank of Botswana", "BABORWGX", "Botswana", "BW", "BWP", "central", "000001", "Bank of Botswana"),
+    AfricanBank("Bank of Botswana", "BBGBBWGX", "Botswana", "BW", "BWP", "central", "000001", "Bank of Botswana"),
     
     # ==========================================================================
     # ANGOLA (3 banks)
@@ -247,32 +246,32 @@ AFRICAN_BANKS: List[AfricanBank] = [
     # UGANDA (5 banks)
     # ==========================================================================
     AfricanBank("Stanbic Bank Uganda", "SBICUGKX", "Uganda", "UG", "UGX", "commercial", "031001", "Bank of Uganda"),
-    AfricanBank("Equity Bank Uganda", "EABORUGKX", "Uganda", "UG", "UGX", "commercial", "031002", "Bank of Uganda"),
+    AfricanBank("Equity Bank Uganda", "EQBLUGKA", "Uganda", "UG", "UGX", "commercial", "031002", "Bank of Uganda"),
     AfricanBank("DFCU Bank", "DFCUUGKA", "Uganda", "UG", "UGX", "commercial", "031003", "Bank of Uganda"),
-    AfricanBank("Centenary Bank", "CABORUGKA", "Uganda", "UG", "UGX", "commercial", "031004", "Bank of Uganda"),
+    AfricanBank("Centenary Bank", "CERUUGKA", "Uganda", "UG", "UGX", "commercial", "031004", "Bank of Uganda"),
     AfricanBank("Bank of Uganda", "BORUGKA", "Uganda", "UG", "UGX", "central", "000001", "Bank of Uganda"),
     
     # ==========================================================================
     # RWANDA (3 banks)
     # ==========================================================================
-    AfricanBank("Bank of Kigali", "BABORWRW", "Rwanda", "RW", "RWF", "commercial", "100001", "National Bank of Rwanda"),
-    AfricanBank("Equity Bank Rwanda", "EABORRWRW", "Rwanda", "RW", "RWF", "commercial", "100002", "National Bank of Rwanda"),
+    AfricanBank("Bank of Kigali", "BKIGRWRW", "Rwanda", "RW", "RWF", "commercial", "100001", "National Bank of Rwanda"),
+    AfricanBank("Equity Bank Rwanda", "EQBLRWRW", "Rwanda", "RW", "RWF", "commercial", "100002", "National Bank of Rwanda"),
     AfricanBank("National Bank of Rwanda", "BNRWRWRW", "Rwanda", "RW", "RWF", "central", "000001", "National Bank of Rwanda"),
     
     # ==========================================================================
     # KENYA (6 banks)
     # ==========================================================================
     AfricanBank("Kenya Commercial Bank", "KCBLKENX", "Kenya", "KE", "KES", "commercial", "001001", "Central Bank of Kenya"),
-    AfricanBank("Equity Bank Kenya", "EABORKENX", "Kenya", "KE", "KES", "commercial", "001002", "Central Bank of Kenya"),
+    AfricanBank("Equity Bank Kenya", "EQBLKENA", "Kenya", "KE", "KES", "commercial", "001002", "Central Bank of Kenya"),
     AfricanBank("Co-operative Bank of Kenya", "COOPKENX", "Kenya", "KE", "KES", "commercial", "001003", "Central Bank of Kenya"),
     AfricanBank("Standard Chartered Kenya", "SCBLKENX", "Kenya", "KE", "KES", "commercial", "001004", "Central Bank of Kenya"),
-    AfricanBank("Absa Bank Kenya", "BABORKENX", "Kenya", "KE", "KES", "commercial", "001005", "Central Bank of Kenya"),
+    AfricanBank("Absa Bank Kenya", "ABCKKENA", "Kenya", "KE", "KES", "commercial", "001005", "Central Bank of Kenya"),
     AfricanBank("Central Bank of Kenya", "CBKEKENX", "Kenya", "KE", "KES", "central", "000001", "Central Bank of Kenya"),
     
     # ==========================================================================
     # MALAWI (2 banks)
     # ==========================================================================
-    AfricanBank("National Bank of Malawi", "NABORWMW", "Malawi", "MW", "MWK", "commercial", "000100", "Reserve Bank of Malawi"),
+    AfricanBank("National Bank of Malawi", "NATMMWMW", "Malawi", "MW", "MWK", "commercial", "000100", "Reserve Bank of Malawi"),
     AfricanBank("Reserve Bank of Malawi", "RBMMWMW", "Malawi", "MW", "MWK", "central", "000001", "Reserve Bank of Malawi"),
 ]
 
@@ -327,10 +326,10 @@ def get_african_country_banks() -> List[AfricanCountryBank]:
     
     # Central bank mapping
     central_banks = {
-        "ZA": ("South African Reserve Bank", "SABORZA"),
+        "ZA": ("South African Reserve Bank", "RESIZAJJ"),
         "NA": ("Bank of Namibia", "BONANAMX"),
         "MZ": ("Banco de Mocambique", "BMOZMPMX"),
-        "BW": ("Bank of Botswana", "BABORWGX"),
+        "BW": ("Bank of Botswana", "BBGBBWGX"),
         "AO": ("Banco Nacional de Angola", "BNARAOLU"),
         "ZM": ("Bank of Zambia", "BABORZMLU"),
         "UG": ("Bank of Uganda", "BORUGKA"),

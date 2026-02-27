@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Generate Deep Root Traces and Comprehensive Document Packs for ABSA and Citibank Transfers
-================================================================================
-
+--------------------------------------------------------------------------------
 ABSA R12M ZAR Transfer:
 - Transaction ID: TXN-EFT-20260108135902
 - UETR: 790a2356-6d31-49d3-9d0d-3798d81926d0
@@ -101,7 +100,7 @@ CITIBANK_TRANSFER = {
         "account_holder": "KHADIJA ISLAM PERFUME TRADING L.L.C",
         "iban": "AE100340003708501517102",
         "bank_name": "Emirates Islamic Bank",
-        "swift_code": "MEABOREA",
+        "swift_code": "MEBLAEAD",
         "country": "AE"
     }
 }
@@ -601,19 +600,17 @@ def generate_pdf_content(doc_pack: Dict[str, Any], transfer_name: str) -> str:
     timestamp = datetime.now(timezone.utc)
     
     content = f"""
-================================================================================
+--------------------------------------------------------------------------------
                     KORE COLLECTIVE PTY LTD
                     Registration: {KORE_COLLECTIVE_REG_NO}
-================================================================================
-
+--------------------------------------------------------------------------------
                     COMPREHENSIVE DOCUMENT PACK
                     {transfer_name}
 
-================================================================================
+--------------------------------------------------------------------------------
 DOCUMENT PACK ID: {doc_pack['documentPackId']}
 GENERATION DATE: {timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')}
-================================================================================
-
+--------------------------------------------------------------------------------
 SECTION 1: TRANSACTION SUMMARY
 --------------------------------------------------------------------------------
 Transfer ID:        {doc_pack['transferId']}
@@ -637,7 +634,7 @@ BENEFICIARY:
   SWIFT:            {doc_pack['beneficiaryDetails']['swift_code']}
   Country:          {doc_pack['beneficiaryDetails']['country']}
 
-================================================================================
+--------------------------------------------------------------------------------
 SECTION 2: PACS.008.001.08 ISO 20022 MESSAGE
 --------------------------------------------------------------------------------
 Message ID:         {doc_pack['pacs008Message']['messageId']}
@@ -648,7 +645,7 @@ Settlement Method:  {doc_pack['pacs008Message']['settlementMethod']}
 Service Level:      {doc_pack['pacs008Message']['serviceLevel']}
 Instruction Priority: {doc_pack['pacs008Message']['instructionPriority']}
 
-================================================================================
+--------------------------------------------------------------------------------
 SECTION 3: SWIFT MT103 CONFIRMATION
 --------------------------------------------------------------------------------
 Message Type:       {doc_pack['mt103Confirmation']['messageType']}
@@ -662,7 +659,7 @@ Charge Details:     {doc_pack['mt103Confirmation']['field71A_chargeDetails']}
 ACK Request:        {doc_pack['mt103Confirmation']['ackRequest']}
 ACK Status:         {doc_pack['mt103Confirmation']['ackStatus']}
 
-================================================================================
+--------------------------------------------------------------------------------
 SECTION 4: DEEP ROOT TRACE (15 LEVELS)
 --------------------------------------------------------------------------------
 """
@@ -678,7 +675,7 @@ Level {level['level']}: {level['name']}
 """
     
     content += f"""
-================================================================================
+--------------------------------------------------------------------------------
 SECTION 5: CORELEDGER ENTRIES
 --------------------------------------------------------------------------------
 DEBIT ENTRY:
@@ -693,7 +690,7 @@ CREDIT ENTRY:
   Amount:           {doc_pack['traceAnalysis']['deepRootTrace']['coreledgerEntries']['credit']['formatted_amount']}
   Status:           {doc_pack['traceAnalysis']['deepRootTrace']['coreledgerEntries']['credit']['status']}
 
-================================================================================
+--------------------------------------------------------------------------------
 SECTION 6: UV VISIBILITY STATUS
 --------------------------------------------------------------------------------
 """
@@ -702,7 +699,7 @@ SECTION 6: UV VISIBILITY STATUS
         content += f"  {system}: {status['status']}\n"
     
     content += f"""
-================================================================================
+--------------------------------------------------------------------------------
 SECTION 7: TRACE ANALYSIS
 --------------------------------------------------------------------------------
 HUMMINGBIRD TRACE (Levels 2-5):
@@ -722,7 +719,7 @@ DEEP LEDGER TRACE (Levels 3-5):
   Compliance Verification: {doc_pack['traceAnalysis']['deepLedgerTrace']['complianceVerification']}
   Status:           {doc_pack['traceAnalysis']['deepLedgerTrace']['status']}
 
-================================================================================
+--------------------------------------------------------------------------------
 SECTION 8: AML COMPLIANCE
 --------------------------------------------------------------------------------
 Screening Status:   {doc_pack['amlCompliance']['screeningStatus']}
@@ -736,7 +733,7 @@ Source of Funds:    {doc_pack['amlCompliance']['sourceOfFunds']}
 Compliance Cert:    {doc_pack['amlCompliance']['complianceCertificate']}
 Regulatory Framework: {doc_pack['amlCompliance']['regulatoryFramework']}
 
-================================================================================
+--------------------------------------------------------------------------------
 SECTION 9: AUDIT TRAIL
 --------------------------------------------------------------------------------
 """
@@ -745,7 +742,7 @@ SECTION 9: AUDIT TRAIL
         content += f"  {event['event']}: {event['status']} ({event['actor']}) - {event['timestamp']}\n"
     
     content += f"""
-================================================================================
+--------------------------------------------------------------------------------
 SECTION 10: RELEASE CODES
 --------------------------------------------------------------------------------
 Certificate Hash:   {doc_pack['releaseCodes']['certificateHash']}
@@ -756,7 +753,7 @@ Primary PID:        {doc_pack['releaseCodes']['primaryPID']}
 Secondary PID:      {doc_pack['releaseCodes']['secondaryPID']}
 Verification Hash:  {doc_pack['releaseCodes']['verificationHash']}
 
-================================================================================
+--------------------------------------------------------------------------------
 SECTION 11: SETTLEMENT CONFIRMATION
 --------------------------------------------------------------------------------
 Settlement ID:      {doc_pack['settlementConfirmation']['settlementId']}
@@ -766,7 +763,7 @@ GPI Status:         {doc_pack['settlementConfirmation']['gpiStatus']}
 Credit Confirmation: {doc_pack['settlementConfirmation']['creditConfirmation']}
 Bank Acknowledgment: {doc_pack['settlementConfirmation']['bankAcknowledgment']}
 
-================================================================================
+--------------------------------------------------------------------------------
 SECTION 12: DIGITAL SIGNATURES
 --------------------------------------------------------------------------------
 PRIMARY SIGNATORY:
@@ -786,16 +783,15 @@ NOTARY PUBLIC:
   Certification:    {doc_pack['digitalSignatures']['notaryPublic']['certification']}
   Blockchain Anchor: {doc_pack['digitalSignatures']['notaryPublic']['blockchainAnchor'][:32]}...
 
-================================================================================
+--------------------------------------------------------------------------------
                     END OF COMPREHENSIVE DOCUMENT PACK
-================================================================================
-                    
+--------------------------------------------------------------------------------
                     KORE COLLECTIVE PTY LTD
                     Registration: {KORE_COLLECTIVE_REG_NO}
                     
                     This document is digitally signed and notarized.
                     Verification available at: https://verify.korenet.cloud
-================================================================================
+--------------------------------------------------------------------------------
 """
     
     return content
