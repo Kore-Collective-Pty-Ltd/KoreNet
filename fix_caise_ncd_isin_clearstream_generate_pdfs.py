@@ -397,6 +397,11 @@ def update_results_json(
     results["ncd_record"]["coreledger_isin"] = isin_record["coreledger_isin"]
     results["ncd_record"]["clearstream"] = clearstream_record
 
+    # Update nested ncd_record.coreledger_deposit ISIN/CUSIP
+    if "coreledger_deposit" in results.get("ncd_record", {}):
+        results["ncd_record"]["coreledger_deposit"]["isin"] = new_isin
+        results["ncd_record"]["coreledger_deposit"]["cusip"] = new_cusip
+
     # Save updated results
     with open(RESULTS_FILE, "w") as f:
         json.dump(results, f, indent=2)
