@@ -602,7 +602,7 @@ Status: EVIDENCE PRESERVED FOR LEGAL PROCEEDINGS
 
 DOWNSTREAM FORENSIC SUMMARY:
   Total Stages Analyzed: 8
-  Legitimate Actions: 3 (Stages 1, 2, 7-8)
+  Legitimate Actions: 4 (Stages 1, 2, 7, 8)
   Illicit Attempts: 4 (Stages 3-6)
   All Illicit Attempts: BLOCKED/DETECTED/REVERSED
   Fund Safety: CONFIRMED
