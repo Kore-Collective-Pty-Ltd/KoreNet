@@ -1,8 +1,8 @@
 {
   "metadata": {
     "created_at": "2025-12-16T22:50:11+00:00",
-    "last_updated": "2026-02-27T08:31:20.653274+00:00",
-    "total_isins": 168
+    "last_updated": "2026-02-27T08:36:32.167725+00:00",
+    "total_isins": 170
   },
   "isins": {
     "GB9BAFA78579": {
@@ -5598,6 +5598,83 @@
         "country_code": "ZA"
       },
       "blockchain_anchor": "b934ead9e835b706441b46b17c3c99b6ac099dbfef50caadc4d3b47162c4fcc1",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "instrument_type": "CORPORATE_NCD",
+        "bearer_instrument": true,
+        "puttable_status": "IMMEDIATELY_PUTTABLE",
+        "coupon_rate": 5.0,
+        "coupon_frequency": "SEMI_ANNUAL",
+        "term_years": 5,
+        "put_source": "ABSA Bank Balance Sheet"
+      }
+    },
+    "ZA1984923032": {
+      "isin": "ZA1984923032",
+      "coreledger_isin": "CLBK20260227995902",
+      "registration_id": "ISIN-REG-535504F2337D",
+      "instrument_type": "SOVEREIGN_SURETY_BOND",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Tongaat Hulett Limited",
+      "principal": 30000000000.0,
+      "currency": "ZAR",
+      "issue_date": "2026-02-27T08:36:32.152408",
+      "maturity_date": "2036-02-25T08:36:32.152408",
+      "ncd_id": "SSB_1772181392_TONGAAT_HULETT_30B_ZAR",
+      "coreledger_ref": "CLBK20260227AB9F07",
+      "deposit_reference": "CLR-SSB-30B-ZAR-TONGAAT-HULETT",
+      "registration_timestamp": "2026-02-27T08:36:32.156372+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "2",
+        "country_code": "ZA"
+      },
+      "blockchain_anchor": "31df9194ec86de735b0e72ffac470fa50fcc1a9a2a3b6e2d228352b63475fe48",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "bond_type": "SOVEREIGN_SURETY_BOND",
+        "callable_status": "IMMEDIATELY_CALLABLE",
+        "puttable_status": "IMMEDIATELY_PUTTABLE",
+        "lloyds_wrap_percentage": 200,
+        "exchange_registrations": [
+          "BINANCE",
+          "OKX"
+        ],
+        "source_of_funds": "ABSA Bank Balance Sheet",
+        "transferable": true
+      }
+    },
+    "ZA2619527420": {
+      "isin": "ZA2619527420",
+      "coreledger_isin": "CLBK202602279EE68D",
+      "registration_id": "ISIN-REG-061646B18AB2",
+      "instrument_type": "NEGOTIABLE_CERTIFICATE_OF_DEPOSIT",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Tongaat Hulett Limited",
+      "principal": 30000000000.0,
+      "currency": "ZAR",
+      "issue_date": "2026-02-27T08:36:32.163996",
+      "maturity_date": "2031-02-26T08:36:32.163996",
+      "ncd_id": "NCD_1772181392_TONGAAT_HULETT_30B_ZAR",
+      "coreledger_ref": "CLBK20260227643F62",
+      "deposit_reference": "CLR-NCD-30B-ZAR-TONGAAT-HULETT",
+      "registration_timestamp": "2026-02-27T08:36:32.167700+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "0",
+        "country_code": "ZA"
+      },
+      "blockchain_anchor": "e18adae30ceff0dc1dbeece3af816876646ffab3ed90b242f931e2cab3637394",
       "additional_data": {
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
