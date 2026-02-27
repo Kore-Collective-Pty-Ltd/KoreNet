@@ -113,10 +113,11 @@ os.makedirs(OUTPUT_DIR, exist_ok=True)
 # UTILITY FUNCTIONS
 # =============================================================================
 
-def generate_kore_id() -> str:
+def generate_kore_id(salt: str = "") -> str:
     timestamp = int(time.time())
-    random_part1 = ''.join([chr(ord('A') + (timestamp >> (i * 5)) % 26) for i in range(8)])
-    random_part2 = ''.join([chr(ord('A') + (timestamp >> (i * 3)) % 26) for i in range(4)])
+    salt_hash = hashlib.md5(f"{salt}{uuid.uuid4()}".encode()).hexdigest()[:8]
+    random_part1 = ''.join([chr(ord('A') + (int(salt_hash[i], 16) + (timestamp >> (i * 5))) % 26) for i in range(8)])
+    random_part2 = ''.join([chr(ord('A') + (int(salt_hash[i], 16) + (timestamp >> (i * 3))) % 26) for i in range(4)])
     return f"KORE-TXN-{random_part1}-{random_part2}"
 
 
@@ -154,7 +155,7 @@ class TongaatHulettSovereignSuretyBondIssuer:
         self.insurance_coverage = self.bond_amount * Decimal("2.0")
 
         self.bond_id = f"SSB_{self.timestamp}_TONGAAT_HULETT_30B_ZAR"
-        self.kore_id = generate_kore_id()
+        self.kore_id = generate_kore_id(salt="SSB_TONGAAT")
         self.uetr = generate_uetr()
         self.isin = ""
         self.isin_record = None
@@ -423,7 +424,7 @@ class TongaatHulettCorporateNCDIssuer:
         self.insurance_coverage = self.principal_amount * Decimal("2.0")
 
         self.ncd_id = f"NCD_{self.timestamp}_TONGAAT_HULETT_30B_ZAR"
-        self.kore_id = generate_kore_id()
+        self.kore_id = generate_kore_id(salt="NCD_TONGAAT")
         self.uetr = generate_uetr()
         self.isin = ""
         self.isin_record = None
