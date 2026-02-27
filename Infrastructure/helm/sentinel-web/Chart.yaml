@@ -18,7 +18,7 @@ maintainers:
     email: ${MAINTAINER_EMAIL:-team@korenet.cloud}
 dependencies:
   - name: nginx
-    version: "7.7.7"
+    version: "15.x.x"
     repository: "https://charts.bitnami.com/bitnami"
     condition: nginx.enabled
 annotations:
