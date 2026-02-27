@@ -396,7 +396,6 @@ def update_results_json(
     results["ncd_record"]["isin"] = new_isin
     results["ncd_record"]["cusip"] = new_cusip
     results["ncd_record"]["coreledger_isin"] = isin_record["coreledger_isin"]
-    results["ncd_record"]["coreledger_ref"] = isin_record["coreledger_ref"]
     results["ncd_record"]["clearstream"] = clearstream_record
 
     # Update nested ncd_record.coreledger_deposit ISIN/CUSIP
