@@ -86,7 +86,7 @@ BOND_DATA = {
         "account_number": "THU-NED-TREASURY-30B-001",
         "branch_code": "198765",
         "branch_name": "Nedbank Corporate Treasury",
-        "swift_code": "ABORSEACXXX",
+        "swift_code": "ABSAZAJJXXX",
         "aba_number": "N/A",
         "reference": f"BOND-DRAWDOWN-TH30B-{TIMESTAMP.strftime('%Y%m%d')}",
     },
@@ -163,7 +163,7 @@ BOND_DATA = {
             "account_number": "THU-NED-TREASURY-30B-001",
             "branch_code": "198765",
             "branch_name": "Nedbank Corporate Treasury",
-            "swift_code": "NEDSZAJJXXX",
+            "swift_code": "ABSAZAJJXXX",
             "reference": f"BOND-DRAWDOWN-TH30B-{TIMESTAMP.strftime('%Y%m%d')}",
         },
         "compliance": {
@@ -752,7 +752,7 @@ def generate_mt103_message():
     date_str = TIMESTAMP.strftime('%y%m%d')
 
     mt103 = f"""{{1:F01IVESZAJJXXXX0000000000}}
-{{2:I103NEDSZAJJXXXXN}}
+{{2:I103ABSAZAJJXXXXN}}
 {{3:{{108:{cd['uetr']}}}}}
 {{4:
 :20:{cd['settlement_id']}
