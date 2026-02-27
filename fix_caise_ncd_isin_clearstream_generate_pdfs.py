@@ -228,6 +228,16 @@ def update_isin_registry(new_isin: str, new_cusip: str):
         registry.registry["isins"][OLD_ISIN][
             "superseded_reason"
         ] = "Invalid ISIN - hex characters in NSIN not searchable in global securities databases"
+        # Prefix ncd_id and deposit_reference so find_by_ncd_id() / find_by_deposit_reference()
+        # skip the SUPERSEDED record and return the active one instead
+        if "ncd_id" in registry.registry["isins"][OLD_ISIN]:
+            registry.registry["isins"][OLD_ISIN]["ncd_id"] = (
+                f"SUPERSEDED-{registry.registry['isins'][OLD_ISIN]['ncd_id']}"
+            )
+        if "deposit_reference" in registry.registry["isins"][OLD_ISIN]:
+            registry.registry["isins"][OLD_ISIN]["deposit_reference"] = (
+                f"SUPERSEDED-{registry.registry['isins'][OLD_ISIN]['deposit_reference']}"
+            )
     else:
         print(
             f"Old ISIN {OLD_ISIN} not found in main registry (may be in results JSON only)"
