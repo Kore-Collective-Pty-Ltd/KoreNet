@@ -114,7 +114,7 @@ BANK_CONFIGS = {
     },
     "CAPITEC_BUSINESS": {
         "bank_name": "Capitec Business Bank",
-        "swift_code": "CABORJJ",
+        "swift_code": "CABLZAJJ",
         "branch_code": "470010",
         "branch_name": "Capitec Business Banking Centre",
         "bank_address": "5 Neutron Avenue, Techno Park, Stellenbosch, 7600, South Africa",

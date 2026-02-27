@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Uganda Banks 26B EUR Treasury Transfers with 5-Year 5% Coupon NCD Issuance
-==========================================================================
-
+--------------------------------------------------------------------------
 Executes treasury transfers and NCD issuance for three Uganda banks:
 1. Stanbic Uganda - 26B EUR
 2. Diamond Trust Bank Uganda - 26B EUR  
@@ -118,7 +117,7 @@ UGANDA_BANKS = {
         "lei": "549300ABSAUGANDA01",
         "regulator": "Bank of Uganda",
         "intermediary_bank": "ABSA Bank Limited (South Africa)",
-        "intermediary_swift": "ABORUGKA",
+        "intermediary_swift": "EQBLUGKA",
         "colors": {"primary": (0.8, 0.0, 0.2), "secondary": (0.5, 0.0, 0.1)},
         "transfer_amount": 26_000_000_000.00,
     }

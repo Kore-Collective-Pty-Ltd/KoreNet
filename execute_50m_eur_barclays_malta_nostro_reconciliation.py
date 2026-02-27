@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Execute 50M EUR Transfer from Barclays to Malta with Comprehensive Nostro Reconciliation
-=========================================================================================
-
+-----------------------------------------------------------------------------------------
 Production-grade EUR transfer from Barclays to Malta with full nostro account reconciliation,
 SWIFT gpi tracking, and comprehensive documentation generation.
 
@@ -390,7 +389,7 @@ class NostroReconciliationService:
         print("\nPhase 4: Validating correspondent chain...")
         correspondent_chain = [
             {"bic": "BARCGB22", "bank": "Barclays Bank PLC", "role": "Originator", "status": "ACSP"},
-            {"bic": "TRABORZA4X", "bank": "TARGET2 Clearing", "role": "Clearing", "status": "ACSP"},
+            {"bic": "NEDSZAJJ", "bank": "TARGET2 Clearing", "role": "Clearing", "status": "ACSP"},
             {"bic": "VALLMTMT", "bank": "Bank of Valletta p.l.c.", "role": "Beneficiary Bank", "status": "ACSC"},
         ]
         for bank in correspondent_chain:

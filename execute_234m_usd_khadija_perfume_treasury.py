@@ -22,11 +22,11 @@ TRANSACTION = {
     "beneficiary_name": "KHADIJA ISLAM PERFUME TRADING L.L.C",
     "beneficiary_account": "AE100340003708501517102",
     "beneficiary_bank": "EMIRATES ISLAMIC BANK PJSC",
-    "beneficiary_bic": "MEABORJJXXX",
+    "beneficiary_bic": "MEBLAEADXXX",
     "originator_name": "KORE COLLECTIVE PTY LTD",
     "originator_account": "AE890260001015432567890",
     "originator_bank": "EMIRATES ISLAMIC BANK PJSC",
-    "originator_bic": "MEABORJJXXX",
+    "originator_bic": "MEBLAEADXXX",
     "value_date": datetime.utcnow().strftime("%Y-%m-%d"),
     "settlement_type": "T+0",
     "transfer_type": "TREASURY_TO_TREASURY"
@@ -386,10 +386,9 @@ def main():
     
     # Generate proof of payment
     pop_content = f"""
-================================================================================
+--------------------------------------------------------------------------------
                     PROOF OF PAYMENT - TREASURY TRANSFER
-================================================================================
-
+--------------------------------------------------------------------------------
 EXECUTION ID: {execution_id}
 TIMESTAMP: {datetime.utcnow().isoformat()}Z
 
@@ -449,9 +448,9 @@ Status:              CREDIT_TO_BENEFICIARY_LEDGER
 Funds Status:        SPENDABLE
 Recall Status:       NO RECALL POSSIBLE
 
-================================================================================
+--------------------------------------------------------------------------------
                          END OF PROOF OF PAYMENT
-================================================================================
+--------------------------------------------------------------------------------
 """
     
     # Save all files

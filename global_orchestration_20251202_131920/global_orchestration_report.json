@@ -508,7 +508,7 @@
           "vault_name": "Emirates NBD AED",
           "vault_type": "institutional",
           "bank_name": "Emirates NBD",
-          "swift_code": "EABORAED",
+          "swift_code": "EBILAEAD",
           "currency": "AED",
           "balance": "15,000,000,000.00",
           "status": "ACTIVE",

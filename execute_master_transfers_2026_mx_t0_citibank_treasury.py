@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 MASTER TRANSFERS 2026 - MX T+0 Settlement from Citibank Treasury
-=================================================================
+-----------------------------------------------------------------
 Execute 14 payments from MASTER TRANSFERS 2026.xlsx using:
 - Source: Citibank N.A. Treasury Account (Kore Collective)
 - Settlement: MX T+0 (ISO 20022 Same-Day)
@@ -153,7 +153,7 @@ CITIBANK_EUR_TREASURY = {
     "vault_type": "Treasury Sovereign Perpetual Vault - EUR",
     "bank": "Citibank Europe plc",
     "bank_full_name": "Citibank Europe plc - Dublin Treasury Services",
-    "swift": "CIABORSX",
+    "swift": "CITIIE2X",
     "iban": "IE29CITI99005170000001",
     "address": "1 North Wall Quay, Dublin 1, Ireland",
     "country": "IE",

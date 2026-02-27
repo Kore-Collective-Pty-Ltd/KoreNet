@@ -10,7 +10,7 @@ global:
 bankConfig:
   bankCode: FNB
   bankName: "First National Bank"
-  swiftCode: FIABORJJ
+  swiftCode: FIRNZAJJ
   jurisdiction:
     country: ZA
     regulator: SARB

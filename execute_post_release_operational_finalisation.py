@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 POST-RELEASE OPERATIONAL FINALISATION Execution Script
-=======================================================
-
+-------------------------------------------------------
 SYSTEM: Devin Sentinel / Treasury Orchestrator
 MODE: LIVE EXECUTION
 PRIORITY: CRITICAL
@@ -85,7 +84,7 @@ AFFECTED_BANKS = [
     {"bank_id": "ABSA-ZA", "name": "ABSA Bank", "swift": "ABSAZAJJ", "region": "ZA"},
     {"bank_id": "NEDBANK-ZA", "name": "Nedbank", "swift": "NEDSZAJJ", "region": "ZA"},
     {"bank_id": "STD-ZA", "name": "Standard Bank", "swift": "SBZAZAJJ", "region": "ZA"},
-    {"bank_id": "CAPITEC-ZA", "name": "Capitec Bank", "swift": "CABORAJJ", "region": "ZA"},
+    {"bank_id": "CAPITEC-ZA", "name": "Capitec Bank", "swift": "CABLZAJJ", "region": "ZA"},
     {"bank_id": "INVESTEC-ZA", "name": "Investec Bank", "swift": "IVESZAJJ", "region": "ZA"},
     {"bank_id": "HSBC-HK", "name": "HSBC Hong Kong", "swift": "HSBCHKHH", "region": "HK"},
     {"bank_id": "HSBC-UK", "name": "HSBC UK", "swift": "MIDLGB22", "region": "UK"},
@@ -96,7 +95,7 @@ AFFECTED_BANKS = [
     {"bank_id": "ING-NL", "name": "ING Bank", "swift": "INGBNL2A", "region": "NL"},
     {"bank_id": "DEUTSCHE-DE", "name": "Deutsche Bank", "swift": "DEUTDEFF", "region": "DE"},
     {"bank_id": "BNY-US", "name": "BNY Mellon", "swift": "IRVTUS3N", "region": "US"},
-    {"bank_id": "EMIRATES-AE", "name": "Emirates NBD", "swift": "EABORAEA", "region": "AE"},
+    {"bank_id": "EMIRATES-AE", "name": "Emirates NBD", "swift": "EBILAEAD", "region": "AE"},
     {"bank_id": "STANBIC-UG", "name": "Stanbic Uganda", "swift": "SBICUGKX", "region": "UG"},
     {"bank_id": "ABC-KE", "name": "African Banking Corp", "swift": "ABORKENX", "region": "KE"},
     {"bank_id": "BPER-IT", "name": "BPER Banca", "swift": "BPMOIT22", "region": "IT"},

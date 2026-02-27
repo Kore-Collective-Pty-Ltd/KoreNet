@@ -1,0 +1,77 @@
+bankCode: BOC
+bankName: "Bank of China Limited"
+swiftCode: "BKCHCNBJ"
+baseCurrency: "CNY"
+ledgerModelType: "CORRESPONDENT"
+
+accounts:
+  - accountId: "BOC-TREASURY-CNY"
+    accountName: "Bank of China Limited Treasury Account"
+    accountType: "ASSET"
+    accountClass: "TREASURY"
+    currency: "CNY"
+    glCode: "GL-BOC-TR-001"
+    status: "ACTIVE"
+    koreId: "KORE-BOC-TREASURY-CNY-001"
+    visibilityState: "SPENDABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "AsiaComplianceLedger", "BALKC"]
+    overdraftAllowed: true
+    overdraftLimit: 500000000
+    minimumBalance: 250000
+    dailyLimit: 25000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+  - accountId: "BOC-SETTLEMENT-CNY"
+    accountName: "Bank of China Limited Settlement Account"
+    accountType: "ASSET"
+    accountClass: "SETTLEMENT"
+    currency: "CNY"
+    glCode: "GL-BOC-ST-001"
+    status: "ACTIVE"
+    koreId: "KORE-BOC-SETTLEMENT-CNY-001"
+    visibilityState: "AVAILABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "BALKC"]
+    overdraftAllowed: false
+    minimumBalance: 0
+    dailyLimit: 25000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+  - accountId: "BOC-NOSTRO-CNY"
+    accountName: "Bank of China Limited Nostro Account"
+    accountType: "NOSTRO"
+    accountClass: "OPERATING"
+    currency: "CNY"
+    glCode: "GL-BOC-NS-001"
+    status: "ACTIVE"
+    koreId: "KORE-BOC-NOSTRO-CNY-001"
+    visibilityState: "AVAILABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "BALKC"]
+    overdraftAllowed: true
+    overdraftLimit: 500000000
+    minimumBalance: 250000
+    dailyLimit: 25000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+  - accountId: "BOC-ESCROW-CNY"
+    accountName: "Bank of China Limited Escrow Account"
+    accountType: "LIABILITY"
+    accountClass: "ESCROW"
+    currency: "CNY"
+    glCode: "GL-BOC-ESC-001"
+    status: "ACTIVE"
+    koreId: "KORE-BOC-ESCROW-CNY-001"
+    visibilityState: "DEPENDABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger"]
+    overdraftAllowed: false
+    minimumBalance: 0
+    dailyLimit: 5000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+ledgerSyncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "AsiaComplianceLedger", "BALKC"]
+
+complianceStatus:
+  kycStatus: "VERIFIED"
+  amlStatus: "CLEARED"
+  sanctionsScreening: "CLEARED"
+  lastReviewDate: "2026-02-20"

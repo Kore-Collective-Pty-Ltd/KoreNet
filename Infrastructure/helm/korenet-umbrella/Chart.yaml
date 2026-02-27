@@ -404,6 +404,11 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/rememberme"
     condition: rememberme.enabled
+  # Razorpay - Payment Gateway Integration Service
+  - name: razorpay
+    version: 7.7.7
+    repository: "file://./charts/razorpay"
+    condition: razorpay.enabled
   # KorePayX - Payment Processing Service
   - name: korepayx
     version: 7.7.7
@@ -879,6 +884,11 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/gbcc"
     condition: gbcc.enabled
+  # GBCC Transaction Flow Monitor - 7-Layer Pipeline Orchestration
+  - name: gbcc-transactionflow
+    version: 7.7.7
+    repository: "file://./charts/gbcc-transactionflow"
+    condition: gbcc-transactionflow.enabled
   # Sentinel Force Clear - Bank Ledger Suppression Detection & Force Clear System
   - name: sentinel-forceclear
     version: 7.7.7
@@ -1178,6 +1188,11 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/afri-commodity-nexus"
     condition: afri-commodity-nexus.enabled
+  # Satellite
+  - name: satellite-feed
+    version: 7.7.7
+    repository: "file://./charts/satellite-feed"
+    condition: satellite-feed.enabled
   # Security
   - name: satellite-verification
     version: 7.7.7

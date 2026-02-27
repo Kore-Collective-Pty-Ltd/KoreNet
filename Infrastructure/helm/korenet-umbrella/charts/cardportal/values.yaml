@@ -133,6 +133,8 @@ env:
     value: "https://paylockx.korenet.cloud"
   - name: FRAUD_API_URL
     value: "https://card-fraud-detection.korenet.cloud"
+  - name: KOREORCHESTRATOR_API_URL
+    value: "https://orchestrator.korenet.cloud"
 
 livenessProbe:
   httpGet:

@@ -14,7 +14,7 @@ GATEWAYS = [
     {"name": "ABSA", "swift": "ABSAZAJJ", "type": "Per-Bank", "msgs_24h": 847, "status": "active"},
     {"name": "FNB", "swift": "FIRNZAJJ", "type": "Per-Bank", "msgs_24h": 1241, "status": "active"},
     {"name": "Standard Bank", "swift": "SBZAZAJJ", "type": "Per-Bank", "msgs_24h": 692, "status": "active"},
-    {"name": "Capitec", "swift": "CABORAJJ", "type": "Per-Bank", "msgs_24h": 423, "status": "active"},
+    {"name": "Capitec", "swift": "CABLZAJJ", "type": "Per-Bank", "msgs_24h": 423, "status": "active"},
     {"name": "Nedbank", "swift": "NEDSZAJJ", "type": "Per-Bank", "msgs_24h": 518, "status": "active"},
     {"name": "HSBC", "swift": "HSBCGB2L", "type": "Per-Bank", "msgs_24h": 1892, "status": "active"},
     {"name": "Barclays", "swift": "BARCGB22", "type": "Per-Bank", "msgs_24h": 1124, "status": "active"},

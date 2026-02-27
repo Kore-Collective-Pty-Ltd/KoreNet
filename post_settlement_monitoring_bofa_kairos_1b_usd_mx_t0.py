@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Post-Settlement Monitoring for Bank of America - Kairos Solutions 1B USD MX T+0 Transfer
-========================================================================================
+----------------------------------------------------------------------------------------
 Monitors settlement status for:
 - Transfer: USD 1,000,000,000.00 to Kairos Solutions, Inc at Bank of America
 
@@ -165,7 +165,7 @@ TRANSFER = {
     "beneficiary_address": "29 Strathmore, Ladera Ranch, CA 92694",
     "source_vault": "INVESTEC-NOSTRO-MARJORIE-20B",
     "source_bank": "Investec Bank Limited",
-    "source_bic": "ABORNETVXXX",
+    "source_bic": "IVESZAJJXXX",
     "execution_timestamp": TIMESTAMP.isoformat(),
     "reference": "BOFA-KAIROS-1B-MX-T0",
     "release_codes": {}
