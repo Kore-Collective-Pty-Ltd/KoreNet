@@ -121,7 +121,7 @@ BENEFICIARY_ACCOUNT = {
     "accountNumber": "3708501517102",
     "iban": "AE100340003708501517102",
     "bankName": "Emirates Islamic Bank",
-    "swiftCode": "MEABORAEXXX",
+    "swiftCode": "MEBLAEADXXX",
     "branchCode": "034",
     "branchName": "Emirates Islamic Corporate Banking",
     "bankAddress": "Emirates Islamic Tower, Dubai, United Arab Emirates",

@@ -158,7 +158,7 @@ class SpartanEmiratesEscrowOrchestrator:
             purpose="Escrow settlement - Kore Collective Pty Ltd Vault to Emirates NBD Common Account with universal visibility lift blanket",
             beneficiary_name="EMIRATES NBD COMMON ACCOUNT",
             beneficiary_account="ENBD-COMMON-USD-001",
-            beneficiary_swift="ABORAEADXXX",
+            beneficiary_swift="EBILAEAD",
             beneficiary_bank="Emirates NBD PJSC",
             beneficiary_iban="AE070260001015000000001",
             beneficiary_country="AE",

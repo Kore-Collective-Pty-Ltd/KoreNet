@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Deutsche Bank Balance Sheet to ABN AMRO - EUR 40,000,000.00 MX T+0 Transfer
-============================================================================
-
+----------------------------------------------------------------------------
 Treasury transfer from Deutsche Bank NCD balance sheet to Wieglia Beheer B.V.
 at ABN AMRO Bank using ISO 20022 MX format with T+0 same-day settlement.
 
@@ -475,7 +474,7 @@ def build_deep_ledger_trace(
             {
                 "hop": 2,
                 "institution": "TARGET2 / EURO1",
-                "bic": "TRABORB1XXX",
+                "bic": "TRWIGB2LXXX",
                 "role": "CLEARING_SYSTEM",
                 "timestamp": (timestamp + timedelta(seconds=30)).isoformat()
             },
@@ -636,18 +635,16 @@ def build_release_note(
     timestamp = datetime.now(timezone.utc)
     
     release_note = f"""
-================================================================================
+--------------------------------------------------------------------------------
                     TREASURY RELEASE NOTE - MULTI-SIGNATORY
-================================================================================
-
+--------------------------------------------------------------------------------
 Document Type:          Treasury Balance Sheet Release Authorization
 Document ID:            {release_codes['releaseId']}
 Generated:              {timestamp.isoformat()}
 
-================================================================================
+--------------------------------------------------------------------------------
                               TRANSFER DETAILS
-================================================================================
-
+--------------------------------------------------------------------------------
 Transfer Reference:     {transfer_id}
 KoreID:                 {kore_id}
 UETR:                   {uetr}
@@ -655,10 +652,9 @@ Amount:                 {currency} {amount:,.2f}
 Settlement Type:        T+0 (Same-Day Value)
 Message Format:         ISO 20022 MX (PACS.008)
 
-================================================================================
+--------------------------------------------------------------------------------
                               SOURCE ACCOUNT
-================================================================================
-
+--------------------------------------------------------------------------------
 Bank:                   {DEUTSCHE_BANK_SOURCE['bank_name']}
 Account Type:           Treasury / NCD Balance Sheet
 IBAN:                   {DEUTSCHE_BANK_SOURCE['iban']}
@@ -667,10 +663,9 @@ NCD Reference:          {DEUTSCHE_BANK_SOURCE['ncd_reference']}
 Account Holder:         {KORE_COLLECTIVE_NAME}
 Registration:           {KORE_COLLECTIVE_REG_NO}
 
-================================================================================
+--------------------------------------------------------------------------------
                            BENEFICIARY ACCOUNT
-================================================================================
-
+--------------------------------------------------------------------------------
 Account Holder:         {BENEFICIARY['account_holder']}
 Bank:                   {BENEFICIARY['bank_name']}
 IBAN:                   {BENEFICIARY['iban']}
@@ -680,10 +675,9 @@ Country:                {BENEFICIARY['country']} - {BENEFICIARY['city']}
 KYC Status:             {BENEFICIARY['kyc_status']}
 Compliance Status:      {BENEFICIARY['compliance_status']}
 
-================================================================================
+--------------------------------------------------------------------------------
                               RELEASE CODES
-================================================================================
-
+--------------------------------------------------------------------------------
 Certificate Hash:           {release_codes['certificateHash']}
 Settlement Transaction ID:  {release_codes['settlementTransactionId']}
 Release ID:                 {release_codes['releaseId']}
@@ -696,10 +690,9 @@ Blockchain Anchor:          {release_codes['blockchainAnchorHash']}
 Treasury Auth Code:         {release_codes['treasuryAuthCode']}
 MX Message ID:              {release_codes['mxMessageId']}
 
-================================================================================
+--------------------------------------------------------------------------------
                          MULTI-SIGNATORY AUTHORIZATION
-================================================================================
-
+--------------------------------------------------------------------------------
 This release has been authorized by the following signatories:
 
 """
@@ -717,28 +710,26 @@ Signatory {i}:
 """
     
     release_note += f"""
-================================================================================
+--------------------------------------------------------------------------------
                            COMPLIANCE CERTIFICATION
-================================================================================
-
+--------------------------------------------------------------------------------
 AML Screening:          PASSED
 KYC Verification:       COMPLETE
 Sanctions Check:        CLEAR
 Source of Funds:        VERIFIED - NCD Balance Sheet
 Regulatory Compliance:  APPROVED
 
-================================================================================
+--------------------------------------------------------------------------------
                               AUDIT TRAIL
-================================================================================
-
+--------------------------------------------------------------------------------
 This document is digitally signed and anchored on KoreChain.
 Blockchain Anchor Hash: {release_codes['blockchainAnchorHash']}
 LICK Signature:         {generate_lick_signature(f"RELEASE_{transfer_id}_{uetr}")}
 
-================================================================================
+--------------------------------------------------------------------------------
                     KORE COLLECTIVE PTY LTD ({KORE_COLLECTIVE_REG_NO})
                     "Shaping the Character of Africa"
-================================================================================
+--------------------------------------------------------------------------------
 """
     
     return release_note

@@ -16,7 +16,7 @@
       "account": "1560706447",
       "mt910_reference": "MT910-20260102-6AED91C3",
       "bank_name": "Capitec Bank",
-      "bank_swift": "CABORAJJ",
+      "bank_swift": "CABLZAJJ",
       "mt910_file": "/home/ubuntu/repos/KoreNet/MT910_Forced_Credits_BW_Maiden_20260102_052209/MT910_FC-CAPITEC-20K-ZAR-INITIAL_20260102_052209.txt",
       "status": "CREDIT_CONFIRMED",
       "lick_signature": "30fc22ead06e91cc4e8e4bcdd484480ffa9d1c121dffc92cc3c930025e68f318",

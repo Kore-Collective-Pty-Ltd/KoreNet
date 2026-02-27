@@ -6,7 +6,7 @@
   "uetr": "33071a7b-158d-47c9-8c4a-b8a17d1e4778",
   "bank": {
     "name": "Investec Bank Limited",
-    "swift_bic": "ABORJJJX",
+    "swift_bic": "IVESZAJJ",
     "country": "ZA",
     "gbcc_risk_class": "MEDIUM",
     "sla_posting_max": "24h"
@@ -79,7 +79,7 @@
     {
       "channel": "MT199_SWIFT",
       "timestamp": "2026-01-20T14:56:34+00:00",
-      "destination": "ABORJJJX",
+      "destination": "IVESZAJJ",
       "status": "GENERATED",
       "reference": "GBCC-ESC-20260120"
     },

@@ -131,7 +131,7 @@ EXISTING_ACCOUNTS = {
     "RMB": {
         "account_number": "62500718402",
         "bank_name": "Rand Merchant Bank",
-        "swift_code": "FIABORJJ",
+        "swift_code": "FIRNZAJJ",
         "branch_code": "250655",
         "branch_name": "RMB Corporate Banking Centre",
         "bank_address": "1 Merchant Place, Corner Fredman Drive and Rivonia Road, Sandton, 2196, South Africa",

@@ -128,7 +128,7 @@ OmniView monitors the following banks by default:
 - JPMorgan Chase (JPMCUS33)
 - Wise (TRWIGB2L)
 - VX Financial (VXFINUS33)
-- Capitec (CABORWJX)
+- Capitec (CABLZAJJ)
 - Standard Bank (SBZAZAJJ)
 - FNB (FIRNZAJJ)
 - ABSA (ABSAZAJJ)
@@ -136,7 +136,7 @@ OmniView monitors the following banks by default:
 - HSBC (HSBCGB2L)
 - Citibank (CITIUS33)
 - BPER (BPMOIT22)
-- Emirates NBD (EABORWJX)
+- Emirates NBD (EBILAEAD)
 - Wells Fargo (WFBIUS6S)
 
 ## APO Visibility Pipeline
