@@ -951,7 +951,7 @@ Downstream Forensic Hash: {hashlib.sha256(f'{tid}downstream'.encode()).hexdigest
             story.append(Paragraph("Commissioner of Oaths: _______________________________", self.styles["KoreLegal"]))
             story.append(Spacer(1, 6))
             story.append(Paragraph(f"Affidavit Reference: AFF-{act['activity_id']}-{self.timestamp_str}", self.styles["KoreCode"]))
-            aff_hash_input = "AFF" + act["activity_id"]
+            aff_hash_input = "AFF" + act["activity_id"] + self.audit_hash
             aff_doc_hash = hashlib.sha256(aff_hash_input.encode()).hexdigest()[:40]
             story.append(Paragraph(f"Document Hash: {aff_doc_hash}", self.styles["KoreCode"]))
             story.append(PageBreak())
@@ -1067,7 +1067,7 @@ Downstream Forensic Hash: {hashlib.sha256(f'{tid}downstream'.encode()).hexdigest
 
             story.append(Spacer(1, 10))
             story.append(Paragraph(f"Charge Sheet Reference: CS-{charge_num}-{self.timestamp_str}", self.styles["KoreCode"]))
-            cs_hash_input = "CS" + str(charge_num) + cs["subject"]
+            cs_hash_input = "CS" + str(charge_num) + cs["subject"] + self.audit_hash
             cs_doc_hash = hashlib.sha256(cs_hash_input.encode()).hexdigest()[:40]
             story.append(Paragraph(f"Document Hash: {cs_doc_hash}", self.styles["KoreCode"]))
             story.append(PageBreak())
@@ -1102,7 +1102,7 @@ Downstream Forensic Hash: {hashlib.sha256(f'{tid}downstream'.encode()).hexdigest
             sig_data = [
                 [f"Name: {sig['name']}", f"Title: {sig['title']}"],
                 [f"Organization: {sig['organization']}", f"Date: {self.timestamp.strftime('%Y-%m-%d')}"],
-                [f"Digital Signature: {hashlib.sha256((sig['name'] + self.audit_hash).encode()).hexdigest()[:32]}", ""],
+                [f"Digital Signature: {hashlib.sha256((sig['name'] + sig['title'] + sig['organization'] + self.audit_hash).encode()).hexdigest()[:32]}", ""],
                 ["Signature: _______________________________", ""],
             ]
             sig_table = Table(sig_data, colWidths=[3.25 * inch, 3.25 * inch])
