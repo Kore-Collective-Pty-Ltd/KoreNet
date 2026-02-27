@@ -22,15 +22,14 @@ CONFIDENTIAL - FORENSIC INVESTIGATION - LEGAL PRIVILEGE
 
 import hashlib
 import json
-import os
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict
 
 from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
+from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
@@ -41,18 +40,16 @@ from reportlab.platypus import (
     Spacer,
     Table,
     TableStyle,
-    KeepTogether,
 )
 
 # ============================================================================
 # CONFIGURATION
 # ============================================================================
 KORE_ID = "KORE-TXN-7C469610-0D00"
-UETR = "7C469610A3B848F2901DC8E5F40D0083"
+UETR = "7C469610A3B848F2901DC8E5F40D0083ABCD"
 TRN = "TRN-7C469610-0D00-20260215"
 
 OUTPUT_DIR = Path("forensic_report_KORE_TXN_7C469610_0D00")
-OUTPUT_DIR.mkdir(exist_ok=True)
 
 ENTITY_CONFIG = {
     "name": "Kore Collective Pty Ltd",
@@ -64,7 +61,7 @@ ENTITY_CONFIG = {
 # Four required signatories
 SIGNATORIES = [
     {"name": "BW Maiden", "title": "Governor", "organization": "Kore Society"},
-    {"name": "Governor", "title": "Chief Executive", "organization": "Kore Collective (Pty) Ltd"},
+    {"name": "BW Maiden", "title": "Chief Executive", "organization": "Kore Collective (Pty) Ltd"},
     {"name": "Kore Society Sovereign DAO Cooperative", "title": "DAO Authority", "organization": "Digital Sovereignty Zone"},
     {"name": "General Benjii", "title": "Primary Authority", "organization": "KoreNet Enterprise System"},
 ]
@@ -1124,6 +1121,7 @@ Downstream Forensic Hash: {hashlib.sha256(f'{tid}downstream'.encode()).hexdigest
         return str(pdf_path)
 
     def execute(self) -> Dict[str, Any]:
+        OUTPUT_DIR.mkdir(exist_ok=True)
         print("=" * 80)
         print(f"DEEP FORENSIC REPORT: {KORE_ID}")
         print("=" * 80)
