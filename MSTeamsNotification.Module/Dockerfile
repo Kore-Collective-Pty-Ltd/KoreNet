@@ -1,0 +1,37 @@
+FROM mcr.microsoft.com/dotnet/aspnet:9.0-noble AS base
+LABEL version="7.7.7"
+WORKDIR /app
+EXPOSE 8080
+EXPOSE 50051
+
+RUN apt-get update && apt-get install -y \
+    curl \
+    wget \
+    netcat-openbsd \
+    dnsutils \
+    && rm -rf /var/lib/apt/lists/*
+
+ENV DOTNET_RUNNING_IN_CONTAINER=true
+ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false
+ENV ASPNETCORE_HTTP_PORTS=8080
+
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+WORKDIR /src
+
+COPY ["MSTeamsNotification.Module/MSTeamsNotification.Module.csproj", "MSTeamsNotification.Module/"]
+COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+
+RUN dotnet restore "MSTeamsNotification.Module/MSTeamsNotification.Module.csproj"
+
+COPY . .
+
+WORKDIR "/src/MSTeamsNotification.Module"
+RUN dotnet build "MSTeamsNotification.Module.csproj" -c Release -o /app/build
+
+FROM build AS publish
+RUN dotnet publish "MSTeamsNotification.Module.csproj" -c Release -o /app/publish
+
+FROM base AS final
+WORKDIR /app
+COPY --from=publish /app/publish .
+ENTRYPOINT ["dotnet", "MSTeamsNotification.Module.dll"]
