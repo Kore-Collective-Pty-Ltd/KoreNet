@@ -40,10 +40,10 @@ app.MapPost("/api/messages", async (HttpContext context, IBotFrameworkHttpAdapte
     await adapter.ProcessAsync(context.Request, context.Response, bot);
 });
 
-app.MapPost("/notify", async (NotificationRequest req) =>
+app.MapPost("/notify", async (NotificationRequest req, IHttpClientFactory httpClientFactory) =>
 {
     // Send to MS Teams webhook for korenet.cloud
-    var client = new HttpClient();
+    var client = httpClientFactory.CreateClient();
     var payload = new
     {
         text = req.Message,
