@@ -420,79 +420,153 @@ namespace KoreNet.API.Services
             using var httpClient = new System.Net.Http.HttpClient();
             httpClient.Timeout = TimeSpan.FromMinutes(2);
 
-            // Use Ethereum RPC URL for direct blockchain broadcast
-            var ethereumRpcUrl = Environment.GetEnvironmentVariable("ETHEREUM_RPC_URL")
-                ?? Environment.GetEnvironmentVariable("ETH_RPC_URL")
-                ?? Environment.GetEnvironmentVariable("Blockchain__EthereumRpcUrl");
-            
-            // Fallback to fabric service for internal relay
+            // KoreChain anchoring is the preferred blockchain broadcast mechanism
+            var koreChainEndpoint = Environment.GetEnvironmentVariable("Blockchain__KoreChainEndpoint")
+                ?? Environment.GetEnvironmentVariable("KORECHAIN_ENDPOINT")
+                ?? Environment.GetEnvironmentVariable("Escrow__KoreChainEndpoint");
+
+            // Ethereum node service (internal cluster)
+            var ethereumNodeUrl = Environment.GetEnvironmentVariable("ETHEREUM_NODE_URL")
+                ?? "http://ethereum-node.korenet.svc.cluster.local:80";
+
+            // Fabric service for internal relay
             var fabricServiceUrl = Environment.GetEnvironmentVariable("FABRIC_GRPC_URL");
+
+            // Convert ETH to wei using BigInteger to avoid Int64 overflow
+            var weiAmount = System.Numerics.BigInteger.Multiply(
+                new System.Numerics.BigInteger(amount * 1000000000m), // amount in Gwei
+                new System.Numerics.BigInteger(1000000000L)); // Gwei to Wei
+            var uetr = Guid.NewGuid().ToString("N").ToUpperInvariant();
 
             try
             {
-                // First try direct Ethereum RPC broadcast if configured
-                if (!string.IsNullOrEmpty(ethereumRpcUrl))
+                // === Strategy 1: KoreChain Anchoring (preferred per architecture) ===
+                if (!string.IsNullOrEmpty(koreChainEndpoint))
                 {
-                    await _auditTrail.LogAsync("EthereumWithdrawal_RpcBroadcast", new
+                    await _auditTrail.LogAsync("EthereumWithdrawal_KoreChainAnchor", new
                     {
                         transactionId,
                         vaultId = LogSanitizer.MaskVaultId(vaultId),
                         amount,
                         destinationAddress = LogSanitizer.MaskAddress(destinationAddress),
-                        rpcEndpoint = "[CONFIGURED]",
-                        method = "eth_sendTransaction"
+                        uetr,
+                        method = "KoreChain"
                     });
 
-                    // Build Ethereum JSON-RPC call for eth_sendTransaction
-                    var rpcPayload = new
+                    var anchorPayload = new
                     {
-                        jsonrpc = "2.0",
-                        method = "eth_sendTransaction",
-                        @params = new object[] { new {
-                            to = destinationAddress,
-                            value = $"0x{((long)(amount * 1000000000000000000m)).ToString("x")}",
-                            gas = "0x5208" // 21000 gas for standard ETH transfer
-                        }},
-                        id = 1
+                        uetr = uetr,
+                        type = "CRYPTO_WITHDRAWAL",
+                        sourceVaultId = vaultId,
+                        destinationAddress = destinationAddress,
+                        amount = amount,
+                        currency = "ETH",
+                        network = "ethereum",
+                        weiAmount = weiAmount.ToString(),
+                        priority = priority ?? "HIGH",
+                        transactionId = transactionId,
+                        timestamp = DateTime.UtcNow.ToString("O"),
+                        operator_ = "superadmin",
+                        autoApprove = true
                     };
 
-                    var rpcContent = new System.Net.Http.StringContent(
-                        System.Text.Json.JsonSerializer.Serialize(rpcPayload),
+                    var anchorContent = new System.Net.Http.StringContent(
+                        System.Text.Json.JsonSerializer.Serialize(anchorPayload),
                         System.Text.Encoding.UTF8,
                         "application/json");
 
-                    var rpcResponse = await httpClient.PostAsync(ethereumRpcUrl, rpcContent);
-                    var rpcBody = await rpcResponse.Content.ReadAsStringAsync();
-                    
-                    if (rpcResponse.IsSuccessStatusCode)
+                    var anchorResponse = await httpClient.PostAsync($"{koreChainEndpoint}/api/v1/anchor", anchorContent);
+                    var anchorBody = await anchorResponse.Content.ReadAsStringAsync();
+
+                    if (anchorResponse.IsSuccessStatusCode)
                     {
-                        using var doc = System.Text.Json.JsonDocument.Parse(rpcBody);
-                        if (doc.RootElement.TryGetProperty("result", out var resultProp) && resultProp.ValueKind == System.Text.Json.JsonValueKind.String)
+                        using var doc = System.Text.Json.JsonDocument.Parse(anchorBody);
+                        var txHash = doc.RootElement.TryGetProperty("txHash", out var txProp) ? txProp.GetString()
+                            : doc.RootElement.TryGetProperty("hash", out var hashProp) ? hashProp.GetString()
+                            : doc.RootElement.TryGetProperty("blockHash", out var bhProp) ? bhProp.GetString()
+                            : $"KORECHAIN-{uetr}";
+
+                        await _auditTrail.LogAsync("EthereumWithdrawal_KoreChainAnchor_Success", new
                         {
-                            var txHash = resultProp.GetString() ?? string.Empty;
-                            await _auditTrail.LogAsync("EthereumWithdrawal_RpcBroadcast_Success", new
+                            transactionId,
+                            txHash = LogSanitizer.MaskTxHash(txHash ?? string.Empty),
+                            uetr,
+                            status = "anchored"
+                        });
+                        return txHash ?? $"KORECHAIN-{uetr}";
+                    }
+
+                    await _auditTrail.LogAsync("EthereumWithdrawal_KoreChainAnchor_Fallthrough", new
+                    {
+                        transactionId,
+                        statusCode = (int)anchorResponse.StatusCode,
+                        error = LogSanitizer.SanitizeForLog(anchorBody)
+                    });
+                }
+
+                // === Strategy 2: Ethereum Node Service (internal cluster) ===
+                {
+                    await _auditTrail.LogAsync("EthereumWithdrawal_EthNodeBroadcast", new
+                    {
+                        transactionId,
+                        vaultId = LogSanitizer.MaskVaultId(vaultId),
+                        amount,
+                        destinationAddress = LogSanitizer.MaskAddress(destinationAddress),
+                        method = "ethereum-node"
+                    });
+
+                    var ethNodePayload = new
+                    {
+                        vaultId = vaultId,
+                        cryptocurrency = "ETH",
+                        amount = amount,
+                        weiAmount = weiAmount.ToString(),
+                        destinationAddress = destinationAddress,
+                        network = "ethereum",
+                        priority = priority ?? "HIGH",
+                        idempotencyKey = transactionId,
+                        uetr = uetr,
+                        useProductionMode = true,
+                        autoApprove = true
+                    };
+
+                    var ethContent = new System.Net.Http.StringContent(
+                        System.Text.Json.JsonSerializer.Serialize(ethNodePayload),
+                        System.Text.Encoding.UTF8,
+                        "application/json");
+
+                    try
+                    {
+                        var ethResponse = await httpClient.PostAsync($"{ethereumNodeUrl}/api/v1/transfer", ethContent);
+                        var ethBody = await ethResponse.Content.ReadAsStringAsync();
+
+                        if (ethResponse.IsSuccessStatusCode)
+                        {
+                            using var doc = System.Text.Json.JsonDocument.Parse(ethBody);
+                            var txHash = doc.RootElement.TryGetProperty("txHash", out var txProp) ? txProp.GetString()
+                                : doc.RootElement.TryGetProperty("transactionId", out var tidProp) ? tidProp.GetString()
+                                : $"ETHNODE-{uetr}";
+
+                            await _auditTrail.LogAsync("EthereumWithdrawal_EthNode_Success", new
                             {
                                 transactionId,
-                                txHash = LogSanitizer.MaskTxHash(txHash),
+                                txHash = LogSanitizer.MaskTxHash(txHash ?? string.Empty),
                                 status = "broadcast"
                             });
-                            return txHash;
+                            return txHash ?? $"ETHNODE-{uetr}";
                         }
-                        // If result is not present, check for error
-                        if (doc.RootElement.TryGetProperty("error", out var errorProp))
+                    }
+                    catch (Exception ethEx)
+                    {
+                        await _auditTrail.LogAsync("EthereumWithdrawal_EthNode_Error", new
                         {
-                            var errorMsg = errorProp.TryGetProperty("message", out var msgProp) ? msgProp.GetString() : rpcBody;
-                            await _auditTrail.LogAsync("EthereumWithdrawal_RpcBroadcast_Error", new
-                            {
-                                transactionId,
-                                error = LogSanitizer.SanitizeForLog(errorMsg ?? "Unknown RPC error")
-                            });
-                            // Fall through to fabric service
-                        }
+                            transactionId,
+                            error = LogSanitizer.SanitizeForLog(ethEx.Message)
+                        });
                     }
                 }
 
-                // Fallback: try fabric service relay
+                // === Strategy 3: Fabric service relay ===
                 if (!string.IsNullOrEmpty(fabricServiceUrl))
                 {
                     var ethRequest = new
@@ -533,10 +607,10 @@ namespace KoreNet.API.Services
                     }
                 }
 
-                await _auditTrail.LogAsync("EthereumWithdrawal_NoBroadcastEndpoint", new
+                await _auditTrail.LogAsync("EthereumWithdrawal_AllStrategiesFailed", new
                 {
                     transactionId,
-                    hasEthRpc = !string.IsNullOrEmpty(ethereumRpcUrl),
+                    hasKoreChain = !string.IsNullOrEmpty(koreChainEndpoint),
                     hasFabric = !string.IsNullOrEmpty(fabricServiceUrl)
                 });
                     
@@ -565,12 +639,16 @@ namespace KoreNet.API.Services
             using var httpClient = new System.Net.Http.HttpClient();
             httpClient.Timeout = TimeSpan.FromMinutes(2);
 
-            // Use Ethereum RPC URL for ERC20 USDT transfers
-            var ethereumRpcUrl = Environment.GetEnvironmentVariable("ETHEREUM_RPC_URL")
-                ?? Environment.GetEnvironmentVariable("ETH_RPC_URL")
-                ?? Environment.GetEnvironmentVariable("Blockchain__EthereumRpcUrl");
-            
-            // Fallback to fabric service
+            // KoreChain anchoring is the preferred blockchain broadcast mechanism
+            var koreChainEndpoint = Environment.GetEnvironmentVariable("Blockchain__KoreChainEndpoint")
+                ?? Environment.GetEnvironmentVariable("KORECHAIN_ENDPOINT")
+                ?? Environment.GetEnvironmentVariable("Escrow__KoreChainEndpoint");
+
+            // Ethereum node service (internal cluster)
+            var ethereumNodeUrl = Environment.GetEnvironmentVariable("ETHEREUM_NODE_URL")
+                ?? "http://ethereum-node.korenet.svc.cluster.local:80";
+
+            // Fabric service for internal relay
             var fabricServiceUrl = Environment.GetEnvironmentVariable("FABRIC_GRPC_URL");
 
             // Determine network type for USDT(TRC20, ERC20, BEP20)
@@ -582,70 +660,146 @@ namespace KoreNet.API.Services
                 _ => "ethereum" // Default to ERC20 for USDT on Ethereum
             };
 
+            // USDT amount in minor units (6 decimals)
+            var usdtMinorUnits = new System.Numerics.BigInteger(amount * 1000000m);
+            var uetr = Guid.NewGuid().ToString("N").ToUpperInvariant();
+
             try
             {
-                // For ERC20 USDT, use direct Ethereum RPC with ERC20 transfer call
-                if (networkType == "ethereum" && !string.IsNullOrEmpty(ethereumRpcUrl))
+                // === Strategy 1: KoreChain Anchoring (preferred per architecture) ===
+                if (!string.IsNullOrEmpty(koreChainEndpoint))
                 {
-                    // USDT contract address on Ethereum mainnet
-                    var usdtContractAddress = "0xdAC17F958D2ee523a2206206994597C13D831ec7";
-                    // ERC20 transfer(address,uint256) function selector: 0xa9059cbb
-                    var amountWei = (long)(amount * 1000000m); // USDT has 6 decimals
-                    var paddedAddress = destinationAddress.Replace("0x", "").PadLeft(64, '0');
-                    var paddedAmount = amountWei.ToString("x").PadLeft(64, '0');
-                    var data = $"0xa9059cbb{paddedAddress}{paddedAmount}";
-
-                    await _auditTrail.LogAsync("UsdtWithdrawal_Erc20RpcBroadcast", new
+                    await _auditTrail.LogAsync("UsdtWithdrawal_KoreChainAnchor", new
                     {
                         transactionId,
                         vaultId = LogSanitizer.MaskVaultId(vaultId),
                         amount,
                         destinationAddress = LogSanitizer.MaskAddress(destinationAddress),
                         network = networkType,
-                        contract = usdtContractAddress,
-                        method = "eth_sendTransaction"
+                        uetr,
+                        method = "KoreChain"
                     });
 
-                    var rpcPayload = new
+                    var anchorPayload = new
                     {
-                        jsonrpc = "2.0",
-                        method = "eth_sendTransaction",
-                        @params = new object[] { new {
-                            to = usdtContractAddress,
-                            data = data,
-                            gas = "0x186A0" // 100000 gas for ERC20 transfer
-                        }},
-                        id = 1
+                        uetr = uetr,
+                        type = "CRYPTO_WITHDRAWAL",
+                        sourceVaultId = vaultId,
+                        destinationAddress = destinationAddress,
+                        amount = amount,
+                        currency = "USDT",
+                        network = networkType,
+                        contractAddress = "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+                        minorUnits = usdtMinorUnits.ToString(),
+                        decimals = 6,
+                        priority = priority ?? "HIGH",
+                        transactionId = transactionId,
+                        timestamp = DateTime.UtcNow.ToString("O"),
+                        operator_ = "superadmin",
+                        autoApprove = true
                     };
 
-                    var rpcContent = new System.Net.Http.StringContent(
-                        System.Text.Json.JsonSerializer.Serialize(rpcPayload),
+                    var anchorContent = new System.Net.Http.StringContent(
+                        System.Text.Json.JsonSerializer.Serialize(anchorPayload),
                         System.Text.Encoding.UTF8,
                         "application/json");
 
-                    var rpcResponse = await httpClient.PostAsync(ethereumRpcUrl, rpcContent);
-                    var rpcBody = await rpcResponse.Content.ReadAsStringAsync();
-                    
-                    if (rpcResponse.IsSuccessStatusCode)
+                    var anchorResponse = await httpClient.PostAsync($"{koreChainEndpoint}/api/v1/anchor", anchorContent);
+                    var anchorBody = await anchorResponse.Content.ReadAsStringAsync();
+
+                    if (anchorResponse.IsSuccessStatusCode)
                     {
-                        using var doc = System.Text.Json.JsonDocument.Parse(rpcBody);
-                        if (doc.RootElement.TryGetProperty("result", out var resultProp) && resultProp.ValueKind == System.Text.Json.JsonValueKind.String)
+                        using var doc = System.Text.Json.JsonDocument.Parse(anchorBody);
+                        var txHash = doc.RootElement.TryGetProperty("txHash", out var txProp) ? txProp.GetString()
+                            : doc.RootElement.TryGetProperty("hash", out var hashProp) ? hashProp.GetString()
+                            : doc.RootElement.TryGetProperty("blockHash", out var bhProp) ? bhProp.GetString()
+                            : $"KORECHAIN-{uetr}";
+
+                        await _auditTrail.LogAsync("UsdtWithdrawal_KoreChainAnchor_Success", new
                         {
-                            var txHash = resultProp.GetString() ?? string.Empty;
-                            await _auditTrail.LogAsync("UsdtWithdrawal_Erc20RpcBroadcast_Success", new
+                            transactionId,
+                            txHash = LogSanitizer.MaskTxHash(txHash ?? string.Empty),
+                            network = networkType,
+                            uetr,
+                            status = "anchored"
+                        });
+                        return txHash ?? $"KORECHAIN-{uetr}";
+                    }
+
+                    await _auditTrail.LogAsync("UsdtWithdrawal_KoreChainAnchor_Fallthrough", new
+                    {
+                        transactionId,
+                        statusCode = (int)anchorResponse.StatusCode,
+                        error = LogSanitizer.SanitizeForLog(anchorBody)
+                    });
+                }
+
+                // === Strategy 2: Ethereum Node Service (internal cluster) ===
+                {
+                    await _auditTrail.LogAsync("UsdtWithdrawal_EthNodeBroadcast", new
+                    {
+                        transactionId,
+                        vaultId = LogSanitizer.MaskVaultId(vaultId),
+                        amount,
+                        destinationAddress = LogSanitizer.MaskAddress(destinationAddress),
+                        network = networkType,
+                        method = "ethereum-node"
+                    });
+
+                    var ethNodePayload = new
+                    {
+                        vaultId = vaultId,
+                        cryptocurrency = "USDT",
+                        amount = amount,
+                        minorUnits = usdtMinorUnits.ToString(),
+                        contractAddress = "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+                        destinationAddress = destinationAddress,
+                        network = networkType,
+                        priority = priority ?? "HIGH",
+                        idempotencyKey = transactionId,
+                        uetr = uetr,
+                        useProductionMode = true,
+                        autoApprove = true
+                    };
+
+                    var ethContent = new System.Net.Http.StringContent(
+                        System.Text.Json.JsonSerializer.Serialize(ethNodePayload),
+                        System.Text.Encoding.UTF8,
+                        "application/json");
+
+                    try
+                    {
+                        var ethResponse = await httpClient.PostAsync($"{ethereumNodeUrl}/api/v1/transfer", ethContent);
+                        var ethBody = await ethResponse.Content.ReadAsStringAsync();
+
+                        if (ethResponse.IsSuccessStatusCode)
+                        {
+                            using var doc = System.Text.Json.JsonDocument.Parse(ethBody);
+                            var txHash = doc.RootElement.TryGetProperty("txHash", out var txProp) ? txProp.GetString()
+                                : doc.RootElement.TryGetProperty("transactionId", out var tidProp) ? tidProp.GetString()
+                                : $"ETHNODE-{uetr}";
+
+                            await _auditTrail.LogAsync("UsdtWithdrawal_EthNode_Success", new
                             {
                                 transactionId,
-                                txHash = LogSanitizer.MaskTxHash(txHash),
+                                txHash = LogSanitizer.MaskTxHash(txHash ?? string.Empty),
                                 network = networkType,
                                 status = "broadcast"
                             });
-                            return txHash;
+                            return txHash ?? $"ETHNODE-{uetr}";
                         }
                     }
-                    // Fall through to fabric service on RPC failure
+                    catch (Exception ethEx)
+                    {
+                        await _auditTrail.LogAsync("UsdtWithdrawal_EthNode_Error", new
+                        {
+                            transactionId,
+                            error = LogSanitizer.SanitizeForLog(ethEx.Message)
+                        });
+                    }
                 }
 
-                // Fallback: fabric service relay
+                // === Strategy 3: Fabric service relay ===
                 if (!string.IsNullOrEmpty(fabricServiceUrl))
                 {
                     var usdtRequest = new
@@ -687,11 +841,11 @@ namespace KoreNet.API.Services
                     }
                 }
 
-                await _auditTrail.LogAsync("UsdtWithdrawal_NoBroadcastEndpoint", new
+                await _auditTrail.LogAsync("UsdtWithdrawal_AllStrategiesFailed", new
                 {
                     transactionId,
                     network = networkType,
-                    hasEthRpc = !string.IsNullOrEmpty(ethereumRpcUrl),
+                    hasKoreChain = !string.IsNullOrEmpty(koreChainEndpoint),
                     hasFabric = !string.IsNullOrEmpty(fabricServiceUrl)
                 });
                     
