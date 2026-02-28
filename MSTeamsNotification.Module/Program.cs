@@ -1,10 +1,21 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Bot.Builder;
+using Microsoft.Bot.Builder.Integration.AspNet.Core;
+using Microsoft.Bot.Connector.Authentication;
+using MSTeamsNotification.Module.Services;
 
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
+builder.Services.AddHttpClient();
+
+// Bot Framework registration
+builder.Services.AddSingleton<BotFrameworkAuthentication, ConfigurationBotFrameworkAuthentication>();
+builder.Services.AddSingleton<IBotFrameworkHttpAdapter, AdapterWithErrorHandler>();
+builder.Services.AddSingleton<ITeamsNotificationService, TeamsNotificationService>();
+builder.Services.AddTransient<IBot, KoreNetTeamsBot>();
 
 
 builder.WebHost.ConfigureKestrel(options =>
@@ -22,6 +33,13 @@ builder.WebHost.ConfigureKestrel(options =>
 
 var app = builder.Build();
 app.MapControllers();
+
+// Bot Framework messaging endpoint
+app.MapPost("/api/messages", async (HttpContext context, IBotFrameworkHttpAdapter adapter, IBot bot) =>
+{
+    await adapter.ProcessAsync(context.Request, context.Response, bot);
+});
+
 app.MapPost("/notify", async (NotificationRequest req) =>
 {
     // Send to MS Teams webhook for korenet.cloud
