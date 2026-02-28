@@ -17,7 +17,7 @@ public class AdapterWithErrorHandler : CloudAdapter
             logger.LogError(exception, "KoreNet Bot error: {Message}", exception.Message);
 
             await turnContext.SendActivityAsync(
-                $"KoreNet Bot encountered an error: {exception.Message}\n\nPlease try again or contact support.");
+                "KoreNet Bot encountered an error. Please try again or contact support.");
 
             await turnContext.TraceActivityAsync(
                 "OnTurnError Trace",
