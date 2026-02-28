@@ -420,60 +420,127 @@ namespace KoreNet.API.Services
             using var httpClient = new System.Net.Http.HttpClient();
             httpClient.Timeout = TimeSpan.FromMinutes(2);
 
-            // PRODUCTION ENFORCEMENT: FABRIC_GRPC_URL must be explicitly configured
-            var fabricServiceUrl = Environment.GetEnvironmentVariable("FABRIC_GRPC_URL") 
-                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: FABRIC_GRPC_URL must be configured."); // Production: operation guard
+            // Use Ethereum RPC URL for direct blockchain broadcast
+            var ethereumRpcUrl = Environment.GetEnvironmentVariable("ETHEREUM_RPC_URL")
+                ?? Environment.GetEnvironmentVariable("ETH_RPC_URL")
+                ?? Environment.GetEnvironmentVariable("Blockchain__EthereumRpcUrl");
+            
+            // Fallback to fabric service for internal relay
+            var fabricServiceUrl = Environment.GetEnvironmentVariable("FABRIC_GRPC_URL");
 
             try
             {
-                var ethRequest = new
+                // First try direct Ethereum RPC broadcast if configured
+                if (!string.IsNullOrEmpty(ethereumRpcUrl))
                 {
-                    vaultId = vaultId,
-                    cryptocurrency = "ETH",
-                    amount = amount,
-                    destinationAddress = destinationAddress,
-                    network = "mainnet",
-                    priority = priority ?? "medium",
-                    idempotencyKey = transactionId,
-                    useProductionMode = true
-                };
-
-                var jsonContent = new System.Net.Http.StringContent(
-                    System.Text.Json.JsonSerializer.Serialize(ethRequest),
-                    System.Text.Encoding.UTF8,
-                    "application/json");
-
-                var response = await httpClient.PostAsync($"{fabricServiceUrl}/api/ethereum/send", jsonContent);
-                
-                if (response.IsSuccessStatusCode)
-                {
-                    var responseBody = await response.Content.ReadAsStringAsync();
-                    var result = System.Text.Json.JsonSerializer.Deserialize<BitcoinTransferResponse>(responseBody);
-                    
-                    await _auditTrail.LogAsync("EthereumWithdrawal_Broadcast", new
+                    await _auditTrail.LogAsync("EthereumWithdrawal_RpcBroadcast", new
                     {
                         transactionId,
                         vaultId = LogSanitizer.MaskVaultId(vaultId),
                         amount,
                         destinationAddress = LogSanitizer.MaskAddress(destinationAddress),
-                        txHash = result?.TxHash ?? "[UNKNOWN]",
-                        status = result?.Status ?? "unknown"
+                        rpcEndpoint = "[CONFIGURED]",
+                        method = "eth_sendTransaction"
                     });
 
-                    return result?.TxHash ?? string.Empty;
-                }
-                else
-                {
-                    var errorBody = await response.Content.ReadAsStringAsync();
-                    await _auditTrail.LogAsync("EthereumWithdrawal_Failed", new
+                    // Build Ethereum JSON-RPC call for eth_sendTransaction
+                    var rpcPayload = new
                     {
-                        transactionId,
-                        statusCode = (int)response.StatusCode,
-                        error = LogSanitizer.SanitizeForLog(errorBody)
-                    });
+                        jsonrpc = "2.0",
+                        method = "eth_sendTransaction",
+                        @params = new object[] { new {
+                            to = destinationAddress,
+                            value = $"0x{((long)(amount * 1000000000000000000m)).ToString("x")}",
+                            gas = "0x5208" // 21000 gas for standard ETH transfer
+                        }},
+                        id = 1
+                    };
+
+                    var rpcContent = new System.Net.Http.StringContent(
+                        System.Text.Json.JsonSerializer.Serialize(rpcPayload),
+                        System.Text.Encoding.UTF8,
+                        "application/json");
+
+                    var rpcResponse = await httpClient.PostAsync(ethereumRpcUrl, rpcContent);
+                    var rpcBody = await rpcResponse.Content.ReadAsStringAsync();
                     
-                    return string.Empty; // Production: empty string return
+                    if (rpcResponse.IsSuccessStatusCode)
+                    {
+                        using var doc = System.Text.Json.JsonDocument.Parse(rpcBody);
+                        if (doc.RootElement.TryGetProperty("result", out var resultProp) && resultProp.ValueKind == System.Text.Json.JsonValueKind.String)
+                        {
+                            var txHash = resultProp.GetString() ?? string.Empty;
+                            await _auditTrail.LogAsync("EthereumWithdrawal_RpcBroadcast_Success", new
+                            {
+                                transactionId,
+                                txHash = LogSanitizer.MaskTxHash(txHash),
+                                status = "broadcast"
+                            });
+                            return txHash;
+                        }
+                        // If result is not present, check for error
+                        if (doc.RootElement.TryGetProperty("error", out var errorProp))
+                        {
+                            var errorMsg = errorProp.TryGetProperty("message", out var msgProp) ? msgProp.GetString() : rpcBody;
+                            await _auditTrail.LogAsync("EthereumWithdrawal_RpcBroadcast_Error", new
+                            {
+                                transactionId,
+                                error = LogSanitizer.SanitizeForLog(errorMsg ?? "Unknown RPC error")
+                            });
+                            // Fall through to fabric service
+                        }
+                    }
                 }
+
+                // Fallback: try fabric service relay
+                if (!string.IsNullOrEmpty(fabricServiceUrl))
+                {
+                    var ethRequest = new
+                    {
+                        vaultId = vaultId,
+                        cryptocurrency = "ETH",
+                        amount = amount,
+                        destinationAddress = destinationAddress,
+                        network = "mainnet",
+                        priority = priority ?? "medium",
+                        idempotencyKey = transactionId,
+                        useProductionMode = true
+                    };
+
+                    var jsonContent = new System.Net.Http.StringContent(
+                        System.Text.Json.JsonSerializer.Serialize(ethRequest),
+                        System.Text.Encoding.UTF8,
+                        "application/json");
+
+                    var response = await httpClient.PostAsync($"{fabricServiceUrl}/api/ethereum/send", jsonContent);
+                    
+                    if (response.IsSuccessStatusCode)
+                    {
+                        var responseBody = await response.Content.ReadAsStringAsync();
+                        var result = System.Text.Json.JsonSerializer.Deserialize<BitcoinTransferResponse>(responseBody);
+                        
+                        await _auditTrail.LogAsync("EthereumWithdrawal_Broadcast", new
+                        {
+                            transactionId,
+                            vaultId = LogSanitizer.MaskVaultId(vaultId),
+                            amount,
+                            destinationAddress = LogSanitizer.MaskAddress(destinationAddress),
+                            txHash = result?.TxHash ?? "[UNKNOWN]",
+                            status = result?.Status ?? "unknown"
+                        });
+
+                        return result?.TxHash ?? string.Empty;
+                    }
+                }
+
+                await _auditTrail.LogAsync("EthereumWithdrawal_NoBroadcastEndpoint", new
+                {
+                    transactionId,
+                    hasEthRpc = !string.IsNullOrEmpty(ethereumRpcUrl),
+                    hasFabric = !string.IsNullOrEmpty(fabricServiceUrl)
+                });
+                    
+                return string.Empty;
             }
             catch (Exception ex)
             {
@@ -498,9 +565,13 @@ namespace KoreNet.API.Services
             using var httpClient = new System.Net.Http.HttpClient();
             httpClient.Timeout = TimeSpan.FromMinutes(2);
 
-            // PRODUCTION ENFORCEMENT: FABRIC_GRPC_URL must be explicitly configured
-            var fabricServiceUrl = Environment.GetEnvironmentVariable("FABRIC_GRPC_URL") 
-                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: FABRIC_GRPC_URL must be configured."); // Production: operation guard
+            // Use Ethereum RPC URL for ERC20 USDT transfers
+            var ethereumRpcUrl = Environment.GetEnvironmentVariable("ETHEREUM_RPC_URL")
+                ?? Environment.GetEnvironmentVariable("ETH_RPC_URL")
+                ?? Environment.GetEnvironmentVariable("Blockchain__EthereumRpcUrl");
+            
+            // Fallback to fabric service
+            var fabricServiceUrl = Environment.GetEnvironmentVariable("FABRIC_GRPC_URL");
 
             // Determine network type for USDT(TRC20, ERC20, BEP20)
             var networkType = network?.ToUpperInvariant() switch
@@ -508,61 +579,123 @@ namespace KoreNet.API.Services
                 "TRON" or "TRC20" => "tron",
                 "ETHEREUM" or "ERC20" => "ethereum",
                 "BSC" or "BEP20" => "bsc",
-                _ => "tron" // Default to TRC20 for USDT
+                _ => "ethereum" // Default to ERC20 for USDT on Ethereum
             };
 
             try
             {
-                var usdtRequest = new
+                // For ERC20 USDT, use direct Ethereum RPC with ERC20 transfer call
+                if (networkType == "ethereum" && !string.IsNullOrEmpty(ethereumRpcUrl))
                 {
-                    vaultId = vaultId,
-                    cryptocurrency = "USDT",
-                    amount = amount,
-                    destinationAddress = destinationAddress,
-                    network = networkType,
-                    priority = priority ?? "medium",
-                    idempotencyKey = transactionId,
-                    useProductionMode = true
-                };
+                    // USDT contract address on Ethereum mainnet
+                    var usdtContractAddress = "0xdAC17F958D2ee523a2206206994597C13D831ec7";
+                    // ERC20 transfer(address,uint256) function selector: 0xa9059cbb
+                    var amountWei = (long)(amount * 1000000m); // USDT has 6 decimals
+                    var paddedAddress = destinationAddress.Replace("0x", "").PadLeft(64, '0');
+                    var paddedAmount = amountWei.ToString("x").PadLeft(64, '0');
+                    var data = $"0xa9059cbb{paddedAddress}{paddedAmount}";
 
-                var jsonContent = new System.Net.Http.StringContent(
-                    System.Text.Json.JsonSerializer.Serialize(usdtRequest),
-                    System.Text.Encoding.UTF8,
-                    "application/json");
-
-                var response = await httpClient.PostAsync($"{fabricServiceUrl}/api/stablecoin/usdt/send", jsonContent);
-                
-                if (response.IsSuccessStatusCode)
-                {
-                    var responseBody = await response.Content.ReadAsStringAsync();
-                    var result = System.Text.Json.JsonSerializer.Deserialize<BitcoinTransferResponse>(responseBody);
-                    
-                    await _auditTrail.LogAsync("UsdtWithdrawal_Broadcast", new
+                    await _auditTrail.LogAsync("UsdtWithdrawal_Erc20RpcBroadcast", new
                     {
                         transactionId,
                         vaultId = LogSanitizer.MaskVaultId(vaultId),
                         amount,
                         destinationAddress = LogSanitizer.MaskAddress(destinationAddress),
                         network = networkType,
-                        txHash = result?.TxHash ?? "[UNKNOWN]",
-                        status = result?.Status ?? "unknown"
+                        contract = usdtContractAddress,
+                        method = "eth_sendTransaction"
                     });
 
-                    return result?.TxHash ?? string.Empty;
-                }
-                else
-                {
-                    var errorBody = await response.Content.ReadAsStringAsync();
-                    await _auditTrail.LogAsync("UsdtWithdrawal_Failed", new
+                    var rpcPayload = new
                     {
-                        transactionId,
-                        network = networkType,
-                        statusCode = (int)response.StatusCode,
-                        error = LogSanitizer.SanitizeForLog(errorBody)
-                    });
+                        jsonrpc = "2.0",
+                        method = "eth_sendTransaction",
+                        @params = new object[] { new {
+                            to = usdtContractAddress,
+                            data = data,
+                            gas = "0x186A0" // 100000 gas for ERC20 transfer
+                        }},
+                        id = 1
+                    };
+
+                    var rpcContent = new System.Net.Http.StringContent(
+                        System.Text.Json.JsonSerializer.Serialize(rpcPayload),
+                        System.Text.Encoding.UTF8,
+                        "application/json");
+
+                    var rpcResponse = await httpClient.PostAsync(ethereumRpcUrl, rpcContent);
+                    var rpcBody = await rpcResponse.Content.ReadAsStringAsync();
                     
-                    return string.Empty; // Production: empty string return
+                    if (rpcResponse.IsSuccessStatusCode)
+                    {
+                        using var doc = System.Text.Json.JsonDocument.Parse(rpcBody);
+                        if (doc.RootElement.TryGetProperty("result", out var resultProp) && resultProp.ValueKind == System.Text.Json.JsonValueKind.String)
+                        {
+                            var txHash = resultProp.GetString() ?? string.Empty;
+                            await _auditTrail.LogAsync("UsdtWithdrawal_Erc20RpcBroadcast_Success", new
+                            {
+                                transactionId,
+                                txHash = LogSanitizer.MaskTxHash(txHash),
+                                network = networkType,
+                                status = "broadcast"
+                            });
+                            return txHash;
+                        }
+                    }
+                    // Fall through to fabric service on RPC failure
                 }
+
+                // Fallback: fabric service relay
+                if (!string.IsNullOrEmpty(fabricServiceUrl))
+                {
+                    var usdtRequest = new
+                    {
+                        vaultId = vaultId,
+                        cryptocurrency = "USDT",
+                        amount = amount,
+                        destinationAddress = destinationAddress,
+                        network = networkType,
+                        priority = priority ?? "medium",
+                        idempotencyKey = transactionId,
+                        useProductionMode = true
+                    };
+
+                    var jsonContent = new System.Net.Http.StringContent(
+                        System.Text.Json.JsonSerializer.Serialize(usdtRequest),
+                        System.Text.Encoding.UTF8,
+                        "application/json");
+
+                    var response = await httpClient.PostAsync($"{fabricServiceUrl}/api/stablecoin/usdt/send", jsonContent);
+                    
+                    if (response.IsSuccessStatusCode)
+                    {
+                        var responseBody = await response.Content.ReadAsStringAsync();
+                        var result = System.Text.Json.JsonSerializer.Deserialize<BitcoinTransferResponse>(responseBody);
+                        
+                        await _auditTrail.LogAsync("UsdtWithdrawal_Broadcast", new
+                        {
+                            transactionId,
+                            vaultId = LogSanitizer.MaskVaultId(vaultId),
+                            amount,
+                            destinationAddress = LogSanitizer.MaskAddress(destinationAddress),
+                            network = networkType,
+                            txHash = result?.TxHash ?? "[UNKNOWN]",
+                            status = result?.Status ?? "unknown"
+                        });
+
+                        return result?.TxHash ?? string.Empty;
+                    }
+                }
+
+                await _auditTrail.LogAsync("UsdtWithdrawal_NoBroadcastEndpoint", new
+                {
+                    transactionId,
+                    network = networkType,
+                    hasEthRpc = !string.IsNullOrEmpty(ethereumRpcUrl),
+                    hasFabric = !string.IsNullOrEmpty(fabricServiceUrl)
+                });
+                    
+                return string.Empty;
             }
             catch (Exception ex)
             {
