@@ -20,6 +20,8 @@ WORKDIR /src
 
 COPY ["MSTeamsNotification.Module/MSTeamsNotification.Module.csproj", "MSTeamsNotification.Module/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
+COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 
 RUN dotnet restore "MSTeamsNotification.Module/MSTeamsNotification.Module.csproj"
 
