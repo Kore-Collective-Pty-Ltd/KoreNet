@@ -4,7 +4,6 @@ using Microsoft.Bot.Schema;
 using Microsoft.Bot.Schema.Teams;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using System.Text.Json;
 
 namespace MSTeamsNotification.Module.Services;
 
@@ -137,17 +136,17 @@ public class KoreNetTeamsBot : TeamsActivityHandler
         return Task.FromResult(card);
     }
 
-    private async Task<IActivity> HandleNotifyCommandAsync(string args, ITurnContext turnContext, CancellationToken cancellationToken)
+    private Task<IActivity> HandleNotifyCommandAsync(string args, ITurnContext turnContext, CancellationToken cancellationToken)
     {
         var parts = args.Split(' ', 2);
         if (parts.Length < 2)
-            return CreateTextResponse("Usage: **notify [channel] [message]**\nExample: `notify ops Payment XYZ completed`");
+            return Task.FromResult(CreateTextResponse("Usage: **notify [channel] [message]**\nExample: `notify ops Payment XYZ completed`"));
 
         var channel = parts[0];
         var message = parts[1];
 
         _logger.LogInformation("Notify command: channel={Channel}, message={Message}", channel, message);
-        return CreateTextResponse($"Notification sent to **{channel}**: {message}");
+        return Task.FromResult(CreateTextResponse($"Notification sent to **{channel}**: {message}"));
     }
 
     private Task<IActivity> HandleAlertCommandAsync(string args, ITurnContext turnContext, CancellationToken cancellationToken)
@@ -212,7 +211,7 @@ public class KoreNetTeamsBot : TeamsActivityHandler
 
     private static IActivity CreateAdaptiveCard(string title, string body)
     {
-        var cardJson = JsonSerializer.Serialize(new
+        var cardContent = new
         {
             type = "AdaptiveCard",
             version = "1.4",
@@ -240,15 +239,14 @@ public class KoreNetTeamsBot : TeamsActivityHandler
                     isSubtle = true
                 }
             }
-        });
+        };
 
         var attachment = new Attachment
         {
             ContentType = "application/vnd.microsoft.card.adaptive",
-            Content = JsonSerializer.Deserialize<object>(cardJson)
+            Content = cardContent
         };
 
-        var activity = MessageFactory.Attachment(attachment);
-        return activity;
+        return MessageFactory.Attachment(attachment);
     }
 }
