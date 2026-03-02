@@ -16,7 +16,7 @@
       },
       {
         "name": "Capitec",
-        "bic": "CABORBJXXX",
+        "bic": "CABLZAJJXXX",
         "role": "liquidity_provider",
         "enabled": true,
         "supported_currencies": ["ZAR", "USD", "USDT"],

@@ -94,7 +94,7 @@ env:
 - name: VALE_CITIBANK_BIC
   value: 'CITIUS33XXX'
 - name: VALE_CAPITEC_BIC
-  value: 'CABORBJXXX'
+  value: 'CABLZAJJXXX'
 - name: VALE_JPMORGAN_BIC
   value: 'CHASUS33XXX'
 - name: VALE_BOC_BIC
