@@ -124,7 +124,19 @@ env:
 - name: KORE_DEX_API_ENDPOINT
   value: 'https://koredex.korenet.cloud'
 - name: CRYPTO_PRICE_API_ENDPOINT
-  value: 'https://api.coingecko.com/api/v3'
+  value: 'https://api.korenet.cloud/api/v1/crypto/prices'
+- name: CRYPTO_PRICE_API_KEY
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: crypto-price-api-key
+      optional: true
+- name: EXCHANGE_API_KEY
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: exchange-api-key
+      optional: true
 - name: JwtValidation__Secret
   valueFrom:
     secretKeyRef:
