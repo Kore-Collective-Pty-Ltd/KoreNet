@@ -418,7 +418,7 @@ def build_story(styles, table_style):
     &lt;CdtTrfTxInf&gt;
       &lt;PmtId&gt;
         &lt;InstrId&gt;{TX['instruction_id']}&lt;/InstrId&gt;
-        &lt;EndToEndId&gt;{TX['kore_id']}&lt;/EndToEndId&gt;
+        &lt;EndToEndId&gt;{TX['end_to_end_id']}&lt;/EndToEndId&gt;
         &lt;UETR&gt;{TX['uetr']}&lt;/UETR&gt;
       &lt;/PmtId&gt;
       &lt;IntrBkSttlmAmt Ccy="{TX['currency']}"&gt;{TX['amount']}&lt;/IntrBkSttlmAmt&gt;
