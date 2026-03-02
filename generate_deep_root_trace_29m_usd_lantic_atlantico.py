@@ -315,6 +315,7 @@ def build_story(styles, table_style):
     ]
     t = Table(ben_data, colWidths=[2.5 * inch, 4 * inch])
     t.setStyle(table_style)
+    story.append(t)
     story.append(Spacer(1, 0.1 * inch))
 
     # Trace report type
