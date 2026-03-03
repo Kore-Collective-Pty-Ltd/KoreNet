@@ -222,21 +222,21 @@ def build_bank_config(bank_info):
             "title": "Senior Relationship Manager",
             "department": "Corporate Banking",
             "email": f"rm@{bank_info['key'].lower()}.korenet.cloud",
-            "phone": f"+{bank_info['country_code']} Operations",
+            "phone": f"{bank_info['short_name']} Operations Desk",
         },
         "bank_officer": {
             "name": f"Treasury Ops - {bank_info['short_name']}",
             "title": "Treasury Operations Manager",
             "department": "Treasury Services",
             "email": f"treasury@{bank_info['key'].lower()}.korenet.cloud",
-            "phone": f"+{bank_info['country_code']} Treasury",
+            "phone": f"{bank_info['short_name']} Treasury Desk",
         },
         "compliance_officer": {
             "name": f"Compliance - {bank_info['short_name']}",
             "title": "Senior Compliance Officer",
             "department": "Compliance & AML",
             "email": f"compliance@{bank_info['key'].lower()}.korenet.cloud",
-            "phone": f"+{bank_info['country_code']} Compliance",
+            "phone": f"{bank_info['short_name']} Compliance Desk",
         },
         "escrows": [
             {
