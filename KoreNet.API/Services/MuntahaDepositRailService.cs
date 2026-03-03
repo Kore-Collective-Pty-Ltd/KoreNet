@@ -458,13 +458,50 @@ namespace KoreNet.API.Services
             {
                 _logger.LogInformation("Getting Muntaha entry status: UETR={Uetr}", uetr);
 
-                // Query directly from Muntaha - entry status is tracked at the API level
-                return new MuntahaEntryStatusResult
+                var url = $"{_muntahaEndpoint}/api/v1/ledger/status?uetr={Uri.EscapeDataString(uetr)}";
+                using var request = await CreateAuthorizedRequestAsync(HttpMethod.Get, url);
+                var response = await _httpClient.SendAsync(request);
+                var responseContent = await response.Content.ReadAsStringAsync();
+
+                if (response.IsSuccessStatusCode)
                 {
-                    Success = true,
-                    Uetr = uetr,
-                    Timestamp = DateTime.UtcNow
-                };
+                    var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
+
+                    await _auditTrail.LogAsync("MuntahaEntryStatusQueried", new
+                    {
+                        Uetr = uetr,
+                        State = result.TryGetProperty("state", out var st) ? st.GetString() : "",
+                        Timestamp = DateTime.UtcNow
+                    });
+
+                    return new MuntahaEntryStatusResult
+                    {
+                        Success = true,
+                        Uetr = uetr,
+                        TxId = result.TryGetProperty("tx_id", out var tid) ? tid.GetString() ?? "" : "",
+                        Amount = result.TryGetProperty("amount", out var amt) ? amt.GetString() ?? "" : "",
+                        Currency = result.TryGetProperty("currency", out var cur) ? cur.GetString() ?? "" : "",
+                        ToAccountNumber = result.TryGetProperty("to_account_number", out var acc) ? acc.GetString() ?? "" : "",
+                        State = result.TryGetProperty("state", out var state) ? state.GetString() ?? "" : "",
+                        CreatedAt = result.TryGetProperty("created_at", out var ca) ? ca.GetString() ?? "" : "",
+                        VerifiedAt = result.TryGetProperty("verified_at", out var va) ? va.GetString() ?? "" : "",
+                        PostedAt = result.TryGetProperty("posted_at", out var pa) ? pa.GetString() ?? "" : "",
+                        CompletedAt = result.TryGetProperty("completed_at", out var coa) ? coa.GetString() ?? "" : "",
+                        Timestamp = DateTime.UtcNow
+                    };
+                }
+                else
+                {
+                    _logger.LogError("Muntaha entry status failed: {Status} {Body}",
+                        response.StatusCode, responseContent);
+                    return new MuntahaEntryStatusResult
+                    {
+                        Success = false,
+                        Uetr = uetr,
+                        Error = $"Entry status query failed: {response.StatusCode}",
+                        Timestamp = DateTime.UtcNow
+                    };
+                }
             }
             catch (Exception ex)
             {
