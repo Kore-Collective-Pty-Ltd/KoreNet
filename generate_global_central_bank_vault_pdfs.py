@@ -285,6 +285,13 @@ def main():
     sys.path.insert(0, SCRIPT_DIR)
     import generate_bidvest_bca_vault_pdfs as pdf_gen
 
+    # Override imported module's timestamps to match this script's values,
+    # ensuring consistent dates across vault_id, PDF content, and filenames.
+    pdf_gen.TIMESTAMP = TIMESTAMP
+    pdf_gen.TS_STR = TS_STR
+    pdf_gen.TS_DISPLAY = TS_DISPLAY
+    pdf_gen.TS_DATE = TIMESTAMP.strftime("%B %d, %Y")
+
     print("=" * 80)
     print("KORE NATION  |  GLOBAL CENTRAL BANK VAULT DOCUMENTATION GENERATOR")
     print(f"Timestamp: {TS_DISPLAY}")
