@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
 using KoreNet.API.Services;
+using System.Globalization;
 using System.Text.Json;
 
 namespace KoreNet.API.Controllers;
@@ -78,7 +79,7 @@ public class MuntahaDepositController : ControllerBase
             {
                 var bridgeResult = await _valeBridgeService.RouteThroughLiquidityBridgeAsync(
                     "VAULT_EUR", 
-                    double.Parse(request.Amount), 
+                    double.Parse(request.Amount, CultureInfo.InvariantCulture), 
                     request.Currency);
 
                 if (!bridgeResult.Success)
@@ -319,7 +320,7 @@ public class MuntahaDepositController : ControllerBase
             // Step 1: Route through Vale liquidity bridge
             var bridgeResult = await _valeBridgeService.RouteThroughLiquidityBridgeAsync(
                 request.SourceVaultId ?? "VAULT_EUR",
-                double.Parse(request.Amount),
+                double.Parse(request.Amount, CultureInfo.InvariantCulture),
                 request.Currency ?? "EUR");
 
             if (!bridgeResult.Success)
