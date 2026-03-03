@@ -132,3 +132,9 @@ bofa_treasury_10m_kairos_mx_t0_*/
 jpm_treasury_12m_media_law_iolta_fedwire_t0_*/
 fedaykin_50k_eur_currency_cloud_*/
 payment_confirmations/
+
+# Global central bank vault output (too large for git - generate on demand)
+global_central_bank_vault_documents_*/
+# Old output directories
+bidvest_bca_vault_documents_20260303_155208/
+bidvest_bca_vault_documents_20260303_162822/
