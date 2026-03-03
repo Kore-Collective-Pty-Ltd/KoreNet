@@ -24,7 +24,7 @@ import uuid
 import random
 import hashlib
 import qrcode
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
 from io import BytesIO
@@ -35,15 +35,14 @@ if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.units import mm, inch
+from reportlab.lib.units import mm
 from reportlab.lib import colors
 from reportlab.platypus import (
     SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer, 
-    PageBreak, HRFlowable, Image as RLImage, KeepTogether
+    PageBreak, HRFlowable, Image as RLImage
 )
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
-from reportlab.pdfgen import canvas
+from reportlab.lib.enums import TA_CENTER
 from reportlab.graphics.barcode import code128
 
 from PIL import Image as PILImage, ImageDraw, ImageFont
@@ -1361,8 +1360,19 @@ def main():
                     "uetr": uetr,
                 }
                 
-                with open(global_registry_path, 'w') as f:
-                    json.dump(global_registry, f, indent=2)
+                import tempfile
+                tmp_fd, tmp_path = tempfile.mkstemp(
+                    dir=str(global_registry_path.parent),
+                    suffix=".tmp",
+                )
+                try:
+                    with os.fdopen(tmp_fd, 'w') as f:
+                        json.dump(global_registry, f, indent=2)
+                    os.replace(tmp_path, str(global_registry_path))
+                except BaseException:
+                    if os.path.exists(tmp_path):
+                        os.unlink(tmp_path)
+                    raise
                 print(f"   Also registered in global ISIN registry")
             except (json.JSONDecodeError, OSError, IOError) as e:
                 print(f"   Warning: Could not update global registry: {e}")
