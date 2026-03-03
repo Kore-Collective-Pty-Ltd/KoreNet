@@ -20,6 +20,7 @@ Date: 2026-03-03
 import os
 import json
 import uuid
+import random
 import hashlib
 import qrcode
 from datetime import datetime, timezone, timedelta
@@ -113,7 +114,6 @@ CLEARSTREAM_CONFIG = {
 
 # Output Directory
 OUTPUT_DIR = Path(__file__).parent / "bidvest_260b_ncd_pack"
-OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 # =============================================================================
 # ISIN & CUSIP GENERATION
@@ -184,8 +184,8 @@ def generate_kore_id() -> str:
     return f"KORE-NCD-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
 
 def generate_uetr() -> str:
-    """Generate UETR (36 chars, no hyphens)."""
-    return uuid.uuid4().hex.upper() + uuid.uuid4().hex[:4].upper()
+    """Generate UETR (UUID v4 format per ISO 20022)."""
+    return str(uuid.uuid4()).upper()
 
 def xml_escape(text: str) -> str:
     """Escape XML special characters for ReportLab Paragraph."""
@@ -531,7 +531,7 @@ def generate_isin_cusip_registration_pdf(ncd_data: dict) -> str:
     
     # Header
     elements.append(Spacer(1, 20*mm))
-    elements.append(Paragraph("<b>ISIN & CUSIP REGISTRATION CERTIFICATE</b>", title_style))
+    elements.append(Paragraph("<b>ISIN &amp; CUSIP REGISTRATION CERTIFICATE</b>", title_style))
     elements.append(Spacer(1, 5*mm))
     elements.append(Paragraph("KoreNet ISIN Registry / CoreLedger Bank AG", title_style))
     elements.append(Spacer(1, 10*mm))
@@ -1036,6 +1036,18 @@ def generate_pacs_customer_copy_pdf(ncd_data: dict, blackscreen_path: str) -> st
     elements.append(barcode)
     elements.append(Spacer(1, 2*mm))
     elements.append(Paragraph(f"<b>Transaction Reference:</b> {barcode_value}", ParagraphStyle('BarcodeLabel', parent=normal_style, fontSize=8, alignment=TA_CENTER)))
+    elements.append(Spacer(1, 5*mm))
+    
+    # QR Code
+    qr_data = f"ISIN:{ncd_data['isin']}|CUSIP:{ncd_data['cusip']}|REF:{ncd_data['transaction_ref']}|UETR:{ncd_data['uetr']}|AMT:{NCD_CURRENCY}{NCD_PRINCIPAL}"
+    qr_img = qrcode.make(qr_data, box_size=6, border=2)
+    qr_buffer = BytesIO()
+    qr_img.save(qr_buffer, format='PNG')
+    qr_buffer.seek(0)
+    qr_rl_img = RLImage(qr_buffer, width=40*mm, height=40*mm)
+    elements.append(qr_rl_img)
+    elements.append(Spacer(1, 2*mm))
+    elements.append(Paragraph("QR Code: Scan to verify transaction details", ParagraphStyle('QRLabel', parent=normal_style, fontSize=7, alignment=TA_CENTER)))
     elements.append(Spacer(1, 10*mm))
     
     # Transaction Details
@@ -1207,6 +1219,7 @@ def generate_pacs_customer_copy_pdf(ncd_data: dict, blackscreen_path: str) -> st
 
 def main():
     """Main execution function."""
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     print("=" * 80)
     print("BIDVEST BANK R260B ZAR NCD COMPREHENSIVE PACK GENERATOR")
     print("=" * 80)
@@ -1221,7 +1234,7 @@ def main():
     # Generate identifiers
     print("\n[1/9] Generating identifiers...")
     ncd_id = f"NCD-BIDVEST-{uuid.uuid4().hex[:8].upper()}"
-    isin = generate_isin("ZA", "000" + uuid.uuid4().hex[:6].upper())
+    isin = generate_isin("ZA", str(random.randint(0, 999999999)).zfill(9))
     cusip = generate_cusip("B1DV3S", uuid.uuid4().hex[:2].upper())
     kore_id = generate_kore_id()
     uetr = generate_uetr()
@@ -1230,10 +1243,14 @@ def main():
     
     now = datetime.now(timezone.utc)
     issue_date = now.strftime("%Y-%m-%d")
-    maturity_date = now.replace(year=now.year + NCD_TERM_YEARS).strftime("%Y-%m-%d")
+    try:
+        maturity_date = now.replace(year=now.year + NCD_TERM_YEARS).strftime("%Y-%m-%d")
+    except ValueError:
+        # Feb 29 in a leap year -> target year has no Feb 29, use Feb 28
+        maturity_date = now.replace(year=now.year + NCD_TERM_YEARS, day=28).strftime("%Y-%m-%d")
     
     verification_hash = hashlib.sha256(f"{ncd_id}{isin}{cusip}{kore_id}".encode()).hexdigest()
-    blockchain_anchor = hashlib.sha256(f"{verification_hash}{datetime.now().isoformat()}".encode()).hexdigest()
+    blockchain_anchor = hashlib.sha256(f"{verification_hash}{datetime.now(timezone.utc).isoformat()}".encode()).hexdigest()
     
     ncd_data = {
         "ncd_id": ncd_id,
