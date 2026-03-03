@@ -101,12 +101,20 @@ env:
   value: 'public'
 - name: BSC_RPC_ENDPOINT
   value: 'https://bsc-dataseed1.binance.org'
+- name: BSC_API_KEY
+  value: 'public'
 - name: SOLANA_RPC_ENDPOINT
   value: 'https://api.mainnet-beta.solana.com'
+- name: SOLANA_API_KEY
+  value: 'public'
 - name: TRON_RPC_ENDPOINT
   value: 'https://api.trongrid.io'
+- name: TRON_API_KEY
+  value: 'public'
 - name: POLYGON_RPC_ENDPOINT
   value: 'https://polygon-rpc.com'
+- name: POLYGON_API_KEY
+  value: 'public'
 - name: BLOCKCHAIN_MODE
   value: 'PRODUCTION'
 - name: NO_MOCKS
