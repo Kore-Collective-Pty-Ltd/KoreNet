@@ -1,32 +1,33 @@
 #!/usr/bin/env python3
 """
-Generate Comprehensive Vault PDF Documentation for Bidvest Bank and BCA (Bank Central Asia)
-Includes:
+Generate Comprehensive Vault PDF Documentation for Bidvest Bank and BCA (Bank Central Asia).
+
+Produces ONE consolidated PDF per vault containing all sections:
 - Surety Bond Certificate (500B ZAR equivalent in local currency)
 - Bank Issued Certificate
 - KoreNation Certificate with Crest and Seal
 - Vault Summary (including location and access details)
 - Basic Ops Handbook
-- Black Screen PDF
+- Black Screen (CoreLedger terminal view)
 - Official Customer Copy PACS.008 with barcode
 
 All documents are Kore Nation branded.
 """
 
+import logging
 import os
 import json
 import uuid
 import hashlib
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from io import BytesIO
 
 from PIL import Image as PILImage, ImageDraw, ImageFont
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import mm, inch, cm
-from reportlab.lib import colors
-from reportlab.lib.colors import HexColor, black, white, gold
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
+from reportlab.lib.units import mm, inch
+from reportlab.lib.colors import HexColor, black, white
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_JUSTIFY
 from reportlab.platypus import (
     SimpleDocTemplate,
     Paragraph,
@@ -38,20 +39,21 @@ from reportlab.platypus import (
     KeepTogether,
 )
 from reportlab.platypus.flowables import HRFlowable
-from reportlab.pdfgen import canvas
 
 try:
     import qrcode
 except ImportError:
     qrcode = None
+    logging.warning("qrcode package not installed - QR codes will render as blank space")
 
 try:
     import barcode
     from barcode.writer import ImageWriter
 except ImportError:
     barcode = None
+    logging.warning("python-barcode package not installed - barcodes will render as blank space")
 
-# ─── Constants ────────────────────────────────────────────────────────────────
+# --- Constants ----------------------------------------------------------------
 
 TIMESTAMP = datetime.now(timezone.utc)
 TS_STR = TIMESTAMP.strftime("%Y%m%d_%H%M%S")
@@ -62,7 +64,6 @@ KORE_REG = "2020/118214/07"
 KORE_BLUE = HexColor("#003366")
 KORE_GOLD = HexColor("#D4AF37")
 KORE_GREEN = HexColor("#00A676")
-KORE_DARK = HexColor("#1E1E2E")
 
 OUTPUT_DIR = os.path.join(os.getcwd(), f"bidvest_bca_vault_documents_{TS_STR}")
 
@@ -73,7 +74,8 @@ SINGLE_POINT_OF_CONTACT = {
     "email": "bryan@korenet.cloud",
 }
 
-# ─── Bank Configurations ─────────────────────────────────────────────────────
+
+# --- Bank Configurations -----------------------------------------------------
 
 BANK_CONFIGS = {
     "BIDVEST": {
@@ -170,7 +172,7 @@ BANK_CONFIGS = {
         "country_code": "ID",
         "vault_id": f"BCA-SOVEREIGN-PERPETUAL-{TIMESTAMP.strftime('%Y%m%d')}",
         "account_number": "0140827364519",
-        "surety_amount_local": 8_850_000_000_000_000.00,  # 500B ZAR ~ 8.85 Quadrillion IDR
+        "surety_amount_local": 8_850_000_000_000_000.00,
         "surety_currency": "IDR",
         "surety_amount_usd_equiv": 27_500_000_000.00,
         "vault_capacity": 8_850_000_000_000_000.00,
@@ -239,7 +241,7 @@ BANK_CONFIGS = {
 }
 
 
-# ─── Helper Functions ─────────────────────────────────────────────────────────
+# --- Helper Functions ---------------------------------------------------------
 
 
 def ensure_output_dir(bank_key):
@@ -259,8 +261,6 @@ def gen_cert_hash(data_str):
 
 def fmt_amount(amount, currency):
     """Format large amounts with commas."""
-    if amount >= 1_000_000_000_000:
-        return f"{currency} {amount:,.2f}"
     return f"{currency} {amount:,.2f}"
 
 
@@ -268,10 +268,10 @@ def generate_qr_image(data_str, size=1.5 * inch):
     """Generate a QR code as a ReportLab Image flowable."""
     if qrcode is None:
         return Spacer(1, size)
-    qr = qrcode.QRCode(version=1, error_correction=qrcode.constants.ERROR_CORRECT_M, box_size=8, border=2)
-    qr.add_data(data_str)
-    qr.make(fit=True)
-    img = qr.make_image(fill_color="black", back_color="white")
+    qr_obj = qrcode.QRCode(version=1, error_correction=qrcode.constants.ERROR_CORRECT_M, box_size=8, border=2)
+    qr_obj.add_data(data_str)
+    qr_obj.make(fit=True)
+    img = qr_obj.make_image(fill_color="black", back_color="white")
     buf = BytesIO()
     img.save(buf, format="PNG")
     buf.seek(0)
@@ -290,6 +290,16 @@ def generate_barcode_image(data_str, width=4 * inch, height=0.8 * inch):
     bc.write(buf)
     buf.seek(0)
     return Image(buf, width=width, height=height)
+
+
+# --- Paragraph styles for table cell word-wrap --------------------------------
+
+_CELL_STYLE = ParagraphStyle("CellWrap", fontSize=8, fontName="Helvetica", leading=10)
+_CELL_STYLE_BOLD = ParagraphStyle("CellWrapBold", fontSize=8, fontName="Helvetica-Bold",
+                                   leading=10, textColor=white)
+_CELL_STYLE_MULTI = ParagraphStyle("CellMulti", fontSize=8, fontName="Helvetica", leading=10)
+_CELL_STYLE_MULTI_BOLD = ParagraphStyle("CellMultiBold", fontSize=8, fontName="Helvetica-Bold",
+                                         leading=10, textColor=white)
 
 
 def get_styles():
@@ -325,10 +335,6 @@ def get_styles():
         "KNSmall", parent=styles["Normal"], fontSize=8, textColor=HexColor("#666666"),
         alignment=TA_LEFT, spaceAfter=4, fontName="Helvetica",
     )
-    custom["Footer"] = ParagraphStyle(
-        "KNFooter", parent=styles["Normal"], fontSize=8, textColor=KORE_BLUE,
-        alignment=TA_CENTER, fontName="Helvetica-Bold",
-    )
     custom["Cert"] = ParagraphStyle(
         "KNCert", parent=styles["Normal"], fontSize=12, textColor=black,
         alignment=TA_CENTER, spaceAfter=10, fontName="Helvetica",
@@ -336,7 +342,7 @@ def get_styles():
     return custom
 
 
-# ─── Page Decorators ──────────────────────────────────────────────────────────
+# --- Page Decorators ----------------------------------------------------------
 
 
 def kore_nation_header_footer(canvas_obj, doc, bank_config=None, doc_title=""):
@@ -345,7 +351,7 @@ def kore_nation_header_footer(canvas_obj, doc, bank_config=None, doc_title=""):
     w, h = A4
     c.saveState()
 
-    # ── Header bar ──
+    # Header bar
     c.setFillColor(KORE_BLUE)
     c.rect(0, h - 22 * mm, w, 22 * mm, stroke=0, fill=1)
 
@@ -368,7 +374,7 @@ def kore_nation_header_footer(canvas_obj, doc, bank_config=None, doc_title=""):
     _draw_crest_emblem(c, 18 * mm, h - 11 * mm, 7 * mm)
     _draw_crest_emblem(c, w - 18 * mm, h - 11 * mm, 7 * mm)
 
-    # ── Footer bar ──
+    # Footer bar
     c.setFillColor(KORE_GREEN)
     c.rect(0, 0, w, 12 * mm, stroke=0, fill=1)
 
@@ -383,42 +389,6 @@ def kore_nation_header_footer(canvas_obj, doc, bank_config=None, doc_title=""):
 
     c.setFont("Helvetica", 6)
     c.drawCentredString(w / 2, 3 * mm, f"Generated: {TS_DISPLAY}  |  KORE NATION SEAL VERIFIED")
-
-    c.restoreState()
-
-
-def bank_branded_header_footer(canvas_obj, doc, bank_config=None, doc_title=""):
-    """Draw bank-specific branded header with Kore Nation footer."""
-    c = canvas_obj
-    w, h = A4
-    c.saveState()
-
-    bc = HexColor(bank_config.get("brand_color", "#003366")) if bank_config else KORE_BLUE
-    bank_name = bank_config.get("bank_name", "BANK") if bank_config else "BANK"
-
-    # ── Bank Header ──
-    c.setFillColor(bc)
-    c.rect(0, h - 20 * mm, w, 20 * mm, stroke=0, fill=1)
-
-    c.setFillColor(white)
-    c.setFont("Helvetica-Bold", 14)
-    c.drawCentredString(w / 2, h - 9 * mm, bank_name.upper())
-
-    c.setFont("Helvetica", 8)
-    addr = bank_config.get("bank_address", "") if bank_config else ""
-    swift = bank_config.get("swift_code", "") if bank_config else ""
-    c.drawCentredString(w / 2, h - 14 * mm, f"{addr[:80]}")
-    c.drawCentredString(w / 2, h - 18 * mm, f"SWIFT: {swift}  |  {doc_title}")
-
-    # ── Kore Footer ──
-    c.setFillColor(KORE_GREEN)
-    c.rect(0, 0, w, 10 * mm, stroke=0, fill=1)
-    c.setFillColor(white)
-    c.setFont("Helvetica-Bold", 7)
-    c.drawString(10 * mm, 5 * mm, "KORE NATION  |  CONFIDENTIAL")
-    c.drawRightString(w - 10 * mm, 5 * mm, f"Page {doc.page}")
-    c.setFont("Helvetica", 6)
-    c.drawCentredString(w / 2, 2 * mm, f"Generated: {TS_DISPLAY}")
 
     c.restoreState()
 
@@ -448,26 +418,73 @@ def _draw_seal(c, x, y, radius):
     c.drawCentredString(x, y - 5 * mm, "VERIFIED")
 
 
-# ─── Document Generators ─────────────────────────────────────────────────────
+# --- Table Helpers (word-wrap via Paragraph cells) ----------------------------
 
 
-def generate_surety_bond_certificate(bank_key, bank_config, output_dir):
-    """Generate Surety Bond Certificate for 500B ZAR equivalent."""
-    st = get_styles()
-    filename = os.path.join(output_dir, f"{bank_key}_Surety_Bond_Certificate_500B_ZAR_{TS_STR}.pdf")
+def _make_table(data, label_color=None):
+    """Create a standard two-column table with word-wrap via Paragraph cells."""
+    lc = label_color or KORE_BLUE
+    wrapped = []
+    for row in data:
+        label = Paragraph(str(row[0]), _CELL_STYLE_BOLD)
+        value = Paragraph(str(row[1]), _CELL_STYLE)
+        wrapped.append([label, value])
+    t = Table(wrapped, colWidths=[55 * mm, 120 * mm])
+    t.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (0, -1), lc),
+        ("TEXTCOLOR", (0, 0), (0, -1), white),
+        ("GRID", (0, 0), (-1, -1), 0.5, black),
+        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 4),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+        ("TOPPADDING", (0, 0), (-1, -1), 3),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+    ]))
+    return t
+
+
+def _make_multi_col_table(data, col_widths, header_color=None):
+    """Create a multi-column table with word-wrap and header row styling."""
+    hc = header_color or KORE_BLUE
+    wrapped = []
+    for i, row in enumerate(data):
+        if i == 0:
+            wrapped.append([Paragraph(str(c), _CELL_STYLE_MULTI_BOLD) for c in row])
+        else:
+            wrapped.append([Paragraph(str(c), _CELL_STYLE_MULTI) for c in row])
+    t = Table(wrapped, colWidths=col_widths)
+    t.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), hc),
+        ("TEXTCOLOR", (0, 0), (-1, 0), white),
+        ("GRID", (0, 0), (-1, -1), 0.5, black),
+        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 3),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 3),
+        ("TOPPADDING", (0, 0), (-1, -1), 3),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+    ]))
+    return t
+
+
+def _section(heading_elem, *content_elems):
+    """Wrap a heading and its content in KeepTogether so it stays on one page."""
+    elements = [heading_elem]
+    for elem in content_elems:
+        elements.append(elem)
+    return KeepTogether(elements)
+
+
+# --- Section Builders (return story elements) ---------------------------------
+
+
+def build_surety_bond_section(bank_key, bank_config, st):
+    """Build Surety Bond Certificate section elements."""
+    story = []
 
     bond_id = f"SB-{bank_key}-{TIMESTAMP.strftime('%Y%m%d')}-{gen_uuid_short()}"
     cert_hash = gen_cert_hash(f"{bond_id}-{bank_config['vault_id']}-{TS_STR}")
-
-    doc = SimpleDocTemplate(filename, pagesize=A4, topMargin=28 * mm, bottomMargin=18 * mm,
-                            leftMargin=15 * mm, rightMargin=15 * mm)
-
-    def on_page(cv, d):
-        kore_nation_header_footer(cv, d, bank_config, "SURETY BOND CERTIFICATE")
-        # Seal in bottom-right
-        _draw_seal(cv, A4[0] - 30 * mm, 25 * mm, 12 * mm)
-
-    story = []
 
     story.append(Paragraph("CALLABLE SURETY BOND CERTIFICATE", st["Title"]))
     story.append(Paragraph("Kore Nation Sovereign Financial Infrastructure", st["Subtitle"]))
@@ -475,7 +492,6 @@ def generate_surety_bond_certificate(bank_key, bank_config, output_dir):
     story.append(HRFlowable(width="100%", thickness=2, color=KORE_GOLD, spaceAfter=10))
 
     # Certificate Details
-    story.append(Paragraph("CERTIFICATE DETAILS", st["H2"]))
     cert_data = [
         ["Bond ID:", bond_id],
         ["Issue Date:", TS_DATE],
@@ -485,11 +501,9 @@ def generate_surety_bond_certificate(bank_key, bank_config, output_dir):
         ["SWIFT/BIC:", bank_config["swift_code"]],
         ["Status:", "ISSUED AND ACTIVE"],
     ]
-    story.append(_make_table(cert_data))
-    story.append(Spacer(1, 8))
+    story.append(_section(Paragraph("CERTIFICATE DETAILS", st["H2"]), _make_table(cert_data), Spacer(1, 8)))
 
     # Bond Specifications
-    story.append(Paragraph("BOND SPECIFICATIONS", st["H2"]))
     bond_data = [
         ["Principal Amount (Local):", fmt_amount(bank_config["surety_amount_local"], bank_config["surety_currency"])],
         ["USD Equivalent:", fmt_amount(bank_config["surety_amount_usd_equiv"], "USD")],
@@ -499,34 +513,36 @@ def generate_surety_bond_certificate(bank_key, bank_config, output_dir):
         ["Call Mechanism:", "Immediately Callable on Demand"],
         ["Backing:", "Full Sovereign Vault Collateral"],
     ]
-    story.append(_make_table(bond_data))
-    story.append(Spacer(1, 8))
+    story.append(_section(Paragraph("BOND SPECIFICATIONS", st["H2"]), _make_table(bond_data), Spacer(1, 8)))
 
     # Holder's Immediate Call Right
-    story.append(Paragraph("HOLDER'S IMMEDIATE CALL RIGHT", st["H2"]))
-    story.append(Paragraph(
-        "The holder of this Surety Bond Certificate may, at any time and for any reason, demand "
-        "immediate repayment of the full Principal Amount by delivering a Call Notice to the Issuer. "
-        "Upon receipt of a valid Call Notice, the Issuer shall pay the full Principal Amount and any "
-        "accrued interest in immediately available funds within two (2) business days.",
-        st["Body"]))
-    story.append(Spacer(1, 6))
+    story.append(_section(
+        Paragraph("HOLDER'S IMMEDIATE CALL RIGHT", st["H2"]),
+        Paragraph(
+            "The holder of this Surety Bond Certificate may, at any time and for any reason, demand "
+            "immediate repayment of the full Principal Amount by delivering a Call Notice to the Issuer. "
+            "Upon receipt of a valid Call Notice, the Issuer shall pay the full Principal Amount and any "
+            "accrued interest in immediately available funds within two (2) business days.",
+            st["Body"]),
+        Spacer(1, 6),
+    ))
 
     # Assignment & Transfer
-    story.append(Paragraph("ASSIGNMENT, TRANSFER AND DRAWING RIGHTS", st["H2"]))
-    story.append(Paragraph(
-        "<b>3.1 Right to Assign and Transfer:</b> The Holder may assign or transfer this Certificate "
-        "without the prior consent of the Issuer. Transfer is effected by endorsement and delivery.", st["Body"]))
-    story.append(Paragraph(
-        "<b>3.2 Effect of Transfer:</b> Any transferee shall assume all rights of the original Holder, "
-        "including the right to Call.", st["Body"]))
-    story.append(Paragraph(
-        "<b>3.3 No Restrictions by Issuer:</b> The Issuer may not impose any restriction on the transfer "
-        "or negotiation of this Certificate.", st["Body"]))
-    story.append(Spacer(1, 6))
+    story.append(_section(
+        Paragraph("ASSIGNMENT, TRANSFER AND DRAWING RIGHTS", st["H2"]),
+        Paragraph(
+            "<b>3.1 Right to Assign and Transfer:</b> The Holder may assign or transfer this Certificate "
+            "without the prior consent of the Issuer. Transfer is effected by endorsement and delivery.", st["Body"]),
+        Paragraph(
+            "<b>3.2 Effect of Transfer:</b> Any transferee shall assume all rights of the original Holder, "
+            "including the right to Call.", st["Body"]),
+        Paragraph(
+            "<b>3.3 No Restrictions by Issuer:</b> The Issuer may not impose any restriction on the transfer "
+            "or negotiation of this Certificate.", st["Body"]),
+        Spacer(1, 6),
+    ))
 
     # Parties
-    story.append(Paragraph("PARTIES", st["H2"]))
     parties_data = [
         ["Beneficiary:", "Kore Collective Pty Ltd"],
         ["Beneficiary Reg:", KORE_REG],
@@ -534,51 +550,47 @@ def generate_surety_bond_certificate(bank_key, bank_config, output_dir):
         ["Governing Law:", "Republic of South Africa"],
         ["Dispute Resolution:", "International Arbitration (LCIA)"],
     ]
-    story.append(_make_table(parties_data))
-    story.append(Spacer(1, 6))
+    story.append(_section(Paragraph("PARTIES", st["H2"]), _make_table(parties_data), Spacer(1, 6)))
 
     # Compliance
-    story.append(Paragraph("COMPLIANCE CERTIFICATIONS", st["H2"]))
-    for item in [
-        "Anti-Money Laundering (AML): COMPLIANT",
-        "Financial Intelligence Centre Act (FICA): COMPLIANT",
-        f"{bank_config['regulatory_authority']}: COMPLIANT",
-        f"{bank_config['compliance_authority']}: COMPLIANT",
-        "FATF Recommendations: COMPLIANT",
-        "Basel III/IV Capital Requirements: COMPLIANT",
-    ]:
-        story.append(Paragraph(f"  {item}", st["Body"]))
-    story.append(Spacer(1, 6))
+    compliance_items = [
+        Paragraph(f"  {item}", st["Body"]) for item in [
+            "Anti-Money Laundering (AML): COMPLIANT",
+            "Financial Intelligence Centre Act (FICA): COMPLIANT",
+            f"{bank_config['regulatory_authority']}: COMPLIANT",
+            f"{bank_config['compliance_authority']}: COMPLIANT",
+            "FATF Recommendations: COMPLIANT",
+            "Basel III/IV Capital Requirements: COMPLIANT",
+        ]
+    ]
+    story.append(_section(Paragraph("COMPLIANCE CERTIFICATIONS", st["H2"]), *compliance_items, Spacer(1, 6)))
 
     # AML Supporting Documentation
-    story.append(Paragraph("AML SUPPORTING DOCUMENTATION", st["H2"]))
     aml_id = f"AML-SCR-{gen_uuid_short()}"
-    story.append(Paragraph(f"<b>AML Screening ID:</b> {aml_id}", st["Body"]))
-    story.append(Paragraph(f"<b>Screening Date:</b> {TS_DISPLAY}", st["Body"]))
-    story.append(Paragraph("<b>Sanctions Screening:</b> CLEAR - No matches found (OFAC, EU, UN, UK HMT)", st["Body"]))
-    story.append(Paragraph("<b>PEP Screening:</b> CLEAR - No adverse findings", st["Body"]))
-    story.append(Paragraph("<b>Source of Funds:</b> Verified - KoreNet Sovereign Vault Infrastructure", st["Body"]))
-    story.append(Paragraph("<b>KYC Status:</b> Full Enhanced Due Diligence completed", st["Body"]))
-    story.append(Paragraph(f"<b>Compliance Certificate:</b> CC-{TIMESTAMP.strftime('%Y%m%d')}-{gen_uuid_short()}", st["Body"]))
-    story.append(Spacer(1, 6))
+    story.append(_section(
+        Paragraph("AML SUPPORTING DOCUMENTATION", st["H2"]),
+        Paragraph(f"<b>AML Screening ID:</b> {aml_id}", st["Body"]),
+        Paragraph(f"<b>Screening Date:</b> {TS_DISPLAY}", st["Body"]),
+        Paragraph("<b>Sanctions Screening:</b> CLEAR - No matches found (OFAC, EU, UN, UK HMT)", st["Body"]),
+        Paragraph("<b>PEP Screening:</b> CLEAR - No adverse findings", st["Body"]),
+        Paragraph("<b>Source of Funds:</b> Verified - KoreNet Sovereign Vault Infrastructure", st["Body"]),
+        Paragraph("<b>KYC Status:</b> Full Enhanced Due Diligence completed", st["Body"]),
+        Paragraph(f"<b>Compliance Certificate:</b> CC-{TIMESTAMP.strftime('%Y%m%d')}-{gen_uuid_short()}", st["Body"]),
+        Spacer(1, 6),
+    ))
 
     # Digital Verification
-    story.append(Paragraph("DIGITAL VERIFICATION", st["H2"]))
-    story.append(Paragraph(f"<b>Certificate Hash:</b> {cert_hash}", st["Body"]))
-    story.append(Paragraph(f"<b>Release Code:</b> RC-{gen_uuid_short()}-{TIMESTAMP.strftime('%Y%m%d')}", st["Body"]))
-
     qr_data = json.dumps({"bond_id": bond_id, "vault_id": bank_config["vault_id"], "hash": cert_hash[:16]})
-    story.append(Spacer(1, 4))
-    story.append(generate_qr_image(qr_data, 1.2 * inch))
-    story.append(Spacer(1, 8))
+    story.append(_section(
+        Paragraph("DIGITAL VERIFICATION", st["H2"]),
+        Paragraph(f"<b>Certificate Hash:</b> {cert_hash}", st["Body"]),
+        Paragraph(f"<b>Release Code:</b> RC-{gen_uuid_short()}-{TIMESTAMP.strftime('%Y%m%d')}", st["Body"]),
+        Spacer(1, 4),
+        generate_qr_image(qr_data, 1.2 * inch),
+        Spacer(1, 8),
+    ))
 
     # Authorization
-    story.append(Paragraph("AUTHORIZATION", st["H2"]))
-    story.append(Paragraph(
-        "This Surety Bond Certificate is issued under the authority of Kore Nation and is digitally "
-        "notarized by the undersigned authorized signatories.", st["Body"]))
-    story.append(Spacer(1, 15))
-
     auth_data = [
         ["Signatory 1:", "BW Maiden  |  Governor"],
         ["Signatory 2:", "Kore Society Sovereign DAO Cooperative"],
@@ -586,42 +598,37 @@ def generate_surety_bond_certificate(bank_key, bank_config, output_dir):
         ["Signatory 4:", "Notary Public"],
         ["Date:", TS_DATE],
     ]
-    story.append(_make_table(auth_data))
+    story.append(_section(
+        Paragraph("AUTHORIZATION", st["H2"]),
+        Paragraph(
+            "This Surety Bond Certificate is issued under the authority of Kore Nation and is digitally "
+            "notarized by the undersigned authorized signatories.", st["Body"]),
+        Spacer(1, 8),
+        _make_table(auth_data),
+    ))
 
-    doc.build(story, onFirstPage=on_page, onLaterPages=on_page)
-    print(f"  Surety Bond Certificate: {filename}")
-    return filename
+    return story
 
 
-def generate_bank_issued_certificate(bank_key, bank_config, output_dir):
-    """Generate Bank Issued Certificate."""
-    st = get_styles()
-    filename = os.path.join(output_dir, f"{bank_key}_Bank_Issued_Vault_Certificate_{TS_STR}.pdf")
+def build_bank_issued_certificate_section(bank_key, bank_config, st):
+    """Build Bank Issued Certificate section elements."""
+    story = []
+    bc = HexColor(bank_config["brand_color"])
 
     cert_id = f"BIC-{bank_key}-{TIMESTAMP.strftime('%Y%m%d')}-{gen_uuid_short()}"
     cert_hash = gen_cert_hash(f"{cert_id}-{bank_config['vault_id']}")
 
-    doc = SimpleDocTemplate(filename, pagesize=A4, topMargin=26 * mm, bottomMargin=16 * mm,
-                            leftMargin=15 * mm, rightMargin=15 * mm)
-
-    def on_page(cv, d):
-        bank_branded_header_footer(cv, d, bank_config, "BANK ISSUED VAULT CERTIFICATE")
-
-    story = []
-
     story.append(Paragraph(f"{bank_config['bank_name'].upper()}", st["Title"]))
     story.append(Paragraph("OFFICIAL VAULT CERTIFICATE", st["Subtitle"]))
-    story.append(HRFlowable(width="100%", thickness=2, color=HexColor(bank_config["brand_color"]), spaceAfter=10))
+    story.append(HRFlowable(width="100%", thickness=2, color=bc, spaceAfter=10))
 
-    story.append(Paragraph("CERTIFICATE OF VAULT ESTABLISHMENT", st["H2"]))
     story.append(Paragraph(
         f"This certificate confirms the establishment of a Sovereign Perpetual Vault facility "
         f"by {bank_config['bank_name']} for the benefit of Kore Collective Pty Ltd, in accordance "
         f"with applicable banking regulations and international standards.", st["Body"]))
     story.append(Spacer(1, 6))
 
-    # Certificate Details
-    story.append(Paragraph("VAULT IDENTIFICATION", st["H2"]))
+    # Vault Identification
     vault_data = [
         ["Certificate ID:", cert_id],
         ["Vault ID:", bank_config["vault_id"]],
@@ -633,11 +640,9 @@ def generate_bank_issued_certificate(bank_key, bank_config, output_dir):
         ["Vault Type:", "Sovereign Perpetual Vault"],
         ["Status:", "ACTIVE AND OPERATIONAL"],
     ]
-    story.append(_make_table(vault_data, label_color=HexColor(bank_config["brand_color"])))
-    story.append(Spacer(1, 6))
+    story.append(_section(Paragraph("VAULT IDENTIFICATION", st["H2"]), _make_table(vault_data, label_color=bc), Spacer(1, 6)))
 
     # Financial Specifications
-    story.append(Paragraph("FINANCIAL SPECIFICATIONS", st["H2"]))
     fin_data = [
         ["Vault Capacity:", fmt_amount(bank_config["vault_capacity"], bank_config["currency"])],
         ["Surety Bond:", fmt_amount(bank_config["surety_amount_local"], bank_config["surety_currency"])],
@@ -646,11 +651,10 @@ def generate_bank_issued_certificate(bank_key, bank_config, output_dir):
         ["Vault Classification:", "Sovereign Perpetual"],
         ["Regulatory Authority:", bank_config["regulatory_authority"]],
     ]
-    story.append(_make_table(fin_data, label_color=HexColor(bank_config["brand_color"])))
-    story.append(Spacer(1, 6))
+    story.append(_section(Paragraph("FINANCIAL SPECIFICATIONS", st["H2"]), _make_table(fin_data, label_color=bc), Spacer(1, 6)))
 
     # Escrows
-    story.append(Paragraph("ESCROW FACILITIES", st["H2"]))
+    escrow_elems = [Paragraph("ESCROW FACILITIES", st["H2"])]
     for esc in bank_config["escrows"]:
         esc_data = [
             ["Escrow ID:", esc["escrow_id"]],
@@ -659,62 +663,41 @@ def generate_bank_issued_certificate(bank_key, bank_config, output_dir):
             ["Status:", esc["status"]],
             ["Beneficiary:", esc["beneficiary"]],
         ]
-        story.append(_make_table(esc_data, label_color=HexColor(bank_config["brand_color"])))
-    story.append(Spacer(1, 6))
+        escrow_elems.append(_make_table(esc_data, label_color=bc))
+    escrow_elems.append(Spacer(1, 6))
+    story.append(KeepTogether(escrow_elems))
 
     # Paired Accounts
-    story.append(Paragraph("PAIRED ACCOUNTS", st["H2"]))
     pa_header = [["Account Number", "Type", "SWIFT", "Status"]]
     for pa in bank_config["paired_accounts"]:
         pa_header.append([pa["account_number"], pa["type"], pa["swift"], pa["status"]])
-    pa_table = Table(pa_header, colWidths=[40 * mm, 55 * mm, 30 * mm, 25 * mm])
-    pa_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), HexColor(bank_config["brand_color"])),
-        ("TEXTCOLOR", (0, 0), (-1, 0), white),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 8),
-        ("GRID", (0, 0), (-1, -1), 0.5, black),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-    ]))
-    story.append(pa_table)
-    story.append(Spacer(1, 6))
+    story.append(_section(
+        Paragraph("PAIRED ACCOUNTS", st["H2"]),
+        _make_multi_col_table(pa_header, [40 * mm, 55 * mm, 30 * mm, 25 * mm], header_color=bc),
+        Spacer(1, 6),
+    ))
 
     # Paired Wallets
-    story.append(Paragraph("PAIRED WALLETS", st["H2"]))
     pw_header = [["Wallet ID", "Type", "Status"]]
     for pw in bank_config["paired_wallets"]:
         pw_header.append([pw["wallet_id"], pw["type"], pw["status"]])
-    pw_table = Table(pw_header, colWidths=[60 * mm, 50 * mm, 30 * mm])
-    pw_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), HexColor(bank_config["brand_color"])),
-        ("TEXTCOLOR", (0, 0), (-1, 0), white),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 8),
-        ("GRID", (0, 0), (-1, -1), 0.5, black),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-    ]))
-    story.append(pw_table)
-    story.append(Spacer(1, 6))
+    story.append(_section(
+        Paragraph("PAIRED WALLETS", st["H2"]),
+        _make_multi_col_table(pw_header, [60 * mm, 50 * mm, 30 * mm], header_color=bc),
+        Spacer(1, 6),
+    ))
 
     # Paired Cards
-    story.append(Paragraph("PAIRED CARDS", st["H2"]))
     pc_header = [["Card Reference", "Type", "Status"]]
     for pc in bank_config["paired_cards"]:
         pc_header.append([pc["card_ref"], pc["type"], pc["status"]])
-    pc_table = Table(pc_header, colWidths=[60 * mm, 50 * mm, 30 * mm])
-    pc_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), HexColor(bank_config["brand_color"])),
-        ("TEXTCOLOR", (0, 0), (-1, 0), white),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 8),
-        ("GRID", (0, 0), (-1, -1), 0.5, black),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-    ]))
-    story.append(pc_table)
-    story.append(Spacer(1, 6))
+    story.append(_section(
+        Paragraph("PAIRED CARDS", st["H2"]),
+        _make_multi_col_table(pc_header, [60 * mm, 50 * mm, 30 * mm], header_color=bc),
+        Spacer(1, 6),
+    ))
 
     # Operational Capabilities
-    story.append(Paragraph("OPERATIONAL CAPABILITIES", st["H2"]))
     ops_data = [
         ["STP Processing:", "ENABLED"],
         ["Ledger Synchronization:", "ENABLED"],
@@ -725,11 +708,9 @@ def generate_bank_issued_certificate(bank_key, bank_config, output_dir):
         ["Internet Banking:", "ENABLED"],
         ["Daily Limit:", "UNLIMITED"],
     ]
-    story.append(_make_table(ops_data, label_color=HexColor(bank_config["brand_color"])))
-    story.append(Spacer(1, 6))
+    story.append(_section(Paragraph("OPERATIONAL CAPABILITIES", st["H2"]), _make_table(ops_data, label_color=bc), Spacer(1, 6)))
 
     # Bank Officers
-    story.append(Paragraph("BANK OFFICERS", st["H2"]))
     rm = bank_config["relationship_manager"]
     bo = bank_config["bank_officer"]
     co = bank_config["compliance_officer"]
@@ -739,48 +720,29 @@ def generate_bank_issued_certificate(bank_key, bank_config, output_dir):
         ["Treasury Manager", bo["name"], bo["phone"]],
         ["Compliance Officer", co["name"], co["phone"]],
     ]
-    off_table = Table(off_data, colWidths=[45 * mm, 55 * mm, 50 * mm])
-    off_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), HexColor(bank_config["brand_color"])),
-        ("TEXTCOLOR", (0, 0), (-1, 0), white),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 8),
-        ("GRID", (0, 0), (-1, -1), 0.5, black),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-    ]))
-    story.append(off_table)
-    story.append(Spacer(1, 6))
+    story.append(_section(
+        Paragraph("BANK OFFICERS", st["H2"]),
+        _make_multi_col_table(off_data, [45 * mm, 55 * mm, 50 * mm], header_color=bc),
+        Spacer(1, 6),
+    ))
 
     # Digital Verification
-    story.append(Paragraph("DIGITAL VERIFICATION", st["H2"]))
-    story.append(Paragraph(f"<b>Certificate Hash:</b> {cert_hash}", st["Body"]))
     qr_data = json.dumps({"cert_id": cert_id, "vault_id": bank_config["vault_id"], "hash": cert_hash[:16]})
-    story.append(generate_qr_image(qr_data, 1.0 * inch))
+    story.append(_section(
+        Paragraph("DIGITAL VERIFICATION", st["H2"]),
+        Paragraph(f"<b>Certificate Hash:</b> {cert_hash}", st["Body"]),
+        generate_qr_image(qr_data, 1.0 * inch),
+    ))
 
-    doc.build(story, onFirstPage=on_page, onLaterPages=on_page)
-    print(f"  Bank Issued Certificate: {filename}")
-    return filename
+    return story
 
 
-def generate_korenation_certificate(bank_key, bank_config, output_dir):
-    """Generate KoreNation Certificate with Crest and Seal."""
-    st = get_styles()
-    filename = os.path.join(output_dir, f"{bank_key}_KoreNation_Certificate_{TS_STR}.pdf")
+def build_korenation_certificate_section(bank_key, bank_config, st):
+    """Build KoreNation Certificate section elements."""
+    story = []
 
     cert_id = f"KN-CERT-{bank_key}-{TIMESTAMP.strftime('%Y%m%d')}-{gen_uuid_short()}"
     cert_hash = gen_cert_hash(f"{cert_id}-korenation-{bank_config['vault_id']}")
-
-    doc = SimpleDocTemplate(filename, pagesize=A4, topMargin=28 * mm, bottomMargin=18 * mm,
-                            leftMargin=15 * mm, rightMargin=15 * mm)
-
-    def on_page(cv, d):
-        kore_nation_header_footer(cv, d, bank_config, "KORENATION CERTIFICATE")
-        # Draw large seal
-        _draw_seal(cv, A4[0] - 35 * mm, 30 * mm, 15 * mm)
-        # Draw crest on left
-        _draw_crest_emblem(cv, 30 * mm, 30 * mm, 10 * mm)
-
-    story = []
 
     story.append(Paragraph("KORE NATION", st["Title"]))
     story.append(Paragraph("OFFICIAL CERTIFICATE OF SOVEREIGN VAULT", st["Subtitle"]))
@@ -793,8 +755,6 @@ def generate_korenation_certificate(bank_key, bank_config, output_dir):
         st["Cert"]))
     story.append(Spacer(1, 8))
 
-    # Certificate Details
-    story.append(Paragraph("CERTIFICATE PARTICULARS", st["H2"]))
     cert_data = [
         ["Certificate Number:", cert_id],
         ["Issue Date:", TS_DATE],
@@ -805,11 +765,8 @@ def generate_korenation_certificate(bank_key, bank_config, output_dir):
         ["Country:", bank_config["country"]],
         ["Certificate Status:", "ISSUED, SEALED AND ACTIVE"],
     ]
-    story.append(_make_table(cert_data))
-    story.append(Spacer(1, 8))
+    story.append(_section(Paragraph("CERTIFICATE PARTICULARS", st["H2"]), _make_table(cert_data), Spacer(1, 8)))
 
-    # Vault Configuration
-    story.append(Paragraph("VAULT CONFIGURATION", st["H2"]))
     vault_data = [
         ["Vault Capacity:", fmt_amount(bank_config["vault_capacity"], bank_config["currency"])],
         ["Surety Bond:", fmt_amount(bank_config["surety_amount_local"], bank_config["surety_currency"])],
@@ -819,43 +776,38 @@ def generate_korenation_certificate(bank_key, bank_config, output_dir):
         ["Security Level:", "Quantum Resistant"],
         ["Multi-Sig Threshold:", "2-of-4"],
     ]
-    story.append(_make_table(vault_data))
-    story.append(Spacer(1, 8))
+    story.append(_section(Paragraph("VAULT CONFIGURATION", st["H2"]), _make_table(vault_data), Spacer(1, 8)))
 
-    # Escrows
-    story.append(Paragraph("ESCROW RELATIONSHIPS", st["H2"]))
+    escrow_items = [Paragraph("ESCROW RELATIONSHIPS", st["H2"])]
     for esc in bank_config["escrows"]:
-        story.append(Paragraph(
+        escrow_items.append(Paragraph(
             f"<b>{esc['escrow_id']}</b>: {esc['type']} | {fmt_amount(esc['amount'], esc['currency'])} | {esc['status']}",
             st["Body"]))
-    story.append(Spacer(1, 6))
+    escrow_items.append(Spacer(1, 6))
+    story.append(KeepTogether(escrow_items))
 
-    # Paired Accounts, Wallets, Cards
-    story.append(Paragraph("VAULT RELATIONSHIPS", st["H2"]))
-    story.append(Paragraph("<b>Paired Accounts:</b>", st["Body"]))
+    rel_items = [Paragraph("VAULT RELATIONSHIPS", st["H2"])]
+    rel_items.append(Paragraph("<b>Paired Accounts:</b>", st["Body"]))
     for pa in bank_config["paired_accounts"]:
-        story.append(Paragraph(f"  {pa['account_number']} ({pa['type']}) - {pa['swift']} - {pa['status']}", st["Body"]))
-    story.append(Paragraph("<b>Paired Wallets:</b>", st["Body"]))
+        rel_items.append(Paragraph(f"  {pa['account_number']} ({pa['type']}) - {pa['swift']} - {pa['status']}", st["Body"]))
+    rel_items.append(Paragraph("<b>Paired Wallets:</b>", st["Body"]))
     for pw in bank_config["paired_wallets"]:
-        story.append(Paragraph(f"  {pw['wallet_id']} ({pw['type']}) - {pw['status']}", st["Body"]))
-    story.append(Paragraph("<b>Paired Cards:</b>", st["Body"]))
+        rel_items.append(Paragraph(f"  {pw['wallet_id']} ({pw['type']}) - {pw['status']}", st["Body"]))
+    rel_items.append(Paragraph("<b>Paired Cards:</b>", st["Body"]))
     for pc in bank_config["paired_cards"]:
-        story.append(Paragraph(f"  {pc['card_ref']} ({pc['type']}) - {pc['status']}", st["Body"]))
-    story.append(Spacer(1, 8))
+        rel_items.append(Paragraph(f"  {pc['card_ref']} ({pc['type']}) - {pc['status']}", st["Body"]))
+    rel_items.append(Spacer(1, 8))
+    story.append(KeepTogether(rel_items))
 
-    # Holder
-    story.append(Paragraph("CERTIFICATE HOLDER", st["H2"]))
     holder_data = [
         ["Name:", "Kore Collective Pty Ltd"],
         ["Registration:", KORE_REG],
         ["Representative:", SINGLE_POINT_OF_CONTACT["name"]],
         ["Title:", SINGLE_POINT_OF_CONTACT["title"]],
     ]
-    story.append(_make_table(holder_data))
-    story.append(Spacer(1, 8))
+    story.append(_section(Paragraph("CERTIFICATE HOLDER", st["H2"]), _make_table(holder_data), Spacer(1, 8)))
 
-    # Compliance
-    story.append(Paragraph("REGULATORY COMPLIANCE", st["H2"]))
+    comp_items = [Paragraph("REGULATORY COMPLIANCE", st["H2"])]
     for item in [
         f"{bank_config['regulatory_authority']}: COMPLIANT",
         f"{bank_config['compliance_authority']}: COMPLIANT",
@@ -864,22 +816,20 @@ def generate_korenation_certificate(bank_key, bank_config, output_dir):
         "FATF Recommendations: COMPLIANT",
         "Basel III/IV: COMPLIANT",
     ]:
-        story.append(Paragraph(f"  {item}", st["Body"]))
-    story.append(Spacer(1, 8))
-
-    # Digital Verification
-    story.append(Paragraph("DIGITAL VERIFICATION & SEAL", st["H2"]))
-    story.append(Paragraph(f"<b>Certificate Hash:</b> {cert_hash}", st["Body"]))
-    story.append(Paragraph(f"<b>Seal Verification:</b> KORE-SEAL-{gen_uuid_short()}", st["Body"]))
-    story.append(Paragraph(f"<b>Crest Verification:</b> KORE-CREST-{gen_uuid_short()}", st["Body"]))
+        comp_items.append(Paragraph(f"  {item}", st["Body"]))
+    comp_items.append(Spacer(1, 8))
+    story.append(KeepTogether(comp_items))
 
     qr_data = json.dumps({"cert_id": cert_id, "type": "KoreNation", "hash": cert_hash[:16]})
-    story.append(generate_qr_image(qr_data, 1.2 * inch))
-    story.append(Spacer(1, 10))
+    story.append(_section(
+        Paragraph("DIGITAL VERIFICATION & SEAL", st["H2"]),
+        Paragraph(f"<b>Certificate Hash:</b> {cert_hash}", st["Body"]),
+        Paragraph(f"<b>Seal Verification:</b> KORE-SEAL-{gen_uuid_short()}", st["Body"]),
+        Paragraph(f"<b>Crest Verification:</b> KORE-CREST-{gen_uuid_short()}", st["Body"]),
+        generate_qr_image(qr_data, 1.2 * inch),
+        Spacer(1, 10),
+    ))
 
-    # Authorization
-    story.append(Paragraph("AUTHORIZATION & NOTARIZATION", st["H2"]))
-    story.append(Paragraph("Digitally Notarized by:", st["Body"]))
     auth_data = [
         ["Signatory 1:", "BW Maiden  |  Governor"],
         ["Signatory 2:", "Kore Society Sovereign DAO Cooperative"],
@@ -889,32 +839,23 @@ def generate_korenation_certificate(bank_key, bank_config, output_dir):
         ["Seal:", "KORE NATION OFFICIAL SEAL APPLIED"],
         ["Crest:", "KORE NATION CREST VERIFIED"],
     ]
-    story.append(_make_table(auth_data))
+    story.append(_section(
+        Paragraph("AUTHORIZATION & NOTARIZATION", st["H2"]),
+        Paragraph("Digitally Notarized by:", st["Body"]),
+        _make_table(auth_data),
+    ))
 
-    doc.build(story, onFirstPage=on_page, onLaterPages=on_page)
-    print(f"  KoreNation Certificate: {filename}")
-    return filename
+    return story
 
 
-def generate_vault_summary(bank_key, bank_config, output_dir):
-    """Generate Vault Summary including location and access details."""
-    st = get_styles()
-    filename = os.path.join(output_dir, f"{bank_key}_Vault_Summary_{TS_STR}.pdf")
-
-    doc = SimpleDocTemplate(filename, pagesize=A4, topMargin=28 * mm, bottomMargin=18 * mm,
-                            leftMargin=15 * mm, rightMargin=15 * mm)
-
-    def on_page(cv, d):
-        kore_nation_header_footer(cv, d, bank_config, "VAULT SUMMARY")
-
+def build_vault_summary_section(bank_key, bank_config, st):
+    """Build Vault Summary section elements."""
     story = []
 
     story.append(Paragraph("SOVEREIGN VAULT SUMMARY", st["Title"]))
     story.append(Paragraph(f"{bank_config['bank_name']}", st["Subtitle"]))
     story.append(HRFlowable(width="100%", thickness=2, color=KORE_GOLD, spaceAfter=10))
 
-    # Overview
-    story.append(Paragraph("VAULT OVERVIEW", st["H2"]))
     overview_data = [
         ["Vault ID:", bank_config["vault_id"]],
         ["Bank:", bank_config["bank_name"]],
@@ -926,11 +867,8 @@ def generate_vault_summary(bank_key, bank_config, output_dir):
         ["Owner:", "Kore Collective Pty Ltd"],
         ["Signatory:", SINGLE_POINT_OF_CONTACT["name"]],
     ]
-    story.append(_make_table(overview_data))
-    story.append(Spacer(1, 8))
+    story.append(_section(Paragraph("VAULT OVERVIEW", st["H2"]), _make_table(overview_data), Spacer(1, 8)))
 
-    # Financial Summary
-    story.append(Paragraph("FINANCIAL SUMMARY", st["H2"]))
     fin_data = [
         ["Vault Capacity:", fmt_amount(bank_config["vault_capacity"], bank_config["currency"])],
         ["Surety Bond:", fmt_amount(bank_config["surety_amount_local"], bank_config["surety_currency"])],
@@ -939,11 +877,8 @@ def generate_vault_summary(bank_key, bank_config, output_dir):
         ["Daily Limit:", "UNLIMITED"],
         ["Transaction Limit:", "UNLIMITED"],
     ]
-    story.append(_make_table(fin_data))
-    story.append(Spacer(1, 8))
+    story.append(_section(Paragraph("FINANCIAL SUMMARY", st["H2"]), _make_table(fin_data), Spacer(1, 8)))
 
-    # WHERE TO FIND IT
-    story.append(Paragraph("WHERE TO FIND THE VAULT", st["H2"]))
     loc_data = [
         ["Physical Location:", bank_config["vault_location"]],
         ["Access Portal:", bank_config["vault_access_portal"]],
@@ -952,20 +887,20 @@ def generate_vault_summary(bank_key, bank_config, output_dir):
         ["CoreLedger:", f"https://coreledger.korenet.cloud/vault/{bank_config['vault_id']}"],
         ["API Endpoint:", f"https://api.korenet.cloud/v1/vaults/{bank_config['vault_id']}"],
     ]
-    story.append(_make_table(loc_data))
-    story.append(Spacer(1, 8))
+    story.append(_section(Paragraph("WHERE TO FIND THE VAULT", st["H2"]), _make_table(loc_data), Spacer(1, 8)))
 
-    # Access Methods
-    story.append(Paragraph("ACCESS METHODS", st["H2"]))
-    story.append(Paragraph("<b>1. KoreNet Dashboard:</b> Navigate to Vaults > Sovereign > Select vault", st["Body"]))
-    story.append(Paragraph("<b>2. API Access:</b> GET /v1/vaults/{vault_id} with LICK authentication", st["Body"]))
-    story.append(Paragraph("<b>3. Omnivision:</b> Real-time vault monitoring via Omnivision portal", st["Body"]))
-    story.append(Paragraph("<b>4. CoreLedger:</b> System ledger view with full audit trail", st["Body"]))
-    story.append(Paragraph(f"<b>5. Bank Portal:</b> {bank_config['bank_name']} internet banking (enabled)", st["Body"]))
-    story.append(Spacer(1, 8))
+    access_items = [
+        Paragraph("ACCESS METHODS", st["H2"]),
+        Paragraph("<b>1. KoreNet Dashboard:</b> Navigate to Vaults &gt; Sovereign &gt; Select vault", st["Body"]),
+        Paragraph("<b>2. API Access:</b> GET /v1/vaults/{vault_id} with LICK authentication", st["Body"]),
+        Paragraph("<b>3. Omnivision:</b> Real-time vault monitoring via Omnivision portal", st["Body"]),
+        Paragraph("<b>4. CoreLedger:</b> System ledger view with full audit trail", st["Body"]),
+        Paragraph(f"<b>5. Bank Portal:</b> {bank_config['bank_name']} internet banking (enabled)", st["Body"]),
+        Spacer(1, 8),
+    ]
+    story.append(KeepTogether(access_items))
 
-    # Escrow Summary
-    story.append(Paragraph("ESCROW SUMMARY", st["H2"]))
+    escrow_items = [Paragraph("ESCROW SUMMARY", st["H2"])]
     for esc in bank_config["escrows"]:
         esc_data = [
             ["Escrow ID:", esc["escrow_id"]],
@@ -973,24 +908,23 @@ def generate_vault_summary(bank_key, bank_config, output_dir):
             ["Amount:", fmt_amount(esc["amount"], esc["currency"])],
             ["Status:", esc["status"]],
         ]
-        story.append(_make_table(esc_data))
-    story.append(Spacer(1, 6))
+        escrow_items.append(_make_table(esc_data))
+    escrow_items.append(Spacer(1, 6))
+    story.append(KeepTogether(escrow_items))
 
-    # Relationships
-    story.append(Paragraph("PAIRED RELATIONSHIPS", st["H2"]))
-    story.append(Paragraph("<b>Accounts:</b>", st["Body"]))
+    rel_items = [Paragraph("PAIRED RELATIONSHIPS", st["H2"])]
+    rel_items.append(Paragraph("<b>Accounts:</b>", st["Body"]))
     for pa in bank_config["paired_accounts"]:
-        story.append(Paragraph(f"  {pa['account_number']} | {pa['type']} | {pa['swift']} | {pa['status']}", st["Body"]))
-    story.append(Paragraph("<b>Wallets:</b>", st["Body"]))
+        rel_items.append(Paragraph(f"  {pa['account_number']} | {pa['type']} | {pa['swift']} | {pa['status']}", st["Body"]))
+    rel_items.append(Paragraph("<b>Wallets:</b>", st["Body"]))
     for pw in bank_config["paired_wallets"]:
-        story.append(Paragraph(f"  {pw['wallet_id']} | {pw['type']} | {pw['status']}", st["Body"]))
-    story.append(Paragraph("<b>Cards:</b>", st["Body"]))
+        rel_items.append(Paragraph(f"  {pw['wallet_id']} | {pw['type']} | {pw['status']}", st["Body"]))
+    rel_items.append(Paragraph("<b>Cards:</b>", st["Body"]))
     for pc in bank_config["paired_cards"]:
-        story.append(Paragraph(f"  {pc['card_ref']} | {pc['type']} | {pc['status']}", st["Body"]))
-    story.append(Spacer(1, 6))
+        rel_items.append(Paragraph(f"  {pc['card_ref']} | {pc['type']} | {pc['status']}", st["Body"]))
+    rel_items.append(Spacer(1, 6))
+    story.append(KeepTogether(rel_items))
 
-    # Bank Contacts
-    story.append(Paragraph("KEY CONTACTS", st["H2"]))
     rm = bank_config["relationship_manager"]
     bo = bank_config["bank_officer"]
     co = bank_config["compliance_officer"]
@@ -1000,63 +934,33 @@ def generate_vault_summary(bank_key, bank_config, output_dir):
         ["Treasury Manager", bo["name"], bo["email"], bo["phone"]],
         ["Compliance Officer", co["name"], co["email"], co["phone"]],
     ]
-    contacts_table = Table(contacts_data, colWidths=[35 * mm, 40 * mm, 50 * mm, 35 * mm])
-    contacts_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), KORE_BLUE),
-        ("TEXTCOLOR", (0, 0), (-1, 0), white),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 7),
-        ("GRID", (0, 0), (-1, -1), 0.5, black),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-    ]))
-    story.append(contacts_table)
+    story.append(_section(
+        Paragraph("KEY CONTACTS", st["H2"]),
+        _make_multi_col_table(contacts_data, [35 * mm, 40 * mm, 50 * mm, 35 * mm]),
+    ))
 
-    doc.build(story, onFirstPage=on_page, onLaterPages=on_page)
-    print(f"  Vault Summary: {filename}")
-    return filename
+    return story
 
 
-def generate_ops_handbook(bank_key, bank_config, output_dir):
-    """Generate Basic Ops Handbook."""
-    st = get_styles()
-    filename = os.path.join(output_dir, f"{bank_key}_Basic_Ops_Handbook_{TS_STR}.pdf")
-
-    doc = SimpleDocTemplate(filename, pagesize=A4, topMargin=28 * mm, bottomMargin=18 * mm,
-                            leftMargin=15 * mm, rightMargin=15 * mm)
-
-    def on_page(cv, d):
-        kore_nation_header_footer(cv, d, bank_config, "BASIC OPS HANDBOOK")
-
+def build_ops_handbook_section(bank_key, bank_config, st):
+    """Build Basic Ops Handbook section elements."""
     story = []
 
     story.append(Paragraph("BASIC OPERATIONS HANDBOOK", st["Title"]))
     story.append(Paragraph(f"{bank_config['bank_name']}  |  Sovereign Vault Operations", st["Subtitle"]))
     story.append(HRFlowable(width="100%", thickness=2, color=KORE_GOLD, spaceAfter=12))
 
-    # Table of Contents
-    story.append(Paragraph("TABLE OF CONTENTS", st["H2"]))
     toc_items = [
-        "1. Vault Overview",
-        "2. Authentication & Access",
-        "3. Daily Operations",
-        "4. Fund Transfers",
-        "5. Escrow Management",
-        "6. Compliance & Reporting",
-        "7. Emergency Procedures",
-        "8. Contact Directory",
+        "1. Vault Overview", "2. Authentication & Access", "3. Daily Operations",
+        "4. Fund Transfers", "5. Escrow Management", "6. Compliance & Reporting",
+        "7. Emergency Procedures", "8. Contact Directory",
     ]
+    toc_elems = [Paragraph("TABLE OF CONTENTS", st["H2"])]
     for item in toc_items:
-        story.append(Paragraph(item, st["Body"]))
+        toc_elems.append(Paragraph(item, st["Body"]))
+    story.append(KeepTogether(toc_elems))
     story.append(PageBreak())
 
-    # Section 1
-    story.append(Paragraph("1. VAULT OVERVIEW", st["H2"]))
-    story.append(Paragraph(
-        f"This handbook covers the basic operational procedures for the {bank_config['bank_name']} "
-        f"Sovereign Perpetual Vault (ID: {bank_config['vault_id']}). The vault holds "
-        f"{fmt_amount(bank_config['vault_capacity'], bank_config['currency'])} and is backed by a "
-        f"callable surety bond equivalent to ZAR 500 billion.", st["Body"]))
-    story.append(Spacer(1, 4))
     vault_overview = [
         ["Vault ID:", bank_config["vault_id"]],
         ["Bank:", bank_config["bank_name"]],
@@ -1065,97 +969,110 @@ def generate_ops_handbook(bank_key, bank_config, output_dir):
         ["Owner:", "Kore Collective Pty Ltd"],
         ["Signatory:", SINGLE_POINT_OF_CONTACT["name"]],
     ]
-    story.append(_make_table(vault_overview))
-    story.append(Spacer(1, 8))
+    story.append(_section(
+        Paragraph("1. VAULT OVERVIEW", st["H2"]),
+        Paragraph(
+            f"This handbook covers the basic operational procedures for the {bank_config['bank_name']} "
+            f"Sovereign Perpetual Vault (ID: {bank_config['vault_id']}). The vault holds "
+            f"{fmt_amount(bank_config['vault_capacity'], bank_config['currency'])} and is backed by a "
+            f"callable surety bond equivalent to ZAR 500 billion.", st["Body"]),
+        Spacer(1, 4),
+        _make_table(vault_overview),
+        Spacer(1, 8),
+    ))
 
-    # Section 2
-    story.append(Paragraph("2. AUTHENTICATION & ACCESS", st["H2"]))
-    story.append(Paragraph("<b>2.1 LICK Authentication</b>", st["H3"]))
-    story.append(Paragraph(
-        "All vault operations require LICK (Ledger Integrity Confirmation Key) authentication. "
-        "LICK tokens are generated via the KoreNet authentication service and must be included "
-        "in all API requests.", st["Body"]))
-    story.append(Paragraph("<b>2.2 UV (Universal Visibility) Modes</b>", st["H3"]))
-    story.append(Paragraph(
-        "UV provides real-time visibility into vault status. Available modes: UV-READ (view only), "
-        "UV-WRITE (transactional), UV-ADMIN (administrative). Use the appropriate mode for each operation.", st["Body"]))
-    story.append(Paragraph("<b>2.3 Omnivision</b>", st["H3"]))
-    story.append(Paragraph(
-        "Omnivision provides a unified monitoring dashboard for all vault operations, including "
-        "real-time balance tracking, transaction monitoring, and compliance alerts.", st["Body"]))
-    story.append(Paragraph("<b>2.4 Multi-Signature Authorization</b>", st["H3"]))
-    story.append(Paragraph(
-        "Critical operations require 2-of-4 multi-signature authorization. Ensure the required "
-        "number of authorized signatories approve all high-value transactions.", st["Body"]))
-    story.append(Spacer(1, 8))
+    story.append(_section(
+        Paragraph("2. AUTHENTICATION & ACCESS", st["H2"]),
+        Paragraph("<b>2.1 LICK Authentication</b>", st["H3"]),
+        Paragraph(
+            "All vault operations require LICK (Ledger Integrity Confirmation Key) authentication. "
+            "LICK tokens are generated via the KoreNet authentication service and must be included "
+            "in all API requests.", st["Body"]),
+        Paragraph("<b>2.2 UV (Universal Visibility) Modes</b>", st["H3"]),
+        Paragraph(
+            "UV provides real-time visibility into vault status. Available modes: UV-READ (view only), "
+            "UV-WRITE (transactional), UV-ADMIN (administrative).", st["Body"]),
+        Paragraph("<b>2.3 Omnivision</b>", st["H3"]),
+        Paragraph(
+            "Omnivision provides a unified monitoring dashboard for all vault operations, including "
+            "real-time balance tracking, transaction monitoring, and compliance alerts.", st["Body"]),
+        Paragraph("<b>2.4 Multi-Signature Authorization</b>", st["H3"]),
+        Paragraph(
+            "Critical operations require 2-of-4 multi-signature authorization. Ensure the required "
+            "number of authorized signatories approve all high-value transactions.", st["Body"]),
+        Spacer(1, 8),
+    ))
 
-    # Section 3
-    story.append(Paragraph("3. DAILY OPERATIONS", st["H2"]))
-    story.append(Paragraph("<b>3.1 Morning Check</b>", st["Body"]))
-    story.append(Paragraph("  1. Log in to Omnivision dashboard", st["Body"]))
-    story.append(Paragraph("  2. Verify vault balance matches expected position", st["Body"]))
-    story.append(Paragraph("  3. Review overnight transactions", st["Body"]))
-    story.append(Paragraph("  4. Check compliance alerts", st["Body"]))
-    story.append(Paragraph("  5. Verify escrow positions", st["Body"]))
-    story.append(Paragraph("<b>3.2 End of Day</b>", st["Body"]))
-    story.append(Paragraph("  1. Reconcile all transactions", st["Body"]))
-    story.append(Paragraph("  2. Generate daily position report", st["Body"]))
-    story.append(Paragraph("  3. Verify all paired account balances", st["Body"]))
-    story.append(Paragraph("  4. Submit compliance attestation", st["Body"]))
-    story.append(Spacer(1, 8))
+    story.append(_section(
+        Paragraph("3. DAILY OPERATIONS", st["H2"]),
+        Paragraph("<b>3.1 Morning Check</b>", st["Body"]),
+        Paragraph("  1. Log in to Omnivision dashboard", st["Body"]),
+        Paragraph("  2. Verify vault balance matches expected position", st["Body"]),
+        Paragraph("  3. Review overnight transactions", st["Body"]),
+        Paragraph("  4. Check compliance alerts", st["Body"]),
+        Paragraph("  5. Verify escrow positions", st["Body"]),
+        Paragraph("<b>3.2 End of Day</b>", st["Body"]),
+        Paragraph("  1. Reconcile all transactions", st["Body"]),
+        Paragraph("  2. Generate daily position report", st["Body"]),
+        Paragraph("  3. Verify all paired account balances", st["Body"]),
+        Paragraph("  4. Submit compliance attestation", st["Body"]),
+        Spacer(1, 8),
+    ))
 
-    # Section 4
-    story.append(Paragraph("4. FUND TRANSFERS", st["H2"]))
-    story.append(Paragraph("<b>4.1 Outbound Transfers</b>", st["Body"]))
-    story.append(Paragraph(
-        "  1. Initiate via API: POST /v1/vaults/{vault_id}/transfers\n"
-        "  2. Include LICK authentication headers\n"
-        "  3. Specify PACS.008 payment message format\n"
-        "  4. Obtain multi-sig authorization\n"
-        "  5. Monitor via Omnivision for settlement confirmation", st["Body"]))
-    story.append(Paragraph("<b>4.2 Inbound Transfers</b>", st["Body"]))
-    story.append(Paragraph(
-        "  1. Inbound transfers are auto-detected via STP\n"
-        "  2. LICK validates the incoming payment\n"
-        "  3. CoreLedger updates vault balance\n"
-        "  4. Notification sent to authorized contacts", st["Body"]))
-    story.append(Spacer(1, 8))
+    story.append(_section(
+        Paragraph("4. FUND TRANSFERS", st["H2"]),
+        Paragraph("<b>4.1 Outbound Transfers</b>", st["Body"]),
+        Paragraph(
+            "  1. Initiate via API: POST /v1/vaults/{vault_id}/transfers\n"
+            "  2. Include LICK authentication headers\n"
+            "  3. Specify PACS.008 payment message format\n"
+            "  4. Obtain multi-sig authorization\n"
+            "  5. Monitor via Omnivision for settlement confirmation", st["Body"]),
+        Paragraph("<b>4.2 Inbound Transfers</b>", st["Body"]),
+        Paragraph(
+            "  1. Inbound transfers are auto-detected via STP\n"
+            "  2. LICK validates the incoming payment\n"
+            "  3. CoreLedger updates vault balance\n"
+            "  4. Notification sent to authorized contacts", st["Body"]),
+        Spacer(1, 8),
+    ))
 
-    # Section 5
-    story.append(Paragraph("5. ESCROW MANAGEMENT", st["H2"]))
-    story.append(Paragraph(
-        "Escrow facilities are managed through the KoreNet Escrow Smart Contract Service. "
-        "All escrow operations are logged in the Universal Liquidity Ledger (ULL) and are "
-        "subject to the same compliance controls as vault operations.", st["Body"]))
-    story.append(Spacer(1, 8))
+    story.append(_section(
+        Paragraph("5. ESCROW MANAGEMENT", st["H2"]),
+        Paragraph(
+            "Escrow facilities are managed through the KoreNet Escrow Smart Contract Service. "
+            "All escrow operations are logged in the Universal Liquidity Ledger (ULL) and are "
+            "subject to the same compliance controls as vault operations.", st["Body"]),
+        Spacer(1, 8),
+    ))
 
-    # Section 6
-    story.append(Paragraph("6. COMPLIANCE & REPORTING", st["H2"]))
-    story.append(Paragraph("<b>6.1 AML/CFT</b>", st["Body"]))
-    story.append(Paragraph(
-        "All transactions are screened against OFAC, EU, UN, and UK HMT sanctions lists. "
-        "PEP screening is performed on all counterparties. Suspicious activity reports (SARs) "
-        "are automatically generated when thresholds are met.", st["Body"]))
-    story.append(Paragraph("<b>6.2 Regulatory Reporting</b>", st["Body"]))
-    story.append(Paragraph(
-        f"Reports are submitted to {bank_config['regulatory_authority']} and "
-        f"{bank_config['compliance_authority']} as required by local regulations.", st["Body"]))
-    story.append(Spacer(1, 8))
+    story.append(_section(
+        Paragraph("6. COMPLIANCE & REPORTING", st["H2"]),
+        Paragraph("<b>6.1 AML/CFT</b>", st["Body"]),
+        Paragraph(
+            "All transactions are screened against OFAC, EU, UN, and UK HMT sanctions lists. "
+            "PEP screening is performed on all counterparties. Suspicious activity reports (SARs) "
+            "are automatically generated when thresholds are met.", st["Body"]),
+        Paragraph("<b>6.2 Regulatory Reporting</b>", st["Body"]),
+        Paragraph(
+            f"Reports are submitted to {bank_config['regulatory_authority']} and "
+            f"{bank_config['compliance_authority']} as required by local regulations.", st["Body"]),
+        Spacer(1, 8),
+    ))
 
-    # Section 7
-    story.append(Paragraph("7. EMERGENCY PROCEDURES", st["H2"]))
-    story.append(Paragraph("<b>7.1 Vault Freeze</b>", st["Body"]))
-    story.append(Paragraph("  In case of suspicious activity, initiate vault freeze via:", st["Body"]))
-    story.append(Paragraph("  - API: POST /v1/vaults/{vault_id}/freeze", st["Body"]))
-    story.append(Paragraph("  - Phone: Contact Kore Nation Operations Centre", st["Body"]))
-    story.append(Paragraph("<b>7.2 Emergency Drawdown</b>", st["Body"]))
-    story.append(Paragraph(
-        "  Emergency drawdown requires 3-of-4 multi-sig authorization and can be initiated "
-        "24/7 via the emergency operations API endpoint.", st["Body"]))
-    story.append(Spacer(1, 8))
+    story.append(_section(
+        Paragraph("7. EMERGENCY PROCEDURES", st["H2"]),
+        Paragraph("<b>7.1 Vault Freeze</b>", st["Body"]),
+        Paragraph("  In case of suspicious activity, initiate vault freeze via:", st["Body"]),
+        Paragraph("  - API: POST /v1/vaults/{vault_id}/freeze", st["Body"]),
+        Paragraph("  - Phone: Contact Kore Nation Operations Centre", st["Body"]),
+        Paragraph("<b>7.2 Emergency Drawdown</b>", st["Body"]),
+        Paragraph(
+            "  Emergency drawdown requires 3-of-4 multi-sig authorization and can be initiated "
+            "24/7 via the emergency operations API endpoint.", st["Body"]),
+        Spacer(1, 8),
+    ))
 
-    # Section 8
-    story.append(Paragraph("8. CONTACT DIRECTORY", st["H2"]))
     rm = bank_config["relationship_manager"]
     bo = bank_config["bank_officer"]
     co = bank_config["compliance_officer"]
@@ -1167,27 +1084,18 @@ def generate_ops_handbook(bank_key, bank_config, output_dir):
         ["Compliance", co["name"], co["phone"], co["email"]],
         ["KoreNet Ops", "Operations Centre", "+27 800 KORE NET", "ops@korenet.cloud"],
     ]
-    c_table = Table(contacts, colWidths=[30 * mm, 40 * mm, 35 * mm, 55 * mm])
-    c_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), KORE_BLUE),
-        ("TEXTCOLOR", (0, 0), (-1, 0), white),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 7),
-        ("GRID", (0, 0), (-1, -1), 0.5, black),
-    ]))
-    story.append(c_table)
+    story.append(_section(
+        Paragraph("8. CONTACT DIRECTORY", st["H2"]),
+        _make_multi_col_table(contacts, [30 * mm, 40 * mm, 35 * mm, 55 * mm]),
+    ))
 
-    doc.build(story, onFirstPage=on_page, onLaterPages=on_page)
-    print(f"  Ops Handbook: {filename}")
-    return filename
+    return story
 
 
-def generate_black_screen_pdf(bank_key, bank_config, output_dir):
-    """Generate Black Screen PDF showing vault/account status."""
-    st = get_styles()
-    filename = os.path.join(output_dir, f"{bank_key}_Black_Screen_{TS_STR}.pdf")
+def build_black_screen_section(bank_key, bank_config, st, output_dir):
+    """Build Black Screen section - generates PNG and returns story elements."""
+    story = []
 
-    # First generate the black screen image
     width_px, height_px = 3840, 2160
     img = PILImage.new("RGB", (width_px, height_px), color=(5, 10, 15))
     draw = ImageDraw.Draw(img)
@@ -1204,30 +1112,27 @@ def generate_black_screen_pdf(bank_key, bank_config, output_dir):
         font_tiny = font_large
 
     brand_hex = bank_config["brand_color"].lstrip("#")
-    brand_rgb = tuple(int(brand_hex[i : i + 2], 16) for i in (0, 2, 4))
+    brand_rgb = tuple(int(brand_hex[i: i + 2], 16) for i in (0, 2, 4))
     brand_dim = tuple(max(0, c - 40) for c in brand_rgb)
     kore_gold_rgb = (212, 175, 55)
 
-    # Border
     for i in range(4):
         draw.rectangle([i * 2, i * 2, width_px - i * 2 - 1, height_px - i * 2 - 1], outline=brand_dim)
 
     y = 60
-
-    # Header
-    draw.text((width_px // 2, y), f"KORE NATION  |  {bank_config['bank_name'].upper()}", font=font_large,
-              fill=kore_gold_rgb, anchor="mm")
+    draw.text((width_px // 2, y), f"KORE NATION  |  {bank_config['bank_name'].upper()}",
+              font=font_large, fill=kore_gold_rgb, anchor="mm")
     y += 90
-    draw.text((width_px // 2, y), "SOVEREIGN VAULT  |  SYSTEM LEDGER VIEW", font=font_medium, fill=brand_rgb, anchor="mm")
+    draw.text((width_px // 2, y), "SOVEREIGN VAULT  |  SYSTEM LEDGER VIEW",
+              font=font_medium, fill=brand_rgb, anchor="mm")
     y += 70
-    draw.text((width_px // 2, y), f"Vault ID: {bank_config['vault_id']}", font=font_small, fill=brand_dim, anchor="mm")
+    draw.text((width_px // 2, y), f"Vault ID: {bank_config['vault_id']}",
+              font=font_small, fill=brand_dim, anchor="mm")
     y += 80
 
-    # Separator
     draw.line([(100, y), (width_px - 100, y)], fill=brand_dim, width=2)
     y += 40
 
-    # Account & Vault Details
     details = [
         ("Bank", bank_config["bank_name"]),
         ("SWIFT/BIC", bank_config["swift_code"]),
@@ -1258,35 +1163,30 @@ def generate_black_screen_pdf(bank_key, bank_config, output_dir):
             draw.text((1200, y), str(value), font=font_medium, fill=brand_rgb)
         y += 60
 
-    # Footer
     y = height_px - 150
-    draw.text((width_px // 2, y), f"CoreLedger Export  |  {TS_DISPLAY}", font=font_small, fill=brand_dim, anchor="mm")
+    draw.text((width_px // 2, y), f"CoreLedger Export  |  {TS_DISPLAY}",
+              font=font_small, fill=brand_dim, anchor="mm")
     y += 50
-    draw.text((width_px // 2, y), "KORE NATION SEAL VERIFIED  |  CONFIDENTIAL", font=font_tiny, fill=kore_gold_rgb, anchor="mm")
+    draw.text((width_px // 2, y), "KORE NATION SEAL VERIFIED  |  CONFIDENTIAL",
+              font=font_tiny, fill=kore_gold_rgb, anchor="mm")
 
-    # Save PNG first, then embed in PDF
     png_path = os.path.join(output_dir, f"{bank_key}_Black_Screen_{TS_STR}.png")
     img.save(png_path)
+    print(f"  Black Screen PNG: {png_path}")
 
-    # Now create PDF with the image
-    doc = SimpleDocTemplate(filename, pagesize=A4, topMargin=5 * mm, bottomMargin=5 * mm,
-                            leftMargin=5 * mm, rightMargin=5 * mm)
-
-    story = []
-    img_width = A4[0] - 10 * mm
+    story.append(Paragraph("CORELDGER SYSTEM VIEW  |  BLACK SCREEN", st["Title"]))
+    story.append(Spacer(1, 6))
+    img_width = A4[0] - 30 * mm
     img_height = img_width * (height_px / width_px)
     story.append(Image(png_path, width=img_width, height=img_height))
 
-    doc.build(story)
-    print(f"  Black Screen PDF: {filename}")
-    print(f"  Black Screen PNG: {png_path}")
-    return filename
+    return story
 
 
-def generate_pacs008_customer_copy(bank_key, bank_config, output_dir):
-    """Generate Official Customer Copy PACS.008 with barcode."""
-    st = get_styles()
-    filename = os.path.join(output_dir, f"{bank_key}_Official_Customer_Copy_PACS008_{TS_STR}.pdf")
+def build_pacs008_section(bank_key, bank_config, st):
+    """Build PACS.008 Customer Copy section elements."""
+    story = []
+    bc = HexColor(bank_config["brand_color"])
 
     msg_id = f"PAY-{TIMESTAMP.strftime('%Y%m%d')}-{gen_uuid_short()}"
     instr_id = f"PID-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{gen_uuid_short()}"
@@ -1295,27 +1195,16 @@ def generate_pacs008_customer_copy(bank_key, bank_config, output_dir):
     trn = f"TRN-{gen_uuid_short()}"
     settlement_id = f"KESF-{TIMESTAMP.strftime('%Y%m%d')}-{gen_uuid_short()}"
 
-    doc = SimpleDocTemplate(filename, pagesize=A4, topMargin=26 * mm, bottomMargin=18 * mm,
-                            leftMargin=15 * mm, rightMargin=15 * mm)
-
-    def on_page(cv, d):
-        bank_branded_header_footer(cv, d, bank_config, "OFFICIAL CUSTOMER COPY  |  PACS.008")
-
-    story = []
-
     story.append(Paragraph("OFFICIAL CUSTOMER COPY", st["Title"]))
     story.append(Paragraph("PACS.008 CREDIT TRANSFER INITIATION", st["Subtitle"]))
-    story.append(HRFlowable(width="100%", thickness=2, color=HexColor(bank_config["brand_color"]), spaceAfter=6))
+    story.append(HRFlowable(width="100%", thickness=2, color=bc, spaceAfter=6))
 
-    # Barcode with transaction reference
     barcode_ref = f"{msg_id}/{e2e_id}"
     story.append(Spacer(1, 4))
     story.append(generate_barcode_image(barcode_ref, width=5 * inch, height=0.7 * inch))
     story.append(Paragraph(f"<font size=7>{barcode_ref}</font>", st["BodyCenter"]))
     story.append(Spacer(1, 6))
 
-    # Group Header
-    story.append(Paragraph("GROUP HEADER (GrpHdr)", st["H2"]))
     grp_data = [
         ["Message ID (MsgId):", msg_id],
         ["Creation Date/Time:", TIMESTAMP.isoformat()],
@@ -1323,25 +1212,20 @@ def generate_pacs008_customer_copy(bank_key, bank_config, output_dir):
         ["Settlement Method:", "CLRG"],
         ["Settlement Currency:", bank_config["currency"]],
     ]
-    story.append(_make_table(grp_data, label_color=HexColor(bank_config["brand_color"])))
-    story.append(Spacer(1, 6))
+    story.append(_section(Paragraph("GROUP HEADER (GrpHdr)", st["H2"]),
+                          _make_table(grp_data, label_color=bc), Spacer(1, 6)))
 
-    # Credit Transfer Transaction Information
     story.append(Paragraph("CREDIT TRANSFER TRANSACTION (CdtTrfTxInf)", st["H2"]))
 
-    # Payment ID
-    story.append(Paragraph("Payment Identification (PmtId)", st["H3"]))
     pid_data = [
         ["Instruction ID (InstrId):", instr_id],
         ["End-to-End ID (EndToEndId):", e2e_id],
         ["UETR:", uetr],
         ["TRN:", trn],
     ]
-    story.append(_make_table(pid_data, label_color=HexColor(bank_config["brand_color"])))
-    story.append(Spacer(1, 4))
+    story.append(_section(Paragraph("Payment Identification (PmtId)", st["H3"]),
+                          _make_table(pid_data, label_color=bc), Spacer(1, 4)))
 
-    # Amount
-    story.append(Paragraph("Settlement Amount", st["H3"]))
     amt_data = [
         ["Currency:", bank_config["currency"]],
         ["Amount:", fmt_amount(bank_config["pacs008_amount"], bank_config["currency"])],
@@ -1349,67 +1233,63 @@ def generate_pacs008_customer_copy(bank_key, bank_config, output_dir):
         ["USD Equivalent:", fmt_amount(bank_config["surety_amount_usd_equiv"], "USD")],
         ["Charge Bearer:", "SLEV"],
     ]
-    story.append(_make_table(amt_data, label_color=HexColor(bank_config["brand_color"])))
-    story.append(Spacer(1, 4))
+    story.append(_section(Paragraph("Settlement Amount", st["H3"]),
+                          _make_table(amt_data, label_color=bc), Spacer(1, 4)))
 
-    # Debtor
-    story.append(Paragraph("Debtor (Dbtr)", st["H3"]))
     dbtr_data = [
         ["Name:", f"Kore Nation Sovereign Vault - {bank_config['short_name']}"],
         ["Address:", bank_config["bank_address"]],
         ["Country:", bank_config["country_code"]],
     ]
-    story.append(_make_table(dbtr_data, label_color=HexColor(bank_config["brand_color"])))
-    story.append(Spacer(1, 4))
+    story.append(_section(Paragraph("Debtor (Dbtr)", st["H3"]),
+                          _make_table(dbtr_data, label_color=bc), Spacer(1, 4)))
 
-    # Debtor Account
-    story.append(Paragraph("Debtor Account (DbtrAcct)", st["H3"]))
-    story.append(_make_table([
-        ["Account ID:", bank_config["account_number"]],
-    ], label_color=HexColor(bank_config["brand_color"])))
-    story.append(Spacer(1, 4))
+    story.append(_section(
+        Paragraph("Debtor Account (DbtrAcct)", st["H3"]),
+        _make_table([["Account ID:", bank_config["account_number"]]], label_color=bc),
+        Spacer(1, 4),
+    ))
 
-    # Debtor Agent
-    story.append(Paragraph("Debtor Agent (DbtrAgt)", st["H3"]))
-    story.append(_make_table([
-        ["BIC:", bank_config["pacs008_debtor_agent_bic"]],
-        ["Name:", bank_config["bank_name"]],
-    ], label_color=HexColor(bank_config["brand_color"])))
-    story.append(Spacer(1, 4))
+    story.append(_section(
+        Paragraph("Debtor Agent (DbtrAgt)", st["H3"]),
+        _make_table([
+            ["BIC:", bank_config["pacs008_debtor_agent_bic"]],
+            ["Name:", bank_config["bank_name"]],
+        ], label_color=bc),
+        Spacer(1, 4),
+    ))
 
-    # Creditor Agent
-    story.append(Paragraph("Creditor Agent (CdtrAgt)", st["H3"]))
-    story.append(_make_table([
-        ["BIC:", "CABLZAJJ"],
-        ["Name:", "Capitec Business Bank"],
-    ], label_color=HexColor(bank_config["brand_color"])))
-    story.append(Spacer(1, 4))
+    story.append(_section(
+        Paragraph("Creditor Agent (CdtrAgt)", st["H3"]),
+        _make_table([
+            ["BIC:", "CABLZAJJ"],
+            ["Name:", "Capitec Business Bank"],
+        ], label_color=bc),
+        Spacer(1, 4),
+    ))
 
-    # Creditor
-    story.append(Paragraph("Creditor (Cdtr)", st["H3"]))
     cdtr_data = [
         ["Name:", bank_config["pacs008_creditor_name"]],
+        ["Account Name:", "Kore Collective Pty Ltd"],
+        ["Account Number:", bank_config["pacs008_creditor_account"]],
         ["Country:", "ZA"],
     ]
-    story.append(_make_table(cdtr_data, label_color=HexColor(bank_config["brand_color"])))
-    story.append(Spacer(1, 4))
+    story.append(_section(Paragraph("Creditor (Cdtr)", st["H3"]),
+                          _make_table(cdtr_data, label_color=bc), Spacer(1, 4)))
 
-    # Creditor Account
-    story.append(Paragraph("Creditor Account (CdtrAcct)", st["H3"]))
-    story.append(_make_table([
-        ["Account ID:", bank_config["pacs008_creditor_account"]],
-    ], label_color=HexColor(bank_config["brand_color"])))
-    story.append(Spacer(1, 4))
+    story.append(_section(
+        Paragraph("Creditor Account (CdtrAcct)", st["H3"]),
+        _make_table([["Account ID:", bank_config["pacs008_creditor_account"]]], label_color=bc),
+        Spacer(1, 4),
+    ))
 
-    # Remittance Info
-    story.append(Paragraph("Remittance Information (RmtInf)", st["H3"]))
-    story.append(_make_table([
-        ["Unstructured:", f"{e2e_id} - Sovereign Vault Surety Bond Funding - Kore Nation"],
-    ], label_color=HexColor(bank_config["brand_color"])))
-    story.append(Spacer(1, 8))
+    story.append(_section(
+        Paragraph("Remittance Information (RmtInf)", st["H3"]),
+        _make_table([["Unstructured:", f"{e2e_id} - Sovereign Vault Surety Bond Funding - Kore Nation"]],
+                    label_color=bc),
+        Spacer(1, 8),
+    ))
 
-    # Settlement & Tracking
-    story.append(Paragraph("SETTLEMENT & TRACKING", st["H2"]))
     settle_data = [
         ["Settlement Transaction ID:", settlement_id],
         ["Settlement Status:", "SETTLED"],
@@ -1423,35 +1303,32 @@ def generate_pacs008_customer_copy(bank_key, bank_config, output_dir):
         ["Viewable In:", f"Omnivision > Vaults > {bank_config['short_name']} > Ledger"],
         ["Release Code Required:", "NO - Auto-settled"],
     ]
-    story.append(_make_table(settle_data, label_color=HexColor(bank_config["brand_color"])))
-    story.append(Spacer(1, 6))
+    story.append(_section(Paragraph("SETTLEMENT & TRACKING", st["H2"]),
+                          _make_table(settle_data, label_color=bc), Spacer(1, 6)))
 
-    # Wire Confirmation
-    story.append(Paragraph("WIRE CONFIRMATION", st["H2"]))
     wire_data = [
         ["Wire Confirmation ID:", f"WIRE-{gen_uuid_short()}"],
         ["Remittance ID:", f"RMT-{gen_uuid_short()}"],
         ["Confirmation Status:", "CONFIRMED"],
         ["Receiver References:", f"{e2e_id}, {trn}"],
     ]
-    story.append(_make_table(wire_data, label_color=HexColor(bank_config["brand_color"])))
-    story.append(Spacer(1, 6))
+    story.append(_section(Paragraph("WIRE CONFIRMATION", st["H2"]),
+                          _make_table(wire_data, label_color=bc), Spacer(1, 6)))
 
-    # AML Compliance
-    story.append(Paragraph("AML COMPLIANCE DOCUMENTATION", st["H2"]))
     aml_id = f"AML-{gen_uuid_short()}"
     cc_id = f"CC-{TIMESTAMP.strftime('%Y%m%d')}-{gen_uuid_short()}"
-    story.append(Paragraph(f"<b>AML Screening ID:</b> {aml_id}", st["Body"]))
-    story.append(Paragraph(f"<b>Screening Date:</b> {TS_DISPLAY}", st["Body"]))
-    story.append(Paragraph("<b>Sanctions Check:</b> CLEAR (OFAC, EU, UN, UK HMT)", st["Body"]))
-    story.append(Paragraph("<b>PEP Screening:</b> CLEAR", st["Body"]))
-    story.append(Paragraph("<b>Source of Funds:</b> KoreNet Sovereign Vault - Verified", st["Body"]))
-    story.append(Paragraph("<b>KYC Status:</b> Enhanced Due Diligence Complete", st["Body"]))
-    story.append(Paragraph(f"<b>Compliance Certificate:</b> {cc_id}", st["Body"]))
-    story.append(Spacer(1, 6))
+    story.append(_section(
+        Paragraph("AML COMPLIANCE DOCUMENTATION", st["H2"]),
+        Paragraph(f"<b>AML Screening ID:</b> {aml_id}", st["Body"]),
+        Paragraph(f"<b>Screening Date:</b> {TS_DISPLAY}", st["Body"]),
+        Paragraph("<b>Sanctions Check:</b> CLEAR (OFAC, EU, UN, UK HMT)", st["Body"]),
+        Paragraph("<b>PEP Screening:</b> CLEAR", st["Body"]),
+        Paragraph("<b>Source of Funds:</b> KoreNet Sovereign Vault - Verified", st["Body"]),
+        Paragraph("<b>KYC Status:</b> Enhanced Due Diligence Complete", st["Body"]),
+        Paragraph(f"<b>Compliance Certificate:</b> {cc_id}", st["Body"]),
+        Spacer(1, 6),
+    ))
 
-    # PID Codes
-    story.append(Paragraph("PID CODES & REFERENCES", st["H2"]))
     pid_codes_data = [
         ["Primary PID:", instr_id],
         ["Secondary PID:", f"SPID-{gen_uuid_short()}"],
@@ -1460,68 +1337,106 @@ def generate_pacs008_customer_copy(bank_key, bank_config, output_dir):
         ["TRN:", trn],
         ["Compliance Certificate:", cc_id],
     ]
-    story.append(_make_table(pid_codes_data, label_color=HexColor(bank_config["brand_color"])))
-    story.append(Spacer(1, 6))
+    story.append(_section(Paragraph("PID CODES & REFERENCES", st["H2"]),
+                          _make_table(pid_codes_data, label_color=bc), Spacer(1, 6)))
 
-    # OTT
-    story.append(Paragraph("ONE TIME TOKEN (OTT)", st["H2"]))
     ott_id = f"OTT-{gen_uuid_short()}-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}"
-    story.append(Paragraph(f"<b>OTT:</b> {ott_id}", st["Body"]))
-    story.append(Paragraph(f"<b>OTT Status:</b> CONSUMED", st["Body"]))
-    story.append(Paragraph(f"<b>OTT Timestamp:</b> {TS_DISPLAY}", st["Body"]))
-    story.append(Spacer(1, 6))
+    story.append(_section(
+        Paragraph("ONE TIME TOKEN (OTT)", st["H2"]),
+        Paragraph(f"<b>OTT:</b> {ott_id}", st["Body"]),
+        Paragraph("<b>OTT Status:</b> CONSUMED", st["Body"]),
+        Paragraph(f"<b>OTT Timestamp:</b> {TS_DISPLAY}", st["Body"]),
+        Spacer(1, 6),
+    ))
 
-    # Digital Notarization
-    story.append(Paragraph("DIGITAL NOTARIZATION", st["H2"]))
-    story.append(Paragraph("<b>Notarized by:</b> BW Maiden Governor | Kore Society Sovereign DAO Cooperative | General Benjii | Notary Public", st["Body"]))
-    story.append(Paragraph(f"<b>Notarization Hash:</b> {gen_cert_hash(f'{msg_id}-notarized')}", st["Body"]))
-    story.append(Paragraph(f"<b>Date:</b> {TS_DISPLAY}", st["Body"]))
-    story.append(Spacer(1, 6))
+    story.append(_section(
+        Paragraph("DIGITAL NOTARIZATION", st["H2"]),
+        Paragraph(
+            "<b>Notarized by:</b> BW Maiden Governor | Kore Society Sovereign DAO Cooperative "
+            "| General Benjii | Notary Public", st["Body"]),
+        Paragraph(f"<b>Notarization Hash:</b> {gen_cert_hash(f'{msg_id}-notarized')}", st["Body"]),
+        Paragraph(f"<b>Date:</b> {TS_DISPLAY}", st["Body"]),
+        Spacer(1, 6),
+    ))
 
-    # QR Code verification
-    story.append(Paragraph("VERIFICATION", st["H2"]))
-    qr_data = json.dumps({"msg_id": msg_id, "uetr": uetr, "e2e_id": e2e_id, "amount": str(bank_config["pacs008_amount"])})
-    story.append(generate_qr_image(qr_data, 1.2 * inch))
+    qr_data = json.dumps({"msg_id": msg_id, "uetr": uetr, "e2e_id": e2e_id,
+                           "amount": str(bank_config["pacs008_amount"])})
+    story.append(_section(
+        Paragraph("VERIFICATION", st["H2"]),
+        generate_qr_image(qr_data, 1.2 * inch),
+        Spacer(1, 4),
+        generate_barcode_image(uetr, width=4 * inch, height=0.6 * inch),
+        Paragraph(f"<font size=7>UETR: {uetr}</font>", st["BodyCenter"]),
+    ))
 
-    # Second barcode at bottom
-    story.append(Spacer(1, 4))
-    story.append(generate_barcode_image(uetr, width=4 * inch, height=0.6 * inch))
-    story.append(Paragraph(f"<font size=7>UETR: {uetr}</font>", st["BodyCenter"]))
+    return story
+
+
+# --- Consolidated PDF Builder -------------------------------------------------
+
+
+def generate_consolidated_vault_pdf(bank_key, bank_config, output_dir):
+    """Generate a single consolidated PDF containing all sections for one vault."""
+    st = get_styles()
+    filename = os.path.join(output_dir, f"{bank_key}_Consolidated_Vault_Documentation_{TS_STR}.pdf")
+
+    doc = SimpleDocTemplate(
+        filename,
+        pagesize=A4,
+        topMargin=28 * mm,
+        bottomMargin=18 * mm,
+        leftMargin=15 * mm,
+        rightMargin=15 * mm,
+    )
+
+    page_count = [0]
+
+    def on_page(cv, d):
+        kore_nation_header_footer(cv, d, bank_config, f"{bank_config['short_name']} VAULT DOCUMENTATION")
+        if page_count[0] == 0:
+            _draw_seal(cv, A4[0] - 30 * mm, 18 * mm, 10 * mm)
+            _draw_crest_emblem(cv, 30 * mm, 18 * mm, 8 * mm)
+        page_count[0] += 1
+
+    story = []
+
+    # Section 1: Surety Bond Certificate
+    story.extend(build_surety_bond_section(bank_key, bank_config, st))
+    story.append(PageBreak())
+
+    # Section 2: Bank Issued Certificate
+    story.extend(build_bank_issued_certificate_section(bank_key, bank_config, st))
+    story.append(PageBreak())
+
+    # Section 3: KoreNation Certificate
+    story.extend(build_korenation_certificate_section(bank_key, bank_config, st))
+    story.append(PageBreak())
+
+    # Section 4: Vault Summary
+    story.extend(build_vault_summary_section(bank_key, bank_config, st))
+    story.append(PageBreak())
+
+    # Section 5: Basic Ops Handbook
+    story.extend(build_ops_handbook_section(bank_key, bank_config, st))
+    story.append(PageBreak())
+
+    # Section 6: Black Screen
+    story.extend(build_black_screen_section(bank_key, bank_config, st, output_dir))
+    story.append(PageBreak())
+
+    # Section 7: PACS.008 Customer Copy
+    story.extend(build_pacs008_section(bank_key, bank_config, st))
 
     doc.build(story, onFirstPage=on_page, onLaterPages=on_page)
-    print(f"  PACS.008 Customer Copy: {filename}")
+    print(f"  Consolidated PDF: {filename}")
     return filename
 
 
-# ─── Table Helper ─────────────────────────────────────────────────────────────
-
-
-def _make_table(data, label_color=None):
-    """Create a standard two-column table."""
-    lc = label_color or KORE_BLUE
-    t = Table(data, colWidths=[55 * mm, 120 * mm])
-    t.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (0, -1), lc),
-        ("TEXTCOLOR", (0, 0), (0, -1), white),
-        ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-        ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
-        ("FONTSIZE", (0, 0), (-1, -1), 8),
-        ("GRID", (0, 0), (-1, -1), 0.5, black),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-        ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("LEFTPADDING", (0, 0), (-1, -1), 4),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 4),
-        ("TOPPADDING", (0, 0), (-1, -1), 3),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
-    ]))
-    return t
-
-
-# ─── Main ─────────────────────────────────────────────────────────────────────
+# --- Main ---------------------------------------------------------------------
 
 
 def main():
-    """Generate all PDF documents for both Bidvest and BCA banks."""
+    """Generate one consolidated PDF per vault for both Bidvest and BCA banks."""
     print("=" * 80)
     print("KORE NATION  |  VAULT DOCUMENTATION GENERATOR")
     print(f"Timestamp: {TS_DISPLAY}")
@@ -1532,41 +1447,20 @@ def main():
     all_files = {}
 
     for bank_key, bank_config in BANK_CONFIGS.items():
-        print(f"\n{'─' * 80}")
-        print(f"Generating documents for: {bank_config['bank_name']}")
-        print(f"{'─' * 80}")
+        print(f"\n{'_' * 80}")
+        print(f"Generating consolidated document for: {bank_config['bank_name']}")
+        print(f"{'_' * 80}")
 
         bank_dir = ensure_output_dir(bank_key)
-        bank_files = []
 
-        # 1. Surety Bond Certificate
-        bank_files.append(generate_surety_bond_certificate(bank_key, bank_config, bank_dir))
-
-        # 2. Bank Issued Certificate
-        bank_files.append(generate_bank_issued_certificate(bank_key, bank_config, bank_dir))
-
-        # 3. KoreNation Certificate with Crest and Seal
-        bank_files.append(generate_korenation_certificate(bank_key, bank_config, bank_dir))
-
-        # 4. Vault Summary
-        bank_files.append(generate_vault_summary(bank_key, bank_config, bank_dir))
-
-        # 5. Basic Ops Handbook
-        bank_files.append(generate_ops_handbook(bank_key, bank_config, bank_dir))
-
-        # 6. Black Screen PDF
-        bank_files.append(generate_black_screen_pdf(bank_key, bank_config, bank_dir))
-
-        # 7. Official Customer Copy PACS.008 with barcode
-        bank_files.append(generate_pacs008_customer_copy(bank_key, bank_config, bank_dir))
-
-        all_files[bank_key] = bank_files
-        print(f"\n  Total documents for {bank_config['short_name']}: {len(bank_files)}")
+        pdf_path = generate_consolidated_vault_pdf(bank_key, bank_config, bank_dir)
+        all_files[bank_key] = [pdf_path]
 
     # Generate manifest
     manifest = {
         "generator": "Kore Nation Vault Documentation Generator",
         "timestamp": TS_DISPLAY,
+        "format": "Single consolidated PDF per vault",
         "banks": {},
     }
     for bank_key, files in all_files.items():
@@ -1585,7 +1479,7 @@ def main():
     print(f"Output directory: {OUTPUT_DIR}")
     print(f"Manifest: {manifest_path}")
     print(f"Total banks: {len(all_files)}")
-    print(f"Total documents: {sum(len(v) for v in all_files.values())}")
+    print(f"Total consolidated PDFs: {sum(len(v) for v in all_files.values())}")
     print(f"{'=' * 80}")
 
 
