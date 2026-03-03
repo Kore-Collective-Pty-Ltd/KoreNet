@@ -211,9 +211,8 @@ class MuntahaDepositRailClient:
             async with session.post(
                 url, json=payload, headers=self._get_auth_headers()
             ) as response:
-                data = await response.json()
-
                 if response.status == 200:
+                    data = await response.json()
                     # Track the ledger entry locally
                     entry = MuntahaLedgerEntry(
                         uetr=deposit.uetr,
@@ -275,9 +274,8 @@ class MuntahaDepositRailClient:
             async with session.post(
                 url, json={"uetr": uetr}, headers=self._get_auth_headers()
             ) as response:
-                data = await response.json()
-
                 if response.status == 200:
+                    data = await response.json()
                     # Update local tracking
                     if uetr in self.active_entries:
                         self.active_entries[uetr].state = MuntahaLedgerState.VERIFIED
@@ -329,9 +327,8 @@ class MuntahaDepositRailClient:
             async with session.post(
                 url, json={"uetr": uetr}, headers=self._get_auth_headers()
             ) as response:
-                data = await response.json()
-
                 if response.status == 200:
+                    data = await response.json()
                     # Update local tracking
                     if uetr in self.active_entries:
                         self.active_entries[uetr].state = MuntahaLedgerState.POSTED
@@ -385,9 +382,8 @@ class MuntahaDepositRailClient:
             async with session.post(
                 url, json={"uetr": uetr}, headers=self._get_auth_headers()
             ) as response:
-                data = await response.json()
-
                 if response.status == 200:
+                    data = await response.json()
                     # Update local tracking
                     if uetr in self.active_entries:
                         self.active_entries[uetr].state = MuntahaLedgerState.COMPLETED
@@ -441,9 +437,8 @@ class MuntahaDepositRailClient:
             async with session.get(
                 url, headers=self._get_auth_headers()
             ) as response:
-                data = await response.json()
-
                 if response.status == 200:
+                    data = await response.json()
                     self.logger.info(
                         "Muntaha balance check: %s %s",
                         data.get("balance"), data.get("currency")

@@ -23,10 +23,11 @@ namespace Fabric.Data.Services
         private readonly HttpClient _http;
 
         public MuntahaDepositRailGrpcService(
-            ILogger<MuntahaDepositRailGrpcService> logger)
+            ILogger<MuntahaDepositRailGrpcService> logger,
+            IHttpClientFactory httpClientFactory)
         {
             _logger = logger;
-            _http = new HttpClient();
+            _http = httpClientFactory.CreateClient();
         }
 
         public override async Task<MuntahaFullDepositResponse> ExecuteFullDeposit(
