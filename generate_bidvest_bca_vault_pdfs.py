@@ -65,6 +65,13 @@ KORE_BLUE = HexColor("#003366")
 KORE_GOLD = HexColor("#D4AF37")
 KORE_GREEN = HexColor("#00A676")
 
+# --- Branding Asset Paths -----------------------------------------------------
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+ASSETS_DIR = os.path.join(SCRIPT_DIR, "assets", "branding")
+CREST_PATH = os.path.join(ASSETS_DIR, "korenation_crest.png")
+LOGO_PATH = os.path.join(ASSETS_DIR, "korelation_logo.png")
+SEAL_PATH = os.path.join(ASSETS_DIR, "korenation_seal.png")
+
 OUTPUT_DIR = os.path.join(os.getcwd(), f"bidvest_bca_vault_documents_{TS_STR}")
 
 SINGLE_POINT_OF_CONTACT = {
@@ -346,76 +353,116 @@ def get_styles():
 
 
 def kore_nation_header_footer(canvas_obj, doc, bank_config=None, doc_title=""):
-    """Draw Kore Nation branded header and footer on every page."""
+    """Draw Kore Nation branded header and footer on every page with real branding assets."""
     c = canvas_obj
     w, h = A4
     c.saveState()
 
     # Header bar
     c.setFillColor(KORE_BLUE)
-    c.rect(0, h - 22 * mm, w, 22 * mm, stroke=0, fill=1)
+    c.rect(0, h - 26 * mm, w, 26 * mm, stroke=0, fill=1)
 
     # Gold accent line
     c.setStrokeColor(KORE_GOLD)
     c.setLineWidth(2)
-    c.line(0, h - 22 * mm, w, h - 22 * mm)
+    c.line(0, h - 26 * mm, w, h - 26 * mm)
+
+    # Draw real crest images in header (left and right)
+    crest_h = 18 * mm
+    crest_w = crest_h * (519 / 567)  # maintain aspect ratio
+    if os.path.exists(CREST_PATH):
+        c.drawImage(CREST_PATH, 6 * mm, h - 24 * mm, width=crest_w, height=crest_h, mask='auto')
+        c.drawImage(CREST_PATH, w - 6 * mm - crest_w, h - 24 * mm, width=crest_w, height=crest_h, mask='auto')
 
     c.setFillColor(white)
     c.setFont("Helvetica-Bold", 16)
     c.drawCentredString(w / 2, h - 10 * mm, "KORE NATION")
 
     c.setFont("Helvetica", 8)
-    c.drawCentredString(w / 2, h - 15 * mm, "Sovereign Financial Infrastructure  |  Kore Collective Pty Ltd")
+    c.drawCentredString(w / 2, h - 16 * mm, "Sovereign Financial Infrastructure  |  Kore Collective Pty Ltd")
 
     c.setFont("Helvetica", 7)
-    c.drawCentredString(w / 2, h - 19 * mm, f"Registration: {KORE_REG}  |  Shaping the Character of Africa")
-
-    # Crest circles (left and right)
-    _draw_crest_emblem(c, 18 * mm, h - 11 * mm, 7 * mm)
-    _draw_crest_emblem(c, w - 18 * mm, h - 11 * mm, 7 * mm)
+    c.drawCentredString(w / 2, h - 21 * mm, f"Registration: {KORE_REG}  |  Shaping the Character of Africa")
 
     # Footer bar
     c.setFillColor(KORE_GREEN)
-    c.rect(0, 0, w, 12 * mm, stroke=0, fill=1)
+    c.rect(0, 0, w, 14 * mm, stroke=0, fill=1)
+
+    # Draw real seal in footer
+    seal_h = 10 * mm
+    seal_w = seal_h * (469 / 496)
+    if os.path.exists(SEAL_PATH):
+        c.drawImage(SEAL_PATH, 6 * mm, 2 * mm, width=seal_w, height=seal_h, mask='auto')
 
     c.setFillColor(white)
     c.setFont("Helvetica-Bold", 7)
-    c.drawString(10 * mm, 7 * mm, "KORE NATION  |  CONFIDENTIAL")
+    c.drawString(18 * mm, 8.5 * mm, "KORE NATION  |  CONFIDENTIAL")
 
     c.setFont("Helvetica", 7)
-    c.drawCentredString(w / 2, 7 * mm, f"{doc_title}")
+    c.drawCentredString(w / 2, 8.5 * mm, f"{doc_title}")
 
-    c.drawRightString(w - 10 * mm, 7 * mm, f"Page {doc.page}")
+    c.drawRightString(w - 10 * mm, 8.5 * mm, f"Page {doc.page}")
 
     c.setFont("Helvetica", 6)
-    c.drawCentredString(w / 2, 3 * mm, f"Generated: {TS_DISPLAY}  |  KORE NATION SEAL VERIFIED")
+    c.drawCentredString(w / 2, 3.5 * mm, f"Generated: {TS_DISPLAY}  |  KORE NATION SEAL VERIFIED")
+
+    # --- Kore Collective Signed & Dated Stamp (every page) ---
+    _draw_kc_stamp(c, w - 32 * mm, 22 * mm)
+
+    # --- Watermark: faint KoreLation logo centered on page ---
+    if os.path.exists(LOGO_PATH):
+        c.saveState()
+        c.setFillAlpha(0.04)
+        wm_w = 120 * mm
+        wm_h = wm_w * (419 / 420)
+        c.drawImage(LOGO_PATH, (w - wm_w) / 2, (h - wm_h) / 2, width=wm_w, height=wm_h, mask='auto')
+        c.restoreState()
 
     c.restoreState()
 
 
-def _draw_crest_emblem(c, x, y, radius):
-    """Draw a simplified Kore Nation crest emblem (circle with K)."""
-    c.setFillColor(KORE_GOLD)
-    c.circle(x, y, radius, fill=1, stroke=0)
-    c.setFillColor(KORE_BLUE)
-    c.circle(x, y, radius - 1.5 * mm, fill=1, stroke=0)
-    c.setFillColor(KORE_GOLD)
-    c.setFont("Helvetica-Bold", int(radius * 1.2))
-    c.drawCentredString(x, y - radius * 0.35, "K")
+def _draw_kc_stamp(c, x, y):
+    """Draw 'Kore Collective Signed & Dated' stamp at (x, y)."""
+    c.saveState()
+    c.translate(x, y)
+    c.rotate(15)  # slight tilt for stamp effect
 
-
-def _draw_seal(c, x, y, radius):
-    """Draw a simplified Kore Nation seal (double circle with text)."""
-    c.setStrokeColor(KORE_GOLD)
+    # Outer rounded rectangle
+    stamp_w = 48 * mm
+    stamp_h = 18 * mm
+    c.setStrokeColor(HexColor("#8B0000"))  # dark red
     c.setLineWidth(2)
-    c.circle(x, y, radius, fill=0, stroke=1)
-    c.circle(x, y, radius - 2 * mm, fill=0, stroke=1)
-    c.setFillColor(KORE_GOLD)
+    c.roundRect(-stamp_w / 2, -stamp_h / 2, stamp_w, stamp_h, 3 * mm, stroke=1, fill=0)
+
+    # Inner border
+    c.setLineWidth(0.5)
+    c.roundRect(-stamp_w / 2 + 1.5 * mm, -stamp_h / 2 + 1.5 * mm,
+                stamp_w - 3 * mm, stamp_h - 3 * mm, 2 * mm, stroke=1, fill=0)
+
+    # Text
+    c.setFillColor(HexColor("#8B0000"))
     c.setFont("Helvetica-Bold", 7)
-    c.drawCentredString(x, y + 2 * mm, "KORE NATION")
+    c.drawCentredString(0, 3 * mm, "KORE COLLECTIVE PTY LTD")
+    c.setFont("Helvetica-Bold", 6)
+    c.drawCentredString(0, -0.5 * mm, "SIGNED & CERTIFIED")
     c.setFont("Helvetica", 5)
-    c.drawCentredString(x, y - 2 * mm, "OFFICIAL SEAL")
-    c.drawCentredString(x, y - 5 * mm, "VERIFIED")
+    c.drawCentredString(0, -4 * mm, f"{TS_DATE}  |  Reg: {KORE_REG}")
+
+    c.restoreState()
+
+
+def _draw_crest_inline(c, x, y, img_h):
+    """Draw the real KoreNation crest image centered at (x, y)."""
+    img_w = img_h * (519 / 567)
+    if os.path.exists(CREST_PATH):
+        c.drawImage(CREST_PATH, x - img_w / 2, y - img_h / 2, width=img_w, height=img_h, mask='auto')
+
+
+def _draw_seal_inline(c, x, y, img_h):
+    """Draw the real KoreNation seal image centered at (x, y)."""
+    img_w = img_h * (469 / 496)
+    if os.path.exists(SEAL_PATH):
+        c.drawImage(SEAL_PATH, x - img_w / 2, y - img_h / 2, width=img_w, height=img_h, mask='auto')
 
 
 # --- Table Helpers (word-wrap via Paragraph cells) ----------------------------
@@ -744,6 +791,13 @@ def build_korenation_certificate_section(bank_key, bank_config, st):
     cert_id = f"KN-CERT-{bank_key}-{TIMESTAMP.strftime('%Y%m%d')}-{gen_uuid_short()}"
     cert_hash = gen_cert_hash(f"{cert_id}-korenation-{bank_config['vault_id']}")
 
+    # Embed real crest image at top of certificate
+    if os.path.exists(CREST_PATH):
+        crest_img_h = 35 * mm
+        crest_img_w = crest_img_h * (519 / 567)
+        story.append(Image(CREST_PATH, width=crest_img_w, height=crest_img_h))
+        story.append(Spacer(1, 4))
+
     story.append(Paragraph("KORE NATION", st["Title"]))
     story.append(Paragraph("OFFICIAL CERTIFICATE OF SOVEREIGN VAULT", st["Subtitle"]))
     story.append(Spacer(1, 4))
@@ -821,14 +875,24 @@ def build_korenation_certificate_section(bank_key, bank_config, st):
     story.append(KeepTogether(comp_items))
 
     qr_data = json.dumps({"cert_id": cert_id, "type": "KoreNation", "hash": cert_hash[:16]})
-    story.append(_section(
+
+    # Build verification section with real seal image
+    verif_elems = [
         Paragraph("DIGITAL VERIFICATION & SEAL", st["H2"]),
         Paragraph(f"<b>Certificate Hash:</b> {cert_hash}", st["Body"]),
         Paragraph(f"<b>Seal Verification:</b> KORE-SEAL-{gen_uuid_short()}", st["Body"]),
         Paragraph(f"<b>Crest Verification:</b> KORE-CREST-{gen_uuid_short()}", st["Body"]),
-        generate_qr_image(qr_data, 1.2 * inch),
-        Spacer(1, 10),
-    ))
+        Spacer(1, 4),
+    ]
+    # Embed real seal image
+    if os.path.exists(SEAL_PATH):
+        seal_img_h = 30 * mm
+        seal_img_w = seal_img_h * (469 / 496)
+        verif_elems.append(Image(SEAL_PATH, width=seal_img_w, height=seal_img_h))
+        verif_elems.append(Spacer(1, 4))
+    verif_elems.append(generate_qr_image(qr_data, 1.2 * inch))
+    verif_elems.append(Spacer(1, 10))
+    story.append(KeepTogether(verif_elems))
 
     auth_data = [
         ["Signatory 1:", "BW Maiden  |  Governor"],
@@ -1383,20 +1447,14 @@ def generate_consolidated_vault_pdf(bank_key, bank_config, output_dir):
     doc = SimpleDocTemplate(
         filename,
         pagesize=A4,
-        topMargin=28 * mm,
-        bottomMargin=18 * mm,
+        topMargin=32 * mm,
+        bottomMargin=20 * mm,
         leftMargin=15 * mm,
         rightMargin=15 * mm,
     )
 
-    page_count = [0]
-
     def on_page(cv, d):
         kore_nation_header_footer(cv, d, bank_config, f"{bank_config['short_name']} VAULT DOCUMENTATION")
-        if page_count[0] == 0:
-            _draw_seal(cv, A4[0] - 30 * mm, 18 * mm, 10 * mm)
-            _draw_crest_emblem(cv, 30 * mm, 18 * mm, 8 * mm)
-        page_count[0] += 1
 
     story = []
 
