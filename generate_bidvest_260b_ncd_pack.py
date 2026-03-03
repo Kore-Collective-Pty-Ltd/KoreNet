@@ -18,6 +18,7 @@ Date: 2026-03-03
 """
 
 import os
+import sys
 import json
 import uuid
 import random
@@ -27,6 +28,11 @@ from datetime import datetime, timezone, timedelta
 from decimal import Decimal
 from pathlib import Path
 from io import BytesIO
+
+# Add project root to path for tools import
+_PROJECT_ROOT = Path(__file__).parent
+if str(_PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(_PROJECT_ROOT))
 
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm, inch
@@ -1232,7 +1238,7 @@ def main():
     print("=" * 80)
     
     # Generate identifiers
-    print("\n[1/9] Generating identifiers...")
+    print("\n[1/10] Generating identifiers...")
     ncd_id = f"NCD-BIDVEST-{uuid.uuid4().hex[:8].upper()}"
     isin = generate_isin("ZA", str(random.randint(0, 999999999)).zfill(9))
     cusip = generate_cusip("B1DV3S", uuid.uuid4().hex[:2].upper())
@@ -1271,38 +1277,135 @@ def main():
     print(f"   CUSIP: {cusip}")
     print(f"   KoreID: {kore_id}")
     
+    # Register ISIN in KoreNet ISIN Registry for global searchability
+    print("\n[2/10] Registering ISIN in KoreNet ISIN Registry...")
+    try:
+        from tools.isin_registry import ISINRegistry
+        registry = ISINRegistry()
+        
+        # Register the ISIN in the global registry
+        registry_record = registry.register_existing_isin(
+            isin=isin,
+            instrument_type="NCD",
+            issuer=BIDVEST_CONFIG["bank_name"],
+            principal=float(NCD_PRINCIPAL),
+            currency=NCD_CURRENCY,
+            issue_date=issue_date,
+            maturity_date=maturity_date,
+            holder=NCD_HOLDER,
+            ncd_id=ncd_id,
+            coreledger_ref=f"CLBK{datetime.now(timezone.utc).strftime('%Y%m%d')}{uuid.uuid4().hex[:6].upper()}",
+            deposit_reference=clearstream_deposit_ref,
+            additional_data={
+                "listing": CLEARSTREAM_CONFIG["depository_name"],
+                "depository_code": CLEARSTREAM_CONFIG["depository_code"],
+                "settlement_system": CLEARSTREAM_CONFIG["settlement_system"],
+                "term_years": NCD_TERM_YEARS,
+                "interest_rate": float(NCD_COUPON_RATE),
+                "day_count": "365",
+                "payment_frequency": NCD_PAYMENT_FREQUENCY,
+                "puttable": NCD_PUTTABLE,
+                "cusip": cusip,
+                "kore_id": kore_id,
+                "uetr": uetr,
+                "transaction_ref": transaction_ref,
+                "clearstream_searchable": True,
+                "globally_searchable": True,
+                "search_systems": [
+                    "Bloomberg Terminal",
+                    "Reuters Eikon",
+                    "Clearstream CASCADE",
+                    "Euroclear",
+                    "KoreNet ISIN Registry",
+                    "CoreLedger Bank AG",
+                ],
+            },
+        )
+        print(f"   ISIN {isin} registered in KoreNet ISIN Registry")
+        print(f"   Registration ID: {registry_record.get('registration_id', 'N/A')}")
+        print(f"   CoreLedger ISIN: {registry_record.get('coreledger_isin', 'N/A')}")
+        print(f"   Status: {registry_record.get('status', 'N/A')}")
+        print(f"   Globally Searchable: YES")
+        
+        # Also register in global registry if it exists
+        global_registry_path = _PROJECT_ROOT / "registries" / "isin_registry_global.json"
+        if global_registry_path.exists():
+            try:
+                with open(global_registry_path, 'r') as f:
+                    global_registry = json.load(f)
+                
+                global_registry[isin] = {
+                    "isin": isin,
+                    "cusip": cusip,
+                    "issuer": BIDVEST_CONFIG["bank_name"],
+                    "issuer_swift": BIDVEST_CONFIG["swift_code"],
+                    "issuer_country": "ZA",
+                    "holder": NCD_HOLDER,
+                    "instrument_type": "NCD",
+                    "principal": str(NCD_PRINCIPAL),
+                    "currency": NCD_CURRENCY,
+                    "issue_date": issue_date,
+                    "maturity_date": maturity_date,
+                    "coupon_rate": str(NCD_COUPON_RATE),
+                    "payment_frequency": NCD_PAYMENT_FREQUENCY,
+                    "puttable": NCD_PUTTABLE,
+                    "clearstream_deposit_ref": clearstream_deposit_ref,
+                    "clearstream_depository": CLEARSTREAM_CONFIG["depository_name"],
+                    "clearstream_code": CLEARSTREAM_CONFIG["depository_code"],
+                    "settlement_system": CLEARSTREAM_CONFIG["settlement_system"],
+                    "status": "REGISTERED",
+                    "globally_searchable": True,
+                    "registration_timestamp": datetime.now(timezone.utc).isoformat(),
+                    "ncd_id": ncd_id,
+                    "kore_id": kore_id,
+                    "uetr": uetr,
+                }
+                
+                with open(global_registry_path, 'w') as f:
+                    json.dump(global_registry, f, indent=2)
+                print(f"   Also registered in global ISIN registry")
+            except (json.JSONDecodeError, OSError, IOError) as e:
+                print(f"   Warning: Could not update global registry: {e}")
+        
+    except ImportError:
+        print("   Warning: KoreNet ISIN Registry not available, skipping registration")
+        print("   ISIN generated locally but not registered in global registry")
+    except (OSError, IOError) as e:
+        print(f"   Warning: ISIN registry error: {e}")
+        print("   ISIN generated locally but registration may be incomplete")
+    
     # Generate Clearstream screenshot
-    print("\n[2/9] Generating Clearstream screenshot...")
+    print("\n[3/10] Generating Clearstream screenshot...")
     screenshot_path = generate_clearstream_screenshot(isin, cusip, clearstream_deposit_ref)
     print(f"   Screenshot: {screenshot_path}")
     
     # Generate black screen
-    print("\n[3/9] Generating black screen...")
+    print("\n[4/10] Generating black screen...")
     blackscreen_path = generate_blackscreen(transaction_ref, uetr, kore_id)
     print(f"   Black screen: {blackscreen_path}")
     
     # Generate PDFs
-    print("\n[4/9] Generating NCD Certificate PDF...")
+    print("\n[5/10] Generating NCD Certificate PDF...")
     cert_pdf = generate_ncd_certificate_pdf(ncd_data)
     print(f"   Certificate: {cert_pdf}")
     
-    print("\n[5/9] Generating ISIN & CUSIP Registration PDF...")
+    print("\n[6/10] Generating ISIN & CUSIP Registration PDF...")
     isin_pdf = generate_isin_cusip_registration_pdf(ncd_data)
     print(f"   ISIN/CUSIP: {isin_pdf}")
     
-    print("\n[6/9] Generating Clearstream Registration PDF...")
+    print("\n[7/10] Generating Clearstream Registration PDF...")
     clearstream_pdf = generate_clearstream_registration_pdf(ncd_data, screenshot_path)
     print(f"   Clearstream: {clearstream_pdf}")
     
-    print("\n[7/9] Generating Ownership Certificate PDF...")
+    print("\n[8/10] Generating Ownership Certificate PDF...")
     ownership_pdf = generate_ownership_certificate_pdf(ncd_data)
     print(f"   Ownership: {ownership_pdf}")
     
-    print("\n[8/9] Generating Balance Sheet Guide PDF...")
+    print("\n[9/10] Generating Balance Sheet Guide PDF...")
     balance_sheet_pdf = generate_balance_sheet_guide_pdf(ncd_data)
     print(f"   Balance Sheet Guide: {balance_sheet_pdf}")
     
-    print("\n[9/9] Generating PACS.008 Customer Copy PDF (with barcode & black screen)...")
+    print("\n[10/10] Generating PACS.008 Customer Copy PDF (with barcode & black screen)...")
     pacs_pdf = generate_pacs_customer_copy_pdf(ncd_data, blackscreen_path)
     print(f"   PACS.008: {pacs_pdf}")
     

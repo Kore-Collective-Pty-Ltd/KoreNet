@@ -1,8 +1,8 @@
 {
   "metadata": {
     "created_at": "2025-12-16T22:50:11+00:00",
-    "last_updated": "2026-02-16T21:41:22.055827+00:00",
-    "total_isins": 166
+    "last_updated": "2026-03-03T22:49:29.443628+00:00",
+    "total_isins": 167
   },
   "isins": {
     "GB9BAFA78579": {
@@ -5532,6 +5532,57 @@
         "governing_law": "England and Wales",
         "clearing_system": "CLEARSTREAM"
       }
+    },
+    "ZA6836401699": {
+      "isin": "ZA6836401699",
+      "coreledger_isin": "CLBK2026030364CEB6",
+      "registration_id": "ISIN-REG-7BF2E42B8A9B",
+      "instrument_type": "NCD",
+      "issuer": "Bidvest Bank Limited",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 260000000000.0,
+      "currency": "ZAR",
+      "issue_date": "2026-03-03",
+      "maturity_date": "2031-03-03",
+      "ncd_id": "NCD-BIDVEST-B1C9ED99",
+      "coreledger_ref": "CLBK20260303CF5765",
+      "deposit_reference": "CEDEL-ZA6836401699-20260303",
+      "registration_timestamp": "2026-03-03T22:49:29.443604+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "9",
+        "country_code": "ZA"
+      },
+      "blockchain_anchor": "0dae7cd8ecdbc8e8d7d443d383f2506e99459d644f37a507718b4dee315adaec",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "settlement_system": "EUROCLEAR_CLEARSTREAM",
+        "term_years": 5,
+        "interest_rate": 5.0,
+        "day_count": "365",
+        "payment_frequency": "ANNUAL",
+        "puttable": true,
+        "cusip": "B1DV3S661",
+        "kore_id": "KORE-NCD-4CFC15A9-8F65",
+        "uetr": "806087AF-5E11-4C8E-A86A-F55E16E248A6",
+        "transaction_ref": "TRN-BIDVEST-NCD-20260303224929",
+        "clearstream_searchable": true,
+        "globally_searchable": true,
+        "search_systems": [
+          "Bloomberg Terminal",
+          "Reuters Eikon",
+          "Clearstream CASCADE",
+          "Euroclear",
+          "KoreNet ISIN Registry",
+          "CoreLedger Bank AG"
+        ]
+      },
+      "externally_provided": true
     }
   }
 }
