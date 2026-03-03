@@ -136,7 +136,7 @@ public class MuntahaDepositController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Muntaha full deposit lifecycle failed");
-            return StatusCode(500, new { error = ex.Message });
+            return StatusCode(500, new { error = "An internal error occurred processing the deposit lifecycle." });
         }
     }
 
@@ -191,7 +191,7 @@ public class MuntahaDepositController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Muntaha record receipt failed");
-            return StatusCode(500, new { error = ex.Message });
+            return StatusCode(500, new { error = "An internal error occurred recording the receipt." });
         }
     }
 
@@ -251,7 +251,7 @@ public class MuntahaDepositController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Muntaha balance check failed");
-            return StatusCode(500, new { error = ex.Message });
+            return StatusCode(500, new { error = "An internal error occurred checking the balance." });
         }
     }
 
@@ -286,7 +286,7 @@ public class MuntahaDepositController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Muntaha entry status check failed");
-            return StatusCode(500, new { error = ex.Message });
+            return StatusCode(500, new { error = "An internal error occurred querying entry status." });
         }
     }
 
@@ -382,7 +382,7 @@ public class MuntahaDepositController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Muntaha Vale bridge deposit failed");
-            return StatusCode(500, new { error = ex.Message });
+            return StatusCode(500, new { error = "An internal error occurred processing the Vale bridge deposit." });
         }
     }
 
@@ -430,7 +430,7 @@ public class MuntahaDepositController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Muntaha {Stage} failed", stage);
-            return StatusCode(500, new { error = ex.Message });
+            return StatusCode(500, new { error = "An internal error occurred processing the ledger stage." });
         }
     }
 }

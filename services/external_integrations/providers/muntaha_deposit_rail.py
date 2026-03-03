@@ -18,7 +18,7 @@ import os
 import uuid
 from typing import Dict, Any, Optional
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from enum import Enum
 
 import aiohttp
@@ -142,8 +142,8 @@ class MuntahaDepositRailClient:
                     data = await response.json()
                     self._jwt_token = data.get("token")
                     expires_in = data.get("expires_in", 3600)
-                    self._token_expires_at = datetime.now(timezone.utc).__class__.now(
-                        timezone.utc
+                    self._token_expires_at = datetime.now(timezone.utc) + timedelta(
+                        seconds=expires_in - 60
                     )
 
                     self.logger.info(
@@ -178,7 +178,9 @@ class MuntahaDepositRailClient:
 
     async def _ensure_authenticated(self) -> bool:
         """Ensure we have a valid JWT token, refreshing if needed."""
-        if not self._jwt_token:
+        if not self._jwt_token or (
+            self._token_expires_at and datetime.now(timezone.utc) >= self._token_expires_at
+        ):
             result = await self.authenticate()
             return result.get("success", False)
         return True
