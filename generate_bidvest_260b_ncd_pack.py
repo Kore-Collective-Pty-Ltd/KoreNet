@@ -1373,6 +1373,9 @@ def main():
     except (OSError, IOError) as e:
         print(f"   Warning: ISIN registry error: {e}")
         print("   ISIN generated locally but registration may be incomplete")
+    except ValueError as e:
+        print(f"   Warning: ISIN registry validation error: {e}")
+        print("   ISIN generated locally but registration may be incomplete")
     
     # Generate Clearstream screenshot
     print("\n[3/10] Generating Clearstream screenshot...")
