@@ -29,12 +29,14 @@ from .muntaha_deposit_rail import (
     MuntahaLedgerState,
 )
 from .muntaha_vale_bridge import MuntahaValeBridge
+from . import muntaha_deposit_rail_pb2 as pb2
+from . import muntaha_deposit_rail_pb2_grpc as pb2_grpc
 
 
 logger = logging.getLogger(__name__)
 
 
-class MuntahaDepositRailServicer:
+class MuntahaDepositRailServicer(pb2_grpc.MuntahaDepositRailServicer):
     """
     gRPC servicer for the Muntaha System M1 Deposit Rail.
     Implements the fabric.muntaha.v1.MuntahaDepositRail service.
@@ -119,21 +121,23 @@ class MuntahaDepositRailServicer:
                 )
                 result = await self.direct_client.record_receipt(deposit)
 
-            return {
-                "success": result.get("success", False),
-                "status": result.get("status", ""),
-                "tx_id": result.get("tx_id", ""),
-                "created_at": result.get("created_at", ""),
-                "uetr": uetr,
-                "ledger_state": result.get("ledger_state", ""),
-                "error": result.get("error", ""),
-            }
+            return pb2.MuntahaRecordReceiptResponse(
+                success=result.get("success", False),
+                status=result.get("status", ""),
+                tx_id=result.get("tx_id", ""),
+                created_at=result.get("created_at", ""),
+                uetr=uetr,
+                ledger_state=result.get("ledger_state", ""),
+                error=result.get("error", ""),
+            )
 
         except Exception as e:
             self.logger.error("gRPC RecordReceipt error: %s", e)
             context.set_code(grpc.StatusCode.INTERNAL)
             context.set_details(str(e))
-            return {"success": False, "uetr": uetr, "error": str(e)}
+            return pb2.MuntahaRecordReceiptResponse(
+                success=False, uetr=uetr, error=str(e)
+            )
 
     async def VerifyReceipt(self, request, context):
         """Verify a receipt (compliance confirmation)."""
@@ -157,20 +161,20 @@ class MuntahaDepositRailServicer:
             else:
                 result = await self.direct_client.check_balance()
 
-            return {
-                "success": result.get("success", False),
-                "balance": result.get("balance", ""),
-                "currency": result.get("currency", ""),
-                "account_reference": result.get("account_reference", ""),
-                "timestamp": result.get("timestamp", ""),
-                "error": result.get("error", ""),
-            }
+            return pb2.MuntahaBalanceResponse(
+                success=result.get("success", False),
+                balance=result.get("balance", ""),
+                currency=result.get("currency", ""),
+                account_reference=result.get("account_reference", ""),
+                timestamp=result.get("timestamp", ""),
+                error=result.get("error", ""),
+            )
 
         except Exception as e:
             self.logger.error("gRPC CheckBalance error: %s", e)
             context.set_code(grpc.StatusCode.INTERNAL)
             context.set_details(str(e))
-            return {"success": False, "error": str(e)}
+            return pb2.MuntahaBalanceResponse(success=False, error=str(e))
 
     async def GetEntryStatus(self, request, context):
         """Get the status of a Muntaha ledger entry by UETR."""
@@ -183,26 +187,28 @@ class MuntahaDepositRailServicer:
             else:
                 result = self.direct_client.get_entry_status(uetr)
 
-            return {
-                "success": "error" not in result,
-                "uetr": result.get("uetr", uetr),
-                "tx_id": result.get("tx_id", ""),
-                "amount": result.get("amount", ""),
-                "currency": result.get("currency", ""),
-                "to_account_number": result.get("to_account_number", ""),
-                "state": result.get("state", ""),
-                "created_at": result.get("created_at", ""),
-                "verified_at": result.get("verified_at", ""),
-                "posted_at": result.get("posted_at", ""),
-                "completed_at": result.get("completed_at", ""),
-                "error": result.get("error", ""),
-            }
+            return pb2.MuntahaStatusResponse(
+                success="error" not in result,
+                uetr=result.get("uetr", uetr),
+                tx_id=result.get("tx_id", ""),
+                amount=result.get("amount", ""),
+                currency=result.get("currency", ""),
+                to_account_number=result.get("to_account_number", ""),
+                state=result.get("state", ""),
+                created_at=result.get("created_at", ""),
+                verified_at=result.get("verified_at", ""),
+                posted_at=result.get("posted_at", ""),
+                completed_at=result.get("completed_at", ""),
+                error=result.get("error", ""),
+            )
 
         except Exception as e:
             self.logger.error("gRPC GetEntryStatus error: %s", e)
             context.set_code(grpc.StatusCode.INTERNAL)
             context.set_details(str(e))
-            return {"success": False, "uetr": uetr, "error": str(e)}
+            return pb2.MuntahaStatusResponse(
+                success=False, uetr=uetr, error=str(e)
+            )
 
     # ─── Private Helpers ──────────────────────────────────────────────
 
@@ -230,55 +236,57 @@ class MuntahaDepositRailServicer:
                 else:
                     result = {"success": False, "error": f"Unknown stage: {stage}"}
 
-            return {
-                "success": result.get("success", False),
-                "operation": stage,
-                "uetr": uetr,
-                "ledger_state": result.get("ledger_state", ""),
-                "error": result.get("error", ""),
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            }
+            return pb2.MuntahaStageResponse(
+                success=result.get("success", False),
+                operation=stage,
+                uetr=uetr,
+                ledger_state=result.get("ledger_state", ""),
+                error=result.get("error", ""),
+                timestamp=datetime.now(timezone.utc).isoformat(),
+            )
 
         except Exception as e:
             self.logger.error("gRPC %s error: %s", stage, e)
             context.set_code(grpc.StatusCode.INTERNAL)
             context.set_details(str(e))
-            return {
-                "success": False,
-                "operation": stage,
-                "uetr": uetr,
-                "error": str(e),
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            }
+            return pb2.MuntahaStageResponse(
+                success=False,
+                operation=stage,
+                uetr=uetr,
+                error=str(e),
+                timestamp=datetime.now(timezone.utc).isoformat(),
+            )
 
     @staticmethod
-    def _build_full_deposit_response(result: Dict[str, Any], uetr: str) -> Dict[str, Any]:
-        """Build a full deposit response dict from a lifecycle result."""
+    def _build_full_deposit_response(
+        result: Dict[str, Any], uetr: str
+    ) -> pb2.MuntahaFullDepositResponse:
+        """Build a full deposit response protobuf from a lifecycle result."""
         stages = result.get("stages", {})
 
-        response = {
-            "success": result.get("success", False),
-            "lifecycle_id": result.get("lifecycle_id", ""),
-            "uetr": uetr,
-            "tx_id": result.get("tx_id", ""),
-            "final_state": result.get("final_state", ""),
-            "kore_id": result.get("kore_id", ""),
-            "error": result.get("error", ""),
-            "timestamp": result.get("timestamp", datetime.now(timezone.utc).isoformat()),
-        }
+        def _build_stage_result(stage_data: Dict[str, Any]) -> pb2.MuntahaStageResult:
+            return pb2.MuntahaStageResult(
+                success=stage_data.get("success", False),
+                operation=stage_data.get("operation", ""),
+                ledger_state=stage_data.get("ledger_state", ""),
+                error=stage_data.get("error", ""),
+                timestamp=stage_data.get("timestamp", ""),
+            )
 
-        # Map individual stage results
-        for stage_name in ["record_receipt", "verify_receipt", "post_receipt", "complete_receipt"]:
-            stage_data = stages.get(stage_name, {})
-            response[f"{stage_name}_result"] = {
-                "success": stage_data.get("success", False),
-                "operation": stage_data.get("operation", stage_name),
-                "ledger_state": stage_data.get("ledger_state", ""),
-                "error": stage_data.get("error", ""),
-                "timestamp": stage_data.get("timestamp", ""),
-            }
-
-        return response
+        return pb2.MuntahaFullDepositResponse(
+            success=result.get("success", False),
+            lifecycle_id=result.get("lifecycle_id", ""),
+            uetr=uetr,
+            tx_id=result.get("tx_id", ""),
+            final_state=result.get("final_state", ""),
+            kore_id=result.get("kore_id", ""),
+            error=result.get("error", ""),
+            timestamp=result.get("timestamp", datetime.now(timezone.utc).isoformat()),
+            record_result=_build_stage_result(stages.get("record_receipt", {})),
+            verify_result=_build_stage_result(stages.get("verify_receipt", {})),
+            post_result=_build_stage_result(stages.get("post_receipt", {})),
+            complete_result=_build_stage_result(stages.get("complete_receipt", {})),
+        )
 
 
 def create_muntaha_grpc_servicer(

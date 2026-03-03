@@ -100,7 +100,7 @@ namespace KoreNet.API.Services
             using var request = new HttpRequestMessage(HttpMethod.Post, _tokenEndpoint);
             request.Headers.Authorization = new AuthenticationHeaderValue("Basic", credentials);
 
-            var response = await _httpClient.SendAsync(request);
+            using var response = await _httpClient.SendAsync(request);
             var responseContent = await response.Content.ReadAsStringAsync();
 
             if (!response.IsSuccessStatusCode)
@@ -277,7 +277,7 @@ namespace KoreNet.API.Services
                 };
 
                 using var request = await CreateAuthorizedRequestAsync(HttpMethod.Post, url, payload);
-                var response = await _httpClient.SendAsync(request);
+                using var response = await _httpClient.SendAsync(request);
                 var responseContent = await response.Content.ReadAsStringAsync();
 
                 if (response.IsSuccessStatusCode)
@@ -353,7 +353,7 @@ namespace KoreNet.API.Services
                 var payload = new { uetr };
 
                 using var request = await CreateAuthorizedRequestAsync(HttpMethod.Post, url, payload);
-                var response = await _httpClient.SendAsync(request);
+                using var response = await _httpClient.SendAsync(request);
                 var responseContent = await response.Content.ReadAsStringAsync();
 
                 if (response.IsSuccessStatusCode)
@@ -411,7 +411,7 @@ namespace KoreNet.API.Services
 
                 var url = $"{_muntahaEndpoint}/api/v1/balance";
                 using var request = await CreateAuthorizedRequestAsync(HttpMethod.Get, url);
-                var response = await _httpClient.SendAsync(request);
+                using var response = await _httpClient.SendAsync(request);
                 var responseContent = await response.Content.ReadAsStringAsync();
 
                 if (response.IsSuccessStatusCode)
@@ -460,7 +460,7 @@ namespace KoreNet.API.Services
 
                 var url = $"{_muntahaEndpoint}/api/v1/ledger/status?uetr={Uri.EscapeDataString(uetr)}";
                 using var request = await CreateAuthorizedRequestAsync(HttpMethod.Get, url);
-                var response = await _httpClient.SendAsync(request);
+                using var response = await _httpClient.SendAsync(request);
                 var responseContent = await response.Content.ReadAsStringAsync();
 
                 if (response.IsSuccessStatusCode)
