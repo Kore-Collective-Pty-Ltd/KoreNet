@@ -1238,7 +1238,7 @@ def build_black_screen_section(bank_key, bank_config, st, output_dir):
     img.save(png_path)
     print(f"  Black Screen PNG: {png_path}")
 
-    story.append(Paragraph("CORELDGER SYSTEM VIEW  |  BLACK SCREEN", st["Title"]))
+    story.append(Paragraph("CORELEDGER SYSTEM VIEW  |  BLACK SCREEN", st["Title"]))
     story.append(Spacer(1, 6))
     img_width = A4[0] - 30 * mm
     img_height = img_width * (height_px / width_px)
