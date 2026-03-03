@@ -1,0 +1,32 @@
+{
+  "generator": "Kore Nation Vault Documentation Generator",
+  "timestamp": "2026-03-03 15:50:12 UTC",
+  "banks": {
+    "BIDVEST": {
+      "bank_name": "Bidvest Bank Limited",
+      "vault_id": "BIDVEST-SOVEREIGN-PERPETUAL-20260303",
+      "documents": [
+        "BIDVEST_Surety_Bond_Certificate_500B_ZAR_20260303_155012.pdf",
+        "BIDVEST_Bank_Issued_Vault_Certificate_20260303_155012.pdf",
+        "BIDVEST_KoreNation_Certificate_20260303_155012.pdf",
+        "BIDVEST_Vault_Summary_20260303_155012.pdf",
+        "BIDVEST_Basic_Ops_Handbook_20260303_155012.pdf",
+        "BIDVEST_Black_Screen_20260303_155012.pdf",
+        "BIDVEST_Official_Customer_Copy_PACS008_20260303_155012.pdf"
+      ]
+    },
+    "BCA": {
+      "bank_name": "Bank Central Asia (BCA)",
+      "vault_id": "BCA-SOVEREIGN-PERPETUAL-20260303",
+      "documents": [
+        "BCA_Surety_Bond_Certificate_500B_ZAR_20260303_155012.pdf",
+        "BCA_Bank_Issued_Vault_Certificate_20260303_155012.pdf",
+        "BCA_KoreNation_Certificate_20260303_155012.pdf",
+        "BCA_Vault_Summary_20260303_155012.pdf",
+        "BCA_Basic_Ops_Handbook_20260303_155012.pdf",
+        "BCA_Black_Screen_20260303_155012.pdf",
+        "BCA_Official_Customer_Copy_PACS008_20260303_155012.pdf"
+      ]
+    }
+  }
+}
