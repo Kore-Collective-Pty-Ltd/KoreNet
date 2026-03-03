@@ -18,6 +18,7 @@ All documents are Kore Nation branded with real crest, seal, logo watermark,
 and "Kore Collective Signed & Dated" stamp on every page.
 """
 
+import hashlib
 import logging
 import os
 import json
@@ -193,7 +194,7 @@ def build_bank_config(bank_info):
     """Convert a bank info dict into a full bank_config compatible with the PDF generator."""
     local_amount = USD_EQUIVALENT * bank_info["local_per_usd"]
     vault_id = f"{bank_info['key']}-SOVEREIGN-PERPETUAL-{TIMESTAMP.strftime('%Y%m%d')}"
-    account_number = f"{bank_info['branch_code']}{abs(hash(bank_info['key'])) % 10000000000:010d}"
+    account_number = f"{bank_info['branch_code']}{abs(int(hashlib.md5(bank_info['key'].encode()).hexdigest(), 16)) % 10000000000:010d}"
 
     config = {
         "bank_name": bank_info["bank_name"],
