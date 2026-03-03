@@ -123,12 +123,12 @@ class MuntahaDepositRailServicer(pb2_grpc.MuntahaDepositRailServicer):
 
             return pb2.MuntahaRecordReceiptResponse(
                 success=result.get("success", False),
-                status=result.get("status", ""),
-                tx_id=result.get("tx_id", ""),
-                created_at=result.get("created_at", ""),
+                status=result.get("status") or "",
+                tx_id=result.get("tx_id") or "",
+                created_at=result.get("created_at") or "",
                 uetr=uetr,
-                ledger_state=result.get("ledger_state", ""),
-                error=result.get("error", ""),
+                ledger_state=result.get("ledger_state") or "",
+                error=result.get("error") or "",
             )
 
         except Exception as e:
@@ -163,11 +163,11 @@ class MuntahaDepositRailServicer(pb2_grpc.MuntahaDepositRailServicer):
 
             return pb2.MuntahaBalanceResponse(
                 success=result.get("success", False),
-                balance=result.get("balance", ""),
-                currency=result.get("currency", ""),
-                account_reference=result.get("account_reference", ""),
-                timestamp=result.get("timestamp", ""),
-                error=result.get("error", ""),
+                balance=result.get("balance") or "",
+                currency=result.get("currency") or "",
+                account_reference=result.get("account_reference") or "",
+                timestamp=result.get("timestamp") or "",
+                error=result.get("error") or "",
             )
 
         except Exception as e:
@@ -189,17 +189,17 @@ class MuntahaDepositRailServicer(pb2_grpc.MuntahaDepositRailServicer):
 
             return pb2.MuntahaStatusResponse(
                 success="error" not in result,
-                uetr=result.get("uetr", uetr),
-                tx_id=result.get("tx_id", ""),
-                amount=result.get("amount", ""),
-                currency=result.get("currency", ""),
-                to_account_number=result.get("to_account_number", ""),
-                state=result.get("state", ""),
-                created_at=result.get("created_at", ""),
-                verified_at=result.get("verified_at", ""),
-                posted_at=result.get("posted_at", ""),
-                completed_at=result.get("completed_at", ""),
-                error=result.get("error", ""),
+                uetr=result.get("uetr") or uetr,
+                tx_id=result.get("tx_id") or "",
+                amount=result.get("amount") or "",
+                currency=result.get("currency") or "",
+                to_account_number=result.get("to_account_number") or "",
+                state=result.get("state") or "",
+                created_at=result.get("created_at") or "",
+                verified_at=result.get("verified_at") or "",
+                posted_at=result.get("posted_at") or "",
+                completed_at=result.get("completed_at") or "",
+                error=result.get("error") or "",
             )
 
         except Exception as e:
@@ -240,8 +240,8 @@ class MuntahaDepositRailServicer(pb2_grpc.MuntahaDepositRailServicer):
                 success=result.get("success", False),
                 operation=stage,
                 uetr=uetr,
-                ledger_state=result.get("ledger_state", ""),
-                error=result.get("error", ""),
+                ledger_state=result.get("ledger_state") or "",
+                error=result.get("error") or "",
                 timestamp=datetime.now(timezone.utc).isoformat(),
             )
 
@@ -267,21 +267,21 @@ class MuntahaDepositRailServicer(pb2_grpc.MuntahaDepositRailServicer):
         def _build_stage_result(stage_data: Dict[str, Any]) -> pb2.MuntahaStageResult:
             return pb2.MuntahaStageResult(
                 success=stage_data.get("success", False),
-                operation=stage_data.get("operation", ""),
-                ledger_state=stage_data.get("ledger_state", ""),
-                error=stage_data.get("error", ""),
-                timestamp=stage_data.get("timestamp", ""),
+                operation=stage_data.get("operation") or "",
+                ledger_state=stage_data.get("ledger_state") or "",
+                error=stage_data.get("error") or "",
+                timestamp=stage_data.get("timestamp") or "",
             )
 
         return pb2.MuntahaFullDepositResponse(
             success=result.get("success", False),
-            lifecycle_id=result.get("lifecycle_id", ""),
+            lifecycle_id=result.get("lifecycle_id") or "",
             uetr=uetr,
-            tx_id=result.get("tx_id", ""),
-            final_state=result.get("final_state", ""),
-            kore_id=result.get("kore_id", ""),
-            error=result.get("error", ""),
-            timestamp=result.get("timestamp", datetime.now(timezone.utc).isoformat()),
+            tx_id=result.get("tx_id") or "",
+            final_state=result.get("final_state") or "",
+            kore_id=result.get("kore_id") or "",
+            error=result.get("error") or "",
+            timestamp=result.get("timestamp") or datetime.now(timezone.utc).isoformat(),
             record_result=_build_stage_result(stages.get("record_receipt", {})),
             verify_result=_build_stage_result(stages.get("verify_receipt", {})),
             post_result=_build_stage_result(stages.get("post_receipt", {})),
