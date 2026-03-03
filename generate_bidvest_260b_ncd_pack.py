@@ -18,11 +18,9 @@ Date: 2026-03-03
 """
 
 import os
-import sys
 import json
 import uuid
 import hashlib
-import base64
 import qrcode
 from datetime import datetime, timezone, timedelta
 from decimal import Decimal
@@ -177,7 +175,9 @@ def format_amount(amount: Decimal, currency: str) -> str:
 def amount_in_words(amount: Decimal, currency: str) -> str:
     """Convert amount to words (simplified for large numbers)."""
     billions = int(amount / 1_000_000_000)
-    return f"{currency} Two Hundred and Sixty Billion"
+    if billions == 260:
+        return f"{currency} Two Hundred and Sixty Billion"
+    return f"{currency} {billions:,} Billion"
 
 def generate_kore_id() -> str:
     """Generate KoreID."""
@@ -205,7 +205,7 @@ def generate_clearstream_screenshot(isin: str, cusip: str, deposit_ref: str) -> 
         font_large = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 48)
         font_medium = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 36)
         font_small = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 28)
-    except:
+    except (OSError, IOError):
         font_large = ImageFont.load_default()
         font_medium = ImageFont.load_default()
         font_small = ImageFont.load_default()
@@ -272,7 +272,7 @@ def generate_blackscreen(transaction_ref: str, uetr: str, kore_id: str) -> str:
         font_large = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 72)
         font_medium = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 48)
         font_small = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 36)
-    except:
+    except (OSError, IOError):
         font_large = ImageFont.load_default()
         font_medium = ImageFont.load_default()
         font_small = ImageFont.load_default()
@@ -334,7 +334,7 @@ def generate_blackscreen(transaction_ref: str, uetr: str, kore_id: str) -> str:
 
 def generate_ncd_certificate_pdf(ncd_data: dict) -> str:
     """Generate NCD Long Form Certificate PDF."""
-    timestamp_str = datetime.now().strftime("%Y%m%d_%H%M%S")
+    timestamp_str = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     pdf_filename = f"Bidvest_NCD_260B_ZAR_Certificate_{timestamp_str}.pdf"
     pdf_path = str(OUTPUT_DIR / pdf_filename)
     
@@ -507,7 +507,7 @@ def generate_ncd_certificate_pdf(ncd_data: dict) -> str:
         <b>Title:</b> {signatory["title"]}<br/>
         <b>Organization:</b> {signatory["organization"]}<br/>
         <b>Signature:</b> ________________________<br/>
-        <b>Date:</b> {datetime.now().strftime("%Y-%m-%d")}<br/><br/>
+        <b>Date:</b> {datetime.now(timezone.utc).strftime("%Y-%m-%d")}<br/><br/>
         """
         elements.append(Paragraph(sig_text, normal_style))
     
@@ -516,7 +516,7 @@ def generate_ncd_certificate_pdf(ncd_data: dict) -> str:
 
 def generate_isin_cusip_registration_pdf(ncd_data: dict) -> str:
     """Generate ISIN & CUSIP Registration Certificate PDF."""
-    timestamp_str = datetime.now().strftime("%Y%m%d_%H%M%S")
+    timestamp_str = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     pdf_filename = f"Bidvest_ISIN_CUSIP_Registration_{timestamp_str}.pdf"
     pdf_path = str(OUTPUT_DIR / pdf_filename)
     
@@ -544,7 +544,7 @@ def generate_isin_cusip_registration_pdf(ncd_data: dict) -> str:
     reg_data = [
         ["ISIN:", ncd_data["isin"]],
         ["CUSIP:", ncd_data["cusip"]],
-        ["Registration Date:", datetime.now().strftime("%Y-%m-%d")],
+        ["Registration Date:", datetime.now(timezone.utc).strftime("%Y-%m-%d")],
         ["Registry:", "KoreNet ISIN Registry"],
         ["Status:", "ACTIVE - GLOBALLY SEARCHABLE"],
     ]
@@ -622,7 +622,7 @@ def generate_isin_cusip_registration_pdf(ncd_data: dict) -> str:
         sig_text = f"""
         <b>{signatory["name"]}</b><br/>
         {signatory["title"]}, {signatory["organization"]}<br/>
-        Digitally Signed: {datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")}<br/><br/>
+        Digitally Signed: {datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")}<br/><br/>
         """
         elements.append(Paragraph(sig_text, normal_style))
     
@@ -631,7 +631,7 @@ def generate_isin_cusip_registration_pdf(ncd_data: dict) -> str:
 
 def generate_clearstream_registration_pdf(ncd_data: dict, screenshot_path: str) -> str:
     """Generate Clearstream Registration Certificate PDF with screenshot."""
-    timestamp_str = datetime.now().strftime("%Y%m%d_%H%M%S")
+    timestamp_str = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     pdf_filename = f"Bidvest_Clearstream_Registration_{timestamp_str}.pdf"
     pdf_path = str(OUTPUT_DIR / pdf_filename)
     
@@ -668,7 +668,7 @@ def generate_clearstream_registration_pdf(ncd_data: dict, screenshot_path: str) 
     <b>ISIN:</b> {ncd_data['isin']}<br/>
     <b>CUSIP:</b> {ncd_data['cusip']}<br/>
     <b>Deposit Reference:</b> {ncd_data['clearstream_deposit_ref']}<br/>
-    <b>Registration Date:</b> {datetime.now().strftime('%Y-%m-%d')}<br/>
+    <b>Registration Date:</b> {datetime.now(timezone.utc).strftime('%Y-%m-%d')}<br/>
     <b>Status:</b> ACTIVE - GLOBALLY SEARCHABLE<br/>
     """
     elements.append(Paragraph(reg_text, normal_style))
@@ -698,7 +698,7 @@ def generate_clearstream_registration_pdf(ncd_data: dict, screenshot_path: str) 
         sig_text = f"""
         <b>{signatory["name"]}</b><br/>
         {signatory["title"]}, {signatory["organization"]}<br/>
-        Digitally Signed: {datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")}<br/><br/>
+        Digitally Signed: {datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")}<br/><br/>
         """
         elements.append(Paragraph(sig_text, normal_style))
     
@@ -707,7 +707,7 @@ def generate_clearstream_registration_pdf(ncd_data: dict, screenshot_path: str) 
 
 def generate_ownership_certificate_pdf(ncd_data: dict) -> str:
     """Generate Ownership Certificate PDF."""
-    timestamp_str = datetime.now().strftime("%Y%m%d_%H%M%S")
+    timestamp_str = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     pdf_filename = f"Bidvest_Ownership_Certificate_{timestamp_str}.pdf"
     pdf_path = str(OUTPUT_DIR / pdf_filename)
     
@@ -812,7 +812,7 @@ def generate_ownership_certificate_pdf(ncd_data: dict) -> str:
         sig_text = f"""
         <b>{signatory["name"]}</b><br/>
         {signatory["title"]}, {signatory["organization"]}<br/>
-        Digitally Signed: {datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")}<br/><br/>
+        Digitally Signed: {datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")}<br/><br/>
         """
         elements.append(Paragraph(sig_text, normal_style))
     
@@ -821,7 +821,7 @@ def generate_ownership_certificate_pdf(ncd_data: dict) -> str:
 
 def generate_balance_sheet_guide_pdf(ncd_data: dict) -> str:
     """Generate Balance Sheet Location Guide PDF."""
-    timestamp_str = datetime.now().strftime("%Y%m%d_%H%M%S")
+    timestamp_str = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     pdf_filename = f"Bidvest_Balance_Sheet_Guide_{timestamp_str}.pdf"
     pdf_path = str(OUTPUT_DIR / pdf_filename)
     
@@ -998,7 +998,7 @@ def generate_balance_sheet_guide_pdf(ncd_data: dict) -> str:
         sig_text = f"""
         <b>{signatory["name"]}</b><br/>
         {signatory["title"]}, {signatory["organization"]}<br/>
-        Digitally Signed: {datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")}<br/><br/>
+        Digitally Signed: {datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")}<br/><br/>
         """
         elements.append(Paragraph(sig_text, normal_style))
     
@@ -1007,7 +1007,7 @@ def generate_balance_sheet_guide_pdf(ncd_data: dict) -> str:
 
 def generate_pacs_customer_copy_pdf(ncd_data: dict, blackscreen_path: str) -> str:
     """Generate PACS.008 Official Customer Copy with barcode and black screen."""
-    timestamp_str = datetime.now().strftime("%Y%m%d_%H%M%S")
+    timestamp_str = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     pdf_filename = f"Bidvest_PACS008_Customer_Copy_{timestamp_str}.pdf"
     pdf_path = str(OUTPUT_DIR / pdf_filename)
     
@@ -1048,7 +1048,7 @@ def generate_pacs_customer_copy_pdf(ncd_data: dict, blackscreen_path: str) -> st
         ["UETR:", ncd_data['uetr']],
         ["KoreID:", ncd_data['kore_id']],
         ["Message Type:", "PACS.008 (FIToFICstmrCdtTrf)"],
-        ["Transaction Date:", datetime.now().strftime("%Y-%m-%d")],
+        ["Transaction Date:", datetime.now(timezone.utc).strftime("%Y-%m-%d")],
         ["Value Date:", ncd_data['issue_date']],
     ]
     
@@ -1181,7 +1181,7 @@ def generate_pacs_customer_copy_pdf(ncd_data: dict, blackscreen_path: str) -> st
         sig_text = f"""
         <b>{signatory["name"]}</b><br/>
         {signatory["title"]}, {signatory["organization"]}<br/>
-        Digitally Signed: {datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")}<br/><br/>
+        Digitally Signed: {datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")}<br/><br/>
         """
         elements.append(Paragraph(sig_text, normal_style))
     
@@ -1193,7 +1193,7 @@ def generate_pacs_customer_copy_pdf(ncd_data: dict, blackscreen_path: str) -> st
     <b>OFFICIAL CUSTOMER COPY</b><br/>
     This document is an official customer copy of the PACS.008 message and serves as confirmation of the 
     NCD issuance transaction. This document is digitally notarized and cryptographically secured.<br/><br/>
-    Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}<br/>
+    Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}<br/>
     Document Hash: {ncd_data['verification_hash'][:32]}...<br/>
     """
     elements.append(Paragraph(footer_text, ParagraphStyle('Footer', parent=normal_style, fontSize=7, textColor=colors.grey)))
@@ -1219,17 +1219,18 @@ def main():
     print("=" * 80)
     
     # Generate identifiers
-    print("\n[1/8] Generating identifiers...")
+    print("\n[1/9] Generating identifiers...")
     ncd_id = f"NCD-BIDVEST-{uuid.uuid4().hex[:8].upper()}"
-    isin = generate_isin("ZA", "000" + uuid.uuid4().hex[:8].upper())
+    isin = generate_isin("ZA", "000" + uuid.uuid4().hex[:6].upper())
     cusip = generate_cusip("B1DV3S", uuid.uuid4().hex[:2].upper())
     kore_id = generate_kore_id()
     uetr = generate_uetr()
-    transaction_ref = f"TRN-BIDVEST-NCD-{datetime.now().strftime('%Y%m%d%H%M%S')}"
-    clearstream_deposit_ref = f"CEDEL-{isin}-{datetime.now().strftime('%Y%m%d')}"
+    transaction_ref = f"TRN-BIDVEST-NCD-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+    clearstream_deposit_ref = f"CEDEL-{isin}-{datetime.now(timezone.utc).strftime('%Y%m%d')}"
     
-    issue_date = datetime.now().strftime("%Y-%m-%d")
-    maturity_date = (datetime.now() + timedelta(days=NCD_TERM_YEARS*365)).strftime("%Y-%m-%d")
+    now = datetime.now(timezone.utc)
+    issue_date = now.strftime("%Y-%m-%d")
+    maturity_date = now.replace(year=now.year + NCD_TERM_YEARS).strftime("%Y-%m-%d")
     
     verification_hash = hashlib.sha256(f"{ncd_id}{isin}{cusip}{kore_id}".encode()).hexdigest()
     blockchain_anchor = hashlib.sha256(f"{verification_hash}{datetime.now().isoformat()}".encode()).hexdigest()
@@ -1254,37 +1255,37 @@ def main():
     print(f"   KoreID: {kore_id}")
     
     # Generate Clearstream screenshot
-    print("\n[2/8] Generating Clearstream screenshot...")
+    print("\n[2/9] Generating Clearstream screenshot...")
     screenshot_path = generate_clearstream_screenshot(isin, cusip, clearstream_deposit_ref)
     print(f"   Screenshot: {screenshot_path}")
     
     # Generate black screen
-    print("\n[3/8] Generating black screen...")
+    print("\n[3/9] Generating black screen...")
     blackscreen_path = generate_blackscreen(transaction_ref, uetr, kore_id)
     print(f"   Black screen: {blackscreen_path}")
     
     # Generate PDFs
-    print("\n[4/8] Generating NCD Certificate PDF...")
+    print("\n[4/9] Generating NCD Certificate PDF...")
     cert_pdf = generate_ncd_certificate_pdf(ncd_data)
     print(f"   Certificate: {cert_pdf}")
     
-    print("\n[5/8] Generating ISIN & CUSIP Registration PDF...")
+    print("\n[5/9] Generating ISIN & CUSIP Registration PDF...")
     isin_pdf = generate_isin_cusip_registration_pdf(ncd_data)
     print(f"   ISIN/CUSIP: {isin_pdf}")
     
-    print("\n[6/8] Generating Clearstream Registration PDF...")
+    print("\n[6/9] Generating Clearstream Registration PDF...")
     clearstream_pdf = generate_clearstream_registration_pdf(ncd_data, screenshot_path)
     print(f"   Clearstream: {clearstream_pdf}")
     
-    print("\n[7/8] Generating Ownership Certificate PDF...")
+    print("\n[7/9] Generating Ownership Certificate PDF...")
     ownership_pdf = generate_ownership_certificate_pdf(ncd_data)
     print(f"   Ownership: {ownership_pdf}")
     
-    print("\n[8/8] Generating Balance Sheet Guide PDF...")
+    print("\n[8/9] Generating Balance Sheet Guide PDF...")
     balance_sheet_pdf = generate_balance_sheet_guide_pdf(ncd_data)
     print(f"   Balance Sheet Guide: {balance_sheet_pdf}")
     
-    print("\n[9/9] Generating PACS.008 Customer Copy PDF...")
+    print("\n[9/9] Generating PACS.008 Customer Copy PDF (with barcode & black screen)...")
     pacs_pdf = generate_pacs_customer_copy_pdf(ncd_data, blackscreen_path)
     print(f"   PACS.008: {pacs_pdf}")
     
@@ -1317,7 +1318,7 @@ def main():
         "signatories": AUTHORIZED_SIGNATORIES,
     }
     
-    manifest_path = OUTPUT_DIR / f"bidvest_ncd_manifest_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+    manifest_path = OUTPUT_DIR / f"bidvest_ncd_manifest_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
     with open(manifest_path, 'w') as f:
         json.dump(manifest, f, indent=2)
     
