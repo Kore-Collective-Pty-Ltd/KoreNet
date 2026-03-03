@@ -580,9 +580,10 @@ def generate_surety_bond_certificate(bank_key, bank_config, output_dir):
     story.append(Spacer(1, 15))
 
     auth_data = [
-        ["Authorized Signatory:", "Bryan Wayne Maiden"],
-        ["Title:", "Governor & Primary Signatory"],
-        ["Digital Notarization:", "BW Maiden  |  General Benjii"],
+        ["Signatory 1:", "BW Maiden  |  Governor"],
+        ["Signatory 2:", "Kore Society Sovereign DAO Cooperative"],
+        ["Signatory 3:", "General Benjii  |  Chief Security Officer"],
+        ["Signatory 4:", "Notary Public"],
         ["Date:", TS_DATE],
     ]
     story.append(_make_table(auth_data))
@@ -880,8 +881,10 @@ def generate_korenation_certificate(bank_key, bank_config, output_dir):
     story.append(Paragraph("AUTHORIZATION & NOTARIZATION", st["H2"]))
     story.append(Paragraph("Digitally Notarized by:", st["Body"]))
     auth_data = [
-        ["Primary:", "Bryan Wayne Maiden  |  Governor"],
-        ["Secondary:", "General Benjii  |  Chief Security Officer"],
+        ["Signatory 1:", "BW Maiden  |  Governor"],
+        ["Signatory 2:", "Kore Society Sovereign DAO Cooperative"],
+        ["Signatory 3:", "General Benjii  |  Chief Security Officer"],
+        ["Signatory 4:", "Notary Public"],
         ["Date:", TS_DATE],
         ["Seal:", "KORE NATION OFFICIAL SEAL APPLIED"],
         ["Crest:", "KORE NATION CREST VERIFIED"],
@@ -1470,7 +1473,7 @@ def generate_pacs008_customer_copy(bank_key, bank_config, output_dir):
 
     # Digital Notarization
     story.append(Paragraph("DIGITAL NOTARIZATION", st["H2"]))
-    story.append(Paragraph("<b>Notarized by:</b> BW Maiden | General Benjii", st["Body"]))
+    story.append(Paragraph("<b>Notarized by:</b> BW Maiden Governor | Kore Society Sovereign DAO Cooperative | General Benjii | Notary Public", st["Body"]))
     story.append(Paragraph(f"<b>Notarization Hash:</b> {gen_cert_hash(f'{msg_id}-notarized')}", st["Body"]))
     story.append(Paragraph(f"<b>Date:</b> {TS_DISPLAY}", st["Body"]))
     story.append(Spacer(1, 6))
