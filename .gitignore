@@ -135,6 +135,5 @@ payment_confirmations/
 
 # Global central bank vault output (too large for git - generate on demand)
 global_central_bank_vault_documents_*/
-# Old output directories
-bidvest_bca_vault_documents_20260303_155208/
-bidvest_bca_vault_documents_20260303_162822/
+# Bidvest/BCA vault output directories
+bidvest_bca_vault_documents_*/
