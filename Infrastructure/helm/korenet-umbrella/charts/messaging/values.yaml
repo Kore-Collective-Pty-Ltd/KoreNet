@@ -31,7 +31,8 @@ messaging:
     host: korenet-redis.redis.cache.windows.net
     port: 6380
     ssl: true
-    passwordSecret: redis-password
+    connectionStringFromKeyVault: true
+    keyVaultSecretName: Redis-ConnectionString
     channels:
     - korenet:ledger-events
     - korenet:sentinel-alerts

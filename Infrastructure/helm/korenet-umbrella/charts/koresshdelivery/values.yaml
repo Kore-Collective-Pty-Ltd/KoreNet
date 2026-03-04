@@ -29,7 +29,7 @@ ingress:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: korenetcloud
+  - secretName: korenet-api-tls
     hosts:
     - sshdelivery.korenet.cloud
 grpcIngress:
@@ -45,7 +45,7 @@ grpcIngress:
     nginx.ingress.kubernetes.io/backend-protocol: GRPC
     nginx.ingress.kubernetes.io/enable-http2: 'true'
   tls:
-  - secretName: korenetcloud
+  - secretName: korenet-api-tls
     hosts:
     - sshdelivery-grpc.korenet.cloud
 env:

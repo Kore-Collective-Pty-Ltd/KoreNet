@@ -456,8 +456,7 @@ namespace Common.Fabric.LedgerLayers.DLT
 
         private static string GenerateLickSignature(string data, string blockHash)
         {
-            var key = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
-                ?? throw new InvalidOperationException("KORE_LICK_HMAC_KEY environment variable is required for LICK signature generation. No fallback keys allowed in production.");
+            var key = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? throw new InvalidOperationException("KORE_LICK_HMAC_KEY environment variable is required for production LICK signing");
             using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(key));
             var payload = $"{data}|{blockHash}|{DateTime.UtcNow:O}";
             var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(payload));

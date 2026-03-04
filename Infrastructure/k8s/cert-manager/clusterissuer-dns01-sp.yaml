@@ -1,21 +1,21 @@
 apiVersion: cert-manager.io/v1
 kind: ClusterIssuer
 metadata:
-  name: letsencrypt-dns01-sp
+  name: letsencrypt-prod
 spec:
   acme:
     email: ops@korenet.cloud
     server: https://acme-v02.api.letsencrypt.org/directory
     privateKeySecretRef:
-      name: letsencrypt-dns01-account-key
+      name: letsencrypt-prod-account-key
     solvers:
-    - dns01:
-        azureDNS:
-          clientID: "ce73af7e-2cb0-4c3e-9fbe-13c72b9d3288"
-          clientSecretSecretRef:
-            name: azure-credentials
-            key: clientSecret
-          subscriptionID: ""
-          tenantID: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
-          resourceGroupName: "korenetprod"
-          hostedZoneName: "korenet.cloud"
+      - dns01:
+          azureDNS:
+            clientID: ""
+            clientSecretSecretRef:
+              name: azure-dns-creds
+              key: client-secret
+            subscriptionID: ""
+            tenantID: ""
+            resourceGroupName: ""
+            hostedZoneName: "korenet.cloud"

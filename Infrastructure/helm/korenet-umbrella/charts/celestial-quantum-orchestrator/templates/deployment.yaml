@@ -40,8 +40,10 @@ spec:
             - name: grpc
               containerPort: {{ .Values.service.grpcPort }}
               protocol: TCP
+          {{- if kindIs "slice" .Values.env }}
           env:
             {{- toYaml .Values.env | nindent 12 }}
+          {{- end }}
             - name: FABRIC_DATA_ENDPOINT
               value: {{ .Values.crossModuleIntegration.fabricData.endpoint | quote }}
             - name: FABRIC_DATA_GRPC_ENDPOINT

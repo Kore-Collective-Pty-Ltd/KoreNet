@@ -53,7 +53,8 @@ public sealed class PostgresKrptEventStore : IKrptEventStore
     {
         ct.ThrowIfCancellationRequested();
 
-        evt.Id = evt.Id == Guid.Empty ? Guid.Empty : evt.Id;
+        if (string.IsNullOrEmpty(evt.Id))
+            evt.Id = $"KRPT-{DateTime.UtcNow:yyyyMMddHHmmssfff}";
         evt.IngestedAtUtc = DateTime.UtcNow;
 
         if (!_isConfigured)
@@ -120,7 +121,7 @@ public sealed class PostgresKrptEventStore : IKrptEventStore
             {
                 results.Add(new KrptEvent
                 {
-                    Id = reader.GetGuid(reader.GetOrdinal("id")),
+                    Id = reader.GetString(reader.GetOrdinal("id")),
                     Name = reader.GetString(reader.GetOrdinal("name")),
                     Severity = reader.GetString(reader.GetOrdinal("severity")),
                     RaisedAtUtc = reader.GetDateTime(reader.GetOrdinal("raised_at_utc")),
