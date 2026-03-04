@@ -7,8 +7,8 @@ image:
 service:
   type: ClusterIP
   http:
-    port: 80
-    targetPort: 8080
+    port: 9090
+    targetPort: 9090
   grpc:
     port: 50051
     targetPort: 50051
@@ -81,6 +81,16 @@ env:
   value: 'true'
 - name: NVIDIA_FOUNDRY_PROJECT
   value: korenet-ai-models
+- name: PROMETHEUS_RETENTION_DAYS
+  value: '30'
+- name: PROMETHEUS_SCRAPE_INTERVAL
+  value: 15s
+- name: PROMETHEUS_EVALUATION_INTERVAL
+  value: 15s
+- name: ALERTMANAGER_URL
+  value: http://alertmanager.korenet.svc:9093
+- name: TSDB_RETENTION_SIZE
+  value: 50GB
 autoscaling:
   enabled: true
   minReplicas: 2
@@ -122,3 +132,29 @@ omniversalIntegration:
     grpc: true
     azureServiceBus: true
     redis: true
+persistence:
+  enabled: true
+  storageClass: managed-premium
+  accessMode: ReadWriteOnce
+  size: 50Gi
+  mountPath: /prometheus
+metrics:
+  enabled: true
+  path: /metrics
+  port: 9090
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 9090
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  failureThreshold: 3
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: 9090
+  initialDelaySeconds: 15
+  periodSeconds: 5
+  failureThreshold: 3
+secretRefs:
+- korenet-secrets

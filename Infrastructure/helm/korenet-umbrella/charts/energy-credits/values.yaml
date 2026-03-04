@@ -81,6 +81,12 @@ env:
   value: 'true'
 - name: NVIDIA_FOUNDRY_PROJECT
   value: korenet-ai-models
+- name: ENERGY_CERTIFICATION_BODY
+  value: I-REC
+- name: RENEWABLE_TRACKING_ENABLED
+  value: 'true'
+- name: SUPPORTED_ENERGY_TYPES
+  value: Solar,Wind,Hydro,Geothermal
 autoscaling:
   enabled: true
   minReplicas: 2
@@ -122,3 +128,19 @@ omniversalIntegration:
     grpc: true
     azureServiceBus: true
     redis: true
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  failureThreshold: 3
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: 8080
+  initialDelaySeconds: 15
+  periodSeconds: 5
+  failureThreshold: 3
+secretRefs:
+- korenet-secrets
