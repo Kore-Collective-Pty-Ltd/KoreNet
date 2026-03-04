@@ -96,7 +96,7 @@ ingress:
   host: common-fabric.korenet.cloud
   tls:
     enabled: true
-    secretName: korenetcloud
+    secretName: korenet-api-tls
   backend:
     service:
       name: '{{ include "common-fabric.fullname" . }}'

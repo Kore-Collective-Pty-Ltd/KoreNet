@@ -46,7 +46,7 @@ ingress:
     - hosts:
         - forensic.korenet.cloud
         - regulator-pack.korenet.cloud
-      secretName: korenetcloud
+      secretName: korenet-api-tls
 
 resources:
   limits:
