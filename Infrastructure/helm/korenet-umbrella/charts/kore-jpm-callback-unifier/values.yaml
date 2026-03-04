@@ -55,7 +55,7 @@ ingress:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: korenetcloud
+    - secretName: korenet-api-tls
       hosts:
         - jpm-callback.korenet.cloud
 
@@ -72,7 +72,7 @@ grpcIngress:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: korenetcloud
+    - secretName: korenet-api-tls
       hosts:
         - jpm-callback-grpc.korenet.cloud
 

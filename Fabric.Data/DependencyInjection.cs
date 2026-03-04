@@ -27,7 +27,8 @@ namespace Fabric.Data
                 o.UseNpgsql(fabricDbCs ?? throw new InvalidOperationException(
                     "[DB-CONNECTION] FabricDb connection string not found. " +
                     "Set ConnectionStrings:FabricDb in appsettings, or FABRIC_DB_CONNECTION_STRING env var. " +
-                    "Format: Host=<server>;Database=<db>;Username=<user>;Password=<pass>;SSL Mode=Require")));
+                    "Format: Host=<server>;Database=<db>;Username=<user>;Password=<pass>;SSL Mode=Require"))
+                .ConfigureWarnings(w => w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning)));
             services.AddScoped<IVaultRepository, VaultRepository>();
             services.AddScoped<IIdentityRepository, IdentityRepository>();
             services.AddScoped<IValueRepository, ValueRepository>();

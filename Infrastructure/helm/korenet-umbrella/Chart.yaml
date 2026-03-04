@@ -944,6 +944,18 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/koresshdelivery"
     condition: koresshdelivery.enabled
+  - name: event-publishing
+    version: "7.7.7"
+    repository: "file://charts/event-publishing"
+    condition: event_publishing.enabled
+  - name: cross-vault-arbitrage
+    version: "7.7.7"
+    repository: "file://charts/cross-vault-arbitrage"
+    condition: cross_vault_arbitrage.enabled
+  - name: quantum-key-rotation
+    version: "7.7.7"
+    repository: "file://charts/quantum-key-rotation"
+    condition: quantum_key_rotation.enabled
   # International Receptors - Inbound/Outbound fund trigger points with open ports and debited delivery
   - name: international-receptors
     version: 7.7.7

@@ -1,47 +1,92 @@
-enabled: true
-replicaCount: 2
+replicaCount: 1
+
 image:
-  repository: korenetsacr.azurecr.io/korenet/regulatory-gateway
-  tag: 7.7.7
-  pullPolicy: Always
+  repository: korenetsacr.azurecr.io/regulatory-gateway
+  tag: "7.7.7"
+  pullPolicy: IfNotPresent
+
+imagePullSecrets:
+  - name: acr-secret
+
 service:
   type: ClusterIP
-  http:
-    port: 80
-    targetPort: 8080
-  grpc:
-    port: 50051
-    targetPort: 50051
+  port: 8080
+
 ingress:
   enabled: true
   className: nginx
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
     nginx.ingress.kubernetes.io/enable-http2: "true"
   hosts:
-  - host: regulatory.korenet.cloud
-    paths:
-    - path: /
-      pathType: Prefix
+    - host: sarb.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+    - host: ofac.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+    - host: ecb.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+    - host: fed.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+    - host: pboc.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+    - host: cbuae.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+    - host: deutschebank.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+    - host: bundesbank.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+    - host: boe.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+    - host: barclays.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
   tls:
-  - secretName: korenetcloud
-    hosts:
-    - regulatory.korenet.cloud
+    - secretName: korenet-api-tls
+      hosts:
+        - sarb.korenet.cloud
+        - ofac.korenet.cloud
+        - ecb.korenet.cloud
+        - fed.korenet.cloud
+        - pboc.korenet.cloud
+        - cbuae.korenet.cloud
+        - deutschebank.korenet.cloud
+        - bundesbank.korenet.cloud
+        - boe.korenet.cloud
+        - barclays.korenet.cloud
+
 resources:
-  requests:
-    cpu: 100m
-    memory: 256Mi
   limits:
     cpu: 500m
     memory: 512Mi
-serviceAccount:
-  create: false
-  name: korenet-deploy
-health:
-  liveness:
-    path: /health/live
-    port: 8080
-  readiness:
-    path: /health/ready
-    port: 8080
+  requests:
+    cpu: 100m
+    memory: 128Mi
+
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: ASPNETCORE_URLS
+    value: "http://+:8080"
+  - name: POSTGRESQL_CONNECTION_STRING
+    value: "Host=korenetprog.postgres.database.azure.com;Port=5432;Database=korenet_fabric;Username=bryanadmin;Password=S!exy!@#12345;Ssl Mode=Require;Trust Server Certificate=true;"
+  - name: ConnectionStrings__PostgreSQL
+    value: "Host=korenetprog.postgres.database.azure.com;Port=5432;Database=korenet_fabric;Username=bryanadmin;Password=S!exy!@#12345;Ssl Mode=Require;Trust Server Certificate=true;"

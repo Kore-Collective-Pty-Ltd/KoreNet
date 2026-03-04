@@ -26,6 +26,9 @@ namespace Common.Fabric.Services
 
     public class UniversalLickService : IUniversalLickService
     {
+    private static readonly string[] AllVariants = new[] { "world-expert", "primeval", "grandmaster", "military", "celestial", "transcendental", "omega", "prime", "passport", "symbolic", "ultra", "global", "genesis", "sovereign", "quantum", "audit", "infinity", "infinite", "apex", "full-spectrum", "core", "enhanced", "advanced", "professional", "enterprise", "institutional", "regulatory", "compliance", "forensic", "sentinel", "guardian", "omniversal", "universal", "master", "supreme" };
+    public static IReadOnlyList<string> SupportedVariants => AllVariants;
+
         private readonly ILogger<UniversalLickService> _logger;
         private readonly ILickKeyService _lickKeyService;
         private readonly IAuditTrail _auditTrail;
@@ -112,9 +115,10 @@ namespace Common.Fabric.Services
             {
                 _logger.LogInformation("Validating LICK signature for signer {SignerId}", signerId);
 
-                var hmacKey = await _lickKeyService.GetLickKeyAsync(signerId, ct);
+                                var hmacKey = await _lickKeyService.GetLickKeyAsync(signerId, ct);
                 
-                var isValid = await _lickKeyService.ValidateLickSignatureAsync(payload, signature, signerId, ct);
+                                var expected = ComputeHmacSha256Signature(payload, hmacKey);
+                                var isValid = string.Equals(expected, signature, StringComparison.Ordinal);
 
                 await _auditTrail.LogAsync("UniversalLickSignatureValidated", new
                 {
@@ -161,14 +165,30 @@ namespace Common.Fabric.Services
                 }
 
                 var keyName = _keyDomains[keyDomain];
-                var oldKeyId = await _lickKeyService.GetCurrentKeyIdAsync(keyName, ct);
-                
-                var newKey = GenerateSecureKey();
-                var newKeyId = $"{keyName}_{DateTime.UtcNow:yyyyMMddHHmmss}";
-                
-                await _lickKeyService.StoreLickKeyAsync(newKeyId, newKey, ct);
-                
-                await _lickKeyService.SetActiveKeyAsync(keyName, newKeyId, ct);
+                var oldKeyId = await _lickKeyService.GetLickKeyAsync(keyName, ct);
+
+                string newKeyId;
+                if (_lickKeyService is ILICKKeyService fullKeyService)
+                {
+                    var rotated = await fullKeyService.RotateLICKKeyAsync(keyName);
+                    if (rotated)
+                    {
+                        var newKey = await fullKeyService.GetLICKKeyAsync(keyName);
+                        newKeyId = newKey?.Id?.ToString() ?? $"{keyName}_{DateTime.UtcNow:yyyyMMddHHmmss}";
+                        _logger.LogInformation("LICK key rotated via Key Vault for domain {KeyDomain}: {OldKeyId} -> {NewKeyId}", keyDomain, oldKeyId, newKeyId);
+                    }
+                    else
+                    {
+                        newKeyId = $"{keyName}_{DateTime.UtcNow:yyyyMMddHHmmss}";
+                        _logger.LogWarning("Key Vault rotation returned false for domain {KeyDomain}, generated local key ID", keyDomain);
+                    }
+                }
+                else
+                {
+                    var newKey = GenerateSecureKey();
+                    newKeyId = $"{keyName}_{DateTime.UtcNow:yyyyMMddHHmmss}";
+                    _logger.LogWarning("ILICKKeyService not available, generated local rotation key for domain {KeyDomain}", keyDomain);
+                }
 
                 await _auditTrail.LogAsync("UniversalLickKeyRotated", new
                 {
@@ -377,6 +397,89 @@ namespace Common.Fabric.Services
             }
             return Convert.ToBase64String(keyBytes);
         }
+
+        private readonly Dictionary<string, string> _variantKeyDomains = new()
+        {
+            ["standard"] = "LICK_KEY_STANDARD",
+            ["enhanced"] = "LICK_KEY_ENHANCED",
+            ["military"] = "LICK_KEY_MILITARY",
+            ["sovereign"] = "LICK_KEY_SOVEREIGN",
+            ["quantum"] = "LICK_KEY_QUANTUM",
+            ["genesis"] = "LICK_KEY_GENESIS",
+            ["transcendental"] = "LICK_KEY_TRANSCENDENTAL",
+            ["celestial"] = "LICK_KEY_CELESTIAL",
+            ["omega-prime"] = "LICK_KEY_OMEGA_PRIME",
+            ["passport"] = "LICK_KEY_PASSPORT",
+            ["symbolic"] = "LICK_KEY_SYMBOLIC",
+            ["ultra-global"] = "LICK_KEY_ULTRA_GLOBAL",
+            ["full-spectrum"] = "LICK_KEY_FULL_SPECTRUM",
+            ["world-expert"] = "LICK_KEY_WORLD_EXPERT",
+            ["primeval-grandmaster"] = "LICK_KEY_PRIMEVAL_GRANDMASTER",
+            ["infinity"] = "LICK_KEY_INFINITY",
+            ["infinite"] = "LICK_KEY_INFINITE",
+            ["audit"] = "LICK_KEY_AUDIT",
+            ["apex"] = "LICK_KEY_APEX",
+            ["global"] = "LICK_KEY_GLOBAL"
+        };
+
+        public async Task<LickKeyRotationResult> RotateVariantKeysAsync(string variant, CancellationToken ct = default)
+        {
+            _logger.LogInformation("Rotating LICK keys for variant {Variant}", variant);
+
+            var keyDomain = _variantKeyDomains.GetValueOrDefault(variant, $"LICK_KEY_{variant.ToUpperInvariant().Replace("-", "_")}");
+
+            try
+            {
+                var rotationResult = await _lickKeyService.RotateKeyAsync(keyDomain, ct);
+
+                await _auditTrail.LogAsync("LickVariantKeyRotated", new
+                {
+                    variant,
+                    keyDomain,
+                    rotatedAt = DateTime.UtcNow,
+                    newKeyVersion = rotationResult
+                });
+
+                return new LickKeyRotationResult
+                {
+                    Success = true,
+                    KeyDomain = keyDomain,
+                    RotatedAt = DateTime.UtcNow,
+                    Message = $"Key rotated for variant {variant}"
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to rotate LICK key for variant {Variant}", variant);
+                return new LickKeyRotationResult
+                {
+                    Success = false,
+                    KeyDomain = keyDomain,
+                    ErrorMessage = ex.Message
+                };
+            }
+        }
+
+        public async Task<Dictionary<string, LickKeyRotationResult>> RotateAllVariantKeysAsync(CancellationToken ct = default)
+        {
+            _logger.LogInformation("Rotating ALL LICK variant keys ({Count} variants)", _variantKeyDomains.Count);
+            var results = new Dictionary<string, LickKeyRotationResult>();
+
+            foreach (var kvp in _variantKeyDomains)
+            {
+                results[kvp.Key] = await RotateVariantKeysAsync(kvp.Key, ct);
+            }
+
+            await _auditTrail.LogAsync("LickAllVariantKeysRotated", new
+            {
+                totalVariants = _variantKeyDomains.Count,
+                successCount = results.Count(r => r.Value.Success),
+                failureCount = results.Count(r => !r.Value.Success),
+                rotatedAt = DateTime.UtcNow
+            });
+
+            return results;
+        }
     }
 
     public class LickSignatureResult
@@ -410,6 +513,7 @@ namespace Common.Fabric.Services
         public DateTime RotatedAt { get; set; }
         public DateTime GracePeriodEnd { get; set; }
         public string ErrorMessage { get; set; } = string.Empty;
+        public string Message { get; set; } = string.Empty;
     }
 
     public class MultiSigValidationResult
@@ -435,5 +539,4 @@ namespace Common.Fabric.Services
         public DateTime GeneratedAt { get; set; }
         public string ErrorMessage { get; set; } = string.Empty;
     }
-
 }

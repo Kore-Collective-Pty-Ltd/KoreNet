@@ -142,5 +142,13 @@ namespace Common.Fabric.Security
             var signatureBytes = hmac.ComputeHash(dataBytes);
             return Convert.ToBase64String(signatureBytes);
         }
+
+        public async Task<string> RotateKeyAsync(string keyDomain, CancellationToken ct = default)
+        {
+            var newKey = await GenerateKeyAsync(256, ct);
+            var secretName = $"LICK-KEY-{keyDomain}".Replace("_", "-").ToUpper();
+            await _secretClient.SetSecretAsync(secretName, newKey, ct);
+            return newKey;
+        }
     }
 }

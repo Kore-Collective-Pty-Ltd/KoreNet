@@ -156,7 +156,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error transmitting to SWIFT network");
-                throw new Exception($"SWIFT transmission failed: {ex.Message}", ex);
+                throw new InvalidOperationException($"SWIFT transmission failed: {ex.Message}", ex);
             }
         }
 
