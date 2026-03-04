@@ -255,6 +255,7 @@ class ChrisVisser250KZARCapitecOmniFinalMXExecutor:
         # Authentication
         self.hmac_key_bytes = None
         self.jwt_token = None
+        self._release_codes = None  # Cached release codes for consistency
         self._setup_authentication()
         
         # Source Treasury - SARB Treasury Account
@@ -700,8 +701,10 @@ class ChrisVisser250KZARCapitecOmniFinalMXExecutor:
         return router_result
 
     def generate_release_codes(self) -> Dict[str, str]:
-        """Generate release codes for the payment"""
-        return {
+        """Generate release codes for the payment (cached on first call for consistency)"""
+        if self._release_codes is not None:
+            return self._release_codes
+        self._release_codes = {
             "certificate_hash": hashlib.sha256(f"{self.payment_data['kore_id']}|{self.payment_data['uetr']}|{self.timestamp.isoformat()}".encode()).hexdigest()[:32],
             "settlement_txn_id": f"KESF-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:12]}",
             "release_id": f"REL-{self.payment_data['trn']}",
@@ -713,6 +716,7 @@ class ChrisVisser250KZARCapitecOmniFinalMXExecutor:
             "escrow_release_code": f"ESC-REL-{uuid.uuid4().hex[:12].upper()}",
             "ull_broadcast_id": f"ULL-{uuid.uuid4().hex[:8].upper()}",
         }
+        return self._release_codes
 
     def generate_pacs008_message(self) -> str:
         """Generate ISO 20022 PACS.008.001.08 message"""
