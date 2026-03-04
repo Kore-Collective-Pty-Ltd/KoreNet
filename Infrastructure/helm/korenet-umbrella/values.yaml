@@ -104,9 +104,9 @@ global:
   serviceNamespaces:
     fabricData: default
     korenetApi: default
-    rabbitmq: default
-    redis: default
-    postgres: default
+    azureServiceBus: managed
+    azureRedisCache: managed
+    azurePostgresql: managed
     korechain: default
     monitoring: default
   serviceFqdns:
@@ -767,8 +767,7 @@ postgresql:
   auth:
     password: eeff8dc33d52419de3042ea74f39a6d390a5acfe427ffa8f6946b0b376f80df6
 rabbitmq:
-  auth:
-    password: korenet-rabbitmq-password-2024
+  enabled: false
 saharaIngress:
   enabled: true
 globalmeshDashboard:
@@ -1524,11 +1523,10 @@ kma:
     amlCheckEnabled: true
     kycVerificationEnabled: true
 
-# RabbitMQ Configuration (Note: KoreNet uses Azure Service Bus, not RabbitMQ)
+# RabbitMQ disabled - KoreNet uses Azure Service Bus (korenet-servicebus.servicebus.windows.net)
+# Connection string sourced from Azure Key Vault: koreconfigsa/ServiceBus-ConnectionString
 rabbitmq:
-  auth:
-    username: korenet
-    password: ""
+  enabled: false
 
 # Ledger Truth Detection Service - MT103/MT202/MT910/MT950, CAMT.053/054, Fedwire, TARGET2 listeners
 ledger-truth:
@@ -1972,18 +1970,12 @@ messaging:
       - artifact-generated
       - forensic-events
   rabbitMQ:
-    enabled: true
-    host: rabbitmq.korenet.svc
-    port: 5672
-    exchanges:
-      - ledger-events
-      - sentinel-alerts
-      - artifact-generated
-      - forensic-events
+    enabled: false
   redis:
     enabled: true
-    host: redis.korenet.svc
-    port: 6379
+    host: korenet-redis.redis.cache.windows.net
+    port: 6380
+    ssl: true
     channels:
       - ledger-events
       - sentinel-alerts
@@ -1991,9 +1983,9 @@ messaging:
       - forensic-events
   failover:
     enabled: true
-    primaryProvider: RabbitMQ
+    primaryProvider: ServiceBus
     secondaryProvider: Redis
-    fallbackProvider: ServiceBus
+    fallbackProvider: gRPC
     healthCheckIntervalSeconds: 30
     maxRetries: 3
   encryption:
