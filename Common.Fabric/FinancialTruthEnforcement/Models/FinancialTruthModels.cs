@@ -329,6 +329,11 @@ public class APOStateTransition
 {
     public string TransitionId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
     public string TransactionId { get; set; } = string.Empty;
+    public string Uetr { get; set; } = string.Empty;
+    public string UetrFormatted { get; set; } = string.Empty;
+    public string Uip { get; set; } = string.Empty;
+    public bool UipVisible { get; set; }
+    public bool UetrOpenToReceiver { get; set; }
     public APOState FromState { get; set; }
     public APOState ToState { get; set; }
     public DateTime TransitionedAt { get; set; } = DateTime.UtcNow;

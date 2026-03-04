@@ -27,8 +27,10 @@ spec:
               containerPort: {{ .Values.service.targetPort }}
               protocol: TCP
           {{- if .Values.env }}
+          {{- if kindIs "slice" .Values.env }}
           env:
             {{- toYaml .Values.env | nindent 12 }}
+          {{- end }}
           {{- end }}
           {{- if .Values.livenessProbe }}
           livenessProbe:
