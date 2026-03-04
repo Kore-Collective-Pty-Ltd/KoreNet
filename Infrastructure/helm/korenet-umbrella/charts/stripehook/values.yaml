@@ -10,7 +10,7 @@ serviceAccount:
   create: true
   annotations: {}
   name: ''
-podAnnotations:
+  tag: "4.5.2"
   prometheus.io/scrape: 'true'
   prometheus.io/port: '8080'
 podSecurityContext:
@@ -19,7 +19,7 @@ securityContext:
   capabilities:
     drop:
     - ALL
-  readOnlyRootFilesystem: false
+  readOnlyRootFilesystem: true
   runAsNonRoot: true
   runAsUser: 1000
   allowPrivilegeEscalation: false
@@ -99,7 +99,7 @@ readinessProbe:
     port: 8080
   initialDelaySeconds: 5
   periodSeconds: 5
-  timeoutSeconds: 3
+    # stripehook
   failureThreshold: 3
 networkPolicy:
   enabled: true
@@ -165,3 +165,8 @@ canary:
   webhooks:
     loadTest: http://flagger-loadtester.flagger-system/
     testEndpoint: http://stripehook/health
+affinity: {}
+  - name: ASPNETCORE_ENVIRONMENT
+  - stripehook-secrets
+
+
