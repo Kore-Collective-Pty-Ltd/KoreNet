@@ -81,6 +81,14 @@ env:
   value: 'true'
 - name: NVIDIA_FOUNDRY_PROJECT
   value: korenet-ai-models
+- name: SATELLITE_API_PROVIDER
+  value: azure-orbital
+- name: VERIFICATION_THRESHOLD
+  value: '0.95'
+- name: IMAGE_RESOLUTION_MIN
+  value: '0.5'
+- name: GEOFENCE_ENABLED
+  value: 'true'
 autoscaling:
   enabled: true
   minReplicas: 2
@@ -122,3 +130,19 @@ omniversalIntegration:
     grpc: true
     azureServiceBus: true
     redis: true
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  failureThreshold: 3
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: 8080
+  initialDelaySeconds: 15
+  periodSeconds: 5
+  failureThreshold: 3
+secretRefs:
+- korenet-secrets

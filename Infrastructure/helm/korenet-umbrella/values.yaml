@@ -2,34 +2,9 @@ global:
   registry: korenetsacr.azurecr.io
   version: 7.7.7
   namespace: korenet
-  tlsSecret: korenet-api-tls
-  tlsVipSecret: korenet-vip-tls
-
-  tls:
-    enabled: true
-    keyVaultName: "korenet-kv"
-    servicePrincipal:
-      clientID: ""
-      tenantID: ""
-    certificates:
-      cloud:
-        secretName: korenet-api-tls
-        keyVaultCertName: korenetcloud
-        domain: "*.korenet.cloud"
-        certManagerEnabled: false
-      vip:
-        secretName: korenet-vip-tls
-        keyVaultCertName: korenetvip
-        domain: "*.korenet.vip"
-        certManagerEnabled: false
-    clusterIssuer:
-      enabled: false
-      email: ops@korenet.cloud
-      azureDNS:
-        clientSecretRef: azure-dns-creds
-        subscriptionID: ""
-        resourceGroupName: ""
-        hostedZoneName: "korenet.cloud"
+  tlsSecret: korenetcloud
+  tlsVipSecret: korenetvip
+  # Omega Ultra Sovereign Edition - GLOBALLY ACTIVATED
   omegaUltra: true
   omega777Enabled: true
   militarySovereignMode: true
@@ -104,9 +79,9 @@ global:
   serviceNamespaces:
     fabricData: default
     korenetApi: default
-    azureServiceBus: managed
-    azureRedisCache: managed
-    azurePostgresql: managed
+    azureServiceBus: default
+    azureCacheForRedis: default
+    azurePostgres: default
     korechain: default
     monitoring: default
   serviceFqdns:
@@ -453,7 +428,7 @@ sentinel:
     - hosts:
       - sentinel.korenet.cloud
       - security.korenet.cloud
-      secretName: korenet-api-tls
+      secretName: korenetcloud
   liveMonitor:
     enabled: true
     alertThreshold: 0.8
@@ -491,7 +466,7 @@ sentinel-krpt-api:
     tls:
     - hosts:
       - sentinel-krpt.korenet.cloud
-      secretName: korenet-api-tls
+      secretName: korenetcloud
   env:
     SENTINEL_CONFIG_PATH: "/app/config/sentinel"
     SENTINEL_ARTIFACTS_PATH: "/app/artifacts"
@@ -621,7 +596,7 @@ superadmin-dashboard:
       - one.korenet.cloud
       - superadmin.korenet.cloud
       - unified.korenet.cloud
-      secretName: korenet-api-tls
+      secretName: korenetcloud
   omegaUltraSovereign:
     enabled: true
     tier: "Omega Ultra Prime Infinity+++"
@@ -675,7 +650,7 @@ benjii-frontend:
     tls:
     - hosts:
       - benjii.korenet.cloud
-      secretName: korenet-api-tls
+      secretName: korenetcloud
   aiMl:
     enabled: true
     personas:
@@ -766,8 +741,11 @@ postgresql:
   # Password sourced from Azure Key Vault: koreconfigsa/FabricDb-ConnectionString
   auth:
     password: eeff8dc33d52419de3042ea74f39a6d390a5acfe427ffa8f6946b0b376f80df6
-rabbitmq:
-  enabled: false
+azureServiceBus:
+  enabled: true
+  namespace: korenet-servicebus
+  connectionStringFromKeyVault: true
+  keyVaultSecretName: ServiceBus-ConnectionString
 saharaIngress:
   enabled: true
 globalmeshDashboard:
@@ -793,7 +771,7 @@ globalmeshDashboard:
     tls:
     - hosts:
       - globalmesh.korenet.cloud
-      secretName: korenet-api-tls
+      secretName: korenetcloud
 kores2siban:
   enabled: true
   replicaCount: 2
@@ -811,7 +789,7 @@ kores2siban:
     tls:
     - hosts:
       - s2siban.korenet.cloud
-      secretName: korenet-api-tls
+      secretName: korenetcloud
   env:
     - name: JWT__Issuer
       value: "sovereign-gateway"
@@ -861,7 +839,7 @@ omniview:
     tls:
     - hosts:
       - omniview.korenet.cloud
-      secretName: korenet-api-tls
+      secretName: korenetcloud
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
@@ -917,7 +895,7 @@ sentinel-omniview:
     tls:
     - hosts:
       - sentinel-omniview.korenet.cloud
-      secretName: korenet-api-tls
+      secretName: korenetcloud
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
@@ -957,7 +935,7 @@ korequantum:
     tls:
     - hosts:
       - korequantum.korenet.cloud
-      secretName: korenet-api-tls
+      secretName: korenetcloud
   grpcIngress:
     enabled: true
     className: nginx
@@ -973,7 +951,7 @@ korequantum:
     tls:
     - hosts:
       - korequantum-grpc.korenet.cloud
-      secretName: korenet-api-tls
+      secretName: korenetcloud
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
@@ -1015,7 +993,7 @@ koreglobal:
     tls:
     - hosts:
       - koreglobal.korenet.cloud
-      secretName: korenet-api-tls
+      secretName: korenetcloud
   grpcIngress:
     enabled: true
     className: nginx
@@ -1031,7 +1009,7 @@ koreglobal:
     tls:
     - hosts:
       - koreglobal-grpc.korenet.cloud
-      secretName: korenet-api-tls
+      secretName: korenetcloud
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
@@ -1075,7 +1053,7 @@ koreaudit:
     tls:
     - hosts:
       - koreaudit.korenet.cloud
-      secretName: korenet-api-tls
+      secretName: korenetcloud
   grpcIngress:
     enabled: true
     className: nginx
@@ -1091,7 +1069,7 @@ koreaudit:
     tls:
     - hosts:
       - koreaudit-grpc.korenet.cloud
-      secretName: korenet-api-tls
+      secretName: korenetcloud
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
@@ -1135,7 +1113,7 @@ kore-orch:
     tls:
     - hosts:
       - kore-orch.korenet.cloud
-      secretName: korenet-api-tls
+      secretName: korenetcloud
   grpcIngress:
     enabled: true
     className: nginx
@@ -1151,7 +1129,7 @@ kore-orch:
     tls:
     - hosts:
       - kore-orch-grpc.korenet.cloud
-      secretName: korenet-api-tls
+      secretName: korenetcloud
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
@@ -1206,7 +1184,7 @@ ual:
     tls:
     - hosts:
       - ual.korenet.cloud
-      secretName: korenet-api-tls
+      secretName: korenetcloud
   grpcIngress:
     enabled: true
     className: nginx
@@ -1222,7 +1200,7 @@ ual:
     tls:
     - hosts:
       - ual-grpc.korenet.cloud
-      secretName: korenet-api-tls
+      secretName: korenetcloud
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
@@ -1285,7 +1263,7 @@ uma:
     tls:
     - hosts:
       - uma.korenet.cloud
-      secretName: korenet-api-tls
+      secretName: korenetcloud
   grpcIngress:
     enabled: true
     className: nginx
@@ -1301,7 +1279,7 @@ uma:
     tls:
     - hosts:
       - uma-grpc.korenet.cloud
-      secretName: korenet-api-tls
+      secretName: korenetcloud
   uma:
     protocolVersion: "1.0"
     defaultExpirySeconds: 3600
@@ -1485,7 +1463,7 @@ kma:
     tls:
     - hosts:
       - kma.korenet.cloud
-      secretName: korenet-api-tls
+      secretName: korenetcloud
   features:
     moneyVisibility: true
     infinityPull: true
@@ -1523,10 +1501,13 @@ kma:
     amlCheckEnabled: true
     kycVerificationEnabled: true
 
-# RabbitMQ disabled - KoreNet uses Azure Service Bus (korenet-servicebus.servicebus.windows.net)
-# Connection string sourced from Azure Key Vault: koreconfigsa/ServiceBus-ConnectionString
-rabbitmq:
-  enabled: false
+# Azure Service Bus Configuration (KoreNet uses Azure Service Bus, not RabbitMQ)
+azureServiceBusConfig:
+  enabled: true
+  namespace: korenet-servicebus
+  endpoint: "sb://korenet-servicebus.servicebus.windows.net/"
+  connectionStringFromKeyVault: true
+  keyVaultSecretName: ServiceBus-ConnectionString
 
 # Ledger Truth Detection Service - MT103/MT202/MT910/MT950, CAMT.053/054, Fedwire, TARGET2 listeners
 ledger-truth:
@@ -1559,7 +1540,7 @@ ledger-truth:
     tls:
     - hosts:
       - ledger-truth.korenet.cloud
-      secretName: korenet-api-tls
+      secretName: korenetcloud
   env:
     ASPNETCORE_ENVIRONMENT: Production
     BLOCKCHAIN_MODE: PRODUCTION
@@ -1607,7 +1588,7 @@ international-receptors:
     tls:
     - hosts:
       - international-receptors.korenet.cloud
-      secretName: korenet-api-tls
+      secretName: korenetcloud
   env:
     ASPNETCORE_ENVIRONMENT: Production
     LICK_VARIANT: sovereign
@@ -1741,7 +1722,7 @@ sentinel-enforce:
     - hosts:
       - sentinel-enforce.korenet.cloud
       - enforcement.korenet.cloud
-      secretName: korenet-api-tls
+      secretName: korenetcloud
   env:
     ASPNETCORE_ENVIRONMENT: Production
     BLOCKCHAIN_MODE: PRODUCTION
@@ -1832,7 +1813,7 @@ treasury-assert:
     - hosts:
       - treasury-assert.korenet.cloud
       - treasury-override.korenet.cloud
-      secretName: korenet-api-tls
+      secretName: korenetcloud
   env:
     ASPNETCORE_ENVIRONMENT: Production
     BLOCKCHAIN_MODE: PRODUCTION
@@ -1901,7 +1882,7 @@ forensic-pack:
     - hosts:
       - forensic.korenet.cloud
       - regulator-pack.korenet.cloud
-      secretName: korenet-api-tls
+      secretName: korenetcloud
   env:
     ASPNETCORE_ENVIRONMENT: Production
     BLOCKCHAIN_MODE: PRODUCTION
@@ -1976,6 +1957,8 @@ messaging:
     host: korenet-redis.redis.cache.windows.net
     port: 6380
     ssl: true
+    connectionStringFromKeyVault: true
+    keyVaultSecretName: Redis-ConnectionString
     channels:
       - ledger-events
       - sentinel-alerts
@@ -1983,9 +1966,9 @@ messaging:
       - forensic-events
   failover:
     enabled: true
-    primaryProvider: ServiceBus
-    secondaryProvider: Redis
-    fallbackProvider: gRPC
+    primaryProvider: AzureServiceBus
+    secondaryProvider: AzureCacheForRedis
+    fallbackProvider: AzureServiceBus
     healthCheckIntervalSeconds: 30
     maxRetries: 3
   encryption:
@@ -2062,7 +2045,7 @@ omnifinal-mx:
     tls:
       - hosts:
           - omnifinal.korenet.cloud
-        secretName: korenet-api-tls
+        secretName: korenetcloud
   pasaRails:
     enabled: true
     strictMode: true
@@ -2113,7 +2096,7 @@ global-restriction-revocation:
     tls:
       - hosts:
           - revocation.korenet.cloud
-        secretName: korenet-api-tls
+        secretName: korenetcloud
   # Revocation Configuration
   revocation:
     enabled: true
@@ -2314,6 +2297,480 @@ global-restriction-revocation:
 # TLS Certificate Sync from Azure Key Vault
 # Permanently syncs wildcard certificates from korenet-kv to Kubernetes TLS secrets
 # used by all ingresses. Runs on schedule and on Helm deploy.
+bank-onboarding:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/bank-onboarding
+    tag: 7.7.7
+  service:
+    type: ClusterIP
+    port: 8080
+    grpcPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: bank.korenet.cloud
+      paths:
+      - path: /apply
+        pathType: Prefix
+      - path: /status
+        pathType: Prefix
+      - path: /verify
+        pathType: Prefix
+      - path: /upload
+        pathType: Prefix
+      - path: /api/onboard
+        pathType: Prefix
+      - path: /api/bank-onboarding-admin
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+      nginx.ingress.kubernetes.io/enable-modsecurity: "true"
+      nginx.ingress.kubernetes.io/modsecurity-snippet: |
+        SecRuleEngine On
+        Include /etc/nginx/owasp-modsecurity-crs/nginx-modsecurity.conf
+    tls:
+    - hosts:
+      - bank.korenet.cloud
+      secretName: korenetcloud
+  database:
+    host: korenet-onboarding-pg.postgres.database.azure.com
+    port: 5432
+    name: korenet_onboarding
+  storage:
+    accountName: stonboardinguploads
+    containers:
+      documents: bank-documents
+      applications: bank-applications
+  isolation:
+    networkPolicies: true
+    denyLedgerSystems: true
+    denyProductionRails: true
+    denyInternalTenants: true
+
+security-enforcement:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenetsacr.azurecr.io/security-enforcement
+    tag: "7.7.7"
+
+credential-lifecycle:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenetsacr.azurecr.io/credential-lifecycle
+    tag: "7.7.7"
+
+risk-engine:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenetsacr.azurecr.io/risk-engine
+    tag: "7.7.7"
+
+threat-defense:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenetsacr.azurecr.io/threat-defense
+    tag: "7.7.7"
+
+compliance-policy:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenetsacr.azurecr.io/compliance-policy
+    tag: "7.7.7"
+
+central-orchestration:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenetsacr.azurecr.io/central-orchestration
+    tag: "7.7.7"
+
+governance-audit:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenetsacr.azurecr.io/governance-audit
+    tag: "7.7.7"
+
+reliability-service:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenetsacr.azurecr.io/reliability-service
+    tag: "7.7.7"
+
+optimization-engine:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenetsacr.azurecr.io/optimization-engine
+    tag: "7.7.7"
+
+validation-gate:
+  enabled: true
+  replicaCount: 1
+
+bank-onboarding-enhanced:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenetsacr.azurecr.io/validation-gate
+    tag: "7.7.7"
+
+# ============================================================================
+# Playbook v7.7.7 - Enterprise Orchestration & AI Integration Modules
+# ============================================================================
+
+# AI Integration Strategy - Global Configuration
+aiIntegration:
+  enabled: true
+  sentinelPersonas:
+    enabled: true
+    endpoint: "http://sentinel-persona.korenet.svc:80"
+    models:
+      - gpt-4-turbo
+      - llama-3-70b
+      - claude-3-opus
+    features:
+      - conversational_interface
+      - context_awareness
+      - multi_language
+      - voice_interaction
+    personas:
+      financialAdvisor: true
+      securityGuardian: true
+      blockchainExpert: true
+      operationsManager: true
+      dataScientist: true
+  sniffSniff:
+    enabled: true
+    endpoint: "http://sniffsniff.korenet.svc:80"
+    modes:
+      - passive_monitoring
+      - active_scanning
+      - predictive_analysis
+    mlModels:
+      anomalyDetection: true
+      threatClassification: true
+      trafficPrediction: true
+  hummingbird:
+    enabled: true
+    endpoint: "http://hummingbird.korenet.svc:80"
+    processing:
+      - stream_analytics
+      - event_correlation
+      - pattern_matching
+      - automated_response
+    integrations:
+      azureEventGrid: true
+      signalrService: true
+      azureServiceBus: true
+  koreAI:
+    enabled: true
+    endpoint: "http://koreai-integration.korenet.svc:80"
+    capabilities:
+      - predictive_modeling
+      - optimization_engine
+      - recommendation_system
+      - automated_trading
+  devinAI:
+    enabled: true
+    automation:
+      - deployment_orchestration
+      - automated_testing
+      - incident_remediation
+      - code_review
+      - infrastructure_optimization
+  nvidiaAI:
+    enabled: true
+    rthFoundryProject: "korenet-ai-models"
+    azureMlWorkspace: "korenet-ml"
+    models:
+      - fraud_detection_v2
+      - trading_optimization_v3
+      - nlp_personas_v1
+      - satellite_analysis_v2
+
+# Monitor Category
+grafana-dashboard:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/grafana-dashboard
+    tag: "7.7.7"
+
+prometheus:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/prometheus
+    tag: "7.7.7"
+
+autoheal-monitoring:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/autoheal-monitoring
+    tag: "7.7.7"
+
+# BlockChain Bridges
+bridge-eth-btc:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/bridge-eth-btc
+    tag: "7.7.7"
+
+bridge-tron-eth:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/bridge-tron-eth
+    tag: "7.7.7"
+
+bridge-bsc-polygon:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/bridge-bsc-polygon
+    tag: "7.7.7"
+
+ethereum-node:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/ethereum-node
+    tag: "7.7.7"
+
+balkc-ledger:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/balkc-ledger
+    tag: "7.7.7"
+
+# Vaults
+treasury-dashboard-build:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/treasury-dashboard-build
+    tag: "7.7.7"
+
+physical-storage-network:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/physical-storage-network
+    tag: "7.7.7"
+
+shadow-balancing:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/shadow-balancing
+    tag: "7.7.7"
+
+# Services
+korenet-api-client:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api-client
+    tag: "7.7.7"
+
+morrison:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/morrison
+    tag: "7.7.7"
+
+# Jobs
+migration-runner:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenetsacr.azurecr.io/migration-runner
+    tag: "7.7.7"
+
+workflow-job:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenetsacr.azurecr.io/workflow-job
+    tag: "7.7.7"
+
+deploy-job:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenetsacr.azurecr.io/deploy-job
+    tag: "7.7.7"
+
+# Dashboards
+africa-dashboard:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/africa-dashboard
+    tag: "7.7.7"
+
+spot-commodity-exchange:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/spot-commodity-exchange
+    tag: "7.7.7"
+
+gold-tourism:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/gold-tourism
+    tag: "7.7.7"
+
+sustainable-gold:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/sustainable-gold
+    tag: "7.7.7"
+
+# ClientFacing
+vale:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/vale
+    tag: "7.7.7"
+
+fux-token:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/fux-token
+    tag: "7.7.7"
+
+help-token:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/help-token
+    tag: "7.7.7"
+
+afri-token:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/afri-token
+    tag: "7.7.7"
+
+nomfc-community:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/nomfc-community
+    tag: "7.7.7"
+
+afri-commodity-nexus:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/afri-commodity-nexus
+    tag: "7.7.7"
+
+# Security
+satellite-verification:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/satellite-verification
+    tag: "7.7.7"
+
+diamond-certification:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/diamond-certification
+    tag: "7.7.7"
+
+form-43-101:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/form-43-101
+    tag: "7.7.7"
+
+skr-issuance:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/skr-issuance
+    tag: "7.7.7"
+
+iot-rfid-tracking:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/iot-rfid-tracking
+    tag: "7.7.7"
+
+# Environmental
+carbon-credits:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/carbon-credits
+    tag: "7.7.7"
+
+energy-credits:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/energy-credits
+    tag: "7.7.7"
+
+green-bonds:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/green-bonds
+    tag: "7.7.7"
+
+bullion-backed-carbon:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/bullion-backed-carbon
+    tag: "7.7.7"
+
+community-projects-tax:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/community-projects-tax
+    tag: "7.7.7"
+
+# Tokenization
+gfv-tokens:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/gfv-tokens
+    tag: "7.7.7"
+
 tlsSync:
   enabled: true
   keyVaultName: "korenet-kv"

@@ -13,7 +13,7 @@ service:
     port: 50051
     targetPort: 50051
 ingress:
-  enabled: true
+  enabled: false
   className: nginx
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: 'true'
@@ -81,11 +81,16 @@ env:
   value: 'true'
 - name: NVIDIA_FOUNDRY_PROJECT
   value: korenet-ai-models
+- name: DEPLOY_TARGET
+  value: aks
+- name: DEPLOY_NAMESPACE
+  value: korenet
+- name: DEPLOY_TIMEOUT_SECONDS
+  value: '600'
+- name: DEPLOY_ROLLBACK_ON_FAILURE
+  value: 'true'
 autoscaling:
-  enabled: true
-  minReplicas: 2
-  maxReplicas: 20
-  targetCPUUtilizationPercentage: 70
+  enabled: false
 resources:
   limits:
     cpu: 1000m
@@ -122,3 +127,7 @@ omniversalIntegration:
     grpc: true
     azureServiceBus: true
     redis: true
+jobConfig:
+  restartPolicy: Never
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 3600

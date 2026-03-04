@@ -81,6 +81,18 @@ env:
   value: 'true'
 - name: NVIDIA_FOUNDRY_PROJECT
   value: korenet-ai-models
+- name: RFID_READER_PROTOCOL
+  value: LLRP
+- name: TRACKING_INTERVAL_SECONDS
+  value: '10'
+- name: IOT_HUB_CONNECTION
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: IOT_HUB_CONNECTION_STRING
+      optional: true
+- name: GEOFENCE_ALERT_ENABLED
+  value: 'true'
 autoscaling:
   enabled: true
   minReplicas: 2
@@ -122,3 +134,19 @@ omniversalIntegration:
     grpc: true
     azureServiceBus: true
     redis: true
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  failureThreshold: 3
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: 8080
+  initialDelaySeconds: 15
+  periodSeconds: 5
+  failureThreshold: 3
+secretRefs:
+- korenet-secrets

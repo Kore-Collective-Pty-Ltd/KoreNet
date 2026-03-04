@@ -81,6 +81,28 @@ env:
   value: 'true'
 - name: NVIDIA_FOUNDRY_PROJECT
   value: korenet-ai-models
+- name: SOURCE_CHAIN
+  value: ethereum
+- name: TARGET_CHAIN
+  value: bitcoin
+- name: BRIDGE_CONFIRMATIONS_REQUIRED
+  value: '12'
+- name: BRIDGE_RELAY_INTERVAL_MS
+  value: '30000'
+- name: BRIDGE_MAX_TRANSFER_AMOUNT
+  value: '100'
+- name: ETHEREUM_RPC_URL
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: ETHEREUM_RPC_URL
+      optional: true
+- name: BITCOIN_RPC_URL
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: BITCOIN_RPC_URL
+      optional: true
 autoscaling:
   enabled: true
   minReplicas: 2
@@ -122,3 +144,19 @@ omniversalIntegration:
     grpc: true
     azureServiceBus: true
     redis: true
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  failureThreshold: 3
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: 8080
+  initialDelaySeconds: 15
+  periodSeconds: 5
+  failureThreshold: 3
+secretRefs:
+- korenet-secrets
