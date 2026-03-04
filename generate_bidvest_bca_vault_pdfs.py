@@ -21,6 +21,7 @@ import uuid
 import hashlib
 from datetime import datetime, timezone
 from io import BytesIO
+from xml.sax.saxutils import escape as xml_escape
 
 from PIL import Image as PILImage, ImageDraw, ImageFont
 from reportlab.lib.pagesizes import A4
@@ -460,8 +461,8 @@ def _make_table(data, label_color=None):
     lc = label_color or KORE_BLUE
     wrapped = []
     for row in data:
-        label = Paragraph(str(row[0]), _CELL_STYLE_BOLD)
-        value = Paragraph(str(row[1]), _CELL_STYLE)
+        label = Paragraph(xml_escape(str(row[0])), _CELL_STYLE_BOLD)
+        value = Paragraph(xml_escape(str(row[1])), _CELL_STYLE)
         wrapped.append([label, value])
     t = Table(wrapped, colWidths=[55 * mm, 120 * mm])
     t.setStyle(TableStyle([
@@ -484,9 +485,9 @@ def _make_multi_col_table(data, col_widths, header_color=None):
     wrapped = []
     for i, row in enumerate(data):
         if i == 0:
-            wrapped.append([Paragraph(str(c), _CELL_STYLE_MULTI_BOLD) for c in row])
+            wrapped.append([Paragraph(xml_escape(str(c)), _CELL_STYLE_MULTI_BOLD) for c in row])
         else:
-            wrapped.append([Paragraph(str(c), _CELL_STYLE_MULTI) for c in row])
+            wrapped.append([Paragraph(xml_escape(str(c)), _CELL_STYLE_MULTI) for c in row])
     t = Table(wrapped, colWidths=col_widths)
     t.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, 0), hc),
