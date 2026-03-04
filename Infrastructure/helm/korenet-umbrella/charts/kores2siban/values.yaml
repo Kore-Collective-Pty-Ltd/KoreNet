@@ -21,6 +21,7 @@ ingress:
   enabled: true
   className: nginx
   annotations:
+    cert-manager.io/cluster-issuer: akv-issuer
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
     nginx.ingress.kubernetes.io/enable-http2: "true"
@@ -35,7 +36,7 @@ ingress:
               port:
                 number: 8080
   tls:
-    - secretName: korenet-api-tls
+    - secretName: korenetcloud
       hosts:
         - s2siban.korenet.cloud
 
@@ -65,9 +66,9 @@ env:
         name: korenet-secrets
         key: FABRIC_DB_CONNECTION_STRING
   - name: ConnectionStrings__Redis
-    value: "korenet-redis.redis.cache.windows.net:6380,ssl=true"
-  - name: ConnectionStrings__RabbitMQ
-    value: "Endpoint=sb://korenet-servicebus.servicebus.windows.net/"
+    value: "korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False"
+  - name: ConnectionStrings__AzureServiceBus
+    value: "Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey"
   - name: Azure__KeyVaultUri
     value: "https://koreconfigsa.vault.azure.net"
   - name: JWT__Issuer
@@ -164,5 +165,5 @@ omniversalIntegration:
   crossModule:
     enabled: true
     grpc: true
-    rabbitmq: true
-    redis: true
+    azureServiceBus: true
+    azureRedisCache: true

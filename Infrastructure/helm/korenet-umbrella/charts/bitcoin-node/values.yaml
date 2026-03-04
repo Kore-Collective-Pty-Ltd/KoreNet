@@ -207,7 +207,7 @@ crossModuleIntegration:
   messageBus:
     enabled: true
     azureServiceBus: true
-    endpoint: korenet-servicebus.servicebus.windows.net:5672
+    endpoint: korenet-servicebus.servicebus.windows.net
   dataSync:
     enabled: true
     realTime: true
@@ -383,7 +383,7 @@ ingress:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: korenet-api-tls
+  - secretName: korenetcloud
     hosts:
     - bitcoin-node.korenet.cloud
 
