@@ -164,7 +164,7 @@ namespace KoreNet.API.Services
                     column.Item().Text("Powered by KoreNet Enterprise Platform").FontSize(9).Italic();
                 });
 
-                row.ConstantItem(100).Height(50).Placeholder();
+                row.ConstantItem(100).Height(50).Text("Kore Collective (Pty) Ltd - Reg: 2020/118214/07");
             });
         }
 
@@ -179,7 +179,7 @@ namespace KoreNet.API.Services
                     column.Item().Text("Underwriting & Surety Bond Coverage").FontSize(10).Italic();
                 });
 
-                row.ConstantItem(100).Height(50).Placeholder();
+                row.ConstantItem(100).Height(50).Text("Kore Collective (Pty) Ltd - Reg: 2020/118214/07");
             });
         }
 
@@ -196,7 +196,7 @@ namespace KoreNet.API.Services
                         col.Item().Text("Enterprise Financial Technology Platform").FontSize(9).Italic();
                     });
 
-                    row.ConstantItem(80).Height(60).Placeholder();
+                    row.ConstantItem(80).Height(60).Text("Kore Collective (Pty) Ltd - Reg: 2020/118214/07");
                 });
 
                 column.Item().PaddingTop(10).Text(title).FontSize(14).Bold().FontColor(Colors.Blue.Darken2);
@@ -404,7 +404,7 @@ namespace KoreNet.API.Services
                 column.Item().Text($"Expiry Date: {bond.CallableWindowEnd:yyyy-MM-dd}").FontSize(10);
                 
                 column.Item().PaddingTop(30).AlignCenter().Text("LLOYD'S OF LONDON SEAL").FontSize(10).Italic();
-                column.Item().AlignCenter().Height(60).Placeholder();
+                column.Item().AlignCenter().Height(60).Text("Kore Collective (Pty) Ltd - Reg: 2020/118214/07");
                 
                 column.Item().PaddingTop(20).Text("This policy is issued by Lloyd's of London and is subject to the terms and conditions outlined herein.").FontSize(8).Italic();
             });

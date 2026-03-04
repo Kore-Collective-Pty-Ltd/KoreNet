@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Create Strategic Five Pty Ltd Sovereign Perpetual Vault in Investec
+Create Strategic Five Energy Pty Ltd Sovereign Perpetual Vault in Investec
 - 50 Billion ZAR, 20 Billion USD, 20 Billion EUR
 - Merge and pair with Marjorie's nostro account at Investec
 - Sync with STP ledger, sovereign account, corporate account, escrow facility
@@ -42,8 +42,8 @@ VAULT_BASE_URL = "https://vault.korenet.cloud/api"
 
 STRATEGIC5_VAULT_CONFIG = {
     "vault_id": "strategic5-sovereign-perpetual-vault",
-    "vault_name": "Strategic Five Pty Ltd Sovereign Perpetual Vault",
-    "owner": "Strategic Five Pty Ltd",
+    "vault_name": "Strategic Five Energy Pty Ltd Sovereign Perpetual Vault",
+    "owner": "Strategic Five Energy Pty Ltd",
     "custodians": ["Bryan Maiden", "Jonathan Gumbi"],
     "bank_name": "Investec Bank Limited",
     "swift_code": "IVESZAJJ",
@@ -127,9 +127,9 @@ def get_auth_headers():
 
 
 def create_strategic5_vault():
-    """Create Strategic 5 Pty Ltd Sovereign Perpetual Vault"""
+    """Create Strategic Five Energy Pty Ltd Sovereign Perpetual Vault"""
     print("\n" + "=" * 80)
-    print("CREATING STRATEGIC FIVE PTY LTD SOVEREIGN PERPETUAL VAULT")
+    print("CREATING STRATEGIC FIVE ENERGY PTY LTD SOVEREIGN PERPETUAL VAULT")
     print("=" * 80)
 
     config = STRATEGIC5_VAULT_CONFIG
@@ -509,7 +509,7 @@ def generate_blackscreen_png(vault_id, account_number):
 
     draw.text(
         (50, y_pos),
-        "STRATEGIC FIVE PTY LTD SOVEREIGN PERPETUAL VAULT",
+        "STRATEGIC FIVE ENERGY PTY LTD SOVEREIGN PERPETUAL VAULT",
         fill=green,
         font=font_large,
     )
@@ -906,7 +906,7 @@ def generate_vault_certificate(
 
     cert_text = f"""
     <b>CERTIFICATION</b><br/><br/>
-    This is to certify that the Strategic 5 Pty Ltd Sovereign Perpetual Vault has been
+    This is to certify that the Strategic Five Energy Pty Ltd Sovereign Perpetual Vault has been
     established, registered, and synchronized with Investec Bank Limited and all required
     systems. The vault is fully operational and compliant with all regulatory requirements.<br/><br/>
     <b>Certificate Number:</b> {cert_number}<br/>
@@ -1205,13 +1205,13 @@ def combine_all_documents(vault_cert, ledger_pdf, blackscreen_png):
     )
 
     content.append(Spacer(1, 2 * inch))
-    content.append(Paragraph("STRATEGIC 5 PTY LTD", title_style))
+    content.append(Paragraph("STRATEGIC FIVE ENERGY PTY LTD", title_style))
     content.append(Paragraph("SOVEREIGN PERPETUAL VAULT", title_style))
     content.append(Paragraph("COMPLETE DOCUMENTATION PACKAGE", title_style))
     content.append(Spacer(1, 1 * inch))
 
     cover_info = f"""
-    <b>Vault Owner:</b> Strategic 5 Pty Ltd<br/>
+    <b>Vault Owner:</b> Strategic Five Energy Pty Ltd<br/>
     <b>Bank:</b> Investec Bank Limited<br/>
     <b>Vault Type:</b> Sovereign Perpetual Vault<br/>
     <b>Total Value:</b> R 50B + $20B + €20B<br/>
@@ -1255,7 +1255,7 @@ def combine_all_documents(vault_cert, ledger_pdf, blackscreen_png):
     content.append(Spacer(1, 10))
     content.append(
         Paragraph(
-            "The vault certificate contains comprehensive details about the Strategic 5 Pty Ltd Sovereign Perpetual Vault, including vault configuration, bank account details, balances, paired nostro account, joint escrow information, and system synchronization status.",
+            "The vault certificate contains comprehensive details about the Strategic Five Energy Pty Ltd Sovereign Perpetual Vault, including vault configuration, bank account details, balances, paired nostro account, joint escrow information, and system synchronization status.",
             styles["Normal"],
         )
     )
@@ -1305,7 +1305,7 @@ def combine_all_documents(vault_cert, ledger_pdf, blackscreen_png):
     <b>INVESTEC BANK LIMITED</b><br/>
     <b>OFFICIAL VAULT REGISTRATION CERTIFICATE</b><br/><br/>
 
-    This is to certify that Strategic 5 Pty Ltd has established a Sovereign Perpetual Vault
+    This is to certify that Strategic Five Energy Pty Ltd has established a Sovereign Perpetual Vault
     with Investec Bank Limited with the following specifications:<br/><br/>
 
     <b>Vault ID:</b> {STRATEGIC5_VAULT_CONFIG['vault_id']}<br/>
@@ -1375,7 +1375,7 @@ def combine_all_documents(vault_cert, ledger_pdf, blackscreen_png):
 
     final_cert = f"""
     <b>FINAL CERTIFICATION</b><br/><br/>
-    This complete documentation package certifies that the Strategic 5 Pty Ltd Sovereign
+    This complete documentation package certifies that the Strategic Five Energy Pty Ltd Sovereign
     Perpetual Vault has been successfully created, registered, paired, synchronized, and
     is fully operational with Investec Bank Limited.<br/><br/>
 
@@ -1396,7 +1396,7 @@ def combine_all_documents(vault_cert, ledger_pdf, blackscreen_png):
 def main():
     """Main execution function"""
     print("\n" + "=" * 80)
-    print("STRATEGIC FIVE PTY LTD SOVEREIGN PERPETUAL VAULT CREATION")
+    print("STRATEGIC FIVE ENERGY PTY LTD SOVEREIGN PERPETUAL VAULT CREATION")
     print("INVESTEC BANK LIMITED")
     print("=" * 80)
     print(f"Execution Time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}")
@@ -1458,7 +1458,7 @@ if __name__ == "__main__":
     try:
         result = main()
         print(
-            f"\n✅ Strategic Five Pty Ltd Sovereign Perpetual Vault creation complete!"
+            f"\n✅ Strategic Five Energy Pty Ltd Sovereign Perpetual Vault creation complete!"
         )
         exit(0)
     except Exception as e:

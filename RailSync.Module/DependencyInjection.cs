@@ -1,6 +1,3 @@
-using System.Text.Json;
-using Azure.Messaging.ServiceBus;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using RailSync.Module.Controls;
@@ -47,7 +44,7 @@ namespace RailSync.Module
             // Evidence bundle service
             services.AddScoped<IEvidenceBundleService, EvidenceBundleService>();
 
-            services.AddSingleton<IEscalationService, DefaultEscalationService>();
+            services.AddScoped<IEscalationService, AzureServiceBusEscalationService>();
 
             // UETR Sync service
             services.AddScoped<IUetrSyncService, UetrSyncService>();
@@ -92,147 +89,103 @@ namespace RailSync.Module
         }
     }
 
-    public class DefaultEscalationService : IEscalationService, IAsyncDisposable
+    public class AzureServiceBusEscalationService : IEscalationService
     {
-        private readonly ILogger<DefaultEscalationService> _logger;
-        private readonly ServiceBusClient? _client;
-        private readonly ServiceBusSender? _sender;
-        private readonly bool _isConnected;
+        private readonly ILogger<AzureServiceBusEscalationService> _logger;
+        private readonly string _connectionString;
+        private readonly string _topicName;
 
-        public DefaultEscalationService(ILogger<DefaultEscalationService> logger, IConfiguration configuration)
+        public AzureServiceBusEscalationService(ILogger<AzureServiceBusEscalationService> logger)
         {
             _logger = logger;
-
-            var connectionString = configuration["ServiceBus:ConnectionString"]
-                ?? configuration["MessageBus:ServiceBusConnectionString"]
-                ?? Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING");
-
-            if (!string.IsNullOrEmpty(connectionString))
-            {
-                _client = new ServiceBusClient(connectionString);
-                _sender = _client.CreateSender("korenet.railsync.escalations");
-                _isConnected = true;
-                _logger.LogInformation("RailSync EscalationService connected to Azure Service Bus");
-            }
-            else
-            {
-                _logger.LogWarning("RailSync EscalationService: SERVICEBUS_CONNECTION_STRING not configured");
-                _isConnected = false;
-            }
+            _connectionString = Environment.GetEnvironmentVariable("AZURE_SERVICE_BUS_CONNECTION_STRING")
+                ?? throw new InvalidOperationException("AZURE_SERVICE_BUS_CONNECTION_STRING environment variable is required for escalation service");
+            _topicName = Environment.GetEnvironmentVariable("RAILSYNC_ESCALATION_TOPIC") ?? "railsync-escalations";
         }
 
         public async Task NotifyBreakCreatedAsync(
             Entities.ReconciliationBreakEntity breakEntity,
             CancellationToken cancellationToken = default)
         {
-            _logger.LogWarning(
-                "Break created notification: {BreakId} ({BreakType}), severity: {Severity}",
-                breakEntity.BreakId, breakEntity.BreakType, breakEntity.Severity);
-
-            var payload = new
+            var message = new
             {
                 EventType = "BreakCreated",
-                Timestamp = DateTime.UtcNow,
                 breakEntity.BreakId,
                 breakEntity.BreakType,
                 breakEntity.Severity,
-                breakEntity.PaymentId,
-                breakEntity.KoreId,
-                breakEntity.ExpectedAmount,
-                breakEntity.ActualAmount,
-                breakEntity.AmountVariance,
-                breakEntity.Currency,
-                breakEntity.OwnerQueue,
-                breakEntity.SlaDeadline
+                Timestamp = DateTime.UtcNow
             };
 
-            await PublishToServiceBusAsync("BreakCreated", breakEntity.BreakId, payload, cancellationToken);
+            await PublishToServiceBusAsync(message, "break-created", cancellationToken);
+            _logger.LogInformation(
+                "Published break created event to Azure Service Bus: {BreakId} ({BreakType}), severity: {Severity}",
+                breakEntity.BreakId, breakEntity.BreakType, breakEntity.Severity);
         }
 
         public async Task NotifyEscalationAsync(
             Entities.ReconciliationBreakEntity breakEntity,
-            string fromQueue, string toQueue, string reason,
+            string fromQueue,
+            string toQueue,
+            string reason,
             CancellationToken cancellationToken = default)
         {
-            _logger.LogWarning(
-                "Break escalation: {BreakId} from {FromQueue} to {ToQueue}: {Reason}",
-                breakEntity.BreakId, fromQueue, toQueue, reason);
-
-            var payload = new
+            var message = new
             {
                 EventType = "BreakEscalated",
-                Timestamp = DateTime.UtcNow,
                 breakEntity.BreakId,
                 breakEntity.BreakType,
                 breakEntity.Severity,
                 FromQueue = fromQueue,
                 ToQueue = toQueue,
                 Reason = reason,
-                breakEntity.EscalationCount,
-                breakEntity.SlaDeadline,
-                breakEntity.SlaBreached
+                Timestamp = DateTime.UtcNow
             };
 
-            await PublishToServiceBusAsync("BreakEscalated", breakEntity.BreakId, payload, cancellationToken);
+            await PublishToServiceBusAsync(message, "break-escalated", cancellationToken);
+            _logger.LogWarning(
+                "Published escalation event to Azure Service Bus: {BreakId} from {FromQueue} to {ToQueue}: {Reason}",
+                breakEntity.BreakId, fromQueue, toQueue, reason);
         }
 
         public async Task NotifySlaBreachAsync(
             Entities.ReconciliationBreakEntity breakEntity,
             CancellationToken cancellationToken = default)
         {
-            _logger.LogError(
-                "SLA breach: {BreakId} ({BreakType}), severity: {Severity}, deadline: {Deadline}",
-                breakEntity.BreakId, breakEntity.BreakType, breakEntity.Severity, breakEntity.SlaDeadline);
-
-            var payload = new
+            var message = new
             {
-                EventType = "SlaBreached",
-                Timestamp = DateTime.UtcNow,
+                EventType = "SlaBreach",
                 breakEntity.BreakId,
                 breakEntity.BreakType,
                 breakEntity.Severity,
                 breakEntity.SlaDeadline,
-                breakEntity.SlaBreachedAt,
-                breakEntity.OwnerQueue,
-                breakEntity.EscalationCount,
-                breakEntity.ExpectedAmount,
-                breakEntity.ActualAmount,
-                breakEntity.Currency
+                Timestamp = DateTime.UtcNow
             };
 
-            await PublishToServiceBusAsync("SlaBreached", breakEntity.BreakId, payload, cancellationToken);
+            await PublishToServiceBusAsync(message, "sla-breach", cancellationToken);
+            _logger.LogError(
+                "Published SLA breach event to Azure Service Bus: {BreakId} ({BreakType}), severity: {Severity}, deadline: {Deadline}",
+                breakEntity.BreakId, breakEntity.BreakType, breakEntity.Severity, breakEntity.SlaDeadline);
         }
 
-        private async Task PublishToServiceBusAsync(string eventType, string breakId, object payload, CancellationToken ct)
+        private async Task PublishToServiceBusAsync(object message, string subject, CancellationToken cancellationToken)
         {
-            if (!_isConnected || _sender == null)
+            try
             {
-                _logger.LogError("RailSync EscalationService: Service Bus not connected - escalation {EventType} for {BreakId} cannot be delivered", eventType, breakId);
-                throw new InvalidOperationException(
-                    $"Azure Service Bus not configured. Set SERVICEBUS_CONNECTION_STRING to enable escalation delivery. " +
-                    $"Event: {eventType}, BreakId: {breakId}");
+                var client = new Azure.Messaging.ServiceBus.ServiceBusClient(_connectionString);
+                await using var sender = client.CreateSender(_topicName);
+                var jsonBody = System.Text.Json.JsonSerializer.Serialize(message);
+                var sbMessage = new Azure.Messaging.ServiceBus.ServiceBusMessage(jsonBody)
+                {
+                    Subject = subject,
+                    ContentType = "application/json"
+                };
+                await sender.SendMessageAsync(sbMessage, cancellationToken);
             }
-
-            var body = JsonSerializer.Serialize(payload);
-            var message = new ServiceBusMessage(body)
+            catch (Exception ex)
             {
-                MessageId = $"RAILSYNC-{eventType}-{breakId}-{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}",
-                Subject = $"RailSync.{eventType}",
-                ContentType = "application/json",
-                CorrelationId = breakId
-            };
-            message.ApplicationProperties["EventType"] = eventType;
-            message.ApplicationProperties["BreakId"] = breakId;
-            message.ApplicationProperties["Source"] = "RailSync.Module";
-
-            await _sender.SendMessageAsync(message, ct);
-            _logger.LogInformation("RailSync escalation published: {EventType} for {BreakId}", eventType, breakId);
-        }
-
-        public async ValueTask DisposeAsync()
-        {
-            if (_sender != null) await _sender.DisposeAsync();
-            if (_client != null) await _client.DisposeAsync();
+                _logger.LogError(ex, "Failed to publish {Subject} event to Azure Service Bus topic {Topic}", subject, _topicName);
+                throw;
+            }
         }
     }
 }
