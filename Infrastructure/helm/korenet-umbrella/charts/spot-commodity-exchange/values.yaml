@@ -81,6 +81,16 @@ env:
   value: 'true'
 - name: NVIDIA_FOUNDRY_PROJECT
   value: korenet-ai-models
+- name: EXCHANGE_MODE
+  value: production
+- name: MATCHING_ENGINE_ENABLED
+  value: 'true'
+- name: ORDER_BOOK_DEPTH
+  value: '100'
+- name: SUPPORTED_COMMODITIES
+  value: GOLD,SILVER,PLATINUM,PALLADIUM
+- name: FX_SERVICE_URL
+  value: http://fx.default.svc.cluster.local:8080
 autoscaling:
   enabled: true
   minReplicas: 2
@@ -122,3 +132,19 @@ omniversalIntegration:
     grpc: true
     azureServiceBus: true
     redis: true
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  failureThreshold: 3
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: 8080
+  initialDelaySeconds: 15
+  periodSeconds: 5
+  failureThreshold: 3
+secretRefs:
+- korenet-secrets

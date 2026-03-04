@@ -81,6 +81,16 @@ env:
   value: 'true'
 - name: NVIDIA_FOUNDRY_PROJECT
   value: korenet-ai-models
+- name: NOMFC_COMMUNITY_FUND_ADDRESS
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: NOMFC_FUND_ADDRESS
+      optional: true
+- name: COMMUNITY_TAX_RATE_PCT
+  value: '2'
+- name: COMMUNITY_GOVERNANCE_ENABLED
+  value: 'true'
 autoscaling:
   enabled: true
   minReplicas: 2
@@ -122,3 +132,19 @@ omniversalIntegration:
     grpc: true
     azureServiceBus: true
     redis: true
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  failureThreshold: 3
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: 8080
+  initialDelaySeconds: 15
+  periodSeconds: 5
+  failureThreshold: 3
+secretRefs:
+- korenet-secrets

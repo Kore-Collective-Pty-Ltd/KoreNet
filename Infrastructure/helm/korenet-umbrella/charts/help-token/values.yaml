@@ -81,6 +81,18 @@ env:
   value: 'true'
 - name: NVIDIA_FOUNDRY_PROJECT
   value: korenet-ai-models
+- name: HELP_TOKEN_CONTRACT
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: HELP_TOKEN_CONTRACT
+      optional: true
+- name: HELP_CHAIN_ID
+  value: '1'
+- name: HELP_DECIMALS
+  value: '18'
+- name: HELP_CATEGORY
+  value: non-profit
 autoscaling:
   enabled: true
   minReplicas: 2
@@ -122,3 +134,19 @@ omniversalIntegration:
     grpc: true
     azureServiceBus: true
     redis: true
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  failureThreshold: 3
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: 8080
+  initialDelaySeconds: 15
+  periodSeconds: 5
+  failureThreshold: 3
+secretRefs:
+- korenet-secrets

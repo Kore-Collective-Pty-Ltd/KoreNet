@@ -81,6 +81,20 @@ env:
   value: 'true'
 - name: NVIDIA_FOUNDRY_PROJECT
   value: korenet-ai-models
+- name: ETHEREUM_NETWORK
+  value: mainnet
+- name: ETHEREUM_SYNC_MODE
+  value: snap
+- name: ETHEREUM_RPC_PORT
+  value: '8545'
+- name: ETHEREUM_WS_PORT
+  value: '8546'
+- name: ETHEREUM_P2P_PORT
+  value: '30303'
+- name: ETHEREUM_METRICS_PORT
+  value: '6060'
+- name: ETHEREUM_DATA_DIR
+  value: /data/ethereum
 autoscaling:
   enabled: true
   minReplicas: 2
@@ -88,11 +102,11 @@ autoscaling:
   targetCPUUtilizationPercentage: 70
 resources:
   limits:
-    cpu: 1000m
-    memory: 1Gi
+    cpu: 4000m
+    memory: 8Gi
   requests:
-    cpu: 100m
-    memory: 256Mi
+    cpu: 2000m
+    memory: 4Gi
 omniversalIntegration:
   enabled: true
   aiMl:
@@ -122,3 +136,35 @@ omniversalIntegration:
     grpc: true
     azureServiceBus: true
     redis: true
+extraPorts:
+- name: rpc
+  port: 8545
+  targetPort: 8545
+- name: ws
+  port: 8546
+  targetPort: 8546
+- name: p2p
+  port: 30303
+  targetPort: 30303
+persistence:
+  enabled: true
+  storageClass: managed-premium
+  accessMode: ReadWriteOnce
+  size: 500Gi
+  mountPath: /data/ethereum
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  failureThreshold: 3
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: 8080
+  initialDelaySeconds: 15
+  periodSeconds: 5
+  failureThreshold: 3
+secretRefs:
+- korenet-secrets

@@ -81,6 +81,14 @@ env:
   value: 'true'
 - name: NVIDIA_FOUNDRY_PROJECT
   value: korenet-ai-models
+- name: API_BASE_URL
+  value: https://api.korenet.cloud
+- name: API_TIMEOUT_MS
+  value: '30000'
+- name: API_RETRY_COUNT
+  value: '3'
+- name: SDK_VERSION
+  value: 7.7.7
 autoscaling:
   enabled: true
   minReplicas: 2
@@ -122,3 +130,19 @@ omniversalIntegration:
     grpc: true
     azureServiceBus: true
     redis: true
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  failureThreshold: 3
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: 8080
+  initialDelaySeconds: 15
+  periodSeconds: 5
+  failureThreshold: 3
+secretRefs:
+- korenet-secrets

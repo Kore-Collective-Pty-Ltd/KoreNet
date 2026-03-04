@@ -81,6 +81,16 @@ env:
   value: 'true'
 - name: NVIDIA_FOUNDRY_PROJECT
   value: korenet-ai-models
+- name: STORAGE_NETWORK_TYPE
+  value: vault
+- name: VAULT_CONNECTIVITY_CHECK_INTERVAL
+  value: '60'
+- name: PHYSICAL_VAULT_REGIONS
+  value: ZA,AE,CH,SG
+- name: STORAGE_ENCRYPTION
+  value: AES-256-GCM
+- name: KOREVAULT_ENDPOINT
+  value: http://korevault-master.default.svc.cluster.local:8080
 autoscaling:
   enabled: true
   minReplicas: 2
@@ -122,3 +132,19 @@ omniversalIntegration:
     grpc: true
     azureServiceBus: true
     redis: true
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  failureThreshold: 3
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: 8080
+  initialDelaySeconds: 15
+  periodSeconds: 5
+  failureThreshold: 3
+secretRefs:
+- korenet-secrets
