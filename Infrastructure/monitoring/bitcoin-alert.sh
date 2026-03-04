@@ -124,35 +124,46 @@ ALERT_MESSAGE+="\nView dashboard: https://bitcoin-dashboard.korenet.cloud\n"
 if [ -n "$TEAMS_WEBHOOK" ]; then
     echo "Sending Teams notification..."
     
-    CARD_COLOR="good"
+    COLOR="#36a64f"  # green
     if [ "$ALERT_LEVEL" = "WARNING" ]; then
-        CARD_COLOR="warning"
+        COLOR="#ff9900"  # orange
     elif [ "$ALERT_LEVEL" = "CRITICAL" ]; then
-        CARD_COLOR="attention"
+        COLOR="#ff0000"  # red
     fi
-
-    TEAMS_PAYLOAD=$(jq -n \
-        --arg title "Bitcoin Infrastructure Alert - ${ALERT_LEVEL}" \
-        --arg body "$(echo -e "$ALERT_MESSAGE")" \
-        --arg clr "$CARD_COLOR" \
-        '{
-            type: "message",
-            attachments: [{
-                contentType: "application/vnd.microsoft.card.adaptive",
-                content: {
-                    type: "AdaptiveCard",
-                    version: "1.4",
-                    body: [
-                        { type: "TextBlock", text: $title, weight: "bolder", size: "medium", color: $clr },
-                        { type: "TextBlock", text: $body, wrap: true }
-                    ]
-                }
-            }]
-        }')
+    
+    TEAMS_PAYLOAD=$(cat <<EOF
+{
+    "type": "message",
+    "attachments": [
+        {
+            "contentType": "application/vnd.microsoft.card.adaptive",
+            "content": {
+                "type": "AdaptiveCard",
+                "version": "1.4",
+                "body": [
+                    {
+                        "type": "TextBlock",
+                        "text": "Bitcoin Infrastructure Alert - ${ALERT_LEVEL}",
+                        "weight": "bolder",
+                        "size": "medium",
+                        "color": "attention"
+                    },
+                    {
+                        "type": "TextBlock",
+                        "text": "$(echo -e "$ALERT_MESSAGE" | sed 's/"/\\"/g')",
+                        "wrap": true
+                    }
+                ]
+            }
+        }
+    ]
+}
+EOF
+)
     
     curl -X POST -H 'Content-type: application/json' \
         --data "$TEAMS_PAYLOAD" \
-        "$TEAMS_WEBHOOK" 2>/dev/null || echo "WARNING: Failed to send Teams notification" >&2
+        "$TEAMS_WEBHOOK" 2>/dev/null || echo "Failed to send Teams notification"
 fi
 
 ALERT_LOG="/home/ubuntu/repos/KoreNet/Infrastructure/monitoring/alerts.log"
