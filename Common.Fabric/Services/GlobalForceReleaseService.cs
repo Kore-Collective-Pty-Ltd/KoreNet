@@ -481,7 +481,7 @@ namespace Common.Fabric.Services
                     vaultIds.AddRange(new[] { "VAULT-INF-MASTER", "VAULT-INF-MIRROR" });
                     break;
                 case GlobalForceVaultType.Exchange:
-                    vaultIds.AddRange(new[] { "VAULT-EX-BINANCE", "VAULT-EX-OVEX", "VAULT-EX-LUNO" });
+                    vaultIds.AddRange(new[] { "VAULT-EX-BINANCE", "VAULT-EX-OVEX" });
                     break;
                 case GlobalForceVaultType.CryptoWallet:
                     vaultIds.AddRange(new[] { "WALLET-BTC-001", "WALLET-ETH-001", "WALLET-USDT-001" });
