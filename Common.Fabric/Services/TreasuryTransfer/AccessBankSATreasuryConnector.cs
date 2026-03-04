@@ -712,7 +712,7 @@ namespace Common.Fabric.Services.TreasuryTransfer
                 };
             }
 
-            throw new Exception($"OpenBanking API execution failed: {content}");
+            throw new InvalidOperationException($"OpenBanking API execution failed: {content}");
         }
 
         private string GenerateIntrabankInstructions(TreasuryTransferInstruction instruction)

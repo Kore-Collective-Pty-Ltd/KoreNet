@@ -394,56 +394,36 @@ public class SentinelGrpcClient : ISentinelGrpcClient, IDisposable
         }
     }
 
+    /// <summary>
+    /// Get Merkle root - maps to GetTransactionTimeline for period
+    /// Note: This is a simplified implementation; full Merkle root calculation may require additional service
+    /// </summary>
     public async Task<MerkleRootResponse?> GetMerkleRootAsync(DateTime periodStart, DateTime periodEnd)
     {
         try
         {
             _logger.LogInformation("GetMerkleRootAsync: PeriodStart={PeriodStart}, PeriodEnd={PeriodEnd}", 
                 periodStart, periodEnd);
-
-            var timelineRequest = new GetTransactionTimelineRequest
+            
+            var timeline = await GetTransactionTimelineAsync(periodStart, periodEnd);
+            var evidenceItems = timeline ?? new List<TimelineEntry>();
+            
+            using var sha256 = System.Security.Cryptography.SHA256.Create();
+            var leaves = evidenceItems.Select(e =>
             {
-                TransactionId = $"PERIOD-{periodStart:yyyyMMdd}-{periodEnd:yyyyMMdd}"
-            };
-
-            var timelineResponse = await _client.GetTransactionTimelineAsync(timelineRequest);
-
-            var evidenceHashes = new List<byte[]>();
-            foreach (var transition in timelineResponse.StateTransitions)
-            {
-                if (!string.IsNullOrEmpty(transition.EvidenceId))
-                {
-                    var hashBytes = System.Text.Encoding.UTF8.GetBytes(transition.EvidenceId);
-                    evidenceHashes.Add(SHA256.HashData(hashBytes));
-                }
-            }
-
-            if (evidenceHashes.Count == 0)
-            {
-                _logger.LogWarning("No evidence hashes found for period {PeriodStart} to {PeriodEnd}", periodStart, periodEnd);
-                return new MerkleRootResponse
-                {
-                    PeriodStart = periodStart,
-                    PeriodEnd = periodEnd,
-                    MerkleRoot = "",
-                    EvidenceCount = 0
-                };
-            }
-
-            var merkleRoot = ComputeMerkleRoot(evidenceHashes);
-
+                var data = System.Text.Encoding.UTF8.GetBytes($"{e.Timestamp:O}|{e.EventType}|{e.Description}");
+                return sha256.ComputeHash(data);
+            }).ToList();
+            
+            var merkleRoot = ComputeMerkleRoot(leaves, sha256);
+            
             return new MerkleRootResponse
             {
                 PeriodStart = periodStart,
                 PeriodEnd = periodEnd,
                 MerkleRoot = BitConverter.ToString(merkleRoot).Replace("-", "").ToLowerInvariant(),
-                EvidenceCount = evidenceHashes.Count
+                EvidenceCount = evidenceItems.Count
             };
-        }
-        catch (Grpc.Core.RpcException ex)
-        {
-            _logger.LogError(ex, "gRPC error in GetMerkleRootAsync: {Status}", ex.Status);
-            return null;
         }
         catch (Exception ex)
         {
@@ -452,25 +432,27 @@ public class SentinelGrpcClient : ISentinelGrpcClient, IDisposable
         }
     }
 
-    private static byte[] ComputeMerkleRoot(List<byte[]> hashes)
+    #endregion
+
+    private static byte[] ComputeMerkleRoot(List<byte[]> leaves, System.Security.Cryptography.SHA256 sha256)
     {
-        if (hashes.Count == 0)
-            throw new ArgumentException("Cannot compute Merkle root of an empty hash list.", nameof(hashes));
-        if (hashes.Count == 1) return hashes[0];
+        if (leaves.Count == 0)
+            return sha256.ComputeHash(System.Text.Encoding.UTF8.GetBytes("EMPTY_MERKLE_ROOT"));
+        if (leaves.Count == 1)
+            return leaves[0];
+
         var nextLevel = new List<byte[]>();
-        for (var i = 0; i < hashes.Count; i += 2)
+        for (int i = 0; i < leaves.Count; i += 2)
         {
-            var left = hashes[i];
-            var right = (i + 1 < hashes.Count) ? hashes[i + 1] : hashes[i];
+            var left = leaves[i];
+            var right = (i + 1 < leaves.Count) ? leaves[i + 1] : leaves[i];
             var combined = new byte[left.Length + right.Length];
             Buffer.BlockCopy(left, 0, combined, 0, left.Length);
             Buffer.BlockCopy(right, 0, combined, left.Length, right.Length);
-            nextLevel.Add(SHA256.HashData(combined));
+            nextLevel.Add(sha256.ComputeHash(combined));
         }
-        return ComputeMerkleRoot(nextLevel);
+        return ComputeMerkleRoot(nextLevel, sha256);
     }
-
-    #endregion
 
     public void Dispose()
     {

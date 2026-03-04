@@ -1,0 +1,11 @@
+{
+  "document_type": "GLOBAL_UCC_FILING",
+  "filing_id": "UCC-GLOBAL-44F7CEE11E20",
+  "run_id": "GLOBAL-LEDGER-MERGE-20260221204420-27817DA6",
+  "debtor": "Kore Collective Pty Ltd",
+  "secured_party": "Global Finance System",
+  "collateral": "All assets across KoreLedger, CoreLedger, and integrated ledgers",
+  "filing_status": "FILED",
+  "jurisdiction": "International",
+  "blockchain_anchor": "3a466cb3b9c2fee58515d46e13995501c9f173a4c8041c48bcea71b2fde76e09"
+}

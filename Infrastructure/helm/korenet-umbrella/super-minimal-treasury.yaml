@@ -22,11 +22,11 @@ treasury:
 korenet-api:
   enabled: true
 postgresql:
-  enabled: true
+  enabled: false
 redis:
-  enabled: true
+  enabled: false
 rabbitmq:
-  enabled: true
+  enabled: false
 bitcoin-node:
   enabled: true
 monitoring:

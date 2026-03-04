@@ -160,7 +160,7 @@ namespace KoreNet.API.Services
                 
                 if (string.IsNullOrEmpty(orderId))
                 {
-                    throw new Exception("Failed to place OVEX buy order"); // Production: configuration required
+                    throw new InvalidOperationException("Failed to place OVEX buy order"); // Production: configuration required
                 }
 
                 _logger.LogInformation("OVEX buy order placed: {OrderId}", orderId);
@@ -304,7 +304,7 @@ namespace KoreNet.API.Services
                     }
                 }
                 
-                throw new Exception($"Bitcoin Core RPC failed: {content}");
+                throw new InvalidOperationException($"Bitcoin Core RPC failed: {content}");
             }
             catch (Exception ex)
             {
