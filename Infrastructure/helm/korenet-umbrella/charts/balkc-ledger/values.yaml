@@ -81,6 +81,18 @@ env:
   value: 'true'
 - name: NVIDIA_FOUNDRY_PROJECT
   value: korenet-ai-models
+- name: LEDGER_CONSENSUS_ALGORITHM
+  value: PBFT
+- name: LEDGER_BLOCK_TIME_MS
+  value: '2000'
+- name: LEDGER_MAX_TRANSACTIONS_PER_BLOCK
+  value: '5000'
+- name: LEDGER_STATE_DB
+  value: PostgreSQL
+- name: LEDGER_DB_HOST
+  value: korenetprog.postgres.database.azure.com
+- name: LEDGER_DB_PORT
+  value: '5432'
 autoscaling:
   enabled: true
   minReplicas: 2
@@ -122,3 +134,25 @@ omniversalIntegration:
     grpc: true
     azureServiceBus: true
     redis: true
+persistence:
+  enabled: true
+  storageClass: managed-premium
+  accessMode: ReadWriteOnce
+  size: 100Gi
+  mountPath: /data/balkc
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  failureThreshold: 3
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: 8080
+  initialDelaySeconds: 15
+  periodSeconds: 5
+  failureThreshold: 3
+secretRefs:
+- korenet-secrets

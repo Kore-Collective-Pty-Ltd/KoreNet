@@ -81,6 +81,12 @@ env:
   value: 'true'
 - name: NVIDIA_FOUNDRY_PROJECT
   value: korenet-ai-models
+- name: MORRISON_MODE
+  value: production
+- name: MORRISON_DB_HOST
+  value: korenetprog.postgres.database.azure.com
+- name: MORRISON_DB_PORT
+  value: '5432'
 autoscaling:
   enabled: true
   minReplicas: 2
@@ -122,3 +128,19 @@ omniversalIntegration:
     grpc: true
     azureServiceBus: true
     redis: true
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  failureThreshold: 3
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: 8080
+  initialDelaySeconds: 15
+  periodSeconds: 5
+  failureThreshold: 3
+secretRefs:
+- korenet-secrets

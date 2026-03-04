@@ -81,6 +81,14 @@ env:
   value: 'true'
 - name: NVIDIA_FOUNDRY_PROJECT
   value: korenet-ai-models
+- name: SKR_DOCUMENT_FORMAT
+  value: PDF/A
+- name: SKR_VAULT_VERIFICATION_REQUIRED
+  value: 'true'
+- name: SKR_MULTI_SIG_THRESHOLD
+  value: '3'
+- name: KOREVAULT_ENDPOINT
+  value: http://korevault-master.default.svc.cluster.local:8080
 autoscaling:
   enabled: true
   minReplicas: 2
@@ -122,3 +130,19 @@ omniversalIntegration:
     grpc: true
     azureServiceBus: true
     redis: true
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  failureThreshold: 3
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: 8080
+  initialDelaySeconds: 15
+  periodSeconds: 5
+  failureThreshold: 3
+secretRefs:
+- korenet-secrets
