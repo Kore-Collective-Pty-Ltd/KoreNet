@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json.schemastore.org/grafana-dashboard",
+  "title": "KoreNet Ledger Reconciliation Dashboard",
+  "uid": "korenet-ledger-recon",
+  "version": 1,
+  "tags": ["ledger", "reconciliation", "banking"],
+  "timezone": "utc",
+  "schemaVersion": 37,
+  "refresh": "30s",
+  "panels": [
+    {
+      "type": "row",
+      "title": "Executive Health",
+      "panels": [
+        {
+          "type": "stat",
+          "title": "Banks Passed / Banks Failed (24h)",
+          "targets": [
+            {"expr": "sum(korenet_recon_last_run_status == 1)", "legendFormat": "Passed"},
+            {"expr": "sum(korenet_recon_last_run_status == 2)", "legendFormat": "Failed"}
+          ],
+          "fieldConfig": {"defaults": {"unit": "short"}}
+        },
+        {
+          "type": "stat",
+          "title": "Open Critical Anomalies",
+          "targets": [
+            {"expr": "sum(korenet_recon_open_anomalies{severity=\"CRITICAL\"})", "legendFormat": "Critical"}
+          ],
+          "fieldConfig": {"defaults": {"unit": "short"}}
+        },
+        {
+          "type": "stat",
+          "title": "Merge Backlog Total",
+          "targets": [
+            {"expr": "sum(korenet_merge_backlog)", "legendFormat": "Backlog"}
+          ],
+          "fieldConfig": {"defaults": {"unit": "short"}}
+        },
+        {
+          "type": "timeseries",
+          "title": "Recon Run Duration (p50/p95)",
+          "targets": [
+            {"expr": "histogram_quantile(0.5, sum(rate(korenet_recon_run_duration_seconds_bucket[24h])) by (le))", "legendFormat": "p50"},
+            {"expr": "histogram_quantile(0.95, sum(rate(korenet_recon_run_duration_seconds_bucket[24h])) by (le))", "legendFormat": "p95"}
+          ],
+          "fieldConfig": {"defaults": {"unit": "s"}}
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "title": "Per Bank Drilldown",
+      "panels": [
+        {
+          "type": "table",
+          "title": "Latest run status + started/finished + run_id",
+          "targets": [
+            {"expr": "korenet_recon_latest_by_bank"}
+          ]
+        },
+        {
+          "type": "barchart",
+          "title": "Anomalies by type",
+          "targets": [
+            {"expr": "sum(korenet_recon_anomalies_total) by (anomaly_type)"}
+          ]
+        },
+        {
+          "type": "timeseries",
+          "title": "Posting latency",
+          "targets": [
+            {"expr": "histogram_quantile(0.95, sum(rate(korenet_posting_latency_seconds_bucket[1h])) by (le, bank_bic))", "legendFormat": "p95"}
+          ],
+          "fieldConfig": {"defaults": {"unit": "s"}}
+        },
+        {
+          "type": "gauge",
+          "title": "Available liquidity by currency",
+          "targets": [
+            {"expr": "korenet_bank_liquidity_available", "legendFormat": "{{currency}}"}
+          ]
+        }
+      ],
+      "templating": {
+        "list": [
+          {
+            "name": "bank_bic",
+            "type": "query",
+            "datasource": "Prometheus",
+            "query": "label_values(korenet_recon_last_run_status, bank_bic)",
+            "refresh": 1
+          }
+        ]
+      }
+    },
+    {
+      "type": "row",
+      "title": "Visibility Funnel",
+      "panels": [
+        {
+          "type": "timeseries",
+          "title": "Visibility States",
+          "targets": [
+            {"expr": "sum(korenet_visibility_transitions_total) by (from_state, to_state)", "legendFormat": "{{from_state}}→{{to_state}}"}
+          ]
+        },
+        {
+          "type": "alertlist",
+          "title": "Alerts (filtered by bank_bic)",
+          "targets": [
+            {"expr": "ALERTS{bank_bic=~'$bank_bic'}"}
+          ]
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "title": "Forensics",
+      "panels": [
+        {
+          "type": "table",
+          "title": "Open anomalies (details_json)",
+          "targets": [
+            {"expr": "korenet_recon_anomalies_open"}
+          ]
+        },
+        {
+          "type": "table",
+          "title": "Balance deltas (account_id, currency, delta, computed_at)",
+          "targets": [
+            {"expr": "korenet_recon_balance_deltas"}
+          ]
+        }
+      ]
+    }
+  ]
+}
