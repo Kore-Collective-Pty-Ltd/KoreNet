@@ -71,6 +71,7 @@ ASSETS_DIR = os.path.join(SCRIPT_DIR, "assets", "branding")
 CREST_PATH = os.path.join(ASSETS_DIR, "korenation_crest.png")
 LOGO_PATH = os.path.join(ASSETS_DIR, "korelation_logo.png")
 SEAL_PATH = os.path.join(ASSETS_DIR, "korenation_seal.png")
+STAMP_PATH = os.path.join(ASSETS_DIR, "kore_collective_stamp.png")
 
 OUTPUT_DIR = os.path.join(os.getcwd(), f"bidvest_bca_vault_documents_{TS_STR}")
 
@@ -407,7 +408,7 @@ def kore_nation_header_footer(canvas_obj, doc, bank_config=None, doc_title=""):
     c.drawCentredString(w / 2, 3.5 * mm, f"Generated: {TS_DISPLAY}  |  KORE NATION SEAL VERIFIED")
 
     # --- Kore Collective Signed & Dated Stamp (every page) ---
-    _draw_kc_stamp(c, w - 32 * mm, 22 * mm)
+    _draw_kc_stamp(c, 10 * mm, 16 * mm)
 
     # --- Watermark: faint KoreLation logo centered on page ---
     if os.path.exists(LOGO_PATH):
@@ -422,32 +423,18 @@ def kore_nation_header_footer(canvas_obj, doc, bank_config=None, doc_title=""):
 
 
 def _draw_kc_stamp(c, x, y):
-    """Draw 'Kore Collective Signed & Dated' stamp at (x, y)."""
+    """Draw the real Kore Collective stamp image at (x, y) with date overlay."""
+    if not os.path.exists(STAMP_PATH):
+        return
     c.saveState()
-    c.translate(x, y)
-    c.rotate(15)  # slight tilt for stamp effect
-
-    # Outer rounded rectangle
+    # Stamp image is 293x138 pixels; render at a reasonable size above the footer
     stamp_w = 48 * mm
-    stamp_h = 18 * mm
-    c.setStrokeColor(HexColor("#8B0000"))  # dark red
-    c.setLineWidth(2)
-    c.roundRect(-stamp_w / 2, -stamp_h / 2, stamp_w, stamp_h, 3 * mm, stroke=1, fill=0)
-
-    # Inner border
-    c.setLineWidth(0.5)
-    c.roundRect(-stamp_w / 2 + 1.5 * mm, -stamp_h / 2 + 1.5 * mm,
-                stamp_w - 3 * mm, stamp_h - 3 * mm, 2 * mm, stroke=1, fill=0)
-
-    # Text
-    c.setFillColor(HexColor("#8B0000"))
-    c.setFont("Helvetica-Bold", 7)
-    c.drawCentredString(0, 3 * mm, "KORE COLLECTIVE PTY LTD")
-    c.setFont("Helvetica-Bold", 6)
-    c.drawCentredString(0, -0.5 * mm, "SIGNED & CERTIFIED")
-    c.setFont("Helvetica", 5)
-    c.drawCentredString(0, -4 * mm, f"{TS_DATE}  |  Reg: {KORE_REG}")
-
+    stamp_h = stamp_w * (138 / 293)  # maintain aspect ratio
+    c.drawImage(STAMP_PATH, x, y, width=stamp_w, height=stamp_h, mask='auto')
+    # Draw the date just above the "Date:" line on the bottom-left of the stamp
+    c.setFillColor(HexColor("#1a3055"))  # match stamp's dark blue text
+    c.setFont("Helvetica", 5.5)
+    c.drawString(x + 4.5 * mm, y + 4.2 * mm, TS_DATE)
     c.restoreState()
 
 
