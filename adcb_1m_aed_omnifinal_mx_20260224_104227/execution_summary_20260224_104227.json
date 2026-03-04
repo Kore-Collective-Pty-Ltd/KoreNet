@@ -1,0 +1,57 @@
+{
+  "execution_id": "EXEC-20260224_104227",
+  "timestamp": "2026-02-24T10:42:27.236070+00:00",
+  "payment_type": "REISSUANCE",
+  "transfer": {
+    "transfer_id": "KORE-ADCB-1771929747",
+    "kore_id": "KORE-TXN-24022602/34D0FAC3-E2B8",
+    "uetr": "ecbfb996-ac26-49bf-be30-4ea0824c70a7",
+    "trn": "TRN20260224104227C9D5B2",
+    "message_id": "PACS008-20260224104227-6D7B448B",
+    "amount": 1000000.0,
+    "currency": "AED",
+    "formatted_amount": "AED 1,000,000.00",
+    "settlement": "T+0 OmniFinal-MX GFO",
+    "orchestrator": "Kore Orchestrator + Kore Router",
+    "source": {
+      "entity_name": "Kore Collective Pty Ltd - Treasury",
+      "account": "KC-TREASURY-AED-001",
+      "node": "KoreNet Primary Settlement Node",
+      "swift": "KORENETVXXX"
+    },
+    "beneficiary": {
+      "company_name": "ABU DHABI COMMERCIAL BANK",
+      "bank": "ABU DHABI COMMERCIAL BANK",
+      "swift": "ADCBAEAA",
+      "address": "Abu Dhabi Commercial Bank Head Office, Sheikh Zayed Bin Sultan Street, P.O. Box 939, Abu Dhabi, UAE",
+      "country": "United Arab Emirates"
+    },
+    "status": "EXECUTED"
+  },
+  "gfo_protocol": {
+    "session": "GFO-20260224104227-F0CFE2C9",
+    "operations_completed": 16,
+    "all_completed": true,
+    "clsl_status": "FINALIZED",
+    "lcr_status": "COMMITTED",
+    "shade_tags": "CLEARED"
+  },
+  "post_transfer_completion": {
+    "release_id": "REL-20260224104227-B1BE47",
+    "steps_completed": 9,
+    "blockchain_anchor": "f91c5cafb87305efb4d2670542da8a99e6d3a18ecf165ffa758fc3bcb5eb20ab"
+  },
+  "release_codes": {
+    "release_id": "REL-20260224104227-B1BE47",
+    "certificate_hash": "dbd45d1dab92df876d23b912c2daca80",
+    "settlement_tx_id": "SET-2CEDBFEF",
+    "compliance_cert": "CC-20260224-f88f4a3ac176",
+    "primary_pid": "PID-P-D42CB4E167E1",
+    "secondary_pid": "PID-S-29AC69071328"
+  },
+  "documentation": {
+    "pay_pack_v777_pdf": "/home/ubuntu/repos/KoreNet/adcb_1m_aed_omnifinal_mx_20260224_104227/PAY_PACK_V777_ADCB_1M_AED_20260224_104227.pdf",
+    "template": "Pay Pack v7.7.7 LOCKED",
+    "branding": "SENDER BRANDED (Kore Collective)"
+  }
+}

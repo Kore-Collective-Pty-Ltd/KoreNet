@@ -1,3 +1,5 @@
+mnmbm
+!.github/workflows/*.yml
 # AKS Client Certificates - NEVER commit private keys!
 # Backup files (to prevent merge conflict marker CI failures)
 # Backup files created by automated merge-marker removal
@@ -16,8 +18,6 @@
 # Production credentials - NEVER commit
 # Python cache
 # Python cache directories
-# Python virtual environment
-.venv/
 # Settlement documentation files (can contain decorative separators that trigger false positive conflict marker detection)
 **/Chart.lock
 **/bin/
@@ -54,12 +54,6 @@
 *.tgz
 *.user
 *.yml
-!.github/workflows/*.yml
-!.github/workflows/*.yaml
-!ESSL/**/*.yml
-!ESSL/**/*.yaml
-!ESSL/*.yml
-!ESSL/.env.example
 *.zip
 *_production_*.json
 *settlement*_pack_*.txt
@@ -108,6 +102,7 @@ sdist/
 secrets/
 var/
 wheels/
+*.tgz
 **/*.tgz
 transaction_repair_summary_*.json
 live_repair_execution.log
@@ -117,7 +112,9 @@ diagnostic_final_output.log
 credit_line_activations/
 citibank_ny_confirmations/
 jpmorgan_chase_forced_credits_*/
+*.tgz
 jpmorgan_chase_post_settlement_*/
+*.tgz
 
 # Script execution results (contain sensitive data)
 abn_amro_*_results_*.json
@@ -137,3 +134,14 @@ payment_confirmations/
 global_central_bank_vault_documents_*/
 # Bidvest/BCA vault output directories
 bidvest_bca_vault_documents_*/
+# APK build artifacts (too large for GitHub, stored locally)
+apk-builds/
+*.apk
+wwwroot/mobile/*.apk
+Infrastructure/helm/KoreNet-umbrella/charts/quest/templates/ingress.yaml
+Infrastructure/helm/korenet-umbrella/charts/stripehook/values.yaml
+Infrastructure/helm/KoreNet-umbrella/charts/verify/values.yaml
+Infrastructure/helm/KoreNet-umbrella/charts/verify/templates/_helpers.tpl
+Infrastructure/helm/KoreNet-umbrella/charts/verify/templates/deployment.yaml
+Infrastructure/helm/KoreNet-umbrella/charts/verify/templates/ingress.yaml
+Infrastructure/helm/KoreNet-umbrella/charts/verify/templates/service.yaml

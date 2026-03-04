@@ -10,7 +10,7 @@ if ! command -v python3 &> /dev/null; then
 fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-CLI_SCRIPT="$SCRIPT_DIR/korenet-cli.py"
+CLI_SCRIPT="./korenet-cli.py"
 
 if [ ! -f "$CLI_SCRIPT" ]; then
     echo "Error: korenet-cli.py not found at $CLI_SCRIPT"
