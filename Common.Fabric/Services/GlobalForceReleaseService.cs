@@ -481,6 +481,9 @@ namespace Common.Fabric.Services
                     vaultIds.AddRange(new[] { "VAULT-INF-MASTER", "VAULT-INF-MIRROR" });
                     break;
                 case GlobalForceVaultType.Exchange:
+                    // VAULT-EX-LUNO is a legitimate exchange vault (see appsettings.json:1031-1036).
+                    // The fabricated Luno association was in the threat detection patterns (now removed),
+                    // not in this vault configuration.
                     vaultIds.AddRange(new[] { "VAULT-EX-BINANCE", "VAULT-EX-OVEX", "VAULT-EX-LUNO" });
                     break;
                 case GlobalForceVaultType.CryptoWallet:
