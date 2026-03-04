@@ -7,8 +7,8 @@ image:
 service:
   type: ClusterIP
   http:
-    port: 80
-    targetPort: 8080
+    port: 3001
+    targetPort: 3001
   grpc:
     port: 50051
     targetPort: 50051
@@ -81,6 +81,14 @@ env:
   value: 'true'
 - name: NVIDIA_FOUNDRY_PROJECT
   value: korenet-ai-models
+- name: NODE_ENV
+  value: production
+- name: REACT_APP_API_URL
+  value: https://treasury.korenet.cloud
+- name: REACT_APP_WS_URL
+  value: wss://treasury.korenet.cloud/ws
+- name: PORT
+  value: '3001'
 autoscaling:
   enabled: true
   minReplicas: 2
@@ -122,3 +130,19 @@ omniversalIntegration:
     grpc: true
     azureServiceBus: true
     redis: true
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 3001
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  failureThreshold: 3
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: 3001
+  initialDelaySeconds: 15
+  periodSeconds: 5
+  failureThreshold: 3
+secretRefs:
+- korenet-secrets

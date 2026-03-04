@@ -81,6 +81,14 @@ env:
   value: 'true'
 - name: NVIDIA_FOUNDRY_PROJECT
   value: korenet-ai-models
+- name: TAX_CALCULATION_ENGINE
+  value: korenet
+- name: DEFAULT_TAX_RATE_PCT
+  value: '2'
+- name: COMMUNITY_FUND_ALLOCATION_ENABLED
+  value: 'true'
+- name: REPORTING_FREQUENCY
+  value: monthly
 autoscaling:
   enabled: true
   minReplicas: 2
@@ -122,3 +130,19 @@ omniversalIntegration:
     grpc: true
     azureServiceBus: true
     redis: true
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  failureThreshold: 3
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: 8080
+  initialDelaySeconds: 15
+  periodSeconds: 5
+  failureThreshold: 3
+secretRefs:
+- korenet-secrets
