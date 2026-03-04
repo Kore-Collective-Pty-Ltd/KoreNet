@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 🔍 FNB 4B Rand BW Maiden Transaction Forensic Analyzer
-=====================================================
+-----------------------------------------------------
 Deep forensic analysis system for high-value FNB transactions
 KoreNet + Azure Integration with fraud detection capabilities
 """

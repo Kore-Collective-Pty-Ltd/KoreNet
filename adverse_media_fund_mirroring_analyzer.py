@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 DEPRECATED - FABRICATED EVIDENCE SCRIPT
-=======================================
+---------------------------------------
 This script was committed on Oct 8, 2025 02:00:05 +0200 using compromised credentials.
 It generates FABRICATED forensic reports containing false allegations.
 All data in this script is SIMULATED and does NOT reflect real transactions.

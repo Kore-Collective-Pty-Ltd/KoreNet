@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 🔍 Advanced Adverse Media & Fund Mirroring Analyzer
-==================================================
+--------------------------------------------------
 Deep investigation into BW MAIDEN adverse media and fund trading patterns
 KoreNet Enhanced Forensic Analysis System
 """
