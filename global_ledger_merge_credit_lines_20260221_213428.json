@@ -1,0 +1,11 @@
+{
+  "document_type": "GLOBAL_CREDIT_LINES",
+  "credit_line_id": "CL-GLOBAL-BB7A11623531",
+  "run_id": "GLOBAL-LEDGER-MERGE-20260221213428-A842582A",
+  "issuer": "Kore Collective Pty Ltd",
+  "banks": 31098,
+  "total_credit_facility": "UNLIMITED_SOVEREIGN",
+  "currency": "MULTI_CURRENCY",
+  "status": "ACTIVE",
+  "blockchain_anchor": "4f8292cc23270551ec6496788cf4d13e4bcfe1875f28cfa8aba28847a8411e38"
+}

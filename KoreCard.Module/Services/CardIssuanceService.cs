@@ -460,7 +460,7 @@ namespace KoreCard.Module.Services
 
                 var cardRecord = await _dbContext.CardRecords.FindAsync(cardKoreId);
                 if (cardRecord == null)
-                    throw new Exception($"Card {cardKoreId} not found");
+                    throw new KeyNotFoundException($"Card {cardKoreId} not found");
 
                 cardRecord.ThreeDSecureEnabled = request.Enabled;
                 cardRecord.LastModified = DateTime.UtcNow;
@@ -505,7 +505,7 @@ namespace KoreCard.Module.Services
 
                 var cardRecord = await _dbContext.CardRecords.FindAsync(cardKoreId);
                 if (cardRecord == null)
-                    throw new Exception($"Card {cardKoreId} not found");
+                    throw new KeyNotFoundException($"Card {cardKoreId} not found");
 
                 cardRecord.VaultId = request.VaultId;
                 cardRecord.IsPrimaryFunding = request.IsPrimaryFunding;

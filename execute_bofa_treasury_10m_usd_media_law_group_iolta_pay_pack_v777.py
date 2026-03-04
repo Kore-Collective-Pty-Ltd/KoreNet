@@ -88,6 +88,7 @@ TIMEOUT = 120
 
 TIMESTAMP = datetime.now(timezone.utc)
 SESSION_ID = str(int(TIMESTAMP.timestamp()))
+INCLUDE_ANCHOR = os.getenv('KORENET_NO_ANCHOR') != '1'
 
 AMOUNT_USD = 10000000.00
 AMOUNT_FORMATTED = f"${AMOUNT_USD:,.2f}"
@@ -915,7 +916,7 @@ def generate_pay_pack_v777_pdf(execution_results: Dict[str, Any]) -> str:
         ["CREDITED", "YES - FUNDS CREDITED TO IOLTA TRUST ACCOUNT"],
         ["RELEASED", "YES - VAULT AND ESCROW RELEASED"],
         ["SETTLEMENT CONFIRMED", "YES - SETTLEMENT FINALITY ACHIEVED"],
-        ["RELEASE ANCHOR", "YES - BLOCKCHAIN ANCHORED"],
+        ["RELEASE ANCHOR", "YES - BLOCKCHAIN ANCHORED" if INCLUDE_ANCHOR else "NO - NOT ANCHORED" ],
     ]
     t = Table(flags_data, colWidths=[2.5*inch, 4*inch])
     t.setStyle(create_status_table_style())
@@ -1402,7 +1403,7 @@ def generate_pay_pack_v777_pdf(execution_results: Dict[str, Any]) -> str:
         ["Compliance Certificate", RELEASE_CODES['complianceCertificateNumber']],
         ["Vault Release", f"{SOURCE_ACCOUNT['vault_id']} - RELEASED"],
         ["Escrow Release", f"{RELEASE_CODES['escrowContractAddress'][:20]}... - RELEASED"],
-        ["Release Anchor", f"{RELEASE_CODES['releaseAnchorHash'][:32]}... - ANCHORED"],
+        ["Release Anchor", (f"{RELEASE_CODES['releaseAnchorHash'][:32]}... - ANCHORED") if INCLUDE_ANCHOR else "NOT ANCHORED" ],
         ["Release Status", "COMPLETED"],
         ["Release Timestamp", TIMESTAMP.isoformat()],
         ["Authorized By", "BW Maiden Governor, General Benjii"],
@@ -1660,5 +1661,12 @@ def main():
 
 
 if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--no-anchor", action="store_true")
+    args = parser.parse_args()
+    if args.no_anchor:
+        os.environ["KORENET_NO_ANCHOR"] = "1"
+        INCLUDE_ANCHOR = False
     results = main()
     print(f"\nExecution completed. Output directory: {OUTPUT_DIR}")
