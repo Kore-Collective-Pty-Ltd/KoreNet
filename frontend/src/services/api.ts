@@ -98,17 +98,11 @@ export const bondService = {
 };
 
 export const paymentService = {
-  getCards: (token: string, userEmail?: string) =>
-    api.get(`/cards${userEmail ? `?userEmail=${userEmail}` : ''}`, token),
-  
   getCryptoWallets: (token: string, userEmail?: string) =>
     api.get(`/crypto/wallets${userEmail ? `?userEmail=${userEmail}` : ''}`, token),
   
   sendPayment: (data: any, token: string) =>
     api.post('/payments/send', data, token),
-  
-  loadCard: (cardId: string, data: any, token: string) =>
-    api.post(`/cards/${cardId}/load`, data, token),
 };
 
 export const transactionService = {

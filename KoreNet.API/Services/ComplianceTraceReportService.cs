@@ -105,13 +105,23 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Exporting trace report {ReportId} to {Format}", report.ReportId, format);
 
-            var exportedContent = format.ToUpper() switch
+            string exportedContent;
+            switch (format.ToUpper())
             {
-                "PDF" => await ExportToPdfAsync(report, ct),
-                "JSON" => ExportToJson(report),
-                "TXT" => ExportToText(report),
-                _ => throw new NotSupportedException($"Export format {format} not supported")
-            };
+                case "PDF":
+                    exportedContent = await ExportToPdfAsync(report, ct);
+                    break;
+                case "JSON":
+                    exportedContent = ExportToJson(report);
+                    break;
+                case "TXT":
+                    exportedContent = ExportToText(report);
+                    break;
+                default:
+                    _logger.LogWarning("Unsupported export format {Format}, defaulting to JSON", format);
+                    exportedContent = ExportToJson(report);
+                    break;
+            }
 
             await _auditTrail.LogAsync("TRACE_REPORT_EXPORTED", new
             {

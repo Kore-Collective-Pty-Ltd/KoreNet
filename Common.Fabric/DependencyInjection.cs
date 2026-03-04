@@ -8,6 +8,7 @@ using Common.Fabric.Messaging;
 using Common.Fabric.Audit;
 using Common.Fabric.Services;
 using Common.Fabric.Compliance;
+using StackExchange.Redis;
 using Common.Fabric.ULL;
 using Common.Fabric.Banking;
 using Common.Fabric.Validators;
@@ -974,6 +975,20 @@ namespace Common.Fabric
             services.AddScoped<IRegulatorySurvivabilityService, RegulatorySurvivabilityService>();
             services.AddScoped<IEconomicSurvivabilityService, EconomicSurvivabilityService>();
             services.AddScoped<ISurvivabilityCoreService, SurvivabilityCoreService>();
+
+            // Azure Redis Cache for Financial Truth services (DoubleCreditGuard, APOStateService)
+            if (services.All(s => s.ServiceType != typeof(IConnectionMultiplexer)))
+            {
+                var redisCs = config.GetConnectionString("Redis")
+                    ?? config["REDIS_CONNECTION_STRING"]
+                    ?? Environment.GetEnvironmentVariable("REDIS_CONNECTION_STRING")
+                    ?? Environment.GetEnvironmentVariable("REDIS_CONNECTIONSTRING");
+                if (!string.IsNullOrWhiteSpace(redisCs))
+                {
+                    services.AddSingleton<IConnectionMultiplexer>(sp =>
+                        ConnectionMultiplexer.Connect(redisCs));
+                }
+            }
 
             // Phase 2: Financial Truth Enforcement - Settlement, GL Posting, Reconciliation, APO Pipeline
             // Triple Audit Service - Logs ALL actions to KorePulse, KRPT, and Universal Settlement with LICK signatures

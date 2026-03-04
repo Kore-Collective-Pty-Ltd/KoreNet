@@ -207,7 +207,7 @@ crossModuleIntegration:
   messageBus:
     enabled: true
     azureServiceBus: true
-    endpoint: korenet-servicebus.servicebus.windows.net:5672
+    endpoint: rabbitmq.korenet.svc.cluster.local:5672
   dataSync:
     enabled: true
     realTime: true

@@ -37,16 +37,16 @@ public class TriggerService : ITriggerService
             else
             {
                 var error = await response.Content.ReadAsStringAsync();
-                throw new Exception($"API Error ({response.StatusCode}): {error}");
+                throw new InvalidOperationException($"API Error ({response.StatusCode}): {error}");
             }
         }
         catch (HttpRequestException ex)
         {
-            throw new Exception($"Network error: {ex.Message}");
+            throw new InvalidOperationException($"Network error: {ex.Message}");
         }
         catch (Exception ex)
         {
-            throw new Exception($"Trigger processing failed: {ex.Message}");
+            throw new InvalidOperationException($"Trigger processing failed: {ex.Message}");
         }
     }
 }
