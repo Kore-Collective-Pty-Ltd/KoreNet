@@ -5,14 +5,18 @@ Generate Comprehensive Vault PDF Documentation for ALL Central Banks Worldwide.
 Produces ONE consolidated PDF per central bank vault, grouped by region,
 then packages everything into a ZIP file.
 
-Each PDF contains 7 sections:
-- Surety Bond Certificate (500B ZAR equivalent in local currency)
+Each PDF is a complete "country binder" containing 11 sections:
+- Surety Bond Certificate (50B USD equivalent in local currency)
 - Bank Issued Certificate
 - KoreNation Certificate with Crest and Seal
 - Vault Summary (including location and access details)
 - Basic Ops Handbook
 - Black Screen (CoreLedger terminal view)
 - Official Customer Copy PACS.008 with barcode
+- Sovereign Grant Certificate (15% cost of capital: 5% perpetual trade, 5% KC margin, 5% local partners)
+- Kore Nation Invitation Letter (addressed to country, with onboarding link)
+- Kore Nation Manifesto (branded and sealed)
+- Kore Nation Charter (branded and sealed)
 
 All documents are Kore Nation branded with real crest, seal, logo watermark,
 and "Kore Collective Signed & Dated" stamp on every page.
@@ -45,8 +49,9 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 # grouped by region, with SWIFT codes, addresses, local currency, and
 # approximate USD exchange rates for surety bond conversion.
 #
-# Base: 500B ZAR ≈ 27.5B USD equivalent
-# Each bank gets surety_amount_local = 27.5B USD * local_per_usd rate
+# Base: 50B USD equivalent per central bank (as a sovereign grant)
+# Each bank gets surety_amount_local = 50B USD * local_per_usd rate
+# Cost of capital: 15% (5% perpetual trade, 5% KC margin, 5% local partners)
 # ---------------------------------------------------------------------------
 
 REGIONS = {
@@ -185,7 +190,7 @@ REGIONS = {
     ],
 }
 
-USD_EQUIVALENT = 27_500_000_000.00  # 500B ZAR ≈ 27.5B USD
+USD_EQUIVALENT = 50_000_000_000.00  # 50B USD per central bank (sovereign grant)
 
 
 def build_bank_config(bank_info):
@@ -211,6 +216,9 @@ def build_bank_config(bank_info):
         "surety_amount_local": local_amount,
         "surety_currency": bank_info["currency"],
         "surety_amount_usd_equiv": USD_EQUIVALENT,
+        "grant_amount_usd": USD_EQUIVALENT,
+        "grant_amount_local": local_amount,
+        "surety_amount_zar": USD_EQUIVALENT * 18.18,  # ZAR equivalent at ~18.18 ZAR/USD
         "vault_capacity": local_amount,
         "vault_location": f"{bank_info['short_name']} Sovereign Vault Cluster, {bank_info['city']}, {bank_info['country']}",
         "vault_access_portal": f"https://vault.korenet.cloud/{bank_info['key'].lower()}",
@@ -321,7 +329,7 @@ def main():
             print(f"\n  [{generated_count + 1}/{total_banks}] {bank_config['bank_name']} ({bank_config['currency']})")
 
             try:
-                pdf_path = pdf_gen.generate_consolidated_vault_pdf(bank_key, bank_config, bank_dir)
+                pdf_path = pdf_gen.generate_consolidated_vault_pdf(bank_key, bank_config, bank_dir, include_country_binder=True)
                 generated_count += 1
                 print(f"    -> {os.path.basename(pdf_path)}")
             except Exception as e:

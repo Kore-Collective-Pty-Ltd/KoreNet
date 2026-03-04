@@ -542,7 +542,7 @@ def build_surety_bond_section(bank_key, bank_config, st):
     bond_data = [
         ["Principal Amount (Local):", fmt_amount(bank_config["surety_amount_local"], bank_config["surety_currency"])],
         ["USD Equivalent:", fmt_amount(bank_config["surety_amount_usd_equiv"], "USD")],
-        ["ZAR Equivalent:", fmt_amount(500_000_000_000.00, "ZAR")],
+        ["ZAR Equivalent:", fmt_amount(bank_config.get("surety_amount_zar", 500_000_000_000.00), "ZAR")],
         ["Currency:", bank_config["surety_currency"]],
         ["Bond Type:", "Callable Sovereign Surety Bond"],
         ["Call Mechanism:", "Immediately Callable on Demand"],
@@ -812,7 +812,7 @@ def build_korenation_certificate_section(bank_key, bank_config, st):
     vault_data = [
         ["Vault Capacity:", fmt_amount(bank_config["vault_capacity"], bank_config["currency"])],
         ["Surety Bond:", fmt_amount(bank_config["surety_amount_local"], bank_config["surety_currency"])],
-        ["ZAR Equivalent:", "ZAR 500,000,000,000.00 (500 Billion)"],
+        ["ZAR Equivalent:", fmt_amount(bank_config.get("surety_amount_zar", 500_000_000_000.00), "ZAR")],
         ["USD Equivalent:", fmt_amount(bank_config["surety_amount_usd_equiv"], "USD")],
         ["Vault Type:", "Sovereign Perpetual"],
         ["Security Level:", "Quantum Resistant"],
@@ -1424,10 +1424,500 @@ def build_pacs008_section(bank_key, bank_config, st):
     return story
 
 
+# --- Grant, Invitation, Manifesto & Charter Section Builders ------------------
+# These sections are used by the global central bank generator to build
+# the complete "country binder" PDF for each central bank.
+
+
+def build_grant_certificate_section(bank_key, bank_config, st):
+    """Build Sovereign Grant Certificate section with 15% cost-of-capital breakdown."""
+    story = []
+
+    grant_id = f"GC-{bank_key}-{TIMESTAMP.strftime('%Y%m%d')}-{gen_uuid_short()}"
+    cert_hash = gen_cert_hash(f"{grant_id}-grant-{bank_config['vault_id']}")
+
+    # Crest at top
+    if os.path.exists(CREST_PATH):
+        crest_img_h = 30 * mm
+        crest_img_w = crest_img_h * (519 / 567)
+        story.append(Image(CREST_PATH, width=crest_img_w, height=crest_img_h))
+        story.append(Spacer(1, 4))
+
+    story.append(Paragraph("SOVEREIGN GRANT CERTIFICATE", st["Title"]))
+    story.append(Paragraph("Kore Nation Financial Infrastructure Program", st["Subtitle"]))
+    story.append(Spacer(1, 4))
+    story.append(HRFlowable(width="100%", thickness=3, color=KORE_GOLD, spaceAfter=10))
+
+    story.append(Paragraph(
+        "This Grant Certificate is issued under the authority of Kore Nation to certify the allocation "
+        "of a Sovereign Grant to the below-named central bank, for the purpose of establishing perpetual "
+        "sovereign financial infrastructure under the Kore Nation program.",
+        st["Cert"]))
+    story.append(Spacer(1, 8))
+
+    # Grant Details
+    grant_usd = bank_config.get("grant_amount_usd", bank_config["surety_amount_usd_equiv"])
+    grant_local = bank_config.get("grant_amount_local", bank_config["surety_amount_local"])
+    currency = bank_config["surety_currency"]
+
+    grant_data = [
+        ["Grant ID:", grant_id],
+        ["Issue Date:", TS_DATE],
+        ["Grantor:", "Kore Nation  |  Kore Collective Pty Ltd"],
+        ["Grantee:", f"{bank_config['bank_name']} / {bank_config['country']}"],
+        ["Grant Type:", "Sovereign Infrastructure Grant"],
+        ["Grant Amount (USD):", fmt_amount(grant_usd, "USD")],
+        ["Grant Amount (Local):", fmt_amount(grant_local, currency)],
+        ["Status:", "ISSUED AND ACTIVE"],
+    ]
+    story.append(_section(Paragraph("GRANT DETAILS", st["H2"]), _make_table(grant_data), Spacer(1, 8)))
+
+    # Cost of Capital Breakdown (15%)
+    coc_total = grant_usd * 0.15
+    coc_perpetual = grant_usd * 0.05
+    coc_kc_margin = grant_usd * 0.05
+    coc_local = grant_usd * 0.05
+
+    coc_data = [
+        ["Total Cost of Capital:", "15% per annum"],
+        ["Perpetual Trade Coverage (5%):", fmt_amount(coc_perpetual, "USD")],
+        ["Kore Collective Margin (5%):", fmt_amount(coc_kc_margin, "USD")],
+        ["Local Partners & Intermediaries (5%):", fmt_amount(coc_local, "USD")],
+        ["Total Annual Cost:", fmt_amount(coc_total, "USD")],
+    ]
+    story.append(_section(
+        Paragraph("COST OF CAPITAL STRUCTURE", st["H2"]),
+        Paragraph(
+            "The Grant is subject to an annual cost of capital of fifteen percent (15%), "
+            "allocated as follows:", st["Body"]),
+        Spacer(1, 4),
+        _make_table(coc_data),
+        Spacer(1, 8),
+    ))
+
+    # Allocation Details
+    story.append(_section(
+        Paragraph("CAPITAL ALLOCATION", st["H2"]),
+        Paragraph(
+            "<b>5% - Perpetual Trade Coverage:</b> Reserved to fund and sustain the perpetual sovereign "
+            "trade facility, ensuring continuous operation of the vault infrastructure and settlement "
+            "mechanisms across all counterparties.", st["Body"]),
+        Paragraph(
+            "<b>5% - Kore Collective Margin:</b> Allocated to Kore Collective Pty Ltd's repository "
+            "and treasury account as the program administrator's operational margin, covering technology "
+            "maintenance, compliance, audit, and governance costs.", st["Body"]),
+        Paragraph(
+            "<b>5% - Local Partners &amp; Intermediaries:</b> Distributed to appointed local partners "
+            "and intermediaries in the grantee's jurisdiction, facilitating on-the-ground operations, "
+            "regulatory liaison, banking relationships, and market access.", st["Body"]),
+        Spacer(1, 8),
+    ))
+
+    # Treasury Account Details
+    treasury_data = [
+        ["Kore Collective Treasury Account:", "Held at Bidvest Bank  |  BIDVZAJJ"],
+        ["Perpetual Trade Escrow:", f"ESC-TRADE-{bank_key}-{TIMESTAMP.strftime('%Y%m%d')}"],
+        ["Local Partner Disbursement:", f"LP-{bank_key}-{TIMESTAMP.strftime('%Y%m%d')}"],
+        ["Grant Tenor:", "Perpetual (no maturity date)"],
+        ["Governing Law:", "Republic of South Africa"],
+        ["Dispute Resolution:", "International Arbitration (LCIA)"],
+    ]
+    story.append(_section(Paragraph("TREASURY & ESCROW", st["H2"]), _make_table(treasury_data), Spacer(1, 8)))
+
+    # Digital Verification
+    qr_data = json.dumps({"grant_id": grant_id, "type": "SovereignGrant", "hash": cert_hash[:16]})
+    story.append(_section(
+        Paragraph("DIGITAL VERIFICATION", st["H2"]),
+        Paragraph(f"<b>Grant Certificate Hash:</b> {cert_hash}", st["Body"]),
+        Spacer(1, 4),
+        generate_qr_image(qr_data, 1.2 * inch),
+        Spacer(1, 8),
+    ))
+
+    # Authorization
+    auth_data = [
+        ["Signatory 1:", "BW Maiden  |  Governor"],
+        ["Signatory 2:", "Kore Society Sovereign DAO Cooperative"],
+        ["Signatory 3:", "General Benjii  |  Chief Security Officer"],
+        ["Signatory 4:", "Notary Public"],
+        ["Date:", TS_DATE],
+    ]
+    story.append(_section(
+        Paragraph("AUTHORIZATION", st["H2"]),
+        Paragraph(
+            "This Sovereign Grant Certificate is issued under the authority of Kore Nation and is "
+            "digitally notarized by the undersigned authorized signatories.", st["Body"]),
+        Spacer(1, 4),
+        _make_table(auth_data),
+    ))
+
+    return story
+
+
+def build_invitation_letter_section(bank_key, bank_config, st):
+    """Build Kore Nation invitation letter addressed to the country with onboarding link."""
+    story = []
+    country = bank_config["country"]
+    country_code = bank_config["country_code"].lower()
+    onboarding_url = f"https://onboarding.korenation.org/{country_code}"
+
+    # Crest at top
+    if os.path.exists(CREST_PATH):
+        crest_img_h = 25 * mm
+        crest_img_w = crest_img_h * (519 / 567)
+        story.append(Image(CREST_PATH, width=crest_img_w, height=crest_img_h))
+        story.append(Spacer(1, 4))
+
+    story.append(Paragraph("KORE NATION", st["Title"]))
+    story.append(Paragraph("Office of the Governor", st["Subtitle"]))
+    story.append(Spacer(1, 4))
+    story.append(HRFlowable(width="100%", thickness=2, color=KORE_GOLD, spaceAfter=12))
+
+    story.append(Paragraph(TS_DATE, st["Body"]))
+    story.append(Spacer(1, 8))
+
+    story.append(Paragraph(f"<b>To: The Government and Central Bank of {country}</b>", st["Body"]))
+    story.append(Paragraph(f"<b>Attn: The Governor, {bank_config['bank_name']}</b>", st["Body"]))
+    story.append(Paragraph(f"<b>Address: {bank_config['bank_address']}</b>", st["Body"]))
+    story.append(Spacer(1, 12))
+
+    story.append(Paragraph(
+        f"<b>RE: INVITATION TO JOIN KORE NATION — SOVEREIGN FINANCIAL INFRASTRUCTURE PROGRAM</b>",
+        st["H2"]))
+    story.append(Spacer(1, 8))
+
+    story.append(Paragraph(f"Dear Governor and Esteemed Officials of {country},", st["Body"]))
+    story.append(Spacer(1, 6))
+
+    story.append(Paragraph(
+        "On behalf of Kore Nation and Kore Collective Pty Ltd (Registration: 2020/118214/07), "
+        "it is my honour and privilege to formally invite the nation of "
+        f"<b>{country}</b> to join the Kore Nation Sovereign Financial Infrastructure Program.",
+        st["Body"]))
+    story.append(Spacer(1, 6))
+
+    story.append(Paragraph(
+        "Kore Nation is a sovereign financial infrastructure initiative designed to provide nations "
+        "with access to perpetual vault facilities, sovereign surety bonds, digital settlement "
+        "infrastructure, and compliant cross-border payment mechanisms — all underpinned by "
+        "quantum-resistant security and multi-signature governance.", st["Body"]))
+    story.append(Spacer(1, 6))
+
+    grant_usd = bank_config.get("grant_amount_usd", bank_config["surety_amount_usd_equiv"])
+    grant_local = bank_config.get("grant_amount_local", bank_config["surety_amount_local"])
+    currency = bank_config["surety_currency"]
+
+    story.append(Paragraph(
+        f"As part of this invitation, we are pleased to extend a <b>Sovereign Grant</b> of "
+        f"<b>{fmt_amount(grant_usd, 'USD')}</b> (equivalent to approximately "
+        f"<b>{fmt_amount(grant_local, currency)}</b> in your local currency) to establish the "
+        f"sovereign vault infrastructure for {country}.", st["Body"]))
+    story.append(Spacer(1, 6))
+
+    story.append(Paragraph(
+        "The grant is structured with a cost of capital of 15% per annum, allocated as follows:",
+        st["Body"]))
+    story.append(Spacer(1, 4))
+
+    story.append(Paragraph("  <b>5%</b> — Perpetual trade coverage (sustaining the vault and settlement operations)", st["Body"]))
+    story.append(Paragraph("  <b>5%</b> — Kore Collective operational margin (technology, compliance, governance)", st["Body"]))
+    story.append(Paragraph(f"  <b>5%</b> — Local partners and intermediaries in {country}", st["Body"]))
+    story.append(Spacer(1, 8))
+
+    story.append(Paragraph("<b>What Kore Nation Membership Provides:</b>", st["H3"]))
+    story.append(Spacer(1, 4))
+    benefits = [
+        "Sovereign Perpetual Vault facility with quantum-resistant security",
+        "Callable Surety Bond backed by full sovereign vault collateral",
+        "SWIFT-integrated settlement infrastructure (PACS.008/PACS.009 compliant)",
+        "Real-time cross-border payment capabilities across 123+ member nations",
+        "Digital notarization and blockchain-verified documentation",
+        "Dedicated relationship management and operational support",
+        "Access to the Kore Nation economic zone and partner network",
+        "AML/CFT/FICA/FATF compliant infrastructure",
+    ]
+    for b in benefits:
+        story.append(Paragraph(f"  - {b}", st["Body"]))
+    story.append(Spacer(1, 8))
+
+    story.append(Paragraph("<b>Country Onboarding:</b>", st["H3"]))
+    story.append(Spacer(1, 4))
+    story.append(Paragraph(
+        f"To begin the onboarding process for {country}, please visit the dedicated portal:",
+        st["Body"]))
+    story.append(Spacer(1, 4))
+    story.append(Paragraph(
+        f'<b><font color="#003DA5">{onboarding_url}</font></b>', st["BodyCenter"]))
+    story.append(Spacer(1, 8))
+
+    story.append(Paragraph(
+        "We look forward to welcoming your nation into the Kore Nation family and building "
+        "a prosperous, sovereign financial future together.", st["Body"]))
+    story.append(Spacer(1, 6))
+
+    story.append(Paragraph("Respectfully yours,", st["Body"]))
+    story.append(Spacer(1, 12))
+
+    story.append(Paragraph("<b>Bryan Wayne Maiden</b>", st["Body"]))
+    story.append(Paragraph("Governor &amp; Primary Signatory", st["Body"]))
+    story.append(Paragraph("Kore Nation  |  Kore Collective Pty Ltd", st["Body"]))
+    story.append(Paragraph("Registration: 2020/118214/07", st["Body"]))
+    story.append(Paragraph("70 Kruger St, President Park AH, Midrand 1685, South Africa", st["Body"]))
+    story.append(Paragraph("Email: bryan@korenet.cloud", st["Body"]))
+    story.append(Spacer(1, 8))
+
+    # Seal
+    if os.path.exists(SEAL_PATH):
+        seal_img_h = 25 * mm
+        seal_img_w = seal_img_h * (469 / 496)
+        story.append(Image(SEAL_PATH, width=seal_img_w, height=seal_img_h))
+
+    return story
+
+
+def build_manifesto_section(bank_key, bank_config, st):
+    """Build Kore Nation Manifesto section — branded and sealed."""
+    story = []
+
+    # Crest at top
+    if os.path.exists(CREST_PATH):
+        crest_img_h = 30 * mm
+        crest_img_w = crest_img_h * (519 / 567)
+        story.append(Image(CREST_PATH, width=crest_img_w, height=crest_img_h))
+        story.append(Spacer(1, 4))
+
+    story.append(Paragraph("KORE NATION MANIFESTO", st["Title"]))
+    story.append(Paragraph("Shaping the Character of Africa — and the World", st["Subtitle"]))
+    story.append(Spacer(1, 4))
+    story.append(HRFlowable(width="100%", thickness=3, color=KORE_GOLD, spaceAfter=12))
+
+    story.append(Paragraph("<b>PREAMBLE</b>", st["H2"]))
+    story.append(Paragraph(
+        "We, the founders and stewards of Kore Nation, guided by an unwavering commitment to "
+        "sovereignty, prosperity, and dignity for all peoples, do hereby declare our vision and "
+        "principles for a new era of financial infrastructure.", st["Body"]))
+    story.append(Spacer(1, 6))
+
+    story.append(Paragraph("<b>ARTICLE I — VISION</b>", st["H2"]))
+    story.append(Paragraph(
+        "Kore Nation envisions a world where every nation, regardless of size or economic standing, "
+        "has access to sovereign-grade financial infrastructure. We believe that financial sovereignty "
+        "is a fundamental right, not a privilege reserved for the few.", st["Body"]))
+    story.append(Spacer(1, 6))
+
+    story.append(Paragraph("<b>ARTICLE II — MISSION</b>", st["H2"]))
+    story.append(Paragraph(
+        "Our mission is to build, deploy, and maintain perpetual sovereign vault facilities and "
+        "settlement infrastructure for every central bank in the world, providing:", st["Body"]))
+    mission_items = [
+        "Quantum-resistant security for sovereign assets",
+        "Real-time cross-border settlement capabilities",
+        "Full regulatory compliance (AML/CFT/FICA/FATF/Basel III-IV)",
+        "Digital notarization and immutable audit trails",
+        "Multi-signature governance with 2-of-4 threshold signing",
+        "Interoperability with SWIFT, blockchain, and emerging payment rails",
+    ]
+    for item in mission_items:
+        story.append(Paragraph(f"  - {item}", st["Body"]))
+    story.append(Spacer(1, 6))
+
+    story.append(Paragraph("<b>ARTICLE III — PRINCIPLES</b>", st["H2"]))
+    principles = [
+        ("<b>Sovereignty:</b>", "Every nation retains full sovereign control over its vault and assets. "
+         "Kore Nation provides infrastructure, not governance."),
+        ("<b>Transparency:</b>", "All operations are digitally verified, auditable, and subject to "
+         "independent compliance review."),
+        ("<b>Inclusivity:</b>", "No nation is excluded. From the largest economies to the smallest island "
+         "states, every country has an equal right to participate."),
+        ("<b>Perpetuity:</b>", "Infrastructure is designed to operate in perpetuity, not subject to "
+         "political cycles or short-term interests."),
+        ("<b>Security:</b>", "Quantum-resistant cryptography and multi-layered security protect every "
+         "transaction and asset."),
+        ("<b>Compliance:</b>", "Full adherence to international regulatory standards, including FATF "
+         "recommendations, Basel accords, and local regulatory requirements."),
+    ]
+    for title, desc in principles:
+        story.append(Paragraph(f"  {title} {desc}", st["Body"]))
+    story.append(Spacer(1, 6))
+
+    story.append(Paragraph("<b>ARTICLE IV — COMMITMENT TO AFRICA</b>", st["H2"]))
+    story.append(Paragraph(
+        "Born in South Africa, Kore Nation carries a special commitment to the African continent. "
+        "We are dedicated to shaping the character of Africa by providing world-class financial "
+        "infrastructure that empowers African nations to participate fully in the global economy "
+        "on their own terms, with their own sovereign vaults, and under their own authority.", st["Body"]))
+    story.append(Spacer(1, 6))
+
+    story.append(Paragraph("<b>ARTICLE V — GLOBAL REACH</b>", st["H2"]))
+    story.append(Paragraph(
+        "While rooted in Africa, Kore Nation's mandate is global. We serve 123 central banks "
+        "across 5 regions — Africa, Asia-Pacific, Europe, the Americas, and the Middle East — "
+        "providing each with equal access to sovereign financial infrastructure.", st["Body"]))
+    story.append(Spacer(1, 6))
+
+    story.append(Paragraph("<b>ARTICLE VI — THE KORE COLLECTIVE</b>", st["H2"]))
+    story.append(Paragraph(
+        "Kore Collective Pty Ltd (Registration: 2020/118214/07), headquartered at 70 Kruger St, "
+        "President Park AH, Midrand 1685, South Africa, serves as the operational custodian and "
+        "administrator of the Kore Nation program. Under the governorship of Bryan Wayne Maiden, "
+        "the Collective is responsible for technology, compliance, partnerships, and the day-to-day "
+        "stewardship of the sovereign infrastructure.", st["Body"]))
+    story.append(Spacer(1, 10))
+
+    # Seal at bottom
+    seal_elems = [Paragraph("SEALED AND VERIFIED", st["H2"])]
+    if os.path.exists(SEAL_PATH):
+        seal_img_h = 30 * mm
+        seal_img_w = seal_img_h * (469 / 496)
+        seal_elems.append(Image(SEAL_PATH, width=seal_img_w, height=seal_img_h))
+        seal_elems.append(Spacer(1, 4))
+    seal_elems.append(Paragraph(
+        f"This Manifesto is sealed under the authority of Kore Nation on {TS_DATE}.", st["Body"]))
+    seal_elems.append(Paragraph(
+        f"<b>Document Hash:</b> {gen_cert_hash('manifesto-korenation-' + TS_STR)}", st["Small"]))
+    story.append(KeepTogether(seal_elems))
+
+    return story
+
+
+def build_charter_section(bank_key, bank_config, st):
+    """Build Kore Nation Charter section — branded and sealed."""
+    story = []
+    country = bank_config["country"]
+
+    # Crest at top
+    if os.path.exists(CREST_PATH):
+        crest_img_h = 30 * mm
+        crest_img_w = crest_img_h * (519 / 567)
+        story.append(Image(CREST_PATH, width=crest_img_w, height=crest_img_h))
+        story.append(Spacer(1, 4))
+
+    story.append(Paragraph("KORE NATION CHARTER", st["Title"]))
+    story.append(Paragraph("Sovereign Financial Infrastructure Charter", st["Subtitle"]))
+    story.append(Spacer(1, 4))
+    story.append(HRFlowable(width="100%", thickness=3, color=KORE_GOLD, spaceAfter=12))
+
+    story.append(Paragraph(
+        f"This Charter establishes the terms and framework under which {country} participates "
+        "in the Kore Nation Sovereign Financial Infrastructure Program.", st["Cert"]))
+    story.append(Spacer(1, 8))
+
+    story.append(Paragraph("<b>CHAPTER 1 — ESTABLISHMENT</b>", st["H2"]))
+    charter_items_1 = [
+        ("1.1", "Kore Nation is established as a sovereign financial infrastructure cooperative, "
+         "administered by Kore Collective Pty Ltd (Reg: 2020/118214/07)."),
+        ("1.2", f"This Charter grants {country} membership in the Kore Nation network, "
+         "with all associated rights, privileges, and obligations."),
+        ("1.3", "Membership is perpetual and may only be terminated by mutual written agreement "
+         "between the member nation and the Kore Nation Governing Council."),
+    ]
+    for num, text in charter_items_1:
+        story.append(Paragraph(f"<b>{num}</b> {text}", st["Body"]))
+    story.append(Spacer(1, 6))
+
+    story.append(Paragraph("<b>CHAPTER 2 — SOVEREIGN VAULT RIGHTS</b>", st["H2"]))
+    charter_items_2 = [
+        ("2.1", f"{country} is entitled to a dedicated Sovereign Perpetual Vault facility, "
+         "fully funded by the Sovereign Grant allocated under this program."),
+        ("2.2", "The vault operates under quantum-resistant security with multi-signature "
+         "governance (2-of-4 threshold)."),
+        ("2.3", "All assets held in the vault remain the sovereign property of the member nation."),
+        ("2.4", "Kore Nation provides infrastructure and custodial services only; it does not "
+         "assume ownership of any sovereign assets."),
+    ]
+    for num, text in charter_items_2:
+        story.append(Paragraph(f"<b>{num}</b> {text}", st["Body"]))
+    story.append(Spacer(1, 6))
+
+    story.append(Paragraph("<b>CHAPTER 3 — FINANCIAL TERMS</b>", st["H2"]))
+    grant_usd = bank_config.get("grant_amount_usd", bank_config["surety_amount_usd_equiv"])
+    charter_items_3 = [
+        ("3.1", f"The Sovereign Grant of {fmt_amount(grant_usd, 'USD')} is provided as "
+         "infrastructure capital, not as a loan or debt instrument."),
+        ("3.2", "A cost of capital of 15% per annum applies, distributed as: 5% perpetual trade "
+         "coverage, 5% Kore Collective margin, 5% local partners and intermediaries."),
+        ("3.3", "The Grant has no maturity date and operates in perpetuity."),
+        ("3.4", "The Callable Surety Bond may be called at any time by the holder for "
+         "immediate repayment of the principal amount."),
+    ]
+    for num, text in charter_items_3:
+        story.append(Paragraph(f"<b>{num}</b> {text}", st["Body"]))
+    story.append(Spacer(1, 6))
+
+    story.append(Paragraph("<b>CHAPTER 4 — GOVERNANCE</b>", st["H2"]))
+    charter_items_4 = [
+        ("4.1", "The Kore Nation Governing Council consists of the Governor (BW Maiden), "
+         "the Kore Society Sovereign DAO Cooperative, the Chief Security Officer (General Benjii), "
+         "and a rotating Notary Public."),
+        ("4.2", "All material decisions require multi-signature authorization (2-of-4)."),
+        ("4.3", "Member nations may appoint a local representative to liaise with the Governing Council."),
+        ("4.4", "Dispute resolution is conducted through International Arbitration (LCIA)."),
+    ]
+    for num, text in charter_items_4:
+        story.append(Paragraph(f"<b>{num}</b> {text}", st["Body"]))
+    story.append(Spacer(1, 6))
+
+    story.append(Paragraph("<b>CHAPTER 5 — COMPLIANCE & REGULATORY</b>", st["H2"]))
+    charter_items_5 = [
+        ("5.1", "All operations under this Charter comply with FATF recommendations, "
+         "Basel III/IV capital requirements, and applicable local regulations."),
+        ("5.2", "AML/CFT screening is performed on all transactions."),
+        ("5.3", "Member nations are required to maintain compliance with their local "
+         "regulatory authorities."),
+        ("5.4", f"For {country}, the primary regulatory authority is "
+         f"{bank_config['regulatory_authority']} and the compliance authority is "
+         f"{bank_config['compliance_authority']}."),
+    ]
+    for num, text in charter_items_5:
+        story.append(Paragraph(f"<b>{num}</b> {text}", st["Body"]))
+    story.append(Spacer(1, 6))
+
+    story.append(Paragraph("<b>CHAPTER 6 — TECHNOLOGY & SECURITY</b>", st["H2"]))
+    charter_items_6 = [
+        ("6.1", "Vault infrastructure utilizes quantum-resistant cryptographic algorithms."),
+        ("6.2", "All transactions are SWIFT-compliant (ISO 20022 / PACS.008 / PACS.009)."),
+        ("6.3", "Digital notarization ensures immutable, verifiable audit trails."),
+        ("6.4", "Real-time settlement is available across all Kore Nation member vaults."),
+    ]
+    for num, text in charter_items_6:
+        story.append(Paragraph(f"<b>{num}</b> {text}", st["Body"]))
+    story.append(Spacer(1, 10))
+
+    # Seal and Authorization
+    seal_auth = [Paragraph("CHARTER AUTHORIZATION & SEAL", st["H2"])]
+    if os.path.exists(SEAL_PATH):
+        seal_img_h = 30 * mm
+        seal_img_w = seal_img_h * (469 / 496)
+        seal_auth.append(Image(SEAL_PATH, width=seal_img_w, height=seal_img_h))
+        seal_auth.append(Spacer(1, 4))
+
+    auth_data = [
+        ["Signatory 1:", "BW Maiden  |  Governor"],
+        ["Signatory 2:", "Kore Society Sovereign DAO Cooperative"],
+        ["Signatory 3:", "General Benjii  |  Chief Security Officer"],
+        ["Signatory 4:", "Notary Public"],
+        ["Date:", TS_DATE],
+        ["Seal:", "KORE NATION OFFICIAL SEAL APPLIED"],
+        ["Charter Status:", "RATIFIED AND IN FORCE"],
+    ]
+    seal_auth.append(Paragraph(
+        f"This Charter is ratified and sealed under the authority of Kore Nation on {TS_DATE}, "
+        f"granting {country} full membership in the Kore Nation Sovereign Financial "
+        "Infrastructure Program.", st["Body"]))
+    seal_auth.append(Spacer(1, 4))
+    seal_auth.append(_make_table(auth_data))
+    seal_auth.append(Spacer(1, 4))
+    seal_auth.append(Paragraph(
+        f"<b>Charter Hash:</b> {gen_cert_hash('charter-' + bank_key + '-' + TS_STR)}", st["Small"]))
+    story.append(KeepTogether(seal_auth))
+
+    return story
+
+
 # --- Consolidated PDF Builder -------------------------------------------------
 
 
-def generate_consolidated_vault_pdf(bank_key, bank_config, output_dir):
+def generate_consolidated_vault_pdf(bank_key, bank_config, output_dir, include_country_binder=False):
     """Generate a single consolidated PDF containing all sections for one vault."""
     st = get_styles()
     filename = os.path.join(output_dir, f"{bank_key}_Consolidated_Vault_Documentation_{TS_STR}.pdf")
@@ -1472,6 +1962,25 @@ def generate_consolidated_vault_pdf(bank_key, bank_config, output_dir):
 
     # Section 7: PACS.008 Customer Copy
     story.extend(build_pacs008_section(bank_key, bank_config, st))
+
+    # --- Country Binder sections (only for global central bank PDFs) ----------
+    if include_country_binder:
+        story.append(PageBreak())
+
+        # Section 8: Grant Certificate
+        story.extend(build_grant_certificate_section(bank_key, bank_config, st))
+        story.append(PageBreak())
+
+        # Section 9: Invitation Letter
+        story.extend(build_invitation_letter_section(bank_key, bank_config, st))
+        story.append(PageBreak())
+
+        # Section 10: Kore Nation Manifesto
+        story.extend(build_manifesto_section(bank_key, bank_config, st))
+        story.append(PageBreak())
+
+        # Section 11: Kore Nation Charter
+        story.extend(build_charter_section(bank_key, bank_config, st))
 
     doc.build(story, onFirstPage=on_page, onLaterPages=on_page)
     print(f"  Consolidated PDF: {filename}")
