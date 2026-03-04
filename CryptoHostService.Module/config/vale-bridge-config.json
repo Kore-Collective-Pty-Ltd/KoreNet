@@ -71,7 +71,7 @@
     ],
     "routing": {
       "default_payout_bank": "BOC",
-      "fallback_banks": ["JPMorgan", "Citibank"],
+      "fallback_banks": ["JP Morgan", "Citibank"],
       "max_hops": 3,
       "real_time_settlement": true,
       "instant_settlement": true
