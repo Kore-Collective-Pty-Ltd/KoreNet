@@ -17,7 +17,7 @@ namespace Fabric.Data.Migrations.EF
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.0")
+                .HasAnnotation("ProductVersion", "9.0.9")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -2507,6 +2507,10 @@ namespace Fabric.Data.Migrations.EF
                         .HasColumnType("character varying(64)")
                         .HasColumnName("network_token_id");
 
+                    b.Property<string>("Analytics")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("analytics");
+
                     b.Property<string>("AssetId")
                         .IsRequired()
                         .HasMaxLength(64)
@@ -2517,6 +2521,10 @@ namespace Fabric.Data.Migrations.EF
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)")
                         .HasColumnName("audit_hash");
+
+                    b.Property<string>("ComplianceGates")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("compliance_gates");
 
                     b.Property<string>("CorrelationId")
                         .HasMaxLength(64)
@@ -2535,6 +2543,18 @@ namespace Fabric.Data.Migrations.EF
                         .HasColumnType("integer")
                         .HasColumnName("cryptogram_count");
 
+                    b.Property<int>("CryptogramRateLimit")
+                        .HasColumnType("integer")
+                        .HasColumnName("cryptogram_rate_limit");
+
+                    b.Property<int>("CryptogramRateWindowMinutes")
+                        .HasColumnType("integer")
+                        .HasColumnName("cryptogram_rate_window_minutes");
+
+                    b.Property<string>("DelegationConfig")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("delegation_config");
+
                     b.Property<DateTime?>("DeletedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("deleted_at");
@@ -2548,6 +2568,19 @@ namespace Fabric.Data.Migrations.EF
                         .HasColumnType("jsonb")
                         .HasColumnName("domain_restrictions");
 
+                    b.Property<bool>("EmergencyFrozen")
+                        .HasColumnType("boolean")
+                        .HasColumnName("emergency_frozen");
+
+                    b.Property<DateTime?>("EmergencyFrozenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("emergency_frozen_at");
+
+                    b.Property<string>("EmergencyFrozenReason")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("emergency_frozen_reason");
+
                     b.Property<string>("EvidenceHash")
                         .HasColumnType("text")
                         .HasColumnName("evidence_hash");
@@ -2556,9 +2589,51 @@ namespace Fabric.Data.Migrations.EF
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("expires_at");
 
+                    b.Property<string>("FailoverNetwork")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("failover_network");
+
+                    b.Property<string>("GeographicRestrictions")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("geographic_restrictions");
+
+                    b.Property<decimal>("HealthScore")
+                        .HasColumnType("numeric")
+                        .HasColumnName("health_score");
+
                     b.Property<DateTime?>("LastCryptogramAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("last_cryptogram_at");
+
+                    b.Property<string>("LickSignature")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("lick_signature");
+
+                    b.Property<string>("LifecycleEvents")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("lifecycle_events");
+
+                    b.Property<string>("Metadata")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("metadata");
+
+                    b.Property<string>("MigrationHistory")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("migration_history");
+
+                    b.Property<string>("MultiSigApprovals")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("multi_sig_approvals");
+
+                    b.Property<string>("MultiSigConfig")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("multi_sig_config");
+
+                    b.Property<bool>("MultiSigRequired")
+                        .HasColumnType("boolean")
+                        .HasColumnName("multi_sig_required");
 
                     b.Property<string>("Network")
                         .HasMaxLength(64)
@@ -2570,6 +2645,11 @@ namespace Fabric.Data.Migrations.EF
                         .HasColumnType("character varying(64)")
                         .HasColumnName("network_token_suffix");
 
+                    b.Property<string>("ParentTokenId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("parent_token_id");
+
                     b.Property<DateTime>("ProvisionedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("provisioned_at");
@@ -2579,9 +2659,36 @@ namespace Fabric.Data.Migrations.EF
                         .HasColumnType("character varying(128)")
                         .HasColumnName("provisioned_by");
 
+                    b.Property<int>("RenewalCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("renewal_count");
+
+                    b.Property<DateTime?>("RenewedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("renewed_at");
+
                     b.Property<DateTime?>("ResumedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("resumed_at");
+
+                    b.Property<decimal>("RiskScore")
+                        .HasColumnType("numeric")
+                        .HasColumnName("risk_score");
+
+                    b.Property<string>("RiskTier")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("risk_tier");
+
+                    b.Property<string>("SovereignEntityId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("sovereign_entity_id");
+
+                    b.Property<string>("SovereignJurisdiction")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("sovereign_jurisdiction");
 
                     b.Property<DateTime?>("SuspendedAt")
                         .HasColumnType("timestamp with time zone")
@@ -2614,6 +2721,11 @@ namespace Fabric.Data.Migrations.EF
                         .HasColumnType("character varying(64)")
                         .HasColumnName("token_state");
 
+                    b.Property<string>("TokenTier")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("token_tier");
+
                     b.Property<string>("TokenType")
                         .IsRequired()
                         .HasMaxLength(64)
@@ -2623,6 +2735,10 @@ namespace Fabric.Data.Migrations.EF
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
 
                     b.HasKey("NetworkTokenId");
 
@@ -17378,8 +17494,8 @@ namespace Fabric.Data.Migrations.EF
                         .HasColumnType("character varying(64)");
 
                     b.Property<string>("CredentialValue")
-                        .HasMaxLength(4096)
-                        .HasColumnType("character varying(4096)");
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
 
                     b.Property<DateTime?>("ExpiresAt")
                         .HasColumnType("timestamp with time zone");
@@ -24338,20 +24454,12 @@ namespace Fabric.Data.Migrations.EF
                         .HasPrecision(38, 18)
                         .HasColumnType("numeric(38,18)");
 
-                    b.Property<string>("Metadata")
-                        .HasColumnType("text");
-
-                    b.Property<DateTime>("SnapshotAt")
-                        .HasColumnType("timestamp without time zone")
-                        .HasColumnName("SnapshotAt");
+                    b.Property<DateTimeOffset>("Timestamp")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<decimal>("UllValue")
                         .HasPrecision(38, 18)
                         .HasColumnType("numeric(38,18)");
-
-                    b.Property<string>("VaultId")
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
 
                     b.HasKey("Id");
 

@@ -172,14 +172,38 @@ public class BankingIntegrationService : IBankingIntegrationService
     {
         _logger.LogInformation("Executing SWIFT transfer: {SWIFT}", request.SWIFTCode);
         
-        // PRODUCTION: Real SWIFT MT103 message via SWIFT Alliance gateway - reference requires real gateway response
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
-        await Task.CompletedTask; // Production: async operation completed
-        
-        var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMdd}0000"; // Unreachable - placeholder for compilation
-        
+        var swiftGatewayUrl = _configuration["SWIFT:AllianceGateway:Url"]
+            ?? Environment.GetEnvironmentVariable("SWIFT_GATEWAY_URL")
+            ?? throw new InvalidOperationException("SWIFT_GATEWAY_URL not configured for production SWIFT transfers");
+        var swiftApiKey = _configuration["SWIFT:AllianceGateway:ApiKey"]
+            ?? Environment.GetEnvironmentVariable("SWIFT_API_KEY")
+            ?? throw new InvalidOperationException("SWIFT_API_KEY not configured for production SWIFT transfers");
+
+        var uetr = Guid.NewGuid().ToString();
+        var mt103Payload = new
+        {
+            MessageType = "MT103",
+            UETR = uetr,
+            SenderBIC = request.SWIFTCode,
+            ReceiverBIC = request.ReceiverBIC,
+            Amount = request.Amount,
+            Currency = request.Currency,
+            ValueDate = DateTime.UtcNow.ToString("yyyyMMdd"),
+            OrderingCustomer = request.OrderingCustomer,
+            BeneficiaryCustomer = request.BeneficiaryCustomer
+        };
+
+        _httpClient.DefaultRequestHeaders.Clear();
+        _httpClient.DefaultRequestHeaders.Add("X-API-Key", swiftApiKey);
+        var response = await _httpClient.PostAsJsonAsync($"{swiftGatewayUrl}/v1/fin/messages", mt103Payload);
+        response.EnsureSuccessStatusCode();
+
+        var result = await response.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>();
+        var mt103Reference = result.GetProperty("messageReference").GetString()
+            ?? throw new InvalidOperationException("SWIFT gateway returned null MT103 reference");
+
+        _logger.LogInformation("SWIFT MT103 sent via Alliance gateway: {Reference}, UETR: {UETR}", mt103Reference, uetr);
+
         return new SWIFTTransferResult
         {
             Success = true,
@@ -218,9 +242,28 @@ public class BankingIntegrationService : IBankingIntegrationService
         _logger.LogInformation("Checking balance for account {Account} at {Bank}", 
             accountNumber, bankCode);
         
-        await Task.CompletedTask;
-        _logger.LogInformation("Balance check executed for {Account}", accountNumber);
-        return new BalanceCheckResult { AccountNumber = accountNumber, BankCode = bankCode };
+        var bankingApiUrl = _configuration[$"Banking:{bankCode}:ApiUrl"]
+            ?? Environment.GetEnvironmentVariable($"{bankCode.ToUpper()}_API_URL")
+            ?? throw new InvalidOperationException($"{bankCode}_API_URL not configured for production balance checks");
+        var bankingApiKey = _configuration[$"Banking:{bankCode}:ApiKey"]
+            ?? Environment.GetEnvironmentVariable($"{bankCode.ToUpper()}_API_KEY")
+            ?? throw new InvalidOperationException($"{bankCode}_API_KEY not configured for production balance checks");
+
+        _httpClient.DefaultRequestHeaders.Clear();
+        _httpClient.DefaultRequestHeaders.Add("X-API-Key", bankingApiKey);
+        var response = await _httpClient.GetAsync($"{bankingApiUrl}/accounts/{accountNumber}/balance");
+        response.EnsureSuccessStatusCode();
+
+        var result = await response.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>();
+        return new BalanceCheckResult
+        {
+            AccountNumber = accountNumber,
+            BankCode = bankCode,
+            AvailableBalance = result.GetProperty("availableBalance").GetDecimal(),
+            CurrentBalance = result.GetProperty("currentBalance").GetDecimal(),
+            Currency = result.GetProperty("currency").GetString() ?? "ZAR",
+            AsOfTimestamp = DateTime.UtcNow
+        };
     }
 
     private async Task<QuantumEncryptionResult> ApplyNTRUEncryptionAsync(QuantumBankingRequest request)

@@ -69,10 +69,10 @@ env:
   value: mainnet
 - name: SwiftNet__GatewayUrl
   value: https://api.korenet.cloud/api/swiftnet
-- name: MessageBus__Host
+- name: MessageBus__Type
+  value: AzureServiceBus
+- name: MessageBus__AzureServiceBus__Namespace
   value: korenet-servicebus.servicebus.windows.net
-- name: MessageBus__Port
-  value: '5672'
 - name: GrpcServices__FabricData
   value: fabric-data.korenet.svc.cluster.local:50051
 - name: BLOCKCHAIN_MODE

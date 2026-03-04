@@ -48,7 +48,7 @@ ingress:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: korenetcloud
+  - secretName: korenet-api-tls
     hosts:
     - accounts.korenet.cloud
     - accounts-orchestrator.korenet.cloud

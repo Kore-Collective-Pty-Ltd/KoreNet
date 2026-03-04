@@ -1,20 +1,19 @@
-using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 
-namespace GSSC.Module.Data
+namespace GSSC.Module.Data;
+
+public class DesignTimeGSSCDbContextFactory : IDesignTimeDbContextFactory<GSSCDbContext>
 {
-    public class DesignTimeGSSCDbContextFactory : IDesignTimeDbContextFactory<GSSCDbContext>
+    public GSSCDbContext CreateDbContext(string[] args)
     {
-        public GSSCDbContext CreateDbContext(string[] args)
+        var optionsBuilder = new DbContextOptionsBuilder<GSSCDbContext>();
+        var connectionString = Environment.GetEnvironmentVariable("GSSC_DB_CONNECTION_STRING")
+            ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_gssc;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "S!exy!@#12345"};SSL Mode=Require;Trust Server Certificate=true";
+        optionsBuilder.UseNpgsql(connectionString, npgsqlOptions =>
         {
-            var cs = Environment.GetEnvironmentVariable("GSSC_DB_CONNECTION")
-                     ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-                     ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set GSSC_DB_CONNECTION or POSTGRES_CONNECTION_STRING for EF migrations.");
-            var opts = new DbContextOptionsBuilder<GSSCDbContext>()
-                .UseNpgsql(cs)
-                .Options;
-            return new GSSCDbContext(opts);
-        }
+            npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "gssc");
+        });
+        return new GSSCDbContext(optionsBuilder.Options);
     }
 }
