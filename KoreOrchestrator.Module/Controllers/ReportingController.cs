@@ -99,7 +99,7 @@ public class ReportingController : ControllerBase
                         {
                             ChartType = "LINE",
                             Title = "Transactions Per Second",
-                            DataPoints = GenerateTimeSeriesData(30)
+                            DataPoints = await GenerateTimeSeriesData(30)
                         }
                     }
                 },
@@ -254,23 +254,39 @@ public class ReportingController : ControllerBase
         };
     }
 
-    private List<ChartDataPoint> GenerateTimeSeriesData(int days)
+    private async Task<List<ChartDataPoint>> GenerateTimeSeriesData(int days)
     {
-        // PRODUCTION: Return empty list - real metrics should come from Prometheus/InfluxDB integration
-        _logger.LogWarning("PRODUCTION: Time series data requires real metrics integration (Prometheus, InfluxDB). Returning empty dataset.");
+        var metricsEndpoint = Environment.GetEnvironmentVariable("METRICS_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/metrics";
+        var metricsApiKey = Environment.GetEnvironmentVariable("METRICS_API_KEY");
         
-        // Return placeholder structure - actual data should be fetched from metrics service
-        var dataPoints = new List<ChartDataPoint>();
-        for (int i = 0; i < days; i++)
+        if (string.IsNullOrEmpty(metricsApiKey))
         {
-            dataPoints.Add(new ChartDataPoint
-            {
-                Label = DateTime.UtcNow.AddDays(-days + i).ToString("yyyy-MM-dd"),
-                Value = 0, // Real value should come from metrics service
-                Metadata = new Dictionary<string, object> { ["source"] = "metrics-integration-required" }
-            });
+            _logger.LogError("METRICS_API_KEY not configured - cannot retrieve real metrics data");
+            return new List<ChartDataPoint>();
         }
-        return dataPoints;
+        
+        try
+        {
+            using var client = new HttpClient();
+            client.DefaultRequestHeaders.Add("X-API-Key", metricsApiKey);
+            var startDate = DateTime.UtcNow.AddDays(-days).ToString("yyyy-MM-dd");
+            var endDate = DateTime.UtcNow.ToString("yyyy-MM-dd");
+            var response = await client.GetAsync($"{metricsEndpoint}/timeseries?start={startDate}&end={endDate}&metric=tps");
+            response.EnsureSuccessStatusCode();
+            var content = await response.Content.ReadAsStringAsync();
+            var metricsData = System.Text.Json.JsonSerializer.Deserialize<List<System.Text.Json.JsonElement>>(content);
+            return metricsData?.Select(m => new ChartDataPoint
+            {
+                Label = m.GetProperty("timestamp").GetString() ?? "",
+                Value = m.GetProperty("value").GetDouble(),
+                Metadata = new Dictionary<string, object> { ["source"] = "prometheus" }
+            }).ToList() ?? new List<ChartDataPoint>();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to retrieve metrics from {Endpoint}", metricsEndpoint);
+            return new List<ChartDataPoint>();
+        }
     }
 
     private List<ChartDataPoint> GenerateLatencyDistribution()

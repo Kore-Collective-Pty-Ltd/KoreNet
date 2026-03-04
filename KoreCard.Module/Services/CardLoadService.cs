@@ -53,10 +53,10 @@ namespace KoreCard.Module.Services
 
                 var cardRecord = await _dbContext.CardRecords.FindAsync(request.CardId);
                 if (cardRecord == null)
-                    throw new Exception($"Card {request.CardId} not found");
+                    throw new KeyNotFoundException($"Card {request.CardId} not found");
 
                 if (!cardRecord.IsActive)
-                    throw new Exception($"Card {request.CardId} is not active");
+                    throw new InvalidOperationException($"Card {request.CardId} is not active");
 
                 var loadTransaction = new Fabric.Data.Data.Models.CardTransaction
                 {
@@ -112,10 +112,10 @@ namespace KoreCard.Module.Services
 
                 var loadTransaction = await _dbContext.CardTransactions.FindAsync(loadId);
                 if (loadTransaction == null)
-                    throw new Exception($"Load transaction {loadId} not found");
+                    throw new KeyNotFoundException($"Load transaction {loadId} not found");
 
                 if (loadTransaction.TransactionType != "LOAD")
-                    throw new Exception($"Transaction {loadId} is not a LOAD transaction");
+                    throw new InvalidOperationException($"Transaction {loadId} is not a LOAD transaction");
 
                 if (loadTransaction.TransactionStatus == "APPROVED" && loadTransaction.SettlementStatus == "SETTLED")
                 {
@@ -135,7 +135,7 @@ namespace KoreCard.Module.Services
 
                 var cardRecord = await _dbContext.CardRecords.FindAsync(loadTransaction.CardId);
                 if (cardRecord == null)
-                    throw new Exception($"Card {loadTransaction.CardId} not found");
+                    throw new KeyNotFoundException($"Card {loadTransaction.CardId} not found");
 
                 loadTransaction.TransactionStatus = "APPROVED";
                 loadTransaction.SettlementStatus = "SETTLED";
