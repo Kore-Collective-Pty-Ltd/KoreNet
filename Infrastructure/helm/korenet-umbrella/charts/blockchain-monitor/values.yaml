@@ -70,11 +70,11 @@ env:
     secretKeyRef:
       name: koreconfigsa
       key: DATABASE_CONNECTION_STRING
-- name: AZURE_SERVICEBUS_CONNECTION_STRING
+- name: AZURE_SERVICE_BUS_CONNECTION_STRING
   valueFrom:
     secretKeyRef:
       name: koreconfigsa
-      key: AZURE_SERVICEBUS_CONNECTION_STRING
+      key: ServiceBus-ConnectionString
 - name: REDIS_CONNECTION_STRING
   valueFrom:
     secretKeyRef:
