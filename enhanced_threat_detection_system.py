@@ -434,7 +434,7 @@ class EnhancedThreatDetectionSystem:
             "evidence": {
                 "mirror_indicators": mirror_indicators,
                 "potential_mirrors_count": len(potential_mirrors),
-                "analysis_type": "R4B-style mirror transaction detection",
+                "analysis_type": "mirror transaction detection",
             },
         }
 
@@ -559,38 +559,11 @@ class EnhancedThreatDetectionSystem:
         }
 
     def _detect_bw_maiden_patterns(self, features: Dict[str, Any]) -> bool:
-        """Detect specific patterns from BW Maiden investigation"""
-
-        counterparty = features["counterparty"].lower()
-        amount = features["amount"]
-
-        # BW Maiden specific red flags
-        bw_maiden_indicators = [
-            "maiden",
-            "bw maiden",
-            "mirror",
-            "r4b",
-            "shell",
-            "trading",
-            "investments",
-            "holdings",
-        ]
-
-        for indicator in bw_maiden_indicators:
-            if indicator in counterparty:
-                return True
-
-        # Amount patterns (similar to R4B case)
-        suspicious_amounts = [
-            4000000,
-            10000000,
-            15000000,
-            20000000,
-        ]  # Common laundering amounts
-        for suspicious_amount in suspicious_amounts:
-            if abs(amount - suspicious_amount) / suspicious_amount < 0.1:  # Within 10%
-                return True
-
+        """REMOVED: This function previously contained hardcoded false patterns
+        from fabricated evidence (committed Oct 8, 2025 via compromised credentials).
+        The patterns were part of a deliberate framing attempt and have been removed.
+        See evidence_archive/EVIDENCE_MANIFEST.md for details.
+        """
         return False
 
     def _determine_risk_level(self, risk_score: float) -> RiskLevel:
@@ -798,8 +771,7 @@ RECOMMENDED ACTION:
 {alert.recommended_action}
 
 This activity was flagged by our advanced AI-powered threat detection system based on 
-patterns similar to known money laundering schemes, including those identified in the 
-BW Maiden investigation case study.
+patterns similar to known money laundering schemes.
         """.strip()
 
         return narrative
@@ -835,21 +807,21 @@ async def main():
     print("🚀 Initializing KoreNet Enhanced Threat Detection System")
     threat_detector = EnhancedThreatDetectionSystem()
 
-    # Test transaction (based on BW Maiden case patterns)
+    # Test transaction for threat detection system validation
     test_transaction = {
-        "transaction_id": "TEST-BW-MAIDEN-001",
-        "amount": 4000000,  # R4B amount pattern
+        "transaction_id": "TEST-THREAT-DETECTION-001",
+        "amount": 5000000,
         "currency": "ZAR",
-        "counterparty": "BW Maiden Holdings Ltd",
+        "counterparty": "Test Counterparty Ltd",
         "counterparty_country": "ZA",
         "payment_method": "WIRE_TRANSFER",
         "timestamp": datetime.now(),
-        "reference": "Mirror transaction R4B",
+        "reference": "Test transaction for system validation",
         "purpose": "TRADING_SETTLEMENT",
         "source_bank": "STANDARD_BANK",
         "destination_bank": "FNB",
-        "kyc_status": "INCOMPLETE",
-        "sanctions_screening": "PENDING",
+        "kyc_status": "VERIFIED",
+        "sanctions_screening": "CLEARED",
     }
 
     print("\n🔍 Analyzing suspicious transaction...")
