@@ -3,13 +3,16 @@ kind: Service
 metadata:
   name: {{ include "verify.fullname" . }}
   labels:
-    {{- include "verify.labels" . | nindent 4 }}
+    app.kubernetes.io/name: {{ include "verify.name" . }}
+    helm.sh/chart: {{ include "verify.chart" . }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
 spec:
   type: {{ .Values.service.type }}
+  selector:
+    app.kubernetes.io/name: {{ include "verify.name" . }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
   ports:
-    - port: {{ .Values.service.port }}
+    - name: http
+      port: {{ .Values.service.port }}
       targetPort: {{ .Values.service.targetPort }}
       protocol: TCP
-      name: http
-  selector:
-    {{- include "verify.selectorLabels" . | nindent 4 }}

@@ -1,29 +1,33 @@
 global:
   postgresql:
     auth:
-      postgresPassword: postgres-password-production-v777
+      postgresPassword: ""
+  database:
+    host: korenetprog.postgres.database.azure.com
+    port: 5432
+    name: korenet_fabric
+    username: bryanadmin
+    sslMode: Require
+  messageBus:
+    type: azureServiceBus
+    connectionString: "Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey"
+    namespace: korenet-servicebus
+  redis:
+    host: korenet-redis.redis.cache.windows.net
+    port: 6380
+    ssl: true
 
+# In-cluster PostgreSQL disabled - using Azure PostgreSQL Flexible Server (korenetprog.postgres.database.azure.com)
+# Password sourced from Azure Key Vault: koreconfigsa/FabricDb-ConnectionString
 postgresql:
-  enabled: true
-  auth:
-    username: korenet
-    password: korenet-password-production-v777
-    postgresPassword: postgres-password-production-v777
-    database: korenet
-  primary:
-    persistence:
-      enabled: true
-      size: 20Gi
+  enabled: false
 
+# In-cluster Redis disabled - using Azure Cache for Redis (korenet-redis.redis.cache.windows.net:6380)
+# Password sourced from Azure Key Vault: koreconfigsa/Redis-ConnectionString
 redis:
-  enabled: true
-  auth:
-    enabled: true
-    password: redis-password-production-v777
+  enabled: false
 
+# In-cluster RabbitMQ disabled - using Azure Service Bus (korenet-servicebus.servicebus.windows.net)
+# Connection string sourced from Azure Key Vault: koreconfigsa/ServiceBus-ConnectionString
 rabbitmq:
-  enabled: true
-  auth:
-    username: korenet
-    password: rabbitmq-password-production-v777
-    erlangCookie: korenet-erlang-cookie-v777-production
+  enabled: false
