@@ -16,8 +16,6 @@
 # Production credentials - NEVER commit
 # Python cache
 # Python cache directories
-# Python virtual environment
-.venv/
 # Settlement documentation files (can contain decorative separators that trigger false positive conflict marker detection)
 **/Chart.lock
 **/bin/
@@ -56,10 +54,6 @@
 *.yml
 !.github/workflows/*.yml
 !.github/workflows/*.yaml
-!ESSL/**/*.yml
-!ESSL/**/*.yaml
-!ESSL/*.yml
-!ESSL/.env.example
 *.zip
 *_production_*.json
 *settlement*_pack_*.txt
@@ -108,6 +102,7 @@ sdist/
 secrets/
 var/
 wheels/
+*.tgz
 **/*.tgz
 transaction_repair_summary_*.json
 live_repair_execution.log
@@ -117,7 +112,9 @@ diagnostic_final_output.log
 credit_line_activations/
 citibank_ny_confirmations/
 jpmorgan_chase_forced_credits_*/
+*.tgz
 jpmorgan_chase_post_settlement_*/
+*.tgz
 
 # Script execution results (contain sensitive data)
 abn_amro_*_results_*.json
@@ -125,10 +122,15 @@ abn_amro_*_results_*.json
 # Payment artifacts (transaction-specific generated files)
 payment_artifacts/
 
+*.tgz
+
 # Helm chart packages
+*.tgz
 *.tfplan
 tfplan
+*.tgz
 bofa_treasury_10m_kairos_mx_t0_*/
 jpm_treasury_12m_media_law_iolta_fedwire_t0_*/
+*.tgz
 fedaykin_50k_eur_currency_cloud_*/
-payment_confirmations/
+fedaykin_50k_eur_currency_cloud_resend_*/

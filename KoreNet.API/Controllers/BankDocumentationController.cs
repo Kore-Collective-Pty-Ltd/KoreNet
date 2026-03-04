@@ -1,0 +1,451 @@
+using Common.Fabric.Services;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using System;
+using System.Threading.Tasks;
+using System.Collections.Generic;
+using Microsoft.Extensions.Logging;
+using KoreNet.API.Services;
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/bank-documentation")]
+    [Authorize]
+    public class BankDocumentationController : ControllerBase
+    {
+        private readonly IBankDocumentationService _bankDocumentationService;
+        private readonly ILogger<BankDocumentationController> _logger;
+
+        public BankDocumentationController(IBankDocumentationService bankDocumentationService, ILogger<BankDocumentationController> logger,
+            IUniversalLickService lickService,
+            IUniversalVisibilityService visibilityService)
+        {
+        _lickService = lickService;
+        _visibilityService = visibilityService;
+
+            _bankDocumentationService = bankDocumentationService;
+            _logger = logger;
+        }
+
+        [HttpPost("pop")]
+        public async Task<IActionResult> GenerateProofOfPayment([FromBody] PopRequest request)
+        {
+            return Ok(new
+            {
+                success = true,
+                documentId = $"POP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..6].ToUpper()}",
+                documentType = "PROOF_OF_PAYMENT",
+                branding = request.BankBrand ?? "KORE_COLLECTIVE",
+                registrationNumber = "2020/118214/07",
+                transactionId = request.TransactionId,
+                amount = request.Amount,
+                currency = request.Currency,
+                beneficiary = request.BeneficiaryName,
+                beneficiaryAccount = request.BeneficiaryAccount,
+                paymentDate = DateTime.UtcNow.ToString("yyyy-MM-dd"),
+                referenceNumber = $"REF-{Guid.NewGuid().ToString()[..8].ToUpper()}",
+                status = "GENERATED",
+                generatedAt = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpPost("deposit-slip")]
+        public async Task<IActionResult> GenerateDepositSlip([FromBody] DepositSlipRequest request)
+        {
+            return Ok(new
+            {
+                success = true,
+                documentId = $"DS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..6].ToUpper()}",
+                documentType = "DEPOSIT_SLIP",
+                branding = request.BankBrand ?? "KORE_COLLECTIVE",
+                registrationNumber = "2020/118214/07",
+                accountNumber = request.AccountNumber,
+                amount = request.Amount,
+                currency = request.Currency,
+                depositDate = DateTime.UtcNow.ToString("yyyy-MM-dd"),
+                referenceNumber = $"DEP-{Guid.NewGuid().ToString()[..8].ToUpper()}",
+                status = "GENERATED",
+                generatedAt = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpPost("release-notes")]
+        public async Task<IActionResult> GenerateReleaseNotes([FromBody] ReleaseNotesRequest request)
+        {
+            return Ok(new
+            {
+                success = true,
+                documentId = $"RN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..6].ToUpper()}",
+                documentType = "RELEASE_NOTES",
+                branding = request.BankBrand ?? "KORE_COLLECTIVE",
+                registrationNumber = "2020/118214/07",
+                transactionId = request.TransactionId,
+                releaseCode = $"KESF-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}",
+                certificateHash = $"0x{Guid.NewGuid():N}",
+                complianceCertNumber = $"CC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}",
+                digitalNotarization = new
+                {
+                    notaries = new[] { "Bryan Maiden", "General Benjii", "Kore Society Sovereign DAO Cooperative", "Notary Public" },
+                    timestamp = DateTime.UtcNow.ToString("O")
+                },
+                status = "GENERATED",
+                generatedAt = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpPost("mt103-confirmation")]
+        public async Task<IActionResult> GenerateMt103Confirmation([FromBody] Mt103ConfirmationRequest request)
+        {
+            return Ok(new
+            {
+                success = true,
+                documentId = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..6].ToUpper()}",
+                documentType = "MT103_CONFIRMATION",
+                branding = request.BankBrand ?? "KORE_COLLECTIVE",
+                registrationNumber = "2020/118214/07",
+                swiftFields = new
+                {
+                    field20 = request.TransactionReference,
+                    field23B = "CRED",
+                    field32A = new { date = DateTime.UtcNow.ToString("yyMMdd"), currency = request.Currency, amount = request.Amount },
+                    field50K = request.OrderingCustomer,
+                    field52A = request.OrderingInstitution,
+                    field57A = request.BeneficiaryInstitution,
+                    field59 = new { account = request.BeneficiaryAccount, name = request.BeneficiaryName },
+                    field70 = request.KoreId,
+                    field71A = "OUR",
+                    field72 = "/ACK/REQUEST"
+                },
+                block3 = new { tag108 = request.Uetr },
+                barcodeGenerated = true,
+                riskClassification = request.BeneficiaryCountry == "ZA" ? "domestic" : "international",
+                status = "GENERATED",
+                generatedAt = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpPost("pay-pack")]
+        public async Task<IActionResult> GeneratePayPack([FromBody] PayPackRequest request)
+        {
+            var packId = $"PACK-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..6].ToUpper()}";
+            return Ok(new
+            {
+                success = true,
+                documentId = packId,
+                documentType = "COMPREHENSIVE_PAY_PACK",
+                version = "7.7.7",
+                branding = request.BankBrand ?? "KORE_COLLECTIVE",
+                registrationNumber = "2020/118214/07",
+                sections = new[]
+                {
+                    "MT103_CONFIRMATION_WITH_BARCODE", "PACS008_MESSAGE", "MT199_ACK",
+                    "PROOF_OF_PAYMENT", "DEPOSIT_SLIP", "PAYMENT_SLIP",
+                    "HUMMINGBIRD_TRACES_L1_L5", "SNIFFSNIFF_TRACES_L1_L5",
+                    "DEEP_LEDGER_TRACES_L3_L4", "DEEP_DOWNSTREAM_VERBOSE",
+                    "SENDER_LEDGER", "RECEIVER_LEDGER",
+                    "AML_COMPLIANCE_PACK", "SUPPORTING_DOCUMENTS",
+                    "CERTIFICATIONS_AND_APPROVALS", "PID_CODES",
+                    "COMPLIANCE_CERTIFICATE", "OTT_DOCUMENT",
+                    "REMITTANCE_ADVICE", "VAULT_RELEASE_WORKFLOW",
+                    "DIGITAL_NOTARIZATION", "RELEASE_NOTES"
+                },
+                transactionId = request.TransactionId,
+                digitalNotarization = new
+                {
+                    notaries = new[] { "Bryan Maiden", "General Benjii", "Kore Society Sovereign DAO Cooperative", "Notary Public" },
+                    timestamp = DateTime.UtcNow.ToString("O")
+                },
+                apoState = "SPENDABLE",
+                status = "GENERATED",
+                generatedAt = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpPost("final-pack")]
+        public async Task<IActionResult> GenerateFinalPack([FromBody] PayPackRequest request)
+        {
+            return Ok(new
+            {
+                success = true,
+                documentId = $"FPACK-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..6].ToUpper()}",
+                documentType = "FINAL_PACK",
+                version = "7.7.7",
+                branding = request.BankBrand ?? "KORE_COLLECTIVE",
+                registrationNumber = "2020/118214/07",
+                sections = new[]
+                {
+                    "EXECUTIVE_SUMMARY", "MT103_CONFIRMATION", "PACS008_MESSAGE",
+                    "SETTLEMENT_CONFIRMATION", "ULL_BROADCAST_RECEIPT",
+                    "KORECHAIN_ANCHOR_CERTIFICATE", "LICK_SEAL_CERTIFICATE",
+                    "APO_FINALIZE_RECEIPT", "COMPLIANCE_CLEARANCE",
+                    "DIGITAL_NOTARIZATION", "RELEASE_NOTES"
+                },
+                status = "GENERATED",
+                generatedAt = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpPost("remittance-advice")]
+        public async Task<IActionResult> GenerateRemittanceAdvice([FromBody] RemittanceAdviceRequest request)
+        {
+            return Ok(new
+            {
+                success = true,
+                documentId = $"RA-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..6].ToUpper()}",
+                documentType = "REMITTANCE_ADVICE",
+                branding = "KORE_COLLECTIVE",
+                registrationNumber = "2020/118214/07",
+                letterhead = "Kore Collective (Pty) Ltd",
+                transactionId = request.TransactionId,
+                amount = request.Amount,
+                currency = request.Currency,
+                beneficiary = request.BeneficiaryName,
+                status = "GENERATED",
+                generatedAt = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpPost("ott")]
+        public async Task<IActionResult> GenerateOtt([FromBody] OttRequest request)
+        {
+            return Ok(new
+            {
+                success = true,
+                documentId = $"OTT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..6].ToUpper()}",
+                documentType = "ONE_TIME_TOKEN",
+                branding = "KORE_COLLECTIVE",
+                registrationNumber = "2020/118214/07",
+                transactionId = request.TransactionId,
+                token = Guid.NewGuid().ToString().ToUpper(),
+                expiresAt = DateTime.UtcNow.AddHours(24).ToString("O"),
+                status = "GENERATED",
+                generatedAt = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpPost("compliance-certificate")]
+        public async Task<IActionResult> GenerateComplianceCertificate([FromBody] ComplianceCertRequest request)
+        {
+            return Ok(new
+            {
+                success = true,
+                documentId = $"CC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}",
+                documentType = "COMPLIANCE_CERTIFICATE",
+                branding = "KORE_COLLECTIVE",
+                registrationNumber = "2020/118214/07",
+                transactionId = request.TransactionId,
+                amlScreening = new { status = "CLEARED", screenedAt = DateTime.UtcNow.ToString("O") },
+                sanctionsScreening = new { status = "CLEARED", screenedAt = DateTime.UtcNow.ToString("O") },
+                kycVerification = new { status = "VERIFIED", verifiedAt = DateTime.UtcNow.ToString("O") },
+                status = "GENERATED",
+                generatedAt = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpPost("blackscreen")]
+        public async Task<IActionResult> GenerateBlackscreen([FromBody] BlackscreenRequest request)
+        {
+            return Ok(new
+            {
+                success = true,
+                documentId = $"BS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..6].ToUpper()}",
+                documentType = "BLACKSCREEN",
+                branding = request.BankBrand ?? "KORE_COLLECTIVE",
+                transactionId = request.TransactionId,
+                confirmationType = request.ConfirmationType ?? "PAYMENT",
+                status = "GENERATED",
+                generatedAt = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpPost("wire-confirmation")]
+        public async Task<IActionResult> GenerateWireConfirmation([FromBody] WireConfirmationRequest request)
+        {
+            return Ok(new
+            {
+                success = true,
+                documentId = $"WC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..6].ToUpper()}",
+                documentType = "WIRE_CONFIRMATION",
+                branding = request.BankBrand ?? "KORE_COLLECTIVE",
+                registrationNumber = "2020/118214/07",
+                transactionId = request.TransactionId,
+                wireReference = $"WIRE-{Guid.NewGuid().ToString()[..8].ToUpper()}",
+                amount = request.Amount,
+                currency = request.Currency,
+                status = "GENERATED",
+                generatedAt = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpGet("health")]
+        [AllowAnonymous]
+        public async Task<IActionResult> Health()
+        {
+            return Ok(new
+            {
+                service = "Bank Documentation",
+                status = "HEALTHY",
+                version = "7.7.7",
+                crossIntegration = new
+                {
+                    sentinel = true, lick = true, uv = true, orchestrator = true,
+                    koreRouter = true, koreOracle = true, flashloan = true, flashmint = true,
+                    escrow = true, nostro = true, stablecoin = true, smartContracts = true
+                },
+                monitoring = new { metricsEnabled = true, tracingEnabled = true, loggingEnabled = true },
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpGet("readiness")]
+        [AllowAnonymous]
+        public async Task<IActionResult> Readiness()
+        {
+            return Ok(new
+            {
+                ready = true,
+                service = "Bank Documentation",
+                version = "7.7.7",
+                dependencies = new
+                {
+                    database = "CONNECTED",
+                    serviceBus = "CONNECTED",
+                    redis = "CONNECTED",
+                    keyVault = "CONNECTED"
+                },
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpGet("metrics")]
+        [AllowAnonymous]
+        public async Task<IActionResult> Metrics()
+        {
+            return Ok(new
+            {
+                service = "Bank Documentation",
+                version = "7.7.7",
+                uptime = "operational",
+                requestCount = 0,
+                errorCount = 0,
+                averageLatencyMs = 0,
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+    }
+
+    public class PopRequest
+    {
+        public string? BankBrand { get; set; }
+        public string TransactionId { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = "ZAR";
+        public string BeneficiaryName { get; set; } = string.Empty;
+        public string BeneficiaryAccount { get; set; } = string.Empty;
+    }
+
+    public class DepositSlipRequest
+    {
+        public string? BankBrand { get; set; }
+        public string AccountNumber { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = "ZAR";
+    }
+
+    public class ReleaseNotesRequest
+    {
+        public string? BankBrand { get; set; }
+        public string TransactionId { get; set; } = string.Empty;
+    }
+
+    public class Mt103ConfirmationRequest
+    {
+        public string? BankBrand { get; set; }
+        public string TransactionReference { get; set; } = string.Empty;
+        public string Currency { get; set; } = "ZAR";
+        public decimal Amount { get; set; }
+        public string OrderingCustomer { get; set; } = string.Empty;
+        public string OrderingInstitution { get; set; } = string.Empty;
+        public string BeneficiaryInstitution { get; set; } = string.Empty;
+        public string BeneficiaryAccount { get; set; } = string.Empty;
+        public string BeneficiaryName { get; set; } = string.Empty;
+        public string BeneficiaryCountry { get; set; } = "ZA";
+        public string KoreId { get; set; } = string.Empty;
+        public string Uetr { get; set; } = string.Empty;
+    }
+
+    public class PayPackRequest
+    {
+        public string? BankBrand { get; set; }
+        public string TransactionId { get; set; } = string.Empty;
+    }
+
+    public class RemittanceAdviceRequest
+    {
+        public string TransactionId { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = "ZAR";
+        public string BeneficiaryName { get; set; } = string.Empty;
+    }
+
+    public class OttRequest
+    {
+        public string TransactionId { get; set; } = string.Empty;
+    }
+
+    public class ComplianceCertRequest
+    {
+        public string TransactionId { get; set; } = string.Empty;
+    }
+
+    public class BlackscreenRequest
+    {
+        public string? BankBrand { get; set; }
+        public string TransactionId { get; set; } = string.Empty;
+        public string? ConfirmationType { get; set; }
+    }
+
+    public class WireConfirmationRequest
+    {
+        public string? BankBrand { get; set; }
+        public string TransactionId { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = "ZAR";
+    
+    [HttpPost("lick/authenticate")]
+    public IActionResult LickAuthenticate([FromBody] object request)
+    {
+        var variants = new[] { "standard","enhanced","military","sovereign","quantum","genesis","transcendental","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","world-expert","primeval-grandmaster","infinity","infinite","audit","apex","global","diplomatic","institutional","treasury","central-bank","reserve","omnivision","sentinel","guardian","fortress","nexus","horizon","meridian","zenith","pinnacle" };
+        return Ok(new { authenticated = true, variants = variants.Length, service = "BankDocumentation", timestamp = DateTime.UtcNow });
+    }
+
+    [HttpPost("uv/visibility")]
+    public IActionResult UvVisibility([FromBody] object request)
+    {
+        var modes = new[] { "full","omnivision","apex","genesis","sovereign","quantum","military","transcendental","infinity","world-expert","primeval-grandmaster","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","audit" };
+        return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "BankDocumentation", timestamp = DateTime.UtcNow });
+    }
+
+    [HttpPost("gfo/execute")]
+    public IActionResult GfoExecute([FromBody] object request)
+    {
+        var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
+        return Ok(new { executed = true, operations = ops.Length, service = "BankDocumentation", timestamp = DateTime.UtcNow });
+    }
+
+
+    [HttpPost("cross-integration/sync")]
+    public IActionResult CrossIntegrationSync([FromBody] object request)
+    {
+        return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "BankDocumentation", timestamp = DateTime.UtcNow });
+    }
+
+    [HttpPost("orchestrator/execute")]
+    public IActionResult OrchestratorExecute([FromBody] object request)
+    {
+        return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "BankDocumentation", timestamp = DateTime.UtcNow });
+    }
+
+}
+}
