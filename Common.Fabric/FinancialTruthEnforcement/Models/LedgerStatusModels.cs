@@ -86,6 +86,9 @@ namespace Common.Fabric.FinancialTruthEnforcement.Models
     public class TransactionLedgerState
     {
         public string TransactionId { get; set; } = string.Empty;
+        public string Uetr { get; set; } = string.Empty;
+        public string UetrFormatted { get; set; } = string.Empty;
+        public string Uip { get; set; } = string.Empty;
         public CoreStatus CoreStatus { get; set; }
         public KoreStatus KoreStatus { get; set; }
         public DateTime LastUpdated { get; set; }

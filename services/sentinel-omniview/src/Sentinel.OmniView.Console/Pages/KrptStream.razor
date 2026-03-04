@@ -128,7 +128,7 @@ else
     private bool _loading = true;
     private int _totalCount;
     private List<KrptEvent> _events = new();
-    private HashSet<Guid> _expandedIds = new();
+    private HashSet<string> _expandedIds = new();
 
     protected override async Task OnInitializedAsync()
     {
@@ -153,7 +153,7 @@ else
         }
     }
 
-    private void ToggleExpand(Guid id)
+    private void ToggleExpand(string id)
     {
         if (_expandedIds.Contains(id))
         {

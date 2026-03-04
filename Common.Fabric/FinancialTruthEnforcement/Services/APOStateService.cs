@@ -1,7 +1,7 @@
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
@@ -10,6 +10,7 @@ using Common.Fabric.FinancialTruthEnforcement.Models;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
 using Common.Fabric.SettlementTruth;
+using StackExchange.Redis;
 
 namespace Common.Fabric.FinancialTruthEnforcement.Services;
 
@@ -21,10 +22,11 @@ public class APOStateService : IAPOStateService
     private readonly ILickSigner _lickSigner;
     private readonly IDoubleCreditGuard _doubleCreditGuard;
     private readonly INodeDeskVerificationService _nodeDeskVerification;
+    private readonly IConnectionMultiplexer _redis;
 
-    private static readonly ConcurrentDictionary<string, APOState> _transactionStates = new();
-    private static readonly ConcurrentDictionary<string, List<APOStateTransition>> _transitionHistory = new();
-    private static readonly ConcurrentDictionary<string, TransactionLedgerState> _ledgerStates = new();
+    private const string StatePrefix = "apo:state:";
+    private const string HistoryPrefix = "apo:history:";
+    private const string LedgerPrefix = "apo:ledger:";
 
     private static readonly Dictionary<APOState, APOStateRequirements> StateRequirements = new()
     {
@@ -124,7 +126,8 @@ public class APOStateService : IAPOStateService
         ITripleAuditService tripleAudit,
         ILickSigner lickSigner,
         IDoubleCreditGuard doubleCreditGuard,
-        INodeDeskVerificationService nodeDeskVerification)
+        INodeDeskVerificationService nodeDeskVerification,
+        IConnectionMultiplexer redis)
     {
         _logger = logger;
         _auditTrail = auditTrail;
@@ -132,16 +135,19 @@ public class APOStateService : IAPOStateService
         _lickSigner = lickSigner;
         _doubleCreditGuard = doubleCreditGuard;
         _nodeDeskVerification = nodeDeskVerification;
+        _redis = redis;
     }
 
-    public Task<APOState> GetCurrentStateAsync(string transactionId, CancellationToken ct = default)
+    public async Task<APOState> GetCurrentStateAsync(string transactionId, CancellationToken ct = default)
     {
-        if (_transactionStates.TryGetValue(transactionId, out var state))
+        var db = _redis.GetDatabase();
+        var stateJson = await db.StringGetAsync($"{StatePrefix}{transactionId}");
+        if (stateJson.HasValue && Enum.TryParse<APOState>(stateJson!, out var state))
         {
-            return Task.FromResult(state);
+            return state;
         }
 
-        return Task.FromResult(APOState.Invisible);
+        return APOState.Invisible;
     }
 
     public async Task<APOStateTransition> TransitionStateAsync(string transactionId, APOState targetState, CancellationToken ct = default)
@@ -156,9 +162,25 @@ public class APOStateService : IAPOStateService
             "APO transition attempt for {TransactionId}: {From} -> {To} [LICK-signed]",
             transactionId, currentState, targetState);
 
+        var db = _redis.GetDatabase();
+
+        var ledgerJson = await db.StringGetAsync($"{LedgerPrefix}{transactionId}");
+        var ledgerState = ledgerJson.HasValue
+            ? JsonSerializer.Deserialize<TransactionLedgerState>(ledgerJson!)
+            : null;
+
+        var uetrRaw = ledgerState?.Uetr ?? transactionId;
+        var uetrFormatted = FormatUetrForReceiver(uetrRaw);
+        var uip = ledgerState?.Uip ?? GenerateUip(transactionId);
+
         var transition = new APOStateTransition
         {
             TransactionId = transactionId,
+            Uetr = uetrRaw,
+            UetrFormatted = uetrFormatted,
+            Uip = uip,
+            UipVisible = true,
+            UetrOpenToReceiver = true,
             FromState = currentState,
             ToState = targetState
         };
@@ -204,7 +226,7 @@ public class APOStateService : IAPOStateService
 
             if (targetState >= APOState.Visible)
             {
-                var ledgerValidation = ValidateLedgerStatus(transactionId);
+                var ledgerValidation = await ValidateLedgerStatusAsync(transactionId);
                 if (!ledgerValidation.IsValid)
                 {
                     _logger.LogWarning(
@@ -358,12 +380,14 @@ public class APOStateService : IAPOStateService
             }
 
             transition.AllPrerequisitesMet = true;
-            _transactionStates[transactionId] = targetState;
+            await db.StringSetAsync($"{StatePrefix}{transactionId}", targetState.ToString());
 
-            _transitionHistory.AddOrUpdate(
-                transactionId,
-                _ => new List<APOStateTransition> { transition },
-                (_, list) => { list.Add(transition); return list; });
+            var historyJson = await db.StringGetAsync($"{HistoryPrefix}{transactionId}");
+            var history = historyJson.HasValue
+                ? JsonSerializer.Deserialize<List<APOStateTransition>>(historyJson!) ?? new List<APOStateTransition>()
+                : new List<APOStateTransition>();
+            history.Add(transition);
+            await db.StringSetAsync($"{HistoryPrefix}{transactionId}", JsonSerializer.Serialize(history));
 
             await _doubleCreditGuard.ConfirmTransitionAsync(transactionId, targetState, transitionId, ct);
 
@@ -378,6 +402,11 @@ public class APOStateService : IAPOStateService
                 {
                     transitionId,
                     transactionId,
+                    uetr = transition.Uetr,
+                    uetrFormatted = transition.UetrFormatted,
+                    uetrOpenToReceiver = transition.UetrOpenToReceiver,
+                    uip = transition.Uip,
+                    uipVisible = transition.UipVisible,
                     from = currentState.ToString(),
                     to = targetState.ToString(),
                     transition.PASARailVerified,
@@ -433,31 +462,40 @@ public class APOStateService : IAPOStateService
         });
     }
 
-    public Task<List<APOStateTransition>> GetTransitionHistoryAsync(string transactionId, CancellationToken ct = default)
+    public async Task<List<APOStateTransition>> GetTransitionHistoryAsync(string transactionId, CancellationToken ct = default)
     {
-        if (_transitionHistory.TryGetValue(transactionId, out var history))
+        var db = _redis.GetDatabase();
+        var historyJson = await db.StringGetAsync($"{HistoryPrefix}{transactionId}");
+        if (historyJson.HasValue)
         {
-            return Task.FromResult(history);
+            return JsonSerializer.Deserialize<List<APOStateTransition>>(historyJson!) ?? new List<APOStateTransition>();
         }
 
-        return Task.FromResult(new List<APOStateTransition>());
+        return new List<APOStateTransition>();
     }
 
-    public void SetLedgerState(string transactionId, CoreStatus coreStatus, KoreStatus koreStatus)
+    public async Task SetLedgerStateAsync(string transactionId, CoreStatus coreStatus, KoreStatus koreStatus, string uetr = "", string uip = "")
     {
-        _ledgerStates[transactionId] = new TransactionLedgerState
+        var db = _redis.GetDatabase();
+        var ledger = new TransactionLedgerState
         {
             TransactionId = transactionId,
+            Uetr = uetr,
+            UetrFormatted = FormatUetrForReceiver(uetr),
+            Uip = string.IsNullOrEmpty(uip) ? GenerateUip(transactionId) : uip,
             CoreStatus = coreStatus,
             KoreStatus = koreStatus,
             LastUpdated = DateTime.UtcNow,
             UpdatedBy = "APOStateService"
         };
+        await db.StringSetAsync($"{LedgerPrefix}{transactionId}", JsonSerializer.Serialize(ledger));
     }
 
-    private LedgerStatusValidationResult ValidateLedgerStatus(string transactionId)
+    private async Task<LedgerStatusValidationResult> ValidateLedgerStatusAsync(string transactionId)
     {
-        if (!_ledgerStates.TryGetValue(transactionId, out var ledgerState))
+        var db = _redis.GetDatabase();
+        var ledgerJson = await db.StringGetAsync($"{LedgerPrefix}{transactionId}");
+        if (!ledgerJson.HasValue)
         {
             return new LedgerStatusValidationResult
             {
@@ -466,6 +504,18 @@ public class APOStateService : IAPOStateService
                 KoreStatus = KoreStatus.PENDING,
                 Reason = $"No ledger state found for transaction {transactionId}. " +
                          "CoreStatus must be IN (POSTED, SETTLED) AND KoreStatus must be IN (SYNCED, ANCHORED, VERIFIED)."
+            };
+        }
+
+        var ledgerState = JsonSerializer.Deserialize<TransactionLedgerState>(ledgerJson!);
+        if (ledgerState == null)
+        {
+            return new LedgerStatusValidationResult
+            {
+                IsValid = false,
+                CoreStatus = CoreStatus.PENDING,
+                KoreStatus = KoreStatus.PENDING,
+                Reason = $"Failed to deserialize ledger state for transaction {transactionId}."
             };
         }
 
@@ -482,5 +532,29 @@ public class APOStateService : IAPOStateService
             APOState.Spendable => VisibilityState.SPENDABLE,
             _ => VisibilityState.VISIBLE
         };
+    }
+
+    private static string FormatUetrForReceiver(string uetr)
+    {
+        if (string.IsNullOrEmpty(uetr))
+            return string.Empty;
+
+        var clean = uetr.Replace("-", "").ToUpperInvariant();
+
+        if (clean.Length > 36)
+        {
+            clean = clean[..36];
+        }
+        else if (clean.Length < 36)
+        {
+            clean = clean.PadRight(36, '0');
+        }
+
+        return clean;
+    }
+
+    private static string GenerateUip(string transactionId)
+    {
+        return $"UIP-{transactionId}-{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}";
     }
 }

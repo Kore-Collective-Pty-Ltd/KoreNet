@@ -1,0 +1,28 @@
+{
+  "kore_id": "KORE-TXN-25EFAE7F-2010",
+  "uetr": "0c7d3060-128c-4ced-94bc-149f2dfa31f6",
+  "timestamp": "2026-02-22T06:20:10.592365+00:00",
+  "endpoints_tried": [
+    {
+      "endpoint": "kip/execute",
+      "status": 404,
+      "response": ""
+    },
+    {
+      "endpoint": "AutoApproval/force-execute",
+      "status": 200,
+      "response": "{\"success\":true,\"message\":\"Force execution completed for all approved payments\",\"totalExecuted\":0,\"authorizedBy\":[\"bryan.maiden@korenet.vip\",\"general.benjii@korenet.vip\"],\"executedPayments\":[],\"timestamp\":\"2026-02-22T06:20:13.5947584Z\"}"
+    },
+    {
+      "endpoint": "nostro-transfer",
+      "status": 500,
+      "response": ""
+    },
+    {
+      "endpoint": "omniversal/execute-transfer",
+      "status": 404,
+      "response": ""
+    }
+  ],
+  "success": false
+}

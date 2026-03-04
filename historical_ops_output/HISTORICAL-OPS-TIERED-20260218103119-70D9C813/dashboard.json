@@ -1,0 +1,26 @@
+{
+  "run_header": {
+    "audit_run_id": "HISTORICAL-OPS-TIERED-20260218103119-70D9C813",
+    "active_tier": "A",
+    "promotion_state": "ACTIVE",
+    "last_refresh": "2026-02-18T10:31:22.630423+00:00"
+  },
+  "kpis": {
+    "processed": 0,
+    "completed": 0,
+    "stuck": 0,
+    "compliance_blocked": 0,
+    "data_required": 0,
+    "completion_rate": 0
+  },
+  "breakdown": {
+    "by_bank": {},
+    "by_tier": {},
+    "by_stuck_reason": {}
+  },
+  "work_queues": {
+    "stuck": [],
+    "data_required": [],
+    "compliance_blocked": []
+  }
+}
