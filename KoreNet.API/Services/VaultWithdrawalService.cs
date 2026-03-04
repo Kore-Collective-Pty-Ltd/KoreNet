@@ -399,7 +399,7 @@ namespace KoreNet.API.Services
                     error = LogSanitizer.SanitizeForLog(ex.Message)
                 });
                 
-                throw new Exception($"Bitcoin blockchain transfer failed: {ex.Message}", ex);
+                throw new InvalidOperationException($"Bitcoin blockchain transfer failed: {ex.Message}", ex);
             }
         }
 
@@ -624,7 +624,7 @@ namespace KoreNet.API.Services
                     error = LogSanitizer.SanitizeForLog(ex.Message)
                 });
                 
-                throw new Exception($"Ethereum blockchain withdrawal failed: {ex.Message}", ex);
+                throw new InvalidOperationException($"Ethereum blockchain withdrawal failed: {ex.Message}", ex);
             }
         }
 
@@ -860,7 +860,7 @@ namespace KoreNet.API.Services
                     error = LogSanitizer.SanitizeForLog(ex.Message)
                 });
                 
-                throw new Exception($"USDT {networkType} withdrawal failed: {ex.Message}", ex);
+                throw new InvalidOperationException($"USDT {networkType} withdrawal failed: {ex.Message}", ex);
             }
         }
 
@@ -951,7 +951,7 @@ namespace KoreNet.API.Services
                     error = LogSanitizer.SanitizeForLog(ex.Message)
                 });
                 
-                throw new Exception($"USDC {networkType} withdrawal failed: {ex.Message}", ex);
+                throw new InvalidOperationException($"USDC {networkType} withdrawal failed: {ex.Message}", ex);
             }
         }
 

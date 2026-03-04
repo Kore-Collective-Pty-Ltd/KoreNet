@@ -7,10 +7,11 @@ data:
   database-host: {{ .Values.global.database.host | quote }}
   database-port: {{ .Values.global.database.port | quote }}
   database-name: {{ .Values.global.database.name | quote }}
-  messagebus-host: {{ .Values.global.messageBus.host | quote }}
-  messagebus-port: {{ .Values.global.messageBus.port | quote }}
+  messagebus-type: {{ .Values.global.messageBus.type | quote }}
+  messagebus-namespace: {{ .Values.global.messageBus.namespace | quote }}
   redis-host: {{ .Values.global.redis.host | quote }}
   redis-port: {{ .Values.global.redis.port | quote }}
+  redis-ssl: {{ .Values.global.redis.ssl | default true | quote }}
   paylockx-base-url: {{ .Values.global.paylockx.baseUrl | quote }}
   paylockx-threading-enabled: {{ .Values.global.paylockx.threadingEnabled | quote }}
   paylockx-max-threads: {{ .Values.global.paylockx.maxConcurrentThreads | quote }}
