@@ -67,7 +67,7 @@ ingress:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: korenetcloud
+    - secretName: korenet-api-tls
       hosts:
         - settlement.korenet.cloud
         - settlement-authority.korenet.cloud
@@ -85,7 +85,7 @@ grpcIngress:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: korenetcloud
+    - secretName: korenet-api-tls
       hosts:
         - settlement-grpc.korenet.cloud
 

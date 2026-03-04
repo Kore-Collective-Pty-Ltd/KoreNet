@@ -51,7 +51,7 @@ ingress:
         - sentinel.korenet.cloud
         - sentinel-enforce.korenet.cloud
         - enforcement.korenet.cloud
-      secretName: korenetcloud
+      secretName: korenet-api-tls
 
 resources:
   limits:

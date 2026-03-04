@@ -53,7 +53,7 @@ ingress:
               port:
                 number: 80
   tls:
-    - secretName: korenetcloud
+    - secretName: korenet-api-tls
       hosts:
         - admin.korenet.cloud
 

@@ -51,7 +51,7 @@ ingress:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: korenetcloud
+  - secretName: korenet-api-tls
     hosts:
     - btc.korenet.cloud
   backend:
@@ -561,7 +561,7 @@ postgresql:
           matchLabels:
             app.kubernetes.io/name: bitcoin-service
 externalDatabase:
-  host: korenet-postgresql.korenet-prod.svc.cluster.local
+  host: korenetprog.postgres.database.azure.com
   port: 5432
   database: korenet
   username: bryanadmin
@@ -620,7 +620,7 @@ initContainers:
   command:
   - sh
   - -c
-  - "until nc -z -v -w30 korenet-postgresql.korenet-prod.svc.cluster.local 5432\n\
+  - "until nc -z -v -w30 korenetprog.postgres.database.azure.com 5432\n\
     do\n  echo \"Waiting for PostgreSQL database connection...\"\n  sleep 5\ndone\n\
     echo \"PostgreSQL is ready!\"\n"
   resources:
