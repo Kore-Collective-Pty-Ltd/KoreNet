@@ -14,6 +14,7 @@ ingress:
   enabled: true
   className: nginx
   annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
     nginx.ingress.kubernetes.io/ssl-redirect: 'true'
     nginx.ingress.kubernetes.io/backend-protocol: GRPC
     nginx.ingress.kubernetes.io/enable-http2: 'true'
@@ -24,7 +25,7 @@ ingress:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: korenet-api-tls
+  - secretName: korenetcloud
     hosts:
     - korebridge.korenet.cloud
   backend:
@@ -61,12 +62,12 @@ env:
     value: "jwt-api-key"
   - name: Azure__KeyVault__Url
     value: "https://koreconfigsa.vault.azure.net/"
-  - name: MessageBus__ServiceBus__Namespace
+  - name: MessageBus__Type
+    value: "AzureServiceBus"
+  - name: MessageBus__AzureServiceBus__Namespace
     value: "korenet-servicebus.servicebus.windows.net"
-  - name: MessageBus__ServiceBus__TopicName
-    value: "korenet-events"
   - name: Redis__ConnectionString
-    value: "korenet-redis.redis.cache.windows.net:6380,ssl=true,abortConnect=false"
+    value: "korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False"
   - name: BLOCKCHAIN_MODE
     value: "PRODUCTION"
   - name: BRIDGE_MODE
@@ -120,4 +121,4 @@ omniversalIntegration:
     enabled: true
     grpc: true
     azureServiceBus: true
-    redis: true
+    azureRedisCache: true

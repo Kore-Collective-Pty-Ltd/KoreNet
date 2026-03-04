@@ -17,9 +17,9 @@ global:
   serviceNamespaces:
     fabricData: korenet
     korenetApi: korenet
-    rabbitmq: korenet
-    redis: korenet
-    postgres: korenet
+    azureServiceBus: managed
+    azureRedisCache: managed
+    azurePostgresql: managed
     korechain: korenet
     monitoring: korenet
   
@@ -75,12 +75,9 @@ global:
   
   messageBus:
     type: azureServiceBus
-    host: korenet-servicebus.servicebus.windows.net
+    connectionString: "Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey"
     namespace: korenet-servicebus
     rabbitmqEnabled: false
-    passwordSecretName: korenet-secrets
-    passwordSecretKey: rabbitmq-password
-    vhost: /
   
   redis:
     host: korenet-redis.redis.cache.windows.net
@@ -541,10 +538,10 @@ saharaIngress:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
 
 postgresql:
-  enabled: true
+  enabled: false
 
 rabbitmq:
-  enabled: true
+  enabled: false
 
 redis:
-  enabled: true
+  enabled: false

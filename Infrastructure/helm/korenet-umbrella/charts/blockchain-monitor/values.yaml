@@ -18,6 +18,7 @@ ingress:
   enabled: true
   className: nginx
   annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
     nginx.ingress.kubernetes.io/ssl-redirect: 'true'
     nginx.ingress.kubernetes.io/enable-http2: 'true'
   hosts:
@@ -26,7 +27,7 @@ ingress:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: korenet-api-tls
+  - secretName: korenetcloud
     hosts:
     - blockchain-monitor.korenet.cloud
   backend:
@@ -38,6 +39,7 @@ ingressGrpc:
   enabled: true
   className: nginx
   annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
     nginx.ingress.kubernetes.io/backend-protocol: GRPC
     nginx.ingress.kubernetes.io/ssl-redirect: 'true'
     nginx.ingress.kubernetes.io/enable-http2: 'true'
@@ -47,7 +49,7 @@ ingressGrpc:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: korenet-api-tls
+  - secretName: korenetcloud
     hosts:
     - blockchain-monitor-grpc.korenet.cloud
 resources:
@@ -67,11 +69,11 @@ env:
     secretKeyRef:
       name: koreconfigsa
       key: DATABASE_CONNECTION_STRING
-- name: AZURE_SERVICEBUS_CONNECTION_STRING
+- name: AZURE_SERVICE_BUS_CONNECTION_STRING
   valueFrom:
     secretKeyRef:
       name: koreconfigsa
-      key: AZURE_SERVICEBUS_CONNECTION_STRING
+      key: ServiceBus-ConnectionString
 - name: REDIS_CONNECTION_STRING
   valueFrom:
     secretKeyRef:
