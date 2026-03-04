@@ -115,14 +115,6 @@ env:
   value: 'https://polygon-rpc.com'
 - name: POLYGON_API_KEY
   value: 'public'
-- name: BLOCKCHAIN_MODE
-  value: 'PRODUCTION'
-- name: NO_MOCKS
-  value: 'true'
-- name: NO_STUBS
-  value: 'true'
-- name: NO_SIMULATION
-  value: 'true'
 - name: VALE_BRIDGE_ENDPOINT
   value: 'https://vale.korenet.cloud'
 - name: VALE_PAYOUT_ROUTING
