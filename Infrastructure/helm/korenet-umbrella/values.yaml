@@ -80,8 +80,8 @@ global:
     fabricData: default
     korenetApi: default
     azureServiceBus: default
-    azureCacheForRedis: default
-    azurePostgres: default
+    azureRedisCache: default
+    azurePostgresql: default
     korechain: default
     monitoring: default
   serviceFqdns:
@@ -742,10 +742,11 @@ postgresql:
   auth:
     password: eeff8dc33d52419de3042ea74f39a6d390a5acfe427ffa8f6946b0b376f80df6
 azureServiceBus:
+  # Azure Service Bus - korenet-servicebus.servicebus.windows.net
+  # Connection string sourced from Azure Key Vault: koreconfigsa/ServiceBus-ConnectionString
   enabled: true
   namespace: korenet-servicebus
-  connectionStringFromKeyVault: true
-  keyVaultSecretName: ServiceBus-ConnectionString
+  connectionStringSecret: servicebus-connection-string
 saharaIngress:
   enabled: true
 globalmeshDashboard:
@@ -1435,6 +1436,21 @@ sentinel:
   retryDelayMs: 1000
   enableSlaTimer: true
   enableOutboxDispatcher: true
+  enforcement:
+    postedNotSpendableNoHold:
+      mode: "OBSERVE"
+      slaMinutes: 30
+      escalationTargets: "TREASURY,OPS"
+      serviceBusTopic: "sentinel.enforcement.posted-not-spendable"
+      autoGenerateEvidencePack: true
+      auditLogRequired: true
+    destinationNotCredited:
+      mode: "OBSERVE"
+      slaMinutes: 60
+      escalationTargets: "OPS,TREASURY"
+      serviceBusTopic: "sentinel.enforcement.destination-not-credited"
+      autoGenerateEvidencePack: true
+      auditLogRequired: true
 
 # KMA (Kore Money Access) - Universal Money Address System for KoreNet
 # Similar to UMA.me - Money visibility, infinity/treasury pulls, crypto conversion
@@ -1501,13 +1517,11 @@ kma:
     amlCheckEnabled: true
     kycVerificationEnabled: true
 
-# Azure Service Bus Configuration (KoreNet uses Azure Service Bus, not RabbitMQ)
-azureServiceBusConfig:
-  enabled: true
-  namespace: korenet-servicebus
-  endpoint: "sb://korenet-servicebus.servicebus.windows.net/"
-  connectionStringFromKeyVault: true
-  keyVaultSecretName: ServiceBus-ConnectionString
+# RabbitMQ disabled - migrated to Azure Service Bus
+# Connection string sourced from Azure Key Vault: koreconfigsa/ServiceBus-ConnectionString
+# Namespace: korenet-servicebus.servicebus.windows.net
+rabbitmq:
+  enabled: false
 
 # Ledger Truth Detection Service - MT103/MT202/MT910/MT950, CAMT.053/054, Fedwire, TARGET2 listeners
 ledger-truth:
@@ -1935,7 +1949,7 @@ forensic-pack:
     confidentialityNotice: true
     registrationNumber: "2020/118214/07"
 
-# KoreNet Messaging - Azure Service Bus, RabbitMQ, Redis messaging with failover
+# KoreNet Messaging - Azure Service Bus (primary), Azure Cache for Redis (fallback)
 messaging:
   enabled: true
   replicaCount: 2
@@ -1945,11 +1959,14 @@ messaging:
     pullPolicy: IfNotPresent
   serviceBus:
     enabled: true
+    namespace: korenet-servicebus
+    fqdn: korenet-servicebus.servicebus.windows.net
     topics:
       - ledger-events
       - sentinel-alerts
       - artifact-generated
       - forensic-events
+      - korenet-events
   rabbitMQ:
     enabled: false
   redis:
@@ -1957,8 +1974,6 @@ messaging:
     host: korenet-redis.redis.cache.windows.net
     port: 6380
     ssl: true
-    connectionStringFromKeyVault: true
-    keyVaultSecretName: Redis-ConnectionString
     channels:
       - ledger-events
       - sentinel-alerts
@@ -1966,9 +1981,8 @@ messaging:
       - forensic-events
   failover:
     enabled: true
-    primaryProvider: AzureServiceBus
-    secondaryProvider: AzureCacheForRedis
-    fallbackProvider: AzureServiceBus
+    primaryProvider: ServiceBus
+    secondaryProvider: Redis
     healthCheckIntervalSeconds: 30
     maxRetries: 3
   encryption:
@@ -2762,6 +2776,185 @@ community-projects-tax:
   image:
     repository: korenetsacr.azurecr.io/community-projects-tax
     tag: "7.7.7"
+
+# GSSC - Global Systemic Stability Controller
+gssc:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/gssc
+    tag: "7.7.7"
+  ports:
+    http: 8080
+    grpc: 50051
+  env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: Production
+  - name: GSSC_DB_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: gssc-db-credentials
+        key: connection-string
+        optional: true
+  - name: GSSC_STABILITY_LOOP_INTERVAL
+    value: "60"
+  - name: GSSC_SRI_RETENTION_DAYS
+    value: "2555"
+  - name: GSSC_EVIDENCE_HASH_ALGORITHM
+    value: "SHA256"
+  - name: GSSC_IMMUTABLE_LOG
+    value: "true"
+  - name: GSSC_HUMAN_GATE_ACTOR
+    value: "bryan@korenet.cloud"
+  - name: SIGNALR_ENABLED
+    value: "true"
+  - name: SENTINEL_ENABLED
+    value: "true"
+  resources:
+    requests:
+      memory: "512Mi"
+      cpu: "500m"
+    limits:
+      memory: "1Gi"
+      cpu: "1000m"
+
+# Network Token Service (NTS) - Sovereign-Genesis Production
+network-token-service:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/network-token-service
+    tag: "7.7.7"
+    pullPolicy: Always
+  service:
+    type: ClusterIP
+    http:
+      port: 80
+      targetPort: 8080
+    grpc:
+      port: 50051
+      targetPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    annotations:
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    hosts:
+      - host: nts.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: korenetcloud
+        hosts:
+          - nts.korenet.cloud
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:8080"
+    - name: ORCHESTRATION_LEVEL
+      value: "Military"
+    - name: CATEGORY
+      value: "asset-lifecycle"
+    - name: SIMULATION_MODE
+      value: "DISABLED"
+    - name: SCAFFOLDING_MODE
+      value: "DISABLED"
+    - name: DRY_RUN
+      value: "false"
+    - name: PRODUCTION_GRADE
+      value: "true"
+    - name: STRICT_PRODUCTION
+      value: "true"
+    - name: ALLOW_MOCKS
+      value: "false"
+    - name: DATABASE_PROVIDER
+      value: "AzurePostgreSQL"
+    - name: MESSAGING_PROVIDER
+      value: "AzureServiceBus"
+    - name: CACHE_PROVIDER
+      value: "AzureRedisCache"
+    - name: SECRETS_PROVIDER
+      value: "AzureKeyVault"
+    - name: AZURE_KEYVAULT_NAME
+      value: "korenet-kv"
+    - name: SENTINEL_ENABLED
+      value: "true"
+    - name: SNIFFSNIFF_ENABLED
+      value: "true"
+    - name: HUMMINGBIRD_ENABLED
+      value: "true"
+    - name: KOREAI_ENABLED
+      value: "true"
+    - name: LICK_ENABLED
+      value: "true"
+    - name: LICK_SIGNATURE_REQUIRED
+      value: "true"
+    - name: CRYPTOGRAM_HMAC_PROVIDER
+      value: "AzureKeyVault"
+    - name: AUDIT_RETENTION_DAYS
+      value: "2555"
+    - name: TOKEN_TIER_RATE_LIMITING
+      value: "true"
+    - name: SOVEREIGN_GOVERNANCE_ENABLED
+      value: "true"
+    - name: EMERGENCY_CONTROLS_ENABLED
+      value: "true"
+    - name: MULTI_SIG_ENABLED
+      value: "true"
+    - name: GEOGRAPHIC_RESTRICTIONS_ENABLED
+      value: "true"
+    - name: COMPLIANCE_GATES_ENABLED
+      value: "true"
+    - name: SIGNALR_ENABLED
+      value: "true"
+    - name: EVENTGRID_ENABLED
+      value: "true"
+  envFrom:
+    - secretRef:
+        name: korenet-secrets
+  resources:
+    limits:
+      cpu: "1000m"
+      memory: 1Gi
+    requests:
+      cpu: 200m
+      memory: 512Mi
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 80
+  omniversalIntegration:
+    enabled: true
+    aiMl:
+      enabled: true
+      sniffSniff: true
+      hummingbird: true
+      koreAI: true
+    monitoring:
+      enabled: true
+      korePulse: true
+      structuredLogging: true
+      auditTrail: true
+    orchestration:
+      enabled: true
+      messageBus: true
+      eventDriven: true
+    validation:
+      enabled: true
+      koreId: true
+      compliance: true
+      policy: true
+    crossModule:
+      enabled: true
+      grpc: true
+      azureServiceBus: true
+      redis: true
 
 # Tokenization
 gfv-tokens:
