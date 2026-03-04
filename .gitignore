@@ -1,3 +1,5 @@
+mnmbm
+!.github/workflows/*.yml
 # AKS Client Certificates - NEVER commit private keys!
 # Backup files (to prevent merge conflict marker CI failures)
 # Backup files created by automated merge-marker removal
@@ -52,8 +54,6 @@
 *.tgz
 *.user
 *.yml
-!.github/workflows/*.yml
-!.github/workflows/*.yaml
 *.zip
 *_production_*.json
 *settlement*_pack_*.txt
@@ -116,21 +116,14 @@ jpmorgan_chase_forced_credits_*/
 jpmorgan_chase_post_settlement_*/
 *.tgz
 
-# Script execution results (contain sensitive data)
-abn_amro_*_results_*.json
-
-# Payment artifacts (transaction-specific generated files)
-payment_artifacts/
-
-*.tgz
-
-# Helm chart packages
-*.tgz
-*.tfplan
-tfplan
-*.tgz
-bofa_treasury_10m_kairos_mx_t0_*/
-jpm_treasury_12m_media_law_iolta_fedwire_t0_*/
-*.tgz
-fedaykin_50k_eur_currency_cloud_*/
-fedaykin_50k_eur_currency_cloud_resend_*/
+# APK build artifacts (too large for GitHub, stored locally)
+apk-builds/
+*.apk
+wwwroot/mobile/*.apk
+Infrastructure/helm/KoreNet-umbrella/charts/quest/templates/ingress.yaml
+Infrastructure/helm/korenet-umbrella/charts/stripehook/values.yaml
+Infrastructure/helm/KoreNet-umbrella/charts/verify/values.yaml
+Infrastructure/helm/KoreNet-umbrella/charts/verify/templates/_helpers.tpl
+Infrastructure/helm/KoreNet-umbrella/charts/verify/templates/deployment.yaml
+Infrastructure/helm/KoreNet-umbrella/charts/verify/templates/ingress.yaml
+Infrastructure/helm/KoreNet-umbrella/charts/verify/templates/service.yaml
