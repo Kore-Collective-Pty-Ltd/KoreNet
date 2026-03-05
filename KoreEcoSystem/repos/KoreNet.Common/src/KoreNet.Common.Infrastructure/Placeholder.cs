@@ -1,6 +1,17 @@
-namespace KoreNet_Common.Infrastructure;
+namespace KoreNet.Common.Infrastructure;
 
-public static class InfrastructureInfo
+/// <summary>Infrastructure service registration for KoreNet.Common.</summary>
+public static class CommonInfrastructureRegistration
 {
-    public const string Name = "KoreNet.Common.Infrastructure";
+    public static IServiceProvider? ServiceProvider { get; private set; }
+
+    public static void Initialize(IServiceProvider serviceProvider)
+    {
+        ServiceProvider = serviceProvider;
+    }
+}
+
+public interface IServiceProvider
+{
+    T? GetService<T>() where T : class;
 }

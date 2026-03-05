@@ -1,0 +1,66 @@
+using System.Collections.Concurrent;
+using GBCC.Core.Models;
+using Microsoft.Extensions.Logging;
+
+namespace GBCC.Core.Services;
+
+/// <summary>Quorum-based approval engine for operational actions.</summary>
+public sealed class ApprovalService
+{
+    private readonly ConcurrentDictionary<string, ApprovalRequest> _requests = new();
+    private readonly ILogger<ApprovalService> _logger;
+
+    public ApprovalService(ILogger<ApprovalService> logger) => _logger = logger;
+
+    public ApprovalRequest CreateRequest(string requestType, string requestedBy, string description, int requiredApprovals = 2)
+    {
+        var request = new ApprovalRequest
+        {
+            RequestId = Guid.NewGuid().ToString("N"),
+            RequestType = requestType,
+            RequestedBy = requestedBy,
+            Description = description,
+            RequiredApprovals = requiredApprovals,
+            Status = "PendingApproval"
+        };
+        _requests[request.RequestId] = request;
+        _logger.LogInformation("Approval request {RequestId} created by {RequestedBy}: {Type}", request.RequestId, requestedBy, requestType);
+        return request;
+    }
+
+    public ApprovalRequest Approve(string requestId, string approver)
+    {
+        if (!_requests.TryGetValue(requestId, out var request))
+            throw new InvalidOperationException($"Request {requestId} not found");
+        if (request.Status != "PendingApproval")
+            throw new InvalidOperationException($"Request {requestId} is not pending approval");
+        if (string.Equals(request.RequestedBy, approver, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("Self-approval is not permitted");
+        if (request.Approvers.Contains(approver, StringComparer.OrdinalIgnoreCase))
+            throw new InvalidOperationException($"{approver} has already approved this request");
+
+        var newApprovals = request.CurrentApprovals + 1;
+        var isComplete = newApprovals >= request.RequiredApprovals;
+        var updated = request with
+        {
+            CurrentApprovals = newApprovals,
+            Approvers = new List<string>(request.Approvers) { approver },
+            Status = isComplete ? "Approved" : "PendingApproval"
+        };
+        _requests[requestId] = updated;
+        _logger.LogInformation("Request {RequestId} approved by {Approver}. Status: {Status}", requestId, approver, updated.Status);
+        return updated;
+    }
+
+    public ApprovalRequest Reject(string requestId, string rejectedBy, string reason)
+    {
+        if (!_requests.TryGetValue(requestId, out var request))
+            throw new InvalidOperationException($"Request {requestId} not found");
+        var updated = request with { Status = "Rejected" };
+        _requests[requestId] = updated;
+        _logger.LogWarning("Request {RequestId} rejected by {RejectedBy}: {Reason}", requestId, rejectedBy, reason);
+        return updated;
+    }
+
+    public IReadOnlyList<ApprovalRequest> GetPending() => _requests.Values.Where(r => r.Status == "PendingApproval").ToList();
+}
