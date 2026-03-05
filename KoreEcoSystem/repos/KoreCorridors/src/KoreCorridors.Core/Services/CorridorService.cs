@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 namespace KoreCorridors.Core.Services;
 
 /// <summary>Manages corridor lifecycle: create, authorize, enable, freeze, thaw.</summary>
-public sealed class CorridorService
+public sealed class CorridorService : IDisposable
 {
     private readonly ConcurrentDictionary<string, Corridor> _corridors = new();
     private readonly ConcurrentDictionary<string, SemaphoreSlim> _corridorLocks = new();
@@ -100,7 +100,7 @@ public sealed class CorridorService
         {
             if (!_corridors.TryGetValue(corridorId, out var corridor)) return null;
             if (!corridor.IsFrozen) return corridor;
-            var updated = corridor with { IsFrozen = false, IsEnabled = true, Status = "Active", FreezeReason = null };
+            var updated = corridor with { IsFrozen = false, IsEnabled = corridor.IsAuthorized, Status = corridor.IsAuthorized ? "Active" : "Authorized", FreezeReason = null };
             _corridors[corridorId] = updated;
             _logger.LogInformation("Corridor {CorridorId} thawed and re-enabled", corridorId);
             return updated;
@@ -148,4 +148,11 @@ public sealed class CorridorService
     public IReadOnlyList<Corridor> GetAll() => _corridors.Values.ToList();
     public IReadOnlyList<Corridor> GetActive() => _corridors.Values.Where(c => c.IsEnabled && !c.IsFrozen).ToList();
     public IReadOnlyList<Corridor> GetFrozen() => _corridors.Values.Where(c => c.IsFrozen).ToList();
+
+    public void Dispose()
+    {
+        foreach (var sem in _corridorLocks.Values)
+            sem.Dispose();
+        _corridorLocks.Clear();
+    }
 }
