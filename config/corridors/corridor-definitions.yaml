@@ -67,7 +67,7 @@ corridors:
     status: "ACTIVE"
     sla: "P1D"
     maxAmount: 999999999999
-    correspondentBank: "BOFAZAJJ"
+    correspondentBanks: ["BOFAZAJJ"]
     sentinelTier: "TIER_2"
     lickVariant: "sovereign"
 
@@ -82,7 +82,7 @@ corridors:
     status: "ACTIVE"
     sla: "P1D"
     maxAmount: 999999999999
-    correspondentBank: "FIRNZAJJ"
+    correspondentBanks: ["FIRNZAJJ"]
     sentinelTier: "TIER_2"
     lickVariant: "sovereign"
 
@@ -96,7 +96,7 @@ corridors:
     status: "ACTIVE"
     sla: "P1D"
     maxAmount: 999999999999
-    correspondentBank: "SCBLKENX"
+    correspondentBanks: ["SCBLKENX"]
     sentinelTier: "TIER_2"
     lickVariant: "sovereign"
 
@@ -110,7 +110,7 @@ corridors:
     status: "ACTIVE"
     sla: "P1D"
     maxAmount: 999999999999
-    correspondentBank: "ABORUMM"
+    correspondentBanks: ["ABORUMM"]
     sentinelTier: "TIER_3"
     lickVariant: "sovereign"
 
