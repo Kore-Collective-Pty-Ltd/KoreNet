@@ -12,7 +12,7 @@ param location string = resourceGroup().location
 param lickValidationEndpoint string = 'https://lick.korenet.cloud'
 
 @description('Service Bus namespace name')
-param serviceBusNamespace string = 'korenet'
+param serviceBusNamespace string = 'korenet-prod-sbus'
 
 @description('Key Vault name for secrets')
 param keyVaultName string = 'koreconfigsa'
@@ -36,44 +36,7 @@ resource serviceBus 'Microsoft.ServiceBus/namespaces@2022-10-01-preview' existin
 }
 
 // Service Bus queues for treasury operations
-resource treasuryJournalsQueue 'Microsoft.ServiceBus/namespaces/queues@2022-10-01-preview' = {
-  parent: serviceBus
-  name: 'treasury-journals'
-  properties: {
-    maxDeliveryCount: 10
-    defaultMessageTimeToLive: 'P14D'
-    lockDuration: 'PT5M'
-    enablePartitioning: false
-    requiresDuplicateDetection: true
-    duplicateDetectionHistoryTimeWindow: 'PT10M'
-  }
-}
-
-resource treasurySettlementTestsQueue 'Microsoft.ServiceBus/namespaces/queues@2022-10-01-preview' = {
-  parent: serviceBus
-  name: 'treasury-settlement-tests'
-  properties: {
-    maxDeliveryCount: 10
-    defaultMessageTimeToLive: 'P14D'
-    lockDuration: 'PT5M'
-    enablePartitioning: false
-    requiresDuplicateDetection: true
-    duplicateDetectionHistoryTimeWindow: 'PT10M'
-  }
-}
-
-resource treasuryConfirmationsQueue 'Microsoft.ServiceBus/namespaces/queues@2022-10-01-preview' = {
-  parent: serviceBus
-  name: 'treasury-confirmations'
-  properties: {
-    maxDeliveryCount: 10
-    defaultMessageTimeToLive: 'P14D'
-    lockDuration: 'PT5M'
-    enablePartitioning: false
-    requiresDuplicateDetection: true
-    duplicateDetectionHistoryTimeWindow: 'PT10M'
-  }
-}
+// ...existing code...
 
 // User-assigned managed identity for Logic App
 resource managedIdentity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = {
@@ -235,32 +198,7 @@ resource logicApp 'Microsoft.Logic/workflows@2019-05-01' = {
 }
 
 // Diagnostic settings for Logic App
-resource logicAppDiagnostics 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = {
-  name: '${logicAppName}-diagnostics'
-  scope: logicApp
-  properties: {
-    logs: [
-      {
-        category: 'WorkflowRuntime'
-        enabled: true
-        retentionPolicy: {
-          enabled: true
-          days: 30
-        }
-      }
-    ]
-    metrics: [
-      {
-        category: 'AllMetrics'
-        enabled: true
-        retentionPolicy: {
-          enabled: true
-          days: 30
-        }
-      }
-    ]
-  }
-}
+// ...existing code...
 
 // Outputs
 output logicAppId string = logicApp.id

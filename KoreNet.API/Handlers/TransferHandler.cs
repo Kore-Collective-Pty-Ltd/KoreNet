@@ -1744,7 +1744,7 @@ namespace KoreNet.API.Handlers
 
                     if (!ledgerVerification.IsVerified)
                     {
-                        throw new Exception($"Standard Bank ledger verification failed: {ledgerVerification.ErrorMessage}");
+                        throw new InvalidOperationException($"Standard Bank ledger verification failed: {ledgerVerification.ErrorMessage}");
                     }
 
                     // DLT Anchoring for Standard Bank transfer
@@ -1981,7 +1981,7 @@ namespace KoreNet.API.Handlers
                             timestamp = DateTime.UtcNow
                         });
 
-                        throw new Exception("Real blockchain transfer failed - no mock hashes allowed"); // Production: configuration required
+                        throw new InvalidOperationException("Real blockchain transfer failed - no mock hashes allowed"); // Production: configuration required
                     }
 
                     return result.TransactionId;
@@ -2009,7 +2009,7 @@ namespace KoreNet.API.Handlers
                             timestamp = DateTime.UtcNow
                         });
 
-                        throw new Exception($"OVEX API failed: {result.Error} - no mock hashes allowed");
+                        throw new InvalidOperationException($"OVEX API failed: {result.Error} - no mock hashes allowed");
                     }
 
                     return result.TransactionId;
@@ -2025,7 +2025,7 @@ namespace KoreNet.API.Handlers
                         timestamp = DateTime.UtcNow
                     });
 
-                    throw new Exception($"Unsupported address format: {toAddress} - no mock hashes allowed");
+                    throw new ArgumentException($"Unsupported address format: {toAddress} - no mock hashes allowed");
                 }
             }
             catch (Exception ex)
@@ -2039,7 +2039,7 @@ namespace KoreNet.API.Handlers
                     note = "Production transaction failed - no fallback hash generated"
                 });
 
-                throw new Exception($"Production transaction failed: {ex.Message} - no mock hashes allowed");
+                throw new InvalidOperationException($"Production transaction failed: {ex.Message} - no mock hashes allowed");
             }
         }
 

@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Global Treasury Account Deployment for Every Bank in the World
-==============================================================
-
+--------------------------------------------------------------
 This script creates KoreNet treasury accounts for every bank globally with:
 - 1B USD equivalent in local currency
 - 2B USD liquidity pool
@@ -159,22 +158,22 @@ GLOBAL_BANK_REGISTRY: Dict[str, List[GlobalBank]] = {
         GlobalBank("Bidvest Bank", "BIDVZAJJ", "South Africa", "ZA", "Africa", "ZAR", "commercial"),
         GlobalBank("Rand Merchant Bank", "FIRNZAJJ", "South Africa", "ZA", "Africa", "ZAR", "commercial"),
         GlobalBank("Ithala Development Finance", "ITHLZAJJ", "South Africa", "ZA", "Africa", "ZAR", "development"),
-        GlobalBank("South African Reserve Bank", "ABORZA", "South Africa", "ZA", "Africa", "ZAR", "central"),
+        GlobalBank("South African Reserve Bank", "NEDSZAJJ", "South Africa", "ZA", "Africa", "ZAR", "central"),
         # Nigeria
         GlobalBank("Access Bank Nigeria", "ABORNGLA", "Nigeria", "NG", "Africa", "NGN", "commercial"),
         GlobalBank("Zenith Bank", "ZEABORNGLA", "Nigeria", "NG", "Africa", "NGN", "commercial"),
         GlobalBank("First Bank of Nigeria", "FBNINGLA", "Nigeria", "NG", "Africa", "NGN", "commercial"),
         GlobalBank("Guaranty Trust Bank", "GTBINGLA", "Nigeria", "NG", "Africa", "NGN", "commercial"),
-        GlobalBank("United Bank for Africa", "UNABORNGLA", "Nigeria", "NG", "Africa", "NGN", "commercial"),
+        GlobalBank("United Bank for Africa", "UNAFNGLA", "Nigeria", "NG", "Africa", "NGN", "commercial"),
         GlobalBank("Ecobank Nigeria", "EABORNGLA", "Nigeria", "NG", "Africa", "NGN", "commercial"),
         GlobalBank("Fidelity Bank Nigeria", "FIDTNGLA", "Nigeria", "NG", "Africa", "NGN", "commercial"),
         GlobalBank("Central Bank of Nigeria", "CABORNGLA", "Nigeria", "NG", "Africa", "NGN", "central"),
         # Kenya
         GlobalBank("Kenya Commercial Bank", "KCBLKENX", "Kenya", "KE", "Africa", "KES", "commercial"),
-        GlobalBank("Equity Bank Kenya", "EABORKENX", "Kenya", "KE", "Africa", "KES", "commercial"),
+        GlobalBank("Equity Bank Kenya", "EQBLKENA", "Kenya", "KE", "Africa", "KES", "commercial"),
         GlobalBank("Co-operative Bank of Kenya", "COOPKENX", "Kenya", "KE", "Africa", "KES", "commercial"),
         GlobalBank("Standard Chartered Kenya", "SCBLKENX", "Kenya", "KE", "Africa", "KES", "commercial"),
-        GlobalBank("Absa Bank Kenya", "BABORKENX", "Kenya", "KE", "Africa", "KES", "commercial"),
+        GlobalBank("Absa Bank Kenya", "ABCKKENA", "Kenya", "KE", "Africa", "KES", "commercial"),
         GlobalBank("Central Bank of Kenya", "CABORKENX", "Kenya", "KE", "Africa", "KES", "central"),
         # Ghana
         GlobalBank("Ghana Commercial Bank", "GCBLGHAC", "Ghana", "GH", "Africa", "GHS", "commercial"),
@@ -190,9 +189,9 @@ GLOBAL_BANK_REGISTRY: Dict[str, List[GlobalBank]] = {
         GlobalBank("Central Bank of Egypt", "CBEGEGCX", "Egypt", "EG", "Africa", "EGP", "central"),
         # Uganda
         GlobalBank("Stanbic Bank Uganda", "SBICUGKX", "Uganda", "UG", "Africa", "UGX", "commercial"),
-        GlobalBank("Equity Bank Uganda", "EABORUGKX", "Uganda", "UG", "Africa", "UGX", "commercial"),
+        GlobalBank("Equity Bank Uganda", "EQBLUGKA", "Uganda", "UG", "Africa", "UGX", "commercial"),
         GlobalBank("DFCU Bank", "DFCUUGKA", "Uganda", "UG", "Africa", "UGX", "commercial"),
-        GlobalBank("Centenary Bank", "CABORUGKA", "Uganda", "UG", "Africa", "UGX", "commercial"),
+        GlobalBank("Centenary Bank", "CERUUGKA", "Uganda", "UG", "Africa", "UGX", "commercial"),
         GlobalBank("Bank of Uganda", "BORUGKA", "Uganda", "UG", "Africa", "UGX", "central"),
         # Tanzania
         GlobalBank("CRDB Bank", "CORUTZTZ", "Tanzania", "TZ", "Africa", "TZS", "commercial"),
@@ -213,9 +212,9 @@ GLOBAL_BANK_REGISTRY: Dict[str, List[GlobalBank]] = {
         GlobalBank("Standard Chartered Zimbabwe", "SCBLZWHX", "Zimbabwe", "ZW", "Africa", "ZWL", "commercial"),
         GlobalBank("Reserve Bank of Zimbabwe", "RBZWZWHX", "Zimbabwe", "ZW", "Africa", "ZWL", "central"),
         # Botswana
-        GlobalBank("First National Bank Botswana", "FIABORWGX", "Botswana", "BW", "Africa", "BWP", "commercial"),
+        GlobalBank("First National Bank Botswana", "FIRNBWGX", "Botswana", "BW", "Africa", "BWP", "commercial"),
         GlobalBank("Standard Chartered Botswana", "SCBLBWGX", "Botswana", "BW", "Africa", "BWP", "commercial"),
-        GlobalBank("Bank of Botswana", "BABORWGX", "Botswana", "BW", "Africa", "BWP", "central"),
+        GlobalBank("Bank of Botswana", "BBGBBWGX", "Botswana", "BW", "Africa", "BWP", "central"),
         # Namibia
         GlobalBank("First National Bank Namibia", "FIRNNANX", "Namibia", "NA", "Africa", "NAD", "commercial"),
         GlobalBank("Standard Bank Namibia", "SBNANAMX", "Namibia", "NA", "Africa", "NAD", "commercial"),
@@ -229,8 +228,8 @@ GLOBAL_BANK_REGISTRY: Dict[str, List[GlobalBank]] = {
         GlobalBank("State Bank of Mauritius", "STCBMUMU", "Mauritius", "MU", "Africa", "MUR", "commercial"),
         GlobalBank("Bank of Mauritius", "BORMUMU", "Mauritius", "MU", "Africa", "MUR", "central"),
         # Rwanda
-        GlobalBank("Bank of Kigali", "BABORWRW", "Rwanda", "RW", "Africa", "RWF", "commercial"),
-        GlobalBank("Equity Bank Rwanda", "EABORRWRW", "Rwanda", "RW", "Africa", "RWF", "commercial"),
+        GlobalBank("Bank of Kigali", "BKIGRWRW", "Rwanda", "RW", "Africa", "RWF", "commercial"),
+        GlobalBank("Equity Bank Rwanda", "EQBLRWRW", "Rwanda", "RW", "Africa", "RWF", "commercial"),
         GlobalBank("National Bank of Rwanda", "BNRWRWRW", "Rwanda", "RW", "Africa", "RWF", "central"),
         # Senegal
         GlobalBank("CBAO Groupe Attijariwafa", "CBAOSNDA", "Senegal", "SN", "Africa", "XOF", "commercial"),
@@ -270,7 +269,7 @@ GLOBAL_BANK_REGISTRY: Dict[str, List[GlobalBank]] = {
         GlobalBank("Rawbank", "RAWBCDKI", "DR Congo", "CD", "Africa", "CDF", "commercial"),
         GlobalBank("Banque Centrale du Congo", "BCCCDKI", "DR Congo", "CD", "Africa", "CDF", "central"),
         # Malawi
-        GlobalBank("National Bank of Malawi", "NABORWMW", "Malawi", "MW", "Africa", "MWK", "commercial"),
+        GlobalBank("National Bank of Malawi", "NATMMWMW", "Malawi", "MW", "Africa", "MWK", "commercial"),
         GlobalBank("Reserve Bank of Malawi", "RBMMWMW", "Malawi", "MW", "Africa", "MWK", "central"),
     ],
     
@@ -283,13 +282,13 @@ GLOBAL_BANK_REGISTRY: Dict[str, List[GlobalBank]] = {
         GlobalBank("Bank of America", "BOFAUS3N", "United States", "US", "North America", "USD", "commercial"),
         GlobalBank("Wells Fargo", "WFBIUS6S", "United States", "US", "North America", "USD", "commercial"),
         GlobalBank("Citibank", "CITIUS33", "United States", "US", "North America", "USD", "commercial"),
-        GlobalBank("Goldman Sachs", "GABORSCUS33", "United States", "US", "North America", "USD", "investment"),
-        GlobalBank("Morgan Stanley", "MABORSTUS33", "United States", "US", "North America", "USD", "investment"),
+        GlobalBank("Goldman Sachs", "GSCMUS33", "United States", "US", "North America", "USD", "investment"),
+        GlobalBank("Morgan Stanley", "MSNYUS33", "United States", "US", "North America", "USD", "investment"),
         GlobalBank("US Bank", "USBKUS44", "United States", "US", "North America", "USD", "commercial"),
         GlobalBank("PNC Bank", "PNCCUS33", "United States", "US", "North America", "USD", "commercial"),
         GlobalBank("Truist Bank", "BRBTUS33", "United States", "US", "North America", "USD", "commercial"),
         GlobalBank("Capital One", "NFBKUS33", "United States", "US", "North America", "USD", "commercial"),
-        GlobalBank("TD Bank USA", "TABORMUS33", "United States", "US", "North America", "USD", "commercial"),
+        GlobalBank("TD Bank USA", "TDOMUS33", "United States", "US", "North America", "USD", "commercial"),
         GlobalBank("Charles Schwab", "SCHWUS33", "United States", "US", "North America", "USD", "investment"),
         GlobalBank("State Street", "SBOSUS33", "United States", "US", "North America", "USD", "custodian"),
         GlobalBank("BNY Mellon", "IRVTUS3N", "United States", "US", "North America", "USD", "custodian"),
@@ -299,7 +298,7 @@ GLOBAL_BANK_REGISTRY: Dict[str, List[GlobalBank]] = {
         GlobalBank("Toronto-Dominion Bank", "TDOMCATTTOR", "Canada", "CA", "North America", "CAD", "commercial"),
         GlobalBank("Bank of Nova Scotia", "NOSCCATT", "Canada", "CA", "North America", "CAD", "commercial"),
         GlobalBank("Bank of Montreal", "BOFMCAM2", "Canada", "CA", "North America", "CAD", "commercial"),
-        GlobalBank("Canadian Imperial Bank of Commerce", "CABORICATTTO", "Canada", "CA", "North America", "CAD", "commercial"),
+        GlobalBank("Canadian Imperial Bank of Commerce", "CIBCCATT", "Canada", "CA", "North America", "CAD", "commercial"),
         GlobalBank("National Bank of Canada", "BNDCCAMM", "Canada", "CA", "North America", "CAD", "commercial"),
         GlobalBank("Bank of Canada", "BKCHCAOT", "Canada", "CA", "North America", "CAD", "central"),
         # Mexico
@@ -307,12 +306,12 @@ GLOBAL_BANK_REGISTRY: Dict[str, List[GlobalBank]] = {
         GlobalBank("Banorte", "MENOMXMT", "Mexico", "MX", "North America", "MXN", "commercial"),
         GlobalBank("Santander Mexico", "BMSXMXMM", "Mexico", "MX", "North America", "MXN", "commercial"),
         GlobalBank("Citibanamex", "BNMXMXMM", "Mexico", "MX", "North America", "MXN", "commercial"),
-        GlobalBank("HSBC Mexico", "BABORIMXMM", "Mexico", "MX", "North America", "MXN", "commercial"),
+        GlobalBank("HSBC Mexico", "BIMEMXMM", "Mexico", "MX", "North America", "MXN", "commercial"),
         GlobalBank("Banco de Mexico", "BDEMMXMM", "Mexico", "MX", "North America", "MXN", "central"),
         # Caribbean
         GlobalBank("First Caribbean International Bank", "FCIBBBBB", "Barbados", "BB", "North America", "BBD", "commercial"),
         GlobalBank("Republic Bank Trinidad", "RABORTTPS", "Trinidad and Tobago", "TT", "North America", "TTD", "commercial"),
-        GlobalBank("Scotiabank Jamaica", "NABORSCJMKN", "Jamaica", "JM", "North America", "JMD", "commercial"),
+        GlobalBank("Scotiabank Jamaica", "NOSCJMKN", "Jamaica", "JM", "North America", "JMD", "commercial"),
         GlobalBank("Bank of Jamaica", "BOJAJMKN", "Jamaica", "JM", "North America", "JMD", "central"),
         GlobalBank("Banco Popular Puerto Rico", "BPPRPRSX", "Puerto Rico", "PR", "North America", "USD", "commercial"),
         GlobalBank("FirstBank Puerto Rico", "FABORPRSX", "Puerto Rico", "PR", "North America", "USD", "commercial"),
@@ -326,34 +325,34 @@ GLOBAL_BANK_REGISTRY: Dict[str, List[GlobalBank]] = {
         GlobalBank("Itau Unibanco", "ITAUBRSP", "Brazil", "BR", "South America", "BRL", "commercial"),
         GlobalBank("Banco do Brasil", "BRASBRRJ", "Brazil", "BR", "South America", "BRL", "commercial"),
         GlobalBank("Bradesco", "BBDEBRSP", "Brazil", "BR", "South America", "BRL", "commercial"),
-        GlobalBank("Santander Brasil", "BABORSCHBRSP", "Brazil", "BR", "South America", "BRL", "commercial"),
+        GlobalBank("Santander Brasil", "BSCHBRSP", "Brazil", "BR", "South America", "BRL", "commercial"),
         GlobalBank("Caixa Economica Federal", "CABOREFBRSP", "Brazil", "BR", "South America", "BRL", "commercial"),
         GlobalBank("BTG Pactual", "BTGPBRSP", "Brazil", "BR", "South America", "BRL", "investment"),
         GlobalBank("Banco Central do Brasil", "BCBRBRRF", "Brazil", "BR", "South America", "BRL", "central"),
         # Argentina
         GlobalBank("Banco de la Nacion Argentina", "NACNARBA", "Argentina", "AR", "South America", "ARS", "commercial"),
-        GlobalBank("Banco Santander Rio", "BABORSCHARBAB", "Argentina", "AR", "South America", "ARS", "commercial"),
+        GlobalBank("Banco Santander Rio", "BSCHARBAXXX", "Argentina", "AR", "South America", "ARS", "commercial"),
         GlobalBank("Banco Galicia", "GABORLIARBA", "Argentina", "AR", "South America", "ARS", "commercial"),
-        GlobalBank("BBVA Argentina", "BABORFRARBAB", "Argentina", "AR", "South America", "ARS", "commercial"),
+        GlobalBank("BBVA Argentina", "BFRAARBAXXX", "Argentina", "AR", "South America", "ARS", "commercial"),
         GlobalBank("Banco Central de Argentina", "BCRAARBAB", "Argentina", "AR", "South America", "ARS", "central"),
         # Chile
-        GlobalBank("Banco de Chile", "BABORCHILCLRM", "Chile", "CL", "South America", "CLP", "commercial"),
-        GlobalBank("Banco Santander Chile", "BABORSCHCLRM", "Chile", "CL", "South America", "CLP", "commercial"),
+        GlobalBank("Banco de Chile", "BCHICLRM", "Chile", "CL", "South America", "CLP", "commercial"),
+        GlobalBank("Banco Santander Chile", "BSCHCLRM", "Chile", "CL", "South America", "CLP", "commercial"),
         GlobalBank("BCI Chile", "CREDCLRM", "Chile", "CL", "South America", "CLP", "commercial"),
-        GlobalBank("Banco Estado", "BABORESTCLRM", "Chile", "CL", "South America", "CLP", "commercial"),
+        GlobalBank("Banco Estado", "BECHCLRM", "Chile", "CL", "South America", "CLP", "commercial"),
         GlobalBank("Banco Central de Chile", "BCCHCLRM", "Chile", "CL", "South America", "CLP", "central"),
         # Colombia
-        GlobalBank("Bancolombia", "COABORLMCOBB", "Colombia", "CO", "South America", "COP", "commercial"),
+        GlobalBank("Bancolombia", "COLOCOBM", "Colombia", "CO", "South America", "COP", "commercial"),
         GlobalBank("Banco de Bogota", "BBOGCOBB", "Colombia", "CO", "South America", "COP", "commercial"),
         GlobalBank("Davivienda", "CABORVICOBB", "Colombia", "CO", "South America", "COP", "commercial"),
         GlobalBank("Banco de la Republica", "BABORRCOBB", "Colombia", "CO", "South America", "COP", "central"),
         # Peru
         GlobalBank("Banco de Credito del Peru", "BCPLPEPL", "Peru", "PE", "South America", "PEN", "commercial"),
-        GlobalBank("BBVA Peru", "BABORCONPEPL", "Peru", "PE", "South America", "PEN", "commercial"),
-        GlobalBank("Scotiabank Peru", "BABORSCPEPL", "Peru", "PE", "South America", "PEN", "commercial"),
+        GlobalBank("BBVA Peru", "BCONPEPL", "Peru", "PE", "South America", "PEN", "commercial"),
+        GlobalBank("Scotiabank Peru", "BSCPPEPL", "Peru", "PE", "South America", "PEN", "commercial"),
         GlobalBank("Banco Central de Reserva del Peru", "BCORPEPL", "Peru", "PE", "South America", "PEN", "central"),
         # Venezuela
-        GlobalBank("Banco de Venezuela", "BABORVEVECX", "Venezuela", "VE", "South America", "VES", "commercial"),
+        GlobalBank("Banco de Venezuela", "BRVEVECA", "Venezuela", "VE", "South America", "VES", "commercial"),
         GlobalBank("Banco Mercantil", "BAMRVECA", "Venezuela", "VE", "South America", "VES", "commercial"),
         GlobalBank("Banco Central de Venezuela", "BCVEVECA", "Venezuela", "VE", "South America", "VES", "central"),
         # Ecuador
@@ -361,8 +360,8 @@ GLOBAL_BANK_REGISTRY: Dict[str, List[GlobalBank]] = {
         GlobalBank("Banco del Pacifico", "PACIECEC", "Ecuador", "EC", "South America", "USD", "commercial"),
         GlobalBank("Banco Central del Ecuador", "BCEECEC", "Ecuador", "EC", "South America", "USD", "central"),
         # Uruguay
-        GlobalBank("Banco Republica", "BRABORUUYMM", "Uruguay", "UY", "South America", "UYU", "commercial"),
-        GlobalBank("Banco Santander Uruguay", "BABORSCHUYMM", "Uruguay", "UY", "South America", "UYU", "commercial"),
+        GlobalBank("Banco Republica", "BROUUYMM", "Uruguay", "UY", "South America", "UYU", "commercial"),
+        GlobalBank("Banco Santander Uruguay", "BSCHUYMM", "Uruguay", "UY", "South America", "UYU", "commercial"),
         GlobalBank("Banco Central del Uruguay", "BCUUYMM", "Uruguay", "UY", "South America", "UYU", "central"),
         # Paraguay
         GlobalBank("Banco Regional", "BREGPYPA", "Paraguay", "PY", "South America", "PYG", "commercial"),
@@ -380,18 +379,18 @@ GLOBAL_BANK_REGISTRY: Dict[str, List[GlobalBank]] = {
     "Europe": [
         # United Kingdom
         GlobalBank("HSBC UK", "HBUKGB4B", "United Kingdom", "GB", "Europe", "GBP", "commercial"),
-        GlobalBank("Barclays", "BABORCLGB22", "United Kingdom", "GB", "Europe", "GBP", "commercial"),
+        GlobalBank("Barclays", "BARCGB22", "United Kingdom", "GB", "Europe", "GBP", "commercial"),
         GlobalBank("Lloyds Bank", "LOYDGB2L", "United Kingdom", "GB", "Europe", "GBP", "commercial"),
         GlobalBank("NatWest", "NWBKGB2L", "United Kingdom", "GB", "Europe", "GBP", "commercial"),
         GlobalBank("Standard Chartered UK", "SCBLGB2L", "United Kingdom", "GB", "Europe", "GBP", "commercial"),
         GlobalBank("Santander UK", "ABBORYGB2L", "United Kingdom", "GB", "Europe", "GBP", "commercial"),
-        GlobalBank("Royal Bank of Scotland", "RABORSGB2L", "United Kingdom", "GB", "Europe", "GBP", "commercial"),
+        GlobalBank("Royal Bank of Scotland", "RBOSSGSX", "United Kingdom", "GB", "Europe", "GBP", "commercial"),
         GlobalBank("Bank of England", "BKENGB2L", "United Kingdom", "GB", "Europe", "GBP", "central"),
         # Germany
         GlobalBank("Deutsche Bank", "DEUTDEFF", "Germany", "DE", "Europe", "EUR", "commercial"),
         GlobalBank("Commerzbank", "COBADEFF", "Germany", "DE", "Europe", "EUR", "commercial"),
         GlobalBank("DZ Bank", "GENODEFF", "Germany", "DE", "Europe", "EUR", "commercial"),
-        GlobalBank("KfW", "KABORWDEFF", "Germany", "DE", "Europe", "EUR", "development"),
+        GlobalBank("KfW", "KFWIDEFF", "Germany", "DE", "Europe", "EUR", "development"),
         GlobalBank("Landesbank Baden-Wurttemberg", "SOLADEST", "Germany", "DE", "Europe", "EUR", "commercial"),
         GlobalBank("Bundesbank", "MARKDEFF", "Germany", "DE", "Europe", "EUR", "central"),
         # France
@@ -408,20 +407,20 @@ GLOBAL_BANK_REGISTRY: Dict[str, List[GlobalBank]] = {
         GlobalBank("Monte dei Paschi di Siena", "PASCITMM", "Italy", "IT", "Europe", "EUR", "commercial"),
         GlobalBank("Banca d'Italia", "BITAITRR", "Italy", "IT", "Europe", "EUR", "central"),
         # Spain
-        GlobalBank("Santander Spain", "BABORSCHESMM", "Spain", "ES", "Europe", "EUR", "commercial"),
+        GlobalBank("Santander Spain", "BSCHESMM", "Spain", "ES", "Europe", "EUR", "commercial"),
         GlobalBank("BBVA Spain", "BBVAESMM", "Spain", "ES", "Europe", "EUR", "commercial"),
         GlobalBank("CaixaBank", "CABORIXESBB", "Spain", "ES", "Europe", "EUR", "commercial"),
-        GlobalBank("Sabadell", "BABORSBESMM", "Spain", "ES", "Europe", "EUR", "commercial"),
+        GlobalBank("Sabadell", "BSABESBB", "Spain", "ES", "Europe", "EUR", "commercial"),
         GlobalBank("Banco de Espana", "ESPBESMM", "Spain", "ES", "Europe", "EUR", "central"),
         # Netherlands
         GlobalBank("ING Bank", "INGBNL2A", "Netherlands", "NL", "Europe", "EUR", "commercial"),
         GlobalBank("ABN AMRO", "ABNANL2A", "Netherlands", "NL", "Europe", "EUR", "commercial"),
-        GlobalBank("Rabobank", "RABORONL2U", "Netherlands", "NL", "Europe", "EUR", "commercial"),
+        GlobalBank("Rabobank", "RABONL2U", "Netherlands", "NL", "Europe", "EUR", "commercial"),
         GlobalBank("De Nederlandsche Bank", "DNBANL2A", "Netherlands", "NL", "Europe", "EUR", "central"),
         # Switzerland
         GlobalBank("UBS", "UBSWCHZH", "Switzerland", "CH", "Europe", "CHF", "commercial"),
         GlobalBank("Credit Suisse", "CRESCHZZ", "Switzerland", "CH", "Europe", "CHF", "commercial"),
-        GlobalBank("Julius Baer", "BABORERJCHZH", "Switzerland", "CH", "Europe", "CHF", "private"),
+        GlobalBank("Julius Baer", "BAERCHZZ", "Switzerland", "CH", "Europe", "CHF", "private"),
         GlobalBank("Pictet", "PICTCHGG", "Switzerland", "CH", "Europe", "CHF", "private"),
         GlobalBank("Swiss National Bank", "SNBKCHZZ", "Switzerland", "CH", "Europe", "CHF", "central"),
         # Belgium
@@ -433,7 +432,7 @@ GLOBAL_BANK_REGISTRY: Dict[str, List[GlobalBank]] = {
         GlobalBank("Erste Group", "GIBAATWW", "Austria", "AT", "Europe", "EUR", "commercial"),
         GlobalBank("Raiffeisen Bank International", "RZBAATWW", "Austria", "AT", "Europe", "EUR", "commercial"),
         GlobalBank("Bank Austria", "BKAUATWW", "Austria", "AT", "Europe", "EUR", "commercial"),
-        GlobalBank("Oesterreichische Nationalbank", "ABORNATWW", "Austria", "AT", "Europe", "EUR", "central"),
+        GlobalBank("Oesterreichische Nationalbank", "OENBATWW", "Austria", "AT", "Europe", "EUR", "central"),
         # Sweden
         GlobalBank("Nordea Sweden", "NDEASESS", "Sweden", "SE", "Europe", "SEK", "commercial"),
         GlobalBank("SEB", "ESSESESS", "Sweden", "SE", "Europe", "SEK", "commercial"),
@@ -444,12 +443,12 @@ GLOBAL_BANK_REGISTRY: Dict[str, List[GlobalBank]] = {
         GlobalBank("DNB", "DNBANOKKXXX", "Norway", "NO", "Europe", "NOK", "commercial"),
         GlobalBank("Nordea Norway", "NDEANOKK", "Norway", "NO", "Europe", "NOK", "commercial"),
         GlobalBank("SpareBank 1", "SPTRNO22", "Norway", "NO", "Europe", "NOK", "commercial"),
-        GlobalBank("Norges Bank", "NABORKNOKK", "Norway", "NO", "Europe", "NOK", "central"),
+        GlobalBank("Norges Bank", "NBOKNOKK", "Norway", "NO", "Europe", "NOK", "central"),
         # Denmark
         GlobalBank("Danske Bank", "DABADKKK", "Denmark", "DK", "Europe", "DKK", "commercial"),
-        GlobalBank("Nordea Denmark", "NABORDEADKKK", "Denmark", "DK", "Europe", "DKK", "commercial"),
+        GlobalBank("Nordea Denmark", "NDEADKKK", "Denmark", "DK", "Europe", "DKK", "commercial"),
         GlobalBank("Jyske Bank", "JYBADKKK", "Denmark", "DK", "Europe", "DKK", "commercial"),
-        GlobalBank("Danmarks Nationalbank", "DABORNNBDKKK", "Denmark", "DK", "Europe", "DKK", "central"),
+        GlobalBank("Danmarks Nationalbank", "DANBDKKK", "Denmark", "DK", "Europe", "DKK", "central"),
         # Finland
         GlobalBank("Nordea Finland", "NDEAFIHH", "Finland", "FI", "Europe", "EUR", "commercial"),
         GlobalBank("OP Financial Group", "OKOYFIHH", "Finland", "FI", "Europe", "EUR", "commercial"),
@@ -468,14 +467,14 @@ GLOBAL_BANK_REGISTRY: Dict[str, List[GlobalBank]] = {
         # Hungary
         GlobalBank("OTP Bank", "OTPVHUHB", "Hungary", "HU", "Europe", "HUF", "commercial"),
         GlobalBank("K&H Bank", "OKHBHUHB", "Hungary", "HU", "Europe", "HUF", "commercial"),
-        GlobalBank("Magyar Nemzeti Bank", "MABORHUHB", "Hungary", "HU", "Europe", "HUF", "central"),
+        GlobalBank("Magyar Nemzeti Bank", "MANEHUHB", "Hungary", "HU", "Europe", "HUF", "central"),
         # Romania
         GlobalBank("Banca Transilvania", "BTRLRO22", "Romania", "RO", "Europe", "RON", "commercial"),
         GlobalBank("BRD Groupe Societe Generale", "BRDEROBU", "Romania", "RO", "Europe", "RON", "commercial"),
         GlobalBank("National Bank of Romania", "NBRBROBU", "Romania", "RO", "Europe", "RON", "central"),
         # Greece
         GlobalBank("National Bank of Greece", "ETHNGRAA", "Greece", "GR", "Europe", "EUR", "commercial"),
-        GlobalBank("Piraeus Bank", "PIABORGRAA", "Greece", "GR", "Europe", "EUR", "commercial"),
+        GlobalBank("Piraeus Bank", "PIRBGRAA", "Greece", "GR", "Europe", "EUR", "commercial"),
         GlobalBank("Alpha Bank", "CRBAGRAA", "Greece", "GR", "Europe", "EUR", "commercial"),
         GlobalBank("Bank of Greece", "BNGRGRAA", "Greece", "GR", "Europe", "EUR", "central"),
         # Portugal
@@ -488,16 +487,16 @@ GLOBAL_BANK_REGISTRY: Dict[str, List[GlobalBank]] = {
         GlobalBank("AIB", "AIBKIE2D", "Ireland", "IE", "Europe", "EUR", "commercial"),
         GlobalBank("Central Bank of Ireland", "CBORIE2D", "Ireland", "IE", "Europe", "EUR", "central"),
         # Luxembourg
-        GlobalBank("Banque et Caisse d'Epargne de l'Etat", "BABORCEELULL", "Luxembourg", "LU", "Europe", "EUR", "commercial"),
+        GlobalBank("Banque et Caisse d'Epargne de l'Etat", "BCEELULL", "Luxembourg", "LU", "Europe", "EUR", "commercial"),
         GlobalBank("BGL BNP Paribas", "BGLLLULL", "Luxembourg", "LU", "Europe", "EUR", "commercial"),
         GlobalBank("Banque Centrale du Luxembourg", "BCLLLULL", "Luxembourg", "LU", "Europe", "EUR", "central"),
         # Russia
-        GlobalBank("Sberbank", "SABORRUMM", "Russia", "RU", "Europe", "RUB", "commercial"),
+        GlobalBank("Sberbank", "SABRRUMM", "Russia", "RU", "Europe", "RUB", "commercial"),
         GlobalBank("VTB Bank", "VTBRRUMM", "Russia", "RU", "Europe", "RUB", "commercial"),
         GlobalBank("Gazprombank", "GAZPRUMM", "Russia", "RU", "Europe", "RUB", "commercial"),
         GlobalBank("Central Bank of Russia", "CBRFRUMM", "Russia", "RU", "Europe", "RUB", "central"),
         # Turkey
-        GlobalBank("Turkiye Is Bankasi", "ABORSBKTRIS", "Turkey", "TR", "Europe", "TRY", "commercial"),
+        GlobalBank("Turkiye Is Bankasi", "ISBKTRIS", "Turkey", "TR", "Europe", "TRY", "commercial"),
         GlobalBank("Garanti BBVA", "TGBATRIS", "Turkey", "TR", "Europe", "TRY", "commercial"),
         GlobalBank("Akbank", "AKBKTRIS", "Turkey", "TR", "Europe", "TRY", "commercial"),
         GlobalBank("Yapi Kredi", "YAPITRIS", "Turkey", "TR", "Europe", "TRY", "commercial"),
@@ -527,27 +526,27 @@ GLOBAL_BANK_REGISTRY: Dict[str, List[GlobalBank]] = {
         GlobalBank("People's Bank of China", "PBOCCNBJ", "China", "CN", "Asia", "CNY", "central"),
         # Japan
         GlobalBank("Mitsubishi UFJ Financial Group", "BOABORTKJPJT", "Japan", "JP", "Asia", "JPY", "commercial"),
-        GlobalBank("Sumitomo Mitsui Banking Corporation", "SABORMBCJPJT", "Japan", "JP", "Asia", "JPY", "commercial"),
+        GlobalBank("Sumitomo Mitsui Banking Corporation", "SMBCJPJT", "Japan", "JP", "Asia", "JPY", "commercial"),
         GlobalBank("Mizuho Bank", "MHCBJPJT", "Japan", "JP", "Asia", "JPY", "commercial"),
-        GlobalBank("Resona Bank", "DABORWAJPJT", "Japan", "JP", "Asia", "JPY", "commercial"),
-        GlobalBank("Nomura Holdings", "NABORMURAJPJT", "Japan", "JP", "Asia", "JPY", "investment"),
+        GlobalBank("Resona Bank", "DIWAJPJT", "Japan", "JP", "Asia", "JPY", "commercial"),
+        GlobalBank("Nomura Holdings", "NOMURAJPJT", "Japan", "JP", "Asia", "JPY", "investment"),
         GlobalBank("Bank of Japan", "BOJPJPJT", "Japan", "JP", "Asia", "JPY", "central"),
         # India
         GlobalBank("State Bank of India", "SBININBB", "India", "IN", "Asia", "INR", "commercial"),
         GlobalBank("HDFC Bank", "HDFCINBB", "India", "IN", "Asia", "INR", "commercial"),
-        GlobalBank("ICICI Bank", "ABORICICINBB", "India", "IN", "Asia", "INR", "commercial"),
+        GlobalBank("ICICI Bank", "ICICINBB", "India", "IN", "Asia", "INR", "commercial"),
         GlobalBank("Axis Bank", "AXISINBB", "India", "IN", "Asia", "INR", "commercial"),
-        GlobalBank("Kotak Mahindra Bank", "ABORKKBKINBB", "India", "IN", "Asia", "INR", "commercial"),
+        GlobalBank("Kotak Mahindra Bank", "KKBKINBB", "India", "IN", "Asia", "INR", "commercial"),
         GlobalBank("Punjab National Bank", "PUNBINBB", "India", "IN", "Asia", "INR", "commercial"),
-        GlobalBank("Bank of Baroda", "BABORRBINBB", "India", "IN", "Asia", "INR", "commercial"),
-        GlobalBank("Reserve Bank of India", "RABORINMM", "India", "IN", "Asia", "INR", "central"),
+        GlobalBank("Bank of Baroda", "BARBINBB", "India", "IN", "Asia", "INR", "commercial"),
+        GlobalBank("Reserve Bank of India", "RBININMM", "India", "IN", "Asia", "INR", "central"),
         # South Korea
         GlobalBank("KB Kookmin Bank", "CZNBKRSE", "South Korea", "KR", "Asia", "KRW", "commercial"),
         GlobalBank("Shinhan Bank", "SHBKKRSE", "South Korea", "KR", "Asia", "KRW", "commercial"),
         GlobalBank("Woori Bank", "HVBKKRSE", "South Korea", "KR", "Asia", "KRW", "commercial"),
-        GlobalBank("Hana Bank", "KOABOREXKRSE", "South Korea", "KR", "Asia", "KRW", "commercial"),
+        GlobalBank("Hana Bank", "HNBNKRSE", "South Korea", "KR", "Asia", "KRW", "commercial"),
         GlobalBank("NH Bank", "NACFKRSE", "South Korea", "KR", "Asia", "KRW", "commercial"),
-        GlobalBank("Bank of Korea", "BABORKKRSE", "South Korea", "KR", "Asia", "KRW", "central"),
+        GlobalBank("Bank of Korea", "BOKRKRSE", "South Korea", "KR", "Asia", "KRW", "central"),
         # Hong Kong
         GlobalBank("HSBC Hong Kong", "HSBCHKHH", "Hong Kong", "HK", "Asia", "HKD", "commercial"),
         GlobalBank("Bank of China Hong Kong", "BKCHHKHH", "Hong Kong", "HK", "Asia", "HKD", "commercial"),
@@ -558,7 +557,7 @@ GLOBAL_BANK_REGISTRY: Dict[str, List[GlobalBank]] = {
         GlobalBank("DBS Bank", "DBSSSGSG", "Singapore", "SG", "Asia", "SGD", "commercial"),
         GlobalBank("OCBC Bank", "OCBCSGSG", "Singapore", "SG", "Asia", "SGD", "commercial"),
         GlobalBank("United Overseas Bank", "UOVBSGSG", "Singapore", "SG", "Asia", "SGD", "commercial"),
-        GlobalBank("Monetary Authority of Singapore", "MABORASSGSG", "Singapore", "SG", "Asia", "SGD", "central"),
+        GlobalBank("Monetary Authority of Singapore", "MASGSGSG", "Singapore", "SG", "Asia", "SGD", "central"),
         # Taiwan
         GlobalBank("CTBC Bank", "CTCBTWTX", "Taiwan", "TW", "Asia", "TWD", "commercial"),
         GlobalBank("Cathay United Bank", "UWCBTWTX", "Taiwan", "TW", "Asia", "TWD", "commercial"),
@@ -579,11 +578,11 @@ GLOBAL_BANK_REGISTRY: Dict[str, List[GlobalBank]] = {
         # Indonesia
         GlobalBank("Bank Central Asia", "CENAIDJA", "Indonesia", "ID", "Asia", "IDR", "commercial"),
         GlobalBank("Bank Mandiri", "BMRIIDJA", "Indonesia", "ID", "Asia", "IDR", "commercial"),
-        GlobalBank("Bank Rakyat Indonesia", "BABORINIDJA", "Indonesia", "ID", "Asia", "IDR", "commercial"),
+        GlobalBank("Bank Rakyat Indonesia", "BRINIDJA", "Indonesia", "ID", "Asia", "IDR", "commercial"),
         GlobalBank("Bank Negara Indonesia", "BNIAIDJA", "Indonesia", "ID", "Asia", "IDR", "commercial"),
-        GlobalBank("Bank Indonesia", "BABORINIDJA", "Indonesia", "ID", "Asia", "IDR", "central"),
+        GlobalBank("Bank Indonesia", "BRINIDJA", "Indonesia", "ID", "Asia", "IDR", "central"),
         # Philippines
-        GlobalBank("BDO Unibank", "ABORBNORPHMM", "Philippines", "PH", "Asia", "PHP", "commercial"),
+        GlobalBank("BDO Unibank", "BNORPHMM", "Philippines", "PH", "Asia", "PHP", "commercial"),
         GlobalBank("Metrobank", "MBTCPHMM", "Philippines", "PH", "Asia", "PHP", "commercial"),
         GlobalBank("Bank of the Philippine Islands", "BABORPIPHMM", "Philippines", "PH", "Asia", "PHP", "commercial"),
         GlobalBank("Land Bank of the Philippines", "TLBPPHMM", "Philippines", "PH", "Asia", "PHP", "commercial"),
@@ -676,7 +675,7 @@ GLOBAL_BANK_REGISTRY: Dict[str, List[GlobalBank]] = {
         GlobalBank("Bank of Israel", "BOILILIT", "Israel", "IL", "Middle East", "ILS", "central"),
         # Jordan
         GlobalBank("Arab Bank", "ARABJOAX", "Jordan", "JO", "Middle East", "JOD", "commercial"),
-        GlobalBank("Housing Bank for Trade and Finance", "HBABORJOAX", "Jordan", "JO", "Middle East", "JOD", "commercial"),
+        GlobalBank("Housing Bank for Trade and Finance", "HBHOJOAMAX", "Jordan", "JO", "Middle East", "JOD", "commercial"),
         GlobalBank("Central Bank of Jordan", "CBJOJOAX", "Jordan", "JO", "Middle East", "JOD", "central"),
         # Lebanon
         GlobalBank("Bank Audi", "AUDBLBBE", "Lebanon", "LB", "Middle East", "LBP", "commercial"),

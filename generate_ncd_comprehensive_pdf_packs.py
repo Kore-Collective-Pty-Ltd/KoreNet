@@ -66,7 +66,7 @@ TREASURY_CONTACTS = {
     "Mercedes-Benz AG": {
         "department": "Corporate Treasury - NCD Desk",
         "address": "Mercedesstrasse 120, 70372 Stuttgart, Germany",
-        "swift": "MABORDEUXXX",
+        "swift": "DEUTDEFF",
         "phone": "+49 711 17 0",
         "email": "treasury@mercedes-benz.com",
         "contact_hours": "Monday-Friday 09:00-17:00 CET"

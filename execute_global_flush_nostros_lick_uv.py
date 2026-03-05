@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Global Flush Nostros with LICK and UV Authentication
-=====================================================
-
+-----------------------------------------------------
 Executes a global flush of all nostro accounts with:
 - Universal LICK authentication
 - Sovereign LICK authentication
@@ -125,7 +124,7 @@ NOSTRO_ACCOUNTS = [
         "id": "FNB-NOSTRO",
         "name": "First National Bank Nostro",
         "account": "FNB-NOSTRO-001",
-        "swift": "FIABOROAXXX",
+        "swift": "FIRNZAJJXXX",
         "bank": "FIRST NATIONAL BANK",
         "currency": "ZAR",
         "balance": 1000000000.00,

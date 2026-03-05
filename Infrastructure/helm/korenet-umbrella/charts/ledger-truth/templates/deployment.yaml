@@ -32,10 +32,12 @@ spec:
             - name: grpc
               containerPort: {{ .Values.service.grpc.targetPort }}
               protocol: TCP
+          {{- if kindIs "slice" .Values.env }}
+          {{- if kindIs "slice" .Values.env }}
           env:
-            {{- if .Values.env }}
             {{- toYaml .Values.env | nindent 12 }}
-            {{- end }}
+          {{- end }}
+          {{- end }}
           livenessProbe:
             {{- toYaml .Values.probes.liveness | nindent 12 }}
           readinessProbe:

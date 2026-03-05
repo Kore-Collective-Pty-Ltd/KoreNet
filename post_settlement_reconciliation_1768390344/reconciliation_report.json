@@ -662,7 +662,7 @@
       "amount": 50000000.0,
       "currency": "ZAR",
       "bank": "Capitec Business",
-      "swift": "CABORAZAJJ",
+      "swift": "CABLZAJJ",
       "account": "1053597150",
       "execution_status": "COMPLETED",
       "settlement_status": "ACSC",

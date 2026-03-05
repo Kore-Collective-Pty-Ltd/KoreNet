@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Nostro Reconciliation for BW Maiden R35,000 Treasury Transfer
-==============================================================
+--------------------------------------------------------------
 Controller: KoreNet Treasury Operations
 Ops Mailbox: ops@korenet.cloud
 
@@ -66,7 +66,7 @@ NOSTRO_ACCOUNTS = {
         "account_id": "NOSTRO-FNB-SARB-001",
         "account_name": "FNB Treasury Nostro at SARB",
         "bank": "South African Reserve Bank",
-        "swift": "ABORZA4X",
+        "swift": "NEDSZAJJ4X",
         "currency": "ZAR",
         "account_type": "NOSTRO",
         "clearing_system": "SAMOS",

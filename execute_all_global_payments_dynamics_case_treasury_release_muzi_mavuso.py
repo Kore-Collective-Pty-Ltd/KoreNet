@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 ALL Global Payments Dynamics Case Orchestration - Treasury/Suspense Release Workflow
-=====================================================================================
-
+-------------------------------------------------------------------------------------
 This script processes ALL global payments through Dynamics case orchestration:
 1. Discovers all payment records across all banks/sources
 2. Creates Dynamics cases for treasury/suspense release using user Muzi Mavuso
@@ -210,8 +209,8 @@ BANK_SWIFT_CODES = {
     PaymentSource.HSBC: "HSBCGB2L",
     PaymentSource.HSBC_HK: "HSBCHKHH",
     PaymentSource.BARCLAYS: "BABORAJJ",
-    PaymentSource.EMIRATES_NBD: "EABORAJJ",
-    PaymentSource.EMIRATES_ISLAMIC: "MEABORAJJ",
+    PaymentSource.EMIRATES_NBD: "EBILAEAD",
+    PaymentSource.EMIRATES_ISLAMIC: "MEBILAEAD",
     PaymentSource.BANK_OF_CHINA: "BKCHCNBJ",
     PaymentSource.DEUTSCHE_BANK: "DEUTDEFF",
     PaymentSource.ABN_AMRO: "ABNANL2A",

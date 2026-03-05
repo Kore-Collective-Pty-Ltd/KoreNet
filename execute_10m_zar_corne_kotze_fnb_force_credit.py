@@ -665,8 +665,8 @@ class CorneKotzeFNBForceCredit:
             ["Field 32A", f"Value Date/Currency/Amount: {datetime.datetime.now().strftime('%y%m%d')}/ZAR/{self.amount:,.2f}"],
             ["Field 33B", f"Currency/Instructed Amount: ZAR/{self.amount:,.2f}"],
             ["Field 50K", f"Ordering Customer: INVESTEC NOSTRO MARJORIE"],
-            ["Field 52A", "Ordering Institution:ABORNETVXXX"],
-            ["Field 53A", "Sender's Correspondent:ABORNETVXXX"],
+            ["Field 52A", "Ordering Institution:IVESZAJJXXX"],
+            ["Field 53A", "Sender's Correspondent:IVESZAJJXXX"],
             ["Field 56A", f"Intermediary Institution: {self.swift_code}"],
             ["Field 57A", f"Account With Institution: {self.swift_code}"],
             ["Field 59", f"Beneficiary: /{self.beneficiary_account}\n{self.beneficiary_name}"],
@@ -854,18 +854,16 @@ class CorneKotzeFNBForceCredit:
         filename = self.output_dir / f"CORNE_KOTZE_10M_ZAR_COMPREHENSIVE_PACK_{timestamp}.txt"
         
         content = f"""
-================================================================================
+--------------------------------------------------------------------------------
                     KORE COLLECTIVE PTY LTD
            COMPREHENSIVE FORCE CREDIT TRANSFER PACK
-================================================================================
-
+--------------------------------------------------------------------------------
                     R{self.amount:,.2f} ZAR TRANSFER
                     TO: {self.beneficiary_name}
 
-================================================================================
+--------------------------------------------------------------------------------
                          TRANSACTION DETAILS
-================================================================================
-
+--------------------------------------------------------------------------------
 Document Type:          Force Credit Transfer Comprehensive Pack
 KoreID:                 {self.koreid}
 UETR:                   {self.uetr}
@@ -879,17 +877,16 @@ SWIFT/BIC:              {self.swift_code}
 Settlement Mode:        T+0 Force Credit
 Generation Date:        {datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")}
 
-================================================================================
+--------------------------------------------------------------------------------
                          SWIFT MT103 CONFIRMATION
-================================================================================
-
+--------------------------------------------------------------------------------
 Field 20:   Transaction Reference: {self.transaction_ref}
 Field 21:   Related Reference: {self.uetr}
 Field 23B:  Bank Operation Code: CRED
 Field 32A:  Value Date/Currency/Amount: {datetime.datetime.now().strftime('%y%m%d')}/ZAR/{self.amount:,.2f}
 Field 33B:  Currency/Instructed Amount: ZAR/{self.amount:,.2f}
 Field 50K:  Ordering Customer: INVESTEC NOSTRO MARJORIE
-Field 52A:  Ordering Institution: ABORNETVXXX
+Field 52A:  Ordering Institution: IVESZAJJXXX
 Field 57A:  Account With Institution: {self.swift_code}
 Field 59:   Beneficiary: /{self.beneficiary_account}
             {self.beneficiary_name}
@@ -897,10 +894,9 @@ Field 70:   Remittance Info: FORCE CREDIT T+0 - {self.koreid}
 Field 71A:  Details of Charges: SHA
 Field 72:   Sender to Receiver Info: /ACC/FORCE CREDIT APPLIED
 
-================================================================================
+--------------------------------------------------------------------------------
                          RELEASE CODES
-================================================================================
-
+--------------------------------------------------------------------------------
 Certificate Hash:              {release_codes["certificate_hash"]}
 Settlement Transaction ID:     {release_codes["settlement_transaction_id"]}
 Release ID:                    {release_codes["release_id"]}
@@ -909,10 +905,9 @@ PID Primary:                   {release_codes["pid_primary"]}
 PID Secondary:                 {release_codes["pid_secondary"]}
 Verification Hash:             {release_codes["verification_hash"]}
 
-================================================================================
+--------------------------------------------------------------------------------
                          COMPLIANCE CERTIFICATIONS
-================================================================================
-
+--------------------------------------------------------------------------------
 SARB Compliance:      VERIFIED
 FIC Verification:     PASSED
 AML Screening:        CLEARED
@@ -920,10 +915,9 @@ Sanctions Check:      PASSED
 Basel III Validation: COMPLIANT
 FATF Travel Rule:     COMPLIANT
 
-================================================================================
+--------------------------------------------------------------------------------
                          DIGITAL SIGNATURES
-================================================================================
-
+--------------------------------------------------------------------------------
 """
         for i, signatory in enumerate(self.signatories, 1):
             sig_hash = hashlib.sha256(f"{signatory}-{self.koreid}-{datetime.datetime.now().isoformat()}".encode()).hexdigest()[:16].upper()
@@ -935,10 +929,9 @@ Verification Status: VERIFIED
 """
 
         content += f"""
-================================================================================
+--------------------------------------------------------------------------------
                          RELEASE NOTES
-================================================================================
-
+--------------------------------------------------------------------------------
 FORCE CREDIT TRANSFER RELEASE NOTES
 
 Transaction Summary:
@@ -966,9 +959,9 @@ Generated: {datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")}
 KoreID: {self.koreid}
 UETR: {self.uetr}
 
-================================================================================
+--------------------------------------------------------------------------------
                     END OF COMPREHENSIVE PACK
-================================================================================
+--------------------------------------------------------------------------------
 """
         
         with open(filename, 'w') as f:

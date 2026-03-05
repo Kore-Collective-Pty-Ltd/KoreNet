@@ -1,0 +1,267 @@
+# Bank of America - Account Profile
+# KoreNet Bank Account Configuration
+# Corresponding accounts for Bank of America (config/banks/bank-of-america.yaml)
+
+bankCode: BOFA
+bankName: "Bank of America, N.A."
+swiftCode: "BOFAUS3N"
+baseCurrency: "USD"
+ledgerModelType: "NOSTRO_VOSTRO"
+
+accounts:
+  - accountId: "BOFA-TREASURY-USD"
+    accountName: "Bank of America Treasury Account"
+    accountType: "ASSET"
+    accountClass: "TREASURY"
+    currency: "USD"
+    glCode: "GL-BOFA-CR-001"
+    status: "ACTIVE"
+    koreId: "KORE-BOFA-TREASURY-USD-001"
+    visibilityState: "SPENDABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+      - "USComplianceLedger"
+    overdraftAllowed: true
+    overdraftLimit: 250000000
+    minimumBalance: 100000
+    dailyLimit: 10000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "BOFA-SETTLEMENT-USD"
+    accountName: "Bank of America Settlement Account"
+    accountType: "ASSET"
+    accountClass: "SETTLEMENT"
+    currency: "USD"
+    glCode: "GL-BOFA-CR-ACH"
+    status: "ACTIVE"
+    koreId: "KORE-BOFA-SETTLEMENT-USD-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+      - "USComplianceLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 10000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "BOFA-NOSTRO-USD"
+    accountName: "Bank of America Nostro Account"
+    accountType: "NOSTRO"
+    accountClass: "OPERATING"
+    currency: "USD"
+    glCode: "GL-BOFA-CR-SWIFT"
+    status: "ACTIVE"
+    koreId: "KORE-BOFA-NOSTRO-USD-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+      - "USComplianceLedger"
+    overdraftAllowed: true
+    overdraftLimit: 250000000
+    minimumBalance: 100000
+    dailyLimit: 10000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "BOFA-VOSTRO-USD"
+    accountName: "Bank of America Vostro Account"
+    accountType: "VOSTRO"
+    accountClass: "OPERATING"
+    currency: "USD"
+    glCode: "GL-BOFA-CR-INT"
+    status: "ACTIVE"
+    koreId: "KORE-BOFA-VOSTRO-USD-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+      - "USComplianceLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 10000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "BOFA-SUSPENSE-USD"
+    accountName: "Bank of America Suspense Account"
+    accountType: "SUSPENSE"
+    accountClass: "SUSPENSE"
+    currency: "USD"
+    glCode: "GL-BOFA-SUS-001"
+    status: "ACTIVE"
+    koreId: "KORE-BOFA-SUSPENSE-USD-001"
+    visibilityState: "DEPENDABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 2000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "BOFA-ESCROW-USD"
+    accountName: "Bank of America Escrow Account"
+    accountType: "LIABILITY"
+    accountClass: "ESCROW"
+    currency: "USD"
+    glCode: "GL-BOFA-ESC-001"
+    status: "ACTIVE"
+    koreId: "KORE-BOFA-ESCROW-USD-001"
+    visibilityState: "DEPENDABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 2000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "BOFA-COLLATERAL-USD"
+    accountName: "Bank of America Collateral Account"
+    accountType: "ASSET"
+    accountClass: "COLLATERAL"
+    currency: "USD"
+    glCode: "GL-BOFA-COL-001"
+    status: "ACTIVE"
+    koreId: "KORE-BOFA-COLLATERAL-USD-001"
+    visibilityState: "DEPENDABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "USComplianceLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 2000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "BOFA-FEE-USD"
+    accountName: "Bank of America Fee Collection Account"
+    accountType: "REVENUE"
+    accountClass: "FEE"
+    currency: "USD"
+    glCode: "GL-BOFA-FEE-001"
+    status: "ACTIVE"
+    koreId: "KORE-BOFA-FEE-USD-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 300000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "BOFA-NOSTRO-EUR"
+    accountName: "Bank of America Nostro EUR Account"
+    accountType: "NOSTRO"
+    accountClass: "OPERATING"
+    currency: "EUR"
+    glCode: "GL-BOFA-CR-SWIFT-EUR"
+    status: "ACTIVE"
+    koreId: "KORE-BOFA-NOSTRO-EUR-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 1000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "BOFA-NOSTRO-GBP"
+    accountName: "Bank of America Nostro GBP Account"
+    accountType: "NOSTRO"
+    accountClass: "OPERATING"
+    currency: "GBP"
+    glCode: "GL-BOFA-CR-SWIFT-GBP"
+    status: "ACTIVE"
+    koreId: "KORE-BOFA-NOSTRO-GBP-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 1000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "BOFA-NOSTRO-ZAR"
+    accountName: "Bank of America Nostro ZAR Account"
+    accountType: "NOSTRO"
+    accountClass: "OPERATING"
+    currency: "ZAR"
+    glCode: "GL-BOFA-CR-SWIFT-ZAR"
+    status: "ACTIVE"
+    koreId: "KORE-BOFA-NOSTRO-ZAR-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 1000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+ledgerSyncTargets:
+  - "ULL"
+  - "UBL"
+  - "CoreLedger"
+  - "KoreLedger"
+  - "TreasuryLedger"
+  - "USComplianceLedger"
+
+complianceStatus:
+  kycStatus: "VERIFIED"
+  amlStatus: "CLEARED"
+  sanctionsScreening: "CLEARED"
+  lastReviewDate: "2026-02-20"

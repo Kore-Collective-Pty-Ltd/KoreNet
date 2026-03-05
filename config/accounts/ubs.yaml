@@ -1,0 +1,77 @@
+bankCode: UBS
+bankName: "UBS Group AG"
+swiftCode: "UBSWCHZH"
+baseCurrency: "CHF"
+ledgerModelType: "NOSTRO_VOSTRO"
+
+accounts:
+  - accountId: "UBS-TREASURY-CHF"
+    accountName: "UBS Group AG Treasury Account"
+    accountType: "ASSET"
+    accountClass: "TREASURY"
+    currency: "CHF"
+    glCode: "GL-UBS-TR-001"
+    status: "ACTIVE"
+    koreId: "KORE-UBS-TREASURY-CHF-001"
+    visibilityState: "SPENDABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "EUComplianceLedger", "BALKC"]
+    overdraftAllowed: true
+    overdraftLimit: 500000000
+    minimumBalance: 250000
+    dailyLimit: 25000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+  - accountId: "UBS-SETTLEMENT-CHF"
+    accountName: "UBS Group AG Settlement Account"
+    accountType: "ASSET"
+    accountClass: "SETTLEMENT"
+    currency: "CHF"
+    glCode: "GL-UBS-ST-001"
+    status: "ACTIVE"
+    koreId: "KORE-UBS-SETTLEMENT-CHF-001"
+    visibilityState: "AVAILABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "BALKC"]
+    overdraftAllowed: false
+    minimumBalance: 0
+    dailyLimit: 25000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+  - accountId: "UBS-NOSTRO-CHF"
+    accountName: "UBS Group AG Nostro Account"
+    accountType: "NOSTRO"
+    accountClass: "OPERATING"
+    currency: "CHF"
+    glCode: "GL-UBS-NS-001"
+    status: "ACTIVE"
+    koreId: "KORE-UBS-NOSTRO-CHF-001"
+    visibilityState: "AVAILABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "BALKC"]
+    overdraftAllowed: true
+    overdraftLimit: 500000000
+    minimumBalance: 250000
+    dailyLimit: 25000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+  - accountId: "UBS-ESCROW-CHF"
+    accountName: "UBS Group AG Escrow Account"
+    accountType: "LIABILITY"
+    accountClass: "ESCROW"
+    currency: "CHF"
+    glCode: "GL-UBS-ESC-001"
+    status: "ACTIVE"
+    koreId: "KORE-UBS-ESCROW-CHF-001"
+    visibilityState: "DEPENDABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger"]
+    overdraftAllowed: false
+    minimumBalance: 0
+    dailyLimit: 5000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+ledgerSyncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "EUComplianceLedger", "BALKC"]
+
+complianceStatus:
+  kycStatus: "VERIFIED"
+  amlStatus: "CLEARED"
+  sanctionsScreening: "CLEARED"
+  lastReviewDate: "2026-02-20"

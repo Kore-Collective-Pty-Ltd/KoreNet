@@ -112,7 +112,7 @@ KORENET_MODULES = [
 FINTECH_BANKS = {
     "XAPO": {
         "name": "Xapo Bank",
-        "swift": "XABORJGIX",  # Xapo Bank Gibraltar
+        "swift": "XAPOGIGI",  # Xapo Bank Gibraltar
         "country": "Gibraltar",
         "currency": "USD",
         "secondary_currencies": ["EUR", "GBP", "BTC", "USDC"],
@@ -128,7 +128,7 @@ FINTECH_BANKS = {
     },
     "WISE": {
         "name": "Wise (TransferWise)",
-        "swift": "TRABORJGB2L",  # Wise Payments Limited UK
+        "swift": "TRWIGB2L",  # Wise Payments Limited UK
         "country": "United Kingdom",
         "currency": "GBP",
         "secondary_currencies": ["USD", "EUR", "ZAR", "AUD", "CAD"],

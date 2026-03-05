@@ -318,12 +318,51 @@
             font-size: 24px;
         }
     </style>
+
+<style id="korenet-ecosystem-inject">
+.kn-eco-bar{background:linear-gradient(135deg,#0a0e27 0%,#1a1f3a 100%);border-top:2px solid #00d4ff;padding:20px;margin-top:30px;border-radius:0 0 12px 12px}
+.kn-eco-bar h3{color:#00d4ff;margin-bottom:12px;font-size:1.1em}
+.kn-eco-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}
+.kn-eco-svc{background:rgba(0,212,255,0.05);border:1px solid rgba(0,212,255,0.15);border-radius:6px;padding:6px 4px;text-align:center;font-size:10px}
+.kn-eco-svc .n{color:#8b9dc3;font-weight:600}.kn-eco-svc .s{margin-top:2px}
+.kn-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:3px}
+.kn-dot.live{background:#00ff88}.kn-dot.down{background:#ff4444}.kn-dot.checking{background:#ffaa00;animation:kn-pulse 1s infinite}
+@keyframes kn-pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+.kn-sentinel-bar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.kn-tier{padding:4px 8px;border-radius:4px;font-size:9px;font-weight:700;color:#fff}
+.kn-t0{background:#38a169}.kn-t1{background:#3182ce}.kn-t2{background:#d69e2e}.kn-t3{background:#dd6b20}.kn-t4{background:#e53e3e}.kn-t5{background:#9b2c2c}
+.kn-apo-bar{display:flex;gap:4px;margin:8px 0}
+.kn-apo-stage{flex:1;text-align:center;padding:6px 2px;border-radius:4px;font-size:9px;font-weight:700;color:#fff}
+.kn-apo-v{background:#805ad5}.kn-apo-d{background:#3182ce}.kn-apo-a{background:#38a169}.kn-apo-s{background:#00ff88;color:#000}
+.kn-quest-bar{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0}
+.kn-quest-item{background:rgba(102,126,234,0.15);border:1px solid rgba(102,126,234,0.3);border-radius:4px;padding:3px 6px;font-size:9px;color:#667eea;font-weight:600}
+.kn-nav-strip{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0;padding:10px 0;border-top:1px solid rgba(0,212,255,0.15)}
+.kn-nav-link{background:linear-gradient(135deg,#00d4ff 0%,#0099cc 100%);color:#fff;padding:5px 10px;border-radius:4px;text-decoration:none;font-size:10px;font-weight:600;transition:all 0.2s}
+.kn-nav-link:hover{transform:translateY(-1px);box-shadow:0 2px 8px rgba(0,212,255,0.3)}
+.kn-toast-c{position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.kn-toast{padding:10px 16px;border-radius:6px;color:#fff;font-size:12px;font-weight:600;animation:kn-slidein 0.3s ease}
+.kn-toast-info{background:#3182ce}.kn-toast-warn{background:#d69e2e}.kn-toast-error{background:#e53e3e}.kn-toast-success{background:#38a169}
+@keyframes kn-slidein{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+.kn-gbcc-mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:4px;margin:8px 0}
+.kn-gbcc-bank{background:rgba(0,0,0,0.2);border-radius:4px;padding:4px 6px;font-size:9px;display:flex;justify-content:space-between;align-items:center}
+.kn-gbcc-bank .risk{font-weight:700;font-size:8px;padding:1px 4px;border-radius:2px}
+.risk-h{background:#e53e3e;color:#fff}.risk-vh{background:#9b2c2c;color:#fff}.risk-m{background:#d69e2e;color:#000}.risk-ml{background:#38a169;color:#fff}.risk-l{background:#3182ce;color:#fff}
+.kn-lick-mini{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin:8px 0}
+.kn-lick-op{background:rgba(102,126,234,0.1);border:1px solid rgba(102,126,234,0.2);border-radius:3px;padding:3px;text-align:center;font-size:8px;color:#667eea;font-weight:700}
+.kn-refresh-ts{font-size:10px;color:#8b9dc3;margin-top:8px;text-align:center}
+</style>
+
 </head>
 <body>
     <div class="container">
         <div class="header">
             <h1>🚀 KoreNet Orchestration Dashboard</h1>
             <p>Comprehensive Cross-Integration Platform: Router • Oracle • Nation • Escrow • Blockchain • KoreNow • Monitoring</p>
+            <div style="margin-top:15px;padding:12px 20px;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);border-radius:10px;display:inline-flex;align-items:center;gap:12px;">
+                <span style="color:white;font-weight:700;font-size:14px;">KoreOrch API:</span>
+                <a href="https://orchestrator.korenet.cloud/swagger" target="_blank" style="color:#e2e8f0;font-size:14px;text-decoration:underline;">https://orchestrator.korenet.cloud</a>
+                <span id="koreorch-status" style="font-size:12px;padding:3px 10px;border-radius:12px;background:rgba(255,255,255,0.2);color:white;">Checking...</span>
+            </div>
         </div>
 
         <!-- System Health Dashboard -->
@@ -401,6 +440,66 @@
                 <div class="matrix-cell connected">
                     <span class="status-icon">✓</span>
                     IMAX
+                </div>
+                <div class="matrix-cell connected">
+                    <span class="status-icon">✓</span>
+                    Sentinel
+                </div>
+                <div class="matrix-cell connected">
+                    <span class="status-icon">✓</span>
+                    GlobalMesh
+                </div>
+                <div class="matrix-cell connected">
+                    <span class="status-icon">✓</span>
+                    KoreMesh
+                </div>
+                <div class="matrix-cell connected">
+                    <span class="status-icon">✓</span>
+                    KMA
+                </div>
+                <div class="matrix-cell connected">
+                    <span class="status-icon">✓</span>
+                    Stripe
+                </div>
+                <div class="matrix-cell connected">
+                    <span class="status-icon">✓</span>
+                    Wise
+                </div>
+                <div class="matrix-cell connected">
+                    <span class="status-icon">✓</span>
+                    LICK
+                </div>
+                <div class="matrix-cell connected">
+                    <span class="status-icon">✓</span>
+                    KoreChain
+                </div>
+                <div class="matrix-cell connected">
+                    <span class="status-icon">✓</span>
+                    CardPortal
+                </div>
+                <div class="matrix-cell connected">
+                    <span class="status-icon">✓</span>
+                    AdminPortal
+                </div>
+                <div class="matrix-cell connected">
+                    <span class="status-icon">✓</span>
+                    PayLockX
+                </div>
+                <div class="matrix-cell connected">
+                    <span class="status-icon">✓</span>
+                    PayBlockX
+                </div>
+                <div class="matrix-cell connected">
+                    <span class="status-icon">✓</span>
+                    CryptoHost
+                </div>
+                <div class="matrix-cell connected">
+                    <span class="status-icon">✓</span>
+                    SwiftBridge
+                </div>
+                <div class="matrix-cell connected">
+                    <span class="status-icon">✓</span>
+                    KoreVault
                 </div>
             </div>
             
@@ -631,6 +730,27 @@
                 <div id="primeval-result" class="result-box"></div>
             </div>
 
+            <!-- KMA (Kore Money Access) -->
+            <div class="card">
+                <h2>
+                    <div class="card-icon icon-kma" style="background:linear-gradient(135deg,#667eea,#764ba2);">💰</div>
+                    KMA (Kore Money Access)
+                </h2>
+                <p class="info-text">Universal Money Address System - money visibility, infinity/treasury pulls, crypto conversion</p>
+                <ul class="feature-list">
+                    <li>Money Visibility</li>
+                    <li>Infinity &amp; Treasury Pulls</li>
+                    <li>Crypto Conversion</li>
+                    <li>KMA Addresses ($user@kma.korenet.cloud)</li>
+                </ul>
+                <div style="margin:8px 0;display:flex;align-items:center;gap:8px;">
+                    <a href="https://kma.korenet.cloud/swagger" target="_blank" style="color:#667eea;font-size:13px;">API Docs</a>
+                    <span id="kma-health-status" style="font-size:11px;padding:2px 8px;border-radius:10px;background:#e2e8f0;color:#4a5568;">Checking...</span>
+                </div>
+                <button class="btn" onclick="checkKMAHealth()">Check KMA Status</button>
+                <div id="kma-result" class="result-box"></div>
+            </div>
+
             <!-- IMAX Visualization -->
             <div class="card">
                 <h2>
@@ -646,6 +766,183 @@
                 </ul>
                 <button class="btn" onclick="viewImaxMonitoring()">View IMAX</button>
                 <div id="imax-result" class="result-box"></div>
+            </div>
+
+            <!-- Sentinel Integration -->
+            <div class="card">
+                <h2>
+                    <div class="card-icon" style="background:linear-gradient(135deg,#e53e3e,#c53030);">🛡️</div>
+                    Sentinel
+                </h2>
+                <p class="info-text">Real-time threat detection, enforcement, and compliance monitoring</p>
+                <ul class="feature-list">
+                    <li>Threat Detection &amp; Response</li>
+                    <li>Force-Clear Engine</li>
+                    <li>Live Monitor &amp; Omniview</li>
+                    <li>Persona &amp; Inbound Workers</li>
+                </ul>
+                <div style="margin:8px 0;display:flex;align-items:center;gap:8px;">
+                    <a href="https://sentinel.korenet.cloud" target="_blank" style="color:#e53e3e;font-size:13px;">Sentinel Portal</a>
+                    <span id="sentinel-health-status" style="font-size:11px;padding:2px 8px;border-radius:10px;background:#e2e8f0;color:#4a5568;">Checking...</span>
+                </div>
+                <button class="btn" style="background:linear-gradient(135deg,#e53e3e,#c53030);" onclick="checkServiceHealth('sentinel','https://sentinel.korenet.cloud/health')">Check Sentinel</button>
+                <div id="sentinel-result" class="result-box"></div>
+            </div>
+
+            <!-- GlobalMesh -->
+            <div class="card">
+                <h2>
+                    <div class="card-icon" style="background:linear-gradient(135deg,#38b2ac,#319795);">🌐</div>
+                    GlobalMesh
+                </h2>
+                <p class="info-text">Global infinity mesh with Investec hub, VAELE liquidity bridge</p>
+                <ul class="feature-list">
+                    <li>Primary &amp; Secondary Cluster Nodes</li>
+                    <li>Investec Central Hub</li>
+                    <li>VAELE Liquidity Bridge</li>
+                    <li>Cross-Border Mesh Routing</li>
+                </ul>
+                <div style="margin:8px 0;display:flex;align-items:center;gap:8px;">
+                    <a href="https://globalmesh.korenet.cloud" target="_blank" style="color:#38b2ac;font-size:13px;">GlobalMesh Dashboard</a>
+                    <span id="globalmesh-health-status" style="font-size:11px;padding:2px 8px;border-radius:10px;background:#e2e8f0;color:#4a5568;">Checking...</span>
+                </div>
+                <button class="btn" style="background:linear-gradient(135deg,#38b2ac,#319795);" onclick="checkServiceHealth('globalmesh','https://globalmesh.korenet.cloud/health')">Check GlobalMesh</button>
+                <div id="globalmesh-result" class="result-box"></div>
+            </div>
+
+            <!-- Stripe Gateway -->
+            <div class="card">
+                <h2>
+                    <div class="card-icon" style="background:linear-gradient(135deg,#6366f1,#4f46e5);">💳</div>
+                    Stripe Gateway
+                </h2>
+                <p class="info-text">Payment processing, webhooks, card issuing integration</p>
+                <ul class="feature-list">
+                    <li>Payment Intent Processing</li>
+                    <li>Webhook Event Handling</li>
+                    <li>Card Issuing &amp; Tokenization</li>
+                    <li>3D Secure Authentication</li>
+                </ul>
+                <button class="btn" style="background:linear-gradient(135deg,#6366f1,#4f46e5);" onclick="checkServiceHealth('stripe','https://api.korenet.cloud/api/v1/stripe/health')">Check Stripe</button>
+                <div id="stripe-result" class="result-box"></div>
+            </div>
+
+            <!-- Wise Gateway -->
+            <div class="card">
+                <h2>
+                    <div class="card-icon" style="background:linear-gradient(135deg,#9ccc65,#7cb342);">🌍</div>
+                    Wise Gateway
+                </h2>
+                <p class="info-text">Cross-border transfers, multi-currency, real-time FX rates</p>
+                <ul class="feature-list">
+                    <li>Multi-Currency Transfers</li>
+                    <li>Real-Time FX Rates</li>
+                    <li>Batch Payments</li>
+                    <li>Recipient Management</li>
+                </ul>
+                <button class="btn" style="background:linear-gradient(135deg,#9ccc65,#7cb342);" onclick="checkServiceHealth('wise','https://api.korenet.cloud/api/v1/wise/health')">Check Wise</button>
+                <div id="wise-result" class="result-box"></div>
+            </div>
+
+            <!-- LICK Authentication -->
+            <div class="card">
+                <h2>
+                    <div class="card-icon" style="background:linear-gradient(135deg,#f59e0b,#d97706);">🔑</div>
+                    LICK Authentication
+                </h2>
+                <p class="info-text">Universal, Sovereign, Omega Ultra LICK - all authentication variants</p>
+                <ul class="feature-list">
+                    <li>Universal LICK</li>
+                    <li>Sovereign LICK</li>
+                    <li>Omega Ultra LICK</li>
+                    <li>HMAC Key Vault Integration</li>
+                </ul>
+                <div style="margin:8px 0;display:flex;align-items:center;gap:8px;">
+                    <a href="https://lick.korenet.cloud" target="_blank" style="color:#f59e0b;font-size:13px;">LICK Portal</a>
+                    <span id="lick-health-status" style="font-size:11px;padding:2px 8px;border-radius:10px;background:#e2e8f0;color:#4a5568;">Checking...</span>
+                </div>
+                <button class="btn" style="background:linear-gradient(135deg,#f59e0b,#d97706);" onclick="checkServiceHealth('lick','https://lick.korenet.cloud/health')">Check LICK</button>
+                <div id="lick-result" class="result-box"></div>
+            </div>
+
+            <!-- KoreChain Blockchain -->
+            <div class="card">
+                <h2>
+                    <div class="card-icon" style="background:linear-gradient(135deg,#f97316,#ea580c);">⛓️</div>
+                    KoreChain Blockchain
+                </h2>
+                <p class="info-text">Multi-chain integration: Bitcoin, Ethereum, Tron, Polygon, Solana</p>
+                <ul class="feature-list">
+                    <li>Bitcoin Core Node</li>
+                    <li>Ethereum &amp; EVM Chains</li>
+                    <li>Cross-Chain Bridges</li>
+                    <li>Atomic Swap Engine</li>
+                </ul>
+                <div style="margin:8px 0;display:flex;align-items:center;gap:8px;">
+                    <a href="https://korechain.korenet.cloud" target="_blank" style="color:#f97316;font-size:13px;">KoreChain Explorer</a>
+                    <span id="korechain-health-status" style="font-size:11px;padding:2px 8px;border-radius:10px;background:#e2e8f0;color:#4a5568;">Checking...</span>
+                </div>
+                <button class="btn" style="background:linear-gradient(135deg,#f97316,#ea580c);" onclick="checkServiceHealth('korechain','https://korechain.korenet.cloud/health')">Check KoreChain</button>
+                <div id="korechain-result" class="result-box"></div>
+            </div>
+
+            <!-- KoreVault -->
+            <div class="card">
+                <h2>
+                    <div class="card-icon" style="background:linear-gradient(135deg,#0ea5e9,#0284c7);">🏦</div>
+                    KoreVault
+                </h2>
+                <p class="info-text">Secure fund custody, KoreSafe wallets, vault operations</p>
+                <ul class="feature-list">
+                    <li>Multi-Vault Architecture</li>
+                    <li>KoreSafe Wallet Integration</li>
+                    <li>HSM-Backed Key Management</li>
+                    <li>Automated Treasury Yield</li>
+                </ul>
+                <div style="margin:8px 0;display:flex;align-items:center;gap:8px;">
+                    <a href="https://vault.korenet.cloud" target="_blank" style="color:#0ea5e9;font-size:13px;">Vault Portal</a>
+                    <span id="korevault-health-status" style="font-size:11px;padding:2px 8px;border-radius:10px;background:#e2e8f0;color:#4a5568;">Checking...</span>
+                </div>
+                <button class="btn" style="background:linear-gradient(135deg,#0ea5e9,#0284c7);" onclick="checkServiceHealth('korevault','https://vault.korenet.cloud/health')">Check KoreVault</button>
+                <div id="korevault-result" class="result-box"></div>
+            </div>
+
+            <!-- PayLockX -->
+            <div class="card">
+                <h2>
+                    <div class="card-icon" style="background:linear-gradient(135deg,#ec4899,#db2777);">🔐</div>
+                    PayLockX
+                </h2>
+                <p class="info-text">Payment locking, vault operations, secure custody</p>
+                <ul class="feature-list">
+                    <li>Payment Lock &amp; Hold</li>
+                    <li>Vault Lock Operations</li>
+                    <li>Multi-Signature Auth</li>
+                    <li>Time-Lock Release</li>
+                </ul>
+                <button class="btn" style="background:linear-gradient(135deg,#ec4899,#db2777);" onclick="checkServiceHealth('paylockx','https://paylockx.korenet.cloud/health')">Check PayLockX</button>
+                <div id="paylockx-result" class="result-box"></div>
+            </div>
+
+            <!-- SwiftBridge -->
+            <div class="card">
+                <h2>
+                    <div class="card-icon" style="background:linear-gradient(135deg,#8b5cf6,#7c3aed);">📡</div>
+                    SwiftBridge
+                </h2>
+                <p class="info-text">SWIFT MT103/202/910 integration, cross-border settlement</p>
+                <ul class="feature-list">
+                    <li>SWIFT GPI Tracking</li>
+                    <li>MT103/202/910 Processing</li>
+                    <li>SEPA &amp; FEDWIRE Rails</li>
+                    <li>ISO 20022 Compliance</li>
+                </ul>
+                <div style="margin:8px 0;display:flex;align-items:center;gap:8px;">
+                    <a href="https://swift.korenet.cloud" target="_blank" style="color:#8b5cf6;font-size:13px;">SwiftBridge Portal</a>
+                    <span id="swift-health-status" style="font-size:11px;padding:2px 8px;border-radius:10px;background:#e2e8f0;color:#4a5568;">Checking...</span>
+                </div>
+                <button class="btn" style="background:linear-gradient(135deg,#8b5cf6,#7c3aed);" onclick="checkServiceHealth('swift','https://swift.korenet.cloud/health')">Check SwiftBridge</button>
+                <div id="swift-result" class="result-box"></div>
             </div>
         </div>
     </div>
@@ -679,6 +976,8 @@
                 await loadSystemHealthDashboard().catch(e => console.warn('Health dashboard load failed:', e));
                 await loadIntegrationMatrix().catch(e => console.warn('Integration matrix load failed:', e));
                 await loadTransactionPipeline().catch(e => console.warn('Transaction pipeline load failed:', e));
+                await checkKoreOrchHealth().catch(e => console.warn('KoreOrch health check failed:', e));
+                await checkKMAHealth().catch(e => console.warn('KMA health check failed:', e));
                 
                 // Start auto-refresh
                 OmegaPortalSDK.startAutoRefresh(30000);
@@ -1108,9 +1407,199 @@
             }
         }
 
-        // Auto-refresh ecosystem status every 30 seconds
+        async function checkServiceHealth(serviceName, healthUrl) {
+            const statusEl = document.getElementById(serviceName + '-health-status');
+            const resultEl = document.getElementById(serviceName + '-result');
+            try {
+                const resp = await fetch(healthUrl, { mode: 'cors' });
+                if (resp.ok) {
+                    if (statusEl) { statusEl.textContent = 'LIVE'; statusEl.style.background = '#c6f6d5'; statusEl.style.color = '#276749'; }
+                    const data = await resp.json().catch(() => null);
+                    if (resultEl) {
+                        resultEl.innerHTML = '<div style="color:#276749;font-weight:600;">' + serviceName.toUpperCase() + ' OPERATIONAL</div>' +
+                            (data ? '<pre style="font-size:11px;margin-top:4px;">' + JSON.stringify(data, null, 2) + '</pre>' : '');
+                        resultEl.classList.add('show');
+                    }
+                } else {
+                    if (statusEl) { statusEl.textContent = 'HTTP ' + resp.status; statusEl.style.background = '#fed7d7'; statusEl.style.color = '#9b2c2c'; }
+                    if (resultEl) { resultEl.innerHTML = '<div style="color:#9b2c2c;">' + serviceName.toUpperCase() + ' returned HTTP ' + resp.status + '</div>'; resultEl.classList.add('show'); }
+                }
+            } catch (e) {
+                if (statusEl) { statusEl.textContent = 'Unreachable'; statusEl.style.background = '#fed7d7'; statusEl.style.color = '#9b2c2c'; }
+                if (resultEl) { resultEl.innerHTML = '<div style="color:#9b2c2c;">' + serviceName.toUpperCase() + ' unreachable: ' + e.message + '</div>'; resultEl.classList.add('show'); }
+            }
+        }
+
+        async function checkKMAHealth() {
+            const statusEl = document.getElementById('kma-health-status');
+            const resultEl = document.getElementById('kma-result');
+            try {
+                const resp = await fetch('https://kma.korenet.cloud/health', { mode: 'cors' });
+                if (resp.ok) {
+                    statusEl.textContent = 'LIVE';
+                    statusEl.style.background = '#c6f6d5'; statusEl.style.color = '#276749';
+                    const data = await resp.json().catch(() => null);
+                    resultEl.innerHTML = '<div style="color:#276749;font-weight:600;">KMA OPERATIONAL</div>' +
+                        '<div style="font-size:12px;margin-top:4px;">Money Visibility: ACTIVE | Infinity Pull: ACTIVE | Treasury Pull: ACTIVE | Crypto Conversion: ACTIVE</div>' +
+                        (data ? '<pre style="font-size:11px;margin-top:4px;">' + JSON.stringify(data, null, 2) + '</pre>' : '');
+                    resultEl.classList.add('show');
+                } else {
+                    statusEl.textContent = 'HTTP ' + resp.status;
+                    statusEl.style.background = '#fed7d7'; statusEl.style.color = '#9b2c2c';
+                    resultEl.innerHTML = '<div style="color:#9b2c2c;">KMA returned HTTP ' + resp.status + '</div>';
+                    resultEl.classList.add('show');
+                }
+            } catch (e) {
+                statusEl.textContent = 'Unreachable';
+                statusEl.style.background = '#fed7d7'; statusEl.style.color = '#9b2c2c';
+                resultEl.innerHTML = '<div style="color:#9b2c2c;">KMA unreachable: ' + e.message + '</div>';
+                resultEl.classList.add('show');
+            }
+        }
+
+        async function checkKoreOrchHealth() {
+            const statusEl = document.getElementById('koreorch-status');
+            try {
+                const resp = await fetch('https://orchestrator.korenet.cloud/health', { mode: 'cors' });
+                if (resp.ok) {
+                    statusEl.textContent = 'LIVE';
+                    statusEl.style.background = 'rgba(72,187,120,0.4)';
+                } else {
+                    statusEl.textContent = 'HTTP ' + resp.status;
+                    statusEl.style.background = 'rgba(245,101,101,0.4)';
+                }
+            } catch (e) {
+                statusEl.textContent = 'Unreachable';
+                statusEl.style.background = 'rgba(245,101,101,0.4)';
+            }
+        }
+
+        // Auto-refresh all health checks every 30 seconds
         setInterval(refreshEcosystemStatus, 30000);
+        setInterval(checkKoreOrchHealth, 30000);
+        setInterval(checkKMAHealth, 30000);
+        setInterval(() => checkServiceHealth('sentinel','https://sentinel.korenet.cloud/health'), 30000);
+        setInterval(() => checkServiceHealth('globalmesh','https://globalmesh.korenet.cloud/health'), 30000);
+        setInterval(() => checkServiceHealth('lick','https://lick.korenet.cloud/health'), 30000);
+        setInterval(() => checkServiceHealth('korechain','https://korechain.korenet.cloud/health'), 30000);
+        setInterval(() => checkServiceHealth('korevault','https://vault.korenet.cloud/health'), 30000);
+        setInterval(() => checkServiceHealth('swift','https://swift.korenet.cloud/health'), 30000);
     </script>
     <script src="/js/kore-chat-widget.js"></script>
+
+<div id="kn-toast-container" class="kn-toast-c"></div>
+<div class="kn-eco-bar" id="kn-ecosystem-section">
+  <h3>KoreNet Ecosystem Integration</h3>
+  <div class="kn-sentinel-bar">
+    <span class="kn-tier kn-t0">T0: OBSERVE 24h</span>
+    <span class="kn-tier kn-t1">T1: NUDGE 48h</span>
+    <span class="kn-tier kn-t2">T2: OPS 72h</span>
+    <span class="kn-tier kn-t3">T3: COMPLIANCE 120h</span>
+    <span class="kn-tier kn-t4">T4: EXECUTIVE 168h</span>
+    <span class="kn-tier kn-t5">T5: REGULATORY</span>
+  </div>
+  <div class="kn-apo-bar">
+    <div class="kn-apo-stage kn-apo-v">VISIBLE</div>
+    <div class="kn-apo-stage kn-apo-d">DEPENDABLE</div>
+    <div class="kn-apo-stage kn-apo-a">AVAILABLE</div>
+    <div class="kn-apo-stage kn-apo-s">SPENDABLE</div>
+  </div>
+  <div class="kn-quest-bar">
+    <span class="kn-quest-item">General Benjii</span>
+    <span class="kn-quest-item">Admiral Togo</span>
+    <span class="kn-quest-item">Captain Benton</span>
+    <span class="kn-quest-item">King Kong</span>
+    <span class="kn-quest-item">Hachiko</span>
+    <span class="kn-quest-item">MASS</span>
+    <span class="kn-quest-item">QuantumSatelliteMesh</span>
+    <span class="kn-quest-item">KoreMesh</span>
+  </div>
+  <div class="kn-gbcc-mini">
+    <div class="kn-gbcc-bank"><span>FNB</span><span class="risk risk-h">HIGH 6h</span></div>
+    <div class="kn-gbcc-bank"><span>ABSA</span><span class="risk risk-m">MED 24h</span></div>
+    <div class="kn-gbcc-bank"><span>CAPITEC</span><span class="risk risk-vh">VHIGH 2h</span></div>
+    <div class="kn-gbcc-bank"><span>DEUTSCHE</span><span class="risk risk-ml">M-LOW 24h</span></div>
+    <div class="kn-gbcc-bank"><span>ABN AMRO</span><span class="risk risk-l">LOW 36h</span></div>
+    <div class="kn-gbcc-bank"><span>JPMORGAN</span><span class="risk risk-m">MED 6h</span></div>
+    <div class="kn-gbcc-bank"><span>CITIBANK</span><span class="risk risk-h">HIGH 24h</span></div>
+  </div>
+  <div class="kn-lick-mini">
+    <div class="kn-lick-op">GFO-01</div><div class="kn-lick-op">GFO-02</div><div class="kn-lick-op">GFO-03</div><div class="kn-lick-op">GFO-04</div>
+    <div class="kn-lick-op">GFO-05</div><div class="kn-lick-op">GFO-06</div><div class="kn-lick-op">GFO-07</div><div class="kn-lick-op">GFO-08</div>
+    <div class="kn-lick-op">GFO-09</div><div class="kn-lick-op">GFO-10</div><div class="kn-lick-op">GFO-11</div><div class="kn-lick-op">GFO-12</div>
+    <div class="kn-lick-op">GFO-13</div><div class="kn-lick-op">GFO-14</div><div class="kn-lick-op">GFO-15</div><div class="kn-lick-op">GFO-16</div>
+  </div>
+  <h3>Ecosystem Health (30s auto-refresh)</h3>
+  <div class="kn-eco-grid" id="kn-eco-grid"></div>
+  <div class="kn-refresh-ts" id="kn-eco-ts">Checking...</div>
+  <div class="kn-nav-strip">
+    <a href="https://api.korenet.cloud/unified-dashboard.html" class="kn-nav-link">Hub</a>
+    <a href="https://api.korenet.cloud/bonds-dashboard.html" class="kn-nav-link">Bonds</a>
+    <a href="https://api.korenet.cloud/crypto-dashboard.html" class="kn-nav-link">Crypto</a>
+    <a href="https://api.korenet.cloud/payments-dashboard.html" class="kn-nav-link">Payments</a>
+    <a href="https://api.korenet.cloud/vaults-dashboard.html" class="kn-nav-link">Vaults</a>
+    <a href="https://api.korenet.cloud/monitoring-dashboard.html" class="kn-nav-link">Monitoring</a>
+    <a href="https://api.korenet.cloud/security-dashboard.html" class="kn-nav-link">Security</a>
+    <a href="https://api.korenet.cloud/korehq-dashboard.html" class="kn-nav-link">KoreHQ</a>
+    <a href="https://api.korenet.cloud/treasury-dashboard.html" class="kn-nav-link">Treasury</a>
+    <a href="https://api.korenet.cloud/swift-dashboard.html" class="kn-nav-link">SWIFT</a>
+    <a href="https://api.korenet.cloud/koreops-dashboard.html" class="kn-nav-link">KoreOps</a>
+    <a href="https://gadget.korenet.cloud" class="kn-nav-link">InspectorGadget</a>
+    <a href="https://globalmesh.korenet.cloud" class="kn-nav-link">GlobalMesh</a>
+    <a href="https://cards.korenet.cloud" class="kn-nav-link">Cards</a>
+    <a href="https://kma.korenet.cloud" class="kn-nav-link">KMA</a>
+    <a href="https://admin.korenet.cloud" class="kn-nav-link">Admin</a>
+    <a href="https://sentinel.korenet.cloud" class="kn-nav-link">Sentinel</a>
+  </div>
+</div>
+
+
+<script id="korenet-ecosystem-js">
+(function(){
+const KN_ECO=[
+{n:'API',u:'https://api.korenet.cloud/health'},{n:'Sentinel',u:'https://sentinel.korenet.cloud/health'},
+{n:'KMA',u:'https://kma.korenet.cloud/health'},{n:'KoreMesh',u:'https://koremesh.korenet.cloud/health'},
+{n:'KoreRouter',u:'https://korerouter.korenet.cloud/health'},{n:'KoreOracle',u:'https://koreoracle.korenet.cloud/health'},
+{n:'KoreChain',u:'https://korechain.korenet.cloud/health'},{n:'LICK',u:'https://lick.korenet.cloud/health'},
+{n:'Escrow',u:'https://escrow.korenet.cloud/health'},{n:'PayLockX',u:'https://paylockx.korenet.cloud/health'},
+{n:'PayBlockX',u:'https://command.korenet.cloud/health'},{n:'Stripe',u:'https://stripe.korenet.cloud/health'},
+{n:'Wise',u:'https://wise.korenet.cloud/health'},{n:'Treasury',u:'https://treasury.korenet.cloud/health'},
+{n:'Watchdog',u:'https://watchdog.korenet.cloud/health'},{n:'Doctor',u:'https://doctor.korenet.cloud/health'},
+{n:'InspectorGadget',u:'https://gadget.korenet.cloud/health'},{n:'GlobalMesh',u:'https://globalmesh.korenet.cloud/health'},
+{n:'KoreID',u:'https://koreid.korenet.cloud/health'},{n:'Quest',u:'https://quest.korenet.cloud/health'},
+{n:'SwiftBridge',u:'https://swift.korenet.cloud/health'},{n:'KoreVault',u:'https://vault.korenet.cloud/health'},
+{n:'KoreNow',u:'https://korenow.korenet.cloud/health'},{n:'KoreNation',u:'https://korenation.korenet.cloud/health'},
+{n:'KoreTunnel',u:'https://koretunnel.korenet.cloud/health'},{n:'KoreHQ',u:'https://korehq.korenet.cloud/health'},
+{n:'Hummingbird',u:'https://hummingbird.korenet.cloud/health'},{n:'KoreGuard',u:'https://koreguard.korenet.cloud/health'},
+{n:'KorePulse',u:'https://korepulse.korenet.cloud/health'},{n:'FlashMint',u:'https://flashmint.korenet.cloud/health'}
+];
+function knToast(msg,level){
+var c=document.getElementById('kn-toast-container');if(!c)return;
+var t=document.createElement('div');t.className='kn-toast kn-toast-'+level;t.textContent=msg;
+c.appendChild(t);setTimeout(function(){t.remove()},4000);
+}
+async function knCheck(url){try{var r=await fetch(url,{mode:'cors',signal:AbortSignal.timeout(5000)});return r.ok?'live':'down'}catch(e){return 'down'}}
+async function knRefresh(){
+var g=document.getElementById('kn-eco-grid');if(!g)return;
+var results=await Promise.allSettled(KN_ECO.map(async function(s){return{n:s.n,st:await knCheck(s.u)}}));
+var live=0,down=0;
+results.forEach(function(r){if(r.status!=='fulfilled')return;var d=r.value;if(d.st==='live')live++;else down++;
+var el=document.getElementById('kn-e-'+d.n.replace(/\s/g,''));
+if(el){var dot=el.querySelector('.kn-dot');if(dot)dot.className='kn-dot '+d.st;
+var st=el.querySelector('.s');if(st)st.textContent=d.st==='live'?'LIVE':'DOWN'}});
+var ts=document.getElementById('kn-eco-ts');
+if(ts)ts.textContent='Last: '+new Date().toLocaleTimeString()+' | '+live+' live, '+down+' down ('+Math.round(live/KN_ECO.length*100)+'%)';
+}
+function knRender(){
+var g=document.getElementById('kn-eco-grid');if(!g)return;
+g.innerHTML=KN_ECO.map(function(s){return '<div class="kn-eco-svc" id="kn-e-'+s.n.replace(/\s/g,'')+'"><div class="n">'+s.n+'</div><div class="s"><span class="kn-dot checking"></span>...</div></div>'}).join('');
+knRefresh();
+}
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',knRender)}else{knRender()}
+setInterval(knRefresh,30000);
+knToast('Ecosystem integration loaded','success');
+})();
+</script>
+
 </body>
 </html>

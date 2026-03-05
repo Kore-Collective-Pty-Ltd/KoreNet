@@ -1,0 +1,297 @@
+# JPMorgan Chase - Account Profile
+# KoreNet Bank Account Configuration
+# Corresponding accounts for JPMorgan (config/banks/jpmorgan.yaml)
+
+bankCode: JPM
+bankName: "JPMorgan Chase Bank, N.A."
+swiftCode: "CHASUS33"
+baseCurrency: "USD"
+ledgerModelType: "NOSTRO_VOSTRO"
+
+accounts:
+  - accountId: "JPM-TREASURY-USD"
+    accountName: "JPMorgan Treasury Account"
+    accountType: "ASSET"
+    accountClass: "TREASURY"
+    currency: "USD"
+    glCode: "GL-JPM-CR-001"
+    status: "ACTIVE"
+    koreId: "KORE-JPM-TREASURY-USD-001"
+    visibilityState: "SPENDABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+      - "USComplianceLedger"
+      - "BALKC"
+    overdraftAllowed: true
+    overdraftLimit: 500000000
+    minimumBalance: 250000
+    dailyLimit: 25000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "JPM-SETTLEMENT-USD"
+    accountName: "JPMorgan Settlement Account"
+    accountType: "ASSET"
+    accountClass: "SETTLEMENT"
+    currency: "USD"
+    glCode: "GL-JPM-CR-WIRE"
+    status: "ACTIVE"
+    koreId: "KORE-JPM-SETTLEMENT-USD-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+      - "USComplianceLedger"
+      - "BALKC"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 25000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "JPM-NOSTRO-USD"
+    accountName: "JPMorgan Nostro Account"
+    accountType: "NOSTRO"
+    accountClass: "OPERATING"
+    currency: "USD"
+    glCode: "GL-JPM-CR-SWIFT"
+    status: "ACTIVE"
+    koreId: "KORE-JPM-NOSTRO-USD-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+      - "USComplianceLedger"
+      - "BALKC"
+    overdraftAllowed: true
+    overdraftLimit: 500000000
+    minimumBalance: 250000
+    dailyLimit: 25000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "JPM-VOSTRO-USD"
+    accountName: "JPMorgan Vostro Account"
+    accountType: "VOSTRO"
+    accountClass: "OPERATING"
+    currency: "USD"
+    glCode: "GL-JPM-CR-INT"
+    status: "ACTIVE"
+    koreId: "KORE-JPM-VOSTRO-USD-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+      - "USComplianceLedger"
+      - "BALKC"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 25000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "JPM-RESERVE-USD"
+    accountName: "JPMorgan Reserve Account"
+    accountType: "ASSET"
+    accountClass: "RESERVE"
+    currency: "USD"
+    glCode: "GL-JPM-RES-001"
+    status: "ACTIVE"
+    koreId: "KORE-JPM-RESERVE-USD-001"
+    visibilityState: "DEPENDABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+      - "USComplianceLedger"
+      - "BALKC"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 10000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "JPM-SUSPENSE-USD"
+    accountName: "JPMorgan Suspense Account"
+    accountType: "SUSPENSE"
+    accountClass: "SUSPENSE"
+    currency: "USD"
+    glCode: "GL-JPM-SUS-001"
+    status: "ACTIVE"
+    koreId: "KORE-JPM-SUSPENSE-USD-001"
+    visibilityState: "DEPENDABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 5000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "JPM-ESCROW-USD"
+    accountName: "JPMorgan Escrow Account"
+    accountType: "LIABILITY"
+    accountClass: "ESCROW"
+    currency: "USD"
+    glCode: "GL-JPM-ESC-001"
+    status: "ACTIVE"
+    koreId: "KORE-JPM-ESCROW-USD-001"
+    visibilityState: "DEPENDABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 5000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "JPM-COLLATERAL-USD"
+    accountName: "JPMorgan Collateral Account"
+    accountType: "ASSET"
+    accountClass: "COLLATERAL"
+    currency: "USD"
+    glCode: "GL-JPM-COL-001"
+    status: "ACTIVE"
+    koreId: "KORE-JPM-COLLATERAL-USD-001"
+    visibilityState: "DEPENDABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "USComplianceLedger"
+      - "BALKC"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 5000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "JPM-FEE-USD"
+    accountName: "JPMorgan Fee Collection Account"
+    accountType: "REVENUE"
+    accountClass: "FEE"
+    currency: "USD"
+    glCode: "GL-JPM-FEE-001"
+    status: "ACTIVE"
+    koreId: "KORE-JPM-FEE-USD-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 500000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "JPM-NOSTRO-EUR"
+    accountName: "JPMorgan Nostro EUR Account"
+    accountType: "NOSTRO"
+    accountClass: "OPERATING"
+    currency: "EUR"
+    glCode: "GL-JPM-CR-SWIFT-EUR"
+    status: "ACTIVE"
+    koreId: "KORE-JPM-NOSTRO-EUR-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 2000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "JPM-NOSTRO-GBP"
+    accountName: "JPMorgan Nostro GBP Account"
+    accountType: "NOSTRO"
+    accountClass: "OPERATING"
+    currency: "GBP"
+    glCode: "GL-JPM-CR-SWIFT-GBP"
+    status: "ACTIVE"
+    koreId: "KORE-JPM-NOSTRO-GBP-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 2000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "JPM-NOSTRO-ZAR"
+    accountName: "JPMorgan Nostro ZAR Account"
+    accountType: "NOSTRO"
+    accountClass: "OPERATING"
+    currency: "ZAR"
+    glCode: "GL-JPM-CR-SWIFT-ZAR"
+    status: "ACTIVE"
+    koreId: "KORE-JPM-NOSTRO-ZAR-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 2000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+ledgerSyncTargets:
+  - "ULL"
+  - "UBL"
+  - "CoreLedger"
+  - "KoreLedger"
+  - "TreasuryLedger"
+  - "USComplianceLedger"
+  - "BALKC"
+
+complianceStatus:
+  kycStatus: "VERIFIED"
+  amlStatus: "CLEARED"
+  sanctionsScreening: "CLEARED"
+  lastReviewDate: "2026-02-20"

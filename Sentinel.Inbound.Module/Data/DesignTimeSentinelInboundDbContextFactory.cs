@@ -1,24 +1,16 @@
-using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 
-namespace Sentinel.Inbound.Module.Data
-{
-    public class DesignTimeSentinelInboundDbContextFactory : IDesignTimeDbContextFactory<SentinelInboundDbContext>
-    {
-        public SentinelInboundDbContext CreateDbContext(string[] args)
-        {
-            var cs = Environment.GetEnvironmentVariable("SENTINEL_INBOUND_DB_CONNECTION")
-                     ?? Environment.GetEnvironmentVariable("AZURE_POSTGRESQL_CONNECTION_STRING")
-                     ?? Environment.GetEnvironmentVariable("ConnectionStrings__SentinelDb");
+namespace Sentinel.Inbound.Module.Data;
 
-            if (string.IsNullOrWhiteSpace(cs))
-                cs = Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set SENTINEL_INBOUND_DB_CONNECTION or POSTGRES_CONNECTION_STRING for EF migrations.");
-            var opts = new DbContextOptionsBuilder<SentinelInboundDbContext>()
-                .UseNpgsql(cs)
-                .Options;
-            return new SentinelInboundDbContext(opts);
-        }
+public class DesignTimeSentinelInboundDbContextFactory : IDesignTimeDbContextFactory<SentinelInboundDbContext>
+{
+    public SentinelInboundDbContext CreateDbContext(string[] args)
+    {
+        var optionsBuilder = new DbContextOptionsBuilder<SentinelInboundDbContext>();
+        var connectionString = Environment.GetEnvironmentVariable("SENTINEL_INBOUND_DB_CONNECTION")
+            ?? "Server=tcp:koresql0001.database.windows.net,1433;Database=SentinelDb;User ID=sqladmin;Password=S!exy123>?>45;Encrypt=true;TrustServerCertificate=true;Connection Timeout=30;MultipleActiveResultSets=true";
+        optionsBuilder.UseSqlServer(connectionString);
+        return new SentinelInboundDbContext(optionsBuilder.Options);
     }
 }
