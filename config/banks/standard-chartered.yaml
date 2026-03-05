@@ -96,8 +96,8 @@ postingSLA:
     expressSLA: "PT4H"
     cutoffTime: "13:00"
   settlementWindows:
-    - name: "TARGET2"
-      startTime: "07:00"
+    - name: "CHAPS"
+      startTime: "06:00"
       endTime: "18:00"
       daysOfWeek: [1, 2, 3, 4, 5]
     - name: "REAL_TIME_CLEARING"
