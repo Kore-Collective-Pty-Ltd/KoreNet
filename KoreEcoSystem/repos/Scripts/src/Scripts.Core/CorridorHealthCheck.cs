@@ -13,7 +13,7 @@ public sealed class CorridorHealthCheck
             HealthyCount = healthy,
             UnhealthyCount = unhealthy.Count,
             UnhealthyCorridors = unhealthy.Select(c => c.CorridorId).ToList(),
-            OverallStatus = unhealthy.Count == 0 ? "AllHealthy" : unhealthy.Count > corridors.Count / 2 ? "Critical" : "Degraded",
+            OverallStatus = unhealthy.Count == 0 ? "AllHealthy" : unhealthy.Count * 2 > corridors.Count ? "Critical" : "Degraded",
             CheckedAt = DateTimeOffset.UtcNow
         };
     }
