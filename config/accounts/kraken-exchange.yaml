@@ -1,8 +1,8 @@
 bankCode: KRAKEN
 bankName: "Kraken Institutional Exchange"
-swiftCode: "KRAKENEXCH"
+swiftCode: "KRAKENUSD"
 baseCurrency: "USD"
-ledgerModelType: "EXCHANGE"
+ledgerModelType: "DIRECT"
 exchangeType: "INSTITUTIONAL"
 apiVersion: "v0"
 apiEndpoint: "https://api.kraken.com"
