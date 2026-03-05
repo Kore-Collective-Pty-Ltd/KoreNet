@@ -247,6 +247,160 @@ BANK_CONFIGS = {
         "pacs008_creditor_account": "0140827364519",
         "pacs008_amount": 8_850_000_000_000_000.00,
     },
+    "ABSA": {
+        "bank_name": "Absa Bank Limited",
+        "short_name": "Absa",
+        "swift_code": "ABSAZAJJ",
+        "branch_code": "632005",
+        "branch_name": "Absa Towers Main",
+        "bank_address": "Absa Towers, 160 Main Street, Johannesburg, 2001, South Africa",
+        "brand_color": "#AF0038",
+        "brand_color_secondary": "#DC0032",
+        "currency": "ZAR",
+        "country": "South Africa",
+        "country_code": "ZA",
+        "vault_id": f"ABSA-SOVEREIGN-PERPETUAL-{TIMESTAMP.strftime('%Y%m%d')}",
+        "account_number": "6320051847362",
+        "surety_amount_local": 500_000_000_000.00,
+        "surety_currency": "ZAR",
+        "surety_amount_usd_equiv": 27_500_000_000.00,
+        "surety_amount_zar": 500_000_000_000.00,
+        "vault_capacity": 500_000_000_000.00,
+        "vault_location": "Absa Sovereign Vault Cluster, Absa Towers Data Centre, Johannesburg, South Africa",
+        "vault_access_portal": "https://vault.korenet.cloud/absa",
+        "regulatory_authority": "South African Reserve Bank (SARB)",
+        "compliance_authority": "Financial Intelligence Centre (FIC)",
+        "relationship_manager": {
+            "name": "Thabo Mokoena",
+            "title": "Senior Relationship Manager",
+            "department": "Corporate and Investment Banking",
+            "email": "thabo.mokoena@absa.co.za",
+            "phone": "+27 11 350 4000",
+        },
+        "bank_officer": {
+            "name": "Lerato Ndlovu",
+            "title": "Treasury Operations Manager",
+            "department": "Corporate Treasury Services",
+            "email": "lerato.ndlovu@absa.co.za",
+            "phone": "+27 11 350 4100",
+        },
+        "compliance_officer": {
+            "name": "Pieter van Wyk",
+            "title": "Senior Compliance Officer",
+            "department": "Financial Crime and Compliance",
+            "email": "pieter.vanwyk@absa.co.za",
+            "phone": "+27 11 350 4200",
+        },
+        "escrows": [
+            {
+                "escrow_id": f"ESC-ABSA-001-{TIMESTAMP.strftime('%Y%m%d')}",
+                "type": "Sovereign Surety Escrow",
+                "amount": 500_000_000_000.00,
+                "currency": "ZAR",
+                "status": "ACTIVE",
+                "beneficiary": "Kore Collective Pty Ltd",
+            },
+        ],
+        "paired_accounts": [
+            {
+                "account_number": "6320051847362",
+                "type": "Commercial Treasury",
+                "swift": "ABSAZAJJ",
+                "status": "ACTIVE",
+            },
+            {
+                "account_number": "1053597150",
+                "type": "Operational (Capitec)",
+                "swift": "CABLZAJJ",
+                "status": "ACTIVE",
+            },
+        ],
+        "paired_wallets": [
+            {"wallet_id": "ABSA-BTC-COLD-001", "type": "BTC Cold Storage", "status": "ACTIVE"},
+            {"wallet_id": "ABSA-ETH-HOT-001", "type": "ETH Hot Wallet", "status": "ACTIVE"},
+            {"wallet_id": "ABSA-USDT-TRC20-001", "type": "USDT TRC-20", "status": "ACTIVE"},
+        ],
+        "paired_cards": [
+            {"card_ref": "KC-ABSA-PLAT-001", "type": "Platinum Corporate", "status": "ACTIVE"},
+        ],
+        "pacs008_debtor_agent_bic": "ABSAZAJJ",
+        "pacs008_creditor_name": "Kore Collective Pty Ltd",
+        "pacs008_creditor_account": "6320051847362",
+        "pacs008_amount": 500_000_000_000.00,
+        "bonds": [
+            {
+                "bond_id": f"BOND-ABSA-001-{TIMESTAMP.strftime('%Y%m%d')}",
+                "type": "Sovereign Infrastructure Bond",
+                "face_value": 100_000_000_000.00,
+                "coupon_rate": "8.50%",
+                "maturity": "Perpetual (Callable after 10 years)",
+                "issue_date": TS_DATE,
+                "currency": "ZAR",
+                "status": "ISSUED AND ACTIVE",
+                "isin": f"ZAE000{abs(hash('ABSA-BOND-001')) % 100000:05d}9",
+                "listing": "Johannesburg Stock Exchange (JSE)",
+            },
+            {
+                "bond_id": f"BOND-ABSA-002-{TIMESTAMP.strftime('%Y%m%d')}",
+                "type": "Green Sovereign Bond",
+                "face_value": 50_000_000_000.00,
+                "coupon_rate": "7.75%",
+                "maturity": "20 Years",
+                "issue_date": TS_DATE,
+                "currency": "ZAR",
+                "status": "ISSUED AND ACTIVE",
+                "isin": f"ZAE000{abs(hash('ABSA-BOND-002')) % 100000:05d}7",
+                "listing": "Johannesburg Stock Exchange (JSE)",
+            },
+            {
+                "bond_id": f"BOND-ABSA-003-{TIMESTAMP.strftime('%Y%m%d')}",
+                "type": "Kore Nation Trade Finance Bond",
+                "face_value": 75_000_000_000.00,
+                "coupon_rate": "9.00%",
+                "maturity": "15 Years",
+                "issue_date": TS_DATE,
+                "currency": "ZAR",
+                "status": "ISSUED AND ACTIVE",
+                "isin": f"ZAE000{abs(hash('ABSA-BOND-003')) % 100000:05d}5",
+                "listing": "Johannesburg Stock Exchange (JSE)",
+            },
+        ],
+        "ncds": [
+            {
+                "ncd_id": f"NCD-ABSA-001-{TIMESTAMP.strftime('%Y%m%d')}",
+                "type": "Fixed Rate NCD",
+                "face_value": 25_000_000_000.00,
+                "interest_rate": "10.25%",
+                "term": "12 Months",
+                "issue_date": TS_DATE,
+                "maturity_date": "March 05, 2027",
+                "currency": "ZAR",
+                "status": "ISSUED AND ACTIVE",
+            },
+            {
+                "ncd_id": f"NCD-ABSA-002-{TIMESTAMP.strftime('%Y%m%d')}",
+                "type": "Floating Rate NCD (JIBAR + 250bps)",
+                "face_value": 50_000_000_000.00,
+                "interest_rate": "JIBAR + 2.50%",
+                "term": "36 Months",
+                "issue_date": TS_DATE,
+                "maturity_date": "March 05, 2029",
+                "currency": "ZAR",
+                "status": "ISSUED AND ACTIVE",
+            },
+            {
+                "ncd_id": f"NCD-ABSA-003-{TIMESTAMP.strftime('%Y%m%d')}",
+                "type": "Senior Unsecured NCD",
+                "face_value": 25_000_000_000.00,
+                "interest_rate": "9.75%",
+                "term": "24 Months",
+                "issue_date": TS_DATE,
+                "maturity_date": "March 05, 2028",
+                "currency": "ZAR",
+                "status": "ISSUED AND ACTIVE",
+            },
+        ],
+    },
 }
 
 
@@ -1953,6 +2107,168 @@ def build_charter_section(bank_key, bank_config, st):
     return story
 
 
+# --- Bond & NCD Section Builders ----------------------------------------------
+
+
+def build_bonds_section(bank_key, bank_config, st):
+    """Build Bond Certificates section for banks that have bonds."""
+    story = []
+    bonds = bank_config.get("bonds", [])
+    if not bonds:
+        return story
+
+    story.append(Paragraph("BOND CERTIFICATES", st["Title"]))
+    story.append(Paragraph("Kore Nation Sovereign Financial Infrastructure", st["Subtitle"]))
+    story.append(Spacer(1, 6))
+    story.append(HRFlowable(width="100%", thickness=2, color=KORE_GOLD, spaceAfter=10))
+
+    story.append(Paragraph(
+        f"The following bonds have been issued under the authority of Kore Nation in partnership with "
+        f"{bank_config['bank_name']} to support sovereign financial infrastructure, trade finance, and "
+        f"sustainable development objectives.", st["Body"]))
+    story.append(Spacer(1, 8))
+
+    total_face = sum(b["face_value"] for b in bonds)
+    summary_data = [
+        ["Total Bonds Issued:", str(len(bonds))],
+        ["Total Face Value:", fmt_amount(total_face, bank_config["currency"])],
+        ["Issuing Bank:", bank_config["bank_name"]],
+        ["SWIFT/BIC:", bank_config["swift_code"]],
+        ["Regulatory Authority:", bank_config["regulatory_authority"]],
+        ["Governing Law:", "Republic of South Africa"],
+    ]
+    story.append(_section(Paragraph("BOND PORTFOLIO SUMMARY", st["H2"]), _make_table(summary_data), Spacer(1, 10)))
+
+    for i, bond in enumerate(bonds, 1):
+        cert_hash = gen_cert_hash(f"{bond['bond_id']}-{bank_config['vault_id']}-{TS_STR}")
+        story.append(Paragraph(f"BOND {i}: {bond['type'].upper()}", st["H2"]))
+        story.append(Spacer(1, 4))
+
+        bond_data = [
+            ["Bond ID:", bond["bond_id"]],
+            ["Bond Type:", bond["type"]],
+            ["ISIN:", bond.get("isin", "N/A")],
+            ["Face Value:", fmt_amount(bond["face_value"], bond["currency"])],
+            ["Coupon Rate:", bond["coupon_rate"]],
+            ["Maturity:", bond["maturity"]],
+            ["Issue Date:", bond["issue_date"]],
+            ["Currency:", bond["currency"]],
+            ["Listing:", bond.get("listing", "N/A")],
+            ["Status:", bond["status"]],
+        ]
+        story.append(_make_table(bond_data))
+        story.append(Spacer(1, 4))
+
+        story.append(Paragraph("<b>Bond Terms &amp; Conditions:</b>", st["Body"]))
+        story.append(Paragraph(
+            f"This {bond['type']} is issued as a registered bond under the laws of the Republic of South Africa. "
+            f"Interest is payable semi-annually in arrears. The bond is listed on the {bond.get('listing', 'JSE')} "
+            f"and is eligible for settlement through Strate.", st["Body"]))
+        story.append(Spacer(1, 4))
+
+        story.append(Paragraph(f"<b>Certificate Hash:</b> {cert_hash}", st["Body"]))
+        story.append(Spacer(1, 8))
+
+    # Authorization
+    auth_data = [
+        ["Signatory 1:", "BW Maiden  |  Governor"],
+        ["Signatory 2:", "Kore Society Sovereign DAO Cooperative"],
+        ["Signatory 3:", "General Benjii  |  Chief Security Officer"],
+        ["Signatory 4:", "Notary Public"],
+        ["Date:", TS_DATE],
+    ]
+    story.append(_section(
+        Paragraph("AUTHORIZATION", st["H2"]),
+        Paragraph(
+            "These Bond Certificates are issued under the authority of Kore Nation and are digitally "
+            "notarized by the undersigned authorized signatories.", st["Body"]),
+        Spacer(1, 8),
+        _make_table(auth_data),
+    ))
+
+    return story
+
+
+def build_ncds_section(bank_key, bank_config, st):
+    """Build Negotiable Certificates of Deposit (NCD) section for banks that have NCDs."""
+    story = []
+    ncds = bank_config.get("ncds", [])
+    if not ncds:
+        return story
+
+    story.append(Paragraph("NEGOTIABLE CERTIFICATES OF DEPOSIT", st["Title"]))
+    story.append(Paragraph("Kore Nation Sovereign Financial Infrastructure", st["Subtitle"]))
+    story.append(Spacer(1, 6))
+    story.append(HRFlowable(width="100%", thickness=2, color=KORE_GOLD, spaceAfter=10))
+
+    story.append(Paragraph(
+        f"The following Negotiable Certificates of Deposit (NCDs) have been issued by "
+        f"{bank_config['bank_name']} under the Kore Nation sovereign financial infrastructure program. "
+        f"NCDs are bearer instruments that evidence a deposit with the issuing bank and are freely "
+        f"negotiable in the secondary market.", st["Body"]))
+    story.append(Spacer(1, 8))
+
+    total_face = sum(n["face_value"] for n in ncds)
+    summary_data = [
+        ["Total NCDs Issued:", str(len(ncds))],
+        ["Total Face Value:", fmt_amount(total_face, bank_config["currency"])],
+        ["Issuing Bank:", bank_config["bank_name"]],
+        ["SWIFT/BIC:", bank_config["swift_code"]],
+        ["Regulatory Authority:", bank_config["regulatory_authority"]],
+        ["Settlement:", "Strate (South Africa)"],
+    ]
+    story.append(_section(Paragraph("NCD PORTFOLIO SUMMARY", st["H2"]), _make_table(summary_data), Spacer(1, 10)))
+
+    for i, ncd in enumerate(ncds, 1):
+        cert_hash = gen_cert_hash(f"{ncd['ncd_id']}-{bank_config['vault_id']}-{TS_STR}")
+        story.append(Paragraph(f"NCD {i}: {ncd['type'].upper()}", st["H2"]))
+        story.append(Spacer(1, 4))
+
+        ncd_data = [
+            ["NCD ID:", ncd["ncd_id"]],
+            ["Type:", ncd["type"]],
+            ["Face Value:", fmt_amount(ncd["face_value"], ncd["currency"])],
+            ["Interest Rate:", ncd["interest_rate"]],
+            ["Term:", ncd["term"]],
+            ["Issue Date:", ncd["issue_date"]],
+            ["Maturity Date:", ncd["maturity_date"]],
+            ["Currency:", ncd["currency"]],
+            ["Status:", ncd["status"]],
+        ]
+        story.append(_make_table(ncd_data))
+        story.append(Spacer(1, 4))
+
+        story.append(Paragraph("<b>NCD Terms:</b>", st["Body"]))
+        story.append(Paragraph(
+            f"This {ncd['type']} is a negotiable instrument issued in registered form. Interest is calculated "
+            f"on an actual/365 day-count basis. The NCD is freely transferable and may be traded on the "
+            f"secondary market. Upon maturity, the face value plus accrued interest is payable to the "
+            f"registered holder.", st["Body"]))
+        story.append(Spacer(1, 4))
+
+        story.append(Paragraph(f"<b>Certificate Hash:</b> {cert_hash}", st["Body"]))
+        story.append(Spacer(1, 8))
+
+    # Authorization
+    auth_data = [
+        ["Signatory 1:", "BW Maiden  |  Governor"],
+        ["Signatory 2:", "Kore Society Sovereign DAO Cooperative"],
+        ["Signatory 3:", "General Benjii  |  Chief Security Officer"],
+        ["Signatory 4:", "Notary Public"],
+        ["Date:", TS_DATE],
+    ]
+    story.append(_section(
+        Paragraph("AUTHORIZATION", st["H2"]),
+        Paragraph(
+            "These Negotiable Certificates of Deposit are issued under the authority of Kore Nation and are "
+            "digitally notarized by the undersigned authorized signatories.", st["Body"]),
+        Spacer(1, 8),
+        _make_table(auth_data),
+    ))
+
+    return story
+
+
 # --- Consolidated PDF Builder -------------------------------------------------
 
 
@@ -2001,6 +2317,15 @@ def generate_consolidated_vault_pdf(bank_key, bank_config, output_dir, include_c
 
     # Section 7: PACS.008 Customer Copy
     story.extend(build_pacs008_section(bank_key, bank_config, st))
+
+    # --- Bond & NCD sections (if bank config includes them) -------------------
+    if bank_config.get("bonds"):
+        story.append(PageBreak())
+        story.extend(build_bonds_section(bank_key, bank_config, st))
+
+    if bank_config.get("ncds"):
+        story.append(PageBreak())
+        story.extend(build_ncds_section(bank_key, bank_config, st))
 
     # --- Country Binder sections (only for global central bank PDFs) ----------
     if include_country_binder:
