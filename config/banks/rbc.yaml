@@ -159,7 +159,7 @@ paymentRails:
       percentage: 0
   - type: "REAL_TIME"
     enabled: true
-    priority: 1
+    priority: 4
     maxAmount: 5000000
     fees:
       fixed: 0
