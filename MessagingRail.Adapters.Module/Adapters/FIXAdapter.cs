@@ -77,7 +77,7 @@ public class FIXAdapter : MessagingRailAdapterBase
         string messageId, CancellationToken ct)
     {
         var response = await _httpClient.GetAsync(
-            $"{_gatewayUrl}/api/v1/messages/{messageId}/settlement", ct);
+            $"{_gatewayUrl}/api/v1/messages/{Uri.EscapeDataString(messageId)}/settlement", ct);
 
         if (!response.IsSuccessStatusCode)
             return new SettlementConfirmationResult(false, messageId, null, null, null, null, null, $"HTTP {response.StatusCode}");
@@ -92,7 +92,7 @@ public class FIXAdapter : MessagingRailAdapterBase
         string uetr, CancellationToken ct)
     {
         var response = await _httpClient.GetAsync(
-            $"{_gatewayUrl}/api/v1/correlation/uetr/{uetr}", ct);
+            $"{_gatewayUrl}/api/v1/correlation/uetr/{Uri.EscapeDataString(uetr)}", ct);
 
         if (!response.IsSuccessStatusCode)
             return new UetrCorrelationResult(false, uetr, new List<CorrelatedMessage>());
@@ -107,7 +107,7 @@ public class FIXAdapter : MessagingRailAdapterBase
         string messageId, CancellationToken ct)
     {
         var response = await _httpClient.GetAsync(
-            $"{_gatewayUrl}/api/v1/messages/{messageId}/artifacts", ct);
+            $"{_gatewayUrl}/api/v1/messages/{Uri.EscapeDataString(messageId)}/artifacts", ct);
 
         if (!response.IsSuccessStatusCode)
             return new RailArtifactResult(false, messageId, new List<RailArtifact>(), $"HTTP {response.StatusCode}");
@@ -122,9 +122,9 @@ public class FIXAdapter : MessagingRailAdapterBase
         RailMessageQuery query, CancellationToken ct)
     {
         var queryParams = "?";
-        if (!string.IsNullOrEmpty(query.MessageType)) queryParams += $"messageType={query.MessageType}&";
-        if (!string.IsNullOrEmpty(query.Uetr)) queryParams += $"uetr={query.Uetr}&";
-        if (!string.IsNullOrEmpty(query.Reference)) queryParams += $"reference={query.Reference}&";
+        if (!string.IsNullOrEmpty(query.MessageType)) queryParams += $"messageType={Uri.EscapeDataString(query.MessageType)}&";
+        if (!string.IsNullOrEmpty(query.Uetr)) queryParams += $"uetr={Uri.EscapeDataString(query.Uetr)}&";
+        if (!string.IsNullOrEmpty(query.Reference)) queryParams += $"reference={Uri.EscapeDataString(query.Reference)}&";
         if (query.FromDate.HasValue) queryParams += $"fromDate={query.FromDate:yyyy-MM-dd}&";
         if (query.ToDate.HasValue) queryParams += $"toDate={query.ToDate:yyyy-MM-dd}&";
         queryParams += $"maxResults={query.MaxResults}";
