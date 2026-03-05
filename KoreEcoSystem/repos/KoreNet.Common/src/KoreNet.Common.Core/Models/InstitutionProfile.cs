@@ -13,5 +13,5 @@ public sealed record InstitutionProfile
     public DateTimeOffset OnboardedAt { get; init; }
     public IReadOnlyList<string> AuthorizedRails { get; init; } = Array.Empty<string>();
     public IReadOnlyList<string> AuthorizedCorridors { get; init; } = Array.Empty<string>();
-    public IDictionary<string, string> Configuration { get; init; } = new Dictionary<string, string>();
+    public IReadOnlyDictionary<string, string> Configuration { get; init; } = new Dictionary<string, string>();
 }
