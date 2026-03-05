@@ -1455,7 +1455,7 @@ function issueCard() {
   const cvv = '' + rand() + rand() + rand();
   const now = new Date();
   const expiry = (now.getMonth()+1).toString().padStart(2,'0') + '/' + (now.getFullYear()+5).toString().slice(-2);
-  const tierLabel = isWorldElite ? 'World Elite' : '';
+  const tierLabel = isWorldElite ? ' [World Elite]' : '';
   // POST to API first, then show result
   fetch('/api/v1/cards/issue', {
     method: 'POST',
@@ -1475,7 +1475,7 @@ function issueCard() {
   }).then(function() {
     document.getElementById('resCardId').textContent = 'KORE-CARD-' + Array(8).fill(0).map(()=>Math.floor(Math.random()*16).toString(16).toUpperCase()).join('');
     document.getElementById('resCardNum').textContent = pan;
-    document.getElementById('resCardNetwork').textContent = network.toUpperCase();
+    document.getElementById('resCardNetwork').textContent = network.toUpperCase() + tierLabel;
     document.getElementById('resCardType').textContent = isWorldElite ? (type.includes('virtual') ? 'Virtual World Elite (Instant)' : 'Physical World Elite (Shipping)') : (type === 'virtual' ? 'Virtual (Instant)' : 'Physical (Shipping)');
     document.getElementById('resCardExpiry').textContent = expiry;
     document.getElementById('resCardCvv').textContent = cvv;
