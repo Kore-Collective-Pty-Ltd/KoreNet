@@ -41,7 +41,7 @@ public static class KnownSchemas
         RequiredFields = new[] { "trade" }
     };
 
-    public static IReadOnlyDictionary<string, SchemaDefinition> All => new Dictionary<string, SchemaDefinition>
+    private static readonly IReadOnlyDictionary<string, SchemaDefinition> _all = new Dictionary<string, SchemaDefinition>
     {
         [Pacs008.SchemaType] = Pacs008,
         [Mt103.SchemaType] = Mt103,
@@ -49,4 +49,6 @@ public static class KnownSchemas
         [Fix.SchemaType] = Fix,
         [FpMl.SchemaType] = FpMl,
     };
+
+    public static IReadOnlyDictionary<string, SchemaDefinition> All => _all;
 }
