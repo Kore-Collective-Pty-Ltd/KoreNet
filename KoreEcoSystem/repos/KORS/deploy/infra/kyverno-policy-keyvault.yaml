@@ -1,0 +1,27 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kors-require-keyvault-csi
+  annotations:
+    policies.kyverno.io/title: Require Key Vault CSI Volume
+    policies.kyverno.io/description: >-
+      All KORS pods must mount Azure Key Vault CSI driver for secrets.
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: check-keyvault-volume
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - "kors-*"
+      validate:
+        message: "Pod must mount Key Vault CSI volume (secrets-store.csi.k8s.io)"
+        pattern:
+          spec:
+            volumes:
+              - csi:
+                  driver: "secrets-store.csi.k8s.io"
