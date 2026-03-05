@@ -1,0 +1,7 @@
+apiVersion: v2
+name: koremessages
+description: Helm chart for KoreMessages service
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+dependencies: []
