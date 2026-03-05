@@ -319,6 +319,58 @@ env:
   value: http://omnifinal-mx.korenet.svc:80
 - name: OMNIBRIDGE_ENDPOINT
   value: http://omnibridge.korenet.svc:80
+- name: KRAKEN_EXCHANGE_ENABLED
+  value: 'true'
+- name: KRAKEN_EXCHANGE_MODE
+  value: 'PRODUCTION'
+- name: KRAKEN_EXCHANGE_TYPE
+  value: 'INSTITUTIONAL'
+- name: KRAKEN_API_ENDPOINT
+  value: 'https://api.kraken.com'
+- name: KRAKEN_API_KEY
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: kraken-api-key
+      optional: true
+- name: KRAKEN_API_SECRET
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: kraken-api-secret
+      optional: true
+- name: KRAKEN_USDT_DEPOSIT_ERC20
+  value: '0x365a49ce18f1aea1e883c8b50695589211055787'
+- name: KRAKEN_USDT_DEPOSIT_TRC20
+  value: 'TCz2SGqNWcuRi5mqJ27kTzJN22zAuRNUyb'
+- name: KRAKEN_USDT_DEPOSIT_SPL
+  value: 'EVLXPdXz6SoqxEXbbfKTXVmoegQ7HVJWHemUiLr4JCXY'
+- name: KRAKEN_ETH_DEPOSIT
+  value: '0x26411491ddec84ae663decafe922200129055480'
+- name: KRAKEN_WITHDRAWAL_KEY
+  value: 'Ak'
+- name: KRAKEN_WITHDRAWAL_ADDRESS
+  value: '0xe905f24afb6cba5d507570adbfd77aaceca29473'
+- name: KRAKEN_TRADING_ENABLED
+  value: 'true'
+- name: KRAKEN_TRADING_PAIRS
+  value: 'ETH/USD,USDT/USD,BTC/USD,ETH/USDT,BTC/USDT'
+- name: KRAKEN_VAULT_BRIDGE_ENABLED
+  value: 'true'
+- name: KRAKEN_VAULT_ID
+  value: 'VAULT-EXCH-20260202014758-9942DF5B'
+- name: KRAKEN_MIRROR_VAULT_ID
+  value: 'VAULT-MIRROR-KRAKEN-001'
+- name: KRAKEN_DEUTSCHE_VAULT_ID
+  value: 'KORE-USDT-VAULT-20B-DEUTSCHE'
+- name: KRAKEN_VALE_BRIDGE_ENABLED
+  value: 'true'
+- name: DEUTSCHE_VALE_BRIDGE_ENABLED
+  value: 'true'
+- name: KORESAFE_TARGET_WALLET
+  value: '0xCA753bF4A5a5354F1dd0872E1e15785637Bb2a4B'
+- name: DUMRUG_TARGET_WALLET
+  value: '0xa740dA846888838acd00cA184658dBDe40D20e3B'
 resources:
   limits:
     cpu: 1000m
