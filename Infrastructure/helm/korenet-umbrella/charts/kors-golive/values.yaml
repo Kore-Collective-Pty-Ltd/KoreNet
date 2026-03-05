@@ -79,9 +79,9 @@ env:
         name: korenet-secrets
         key: lick-secret-key
   - name: KORE_ORCHESTRATOR_URL
-    value: "http://korenet-orchestrator:8080"
+    value: "http://korenet-orchestrator:80"
   - name: KORE_SENTINEL_URL
-    value: "http://korenet-korenet-sentinel:8080"
+    value: "http://korenet-korenet-sentinel:80"
   - name: KORE_GBCC_URL
     value: "http://gbcc:8080"
   - name: KORE_AUDIT_URL
