@@ -1,0 +1,19 @@
+apiVersion: v2
+name: kors-golive
+description: KORS GoLive - Global Autonomy Go-Live Execution Pipeline for KoreNet
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+keywords:
+  - kors
+  - golive
+  - korenet
+  - autonomy
+  - go-live
+  - execution-pipeline
+maintainers:
+  - name: KoreNet Team
+    email: support@korenet.cloud
+home: https://kors-golive.korenet.cloud
+sources:
+  - https://github.com/Kore-Collective-Pty-Ltd/KoreNet
