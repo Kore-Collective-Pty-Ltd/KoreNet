@@ -429,6 +429,36 @@ settlementWindows:
     timezone: "Europe/London"
     daysOfWeek: [1, 2, 3, 4, 5]
     description: "Clearing House Automated Payment System (UK)"
+  CNAPS:
+    startTime: "08:30"
+    endTime: "17:00"
+    timezone: "Asia/Shanghai"
+    daysOfWeek: [1, 2, 3, 4, 5]
+    description: "China National Advanced Payment System (PBOC)"
+  RITS:
+    startTime: "07:30"
+    endTime: "22:00"
+    timezone: "Australia/Sydney"
+    daysOfWeek: [1, 2, 3, 4, 5]
+    description: "Reserve Bank Information and Transfer System (Australia)"
+  MEPS_PLUS:
+    startTime: "08:00"
+    endTime: "18:30"
+    timezone: "Asia/Singapore"
+    daysOfWeek: [1, 2, 3, 4, 5]
+    description: "MAS Electronic Payment System Plus (Singapore)"
+  UAEFTS:
+    startTime: "08:00"
+    endTime: "15:00"
+    timezone: "Asia/Dubai"
+    daysOfWeek: [1, 2, 3, 4, 5]
+    description: "UAE Funds Transfer System"
+  KASSIP:
+    startTime: "08:00"
+    endTime: "14:30"
+    timezone: "Asia/Kuwait"
+    daysOfWeek: [1, 2, 3, 4, 5]
+    description: "Kuwait Automated Settlement System for Inter-Participant Payments"
   REAL_TIME_24_7:
     startTime: "00:00"
     endTime: "23:59"

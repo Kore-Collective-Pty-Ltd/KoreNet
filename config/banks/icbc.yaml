@@ -92,7 +92,7 @@ postingSLA:
     expressSLA: "PT4H"
     cutoffTime: "14:00"
   settlementWindows:
-    - name: "BOJ_NET"
+    - name: "CNAPS"
       startTime: "08:30"
       endTime: "17:00"
       daysOfWeek: [1, 2, 3, 4, 5]

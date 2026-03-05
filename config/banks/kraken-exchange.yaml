@@ -4,7 +4,8 @@
 
 bankCode: KRAKEN
 bankName: "Kraken Digital Asset Exchange"
-swiftCode: "N/A"
+swiftCode: "KRKNUS33"
+institutionType: "DIGITAL_ASSET_EXCHANGE"
 
 jurisdiction:
   country: "US"
@@ -30,8 +31,8 @@ ledgerModel:
     - "CHF"
     - "BTC"
     - "ETH"
-    - "USDT"
-    - "USDC"
+    - "UST"
+    - "USC"
   reconciliationMode: "REAL_TIME"
   ledgerSyncTargets:
     - "ULL"
