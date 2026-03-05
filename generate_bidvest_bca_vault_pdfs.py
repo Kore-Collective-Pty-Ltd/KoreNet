@@ -20,6 +20,7 @@ import json
 import uuid
 import hashlib
 from datetime import datetime, timezone
+from dateutil.relativedelta import relativedelta
 from io import BytesIO
 from xml.sax.saxutils import escape as xml_escape
 
@@ -337,7 +338,7 @@ BANK_CONFIGS = {
                 "issue_date": TS_DATE,
                 "currency": "ZAR",
                 "status": "ISSUED AND ACTIVE",
-                "isin": f"ZAE000{abs(hash('ABSA-BOND-001')) % 100000:05d}9",
+                "isin": f"ZAE000{int(hashlib.md5('ABSA-BOND-001'.encode()).hexdigest(), 16) % 100000:05d}9",
                 "listing": "Johannesburg Stock Exchange (JSE)",
             },
             {
@@ -349,7 +350,7 @@ BANK_CONFIGS = {
                 "issue_date": TS_DATE,
                 "currency": "ZAR",
                 "status": "ISSUED AND ACTIVE",
-                "isin": f"ZAE000{abs(hash('ABSA-BOND-002')) % 100000:05d}7",
+                "isin": f"ZAE000{int(hashlib.md5('ABSA-BOND-002'.encode()).hexdigest(), 16) % 100000:05d}7",
                 "listing": "Johannesburg Stock Exchange (JSE)",
             },
             {
@@ -361,7 +362,7 @@ BANK_CONFIGS = {
                 "issue_date": TS_DATE,
                 "currency": "ZAR",
                 "status": "ISSUED AND ACTIVE",
-                "isin": f"ZAE000{abs(hash('ABSA-BOND-003')) % 100000:05d}5",
+                "isin": f"ZAE000{int(hashlib.md5('ABSA-BOND-003'.encode()).hexdigest(), 16) % 100000:05d}5",
                 "listing": "Johannesburg Stock Exchange (JSE)",
             },
         ],
@@ -373,7 +374,7 @@ BANK_CONFIGS = {
                 "interest_rate": "10.25%",
                 "term": "12 Months",
                 "issue_date": TS_DATE,
-                "maturity_date": "March 05, 2027",
+                "maturity_date": (TIMESTAMP + relativedelta(months=12)).strftime("%B %d, %Y"),
                 "currency": "ZAR",
                 "status": "ISSUED AND ACTIVE",
             },
@@ -384,7 +385,7 @@ BANK_CONFIGS = {
                 "interest_rate": "JIBAR + 2.50%",
                 "term": "36 Months",
                 "issue_date": TS_DATE,
-                "maturity_date": "March 05, 2029",
+                "maturity_date": (TIMESTAMP + relativedelta(months=36)).strftime("%B %d, %Y"),
                 "currency": "ZAR",
                 "status": "ISSUED AND ACTIVE",
             },
@@ -395,7 +396,7 @@ BANK_CONFIGS = {
                 "interest_rate": "9.75%",
                 "term": "24 Months",
                 "issue_date": TS_DATE,
-                "maturity_date": "March 05, 2028",
+                "maturity_date": (TIMESTAMP + relativedelta(months=24)).strftime("%B %d, %Y"),
                 "currency": "ZAR",
                 "status": "ISSUED AND ACTIVE",
             },
