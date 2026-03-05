@@ -1,0 +1,17 @@
+{
+  "operation": "CAISE_NCD_ISIN_CLEARSTREAM_FIX",
+  "timestamp": "2026-02-27T08:48:23.565005+00:00",
+  "old_isin": "XSBA9F7468D8",
+  "new_isin": "XS2173880787",
+  "old_cusip": "D223BE119",
+  "new_cusip": "7B755D032",
+  "isin_valid": true,
+  "clearstream_registration_id": "CLRSTRM-AA0A1D8331D6",
+  "pdfs": {
+    "ncd_long_form_certificate": "/home/ubuntu/repos/KoreNet/docs/caise_financial_100m_usd_ncd_vandal/Caise_Financial_NCD_Long_Form_Certificate_20260227_084823.pdf",
+    "isin_cusip_registration_certificate": "/home/ubuntu/repos/KoreNet/docs/caise_financial_100m_usd_ncd_vandal/Caise_Financial_ISIN_CUSIP_Registration_Certificate_20260227_084823.pdf",
+    "clearstream_registration_certificate": "/home/ubuntu/repos/KoreNet/docs/caise_financial_100m_usd_ncd_vandal/Caise_Financial_Clearstream_Registration_Certificate_20260227_084823.pdf",
+    "ownership_certificate": "/home/ubuntu/repos/KoreNet/docs/caise_financial_100m_usd_ncd_vandal/Caise_Financial_Ownership_Certificate_20260227_084823.pdf"
+  },
+  "status": "COMPLETED"
+}

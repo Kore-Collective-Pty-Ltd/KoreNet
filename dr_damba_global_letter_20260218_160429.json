@@ -1,0 +1,54 @@
+{
+  "document_type": "LETTER_FROM_DR_DAMBA_GLOBAL",
+  "document_id": "GLOBAL-LETTER-767E56BDEAE5",
+  "title": "GLOBAL LETTER OF CONFIRMATION",
+  "letterhead": {
+    "from": "Dr Agrippa Damba",
+    "account_number": "1069067494",
+    "kore_id": "KORE-ENT-038C483D-1341",
+    "bank": "Investec Bank Limited",
+    "swift": "IVESZAJJ"
+  },
+  "to": {
+    "name": "Kore Collective Pty Ltd",
+    "attention": "Global Treasury Operations"
+  },
+  "subject": "GLOBAL CONFIRMATION OF INVESTEC NOSTRO ACCOUNT AND PROOF OF RESERVES",
+  "body": {
+    "paragraph_1": "I, Dr Agrippa Damba, holder of Investec account 1069067494 (KoreID: KORE-ENT-038C483D-1341), hereby confirm the following global operations:",
+    "paragraph_2": "The Investec Nostro account (NOSTRO-MARJORIE-20B) with SWIFT code INVLZAJJ holds a balance of ZAR 20,000,000,000.00 as of the date of this letter.",
+    "paragraph_3": "This letter serves as confirmation of the global force release, KIP resync, settle, credit, post, audit, and blanket lift operations executed across 27 banks, 14 regulators, and multiple countries.",
+    "paragraph_4": "All accounts referenced herein have been verified through the Universal Ledger Layer (ULL) with LICK HMAC authentication and Omnivision UV visibility for enhanced security and compliance."
+  },
+  "global_scope": {
+    "banks_covered": 27,
+    "regulators_covered": 14,
+    "countries_covered": 11,
+    "run_id": "GLOBAL-FORCE-20260218160429-85FDC06C"
+  },
+  "relationship_manager": {
+    "name": "Michael Naidoo",
+    "title": "Relationship Manager",
+    "email": "michael.naidoo@investec.co.za",
+    "phone": "+27 11 286 7200",
+    "department": "Corporate Banking"
+  },
+  "bank_officer": {
+    "name": "Nomsa Dlamini",
+    "title": "Senior Account Administrator",
+    "email": "nomsa.dlamini@investec.co.za",
+    "phone": "+27 11 286 8200",
+    "department": "Account Services"
+  },
+  "signature": {
+    "signed_by": "Dr Agrippa Damba",
+    "date": "2026-02-18T14:04:31.317116+00:00",
+    "witnessed_by": [
+      "BW Maiden Governor",
+      "Kore Society Sovereign DAO Cooperative",
+      "General Benjii",
+      "Notary Public"
+    ]
+  },
+  "blockchain_anchor": "e78cd4e50be35dfd36a1ee5ca6d6ac8a06532fa2f6c20bbaed5fadd72e637d28"
+}

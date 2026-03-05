@@ -1,0 +1,21 @@
+{
+  "generator": "Kore Nation Vault Documentation Generator",
+  "timestamp": "2026-03-03 21:35:16 UTC",
+  "format": "Single consolidated PDF per vault",
+  "banks": {
+    "BIDVEST": {
+      "bank_name": "Bidvest Bank Limited",
+      "vault_id": "BIDVEST-SOVEREIGN-PERPETUAL-20260303",
+      "documents": [
+        "BIDVEST_Consolidated_Vault_Documentation_20260303_213516.pdf"
+      ]
+    },
+    "BCA": {
+      "bank_name": "Bank Central Asia (BCA)",
+      "vault_id": "BCA-SOVEREIGN-PERPETUAL-20260303",
+      "documents": [
+        "BCA_Consolidated_Vault_Documentation_20260303_213516.pdf"
+      ]
+    }
+  }
+}

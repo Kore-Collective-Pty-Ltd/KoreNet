@@ -14,5 +14,6 @@ namespace Common.Fabric.Security
         Task SetActiveKeyAsync(string keyName, string keyId, CancellationToken ct = default);
         Task<string> GenerateKeyAsync(int keySize = 256, CancellationToken ct = default);
         Task<string> SignAsync(string data, string signerId, CancellationToken ct = default);
+        Task<string> RotateKeyAsync(string keyDomain, CancellationToken ct = default);
     }
 }
