@@ -9,8 +9,7 @@ public class LedgerDbContextFactory : IDesignTimeDbContextFactory<LedgerDbContex
     {
         var optionsBuilder = new DbContextOptionsBuilder<LedgerDbContext>();
         var connectionString = Environment.GetEnvironmentVariable("LEDGER_DB_CONNECTION")
-            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set LEDGER_DB_CONNECTION or POSTGRES_CONNECTION_STRING for EF migrations.");
+            ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_ledger;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "S!exy!@#12345"};SSL Mode=Require;Trust Server Certificate=true";
         optionsBuilder.UseNpgsql(connectionString);
         
         return new LedgerDbContext(optionsBuilder.Options);

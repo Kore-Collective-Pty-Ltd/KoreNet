@@ -35,7 +35,7 @@ public class KeyVaultService : IKeyVaultService
         }
         catch (Exception ex)
         {
-            throw new Exception($"Failed to retrieve LICK signature: {ex.Message}");
+            throw new InvalidOperationException($"Failed to retrieve LICK signature: {ex.Message}");
         }
     }
 
@@ -48,7 +48,7 @@ public class KeyVaultService : IKeyVaultService
         }
         catch (Exception ex)
         {
-            throw new Exception($"Failed to retrieve signer ID: {ex.Message}");
+            throw new InvalidOperationException($"Failed to retrieve signer ID: {ex.Message}");
         }
     }
 
@@ -61,7 +61,7 @@ public class KeyVaultService : IKeyVaultService
         }
         catch (Exception ex)
         {
-            throw new Exception($"Failed to retrieve secret '{secretName}': {ex.Message}");
+            throw new InvalidOperationException($"Failed to retrieve secret '{secretName}': {ex.Message}");
         }
     }
 
@@ -73,7 +73,7 @@ public class KeyVaultService : IKeyVaultService
         }
         catch (Exception ex)
         {
-            throw new Exception($"Failed to store secret '{secretName}': {ex.Message}");
+            throw new InvalidOperationException($"Failed to store secret '{secretName}': {ex.Message}");
         }
     }
     
