@@ -57,7 +57,7 @@ BANK_CONFIGS = {
     },
     "EMIRATES_ISLAMIC": {
         "bankName": "Emirates Islamic Bank PJSC",
-        "swiftCode": "MEABORAEXXX",
+        "swiftCode": "MEBLAEADXXX",
         "country": "United Arab Emirates",
         "currency": "USD",
         "clearingSystem": "UAEFTS",

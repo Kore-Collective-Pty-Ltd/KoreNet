@@ -1,0 +1,77 @@
+bankCode: NBK
+bankName: "National Bank of Kuwait"
+swiftCode: "NBOKKWKW"
+baseCurrency: "KWD"
+ledgerModelType: "DIRECT"
+
+accounts:
+  - accountId: "NBK-TREASURY-KWD"
+    accountName: "National Bank of Kuwait Treasury Account"
+    accountType: "ASSET"
+    accountClass: "TREASURY"
+    currency: "KWD"
+    glCode: "GL-NBK-TR-001"
+    status: "ACTIVE"
+    koreId: "KORE-NBK-TREASURY-KWD-001"
+    visibilityState: "SPENDABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "MEComplianceLedger", "BALKC"]
+    overdraftAllowed: true
+    overdraftLimit: 500000000
+    minimumBalance: 250000
+    dailyLimit: 25000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+  - accountId: "NBK-SETTLEMENT-KWD"
+    accountName: "National Bank of Kuwait Settlement Account"
+    accountType: "ASSET"
+    accountClass: "SETTLEMENT"
+    currency: "KWD"
+    glCode: "GL-NBK-ST-001"
+    status: "ACTIVE"
+    koreId: "KORE-NBK-SETTLEMENT-KWD-001"
+    visibilityState: "AVAILABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "BALKC"]
+    overdraftAllowed: false
+    minimumBalance: 0
+    dailyLimit: 25000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+  - accountId: "NBK-NOSTRO-KWD"
+    accountName: "National Bank of Kuwait Nostro Account"
+    accountType: "NOSTRO"
+    accountClass: "OPERATING"
+    currency: "KWD"
+    glCode: "GL-NBK-NS-001"
+    status: "ACTIVE"
+    koreId: "KORE-NBK-NOSTRO-KWD-001"
+    visibilityState: "AVAILABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "BALKC"]
+    overdraftAllowed: true
+    overdraftLimit: 500000000
+    minimumBalance: 250000
+    dailyLimit: 25000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+  - accountId: "NBK-ESCROW-KWD"
+    accountName: "National Bank of Kuwait Escrow Account"
+    accountType: "LIABILITY"
+    accountClass: "ESCROW"
+    currency: "KWD"
+    glCode: "GL-NBK-ESC-001"
+    status: "ACTIVE"
+    koreId: "KORE-NBK-ESCROW-KWD-001"
+    visibilityState: "DEPENDABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger"]
+    overdraftAllowed: false
+    minimumBalance: 0
+    dailyLimit: 5000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+ledgerSyncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "MEComplianceLedger", "BALKC"]
+
+complianceStatus:
+  kycStatus: "VERIFIED"
+  amlStatus: "CLEARED"
+  sanctionsScreening: "CLEARED"
+  lastReviewDate: "2026-02-20"

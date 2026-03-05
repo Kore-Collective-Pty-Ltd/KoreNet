@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Xapo Treasury to $sarelroets739@xapobank.com 10M EUR UMA Payment Execution
-==========================================================================
-
+--------------------------------------------------------------------------
 This script executes a 10,000,000 EUR payment from the Xapo treasury account
 to $sarelroets739@xapobank.com via UMA (Universal Money Address) with T+0 settlement.
 
@@ -196,7 +195,7 @@ KORE_COLLECTIVE = {
 # Xapo Bank Configuration
 XAPO_BANK = {
     "name": "Xapo Bank",
-    "swift": "XABORJGIX",
+    "swift": "XAPOGIGI",
     "country": "Gibraltar",
     "openbanking_endpoint": XAPO_OPENBANKING_URL,
     "supported_currencies": ["USD", "EUR", "GBP", "BTC", "USDC"]
@@ -422,7 +421,7 @@ class XapoUMAPaymentExecutor:
             account_number="GI04XABO000001012345678",
             account_holder="Kore Collective Pty Ltd Treasury",
             bank_name="Xapo Bank",
-            swift_bic="XABORJGIX",
+            swift_bic="XAPOGIGI",
             iban="GI04XABO000001012345678",
             branch_code="0001",
             account_type="TREASURY",
@@ -470,7 +469,7 @@ class XapoUMAPaymentExecutor:
             account_number=f"GI08XABO000001098765432",
             account_holder=f"Sarel Roets",
             bank_name="Xapo Bank",
-            swift_bic="XABORJGIX",
+            swift_bic="XAPOGIGI",
             iban=f"GI08XABO000001098765432",
             branch_code="0001",
             account_type="PERSONAL",

@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 FNB Treasury Transfer - R100,000,000 ZAR (R100M)
-================================================
-
+------------------------------------------------
 Execute R100M ZAR treasury transfer from FNB Treasury Account
 to N V Group Pty Ltd Cheques Account via T+0 settlement.
 
@@ -898,7 +897,7 @@ class FNBTreasuryTransferOrchestrator:
                 "33B": f"{CURRENCY}{TRANSFER_AMOUNT:,.2f}".replace(",", ""),
                 "50K": f"/{SOURCE_ACCOUNT['account_number']}\n{SOURCE_ACCOUNT['account_name']}\nJOHANNESBURG, SOUTH AFRICA",
                 "52A": SOURCE_ACCOUNT["swift_code"],
-                "53A": "ABORJJXX",
+                "53A": "NEDSZAJJ",
                 "57A": DESTINATION_ACCOUNT["swift_code"],
                 "59": f"/{DESTINATION_ACCOUNT['account_number']}\n{DESTINATION_ACCOUNT['account_name']}\n{DESTINATION_ACCOUNT['bank_name']}\nJOHANNESBURG, SOUTH AFRICA",
                 "70": f"/KORE/{self.kore_id}\n/UETR/{self.uetr}\n/REF/{self.swift_ref}\nTREASURY TRANSFER T+0 CHEQUES SETTLEMENT",

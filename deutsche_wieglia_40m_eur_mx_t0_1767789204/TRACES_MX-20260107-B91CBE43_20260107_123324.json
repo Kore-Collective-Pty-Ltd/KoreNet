@@ -41,7 +41,7 @@
       {
         "hop": 2,
         "institution": "TARGET2 / EURO1",
-        "bic": "TRABORB1XXX",
+        "bic": "TRWIGB2LXXX",
         "role": "CLEARING_SYSTEM",
         "timestamp": "2026-01-07T12:33:54.397986+00:00"
       },
@@ -107,7 +107,7 @@
       {
         "hop": 2,
         "institution": "TARGET2 / EURO1",
-        "bic": "TRABORB1XXX",
+        "bic": "TRWIGB2LXXX",
         "role": "CLEARING_SYSTEM",
         "timestamp": "2026-01-07T12:33:54.398055+00:00"
       },
@@ -173,7 +173,7 @@
       {
         "hop": 2,
         "institution": "TARGET2 / EURO1",
-        "bic": "TRABORB1XXX",
+        "bic": "TRWIGB2LXXX",
         "role": "CLEARING_SYSTEM",
         "timestamp": "2026-01-07T12:33:54.398148+00:00"
       },

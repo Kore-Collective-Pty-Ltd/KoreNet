@@ -1,10 +1,22 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Bot.Builder;
+using Microsoft.Bot.Builder.Integration.AspNet.Core;
+using Microsoft.Bot.Connector.Authentication;
+using MSTeamsNotification.Module.Services;
 
+using Microsoft.AspNetCore.Mvc;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
+builder.Services.AddHttpClient();
+
+// Bot Framework registration
+builder.Services.AddSingleton<BotFrameworkAuthentication, ConfigurationBotFrameworkAuthentication>();
+builder.Services.AddSingleton<IBotFrameworkHttpAdapter, AdapterWithErrorHandler>();
+builder.Services.AddSingleton<ITeamsNotificationService, TeamsNotificationService>();
+builder.Services.AddTransient<IBot, KoreNetTeamsBot>();
 
 
 builder.WebHost.ConfigureKestrel(options =>
@@ -22,10 +34,17 @@ builder.WebHost.ConfigureKestrel(options =>
 
 var app = builder.Build();
 app.MapControllers();
-app.MapPost("/notify", async (NotificationRequest req) =>
+
+// Bot Framework messaging endpoint
+app.MapPost("/api/messages", async (HttpContext context, IBotFrameworkHttpAdapter adapter, IBot bot) =>
+{
+    await adapter.ProcessAsync(context.Request, context.Response, bot);
+});
+
+app.MapPost("/notify", async (NotificationRequest req, IHttpClientFactory httpClientFactory) =>
 {
     // Send to MS Teams webhook for korenet.cloud
-    var client = new HttpClient();
+    var client = httpClientFactory.CreateClient();
     var payload = new
     {
         text = req.Message,
@@ -145,7 +164,7 @@ app.MapGet("/health/payments", () => Results.Ok(new {
 
 
 // LICK Authentication Endpoint with Real Verification and Total Visibility
-app.MapGet("/health/lick", async (HttpContext context, ILickSigner? lickSigner, IAuditTrail? auditTrail) => {
+app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigner? lickSigner, [FromServices] IAuditTrail? auditTrail) => {
     var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
     var timestamp = context.Request.Headers["x-lick-ts"].FirstOrDefault();
     var signature = context.Request.Headers["x-lick-sig"].FirstOrDefault();

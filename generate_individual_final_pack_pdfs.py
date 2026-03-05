@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Generate Individual FINAL PACK PDFs - One Per Deal
-===================================================
+---------------------------------------------------
 Each transfer gets its own comprehensive final pack PDF with:
 - Kore Collective letterhead and stamp
 - Full 16-section format per locked-in template
@@ -106,7 +106,7 @@ TRANSFERS = [
             "name": "KHADIJA ISLAM PERFUME TRADING L.L.C",
             "account": "AE100340003708501517102",
             "bank": "Emirates Islamic Bank",
-            "swift": "MEABORAEXXX",
+            "swift": "MEBLAEADXXX",
             "branch": "034",
             "address": "Dubai, United Arab Emirates",
         },

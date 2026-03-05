@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Xapo Bank 10M EUR KIP Resync Force Release with Comprehensive Settlement
-=========================================================================
-
+-------------------------------------------------------------------------
 This script executes:
 - KIP resync workflow
 - Force release and forced final release
@@ -98,7 +97,7 @@ KORE_COLLECTIVE = {
 # Xapo Bank Configuration
 XAPO_BANK = {
     "name": "Xapo Bank",
-    "swift": "XABORJGIX",
+    "swift": "XAPOGIGI",
     "country": "Gibraltar"
 }
 
@@ -108,7 +107,7 @@ BENEFICIARY_ACCOUNT = {
     "iban": "GI95XAPO00SROET654USD54",
     "account_holder": "Sarel Roets",
     "bank_name": "Xapo Bank",
-    "swift_bic": "XABORJGIX",
+    "swift_bic": "XAPOGIGI",
     "branch_code": "00SR",
     "account_type": "PERSONAL",
     "currency": "EUR"
@@ -685,8 +684,8 @@ class XapoKIPResyncForceReleaseExecutor:
             status="ACCC",  # Accepted and Credit Confirmed
             status_code="ACCC",
             last_update=datetime.now(timezone.utc).isoformat(),
-            originator_bank="XABORJGIX",
-            beneficiary_bank="XABORJGIX",
+            originator_bank="XAPOGIGI",
+            beneficiary_bank="XAPOGIGI",
             intermediary_banks=[],
             settlement_method="CLRG",
             charges={
@@ -718,8 +717,8 @@ class XapoKIPResyncForceReleaseExecutor:
         now = datetime.now(timezone.utc)
         
         mt103 = f"""
-{{1:F01XABORJGIX0000000000}}
-{{2:O1030930{now.strftime('%y%m%d')}XABORJGIX00000000001234{now.strftime('%y%m%d')}0930N}}
+{{1:F01XAPOGIGI0000000000}}
+{{2:O1030930{now.strftime('%y%m%d')}XAPOGIGI00000000001234{now.strftime('%y%m%d')}0930N}}
 {{3:{{108:{identifiers['uetr']}}}}}
 {{4:
 :20:{identifiers['trn']}
@@ -730,10 +729,10 @@ class XapoKIPResyncForceReleaseExecutor:
 Kore Collective Pty Ltd Treasury
 {KORE_COLLECTIVE['address']}
 {KORE_COLLECTIVE['city']}
-:52A:XABORJGIX
+:52A:XAPOGIGI
 :53A:/NOSTRO
-XABORJGIX
-:57A:XABORJGIX
+XAPOGIGI
+:57A:XAPOGIGI
 :59:/{BENEFICIARY_ACCOUNT['iban']}
 {BENEFICIARY_ACCOUNT['account_holder']}
 XAPO BANK
@@ -780,12 +779,12 @@ GIBRALTAR
       </SttlmTmIndctn>
       <InstgAgt>
         <FinInstnId>
-          <BICFI>XABORJGIX</BICFI>
+          <BICFI>XAPOGIGI</BICFI>
         </FinInstnId>
       </InstgAgt>
       <InstdAgt>
         <FinInstnId>
-          <BICFI>XABORJGIX</BICFI>
+          <BICFI>XAPOGIGI</BICFI>
         </FinInstnId>
       </InstdAgt>
       <Dbtr>
@@ -802,12 +801,12 @@ GIBRALTAR
       </DbtrAcct>
       <DbtrAgt>
         <FinInstnId>
-          <BICFI>XABORJGIX</BICFI>
+          <BICFI>XAPOGIGI</BICFI>
         </FinInstnId>
       </DbtrAgt>
       <CdtrAgt>
         <FinInstnId>
-          <BICFI>XABORJGIX</BICFI>
+          <BICFI>XAPOGIGI</BICFI>
         </FinInstnId>
       </CdtrAgt>
       <Cdtr>

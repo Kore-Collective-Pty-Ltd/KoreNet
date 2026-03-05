@@ -162,7 +162,7 @@ PAYMENTS = [
         "name": "ABN AMRO 98M EUR Piraeus GPI",
         "beneficiary": "Nyath Holdings",
         "beneficiary_bank": "Piraeus Bank S.A.",
-        "beneficiary_swift": "PIABORAAXXX",
+        "beneficiary_swift": "PIRBGRAAXXX",
         "amount": 98_000_000.00,
         "currency": "EUR",
         "trn": "ABN98MEUR0126001",
@@ -183,7 +183,7 @@ PAYMENTS = [
         "uetr": "d3e4f5a6-b7c8-9012-defa-345678901bcd",
         "payment_rail": "TARGET2",
         "source_bank": "Clearstream Banking",
-        "source_swift": "CABORLULXXX",
+        "source_swift": "CABLZAJJXXX",
         "risk_classification": "INTERNATIONAL"
     },
     {
@@ -225,7 +225,7 @@ PAYMENTS = [
         "uetr": "e0f1a2b3-c4d5-6789-efab-012345678234",
         "payment_rail": "TARGET2",
         "source_bank": "Clearstream Banking",
-        "source_swift": "CABORLULXXX",
+        "source_swift": "CABLZAJJXXX",
         "risk_classification": "INTERNATIONAL"
     },
     {

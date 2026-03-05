@@ -7,6 +7,18 @@ using Common.Fabric.Security;
 using Common.Fabric.Audit;
 var builder = WebApplication.CreateBuilder(args);
 
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.ListenAnyIP(8080, listenOptions =>
+    {
+        listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http1AndHttp2;
+    });
+    options.ListenAnyIP(50051, listenOptions =>
+    {
+        listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http2;
+    });
+});
+
 // Add Common Fabric services
 builder.Services.AddCommonFabric(builder.Configuration);
 
@@ -71,19 +83,11 @@ builder.Services.AddScoped<IInspectorGadgetService, InspectorGadgetService>();
 builder.Services.AddScoped<ISS7ExploitationService, SS7ExploitationService>();
 builder.Services.AddScoped<IOSINTProfilingService, OSINTProfilingService>();
 
+// Orchestration & Monitoring services
+builder.Services.AddHttpClient<IOrchestrationService, OrchestrationService>();
+builder.Services.AddHttpClient<IMonitoringService, MonitoringService>();
+builder.Services.AddHttpClient<IIntegrationService, IntegrationService>();
 
-builder.WebHost.ConfigureKestrel(options =>
-{
-    options.ListenAnyIP(8080, listenOptions =>
-    {
-        listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http1;
-    });
-    
-    options.ListenAnyIP(50051, listenOptions =>
-    {
-        listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http2;
-    });
-});
 
 var app = builder.Build();
 

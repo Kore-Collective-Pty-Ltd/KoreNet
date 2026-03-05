@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import './PaymentsManagement.css';
+import RazorpayCheckout from './RazorpayCheckout';
 
 interface User {
   email: string;
@@ -7,18 +8,6 @@ interface User {
   token: string;
   isVIP: boolean;
   permissions: string[];
-}
-
-interface Card {
-  id: string;
-  cardNumber: string;
-  cardType: 'visa' | 'mastercard' | 'amex';
-  expiryDate: string;
-  cardholderName: string;
-  status: 'active' | 'blocked' | 'expired';
-  balance: number;
-  currency: string;
-  vaultId?: string;
 }
 
 interface CryptoWallet {
@@ -32,7 +21,7 @@ interface CryptoWallet {
 
 interface Payment {
   id: string;
-  type: 'card' | 'crypto' | 'bank' | 'vault';
+  type: 'crypto' | 'bank' | 'vault';
   amount: number;
   currency: string;
   recipient: string;
@@ -47,8 +36,7 @@ interface PaymentsManagementProps {
 }
 
 const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
-  const [activeTab, setActiveTab] = useState<'overview' | 'cards' | 'crypto' | 'send'>('overview');
-  const [cards, setCards] = useState<Card[]>([]);
+  const [activeTab, setActiveTab] = useState<'overview' | 'crypto' | 'send'>('overview');
   const [wallets, setWallets] = useState<CryptoWallet[]>([]);
   const [recentPayments, setRecentPayments] = useState<Payment[]>([]);
   const [loading, setLoading] = useState(true);
@@ -56,14 +44,14 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
   const [success, setSuccess] = useState('');
 
   const [paymentForm, setPaymentForm] = useState<{
-    type: 'card' | 'crypto' | 'vault';
+    type: 'crypto' | 'vault';
     amount: string;
     currency: string;
     recipient: string;
     sourceId: string;
     description: string;
   }>({
-    type: 'card',
+    type: 'crypto',
     amount: '',
     currency: 'USD',
     recipient: '',
@@ -78,10 +66,7 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
   const fetchPaymentData = async () => {
     setLoading(true);
     try {
-      const [cardsRes, walletsRes, paymentsRes] = await Promise.all([
-        fetch('https://api.korenet.cloud/api/cards/list', {
-          headers: { 'Authorization': `Bearer ${user.token}` }
-        }),
+      const [walletsRes, paymentsRes] = await Promise.all([
         fetch('https://api.korenet.cloud/api/crypto/wallets', {
           headers: { 'Authorization': `Bearer ${user.token}` }
         }),
@@ -89,11 +74,6 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
           headers: { 'Authorization': `Bearer ${user.token}` }
         })
       ]);
-
-      if (cardsRes.ok) {
-        const cardsData = await cardsRes.json();
-        setCards(cardsData.cards || []);
-      }
 
       if (walletsRes.ok) {
         const walletsData = await walletsRes.json();
@@ -106,7 +86,6 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
       }
     } catch (err) {
       console.error('Error fetching payment data:', err);
-      setCards(getMockCards());
       setWallets(getMockWallets());
       setRecentPayments(getMockPayments());
     } finally {
@@ -114,34 +93,7 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
     }
   };
 
-  const getMockCards = (): Card[] => {
-    return [
-      {
-        id: 'CARD-001',
-        cardNumber: '**** **** **** 5456',
-        cardType: 'visa',
-        expiryDate: '12/2027',
-        cardholderName: 'Eddy Developer',
-        status: 'active',
-        balance: 250000,
-        currency: 'USD',
-        vaultId: 'VAULT-EDDY-001'
-      },
-      {
-        id: 'CARD-002',
-        cardNumber: '**** **** **** 8923',
-        cardType: 'mastercard',
-        expiryDate: '06/2028',
-        cardholderName: 'Eddy Developer',
-        status: 'active',
-        balance: 180000,
-        currency: 'EUR',
-        vaultId: 'VAULT-EDDY-002'
-      }
-    ];
-  };
-
-  const getMockWallets = (): CryptoWallet[] => {
+  const getMockWallets= (): CryptoWallet[] => {
     return [
       {
         id: 'WALLET-BTC-001',
@@ -185,7 +137,7 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
       },
       {
         id: 'PAY-002',
-        type: 'card',
+        type: 'bank',
         amount: 5000,
         currency: 'USD',
         recipient: 'Merchant XYZ',
@@ -214,8 +166,6 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
       let endpoint = '';
       if (paymentForm.type === 'crypto') {
         endpoint = 'https://api.korenet.cloud/api/transfer/crypto';
-      } else if (paymentForm.type === 'card') {
-        endpoint = 'https://api.korenet.cloud/api/payments/card';
       } else {
         endpoint = 'https://api.korenet.cloud/api/transfer/vault-to-vault';
       }
@@ -238,9 +188,9 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
       if (response.ok) {
         const data = await response.json();
         setSuccess(`Payment sent successfully! Transaction ID: ${data.transactionId || 'DEMO-' + Date.now()}`);
-        setPaymentForm({
-          type: 'card',
-          amount: '',
+          setPaymentForm({
+            type: 'crypto',
+            amount: '',
           currency: 'USD',
           recipient: '',
           sourceId: '',
@@ -277,16 +227,7 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
     return address;
   };
 
-  const getCardIcon = (cardType: string) => {
-    switch (cardType) {
-      case 'visa': return '💳';
-      case 'mastercard': return '💳';
-      case 'amex': return '💳';
-      default: return '💳';
-    }
-  };
-
-  const getNetworkIcon = (network: string) => {
+  const getNetworkIcon= (network: string) => {
     switch (network) {
       case 'bitcoin': return '₿';
       case 'ethereum': return 'Ξ';
@@ -300,16 +241,6 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
   const renderOverview = () => (
     <div className="payments-overview">
       <div className="overview-summary">
-        <div className="summary-card">
-          <h3>Total Card Balance</h3>
-          <p className="summary-value">
-            {formatCurrency(cards.reduce((sum, c) => sum + c.balance, 0), 'USD')}
-          </p>
-        </div>
-        <div className="summary-card">
-          <h3>Active Cards</h3>
-          <p className="summary-value">{cards.filter(c => c.status === 'active').length}</p>
-        </div>
         <div className="summary-card">
           <h3>Crypto Wallets</h3>
           <p className="summary-value">{wallets.filter(w => w.status === 'active').length}</p>
@@ -348,53 +279,7 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
     </div>
   );
 
-  const renderCards = () => (
-    <div className="cards-section">
-      <div className="section-header">
-        <h2>Your Cards</h2>
-        <button className="btn-add">+ Add Card</button>
-      </div>
-      <div className="cards-grid">
-        {cards.map(card => (
-          <div key={card.id} className={`card-item card-${card.cardType}`}>
-            <div className="card-header">
-              <span className="card-icon">{getCardIcon(card.cardType)}</span>
-              <span className={`card-status status-${card.status}`}>
-                {card.status.toUpperCase()}
-              </span>
-            </div>
-            <div className="card-number">{card.cardNumber}</div>
-            <div className="card-details">
-              <div>
-                <p className="card-label">Cardholder</p>
-                <p className="card-value">{card.cardholderName}</p>
-              </div>
-              <div>
-                <p className="card-label">Expires</p>
-                <p className="card-value">{card.expiryDate}</p>
-              </div>
-            </div>
-            <div className="card-balance">
-              <p className="card-label">Available Balance</p>
-              <p className="card-balance-value">{formatCurrency(card.balance, card.currency)}</p>
-            </div>
-            {card.vaultId && (
-              <div className="card-vault">
-                <p className="card-label">Linked Vault</p>
-                <p className="card-value">{card.vaultId}</p>
-              </div>
-            )}
-            <div className="card-actions">
-              <button className="btn-card-action">View Details</button>
-              <button className="btn-card-action">Manage</button>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-
-  const renderCrypto = () => (
+  const renderCrypto= () => (
     <div className="crypto-section">
       <div className="section-header">
         <h2>Crypto Wallets</h2>
@@ -447,7 +332,6 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
             onChange={(e) => setPaymentForm({ ...paymentForm, type: e.target.value as any })}
             required
           >
-            <option value="card">Card Payment</option>
             <option value="crypto">Crypto Transfer</option>
             <option value="vault">Vault Transfer</option>
           </select>
@@ -487,9 +371,7 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
 
         <div className="form-group">
           <label>
-            {paymentForm.type === 'card' ? 'Select Card' : 
-             paymentForm.type === 'crypto' ? 'Select Wallet' : 
-             'Select Vault'}
+            {paymentForm.type === 'crypto' ? 'Select Wallet' : 'Select Vault'}
           </label>
           <select
             value={paymentForm.sourceId}
@@ -497,11 +379,6 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
             required
           >
             <option value="">Select source...</option>
-            {paymentForm.type === 'card' && cards.map(card => (
-              <option key={card.id} value={card.id}>
-                {card.cardNumber} - {formatCurrency(card.balance, card.currency)}
-              </option>
-            ))}
             {paymentForm.type === 'crypto' && wallets.map(wallet => (
               <option key={wallet.id} value={wallet.id}>
                 {wallet.network.toUpperCase()} - {formatCurrency(wallet.balance, wallet.currency)}
@@ -553,8 +430,8 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
   return (
     <div className="payments-management-container">
       <div className="payments-header">
-        <h1>Payments & Cards</h1>
-        <p>Manage your payments, cards, and crypto wallets for {user.email}</p>
+        <h1>Payments & Crypto</h1>
+        <p>Manage your payments and crypto wallets for {user.email}</p>
       </div>
 
       {error && <div className="alert alert-error">{error}</div>}
@@ -568,12 +445,6 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
           Overview
         </button>
         <button
-          className={`tab ${activeTab === 'cards' ? 'active' : ''}`}
-          onClick={() => setActiveTab('cards')}
-        >
-          Cards
-        </button>
-        <button
           className={`tab ${activeTab === 'crypto' ? 'active' : ''}`}
           onClick={() => setActiveTab('crypto')}
         >
@@ -584,6 +455,12 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
           onClick={() => setActiveTab('send')}
         >
           Send Payment
+        </button>
+        <button
+          className={`tab ${activeTab === 'razorpay' ? 'active' : ''}`}
+          onClick={() => setActiveTab('razorpay')}
+        >
+          Razorpay
         </button>
       </div>
 
@@ -596,9 +473,19 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
         ) : (
           <>
             {activeTab === 'overview' && renderOverview()}
-            {activeTab === 'cards' && renderCards()}
             {activeTab === 'crypto' && renderCrypto()}
             {activeTab === 'send' && renderSendPayment()}
+            {activeTab === 'razorpay' && (
+              <RazorpayCheckout
+                token={token}
+                onPaymentSuccess={(result) => {
+                  setSuccess(`Razorpay payment successful: ${result.paymentId}`);
+                }}
+                onPaymentError={(err) => {
+                  setError(`Razorpay payment error: ${err}`);
+                }}
+              />
+            )}
           </>
         )}
       </div>

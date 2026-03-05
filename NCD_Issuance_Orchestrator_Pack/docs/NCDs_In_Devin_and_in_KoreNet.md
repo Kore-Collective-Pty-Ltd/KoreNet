@@ -74,7 +74,7 @@ All NCDs must be registered with Clearstream and delivered via SWIFT MT542 (Deli
 Clearstream Banking S.A.
 42 Avenue JF Kennedy
 L-1855 Luxembourg
-SWIFT: CABORLUL
+SWIFT: CABLZAJJ
 ```
 
 ### 5.2 Fallback: Intrabank Book Entry

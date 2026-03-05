@@ -46,7 +46,7 @@ SWIFT_CODE_TO_BANK = {
     'FIRNZAJJ': ('First National Bank', 'STANBIC_GROUP'),
     'SBZAZAJJ': ('Standard Bank', 'STANBIC_GROUP'),
     'NEDSZAJJ': ('Nedbank', 'STANBIC_GROUP'),
-    'CABORAJJ': ('Capitec Bank', 'STANBIC_GROUP'),
+    'CABLZAJJ': ('Capitec Bank', 'STANBIC_GROUP'),
     'WFBIUS6S': ('Wells Fargo', 'JPMORGAN_CHASE'),
     'CHASUS33': ('JPMorgan Chase', 'JPMORGAN_CHASE'),
     'CITIUS33': ('Citibank', 'CITIBANK_GLOBAL'),

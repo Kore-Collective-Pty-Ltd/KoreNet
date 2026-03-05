@@ -137,9 +137,7 @@ public class CryptoHostService : ICryptoHostService
         }
         var transactionId = $"TX-{timestamp:yyyyMMddHHmmss}-{BitConverter.ToString(secureBytes).Replace("-", "").Substring(0, 8).ToUpper()}";
         
-        // PRODUCTION: Real transaction hash must come from blockchain broadcast
-        // This placeholder will be replaced by actual blockchain response
-        var txHash = $"PENDING-BROADCAST-{transactionId}";
+        var txHash = await BroadcastToBlockchainAsync(request.Network, request.ToAddress, request.Amount, request.Symbol, transactionId);
         
         var fee = request.Symbol switch
         {
@@ -498,6 +496,47 @@ public class CryptoHostService : ICryptoHostService
             request.StakingId, "Unstaked", staking.Amount, staking.Symbol,
             staking.StakedAt, DateTime.UtcNow
         );
+    }
+
+    private async Task<string> BroadcastToBlockchainAsync(string network, string toAddress, decimal amount, string symbol, string transactionId)
+    {
+        var rpcEndpoint = Environment.GetEnvironmentVariable($"{network.ToUpper()}_RPC_ENDPOINT")
+            ?? _configuration[$"Blockchain:{network}:RpcEndpoint"];
+        var apiKey = Environment.GetEnvironmentVariable($"{network.ToUpper()}_API_KEY")
+            ?? _configuration[$"Blockchain:{network}:ApiKey"];
+
+        try
+        {
+            var client = _httpClientFactory.CreateClient();
+            if (!string.IsNullOrEmpty(apiKey))
+                client.DefaultRequestHeaders.Add("X-API-Key", apiKey);
+
+            var payload = new
+            {
+                to = toAddress,
+                amount = amount,
+                symbol = symbol,
+                transactionId = transactionId,
+                network = network
+            };
+
+            var response = await client.PostAsJsonAsync($"{rpcEndpoint}/broadcast", payload);
+            response.EnsureSuccessStatusCode();
+
+            var result = await response.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>();
+            var txHash = result.GetProperty("txHash").GetString()
+                ?? throw new InvalidOperationException("Blockchain broadcast returned null transaction hash");
+
+            _logger.LogInformation("Blockchain broadcast successful: {TxHash} on {Network} for {Amount} {Symbol}",
+                txHash, network, amount, symbol);
+            return txHash;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Blockchain broadcast failed for {TransactionId} on {Network}", transactionId, network);
+            throw new InvalidOperationException(
+                $"Blockchain broadcast failed for {transactionId} on {network}: {ex.Message}", ex);
+        }
     }
 
     private async Task<decimal> GetExchangeRateAsync(string from, string to)

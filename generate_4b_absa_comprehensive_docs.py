@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Generate Comprehensive PDF Documentation for 4B ZAR ABSA Transaction
-=====================================================================
+---------------------------------------------------------------------
 Generates: MT103, PACS.008, GPI Tracker, Ledgers, Audit Log, POP, Credit Confirmation, ACKs
 """
 
@@ -172,7 +172,7 @@ def generate_mt103_pdf():
     story.append(Paragraph("KORE COLLECTIVE PTY LTD", styles['SwiftRaw']))
     story.append(Paragraph(f"{SOURCE['address']}", styles['SwiftRaw']))
     story.append(Paragraph(f":52A:{SOURCE['swift']}", styles['SwiftRaw']))
-    story.append(Paragraph(":53A:ABOROHU", styles['SwiftRaw']))
+    story.append(Paragraph(":53A:NEDSZAJJ", styles['SwiftRaw']))
     story.append(Paragraph(f":57A:{BENEFICIARY['swift']}", styles['SwiftRaw']))
     story.append(Paragraph(f":59:/{BENEFICIARY['account']}", styles['SwiftRaw']))
     story.append(Paragraph(f"{BENEFICIARY['name']}", styles['SwiftRaw']))
