@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class KoreVaultDAOController : ControllerBase
+    public partial class KoreVaultDAOController : ControllerBase
     {
         private readonly ILogger<KoreVaultDAOController> _logger;
 
@@ -50,6 +50,10 @@ namespace KoreNet.API.Controllers
     public class DAOVaultCreateRequest { public string Name { get; set; } = string.Empty; public string[]? Governors { get; set; } public int Quorum { get; set; } }
     public class DAOWithdrawalRequest { public decimal Amount { get; set; } public string Destination { get; set; } = string.Empty; }
     public class DAOApprovalRequest { public string Approver { get; set; } = string.Empty; 
+    }
+
+    public partial class KoreVaultDAOController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

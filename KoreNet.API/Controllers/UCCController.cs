@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class UCCController : ControllerBase
+    public partial class UCCController : ControllerBase
     {
         private readonly ILogger<UCCController> _logger;
 
@@ -45,6 +45,10 @@ namespace KoreNet.API.Controllers
     }
 
     public class UCCFilingRequest { public string DebtorName { get; set; } = string.Empty; public string SecuredParty { get; set; } = string.Empty; public string? Collateral { get; set; } 
+    }
+
+    public partial class UCCController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

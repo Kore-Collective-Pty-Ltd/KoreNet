@@ -11,10 +11,12 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/bonds")]
     [Authorize]
-    public class BondsExtendedController : ControllerBase
+    public partial class BondsExtendedController : ControllerBase
     {
         private readonly IBondsExtendedService _bondsExtendedService;
         private readonly ILogger<BondsExtendedController> _logger;
+        private readonly IUniversalLickService _lickService;
+        private readonly IUniversalVisibilityService _visibilityService;
 
         public BondsExtendedController(IBondsExtendedService bondsExtendedService, ILogger<BondsExtendedController> logger,
             IUniversalLickService lickService,
@@ -178,6 +180,10 @@ namespace KoreNet.API.Controllers
         public string MaturityDate { get; set; } = string.Empty;
         public decimal CouponRate { get; set; }
     
+    }
+
+    public partial class BondsExtendedController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

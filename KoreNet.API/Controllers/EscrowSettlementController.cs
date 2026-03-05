@@ -13,7 +13,7 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/escrow")]
-    public class EscrowSettlementController : ControllerBase
+    public partial class EscrowSettlementController : ControllerBase
     {
         private readonly ILogger<EscrowSettlementController> _logger;
         private readonly IEscrowSettlementService _escrowService;
@@ -339,6 +339,10 @@ namespace KoreNet.API.Controllers
         public string ReportPath { get; set; } = string.Empty;
         public List<string> Components { get; set; } = new();
         public string ErrorMessage { get; set; } = string.Empty;
+    }
+
+    public partial class EscrowSettlementController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "EscrowSettlement", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -350,6 +354,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "EscrowSettlement", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class EscrowSettlementController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

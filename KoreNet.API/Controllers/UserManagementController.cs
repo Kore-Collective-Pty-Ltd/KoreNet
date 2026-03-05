@@ -6,7 +6,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/[controller]")]
-    public class UserManagementController : ControllerBase
+    public partial class UserManagementController : ControllerBase
     {
         private readonly IClientCertificateService _certificateService;
         private readonly IAuditTrail _auditTrail;
@@ -115,6 +115,10 @@ namespace KoreNet.API.Controllers
     {
         public string Email { get; set; } = string.Empty;
         public string Password { get; set; } = string.Empty;
+    }
+
+    public partial class UserManagementController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "UserManagement", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -126,6 +130,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "UserManagement", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class UserManagementController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

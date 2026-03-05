@@ -11,10 +11,12 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class EscrowController : ControllerBase
+    public partial class EscrowController : ControllerBase
     {
         private readonly IEscrowService _escrowService;
         private readonly ILogger<EscrowController> _logger;
+        private readonly IUniversalLickService _lickService;
+        private readonly IUniversalVisibilityService _visibilityService;
 
         public EscrowController(IEscrowService escrowService, ILogger<EscrowController> logger,
             IUniversalLickService lickService,
@@ -132,7 +134,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("{escrowId}/rollback")]
-        public async Task<IActionResult> RollbackEscrow(string escrowId, [FromBody] EscrowRollbackRequest request)
+        public async Task<IActionResult> RollbackEscrow(string escrowId, [FromBody] EscrowControllerRollbackRequest request)
         {
             return Ok(new
             {
@@ -251,10 +253,14 @@ namespace KoreNet.API.Controllers
         public string Reason { get; set; } = string.Empty;
     }
 
-    public class EscrowRollbackRequest
+    public class EscrowControllerRollbackRequest
     {
+        public string EscrowId { get; set; } = string.Empty;
         public string Reason { get; set; } = string.Empty;
-    
+    }
+
+    public partial class EscrowController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

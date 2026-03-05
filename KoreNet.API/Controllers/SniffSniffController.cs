@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class SniffSniffController : ControllerBase
+    public partial class SniffSniffController : ControllerBase
     {
         private readonly ILogger<SniffSniffController> _logger;
 
@@ -101,6 +101,10 @@ namespace KoreNet.API.Controllers
     public class SniffScanRequest { public string? TransactionId { get; set; } public string? KoreId { get; set; } public int Level { get; set; } }
     public class SniffDeepScanRequest { public string? TransactionId { get; set; } public string? KoreId { get; set; } public int MaxDepth { get; set; } = 5; }
     public class SniffMonitorRequest { public string Target { get; set; } = string.Empty; public int IntervalSeconds { get; set; } 
+    }
+
+    public partial class SniffSniffController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

@@ -214,6 +214,7 @@ public class ValeCryptoTransferRequest
     public string Currency { get; set; } = "BTC";
     public string Bridge { get; set; } = "vale";
     public string Priority { get; set; } = "high";
+}
 
 public class ValeFiatToCryptoRequest
 {
@@ -222,12 +223,8 @@ public class ValeFiatToCryptoRequest
     public string FiatCurrency { get; set; } = "USD";
     public double CryptoAmount { get; set; }
     public string CryptoCurrency { get; set; } = "BTC";
-    public string ToAddress { get; set; 
-    }
-
-    }
-
-    }
+    public string ToAddress { get; set; } = string.Empty;
+}
 
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "ValeBridge", timestamp = DateTime.UtcNow, version = "7.7.7" });

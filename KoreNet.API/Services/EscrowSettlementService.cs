@@ -31,7 +31,7 @@ namespace KoreNet.API.Services
         private readonly ILogger<EscrowSettlementService> _logger;
         private readonly IAuditTrail _auditTrail;
         private readonly IEscrowSmartContractService _escrowService;
-        private readonly IUniversalSettlementService _settlementService;
+        private readonly global::Common.Fabric.Services.IUniversalSettlementService _settlementService;
         private readonly IKoreIdService _koreIdService;
         private readonly ILickKeyService _lickKeyService;
         private readonly IRegulatoryComplianceEngine _complianceEngine;
@@ -46,7 +46,7 @@ namespace KoreNet.API.Services
             ILogger<EscrowSettlementService> logger,
             IAuditTrail auditTrail,
             IEscrowSmartContractService escrowService,
-            IUniversalSettlementService settlementService,
+            global::Common.Fabric.Services.IUniversalSettlementService settlementService,
             IKoreIdService koreIdService,
             ILickKeyService lickKeyService,
             IRegulatoryComplianceEngine complianceEngine,

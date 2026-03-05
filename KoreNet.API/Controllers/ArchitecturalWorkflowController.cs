@@ -13,7 +13,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class ArchitecturalWorkflowController : ControllerBase
+    public partial class ArchitecturalWorkflowController : ControllerBase
     {
         private readonly IClaimProcessingWorkflowService _claimWorkflowService;
         private readonly IInsuranceWrapService _insuranceWrapService;
@@ -197,6 +197,10 @@ namespace KoreNet.API.Controllers
         public decimal TotalAmount => ObligeeAmount + LenderAmount;
         public string Jurisdiction { get; set; } = "US";
 
+        }
+
+        public partial class ArchitecturalWorkflowController
+        {
         [HttpGet("cross-integration/status")]
         [AllowAnonymous]
         public IActionResult GetCrossIntegrationStatus()

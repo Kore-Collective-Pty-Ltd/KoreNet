@@ -21,7 +21,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/reconcile")]
     [Authorize]
-    public class ReconcileController : ControllerBase
+    public partial class ReconcileController : ControllerBase
     {
         private readonly IReconcileTransactionRepository _transactionRepo;
         private readonly IReconcileLegRepository _legRepo;
@@ -967,6 +967,10 @@ namespace KoreNet.API.Controllers
         public string? ClosedBy { get; set; }
         public string? ResolutionNotes { get; set; }
         public string? ResolutionAction { get; set; }
+    }
+
+    public partial class ReconcileController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "Reconcile", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -978,6 +982,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "Reconcile", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class ReconcileController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

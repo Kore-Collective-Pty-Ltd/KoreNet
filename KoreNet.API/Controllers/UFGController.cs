@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class UFGController : ControllerBase
+    public partial class UFGController : ControllerBase
     {
         private readonly ILogger<UFGController> _logger;
 
@@ -45,6 +45,10 @@ namespace KoreNet.API.Controllers
     }
 
     public class UFGGuaranteeRequest { public string Beneficiary { get; set; } = string.Empty; public decimal Amount { get; set; } public string? Currency { get; set; } public string? GuaranteeType { get; set; } 
+    }
+
+    public partial class UFGController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

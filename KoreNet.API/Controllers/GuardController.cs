@@ -11,7 +11,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/v1/[controller]")]
     [Authorize]
-    public class GuardController : ControllerBase
+    public partial class GuardController : ControllerBase
     {
         private readonly FabricDbContext _dbContext;
 
@@ -160,6 +160,10 @@ namespace KoreNet.API.Controllers
     {
         public string TransactionId { get; set; }
         public string Reason { get; set; }
+    }
+
+    public partial class GuardController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "Guard", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -171,6 +175,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "Guard", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class GuardController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

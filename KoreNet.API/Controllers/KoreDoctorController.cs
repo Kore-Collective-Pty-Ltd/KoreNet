@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class KoreDoctorController : ControllerBase
+    public partial class KoreDoctorController : ControllerBase
     {
         private readonly ILogger<KoreDoctorController> _logger;
 
@@ -133,6 +133,10 @@ namespace KoreNet.API.Controllers
     public class DiagnoseRequest { public string Target { get; set; } = "all"; }
     public class HealRequest { public string Component { get; set; } = string.Empty; public string? Action { get; set; } }
     public class ScheduleCheckRequest { public string Target { get; set; } = "all"; public int IntervalMinutes { get; set; } 
+    }
+
+    public partial class KoreDoctorController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

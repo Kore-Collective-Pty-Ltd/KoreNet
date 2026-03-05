@@ -11,10 +11,12 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/bank-documentation")]
     [Authorize]
-    public class BankDocumentationController : ControllerBase
+    public partial class BankDocumentationController : ControllerBase
     {
         private readonly IBankDocumentationService _bankDocumentationService;
         private readonly ILogger<BankDocumentationController> _logger;
+        private readonly IUniversalLickService _lickService;
+        private readonly IUniversalVisibilityService _visibilityService;
 
         public BankDocumentationController(IBankDocumentationService bankDocumentationService, ILogger<BankDocumentationController> logger,
             IUniversalLickService lickService,
@@ -413,6 +415,10 @@ namespace KoreNet.API.Controllers
         public decimal Amount { get; set; }
         public string Currency { get; set; } = "ZAR";
     
+    }
+
+    public partial class BankDocumentationController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

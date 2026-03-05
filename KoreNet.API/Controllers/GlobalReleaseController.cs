@@ -14,7 +14,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/global-release")]
-    public class GlobalReleaseController : ControllerBase
+    public partial class GlobalReleaseController : ControllerBase
     {
         private readonly IGlobalReleaseOrchestrator _orchestrator;
         private readonly ILogger<GlobalReleaseController> _logger;
@@ -274,6 +274,10 @@ namespace KoreNet.API.Controllers
         public string? Payload { get; set; }
         public string? SignerId { get; set; }
     
+    }
+
+    public partial class GlobalReleaseController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

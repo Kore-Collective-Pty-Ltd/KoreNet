@@ -15,7 +15,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/global-payment-escrow")]
-    public class GlobalPaymentEscrowController : ControllerBase
+    public partial class GlobalPaymentEscrowController : ControllerBase
     {
         private readonly IGlobalPaymentEscrowOrchestrator _orchestrator;
         private readonly ILogger<GlobalPaymentEscrowController> _logger;
@@ -166,6 +166,10 @@ namespace KoreNet.API.Controllers
         [Required]
         public string EscrowId { get; set; } = string.Empty;
     
+    }
+
+    public partial class GlobalPaymentEscrowController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

@@ -16,7 +16,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/credit-facilities")]
     [AllowAnonymous]
-    public class CreditFacilitiesController : ControllerBase
+    public partial class CreditFacilitiesController : ControllerBase
     {
         private readonly ILogger<CreditFacilitiesController> _logger;
         private readonly IKoreIdService _koreIdService;
@@ -408,6 +408,10 @@ namespace KoreNet.API.Controllers
         public object? ActivationPayload { get; set; }
         public DateTime InitiatedAt { get; set; }
         public string? Error { get; set; }
+    }
+
+    public partial class CreditFacilitiesController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "CreditFacilities", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -419,6 +423,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "CreditFacilities", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class CreditFacilitiesController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

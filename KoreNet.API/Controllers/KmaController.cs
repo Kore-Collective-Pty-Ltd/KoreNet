@@ -11,10 +11,12 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class KmaController : ControllerBase
+    public partial class KmaController : ControllerBase
     {
         private readonly IKmaService _kmaService;
         private readonly ILogger<KmaController> _logger;
+        private readonly IUniversalLickService _lickService;
+        private readonly IUniversalVisibilityService _visibilityService;
 
         public KmaController(IKmaService kmaService, ILogger<KmaController> logger,
             IUniversalLickService lickService,
@@ -213,6 +215,10 @@ namespace KoreNet.API.Controllers
         public decimal Amount { get; set; }
         public string Currency { get; set; } = "USD";
     
+    }
+
+    public partial class KmaController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {
