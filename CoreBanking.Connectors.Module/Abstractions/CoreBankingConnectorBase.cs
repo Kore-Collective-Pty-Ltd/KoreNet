@@ -148,7 +148,7 @@ public abstract class CoreBankingConnectorBase : ICoreBankingConnector
         }
 
         // Cryptographically verify the LICK signature against the posting payload
-        var sigPayload = $"{request.AccountId}|{request.Amount}|{request.Currency}|{request.PostingType}|{request.ValueDate:O}|{request.Reference}|{request.AuthorizedBy}";
+        var sigPayload = $"{request.AccountId}|{request.Amount}|{request.Currency}|{request.PostingType}|{request.ValueDate:O}|{request.Reference}|{request.AuthorizedBy}|{request.CounterpartyAccount}|{request.CounterpartyName}|{request.RemittanceInfo}|{request.BookingInstructionId}|{request.Uetr}";
         if (!_lickSigner.Verify(sigPayload, request.LickTimestamp.Value, request.LickSignature))
         {
             _logger.LogError("[{Connector}] POSTING REJECTED: LICK signature verification failed for account {AccountId}",
