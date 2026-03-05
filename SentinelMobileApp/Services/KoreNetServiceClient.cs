@@ -66,17 +66,17 @@ public class KoreNetServiceClient : IKoreNetServiceClient
                 _httpClient.DefaultRequestHeaders.Authorization = 
                     new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", _jwtToken);
                 
-                return _jwtToken ?? throw new Exception("Token is null"); // Production: configuration required
+                return _jwtToken ?? throw new InvalidOperationException("Token is null"); // Production: configuration required
             }
             else
             {
                 var error = await response.Content.ReadAsStringAsync();
-                throw new Exception($"Authentication failed: {response.StatusCode} - {error}");
+                throw new UnauthorizedAccessException($"Authentication failed: {response.StatusCode} - {error}");
             }
         }
         catch (Exception ex)
         {
-            throw new Exception($"Authentication error: {ex.Message}", ex);
+            throw new UnauthorizedAccessException($"Authentication error: {ex.Message}", ex);
         }
     }
 
@@ -95,12 +95,12 @@ public class KoreNetServiceClient : IKoreNetServiceClient
             else
             {
                 var error = await response.Content.ReadAsStringAsync();
-                throw new Exception($"GET request failed: {response.StatusCode} - {error}");
+                throw new InvalidOperationException($"GET request failed: {response.StatusCode} - {error}");
             }
         }
         catch (Exception ex)
         {
-            throw new Exception($"GET request error: {ex.Message}", ex);
+            throw new InvalidOperationException($"GET request error: {ex.Message}", ex);
         }
     }
 
@@ -119,12 +119,12 @@ public class KoreNetServiceClient : IKoreNetServiceClient
             else
             {
                 var error = await response.Content.ReadAsStringAsync();
-                throw new Exception($"POST request failed: {response.StatusCode} - {error}");
+                throw new InvalidOperationException($"POST request failed: {response.StatusCode} - {error}");
             }
         }
         catch (Exception ex)
         {
-            throw new Exception($"POST request error: {ex.Message}", ex);
+            throw new InvalidOperationException($"POST request error: {ex.Message}", ex);
         }
     }
 
