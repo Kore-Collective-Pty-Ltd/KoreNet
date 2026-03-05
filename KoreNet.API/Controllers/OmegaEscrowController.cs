@@ -15,7 +15,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/omega-escrow")]
     [Authorize]
-    public class OmegaEscrowController : ControllerBase
+    public partial class OmegaEscrowController : ControllerBase
     {
         private readonly ILogger<OmegaEscrowController> _logger;
         private readonly IOmegaEscrowOrchestrator _omegaEscrowOrchestrator;
@@ -449,6 +449,10 @@ namespace KoreNet.API.Controllers
         public bool Confirmed { get; set; }
         public DateTime? ConfirmedAt { get; set; }
         public int TimeoutMinutes { get; set; }
+    }
+
+    public partial class OmegaEscrowController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "OmegaEscrow", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -460,6 +464,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "OmegaEscrow", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class OmegaEscrowController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

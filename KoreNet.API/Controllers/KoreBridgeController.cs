@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class KoreBridgeController : ControllerBase
+    public partial class KoreBridgeController : ControllerBase
     {
         private readonly ILogger<KoreBridgeController> _logger;
 
@@ -93,6 +93,10 @@ namespace KoreNet.API.Controllers
     public class BridgeConnectRequest { public string SourceChain { get; set; } = string.Empty; public string TargetChain { get; set; } = string.Empty; public string? BridgeType { get; set; } }
     public class BridgeTransferRequest { public string SourceChain { get; set; } = string.Empty; public string TargetChain { get; set; } = string.Empty; public decimal Amount { get; set; } public string Asset { get; set; } = string.Empty; }
     public class BridgeLiquidityRequest { public string BridgeId { get; set; } = string.Empty; public decimal Amount { get; set; } public string Asset { get; set; } = string.Empty; 
+    }
+
+    public partial class KoreBridgeController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

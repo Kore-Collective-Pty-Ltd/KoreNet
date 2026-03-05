@@ -11,10 +11,12 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class Iso20022Controller : ControllerBase
+    public partial class Iso20022Controller : ControllerBase
     {
         private readonly IIso20022Service _iso20022Service;
         private readonly ILogger<Iso20022Controller> _logger;
+        private readonly IUniversalLickService _lickService;
+        private readonly IUniversalVisibilityService _visibilityService;
 
         public Iso20022Controller(IIso20022Service iso20022Service, ILogger<Iso20022Controller> logger,
             IUniversalLickService lickService,
@@ -275,6 +277,10 @@ namespace KoreNet.API.Controllers
         public decimal Amount { get; set; }
         public string Currency { get; set; } = "ZAR";
     
+    }
+
+    public partial class Iso20022Controller
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

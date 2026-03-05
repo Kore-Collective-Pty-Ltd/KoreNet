@@ -13,7 +13,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("btc")]
-    public class BitcoinController : ControllerBase
+    public partial class BitcoinController : ControllerBase
     {
         private readonly KoreNet.API.Services.IBitcoinValidatorService _bitcoinValidator;
         private readonly IAuditTrail _auditTrail;
@@ -642,6 +642,10 @@ namespace KoreNet.API.Controllers
         public double AmountBTC { get; set; }
         public int FeeRate { get; set; }
 
+        }
+
+        public partial class BitcoinController
+        {
         [HttpGet("cross-integration/status")]
         [AllowAnonymous]
         public IActionResult GetCrossIntegrationStatus()

@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class KoreNowController : ControllerBase
+    public partial class KoreNowController : ControllerBase
     {
         private readonly IKoreNowGlobalPatchService _koreNowService;
         private readonly IKoreIdService _koreIdService;
@@ -289,6 +289,10 @@ namespace KoreNet.API.Controllers
         public decimal Amount { get; set; }
         public string Currency { get; set; } = string.Empty;
         public string TargetAccount { get; set; } = string.Empty;
+    }
+
+    public partial class KoreNowController
+    {
     
         [HttpGet("health")]
         [AllowAnonymous]
@@ -330,6 +334,11 @@ namespace KoreNet.API.Controllers
         }
 
 
+    }
+
+
+        public partial class KoreNowController
+        {
         [HttpGet("cross-integration/status")]
         [AllowAnonymous]
         public IActionResult GetCrossIntegrationStatus()

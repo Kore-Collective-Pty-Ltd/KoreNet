@@ -11,7 +11,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1")]
-    public class CryptoWithdrawalController : ControllerBase
+    public partial class CryptoWithdrawalController : ControllerBase
     {
         private readonly ILogger<CryptoWithdrawalController> _logger;
         private readonly IVaultWithdrawalService _vaultWithdrawalService;
@@ -169,6 +169,10 @@ namespace KoreNet.API.Controllers
         public bool MfaVerified { get; set; }
         public bool ZeroTrustBypass { get; set; }
         public string SignedBy { get; set; }
+    }
+
+    public partial class CryptoWithdrawalController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "CryptoWithdrawal", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -180,6 +184,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "CryptoWithdrawal", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class CryptoWithdrawalController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

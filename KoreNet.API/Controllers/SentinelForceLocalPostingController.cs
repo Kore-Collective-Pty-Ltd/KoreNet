@@ -23,7 +23,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/sentinel/force-local-posting")]
     [Authorize]
-    public class SentinelForceLocalPostingController : ControllerBase
+    public partial class SentinelForceLocalPostingController : ControllerBase
     {
         private readonly IForceLocalPostingService _forceLocalPostingService;
         private readonly IAuditTrail _auditTrail;
@@ -1084,6 +1084,10 @@ namespace KoreNet.API.Controllers
         public DateTime CompletedAt { get; set; }
         public TimeSpan Duration { get; set; }
         public List<AckRegistrationResult>? AckResults { get; set; }
+    }
+
+    public partial class SentinelForceLocalPostingController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "SentinelForceLocalPosting", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -1095,6 +1099,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "SentinelForceLocalPosting", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class SentinelForceLocalPostingController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

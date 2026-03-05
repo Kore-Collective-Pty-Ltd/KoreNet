@@ -15,7 +15,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/global-restriction-revocation")]
-    public class GlobalRestrictionRevocationController : ControllerBase
+    public partial class GlobalRestrictionRevocationController : ControllerBase
     {
         private readonly IGlobalRestrictionRevocationOrchestrator _orchestrator;
         private readonly ILogger<GlobalRestrictionRevocationController> _logger;
@@ -215,6 +215,10 @@ namespace KoreNet.API.Controllers
         public string? RevocationReason { get; set; }
         public string? Authorization { get; set; }
     
+    }
+
+    public partial class GlobalRestrictionRevocationController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

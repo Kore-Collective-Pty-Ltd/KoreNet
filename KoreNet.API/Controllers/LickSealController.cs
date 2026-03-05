@@ -1,3 +1,5 @@
+using System.Text;
+using System.Security.Cryptography;
 using Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
@@ -11,9 +13,11 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/lick")]
     [AllowAnonymous]
-    public class LickSealController : ControllerBase
+    public partial class LickSealController : ControllerBase
     {
         private readonly ILogger<LickSealController> _logger;
+        private readonly IUniversalLickService _lickService;
+        private readonly IUniversalVisibilityService _visibilityService;
         private readonly IConfiguration _configuration;
 
         public LickSealController(ILogger<LickSealController> logger, IConfiguration configuration,
@@ -68,7 +72,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("verify")]
-        public async Task<IActionResult> Verify([FromBody] LickVerifyRequest request)
+        public async Task<IActionResult> Verify([FromBody] LickSealVerifyRequest request)
         {
             try
             {
@@ -151,11 +155,15 @@ namespace KoreNet.API.Controllers
         public bool AutoApproval { get; set; }
     }
 
-    public class LickVerifyRequest
+    public class LickSealVerifyRequest
     {
         public string TransferId { get; set; } = string.Empty;
         public string LickSeal { get; set; } = string.Empty;
     
+    }
+
+    public partial class LickSealController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

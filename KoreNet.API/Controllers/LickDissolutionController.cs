@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class LickDissolutionController : ControllerBase
+    public partial class LickDissolutionController : ControllerBase
     {
         private readonly LickFundDissolutionService _dissolutionService;
         private readonly API.Services.ILickSignatureService _signatureService;
@@ -225,6 +225,10 @@ namespace KoreNet.API.Controllers
         public string Signature { get; set; }
         public string AuthorizedBy { get; set; } = "General Benjii";
 
+        }
+
+        public partial class LickDissolutionController
+        {
         [HttpGet("cross-integration/status")]
         [AllowAnonymous]
         public IActionResult GetCrossIntegrationStatus()

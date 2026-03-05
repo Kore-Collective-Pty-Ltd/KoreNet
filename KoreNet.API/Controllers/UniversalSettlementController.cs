@@ -18,9 +18,11 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/universal")]
-    public class UniversalSettlementController : ControllerBase
+    public partial class UniversalSettlementController : ControllerBase
     {
         private readonly ILogger<UniversalSettlementController> _logger;
+        private readonly IUniversalLickService _lickService;
+        private readonly IUniversalVisibilityService _visibilityService;
         private readonly IEscrowSettlementService _escrowService;
         private readonly IKoreIdService _koreIdService;
 
@@ -400,6 +402,10 @@ namespace KoreNet.API.Controllers
         public string ComplianceCertificate { get; set; } = string.Empty;
         public string VerificationHash { get; set; } = string.Empty;
     
+    }
+
+    public partial class UniversalSettlementController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

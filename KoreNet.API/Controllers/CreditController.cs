@@ -12,11 +12,13 @@ namespace KoreNet.API.Controllers
     [Route("api/[controller]")]
     [Route("api/v1/credit")]
     [Authorize]
-    public class CreditController : ControllerBase
+    public partial class CreditController : ControllerBase
     {
         private readonly ICreditAllocationService _creditAllocationService;
         private readonly ILiquidityPoolRegistry _poolRegistry;
         private readonly ILogger<CreditController> _logger;
+        private readonly IUniversalLickService _lickService;
+        private readonly IUniversalVisibilityService _visibilityService;
 
         public CreditController(ICreditAllocationService creditAllocationService,
             ILiquidityPoolRegistry poolRegistry,
@@ -294,6 +296,10 @@ namespace KoreNet.API.Controllers
         public string CreditType { get; set; } = string.Empty;
         public string Priority { get; set; } = string.Empty;
         public bool AutoApprove { get; set; }
+    }
+
+    public partial class CreditController
+    {
     
         [HttpGet("health")]
         [AllowAnonymous]
@@ -335,6 +341,11 @@ namespace KoreNet.API.Controllers
         }
 
 
+    }
+
+
+    public partial class CreditController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

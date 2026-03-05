@@ -15,7 +15,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/v1/clearstream")]
     [ApiExplorerSettings(GroupName = "clearstream")]
-    public class ClearstreamController : ControllerBase
+    public partial class ClearstreamController : ControllerBase
     {
         private readonly ILickSigner _lickSigner;
         private readonly IConfiguration _configuration;
@@ -528,6 +528,10 @@ namespace KoreNet.API.Controllers
         public string TransactionHash { get; set; } = string.Empty;
         public long BlockHeight { get; set; }
         public DateTime Timestamp { get; set; }
+    }
+
+    public partial class ClearstreamController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "Clearstream", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -539,6 +543,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "Clearstream", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class ClearstreamController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

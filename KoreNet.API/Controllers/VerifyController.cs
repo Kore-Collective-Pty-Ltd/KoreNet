@@ -11,10 +11,12 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class VerifyController : ControllerBase
+    public partial class VerifyController : ControllerBase
     {
         private readonly IBlackscreenValidationService _blackscreenValidationService;
         private readonly ILogger<VerifyController> _logger;
+        private readonly IUniversalLickService _lickService;
+        private readonly IUniversalVisibilityService _visibilityService;
 
         public VerifyController(IBlackscreenValidationService blackscreenValidationService,
             ILogger<VerifyController> logger,
@@ -285,6 +287,10 @@ namespace KoreNet.API.Controllers
     public class AnchorRequest
     {
         public string AnchorId { get; set; } = string.Empty;
+    }
+
+    public partial class VerifyController
+    {
     
         [HttpGet("health")]
         [AllowAnonymous]
@@ -326,6 +332,11 @@ namespace KoreNet.API.Controllers
         }
 
 
+    }
+
+
+    public partial class VerifyController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

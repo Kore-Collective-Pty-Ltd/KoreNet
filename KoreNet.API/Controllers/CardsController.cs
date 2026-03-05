@@ -11,10 +11,12 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/cards")]
     [Authorize]
-    public class CardsController : ControllerBase
+    public partial class CardsController : ControllerBase
     {
         private readonly ICardsOrchestrationService _cardsOrchestrationService;
         private readonly Microsoft.Extensions.Logging.ILogger<CardsController> _logger;
+        private readonly IUniversalLickService _lickService;
+        private readonly IUniversalVisibilityService _visibilityService;
 
         public CardsController(ICardsOrchestrationService cardsOrchestrationService,
             Microsoft.Extensions.Logging.ILogger<CardsController> logger,
@@ -156,6 +158,10 @@ namespace KoreNet.API.Controllers
         public string VaultId { get; set; }
         public decimal Amount { get; set; }
         public string Currency { get; set; }
+    }
+
+    public partial class CardsController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "Cards", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -167,6 +173,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "Cards", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class CardsController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

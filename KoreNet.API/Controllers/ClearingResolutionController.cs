@@ -12,7 +12,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/clearing-resolution")]
     [Authorize]
-    public class ClearingResolutionController : ControllerBase
+    public partial class ClearingResolutionController : ControllerBase
     {
         private readonly IClearingResolutionService _clearingResolutionService;
         private readonly IAuditTrail _auditTrail;
@@ -559,6 +559,10 @@ namespace KoreNet.API.Controllers
         public bool? HasBalanceAvailabilitySignal { get; set; }
         public string? CreditAdviceReference { get; set; }
         public string? ValueDateConfirmationReference { get; set; }
+    }
+
+    public partial class ClearingResolutionController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "ClearingResolution", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -570,6 +574,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "ClearingResolution", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class ClearingResolutionController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

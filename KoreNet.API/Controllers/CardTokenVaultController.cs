@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class CardTokenVaultController : ControllerBase
+    public partial class CardTokenVaultController : ControllerBase
     {
         private readonly ILogger<CardTokenVaultController> _logger;
 
@@ -46,6 +46,10 @@ namespace KoreNet.API.Controllers
 
     public class CTVTokenizeRequest { public string? CardNumber { get; set; } public string? Expiry { get; set; } }
     public class CTVDetokenizeRequest { public string TokenId { get; set; } = string.Empty; 
+    }
+
+    public partial class CardTokenVaultController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

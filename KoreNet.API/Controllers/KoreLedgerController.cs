@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class KoreLedgerController : ControllerBase
+    public partial class KoreLedgerController : ControllerBase
     {
         private readonly ILogger<KoreLedgerController> _logger;
 
@@ -68,6 +68,10 @@ namespace KoreNet.API.Controllers
     public class LedgerReconcileRequest { public string AccountId { get; set; } = string.Empty; public string? FromDate { get; set; } public string? ToDate { get; set; } }
     public class LedgerAnchorRequest { public string EntryId { get; set; } = string.Empty; }
     public class LedgerVerifyRequest { public string EntryId { get; set; } = string.Empty; public string? ExpectedHash { get; set; } 
+    }
+
+    public partial class KoreLedgerController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

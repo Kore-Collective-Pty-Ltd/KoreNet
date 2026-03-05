@@ -13,7 +13,7 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/[controller]")]
-    public class OmniviewController : ControllerBase
+    public partial class OmniviewController : ControllerBase
     {
         private readonly IOmniviewVisibilityService _omniviewService;
         private readonly IUniversalLickService _lickService;
@@ -256,6 +256,10 @@ namespace KoreNet.API.Controllers
         public string Payload { get; set; } = string.Empty;
         public string Signature { get; set; } = string.Empty;
         public string SignerId { get; set; } = string.Empty;
+    }
+
+    public partial class OmniviewController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "Omniview", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -267,6 +271,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "Omniview", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class OmniviewController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

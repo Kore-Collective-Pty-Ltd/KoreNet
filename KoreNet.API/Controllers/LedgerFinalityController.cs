@@ -958,18 +958,21 @@ public class CreateTransactionApiRequest
     public string? Uetr { get; set; }
     public string? Imad { get; set; }
     public string? Omad { get; set; }
+}
 
 public class TransitionStateApiRequest
 {
     public required string TargetState { get; set; }
     public string? EvidenceType { get; set; }
     public string? TriggerEvidence { get; set; }
+}
 
 public class RequestAttestationApiRequest
 {
     public Guid TransactionId { get; set; }
     public required string BankCode { get; set; }
     public required string BankName { get; set; }
+}
 
 public class AttestationResponseApiRequest
 {
@@ -978,12 +981,14 @@ public class AttestationResponseApiRequest
     public string? IssuerId { get; set; }
     public string? IssuerName { get; set; }
     public string? BankSignature { get; set; }
+}
 
 public class LockNarrativeApiRequest
 {
     public required string BankCode { get; set; }
     public required string NarrativeText { get; set; }
     public string? NarrativeSource { get; set; }
+}
 
 public class ExposureReportApiRequest
 {
@@ -991,6 +996,7 @@ public class ExposureReportApiRequest
     public string? Corridor { get; set; }
     public DateTime PeriodStart { get; set; }
     public DateTime PeriodEnd { get; set; }
+}
 
 public class ReplaySettlementApiRequest
 {
@@ -998,29 +1004,14 @@ public class ReplaySettlementApiRequest
     public string? SettlementProof { get; set; }
     public string? SettlementProofType { get; set; }
     public string? InitiatedBy { get; set; }
+}
 
 public class ExecuteAutoActionApiRequest
 {
     public Guid TransactionId { get; set; }
     public required string ActionType { get; set; }
-    public required string TriggerType { get; set; 
-    }
-
-    }
-
-    }
-
-    }
-
-    }
-
-    }
-
-    }
-
-    }
-
-    }
+    public required string TriggerType { get; set; } = string.Empty;
+}
 
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "LedgerFinality", timestamp = DateTime.UtcNow, version = "7.7.7" });

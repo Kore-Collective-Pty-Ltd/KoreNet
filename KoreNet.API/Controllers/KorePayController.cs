@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class KorePayController : ControllerBase
+    public partial class KorePayController : ControllerBase
     {
         private readonly ILogger<KorePayController> _logger;
 
@@ -57,6 +57,10 @@ namespace KoreNet.API.Controllers
 
     public class KorePayInitiateRequest { public decimal Amount { get; set; } public string? Currency { get; set; } public string Beneficiary { get; set; } = string.Empty; }
     public class KorePayBatchRequest { public KorePayInitiateRequest[]? Payments { get; set; } 
+    }
+
+    public partial class KorePayController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

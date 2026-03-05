@@ -8,7 +8,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/orchestration")]
     [Authorize]
-    public class OrchestrationController : ControllerBase
+    public partial class OrchestrationController : ControllerBase
     {
         private readonly IOrchestrationEngine _orchestrationEngine;
         private readonly global::Common.Fabric.Audit.IAuditTrail _auditTrail;
@@ -65,6 +65,10 @@ namespace KoreNet.API.Controllers
             });
         }
     
+    }
+
+    public partial class OrchestrationController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

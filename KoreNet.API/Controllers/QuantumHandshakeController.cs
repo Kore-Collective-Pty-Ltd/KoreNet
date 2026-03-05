@@ -11,7 +11,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class QuantumHandshakeController : ControllerBase
+    public partial class QuantumHandshakeController : ControllerBase
     {
         private readonly ILogger<QuantumHandshakeController> _logger;
 
@@ -103,6 +103,10 @@ namespace KoreNet.API.Controllers
 
     public class QHInitiateRequest { public string InitiatorId { get; set; } = string.Empty; public string ResponderId { get; set; } = string.Empty; }
     public class QHRespondRequest { public string ResponderId { get; set; } = string.Empty; public string? ResponseNonce { get; set; } 
+    }
+
+    public partial class QuantumHandshakeController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class LiquidityCardController : ControllerBase
+    public partial class LiquidityCardController : ControllerBase
     {
         private readonly ILogger<LiquidityCardController> _logger;
 
@@ -52,6 +52,10 @@ namespace KoreNet.API.Controllers
 
     public class LCIssueRequest { public string CardholderName { get; set; } = string.Empty; public string? CardType { get; set; } public string? FundingSource { get; set; } public decimal CreditLimit { get; set; } public string? Currency { get; set; } }
     public class LCFundRequest { public decimal Amount { get; set; } 
+    }
+
+    public partial class LiquidityCardController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

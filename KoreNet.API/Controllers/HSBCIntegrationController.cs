@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/hsbc")]
     [Authorize]
-    public class HSBCIntegrationController : ControllerBase
+    public partial class HSBCIntegrationController : ControllerBase
     {
         private readonly Microsoft.Extensions.Logging.ILogger<HSBCIntegrationController> _logger;
 
@@ -151,6 +151,10 @@ namespace KoreNet.API.Controllers
         public List<string> Services { get; set; }
         public bool BiometricEnabled { get; set; }
         public bool TwoFactorAuth { get; set; }
+    }
+
+    public partial class HSBCIntegrationController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "HSBCIntegration", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -162,6 +166,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "HSBCIntegration", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class HSBCIntegrationController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

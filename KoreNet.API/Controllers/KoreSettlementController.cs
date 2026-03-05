@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/kore-settlement")]
     [Authorize]
-    public class KoreSettlementController : ControllerBase
+    public partial class KoreSettlementController : ControllerBase
     {
         private readonly ILogger<KoreSettlementController> _logger;
 
@@ -70,6 +70,10 @@ namespace KoreNet.API.Controllers
     public class KSInitiateRequest { public string TransactionId { get; set; } = string.Empty; public decimal Amount { get; set; } public string? Currency { get; set; } }
     public class KSMultiPartyRequest { public int PartyCount { get; set; } public string[]? PartyIds { get; set; } }
     public class KSReconcileRequest { public string SettlementId { get; set; } = string.Empty; public string? LedgerSource { get; set; } 
+    }
+
+    public partial class KoreSettlementController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

@@ -17,7 +17,7 @@ using Microsoft.Extensions.Logging;
 namespace KoreNet.API.Controllers
 {
     [ApiController]
-    public class SettlementController : ControllerBase
+    public partial class SettlementController : ControllerBase
     {
         private readonly SettlementCompletionService _svc;
         private readonly ISettlementTransactionRepository _settlementRepo;
@@ -636,6 +636,10 @@ namespace KoreNet.API.Controllers
     public class TreasuryBookingBatchPostQueryRequest
     {
         public List<TreasuryBookingPostQueryRequest> Transactions { get; set; } = new();
+    }
+
+    public partial class SettlementController
+    {
     
         [HttpGet("health")]
         [AllowAnonymous]
@@ -677,6 +681,11 @@ namespace KoreNet.API.Controllers
         }
 
 
+    }
+
+
+        public partial class SettlementController
+        {
         [HttpGet("cross-integration/status")]
         [AllowAnonymous]
         public IActionResult GetCrossIntegrationStatus()

@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class CrossChainController : ControllerBase
+    public partial class CrossChainController : ControllerBase
     {
         private readonly ILogger<CrossChainController> _logger;
 
@@ -45,6 +45,10 @@ namespace KoreNet.API.Controllers
 
     public class CCTransferRequest { public string SourceChain { get; set; } = string.Empty; public string TargetChain { get; set; } = string.Empty; public decimal Amount { get; set; } public string Asset { get; set; } = string.Empty; }
     public class CCVerifyRequest { public string TransferId { get; set; } = string.Empty; 
+    }
+
+    public partial class CrossChainController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

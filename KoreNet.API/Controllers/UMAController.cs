@@ -25,7 +25,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class UMAController : ControllerBase
+    public partial class UMAController : ControllerBase
     {
         private readonly ILogger<UMAController> _logger;
         private readonly IUMAIntegrationService _umaService;
@@ -502,6 +502,10 @@ namespace KoreNet.API.Controllers
         /// <summary>
         /// Authenticate with LICK signature
         /// </summary>
+        }
+
+        public partial class UMAController
+        {
         [HttpPost("lick/authenticate")]
         [AllowAnonymous]
         public async Task<IActionResult> AuthenticateWithLick([FromBody] UMALickAuthRequestDto request)
@@ -667,8 +671,6 @@ namespace KoreNet.API.Controllers
         #endregion
     }
 
-    #region DTOs
-
     public class UMAPaymentRequestDto
     {
         public string SenderUmaAddress { get; set; } = string.Empty;
@@ -737,6 +739,10 @@ namespace KoreNet.API.Controllers
     {
         public string Body { get; set; } = string.Empty;
         public string Timestamp { get; set; } = string.Empty;
+    }
+
+    public partial class UMAController
+    {
     
     [HttpPost("cross-integration/sync")]
     public IActionResult CrossIntegrationSync([FromBody] object request)
@@ -752,5 +758,4 @@ namespace KoreNet.API.Controllers
 
 }
 
-    #endregion
 }

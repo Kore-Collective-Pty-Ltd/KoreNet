@@ -13,7 +13,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class VaultController : ControllerBase
+    public partial class VaultController : ControllerBase
     {
         private readonly IVaultHandler _vaultHandler;
         private readonly IVaultSetupIntegrationService _vaultSetupIntegrationService;
@@ -1231,6 +1231,10 @@ namespace KoreNet.API.Controllers
         public string? ContactPhone { get; set; }
         public string? Purpose { get; set; }
         public string? FilingType { get; set; }
+    }
+
+    public partial class VaultController
+    {
     
         [HttpGet("health")]
         [AllowAnonymous]
@@ -1272,6 +1276,11 @@ namespace KoreNet.API.Controllers
         }
 
 
+    }
+
+
+        public partial class VaultController
+        {
         [HttpGet("cross-integration/status")]
         [AllowAnonymous]
         public IActionResult GetCrossIntegrationStatus()

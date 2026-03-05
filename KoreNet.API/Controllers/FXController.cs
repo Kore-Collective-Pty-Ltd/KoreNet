@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class FXController : ControllerBase
+    public partial class FXController : ControllerBase
     {
         private readonly ILogger<FXController> _logger;
 
@@ -46,6 +46,10 @@ namespace KoreNet.API.Controllers
 
     public class FXConvertRequest { public string FromCurrency { get; set; } = "ZAR"; public string ToCurrency { get; set; } = "USD"; public decimal Amount { get; set; } }
     public class FXHedgeRequest { public string CurrencyPair { get; set; } = string.Empty; public decimal Notional { get; set; } public string? Direction { get; set; } 
+    }
+
+    public partial class FXController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

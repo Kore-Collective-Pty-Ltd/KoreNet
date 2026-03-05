@@ -14,9 +14,11 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class BunkerVaultController : ControllerBase
+    public partial class BunkerVaultController : ControllerBase
     {
     private readonly ILogger<BunkerVaultController> _logger;
+    private readonly IUniversalLickService _lickService;
+    private readonly IUniversalVisibilityService _visibilityService;
 
         private readonly ITransferHandler _transferHandler;
         private readonly IAuditTrail _auditTrail;
@@ -182,6 +184,10 @@ namespace KoreNet.API.Controllers
         public double Amount { get; set; }
         public string Destination { get; set; } = string.Empty;
     
+    }
+
+    public partial class BunkerVaultController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

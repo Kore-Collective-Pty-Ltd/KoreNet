@@ -13,7 +13,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class ChatController : ControllerBase
+    public partial class ChatController : ControllerBase
     {
         private readonly ISentinelIntegrationService _sentinelService;
         private readonly ILogger<ChatController> _logger;
@@ -338,6 +338,10 @@ namespace KoreNet.API.Controllers
         public string? PageId { get; set; }
         public string? VaultId { get; set; }
 
+        }
+
+        public partial class ChatController
+        {
         [HttpGet("cross-integration/status")]
         [AllowAnonymous]
         public IActionResult GetCrossIntegrationStatus()

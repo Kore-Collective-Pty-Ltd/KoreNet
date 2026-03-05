@@ -7,8 +7,8 @@ namespace KoreNet.API.Models
     {
         public string ResyncId { get; set; } = string.Empty;
         public string Mode { get; set; } = "detect-and-complete";
-        public List<string>? TransactionReferences { get; set; }
-        public List<string>? Uetrs { get; set; }
+        public List<string> Uetrs { get; set; } = new();
+        public List<string> TransactionReferences { get; set; } = new();
         // Support singular uetr field for convenience (will be added to Uetrs list)
         public string? Uetr { get; set; }
         // Support singular trn field for convenience
@@ -24,14 +24,15 @@ namespace KoreNet.API.Models
         public string? DestinationBic { get; set; }
         public string? SourceAccount { get; set; }
         public string? DestinationAccount { get; set; }
-        public List<string>? Phases { get; set; }
+        public List<string> Phases { get; set; } = new();
         public bool DetectMissingStages { get; set; } = true;
         public bool RebuildMissing { get; set; } = true;
         public bool ReconcileAndReport { get; set; } = true;
-        public List<string>? GenerateArtifacts { get; set; }
+        public List<string> GenerateArtifacts { get; set; } = new();
         public bool AnchorToUll { get; set; } = true;
         public bool IncludeKyc { get; set; } = true;
         public bool IncludeAml { get; set; } = true;
+        public string EscrowId { get; set; } = string.Empty;
     }
 
     public class KipResyncResult

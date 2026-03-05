@@ -17,7 +17,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/investec/openbanking")]
     [ApiExplorerSettings(GroupName = "investec-openbanking")]
-    public class InvestecOpenBankingController : ControllerBase
+    public partial class InvestecOpenBankingController : ControllerBase
     {
         private readonly ILogger<InvestecOpenBankingController> _logger;
         private readonly IInvestecOpenBankingService _investecService;
@@ -406,6 +406,10 @@ namespace KoreNet.API.Controllers
         /// omega-celestial-sovereign-quantum, omega-ultra-prime-infinity+++, primeval-grandmaster,
         /// genesis, celestial-sovereign-quantum, totality-imax-global-audit
         /// </summary>
+        }
+
+        public partial class InvestecOpenBankingController
+        {
         [HttpPost("lick/authenticate")]
         [AllowAnonymous]
         [ProducesResponseType(typeof(InvestecLickAuthResult), 200)]
@@ -814,8 +818,6 @@ namespace KoreNet.API.Controllers
         #endregion
     }
 
-    #region Request Models
-
     public class LickValidationRequest
     {
         public string Payload { get; set; } = string.Empty;
@@ -828,6 +830,10 @@ namespace KoreNet.API.Controllers
     {
         public string Operation { get; set; } = string.Empty;
         public Dictionary<string, object>? Data { get; set; }
+    }
+
+    public partial class InvestecOpenBankingController
+    {
     
     [HttpPost("cross-integration/sync")]
     public IActionResult CrossIntegrationSync([FromBody] object request)
@@ -843,5 +849,4 @@ namespace KoreNet.API.Controllers
 
 }
 
-    #endregion
 }
