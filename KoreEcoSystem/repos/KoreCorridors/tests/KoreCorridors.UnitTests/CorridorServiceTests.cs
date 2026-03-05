@@ -59,7 +59,7 @@ public class CorridorServiceTests
     }
 
     [Fact]
-    public void Thaw_ReEnablesCorridor()
+    public void Thaw_UnfreezesButDoesNotAutoEnable()
     {
         var c = _svc.Create("INST1", "INST2", "ZA", "US", "ZAR", "USD", "SWIFT");
         _svc.Authorize(c.CorridorId);
@@ -68,7 +68,9 @@ public class CorridorServiceTests
         var thawed = _svc.Thaw(c.CorridorId);
         Assert.NotNull(thawed);
         Assert.False(thawed!.IsFrozen);
-        Assert.True(thawed.IsEnabled);
+        Assert.False(thawed.IsEnabled); // Thaw only unfreezes — caller must explicitly Enable()
+        Assert.Equal("Authorized", thawed.Status);
+        Assert.Null(thawed.FreezeReason);
     }
 
     [Fact]

@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 namespace KoreVaults.Core.Services;
 
 /// <summary>Vault management: hierarchy, pairing, liquidity pools, parity checks.</summary>
-public sealed class VaultService
+public sealed class VaultService : IDisposable
 {
     private readonly ConcurrentDictionary<string, Vault> _vaults = new();
     private readonly ConcurrentDictionary<string, LiquidityPool> _pools = new();
@@ -33,20 +33,46 @@ public sealed class VaultService
 
     public Vault? PairVaults(string vaultId, string pairedVaultId)
     {
-        var sem = _vaultLocks.GetOrAdd(vaultId, _ => new SemaphoreSlim(1, 1));
-        sem.Wait();
+        if (string.Equals(vaultId, pairedVaultId, StringComparison.Ordinal))
+            throw new InvalidOperationException("Cannot pair a vault with itself");
+
+        // Acquire locks in canonical (lexicographic) order to prevent ABBA deadlock
+        var firstId = string.Compare(vaultId, pairedVaultId, StringComparison.Ordinal) < 0 ? vaultId : pairedVaultId;
+        var secondId = string.Compare(vaultId, pairedVaultId, StringComparison.Ordinal) < 0 ? pairedVaultId : vaultId;
+        var sem1 = _vaultLocks.GetOrAdd(firstId, _ => new SemaphoreSlim(1, 1));
+        sem1.Wait();
         try
         {
-            if (!_vaults.TryGetValue(vaultId, out var vault) || !_vaults.ContainsKey(pairedVaultId))
-                return null;
-            var updated = vault with { PairedVaultId = pairedVaultId };
-            _vaults[vaultId] = updated;
-            _logger.LogInformation("Vault {VaultId} paired with {PairedVaultId}", vaultId, pairedVaultId);
-            return updated;
+            var sem2 = _vaultLocks.GetOrAdd(secondId, _ => new SemaphoreSlim(1, 1));
+            sem2.Wait();
+            try
+            {
+                if (!_vaults.TryGetValue(vaultId, out var vault) || !_vaults.TryGetValue(pairedVaultId, out var pairedVault))
+                    return null;
+
+                // Reject re-pairing if either vault is already paired to a different vault.
+                // Caller must explicitly unpair first to avoid leaving stale PairedVaultId on old partners.
+                if (vault.PairedVaultId != null && vault.PairedVaultId != pairedVaultId)
+                    throw new InvalidOperationException($"Vault {vaultId} is already paired with {vault.PairedVaultId}. Unpair first.");
+                if (pairedVault.PairedVaultId != null && pairedVault.PairedVaultId != vaultId)
+                    throw new InvalidOperationException($"Vault {pairedVaultId} is already paired with {pairedVault.PairedVaultId}. Unpair first.");
+
+                var updated = vault with { PairedVaultId = pairedVaultId };
+                _vaults[vaultId] = updated;
+                // Set reverse pairing for bidirectional parity checks
+                var updatedPaired = pairedVault with { PairedVaultId = vaultId };
+                _vaults[pairedVaultId] = updatedPaired;
+                _logger.LogInformation("Vault {VaultId} paired with {PairedVaultId} (bidirectional)", vaultId, pairedVaultId);
+                return updated;
+            }
+            finally
+            {
+                sem2.Release();
+            }
         }
         finally
         {
-            sem.Release();
+            sem1.Release();
         }
     }
 
@@ -128,4 +154,11 @@ public sealed class VaultService
 
     public Vault? Get(string vaultId) { _vaults.TryGetValue(vaultId, out var v); return v; }
     public IReadOnlyList<Vault> GetAll() => _vaults.Values.ToList();
+
+    public void Dispose()
+    {
+        foreach (var sem in _vaultLocks.Values)
+            sem.Dispose();
+        _vaultLocks.Clear();
+    }
 }
