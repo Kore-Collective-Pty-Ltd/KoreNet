@@ -36,7 +36,8 @@
         {
           "scopes": [
             "team",
-            "personal"
+            "personal",
+            "groupChat"
           ],
           "commands": [
             {
