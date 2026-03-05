@@ -33,20 +33,38 @@ public sealed class VaultService
 
     public Vault? PairVaults(string vaultId, string pairedVaultId)
     {
-        if (!_vaults.TryGetValue(vaultId, out var vault) || !_vaults.ContainsKey(pairedVaultId))
-            return null;
-        var updated = vault with { PairedVaultId = pairedVaultId };
-        _vaults[vaultId] = updated;
-        _logger.LogInformation("Vault {VaultId} paired with {PairedVaultId}", vaultId, pairedVaultId);
-        return updated;
+        var sem = _vaultLocks.GetOrAdd(vaultId, _ => new SemaphoreSlim(1, 1));
+        sem.Wait();
+        try
+        {
+            if (!_vaults.TryGetValue(vaultId, out var vault) || !_vaults.ContainsKey(pairedVaultId))
+                return null;
+            var updated = vault with { PairedVaultId = pairedVaultId };
+            _vaults[vaultId] = updated;
+            _logger.LogInformation("Vault {VaultId} paired with {PairedVaultId}", vaultId, pairedVaultId);
+            return updated;
+        }
+        finally
+        {
+            sem.Release();
+        }
     }
 
     public Vault? UpdateBalance(string vaultId, decimal newBalance)
     {
-        if (!_vaults.TryGetValue(vaultId, out var vault)) return null;
-        var updated = vault with { Balance = newBalance, LastUpdated = DateTimeOffset.UtcNow };
-        _vaults[vaultId] = updated;
-        return updated;
+        var sem = _vaultLocks.GetOrAdd(vaultId, _ => new SemaphoreSlim(1, 1));
+        sem.Wait();
+        try
+        {
+            if (!_vaults.TryGetValue(vaultId, out var vault)) return null;
+            var updated = vault with { Balance = newBalance, LastUpdated = DateTimeOffset.UtcNow };
+            _vaults[vaultId] = updated;
+            return updated;
+        }
+        finally
+        {
+            sem.Release();
+        }
     }
 
     public Vault? ReserveBalance(string vaultId, decimal amount)
