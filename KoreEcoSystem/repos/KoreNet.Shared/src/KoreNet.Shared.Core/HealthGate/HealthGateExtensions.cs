@@ -7,6 +7,7 @@ public static class HealthGateExtensions
     public static IServiceCollection AddHealthGate(this IServiceCollection services, Action<HealthGateOptions>? configure = null)
     {
         services.Configure<HealthGateOptions>(opts => { opts.FailClosed = true; configure?.Invoke(opts); });
+        services.AddSingleton<IReadinessIncidentEmitter, LocalReadinessIncidentEmitter>();
         services.AddSingleton<HealthGateService>();
         services.AddHostedService<HealthGateHostedService>();
         return services;

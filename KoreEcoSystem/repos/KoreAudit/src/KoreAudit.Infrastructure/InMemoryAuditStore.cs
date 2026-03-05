@@ -53,7 +53,11 @@ public sealed class InMemoryAuditStore : IAuditStore
 
     public Task<IReadOnlyList<AuditEntry>> GetStreamAsync(string streamId, CancellationToken ct = default)
     {
-        _streams.TryGetValue(streamId, out var stream);
-        return Task.FromResult<IReadOnlyList<AuditEntry>>(stream?.ToList() ?? new List<AuditEntry>());
+        if (!_streams.TryGetValue(streamId, out var stream))
+            return Task.FromResult<IReadOnlyList<AuditEntry>>(new List<AuditEntry>());
+        lock (stream)
+        {
+            return Task.FromResult<IReadOnlyList<AuditEntry>>(stream.ToList());
+        }
     }
 }
