@@ -82,8 +82,8 @@ public class GoLiveReportService : IGoLiveReportService
         }
 
         // Determine GlobalAutonomyState
-        var allCorridorsActive = input.CorridorActivations.All(c => c.ExecutionEnabled);
-        var monitoringActive = input.MonitoringLoops.All(m => m.IsActive);
+        var allCorridorsActive = input.CorridorActivations.Any() && input.CorridorActivations.All(c => c.ExecutionEnabled);
+        var monitoringActive = input.MonitoringLoops.Any() && input.MonitoringLoops.All(m => m.IsActive);
         var sentinelActive = input.ControlHandover.Success;
 
         var autonomyState = (allCorridorsActive && monitoringActive && sentinelActive)
