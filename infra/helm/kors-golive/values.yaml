@@ -1,0 +1,65 @@
+global:
+  namespace: korenet
+  imagePullSecrets:
+    - name: korenetsacr-secret
+
+image:
+  registry: korenetsacr.azurecr.io
+  pullPolicy: Always
+  tag: "7.7.7"
+
+serviceAccount:
+  create: false
+  name: "Korenet-deploy"
+
+replicaCount: 2
+
+service:
+  type: ClusterIP
+  port: 8080
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: "akv-issuer"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
+  hosts:
+    - host: kors-golive.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - kors-golive.korenet.cloud
+
+resources:
+  requests:
+    cpu: 500m
+    memory: 1Gi
+  limits:
+    cpu: "2"
+    memory: 4Gi
+
+env:
+  - name: KORE_JWT_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: jwt-secret
+  - name: KORE_LICK_HMAC_KEY
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: lick-hmac-key
+  - name: KORE_ORCHESTRATOR_URL
+    value: "http://korenet-orchestrator:8080"
+  - name: KORE_SENTINEL_URL
+    value: "http://korenet-sentinel:8080"
+  - name: KORE_GBCC_URL
+    value: "http://korenet-gbcc:8080"
+  - name: KORE_AUDIT_URL
+    value: "http://korenet-api:8080"
