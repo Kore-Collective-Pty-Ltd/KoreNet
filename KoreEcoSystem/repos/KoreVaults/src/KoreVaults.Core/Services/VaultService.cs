@@ -9,6 +9,7 @@ public sealed class VaultService
 {
     private readonly ConcurrentDictionary<string, Vault> _vaults = new();
     private readonly ConcurrentDictionary<string, LiquidityPool> _pools = new();
+    private readonly ConcurrentDictionary<string, SemaphoreSlim> _vaultLocks = new();
     private readonly ILogger<VaultService> _logger;
 
     public VaultService(ILogger<VaultService> logger) => _logger = logger;
@@ -50,12 +51,21 @@ public sealed class VaultService
 
     public Vault? ReserveBalance(string vaultId, decimal amount)
     {
-        if (!_vaults.TryGetValue(vaultId, out var vault)) return null;
-        if (vault.AvailableBalance < amount)
-            throw new InvalidOperationException($"Insufficient available balance in vault {vaultId}. Available: {vault.AvailableBalance}, Requested: {amount}");
-        var updated = vault with { ReservedBalance = vault.ReservedBalance + amount, LastUpdated = DateTimeOffset.UtcNow };
-        _vaults[vaultId] = updated;
-        return updated;
+        var sem = _vaultLocks.GetOrAdd(vaultId, _ => new SemaphoreSlim(1, 1));
+        sem.Wait();
+        try
+        {
+            if (!_vaults.TryGetValue(vaultId, out var vault)) return null;
+            if (vault.AvailableBalance < amount)
+                throw new InvalidOperationException($"Insufficient available balance in vault {vaultId}. Available: {vault.AvailableBalance}, Requested: {amount}");
+            var updated = vault with { ReservedBalance = vault.ReservedBalance + amount, LastUpdated = DateTimeOffset.UtcNow };
+            _vaults[vaultId] = updated;
+            return updated;
+        }
+        finally
+        {
+            sem.Release();
+        }
     }
 
     public VaultHierarchy? GetHierarchy(string rootVaultId)
