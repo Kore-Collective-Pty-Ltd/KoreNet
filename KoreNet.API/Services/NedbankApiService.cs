@@ -208,7 +208,7 @@ namespace KoreNet.API.Services
 
             var tokenResponse = JsonSerializer.Deserialize<JsonElement>(content);
 
-            return tokenResponse.GetProperty("access_token").GetString() ?? throw new Exception("Failed to get access token"); // Production: configuration required
+            return tokenResponse.GetProperty("access_token").GetString() ?? throw new InvalidOperationException("Failed to get access token"); // Production: configuration required
 
         }
 

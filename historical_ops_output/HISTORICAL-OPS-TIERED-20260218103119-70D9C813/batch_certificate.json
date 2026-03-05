@@ -1,0 +1,11 @@
+{
+  "audit_run_id": "HISTORICAL-OPS-TIERED-20260218103119-70D9C813",
+  "total_processed": 0,
+  "zero_value_excluded": 0,
+  "breakdown_by_bank": {},
+  "breakdown_by_tier": {},
+  "breakdown_by_state": {},
+  "top_50_stuck": [],
+  "batch_hash": "89bae4fdf7d4a4b602efc788ce9cf01761a291bca03e952f1196650369c1b78b",
+  "generated_at": "2026-02-18T10:31:22.625311+00:00"
+}

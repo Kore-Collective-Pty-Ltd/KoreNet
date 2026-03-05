@@ -42,7 +42,7 @@ Your account has been provisioned with the following details:
    - SAN: `elite.korenet.cloud`, `*.elite.korenet.cloud`, `elite@korenet.vip`
 
 2. **JWT Bearer Token** (`elite-jwt-token.txt`)
-   - 24-hour rotating token for API authentication
+   - 1-year token for API authentication (expires 2027-02-13)
    - Permissions: read, write, vault_access, transfer, external_dev, rail_integration, card_management, hsbc_uk_vault
 
 3. **API Key** (stored in Azure Key Vault as `ELITE-API-KEY`)
