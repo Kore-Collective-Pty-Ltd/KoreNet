@@ -1640,14 +1640,53 @@ def build_invitation_letter_section(bank_key, bank_config, st):
         story.append(Paragraph(f"  - {b}", st["Body"]))
     story.append(Spacer(1, 8))
 
-    story.append(Paragraph("<b>Country Onboarding:</b>", st["H3"]))
+    story.append(Paragraph("<b>How to Onboard Your Country with Kore Nation:</b>", st["H3"]))
     story.append(Spacer(1, 4))
     story.append(Paragraph(
-        f"To begin the onboarding process for {country}, please visit the dedicated portal:",
-        st["Body"]))
+        f"To begin the onboarding process for {country}, follow these steps:", st["Body"]))
+    story.append(Spacer(1, 4))
+
+    onboarding_steps = [
+        f"<b>Step 1 — Register:</b> Visit the dedicated country onboarding portal at "
+        f'<font color="#003DA5">{onboarding_url}</font> and complete the Sovereign '
+        f"Member Registration Form on behalf of {country}.",
+        "<b>Step 2 — Appoint a National Liaison:</b> Designate an authorised representative "
+        "(typically the Governor or Deputy Governor of your central bank) as the primary "
+        "Kore Nation liaison for your country. This representative will serve as the "
+        "single point of contact for all vault and settlement matters.",
+        "<b>Step 3 — Submit Sovereign Documentation:</b> Upload the required documents "
+        "including: (a) Official government authorisation letter, (b) Central bank "
+        "regulatory licence, (c) AML/CFT compliance certification, (d) KYC/EDD pack for "
+        "the appointed liaison and key signatories.",
+        "<b>Step 4 — Review &amp; Sign the Grant Agreement:</b> Once documentation is "
+        "verified, your country will receive the Sovereign Grant Agreement for review "
+        "and execution. This agreement formalises the grant amount, cost of capital terms "
+        "(15% — 5% perpetual trade, 5% Kore Collective margin, 5% local partners), "
+        "and the obligations of both parties.",
+        "<b>Step 5 — Vault Activation:</b> Upon signing, your Sovereign Perpetual Vault "
+        "will be activated. You will receive secure access credentials to the KoreNet "
+        "Dashboard, Omnivision monitoring portal, and CoreLedger settlement interface.",
+        "<b>Step 6 — Operational Handover:</b> A dedicated Kore Nation relationship manager "
+        "will conduct a full operational handover including: vault access training, "
+        "settlement procedures, SWIFT integration (PACS.008/PACS.009), multi-signature "
+        "authorisation setup, and 24/7 support channel activation.",
+        "<b>Step 7 — Go Live:</b> Your country's sovereign vault becomes fully operational. "
+        "Cross-border settlements, treasury operations, and partner integrations can "
+        "commence immediately across 125+ member nations.",
+    ]
+    for step in onboarding_steps:
+        story.append(Paragraph(f"  {step}", st["Body"]))
+        story.append(Spacer(1, 3))
+
+    story.append(Spacer(1, 4))
+    story.append(Paragraph("<b>Country Onboarding Portal:</b>", st["H3"]))
     story.append(Spacer(1, 4))
     story.append(Paragraph(
-        f'<b><font color="#003DA5">{onboarding_url}</font></b>', st["BodyCenter"]))
+        f'<b><font color="#003DA5" size="12">{onboarding_url}</font></b>', st["BodyCenter"]))
+    story.append(Spacer(1, 4))
+    story.append(Paragraph(
+        "For assistance with onboarding, contact: <b>onboarding@korenation.org</b>",
+        st["BodyCenter"]))
     story.append(Spacer(1, 8))
 
     story.append(Paragraph(
