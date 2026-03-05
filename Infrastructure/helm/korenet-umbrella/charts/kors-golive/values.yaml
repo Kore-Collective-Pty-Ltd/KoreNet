@@ -17,7 +17,7 @@ fullnameOverride: "kors-golive"
 serviceAccount:
   create: false
   annotations: {}
-  name: "Korenet-deploy"
+  name: "korenet-deploy"
 
 service:
   type: ClusterIP
@@ -48,11 +48,11 @@ ingress:
 
 resources:
   limits:
-    cpu: "2"
-    memory: 4Gi
-  requests:
     cpu: 500m
     memory: 1Gi
+  requests:
+    cpu: 100m
+    memory: 256Mi
 
 autoscaling:
   enabled: false
@@ -68,6 +68,18 @@ env:
     value: "Production"
   - name: ASPNETCORE_URLS
     value: "http://+:8080"
+  # .NET config env var mapping: EnvVar__Key → Config:Key
+  - name: JwtValidation__Secret
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: jwt-secret
+  - name: LICK__HmacKey
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: lick-secret-key
+  # Keep original env var names for non-config usage
   - name: KORE_JWT_SECRET
     valueFrom:
       secretKeyRef:
