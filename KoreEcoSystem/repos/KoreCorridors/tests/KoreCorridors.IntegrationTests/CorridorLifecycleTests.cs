@@ -23,7 +23,14 @@ public class CorridorLifecycleTests
         Assert.Equal("Frozen", frozen.Status);
 
         var thawed = svc.Thaw(corridor.CorridorId)!;
-        Assert.Equal("Active", thawed.Status);
-        Assert.True(thawed.IsEnabled);
+        Assert.Equal("Authorized", thawed.Status); // Thaw only unfreezes — does NOT auto-enable
+        Assert.False(thawed.IsEnabled);
+        Assert.False(thawed.IsFrozen);
+        Assert.Null(thawed.FreezeReason);
+
+        // Caller must explicitly re-enable after thaw
+        var reEnabled = svc.Enable(corridor.CorridorId)!;
+        Assert.Equal("Active", reEnabled.Status);
+        Assert.True(reEnabled.IsEnabled);
     }
 }
