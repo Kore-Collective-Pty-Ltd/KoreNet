@@ -681,7 +681,7 @@ def build_bank_issued_certificate_section(bank_key, bank_config, st):
     fin_data = [
         ["Vault Capacity:", fmt_amount(bank_config["vault_capacity"], bank_config["currency"])],
         ["Surety Bond:", fmt_amount(bank_config["surety_amount_local"], bank_config["surety_currency"])],
-        ["ZAR Equivalent:", fmt_amount(500_000_000_000.00, "ZAR")],
+        ["ZAR Equivalent:", fmt_amount(bank_config.get("surety_amount_zar", 500_000_000_000.00), "ZAR")],
         ["USD Equivalent:", fmt_amount(bank_config["surety_amount_usd_equiv"], "USD")],
         ["Vault Classification:", "Sovereign Perpetual"],
         ["Regulatory Authority:", bank_config["regulatory_authority"]],
@@ -924,7 +924,7 @@ def build_vault_summary_section(bank_key, bank_config, st):
     fin_data = [
         ["Vault Capacity:", fmt_amount(bank_config["vault_capacity"], bank_config["currency"])],
         ["Surety Bond:", fmt_amount(bank_config["surety_amount_local"], bank_config["surety_currency"])],
-        ["ZAR Equivalent:", "ZAR 500,000,000,000.00"],
+        ["ZAR Equivalent:", fmt_amount(bank_config.get("surety_amount_zar", 500_000_000_000.00), "ZAR")],
         ["USD Equivalent:", fmt_amount(bank_config["surety_amount_usd_equiv"], "USD")],
         ["Daily Limit:", "UNLIMITED"],
         ["Transaction Limit:", "UNLIMITED"],
@@ -1197,7 +1197,7 @@ def build_black_screen_section(bank_key, bank_config, st, output_dir):
         ("", ""),
         ("Vault Balance", fmt_amount(bank_config["vault_capacity"], bank_config["currency"])),
         ("Surety Bond", fmt_amount(bank_config["surety_amount_local"], bank_config["surety_currency"])),
-        ("ZAR Equivalent", "ZAR 500,000,000,000.00"),
+        ("ZAR Equivalent", fmt_amount(bank_config.get("surety_amount_zar", 500_000_000_000.00), "ZAR")),
         ("USD Equivalent", fmt_amount(bank_config["surety_amount_usd_equiv"], "USD")),
         ("", ""),
         ("Daily Limit", "UNLIMITED"),
@@ -1281,7 +1281,7 @@ def build_pacs008_section(bank_key, bank_config, st):
     amt_data = [
         ["Currency:", bank_config["currency"]],
         ["Amount:", fmt_amount(bank_config["pacs008_amount"], bank_config["currency"])],
-        ["ZAR Equivalent:", "ZAR 500,000,000,000.00"],
+        ["ZAR Equivalent:", fmt_amount(bank_config.get("surety_amount_zar", 500_000_000_000.00), "ZAR")],
         ["USD Equivalent:", fmt_amount(bank_config["surety_amount_usd_equiv"], "USD")],
         ["Charge Bearer:", "SLEV"],
     ]
