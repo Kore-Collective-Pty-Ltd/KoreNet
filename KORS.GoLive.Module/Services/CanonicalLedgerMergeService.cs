@@ -144,6 +144,13 @@ public class CanonicalLedgerMergeService : ICanonicalLedgerMergeService
                     new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
                 if (state != null) return state;
             }
+            else
+            {
+                _logger.LogError("[SECTION 8] HTTP {StatusCode} fetching {Layer} state for corridor {Corridor}",
+                    (int)response.StatusCode, layer, corridor);
+                throw new InvalidOperationException(
+                    $"Failed to fetch {layer} state for corridor {corridor}: HTTP {(int)response.StatusCode}");
+            }
         }
         catch (Exception ex)
         {
@@ -151,7 +158,7 @@ public class CanonicalLedgerMergeService : ICanonicalLedgerMergeService
             throw; // FAIL CLOSED
         }
 
-        throw new InvalidOperationException($"Failed to fetch {layer} state for corridor {corridor}");
+        throw new InvalidOperationException($"Failed to parse {layer} state for corridor {corridor}");
     }
 
     private static DriftScore ComputeDriftScore(string corridor,
