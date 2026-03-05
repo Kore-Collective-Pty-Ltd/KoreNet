@@ -55,7 +55,7 @@ env:
   - name: ASPNETCORE_URLS
     value: "http://+:8080"
   # .NET config env var mapping: EnvVar__Key → Config:Key
-  - name: JwtValidation__Secret
+  - name: JwtValidation__SecretKey
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
