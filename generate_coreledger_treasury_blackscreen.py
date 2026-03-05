@@ -75,7 +75,7 @@ TREASURY_ACCOUNTS = [
         "bank": "FNB Namibia",
         "account_number": "62041255202",
         "account_name": "FNB Namibia Corporate Treasury - Kore Collective",
-        "swift": "FIABORNANX",
+        "swift": "FIRNNANX",
         "currency": "NAD",
         "balance": Decimal("5000000000.00"),
         "credit_line": Decimal("5000000000.00"),

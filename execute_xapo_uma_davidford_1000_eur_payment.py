@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Xapo Treasury to $davidford@xapobank.com 1000 EUR UMA Payment Execution
-=======================================================================
-
+-----------------------------------------------------------------------
 This script executes a 1,000 EUR payment from the Xapo treasury account
 to $davidford@xapobank.com via UMA (Universal Money Address) with T+0 settlement.
 
@@ -132,7 +131,7 @@ KORE_COLLECTIVE = {
 # Xapo Bank Configuration
 XAPO_BANK = {
     "name": "Xapo Bank",
-    "swift": "XABORJGIX",
+    "swift": "XAPOGIGI",
     "country": "Gibraltar",
     "openbanking_endpoint": XAPO_OPENBANKING_URL,
     "supported_currencies": ["USD", "EUR", "GBP", "BTC", "USDC"]
@@ -361,7 +360,7 @@ class XapoUMADavidFordPaymentExecutor:
             account_number="GI04XABO000001012345678",
             account_holder="Kore Collective Pty Ltd Treasury",
             bank_name="Xapo Bank",
-            swift_bic="XABORJGIX",
+            swift_bic="XAPOGIGI",
             iban="GI04XABO000001012345678",
             branch_code="0001",
             account_type="TREASURY",
@@ -409,7 +408,7 @@ class XapoUMADavidFordPaymentExecutor:
             account_number="GI12XABO000001087654321",
             account_holder="David Ford",
             bank_name="Xapo Bank",
-            swift_bic="XABORJGIX",
+            swift_bic="XAPOGIGI",
             iban="GI12XABO000001087654321",
             branch_code="0001",
             account_type="PERSONAL",
@@ -836,7 +835,7 @@ GIBRALTAR
         1. XAPO-TREASURY-VAULT (GI04XABO000001012345678) - Kore Collective Pty Ltd Treasury
            -> Debit: {result.amount:,.2f} {result.currency}
         
-        2. XAPO-INTERNAL-CLEARING (XABORJGIX)
+        2. XAPO-INTERNAL-CLEARING (XAPOGIGI)
            -> Internal Settlement Processing
         
         3. XAPO-BENEFICIARY-ACCOUNT (GI12XABO000001087654321) - David Ford
@@ -972,18 +971,17 @@ GIBRALTAR
         now = datetime.now(timezone.utc)
         
         report = f"""
-================================================================================
+--------------------------------------------------------------------------------
 {KORE_COLLECTIVE['name']}
 Registration: {KORE_COLLECTIVE['registration']}
 {KORE_COLLECTIVE['address']}, {KORE_COLLECTIVE['city']}
-================================================================================
-
+--------------------------------------------------------------------------------
 PAYMENT CONFIRMATION - UMA FIAT TRANSFER
 Document Generated: {now.strftime('%Y-%m-%d %H:%M:%S UTC')}
 
-================================================================================
+--------------------------------------------------------------------------------
 TRANSACTION SUMMARY
-================================================================================
+--------------------------------------------------------------------------------
 KoreID:          {result.kore_id}
 UETR:            {result.uetr}
 TRN:             {result.trn}
@@ -994,9 +992,9 @@ Settlement Type: {PAYMENT['settlement_type']}
 Settlement Time: {result.settlement_time}
 Settlement ID:   {result.settlement_id}
 
-================================================================================
+--------------------------------------------------------------------------------
 SENDING ACCOUNT (XAPO TREASURY)
-================================================================================
+--------------------------------------------------------------------------------
 Account Number:  {result.sending_account.account_number}
 Account Holder:  {result.sending_account.account_holder}
 Bank Name:       {result.sending_account.bank_name}
@@ -1004,9 +1002,9 @@ SWIFT/BIC:       {result.sending_account.swift_bic}
 IBAN:            {result.sending_account.iban}
 Account Type:    {result.sending_account.account_type}
 
-================================================================================
+--------------------------------------------------------------------------------
 RECEIVING ACCOUNT (UMA BENEFICIARY)
-================================================================================
+--------------------------------------------------------------------------------
 UMA Address:     {PAYMENT['destination_uma']}
 Account Number:  {result.receiving_account.account_number}
 Account Holder:  {result.receiving_account.account_holder}
@@ -1015,14 +1013,14 @@ SWIFT/BIC:       {result.receiving_account.swift_bic}
 IBAN:            {result.receiving_account.iban}
 Account Type:    {result.receiving_account.account_type}
 
-================================================================================
+--------------------------------------------------------------------------------
 SWIFT MT103 CONFIRMATION
-================================================================================
+--------------------------------------------------------------------------------
 {self.generate_mt103_message(result)}
 
-================================================================================
+--------------------------------------------------------------------------------
 COMPLIANCE CERTIFICATE
-================================================================================
+--------------------------------------------------------------------------------
 Certificate Number: CC-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}
 AML Status:         CLEARED
 KYC Status:         VERIFIED
@@ -1031,7 +1029,7 @@ FATF Travel Rule:   COMPLIANT
 Basel III:          COMPLIANT
 Risk Assessment:    INTERNATIONAL TRANSFER
 
-================================================================================
+--------------------------------------------------------------------------------
 """
         
         with open(report_path, 'w') as f:

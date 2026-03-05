@@ -4,7 +4,7 @@
 
 bankCode: EMIRATES_NBD
 bankName: "Emirates NBD Bank PJSC"
-swiftCode:ABORJJXX
+swiftCode: "EBILAEAD"
 
 description: |
   Emirates NBD settlement configuration for KoreNet integration.

@@ -405,17 +405,25 @@ public class SentinelGrpcClient : ISentinelGrpcClient, IDisposable
             _logger.LogInformation("GetMerkleRootAsync: PeriodStart={PeriodStart}, PeriodEnd={PeriodEnd}", 
                 periodStart, periodEnd);
             
-            // For Merkle root, we would typically need a dedicated endpoint
-            // This implementation returns a placeholder indicating the feature requires server-side support
-            _logger.LogWarning("GetMerkleRootAsync: Merkle root calculation requires dedicated server-side implementation");
+            var timeline = await GetTransactionTimelineAsync(periodStart, periodEnd);
+            var evidenceItems = timeline ?? new List<TimelineEntry>();
             
-            return await Task.FromResult(new MerkleRootResponse
+            using var sha256 = System.Security.Cryptography.SHA256.Create();
+            var leaves = evidenceItems.Select(e =>
+            {
+                var data = System.Text.Encoding.UTF8.GetBytes($"{e.Timestamp:O}|{e.EventType}|{e.Description}");
+                return sha256.ComputeHash(data);
+            }).ToList();
+            
+            var merkleRoot = ComputeMerkleRoot(leaves, sha256);
+            
+            return new MerkleRootResponse
             {
                 PeriodStart = periodStart,
                 PeriodEnd = periodEnd,
-                MerkleRoot = "", // Server-side calculation required
-                EvidenceCount = 0
-            });
+                MerkleRoot = BitConverter.ToString(merkleRoot).Replace("-", "").ToLowerInvariant(),
+                EvidenceCount = evidenceItems.Count
+            };
         }
         catch (Exception ex)
         {
@@ -425,6 +433,26 @@ public class SentinelGrpcClient : ISentinelGrpcClient, IDisposable
     }
 
     #endregion
+
+    private static byte[] ComputeMerkleRoot(List<byte[]> leaves, System.Security.Cryptography.SHA256 sha256)
+    {
+        if (leaves.Count == 0)
+            return sha256.ComputeHash(System.Text.Encoding.UTF8.GetBytes("EMPTY_MERKLE_ROOT"));
+        if (leaves.Count == 1)
+            return leaves[0];
+
+        var nextLevel = new List<byte[]>();
+        for (int i = 0; i < leaves.Count; i += 2)
+        {
+            var left = leaves[i];
+            var right = (i + 1 < leaves.Count) ? leaves[i + 1] : leaves[i];
+            var combined = new byte[left.Length + right.Length];
+            Buffer.BlockCopy(left, 0, combined, 0, left.Length);
+            Buffer.BlockCopy(right, 0, combined, left.Length, right.Length);
+            nextLevel.Add(sha256.ComputeHash(combined));
+        }
+        return ComputeMerkleRoot(nextLevel, sha256);
+    }
 
     public void Dispose()
     {

@@ -165,7 +165,7 @@ TRANSFER_CONFIG = {
 # ============================================================================
 KORENET_SOURCE = {
     "bank_name": "Investec Bank Limited",
-    "swift_code": "ABORNETVXXX",
+    "swift_code": "IVESZAJJXXX",
     "account_name": "KoreNet INF-01-SOV Vault Custody",
     "account_type": "Treasury / Sovereign Vault",
     "vault_id": "INVESTEC-NOSTRO-MARJORIE-20B",
@@ -1145,13 +1145,12 @@ def build_black_screen(transfer_id: str, kore_id: str, uetr: str, amount: float,
     timestamp = datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')
     
     return f"""
-================================================================================
+--------------------------------------------------------------------------------
                     KORENET TREASURY TRANSFER - BLACK SCREEN
-================================================================================
+--------------------------------------------------------------------------------
 TIMESTAMP: {timestamp}
 SERVER: {KORENET_SERVER['server_id']} ({KORENET_SERVER['server_hostname']})
-================================================================================
-
+--------------------------------------------------------------------------------
 TRANSFER DETAILS
 ----------------
 Transfer ID:     {transfer_id}
@@ -1197,9 +1196,9 @@ PROCESSING STATUS
 [OK] Ledger Debit:         POSTED
 [OK] GPI Tracking:         ENABLED
 
-================================================================================
+--------------------------------------------------------------------------------
                               END OF BLACK SCREEN
-================================================================================
+--------------------------------------------------------------------------------
 """
 
 def transmit_to_korenet_api(

@@ -404,6 +404,11 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/rememberme"
     condition: rememberme.enabled
+  # Razorpay - Payment Gateway Integration Service
+  - name: razorpay
+    version: 7.7.7
+    repository: "file://./charts/razorpay"
+    condition: razorpay.enabled
   # KorePayX - Payment Processing Service
   - name: korepayx
     version: 7.7.7
@@ -879,6 +884,11 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/gbcc"
     condition: gbcc.enabled
+  # GBCC Transaction Flow Monitor - 7-Layer Pipeline Orchestration
+  - name: gbcc-transactionflow
+    version: 7.7.7
+    repository: "file://./charts/gbcc-transactionflow"
+    condition: gbcc-transactionflow.enabled
   # Sentinel Force Clear - Bank Ledger Suppression Detection & Force Clear System
   - name: sentinel-forceclear
     version: 7.7.7
@@ -934,6 +944,18 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/koresshdelivery"
     condition: koresshdelivery.enabled
+  - name: event-publishing
+    version: "7.7.7"
+    repository: "file://charts/event-publishing"
+    condition: event_publishing.enabled
+  - name: cross-vault-arbitrage
+    version: "7.7.7"
+    repository: "file://charts/cross-vault-arbitrage"
+    condition: cross_vault_arbitrage.enabled
+  - name: quantum-key-rotation
+    version: "7.7.7"
+    repository: "file://charts/quantum-key-rotation"
+    condition: quantum_key_rotation.enabled
   # International Receptors - Inbound/Outbound fund trigger points with open ports and debited delivery
   - name: international-receptors
     version: 7.7.7
@@ -1178,6 +1200,11 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/afri-commodity-nexus"
     condition: afri-commodity-nexus.enabled
+  # Satellite
+  - name: satellite-feed
+    version: 7.7.7
+    repository: "file://./charts/satellite-feed"
+    condition: satellite-feed.enabled
   # Security
   - name: satellite-verification
     version: 7.7.7

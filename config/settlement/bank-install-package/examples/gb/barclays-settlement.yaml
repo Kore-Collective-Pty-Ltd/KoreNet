@@ -4,7 +4,7 @@
 
 bankCode: BARCLAYS
 bankName: "Barclays Bank PLC"
-swiftCode: BABORJJX
+swiftCode: "BARCGB22"
 
 description: |
   Barclays Bank settlement configuration for KoreNet integration.

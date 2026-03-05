@@ -9,11 +9,11 @@ spec:
     privateKeySecretRef:
       name: letsencrypt-dns01-account-key
     solvers:
-    - dns01:
-        azureDNS:
-          subscriptionID: ""
-          tenantID: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
-          resourceGroupName: "korenetprod"
-          hostedZoneName: "korenet.cloud"
-          managedIdentity:
-            clientID: ""
+      - dns01:
+          azureDNS:
+            subscriptionID: ""
+            tenantID: ""
+            resourceGroupName: ""
+            hostedZoneName: "korenet.cloud"
+            managedIdentity:
+              clientID: ""

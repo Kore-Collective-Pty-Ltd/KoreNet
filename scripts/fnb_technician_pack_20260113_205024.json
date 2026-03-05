@@ -24,7 +24,7 @@
       "mt103": {
         "message_type": "MT103",
         "sender_bic": "FIRNZAJJ",
-        "receiver_bic": "ABORJJXX",
+        "receiver_bic": "NEDSZAJJ",
         "reference": "REF20260113205024",
         "kore_id_reference": "KORE-0B5BDAD75714",
         "status": "SENT",

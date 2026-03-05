@@ -105,7 +105,7 @@ TRANSFER_CONFIG = {
 # ============================================================================
 KORENET_SOURCE = {
     "bank_name": "Investec Bank Limited",
-    "swift_code": "ABORNETVXXX",
+    "swift_code": "IVESZAJJXXX",
     "account_name": "KoreNet INF-01-SOV Vault Custody",
     "account_type": "Treasury / Sovereign Vault",
     "vault_id": "INVESTEC-NOSTRO-MARJORIE-20B",
@@ -601,7 +601,7 @@ def build_mt103_message(
 {KORE_COLLECTIVE_NAME}
 KoreNet Primary Settlement Node
 Reference: {TRANSFER_CONFIG['reference']}
-:52A:ABORNETVXXX
+:52A:IVESZAJJXXX
 :53A:KORENETVXXX
 :57A:{BENEFICIARY['swift_code']}
 :59:/{BENEFICIARY['account_number']}
@@ -899,18 +899,16 @@ def build_release_note(
     timestamp = datetime.now(timezone.utc)
     
     release_note = f"""
-================================================================================
+--------------------------------------------------------------------------------
                     TREASURY RELEASE NOTE - MULTI-SIGNATORY
-================================================================================
-
+--------------------------------------------------------------------------------
 Document Type:          Treasury Settlement Release Authorization
 Document ID:            {release_codes['releaseId']}
 Generated:              {timestamp.isoformat()}
 
-================================================================================
+--------------------------------------------------------------------------------
                               TRANSFER DETAILS
-================================================================================
-
+--------------------------------------------------------------------------------
 Transfer Reference:     {transfer_id}
 KoreID:                 {kore_id}
 UETR:                   {uetr}
@@ -919,10 +917,9 @@ Settlement Type:        T+0 (Same-Day Value)
 Message Format:         ISO 20022 MX (pain.001 / PACS.008)
 Risk Classification:    International
 
-================================================================================
+--------------------------------------------------------------------------------
                               SOURCE ACCOUNT
-================================================================================
-
+--------------------------------------------------------------------------------
 Institution:            {KORE_COLLECTIVE_NAME}
 Account Type:           Treasury / Sovereign Vault
 Vault ID:               {KORENET_SOURCE['vault_id']}
@@ -931,10 +928,9 @@ BIC/SWIFT:              {KORENET_SOURCE['swift_code']}
 Account Holder:         {KORE_COLLECTIVE_NAME}
 Registration:           {KORE_COLLECTIVE_REG_NO}
 
-================================================================================
+--------------------------------------------------------------------------------
                            BENEFICIARY ACCOUNT
-================================================================================
-
+--------------------------------------------------------------------------------
 Account Holder:         {BENEFICIARY['account_holder']}
 Bank:                   {BENEFICIARY['bank_name']}
 Account Number:         {BENEFICIARY['account_number']}
@@ -945,10 +941,9 @@ Country:                {BENEFICIARY['country']} - {BENEFICIARY['city']}, {BENEF
 KYC Status:             {BENEFICIARY['kyc_status']}
 Compliance Status:      {BENEFICIARY['compliance_status']}
 
-================================================================================
+--------------------------------------------------------------------------------
                               RELEASE CODES
-================================================================================
-
+--------------------------------------------------------------------------------
 Certificate Hash:           {release_codes['certificateHash']}
 Settlement Transaction ID:  {release_codes['settlementTransactionId']}
 Release ID:                 {release_codes['releaseId']}
@@ -961,10 +956,9 @@ Blockchain Anchor:          {release_codes['blockchainAnchorHash']}
 Treasury Auth Code:         {release_codes['treasuryAuthCode']}
 MX Message ID:              {release_codes['mxMessageId']}
 
-================================================================================
+--------------------------------------------------------------------------------
                          MULTI-SIGNATORY AUTHORIZATION
-================================================================================
-
+--------------------------------------------------------------------------------
 This release has been authorized by the following signatories:
 
 """
@@ -982,10 +976,9 @@ Signatory {i}:
 """
     
     release_note += f"""
-================================================================================
+--------------------------------------------------------------------------------
                            COMPLIANCE CERTIFICATION
-================================================================================
-
+--------------------------------------------------------------------------------
 AML Screening:          PASSED
 KYC Verification:       COMPLETE
 Sanctions Check:        CLEAR (OFAC)
@@ -994,18 +987,17 @@ Regulatory Compliance:  APPROVED
 Basel III Compliance:   APPROVED
 FATF Travel Rule:       COMPLIANT
 
-================================================================================
+--------------------------------------------------------------------------------
                               AUDIT TRAIL
-================================================================================
-
+--------------------------------------------------------------------------------
 This document is digitally signed and anchored on KoreChain.
 Blockchain Anchor Hash: {release_codes['blockchainAnchorHash']}
 LICK Signature:         {generate_lick_signature(f"RELEASE_{transfer_id}_{uetr}")}
 
-================================================================================
+--------------------------------------------------------------------------------
                     KORE COLLECTIVE PTY LTD ({KORE_COLLECTIVE_REG_NO})
                     "Shaping the Character of Africa"
-================================================================================
+--------------------------------------------------------------------------------
 """
     
     return release_note

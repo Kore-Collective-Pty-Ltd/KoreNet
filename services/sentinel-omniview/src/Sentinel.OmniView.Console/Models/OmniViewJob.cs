@@ -2,6 +2,7 @@ namespace Sentinel.OmniView.Console.Models;
 
 public sealed class OmniViewJob
 {
+    public string JobRunId { get; set; } = string.Empty;
     public string KrptId { get; set; } = string.Empty;
     public OmniViewJobMode Mode { get; set; } = OmniViewJobMode.STANDARD;
     public OmniViewJobStatus Status { get; set; } = OmniViewJobStatus.Pending;

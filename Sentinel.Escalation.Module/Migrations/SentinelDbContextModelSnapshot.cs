@@ -34,7 +34,7 @@ namespace Sentinel.Escalation.Module.Migrations
 
                     b.Property<string>("AckTypesSeenJson")
                         .IsRequired()
-                        .HasColumnType("jsonb");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal>("Amount")
                         .HasColumnType("decimal(18,4)");
@@ -82,7 +82,7 @@ namespace Sentinel.Escalation.Module.Migrations
 
                     b.Property<string>("EvidencePackUrisJson")
                         .IsRequired()
-                        .HasColumnType("jsonb");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsTerminal")
                         .HasColumnType("boolean");
@@ -93,7 +93,7 @@ namespace Sentinel.Escalation.Module.Migrations
                         .HasColumnType("character varying(100)");
 
                     b.Property<string>("LastEvidenceJson")
-                        .HasColumnType("jsonb");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("LastResponseClassification")
                         .HasColumnType("text");
@@ -125,7 +125,7 @@ namespace Sentinel.Escalation.Module.Migrations
 
                     b.Property<string>("RiskFlagsJson")
                         .IsRequired()
-                        .HasColumnType("jsonb");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTimeOffset>("SlaDeadlineAtUtc")
                         .HasColumnType("timestamp with time zone");
@@ -231,7 +231,7 @@ namespace Sentinel.Escalation.Module.Migrations
                         .HasColumnType("character varying(100)");
 
                     b.Property<string>("EvidenceJson")
-                        .HasColumnType("jsonb");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("HashManifestUri")
                         .HasMaxLength(500)
@@ -276,7 +276,7 @@ namespace Sentinel.Escalation.Module.Migrations
                         .HasColumnType("character varying(100)");
 
                     b.Property<string>("RequestPayloadJson")
-                        .HasColumnType("jsonb");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Severity")
                         .HasMaxLength(20)

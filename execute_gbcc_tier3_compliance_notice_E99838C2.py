@@ -9,7 +9,7 @@ Banking activation following continued non-response after Tier 2 Operations Esca
 Escalation Context:
 - Original Reference: OPS-IB-ACT-20260119_061250
 - UETR: 33071a7b-158d-47c9-8c4a-b8a17d1e4778
-- Bank: Investec Bank Limited (ABORJJJX)
+- Bank: Investec Bank Limited (IVESZAJJ)
 - Request: Internet Banking Activation for 35 accounts (29 Individual + 6 Company)
 - Authorized: Bryan Wayne Maiden, Governor, Kore Collective Pty Ltd
 
@@ -43,7 +43,7 @@ ORIGINAL_ESCALATION_ID = "GBCC-URGENT-EXEC-20260119112122-E99838C2"
 REFERENCE = "OPS-IB-ACT-20260119_061250"
 UETR = "33071a7b-158d-47c9-8c4a-b8a17d1e4778"
 BANK = "Investec Bank Limited"
-SWIFT_BIC = "ABORJJJX"
+SWIFT_BIC = "IVESZAJJ"
 REGULATOR = "FSCA"  # Financial Sector Conduct Authority (South Africa)
 REGULATOR_SECONDARY = "SARB"  # South African Reserve Bank
 
@@ -168,8 +168,7 @@ def generate_formal_compliance_notice() -> Dict[str, Any]:
         "subject": f"FORMAL COMPLIANCE NOTICE - Service Level Agreement Breach - {REFERENCE}",
         "notice_body": f"""
 FORMAL COMPLIANCE NOTICE
-================================================================================
-
+--------------------------------------------------------------------------------
 NOTICE REFERENCE: {notice_id}
 DATE OF ISSUE: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} UTC
 
@@ -180,10 +179,9 @@ RE: Service Level Agreement Breach - Internet Banking Activation
     Reference: {REFERENCE}
     UETR: {UETR}
 
-================================================================================
+--------------------------------------------------------------------------------
 NOTICE OF FORMAL RECORD
-================================================================================
-
+--------------------------------------------------------------------------------
 This Formal Compliance Notice is issued pursuant to GBCC Sentinel Tier 3 
 escalation protocols following:
 
@@ -191,10 +189,9 @@ escalation protocols following:
 2. Non-response to Tier 2 Operations Escalation (issued 2026-01-20 16:17:04 UTC)
 3. Failure to provide Block Classification within the 72-hour deadline
 
-================================================================================
+--------------------------------------------------------------------------------
 MATTER UNDER NOTICE
-================================================================================
-
+--------------------------------------------------------------------------------
 REQUEST DETAILS:
 - Request Type: Internet Banking Activation
 - Entity: Kore Collective Pty Ltd
@@ -209,10 +206,9 @@ SERVICE LEVEL BREACHES:
 - Company Accounts Activation (24h SLA): BREACHED - 14+ hours
 - Mobile Banking Enablement (24h SLA): BREACHED - 14+ hours
 
-================================================================================
+--------------------------------------------------------------------------------
 ESCALATION HISTORY
-================================================================================
-
+--------------------------------------------------------------------------------
 | Date/Time (UTC)      | Tier | Action                    | Response    |
 |----------------------|------|---------------------------|-------------|
 | 2026-01-19 06:12:50  | -    | Original Request          | -           |
@@ -220,10 +216,9 @@ ESCALATION HISTORY
 | 2026-01-20 16:17:04  | 2    | Operations Escalation     | NO RESPONSE |
 | {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')}  | 3    | Compliance Notice         | PENDING     |
 
-================================================================================
+--------------------------------------------------------------------------------
 FORMAL RECORD STATEMENT
-================================================================================
-
+--------------------------------------------------------------------------------
 This notice serves as a formal record that:
 
 1. Investec Bank Limited has failed to respond to multiple escalation attempts
@@ -238,10 +233,9 @@ This notice serves as a formal record that:
    regulatory reporting to the Financial Sector Conduct Authority (FSCA)
    and the South African Reserve Bank (SARB).
 
-================================================================================
+--------------------------------------------------------------------------------
 REQUIRED ACTION
-================================================================================
-
+--------------------------------------------------------------------------------
 Investec Bank Limited is hereby formally requested to provide a written 
 position within 120 hours (5 days) addressing:
 
@@ -250,10 +244,9 @@ position within 120 hours (5 days) addressing:
 3. Expected timeline for resolution
 4. Contact details for the responsible officer
 
-================================================================================
+--------------------------------------------------------------------------------
 CONSEQUENCES OF NON-RESPONSE
-================================================================================
-
+--------------------------------------------------------------------------------
 Failure to provide a written position within 120 hours will result in:
 
 1. Automatic escalation to Tier 4 (EXECUTIVE_NOTICE)
@@ -261,29 +254,27 @@ Failure to provide a written position within 120 hours will result in:
 3. Formal documentation for potential regulatory complaint
 4. Inclusion in GBCC Bank Behavior Index assessment
 
-================================================================================
+--------------------------------------------------------------------------------
 RESPONSE INSTRUCTIONS
-================================================================================
-
+--------------------------------------------------------------------------------
 Please respond to this notice by:
 1. Email: compliance@korenet.cloud, gbcc-ops@korenet.cloud
-2. SWIFT MT199 to: KOABOROBOT (Reference: {notice_id})
+2. SWIFT MT199 to: KORENETVXXX (Reference: {notice_id})
 
 All responses will be logged and form part of the formal record.
 
-================================================================================
+--------------------------------------------------------------------------------
 AUTHORITY
-================================================================================
-
+--------------------------------------------------------------------------------
 This notice is issued under the authority of the Global Banking Control Center
 (GBCC) Sentinel escalation framework, Tier 3 Compliance Notice protocol.
 
 Authorized By: Bryan Wayne Maiden, Governor, Kore Collective Pty Ltd
 Notice Hash: [TO BE COMPUTED]
 
-================================================================================
+--------------------------------------------------------------------------------
 END OF FORMAL COMPLIANCE NOTICE
-================================================================================
+--------------------------------------------------------------------------------
 """,
         "response_deadline": (datetime.now(timezone.utc) + timedelta(hours=120)).isoformat(),
         "response_required": True,
@@ -361,19 +352,17 @@ def generate_email_tier3_content() -> Dict[str, str]:
     body = f"""
 GLOBAL BANKING CONTROL CENTER (GBCC)
 TIER 3 FORMAL COMPLIANCE NOTICE
-================================================================================
-
+--------------------------------------------------------------------------------
 Notice Reference: {TIER3_ESCALATION_ID}
 Original Request Reference: {REFERENCE}
 UETR: {UETR}
 Bank: {BANK}
 Date/Time: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} UTC
 
-================================================================================
+--------------------------------------------------------------------------------
 NOTICE TYPE: FORMAL COMPLIANCE NOTICE
 TONE: FORMAL RECORD
-================================================================================
-
+--------------------------------------------------------------------------------
 This Formal Compliance Notice is issued following non-response to multiple
 escalation attempts:
 
@@ -383,20 +372,18 @@ escalation attempts:
 | 2    | 2026-01-20 16:17:04  | Operations Escalation   | NO RESPONSE |
 | 3    | {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')}  | Compliance Notice       | PENDING     |
 
-================================================================================
+--------------------------------------------------------------------------------
 MATTER UNDER NOTICE
-================================================================================
-
+--------------------------------------------------------------------------------
 Request Type: Internet Banking Activation
 Entity: Kore Collective Pty Ltd
 Total Accounts: 35 (29 Individual + 6 Company)
 Request Date: 2026-01-19 06:12:50 UTC
 Authorized By: Bryan Wayne Maiden, Governor
 
-================================================================================
+--------------------------------------------------------------------------------
 SERVICE LEVEL BREACHES (Updated)
-================================================================================
-
+--------------------------------------------------------------------------------
 | Trigger                              | SLA    | Status      | Breach Duration |
 |--------------------------------------|--------|-------------|-----------------|
 | Internet Banking Activation          | 4h     | BREACHED    | 40+ hours       |
@@ -405,10 +392,9 @@ SERVICE LEVEL BREACHES (Updated)
 | Company Accounts Activation          | 24h    | BREACHED    | 14+ hours       |
 | Mobile Banking Enablement            | 24h    | BREACHED    | 14+ hours       |
 
-================================================================================
+--------------------------------------------------------------------------------
 FORMAL RECORD STATEMENT
-================================================================================
-
+--------------------------------------------------------------------------------
 This notice serves as a formal record that Investec Bank Limited has failed
 to respond to multiple escalation attempts. This non-response pattern is being
 formally documented for potential regulatory reporting to:
@@ -416,10 +402,9 @@ formally documented for potential regulatory reporting to:
 - Financial Sector Conduct Authority (FSCA)
 - South African Reserve Bank (SARB)
 
-================================================================================
+--------------------------------------------------------------------------------
 REQUIRED ACTION - WRITTEN POSITION
-================================================================================
-
+--------------------------------------------------------------------------------
 A formal written position is required within 120 hours (5 days) addressing:
 
 1. The reason for non-response to previous escalation attempts
@@ -429,10 +414,9 @@ A formal written position is required within 120 hours (5 days) addressing:
 
 Response Deadline: {(datetime.now(timezone.utc) + timedelta(hours=120)).strftime('%Y-%m-%d %H:%M:%S')} UTC
 
-================================================================================
+--------------------------------------------------------------------------------
 CONSEQUENCES OF NON-RESPONSE
-================================================================================
-
+--------------------------------------------------------------------------------
 Failure to provide a written position within 120 hours will result in:
 
 1. Automatic escalation to Tier 4 (EXECUTIVE_NOTICE)
@@ -440,28 +424,26 @@ Failure to provide a written position within 120 hours will result in:
 3. Formal documentation for potential regulatory complaint
 4. Inclusion in GBCC Bank Behavior Index assessment
 
-================================================================================
+--------------------------------------------------------------------------------
 RESPONSE INSTRUCTIONS
-================================================================================
-
+--------------------------------------------------------------------------------
 Please respond to this notice by:
 1. Email: compliance@korenet.cloud, gbcc-ops@korenet.cloud
-2. SWIFT MT199 to: KOABOROBOT (Reference: {TIER3_ESCALATION_ID})
+2. SWIFT MT199 to: KORENETVXXX (Reference: {TIER3_ESCALATION_ID})
 
 All responses will be logged and form part of the formal record.
 
-================================================================================
+--------------------------------------------------------------------------------
 CONTACT
-================================================================================
-
+--------------------------------------------------------------------------------
 GBCC Compliance: compliance@korenet.cloud
 GBCC Operations: gbcc-ops@korenet.cloud
 Treasury Operations: treasury-ops@korenet.cloud
 
-================================================================================
+--------------------------------------------------------------------------------
 This is a Formal Compliance Notice from the KoreNet GBCC System.
 Notice Hash: {hashlib.sha256(TIER3_ESCALATION_ID.encode()).hexdigest()[:32]}
-================================================================================
+--------------------------------------------------------------------------------
 """
     
     return {

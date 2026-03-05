@@ -79,7 +79,7 @@ Generate concise behavioral summary.";
             return new OSINTProfileResult
             {
                 Success = true,
-                ProfileId = profileId,
+                ProfileId = generatedId,
                 ProfileData = new Dictionary<string, string>
                 {
                     ["TargetIdentifier"] = targetIdentifier,
@@ -101,7 +101,7 @@ Generate concise behavioral summary.";
             return new OSINTProfileResult
             {
                 Success = false,
-                ProfileId = profileId,
+                ProfileId = generatedId,
                 ProfileData = new Dictionary<string, string>
                 {
                     ["Error"] = ex.Message

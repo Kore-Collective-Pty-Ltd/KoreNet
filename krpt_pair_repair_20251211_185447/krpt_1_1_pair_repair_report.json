@@ -206,7 +206,7 @@
         "vostro": {
           "account_id": "FNB-VOSTRO-GBP-62854789123",
           "bank": "First National Bank",
-          "swift": "FIABORJJ",
+          "swift": "FIRNZAJJ",
           "currency": "GBP",
           "balance": "0"
         },
@@ -287,7 +287,7 @@
         "vostro": {
           "account_id": "FNB-VOSTRO-ZAR-62854789123",
           "bank": "First National Bank",
-          "swift": "FIABORJJ",
+          "swift": "FIRNZAJJ",
           "currency": "ZAR",
           "balance": "0"
         },
@@ -307,7 +307,7 @@
         "nostro": {
           "account_id": "EMIRATES-NBD-NOSTRO-1017878278",
           "bank": "Emirates NBD",
-          "swift": "EABORJJ",
+          "swift": "EBILAEAD",
           "currency": "AED",
           "balance": "0"
         },

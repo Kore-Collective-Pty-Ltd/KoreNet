@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 KoreNet Sentinel Non-Posting Case Simulation
-=============================================
+---------------------------------------------
 Simulates a non-posting case to ensure Sentinel produces evidence bundle.
 
 Sentinel operates in LIVE mode with 6-tier escalation:
@@ -30,7 +30,7 @@ SENTINEL_MODE = "LIVE"
 
 BANKS = {
     "fnb": {"code": "FNB", "name": "First National Bank", "swift": "FIRNZAJJ", "country": "ZA", "currency": "ZAR"},
-    "capitec": {"code": "CAPITEC", "name": "Capitec Bank", "swift": "CABORJJ", "country": "ZA", "currency": "ZAR"},
+    "capitec": {"code": "CAPITEC", "name": "Capitec Bank", "swift": "CABLZAJJ", "country": "ZA", "currency": "ZAR"},
     "absa": {"code": "ABSA", "name": "ABSA Bank", "swift": "ABSAZAJJ", "country": "ZA", "currency": "ZAR"},
     "nedbank": {"code": "NEDBANK", "name": "Nedbank", "swift": "NEDSZAJJ", "country": "ZA", "currency": "ZAR"},
     "standard": {"code": "STANDARD", "name": "Standard Bank", "swift": "SBZAZAJJ", "country": "ZA", "currency": "ZAR"},

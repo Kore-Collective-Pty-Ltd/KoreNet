@@ -60,7 +60,7 @@ else
 @code {
     private bool _loading = true;
     private List<KrptEvent> _events = new();
-    private HashSet<Guid> _expandedPayloads = new();
+    private HashSet<string> _expandedPayloads = new();
 
     protected override async Task OnInitializedAsync()
     {
@@ -80,7 +80,7 @@ else
         await LoadEvents();
     }
 
-    private void TogglePayload(Guid id)
+    private void TogglePayload(string id)
     {
         if (_expandedPayloads.Contains(id))
             _expandedPayloads.Remove(id);

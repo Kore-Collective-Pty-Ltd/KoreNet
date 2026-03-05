@@ -1,0 +1,77 @@
+bankCode: ING
+bankName: "ING Bank N.V."
+swiftCode: "INGBNL2A"
+baseCurrency: "EUR"
+ledgerModelType: "CORRESPONDENT"
+
+accounts:
+  - accountId: "ING-TREASURY-EUR"
+    accountName: "ING Bank N.V. Treasury Account"
+    accountType: "ASSET"
+    accountClass: "TREASURY"
+    currency: "EUR"
+    glCode: "GL-ING-TR-001"
+    status: "ACTIVE"
+    koreId: "KORE-ING-TREASURY-EUR-001"
+    visibilityState: "SPENDABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "EUComplianceLedger", "BALKC"]
+    overdraftAllowed: true
+    overdraftLimit: 500000000
+    minimumBalance: 250000
+    dailyLimit: 25000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+  - accountId: "ING-SETTLEMENT-EUR"
+    accountName: "ING Bank N.V. Settlement Account"
+    accountType: "ASSET"
+    accountClass: "SETTLEMENT"
+    currency: "EUR"
+    glCode: "GL-ING-ST-001"
+    status: "ACTIVE"
+    koreId: "KORE-ING-SETTLEMENT-EUR-001"
+    visibilityState: "AVAILABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "BALKC"]
+    overdraftAllowed: false
+    minimumBalance: 0
+    dailyLimit: 25000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+  - accountId: "ING-NOSTRO-EUR"
+    accountName: "ING Bank N.V. Nostro Account"
+    accountType: "NOSTRO"
+    accountClass: "OPERATING"
+    currency: "EUR"
+    glCode: "GL-ING-NS-001"
+    status: "ACTIVE"
+    koreId: "KORE-ING-NOSTRO-EUR-001"
+    visibilityState: "AVAILABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "BALKC"]
+    overdraftAllowed: true
+    overdraftLimit: 500000000
+    minimumBalance: 250000
+    dailyLimit: 25000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+  - accountId: "ING-ESCROW-EUR"
+    accountName: "ING Bank N.V. Escrow Account"
+    accountType: "LIABILITY"
+    accountClass: "ESCROW"
+    currency: "EUR"
+    glCode: "GL-ING-ESC-001"
+    status: "ACTIVE"
+    koreId: "KORE-ING-ESCROW-EUR-001"
+    visibilityState: "DEPENDABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger"]
+    overdraftAllowed: false
+    minimumBalance: 0
+    dailyLimit: 5000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+ledgerSyncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "EUComplianceLedger", "BALKC"]
+
+complianceStatus:
+  kycStatus: "VERIFIED"
+  amlStatus: "CLEARED"
+  sanctionsScreening: "CLEARED"
+  lastReviewDate: "2026-02-20"
