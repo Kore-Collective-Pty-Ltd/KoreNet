@@ -28,6 +28,9 @@ public sealed record ToggleChangeRecord
     public required string Scope { get; init; }
     public required string Status { get; init; }
     public required string RequestedBy { get; init; }
+    public bool? RequestedEnabled { get; init; }
+    public string? RequestedStringValue { get; init; }
+    public decimal? RequestedNumericValue { get; init; }
     public DateTimeOffset RequestedAt { get; init; } = DateTimeOffset.UtcNow;
     public int ApprovalsRequired { get; init; } = 1;
     public int ApprovalsReceived { get; init; }

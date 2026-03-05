@@ -26,6 +26,9 @@ public sealed class ToggleChangeService
             Scope = request.Scope,
             Status = "PendingApproval",
             RequestedBy = request.RequestedBy,
+            RequestedEnabled = request.Enabled,
+            RequestedStringValue = request.StringValue,
+            RequestedNumericValue = request.NumericValue,
             ApprovalsRequired = 1
         };
 
@@ -43,14 +46,42 @@ public sealed class ToggleChangeService
         if (change.Status != "PendingApproval")
             throw new InvalidOperationException($"Change {request.ChangeId} is not pending approval");
 
+        // Prevent self-approval: requester cannot approve their own change
+        if (string.Equals(change.RequestedBy, request.ApprovedBy, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("Self-approval is not permitted. A different user must approve the change.");
+
+        // Prevent duplicate approval by same user
+        if (change.Approvers.Contains(request.ApprovedBy, StringComparer.OrdinalIgnoreCase))
+            throw new InvalidOperationException($"User {request.ApprovedBy} has already approved this change.");
+
+        var isApproved = change.ApprovalsReceived + 1 >= change.ApprovalsRequired;
         var updated = change with
         {
             ApprovalsReceived = change.ApprovalsReceived + 1,
             Approvers = new List<string>(change.Approvers) { request.ApprovedBy },
-            Status = change.ApprovalsReceived + 1 >= change.ApprovalsRequired ? "Approved" : "PendingApproval"
+            Status = isApproved ? "Approved" : "PendingApproval"
         };
 
         await _store.SaveChangeAsync(updated, ct);
+
+        // Apply the toggle value when approval is complete
+        if (isApproved)
+        {
+            var toggle = new Toggle
+            {
+                Name = change.ToggleName,
+                Scope = change.Scope,
+                Enabled = change.RequestedEnabled ?? false,
+                StringValue = change.RequestedStringValue,
+                NumericValue = change.RequestedNumericValue,
+                ModifiedAt = DateTimeOffset.UtcNow,
+                ModifiedBy = request.ApprovedBy
+            };
+            await _store.SetAsync(toggle, ct);
+            _logger.LogInformation("Toggle {Toggle} at {Scope} applied after approval of change {ChangeId}",
+                change.ToggleName, change.Scope, request.ChangeId);
+        }
+
         _logger.LogInformation("Toggle change {ChangeId} approved by {Approver}. Status: {Status}",
             request.ChangeId, request.ApprovedBy, updated.Status);
         return updated;
