@@ -1,0 +1,106 @@
+# KORS GoLive - Global Autonomy Go-Live Execution Pipeline for KoreNet
+# Version: 7.7.7
+
+replicaCount: 2
+
+image:
+  repository: korenetsacr.azurecr.io/korenet/kors-golive
+  tag: "7.7.7"
+  pullPolicy: Always
+
+imagePullSecrets:
+  - name: acr-secret
+
+nameOverride: ""
+fullnameOverride: "kors-golive"
+
+serviceAccount:
+  create: false
+  annotations: {}
+  name: "Korenet-deploy"
+
+service:
+  type: ClusterIP
+  port: 8080
+
+ingress:
+  enabled: true
+  className: "nginx"
+  # Ingress IP: 4.157.37.241 (locked - ending in 241)
+  # DNS: Managed by Azure DNS
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
+    # Using Azure Key Vault wildcard certificate (korenetcloud) instead of Let's Encrypt
+  hosts:
+    - host: kors-golive.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - kors-golive.korenet.cloud
+
+resources:
+  limits:
+    cpu: "2"
+    memory: 4Gi
+  requests:
+    cpu: 500m
+    memory: 1Gi
+
+autoscaling:
+  enabled: false
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: ASPNETCORE_URLS
+    value: "http://+:8080"
+  - name: KORE_JWT_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: jwt-secret
+  - name: KORE_LICK_HMAC_KEY
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: lick-hmac-key
+  - name: KORE_ORCHESTRATOR_URL
+    value: "http://korenet-orchestrator:8080"
+  - name: KORE_SENTINEL_URL
+    value: "http://korenet-sentinel:8080"
+  - name: KORE_GBCC_URL
+    value: "http://korenet-gbcc:8080"
+  - name: KORE_AUDIT_URL
+    value: "http://korenet-api:8080"
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 10
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 3
