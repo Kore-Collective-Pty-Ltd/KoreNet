@@ -1,6 +1,6 @@
 {
-  "session_id": "SARB-RTGS-CAPITEC-RTGS-CHRIS-VISSER-300K-20260305000038-984F56FF",
-  "execution_timestamp": "2026-03-05T00:00:39.662165+00:00",
+  "session_id": "SARB-RTGS-CAPITEC-RTGS-CHRIS-VISSER-300K-20260305000741-57609D65",
+  "execution_timestamp": "2026-03-05T00:07:42.577797+00:00",
   "transfer_type": "TREASURY_DISBURSEMENT_OMNIFINAL_MX_VIA_SARB_RTGS_TO_CAPITEC_RTGS",
   "amount": 300000.0,
   "currency": "ZAR",
@@ -52,23 +52,23 @@
     "account_type": "Savings Account"
   },
   "identifiers": {
-    "kore_id": "KORE-TXN-05032638/E210-6056",
-    "uetr": "ccec0ed39571449cb11b26eb7f1fa59da082",
-    "trn": "PAY-20260305-9128C3",
-    "treasury_ticket": "TKT-SARB-RTGS-CAPITEC-RTGS-20260305-B77ABA14",
-    "escrow_id": "ESC-20260305-AC83ED1A356F"
+    "kore_id": "KORE-TXN-05032641/CC9F-B44A",
+    "uetr": "ced5c89975f94bca97a4bacb76833d40",
+    "trn": "PAY-20260305-415FFC",
+    "treasury_ticket": "TKT-SARB-RTGS-CAPITEC-RTGS-20260305-2BCFD80E",
+    "escrow_id": "ESC-20260305-303A278BFA83"
   },
   "release_codes": {
-    "certificate_hash": "2112685561582d9be0a1f48b75571264",
-    "settlement_txn_id": "KESF-20260305-8b34618f8e43",
-    "release_id": "REL-PAY-20260305-9128C3",
-    "compliance_cert": "CC-20260305-8f00ad366277",
-    "primary_pid": "PID-CCEC0ED3",
-    "secondary_pid": "PID-9571449C",
-    "verification_hash": "97ae91d9d16be28dbdd57b16dc21970f998e9effe451f5523cb81d9d63f32213",
-    "blockchain_anchor": "620e127ab1dc9620c9f085b486e571ef3b2235b45ec33ff7c0fe56ffe858ca52",
-    "escrow_release_code": "ESC-REL-F1543DC2AF3C",
-    "ull_broadcast_id": "ULL-3A3CF1E5"
+    "certificate_hash": "147b14f7240877095b3371f11090a1ac",
+    "settlement_txn_id": "KESF-20260305-10afe7c94f4a",
+    "release_id": "REL-PAY-20260305-415FFC",
+    "compliance_cert": "CC-20260305-cb73d790a0e8",
+    "primary_pid": "PID-CED5C899",
+    "secondary_pid": "PID-75F94BCA",
+    "verification_hash": "3f0ab9e901eb536712ce1e253d635892f6f6deeb40f88ad6998ac020ad4d8f5d",
+    "blockchain_anchor": "a9168fb2eb55de9ecbc22697e26f1acea3fa52c3d31b850318f035d1858d896c",
+    "escrow_release_code": "ESC-REL-ABC2F62446BE",
+    "ull_broadcast_id": "ULL-EE6572B2"
   },
   "gbcc_config": {
     "bank": "CAPITEC",
@@ -84,14 +84,14 @@
   },
   "execution_result": {
     "success": true,
-    "payment_id": "300K-ZAR-CVISSER-646785DD",
-    "kore_id": "KORE-TXN-05032638/E210-6056",
-    "uetr": "ccec0ed39571449cb11b26eb7f1fa59da082",
-    "trn": "PAY-20260305-9128C3",
+    "payment_id": "300K-ZAR-CVISSER-14F48F25",
+    "kore_id": "KORE-TXN-05032641/CC9F-B44A",
+    "uetr": "ced5c89975f94bca97a4bacb76833d40",
+    "trn": "PAY-20260305-415FFC",
     "amount": "300000.00",
     "currency": "ZAR",
     "status": "COMPLETED",
-    "settlement_time": "2026-03-05T00:00:39.662103+00:00",
+    "settlement_time": "2026-03-05T00:07:42.577743+00:00",
     "omnifinal_state": "MX_SETTLED",
     "phases_completed": [
       "ENHANCE",
@@ -105,7 +105,7 @@
     "uv_modes_activated": 8,
     "gfo_operations_executed": 16,
     "ull_broadcasts_completed": 12,
-    "final_pack_path": "/home/ubuntu/repos/KoreNet/chris_visser_300k_zar_sarb_rtgs_capitec_rtgs_20260305_000038/PAY_PACK_V777_CHRIS_VISSER_300K_ZAR_SARB_RTGS_CAPITEC_RTGS_20260305_000038.pdf",
+    "final_pack_path": "/home/ubuntu/repos/KoreNet/chris_visser_300k_zar_sarb_rtgs_capitec_rtgs_20260305_000741/PAY_PACK_V777_CHRIS_VISSER_300K_ZAR_SARB_RTGS_CAPITEC_RTGS_20260305_000741.pdf",
     "release_workflow_completed": true,
     "errors": []
   },
