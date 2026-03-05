@@ -120,13 +120,13 @@ public class GoLiveReportService : IGoLiveReportService
             });
             var anchorContent = new StringContent(anchorPayload, Encoding.UTF8, "application/json");
             var anchorResponse = await _httpClient.PostAsync($"{auditUrl}/api/v1/anchor", anchorContent, ct);
-            if (anchorResponse.IsSuccessStatusCode)
-            {
-                var anchorResult = await anchorResponse.Content.ReadAsStringAsync(ct);
-                var anchor = JsonSerializer.Deserialize<AuditAnchorResult>(anchorResult,
-                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-                auditAnchorHash = anchor?.Hash;
-            }
+            if (!anchorResponse.IsSuccessStatusCode)
+                throw new InvalidOperationException($"Failed to anchor report in KoreAudit: HTTP {anchorResponse.StatusCode}");
+
+            var anchorResult = await anchorResponse.Content.ReadAsStringAsync(ct);
+            var anchor = JsonSerializer.Deserialize<AuditAnchorResult>(anchorResult,
+                new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+            auditAnchorHash = anchor?.Hash ?? throw new InvalidOperationException("KoreAudit anchor response did not contain a hash");
         }
         catch (Exception ex)
         {
