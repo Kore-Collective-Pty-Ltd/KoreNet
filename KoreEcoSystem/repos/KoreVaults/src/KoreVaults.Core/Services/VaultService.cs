@@ -49,6 +49,14 @@ public sealed class VaultService : IDisposable
             {
                 if (!_vaults.TryGetValue(vaultId, out var vault) || !_vaults.TryGetValue(pairedVaultId, out var pairedVault))
                     return null;
+
+                // Reject re-pairing if either vault is already paired to a different vault.
+                // Caller must explicitly unpair first to avoid leaving stale PairedVaultId on old partners.
+                if (vault.PairedVaultId != null && vault.PairedVaultId != pairedVaultId)
+                    throw new InvalidOperationException($"Vault {vaultId} is already paired with {vault.PairedVaultId}. Unpair first.");
+                if (pairedVault.PairedVaultId != null && pairedVault.PairedVaultId != vaultId)
+                    throw new InvalidOperationException($"Vault {pairedVaultId} is already paired with {pairedVault.PairedVaultId}. Unpair first.");
+
                 var updated = vault with { PairedVaultId = pairedVaultId };
                 _vaults[vaultId] = updated;
                 // Set reverse pairing for bidirectional parity checks
