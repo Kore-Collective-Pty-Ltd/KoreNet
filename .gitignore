@@ -116,6 +116,24 @@ jpmorgan_chase_forced_credits_*/
 jpmorgan_chase_post_settlement_*/
 *.tgz
 
+# Script execution results (contain sensitive data)
+abn_amro_*_results_*.json
+
+# Payment artifacts (transaction-specific generated files)
+payment_artifacts/
+
+# Helm chart packages
+*.tfplan
+tfplan
+bofa_treasury_10m_kairos_mx_t0_*/
+jpm_treasury_12m_media_law_iolta_fedwire_t0_*/
+fedaykin_50k_eur_currency_cloud_*/
+payment_confirmations/
+
+# Global central bank vault output (too large for git - generate on demand)
+global_central_bank_vault_documents_*/
+# Bidvest/BCA vault output directories
+bidvest_bca_vault_documents_*/
 # APK build artifacts (too large for GitHub, stored locally)
 apk-builds/
 *.apk
