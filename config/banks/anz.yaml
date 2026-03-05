@@ -91,9 +91,9 @@ postingSLA:
     expressSLA: "PT4H"
     cutoffTime: "14:00"
   settlementWindows:
-    - name: "BOJ_NET"
-      startTime: "08:30"
-      endTime: "17:00"
+    - name: "RITS"
+      startTime: "07:30"
+      endTime: "22:00"
       daysOfWeek: [1, 2, 3, 4, 5]
     - name: "REAL_TIME_CLEARING"
       startTime: "00:00"
