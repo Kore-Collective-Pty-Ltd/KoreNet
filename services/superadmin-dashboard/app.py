@@ -853,16 +853,7 @@ function submitPayment(e) {
   const uetr = generateUetr();
   const amount = document.getElementById('paymentAmount').value;
   const currency = document.getElementById('paymentCurrency').value;
-  document.getElementById('resTxId').textContent = txId;
-  document.getElementById('resUetr').textContent = uetr;
-  document.getElementById('resRail').textContent = selectedRail;
-  document.getElementById('resAmount').textContent = parseFloat(amount).toLocaleString('en-US', {style:'currency', currency:currency});
-  document.getElementById('resStatus').textContent = 'ACCEPTED - ROUTING';
-  document.getElementById('resEta').textContent = selectedRail === 'RTGS' || selectedRail === 'BLOCKCHAIN' ? 'T+0 (Real-time)' : 'T+0 (< 30 seconds)';
-  document.getElementById('resLick').textContent = 'HMAC-SHA256:' + Array(16).fill(0).map(()=>Math.floor(Math.random()*16).toString(16)).join('');
-  document.getElementById('resEscrow').textContent = 'ESCROW-' + txId.split('-').pop() + ' LOCKED';
-  document.getElementById('paymentResult').classList.add('visible');
-  // POST to API
+  // POST to API first, then show result
   fetch('/api/v1/payments/initiate', {
     method: 'POST',
     headers: {'Content-Type': 'application/json'},
@@ -877,7 +868,22 @@ function submitPayment(e) {
       purposeCode: document.getElementById('purposeCode').value,
       notes: document.getElementById('paymentNotes').value
     })
-  }).catch(() => {});
+  }).then(function(resp) {
+    if (!resp.ok) throw new Error('API returned ' + resp.status);
+    return resp.json();
+  }).then(function() {
+    document.getElementById('resTxId').textContent = txId;
+    document.getElementById('resUetr').textContent = uetr;
+    document.getElementById('resRail').textContent = selectedRail;
+    document.getElementById('resAmount').textContent = parseFloat(amount).toLocaleString('en-US', {style:'currency', currency:currency});
+    document.getElementById('resStatus').textContent = 'ACCEPTED - ROUTING';
+    document.getElementById('resEta').textContent = selectedRail === 'RTGS' || selectedRail === 'BLOCKCHAIN' ? 'T+0 (Real-time)' : 'T+0 (< 30 seconds)';
+    document.getElementById('resLick').textContent = 'HMAC-SHA256:' + Array(16).fill(0).map(()=>Math.floor(Math.random()*16).toString(16)).join('');
+    document.getElementById('resEscrow').textContent = 'ESCROW-' + txId.split('-').pop() + ' LOCKED';
+    document.getElementById('paymentResult').classList.add('visible');
+  }).catch(function(err) {
+    alert('Payment submission failed: ' + err.message);
+  });
 }
 function clearForm() {
   document.getElementById('paymentForm').reset();
@@ -1157,10 +1163,13 @@ function executeSwap() {
   const from = document.getElementById('swapFrom').value;
   const to = document.getElementById('swapTo').value;
   const amount = document.getElementById('swapAmount').value || '1.0';
+  const prices = {BTC:67842.50,ETH:3421.80,USDT:1.00,SOL:142.30,MATIC:0.92,TRX:0.124,BNB:312.40,ADA:0.58};
+  const rate = (prices[from] || 1) / (prices[to] || 1);
+  const received = (parseFloat(amount) * rate).toFixed(4);
   document.getElementById('swapId').textContent = 'KORE-SWAP-' + Array(8).fill(0).map(()=>Math.floor(Math.random()*16).toString(16).toUpperCase()).join('');
   document.getElementById('swapFromVal').textContent = amount + ' ' + from;
-  document.getElementById('swapToVal').textContent = (parseFloat(amount) * 19.82).toFixed(4) + ' ' + to;
-  document.getElementById('swapRate').textContent = '1 ' + from + ' = 19.82 ' + to;
+  document.getElementById('swapToVal').textContent = received + ' ' + to;
+  document.getElementById('swapRate').textContent = '1 ' + from + ' = ' + rate.toFixed(4) + ' ' + to;
   document.getElementById('swapStatus').textContent = 'ATOMIC SWAP COMPLETE';
   document.getElementById('swapResult').classList.add('visible');
 }
@@ -1434,17 +1443,7 @@ function issueCard() {
   const cvv = '' + rand() + rand() + rand();
   const now = new Date();
   const expiry = (now.getMonth()+1).toString().padStart(2,'0') + '/' + (now.getFullYear()+5).toString().slice(-2);
-  document.getElementById('resCardId').textContent = 'KORE-CARD-' + Array(8).fill(0).map(()=>Math.floor(Math.random()*16).toString(16).toUpperCase()).join('');
-  document.getElementById('resCardNum').textContent = pan;
-  document.getElementById('resCardNetwork').textContent = network.toUpperCase();
-  document.getElementById('resCardType').textContent = type === 'virtual' ? 'Virtual (Instant)' : 'Physical (Shipping)';
-  document.getElementById('resCardExpiry').textContent = expiry;
-  document.getElementById('resCardCvv').textContent = cvv;
-  document.getElementById('resCardStatus').textContent = type === 'virtual' ? 'ACTIVE - READY TO USE' : 'ISSUED - SHIPPING IN 3-5 DAYS';
-  document.getElementById('resCard3ds').textContent = 'ENABLED - Verified by ' + (network === 'visa' ? 'Visa' : network === 'mastercard' ? 'Mastercard SecureCode' : network.toUpperCase());
-  document.getElementById('resCardLick').textContent = 'HMAC-SHA256:' + Array(16).fill(0).map(()=>Math.floor(Math.random()*16).toString(16)).join('');
-  document.getElementById('cardResult').classList.add('visible');
-  // POST to API
+  // POST to API first, then show result
   fetch('/api/v1/cards/issue', {
     method: 'POST',
     headers: {'Content-Type': 'application/json'},
@@ -1457,7 +1456,23 @@ function issueCard() {
       dailyLimit: parseFloat(document.getElementById('dailyLimit').value || '100000'),
       fundingSource: document.getElementById('cardFunding').value
     })
-  }).catch(() => {});
+  }).then(function(resp) {
+    if (!resp.ok) throw new Error('API returned ' + resp.status);
+    return resp.json();
+  }).then(function() {
+    document.getElementById('resCardId').textContent = 'KORE-CARD-' + Array(8).fill(0).map(()=>Math.floor(Math.random()*16).toString(16).toUpperCase()).join('');
+    document.getElementById('resCardNum').textContent = pan;
+    document.getElementById('resCardNetwork').textContent = network.toUpperCase();
+    document.getElementById('resCardType').textContent = type === 'virtual' ? 'Virtual (Instant)' : 'Physical (Shipping)';
+    document.getElementById('resCardExpiry').textContent = expiry;
+    document.getElementById('resCardCvv').textContent = cvv;
+    document.getElementById('resCardStatus').textContent = type === 'virtual' ? 'ACTIVE - READY TO USE' : 'ISSUED - SHIPPING IN 3-5 DAYS';
+    document.getElementById('resCard3ds').textContent = 'ENABLED - Verified by ' + (network === 'visa' ? 'Visa' : network === 'mastercard' ? 'Mastercard SecureCode' : network.toUpperCase());
+    document.getElementById('resCardLick').textContent = 'HMAC-SHA256:' + Array(16).fill(0).map(()=>Math.floor(Math.random()*16).toString(16)).join('');
+    document.getElementById('cardResult').classList.add('visible');
+  }).catch(function(err) {
+    alert('Card issuance failed: ' + err.message);
+  });
 }
 </script>
 </body>
