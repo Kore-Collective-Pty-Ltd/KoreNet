@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 namespace GBCC.Core.Services;
 
 /// <summary>Runbook execution engine: freeze corridor, request bank artifact, generate regulator pack, escalation.</summary>
-public sealed class RunbookService
+public sealed class RunbookService : IDisposable
 {
     private readonly ConcurrentDictionary<string, RunbookExecution> _executions = new();
     private readonly ConcurrentDictionary<string, SemaphoreSlim> _executionLocks = new();
@@ -58,4 +58,11 @@ public sealed class RunbookService
 
     public RunbookExecution? Get(string executionId) { _executions.TryGetValue(executionId, out var e); return e; }
     public IReadOnlyList<RunbookExecution> GetAll() => _executions.Values.ToList();
+
+    public void Dispose()
+    {
+        foreach (var sem in _executionLocks.Values)
+            sem.Dispose();
+        _executionLocks.Clear();
+    }
 }
