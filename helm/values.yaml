@@ -272,6 +272,508 @@ microservices:
         cpu: 100m
         memory: 256Mi
 
+  # Escrow Service - Multi-stage escrow pipeline (8-step)
+  escrow:
+    enabled: true
+    replicaCount: 3
+    image:
+      repository: korenet/escrow-service
+      tag: "2024.1"
+    service:
+      port: 8091
+    resources:
+      limits:
+        cpu: 2000m
+        memory: 4Gi
+      requests:
+        cpu: 1000m
+        memory: 2Gi
+    autoscaling:
+      enabled: true
+      minReplicas: 3
+      maxReplicas: 20
+      targetCPUUtilizationPercentage: 65
+    env:
+      - name: ESCROW_SIGNING_KEY
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: escrow-signing-key
+      - name: MULTISIG_THRESHOLD
+        value: "3"
+
+  # Vault Service - KoreVault secure asset management
+  vault:
+    enabled: true
+    replicaCount: 3
+    image:
+      repository: korenet/vault-service
+      tag: "2024.1"
+    service:
+      port: 8092
+    resources:
+      limits:
+        cpu: 2000m
+        memory: 4Gi
+      requests:
+        cpu: 1000m
+        memory: 2Gi
+    autoscaling:
+      enabled: true
+      minReplicas: 3
+      maxReplicas: 15
+      targetCPUUtilizationPercentage: 70
+    env:
+      - name: VAULT_MASTER_KEY
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: vault-master-key
+      - name: HSM_ENDPOINT
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: hsm-endpoint
+
+  # Ledger Service - Universal Liquidity Ledger posting engine
+  ledger:
+    enabled: true
+    replicaCount: 5
+    image:
+      repository: korenet/ledger-service
+      tag: "2024.1"
+    service:
+      port: 8093
+    resources:
+      limits:
+        cpu: 3000m
+        memory: 8Gi
+      requests:
+        cpu: 2000m
+        memory: 4Gi
+    autoscaling:
+      enabled: true
+      minReplicas: 5
+      maxReplicas: 30
+      targetCPUUtilizationPercentage: 60
+    env:
+      - name: LEDGER_DB_URL
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: ledger-db-url
+      - name: HASH_CHAIN_SEED
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: hash-chain-seed
+
+  # Sentinel Service - Real-time monitoring and enforcement
+  sentinel:
+    enabled: true
+    replicaCount: 3
+    image:
+      repository: korenet/sentinel-service
+      tag: "2024.1"
+    service:
+      port: 8094
+    resources:
+      limits:
+        cpu: 2000m
+        memory: 4Gi
+      requests:
+        cpu: 1000m
+        memory: 2Gi
+    autoscaling:
+      enabled: true
+      minReplicas: 3
+      maxReplicas: 20
+      targetCPUUtilizationPercentage: 65
+    env:
+      - name: SENTINEL_ALERT_WEBHOOK
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: sentinel-webhook
+      - name: ANOMALY_DETECTION_MODEL
+        value: "sentinel-v7-production"
+
+  # ULL Service - Universal Liquidity Ledger broadcast
+  ull:
+    enabled: true
+    replicaCount: 3
+    image:
+      repository: korenet/ull-service
+      tag: "2024.1"
+    service:
+      port: 8095
+    resources:
+      limits:
+        cpu: 2000m
+        memory: 4Gi
+      requests:
+        cpu: 1000m
+        memory: 2Gi
+    autoscaling:
+      enabled: true
+      minReplicas: 3
+      maxReplicas: 20
+      targetCPUUtilizationPercentage: 65
+    env:
+      - name: ULL_BROADCAST_KEY
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: ull-broadcast-key
+
+  # Genesis Service - System initialization and rerun orchestration
+  genesis:
+    enabled: true
+    replicaCount: 2
+    image:
+      repository: korenet/genesis-service
+      tag: "2024.1"
+    service:
+      port: 8096
+    resources:
+      limits:
+        cpu: 2000m
+        memory: 4Gi
+      requests:
+        cpu: 1000m
+        memory: 2Gi
+    env:
+      - name: GENESIS_MASTER_KEY
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: genesis-master-key
+      - name: GENESIS_MODE
+        value: "production"
+
+  # Reconciliation Service - Nostro/Vostro and payment reconciliation
+  reconciliation:
+    enabled: true
+    replicaCount: 3
+    image:
+      repository: korenet/reconciliation-service
+      tag: "2024.1"
+    service:
+      port: 8097
+    resources:
+      limits:
+        cpu: 2000m
+        memory: 4Gi
+      requests:
+        cpu: 1000m
+        memory: 2Gi
+    autoscaling:
+      enabled: true
+      minReplicas: 3
+      maxReplicas: 15
+      targetCPUUtilizationPercentage: 70
+    env:
+      - name: RECON_DB_URL
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: recon-db-url
+
+  # Fabric Data Service - gRPC data layer
+  fabric:
+    enabled: true
+    replicaCount: 3
+    image:
+      repository: korenet/fabric-data
+      tag: "2024.1"
+    service:
+      port: 50051
+    resources:
+      limits:
+        cpu: 3000m
+        memory: 8Gi
+      requests:
+        cpu: 2000m
+        memory: 4Gi
+    autoscaling:
+      enabled: true
+      minReplicas: 3
+      maxReplicas: 20
+      targetCPUUtilizationPercentage: 60
+    env:
+      - name: FABRIC_DB_URL
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: fabric-db-url
+      - name: GRPC_MAX_MESSAGE_SIZE
+        value: "104857600"
+
+  # Nostro Service - Correspondent banking and nostro account management
+  nostro:
+    enabled: true
+    replicaCount: 2
+    image:
+      repository: korenet/nostro-service
+      tag: "2024.1"
+    service:
+      port: 8098
+    resources:
+      limits:
+        cpu: 1000m
+        memory: 2Gi
+      requests:
+        cpu: 500m
+        memory: 1Gi
+    env:
+      - name: SWIFT_GPI_KEY
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: swift-gpi-key
+
+  # Treasury Service - Treasury operations and fund management
+  treasury:
+    enabled: true
+    replicaCount: 2
+    image:
+      repository: korenet/treasury-service
+      tag: "2024.1"
+    service:
+      port: 8099
+    resources:
+      limits:
+        cpu: 2000m
+        memory: 4Gi
+      requests:
+        cpu: 1000m
+        memory: 2Gi
+    env:
+      - name: TREASURY_SIGNING_KEY
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: treasury-signing-key
+
+  # KIP Service - KoreNet Instruction Pack documentation
+  kip:
+    enabled: true
+    replicaCount: 2
+    image:
+      repository: korenet/kip-service
+      tag: "2024.1"
+    service:
+      port: 8100
+    resources:
+      limits:
+        cpu: 1000m
+        memory: 2Gi
+      requests:
+        cpu: 500m
+        memory: 1Gi
+
+  # Orchestrator Service - Central workflow orchestration
+  orchestrator:
+    enabled: true
+    replicaCount: 3
+    image:
+      repository: korenet/orchestrator-service
+      tag: "2024.1"
+    service:
+      port: 8101
+    resources:
+      limits:
+        cpu: 2000m
+        memory: 4Gi
+      requests:
+        cpu: 1000m
+        memory: 2Gi
+    autoscaling:
+      enabled: true
+      minReplicas: 3
+      maxReplicas: 20
+      targetCPUUtilizationPercentage: 65
+    env:
+      - name: ORCHESTRATOR_TIMEOUT
+        value: "300"
+
+  # Crypto Service - Blockchain and cryptocurrency operations
+  crypto:
+    enabled: true
+    replicaCount: 2
+    image:
+      repository: korenet/crypto-service
+      tag: "2024.1"
+    service:
+      port: 8102
+    resources:
+      limits:
+        cpu: 2000m
+        memory: 4Gi
+      requests:
+        cpu: 1000m
+        memory: 2Gi
+    env:
+      - name: BLOCKCHAIN_PROVIDER_URL
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: blockchain-provider-url
+      - name: WALLET_ENCRYPTION_KEY
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: wallet-encryption-key
+
+  # LICK Service - Ledger Integrity Cryptographic Key authentication
+  lick:
+    enabled: true
+    replicaCount: 3
+    image:
+      repository: korenet/lick-service
+      tag: "2024.1"
+    service:
+      port: 8103
+    resources:
+      limits:
+        cpu: 2000m
+        memory: 4Gi
+      requests:
+        cpu: 1000m
+        memory: 2Gi
+    env:
+      - name: LICK_MASTER_KEY
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: lick-master-key
+      - name: HSM_SIGNING_ENDPOINT
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: hsm-signing-endpoint
+
+  # Cards Service - Card issuance, tokenization, and management
+  cards:
+    enabled: true
+    replicaCount: 2
+    image:
+      repository: korenet/cards-service
+      tag: "2024.1"
+    service:
+      port: 8104
+    resources:
+      limits:
+        cpu: 1000m
+        memory: 2Gi
+      requests:
+        cpu: 500m
+        memory: 1Gi
+    env:
+      - name: CARD_NETWORK_KEY
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: card-network-key
+      - name: TOKENIZATION_KEY
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: tokenization-key
+
+  # Bonds Service - Bond lifecycle management
+  bonds:
+    enabled: true
+    replicaCount: 2
+    image:
+      repository: korenet/bonds-service
+      tag: "2024.1"
+    service:
+      port: 8105
+    resources:
+      limits:
+        cpu: 1000m
+        memory: 2Gi
+      requests:
+        cpu: 500m
+        memory: 1Gi
+
+  # OmniView Service - Unified monitoring dashboard
+  omniview:
+    enabled: true
+    replicaCount: 2
+    image:
+      repository: korenet/omniview-service
+      tag: "2024.1"
+    service:
+      port: 8106
+    resources:
+      limits:
+        cpu: 1000m
+        memory: 2Gi
+      requests:
+        cpu: 500m
+        memory: 1Gi
+
+  # SWIFT Service - SWIFT messaging and GPI tracking
+  swift:
+    enabled: true
+    replicaCount: 3
+    image:
+      repository: korenet/swift-service
+      tag: "2024.1"
+    service:
+      port: 8107
+    resources:
+      limits:
+        cpu: 2000m
+        memory: 4Gi
+      requests:
+        cpu: 1000m
+        memory: 2Gi
+    env:
+      - name: SWIFT_BIC
+        value: "KOREZA22"
+      - name: SWIFT_ALLIANCE_URL
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: swift-alliance-url
+
+  # Forensics Service - Transaction forensics and audit trails
+  forensics:
+    enabled: true
+    replicaCount: 2
+    image:
+      repository: korenet/forensics-service
+      tag: "2024.1"
+    service:
+      port: 8108
+    resources:
+      limits:
+        cpu: 1000m
+        memory: 2Gi
+      requests:
+        cpu: 500m
+        memory: 1Gi
+
+  # Visibility Service - UV visibility pipeline (5-stage)
+  visibility:
+    enabled: true
+    replicaCount: 2
+    image:
+      repository: korenet/visibility-service
+      tag: "2024.1"
+    service:
+      port: 8109
+    resources:
+      limits:
+        cpu: 1000m
+        memory: 2Gi
+      requests:
+        cpu: 500m
+        memory: 1Gi
+
 # Database Configuration
 postgresql:
   enabled: true
