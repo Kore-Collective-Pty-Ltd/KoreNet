@@ -1313,6 +1313,15 @@ td{padding:10px 12px;font-size:13px;border-bottom:1px solid #161b22}
         <div class="card-expiry"><div style="font-size:10px;opacity:.7">VALID THRU</div><div>12/30</div></div>
       </div>
     </div>
+    <div class="virtual-card" style="background:linear-gradient(135deg,#0a0a0a 0%,#1a1a1a 30%,#2d2d2d 50%,#1a1a1a 70%,#0a0a0a 100%);border:2px solid #c9a84c;box-shadow:0 0 30px rgba(201,168,76,0.3)">
+      <div class="card-network" style="color:#c9a84c;font-size:16px;letter-spacing:3px">WORLD ELITE</div>
+      <div class="card-chip" style="background:linear-gradient(135deg,#c9a84c,#f5e6a3,#c9a84c)"></div>
+      <div class="card-number" style="color:#f5e6a3;letter-spacing:4px">5425 **** **** 7701</div>
+      <div class="card-details">
+        <div><div class="card-holder" style="color:#c9a84c">BRYAN W MAIDEN</div><div style="font-size:10px;color:#c9a84c;opacity:.8;letter-spacing:2px">WORLD ELITE SOVEREIGN</div></div>
+        <div class="card-expiry"><div style="font-size:10px;color:#c9a84c;opacity:.7">VALID THRU</div><div style="color:#f5e6a3">03/31</div></div>
+      </div>
+    </div>
   </div>
 
   <!-- Issue New Card -->
@@ -1323,7 +1332,9 @@ td{padding:10px 12px;font-size:13px;border-bottom:1px solid #161b22}
         <label>Card Type</label>
         <select id="cardType">
           <option value="virtual">Virtual Card (Instant)</option>
+          <option value="virtual-world-elite">Virtual World Elite (Instant)</option>
           <option value="physical">Physical Card (Shipped)</option>
+          <option value="physical-world-elite">Physical World Elite (Shipped)</option>
         </select>
       </div>
       <div class="form-group">
@@ -1436,6 +1447,7 @@ td{padding:10px 12px;font-size:13px;border-bottom:1px solid #161b22}
 function issueCard() {
   const type = document.getElementById('cardType').value;
   const network = document.getElementById('cardNetwork').value;
+  const isWorldElite = type.includes('world-elite');
   const bins = {visa:'4532',mastercard:'5425',amex:'3782',unionpay:'6221',discover:'6011'};
   const bin = bins[network] || '4532';
   const rand = () => Math.floor(Math.random()*10);
@@ -1443,6 +1455,7 @@ function issueCard() {
   const cvv = '' + rand() + rand() + rand();
   const now = new Date();
   const expiry = (now.getMonth()+1).toString().padStart(2,'0') + '/' + (now.getFullYear()+5).toString().slice(-2);
+  const tierLabel = isWorldElite ? 'World Elite' : '';
   // POST to API first, then show result
   fetch('/api/v1/cards/issue', {
     method: 'POST',
@@ -1463,11 +1476,11 @@ function issueCard() {
     document.getElementById('resCardId').textContent = 'KORE-CARD-' + Array(8).fill(0).map(()=>Math.floor(Math.random()*16).toString(16).toUpperCase()).join('');
     document.getElementById('resCardNum').textContent = pan;
     document.getElementById('resCardNetwork').textContent = network.toUpperCase();
-    document.getElementById('resCardType').textContent = type === 'virtual' ? 'Virtual (Instant)' : 'Physical (Shipping)';
+    document.getElementById('resCardType').textContent = isWorldElite ? (type.includes('virtual') ? 'Virtual World Elite (Instant)' : 'Physical World Elite (Shipping)') : (type === 'virtual' ? 'Virtual (Instant)' : 'Physical (Shipping)');
     document.getElementById('resCardExpiry').textContent = expiry;
     document.getElementById('resCardCvv').textContent = cvv;
-    document.getElementById('resCardStatus').textContent = type === 'virtual' ? 'ACTIVE - READY TO USE' : 'ISSUED - SHIPPING IN 3-5 DAYS';
-    document.getElementById('resCard3ds').textContent = 'ENABLED - Verified by ' + (network === 'visa' ? 'Visa' : network === 'mastercard' ? 'Mastercard SecureCode' : network.toUpperCase());
+    document.getElementById('resCardStatus').textContent = type.includes('virtual') ? 'ACTIVE - READY TO USE' : 'ISSUED - SHIPPING IN 3-5 DAYS';
+    document.getElementById('resCard3ds').textContent = 'ENABLED - Verified by ' + (network === 'visa' ? 'Visa' : network === 'mastercard' ? 'Mastercard SecureCode' : network.toUpperCase()) + (isWorldElite ? ' | World Elite Privileges' : '');
     document.getElementById('resCardLick').textContent = 'HMAC-SHA256:' + Array(16).fill(0).map(()=>Math.floor(Math.random()*16).toString(16)).join('');
     document.getElementById('cardResult').classList.add('visible');
   }).catch(function(err) {
@@ -1524,14 +1537,21 @@ def api_initiate_payment():
 @app.route("/api/v1/cards/issue", methods=["POST"])
 def api_issue_card():
     data = request.get_json() or {}
+    card_type = data.get("type", "virtual")
+    is_world_elite = "world-elite" in card_type
     return jsonify({
         "status": "ISSUED",
-        "cardType": data.get("type", "virtual"),
+        "cardType": card_type,
         "network": data.get("network", "visa"),
         "holderName": data.get("holderName", ""),
+        "tier": "World Elite" if is_world_elite else "Standard",
         "threeDSecure": True,
         "productionMode": True,
-        "message": "Card issued in production mode - no simulation"
+        "worldElitePrivileges": is_world_elite,
+        "concierge": is_world_elite,
+        "loungeAccess": "Priority Pass Unlimited" if is_world_elite else "None",
+        "insuranceCoverage": "Comprehensive Travel + Purchase" if is_world_elite else "Basic",
+        "message": "World Elite card issued in sovereign production mode" if is_world_elite else "Card issued in production mode - no simulation"
     })
 
 
