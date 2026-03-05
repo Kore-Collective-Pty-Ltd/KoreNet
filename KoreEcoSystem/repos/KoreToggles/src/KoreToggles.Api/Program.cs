@@ -1,0 +1,54 @@
+using KoreToggles.Core.Interfaces;
+using KoreToggles.Core.Models;
+using KoreToggles.Core.Services;
+using KoreToggles.Infrastructure;
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+builder.Services.AddHealthChecks();
+builder.Services.AddSingleton<IToggleStore, InMemoryToggleStore>();
+builder.Services.AddSingleton<ToggleHierarchyResolver>();
+builder.Services.AddSingleton<ToggleChangeService>();
+
+var app = builder.Build();
+if (app.Environment.IsDevelopment()) { app.UseSwagger(); app.UseSwaggerUI(); }
+app.MapHealthChecks("/health");
+
+app.MapGet("/resolve", async (string toggleName, string? institutionId, string? corridorId,
+    string? railId, string? coreId, string? currencyCode,
+    ToggleHierarchyResolver resolver, CancellationToken ct) =>
+{
+    var req = new ResolveRequest
+    {
+        ToggleName = toggleName, InstitutionId = institutionId,
+        CorridorId = corridorId, RailId = railId, CoreId = coreId, CurrencyCode = currencyCode
+    };
+    var result = await resolver.ResolveAsync(req, ct);
+    return Results.Ok(result);
+}).WithName("Resolve").WithOpenApi();
+
+app.MapPost("/change", async (ToggleChangeRequest request, ToggleChangeService svc, CancellationToken ct) =>
+{
+    if (string.IsNullOrEmpty(request.LickSignature))
+        return Results.BadRequest(new { Error = "LICK signature required for toggle changes" });
+    var result = await svc.RequestChangeAsync(request, ct);
+    return Results.Ok(result);
+}).WithName("RequestChange").WithOpenApi();
+
+app.MapPost("/approve", async (ToggleApproveRequest request, ToggleChangeService svc, CancellationToken ct) =>
+{
+    if (string.IsNullOrEmpty(request.LickSignature))
+        return Results.BadRequest(new { Error = "LICK signature required for toggle approvals" });
+    var result = await svc.ApproveChangeAsync(request, ct);
+    return Results.Ok(result);
+}).WithName("ApproveChange").WithOpenApi();
+
+app.MapGet("/history", async (string toggleName, ToggleChangeService svc, IToggleStore store, CancellationToken ct) =>
+{
+    var history = await store.GetHistoryAsync(toggleName, ct: ct);
+    return Results.Ok(history);
+}).WithName("History").WithOpenApi();
+
+app.MapGet("/", () => new { Service = "KoreToggles", Version = "1.0.0", Status = "Running" });
+app.Run();
