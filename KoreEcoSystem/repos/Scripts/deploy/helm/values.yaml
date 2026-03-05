@@ -1,0 +1,35 @@
+replicaCount: 2
+
+image:
+  repository: korecollective.azurecr.io/scripts
+  pullPolicy: IfNotPresent
+  tag: "latest"
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: false
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 250m
+    memory: 256Mi
+
+env:
+  TOGGLE_SERVICE_URL: "http://koretoggles-service:80"
+  LICK_SERVICE_URL: "http://lick-korenet-service:80"
+  AUDIT_SERVICE_URL: "http://koreaudit-service:80"
+  SCHEMA_REGISTRY_URL: "http://koremessages-service:80"
+
+healthGate:
+  enabled: true
+  failClosed: true
+
+podAnnotations:
+  kore.net/mtls-policy: "strict"
+  kore.net/keyvault-csi: "enabled"
