@@ -1630,7 +1630,7 @@ def build_invitation_letter_section(bank_key, bank_config, st):
         "Sovereign Perpetual Vault facility with quantum-resistant security",
         "Callable Surety Bond backed by full sovereign vault collateral",
         "SWIFT-integrated settlement infrastructure (PACS.008/PACS.009 compliant)",
-        "Real-time cross-border payment capabilities across 123+ member nations",
+        "Real-time cross-border payment capabilities across 125+ member nations",
         "Digital notarization and blockchain-verified documentation",
         "Dedicated relationship management and operational support",
         "Access to the Kore Nation economic zone and partner network",
