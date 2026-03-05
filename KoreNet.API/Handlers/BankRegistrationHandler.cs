@@ -91,7 +91,7 @@ namespace KoreNet.API.Handlers
 
             if (!response.Success)
 
-                throw new Exception(response.Error);
+                throw new InvalidOperationException(response.Error);
 
 
 
@@ -134,7 +134,7 @@ namespace KoreNet.API.Handlers
 
             if (!response.Success)
 
-                throw new Exception(response.Error);
+                throw new InvalidOperationException(response.Error);
 
 
 
@@ -162,12 +162,12 @@ namespace KoreNet.API.Handlers
 
 
             if (!await _bankAccountRepository.ValidateSwiftCodeAsync(swiftCode))
-                throw new Exception("Invalid SWIFT code format"); // Production: configuration required
+                throw new ArgumentException("Invalid SWIFT code format"); // Production: configuration required
 
 
 
             if (!string.IsNullOrEmpty(routingNumber) && !await _bankAccountRepository.ValidateRoutingNumberAsync(routingNumber))
-                throw new Exception("Invalid routing number format"); // Production: configuration required
+                throw new ArgumentException("Invalid routing number format"); // Production: configuration required
 
 
 
