@@ -11,9 +11,11 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("wallets")]
-    public class WalletController : ControllerBase
+    public partial class WalletController : ControllerBase
     {
     private readonly ILogger<WalletController> _logger;
+    private readonly IUniversalLickService _lickService;
+    private readonly IUniversalVisibilityService _visibilityService;
 
         private readonly IWalletService _wallets;
 
@@ -122,6 +124,10 @@ namespace KoreNet.API.Controllers
         }
 
     
+    }
+
+    public partial class WalletController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

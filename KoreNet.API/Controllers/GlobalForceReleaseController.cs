@@ -21,7 +21,7 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/v1/global-force-release")]
-    public class GlobalForceReleaseController : ControllerBase
+    public partial class GlobalForceReleaseController : ControllerBase
     {
         private readonly IGlobalForceReleaseService _globalForceReleaseService;
         private readonly ILogger<GlobalForceReleaseController> _logger;
@@ -535,6 +535,10 @@ namespace KoreNet.API.Controllers
         [Required]
         public string OverrideReason { get; set; } = string.Empty;
     
+    }
+
+    public partial class GlobalForceReleaseController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

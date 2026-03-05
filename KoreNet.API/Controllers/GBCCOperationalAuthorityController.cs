@@ -16,7 +16,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/gbcc/authority")]
     [Authorize]
-    public class GBCCOperationalAuthorityController : ControllerBase
+    public partial class GBCCOperationalAuthorityController : ControllerBase
     {
         private readonly IGBCCOperationalAuthorityService _authorityService;
         private readonly ILogger<GBCCOperationalAuthorityController> _logger;
@@ -722,6 +722,10 @@ namespace KoreNet.API.Controllers
     public class RestartTOEBRequest
     {
         public string RequestedBy { get; set; } = string.Empty;
+    }
+
+    public partial class GBCCOperationalAuthorityController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "GBCCOperationalAuthority", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -733,6 +737,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "GBCCOperationalAuthority", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class GBCCOperationalAuthorityController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

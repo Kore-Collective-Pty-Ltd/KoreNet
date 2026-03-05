@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class KoreNationController : ControllerBase
+    public partial class KoreNationController : ControllerBase
     {
         private readonly ILogger<KoreNationController> _logger;
 
@@ -61,6 +61,10 @@ namespace KoreNet.API.Controllers
     public class CitizenRegisterRequest { public string Name { get; set; } = string.Empty; public string? Email { get; set; } }
     public class ProposalRequest { public string Title { get; set; } = string.Empty; public string? Description { get; set; } }
     public class VoteRequest { public string Vote { get; set; } = "YES"; 
+    }
+
+    public partial class KoreNationController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

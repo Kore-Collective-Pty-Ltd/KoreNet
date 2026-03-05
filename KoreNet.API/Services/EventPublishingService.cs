@@ -75,14 +75,14 @@ namespace KoreNet.API.Services
                 ?? "amqp://guest:guest@localhost:5672";
 
             var factory = new RabbitMQ.Client.ConnectionFactory { Uri = new Uri(connectionString) };
-            using var connection = await factory.CreateConnectionAsync();
-            using var channel = await connection.CreateChannelAsync();
+            using var connection = factory.CreateConnection();
+            using var channel = connection.CreateModel();
 
-            await channel.ExchangeDeclareAsync(exchange: topic, type: "topic", durable: true);
+            channel.ExchangeDeclare(exchange: topic, type: "topic", durable: true, autoDelete: false, arguments: null);
             var body = System.Text.Encoding.UTF8.GetBytes(
                 System.Text.Json.JsonSerializer.Serialize(new { eventType, payload, timestamp = DateTime.UtcNow }));
             
-            await channel.BasicPublishAsync(exchange: topic, routingKey: eventType, body: body);
+            channel.BasicPublish(exchange: topic, routingKey: eventType, mandatory: false, basicProperties: null, body: body);
             
             _logger.LogInformation("Event {EventType} published to RabbitMQ exchange {Topic}", eventType, topic);
             return new EventPublishResult { Success = true, Tier = "RabbitMQ", Timestamp = DateTime.UtcNow };

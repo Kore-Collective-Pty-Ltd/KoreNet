@@ -16,7 +16,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/v1/payment")]
     [Authorize]
-    public class PaymentExecutionController : ControllerBase
+    public partial class PaymentExecutionController : ControllerBase
     {
         private readonly ITransferHandler _transferHandler;
         private readonly IVaultHandler _vaultHandler;
@@ -417,6 +417,10 @@ namespace KoreNet.API.Controllers
 
         public bool IncludeVariances { get; set; } = true;
 
+        }
+
+        public partial class PaymentExecutionController
+        {
         [HttpGet("cross-integration/status")]
         [AllowAnonymous]
         public IActionResult GetCrossIntegrationStatus()

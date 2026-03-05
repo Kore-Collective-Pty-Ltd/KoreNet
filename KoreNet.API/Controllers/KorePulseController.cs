@@ -12,7 +12,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class KorePulseController : ControllerBase
+    public partial class KorePulseController : ControllerBase
     {
         private readonly ILogger<KorePulseController> _logger;
 
@@ -179,6 +179,10 @@ namespace KoreNet.API.Controllers
         public int IntervalMs { get; set; }
         public int AlertThreshold { get; set; }
     
+    }
+
+    public partial class KorePulseController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

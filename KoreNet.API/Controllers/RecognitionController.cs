@@ -16,7 +16,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class RecognitionController : ControllerBase
+    public partial class RecognitionController : ControllerBase
     {
         private readonly ILogger<RecognitionController> _logger;
 
@@ -236,6 +236,10 @@ namespace KoreNet.API.Controllers
         public string? EpochId { get; set; }
         public List<string>? IncludeFormats { get; set; }
         public object? Metadata { get; set; }
+    }
+
+    public partial class RecognitionController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "Recognition", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -247,6 +251,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "Recognition", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class RecognitionController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

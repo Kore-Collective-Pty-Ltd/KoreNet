@@ -10,7 +10,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class CISController : ControllerBase
+    public partial class CISController : ControllerBase
     {
         private readonly IRegulatoryComplianceService _complianceService;
 
@@ -243,6 +243,10 @@ namespace KoreNet.API.Controllers
     public class ComprehensiveVerificationRequest
     {
         public string EntityId { get; set; }
+    }
+
+    public partial class CISController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "CIS", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -254,6 +258,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "CIS", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class CISController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

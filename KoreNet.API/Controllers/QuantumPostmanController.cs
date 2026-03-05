@@ -12,7 +12,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("qpm/v3")]
-    public class QuantumPostmanController : ControllerBase
+    public partial class QuantumPostmanController : ControllerBase
     {
         private readonly ILogger<QuantumPostmanController> _logger;
         private readonly IEscrowSettlementService _escrowService;
@@ -161,6 +161,10 @@ namespace KoreNet.API.Controllers
         public bool AutoFileUcc { get; set; }
         public bool SovereignApproval { get; set; }
 
+        }
+
+        public partial class QuantumPostmanController
+        {
         [HttpGet("cross-integration/status")]
         [AllowAnonymous]
         public IActionResult GetCrossIntegrationStatus()

@@ -16,7 +16,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class ForensicsController : ControllerBase
+    public partial class ForensicsController : ControllerBase
     {
         private readonly ILogger<ForensicsController> _logger;
 
@@ -247,6 +247,10 @@ namespace KoreNet.API.Controllers
         public string? Severity { get; set; }
         public object? Evidence { get; set; }
         public object? Metadata { get; set; }
+    }
+
+    public partial class ForensicsController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "Forensics", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -258,6 +262,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "Forensics", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class ForensicsController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

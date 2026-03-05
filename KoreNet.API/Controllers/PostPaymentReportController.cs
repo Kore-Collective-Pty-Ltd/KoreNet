@@ -6,8 +6,12 @@ using System.Threading.Tasks;
 using System.Collections.Generic;
 using Microsoft.Extensions.Logging;
 using KoreNet.API.Services;
+using KoreNet.API.Models;
+
 namespace KoreNet.API.Controllers
 {
+    public record PostPaymentReportResponse(
+        string Status, string KoreId, object Artifacts, object Events, object Meta, string PdfUri, string Filename);
     [ApiController]
     [Route("api/postpaymentreport")]
     [AllowAnonymous]
@@ -17,6 +21,8 @@ namespace KoreNet.API.Controllers
         private readonly IDocumentPackConsolidator _consolidator;
         private readonly IPdfConfirmationService _pdfService;
         private readonly ILogger<PostPaymentReportController> _logger;
+        private readonly IUniversalLickService _lickService;
+        private readonly IUniversalVisibilityService _visibilityService;
 
         public PostPaymentReportController(SettlementCompletionService settlement, 
             IDocumentPackConsolidator consolidator,

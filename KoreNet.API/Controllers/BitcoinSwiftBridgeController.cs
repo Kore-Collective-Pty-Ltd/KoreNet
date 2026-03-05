@@ -335,6 +335,7 @@ public class BitcoinSwiftBridgeRequest
     public string ReceiverAccount { get; set; } = string.Empty;
     public decimal Amount { get; set; }
     public string Currency { get; set; } = "USD";
+}
 
 public class PACS008Request
 {
@@ -344,6 +345,7 @@ public class PACS008Request
     public string Currency { get; set; } = "USD";
     public string SenderAccount { get; set; } = string.Empty;
     public string ReceiverAccount { get; set; } = string.Empty;
+}
 
 public class BridgeValidationRequest
 {
@@ -351,20 +353,13 @@ public class BridgeValidationRequest
     public string Uetr { get; set; } = string.Empty;
     public decimal Amount { get; set; }
     public DateTime? Timestamp { get; set; }
+}
 
 public class ReconciliationRequest
 {
     public string Txid { get; set; } = string.Empty;
-    public string Uetr { get; set; 
-    }
-
-    }
-
-    }
-
-    }
-
-    }
+    public string Uetr { get; set; } = string.Empty;
+}
 
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "BitcoinSwiftBridge", timestamp = DateTime.UtcNow, version = "7.7.7" });

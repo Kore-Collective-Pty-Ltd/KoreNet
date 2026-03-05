@@ -11,7 +11,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class KoreGuardController : ControllerBase
+    public partial class KoreGuardController : ControllerBase
     {
         private readonly ILogger<KoreGuardController> _logger;
 
@@ -212,6 +212,10 @@ namespace KoreNet.API.Controllers
         public string EntityId { get; set; } = string.Empty;
         public string? Reason { get; set; }
     
+    }
+
+    public partial class KoreGuardController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

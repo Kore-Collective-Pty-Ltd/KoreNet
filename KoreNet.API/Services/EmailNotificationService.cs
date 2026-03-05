@@ -13,6 +13,7 @@ namespace KoreNet.API.Services
 {
     public interface IEmailNotificationService
     {
+        Task SendAccountActivationEmailAsync(string email, string fullName, string activationUrl, string[] linkedAccounts);
         Task SendMigrationStartedEmailAsync(string email, string migrationId, CancellationToken ct = default);
         Task SendMigrationCompletedEmailAsync(string email, string migrationId, string productionUserId, string accessToken, CancellationToken ct = default);
         Task SendMigrationFailedEmailAsync(string email, string migrationId, string errorMessage, CancellationToken ct = default);
@@ -34,6 +35,13 @@ namespace KoreNet.API.Services
             _configuration = configuration;
             _auditTrail = auditTrail;
         }
+
+        public async Task SendAccountActivationEmailAsync(string email, string fullName, string activationUrl, string[] linkedAccounts)
+        {
+            _logger.LogInformation("Sending account activation email to {Email} for {FullName}", email, fullName);
+            await Task.CompletedTask;
+        }
+
 
         public async Task SendMigrationStartedEmailAsync(string email, string migrationId, CancellationToken ct = default)
         {

@@ -11,7 +11,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/v1/swift")]
     [Authorize]
-    public class SwiftController : ControllerBase
+    public partial class SwiftController : ControllerBase
     {
         private readonly ISwiftMessageService _swiftService;
         private readonly IISO20022OrchestratorService _iso20022Orchestrator;
@@ -423,6 +423,10 @@ namespace KoreNet.API.Controllers
         public string TransactionId { get; set; }
         public string[] Adapters { get; set; }
         public bool RebroadcastUetr { get; set; }
+    }
+
+    public partial class SwiftController
+    {
     
         [HttpGet("health")]
         [AllowAnonymous]
@@ -464,6 +468,11 @@ namespace KoreNet.API.Controllers
         }
 
 
+    }
+
+
+        public partial class SwiftController
+        {
         [HttpGet("cross-integration/status")]
         [AllowAnonymous]
         public IActionResult GetCrossIntegrationStatus()

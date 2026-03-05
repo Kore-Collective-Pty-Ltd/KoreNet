@@ -15,7 +15,7 @@ namespace KoreNet.API.Controllers
         /// </summary>
     [ApiController]
     [AllowAnonymous]
-    public class LickApiController : ControllerBase
+    public partial class LickApiController : ControllerBase
     {
         private readonly ILogger<LickApiController> _logger;
 
@@ -190,6 +190,10 @@ namespace KoreNet.API.Controllers
         [JsonPropertyName("metadata")]
         public object Metadata { get; set; }
     
+    }
+
+    public partial class LickApiController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

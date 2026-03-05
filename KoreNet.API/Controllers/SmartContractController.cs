@@ -11,10 +11,12 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/smart-contracts")]
     [Authorize]
-    public class SmartContractController : ControllerBase
+    public partial class SmartContractController : ControllerBase
     {
         private readonly ISmartContractService _smartContractService;
         private readonly ILogger<SmartContractController> _logger;
+        private readonly IUniversalLickService _lickService;
+        private readonly IUniversalVisibilityService _visibilityService;
 
         public SmartContractController(ISmartContractService smartContractService, ILogger<SmartContractController> logger,
             IUniversalLickService lickService,
@@ -169,6 +171,10 @@ namespace KoreNet.API.Controllers
         public string Method { get; set; } = string.Empty;
         public string[] Args { get; set; } = Array.Empty<string>();
     
+    }
+
+    public partial class SmartContractController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

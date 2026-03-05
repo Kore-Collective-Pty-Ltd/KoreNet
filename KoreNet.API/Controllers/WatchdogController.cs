@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class WatchdogController : ControllerBase
+    public partial class WatchdogController : ControllerBase
     {
         private readonly ILogger<WatchdogController> _logger;
 
@@ -123,6 +123,10 @@ namespace KoreNet.API.Controllers
     public class WatchRequest { public string Target { get; set; } = string.Empty; public string? WatchType { get; set; } public int IntervalSeconds { get; set; } }
     public class CircuitBreakerRequest { public string Service { get; set; } = string.Empty; public string? Reason { get; set; } public int CooldownSeconds { get; set; } }
     public class CircuitBreakerResetRequest { public string Service { get; set; } = string.Empty; 
+    }
+
+    public partial class WatchdogController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

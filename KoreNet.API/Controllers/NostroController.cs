@@ -10,10 +10,12 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class NostroController : ControllerBase
+    public partial class NostroController : ControllerBase
     {
         private readonly INostroService _nostroService;
         private readonly ILogger<NostroController> _logger;
+        private readonly IUniversalLickService _lickService;
+        private readonly IUniversalVisibilityService _visibilityService;
 
         public NostroController(INostroService nostroService, ILogger<NostroController> logger,
             IUniversalLickService lickService,
@@ -190,6 +192,10 @@ namespace KoreNet.API.Controllers
         public decimal Amount { get; set; }
         public string Currency { get; set; } = "USD";
     
+    }
+
+    public partial class NostroController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

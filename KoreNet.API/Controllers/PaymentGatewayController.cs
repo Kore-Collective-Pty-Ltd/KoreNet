@@ -16,7 +16,7 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/gateway")]
-    public class PaymentGatewayController : ControllerBase
+    public partial class PaymentGatewayController : ControllerBase
     {
         private readonly ILogger<PaymentGatewayController> _logger;
         private readonly IEscrowSettlementService _escrowService;
@@ -268,6 +268,10 @@ namespace KoreNet.API.Controllers
         public string ComplianceCertificate { get; set; } = string.Empty;
         public string VerificationHash { get; set; } = string.Empty;
     
+    }
+
+    public partial class PaymentGatewayController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

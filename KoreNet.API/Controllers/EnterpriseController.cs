@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class EnterpriseController : ControllerBase
+    public partial class EnterpriseController : ControllerBase
     {
         private readonly IEnterpriseFeatureService _enterpriseService;
         private readonly ILogger<EnterpriseController> _logger;
@@ -112,6 +112,10 @@ namespace KoreNet.API.Controllers
     {
         public string ScalingStrategy { get; set; }
 
+        }
+
+        public partial class EnterpriseController
+        {
         [HttpGet("cross-integration/status")]
         [AllowAnonymous]
         public IActionResult GetCrossIntegrationStatus()

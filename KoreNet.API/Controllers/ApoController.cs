@@ -11,9 +11,11 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/apo")]
     [AllowAnonymous]
-    public class ApoController : ControllerBase
+    public partial class ApoController : ControllerBase
     {
         private readonly ILogger<ApoController> _logger;
+        private readonly IUniversalLickService _lickService;
+        private readonly IUniversalVisibilityService _visibilityService;
 
         public ApoController(ILogger<ApoController> logger,
             IUniversalLickService lickService,
@@ -142,6 +144,10 @@ namespace KoreNet.API.Controllers
         public string BeneficiaryAccount { get; set; } = string.Empty;
         public bool AutoApproval { get; set; }
     
+    }
+
+    public partial class ApoController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

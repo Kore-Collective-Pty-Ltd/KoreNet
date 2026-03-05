@@ -11,10 +11,12 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/korerouter")]
     [Authorize]
-    public class KoreRouterController : ControllerBase
+    public partial class KoreRouterController : ControllerBase
     {
         private readonly IKoreRouterService _koreRouterService;
         private readonly ILogger<KoreRouterController> _logger;
+        private readonly IUniversalLickService _lickService;
+        private readonly IUniversalVisibilityService _visibilityService;
 
         public KoreRouterController(IKoreRouterService koreRouterService, ILogger<KoreRouterController> logger,
             IUniversalLickService lickService,
@@ -119,6 +121,10 @@ namespace KoreNet.API.Controllers
         public string CurrentRoute { get; set; } = string.Empty;
         public decimal Amount { get; set; }
     
+    }
+
+    public partial class KoreRouterController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

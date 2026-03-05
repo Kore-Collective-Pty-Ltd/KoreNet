@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class KoreMeshController : ControllerBase
+    public partial class KoreMeshController : ControllerBase
     {
         private readonly ILogger<KoreMeshController> _logger;
 
@@ -101,6 +101,10 @@ namespace KoreNet.API.Controllers
     public class MeshNodeRequest { public string NodeName { get; set; } = string.Empty; public string? NodeType { get; set; } public string? Region { get; set; } }
     public class MeshRouteRequest { public string SourceNode { get; set; } = string.Empty; public string DestinationNode { get; set; } = string.Empty; public string? Payload { get; set; } }
     public class MeshPeerRequest { public string LocalNode { get; set; } = string.Empty; public string RemoteNode { get; set; } = string.Empty; 
+    }
+
+    public partial class KoreMeshController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

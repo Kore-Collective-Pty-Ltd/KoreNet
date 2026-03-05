@@ -17,6 +17,8 @@ namespace KoreNet.API.Controllers
     public class TwoPhaseTransactionsController : ControllerBase
     {
     private readonly ILogger<TwoPhaseTransactionsController> _logger;
+    private readonly IUniversalLickService _lickService;
+    private readonly IUniversalVisibilityService _visibilityService;
 
         private readonly ITwoPhaseTransactionHandler _handler;
 

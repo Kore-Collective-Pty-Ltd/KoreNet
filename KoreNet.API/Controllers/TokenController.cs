@@ -11,10 +11,12 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class TokenController : ControllerBase
+    public partial class TokenController : ControllerBase
     {
         private readonly ITokenService _tokenService;
         private readonly ILogger<TokenController> _logger;
+        private readonly IUniversalLickService _lickService;
+        private readonly IUniversalVisibilityService _visibilityService;
 
         public TokenController(ITokenService tokenService, ILogger<TokenController> logger,
             IUniversalLickService lickService,
@@ -203,6 +205,10 @@ namespace KoreNet.API.Controllers
         public string ToAddress { get; set; } = string.Empty;
         public decimal Amount { get; set; }
     
+    }
+
+    public partial class TokenController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

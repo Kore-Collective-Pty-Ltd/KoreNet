@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class GovernanceController : ControllerBase
+    public partial class GovernanceController : ControllerBase
     {
         private readonly ILogger<GovernanceController> _logger;
 
@@ -54,6 +54,10 @@ namespace KoreNet.API.Controllers
 
     public class GovProposalRequest { public string Title { get; set; } = string.Empty; public string? Description { get; set; } public string? ProposalType { get; set; } }
     public class GovVoteRequest { public string Vote { get; set; } = "YES"; public string VoterId { get; set; } = string.Empty; 
+    }
+
+    public partial class GovernanceController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

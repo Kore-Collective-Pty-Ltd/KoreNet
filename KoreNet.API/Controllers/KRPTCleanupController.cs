@@ -12,7 +12,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize(Roles = "SentinelSupervisor,SentinelAdmin,SystemAdministrator,CEO,CTO,ComplianceOfficer")]
-    public class KRPTCleanupController : ControllerBase
+    public partial class KRPTCleanupController : ControllerBase
     {
         private readonly IKRPTCleanupService _krptCleanupService;
         private readonly ISentinelOperatorPruneService _sentinelPruneService;
@@ -327,6 +327,10 @@ namespace KoreNet.API.Controllers
     {
         public string OperatorId { get; set; } = string.Empty;
         public string Notes { get; set; } = string.Empty;
+    }
+
+    public partial class KRPTCleanupController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "KRPTCleanup", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -338,6 +342,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "KRPTCleanup", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class KRPTCleanupController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

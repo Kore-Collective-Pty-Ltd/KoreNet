@@ -12,7 +12,7 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [AllowAnonymous]
-    public class SentinelApiController : ControllerBase
+    public partial class SentinelApiController : ControllerBase
     {
         private readonly ILogger<SentinelApiController> _logger;
 
@@ -296,6 +296,10 @@ namespace KoreNet.API.Controllers
         public string? Mode { get; set; }
         public string? RequestedBy { get; set; }
         public string? Reason { get; set; }
+    }
+
+    public partial class SentinelApiController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "SentinelApi", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -307,6 +311,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "SentinelApi", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class SentinelApiController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

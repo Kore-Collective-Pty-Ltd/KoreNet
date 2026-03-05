@@ -13,7 +13,7 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/lick/universal")]
-    public class LickUniversalOrchestratorController : ControllerBase
+    public partial class LickUniversalOrchestratorController : ControllerBase
     {
         private readonly ILickUniversalOrchestrator _orchestrator;
         private readonly IAuditTrail _auditTrail;
@@ -449,6 +449,10 @@ namespace KoreNet.API.Controllers
     {
         public string Context { get; set; } = string.Empty;
         public bool EnableSelfHealing { get; set; } = true;
+    }
+
+    public partial class LickUniversalOrchestratorController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "LickUniversalOrchestrator", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -460,6 +464,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "LickUniversalOrchestrator", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class LickUniversalOrchestratorController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

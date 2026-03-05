@@ -15,9 +15,11 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class InstitutionalVaultController : ControllerBase
+    public partial class InstitutionalVaultController : ControllerBase
     {
     private readonly ILogger<InstitutionalVaultController> _logger;
+    private readonly IUniversalLickService _lickService;
+    private readonly IUniversalVisibilityService _visibilityService;
 
         private readonly IVaultHandler _vaultHandler;
         private readonly IAuditTrail _auditTrail;
@@ -877,6 +879,10 @@ namespace KoreNet.API.Controllers
         public bool EnableEscrow { get; set; } = true;
         public bool EnableSTP { get; set; } = true;
         public bool EnableLedgerSync { get; set; } = true;
+    }
+
+    public partial class InstitutionalVaultController
+    {
     
         [HttpGet("health")]
         [AllowAnonymous]
@@ -918,6 +924,11 @@ namespace KoreNet.API.Controllers
         }
 
 
+    }
+
+
+    public partial class InstitutionalVaultController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

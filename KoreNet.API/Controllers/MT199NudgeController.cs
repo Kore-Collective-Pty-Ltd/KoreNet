@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/payment")]
-    public class MT199NudgeController : ControllerBase
+    public partial class MT199NudgeController : ControllerBase
     {
         private readonly ILogger<MT199NudgeController> _logger;
 
@@ -105,6 +105,10 @@ namespace KoreNet.API.Controllers
         public DateTime TransmittedAt { get; set; }
         public bool AcknowledgmentExpected { get; set; }
         public DateTime Timestamp { get; set; }
+    }
+
+    public partial class MT199NudgeController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "MT199Nudge", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -116,6 +120,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "MT199Nudge", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class MT199NudgeController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

@@ -11,10 +11,12 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/treasury")]
     [Authorize]
-    public class TreasuryExtendedController : ControllerBase
+    public partial class TreasuryExtendedController : ControllerBase
     {
         private readonly ITreasuryExtendedService _treasuryExtendedService;
         private readonly ILogger<TreasuryExtendedController> _logger;
+        private readonly IUniversalLickService _lickService;
+        private readonly IUniversalVisibilityService _visibilityService;
 
         public TreasuryExtendedController(ITreasuryExtendedService treasuryExtendedService, ILogger<TreasuryExtendedController> logger,
             IUniversalLickService lickService,
@@ -88,7 +90,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("drawdown")]
-        public async Task<IActionResult> Drawdown([FromBody] DrawdownRequest request)
+        public async Task<IActionResult> Drawdown([FromBody] TreasuryDrawdownRequest request)
         {
             return Ok(new
             {
@@ -176,7 +178,7 @@ namespace KoreNet.API.Controllers
         public string[] EntityIds { get; set; } = Array.Empty<string>();
     }
 
-    public class DrawdownRequest
+    public class TreasuryDrawdownRequest
     {
         public decimal Amount { get; set; }
         public string Currency { get; set; } = "ZAR";
@@ -189,6 +191,10 @@ namespace KoreNet.API.Controllers
         public string Currency { get; set; } = "ZAR";
         public string DestinationAccount { get; set; } = string.Empty;
     
+    }
+
+    public partial class TreasuryExtendedController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

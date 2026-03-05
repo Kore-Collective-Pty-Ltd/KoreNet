@@ -20,7 +20,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class TransferController : ControllerBase
+    public partial class TransferController : ControllerBase
     {
         private readonly IVaultHandler _vaultHandler;
         private readonly ITransferHandler _transferHandler;
@@ -5251,6 +5251,10 @@ namespace KoreNet.API.Controllers
             public string Message { get; set; } = string.Empty;
             public string Error { get; set; } = string.Empty;
         }
+        }
+
+        public partial class TransferController
+        {
 
         [HttpPost("sync-capitec-vault-with-bank")]
         public async Task<IActionResult> SyncCapitecVaultWithBank()
@@ -6189,7 +6193,10 @@ namespace KoreNet.API.Controllers
         public string AuthorizedBy { get; set; }
         public bool ComplianceCheck { get; set; } = true;
         public bool MultiSigRequired { get; set; } = false;
-    
+    }
+
+    public partial class TransferController
+    {
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health()
@@ -6228,8 +6235,11 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
+    }
 
 
+        public partial class TransferController
+        {
         [HttpGet("cross-integration/status")]
         [AllowAnonymous]
         public IActionResult GetCrossIntegrationStatus()

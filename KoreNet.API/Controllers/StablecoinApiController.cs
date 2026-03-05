@@ -11,10 +11,12 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/stablecoin")]
     [Authorize]
-    public class StablecoinApiController : ControllerBase
+    public partial class StablecoinApiController : ControllerBase
     {
         private readonly IStablecoinService _stablecoinService;
         private readonly ILogger<StablecoinApiController> _logger;
+        private readonly IUniversalLickService _lickService;
+        private readonly IUniversalVisibilityService _visibilityService;
 
         public StablecoinApiController(IStablecoinService stablecoinService, ILogger<StablecoinApiController> logger,
             IUniversalLickService lickService,
@@ -166,6 +168,10 @@ namespace KoreNet.API.Controllers
         public string? StablecoinType { get; set; }
         public string ToAccount { get; set; } = string.Empty;
     
+    }
+
+    public partial class StablecoinApiController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

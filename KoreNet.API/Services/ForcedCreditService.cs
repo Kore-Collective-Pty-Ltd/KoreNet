@@ -18,7 +18,7 @@ namespace KoreNet.API.Services
         private readonly ISettlementTransactionRepository _settlementRepo;
         private readonly IVaultForcedCreditRepository _forcedCreditRepo;
         private readonly IConfiguration _configuration;
-        private readonly IUniversalSettlementService _universalSettlementService;
+        private readonly global::Common.Fabric.Services.IUniversalSettlementService _universalSettlementService;
         private readonly ILickKeyService _lickKeyService;
         private readonly HttpClient _httpClient;
 
@@ -29,7 +29,7 @@ namespace KoreNet.API.Services
             ISettlementTransactionRepository settlementRepo,
             IVaultForcedCreditRepository forcedCreditRepo,
             IConfiguration configuration,
-            IUniversalSettlementService universalSettlementService,
+            global::Common.Fabric.Services.IUniversalSettlementService universalSettlementService,
             ILickKeyService lickKeyService,
             IHttpClientFactory httpClientFactory)
         {
@@ -283,7 +283,7 @@ namespace KoreNet.API.Services
                     }
                 };
 
-                var settlementResult = await _universalSettlementService.InitiateSettlementAsync(settlementRequest);
+                var settlementResult = await _universalSettlementService.InitiateSettlementAsync(settlementRequest, CancellationToken.None);
 
                 if (!settlementResult.Success)
                 {
@@ -637,7 +637,7 @@ namespace KoreNet.API.Services
                     }
                 };
 
-                var settlementResult = await _universalSettlementService.InitiateSettlementAsync(settlementRequest);
+                var settlementResult = await _universalSettlementService.InitiateSettlementAsync(settlementRequest, CancellationToken.None);
 
                 if (!settlementResult.Success)
                 {

@@ -17,7 +17,7 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/[controller]")]
-    public class HistoricalOpsController : ControllerBase
+    public partial class HistoricalOpsController : ControllerBase
     {
         private readonly ILogger<HistoricalOpsController> _logger;
         private readonly IConfiguration _configuration;
@@ -346,6 +346,10 @@ namespace KoreNet.API.Controllers
         public string? State { get; set; }
         public decimal? Amount { get; set; }
         public string? Currency { get; set; }
+    }
+
+    public partial class HistoricalOpsController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "HistoricalOps", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -357,6 +361,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "HistoricalOps", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class HistoricalOpsController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

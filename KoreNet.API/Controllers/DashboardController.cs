@@ -8,7 +8,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class DashboardController : ControllerBase
+    public partial class DashboardController : ControllerBase
     {
         private readonly ILogger<DashboardController> _logger;
         private readonly IDashboardReportingAdapter _dashboardAdapter;
@@ -227,6 +227,10 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "Dashboard", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+    public partial class DashboardController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

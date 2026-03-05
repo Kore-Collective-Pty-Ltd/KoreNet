@@ -11,7 +11,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/treasury-ops")]
-    public class TreasuryOpsContactController : ControllerBase
+    public partial class TreasuryOpsContactController : ControllerBase
     {
         private readonly ITreasuryOpsContactService _treasuryOpsContactService;
         private readonly IAuditTrail _auditTrail;
@@ -882,6 +882,10 @@ namespace KoreNet.API.Controllers
         public string NotificationType { get; set; } = string.Empty;
         public DateTime NotifiedAt { get; set; }
         public string Message { get; set; } = string.Empty;
+    }
+
+    public partial class TreasuryOpsContactController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "TreasuryOpsContact", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -893,6 +897,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "TreasuryOpsContact", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class TreasuryOpsContactController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

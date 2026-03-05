@@ -1,3 +1,4 @@
+using System.Text;
 using Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
@@ -6,14 +7,17 @@ using System.Threading.Tasks;
 using System.Collections.Generic;
 using Microsoft.Extensions.Logging;
 using KoreNet.API.Services;
+using System.Security.Cryptography;
 namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/korechain")]
     [AllowAnonymous]
-    public class KoreChainController : ControllerBase
+    public partial class KoreChainController : ControllerBase
     {
         private readonly ILogger<KoreChainController> _logger;
+        private readonly IUniversalLickService _lickService;
+        private readonly IUniversalVisibilityService _visibilityService;
 
         public KoreChainController(ILogger<KoreChainController> logger,
             IUniversalLickService lickService,
@@ -128,6 +132,10 @@ namespace KoreNet.API.Controllers
         public string Timestamp { get; set; } = string.Empty;
         public bool AutoApproval { get; set; }
     
+    }
+
+    public partial class KoreChainController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {
