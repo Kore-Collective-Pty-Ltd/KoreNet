@@ -665,7 +665,20 @@ namespace KoreNet.API.Controllers
         }
 
         #endregion
-    }
+    
+
+        [HttpPost("cross-integration/sync")]
+        public IActionResult CrossIntegrationSync([FromBody] object request)
+        {
+        return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "UMA", timestamp = DateTime.UtcNow });
+        }
+
+        [HttpPost("orchestrator/execute")]
+        public IActionResult OrchestratorExecute([FromBody] object request)
+        {
+        return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "UMA", timestamp = DateTime.UtcNow });
+        }
+}
 
     #region DTOs
 
@@ -737,18 +750,6 @@ namespace KoreNet.API.Controllers
     {
         public string Body { get; set; } = string.Empty;
         public string Timestamp { get; set; } = string.Empty;
-    
-    [HttpPost("cross-integration/sync")]
-    public IActionResult CrossIntegrationSync([FromBody] object request)
-    {
-        return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "UMA", timestamp = DateTime.UtcNow });
-    }
-
-    [HttpPost("orchestrator/execute")]
-    public IActionResult OrchestratorExecute([FromBody] object request)
-    {
-        return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "UMA", timestamp = DateTime.UtcNow });
-    }
 
 }
 
