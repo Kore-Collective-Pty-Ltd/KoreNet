@@ -70,6 +70,8 @@ public sealed class ApprovalService
         {
             if (!_requests.TryGetValue(requestId, out var request))
                 throw new InvalidOperationException($"Request {requestId} not found");
+            if (request.Status != "PendingApproval")
+                throw new InvalidOperationException($"Request {requestId} is not pending approval");
             var updated = request with { Status = "Rejected" };
             _requests[requestId] = updated;
             _logger.LogWarning("Request {RequestId} rejected by {RejectedBy}: {Reason}", requestId, rejectedBy, reason);

@@ -8,6 +8,7 @@ namespace GBCC.Core.Services;
 public sealed class RunbookService
 {
     private readonly ConcurrentDictionary<string, RunbookExecution> _executions = new();
+    private readonly ConcurrentDictionary<string, SemaphoreSlim> _executionLocks = new();
     private readonly ILogger<RunbookService> _logger;
 
     public RunbookService(ILogger<RunbookService> logger) => _logger = logger;
@@ -31,19 +32,28 @@ public sealed class RunbookService
 
     public RunbookExecution? CompleteStep(string executionId, string stepName, string output)
     {
-        if (!_executions.TryGetValue(executionId, out var execution)) return null;
-        var updatedSteps = execution.Steps.Select(s =>
-            s.StepName == stepName ? s with { Status = "Completed", Output = output, ExecutedAt = DateTimeOffset.UtcNow } : s
-        ).ToList();
-        var allDone = updatedSteps.All(s => s.Status == "Completed");
-        var updated = execution with
+        var sem = _executionLocks.GetOrAdd(executionId, _ => new SemaphoreSlim(1, 1));
+        sem.Wait();
+        try
         {
-            Steps = updatedSteps,
-            Status = allDone ? "Completed" : "Running",
-            CompletedAt = allDone ? DateTimeOffset.UtcNow : null
-        };
-        _executions[executionId] = updated;
-        return updated;
+            if (!_executions.TryGetValue(executionId, out var execution)) return null;
+            var updatedSteps = execution.Steps.Select(s =>
+                s.StepName == stepName ? s with { Status = "Completed", Output = output, ExecutedAt = DateTimeOffset.UtcNow } : s
+            ).ToList();
+            var allDone = updatedSteps.All(s => s.Status == "Completed");
+            var updated = execution with
+            {
+                Steps = updatedSteps,
+                Status = allDone ? "Completed" : "Running",
+                CompletedAt = allDone ? DateTimeOffset.UtcNow : null
+            };
+            _executions[executionId] = updated;
+            return updated;
+        }
+        finally
+        {
+            sem.Release();
+        }
     }
 
     public RunbookExecution? Get(string executionId) { _executions.TryGetValue(executionId, out var e); return e; }
