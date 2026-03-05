@@ -29,7 +29,7 @@ BankAccountProfile:
   baseCurrency:
     type: string
     required: true
-    pattern: "^[A-Z]{3}$"
+    pattern: "^[A-Z]{3,5}$"
 
   ledgerModelType:
     type: string
@@ -56,11 +56,11 @@ BankAccountProfile:
         accountClass:
           type: string
           required: true
-          enum: ["TREASURY", "SETTLEMENT", "OPERATING", "RESERVE", "ESCROW", "COLLATERAL", "FEE", "SUSPENSE"]
+          enum: ["TREASURY", "SETTLEMENT", "OPERATING", "RESERVE", "ESCROW", "COLLATERAL", "FEE", "SUSPENSE", "CUSTODY", "TRADING"]
         currency:
           type: string
           required: true
-          pattern: "^[A-Z]{3}$"
+          pattern: "^[A-Z]{3,5}$"
         glCode:
           type: string
           required: true
