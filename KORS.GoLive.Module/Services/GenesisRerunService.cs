@@ -1,0 +1,139 @@
+using Common.Fabric.Audit;
+using Common.Fabric.Security;
+using KORS.GoLive.Module.Models;
+using Microsoft.Extensions.Logging;
+using System.Text.Json;
+
+namespace KORS.GoLive.Module.Services;
+
+/// <summary>
+/// Section 7 — Genesis Rerun.
+/// Recomputes liquidity positions, corridor balances, and vault mirrors.
+/// Generates LICK-signed GenesisCompletionReport.
+/// </summary>
+public interface IGenesisRerunService
+{
+    Task<GenesisCompletionReport> ExecuteGenesisRerunAsync(DateTime genesisTimestamp, CancellationToken ct = default);
+}
+
+public class GenesisRerunService : IGenesisRerunService
+{
+    private readonly ILickSigner _lickSigner;
+    private readonly IAuditTrail _auditTrail;
+    private readonly ILogger<GenesisRerunService> _logger;
+    private readonly HttpClient _httpClient;
+    private readonly Microsoft.Extensions.Configuration.IConfiguration _config;
+
+    public GenesisRerunService(
+        ILickSigner lickSigner,
+        IAuditTrail auditTrail,
+        ILogger<GenesisRerunService> logger,
+        HttpClient httpClient,
+        Microsoft.Extensions.Configuration.IConfiguration config)
+    {
+        _lickSigner = lickSigner;
+        _auditTrail = auditTrail;
+        _logger = logger;
+        _httpClient = httpClient;
+        _config = config;
+    }
+
+    public async Task<GenesisCompletionReport> ExecuteGenesisRerunAsync(
+        DateTime genesisTimestamp, CancellationToken ct = default)
+    {
+        _logger.LogInformation("[SECTION 7] Starting genesis rerun from {Genesis}", genesisTimestamp);
+
+        var orchestratorUrl = _config["SystemEndpoints:KoreOrchestrator"]
+            ?? Environment.GetEnvironmentVariable("KORE_ORCHESTRATOR_URL")
+            ?? "http://kore-orchestrator:5010";
+
+        // 1. Recompute liquidity positions
+        _logger.LogInformation("[SECTION 7] Recomputing liquidity positions");
+        var liquidityResponse = await _httpClient.PostAsync(
+            $"{orchestratorUrl}/api/v1/genesis/liquidity/recompute",
+            new StringContent($"{{\"genesisTimestamp\":\"{genesisTimestamp:O}\"}}", System.Text.Encoding.UTF8, "application/json"), ct);
+
+        if (!liquidityResponse.IsSuccessStatusCode)
+            throw new InvalidOperationException($"Liquidity recompute failed: HTTP {liquidityResponse.StatusCode}");
+
+        var liquidityContent = await liquidityResponse.Content.ReadAsStringAsync(ct);
+        var liquidityPositions = JsonSerializer.Deserialize<Dictionary<string, decimal>>(liquidityContent,
+            new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new Dictionary<string, decimal>();
+
+        _logger.LogInformation("[SECTION 7] Recomputed {Count} liquidity positions", liquidityPositions.Count);
+
+        // 2. Recompute corridor balances
+        _logger.LogInformation("[SECTION 7] Recomputing corridor balances");
+        var corridorResponse = await _httpClient.PostAsync(
+            $"{orchestratorUrl}/api/v1/genesis/corridors/recompute",
+            new StringContent($"{{\"genesisTimestamp\":\"{genesisTimestamp:O}\"}}", System.Text.Encoding.UTF8, "application/json"), ct);
+
+        if (!corridorResponse.IsSuccessStatusCode)
+            throw new InvalidOperationException($"Corridor balance recompute failed: HTTP {corridorResponse.StatusCode}");
+
+        var corridorContent = await corridorResponse.Content.ReadAsStringAsync(ct);
+        var corridorBalances = JsonSerializer.Deserialize<Dictionary<string, decimal>>(corridorContent,
+            new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new Dictionary<string, decimal>();
+
+        _logger.LogInformation("[SECTION 7] Recomputed {Count} corridor balances", corridorBalances.Count);
+
+        // 3. Recompute vault mirrors
+        _logger.LogInformation("[SECTION 7] Recomputing vault mirrors");
+        var vaultResponse = await _httpClient.PostAsync(
+            $"{orchestratorUrl}/api/v1/genesis/vaults/recompute",
+            new StringContent($"{{\"genesisTimestamp\":\"{genesisTimestamp:O}\"}}", System.Text.Encoding.UTF8, "application/json"), ct);
+
+        if (!vaultResponse.IsSuccessStatusCode)
+            throw new InvalidOperationException($"Vault mirror recompute failed: HTTP {vaultResponse.StatusCode}");
+
+        var vaultContent = await vaultResponse.Content.ReadAsStringAsync(ct);
+        var vaultMirrorStates = JsonSerializer.Deserialize<Dictionary<string, decimal>>(vaultContent,
+            new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new Dictionary<string, decimal>();
+
+        _logger.LogInformation("[SECTION 7] Recomputed {Count} vault mirror states", vaultMirrorStates.Count);
+
+        // 4. Count total transactions recomputed
+        var countResponse = await _httpClient.GetAsync(
+            $"{orchestratorUrl}/api/v1/genesis/transaction-count?from={genesisTimestamp:O}", ct);
+        long totalRecomputed = 0;
+        if (countResponse.IsSuccessStatusCode)
+        {
+            var countContent = await countResponse.Content.ReadAsStringAsync(ct);
+            long.TryParse(countContent.Trim('"'), out totalRecomputed);
+        }
+
+        // Generate and sign report
+        var reportPayload = JsonSerializer.Serialize(new
+        {
+            liquidityPositions,
+            corridorBalances,
+            vaultMirrorStates,
+            totalRecomputed,
+            completionTime = DateTime.UtcNow
+        });
+        var lickSignature = _lickSigner.Sign(reportPayload, DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+
+        var report = new GenesisCompletionReport(
+            ReportId: $"GCR-{DateTime.UtcNow:yyyyMMddHHmmss}",
+            GenesisTimestamp: genesisTimestamp,
+            CompletionTimestamp: DateTime.UtcNow,
+            LiquidityPositions: liquidityPositions,
+            CorridorBalances: corridorBalances,
+            VaultMirrorStates: vaultMirrorStates,
+            TotalTransactionsRecomputed: totalRecomputed,
+            IsComplete: true,
+            LickSignature: lickSignature);
+
+        await _auditTrail.LogAsync("GenesisRerunComplete", new
+        {
+            report.ReportId,
+            report.TotalTransactionsRecomputed,
+            LiquidityCount = liquidityPositions.Count,
+            CorridorCount = corridorBalances.Count,
+            VaultCount = vaultMirrorStates.Count
+        });
+
+        _logger.LogInformation("[SECTION 7] Genesis rerun complete: {Total} transactions recomputed", totalRecomputed);
+        return report;
+    }
+}
