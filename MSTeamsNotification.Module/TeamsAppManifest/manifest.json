@@ -1,0 +1,89 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.16/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.16",
+  "version": "7.7.7",
+  "id": "ec240c51-f030-4c33-8691-55d7a9dffb0b",
+  "developer": {
+    "name": "Kore Collective Pty Ltd",
+    "websiteUrl": "https://korenet.cloud",
+    "privacyUrl": "https://korenet.cloud/privacy",
+    "termsOfUseUrl": "https://korenet.cloud/terms"
+  },
+  "name": {
+    "short": "KoreNet Ops Bot",
+    "full": "KoreNet Operations Bot - Alerts, Approvals & Escalations"
+  },
+  "description": {
+    "short": "KoreNet operational alerts, approvals, and bank escalation management",
+    "full": "KoreNet Ops Bot provides real-time operational alerts, dual-control approval workflows via Adaptive Cards, payment trace requests, case management, and bank escalation pipelines with evidence pack generation. Integrated with Sentinel, LICK authentication, and UV tracking for production-grade financial operations."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#1E3A5F",
+  "bots": [
+    {
+      "botId": "ec240c51-f030-4c33-8691-55d7a9dffb0b",
+      "scopes": [
+        "team",
+        "personal",
+        "groupChat"
+      ],
+      "supportsFiles": false,
+      "isNotificationOnly": false,
+      "commandLists": [
+        {
+          "scopes": [
+            "team",
+            "personal"
+          ],
+          "commands": [
+            {
+              "title": "help",
+              "description": "Show available commands"
+            },
+            {
+              "title": "status",
+              "description": "Get KoreNet system status overview"
+            },
+            {
+              "title": "health",
+              "description": "Check all service health endpoints"
+            },
+            {
+              "title": "trace",
+              "description": "Request payment trace by transaction ID, UETR, or TRN"
+            },
+            {
+              "title": "escalate",
+              "description": "Escalate a case to bank with evidence pack"
+            },
+            {
+              "title": "case",
+              "description": "View, create, or list cases"
+            },
+            {
+              "title": "notify",
+              "description": "Send a notification to a specific channel"
+            },
+            {
+              "title": "alert",
+              "description": "Create an alert with severity level"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "permissions": [
+    "identity",
+    "messageTeamMembers"
+  ],
+  "validDomains": [
+    "teams-bot.korenet.cloud",
+    "api.korenet.cloud",
+    "admin.korenet.cloud",
+    "korenet.cloud"
+  ]
+}
