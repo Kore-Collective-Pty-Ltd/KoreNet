@@ -10,6 +10,7 @@ public sealed class LickSigningService : ILickSigningService
 {
     private readonly IKeyVaultProvider _keyVault;
     private readonly ILogger<LickSigningService> _logger;
+    private readonly SemaphoreSlim _rotationLock = new(1, 1);
 
     public LickSigningService(IKeyVaultProvider keyVault, ILogger<LickSigningService> logger)
     {
@@ -65,19 +66,27 @@ public sealed class LickSigningService : ILickSigningService
 
     public async Task<KeyRotateResponse> RotateKeyAsync(KeyRotateRequest request, CancellationToken cancellationToken = default)
     {
-        var previousKeyId = await _keyVault.GetCurrentKeyIdAsync(cancellationToken);
-        var algorithm = request.Algorithm ?? "HMAC-SHA256";
-        var newKeyId = await _keyVault.CreateKeyAsync(request.NewKeyId, algorithm, cancellationToken);
-        await _keyVault.SetCurrentKeyIdAsync(newKeyId, cancellationToken);
-
-        _logger.LogWarning("LICK Key Rotation: {PreviousKeyId} -> {NewKeyId}", previousKeyId, newKeyId);
-
-        return new KeyRotateResponse
+        await _rotationLock.WaitAsync(cancellationToken);
+        try
         {
-            NewKeyId = newKeyId,
-            Algorithm = algorithm,
-            RotatedAt = DateTimeOffset.UtcNow,
-            PreviousKeyId = previousKeyId
-        };
+            var previousKeyId = await _keyVault.GetCurrentKeyIdAsync(cancellationToken);
+            var algorithm = request.Algorithm ?? "HMAC-SHA256";
+            var newKeyId = await _keyVault.CreateKeyAsync(request.NewKeyId, algorithm, cancellationToken);
+            await _keyVault.SetCurrentKeyIdAsync(newKeyId, cancellationToken);
+
+            _logger.LogWarning("LICK Key Rotation: {PreviousKeyId} -> {NewKeyId}", previousKeyId, newKeyId);
+
+            return new KeyRotateResponse
+            {
+                NewKeyId = newKeyId,
+                Algorithm = algorithm,
+                RotatedAt = DateTimeOffset.UtcNow,
+                PreviousKeyId = previousKeyId
+            };
+        }
+        finally
+        {
+            _rotationLock.Release();
+        }
     }
 }
