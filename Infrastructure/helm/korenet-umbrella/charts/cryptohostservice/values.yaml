@@ -91,6 +91,52 @@ env:
   value: https://api.korenet.cloud
 - name: Endpoints__KoreSafe
   value: https://koresafe.korenet.cloud
+- name: ETHEREUM_RPC_ENDPOINT
+  value: 'https://eth.drpc.org'
+- name: ETHEREUM_API_KEY
+  value: 'public'
+- name: BITCOIN_RPC_ENDPOINT
+  value: 'https://btc.drpc.org'
+- name: BITCOIN_API_KEY
+  value: 'public'
+- name: BSC_RPC_ENDPOINT
+  value: 'https://bsc-dataseed1.binance.org'
+- name: BSC_API_KEY
+  value: 'public'
+- name: SOLANA_RPC_ENDPOINT
+  value: 'https://api.mainnet-beta.solana.com'
+- name: SOLANA_API_KEY
+  value: 'public'
+- name: TRON_RPC_ENDPOINT
+  value: 'https://api.trongrid.io'
+- name: TRON_API_KEY
+  value: 'public'
+- name: POLYGON_RPC_ENDPOINT
+  value: 'https://polygon-rpc.com'
+- name: POLYGON_API_KEY
+  value: 'public'
+- name: VALE_BRIDGE_ENDPOINT
+  value: 'https://vale.korenet.cloud'
+- name: VALE_PAYOUT_ROUTING
+  value: 'BOC'
+- name: KORE_EXCHANGE_API_ENDPOINT
+  value: 'https://koreexchange.korenet.cloud'
+- name: KORE_DEX_API_ENDPOINT
+  value: 'https://koredex.korenet.cloud'
+- name: CRYPTO_PRICE_API_ENDPOINT
+  value: 'https://api.korenet.cloud/api/v1/crypto/prices'
+- name: CRYPTO_PRICE_API_KEY
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: crypto-price-api-key
+      optional: true
+- name: EXCHANGE_API_KEY
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: exchange-api-key
+      optional: true
 - name: JwtValidation__Secret
   valueFrom:
     secretKeyRef:
