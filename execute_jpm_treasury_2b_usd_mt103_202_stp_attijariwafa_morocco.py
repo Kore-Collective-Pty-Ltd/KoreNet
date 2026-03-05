@@ -302,7 +302,7 @@ class EscrowContract:
 def get_lick_key_bytes() -> bytes:
     secret = LICK_HMAC_SECRET or JWT_SECRET
     if not secret:
-        return b"korenet-lick-hmac-secret-2024"
+        raise ValueError("LICK_HMAC_SECRET or JWT_SECRET must be set for production HMAC signing")
     try:
         return base64.b64decode(secret)
     except Exception:
