@@ -140,6 +140,31 @@ public abstract class CoreBankingConnectorBase : ICoreBankingConnector
                 "LICK signature required for posting execution", "MISSING_LICK_SIGNATURE");
         }
 
+        if (!request.LickTimestamp.HasValue)
+        {
+            _logger.LogError("[{Connector}] POSTING REJECTED: No LICK timestamp provided", ConnectorId);
+            return new PostingExecutionResult(false, null, PostingStates.REJECTED, null,
+                "LICK timestamp required for posting execution", "MISSING_LICK_TIMESTAMP");
+        }
+
+        // Cryptographically verify the LICK signature against the posting payload
+        var sigPayload = $"{request.AccountId}|{request.Amount}|{request.Currency}|{request.PostingType}|{request.ValueDate:O}|{request.Reference}|{request.AuthorizedBy}";
+        if (!_lickSigner.Verify(sigPayload, request.LickTimestamp.Value, request.LickSignature))
+        {
+            _logger.LogError("[{Connector}] POSTING REJECTED: LICK signature verification failed for account {AccountId}",
+                ConnectorId, request.AccountId);
+            await _auditTrail.LogSecurityEventAsync("PostingLickVerificationFailed", request.AuthorizedBy, new
+            {
+                ConnectorId,
+                request.AccountId,
+                request.Amount,
+                request.Currency,
+                request.Reference
+            });
+            return new PostingExecutionResult(false, null, PostingStates.REJECTED, null,
+                "LICK signature verification failed", "INVALID_LICK_SIGNATURE");
+        }
+
         await _auditTrail.LogAsync("ConnectorPostingExecution", new
         {
             ConnectorId,

@@ -241,7 +241,8 @@ public record PostingExecutionRequest(
     string? BookingInstructionId,
     string? Uetr,
     string AuthorizedBy,
-    string? LickSignature = null);
+    string? LickSignature = null,
+    long? LickTimestamp = null);
 
 public record PostingExecutionResult(
     bool Success,
