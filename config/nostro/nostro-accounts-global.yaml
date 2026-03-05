@@ -501,7 +501,7 @@ nostroAccounts:
     accountType: "NOSTRO"
     status: "ACTIVE"
     reconciliationMode: "REAL_TIME"
-    settlementWindow: "TARGET2"
+    settlementWindow: "UAEFTS"
     limits:
       minimumBalance: 5000000
       maximumBalance: 999999999999
@@ -520,7 +520,7 @@ nostroAccounts:
     accountType: "NOSTRO"
     status: "ACTIVE"
     reconciliationMode: "EOD"
-    settlementWindow: "TARGET2"
+    settlementWindow: "KASSIP"
     limits:
       minimumBalance: 2000000
       maximumBalance: 999999999999
@@ -542,7 +542,7 @@ nostroAccounts:
     accountType: "NOSTRO"
     status: "ACTIVE"
     reconciliationMode: "REAL_TIME"
-    settlementWindow: "BOJ_NET"
+    settlementWindow: "RITS"
     limits:
       minimumBalance: 5000000
       maximumBalance: 999999999999
@@ -561,7 +561,7 @@ nostroAccounts:
     accountType: "NOSTRO"
     status: "ACTIVE"
     reconciliationMode: "REAL_TIME"
-    settlementWindow: "BOJ_NET"
+    settlementWindow: "RITS"
     limits:
       minimumBalance: 5000000
       maximumBalance: 999999999999
@@ -580,7 +580,7 @@ nostroAccounts:
     accountType: "NOSTRO"
     status: "ACTIVE"
     reconciliationMode: "REAL_TIME"
-    settlementWindow: "BOJ_NET"
+    settlementWindow: "MEPS_PLUS"
     limits:
       minimumBalance: 5000000
       maximumBalance: 999999999999
@@ -599,7 +599,7 @@ nostroAccounts:
     accountType: "NOSTRO"
     status: "ACTIVE"
     reconciliationMode: "EOD"
-    settlementWindow: "BOJ_NET"
+    settlementWindow: "CNAPS"
     limits:
       minimumBalance: 50000000
       maximumBalance: 999999999999
@@ -618,7 +618,7 @@ nostroAccounts:
     accountType: "NOSTRO"
     status: "ACTIVE"
     reconciliationMode: "EOD"
-    settlementWindow: "BOJ_NET"
+    settlementWindow: "CNAPS"
     limits:
       minimumBalance: 50000000
       maximumBalance: 999999999999
