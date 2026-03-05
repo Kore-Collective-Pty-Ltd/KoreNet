@@ -698,5 +698,194 @@
     "dockerfile": "KORS.GoLive.Module/Dockerfile",
     "image": "korenetsacr.azurecr.io/korenet/kors-golive",
     "version": "7.7.7"
+  },
+  {
+    "name": "superadmin-dashboard",
+    "path": "services/superadmin-dashboard",
+    "dockerfile": "services/superadmin-dashboard/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/superadmin-dashboard",
+    "version": "7.7.7"
+  },
+  {
+    "name": "customer-portal",
+    "path": "services/customer-portal",
+    "dockerfile": "services/customer-portal/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/customer-portal",
+    "version": "7.7.7"
+  },
+  {
+    "name": "treasury-dashboard",
+    "path": "services/treasury-dashboard",
+    "dockerfile": "services/treasury-dashboard/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/treasury-dashboard",
+    "version": "7.7.7"
+  },
+  {
+    "name": "auth-dashboard",
+    "path": "services/auth-dashboard",
+    "dockerfile": "services/auth-dashboard/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/auth-dashboard",
+    "version": "7.7.7"
+  },
+  {
+    "name": "bank-dashboard",
+    "path": "services/bank-dashboard",
+    "dockerfile": "services/bank-dashboard/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/bank-dashboard",
+    "version": "7.7.7"
+  },
+  {
+    "name": "benjii-dashboard",
+    "path": "services/benjii-dashboard",
+    "dockerfile": "services/benjii-dashboard/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/benjii-dashboard",
+    "version": "7.7.7"
+  },
+  {
+    "name": "command-dashboard",
+    "path": "services/command-dashboard",
+    "dockerfile": "services/command-dashboard/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/command-dashboard",
+    "version": "7.7.7"
+  },
+  {
+    "name": "compliance-dashboard",
+    "path": "services/compliance-dashboard",
+    "dockerfile": "services/compliance-dashboard/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/compliance-dashboard",
+    "version": "7.7.7"
+  },
+  {
+    "name": "dex-dashboard",
+    "path": "services/dex-dashboard",
+    "dockerfile": "services/dex-dashboard/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/dex-dashboard",
+    "version": "7.7.7"
+  },
+  {
+    "name": "elite-bank",
+    "path": "services/elite-bank",
+    "dockerfile": "services/elite-bank/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/elite-bank",
+    "version": "7.7.7"
+  },
+  {
+    "name": "escrow-webhook",
+    "path": "services/escrow-webhook",
+    "dockerfile": "services/escrow-webhook/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/escrow-webhook",
+    "version": "7.7.7"
+  },
+  {
+    "name": "exchange-dashboard",
+    "path": "services/exchange-dashboard",
+    "dockerfile": "services/exchange-dashboard/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/exchange-dashboard",
+    "version": "7.7.7"
+  },
+  {
+    "name": "gbcc-dashboard",
+    "path": "services/gbcc-dashboard",
+    "dockerfile": "services/gbcc-dashboard/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/gbcc-dashboard",
+    "version": "7.7.7"
+  },
+  {
+    "name": "governance-dashboard",
+    "path": "services/governance-dashboard",
+    "dockerfile": "services/governance-dashboard/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/governance-dashboard",
+    "version": "7.7.7"
+  },
+  {
+    "name": "ledger-dashboard",
+    "path": "services/ledger-dashboard",
+    "dockerfile": "services/ledger-dashboard/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/ledger-dashboard",
+    "version": "7.7.7"
+  },
+  {
+    "name": "lick-dashboard",
+    "path": "services/lick-dashboard",
+    "dockerfile": "services/lick-dashboard/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/lick-dashboard",
+    "version": "7.7.7"
+  },
+  {
+    "name": "mt910-force-api",
+    "path": "services/mt910-force-api",
+    "dockerfile": "services/mt910-force-api/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/mt910-force-api",
+    "version": "7.7.7"
+  },
+  {
+    "name": "omniview",
+    "path": "services/omniview",
+    "dockerfile": "services/omniview/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/omniview",
+    "version": "7.7.7"
+  },
+  {
+    "name": "onboarding-portal",
+    "path": "services/onboarding-portal",
+    "dockerfile": "services/onboarding-portal/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/onboarding-portal",
+    "version": "7.7.7"
+  },
+  {
+    "name": "one-dashboard",
+    "path": "services/one-dashboard",
+    "dockerfile": "services/one-dashboard/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/one-dashboard",
+    "version": "7.7.7"
+  },
+  {
+    "name": "sentinel-dashboard",
+    "path": "services/sentinel-dashboard",
+    "dockerfile": "services/sentinel-dashboard/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/sentinel-dashboard",
+    "version": "7.7.7"
+  },
+  {
+    "name": "sentinel-krpt-api",
+    "path": "services/sentinel-krpt-api",
+    "dockerfile": "services/sentinel-krpt-api/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/sentinel-krpt-api",
+    "version": "7.7.7"
+  },
+  {
+    "name": "sentinel-omniview",
+    "path": "services/sentinel-omniview",
+    "dockerfile": "services/sentinel-omniview/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/sentinel-omniview",
+    "version": "7.7.7"
+  },
+  {
+    "name": "settlements-dashboard",
+    "path": "services/settlements-dashboard",
+    "dockerfile": "services/settlements-dashboard/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/settlements-dashboard",
+    "version": "7.7.7"
+  },
+  {
+    "name": "swift-dashboard",
+    "path": "services/swift-dashboard",
+    "dockerfile": "services/swift-dashboard/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/swift-dashboard",
+    "version": "7.7.7"
+  },
+  {
+    "name": "verification-portal",
+    "path": "services/verification-portal",
+    "dockerfile": "services/verification-portal/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/verification-portal",
+    "version": "7.7.7"
+  },
+  {
+    "name": "external-integrations",
+    "path": "services/external_integrations",
+    "dockerfile": "services/external_integrations/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/external-integrations",
+    "version": "7.7.7"
   }
 ]
