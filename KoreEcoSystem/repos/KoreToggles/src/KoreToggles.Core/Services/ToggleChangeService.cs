@@ -44,7 +44,6 @@ public sealed class ToggleChangeService
     {
         var changeLock = _approvalLocks.GetOrAdd(request.ChangeId, _ => new SemaphoreSlim(1, 1));
         await changeLock.WaitAsync(ct);
-        var isTerminal = false;
         try
         {
             var change = await _store.GetChangeAsync(request.ChangeId, ct)
@@ -70,7 +69,6 @@ public sealed class ToggleChangeService
             };
 
             await _store.SaveChangeAsync(updated, ct);
-            isTerminal = updated.Status is "Approved" or "Rejected";
 
             // Apply the toggle value when approval is complete
             if (isApproved)
@@ -97,9 +95,6 @@ public sealed class ToggleChangeService
         finally
         {
             changeLock.Release();
-            // Clean up lock for terminal states to prevent unbounded growth
-            if (isTerminal && _approvalLocks.TryRemove(request.ChangeId, out var removed))
-                removed.Dispose();
         }
     }
 }
