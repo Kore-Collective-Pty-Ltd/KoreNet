@@ -329,11 +329,6 @@ class EnhancedThreatDetectionSystem:
                 f"Rapid succession: {len(recent_transactions)} transactions in 24h"
             )
 
-        # BW Maiden specific patterns (based on investigation)
-        if self._detect_bw_maiden_patterns(features):
-            risk_score += 50
-            risk_indicators.append("BW Maiden-style money laundering pattern detected")
-
         return {
             "threat_type": ThreatType.MONEY_LAUNDERING,
             "threat_detected": risk_score > 30,
