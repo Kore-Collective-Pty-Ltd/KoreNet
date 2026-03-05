@@ -100,9 +100,11 @@ public sealed class CorridorService : IDisposable
         {
             if (!_corridors.TryGetValue(corridorId, out var corridor)) return null;
             if (!corridor.IsFrozen) return corridor;
-            var updated = corridor with { IsFrozen = false, IsEnabled = corridor.IsAuthorized, Status = corridor.IsAuthorized ? "Active" : "Created", FreezeReason = null };
+            // Thaw only unfreezes — does NOT auto-enable. Caller must explicitly call Enable() to re-activate.
+            var restoredStatus = corridor.IsAuthorized ? "Authorized" : "Created";
+            var updated = corridor with { IsFrozen = false, IsEnabled = false, Status = restoredStatus, FreezeReason = null };
             _corridors[corridorId] = updated;
-            _logger.LogInformation("Corridor {CorridorId} thawed and re-enabled", corridorId);
+            _logger.LogInformation("Corridor {CorridorId} thawed. Status: {Status}, Enabled: {IsEnabled}", corridorId, updated.Status, updated.IsEnabled);
             return updated;
         }
         finally
