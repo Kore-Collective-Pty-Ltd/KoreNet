@@ -7,15 +7,16 @@ namespace VerificationPortal.Core.Services;
 /// <summary>Verification endpoint: validates LICK signature, Merkle proof, and UV timeline for a given request.</summary>
 public sealed class VerificationService
 {
-    private readonly ConcurrentDictionary<string, VerificationResult> _cache = new();
+    private readonly ConcurrentDictionary<string, (VerificationResult Result, DateTimeOffset CachedAt)> _cache = new();
     private readonly ILogger<VerificationService> _logger;
+    private static readonly TimeSpan CacheTtl = TimeSpan.FromMinutes(5);
 
     public VerificationService(ILogger<VerificationService> logger) => _logger = logger;
 
     public VerificationResult Verify(string requestId)
     {
-        if (_cache.TryGetValue(requestId, out var cached))
-            return cached;
+        if (_cache.TryGetValue(requestId, out var cached) && DateTimeOffset.UtcNow - cached.CachedAt < CacheTtl)
+            return cached.Result;
 
         // In production this calls LICK, KoreAudit, and UetrAnchorService
         // Here we construct the verification result from available data
@@ -53,7 +54,7 @@ public sealed class VerificationService
             }
         };
 
-        _cache[requestId] = result;
+        _cache[requestId] = (result, DateTimeOffset.UtcNow);
         _logger.LogInformation("Verification completed for {RequestId}: {Status}", requestId, result.Status);
         return result;
     }
