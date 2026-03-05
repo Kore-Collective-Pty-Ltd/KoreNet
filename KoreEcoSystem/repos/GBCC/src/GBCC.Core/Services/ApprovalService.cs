@@ -64,12 +64,21 @@ public sealed class ApprovalService
 
     public ApprovalRequest Reject(string requestId, string rejectedBy, string reason)
     {
-        if (!_requests.TryGetValue(requestId, out var request))
-            throw new InvalidOperationException($"Request {requestId} not found");
-        var updated = request with { Status = "Rejected" };
-        _requests[requestId] = updated;
-        _logger.LogWarning("Request {RequestId} rejected by {RejectedBy}: {Reason}", requestId, rejectedBy, reason);
-        return updated;
+        var sem = _requestLocks.GetOrAdd(requestId, _ => new SemaphoreSlim(1, 1));
+        sem.Wait();
+        try
+        {
+            if (!_requests.TryGetValue(requestId, out var request))
+                throw new InvalidOperationException($"Request {requestId} not found");
+            var updated = request with { Status = "Rejected" };
+            _requests[requestId] = updated;
+            _logger.LogWarning("Request {RequestId} rejected by {RejectedBy}: {Reason}", requestId, rejectedBy, reason);
+            return updated;
+        }
+        finally
+        {
+            sem.Release();
+        }
     }
 
     public IReadOnlyList<ApprovalRequest> GetPending() => _requests.Values.Where(r => r.Status == "PendingApproval").ToList();
