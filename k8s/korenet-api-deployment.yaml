@@ -25,7 +25,7 @@ spec:
         version: "7.7.7"
       annotations:
         prometheus.io/scrape: "true"
-        prometheus.io/port: "80"
+        prometheus.io/port: "8080"
         prometheus.io/path: "/metrics"
     spec:
       securityContext:
@@ -42,39 +42,28 @@ spec:
           imagePullPolicy: Always
           ports:
             - name: http
-              containerPort: 80
+              containerPort: 8080
               protocol: TCP
-            - name: metrics
-              containerPort: 9090
-              protocol: TCP
-          startupProbe:
-            httpGet:
-              path: /health/startup
-              port: http
-            initialDelaySeconds: 10
-            periodSeconds: 10
-            timeoutSeconds: 5
-            failureThreshold: 30
           readinessProbe:
             httpGet:
               path: /health/ready
-              port: http
-            initialDelaySeconds: 5
-            periodSeconds: 10
+              port: 8080
+            initialDelaySeconds: 3
+            periodSeconds: 5
             timeoutSeconds: 5
             failureThreshold: 3
           livenessProbe:
             httpGet:
               path: /health/live
-              port: http
+              port: 8080
             initialDelaySeconds: 15
-            periodSeconds: 20
+            periodSeconds: 10
             timeoutSeconds: 5
             failureThreshold: 3
           resources:
             requests:
-              cpu: "1000m"
-              memory: "2Gi"
+              cpu: "500m"
+              memory: "1Gi"
             limits:
               cpu: "2000m"
               memory: "4Gi"
@@ -82,12 +71,102 @@ spec:
             - name: ASPNETCORE_ENVIRONMENT
               value: "Production"
             - name: ASPNETCORE_URLS
-              value: "http://+:80"
+              value: "http://0.0.0.0:8080"
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: auth-db-url
+                  key: database-connection-string
+            - name: JWT__SecretKey
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: jwt-secret-key
+            - name: JWT__Issuer
+              value: "korenet.cloud"
+            - name: JWT__Audience
+              value: "api.korenet.cloud"
+            - name: Encryption__Key
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: encryption-key
+            - name: KORE_LICK_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: korevault-hmac-key
+            - name: LICK__HmacKey
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: korevault-hmac-key
+            - name: LICK__UniversalMode
+              value: "true"
+            - name: LICK__ValidityHours
+              value: "24"
+            - name: PayLockX__ApiKey
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: paylockx-api-key
+            - name: MessageBus__Password
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: rabbitmq-password
+            - name: Orchestration__WorkflowEnabled
+              value: "true"
+            - name: Orchestration__MaxConcurrent
+              value: "10"
+            - name: Orchestration__TimeoutSeconds
+              value: "300"
+            - name: Orchestration__Payments__EnableValidation
+              value: "true"
+            - name: Orchestration__Payments__EnableCompliance
+              value: "true"
+            - name: Orchestration__Payments__EnableMonitoring
+              value: "true"
+            - name: Orchestration__Payments__EnableNotifications
+              value: "true"
+            - name: Orchestration__Vaults__EnableValidation
+              value: "true"
+            - name: Orchestration__Vaults__EnableCompliance
+              value: "true"
+            - name: Orchestration__Vaults__EnableMonitoring
+              value: "true"
+            - name: Orchestration__Vaults__EnableNotifications
+              value: "true"
+            - name: Orchestration__Cards__EnableValidation
+              value: "true"
+            - name: Orchestration__Cards__EnableCompliance
+              value: "true"
+            - name: Orchestration__Cards__EnableMonitoring
+              value: "true"
+            - name: Orchestration__Cards__EnableNotifications
+              value: "true"
+            - name: Orchestration__Blockchain__EnableMonitoring
+              value: "true"
+            - name: Orchestration__Blockchain__EnableNotifications
+              value: "true"
+            - name: Orchestration__Blockchain__RecordAllOperations
+              value: "true"
+            - name: Monitoring__Prometheus__Enabled
+              value: "true"
+            - name: Monitoring__Prometheus__MetricsEndpoint
+              value: "/metrics"
+            - name: ULL__Enabled
+              value: "true"
+            - name: BLOCKCHAIN_MODE
+              value: "PRODUCTION"
+            - name: PolicyEngine__Enabled
+              value: "true"
+            - name: ComplianceCheck__Enabled
+              value: "true"
+            - name: AuditTrail__Enabled
+              value: "true"
+            - name: Validation__CrossModule__Enabled
+              value: "true"
             - name: POD_NAME
               valueFrom:
                 fieldRef:
@@ -97,9 +176,6 @@ spec:
                 fieldRef:
                   fieldPath: metadata.namespace
           volumeMounts:
-            - name: secrets-store-inline
-              mountPath: "/mnt/secrets-store"
-              readOnly: true
             - name: tmp
               mountPath: /tmp
             - name: var-log
@@ -112,11 +188,6 @@ spec:
               drop:
                 - ALL
       volumes:
-        - name: secrets-store-inline
-          csi:
-            driver: secrets-store.csi.k8s.io
-            volumeAttributes:
-              secretProviderClass: "korenet-azure-keyvault"
         - name: tmp
           emptyDir: {}
         - name: var-log
