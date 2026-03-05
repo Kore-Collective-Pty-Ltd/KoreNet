@@ -83,6 +83,7 @@ public sealed class CorridorService
             DriftScore = driftScore,
             ConsecutiveFailures = consecutiveFailures,
             IsFrozen = shouldFreeze || corridor.IsFrozen,
+            IsEnabled = shouldFreeze ? false : corridor.IsEnabled,
             Status = shouldFreeze ? "AutoFrozen" : corridor.Status,
             FreezeReason = shouldFreeze ? $"Auto-frozen: {consecutiveFailures} consecutive failures" : corridor.FreezeReason
         };
