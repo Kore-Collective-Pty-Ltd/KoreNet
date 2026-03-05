@@ -696,7 +696,7 @@
     "name": "kors-golive",
     "path": "KORS.GoLive.Module",
     "dockerfile": "KORS.GoLive.Module/Dockerfile",
-    "image": "korenetsacr.azurecr.io/kors-golive",
+    "image": "korenetsacr.azurecr.io/korenet/kors-golive",
     "version": "7.7.7"
   }
 ]

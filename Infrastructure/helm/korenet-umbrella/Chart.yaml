@@ -1316,3 +1316,8 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/network-token-service"
     condition: network-token-service.enabled
+  # KORS GoLive - Global Autonomy Go-Live Execution Pipeline
+  - name: kors-golive
+    version: 7.7.7
+    repository: "file://./charts/kors-golive"
+    condition: kors-golive.enabled
