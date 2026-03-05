@@ -5,9 +5,10 @@ using Microsoft.Extensions.Logging;
 namespace KoreLedger.Core.Services;
 
 /// <summary>Ledger parity, credit line, and exposure management.</summary>
-public sealed class LedgerService
+public sealed class LedgerService : IDisposable
 {
     private readonly ConcurrentDictionary<string, List<LedgerEntry>> _accounts = new();
+    private readonly ConcurrentDictionary<string, SemaphoreSlim> _accountLocks = new();
     private readonly ConcurrentDictionary<string, decimal> _creditLimits = new();
     private readonly ILogger<LedgerService> _logger;
 
@@ -15,28 +16,46 @@ public sealed class LedgerService
 
     public LedgerEntry PostEntry(string accountId, string transactionId, string entryType, decimal amount, string currency, string? narrative = null)
     {
-        var entries = _accounts.GetOrAdd(accountId, _ => new List<LedgerEntry>());
-        var entry = new LedgerEntry
+        var sem = _accountLocks.GetOrAdd(accountId, _ => new SemaphoreSlim(1, 1));
+        sem.Wait();
+        try
         {
-            EntryId = Guid.NewGuid().ToString("N"),
-            AccountId = accountId,
-            TransactionId = transactionId,
-            EntryType = entryType,
-            Amount = amount,
-            Currency = currency,
-            Status = "Posted",
-            Narrative = narrative
-        };
-        lock (entries) { entries.Add(entry); }
-        _logger.LogInformation("Posted {EntryType} entry {EntryId} for account {AccountId}: {Amount} {Currency}",
-            entryType, entry.EntryId, accountId, amount, currency);
-        return entry;
+            var entries = _accounts.GetOrAdd(accountId, _ => new List<LedgerEntry>());
+            var entry = new LedgerEntry
+            {
+                EntryId = Guid.NewGuid().ToString("N"),
+                AccountId = accountId,
+                TransactionId = transactionId,
+                EntryType = entryType,
+                Amount = amount,
+                Currency = currency,
+                Status = "Posted",
+                Narrative = narrative
+            };
+            entries.Add(entry);
+            _logger.LogInformation("Posted {EntryType} entry {EntryId} for account {AccountId}: {Amount} {Currency}",
+                entryType, entry.EntryId, accountId, amount, currency);
+            return entry;
+        }
+        finally
+        {
+            sem.Release();
+        }
     }
 
     public decimal GetAccountBalance(string accountId)
     {
-        if (!_accounts.TryGetValue(accountId, out var entries)) return 0m;
-        lock (entries) { return entries.Where(e => e.Status == "Posted").Sum(e => e.Amount); }
+        var sem = _accountLocks.GetOrAdd(accountId, _ => new SemaphoreSlim(1, 1));
+        sem.Wait();
+        try
+        {
+            if (!_accounts.TryGetValue(accountId, out var entries)) return 0m;
+            return entries.Where(e => e.Status == "Posted").Sum(e => e.Amount);
+        }
+        finally
+        {
+            sem.Release();
+        }
     }
 
     public CreditLineResult CheckCreditLine(string institutionId)
@@ -75,7 +94,23 @@ public sealed class LedgerService
 
     public IReadOnlyList<LedgerEntry> GetAccountEntries(string accountId)
     {
-        if (!_accounts.TryGetValue(accountId, out var entries)) return Array.Empty<LedgerEntry>();
-        lock (entries) { return entries.ToList(); }
+        var sem = _accountLocks.GetOrAdd(accountId, _ => new SemaphoreSlim(1, 1));
+        sem.Wait();
+        try
+        {
+            if (!_accounts.TryGetValue(accountId, out var entries)) return Array.Empty<LedgerEntry>();
+            return entries.ToList();
+        }
+        finally
+        {
+            sem.Release();
+        }
+    }
+
+    public void Dispose()
+    {
+        foreach (var sem in _accountLocks.Values)
+            sem.Dispose();
+        _accountLocks.Clear();
     }
 }

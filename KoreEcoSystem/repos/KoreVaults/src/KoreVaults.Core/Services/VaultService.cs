@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 namespace KoreVaults.Core.Services;
 
 /// <summary>Vault management: hierarchy, pairing, liquidity pools, parity checks.</summary>
-public sealed class VaultService
+public sealed class VaultService : IDisposable
 {
     private readonly ConcurrentDictionary<string, Vault> _vaults = new();
     private readonly ConcurrentDictionary<string, LiquidityPool> _pools = new();
@@ -37,11 +37,26 @@ public sealed class VaultService
         sem.Wait();
         try
         {
-            if (!_vaults.TryGetValue(vaultId, out var vault) || !_vaults.ContainsKey(pairedVaultId))
+            if (!_vaults.TryGetValue(vaultId, out var vault) || !_vaults.TryGetValue(pairedVaultId, out var pairedVault))
                 return null;
             var updated = vault with { PairedVaultId = pairedVaultId };
             _vaults[vaultId] = updated;
-            _logger.LogInformation("Vault {VaultId} paired with {PairedVaultId}", vaultId, pairedVaultId);
+            // Set reverse pairing on the paired vault for bidirectional parity checks
+            var sem2 = _vaultLocks.GetOrAdd(pairedVaultId, _ => new SemaphoreSlim(1, 1));
+            sem2.Wait();
+            try
+            {
+                if (_vaults.TryGetValue(pairedVaultId, out var currentPaired))
+                {
+                    var updatedPaired = currentPaired with { PairedVaultId = vaultId };
+                    _vaults[pairedVaultId] = updatedPaired;
+                }
+            }
+            finally
+            {
+                sem2.Release();
+            }
+            _logger.LogInformation("Vault {VaultId} paired with {PairedVaultId} (bidirectional)", vaultId, pairedVaultId);
             return updated;
         }
         finally
@@ -128,4 +143,11 @@ public sealed class VaultService
 
     public Vault? Get(string vaultId) { _vaults.TryGetValue(vaultId, out var v); return v; }
     public IReadOnlyList<Vault> GetAll() => _vaults.Values.ToList();
+
+    public void Dispose()
+    {
+        foreach (var sem in _vaultLocks.Values)
+            sem.Dispose();
+        _vaultLocks.Clear();
+    }
 }
