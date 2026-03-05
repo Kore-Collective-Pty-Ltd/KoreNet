@@ -22,7 +22,7 @@ public sealed class ParityEngine
     public SuspenseResult DetectSuspense(decimal suspenseBalance) => new()
     {
         SuspenseBalance = suspenseBalance, HasSuspense = suspenseBalance != 0,
-        Severity = suspenseBalance > 1_000_000 ? "Critical" : suspenseBalance > 0 ? "Warning" : "Clear"
+        Severity = Math.Abs(suspenseBalance) > 1_000_000 ? "Critical" : suspenseBalance != 0 ? "Warning" : "Clear"
     };
 }
 

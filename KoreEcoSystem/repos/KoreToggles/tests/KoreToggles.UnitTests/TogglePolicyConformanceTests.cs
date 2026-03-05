@@ -88,4 +88,40 @@ public class TogglePolicyConformanceTests
         Assert.NotNull(result);
         Assert.False(result.Enabled);
     }
+
+    [Fact]
+    public async Task SelfApproval_IsRejected()
+    {
+        var change = await _changeSvc.RequestChangeAsync(new ToggleChangeRequest
+        {
+            ToggleName = "RailEnabled", Scope = "Global",
+            Enabled = true, RequestedBy = "admin",
+            LickSignature = "sig123", LickKeyId = "key1"
+        });
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            _changeSvc.ApproveChangeAsync(new ToggleApproveRequest
+            {
+                ChangeId = change.ChangeId, ApprovedBy = "admin",
+                LickSignature = "sig456", LickKeyId = "key1"
+            }));
+    }
+
+    [Fact]
+    public async Task Approve_AppliesToggleValue()
+    {
+        var change = await _changeSvc.RequestChangeAsync(new ToggleChangeRequest
+        {
+            ToggleName = "RailEnabled", Scope = "Global",
+            Enabled = true, RequestedBy = "admin",
+            LickSignature = "sig123", LickKeyId = "key1"
+        });
+        await _changeSvc.ApproveChangeAsync(new ToggleApproveRequest
+        {
+            ChangeId = change.ChangeId, ApprovedBy = "approver1",
+            LickSignature = "sig456", LickKeyId = "key1"
+        });
+        // Verify the toggle was actually applied
+        var resolved = await _resolver.ResolveAsync(new ResolveRequest { ToggleName = "RailEnabled" });
+        Assert.True(resolved!.Enabled);
+    }
 }

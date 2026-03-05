@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using LICK.KoreNet.Core.Interfaces;
 using Microsoft.Extensions.Logging;
@@ -22,8 +23,9 @@ public sealed class AzureKeyVaultProvider : IKeyVaultProvider
     private readonly AzureKeyVaultOptions _options;
 
     // In-memory fallback for local development only
-    private readonly Dictionary<string, byte[]> _keys = new();
-    private string _currentKeyId = "default-key-v1";
+    private readonly ConcurrentDictionary<string, byte[]> _keys = new();
+    private volatile string _currentKeyId = "default-key-v1";
+    private readonly object _keyRotationLock = new();
 
     public AzureKeyVaultProvider(IOptions<AzureKeyVaultOptions> options, ILogger<AzureKeyVaultProvider> logger)
     {
@@ -50,7 +52,10 @@ public sealed class AzureKeyVaultProvider : IKeyVaultProvider
         var id = keyId ?? $"lick-key-{Guid.NewGuid():N}";
         var newKey = new byte[32];
         RandomNumberGenerator.Fill(newKey);
-        _keys[id] = newKey;
+        lock (_keyRotationLock)
+        {
+            _keys[id] = newKey;
+        }
         _logger.LogInformation("Created new key: {KeyId}, algorithm: {Algorithm}", id, algorithm);
         return Task.FromResult(id);
     }
@@ -67,9 +72,12 @@ public sealed class AzureKeyVaultProvider : IKeyVaultProvider
 
     public Task SetCurrentKeyIdAsync(string keyId, CancellationToken cancellationToken = default)
     {
-        if (!_keys.ContainsKey(keyId))
-            throw new KeyNotFoundException($"Cannot set current key to '{keyId}' - key not found");
-        _currentKeyId = keyId;
+        lock (_keyRotationLock)
+        {
+            if (!_keys.ContainsKey(keyId))
+                throw new KeyNotFoundException($"Cannot set current key to '{keyId}' - key not found");
+            _currentKeyId = keyId;
+        }
         return Task.CompletedTask;
     }
 }

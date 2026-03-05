@@ -41,6 +41,17 @@ public sealed class HashChainService
 
     public bool VerifyChain(IReadOnlyList<AuditEntry> entries)
     {
+        if (entries.Count == 0) return true;
+
+        // Verify genesis entry
+        var genesisExpected = ComputeEntryHash(entries[0].PayloadHash, "genesis",
+            entries[0].SequenceNumber, entries[0].StreamId);
+        if (genesisExpected != entries[0].EntryHash)
+        {
+            _logger.LogCritical("Hash chain genesis entry tampered in stream {Stream}", entries[0].StreamId);
+            return false;
+        }
+
         for (var i = 1; i < entries.Count; i++)
         {
             var expected = ComputeEntryHash(entries[i].PayloadHash, entries[i - 1].EntryHash,
