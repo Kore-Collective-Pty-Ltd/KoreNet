@@ -10,7 +10,7 @@ image:
 
 serviceAccount:
   create: false
-  name: "Korenet-deploy"
+  name: "korenet-deploy"
 
 replicaCount: 2
 
@@ -43,13 +43,25 @@ ingress:
 
 resources:
   requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
     cpu: 500m
     memory: 1Gi
-  limits:
-    cpu: "2"
-    memory: 4Gi
 
 env:
+  # .NET config env var mapping: EnvVar__Key → Config:Key
+  - name: JwtValidation__Secret
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: jwt-secret
+  - name: LICK__HmacKey
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: lick-secret-key
+  # Keep original env var names for non-config usage
   - name: KORE_JWT_SECRET
     valueFrom:
       secretKeyRef:
