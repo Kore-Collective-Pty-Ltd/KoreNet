@@ -17,7 +17,7 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/v1/treasury/crypto")]
-    public class TreasuryCryptoController : ControllerBase
+    public partial class TreasuryCryptoController : ControllerBase
     {
         private readonly ILogger<TreasuryCryptoController> _logger;
         private readonly IAuditTrail _auditTrail;
@@ -705,6 +705,10 @@ namespace KoreNet.API.Controllers
         public string ErrorCode { get; set; } = string.Empty;
         public string Message { get; set; } = string.Empty;
         public string CorrelationId { get; set; } = string.Empty;
+    }
+
+    public partial class TreasuryCryptoController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "TreasuryCrypto", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -716,6 +720,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "TreasuryCrypto", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class TreasuryCryptoController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

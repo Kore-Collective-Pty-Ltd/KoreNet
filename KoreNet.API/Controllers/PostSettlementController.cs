@@ -16,7 +16,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/payments")]
-    public class PostSettlementController : ControllerBase
+    public partial class PostSettlementController : ControllerBase
     {
         private readonly ILogger<PostSettlementController> _logger;
         private readonly IConfiguration _configuration;
@@ -706,6 +706,10 @@ namespace KoreNet.API.Controllers
         public string? Actor { get; set; }
         public string? AcknowledgmentNotes { get; set; }
         public string? CorrelationId { get; set; }
+    }
+
+    public partial class PostSettlementController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "PostSettlement", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -717,6 +721,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "PostSettlement", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class PostSettlementController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

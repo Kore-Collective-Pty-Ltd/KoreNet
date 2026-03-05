@@ -11,7 +11,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/global-clearing-resolution")]
     [Authorize]
-    public class GlobalClearingResolutionController : ControllerBase
+    public partial class GlobalClearingResolutionController : ControllerBase
     {
         private readonly IGlobalClearingResolutionOrchestrator _globalOrchestrator;
         private readonly IAuditTrail _auditTrail;
@@ -423,6 +423,10 @@ namespace KoreNet.API.Controllers
     {
         public string[]? TargetSystems { get; set; }
         public bool? IncludeMetrics { get; set; }
+    }
+
+    public partial class GlobalClearingResolutionController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "GlobalClearingResolution", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -434,6 +438,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "GlobalClearingResolution", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class GlobalClearingResolutionController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

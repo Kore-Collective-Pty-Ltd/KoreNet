@@ -37,7 +37,7 @@ namespace KoreNet.API.Controllers
     [Route("api/v1/restrictions")]
     [Route("api/orchestrator/restrictions")]
     [Route("api/fabric/restrictions")]
-    public class GlobalRestrictionImportController : ControllerBase
+    public partial class GlobalRestrictionImportController : ControllerBase
     {
         private readonly ILogger<GlobalRestrictionImportController> _logger;
         private readonly IAuditTrail _auditTrail;
@@ -446,6 +446,10 @@ namespace KoreNet.API.Controllers
         public List<string> AllSources { get; set; } = new();
         public Dictionary<string, string> SourceDetails { get; set; } = new();
     
+    }
+
+    public partial class GlobalRestrictionImportController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

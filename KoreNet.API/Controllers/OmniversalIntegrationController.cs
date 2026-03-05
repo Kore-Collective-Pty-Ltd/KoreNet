@@ -8,7 +8,7 @@ namespace KoreNet.API.Controllers;
 [ApiController]
 [Route("api/v1/omniversal")]
 [Authorize]
-public class OmniversalIntegrationController : ControllerBase
+public partial class OmniversalIntegrationController : ControllerBase
 {
     private readonly ILogger<OmniversalIntegrationController> _logger;
     private readonly IAuditTrail _auditTrail;
@@ -355,6 +355,10 @@ public class OmniversalExecutionResponse
     public DateTime Timestamp { get; set; 
     }
 
+    }
+
+    public partial class OmniversalIntegrationController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

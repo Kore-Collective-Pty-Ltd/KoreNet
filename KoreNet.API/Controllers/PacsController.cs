@@ -11,7 +11,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/pacs")]
     [Authorize]
-    public class PacsController : ControllerBase
+    public partial class PacsController : ControllerBase
     {
         private readonly IBarclaysQuantumService _barclaysService;
         private readonly IWiseRoutingService _wiseService;
@@ -37,7 +37,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("008.001.08")]
-        public async Task<IActionResult> ProcessPacs008Message([FromBody] Pacs008Request request)
+        public async Task<IActionResult> ProcessPacs008Message([FromBody] PacsPacs008Request request)
         {
             try
             {
@@ -212,7 +212,7 @@ namespace KoreNet.API.Controllers
 
     }
 
-    public class Pacs008Request
+    public class PacsPacs008Request
     {
         public string MessageId { get; set; } = string.Empty;
         public decimal Amount { get; set; }
@@ -242,6 +242,10 @@ namespace KoreNet.API.Controllers
         public string Status { get; set; } = string.Empty;
         public string RoutingPath { get; set; } = string.Empty;
 
+        }
+
+        public partial class PacsController
+        {
         [HttpGet("cross-integration/status")]
         [AllowAnonymous]
         public IActionResult GetCrossIntegrationStatus()

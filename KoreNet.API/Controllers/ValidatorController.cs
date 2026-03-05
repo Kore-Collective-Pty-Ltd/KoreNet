@@ -6,13 +6,17 @@ using System.Threading.Tasks;
 using System.Collections.Generic;
 using Microsoft.Extensions.Logging;
 using KoreNet.API.Services;
+using System.Security.Cryptography;
+
 namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class ValidatorController : ControllerBase
+    public partial class ValidatorController : ControllerBase
     {
     private readonly ILogger<ValidatorController> _logger;
+    private readonly IUniversalLickService _lickService;
+    private readonly IUniversalVisibilityService _visibilityService;
 
         private readonly IConfiguration _configuration;
         private readonly IProductionBlockchainService _blockchainService;
@@ -472,6 +476,10 @@ namespace KoreNet.API.Controllers
         public string Description { get; set; } = string.Empty;
         public string FromVaultId { get; set; } = string.Empty;
     
+    }
+
+    public partial class ValidatorController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

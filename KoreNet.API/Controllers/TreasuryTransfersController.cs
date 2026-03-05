@@ -14,7 +14,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/v1/treasury/transfers")]
     [AllowAnonymous]
-    public class TreasuryTransfersController : ControllerBase
+    public partial class TreasuryTransfersController : ControllerBase
     {
         private readonly ITreasuryTransferService _transferService;
         private readonly ITreasuryRecipientService _recipientService;
@@ -206,6 +206,10 @@ namespace KoreNet.API.Controllers
         public string? OnSuccess { get; set; }
         public string? OnFailure { get; set; }
 
+        }
+
+        public partial class TreasuryTransfersController
+        {
         [HttpGet("cross-integration/status")]
         [AllowAnonymous]
         public IActionResult GetCrossIntegrationStatus()

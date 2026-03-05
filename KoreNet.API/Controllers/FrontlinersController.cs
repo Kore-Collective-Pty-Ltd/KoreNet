@@ -8,7 +8,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class FrontlinersController : ControllerBase
+    public partial class FrontlinersController : ControllerBase
     {
         private readonly IFrontlinersDisasterResilienceService _frontlinersService;
 
@@ -100,6 +100,10 @@ namespace KoreNet.API.Controllers
         public CrisisType CrisisType { get; set; }
         public string AffectedRegion { get; set; } = string.Empty;
 
+        }
+
+        public partial class FrontlinersController
+        {
         [HttpGet("cross-integration/status")]
         [AllowAnonymous]
         public IActionResult GetCrossIntegrationStatus()

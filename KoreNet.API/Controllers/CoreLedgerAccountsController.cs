@@ -12,7 +12,7 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [ApiExplorerSettings(GroupName = "coreledger")]
-    public class CoreLedgerAccountsController : ControllerBase
+    public partial class CoreLedgerAccountsController : ControllerBase
     {
         private readonly ILickSigner _lickSigner;
         private readonly IConfiguration _configuration;
@@ -449,6 +449,10 @@ namespace KoreNet.API.Controllers
         public string? RelationshipManagerPhone { get; set; }
         public string? InternetBankingUserId { get; set; }
         public string[]? Features { get; set; }
+    }
+
+    public partial class CoreLedgerAccountsController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "CoreLedgerAccounts", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -460,6 +464,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "CoreLedgerAccounts", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class CoreLedgerAccountsController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

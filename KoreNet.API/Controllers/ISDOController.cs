@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class ISDOController : ControllerBase
+    public partial class ISDOController : ControllerBase
     {
         private readonly ILogger<ISDOController> _logger;
 
@@ -51,6 +51,10 @@ namespace KoreNet.API.Controllers
 
     public class ISDORegisterRequest { public string Name { get; set; } = string.Empty; public string? Jurisdiction { get; set; } }
     public class ISDOComplianceRequest { public string EntityId { get; set; } = string.Empty; public string? Standard { get; set; } 
+    }
+
+    public partial class ISDOController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

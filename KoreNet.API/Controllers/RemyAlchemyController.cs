@@ -417,25 +417,21 @@ public class RemyAlchemyErc20TransferRequest
     public string ToAddress { get; set; } = string.Empty;
     public decimal Amount { get; set; }
     public string TokenSymbol { get; set; } = "USDT";
+}
 
 public class RemyAlchemyEthTransferRequest
 {
     public string ToAddress { get; set; } = string.Empty;
     public decimal Amount { get; set; }
+}
 
 public class RemyAlchemyValeBridgeRequest
 {
     public string VaultId { get; set; } = string.Empty;
     public string ToAddress { get; set; } = string.Empty;
     public decimal Amount { get; set; }
-    public string Currency { get; set; 
-    }
-
-    }
-
-    }
-
-    }
+    public string Currency { get; set; } = string.Empty;
+}
 
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)

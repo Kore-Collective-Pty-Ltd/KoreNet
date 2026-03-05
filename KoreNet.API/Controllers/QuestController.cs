@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class QuestController : ControllerBase
+    public partial class QuestController : ControllerBase
     {
         private readonly ILogger<QuestController> _logger;
 
@@ -71,6 +71,10 @@ namespace KoreNet.API.Controllers
     }
 
     public class QuestCreateRequest { public string Name { get; set; } = string.Empty; public string? QuestType { get; set; } public string[]? Steps { get; set; } 
+    }
+
+    public partial class QuestController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

@@ -12,7 +12,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/VaultPairing")]
     [AllowAnonymous]
-    public class VaultPairingInitializationController : ControllerBase
+    public partial class VaultPairingInitializationController : ControllerBase
     {
         private readonly IBankRegistrationHandler _bankRegistrationHandler;
         private readonly IVaultSetupIntegrationService _vaultSetupService;
@@ -328,6 +328,10 @@ namespace KoreNet.API.Controllers
         public bool Success { get; set; }
         public string Details { get; set; } = string.Empty;
         public DateTime Timestamp { get; set; }
+    }
+
+    public partial class VaultPairingInitializationController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "VaultPairingInitialization", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -339,6 +343,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "VaultPairingInitialization", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class VaultPairingInitializationController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

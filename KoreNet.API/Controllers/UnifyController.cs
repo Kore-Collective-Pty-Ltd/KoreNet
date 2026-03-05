@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class UnifyController : ControllerBase
+    public partial class UnifyController : ControllerBase
     {
         private readonly ILogger<UnifyController> _logger;
 
@@ -44,6 +44,10 @@ namespace KoreNet.API.Controllers
     public class UnifyAggregateRequest { public string[]? Sources { get; set; } }
     public class UnifyMergeRequest { public string PrimaryAccount { get; set; } = string.Empty; public string[]? SecondaryAccounts { get; set; } }
     public class UnifyReconcileRequest { public string EntityId { get; set; } = string.Empty; 
+    }
+
+    public partial class UnifyController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

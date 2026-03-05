@@ -23,7 +23,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/quantum")]
     [Produces("application/json")]
-    public class QuantumInfiniteController : ControllerBase
+    public partial class QuantumInfiniteController : ControllerBase
     {
         private readonly IQuantumInfiniteOrchestrator _orchestrator;
         private readonly ILogger<QuantumInfiniteController> _logger;
@@ -499,6 +499,10 @@ namespace KoreNet.API.Controllers
         public string[]? OperationIds { get; set; }
         public string? ExpertLevel { get; set; }
         public Dictionary<string, object>? Parameters { get; set; }
+    }
+
+    public partial class QuantumInfiniteController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "QuantumInfinite", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -510,6 +514,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "QuantumInfinite", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class QuantumInfiniteController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

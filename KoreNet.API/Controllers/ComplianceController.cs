@@ -14,9 +14,11 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class ComplianceController : ControllerBase
+    public partial class ComplianceController : ControllerBase
     {
         private readonly ILogger<ComplianceController> _logger;
+        private readonly IUniversalLickService _lickService;
+        private readonly IUniversalVisibilityService _visibilityService;
         private readonly IComplianceGatewayService _complianceGateway;
 
         public ComplianceController(ILogger<ComplianceController> logger,
@@ -287,6 +289,10 @@ namespace KoreNet.API.Controllers
         public string SupportingDocumentReference { get; set; } = string.Empty;
         public string OriginatingInstitution { get; set; } = string.Empty;
     
+    }
+
+    public partial class ComplianceController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

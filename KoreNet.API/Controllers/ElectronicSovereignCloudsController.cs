@@ -8,7 +8,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class ElectronicSovereignCloudsController : ControllerBase
+    public partial class ElectronicSovereignCloudsController : ControllerBase
     {
         private readonly IElectronicSovereignCloudsService _escService;
 
@@ -106,6 +106,10 @@ namespace KoreNet.API.Controllers
         public string Jurisdiction { get; set; } = string.Empty;
         public string OperationType { get; set; } = string.Empty;
 
+        }
+
+        public partial class ElectronicSovereignCloudsController
+        {
         [HttpGet("cross-integration/status")]
         [AllowAnonymous]
         public IActionResult GetCrossIntegrationStatus()

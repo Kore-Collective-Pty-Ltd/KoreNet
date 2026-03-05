@@ -11,10 +11,12 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class CryptoController : ControllerBase
+    public partial class CryptoController : ControllerBase
     {
         private readonly ICryptoService _cryptoService;
         private readonly ILogger<CryptoController> _logger;
+        private readonly IUniversalLickService _lickService;
+        private readonly IUniversalVisibilityService _visibilityService;
 
         public CryptoController(ICryptoService cryptoService, ILogger<CryptoController> logger,
             IUniversalLickService lickService,
@@ -204,6 +206,10 @@ namespace KoreNet.API.Controllers
         public string ToCurrency { get; set; } = string.Empty;
         public decimal Amount { get; set; }
     
+    }
+
+    public partial class CryptoController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

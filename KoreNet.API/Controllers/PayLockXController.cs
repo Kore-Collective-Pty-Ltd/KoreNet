@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class PayLockXController : ControllerBase
+    public partial class PayLockXController : ControllerBase
     {
         private readonly ILogger<PayLockXController> _logger;
 
@@ -50,6 +50,10 @@ namespace KoreNet.API.Controllers
     public class PLXLockRequest { public string TransactionId { get; set; } = string.Empty; public decimal Amount { get; set; } public string? Currency { get; set; } public string? LockType { get; set; } }
     public class PLXExtendRequest { public int ExtendHours { get; set; } }
     public class PLXEscrowRequest { public decimal Amount { get; set; } public string[]? Conditions { get; set; } 
+    }
+
+    public partial class PayLockXController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

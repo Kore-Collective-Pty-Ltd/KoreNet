@@ -10,7 +10,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/bitcoin-wallet")]
     [Authorize]
-    public class BitcoinWalletController : ControllerBase
+    public partial class BitcoinWalletController : ControllerBase
     {
         private readonly IBitcoinWalletSyncService _walletSyncService;
         private readonly IBitcoinTransferReleaseService _transferReleaseService;
@@ -260,6 +260,10 @@ namespace KoreNet.API.Controllers
         public string ToAddress { get; set; }
         public double AmountBTC { get; set; }
         public string FromVaultId { get; set; }
+    }
+
+    public partial class BitcoinWalletController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "BitcoinWallet", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -271,6 +275,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "BitcoinWallet", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class BitcoinWalletController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

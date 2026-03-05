@@ -24,7 +24,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/omega-ultra")]
     [Authorize]
-    public class OmegaUltraController : ControllerBase
+    public partial class OmegaUltraController : ControllerBase
     {
         private readonly ILogger<OmegaUltraController> _logger;
         private readonly IOmegaUltraVisibilityService _visibilityService;
@@ -707,6 +707,10 @@ namespace KoreNet.API.Controllers
         public string BankName { get; set; } = string.Empty;
         public DateTime GeneratedAt { get; set; }
         public string OutputPath { get; set; } = string.Empty;
+    }
+
+    public partial class OmegaUltraController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "OmegaUltra", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -718,6 +722,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "OmegaUltra", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class OmegaUltraController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

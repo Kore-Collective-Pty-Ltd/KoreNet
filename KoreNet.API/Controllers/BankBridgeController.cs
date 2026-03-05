@@ -10,7 +10,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/v1/[controller]")]
     [Authorize]
-    public class BankBridgeController : ControllerBase
+    public partial class BankBridgeController : ControllerBase
     {
         private readonly FabricDbContext _dbContext;
         private readonly ILogger<BankBridgeController> _logger;
@@ -85,6 +85,10 @@ namespace KoreNet.API.Controllers
         public string TransactionId { get; set; }
         public string NotificationType { get; set; }
         public string Message { get; set; }
+    }
+
+    public partial class BankBridgeController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "BankBridge", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -96,6 +100,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "BankBridge", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class BankBridgeController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

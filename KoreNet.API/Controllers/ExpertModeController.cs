@@ -11,7 +11,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/expert")]
     [Authorize]
-    public class ExpertModeController : ControllerBase
+    public partial class ExpertModeController : ControllerBase
     {
         private readonly IAdvancedOrchestrationService _orchestrationService;
         private readonly IValidationMonitoringService _validationService;
@@ -510,6 +510,10 @@ namespace KoreNet.API.Controllers
         public string WorkflowName { get; set; }
         public Dictionary<string, object> InputData { get; set; }
 
+        }
+
+        public partial class ExpertModeController
+        {
         [HttpGet("cross-integration/status")]
         [AllowAnonymous]
         public IActionResult GetCrossIntegrationStatus()

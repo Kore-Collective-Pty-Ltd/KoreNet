@@ -8,7 +8,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/infinity-account")]
-    public class InfinityAccountController : ControllerBase
+    public partial class InfinityAccountController : ControllerBase
     {
         private readonly IInfinityAccountDrawdownService _drawdownService;
 
@@ -64,6 +64,10 @@ namespace KoreNet.API.Controllers
     {
         public string InfinityAccountId { get; set; } = string.Empty;
         public List<CurrencyDrawdown> Drawdowns { get; set; } = new List<CurrencyDrawdown>();
+    }
+
+    public partial class InfinityAccountController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "InfinityAccount", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -75,6 +79,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "InfinityAccount", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class InfinityAccountController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

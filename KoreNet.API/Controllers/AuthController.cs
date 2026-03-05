@@ -12,7 +12,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class AuthController : ControllerBase
+    public partial class AuthController : ControllerBase
     {
         private readonly IConfiguration _configuration;
         private readonly IAuditTrail _auditTrail;
@@ -385,6 +385,10 @@ namespace KoreNet.API.Controllers
         public string Password { get; set; } = string.Empty;
         public string MfaMethod { get; set; } = "totp";
         public string? MfaCode { get; set; }
+    }
+
+    public partial class AuthController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "Auth", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -396,6 +400,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "Auth", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class AuthController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

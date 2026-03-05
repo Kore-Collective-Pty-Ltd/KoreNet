@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class KoreHQController : ControllerBase
+    public partial class KoreHQController : ControllerBase
     {
         private readonly ILogger<KoreHQController> _logger;
 
@@ -123,6 +123,10 @@ namespace KoreNet.API.Controllers
     }
 
     public class HQBroadcastRequest { public string Message { get; set; } = string.Empty; public string[]? TargetServices { get; set; } 
+    }
+
+    public partial class KoreHQController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

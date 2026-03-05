@@ -17,7 +17,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Route("api/ual")]
-    public class UniversalAbstractionLayerController : ControllerBase
+    public partial class UniversalAbstractionLayerController : ControllerBase
     {
         private readonly IUniversalAbstractionLayer _ual;
         private readonly IAuditTrail _auditTrail;
@@ -642,6 +642,10 @@ namespace KoreNet.API.Controllers
         public string EntityId { get; set; } = string.Empty;
         public UALEntityType EntityType { get; set; }
     
+    }
+
+    public partial class UniversalAbstractionLayerController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

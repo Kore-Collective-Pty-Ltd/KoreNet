@@ -14,7 +14,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/v1/banks/emirates-islamic")]
     [Authorize]
-    public class EmiratesIslamicBankController : ControllerBase
+    public partial class EmiratesIslamicBankController : ControllerBase
     {
         private readonly ILogger<EmiratesIslamicBankController> _logger;
         private readonly EmiratesIslamicBankCifService _cifService;
@@ -282,6 +282,10 @@ namespace KoreNet.API.Controllers
     public class CifBatchRequest
     {
         public string[] AccountNumbers { get; set; }
+    }
+
+    public partial class EmiratesIslamicBankController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "EmiratesIslamicBank", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -293,6 +297,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "EmiratesIslamicBank", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class EmiratesIslamicBankController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

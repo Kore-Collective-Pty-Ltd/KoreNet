@@ -23,7 +23,7 @@ namespace KoreNet.API.Controllers;
 [ApiController]
 [Route("api/military")]
 [Produces("application/json")]
-public class MilitarySovereignController : ControllerBase
+public partial class MilitarySovereignController : ControllerBase
 {
     private readonly ILogger<MilitarySovereignController> _logger;
     private readonly IMilitarySovereignOrchestrator _orchestrator;
@@ -371,6 +371,10 @@ public class MilitaryCommandRequest
     public string Priority { get; set; } = "Medium";
     public Dictionary<string, object>? Parameters { get; set; 
     }
+}
+
+public partial class MilitarySovereignController
+{
 
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "MilitarySovereign", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -382,6 +386,11 @@ public class MilitaryCommandRequest
     public IActionResult Metrics() => Ok(new { service = "MilitarySovereign", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+}
+
+
+    public partial class MilitarySovereignController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

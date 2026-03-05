@@ -405,13 +405,17 @@ public class SentinelGrpcClient : ISentinelGrpcClient, IDisposable
             _logger.LogInformation("GetMerkleRootAsync: PeriodStart={PeriodStart}, PeriodEnd={PeriodEnd}", 
                 periodStart, periodEnd);
             
-            var timeline = await GetTransactionTimelineAsync(periodStart, periodEnd);
-            var evidenceItems = timeline ?? new List<TimelineEntry>();
+            var timelineRequest = new GetTransactionTimelineRequest
+            {
+                TransactionId = $"{periodStart:O}|{periodEnd:O}"
+            };
+            var timelineResponse = await GetTransactionTimelineAsync(timelineRequest);
+            var evidenceItems = timelineResponse?.StateTransitions?.Select(t => (object)t).ToList() ?? new List<object>();
             
             using var sha256 = System.Security.Cryptography.SHA256.Create();
             var leaves = evidenceItems.Select(e =>
             {
-                var data = System.Text.Encoding.UTF8.GetBytes($"{e.Timestamp:O}|{e.EventType}|{e.Description}");
+                var data = System.Text.Encoding.UTF8.GetBytes($"{e}");
                 return sha256.ComputeHash(data);
             }).ToList();
             

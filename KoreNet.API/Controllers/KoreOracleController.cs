@@ -11,10 +11,12 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/koreoracle")]
     [Authorize]
-    public class KoreOracleController : ControllerBase
+    public partial class KoreOracleController : ControllerBase
     {
         private readonly IKoreOracleService _koreOracleService;
         private readonly ILogger<KoreOracleController> _logger;
+        private readonly IUniversalLickService _lickService;
+        private readonly IUniversalVisibilityService _visibilityService;
 
         public KoreOracleController(IKoreOracleService koreOracleService, ILogger<KoreOracleController> logger,
             IUniversalLickService lickService,
@@ -106,6 +108,10 @@ namespace KoreNet.API.Controllers
         public string[] Pairs { get; set; } = Array.Empty<string>();
         public int IntervalMs { get; set; } = 1000;
     
+    }
+
+    public partial class KoreOracleController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

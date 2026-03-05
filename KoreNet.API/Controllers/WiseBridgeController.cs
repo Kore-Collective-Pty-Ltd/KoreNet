@@ -210,6 +210,7 @@ public class WiseCryptoTransferRequest
     public string Currency { get; set; } = "BTC";
     public string Bridge { get; set; } = "wise";
     public string Priority { get; set; } = "high";
+}
 
 public class WiseFiatToCryptoRequest
 {
@@ -217,12 +218,8 @@ public class WiseFiatToCryptoRequest
     public string FiatCurrency { get; set; } = "GBP";
     public double CryptoAmount { get; set; }
     public string CryptoCurrency { get; set; } = "BTC";
-    public string ToAddress { get; set; 
-    }
-
-    }
-
-    }
+    public string ToAddress { get; set; } = string.Empty;
+}
 
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "WiseBridge", timestamp = DateTime.UtcNow, version = "7.7.7" });

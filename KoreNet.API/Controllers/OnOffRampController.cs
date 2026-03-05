@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class OnOffRampController : ControllerBase
+    public partial class OnOffRampController : ControllerBase
     {
         private readonly ILogger<OnOffRampController> _logger;
 
@@ -45,6 +45,10 @@ namespace KoreNet.API.Controllers
     }
 
     public class RampRequest { public decimal Amount { get; set; } public string? FiatCurrency { get; set; } public string? CryptoAsset { get; set; } 
+    }
+
+    public partial class OnOffRampController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {
