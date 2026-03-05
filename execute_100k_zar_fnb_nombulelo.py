@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Execute R100,000 ZAR Payment to NOMBULELO at FNB with KIP Documentation
+Execute R4,000,000 ZAR Payment to NOMBULELO (TANDEKA) at FNB with KIP Documentation
 Account: 62830532372, Branch: 250655, FNB (FirstRand Bank)
 """
 
@@ -40,17 +40,17 @@ FNB_BENEFICIARY = {
     "country": "ZA",
 }
 
-PAYMENT_AMOUNT = 100000.00
+PAYMENT_AMOUNT = 4000000.00
 PAYMENT_CURRENCY = "ZAR"
-PAYMENT_PURPOSE = "R100,000 ZAR Payment to NOMBULELO FNB Account"
+PAYMENT_PURPOSE = "R4,000,000 ZAR Payment to NOMBULELO (TANDEKA) FNB Account"
 
 
 def generate_proper_jwt_token():
     """Generate JWT token using production secret key"""
     try:
-        secret_key = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
-        issuer = "korenet.cloud"
-        audience = "api.korenet.cloud"
+        secret_key = os.getenv("KORENET_JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing")
+        issuer = os.getenv("KORENET_JWT_ISSUER", "korenet.cloud")
+        audience = os.getenv("KORENET_JWT_AUDIENCE", "api.korenet.cloud")
 
         now = int(time.time())
         payload = {
@@ -58,7 +58,7 @@ def generate_proper_jwt_token():
             "aud": audience,
             "exp": now + 3600,
             "iat": now,
-            "sub": "fnb-100k-zar-transfer",
+            "sub": "fnb-4m-zar-transfer",
             "permissions": ["vault:read", "transfer:execute", "blockchain:mainnet"],
             "username": "bryan@korenet.cloud",
             "email": "bryan@korenet.cloud",
@@ -67,7 +67,7 @@ def generate_proper_jwt_token():
         }
 
         token = jwt.encode(payload, secret_key, algorithm="HS256")
-        logger.info("✅ Generated JWT token for FNB 100K ZAR transfer")
+        logger.info("✅ Generated JWT token for FNB 4M ZAR transfer")
         return token
 
     except Exception as e:
@@ -78,23 +78,23 @@ def generate_proper_jwt_token():
 def generate_kore_id():
     """Generate KoreID for transaction tracking"""
     timestamp = int(datetime.now().timestamp())
-    return f"KORE-TXN-FNB100K-{timestamp}-{uuid.uuid4().hex[:8].upper()}"
+    return f"KORE-TXN-FNB4M-{timestamp}-{uuid.uuid4().hex[:8].upper()}"
 
 
 def generate_uetr():
-    """Generate UETR for SWIFT tracking"""
-    return str(uuid.uuid4()).upper()
+    """Generate UETR for SWIFT tracking (32 chars, no hyphens)"""
+    return uuid.uuid4().hex.upper()
 
 
-def execute_fnb_100k_zar_payment():
-    """Execute R100,000 ZAR payment to NOMBULELO at FNB"""
+def execute_fnb_4m_zar_payment():
+    """Execute R4,000,000 ZAR payment to NOMBULELO (TANDEKA) at FNB"""
 
-    operation_id = f"FNB-ZAR-100K-{int(datetime.now().timestamp())}"
+    operation_id = f"FNB-ZAR-4M-{int(datetime.now().timestamp())}"
     kore_id = generate_kore_id()
     uetr = generate_uetr()
 
     logger.info("=" * 80)
-    logger.info("🏦 FNB R100,000 ZAR PAYMENT TO NOMBULELO")
+    logger.info("🏦 FNB R4,000,000 ZAR PAYMENT TO NOMBULELO (TANDEKA)")
     logger.info("=" * 80)
     logger.info(f"🆔 Operation ID: {operation_id}")
     logger.info(f"🔑 KoreID: {kore_id}")
@@ -117,7 +117,7 @@ def execute_fnb_100k_zar_payment():
         "beneficiaryName": FNB_BENEFICIARY["beneficiary_name"],
         "branchCode": FNB_BENEFICIARY["branch_code"],
         "accountType": FNB_BENEFICIARY["account_type"],
-        "settlementMode": "STANDARD",
+        "settlementMode": "T+0",
         "priority": "HIGH",
         "signers": ["bryan@korenet.cloud"],
         "generateSwiftMT103": True,
@@ -139,7 +139,7 @@ def execute_fnb_100k_zar_payment():
     headers = {
         "Content-Type": "application/json",
         "Authorization": f"Bearer {auth_token}",
-        "X-KoreNet-Client": "fnb-100k-zar/v1.0",
+        "X-KoreNet-Client": "fnb-4m-zar/v1.0",
         "X-Transaction-Type": "DOMESTIC_ZAR",
         "X-Payment-Priority": "HIGH",
     }
@@ -159,7 +159,7 @@ def execute_fnb_100k_zar_payment():
         response.raise_for_status()
         result = response.json()
 
-        logger.info("✅ FNB 100K ZAR PAYMENT SUCCESSFUL!")
+        logger.info("✅ FNB 4M ZAR PAYMENT SUCCESSFUL!")
         logger.info(f"🆔 Transfer ID: {result.get('transferId')}")
         logger.info(f"📊 Status: {result.get('status')}")
         logger.info(f"🔗 SWIFT Reference: {result.get('swiftMT103Reference')}")
@@ -194,14 +194,14 @@ def execute_fnb_100k_zar_payment():
 
 
 def generate_fnb_kip_documentation(transfer_result):
-    """Generate comprehensive KIP documentation for FNB 100K ZAR payment"""
+    """Generate comprehensive KIP documentation for FNB 4M ZAR payment"""
 
-    logger.info("📄 GENERATING FNB 100K ZAR KIP DOCUMENTATION...")
+    logger.info("📄 GENERATING FNB 4M ZAR KIP DOCUMENTATION...")
 
     kip_documentation = {
         "kip_metadata": {
             "generation_timestamp": datetime.now(timezone.utc).isoformat(),
-            "document_type": "FNB_100K_ZAR_KIP_COMPREHENSIVE_PACK",
+            "document_type": "FNB_4M_ZAR_KIP_COMPREHENSIVE_PACK",
             "operation_id": transfer_result.get("operation_id"),
             "kore_id": transfer_result.get("kore_id"),
             "uetr": transfer_result.get("uetr"),
@@ -216,7 +216,7 @@ def generate_fnb_kip_documentation(transfer_result):
             "beneficiary_bank": f"{FNB_BENEFICIARY['bank_name']} ({FNB_BENEFICIARY['swift_code']})",
             "account_type": FNB_BENEFICIARY["account_type"],
             "branch_code": FNB_BENEFICIARY["branch_code"],
-            "settlement_mode": "Standard Settlement",
+            "settlement_mode": "T+0 Real-Time Settlement",
             "payment_purpose": PAYMENT_PURPOSE,
             "payment_status": transfer_result.get("status", "PROCESSED"),
             "country": FNB_BENEFICIARY["country"],
@@ -299,7 +299,7 @@ def generate_fnb_kip_documentation(transfer_result):
     }
 
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    filename = f"FNB_100K_ZAR_NOMBULELO_KIP_Pack_{timestamp}.json"
+    filename = f"FNB_4M_ZAR_NOMBULELO_KIP_Pack_{timestamp}.json"
 
     with open(filename, "w") as f:
         json.dump(kip_documentation, f, indent=2)
@@ -319,10 +319,10 @@ def generate_fnb_kip_documentation(transfer_result):
 
 
 def main():
-    """Execute FNB 100K ZAR payment and generate KIP documentation"""
+    """Execute FNB 4M ZAR payment and generate KIP documentation"""
 
     try:
-        logger.info("🚀 STARTING FNB R100,000 ZAR PAYMENT")
+        logger.info("🚀 STARTING FNB R4,000,000 ZAR PAYMENT")
         logger.info("=" * 80)
         logger.info("PAYMENT DETAILS:")
         logger.info(f"   Beneficiary: {FNB_BENEFICIARY['beneficiary_name']}")
@@ -335,7 +335,7 @@ def main():
         logger.info(f"   Amount: R{PAYMENT_AMOUNT:,.2f} {PAYMENT_CURRENCY}")
         logger.info("=" * 80)
 
-        transfer_result = execute_fnb_100k_zar_payment()
+        transfer_result = execute_fnb_4m_zar_payment()
 
         kip_filename, kip_documentation = generate_fnb_kip_documentation(
             transfer_result
@@ -343,7 +343,7 @@ def main():
 
         logger.info("=" * 80)
         if transfer_result.get("success"):
-            logger.info("🎉 FNB 100K ZAR PAYMENT COMPLETED!")
+            logger.info("🎉 FNB 4M ZAR PAYMENT COMPLETED!")
             logger.info("=" * 80)
             logger.info("TRANSACTION SUMMARY:")
             logger.info(f"✅ Payment Status: {transfer_result.get('status')}")
@@ -354,7 +354,7 @@ def main():
             logger.info(f"🏦 Account: {FNB_BENEFICIARY['account_number']}")
             logger.info(f"📄 KIP Documentation: {kip_filename}")
         else:
-            logger.error("❌ FNB 100K ZAR PAYMENT FAILED!")
+            logger.error("❌ FNB 4M ZAR PAYMENT FAILED!")
             logger.error("=" * 80)
             logger.error(f"Error: {transfer_result.get('error')}")
             logger.error(f"📄 Error Report: {kip_filename}")

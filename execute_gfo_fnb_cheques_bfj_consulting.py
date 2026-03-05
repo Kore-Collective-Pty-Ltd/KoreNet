@@ -199,7 +199,7 @@ class GFOMultiTransfer:
                 "33B": f"{currency}{amount:,.2f}".replace(",", ""),
                 "50K": f"/{self.source['vault_id']}\n{self.source['holder']}\nJOHANNESBURG, SOUTH AFRICA",
                 "52A": self.source["swift"],
-                "53A": "ABORJJXX",
+                "53A": "NEDSZAJJ",
                 "57A": beneficiary["swift"],
                 "59": f"/{beneficiary['account']}\n{beneficiary['holder']}\n{beneficiary['bank']}\nJOHANNESBURG, SOUTH AFRICA",
                 "70": f"/KORE/{kore_id}\n/UETR/{uetr}\n/REF/{swift_ref}\nTREASURY TRANSFER T+0 SETTLEMENT",

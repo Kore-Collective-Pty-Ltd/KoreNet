@@ -9,7 +9,7 @@
       "messageHeader": {
         "applicationHeader": {
           "messageType": "199",
-          "destinationAddress": "ABORJJJX",
+          "destinationAddress": "IVESZAJJ",
           "priority": "U",
           "deliveryMonitoring": "3",
           "obsolescencePeriod": "020"
@@ -52,7 +52,7 @@
         "reference": "OPS-IB-ACT-20260119_061250",
         "transaction_ref": "INVESTEC-OPS-20260119120242",
         "bank": "Investec Bank Limited",
-        "swift": "ABORJJJX",
+        "swift": "IVESZAJJ",
         "country": "ZA",
         "requestor": "Kore Collective Pty Ltd",
         "authorizedSignatory": "Bryan Wayne Maiden"
@@ -98,7 +98,7 @@
         "uetr": "33071a7b-158d-47c9-8c4a-b8a17d1e4778",
         "requestType": "INTERNET_BANKING_ACTIVATION",
         "bank": "Investec Bank Limited",
-        "bankSwift": "ABORJJJX",
+        "bankSwift": "IVESZAJJ",
         "priority": "URGENT",
         "totalAccounts": 35,
         "individualAccounts": 29,

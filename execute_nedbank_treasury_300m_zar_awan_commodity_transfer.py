@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Nedbank Treasury Transfer - R300,000,000 ZAR
-=============================================
-
+---------------------------------------------
 Execute R300,000,000 ZAR internal book transfer from Nedbank Treasury
 to Awan Commodity Group via Global Account Orchestrator.
 
@@ -59,7 +58,7 @@ SOURCE_ACCOUNT = {
     "account_number": "NEDBANK-TREASURY-ZAR",
     "account_name": "Kore Collective Pty Ltd - Nedbank Treasury",
     "bank_name": "Nedbank Limited",
-    "swift_code": "ABORJJXX",
+    "swift_code": "NEDSZAJJ",
     "branch_code": "198765",
     "vault_id": "NEDBANK-ZAR-VAULT-TREASURY",
     "core_ledger_id": "KC-CORELEDGER-NEDBANK-TREASURY"

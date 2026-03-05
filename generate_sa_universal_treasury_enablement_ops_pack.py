@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 South Africa Universal Treasury Enablement Orchestrator
-=========================================================
-
+---------------------------------------------------------
 Generates complete Treasury Account Enablement Ops Pack for ANY South African bank
 or foreign bank operating in South Africa.
 
@@ -73,8 +72,8 @@ BANK_SWIFT_CODES = {
     "ABSA": "ABSAZAJJ",
     "Nedbank": "NEDSZAJJ",
     "Standard Bank": "SBZAZAJJ",
-    "Capitec Business": "CABORAJJ",
-    "African Bank": "AABORAJJ",
+    "Capitec Business": "CABLZAJJ",
+    "African Bank": "AFRCZAJJ",
     "Access Bank": "ACBPZAJJ",
     "Tyme": "TYMEZAJJ",
     "Bidvest Bank": "BIDVZAJJ",
@@ -87,7 +86,7 @@ BANK_SWIFT_CODES = {
     "HSBC": "HSBCGB2L",
     "Wells Fargo": "WFBIUS6S",
     "Deutsche Bank": "DEUTDEFF",
-    "Barclays": "BABORAJJ",
+    "Barclays": "BARCGB22",
 }
 
 
@@ -987,8 +986,7 @@ This communication is confidential and intended for Treasury Operations only.
     def generate_ops_task_description(self) -> Dict[str, str]:
         """Generate Ops Task Description for ticketing systems."""
         task_description = f"""TREASURY ACCOUNT ENABLEMENT TASK
-================================
-
+--------------------------------
 OBJECTIVE:
 Enable {self.legal_entity_name} treasury account as a fully operational treasury operating account with sole signatory authority.
 

@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 8.997B USD GPI Automatic MT103 Transfer: Barclays UK Treasury -> LCM-NTA TRUIST
-================================================================================
-
+--------------------------------------------------------------------------------
 T+0 E2E Escrow Smart Contract Settlement with:
 - KoreRouter Integration for intelligent payment routing
 - KoreOrchestrator for workflow coordination
@@ -89,7 +88,7 @@ SOURCE_VAULT = {
     "vault_id": "BARCLAYS-UK-TREASURY-USD-SOVEREIGN",
     "vault_name": "Barclays UK Sovereign Treasury Vault",
     "bank_name": "Barclays Bank UK PLC",
-    "swift_code": "BABORJX",
+    "swift_code": "BARCGB22",
     "currency": "USD",
     "jurisdiction": "United Kingdom",
     "account_holder": "Kore Collective Pty Ltd",
@@ -105,7 +104,7 @@ BENEFICIARY = {
     "country": "United States",
     "bank_name": "Truist Bank",
     "bank_address": "214 N Tryon St, Charlotte, NC 28202, USA",
-    "swift_code": "SABORJX",
+    "swift_code": "SASFZAJJ",
     "account_number": "On File",
     "routing_number": "On File",
     "currency": "USD",

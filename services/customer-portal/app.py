@@ -6,6 +6,7 @@ Displays settlements, payments, proof of reserves, and provides payment creation
 from flask import Flask, render_template_string, jsonify, request, redirect, make_response
 from flask_cors import CORS
 from functools import wraps
+from werkzeug.middleware.proxy_fix import ProxyFix
 import json
 import os
 import requests
@@ -32,12 +33,14 @@ except ImportError:
     print("Warning: Orchestrator module not available - AI chat will be limited")
 
 app = Flask(__name__)
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
 CORS(
     app,
     resources={
         r"/*": {
             "origins": [
                 "https://portal.korenet.cloud",
+                "https://vip.korenet.cloud",
                 "https://verify.korenet.cloud",
                 "https://api.korenet.cloud",
                 "https://www.korenet.vip",

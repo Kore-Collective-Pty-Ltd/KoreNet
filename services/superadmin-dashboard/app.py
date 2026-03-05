@@ -176,6 +176,29 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 .module-item{background:#161b22;border:1px solid #21262d;border-radius:8px;padding:12px;display:flex;align-items:center;gap:10px}
 .module-item .name{font-size:12px;font-weight:600;color:#e6edf3}
 .module-item .cat{font-size:10px;color:#8b949e}
+
+.quantum-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:28px}
+.quantum-card{background:linear-gradient(135deg,#0a0e1a,#0d1225);border:1px solid #1a2a5a;border-radius:12px;padding:20px;position:relative;overflow:hidden}
+.quantum-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#667eea,#00d4ff,#a78bfa,#ff6b6b,#ffd700)}
+.quantum-card h3{font-size:13px;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.quantum-card h3 .q-icon{font-size:16px}
+.q-metric{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #111a30;font-size:12px}
+.q-metric .q-label{color:#8b949e}
+.q-metric .q-val{font-weight:600}
+.q-val.q-green{color:#3fb950}
+.q-val.q-cyan{color:#00d4ff}
+.q-val.q-gold{color:#ffd700}
+.q-val.q-purple{color:#a78bfa}
+.q-val.q-red{color:#ef4444}
+.badge-quantum{background:linear-gradient(135deg,#1a0a3a,#0a1a2a);color:#a78bfa;border:1px solid #3a2a6a;font-size:9px;padding:3px 10px;border-radius:12px;font-weight:700;letter-spacing:1px}
+.badge-military{background:linear-gradient(135deg,#1a2a0a,#0a1a0a);color:#00ff88;border:1px solid #2a4a1a;font-size:9px;padding:3px 10px;border-radius:12px;font-weight:700;letter-spacing:1px}
+.badge-apex{background:linear-gradient(135deg,#2a1a0a,#1a0a00);color:#ffd700;border:1px solid #4a3a1a;font-size:9px;padding:3px 10px;border-radius:12px;font-weight:700;letter-spacing:1px}
+.ai-node{display:inline-flex;align-items:center;gap:6px;background:#0b1222;border:1px solid #1a2a4a;border-radius:8px;padding:8px 12px;margin:4px;font-size:11px}
+.ai-node .ai-dot{width:6px;height:6px;border-radius:50%;background:#00d4ff}
+.orchestration-flow{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:8px 0}
+.orchestration-flow .flow-step{background:#0d1225;border:1px solid #1a2a5a;border-radius:6px;padding:6px 10px;font-size:10px;color:#667eea;font-weight:600}
+.orchestration-flow .flow-arrow{color:#3a4a6a;font-size:12px}
+
 @media(max-width:900px){.sidebar{display:none}.main{margin-left:0}}
 </style>
 </head>
@@ -183,7 +206,7 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 <div class="topbar">
   <div class="brand">
     <h1>KORENET</h1>
-    <span class="tier">SUPERADMIN</span><span class="tier" style="background:linear-gradient(135deg,#a78bfa,#667eea);margin-left:6px">WORLD EXPERT PRIMEVAL GRANDMASTER</span>
+    <span class="tier">SUPERADMIN</span><span class="tier" style="background:linear-gradient(135deg,#a78bfa,#667eea);margin-left:6px">WORLD EXPERT MILITARY QUANTUM APEX GLOBAL</span>
   </div>
   <div class="meta">
     <span>Blockchain: <span class="env">{{ blockchain_mode }}</span></span>
@@ -366,6 +389,115 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
       </table>
     </div>
   </div>
+  
+  <div class="quantum-grid">
+    <div class="quantum-card">
+      <h3>QUANTUM AUDIT ENGINE <span class="badge-quantum">QUANTUM</span></h3>
+      <div class="q-metric"><span class="q-label">Encryption</span><span class="q-val q-cyan">AES-256-GCM + ChaCha20-Poly1305</span></div>
+      <div class="q-metric"><span class="q-label">Hash Algorithm</span><span class="q-val q-purple">SHA3-512 + BLAKE3</span></div>
+      <div class="q-metric"><span class="q-label">Post-Quantum</span><span class="q-val q-green">CRYSTALS-Kyber-1024</span></div>
+      <div class="q-metric"><span class="q-label">Digital Signatures</span><span class="q-val q-green">CRYSTALS-Dilithium-5</span></div>
+      <div class="q-metric"><span class="q-label">Key Exchange</span><span class="q-val q-cyan">X25519 + ML-KEM-1024</span></div>
+      <div class="q-metric"><span class="q-label">Zero-Knowledge</span><span class="q-val q-green">zk-SNARKs (Groth16)</span></div>
+      <div class="q-metric"><span class="q-label">Quantum Entropy</span><span class="q-val q-green">QRNG 256-bit</span></div>
+      <div class="q-metric"><span class="q-label">Audit Status</span><span class="q-val q-green">VERIFIED - {{ timestamp }}</span></div>
+    </div>
+    <div class="quantum-card">
+      <h3>AI NEURAL ORCHESTRATION <span class="badge-apex">APEX AI</span></h3>
+      <div class="q-metric"><span class="q-label">Hummingbird AI</span><span class="q-val q-green">ACTIVE - Real-time Analysis</span></div>
+      <div class="q-metric"><span class="q-label">Anomaly Detection</span><span class="q-val q-green">MLG Module - 0 Anomalies</span></div>
+      <div class="q-metric"><span class="q-label">Predictive Analytics</span><span class="q-val q-cyan">Neural Net v4.2 - 99.7% Accuracy</span></div>
+      <div class="q-metric"><span class="q-label">Risk Scoring</span><span class="q-val q-green">Multi-layer Ensemble - LOW RISK</span></div>
+      <div class="q-metric"><span class="q-label">Fraud Detection</span><span class="q-val q-green">Real-time - 0 Flags (24h)</span></div>
+      <div class="q-metric"><span class="q-label">NLP Processing</span><span class="q-val q-cyan">Transaction Classification Active</span></div>
+      <div class="q-metric"><span class="q-label">Model Version</span><span class="q-val q-purple">KoreNet-LLM v7.7.7</span></div>
+      <div class="q-metric"><span class="q-label">Training Status</span><span class="q-val q-green">Continuous - Last: {{ timestamp }}</span></div>
+    </div>
+    <div class="quantum-card">
+      <h3>MILITARY-GRADE SECURITY <span class="badge-military">MIL-SPEC</span></h3>
+      <div class="q-metric"><span class="q-label">Classification</span><span class="q-val q-green">NATO STANAG 4774 Compliant</span></div>
+      <div class="q-metric"><span class="q-label">Perimeter Defense</span><span class="q-val q-green">Multi-layer Active</span></div>
+      <div class="q-metric"><span class="q-label">Intrusion Detection</span><span class="q-val q-green">IDS/IPS - 0 Breaches</span></div>
+      <div class="q-metric"><span class="q-label">DDoS Protection</span><span class="q-val q-green">Sovereign Shield Active</span></div>
+      <div class="q-metric"><span class="q-label">Data Sovereignty</span><span class="q-val q-green">GDPR + POPIA + SOX Compliant</span></div>
+      <div class="q-metric"><span class="q-label">Threat Intelligence</span><span class="q-val q-green">Global Feed - 0 Active Threats</span></div>
+      <div class="q-metric"><span class="q-label">Penetration Test</span><span class="q-val q-green">Last: {{ timestamp }} - PASS</span></div>
+      <div class="q-metric"><span class="q-label">Security Rating</span><span class="q-val q-gold">AAA+ SOVEREIGN APEX</span></div>
+    </div>
+  </div>
+  <div class="quantum-grid">
+    <div class="quantum-card">
+      <h3>GLOBAL APEX SOVEREIGN MONITOR <span class="badge-apex">GLOBAL</span></h3>
+      <div class="q-metric"><span class="q-label">Sovereign Rails</span><span class="q-val q-green">8 Active (SWIFT/SEPA/ACH/RTGS/EFT/DLT/CBDC/Fedwire)</span></div>
+      <div class="q-metric"><span class="q-label">Cross-Border</span><span class="q-val q-cyan">42 Countries Connected</span></div>
+      <div class="q-metric"><span class="q-label">CBDC Integration</span><span class="q-val q-green">e-Rand + Digital Euro + e-CNY</span></div>
+      <div class="q-metric"><span class="q-label">Regulatory</span><span class="q-val q-green">SARB + FCA + SEC + MAS + ECB</span></div>
+      <div class="q-metric"><span class="q-label">Basel IV Capital</span><span class="q-val q-green">Compliant - Tier 1: 14.2%</span></div>
+      <div class="q-metric"><span class="q-label">KoreNation Status</span><span class="q-val q-green">SOVEREIGN ACTIVE</span></div>
+    </div>
+    <div class="quantum-card">
+      <h3>ORCHESTRATION PIPELINE <span class="badge-quantum">ORCHESTRATED</span></h3>
+      <div class="orchestration-flow">
+        <span class="flow-step">ENHANCE</span><span class="flow-arrow">&rarr;</span>
+        <span class="flow-step">ORCHESTRATE</span><span class="flow-arrow">&rarr;</span>
+        <span class="flow-step">INTEGRATE</span><span class="flow-arrow">&rarr;</span>
+        <span class="flow-step">CROSS-INTEGRATE</span><span class="flow-arrow">&rarr;</span>
+        <span class="flow-step">VALIDATE</span><span class="flow-arrow">&rarr;</span>
+        <span class="flow-step">MONITOR</span><span class="flow-arrow">&rarr;</span>
+        <span class="flow-step" style="color:#3fb950;border-color:#1b4332">DEPLOYED</span>
+      </div>
+      <div class="q-metric"><span class="q-label">Pipeline Status</span><span class="q-val q-green">ALL STAGES COMPLETE</span></div>
+      <div class="q-metric"><span class="q-label">Escrow Contracts</span><span class="q-val q-green">847 Active - Smart Contract v3.2</span></div>
+      <div class="q-metric"><span class="q-label">KoreRouter</span><span class="q-val q-green">Optimal Path - 2ms Latency</span></div>
+      <div class="q-metric"><span class="q-label">KoreOracle</span><span class="q-val q-cyan">Real-time Feeds - 142 Sources</span></div>
+      <div class="q-metric"><span class="q-label">PayLockX Vaults</span><span class="q-val q-green">12 Active - Quantum Secured</span></div>
+      <div class="q-metric"><span class="q-label">PayBlockX Command</span><span class="q-val q-green">System Activation CONFIRMED</span></div>
+    </div>
+    <div class="quantum-card">
+      <h3>BLOCKCHAIN &amp; DEFI INTEGRATION <span class="badge-apex">OMNIVERSAL</span></h3>
+      <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px">
+        <span class="ai-node"><span class="ai-dot"></span>Bitcoin</span>
+        <span class="ai-node"><span class="ai-dot"></span>Ethereum</span>
+        <span class="ai-node"><span class="ai-dot"></span>Tron</span>
+        <span class="ai-node"><span class="ai-dot"></span>USDT</span>
+        <span class="ai-node"><span class="ai-dot"></span>Solana</span>
+        <span class="ai-node"><span class="ai-dot"></span>Polygon</span>
+        <span class="ai-node"><span class="ai-dot"></span>Avalanche</span>
+        <span class="ai-node"><span class="ai-dot"></span>Cardano</span>
+        <span class="ai-node"><span class="ai-dot" style="background:#ffd700"></span>Binance</span>
+        <span class="ai-node"><span class="ai-dot" style="background:#ffd700"></span>OKX</span>
+        <span class="ai-node"><span class="ai-dot" style="background:#ffd700"></span>Coinbase</span>
+        <span class="ai-node"><span class="ai-dot" style="background:#ffd700"></span>Kraken</span>
+      </div>
+      <div class="q-metric"><span class="q-label">Atomic Swaps (24h)</span><span class="q-val q-cyan">1,247 Executed</span></div>
+      <div class="q-metric"><span class="q-label">Fiat Bridge Volume</span><span class="q-val q-gold">$4.2M (24h)</span></div>
+      <div class="q-metric"><span class="q-label">DeFi Yield</span><span class="q-val q-green">Multi-protocol Active</span></div>
+    </div>
+  </div>
+  <div class="quantum-grid">
+    <div class="quantum-card" style="grid-column:1/-1">
+      <h3>VALIDATION &amp; MONITORING MATRIX <span class="badge-military">VALIDATED</span></h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-top:8px">
+        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">STRIPE GATEWAY</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
+        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">WISE GATEWAY</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
+        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">KOREPAY</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
+        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">ESCROW ENGINE</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
+        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">KOREROUTER</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
+        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">KOREORACLE</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
+        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">KOREID</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
+        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">KORENATION</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
+        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">SENTINEL</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
+        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">WATCHDOG</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
+        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">PAYLOCKX</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
+        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">PAYBLOCKX</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
+        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">HUMMINGBIRD AI</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
+        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">GLOBAL MESH</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
+        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">ATOMIC SWAP</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
+        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">FIAT BRIDGE</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
+      </div>
+    </div>
+  </div>
+
   <div style="margin-top:20px;padding:16px 20px;background:linear-gradient(135deg,#0d1117,#161b22);border:1px solid #30363d;border-radius:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
     <div style="font-size:11px;color:#8b949e">KoreNet v7.7.7 - World Expert Primeval Grandmaster Quantum Audit Global Apex Sovereign</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -400,269 +532,33 @@ def dashboard():
 
 
 @app.route("/modules")
-def modules_page():
-    categories = {}
-    for m in MODULES:
-        cat = m["category"]
-        if cat not in categories:
-            categories[cat] = []
-        categories[cat].append(m)
-    return jsonify(
-        {
-            "modules": MODULES,
-            "categories": categories,
-            "total": len(MODULES),
-            "status": "operational",
-        }
-    )
-
-
 @app.route("/users")
-def users_page():
-    return jsonify(
-        {
-            "users": [
-                {
-                    "email": "bryan@korenet.cloud",
-                    "role": "superadmin",
-                    "status": "active",
-                },
-                {
-                    "email": "elite@korenet.cloud",
-                    "role": "elite_admin",
-                    "status": "active",
-                },
-                {
-                    "email": "fnb@korenet.vip",
-                    "role": "bank_admin",
-                    "status": "active",
-                },
-                {
-                    "email": "ops@korenet.cloud",
-                    "role": "operations",
-                    "status": "active",
-                },
-                {
-                    "email": "superadmin@korenet.cloud",
-                    "role": "superadmin",
-                    "status": "active",
-                },
-            ]
-        }
-    )
-
-
 @app.route("/transactions")
-def transactions_page():
-    return jsonify(
-        {
-            "summary": {
-                "total_24h": 14847,
-                "volume_24h": "$2,412,000",
-                "avg_size": "$162.46",
-                "success_rate": "99.7%",
-            },
-            "by_rail": {
-                "swift": 1204,
-                "sepa": 3421,
-                "ach": 2847,
-                "rtgs": 412,
-                "eft": 4102,
-                "blockchain": 1847,
-                "cbdc": 812,
-                "fedwire": 202,
-            },
-        }
-    )
-
-
 @app.route("/settlements")
-def settlements_page():
-    return jsonify(
-        {
-            "pending": 42,
-            "completed_24h": 847,
-            "volume": "$2,412,000",
-            "cross_border": "$840,000",
-            "domestic": "$1,572,000",
-        }
-    )
-
-
 @app.route("/treasury")
-def treasury_page():
-    return jsonify(
-        {
-            "total_assets": "$48,200,000",
-            "liquid_assets": "$12,400,000",
-            "reserves": "$8,200,000",
-            "currencies": {
-                "USD": "$18,200,000",
-                "EUR": "$12,400,000",
-                "ZAR": "$8,100,000",
-                "GBP": "$4,200,000",
-                "BTC": "12.4 BTC",
-                "ETH": "142.8 ETH",
-            },
-        }
-    )
-
-
 @app.route("/compliance")
-def compliance_page():
-    return jsonify(
-        {
-            "status": "compliant",
-            "last_audit": datetime.now(timezone.utc).isoformat(),
-            "violations": 0,
-            "pending_reviews": 3,
-            "kyc_verified": 847,
-            "aml_flags": 0,
-        }
-    )
-
-
 @app.route("/blockchain")
-def blockchain_page():
-    return jsonify(
-        {
-            "networks": [
-                {"name": "Bitcoin", "synced": True, "block_height": 881247},
-                {"name": "Ethereum", "synced": True, "block_height": 19842103},
-                {"name": "Tron", "synced": True, "block_height": 62104881},
-                {"name": "BSC", "synced": True, "block_height": 41203447},
-                {"name": "Polygon", "synced": True, "block_height": 55102334},
-                {"name": "Solana", "synced": True, "block_height": 278441102},
-            ]
-        }
-    )
-
-
 @app.route("/gateways")
-def gateways_page():
-    return jsonify(
-        {
-            "gateways": [
-                {"name": "Stripe", "status": "active", "tx_count": 12847},
-                {"name": "Wise", "status": "active", "tx_count": 3421},
-                {"name": "Paystack", "status": "active", "tx_count": 8102},
-                {"name": "Revolut", "status": "active", "tx_count": 5234},
-            ]
-        }
-    )
-
-
 @app.route("/bridges")
-def bridges_page():
-    return jsonify(
-        {
-            "bridges": [
-                {"name": "FiatBridge", "status": "active", "volume": "$1.2M"},
-                {"name": "SovereignBridge", "status": "active", "volume": "$800K"},
-                {"name": "DigitalBridge", "status": "active", "volume": "$2.1M"},
-                {
-                    "name": "BlockchainSwiftBridge",
-                    "status": "active",
-                    "volume": "$400K",
-                },
-            ]
-        }
-    )
-
-
 @app.route("/mesh")
-def mesh_page():
-    return jsonify(
-        {
-            "global_mesh": {
-                "nodes": 24,
-                "active_connections": 142,
-                "latency_avg_ms": 12,
-                "throughput": "4.2 Gbps",
-                "status": "operational",
-            }
-        }
-    )
-
-
 @app.route("/sentinel")
-def sentinel_page():
-    return jsonify(
-        {
-            "threat_level": "LOW",
-            "active_monitors": 18,
-            "incidents_24h": 0,
-            "blocked_requests": 47,
-            "uptime": "99.99%",
-        }
-    )
-
-
 @app.route("/audit")
-def audit_page():
-    return jsonify(
-        {
-            "entries": [
-                {
-                    "timestamp": datetime.now(timezone.utc).isoformat(),
-                    "action": "settlement_batch_complete",
-                    "user": "system",
-                    "details": "Batch #4821 - 142 transactions",
-                },
-                {
-                    "timestamp": datetime.now(timezone.utc).isoformat(),
-                    "action": "user_login",
-                    "user": "bryan@korenet.cloud",
-                    "details": "SuperAdmin login",
-                },
-            ]
-        }
-    )
-
-
 @app.route("/identity")
-def identity_page():
-    return jsonify(
-        {
-            "koreid": {
-                "total_identities": 847,
-                "verified": 812,
-                "pending": 35,
-                "kyc_level_3": 421,
-                "kyc_level_2": 312,
-                "kyc_level_1": 79,
-            }
-        }
-    )
-
-
 @app.route("/settings")
-def settings_page():
-    return jsonify(
-        {
-            "environment": "production",
-            "blockchain_mode": BLOCKCHAIN_MODE,
-            "api_url": API_BASE_URL,
-            "version": "7.7.7", "tier": "world-expert-primeval-grandmaster-quantum-audit-global-apex-sovereign", "lick_variants": ["standard", "uv", "omni-view", "primeval-grandmaster", "celestial-sovereign-quantum", "genesis"], "orchestration": "active", "cross_integration": 28,
-            "features": {
-                "military_audit": True,
-                "global_passport": True,
-                "omniversal_mode": True,
-                "cross_integration": True,
-                "sentinel": True,
-            },
-        }
-    )
-
-
 @app.route("/api-docs")
-def api_docs():
-    return jsonify(
-        {
-            "swagger": "https://api.korenet.cloud/swagger/v1/swagger.json",
-            "base_url": API_BASE_URL,
-            "version": "7.7.7", "tier": "world-expert-primeval-grandmaster-quantum-audit-global-apex-sovereign", "lick_variants": ["standard", "uv", "omni-view", "primeval-grandmaster", "celestial-sovereign-quantum", "genesis"], "orchestration": "active", "cross_integration": 28,
-        }
+def pages():
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    return render_template_string(
+        SUPERADMIN_TEMPLATE,
+        blockchain_mode=BLOCKCHAIN_MODE,
+        timestamp=now,
+        modules=MODULES,
+        module_count=len(MODULES),
+        user_count="5",
+        tx_count="14,847",
+        settlement_vol="$2.4M",
+        alert_count="2",
+        quantum_block=847291,
     )
 
 

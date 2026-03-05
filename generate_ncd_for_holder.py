@@ -239,7 +239,7 @@ def generate_ncd_for_holder(holder_name, output_dir="/home/ubuntu/repos/KoreNet"
         },
         "issuer": {
             "bank_name": "Barclays Bank Plc",
-            "swift_code": "BABORKENX",
+            "swift_code": "ABCKKENA",
             "lei": "G5GSEF7VJP5I7OUK5573",
             "jurisdiction": "England and Wales",
             "regulator": "Financial Conduct Authority (FCA) / Prudential Regulation Authority (PRA)",

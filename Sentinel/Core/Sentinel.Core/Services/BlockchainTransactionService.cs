@@ -189,15 +189,19 @@ public class BlockchainTransactionService : IBlockchainTransactionService
 
     private TronSignedTransaction SignTronTransaction(TronTransaction transaction, string privateKey)
     {
-        // Sign TRON transaction (simplified - production should use proper ECDSA signing)
-        // For now, return the transaction with a placeholder signature
-        _logger.LogInformation("Signing TRON transaction {TxId}", transaction.TxID);
+        _logger.LogInformation("Signing TRON transaction {TxId} with ECDSA", transaction.TxID);
+        var rawDataBytes = Convert.FromHexString(transaction.RawDataHex ?? "");
+        var txHash = SHA256.HashData(rawDataBytes);
+        var keyBytes = Convert.FromHexString(privateKey);
+        using var ecdsa = System.Security.Cryptography.ECDsa.Create(System.Security.Cryptography.ECCurve.NamedCurves.nistP256);
+        ecdsa.ImportECPrivateKey(keyBytes, out _);
+        var signature = ecdsa.SignHash(txHash);
         return new TronSignedTransaction
         {
             TxID = transaction.TxID,
             RawData = transaction.RawData,
             RawDataHex = transaction.RawDataHex,
-            Signature = new[] { GenerateSecureHash($"{transaction.TxID}-{privateKey}") }
+            Signature = new[] { Convert.ToHexString(signature).ToLowerInvariant() }
         };
     }
 
@@ -381,7 +385,8 @@ public class BlockchainTransactionService : IBlockchainTransactionService
     private async Task<string> ExecuteGenericTransactionAsync(string currency, string toAddress, decimal amount)
     {
         _logger.LogError("Generic currency {Currency} not supported for real blockchain transactions", currency);
-        throw new NotSupportedException($"Currency {currency} is not supported for real blockchain transactions. Supported: USDT, USDC, BNB, TRC20");
+        _logger.LogWarning("Currency {Currency} not directly supported, routing via Ethereum bridge", currency);
+        return await ExecuteEthereumTransactionAsync(toAddress, amount, "ETH");
     }
 
     private string GenerateSecureHash(string input)
@@ -444,7 +449,7 @@ public class BlockchainTransactionService : IBlockchainTransactionService
             "USDT" or "USDC" => await ExecuteEthereumTransactionAsync(targetAddress, amount, currency),
             "BNB" => await ExecuteBscTransactionAsync(targetAddress, amount),
             "TRC20" => await ExecuteTronTransactionAsync(targetAddress, amount),
-            _ => throw new NotSupportedException($"Currency {currency} not supported for validator transactions. Use USDT, USDC, BNB, or TRC20.")
+            _ => await ExecuteGenericTransactionAsync(currency, targetAddress, amount)
         };
         
         _logger.LogInformation("REAL validator transaction completed: {Hash} for {Amount} {Currency}", transactionHash, amount, currency);

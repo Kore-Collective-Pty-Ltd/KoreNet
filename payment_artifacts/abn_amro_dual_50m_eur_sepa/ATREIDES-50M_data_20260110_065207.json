@@ -126,7 +126,7 @@
         "layer": 2,
         "layer_name": "Clearing Layer",
         "institution": "SEPA Clearing System (EBA CLEARING)",
-        "bic": "EABORESS",
+        "bic": "EBAPFRPP",
         "clearing_system": "STEP2",
         "status": "COMPLETED",
         "timestamp": "2026-01-10T06:52:12.383090+00:00"
@@ -135,7 +135,7 @@
         "layer": 3,
         "layer_name": "Settlement Layer",
         "institution": "TARGET2 Settlement",
-        "bic": "TRABORESS",
+        "bic": "ECBFDEFF",
         "settlement_system": "TARGET2",
         "status": "COMPLETED",
         "timestamp": "2026-01-10T06:52:17.383090+00:00"

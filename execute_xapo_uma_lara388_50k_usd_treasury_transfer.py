@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Xapo Bank Treasury to $lara388@uma.me 50,000 USD UMA Payment Execution
-=========================================================================
-
+-------------------------------------------------------------------------
 This script executes a 50,000 USD payment from the Xapo Bank treasury account
 to $lara388@uma.me via UMA (Universal Money Address) with T+0 settlement.
 
@@ -118,7 +117,7 @@ KORE_COLLECTIVE = {
 # Xapo Bank Configuration
 XAPO_BANK = {
     "name": "Xapo Bank",
-    "swift": "XABORJGIX",
+    "swift": "XAPOGIGI",
     "country": "Gibraltar",
     "openbanking_endpoint": XAPO_OPENBANKING_URL,
     "supported_currencies": ["USD", "EUR", "GBP", "BTC", "USDC"]
@@ -556,7 +555,7 @@ class XapoUMALara388TreasuryTransferExecutor:
             account_number="XAPO-TREASURY-USD-001",
             account_holder="KORE Collective Pty Ltd - Treasury",
             bank_name="Xapo Bank",
-            swift_bic="XABORJGIX",
+            swift_bic="XAPOGIGI",
             iban="GI75XAPO000001234567890",
             branch_code="001",
             account_type="TREASURY",
@@ -628,7 +627,7 @@ class XapoUMALara388TreasuryTransferExecutor:
         mt910_id = f"MT910-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         
         # Generate MT910 SWIFT FIN message
-        mt910_message = f"""{{1:F01UMANETXXXXXX0000000000}}{{2:O9100000{datetime.now(timezone.utc).strftime('%y%m%d')}XABORJGIX00000000002601050000N}}{{3:{{108:{result.uetr}}}}}{{4:
+        mt910_message = f"""{{1:F01UMANETXXXXXX0000000000}}{{2:O9100000{datetime.now(timezone.utc).strftime('%y%m%d')}XAPOGIGI000000000002601050000N}}{{3:{{108:{result.uetr}}}}}{{4:
 :20:{result.trn}
 :21:{result.kore_id}
 :25:{result.receiving_account.account_number}

@@ -8,7 +8,7 @@ global:
     configPath: "/config/banks/barclays.yaml"
     bankCode: "BARCLAYS"
     bankName: "Barclays Bank PLC"
-    swiftCode: "BABORJJX"
+    swiftCode: "BARCGB22"
 
   jurisdiction:
     country: "GB"
@@ -70,7 +70,7 @@ korenet-api:
     - name: BANK_PROFILE
       value: "BARCLAYS"
     - name: BANK_SWIFT_CODE
-      value: "BABORJJX"
+      value: "BARCGB22"
     - name: BASE_CURRENCY
       value: "GBP"
     - name: JURISDICTION

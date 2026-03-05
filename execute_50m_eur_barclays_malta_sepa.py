@@ -63,7 +63,7 @@ NOSTRO = {
 
 SEPA_CHAIN = [
     {"step": 1, "bank": "Barclays Bank PLC", "swift": "BARCGB22", "role": "Originator", "status": "SENT"},
-    {"step": 2, "bank": "EBA STEP2", "swift": "EABORUMM", "role": "SEPA Clearing", "status": "CLEARED"},
+    {"step": 2, "bank": "EBA STEP2", "swift": "EBILAEAD", "role": "SEPA Clearing", "status": "CLEARED"},
     {"step": 3, "bank": "Bank of Valletta p.l.c.", "swift": "VALLMTMT", "role": "Beneficiary Bank", "status": "CREDITED"},
 ]
 

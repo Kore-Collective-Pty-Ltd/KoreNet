@@ -156,7 +156,7 @@ namespace KoreNet.API.Handlers
             var allVaults = await _client.GetAllVaultsAsync(new GetAllVaultsRequest());
             if (!allVaults.Success)
             {
-                throw new Exception($"Vault lookup failed: {allVaults.Error}");
+                throw new InvalidOperationException($"Vault lookup failed: {allVaults.Error}");
             }
 
             var normalized = identifier.Trim().ToLowerInvariant();
@@ -220,7 +220,7 @@ namespace KoreNet.API.Handlers
             var response = await _client.CreatePayLockXVaultAsync(request);
             if (!response.Success)
             {
-                throw new Exception($"Failed to create vault: {response.Error}");
+                throw new InvalidOperationException($"Failed to create vault: {response.Error}");
             }
 
             return response.VaultId;
@@ -395,7 +395,7 @@ namespace KoreNet.API.Handlers
 
                 if (!response.Success)
                 {
-                    throw new Exception($"Failed to get paired wallet balances: {response.Error}");
+                    throw new InvalidOperationException($"Failed to get paired wallet balances: {response.Error}");
                 }
 
                 var result = new Dictionary<string, WalletBalanceInfo>();
@@ -440,7 +440,7 @@ namespace KoreNet.API.Handlers
 
                 if (!response.Success)
                 {
-                    throw new Exception($"Failed to get aggregated vault balance: {response.Error}");
+                    throw new InvalidOperationException($"Failed to get aggregated vault balance: {response.Error}");
                 }
 
                 var result = new AggregatedVaultBalance
@@ -735,7 +735,7 @@ namespace KoreNet.API.Handlers
 
             var response = await _client.GetAllVaultsByTypeAsync(request);
             if (!response.Success)
-                throw new Exception(response.Error);
+                throw new InvalidOperationException(response.Error);
 
             var vaultGroups = response.VaultGroups.Select(g => new
             {
@@ -1365,7 +1365,7 @@ namespace KoreNet.API.Handlers
 
                 if (!response.Success)
                 {
-                    throw new Exception($"Failed to create institutional vault: {response.Error}");
+                    throw new InvalidOperationException($"Failed to create institutional vault: {response.Error}");
                 }
 
                 await _auditTrail.LogAsync("InstitutionalVaultCreated", new

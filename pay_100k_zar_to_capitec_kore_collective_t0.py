@@ -43,7 +43,7 @@ class VaultT0ToCapitecKoreCollectiveTransfer:
         self.account_id = "1053597150"  # Capitec Business Kore Collective
         self.account_name = "Kore Collective (Pty) Ltd"
         self.bank_name = "Capitec Business"
-        self.bank_swift = "CABORJX"
+        self.bank_swift = "CABLZAJJ"
         self.amount = 100000.00
         self.currency = "ZAR"
         self.settlement_type = "T+0"

@@ -23,7 +23,7 @@ SETTLEMENT_TYPE = "T+0"
 SOURCE = {
     "vault_id": "VAULT-CAPITEC-T0-ZAR-01",
     "bank_name": "Capitec Bank",
-    "swift_bic": "CABORJJX",
+    "swift_bic": "CABLZAJJ",
     "branch_code": "470010",
     "account_number": "1052874691",
     "account_name": "KoreNet Treasury Operations T+0"

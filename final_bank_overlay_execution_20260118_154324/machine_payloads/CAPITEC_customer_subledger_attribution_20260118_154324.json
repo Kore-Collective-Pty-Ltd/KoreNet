@@ -8,7 +8,7 @@
   "bank": {
     "code": "CAPITEC",
     "name": "Capitec Bank",
-    "swift": "CABORAZJX",
+    "swift": "CABLZAJJ",
     "country": "ZA",
     "core_system": "Finacle",
     "risk_class": "VERY_HIGH",

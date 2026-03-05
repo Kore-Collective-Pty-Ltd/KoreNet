@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Generate FINAL PACK PDF - Consolidated Comprehensive Documentation
-===================================================================
+-------------------------------------------------------------------
 4B ZAR ABSA Transaction to JUKRUTI LOGISTICS PTY LTD
 Single consolidated PDF containing all documentation
 """
@@ -309,7 +309,7 @@ def generate_final_pack_pdf():
     story.append(Paragraph("KORE COLLECTIVE PTY LTD", styles['SwiftRaw']))
     story.append(Paragraph(f"{SOURCE['address']}", styles['SwiftRaw']))
     story.append(Paragraph(f":52A:{SOURCE['swift']}", styles['SwiftRaw']))
-    story.append(Paragraph(":53A:ABOROHU", styles['SwiftRaw']))
+    story.append(Paragraph(":53A:NEDSZAJJ", styles['SwiftRaw']))
     story.append(Paragraph(f":57A:{BENEFICIARY['swift']}", styles['SwiftRaw']))
     story.append(Paragraph(f":59:/{BENEFICIARY['account']}", styles['SwiftRaw']))
     story.append(Paragraph(f"{BENEFICIARY['name']}", styles['SwiftRaw']))

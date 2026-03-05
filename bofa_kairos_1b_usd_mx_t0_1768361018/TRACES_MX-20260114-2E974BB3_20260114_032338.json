@@ -12,7 +12,7 @@
       "ledgerType": "TREASURY_SOVEREIGN_VAULT",
       "ledgerServer": "KORENET-US-EAST-1",
       "bankName": "Investec Bank Limited",
-      "bankBic": "ABORNETVXXX",
+      "bankBic": "IVESZAJJXXX",
       "vaultId": "INVESTEC-NOSTRO-MARJORIE-20B",
       "debitAmount": 1000000000.0,
       "debitCurrency": "USD",
@@ -42,7 +42,7 @@
       {
         "hop": 2,
         "institution": "Investec Bank Limited",
-        "bic": "ABORNETVXXX",
+        "bic": "IVESZAJJXXX",
         "role": "NOSTRO_BANK",
         "timestamp": "2026-01-14T03:23:53.870242+00:00"
       },
@@ -91,7 +91,7 @@
       "ledgerType": "TREASURY_SOVEREIGN_VAULT",
       "ledgerServer": "KORENET-US-EAST-1",
       "bankName": "Investec Bank Limited",
-      "bankBic": "ABORNETVXXX",
+      "bankBic": "IVESZAJJXXX",
       "vaultId": "INVESTEC-NOSTRO-MARJORIE-20B",
       "debitAmount": 1000000000.0,
       "debitCurrency": "USD",
@@ -121,7 +121,7 @@
       {
         "hop": 2,
         "institution": "Investec Bank Limited",
-        "bic": "ABORNETVXXX",
+        "bic": "IVESZAJJXXX",
         "role": "NOSTRO_BANK",
         "timestamp": "2026-01-14T03:23:53.870328+00:00"
       },
@@ -170,7 +170,7 @@
       "ledgerType": "TREASURY_SOVEREIGN_VAULT",
       "ledgerServer": "KORENET-US-EAST-1",
       "bankName": "Investec Bank Limited",
-      "bankBic": "ABORNETVXXX",
+      "bankBic": "IVESZAJJXXX",
       "vaultId": "INVESTEC-NOSTRO-MARJORIE-20B",
       "debitAmount": 1000000000.0,
       "debitCurrency": "USD",
@@ -200,7 +200,7 @@
       {
         "hop": 2,
         "institution": "Investec Bank Limited",
-        "bic": "ABORNETVXXX",
+        "bic": "IVESZAJJXXX",
         "role": "NOSTRO_BANK",
         "timestamp": "2026-01-14T03:23:53.870381+00:00"
       },
@@ -285,7 +285,7 @@
     "bankConfirmation": {
       "originatingBank": {
         "name": "Investec Bank Limited",
-        "bic": "ABORNETVXXX",
+        "bic": "IVESZAJJXXX",
         "debitConfirmed": true,
         "debitTimestamp": "2026-01-14T03:23:38.870424+00:00"
       },

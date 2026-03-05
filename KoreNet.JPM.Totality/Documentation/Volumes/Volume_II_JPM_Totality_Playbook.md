@@ -43,7 +43,7 @@ POST /api/v1/payments/swift
     "account": "ZA123456789012",
     "name": "Kore Collective Pty Ltd",
     "address": "Johannesburg, South Africa",
-    "bic": "ABORZA12XXX"
+    "bic": "NEDSZAJJ12XXX"
   },
   "receiver": {
     "account": "US987654321098",

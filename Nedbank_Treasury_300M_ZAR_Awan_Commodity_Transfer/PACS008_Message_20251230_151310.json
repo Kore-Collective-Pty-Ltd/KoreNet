@@ -26,7 +26,7 @@
       "account": "NEDBANK-TREASURY-ZAR"
     },
     "debtor_agent": {
-      "bic": "ABORJJXX",
+      "bic": "NEDSZAJJ",
       "name": "Nedbank Limited"
     },
     "creditor": {
