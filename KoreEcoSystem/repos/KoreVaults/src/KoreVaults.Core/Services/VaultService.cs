@@ -33,35 +33,38 @@ public sealed class VaultService : IDisposable
 
     public Vault? PairVaults(string vaultId, string pairedVaultId)
     {
-        var sem = _vaultLocks.GetOrAdd(vaultId, _ => new SemaphoreSlim(1, 1));
-        sem.Wait();
+        if (string.Equals(vaultId, pairedVaultId, StringComparison.Ordinal))
+            throw new InvalidOperationException("Cannot pair a vault with itself");
+
+        // Acquire locks in canonical (lexicographic) order to prevent ABBA deadlock
+        var firstId = string.Compare(vaultId, pairedVaultId, StringComparison.Ordinal) < 0 ? vaultId : pairedVaultId;
+        var secondId = string.Compare(vaultId, pairedVaultId, StringComparison.Ordinal) < 0 ? pairedVaultId : vaultId;
+        var sem1 = _vaultLocks.GetOrAdd(firstId, _ => new SemaphoreSlim(1, 1));
+        sem1.Wait();
         try
         {
-            if (!_vaults.TryGetValue(vaultId, out var vault) || !_vaults.TryGetValue(pairedVaultId, out var pairedVault))
-                return null;
-            var updated = vault with { PairedVaultId = pairedVaultId };
-            _vaults[vaultId] = updated;
-            // Set reverse pairing on the paired vault for bidirectional parity checks
-            var sem2 = _vaultLocks.GetOrAdd(pairedVaultId, _ => new SemaphoreSlim(1, 1));
+            var sem2 = _vaultLocks.GetOrAdd(secondId, _ => new SemaphoreSlim(1, 1));
             sem2.Wait();
             try
             {
-                if (_vaults.TryGetValue(pairedVaultId, out var currentPaired))
-                {
-                    var updatedPaired = currentPaired with { PairedVaultId = vaultId };
-                    _vaults[pairedVaultId] = updatedPaired;
-                }
+                if (!_vaults.TryGetValue(vaultId, out var vault) || !_vaults.TryGetValue(pairedVaultId, out var pairedVault))
+                    return null;
+                var updated = vault with { PairedVaultId = pairedVaultId };
+                _vaults[vaultId] = updated;
+                // Set reverse pairing for bidirectional parity checks
+                var updatedPaired = pairedVault with { PairedVaultId = vaultId };
+                _vaults[pairedVaultId] = updatedPaired;
+                _logger.LogInformation("Vault {VaultId} paired with {PairedVaultId} (bidirectional)", vaultId, pairedVaultId);
+                return updated;
             }
             finally
             {
                 sem2.Release();
             }
-            _logger.LogInformation("Vault {VaultId} paired with {PairedVaultId} (bidirectional)", vaultId, pairedVaultId);
-            return updated;
         }
         finally
         {
-            sem.Release();
+            sem1.Release();
         }
     }
 
