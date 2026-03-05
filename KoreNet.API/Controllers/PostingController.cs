@@ -15,7 +15,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class PostingController : ControllerBase
+    public partial class PostingController : ControllerBase
     {
         private readonly ILogger<PostingController> _logger;
 
@@ -170,6 +170,10 @@ namespace KoreNet.API.Controllers
         public string? Description { get; set; }
         public string? Reference { get; set; }
         public object? Metadata { get; set; }
+    }
+
+    public partial class PostingController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "Posting", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -181,6 +185,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "Posting", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class PostingController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

@@ -1056,7 +1056,8 @@ public class TeamsIntegrationController : ControllerBase
     {
         public string Name { get; set; } = string.Empty;
         public string[] Arguments { get; set; } = Array.Empty<string>();
-    
+    }
+
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "TeamsIntegration", timestamp = DateTime.UtcNow, version = "7.7.7" });
 
@@ -1101,5 +1102,4 @@ public class TeamsIntegrationController : ControllerBase
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "TeamsIntegration", timestamp = DateTime.UtcNow });
     }
 
-}
 }

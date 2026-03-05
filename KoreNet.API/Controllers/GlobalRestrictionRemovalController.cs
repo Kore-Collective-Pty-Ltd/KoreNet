@@ -30,7 +30,7 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/v1/global-restriction-removal")]
-    public class GlobalRestrictionRemovalController : ControllerBase
+    public partial class GlobalRestrictionRemovalController : ControllerBase
     {
         private readonly IGlobalRestrictionRemovalOrchestrator _orchestrator;
         private readonly ILogger<GlobalRestrictionRemovalController> _logger;
@@ -732,6 +732,10 @@ namespace KoreNet.API.Controllers
         /// </summary>
         public bool BypassPreservation { get; set; }
     
+    }
+
+    public partial class GlobalRestrictionRemovalController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

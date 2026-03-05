@@ -8,7 +8,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Produces("application/json")]
-    public class SsoAuthController : ControllerBase
+    public partial class SsoAuthController : ControllerBase
     {
         private readonly IAzureAdSsoService _ssoService;
         private readonly ISsoAuditLogService _auditLogService;
@@ -265,6 +265,10 @@ namespace KoreNet.API.Controllers
     {
         public string AzureToken { get; set; } = "";
 
+        }
+
+        public partial class SsoAuthController
+        {
         [HttpGet("cross-integration/status")]
         [AllowAnonymous]
         public IActionResult GetCrossIntegrationStatus()

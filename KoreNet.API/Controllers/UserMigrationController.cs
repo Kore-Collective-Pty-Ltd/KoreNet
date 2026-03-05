@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class UserMigrationController : ControllerBase
+    public partial class UserMigrationController : ControllerBase
     {
         private readonly IUserMigrationService _migrationService;
         private readonly IPromptExecutionQueueService _queueService;
@@ -378,6 +378,10 @@ namespace KoreNet.API.Controllers
         public string[] Events { get; set; } = Array.Empty<string>();
         public string Secret { get; set; } = string.Empty;
 
+        }
+
+        public partial class UserMigrationController
+        {
         [HttpGet("cross-integration/status")]
         [AllowAnonymous]
         public IActionResult GetCrossIntegrationStatus()

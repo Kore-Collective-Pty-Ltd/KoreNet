@@ -7,7 +7,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/v1/client-apps")]
     [Authorize]
-    public class ClientAppsController : ControllerBase
+    public partial class ClientAppsController : ControllerBase
     {
         private readonly IVaultHandler _vaultHandler;
         private readonly ILogger<ClientAppsController> _logger;
@@ -155,6 +155,10 @@ namespace KoreNet.API.Controllers
         public string VaultId { get; set; } = string.Empty;
         public string Timestamp { get; set; } = string.Empty;
 
+        }
+
+        public partial class ClientAppsController
+        {
         [HttpGet("cross-integration/status")]
         [AllowAnonymous]
         public IActionResult GetCrossIntegrationStatus()

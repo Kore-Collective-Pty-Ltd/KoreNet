@@ -27,7 +27,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api")]
     [AllowAnonymous] // LICK authentication is used instead of JWT for card network operations
-    public class VisaDirectCardFundingController : ControllerBase
+    public partial class VisaDirectCardFundingController : ControllerBase
     {
         private readonly IVaultHandler _vaultHandler;
         private readonly IAuditTrail _auditTrail;
@@ -480,7 +480,7 @@ namespace KoreNet.API.Controllers
         [ProducesResponseType(200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
-        public async Task<IActionResult> SyncMasterVault([FromBody] MasterVaultSyncRequest request)
+        public async Task<IActionResult> SyncMasterVault([FromBody] VisaDirectMasterVaultSyncRequest request)
         {
             try
             {
@@ -738,7 +738,7 @@ namespace KoreNet.API.Controllers
         public string? KoreId { get; set; }
     }
 
-    public class MasterVaultSyncRequest
+    public class VisaDirectMasterVaultSyncRequest
     {
         public string SourceVaultId { get; set; } = string.Empty;
         public string MasterVaultId { get; set; } = "master-vault-global";
@@ -778,6 +778,10 @@ namespace KoreNet.API.Controllers
         public decimal Amount { get; set; }
         public string Currency { get; set; } = string.Empty;
         public string? Timestamp { get; set; }
+    }
+
+    public partial class VisaDirectCardFundingController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "VisaDirectCardFunding", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -789,6 +793,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "VisaDirectCardFunding", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class VisaDirectCardFundingController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

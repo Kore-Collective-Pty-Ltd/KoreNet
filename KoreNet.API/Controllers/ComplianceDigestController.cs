@@ -13,7 +13,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class ComplianceDigestController : ControllerBase
+    public partial class ComplianceDigestController : ControllerBase
     {
         private readonly IComplianceDigestService _complianceDigestService;
         private readonly IAuditTrail _auditTrail;
@@ -343,6 +343,10 @@ graph TD";
         public string Format { get; set; } = "json";
         public bool IncludeDetails { get; set; } = true;
 
+        }
+
+        public partial class ComplianceDigestController
+        {
         [HttpGet("cross-integration/status")]
         [AllowAnonymous]
         public IActionResult GetCrossIntegrationStatus()

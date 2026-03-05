@@ -12,7 +12,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/gbcc/ops")]
-    public class GBCCOpsDashboardController : ControllerBase
+    public partial class GBCCOpsDashboardController : ControllerBase
     {
         private readonly ILogger<GBCCOpsDashboardController> _logger;
         private static readonly string AuditDirectory = Path.Combine(
@@ -473,6 +473,10 @@ namespace KoreNet.API.Controllers
     {
         public string ResolvedBy { get; set; } = string.Empty;
         public string ResolutionNotes { get; set; } = string.Empty;
+    }
+
+    public partial class GBCCOpsDashboardController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "GBCCOpsDashboard", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -484,6 +488,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "GBCCOpsDashboard", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class GBCCOpsDashboardController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

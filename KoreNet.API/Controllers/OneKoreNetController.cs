@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class OneKoreNetController : ControllerBase
+    public partial class OneKoreNetController : ControllerBase
     {
         private readonly ILogger<OneKoreNetController> _logger;
 
@@ -85,6 +85,10 @@ namespace KoreNet.API.Controllers
     }
 
     public class FederationJoinRequest { public string NodeId { get; set; } = string.Empty; public string? Role { get; set; } 
+    }
+
+    public partial class OneKoreNetController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

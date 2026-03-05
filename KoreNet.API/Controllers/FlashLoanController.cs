@@ -11,10 +11,12 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/flashloan")]
     [Authorize]
-    public class FlashLoanController : ControllerBase
+    public partial class FlashLoanController : ControllerBase
     {
         private readonly IFlashLoanService _flashLoanService;
         private readonly ILogger<FlashLoanController> _logger;
+        private readonly IUniversalLickService _lickService;
+        private readonly IUniversalVisibilityService _visibilityService;
 
         public FlashLoanController(IFlashLoanService flashLoanService, ILogger<FlashLoanController> logger,
             IUniversalLickService lickService,
@@ -167,6 +169,10 @@ namespace KoreNet.API.Controllers
         public string BorrowerAddress { get; set; } = string.Empty;
         public string CallbackContract { get; set; } = string.Empty;
     
+    }
+
+    public partial class FlashLoanController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

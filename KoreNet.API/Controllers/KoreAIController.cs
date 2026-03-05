@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class KoreAIController : ControllerBase
+    public partial class KoreAIController : ControllerBase
     {
         private readonly ILogger<KoreAIController> _logger;
 
@@ -50,6 +50,10 @@ namespace KoreNet.API.Controllers
     public class AIPredictRequest { public string Target { get; set; } = string.Empty; public string? TimeHorizon { get; set; } }
     public class AIAnomalyRequest { public string TransactionId { get; set; } = string.Empty; }
     public class AIRiskRequest { public string EntityId { get; set; } = string.Empty; 
+    }
+
+    public partial class KoreAIController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

@@ -23,7 +23,7 @@ namespace KoreNet.API.Controllers;
 [ApiController]
 [Route("api/settlement")]
 [Produces("application/json")]
-public class OmniversalSettlementController : ControllerBase
+public partial class OmniversalSettlementController : ControllerBase
 {
     private readonly ILogger<OmniversalSettlementController> _logger;
     private readonly IOmniversalSettlementOrchestrator _orchestrator;
@@ -439,6 +439,10 @@ public class SettlementExecutionRequest
     public string DestinationVault { get; set; } = string.Empty;
     public Dictionary<string, object>? Metadata { get; set; 
     }
+}
+
+public partial class OmniversalSettlementController
+{
 
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "OmniversalSettlement", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -450,6 +454,11 @@ public class SettlementExecutionRequest
     public IActionResult Metrics() => Ok(new { service = "OmniversalSettlement", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+}
+
+
+    public partial class OmniversalSettlementController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

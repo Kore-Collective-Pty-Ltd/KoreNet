@@ -10,7 +10,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/v1/lick/orchestration")]
     [Authorize]
-    public class LickOrchestrationController : ControllerBase
+    public partial class LickOrchestrationController : ControllerBase
     {
         private readonly ILickOrchestrationService _orchestrationService;
         private readonly ILogger<LickOrchestrationController> _logger;
@@ -198,6 +198,10 @@ namespace KoreNet.API.Controllers
     {
         public string Context { get; set; } = string.Empty;
 
+        }
+
+        public partial class LickOrchestrationController
+        {
         [HttpGet("cross-integration/status")]
         [AllowAnonymous]
         public IActionResult GetCrossIntegrationStatus()

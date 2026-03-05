@@ -11,7 +11,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class GBCCController : ControllerBase
+    public partial class GBCCController : ControllerBase
     {
         private readonly IGBCCHandoverService _gbccService;
 
@@ -388,6 +388,10 @@ namespace KoreNet.API.Controllers
         public bool SPFPass { get; set; }
         public bool DKIMPass { get; set; }
         public bool DMARCPass { get; set; }
+    }
+
+    public partial class GBCCController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "GBCC", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -399,6 +403,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "GBCC", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class GBCCController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

@@ -11,10 +11,12 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class AccountController : ControllerBase
+    public partial class AccountController : ControllerBase
     {
         private readonly IAccountOrchestrationService _accountOrchestrationService;
         private readonly ILogger<AccountController> _logger;
+        private readonly IUniversalLickService _lickService;
+        private readonly IUniversalVisibilityService _visibilityService;
 
         public AccountController(IAccountOrchestrationService accountOrchestrationService, ILogger<AccountController> logger,
             IUniversalLickService lickService,
@@ -214,6 +216,10 @@ namespace KoreNet.API.Controllers
     {
         public string Reason { get; set; } = string.Empty;
     
+    }
+
+    public partial class AccountController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

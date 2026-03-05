@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class AtomicSwapController : ControllerBase
+    public partial class AtomicSwapController : ControllerBase
     {
         private readonly ILogger<AtomicSwapController> _logger;
 
@@ -49,6 +49,10 @@ namespace KoreNet.API.Controllers
 
     public class SwapInitiateRequest { public string Initiator { get; set; } = string.Empty; public string Counterparty { get; set; } = string.Empty; public string OfferAsset { get; set; } = string.Empty; public decimal OfferAmount { get; set; } public string WantAsset { get; set; } = string.Empty; public decimal WantAmount { get; set; } }
     public class SwapClaimRequest { public string Secret { get; set; } = string.Empty; 
+    }
+
+    public partial class AtomicSwapController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

@@ -8,7 +8,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/v1/treasury/reservations")]
     [AllowAnonymous]
-    public class TreasuryReservationsController : ControllerBase
+    public partial class TreasuryReservationsController : ControllerBase
     {
         private readonly ITreasuryReservationService _reservationService;
 
@@ -132,6 +132,10 @@ namespace KoreNet.API.Controllers
         public string Reference { get; set; } = string.Empty;
         public string? Metadata { get; set; }
 
+        }
+
+        public partial class TreasuryReservationsController
+        {
         [HttpGet("cross-integration/status")]
         [AllowAnonymous]
         public IActionResult GetCrossIntegrationStatus()

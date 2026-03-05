@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class SentinelController : ControllerBase
+    public partial class SentinelController : ControllerBase
     {
         private readonly ILogger<SentinelController>? _logger;
 
@@ -468,6 +468,10 @@ public class TieredEscalationRequest
         public int AcknowledgedMinutesAgo { get; set; }
 
     
+    }
+
+    public partial class SentinelController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

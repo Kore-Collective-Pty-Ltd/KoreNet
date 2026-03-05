@@ -10,7 +10,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class PaymentsController : ControllerBase
+    public partial class PaymentsController : ControllerBase
     {
         private readonly IPaymentService _paymentService;
 
@@ -127,6 +127,10 @@ namespace KoreNet.API.Controllers
         public string Reference { get; set; } = string.Empty;
         public string SourceAccount { get; set; } = string.Empty;
 
+        }
+
+        public partial class PaymentsController
+        {
         [HttpGet("cross-integration/status")]
         [AllowAnonymous]
         public IActionResult GetCrossIntegrationStatus()

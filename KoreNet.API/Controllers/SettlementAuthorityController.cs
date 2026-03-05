@@ -18,7 +18,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/settlement-authority")]
     [Authorize]
-    public class SettlementAuthorityController : ControllerBase
+    public partial class SettlementAuthorityController : ControllerBase
     {
         private readonly IDeterministicPostingEngineService _dpeService;
         private readonly IBankLedgerExposureMapperService _blemService;
@@ -2535,6 +2535,10 @@ namespace KoreNet.API.Controllers
     public class AdaptToBlockRequest
     {
         public string BlockReason { get; set; } = string.Empty;
+    }
+
+    public partial class SettlementAuthorityController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "SettlementAuthority", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -2546,6 +2550,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "SettlementAuthority", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class SettlementAuthorityController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

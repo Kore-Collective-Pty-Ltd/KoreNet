@@ -7,7 +7,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/[controller]")]
-    public class AcquisitionBondController : ControllerBase
+    public partial class AcquisitionBondController : ControllerBase
     {
         private readonly IAcquisitionSuretyBondService _bondService;
         private readonly IPdfCertificateService _pdfCertificateService;
@@ -322,6 +322,10 @@ namespace KoreNet.API.Controllers
     public class AmlKycScreeningRequest
     {
         public string RecipientInfo { get; set; } = string.Empty;
+    }
+
+    public partial class AcquisitionBondController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "AcquisitionBond", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -333,6 +337,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "AcquisitionBond", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class AcquisitionBondController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

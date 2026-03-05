@@ -18,10 +18,12 @@ namespace KoreNet.API.Controllers
 
     [Authorize]
 
-    public class BankRegistrationController : ControllerBase
+    public partial class BankRegistrationController : ControllerBase
 
     {
     private readonly ILogger<BankRegistrationController> _logger;
+    private readonly IUniversalLickService _lickService;
+    private readonly IUniversalVisibilityService _visibilityService;
 
 
         private readonly IBankRegistrationHandler _bankRegistrationHandler;
@@ -351,6 +353,10 @@ namespace KoreNet.API.Controllers
         public string Jurisdiction { get; set; } = string.Empty;
 
         public double VaultBalance { get; set; }
+    }
+
+    public partial class BankRegistrationController
+    {
 
     
         [HttpGet("health")]
@@ -393,6 +399,11 @@ namespace KoreNet.API.Controllers
         }
 
 
+    }
+
+
+    public partial class BankRegistrationController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

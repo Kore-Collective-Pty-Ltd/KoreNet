@@ -12,7 +12,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/settlement/callback")]
-    public class SettlementCallbacksController : ControllerBase
+    public partial class SettlementCallbacksController : ControllerBase
     {
         private readonly ILogger<SettlementCallbacksController> _logger;
         private readonly IAuditTrail _auditTrail;
@@ -103,6 +103,10 @@ namespace KoreNet.API.Controllers
         public string ErrorMessage { get; set; }
         public object SwiftResponse { get; set; }
         public string Timestamp { get; set; }
+    }
+
+    public partial class SettlementCallbacksController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "SettlementCallbacks", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -114,6 +118,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "SettlementCallbacks", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class SettlementCallbacksController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

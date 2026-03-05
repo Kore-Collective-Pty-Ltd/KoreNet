@@ -20,9 +20,10 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/v1/flashmint")]
-    public class FlashMintController : ControllerBase
+    public partial class FlashMintController : ControllerBase
     {
         private readonly ILogger<FlashMintController> _logger;
+        private readonly IUniversalLickService _lickService;
         private readonly IAuditTrail _auditTrail;
         private readonly IUniversalVisibilityService _visibilityService;
 
@@ -330,6 +331,10 @@ namespace KoreNet.API.Controllers
         public string Message { get; set; } = string.Empty;
         public string MintId { get; set; } = string.Empty;
     
+    }
+
+    public partial class FlashMintController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

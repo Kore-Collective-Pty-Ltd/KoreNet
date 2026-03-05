@@ -14,7 +14,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/global-bank-ledger-sync")]
-    public class GlobalBankLedgerSyncController : ControllerBase
+    public partial class GlobalBankLedgerSyncController : ControllerBase
     {
         private readonly IGlobalBankLedgerSyncOrchestrator _orchestrator;
         private readonly ILogger<GlobalBankLedgerSyncController> _logger;
@@ -168,6 +168,10 @@ namespace KoreNet.API.Controllers
         public decimal Amount { get; set; }
         public string? Currency { get; set; }
     
+    }
+
+    public partial class GlobalBankLedgerSyncController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

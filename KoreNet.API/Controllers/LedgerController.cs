@@ -17,9 +17,11 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/[controller]")]
-    public class LedgerController : ControllerBase
+    public partial class LedgerController : ControllerBase
     {
     private readonly ILogger<LedgerController> _logger;
+    private readonly IUniversalLickService _lickService;
+    private readonly IUniversalVisibilityService _visibilityService;
 
         private readonly FabricDbContext _dbContext;
 
@@ -269,6 +271,10 @@ namespace KoreNet.API.Controllers
         public string TransactionId { get; set; }
         public bool Posted { get; set; }
         public bool BankVisible { get; set; }
+    }
+
+    public partial class LedgerController
+    {
     
         [HttpGet("health")]
         [AllowAnonymous]
@@ -310,6 +316,11 @@ namespace KoreNet.API.Controllers
         }
 
 
+    }
+
+
+    public partial class LedgerController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

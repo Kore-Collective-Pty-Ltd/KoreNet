@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/security")]
     [Authorize]
-    public class SecurityModuleController : ControllerBase
+    public partial class SecurityModuleController : ControllerBase
     {
         private readonly ILogger<SecurityModuleController> _logger;
 
@@ -47,6 +47,10 @@ namespace KoreNet.API.Controllers
     public class SecScanRequest { public string Target { get; set; } = "all"; }
     public class SecIncidentRequest { public string Description { get; set; } = string.Empty; public string? Severity { get; set; } }
     public class SecKeyRotateRequest { public string KeyId { get; set; } = string.Empty; 
+    }
+
+    public partial class SecurityModuleController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

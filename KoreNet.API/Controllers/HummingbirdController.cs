@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class HummingbirdController : ControllerBase
+    public partial class HummingbirdController : ControllerBase
     {
         private readonly ILogger<HummingbirdController> _logger;
 
@@ -118,6 +118,10 @@ namespace KoreNet.API.Controllers
 
     public class HBTraceRequest { public string? TransactionId { get; set; } public string? KoreId { get; set; } public int Level { get; set; } }
     public class HBDeepTraceRequest { public string? TransactionId { get; set; } public string? KoreId { get; set; } public int MaxDepth { get; set; } = 5; 
+    }
+
+    public partial class HummingbirdController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

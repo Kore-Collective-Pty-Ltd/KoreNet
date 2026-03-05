@@ -11,10 +11,12 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class OrchestratorController : ControllerBase
+    public partial class OrchestratorController : ControllerBase
     {
         private readonly IOrchestratorService _orchestratorService;
         private readonly ILogger<OrchestratorController> _logger;
+        private readonly IUniversalLickService _lickService;
+        private readonly IUniversalVisibilityService _visibilityService;
 
         public OrchestratorController(IOrchestratorService orchestratorService, ILogger<OrchestratorController> logger,
             IUniversalLickService lickService,
@@ -97,7 +99,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("kip/resync")]
-        public async Task<IActionResult> KipResync([FromBody] KipResyncRequest request)
+        public async Task<IActionResult> KipResync([FromBody] OrchestratorKipResyncRequest request)
         {
             var resyncId = $"KIPRS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
             return Ok(new
@@ -118,7 +120,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("gfo/replay")]
-        public async Task<IActionResult> GfoReplay([FromBody] GfoReplayRequest request)
+        public async Task<IActionResult> GfoReplay([FromBody] OrchestratorGfoReplayRequest request)
         {
             return Ok(new
             {
@@ -229,13 +231,13 @@ namespace KoreNet.API.Controllers
         public string Reason { get; set; } = string.Empty;
     }
 
-    public class KipResyncRequest
+    public class OrchestratorKipResyncRequest
     {
         public string TransactionId { get; set; } = string.Empty;
         public string Mode { get; set; } = "OMNIFINAL_MX";
     }
 
-    public class GfoReplayRequest
+    public class OrchestratorGfoReplayRequest
     {
         public string Mode { get; set; } = "PATCH";
         public string TxnScope { get; set; } = "FAILED_ONLY";
@@ -247,6 +249,10 @@ namespace KoreNet.API.Controllers
         public string TransactionId { get; set; } = string.Empty;
         public string BeneficiaryAccount { get; set; } = string.Empty;
     
+    }
+
+    public partial class OrchestratorController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

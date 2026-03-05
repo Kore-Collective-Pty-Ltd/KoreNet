@@ -11,10 +11,12 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class DeployController : ControllerBase
+    public partial class DeployController : ControllerBase
     {
         private readonly IDeployService _deployService;
         private readonly ILogger<DeployController> _logger;
+        private readonly IUniversalLickService _lickService;
+        private readonly IUniversalVisibilityService _visibilityService;
 
         public DeployController(IDeployService deployService, ILogger<DeployController> logger,
             IUniversalLickService lickService,
@@ -116,6 +118,10 @@ namespace KoreNet.API.Controllers
         public bool EnableAllBridges { get; set; }
         public bool EnableAllOracles { get; set; }
     
+    }
+
+    public partial class DeployController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

@@ -1,3 +1,4 @@
+using System.Text;
 using Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
@@ -10,9 +11,11 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class BlockchainController : ControllerBase
+    public partial class BlockchainController : ControllerBase
     {
     private readonly ILogger<BlockchainController> _logger;
+    private readonly IUniversalLickService _lickService;
+    private readonly IUniversalVisibilityService _visibilityService;
 
         private readonly IConfiguration _configuration;
         private readonly HttpClient _httpClient;
@@ -217,23 +220,23 @@ namespace KoreNet.API.Controllers
                 _httpClient.DefaultRequestHeaders.Clear();
                 _httpClient.DefaultRequestHeaders.Add("TRON-PRO-API-KEY", apiKey);
 
-                var jsonContent = JsonConvert.SerializeObject(transactionData);
-                var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
+                var jsonContent = System.Text.Json.JsonSerializer.Serialize(transactionData);
+                var content = new StringContent(jsonContent, Encoding.UTF8, new System.Net.Http.Headers.MediaTypeHeaderValue("application/json"));
 
                 var response = await _httpClient.PostAsync($"{nodeUrl}/wallet/triggersmartcontract", content);
 
                 if (response.IsSuccessStatusCode)
                 {
                     var responseContent = await response.Content.ReadAsStringAsync();
-                    var result = JsonConvert.DeserializeObject<dynamic>(responseContent);
+                    var result = System.Text.Json.JsonDocument.Parse(responseContent).RootElement;
 
                     string txHash = null;
-                    if (result?.transaction?.txID != null)
-                        txHash = result.transaction.txID.ToString();
-                    else if (result?.txid != null)
-                        txHash = result.txid.ToString();
-                    else if (result?.result?.txid != null)
-                        txHash = result.result.txid.ToString();
+                    if (result.TryGetProperty("transaction", out var txn) && txn.TryGetProperty("txID", out var txID))
+                        txHash = txID.GetString();
+                    else if (result.TryGetProperty("txid", out var tid))
+                        txHash = tid.GetString();
+                    else if (result.TryGetProperty("result", out var res) && res.TryGetProperty("txid", out var rtid))
+                        txHash = rtid.GetString();
 
                     if (!string.IsNullOrEmpty(txHash) && txHash.Length == 64)
                     {
@@ -304,16 +307,18 @@ namespace KoreNet.API.Controllers
                 _httpClient.DefaultRequestHeaders.Clear();
                 _httpClient.DefaultRequestHeaders.Add("Content-Type", "application/json");
 
-                var jsonContent = JsonConvert.SerializeObject(transactionData);
-                var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
+                var jsonContent = System.Text.Json.JsonSerializer.Serialize(transactionData);
+                var content = new StringContent(jsonContent, Encoding.UTF8, new System.Net.Http.Headers.MediaTypeHeaderValue("application/json"));
 
                 var response = await _httpClient.PostAsync(nodeUrl, content);
 
                 if (response.IsSuccessStatusCode)
                 {
                     var responseContent = await response.Content.ReadAsStringAsync();
-                    var result = JsonConvert.DeserializeObject<dynamic>(responseContent);
-                    var txHash = result?.result?.ToString();
+                    var result = System.Text.Json.JsonDocument.Parse(responseContent).RootElement;
+                    string txHash = null;
+                    if (result.TryGetProperty("result", out var ethResult))
+                        txHash = ethResult.GetString();
 
                     if (!string.IsNullOrEmpty(txHash) && txHash.StartsWith("0x") && txHash.Length == 66)
                     {
@@ -321,9 +326,10 @@ namespace KoreNet.API.Controllers
                         return (true, txHash, transactionId, null);
                     }
 
-                    if (result?.error != null)
+                    if (result.TryGetProperty("error", out var ethError))
                     {
-                        return (false, null, null, $"Ethereum RPC error: {result.error.message}");
+                        var errMsg = ethError.TryGetProperty("message", out var msg) ? msg.GetString() : "Unknown error";
+                        return (false, null, null, $"Ethereum RPC error: {errMsg}");
                     }
                 }
 
@@ -361,16 +367,18 @@ namespace KoreNet.API.Controllers
                 _httpClient.DefaultRequestHeaders.Clear();
                 _httpClient.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", authString);
 
-                var jsonContent = JsonConvert.SerializeObject(sendToAddressData);
-                var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
+                var jsonContent = System.Text.Json.JsonSerializer.Serialize(sendToAddressData);
+                var content = new StringContent(jsonContent, Encoding.UTF8, new System.Net.Http.Headers.MediaTypeHeaderValue("application/json"));
 
                 var response = await _httpClient.PostAsync(nodeUrl, content);
 
                 if (response.IsSuccessStatusCode)
                 {
                     var responseContent = await response.Content.ReadAsStringAsync();
-                    var result = JsonConvert.DeserializeObject<dynamic>(responseContent);
-                    var txHash = result?.result?.ToString();
+                    var result = System.Text.Json.JsonDocument.Parse(responseContent).RootElement;
+                    string txHash = null;
+                    if (result.TryGetProperty("result", out var btcResult))
+                        txHash = btcResult.GetString();
 
                     if (!string.IsNullOrEmpty(txHash) && txHash.Length == 64)
                     {
@@ -449,6 +457,10 @@ namespace KoreNet.API.Controllers
         public double Amount { get; set; }
         public string ToAddress { get; set; }
     
+    }
+
+    public partial class BlockchainController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

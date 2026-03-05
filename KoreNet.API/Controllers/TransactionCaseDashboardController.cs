@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/transaction-case-dashboard")]
-    public class TransactionCaseDashboardController : ControllerBase
+    public partial class TransactionCaseDashboardController : ControllerBase
     {
         private readonly ILogger<TransactionCaseDashboardController> _logger;
         private readonly IDashboardService _dashboardService;
@@ -382,6 +382,10 @@ namespace KoreNet.API.Controllers
     public class SetAuditHashManifestRequest
     {
         public string AuditHashManifestUri { get; set; } = string.Empty;
+    }
+
+    public partial class TransactionCaseDashboardController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "TransactionCaseDashboard", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -393,6 +397,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "TransactionCaseDashboard", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class TransactionCaseDashboardController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

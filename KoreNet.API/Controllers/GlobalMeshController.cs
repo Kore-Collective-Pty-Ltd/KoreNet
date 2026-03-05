@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class GlobalMeshController : ControllerBase
+    public partial class GlobalMeshController : ControllerBase
     {
         private readonly ILogger<GlobalMeshController> _logger;
 
@@ -102,6 +102,10 @@ namespace KoreNet.API.Controllers
 
     public class GlobalMeshRegionRequest { public string RegionName { get; set; } = string.Empty; public string Endpoint { get; set; } = string.Empty; }
     public class GlobalBroadcastRequest { public string Message { get; set; } = string.Empty; public string[]? TargetRegions { get; set; } 
+    }
+
+    public partial class GlobalMeshController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

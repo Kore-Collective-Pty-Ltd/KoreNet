@@ -15,7 +15,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/v1/coreledger")]
     [ApiExplorerSettings(GroupName = "coreledger")]
-    public class CoreLedgerDepositController : ControllerBase
+    public partial class CoreLedgerDepositController : ControllerBase
     {
         private readonly ILickSigner _lickSigner;
         private readonly IConfiguration _configuration;
@@ -644,6 +644,10 @@ namespace KoreNet.API.Controllers
         public string TransactionHash { get; set; } = string.Empty;
         public long BlockHeight { get; set; }
         public DateTime Timestamp { get; set; }
+    }
+
+    public partial class CoreLedgerDepositController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "CoreLedgerDeposit", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -655,6 +659,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "CoreLedgerDeposit", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class CoreLedgerDepositController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {
