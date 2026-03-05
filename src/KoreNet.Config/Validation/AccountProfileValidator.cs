@@ -10,10 +10,10 @@ public class AccountProfileValidator
 {
     private static readonly Regex BankCodePattern = new(@"^[A-Z0-9_]{2,20}$", RegexOptions.Compiled);
     private static readonly Regex SwiftCodePattern = new(@"^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$", RegexOptions.Compiled);
-    private static readonly Regex CurrencyCodePattern = new(@"^[A-Z]{3}$", RegexOptions.Compiled);
+    private static readonly Regex CurrencyCodePattern = new(@"^[A-Z]{3,5}$", RegexOptions.Compiled);
 
     private static readonly string[] ValidAccountTypes = { "ASSET", "LIABILITY", "EQUITY", "REVENUE", "EXPENSE", "NOSTRO", "VOSTRO", "SUSPENSE", "CONTROL" };
-    private static readonly string[] ValidAccountClasses = { "TREASURY", "SETTLEMENT", "OPERATING", "RESERVE", "ESCROW", "COLLATERAL", "FEE", "SUSPENSE" };
+    private static readonly string[] ValidAccountClasses = { "TREASURY", "SETTLEMENT", "OPERATING", "RESERVE", "ESCROW", "COLLATERAL", "FEE", "SUSPENSE", "CUSTODY", "TRADING" };
     private static readonly string[] ValidStatuses = { "ACTIVE", "SUSPENDED", "CLOSED", "FROZEN", "PENDING" };
     private static readonly string[] ValidVisibilityStates = { "VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE" };
     private static readonly string[] ValidLedgerModelTypes = { "NOSTRO_VOSTRO", "CORRESPONDENT", "DIRECT", "HYBRID" };
