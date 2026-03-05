@@ -1,0 +1,282 @@
+using Common.Fabric.Audit;
+using Common.Fabric.Security;
+using KORS.GoLive.Module.Models;
+using Microsoft.Extensions.Logging;
+using System.Text;
+using System.Text.Json;
+
+namespace KORS.GoLive.Module.Services;
+
+/// <summary>
+/// Section 16 — Final Global Report.
+/// Generates KORS_GLOBAL_GO_LIVE_REPORT.md with connectors deployed, corridors activated,
+/// transactions recovered, ledger repairs, and outstanding incidents.
+/// Signs with LICK and anchors in KoreAudit.
+/// </summary>
+public interface IGoLiveReportService
+{
+    Task<GoLiveReport> GenerateReportAsync(GoLiveReportInput input, CancellationToken ct = default);
+    Task<string> GenerateMarkdownReportAsync(GoLiveReport report, CancellationToken ct = default);
+}
+
+public record GoLiveReportInput(
+    SystemValidationResult SystemValidation,
+    List<string> ConnectorsDeployed,
+    List<InstitutionalAuthorityProfile> AuthorityProfiles,
+    GlobalTransactionDiscoveryIndex DiscoveryIndex,
+    GlobalTopologyGraph CorrelationGraph,
+    GenesisCompletionReport GenesisReport,
+    List<CanonicalLedgerView> LedgerSnapshots,
+    List<LedgerRemediationResult> RemediationResults,
+    PaymentRecoveryResult RecoveryResult,
+    List<ArtifactRequest> ArtifactRequests,
+    List<ParityValidationResult> ParityResults,
+    List<CorridorActivationResult> CorridorActivations,
+    List<MonitoringLoopState> MonitoringLoops,
+    ControlHandoverResult ControlHandover);
+
+public class GoLiveReportService : IGoLiveReportService
+{
+    private readonly ILickSigner _lickSigner;
+    private readonly IAuditTrail _auditTrail;
+    private readonly ILogger<GoLiveReportService> _logger;
+    private readonly HttpClient _httpClient;
+    private readonly Microsoft.Extensions.Configuration.IConfiguration _config;
+
+    public GoLiveReportService(
+        ILickSigner lickSigner,
+        IAuditTrail auditTrail,
+        ILogger<GoLiveReportService> logger,
+        HttpClient httpClient,
+        Microsoft.Extensions.Configuration.IConfiguration config)
+    {
+        _lickSigner = lickSigner;
+        _auditTrail = auditTrail;
+        _logger = logger;
+        _httpClient = httpClient;
+        _config = config;
+    }
+
+    public async Task<GoLiveReport> GenerateReportAsync(GoLiveReportInput input, CancellationToken ct = default)
+    {
+        _logger.LogInformation("[SECTION 16] Generating final global go-live report");
+
+        var activatedCorridors = input.CorridorActivations.Where(c => c.ExecutionEnabled).Select(c => c.Corridor).ToList();
+        var transactionsRecovered = input.RecoveryResult.RecoveredCount;
+        var ledgerRepairs = input.RemediationResults.Sum(r => r.SuccessfulRepairs);
+
+        // Determine outstanding incidents
+        var outstandingIncidents = new List<string>();
+        var blockedCorridors = input.CorridorActivations.Where(c => !c.ExecutionEnabled).ToList();
+        foreach (var blocked in blockedCorridors)
+        {
+            outstandingIncidents.Add($"Corridor {blocked.Corridor} blocked: {blocked.BlockReason}");
+        }
+        if (input.RecoveryResult.FailedCount > 0)
+        {
+            outstandingIncidents.Add($"{input.RecoveryResult.FailedCount} payment recovery actions failed");
+        }
+        if (input.RecoveryResult.PendingCount > 0)
+        {
+            outstandingIncidents.Add($"{input.RecoveryResult.PendingCount} payment recovery actions pending");
+        }
+
+        // Determine GlobalAutonomyState
+        var allCorridorsActive = input.CorridorActivations.Any() && input.CorridorActivations.All(c => c.ExecutionEnabled);
+        var monitoringActive = input.MonitoringLoops.Any() && input.MonitoringLoops.All(m => m.IsActive);
+        var sentinelActive = input.ControlHandover.Success;
+
+        var autonomyState = (allCorridorsActive && monitoringActive && sentinelActive)
+            ? GlobalAutonomyStates.ACTIVE
+            : GlobalAutonomyStates.MONITORING;
+
+        var reportPayload = JsonSerializer.Serialize(new
+        {
+            autonomyState,
+            connectorsDeployed = input.ConnectorsDeployed.Count,
+            corridorsActivated = activatedCorridors.Count,
+            transactionsRecovered,
+            ledgerRepairs,
+            outstandingIncidents = outstandingIncidents.Count,
+            timestamp = DateTime.UtcNow
+        });
+
+        var lickSignature = _lickSigner.Sign(reportPayload, DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+
+        // Anchor in KoreAudit
+        var auditUrl = _config["SystemEndpoints:AuditPipeline"]
+            ?? Environment.GetEnvironmentVariable("AUDIT_PIPELINE_URL")
+            ?? "http://audit-pipeline:5006";
+
+        string? auditAnchorHash = null;
+        try
+        {
+            var anchorPayload = JsonSerializer.Serialize(new
+            {
+                reportType = "KORS_GLOBAL_GO_LIVE",
+                payload = reportPayload,
+                lickSignature,
+                timestamp = DateTime.UtcNow
+            });
+            var anchorContent = new StringContent(anchorPayload, Encoding.UTF8, "application/json");
+            var anchorResponse = await _httpClient.PostAsync($"{auditUrl}/api/v1/anchor", anchorContent, ct);
+            if (!anchorResponse.IsSuccessStatusCode)
+                throw new InvalidOperationException($"Failed to anchor report in KoreAudit: HTTP {anchorResponse.StatusCode}");
+
+            var anchorResult = await anchorResponse.Content.ReadAsStringAsync(ct);
+            var anchor = JsonSerializer.Deserialize<AuditAnchorResult>(anchorResult,
+                new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+            auditAnchorHash = anchor?.Hash ?? throw new InvalidOperationException("KoreAudit anchor response did not contain a hash");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "[SECTION 16] Failed to anchor report in KoreAudit");
+            throw; // FAIL CLOSED
+        }
+
+        var report = new GoLiveReport(
+            ReportId: $"KORS-GLR-{DateTime.UtcNow:yyyyMMddHHmmss}",
+            GeneratedAt: DateTime.UtcNow,
+            GlobalAutonomyState: autonomyState,
+            ConnectorsDeployed: input.ConnectorsDeployed,
+            CorridorsActivated: activatedCorridors,
+            TransactionsRecovered: transactionsRecovered,
+            LedgerRepairsExecuted: ledgerRepairs,
+            OutstandingIncidents: outstandingIncidents,
+            SystemValidation: input.SystemValidation,
+            GenesisReport: input.GenesisReport,
+            LedgerSnapshots: input.LedgerSnapshots,
+            CorridorActivations: input.CorridorActivations,
+            MonitoringLoops: input.MonitoringLoops,
+            ControlHandover: input.ControlHandover,
+            LickSignature: lickSignature,
+            AuditAnchorHash: auditAnchorHash);
+
+        await _auditTrail.LogAsync("GoLiveReportGenerated", new
+        {
+            report.ReportId,
+            report.GlobalAutonomyState,
+            Connectors = input.ConnectorsDeployed.Count,
+            Corridors = activatedCorridors.Count,
+            TransactionsRecovered = transactionsRecovered,
+            LedgerRepairs = ledgerRepairs,
+            OutstandingIncidents = outstandingIncidents.Count,
+            AuditAnchorHash = auditAnchorHash
+        });
+
+        _logger.LogInformation("[SECTION 16] Go-live report generated: GlobalAutonomyState = {State}", autonomyState);
+        return report;
+    }
+
+    public async Task<string> GenerateMarkdownReportAsync(GoLiveReport report, CancellationToken ct = default)
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine("# KORS GLOBAL GO-LIVE REPORT");
+        sb.AppendLine();
+        sb.AppendLine($"**Report ID:** {report.ReportId}");
+        sb.AppendLine($"**Generated At:** {report.GeneratedAt:O}");
+        sb.AppendLine($"**Global Autonomy State:** `{report.GlobalAutonomyState}`");
+        sb.AppendLine($"**LICK Signature:** `{report.LickSignature}`");
+        sb.AppendLine($"**Audit Anchor Hash:** `{report.AuditAnchorHash}`");
+        sb.AppendLine();
+
+        sb.AppendLine("---");
+        sb.AppendLine();
+        sb.AppendLine("## Section 1 — System Validation");
+        sb.AppendLine();
+        sb.AppendLine($"- **All Healthy:** {report.SystemValidation.AllHealthy}");
+        sb.AppendLine($"- **Components Checked:** {report.SystemValidation.Components.Count}");
+        sb.AppendLine($"- **Infrastructure Checked:** {report.SystemValidation.Infrastructure.Count}");
+        if (report.SystemValidation.HaltReason != null)
+            sb.AppendLine($"- **Halt Reason:** {report.SystemValidation.HaltReason}");
+        sb.AppendLine();
+
+        sb.AppendLine("## Section 2 — Connectors Deployed");
+        sb.AppendLine();
+        foreach (var connector in report.ConnectorsDeployed)
+            sb.AppendLine($"- {connector}");
+        sb.AppendLine();
+
+        sb.AppendLine("## Section 7 — Genesis Rerun");
+        sb.AppendLine();
+        sb.AppendLine($"- **Genesis Timestamp:** {report.GenesisReport.GenesisTimestamp:O}");
+        sb.AppendLine($"- **Completion:** {report.GenesisReport.CompletionTimestamp:O}");
+        sb.AppendLine($"- **Transactions Recomputed:** {report.GenesisReport.TotalTransactionsRecomputed:N0}");
+        sb.AppendLine($"- **Liquidity Positions:** {report.GenesisReport.LiquidityPositions.Count}");
+        sb.AppendLine($"- **Corridor Balances:** {report.GenesisReport.CorridorBalances.Count}");
+        sb.AppendLine($"- **Vault Mirrors:** {report.GenesisReport.VaultMirrorStates.Count}");
+        sb.AppendLine();
+
+        sb.AppendLine("## Section 8 — Ledger Snapshots");
+        sb.AppendLine();
+        sb.AppendLine("| Corridor | Drift Grade | Drift Score | Passing |");
+        sb.AppendLine("|----------|-------------|-------------|---------|");
+        foreach (var snapshot in report.LedgerSnapshots)
+        {
+            sb.AppendLine($"| {snapshot.Corridor} | {snapshot.DriftScore.Grade} | {snapshot.DriftScore.Score:F4} | {(snapshot.DriftScore.IsPassing ? "YES" : "NO")} |");
+        }
+        sb.AppendLine();
+
+        sb.AppendLine("## Section 10 — Payment Recovery");
+        sb.AppendLine();
+        sb.AppendLine($"- **Transactions Recovered:** {report.TransactionsRecovered}");
+        sb.AppendLine();
+
+        sb.AppendLine("## Section 9 — Ledger Repairs");
+        sb.AppendLine();
+        sb.AppendLine($"- **Repairs Executed:** {report.LedgerRepairsExecuted}");
+        sb.AppendLine();
+
+        sb.AppendLine("## Section 13 — Corridor Activations");
+        sb.AppendLine();
+        sb.AppendLine("| Corridor | Enabled | Drift Grade | Parity | Sentinel |");
+        sb.AppendLine("|----------|---------|-------------|--------|----------|");
+        foreach (var activation in report.CorridorActivations)
+        {
+            sb.AppendLine($"| {activation.Corridor} | {(activation.ExecutionEnabled ? "YES" : "NO")} | {activation.DriftGrade} | {(activation.ParityValidated ? "YES" : "NO")} | {(activation.SentinelApproved ? "YES" : "NO")} |");
+        }
+        sb.AppendLine();
+
+        sb.AppendLine("## Section 14 — Monitoring Loops");
+        sb.AppendLine();
+        sb.AppendLine("| Monitor Type | Active | Clean Runs | Incidents |");
+        sb.AppendLine("|-------------|--------|------------|-----------|");
+        foreach (var loop in report.MonitoringLoops)
+        {
+            sb.AppendLine($"| {loop.MonitorType} | {(loop.IsActive ? "YES" : "NO")} | {loop.ConsecutiveCleanRuns} | {loop.TotalIncidentsDetected} |");
+        }
+        sb.AppendLine();
+
+        sb.AppendLine("## Section 15 — Control Handover");
+        sb.AppendLine();
+        sb.AppendLine($"- **Success:** {report.ControlHandover.Success}");
+        sb.AppendLine($"- **Transferred To:** {report.ControlHandover.TransferredTo}");
+        sb.AppendLine($"- **Governance Rules:** {report.ControlHandover.GovernanceRulesActivated.Count}");
+        sb.AppendLine($"- **Risk Monitors:** {report.ControlHandover.RiskMonitorsActivated.Count}");
+        sb.AppendLine($"- **Compliance Validators:** {report.ControlHandover.ComplianceValidatorsActivated.Count}");
+        sb.AppendLine();
+
+        sb.AppendLine("## Outstanding Incidents");
+        sb.AppendLine();
+        if (report.OutstandingIncidents.Count == 0)
+        {
+            sb.AppendLine("_No outstanding incidents._");
+        }
+        else
+        {
+            foreach (var incident in report.OutstandingIncidents)
+                sb.AppendLine($"- {incident}");
+        }
+        sb.AppendLine();
+
+        sb.AppendLine("---");
+        sb.AppendLine();
+        sb.AppendLine($"**GlobalAutonomyState = {report.GlobalAutonomyState}**");
+        sb.AppendLine();
+        sb.AppendLine($"_Report signed with LICK and anchored in KoreAudit._");
+
+        return sb.ToString();
+    }
+
+    private record AuditAnchorResult(string Hash, DateTime AnchoredAt);
+}
