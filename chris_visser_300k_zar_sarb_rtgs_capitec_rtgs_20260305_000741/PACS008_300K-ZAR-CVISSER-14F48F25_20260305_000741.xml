@@ -2,8 +2,8 @@
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
 <FIToFICstmrCdtTrf>
 <GrpHdr>
-<MsgId>PACS008-20260305-CCEC0ED3</MsgId>
-<CreDtTm>2026-03-05T00:00:38.769733+00:00</CreDtTm>
+<MsgId>PACS008-20260305-CED5C899</MsgId>
+<CreDtTm>2026-03-05T00:07:41.671428+00:00</CreDtTm>
 <NbOfTxs>1</NbOfTxs>
 <SttlmInf>
 <SttlmMtd>INDA</SttlmMtd>
@@ -21,10 +21,10 @@
 </GrpHdr>
 <CdtTrfTxInf>
 <PmtId>
-<InstrId>INSTR-SARB-RTGS-CAPITEC-RTGS-300K-ZAR-CVISSER-646785DD</InstrId>
-<EndToEndId>KORE-TXN-05032638/E210-6056</EndToEndId>
-<UETR>ccec0ed39571449cb11b26eb7f1fa59da082</UETR>
-<TxId>PAY-20260305-9128C3</TxId>
+<InstrId>INSTR-SARB-RTGS-CAPITEC-RTGS-300K-ZAR-CVISSER-14F48F25</InstrId>
+<EndToEndId>KORE-TXN-05032641/CC9F-B44A</EndToEndId>
+<UETR>ced5c89975f94bca97a4bacb76833d40</UETR>
+<TxId>PAY-20260305-415FFC</TxId>
 </PmtId>
 <PmtTpInf>
 <InstrPrty>HIGH</InstrPrty>
@@ -41,7 +41,7 @@
 <IntrBkSttlmAmt Ccy="ZAR">300000.00</IntrBkSttlmAmt>
 <IntrBkSttlmDt>2026-03-05</IntrBkSttlmDt>
 <SttlmTmIndctn>
-<DbtDtTm>2026-03-05T00:00:38.769733+00:00</DbtDtTm>
+<DbtDtTm>2026-03-05T00:07:41.671428+00:00</DbtDtTm>
 </SttlmTmIndctn>
 <ChrgBr>DEBT</ChrgBr>
 <Dbtr>
