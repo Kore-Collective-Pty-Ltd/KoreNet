@@ -38,6 +38,8 @@ app.MapPost("/change", async (ToggleChangeRequest request, ToggleChangeService s
 
 app.MapPost("/approve", async (ToggleApproveRequest request, ToggleChangeService svc, CancellationToken ct) =>
 {
+    if (string.IsNullOrEmpty(request.LickSignature))
+        return Results.BadRequest(new { Error = "LICK signature required for toggle approvals" });
     var result = await svc.ApproveChangeAsync(request, ct);
     return Results.Ok(result);
 }).WithName("ApproveChange").WithOpenApi();
