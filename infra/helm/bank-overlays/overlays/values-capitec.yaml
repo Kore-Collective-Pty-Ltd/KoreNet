@@ -4,7 +4,7 @@
 bankProfile:
   code: "CAPITEC"
   name: "Capitec Bank"
-  swiftCode: "CABORJJ"
+  swiftCode: "CABLZAJJ"
   country: "ZA"
   currency: "ZAR"
   regulator: "SARB"
@@ -14,7 +14,7 @@ banks:
   capitec:
     enabled: true
     name: "Capitec Bank"
-    swiftCode: "CABORJJ"
+    swiftCode: "CABLZAJJ"
     country: "ZA"
     currency: "ZAR"
     rtgsEnabled: true

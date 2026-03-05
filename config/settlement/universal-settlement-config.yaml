@@ -187,7 +187,7 @@ countries:
 
       NEDBANK:
         bankName: "Nedbank Limited"
-        swiftCode: "ABORJJXX"
+        swiftCode: "NEDSZAJJ"
         postingMode: AUTOMATED
         settlementType: REAL_TIME
         description: "Standard API integration with real-time clearing"
@@ -503,7 +503,7 @@ countries:
     banks:
       BARCLAYS:
         bankName: "Barclays Bank PLC"
-        swiftCode: "BABORJJX"
+        swiftCode: "BARCGB22"
         postingMode: AUTOMATED
         settlementType: REAL_TIME
         description: "Major UK bank with full payment rail integration"
@@ -968,7 +968,7 @@ countries:
     banks:
       EMIRATES_NBD:
         bankName: "Emirates NBD Bank PJSC"
-        swiftCode: "EABORJJX"
+        swiftCode: "EBILAEAD"
         postingMode: HYBRID
         settlementType: SAME_DAY
         description: "Major UAE bank with regional correspondent network"
@@ -1003,7 +1003,7 @@ countries:
 
       FAB:
         bankName: "First Abu Dhabi Bank PJSC"
-        swiftCode: "NBABORJJ"
+        swiftCode: "NBADAEAA"
         postingMode: AUTOMATED
         settlementType: SAME_DAY
         description: "Largest UAE bank with full automation"

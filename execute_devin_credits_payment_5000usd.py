@@ -14,7 +14,7 @@ from typing import Any, Dict
 
 import requests
 
-API_BASE = "http://localhost:18080"
+API_BASE = "http://api.korenet.cloud/"
 LICK_HMAC_SECRET = "GENERAL_BENJII_LICK_AUTH_2025"  # From appsettings.json (server uses config first, then env var fallback)
 
 PAYMENT_AMOUNT = 5000.00
@@ -131,7 +131,7 @@ def step2_create_reservation(recipient_code: str) -> Dict[str, Any]:
     headers, body = generate_lick_headers_and_body(reservation_data)
 
     response = requests.post(
-        f"{API_BASE}/api/v1/treasury/reservations",
+        f"{API_BASE}/api/treasury/reservations",
         headers=headers,
         data=body,
         verify=True,
@@ -159,7 +159,7 @@ def step3_create_transfer(reservation_id: str, recipient_code: str) -> Dict[str,
         "amount": PAYMENT_AMOUNT,
         "currency": PAYMENT_CURRENCY,
         "purpose": PAYMENT_PURPOSE,
-        "webhookUrl": f"{API_BASE}/api/v1/treasury/webhook/settlement",
+        "webhookUrl": f"{API_BASE}/api/treasury/webhook/settlement",
         "metadata": json.dumps(
             {
                 "recipient_email": RECIPIENT_EMAIL,
@@ -174,7 +174,7 @@ def step3_create_transfer(reservation_id: str, recipient_code: str) -> Dict[str,
     headers, body = generate_lick_headers_and_body(transfer_data)
 
     response = requests.post(
-        f"{API_BASE}/api/v1/treasury/transfers",
+        f"{API_BASE}/api/treasury/transfers",
         headers=headers,
         data=body,
         verify=True,
@@ -198,7 +198,7 @@ def step4_commit_reservation(reservation_id: str) -> Dict[str, Any]:
     headers, body = generate_lick_headers_and_body(commit_data)
 
     response = requests.post(
-        f"{API_BASE}/api/v1/treasury/reservations/{reservation_id}/commit",
+        f"{API_BASE}/api/treasury/reservations/{reservation_id}/commit",
         headers=headers,
         data=body,
         verify=True,

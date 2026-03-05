@@ -58,7 +58,7 @@ spec:
   tls:
     - hosts:
         - card-issuance-grpc.korenet.cloud
-      secretName: korenetcloud
+      secretName: korenet-api-tls
   rules:
     - host: card-issuance-grpc.korenet.cloud
       http:

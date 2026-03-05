@@ -1,12 +1,6 @@
 apiVersion: v2
 name: universal-settlement
-description: KoreNet Universal Settlement Engine - Multi-currency, multi-counterparty
+description: KoreNet universal-settlement service
+type: application
 version: 7.7.7
 appVersion: "7.7.7"
-type: application
-keywords:
-  - korenet
-  - core-platform
-maintainers:
-  - name: KoreNet Platform Engineering
-    email: ops@korenet.cloud

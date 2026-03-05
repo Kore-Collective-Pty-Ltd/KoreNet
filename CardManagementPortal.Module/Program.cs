@@ -65,14 +65,12 @@ builder.Services.AddAuthentication(options =>
 // PRODUCTION ENFORCEMENT: All API endpoints must be explicitly configured
 builder.Services.AddHttpClient("KoreCardAPI", client =>
 {
-    client.BaseAddress = new Uri(builder.Configuration["KORECARD_API_URL"] 
-        ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KORECARD_API_URL must be configured."));
+    client.BaseAddress = new Uri(builder.Configuration["KORECARD_API_URL"] ?? "https://korecard.korenet.cloud");
 });
 
 builder.Services.AddHttpClient("QuantumAPI", client =>
 {
-    client.BaseAddress = new Uri(builder.Configuration["QUANTUM_API_URL"] 
-        ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: QUANTUM_API_URL must be configured."));
+    client.BaseAddress = new Uri(builder.Configuration["QUANTUM_API_URL"] ?? "https://quantum-handshake.korenet.cloud");
 });
 
 builder.Services.AddHttpContextAccessor();
@@ -99,8 +97,7 @@ builder.Services.AddTransient<CardManagementPortal.Module.Handlers.Authorization
 
 builder.Services.AddHttpClient("KoreNetAPI", client =>
 {
-    var baseUrl = builder.Configuration["KORENET_API_URL"] 
-        ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KORENET_API_URL must be configured."); // Production: operation guard
+    var baseUrl = builder.Configuration["KORENET_API_URL"] ?? "https://api.korenet.cloud/api";
     if (!baseUrl.EndsWith("/")) baseUrl += "/";
     client.BaseAddress = new Uri(baseUrl);
 })
@@ -173,9 +170,7 @@ builder.Services.AddHttpClient("FraudDetectionAPI", client =>
 
 builder.Services.AddHttpClient("KoreOrchestratorAPI", client =>
 {
-    // PRODUCTION ENFORCEMENT: KoreOrchestrator API URL must be explicitly configured
-    client.BaseAddress = new Uri(builder.Configuration["KOREORCHESTRATOR_API_URL"] 
-        ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KOREORCHESTRATOR_API_URL must be configured."));
+    client.BaseAddress = new Uri(builder.Configuration["KOREORCHESTRATOR_API_URL"] ?? "https://orchestrator.korenet.cloud");
 });
 
 builder.Services.AddHttpClient("KoreNationAPI", client =>

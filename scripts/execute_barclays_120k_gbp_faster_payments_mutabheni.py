@@ -120,7 +120,7 @@ NUM_TRANSACTIONS = 2  # Two identical transactions
 SOURCE_TREASURY = {
     "vault_id": "VAULT-BARCLAYS-TREASURY-GBP-01",
     "bank_name": "Barclays Bank PLC",
-    "swift_bic": "BABORJJX",
+    "swift_bic": "BARCGB22",
     "sort_code": "20-00-00",
     "account_number": "TREASURY-BARCLAYS-001",
     "account_name": "Kore Collective Treasury",
@@ -427,7 +427,7 @@ def sync_uetr_with_banks(uetr: str, kore_id: str) -> UETRSyncResult:
         "banks": [
             {
                 "bankName": "Barclays Bank PLC",
-                "bic": "BABORJJX",
+                "bic": "BARCGB22",
                 "role": "ORIGINATOR",
                 "syncRequired": True
             },

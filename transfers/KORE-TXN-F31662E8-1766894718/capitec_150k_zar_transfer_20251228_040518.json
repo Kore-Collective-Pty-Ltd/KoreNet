@@ -13,14 +13,14 @@
       "accountId": "CAPITEC-TREASURY-KORENET",
       "accountName": "KoreNet Treasury Account",
       "bankName": "Capitec Bank",
-      "swiftCode": "CABORAZJ",
+      "swiftCode": "CABLZAJJ",
       "accountType": "TREASURY"
     },
     "destinationAccount": {
       "accountId": "KORE-COLLECTIVE-PTY-LTD-BUSINESS",
       "accountName": "Kore Collective Pty Ltd",
       "bankName": "Capitec Bank",
-      "swiftCode": "CABORAZJ",
+      "swiftCode": "CABLZAJJ",
       "accountNumber": "1234567890",
       "accountType": "BUSINESS"
     },
@@ -123,7 +123,7 @@
     "orderingCustomer": "KORENET TREASURY",
     "beneficiaryCustomer": "KORE COLLECTIVE PTY LTD",
     "detailsOfCharges": "SHA",
-    "senderCorrespondent": "CABORAZJ",
+    "senderCorrespondent": "CABLZAJJ",
     "block3_uetr": "{121:a03e7408-7627-48d2-8cca-3bf7ed56737f}"
   },
   "compliance": {

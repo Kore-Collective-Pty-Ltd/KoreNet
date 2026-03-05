@@ -8,7 +8,7 @@ global:
     configPath: "/config/banks/nedbank.yaml"
     bankCode: "NEDBANK"
     bankName: "Nedbank Limited"
-    swiftCode: "ABORJJXX"
+    swiftCode: "NEDSZAJJ"
 
   jurisdiction:
     country: "ZA"
@@ -65,7 +65,7 @@ korenet-api:
     - name: BANK_PROFILE
       value: "NEDBANK"
     - name: BANK_SWIFT_CODE
-      value: "ABORJJXX"
+      value: "NEDSZAJJ"
     - name: BASE_CURRENCY
       value: "ZAR"
     - name: JURISDICTION

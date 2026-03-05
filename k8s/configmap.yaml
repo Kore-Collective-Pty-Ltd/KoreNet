@@ -13,21 +13,19 @@ data:
   GRPC_KEEPALIVE_TIME: "30"
   GRPC_KEEPALIVE_TIMEOUT: "5"
   
-  # Azure Cache for Redis Configuration
-  REDIS_HOST: "korenet-redis.redis.cache.windows.net"
-  REDIS_PORT: "6380"
-  REDIS_SSL: "true"
+  # Redis Configuration
+  REDIS_HOST: "redis-service"
+  REDIS_PORT: "6379"
   REDIS_DB: "0"
   REDIS_MAX_CONNECTIONS: "20"
   REDIS_RETRY_ON_TIMEOUT: "true"
   REDIS_HEALTH_CHECK_INTERVAL: "30"
   
-  # Azure Database for PostgreSQL Flexible Server Configuration
-  POSTGRES_HOST: "korenetprog.postgres.database.azure.com"
+  # PostgreSQL Configuration
+  POSTGRES_HOST: "postgresql-service"
   POSTGRES_PORT: "5432"
-  POSTGRES_DATABASE: "korenet_fabric"
-  POSTGRES_USER: "bryanadmin"
-  POSTGRES_SSL_MODE: "Require"
+  POSTGRES_DATABASE: "korenet"
+  POSTGRES_USER: "korenet_user"
   POSTGRES_MAX_CONNECTIONS: "20"
   POSTGRES_MIN_CONNECTIONS: "5"
   POSTGRES_CONNECT_TIMEOUT: "30"
@@ -42,12 +40,17 @@ data:
   MONGODB_CONNECT_TIMEOUT: "30000"
   MONGODB_SERVER_SELECTION_TIMEOUT: "30000"
   
-  # Azure Service Bus Configuration (replaces RabbitMQ)
-  AZURE_SERVICEBUS_NAMESPACE: "korenet-servicebus"
-  AZURE_SERVICEBUS_FQDN: "korenet-servicebus.servicebus.windows.net"
-  AZURE_SERVICEBUS_TOPIC: "korenet-events"
-  AZURE_SERVICEBUS_SUBSCRIPTION: "korenet-api"
-  RABBITMQ_ENABLED: "false"
+  # RabbitMQ Configuration
+  RABBITMQ_HOST: "korenet-servicebus.servicebus.windows.net"
+  RABBITMQ_PORT: "5671"
+  RABBITMQ_VHOST: "/korenet"
+  RABBITMQ_USERNAME: "korenet_user"
+  RABBITMQ_EXCHANGE: "korenet.database"
+  RABBITMQ_EXCHANGE_TYPE: "topic"
+  RABBITMQ_DURABLE: "true"
+  RABBITMQ_AUTO_DELETE: "false"
+  RABBITMQ_HEARTBEAT: "600"
+  RABBITMQ_CONNECTION_TIMEOUT: "30"
   
   # Hyperledger Fabric Configuration
   FABRIC_NETWORK_NAME: "korenet-network"

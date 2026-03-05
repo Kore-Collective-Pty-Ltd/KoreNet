@@ -27,6 +27,12 @@ class PaymentProcessorManager:
 
         # Payment processor configurations
         self.processors = {
+            "razorpay": {
+                "name": "Razorpay",
+                "api_base": "https://api.razorpay.com/v1",
+                "supported_currencies": ["INR", "USD", "EUR", "GBP", "ZAR"],
+                "supported_methods": ["card", "upi", "netbanking", "wallet", "bank_transfer"],
+            },
             "stripe": {
                 "name": "Stripe",
                 "api_base": "https://api.stripe.com/v1",
@@ -88,7 +94,13 @@ class PaymentProcessorManager:
             }
 
             # Add processor-specific authentication headers
-            if processor_id == "stripe":
+            if processor_id == "razorpay":
+                import base64
+                key_id = self._get_api_key("razorpay")
+                key_secret = self._get_api_secret("razorpay")
+                credentials = base64.b64encode(f"{key_id}:{key_secret}".encode()).decode()
+                headers["Authorization"] = f"Basic {credentials}"
+            elif processor_id == "stripe":
                 headers["Authorization"] = f"Bearer {self._get_api_key(processor_id)}"
             elif processor_id in ["paystack", "flutterwave"]:
                 headers["Authorization"] = f"Bearer {self._get_api_key(processor_id)}"
@@ -118,6 +130,7 @@ class PaymentProcessorManager:
         import os
 
         key_mapping = {
+            "razorpay": "RAZORPAY_KEY_ID",
             "stripe": "STRIPE_SECRET_KEY",
             "paystack": "PAYSTACK_SECRET_KEY",
             "flutterwave": "FLUTTERWAVE_SECRET_KEY",
@@ -125,6 +138,17 @@ class PaymentProcessorManager:
         }
 
         return os.getenv(key_mapping.get(processor_id, ""), "")
+
+    def _get_api_secret(self, processor_id: str) -> str:
+        """Get API secret for payment processor"""
+
+        import os
+
+        secret_mapping = {
+            "razorpay": "RAZORPAY_KEY_SECRET",
+        }
+
+        return os.getenv(secret_mapping.get(processor_id, ""), "")
 
     async def _test_processor_connection(self, processor_id: str) -> bool:
         """Test connection to payment processor"""
@@ -135,6 +159,7 @@ class PaymentProcessorManager:
 
             # Processor-specific health check endpoints
             health_endpoints = {
+                "razorpay": "/payments?count=1",
                 "stripe": "/account",
                 "paystack": "/bank",
                 "flutterwave": "/banks/NG",
@@ -203,7 +228,9 @@ class PaymentProcessorManager:
             processor = self.processors[processor_id]
 
             # Processor-specific payment processing
-            if processor_id == "stripe":
+            if processor_id == "razorpay":
+                return await self._razorpay_payment(session, payment_data)
+            elif processor_id == "stripe":
                 return await self._stripe_payment(session, payment_data)
             elif processor_id == "paystack":
                 return await self._paystack_payment(session, payment_data)
@@ -216,6 +243,149 @@ class PaymentProcessorManager:
 
         except Exception as e:
             return {"success": False, "error": str(e), "processor": processor_id}
+
+    async def _razorpay_payment(
+        self, session: aiohttp.ClientSession, payment_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
+        """Process Razorpay payment - create order then verify"""
+
+        # Step 1: Create Razorpay Order
+        amount_paise = int(payment_data.get("amount", 0) * 100)  # Convert to paise
+        order_data = {
+            "amount": amount_paise,
+            "currency": payment_data.get("currency", "INR").upper(),
+            "receipt": payment_data.get(
+                "transaction_id", f"KORE-RZP-{datetime.now().timestamp()}"
+            ),
+            "notes": {
+                "korenet_transaction_id": payment_data.get("transaction_id", ""),
+                "customer_email": payment_data.get("customer_email", ""),
+                "description": payment_data.get("description", "KoreNet Payment"),
+            },
+        }
+
+        async with session.post(
+            "https://api.razorpay.com/v1/orders", json=order_data
+        ) as response:
+            result = await response.json()
+
+            if response.status == 200:
+                return {
+                    "success": True,
+                    "order_id": result["id"],
+                    "amount": payment_data.get("amount"),
+                    "amount_paise": amount_paise,
+                    "currency": result.get("currency", payment_data.get("currency")),
+                    "receipt": result.get("receipt"),
+                    "status": result.get("status", "created"),
+                    "processor": "razorpay",
+                }
+            else:
+                return {
+                    "success": False,
+                    "error": result.get("error", {}).get(
+                        "description", "Razorpay order creation failed"
+                    ),
+                    "processor": "razorpay",
+                }
+
+    async def razorpay_verify_payment(
+        self, payment_id: str, order_id: str, signature: str
+    ) -> Dict[str, Any]:
+        """Verify Razorpay payment signature"""
+
+        try:
+            key_secret = self._get_api_secret("razorpay")
+            message = f"{order_id}|{payment_id}"
+            expected_signature = hmac.new(
+                key_secret.encode(), message.encode(), hashlib.sha256
+            ).hexdigest()
+
+            if hmac.compare_digest(signature, expected_signature):
+                # Fetch payment details for confirmation
+                session = self.sessions.get("razorpay")
+                if session:
+                    async with session.get(
+                        f"https://api.razorpay.com/v1/payments/{payment_id}"
+                    ) as resp:
+                        payment_details = await resp.json()
+                        return {
+                            "success": True,
+                            "verified": True,
+                            "payment_id": payment_id,
+                            "order_id": order_id,
+                            "amount": payment_details.get("amount", 0) / 100,
+                            "currency": payment_details.get("currency", "INR"),
+                            "method": payment_details.get("method", "unknown"),
+                            "status": payment_details.get("status", "captured"),
+                            "email": payment_details.get("email", ""),
+                            "contact": payment_details.get("contact", ""),
+                            "processor": "razorpay",
+                        }
+                return {
+                    "success": True,
+                    "verified": True,
+                    "payment_id": payment_id,
+                    "order_id": order_id,
+                    "processor": "razorpay",
+                }
+            else:
+                return {
+                    "success": False,
+                    "verified": False,
+                    "error": "Payment signature verification failed",
+                    "processor": "razorpay",
+                }
+        except Exception as e:
+            return {
+                "success": False,
+                "verified": False,
+                "error": str(e),
+                "processor": "razorpay",
+            }
+
+    async def razorpay_refund(
+        self, payment_id: str, amount: Optional[float] = None, notes: Optional[Dict] = None
+    ) -> Dict[str, Any]:
+        """Process Razorpay refund"""
+
+        try:
+            session = self.sessions.get("razorpay")
+            if not session:
+                return {"success": False, "error": "Razorpay session not initialized"}
+
+            refund_data: Dict[str, Any] = {}
+            if amount is not None:
+                refund_data["amount"] = int(amount * 100)  # Convert to paise
+            if notes:
+                refund_data["notes"] = notes
+
+            async with session.post(
+                f"https://api.razorpay.com/v1/payments/{payment_id}/refund",
+                json=refund_data,
+            ) as response:
+                result = await response.json()
+
+                if response.status == 200:
+                    return {
+                        "success": True,
+                        "refund_id": result.get("id"),
+                        "payment_id": payment_id,
+                        "amount": result.get("amount", 0) / 100,
+                        "currency": result.get("currency", "INR"),
+                        "status": result.get("status", "processed"),
+                        "processor": "razorpay",
+                    }
+                else:
+                    return {
+                        "success": False,
+                        "error": result.get("error", {}).get(
+                            "description", "Razorpay refund failed"
+                        ),
+                        "processor": "razorpay",
+                    }
+        except Exception as e:
+            return {"success": False, "error": str(e), "processor": "razorpay"}
 
     async def _stripe_payment(
         self, session: aiohttp.ClientSession, payment_data: Dict[str, Any]

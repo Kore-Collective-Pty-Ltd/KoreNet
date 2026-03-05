@@ -3,7 +3,7 @@
 Issue 10B GBP Negotiable Certificate of Deposit (NCD) from Barclays Bank Plc London
 5-Year Term - Listed on Clearstream with Verifiable ISIN
 
-Issuer: Barclays Bank Plc London (SWIFT: BABORKENX)
+Issuer: Barclays Bank Plc London (SWIFT: ABCKKENA)
 Holder: Kore Collective Pty Ltd (Registration: 2020/118214/07)
 Treasury Account: BARC-TREASURY-GBP-10B
 Vault: BARC-SOVEREIGN-VAULT-UK
@@ -80,8 +80,8 @@ ULL_BROADCAST_TARGETS = [
 BARCLAYS_BANK_CONFIG = {
     "bank_name": "Barclays Bank Plc",
     "bank_legal_name": "Barclays Bank Plc",
-    "swift_code": "BABORKENX",
-    "bic": "BABORKENX",
+    "swift_code": "ABCKKENA",
+    "bic": "ABCKKENA",
     "branch_code": "001",
     "branch_name": "Barclays Corporate Banking",
     "jurisdiction": "England and Wales",
