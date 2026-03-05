@@ -26,7 +26,7 @@ spec:
   tls:
     - hosts:
         - "monitor.korenet.cloud"
-      secretName: korenetcloud
+      secretName: korenet-vip-tls
   rules:
     - host: "monitor.korenet.cloud"
       http:

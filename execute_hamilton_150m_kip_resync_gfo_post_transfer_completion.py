@@ -85,7 +85,7 @@ TRANSFER_CONFIG = {
     },
     "beneficiary": {
         "name": "FINHANCED INC",
-        "account": "483111870953",
+        "account": "0010000023823",
         "bank": "HAMILTON RESERVE BANK",
         "swift": "NIBTKNNE",
         "routing": "026009593",
