@@ -1,0 +1,29 @@
+{
+  "kore_id": "KORE-TXN-2A218E59-2035",
+  "uetr": "ef858bd4-2461-4af3-9e43-a7cd6de4f8d1",
+  "timestamp": "2026-02-22T06:20:35.603327+00:00",
+  "amount": 100000.0,
+  "currency": "ZAR",
+  "beneficiary": "Ambient Morrison Connect",
+  "account": "63137403232",
+  "bank": "FNB",
+  "source_vault": "OMEGA-OMEGA-PRIME-INFINITY-UV",
+  "endpoints_tried": [
+    {
+      "endpoint": "fnb-from-vault",
+      "status": 500,
+      "response": ""
+    },
+    {
+      "endpoint": "vault-to-account",
+      "status": 500,
+      "response": ""
+    },
+    {
+      "endpoint": "straight-bank-transfer",
+      "status": 500,
+      "response": ""
+    }
+  ],
+  "success": false
+}

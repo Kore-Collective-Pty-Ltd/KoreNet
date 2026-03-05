@@ -17,7 +17,7 @@ public static class ServiceCollectionExtensions
 
         var messagingConfig = configuration.GetSection("Messaging");
         var enableServiceBus = messagingConfig.GetValue<bool>("EnableServiceBus", true);
-        var enableRabbitMQ = messagingConfig.GetValue<bool>("EnableRabbitMQ", false); // RabbitMQ disabled by default - migrated to Azure Service Bus
+        var enableRabbitMQ = messagingConfig.GetValue<bool>("EnableRabbitMQ", false);
         var enableRedis = messagingConfig.GetValue<bool>("EnableRedis", true);
         var useFailover = messagingConfig.GetValue<bool>("UseFailover", true);
 
@@ -68,13 +68,13 @@ public static class ServiceCollectionExtensions
         {
             services.AddSingleton<IEventBus>(sp => sp.GetRequiredService<ServiceBusEventBus>());
         }
-        else if (enableRedis)
-        {
-            services.AddSingleton<IEventBus>(sp => sp.GetRequiredService<RedisEventBus>());
-        }
         else if (enableRabbitMQ)
         {
             services.AddSingleton<IEventBus>(sp => sp.GetRequiredService<RabbitMQEventBus>());
+        }
+        else if (enableRedis)
+        {
+            services.AddSingleton<IEventBus>(sp => sp.GetRequiredService<RedisEventBus>());
         }
 
         services.AddSingleton<IEventPublisher>(sp => sp.GetRequiredService<IEventBus>());

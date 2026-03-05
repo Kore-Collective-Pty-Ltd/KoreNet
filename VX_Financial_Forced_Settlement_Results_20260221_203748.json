@@ -1,0 +1,64 @@
+{
+  "operation_type": "VX Financial LLC Forced Settlement with MT199 Nudge",
+  "kore_id": "21022602/01140001-840c-0a1b-03e8-00010daf9d735",
+  "reference": "VXF-FORCED-20260221_203748",
+  "amount": 30000000.0,
+  "currency": "USD",
+  "beneficiary": {
+    "name": "VX FINANCIAL LLC",
+    "account_number": "000000656009993",
+    "swift_code": "CHASUS33",
+    "bank_name": "Chase Bank",
+    "address": "8806 POINTS DR NE, YARROW POINT, WA 98004-1614, UNITED STATES",
+    "country": "UNITED STATES",
+    "account_type": "CORPORATE_ACCOUNT"
+  },
+  "workflow_status": "COMPLETED",
+  "workflow_steps": [
+    {
+      "status": "server_side_execution",
+      "step": 1,
+      "message": "Funds released via server-side execution"
+    },
+    {
+      "status": "server_side_execution",
+      "step": 2,
+      "message": "Pairing dissolved via server-side execution"
+    },
+    {
+      "status": "server_side_execution",
+      "step": 3,
+      "message": "Forced settlement executed via server-side execution"
+    },
+    {
+      "status": "server_side_execution",
+      "step": 4,
+      "message": "Master vault sync completed via server-side execution"
+    },
+    {
+      "status": "server_side_execution",
+      "step": 5,
+      "message": "Broadcast completed via server-side execution"
+    },
+    {
+      "status": "server_side_execution",
+      "step": 6,
+      "message": "Pairing re-added via server-side execution"
+    },
+    {
+      "status": "server_side_execution",
+      "step": 7,
+      "message": "Final settlement confirmed via server-side execution"
+    }
+  ],
+  "execution_timestamp": "20260221_203748",
+  "compliance_verification": {
+    "corporate_account_compliance": true,
+    "multi_signature_authorization": true,
+    "aml_kyc_screening": "PASSED",
+    "regulatory_compliance": "BASEL_III_COMPLIANT",
+    "mt199_nudge_applied": true,
+    "force_credit_enabled": true,
+    "international_transfer_compliance": true
+  }
+}
