@@ -13,6 +13,7 @@ if (app.Environment.IsDevelopment()) { app.UseSwagger(); app.UseSwaggerUI(); }
 app.MapHealthChecks("/health");
 
 var uetrStore = new ConcurrentDictionary<string, UetrRecord>();
+var uetrLocks = new ConcurrentDictionary<string, object>();
 
 app.MapPost("/uetr", (CreateUetrRequest req) =>
 {
@@ -32,17 +33,21 @@ app.MapGet("/uetr/{uetr}", (string uetr) =>
 
 app.MapPost("/uetr/{uetr}/transition", (string uetr, TransitionRequest req, UVStateMachine sm) =>
 {
-    if (!uetrStore.TryGetValue(uetr, out var record))
-        return Results.NotFound();
-    try
+    var keyLock = uetrLocks.GetOrAdd(uetr, _ => new object());
+    lock (keyLock)
     {
-        var updated = sm.Transition(record, req.TargetState, req.Evidence, req.AuditEventId);
-        uetrStore[uetr] = updated;
-        return Results.Ok(updated);
-    }
-    catch (InvalidOperationException ex)
-    {
-        return Results.BadRequest(new { Error = ex.Message });
+        if (!uetrStore.TryGetValue(uetr, out var record))
+            return Results.NotFound();
+        try
+        {
+            var updated = sm.Transition(record, req.TargetState, req.Evidence, req.AuditEventId);
+            uetrStore[uetr] = updated;
+            return Results.Ok(updated);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Results.BadRequest(new { Error = ex.Message });
+        }
     }
 });
 
