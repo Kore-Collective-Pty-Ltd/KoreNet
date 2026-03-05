@@ -82,6 +82,24 @@ env:
   value: 'true'
 - name: NVIDIA_FOUNDRY_PROJECT
   value: korenet-ai-models
+- name: ETHEREUM_RPC_ENDPOINT
+  value: 'https://eth.drpc.org'
+- name: BITCOIN_RPC_ENDPOINT
+  value: 'https://btc.drpc.org'
+- name: TRON_RPC_ENDPOINT
+  value: 'https://api.trongrid.io'
+- name: VALE_PAYOUT_ROUTING
+  value: 'BOC'
+- name: VALE_SETTLEMENT_MODE
+  value: 'T+0'
+- name: VALE_CITIBANK_BIC
+  value: 'CITIUS33XXX'
+- name: VALE_CAPITEC_BIC
+  value: 'CABLZAJJXXX'
+- name: VALE_JPMORGAN_BIC
+  value: 'CHASUS33XXX'
+- name: VALE_BOC_BIC
+  value: 'BKCHCNBJXXX'
 - name: PRODUCTION_MODE
   value: 'true'
 - name: WORLD_MODE
