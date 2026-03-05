@@ -50,10 +50,10 @@ public class FlexcubeConnector : CoreBankingConnectorBase
     protected override async Task<AccountDiscoveryResult> DiscoverAccountsCoreAsync(
         AccountDiscoveryRequest request, CancellationToken ct)
     {
-        var queryParams = $"?institutionId={request.InstitutionId}";
-        if (!string.IsNullOrEmpty(request.BranchCode)) queryParams += $"&branchCode={request.BranchCode}";
-        if (!string.IsNullOrEmpty(request.AccountType)) queryParams += $"&accountType={request.AccountType}";
-        if (!string.IsNullOrEmpty(request.Currency)) queryParams += $"&currency={request.Currency}";
+        var queryParams = $"?institutionId={Uri.EscapeDataString(request.InstitutionId)}";
+        if (!string.IsNullOrEmpty(request.BranchCode)) queryParams += $"&branchCode={Uri.EscapeDataString(request.BranchCode)}";
+        if (!string.IsNullOrEmpty(request.AccountType)) queryParams += $"&accountType={Uri.EscapeDataString(request.AccountType)}";
+        if (!string.IsNullOrEmpty(request.Currency)) queryParams += $"&currency={Uri.EscapeDataString(request.Currency)}";
         queryParams += $"&maxResults={request.MaxResults}";
 
         var response = await _httpClient.GetAsync($"{_gatewayUrl}/api/v1/accounts/discover{queryParams}", ct);
@@ -74,7 +74,7 @@ public class FlexcubeConnector : CoreBankingConnectorBase
     {
         var asOf = request.AsOfDate?.ToString("yyyy-MM-dd") ?? DateTime.UtcNow.ToString("yyyy-MM-dd");
         var response = await _httpClient.GetAsync(
-            $"{_gatewayUrl}/api/v1/accounts/{request.AccountId}/balance?asOfDate={asOf}", ct);
+            $"{_gatewayUrl}/api/v1/accounts/{Uri.EscapeDataString(request.AccountId)}/balance?asOfDate={asOf}", ct);
 
         if (!response.IsSuccessStatusCode)
         {
@@ -94,15 +94,15 @@ public class FlexcubeConnector : CoreBankingConnectorBase
         TransactionRetrievalRequest request, CancellationToken ct)
     {
         var queryParams = $"?fromDate={request.FromDate:yyyy-MM-dd}&toDate={request.ToDate:yyyy-MM-dd}";
-        if (!string.IsNullOrEmpty(request.Currency)) queryParams += $"&currency={request.Currency}";
+        if (!string.IsNullOrEmpty(request.Currency)) queryParams += $"&currency={Uri.EscapeDataString(request.Currency)}";
         if (request.MinAmount.HasValue) queryParams += $"&minAmount={request.MinAmount}";
         if (request.MaxAmount.HasValue) queryParams += $"&maxAmount={request.MaxAmount}";
-        if (!string.IsNullOrEmpty(request.Reference)) queryParams += $"&reference={request.Reference}";
+        if (!string.IsNullOrEmpty(request.Reference)) queryParams += $"&reference={Uri.EscapeDataString(request.Reference)}";
         queryParams += $"&maxResults={request.MaxResults}";
-        if (!string.IsNullOrEmpty(request.ContinuationToken)) queryParams += $"&continuationToken={request.ContinuationToken}";
+        if (!string.IsNullOrEmpty(request.ContinuationToken)) queryParams += $"&continuationToken={Uri.EscapeDataString(request.ContinuationToken)}";
 
         var response = await _httpClient.GetAsync(
-            $"{_gatewayUrl}/api/v1/accounts/{request.AccountId}/transactions{queryParams}", ct);
+            $"{_gatewayUrl}/api/v1/accounts/{Uri.EscapeDataString(request.AccountId)}/transactions{queryParams}", ct);
 
         if (!response.IsSuccessStatusCode)
         {
@@ -119,8 +119,8 @@ public class FlexcubeConnector : CoreBankingConnectorBase
     protected override async Task<PostingStatusResult> QueryPostingStatusCoreAsync(
         PostingStatusRequest request, CancellationToken ct)
     {
-        var endpoint = $"{_gatewayUrl}/api/v1/transactions/{request.TransactionId}/status";
-        if (!string.IsNullOrEmpty(request.Uetr)) endpoint += $"?uetr={request.Uetr}";
+        var endpoint = $"{_gatewayUrl}/api/v1/transactions/{Uri.EscapeDataString(request.TransactionId)}/status";
+        if (!string.IsNullOrEmpty(request.Uetr)) endpoint += $"?uetr={Uri.EscapeDataString(request.Uetr)}";
 
         var response = await _httpClient.GetAsync(endpoint, ct);
         if (!response.IsSuccessStatusCode)
@@ -139,8 +139,8 @@ public class FlexcubeConnector : CoreBankingConnectorBase
     protected override async Task<ArtifactRetrievalResult> RetrieveArtifactsCoreAsync(
         ArtifactRetrievalRequest request, CancellationToken ct)
     {
-        var endpoint = $"{_gatewayUrl}/api/v1/transactions/{request.TransactionId}/artifacts";
-        if (!string.IsNullOrEmpty(request.ArtifactType)) endpoint += $"?type={request.ArtifactType}";
+        var endpoint = $"{_gatewayUrl}/api/v1/transactions/{Uri.EscapeDataString(request.TransactionId)}/artifacts";
+        if (!string.IsNullOrEmpty(request.ArtifactType)) endpoint += $"?type={Uri.EscapeDataString(request.ArtifactType)}";
 
         var response = await _httpClient.GetAsync(endpoint, ct);
         if (!response.IsSuccessStatusCode)
@@ -195,7 +195,7 @@ public class FlexcubeConnector : CoreBankingConnectorBase
     {
         var asOf = request.AsOfDate?.ToString("yyyy-MM-dd") ?? DateTime.UtcNow.ToString("yyyy-MM-dd");
         var response = await _httpClient.GetAsync(
-            $"{_gatewayUrl}/api/v1/nostro/{request.NostroAccountId}?asOfDate={asOf}", ct);
+            $"{_gatewayUrl}/api/v1/nostro/{Uri.EscapeDataString(request.NostroAccountId)}?asOfDate={asOf}", ct);
 
         if (!response.IsSuccessStatusCode)
         {
