@@ -1,0 +1,41 @@
+using KoreAudit.Core.Interfaces;
+using KoreAudit.Core.Services;
+using KoreAudit.Infrastructure;
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+builder.Services.AddHealthChecks();
+builder.Services.AddSingleton<HashChainService>();
+builder.Services.AddSingleton<IAuditStore, InMemoryAuditStore>();
+
+var app = builder.Build();
+if (app.Environment.IsDevelopment()) { app.UseSwagger(); app.UseSwaggerUI(); }
+app.MapHealthChecks("/health");
+
+app.MapPost("/append", async (AppendRequest req, IAuditStore store, CancellationToken ct) =>
+{
+    if (string.IsNullOrEmpty(req.LickSignature))
+        return Results.BadRequest(new { Error = "LICK signature required" });
+    var entry = await store.AppendAsync(req.StreamId, req.EventType, req.Payload,
+        req.PayloadHash, req.LickSignature, req.LickKeyId, req.CorrelationId, ct);
+    return Results.Ok(new { entry.EventId, entry.SequenceNumber, entry.EntryHash });
+});
+
+app.MapGet("/proof/{eventId}", async (string eventId, IAuditStore store, CancellationToken ct) =>
+{
+    var entry = await store.GetEntryAsync(eventId, ct);
+    return entry is null ? Results.NotFound() : Results.Ok(entry);
+});
+
+app.MapGet("/merkle/{windowId}", (string windowId) =>
+    Results.Ok(new { WindowId = windowId, Status = "MerkleAggregationPending" }));
+
+app.MapGet("/anchor/status", () =>
+    Results.Ok(new { Status = "NoAnchorConfigured", LastAnchoredAt = (DateTimeOffset?)null }));
+
+app.MapGet("/", () => new { Service = "KoreAudit", Version = "1.0.0" });
+app.Run();
+
+record AppendRequest(string StreamId, string EventType, string Payload, string PayloadHash,
+    string LickSignature, string LickKeyId, string? CorrelationId);
