@@ -29,7 +29,7 @@ BankAccountProfile:
   baseCurrency:
     type: string
     required: true
-    pattern: "^[A-Z]{3}$"
+    pattern: "^[A-Z]{3,5}$"
 
   ledgerModelType:
     type: string
