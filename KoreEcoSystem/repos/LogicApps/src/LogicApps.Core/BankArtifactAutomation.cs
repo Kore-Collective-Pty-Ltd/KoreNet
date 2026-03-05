@@ -1,3 +1,4 @@
+using KoreNet.Common.Core.Extensions;
 using Microsoft.Extensions.Logging;
 
 namespace LogicApps.Core;
@@ -31,19 +32,4 @@ public sealed record BankArtifactRequest
     public required string Status { get; init; }
     public required DateTimeOffset CreatedAt { get; init; }
     public required DateTimeOffset SlaDeadline { get; init; }
-}
-
-public static class DateTimeOffsetExtensions
-{
-    public static DateTimeOffset AddBusinessDays(this DateTimeOffset date, int days)
-    {
-        var result = date;
-        while (days > 0)
-        {
-            result = result.AddDays(1);
-            if (result.DayOfWeek != DayOfWeek.Saturday && result.DayOfWeek != DayOfWeek.Sunday)
-                days--;
-        }
-        return result;
-    }
 }

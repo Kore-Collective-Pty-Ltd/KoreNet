@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 namespace GBCC.Core.Services;
 
 /// <summary>Quorum-based approval engine for operational actions.</summary>
-public sealed class ApprovalService
+public sealed class ApprovalService : IDisposable
 {
     private readonly ConcurrentDictionary<string, ApprovalRequest> _requests = new();
     private readonly ConcurrentDictionary<string, SemaphoreSlim> _requestLocks = new();
@@ -84,4 +84,11 @@ public sealed class ApprovalService
     }
 
     public IReadOnlyList<ApprovalRequest> GetPending() => _requests.Values.Where(r => r.Status == "PendingApproval").ToList();
+
+    public void Dispose()
+    {
+        foreach (var sem in _requestLocks.Values)
+            sem.Dispose();
+        _requestLocks.Clear();
+    }
 }
