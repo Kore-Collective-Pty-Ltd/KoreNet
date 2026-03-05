@@ -1,0 +1,81 @@
+using System.Collections.Concurrent;
+using KoreLedger.Core.Models;
+using Microsoft.Extensions.Logging;
+
+namespace KoreLedger.Core.Services;
+
+/// <summary>Ledger parity, credit line, and exposure management.</summary>
+public sealed class LedgerService
+{
+    private readonly ConcurrentDictionary<string, List<LedgerEntry>> _accounts = new();
+    private readonly ConcurrentDictionary<string, decimal> _creditLimits = new();
+    private readonly ILogger<LedgerService> _logger;
+
+    public LedgerService(ILogger<LedgerService> logger) => _logger = logger;
+
+    public LedgerEntry PostEntry(string accountId, string transactionId, string entryType, decimal amount, string currency, string? narrative = null)
+    {
+        var entries = _accounts.GetOrAdd(accountId, _ => new List<LedgerEntry>());
+        var entry = new LedgerEntry
+        {
+            EntryId = Guid.NewGuid().ToString("N"),
+            AccountId = accountId,
+            TransactionId = transactionId,
+            EntryType = entryType,
+            Amount = amount,
+            Currency = currency,
+            Status = "Posted",
+            Narrative = narrative
+        };
+        lock (entries) { entries.Add(entry); }
+        _logger.LogInformation("Posted {EntryType} entry {EntryId} for account {AccountId}: {Amount} {Currency}",
+            entryType, entry.EntryId, accountId, amount, currency);
+        return entry;
+    }
+
+    public decimal GetAccountBalance(string accountId)
+    {
+        if (!_accounts.TryGetValue(accountId, out var entries)) return 0m;
+        lock (entries) { return entries.Where(e => e.Status == "Posted").Sum(e => e.Amount); }
+    }
+
+    public CreditLineResult CheckCreditLine(string institutionId)
+    {
+        var limit = _creditLimits.GetOrAdd(institutionId, _ => 0m);
+        var utilization = GetAccountBalance($"CL-{institutionId}");
+        return new CreditLineResult
+        {
+            InstitutionId = institutionId,
+            CreditLimit = limit,
+            CurrentUtilization = Math.Abs(utilization),
+            Status = limit == 0 ? "NotConfigured" : Math.Abs(utilization) >= limit ? "Exhausted" : "Available"
+        };
+    }
+
+    public void SetCreditLimit(string institutionId, decimal limit)
+    {
+        _creditLimits[institutionId] = limit;
+        _logger.LogInformation("Credit limit for {Institution} set to {Limit}", institutionId, limit);
+    }
+
+    public ExposureResult CalculateExposure(string institutionId, string counterpartyId, decimal collateralHeld)
+    {
+        var grossExposure = Math.Abs(GetAccountBalance($"EXP-{institutionId}-{counterpartyId}"));
+        var netExposure = Math.Max(0, grossExposure - collateralHeld);
+        return new ExposureResult
+        {
+            InstitutionId = institutionId,
+            CounterpartyId = counterpartyId,
+            GrossExposure = grossExposure,
+            NetExposure = netExposure,
+            CollateralHeld = collateralHeld,
+            RiskRating = netExposure > 10_000_000 ? "High" : netExposure > 1_000_000 ? "Medium" : "Low"
+        };
+    }
+
+    public IReadOnlyList<LedgerEntry> GetAccountEntries(string accountId)
+    {
+        if (!_accounts.TryGetValue(accountId, out var entries)) return Array.Empty<LedgerEntry>();
+        lock (entries) { return entries.ToList(); }
+    }
+}
