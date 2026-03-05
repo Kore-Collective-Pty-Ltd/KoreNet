@@ -812,7 +812,20 @@ namespace KoreNet.API.Controllers
         }
 
         #endregion
-    }
+    
+
+        [HttpPost("cross-integration/sync")]
+        public IActionResult CrossIntegrationSync([FromBody] object request)
+        {
+        return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "InvestecOpenBanking", timestamp = DateTime.UtcNow });
+        }
+
+        [HttpPost("orchestrator/execute")]
+        public IActionResult OrchestratorExecute([FromBody] object request)
+        {
+        return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "InvestecOpenBanking", timestamp = DateTime.UtcNow });
+        }
+}
 
     #region Request Models
 
@@ -828,18 +841,6 @@ namespace KoreNet.API.Controllers
     {
         public string Operation { get; set; } = string.Empty;
         public Dictionary<string, object>? Data { get; set; }
-    
-    [HttpPost("cross-integration/sync")]
-    public IActionResult CrossIntegrationSync([FromBody] object request)
-    {
-        return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "InvestecOpenBanking", timestamp = DateTime.UtcNow });
-    }
-
-    [HttpPost("orchestrator/execute")]
-    public IActionResult OrchestratorExecute([FromBody] object request)
-    {
-        return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "InvestecOpenBanking", timestamp = DateTime.UtcNow });
-    }
 
 }
 
