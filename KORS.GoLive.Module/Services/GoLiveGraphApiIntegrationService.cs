@@ -12,8 +12,8 @@ namespace KORS.GoLive.Module.Services;
 
 /// <summary>
 /// Go-Live Graph API Integration Service.
-/// Sends email notifications via Microsoft Graph API (ops@korenet.cloud, treasuryops@korenet.cloud,
-/// bankops@korenet.cloud) at key Go-Live pipeline milestones.
+/// Sends email notifications via Microsoft Graph API (ops@korenet.cloud, acbliquidityops@korenet.cloud,
+/// acbops@korenet.cloud) at key Go-Live pipeline milestones.
 /// 
 /// Notification triggers:
 ///   - Go-Live execution start (ops)
@@ -96,9 +96,9 @@ public class GoLiveGraphApiIntegrationService : IGoLiveGraphApiIntegrationServic
         // Load notification recipients from config with sensible defaults
         _opsRecipients = (_config["GoLive:Notifications:OpsRecipients"] ?? "ops@korenet.cloud")
             .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        _treasuryOpsRecipients = (_config["GoLive:Notifications:TreasuryOpsRecipients"] ?? "treasuryops@korenet.cloud")
+        _treasuryOpsRecipients = (_config["GoLive:Notifications:TreasuryOpsRecipients"] ?? "acbliquidityops@korenet.cloud")
             .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        _bankOpsRecipients = (_config["GoLive:Notifications:BankOpsRecipients"] ?? "bankops@korenet.cloud")
+        _bankOpsRecipients = (_config["GoLive:Notifications:BankOpsRecipients"] ?? "acbops@korenet.cloud")
             .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
     }
 
@@ -219,7 +219,7 @@ public class GoLiveGraphApiIntegrationService : IGoLiveGraphApiIntegrationServic
         var result = new GraphEmailNotificationResult
         {
             NotificationType = "CORRIDOR_ACTIVATIONS",
-            Mailbox = "bankops@korenet.cloud",
+            Mailbox = "acbops@korenet.cloud",
             Recipients = allRecipients.ToList(),
             Subject = subject,
             SentAt = DateTime.UtcNow
