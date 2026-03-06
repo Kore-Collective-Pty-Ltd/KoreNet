@@ -75,7 +75,7 @@ public class GenesisRerunService : IGenesisRerunService
         {
             _logger.LogWarning(ex, "[SECTION 7] Orchestrator unreachable for liquidity recompute — proceeding with empty positions");
         }
-        catch (TaskCanceledException ex)
+        catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
         {
             _logger.LogWarning(ex, "[SECTION 7] Orchestrator timed out for liquidity recompute — proceeding with empty positions");
         }
@@ -104,7 +104,7 @@ public class GenesisRerunService : IGenesisRerunService
         {
             _logger.LogWarning(ex, "[SECTION 7] Orchestrator unreachable for corridor balance recompute — proceeding with empty balances");
         }
-        catch (TaskCanceledException ex)
+        catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
         {
             _logger.LogWarning(ex, "[SECTION 7] Orchestrator timed out for corridor balance recompute — proceeding with empty balances");
         }
@@ -133,7 +133,7 @@ public class GenesisRerunService : IGenesisRerunService
         {
             _logger.LogWarning(ex, "[SECTION 7] Orchestrator unreachable for vault mirror recompute — proceeding with empty states");
         }
-        catch (TaskCanceledException ex)
+        catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
         {
             _logger.LogWarning(ex, "[SECTION 7] Orchestrator timed out for vault mirror recompute — proceeding with empty states");
         }
@@ -154,7 +154,7 @@ public class GenesisRerunService : IGenesisRerunService
         {
             _logger.LogWarning(ex, "[SECTION 7] Orchestrator unreachable for transaction count — proceeding with zero");
         }
-        catch (TaskCanceledException ex)
+        catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
         {
             _logger.LogWarning(ex, "[SECTION 7] Orchestrator timed out for transaction count — proceeding with zero");
         }

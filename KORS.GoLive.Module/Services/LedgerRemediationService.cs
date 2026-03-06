@@ -171,7 +171,7 @@ public class LedgerRemediationService : ILedgerRemediationService
             {
                 _logger.LogWarning(ex, "[SECTION 9] Orchestrator unreachable for repair class {Class} in corridor {Corridor} — continuing", repairClass, corridor);
             }
-            catch (TaskCanceledException ex)
+            catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
             {
                 _logger.LogWarning(ex, "[SECTION 9] Orchestrator timed out for repair class {Class} in corridor {Corridor} — continuing", repairClass, corridor);
             }
