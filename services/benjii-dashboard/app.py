@@ -124,6 +124,8 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
   <a href="https://portal.korenet.cloud" target="_blank">Portal</a>
   <a href="https://kma.korenet.cloud" target="_blank">KMA</a>
   <a href="https://security.korenet.cloud" target="_blank">Security</a>
+  <a href="https://verify.korenet.cloud" target="_blank">Verify</a>
+  <a href="https://onboarding.korenet.cloud" target="_blank">Onboarding</a>
 
 </div>
 <div class="main">
