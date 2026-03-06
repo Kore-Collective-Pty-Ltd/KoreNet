@@ -80,16 +80,15 @@ public class AutonomousControlHandoverService : IAutonomousControlHandoverServic
 
             if (!response.IsSuccessStatusCode)
             {
-                _logger.LogWarning("[SECTION 15] Sentinel governance activation returned HTTP {StatusCode} — continuing with empty rules", response.StatusCode);
+                _logger.LogError("[SECTION 15] Sentinel governance activation returned HTTP {StatusCode} — FAIL CLOSED", response.StatusCode);
+                throw new InvalidOperationException($"Sentinel governance activation failed: HTTP {response.StatusCode}");
             }
-            else
-            {
-                var responseContent = await response.Content.ReadAsStringAsync(ct);
-                var activatedRules = JsonSerializer.Deserialize<List<string>>(responseContent,
-                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new List<string>();
-                governanceRules.AddRange(activatedRules);
-                _logger.LogInformation("[SECTION 15] Activated {Count} governance rules in Sentinel", governanceRules.Count);
-            }
+
+            var responseContent = await response.Content.ReadAsStringAsync(ct);
+            var activatedRules = JsonSerializer.Deserialize<List<string>>(responseContent,
+                new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new List<string>();
+            governanceRules.AddRange(activatedRules);
+            _logger.LogInformation("[SECTION 15] Activated {Count} governance rules in Sentinel", governanceRules.Count);
         }
         catch (HttpRequestException ex)
         {
@@ -100,6 +99,10 @@ public class AutonomousControlHandoverService : IAutonomousControlHandoverServic
         {
             _logger.LogError(ex, "[SECTION 15] Sentinel governance activation timed out — FAIL CLOSED");
             throw; // FAIL CLOSED — Sentinel is a critical safety subsystem
+        }
+        catch (InvalidOperationException)
+        {
+            throw; // Already logged above — FAIL CLOSED
         }
         catch (Exception ex)
         {
@@ -132,16 +135,15 @@ public class AutonomousControlHandoverService : IAutonomousControlHandoverServic
 
             if (!response.IsSuccessStatusCode)
             {
-                _logger.LogWarning("[SECTION 15] Sentinel risk monitoring returned HTTP {StatusCode} — continuing with empty monitors", response.StatusCode);
+                _logger.LogError("[SECTION 15] Sentinel risk monitoring returned HTTP {StatusCode} — FAIL CLOSED", response.StatusCode);
+                throw new InvalidOperationException($"Sentinel risk monitoring activation failed: HTTP {response.StatusCode}");
             }
-            else
-            {
-                var responseContent = await response.Content.ReadAsStringAsync(ct);
-                var activatedMonitors = JsonSerializer.Deserialize<List<string>>(responseContent,
-                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new List<string>();
-                riskMonitors.AddRange(activatedMonitors);
-                _logger.LogInformation("[SECTION 15] Activated {Count} risk monitors in Sentinel", riskMonitors.Count);
-            }
+
+            var responseContent = await response.Content.ReadAsStringAsync(ct);
+            var activatedMonitors = JsonSerializer.Deserialize<List<string>>(responseContent,
+                new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new List<string>();
+            riskMonitors.AddRange(activatedMonitors);
+            _logger.LogInformation("[SECTION 15] Activated {Count} risk monitors in Sentinel", riskMonitors.Count);
         }
         catch (HttpRequestException ex)
         {
@@ -152,6 +154,10 @@ public class AutonomousControlHandoverService : IAutonomousControlHandoverServic
         {
             _logger.LogError(ex, "[SECTION 15] Sentinel risk monitoring activation timed out — FAIL CLOSED");
             throw; // FAIL CLOSED — Sentinel is a critical safety subsystem
+        }
+        catch (InvalidOperationException)
+        {
+            throw; // Already logged above — FAIL CLOSED
         }
         catch (Exception ex)
         {
@@ -184,16 +190,15 @@ public class AutonomousControlHandoverService : IAutonomousControlHandoverServic
 
             if (!response.IsSuccessStatusCode)
             {
-                _logger.LogWarning("[SECTION 15] GBCC compliance activation returned HTTP {StatusCode} — continuing with empty validators", response.StatusCode);
+                _logger.LogError("[SECTION 15] GBCC compliance activation returned HTTP {StatusCode} — FAIL CLOSED", response.StatusCode);
+                throw new InvalidOperationException($"GBCC compliance activation failed: HTTP {response.StatusCode}");
             }
-            else
-            {
-                var responseContent = await response.Content.ReadAsStringAsync(ct);
-                var activatedValidators = JsonSerializer.Deserialize<List<string>>(responseContent,
-                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new List<string>();
-                complianceValidators.AddRange(activatedValidators);
-                _logger.LogInformation("[SECTION 15] Activated {Count} compliance validators in GBCC", complianceValidators.Count);
-            }
+
+            var responseContent = await response.Content.ReadAsStringAsync(ct);
+            var activatedValidators = JsonSerializer.Deserialize<List<string>>(responseContent,
+                new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new List<string>();
+            complianceValidators.AddRange(activatedValidators);
+            _logger.LogInformation("[SECTION 15] Activated {Count} compliance validators in GBCC", complianceValidators.Count);
         }
         catch (HttpRequestException ex)
         {
@@ -204,6 +209,10 @@ public class AutonomousControlHandoverService : IAutonomousControlHandoverServic
         {
             _logger.LogError(ex, "[SECTION 15] GBCC compliance activation timed out — FAIL CLOSED");
             throw; // FAIL CLOSED — GBCC is a critical safety subsystem
+        }
+        catch (InvalidOperationException)
+        {
+            throw; // Already logged above — FAIL CLOSED
         }
         catch (Exception ex)
         {
