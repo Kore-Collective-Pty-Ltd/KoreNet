@@ -5927,7 +5927,7 @@ URGENT OPERATIONAL FUNDS TO LUKE LY
                     hop = 3,
                     leg = "INTERMEDIARY",
                     institution = "Emirates NBD Bank PJSC",
-                    bic = "ABORAEAD",
+                    bic = "EBILAEAD",
                     account = "AE37-0260-0005-1538-4894-903",
                     location = "Baniyas Road, Deira, Dubai, UAE",
                     amount = amount,
@@ -5942,7 +5942,7 @@ URGENT OPERATIONAL FUNDS TO LUKE LY
                     hop = 4,
                     leg = "OUTBOUND_UAE",
                     institution = "Emirates NBD Bank PJSC",
-                    bic = "ABOLAEADXXX",
+                    bic = "EBILAEADXXX",
                     account = "TRADEMORE-ENBD-USD-OPERATIONS",
                     location = "Dubai International Financial Centre, Dubai, UAE",
                     amount = amount,
@@ -6090,7 +6090,7 @@ URGENT OPERATIONAL FUNDS TO LUKE LY
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error executing Trademore 50B USD fund trace");
-            return StatusCode(500, new { error = "Failed to execute Trademore fund trace", details = ex.Message });
+            return StatusCode(500, new { error = "Failed to execute Trademore fund trace" });
         }
     }
 
@@ -6112,11 +6112,11 @@ JOHANNESBURG, SOUTH AFRICA
 :52A:CHASUS33
 JPMORGAN CHASE BANK N.A.
 :53B:/JPMC-NOSTRO-KORE-001
-:56A:ABOLAEADXXX
+:56A:EBILAEADXXX
 EMIRATES NBD BANK PJSC
 BANIYAS ROAD, DEIRA
 DUBAI, UNITED ARAB EMIRATES
-:57A:ABOLAEADXXX
+:57A:EBILAEADXXX
 :59:/AE37-0260-0005-1538-4894-903
 TRADEMORE HOLDINGS
 EMIRATES NBD CUSTODY
@@ -6150,8 +6150,8 @@ Timestamp: {timestamp.AddDays(-30).AddHours(6):yyyy-MM-dd HH:mm:ss} UTC
 EMIRATES NBD BANK PJSC
 USD OPERATIONS DESK
 DUBAI, UAE
-:52A:ABOLAEADXXX
-:57A:ABOLAEADXXX
+:52A:EBILAEADXXX
+:57A:EBILAEADXXX
 :59:/TRADEMORE-ENBD-USD-OPERATIONS
 TRADEMORE HOLDINGS
 EMIRATES NBD — CLIENT CUSTODY
@@ -6184,7 +6184,7 @@ TRADEMORE HOLDINGS
 EMIRATES NBD BANK PJSC
 DUBAI INTERNATIONAL FINANCIAL CENTRE
 DUBAI, UNITED ARAB EMIRATES
-:52A:ABOLAEADXXX
+:52A:EBILAEADXXX
 EMIRATES NBD BANK PJSC
 :53B:/ENBD-CORRESPONDENT-USD
 :56A:CITIGB2L
