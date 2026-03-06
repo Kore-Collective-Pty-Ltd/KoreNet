@@ -60,8 +60,8 @@ public class CanonicalLedgerMergeService : ICanonicalLedgerMergeService
             var corridorsResponse = await _httpClient.GetAsync($"{orchestratorUrl}/api/v1/corridors", ct);
             if (!corridorsResponse.IsSuccessStatusCode)
             {
-                _logger.LogWarning("[SECTION 8] Orchestrator returned HTTP {StatusCode} for /api/v1/corridors — proceeding with empty corridor list", corridorsResponse.StatusCode);
-                corridors = new List<string>();
+                _logger.LogError("[SECTION 8] Orchestrator returned HTTP {StatusCode} for /api/v1/corridors — FAIL CLOSED", corridorsResponse.StatusCode);
+                throw new InvalidOperationException($"Failed to discover corridors: HTTP {corridorsResponse.StatusCode}");
             }
             else
             {
@@ -165,10 +165,9 @@ public class CanonicalLedgerMergeService : ICanonicalLedgerMergeService
             }
             else
             {
-                _logger.LogError("[SECTION 8] HTTP {StatusCode} fetching {Layer} state for corridor {Corridor}",
+                _logger.LogWarning("[SECTION 8] HTTP {StatusCode} fetching {Layer} state for corridor {Corridor} — returning UNAVAILABLE",
                     (int)response.StatusCode, layer, corridor);
-                throw new InvalidOperationException(
-                    $"Failed to fetch {layer} state for corridor {corridor}: HTTP {(int)response.StatusCode}");
+                return new LedgerLayerState(LayerName: layer, Balance: 0m, Currency: "USD", AsOfDate: DateTime.UtcNow, TransactionCount: 0, SourceSystem: "UNAVAILABLE");
             }
         }
         catch (HttpRequestException ex)
