@@ -170,8 +170,8 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    """Generate UETR (UUID v4 format per ISO 20022)."""
-    return str(uuid.uuid4()).upper()
+    """Generate UETR — 36 alphanumeric chars, no hyphens, per KoreNet spec."""
+    return uuid.uuid4().hex.upper() + uuid.uuid4().hex[:4].upper()
 
 
 def generate_ncd_id() -> str:
@@ -721,7 +721,10 @@ def main():
 
     # Generate identifiers
     # ISIN: NL prefix for Netherlands, purely numeric NSIN for searchability
-    nsin = str(abs(hash(f"ABN-AMRO-NCD-1.3T-EUR-{uuid.uuid4().hex[:8]}")) % 10**9).zfill(9)
+    # Use deterministic seed (hashlib, not hash()) so re-runs produce the same ISIN
+    _isin_seed = f"ABN-AMRO-NCD-1.3T-EUR-{NCD_HOLDER}-{NCD_TERM_YEARS}Y-{NCD_COUPON_RATE}PCT"
+    _isin_hash = int(hashlib.sha256(_isin_seed.encode()).hexdigest(), 16)
+    nsin = str(_isin_hash % 10**9).zfill(9)
     isin = generate_isin("NL", nsin)
 
     # CUSIP
@@ -880,6 +883,11 @@ def main():
 
             # Global registry uses list-based structure under "isins" key
             if "isins" in global_registry and isinstance(global_registry["isins"], list):
+                # Deduplicate: remove any existing entry with same ISIN before appending
+                global_registry["isins"] = [
+                    entry for entry in global_registry["isins"]
+                    if entry.get("isin") != isin
+                ]
                 global_registry["isins"].append(new_entry)
                 if "metadata" in global_registry:
                     global_registry["metadata"]["total_isins"] = len(global_registry["isins"])
