@@ -55,7 +55,7 @@ public class GoLiveController : ControllerBase
             _logger.LogError(ex, "GO-LIVE HALTED: Downstream service unreachable");
             return StatusCode(503, new { error = "GO-LIVE HALTED: Downstream service unreachable", halted = true, section = "DOWNSTREAM_FAILURE" });
         }
-        catch (TaskCanceledException ex)
+        catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
         {
             _logger.LogError(ex, "GO-LIVE HALTED: Downstream service timeout");
             return StatusCode(503, new { error = "GO-LIVE HALTED: Downstream service timeout", halted = true, section = "DOWNSTREAM_TIMEOUT" });
