@@ -4,6 +4,7 @@ using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using KORS.GoLive.Module.Filters;
 
 namespace KORS.GoLive.Module.Controllers;
 
@@ -15,6 +16,7 @@ namespace KORS.GoLive.Module.Controllers;
 /// </summary>
 [ApiController]
 [AllowAnonymous]
+[InternalOnly]
 public class GoLivePipelineController : ControllerBase
 {
     private readonly ILogger<GoLivePipelineController> _logger;
