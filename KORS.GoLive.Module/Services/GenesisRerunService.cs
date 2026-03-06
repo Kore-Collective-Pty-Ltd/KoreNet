@@ -133,6 +133,9 @@ public class GenesisRerunService : IGenesisRerunService
         });
         var lickSignature = _lickSigner.Sign(reportPayload, DateTimeOffset.UtcNow.ToUnixTimeSeconds());
 
+        // IsComplete only if at least one recomputation returned data
+        var isComplete = liquidityPositions.Count > 0 || corridorBalances.Count > 0 || vaultMirrorStates.Count > 0 || totalRecomputed > 0;
+
         var report = new GenesisCompletionReport(
             ReportId: $"GCR-{DateTime.UtcNow:yyyyMMddHHmmss}",
             GenesisTimestamp: genesisTimestamp,
@@ -141,7 +144,7 @@ public class GenesisRerunService : IGenesisRerunService
             CorridorBalances: corridorBalances,
             VaultMirrorStates: vaultMirrorStates,
             TotalTransactionsRecomputed: totalRecomputed,
-            IsComplete: true,
+            IsComplete: isComplete,
             LickSignature: lickSignature);
 
         await _auditTrail.LogAsync("GenesisRerunComplete", new

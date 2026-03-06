@@ -184,6 +184,24 @@ public class CanonicalLedgerMergeService : ICanonicalLedgerMergeService
         LedgerLayerState rail, LedgerLayerState core, LedgerLayerState gl,
         LedgerLayerState nostro, LedgerLayerState vault)
     {
+        // If any layer has UNAVAILABLE source, drift cannot be computed — return CRITICAL
+        var allLayers = new[] { rail, core, gl, nostro, vault };
+        if (allLayers.Any(l => l.SourceSystem == "UNAVAILABLE"))
+        {
+            var unavailableLayers = allLayers.Where(l => l.SourceSystem == "UNAVAILABLE").Select(l => l.LayerName).ToList();
+            return new DriftScore(
+                Corridor: corridor,
+                Grade: DriftGrades.CRITICAL,
+                Score: decimal.MaxValue,
+                MaxVariance: decimal.MaxValue,
+                Details: new List<DriftDetail>
+                {
+                    new DriftDetail("UNAVAILABLE", "UNAVAILABLE", 0, 0,
+                        $"Cannot compute drift — layers unavailable: {string.Join(", ", unavailableLayers)}")
+                },
+                IsPassing: false);
+        }
+
         var details = new List<DriftDetail>();
         var layers = new (string Name, decimal Balance)[]
         {
