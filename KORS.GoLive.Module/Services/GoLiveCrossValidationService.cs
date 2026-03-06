@@ -277,6 +277,10 @@ public class GoLiveCrossValidationService : IGoLiveCrossValidationService
         {
             await action();
         }
+        catch (OperationCanceledException)
+        {
+            throw; // Propagate cancellation — don't swallow shutdown signals
+        }
         catch (Exception ex)
         {
             _logger.LogWarning(ex, "[CrossValidation] {Operation} failed — continuing pipeline", operationName);
@@ -288,6 +292,10 @@ public class GoLiveCrossValidationService : IGoLiveCrossValidationService
         try
         {
             return await action();
+        }
+        catch (OperationCanceledException)
+        {
+            throw; // Propagate cancellation — don't swallow shutdown signals
         }
         catch (Exception ex)
         {
