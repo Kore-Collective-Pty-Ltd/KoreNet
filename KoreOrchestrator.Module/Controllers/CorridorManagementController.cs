@@ -125,7 +125,6 @@ public class CorridorManagementController : ControllerBase
     /// Consumed by CorridorActivationService (Section 13) after drift/parity/Sentinel checks pass.
     /// </summary>
     [HttpPost("{corridor}/activate")]
-    [AllowAnonymous]
     [ProducesResponseType(typeof(CorridorActivationResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public IActionResult ActivateCorridor(string corridor, [FromBody] JsonElement body)
