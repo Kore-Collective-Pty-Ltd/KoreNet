@@ -1,8 +1,8 @@
 {
   "metadata": {
     "created_at": "2025-12-16T22:50:11+00:00",
-    "last_updated": "2026-03-06T09:13:57.443585+00:00",
-    "total_isins": 172
+    "last_updated": "2026-03-06T11:22:24.653807+00:00",
+    "total_isins": 173
   },
   "isins": {
     "GB9BAFA78579": {
@@ -5624,7 +5624,6 @@
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX"
       }
-<<<<<<< HEAD
     },
     "ZA8403138175": {
       "isin": "ZA8403138175",
@@ -5667,8 +5666,6 @@
         "beneficiary_bank": "Capitec Bank (CABLZAJJ)",
         "beneficiary_account": "1053670109"
       }
-||||||| 999c22e4a
-=======
     },
     "NL4466192325": {
       "isin": "NL4466192325",
@@ -5828,7 +5825,48 @@
         ]
       },
       "externally_provided": true
->>>>>>> origin/main
+    },
+    "ZA3234572965": {
+      "isin": "ZA3234572965",
+      "coreledger_isin": "CLBK2026030633E14C",
+      "registration_id": "ISIN-REG-6DA1E395A889",
+      "instrument_type": "SOVEREIGN_SURETY_BOND",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Tiger Plant Mining Pty Ltd",
+      "principal": 20000000000.0,
+      "currency": "ZAR",
+      "issue_date": "2026-03-06T11:22:24.651622+00:00",
+      "maturity_date": "2036-03-03T11:22:24.651622+00:00",
+      "ncd_id": "SSB_1772796144_TPM_20B_ZAR",
+      "coreledger_ref": "CLBK202603064754E1",
+      "deposit_reference": "CLR-SSB-20B-ZAR-TPM-REG",
+      "registration_timestamp": "2026-03-06T11:22:24.653779+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "5",
+        "country_code": "ZA"
+      },
+      "blockchain_anchor": "fc76ebcfb4ee3fb2e605f19f58105906e2b9ffdb7fe4bd9eb644a4bae78ad744",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "bond_type": "SOVEREIGN_SURETY_BOND",
+        "callable_status": "IMMEDIATELY_CALLABLE",
+        "puttable_status": "IMMEDIATELY_PUTTABLE",
+        "lloyds_wrap_percentage": 200,
+        "exchange_registrations": [
+          "BINANCE"
+        ],
+        "clearstream_registered": true,
+        "source_of_funds": "Cash held in escrow across multiple prime banks",
+        "transferable": true,
+        "beneficiary_bank": "Capitec Bank (CABLZAJJ)",
+        "beneficiary_account": "1053670109"
+      }
     }
   }
 }
