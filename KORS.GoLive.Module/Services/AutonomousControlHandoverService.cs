@@ -79,19 +79,22 @@ public class AutonomousControlHandoverService : IAutonomousControlHandoverServic
                 $"{sentinelUrl}/api/v1/governance/activate", content, ct);
 
             if (!response.IsSuccessStatusCode)
-                throw new InvalidOperationException($"Sentinel governance activation failed: HTTP {response.StatusCode}");
-
-            var responseContent = await response.Content.ReadAsStringAsync(ct);
-            var activatedRules = JsonSerializer.Deserialize<List<string>>(responseContent,
-                new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new List<string>();
-            governanceRules.AddRange(activatedRules);
-
-            _logger.LogInformation("[SECTION 15] Activated {Count} governance rules in Sentinel", governanceRules.Count);
-        }
-            catch (HttpRequestException ex)
             {
-                _logger.LogWarning(ex, "[SECTION 15] Sentinel unreachable for governance activation — continuing with empty rules");
+                _logger.LogWarning("[SECTION 15] Sentinel governance activation returned HTTP {StatusCode} — continuing with empty rules", response.StatusCode);
             }
+            else
+            {
+                var responseContent = await response.Content.ReadAsStringAsync(ct);
+                var activatedRules = JsonSerializer.Deserialize<List<string>>(responseContent,
+                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new List<string>();
+                governanceRules.AddRange(activatedRules);
+                _logger.LogInformation("[SECTION 15] Activated {Count} governance rules in Sentinel", governanceRules.Count);
+            }
+        }
+        catch (HttpRequestException ex)
+        {
+            _logger.LogWarning(ex, "[SECTION 15] Sentinel unreachable for governance activation — continuing with empty rules");
+        }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[SECTION 15] Sentinel governance activation failed");
@@ -122,14 +125,17 @@ public class AutonomousControlHandoverService : IAutonomousControlHandoverServic
                 $"{sentinelUrl}/api/v1/risk/activate", content, ct);
 
             if (!response.IsSuccessStatusCode)
-                throw new InvalidOperationException($"Sentinel risk monitoring activation failed: HTTP {response.StatusCode}");
-
-            var responseContent = await response.Content.ReadAsStringAsync(ct);
-            var activatedMonitors = JsonSerializer.Deserialize<List<string>>(responseContent,
-                new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new List<string>();
-            riskMonitors.AddRange(activatedMonitors);
-
-            _logger.LogInformation("[SECTION 15] Activated {Count} risk monitors in Sentinel", riskMonitors.Count);
+            {
+                _logger.LogWarning("[SECTION 15] Sentinel risk monitoring returned HTTP {StatusCode} — continuing with empty monitors", response.StatusCode);
+            }
+            else
+            {
+                var responseContent = await response.Content.ReadAsStringAsync(ct);
+                var activatedMonitors = JsonSerializer.Deserialize<List<string>>(responseContent,
+                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new List<string>();
+                riskMonitors.AddRange(activatedMonitors);
+                _logger.LogInformation("[SECTION 15] Activated {Count} risk monitors in Sentinel", riskMonitors.Count);
+            }
         }
         catch (HttpRequestException ex)
         {
@@ -165,14 +171,17 @@ public class AutonomousControlHandoverService : IAutonomousControlHandoverServic
                 $"{gbccUrl}/api/v1/compliance/activate", content, ct);
 
             if (!response.IsSuccessStatusCode)
-                throw new InvalidOperationException($"GBCC compliance activation failed: HTTP {response.StatusCode}");
-
-            var responseContent = await response.Content.ReadAsStringAsync(ct);
-            var activatedValidators = JsonSerializer.Deserialize<List<string>>(responseContent,
-                new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new List<string>();
-            complianceValidators.AddRange(activatedValidators);
-
-            _logger.LogInformation("[SECTION 15] Activated {Count} compliance validators in GBCC", complianceValidators.Count);
+            {
+                _logger.LogWarning("[SECTION 15] GBCC compliance activation returned HTTP {StatusCode} — continuing with empty validators", response.StatusCode);
+            }
+            else
+            {
+                var responseContent = await response.Content.ReadAsStringAsync(ct);
+                var activatedValidators = JsonSerializer.Deserialize<List<string>>(responseContent,
+                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new List<string>();
+                complianceValidators.AddRange(activatedValidators);
+                _logger.LogInformation("[SECTION 15] Activated {Count} compliance validators in GBCC", complianceValidators.Count);
+            }
         }
         catch (HttpRequestException ex)
         {
@@ -193,8 +202,11 @@ public class AutonomousControlHandoverService : IAutonomousControlHandoverServic
         });
         var lickSignature = _lickSigner.Sign(resultPayload, DateTimeOffset.UtcNow.ToUnixTimeSeconds());
 
+        // Success only if at least one governance rule, risk monitor, or compliance validator was activated
+        var handoverSuccess = governanceRules.Count > 0 || riskMonitors.Count > 0 || complianceValidators.Count > 0;
+
         var result = new ControlHandoverResult(
-            Success: true,
+            Success: handoverSuccess,
             HandoverId: handoverId,
             TransferredTo: "Sentinel+GBCC",
             GovernanceRulesActivated: governanceRules,
