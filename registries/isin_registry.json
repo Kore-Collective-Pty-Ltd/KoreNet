@@ -2,7 +2,7 @@
   "metadata": {
     "created_at": "2025-12-16T22:50:11+00:00",
     "last_updated": "2026-03-06T09:13:57.443585+00:00",
-    "total_isins": 169
+    "total_isins": 172
   },
   "isins": {
     "GB9BAFA78579": {
@@ -5624,6 +5624,7 @@
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX"
       }
+<<<<<<< HEAD
     },
     "ZA8403138175": {
       "isin": "ZA8403138175",
@@ -5666,6 +5667,168 @@
         "beneficiary_bank": "Capitec Bank (CABLZAJJ)",
         "beneficiary_account": "1053670109"
       }
+||||||| 999c22e4a
+=======
+    },
+    "NL4466192325": {
+      "isin": "NL4466192325",
+      "coreledger_isin": "CLBK20260306372963",
+      "registration_id": "ISIN-REG-ECFB68448490",
+      "instrument_type": "NCD",
+      "issuer": "ABN AMRO Bank N.V.",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 1300000000000.0,
+      "currency": "EUR",
+      "issue_date": "2026-03-06",
+      "maturity_date": "2031-03-06",
+      "ncd_id": "NCD-ABNAMRO-6A314F0F",
+      "coreledger_ref": "CLBK20260306372963",
+      "deposit_reference": "CEDEL-NL4466192325-20260306",
+      "registration_timestamp": "2026-03-06T08:08:45.675541+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "5",
+        "country_code": "NL"
+      },
+      "blockchain_anchor": "e031497f0c52da1c816aea0d8a825c0935d9849b71500c8f2bb6f524d826662a",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "settlement_system": "EUROCLEAR_CLEARSTREAM",
+        "term_years": 5,
+        "interest_rate": 5.0,
+        "day_count": "Actual/360",
+        "payment_frequency": "ANNUAL",
+        "puttable": true,
+        "cusip": "A61462981",
+        "kore_id": "KORE-NCD-75986B6C-4F92",
+        "uetr": "1FE5A756-5580-4079-B4B6-86D61EEE7D8E",
+        "transaction_ref": "TRN-ABNAMRO-NCD-20260306080845",
+        "clearstream_searchable": true,
+        "globally_searchable": true,
+        "lei": "BFXS5XCH7N0Y05NIXW11",
+        "issuer_swift": "ABNANL2A",
+        "search_systems": [
+          "Bloomberg Terminal",
+          "Reuters Eikon",
+          "Clearstream CASCADE",
+          "Euroclear",
+          "KoreNet ISIN Registry",
+          "CoreLedger Bank AG"
+        ]
+      },
+      "externally_provided": true
+    },
+    "NL1811622436": {
+      "isin": "NL1811622436",
+      "coreledger_isin": "CLBK20260306B3D331",
+      "registration_id": "ISIN-REG-FCD2241CFB5B",
+      "instrument_type": "NCD",
+      "issuer": "ABN AMRO Bank N.V.",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 1300000000000.0,
+      "currency": "EUR",
+      "issue_date": "2026-03-06",
+      "maturity_date": "2031-03-06",
+      "ncd_id": "NCD-ABNAMRO-30C00D26",
+      "coreledger_ref": "CLBK20260306B3D331",
+      "deposit_reference": "CEDEL-NL1811622436-20260306",
+      "registration_timestamp": "2026-03-06T08:27:08.709882+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "6",
+        "country_code": "NL"
+      },
+      "blockchain_anchor": "ace94fa53539dde0ebb44c0fb430cb5abc0d47499b6962b78346b4d914f0398f",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "settlement_system": "EUROCLEAR_CLEARSTREAM",
+        "term_years": 5,
+        "interest_rate": 5.0,
+        "day_count": "Actual/360",
+        "payment_frequency": "ANNUAL",
+        "puttable": true,
+        "cusip": "A30902281",
+        "kore_id": "KORE-NCD-F1E02FE1-0266",
+        "uetr": "047883E5-4D38-49DF-B344-0F74F23DF002",
+        "transaction_ref": "TRN-ABNAMRO-NCD-20260306082708",
+        "clearstream_searchable": true,
+        "globally_searchable": true,
+        "lei": "BFXS5XCH7N0Y05NIXW11",
+        "issuer_swift": "ABNANL2A",
+        "search_systems": [
+          "Bloomberg Terminal",
+          "Reuters Eikon",
+          "Clearstream CASCADE",
+          "Euroclear",
+          "KoreNet ISIN Registry",
+          "CoreLedger Bank AG"
+        ]
+      },
+      "externally_provided": true
+    },
+    "NL9669033044": {
+      "isin": "NL9669033044",
+      "coreledger_isin": "CLBK20260306CF5B44",
+      "registration_id": "ISIN-REG-DDBC68171EC7",
+      "instrument_type": "NCD",
+      "issuer": "ABN AMRO Bank N.V.",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 1300000000000.0,
+      "currency": "EUR",
+      "issue_date": "2026-03-06",
+      "maturity_date": "2031-03-06",
+      "ncd_id": "NCD-ABNAMRO-4AD9263C",
+      "coreledger_ref": "CLBK20260306CF5B44",
+      "deposit_reference": "CEDEL-NL9669033044-20260306",
+      "registration_timestamp": "2026-03-06T08:35:06.834540+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "4",
+        "country_code": "NL"
+      },
+      "blockchain_anchor": "3df80ee274d72a65804f37fb7ac4b18ae9712be2244134c7c828d1af64bcef8a",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "settlement_system": "EUROCLEAR_CLEARSTREAM",
+        "term_years": 5,
+        "interest_rate": 5.0,
+        "day_count": "Actual/360",
+        "payment_frequency": "ANNUAL",
+        "puttable": true,
+        "cusip": "A59226166",
+        "kore_id": "KORE-NCD-6D1ACB99-C5E8",
+        "uetr": "12B72C96B35F4584A7CEED70624DC69BBD45",
+        "transaction_ref": "TRN-ABNAMRO-NCD-20260306083506",
+        "clearstream_searchable": true,
+        "globally_searchable": true,
+        "lei": "BFXS5XCH7N0Y05NIXW11",
+        "issuer_swift": "ABNANL2A",
+        "search_systems": [
+          "Bloomberg Terminal",
+          "Reuters Eikon",
+          "Clearstream CASCADE",
+          "Euroclear",
+          "KoreNet ISIN Registry",
+          "CoreLedger Bank AG"
+        ]
+      },
+      "externally_provided": true
+>>>>>>> origin/main
     }
   }
 }
