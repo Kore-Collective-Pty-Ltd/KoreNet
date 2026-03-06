@@ -1,0 +1,82 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.16/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.16",
+  "version": "7.7.7",
+  "id": "84e75303-7f8d-4f02-8f2d-09617fb86ac5",
+  "developer": {
+    "name": "Kore Collective Pty Ltd",
+    "websiteUrl": "https://korenet.cloud",
+    "privacyUrl": "https://korenet.cloud/privacy",
+    "termsOfUseUrl": "https://korenet.cloud/terms"
+  },
+  "name": {
+    "short": "Sentinel",
+    "full": "Sentinel - AI Guardian & Autonomous Security Operations"
+  },
+  "description": {
+    "short": "AI-powered threat detection, chain monitoring, and autonomous security",
+    "full": "The AI guardian of KoreNet. Provides real-time threat detection, blockchain chain monitoring, vault security, payment oversight, and autonomous response capabilities. Sentinel never sleeps - continuously scanning for threats across all systems."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#1A1A2E",
+  "bots": [
+    {
+      "botId": "84e75303-7f8d-4f02-8f2d-09617fb86ac5",
+      "scopes": [
+        "team",
+        "personal",
+        "groupChat"
+      ],
+      "supportsFiles": false,
+      "isNotificationOnly": false,
+      "commandLists": [
+        {
+          "scopes": [
+            "team",
+            "personal",
+            "groupChat"
+          ],
+          "commands": [
+            {
+              "title": "scan",
+              "description": "Run security threat scan"
+            },
+            {
+              "title": "monitor",
+              "description": "Monitor blockchain and payment chains"
+            },
+            {
+              "title": "vault",
+              "description": "Check vault security status"
+            },
+            {
+              "title": "threat",
+              "description": "Analyze threat intelligence"
+            },
+            {
+              "title": "status",
+              "description": "Get security status overview"
+            },
+            {
+              "title": "help",
+              "description": "Show available commands"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "permissions": [
+    "identity",
+    "messageTeamMembers"
+  ],
+  "validDomains": [
+    "teams-bot.korenet.cloud",
+    "api.korenet.cloud",
+    "admin.korenet.cloud",
+    "korenet.cloud"
+  ]
+}
