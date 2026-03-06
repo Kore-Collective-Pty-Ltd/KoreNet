@@ -229,6 +229,10 @@ app.MapGet("/api/gbcc/regulator/{bankCode}", async (string bankCode, IGBCCPerBan
 // Go-Live Compliance Activation Endpoint (Section 15)
 // Consumed by AutonomousControlHandoverService for GBCC compliance handover.
 // ══════════════════════════════════════════════════════════════════
+
+// Reusable JsonSerializerOptions — avoids per-request allocation and metadata cache rebuilds
+var complianceJsonOptions = new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+
 app.MapPost("/api/v1/compliance/activate", async (
     HttpContext context,
     IGBCCPerBankAutomationService gbccService,
@@ -239,8 +243,7 @@ app.MapPost("/api/v1/compliance/activate", async (
     {
         using var reader = new StreamReader(context.Request.Body);
         var body = await reader.ReadToEndAsync();
-        request = System.Text.Json.JsonSerializer.Deserialize<ComplianceActivationRequest>(body,
-            new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+        request = System.Text.Json.JsonSerializer.Deserialize<ComplianceActivationRequest>(body, complianceJsonOptions);
     }
     catch (System.Text.Json.JsonException)
     {
