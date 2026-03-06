@@ -95,7 +95,7 @@ public class AutonomousControlHandoverService : IAutonomousControlHandoverServic
         {
             _logger.LogWarning(ex, "[SECTION 15] Sentinel unreachable for governance activation — continuing with empty rules");
         }
-        catch (TaskCanceledException ex)
+        catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
         {
             _logger.LogWarning(ex, "[SECTION 15] Sentinel governance activation timed out — continuing with empty rules");
         }
@@ -145,7 +145,7 @@ public class AutonomousControlHandoverService : IAutonomousControlHandoverServic
         {
             _logger.LogWarning(ex, "[SECTION 15] Sentinel unreachable for risk monitoring activation — continuing with empty monitors");
         }
-        catch (TaskCanceledException ex)
+        catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
         {
             _logger.LogWarning(ex, "[SECTION 15] Sentinel risk monitoring activation timed out — continuing with empty monitors");
         }
@@ -195,7 +195,7 @@ public class AutonomousControlHandoverService : IAutonomousControlHandoverServic
         {
             _logger.LogWarning(ex, "[SECTION 15] GBCC unreachable for compliance activation — continuing with empty validators");
         }
-        catch (TaskCanceledException ex)
+        catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
         {
             _logger.LogWarning(ex, "[SECTION 15] GBCC compliance activation timed out — continuing with empty validators");
         }
