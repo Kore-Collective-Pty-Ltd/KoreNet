@@ -364,7 +364,8 @@ public record GoLiveReport(
     List<MonitoringLoopState> MonitoringLoops,
     ControlHandoverResult ControlHandover,
     string? LickSignature = null,
-    string? AuditAnchorHash = null);
+    string? AuditAnchorHash = null,
+    GoLiveCrossValidationResult? CrossValidation = null);
 
 public static class GlobalAutonomyStates
 {
