@@ -62,6 +62,7 @@ public class AutonomousControlHandoverService : IAutonomousControlHandoverServic
         _logger.LogInformation("[SECTION 15] Activating corridor governance in Sentinel");
         try
         {
+            var govTs = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             var governancePayload = JsonSerializer.Serialize(new
             {
                 handoverId,
@@ -74,7 +75,8 @@ public class AutonomousControlHandoverService : IAutonomousControlHandoverServic
                     "SUSPENSE_LIMIT_ENFORCEMENT",
                     "VAULT_MIRROR_CONSISTENCY"
                 },
-                lickSignature = _lickSigner.Sign($"GOVERNANCE_ACTIVATE:{handoverId}:{DateTime.UtcNow:O}", DateTimeOffset.UtcNow.ToUnixTimeSeconds())
+                lickSignature = _lickSigner.Sign($"GOVERNANCE_ACTIVATE:{handoverId}", govTs),
+                lickTimestamp = govTs
             });
 
             var content = new StringContent(governancePayload, System.Text.Encoding.UTF8, "application/json");
@@ -117,6 +119,7 @@ public class AutonomousControlHandoverService : IAutonomousControlHandoverServic
         _logger.LogInformation("[SECTION 15] Activating risk monitoring in Sentinel");
         try
         {
+            var riskTs = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             var riskPayload = JsonSerializer.Serialize(new
             {
                 handoverId,
@@ -129,7 +132,8 @@ public class AutonomousControlHandoverService : IAutonomousControlHandoverServic
                     "CONCENTRATION_RISK",
                     "FX_EXPOSURE_RISK"
                 },
-                lickSignature = _lickSigner.Sign($"RISK_ACTIVATE:{handoverId}:{DateTime.UtcNow:O}", DateTimeOffset.UtcNow.ToUnixTimeSeconds())
+                lickSignature = _lickSigner.Sign($"RISK_ACTIVATE:{handoverId}", riskTs),
+                lickTimestamp = riskTs
             });
 
             var content = new StringContent(riskPayload, System.Text.Encoding.UTF8, "application/json");
@@ -172,6 +176,7 @@ public class AutonomousControlHandoverService : IAutonomousControlHandoverServic
         _logger.LogInformation("[SECTION 15] Activating compliance validation in GBCC");
         try
         {
+            var compTs = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             var compliancePayload = JsonSerializer.Serialize(new
             {
                 handoverId,
@@ -184,7 +189,8 @@ public class AutonomousControlHandoverService : IAutonomousControlHandoverServic
                     "TRANSACTION_MONITORING",
                     "CROSS_BORDER_COMPLIANCE"
                 },
-                lickSignature = _lickSigner.Sign($"COMPLIANCE_ACTIVATE:{handoverId}:{DateTime.UtcNow:O}", DateTimeOffset.UtcNow.ToUnixTimeSeconds())
+                lickSignature = _lickSigner.Sign($"COMPLIANCE_ACTIVATE:{handoverId}", compTs),
+                lickTimestamp = compTs
             });
 
             var content = new StringContent(compliancePayload, System.Text.Encoding.UTF8, "application/json");
