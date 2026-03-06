@@ -841,23 +841,23 @@ def main():
     except ValueError as e:
         print(f"   Warning: ISIN registration validation error: {e}")
 
-    # Also register in global registry
+    # Also register in global registry (list-based structure under data["isins"])
     global_registry_path = Path(__file__).parent / "registries" / "isin_registry_global.json"
     if global_registry_path.exists():
         try:
             with open(global_registry_path, 'r') as f:
                 global_registry = json.load(f)
 
-            global_registry[isin] = {
+            new_entry = {
                 "isin": isin,
                 "cusip": cusip,
-                "issuer": ABN_AMRO_CONFIG["bank_name"],
-                "issuer_swift": ABN_AMRO_CONFIG["swift_code"],
-                "issuer_country": "NL",
-                "issuer_lei": ABN_AMRO_CONFIG["lei"],
+                "bank_name": ABN_AMRO_CONFIG["bank_name"],
+                "bic": ABN_AMRO_CONFIG["swift_code"],
+                "country": "NL",
+                "lei": ABN_AMRO_CONFIG["lei"],
                 "holder": NCD_HOLDER,
                 "instrument_type": "NCD",
-                "principal": str(NCD_PRINCIPAL),
+                "amount": float(NCD_PRINCIPAL),
                 "currency": NCD_CURRENCY,
                 "issue_date": issue_date,
                 "maturity_date": maturity_date,
@@ -874,7 +874,17 @@ def main():
                 "ncd_id": ncd_id,
                 "kore_id": kore_id,
                 "uetr": uetr,
+                "certificate_number": ncd_id,
             }
+
+            # Global registry uses list-based structure under "isins" key
+            if "isins" in global_registry and isinstance(global_registry["isins"], list):
+                global_registry["isins"].append(new_entry)
+                if "metadata" in global_registry:
+                    global_registry["metadata"]["total_isins"] = len(global_registry["isins"])
+            else:
+                # Fallback: treat as flat dict if structure differs
+                global_registry[isin] = new_entry
 
             import tempfile
             tmp_fd, tmp_path = tempfile.mkstemp(
