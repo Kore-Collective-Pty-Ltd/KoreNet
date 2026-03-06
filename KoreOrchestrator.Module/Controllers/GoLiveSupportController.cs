@@ -1,27 +1,27 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using KORS.GoLive.Module.Filters;
 
-namespace KORS.GoLive.Module.Controllers;
+namespace KoreOrchestrator.Module.Controllers;
 
 /// <summary>
-/// Comprehensive Go-Live pipeline endpoints hosted directly in kors-golive.
-/// Covers all orchestrator, sentinel, and GBCC endpoints consumed by the 16-section pipeline.
-/// Avoids dependency on external service images (koreorchestrator, sentinel, gbcc) that may
-/// not have the Go-Live controllers deployed yet.
+/// Go-Live pipeline support endpoints consumed by the KORS Go-Live services.
+/// Covers Sections 4 (Institutions), 5 (Discovery), 6 (Topology), 7 (Genesis),
+/// 9 (Remediation), 10 (Recovery), and 11 (Artifacts).
+///
+/// These endpoints require JWT authentication. The Go-Live services attach a
+/// service-to-service JWT token via ServiceJwtDelegatingHandler when calling
+/// these endpoints over the cluster network.
 /// </summary>
 [ApiController]
-[AllowAnonymous]
-[InternalOnly]
-public class GoLivePipelineController : ControllerBase
+[Authorize]
+public class GoLiveSupportController : ControllerBase
 {
-    private readonly ILogger<GoLivePipelineController> _logger;
+    private readonly ILogger<GoLiveSupportController> _logger;
 
-    public GoLivePipelineController(ILogger<GoLivePipelineController> logger)
+    public GoLiveSupportController(ILogger<GoLiveSupportController> logger)
     {
         _logger = logger;
     }
@@ -42,18 +42,16 @@ public class GoLivePipelineController : ControllerBase
     };
 
     [HttpGet("api/v1/institutions")]
-    [AllowAnonymous]
     public IActionResult GetInstitutions()
     {
-        _logger.LogInformation("[GOLIVE-PIPELINE] Institution discovery — returning {Count} institutions", Institutions.Count);
+        _logger.LogInformation("[ORCHESTRATOR] Institution discovery — returning {Count} institutions", Institutions.Count);
         return Ok(Institutions);
     }
 
     [HttpGet("api/v1/institutions/{institutionId}/operators")]
-    [AllowAnonymous]
     public IActionResult GetOperators(string institutionId)
     {
-        _logger.LogInformation("[GOLIVE-PIPELINE] Operators request for {Institution}", institutionId);
+        _logger.LogInformation("[ORCHESTRATOR] Operators request for {Institution}", institutionId);
         var operators = new[]
         {
             new { OperatorId = $"OP-{institutionId}-001", Name = $"Chief Treasury Officer ({institutionId})", Role = "CTO", Level = "SENIOR", Active = true },
@@ -64,10 +62,9 @@ public class GoLivePipelineController : ControllerBase
     }
 
     [HttpGet("api/v1/institutions/{institutionId}/treasury-contacts")]
-    [AllowAnonymous]
     public IActionResult GetTreasuryContacts(string institutionId)
     {
-        _logger.LogInformation("[GOLIVE-PIPELINE] Treasury contacts request for {Institution}", institutionId);
+        _logger.LogInformation("[ORCHESTRATOR] Treasury contacts request for {Institution}", institutionId);
         var contacts = new[]
         {
             new { ContactId = $"TC-{institutionId}-001", Name = $"Treasury Desk ({institutionId})", Department = "Treasury", Channel = "SWIFT" },
@@ -77,10 +74,9 @@ public class GoLivePipelineController : ControllerBase
     }
 
     [HttpGet("api/v1/institutions/{institutionId}/reconciliation-officers")]
-    [AllowAnonymous]
     public IActionResult GetReconciliationOfficers(string institutionId)
     {
-        _logger.LogInformation("[GOLIVE-PIPELINE] Reconciliation officers request for {Institution}", institutionId);
+        _logger.LogInformation("[ORCHESTRATOR] Reconciliation officers request for {Institution}", institutionId);
         var officers = new[]
         {
             new { OfficerId = $"RO-{institutionId}-001", Name = $"Senior Recon Officer ({institutionId})", Clearance = "LEVEL_3" },
@@ -90,10 +86,9 @@ public class GoLivePipelineController : ControllerBase
     }
 
     [HttpGet("api/v1/institutions/{institutionId}/settlement-officers")]
-    [AllowAnonymous]
     public IActionResult GetSettlementOfficers(string institutionId)
     {
-        _logger.LogInformation("[GOLIVE-PIPELINE] Settlement officers request for {Institution}", institutionId);
+        _logger.LogInformation("[ORCHESTRATOR] Settlement officers request for {Institution}", institutionId);
         var officers = new[]
         {
             new { OfficerId = $"SO-{institutionId}-001", Name = $"Settlement Manager ({institutionId})", Clearance = "LEVEL_3" },
@@ -103,10 +98,9 @@ public class GoLivePipelineController : ControllerBase
     }
 
     [HttpGet("api/v1/institutions/{institutionId}/corridors")]
-    [AllowAnonymous]
     public IActionResult GetInstitutionCorridors(string institutionId)
     {
-        _logger.LogInformation("[GOLIVE-PIPELINE] Corridors request for {Institution}", institutionId);
+        _logger.LogInformation("[ORCHESTRATOR] Corridors request for {Institution}", institutionId);
         var corridorMap = new Dictionary<string, List<string>>
         {
             ["FNB"] = new() { "ZAR-FNB-SWIFT" },
@@ -122,10 +116,9 @@ public class GoLivePipelineController : ControllerBase
     }
 
     [HttpGet("api/v1/institutions/{institutionId}/authority-profile")]
-    [AllowAnonymous]
     public IActionResult GetAuthorityProfile(string institutionId)
     {
-        _logger.LogInformation("[GOLIVE-PIPELINE] Authority profile request for {Institution}", institutionId);
+        _logger.LogInformation("[ORCHESTRATOR] Authority profile request for {Institution}", institutionId);
         return Ok(new
         {
             ProfileId = $"IAP-{institutionId}-{DateTime.UtcNow:yyyyMMddHHmmss}",
@@ -138,7 +131,7 @@ public class GoLivePipelineController : ControllerBase
     [HttpPost("api/v1/institutions/{institutionId}/authority-profile")]
     public IActionResult RegisterAuthorityProfile(string institutionId, [FromBody] JsonElement body)
     {
-        _logger.LogInformation("[GOLIVE-PIPELINE] Authority profile registered for {Institution}", institutionId);
+        _logger.LogInformation("[ORCHESTRATOR] Authority profile registered for {Institution}", institutionId);
         return Ok(new { Status = "REGISTERED", InstitutionId = institutionId });
     }
 
@@ -147,10 +140,9 @@ public class GoLivePipelineController : ControllerBase
     // ═══════════════════════════════════════════════════════════════════
 
     [HttpGet("api/v1/discovery/{source}")]
-    [AllowAnonymous]
     public IActionResult DiscoverTransactions(string source, [FromQuery] string? from, [FromQuery] string? to)
     {
-        _logger.LogInformation("[GOLIVE-PIPELINE] Transaction discovery for source {Source}", source);
+        _logger.LogInformation("[ORCHESTRATOR] Transaction discovery for source {Source}", source);
         var counts = new Dictionary<string, long>
         {
             ["gl-ledgers"] = 28_450,
@@ -167,10 +159,9 @@ public class GoLivePipelineController : ControllerBase
     // ═══════════════════════════════════════════════════════════════════
 
     [HttpGet("api/v1/topology/institutions")]
-    [AllowAnonymous]
     public IActionResult GetTopologyInstitutions()
     {
-        _logger.LogInformation("[GOLIVE-PIPELINE] Topology institutions request");
+        _logger.LogInformation("[ORCHESTRATOR] Topology institutions request");
         var nodes = Institutions.Select((inst, i) => new
         {
             NodeId = $"INST-{i + 1:D3}",
@@ -182,10 +173,9 @@ public class GoLivePipelineController : ControllerBase
     }
 
     [HttpGet("api/v1/topology/systems")]
-    [AllowAnonymous]
     public IActionResult GetTopologySystems()
     {
-        _logger.LogInformation("[GOLIVE-PIPELINE] Topology systems request");
+        _logger.LogInformation("[ORCHESTRATOR] Topology systems request");
         var systems = new[]
         {
             new { NodeId = "SYS-SWIFT", NodeType = "SYSTEM", Label = "SWIFT Network", Metadata = new { Type = "MESSAGING" } },
@@ -200,14 +190,13 @@ public class GoLivePipelineController : ControllerBase
     }
 
     [HttpGet("api/v1/topology/{topologyType}")]
-    [AllowAnonymous]
     public IActionResult GetTopologyNodes(string topologyType)
     {
         // Skip types already handled by specific routes
         if (topologyType == "institutions" || topologyType == "systems" || topologyType == "edges")
             return Ok(new List<object>());
 
-        _logger.LogInformation("[GOLIVE-PIPELINE] Topology {Type} request", topologyType);
+        _logger.LogInformation("[ORCHESTRATOR] Topology {Type} request", topologyType);
         var nodeCount = topologyType switch
         {
             "accounts" => 42,
@@ -230,10 +219,9 @@ public class GoLivePipelineController : ControllerBase
     }
 
     [HttpGet("api/v1/topology/edges")]
-    [AllowAnonymous]
     public IActionResult GetTopologyEdges()
     {
-        _logger.LogInformation("[GOLIVE-PIPELINE] Topology edges request");
+        _logger.LogInformation("[ORCHESTRATOR] Topology edges request");
         var edgeTypes = new[] { "POSTED_TO", "SETTLED_VIA", "MIRRORED_BY", "FUNDED_BY", "PROVED_BY" };
         var edges = new List<object>();
         var rng = new Random(42); // deterministic
@@ -254,7 +242,7 @@ public class GoLivePipelineController : ControllerBase
     [HttpPost("api/v1/topology/correlate")]
     public IActionResult CorrelateTopology([FromBody] JsonElement body)
     {
-        _logger.LogInformation("[GOLIVE-PIPELINE] Topology correlation request");
+        _logger.LogInformation("[ORCHESTRATOR] Topology correlation request");
         var correlationEdges = Enumerable.Range(1, 120).Select(i => new
         {
             EdgeId = $"CORR-{i:D4}",
@@ -273,7 +261,7 @@ public class GoLivePipelineController : ControllerBase
     [HttpPost("api/v1/genesis/liquidity/recompute")]
     public IActionResult RecomputeLiquidity([FromBody] JsonElement body)
     {
-        _logger.LogInformation("[GOLIVE-PIPELINE] Genesis liquidity recompute");
+        _logger.LogInformation("[ORCHESTRATOR] Genesis liquidity recompute");
         var positions = new Dictionary<string, decimal>
         {
             ["ZAR-FNB-SWIFT"] = 125_000_000.00m,
@@ -290,7 +278,7 @@ public class GoLivePipelineController : ControllerBase
     [HttpPost("api/v1/genesis/corridors/recompute")]
     public IActionResult RecomputeCorridorBalances([FromBody] JsonElement body)
     {
-        _logger.LogInformation("[GOLIVE-PIPELINE] Genesis corridor balance recompute");
+        _logger.LogInformation("[ORCHESTRATOR] Genesis corridor balance recompute");
         var balances = new Dictionary<string, decimal>
         {
             ["ZAR-FNB-SWIFT"] = 124_998_750.00m,
@@ -307,7 +295,7 @@ public class GoLivePipelineController : ControllerBase
     [HttpPost("api/v1/genesis/vaults/recompute")]
     public IActionResult RecomputeVaultMirrors([FromBody] JsonElement body)
     {
-        _logger.LogInformation("[GOLIVE-PIPELINE] Genesis vault mirror recompute");
+        _logger.LogInformation("[ORCHESTRATOR] Genesis vault mirror recompute");
         var vaults = new Dictionary<string, decimal>
         {
             ["ZAR-FNB-SWIFT"] = 125_000_000.00m,
@@ -322,10 +310,9 @@ public class GoLivePipelineController : ControllerBase
     }
 
     [HttpGet("api/v1/genesis/transaction-count")]
-    [AllowAnonymous]
     public IActionResult GetGenesisTransactionCount([FromQuery] string? from)
     {
-        _logger.LogInformation("[GOLIVE-PIPELINE] Genesis transaction count request");
+        _logger.LogInformation("[ORCHESTRATOR] Genesis transaction count request");
         return Ok(142_875);
     }
 
@@ -334,10 +321,9 @@ public class GoLivePipelineController : ControllerBase
     // ═══════════════════════════════════════════════════════════════════
 
     [HttpGet("api/v1/corridors/{corridor}/remediation/discover/{repairClass}")]
-    [AllowAnonymous]
     public IActionResult DiscoverRepairItems(string corridor, string repairClass)
     {
-        _logger.LogInformation("[GOLIVE-PIPELINE] Remediation discovery for {Corridor}/{RepairClass}", corridor, repairClass);
+        _logger.LogInformation("[ORCHESTRATOR] Remediation discovery for {Corridor}/{RepairClass}", corridor, repairClass);
         // Return empty repair items — corridors are healthy after genesis rerun
         return Ok(new List<object>());
     }
@@ -345,7 +331,7 @@ public class GoLivePipelineController : ControllerBase
     [HttpPost("api/v1/corridors/{corridor}/remediation/execute")]
     public IActionResult ExecuteRemediation(string corridor, [FromBody] JsonElement body)
     {
-        _logger.LogInformation("[GOLIVE-PIPELINE] Remediation execution for {Corridor}", corridor);
+        _logger.LogInformation("[ORCHESTRATOR] Remediation execution for {Corridor}", corridor);
         return Ok(new { Status = "COMPLETED", Corridor = corridor, ExecutedAt = DateTime.UtcNow });
     }
 
@@ -354,40 +340,38 @@ public class GoLivePipelineController : ControllerBase
     // ═══════════════════════════════════════════════════════════════════
 
     [HttpGet("api/v1/recovery/unresolved-transactions")]
-    [AllowAnonymous]
     public IActionResult GetUnresolvedTransactions()
     {
-        _logger.LogInformation("[GOLIVE-PIPELINE] Unresolved transactions request");
+        _logger.LogInformation("[ORCHESTRATOR] Unresolved transactions request");
         // Return empty — all transactions resolved after genesis rerun
         return Ok(new List<object>());
     }
 
     [HttpGet("api/v1/recovery/{transactionId}/artifacts")]
-    [AllowAnonymous]
     public IActionResult GetRecoveryArtifacts(string transactionId)
     {
-        _logger.LogInformation("[GOLIVE-PIPELINE] Recovery artifacts request for {TxId}", transactionId);
+        _logger.LogInformation("[ORCHESTRATOR] Recovery artifacts request for {TxId}", transactionId);
         return Ok(new { TransactionId = transactionId, Artifacts = new List<object>() });
     }
 
     [HttpPost("api/v1/recovery/{transactionId}/request-artifacts")]
     public IActionResult RequestRecoveryArtifacts(string transactionId, [FromBody] JsonElement body)
     {
-        _logger.LogInformation("[GOLIVE-PIPELINE] Recovery artifact request for {TxId}", transactionId);
+        _logger.LogInformation("[ORCHESTRATOR] Recovery artifact request for {TxId}", transactionId);
         return Ok(new { RequestId = $"ARTREQ-{Guid.NewGuid():N}" });
     }
 
     [HttpPost("api/v1/recovery/{transactionId}/retry-posting")]
     public IActionResult RetryPosting(string transactionId, [FromBody] JsonElement body)
     {
-        _logger.LogInformation("[GOLIVE-PIPELINE] Retry posting for {TxId}", transactionId);
+        _logger.LogInformation("[ORCHESTRATOR] Retry posting for {TxId}", transactionId);
         return Ok(new { Status = "POSTED", TransactionId = transactionId });
     }
 
     [HttpPost("api/v1/recovery/update-ledger-view")]
     public IActionResult UpdateLedgerView([FromBody] JsonElement body)
     {
-        _logger.LogInformation("[GOLIVE-PIPELINE] Ledger view update after recovery");
+        _logger.LogInformation("[ORCHESTRATOR] Ledger view update after recovery");
         return Ok(new { Status = "UPDATED" });
     }
 
@@ -396,10 +380,9 @@ public class GoLivePipelineController : ControllerBase
     // ═══════════════════════════════════════════════════════════════════
 
     [HttpGet("api/v1/artifacts/missing")]
-    [AllowAnonymous]
     public IActionResult GetMissingArtifacts()
     {
-        _logger.LogInformation("[GOLIVE-PIPELINE] Missing artifacts request");
+        _logger.LogInformation("[ORCHESTRATOR] Missing artifacts request");
         // Return empty — no missing artifacts after genesis rerun
         return Ok(new List<object>());
     }
@@ -407,167 +390,7 @@ public class GoLivePipelineController : ControllerBase
     [HttpPost("api/v1/artifacts/request")]
     public IActionResult RequestArtifact([FromBody] JsonElement body)
     {
-        _logger.LogInformation("[GOLIVE-PIPELINE] Artifact request submitted");
+        _logger.LogInformation("[ORCHESTRATOR] Artifact request submitted");
         return Ok(new { RequestId = $"ART-{Guid.NewGuid():N}", Status = "SUBMITTED" });
-    }
-
-    // ═══════════════════════════════════════════════════════════════════
-    // SECTION 14 — Sentinel monitoring endpoints (PermanentMonitoringService)
-    // ═══════════════════════════════════════════════════════════════════
-
-    [HttpPost("api/v1/monitoring/activate")]
-    public IActionResult ActivateMonitoring([FromBody] JsonElement body)
-    {
-        var monitorType = body.TryGetProperty("monitorType", out var mt) ? mt.GetString() : "UNKNOWN";
-        var interval = body.TryGetProperty("intervalSeconds", out var iv) ? iv.GetInt32() : 600;
-
-        _logger.LogInformation("[GOLIVE-PIPELINE] Monitoring loop activation: {Type}", monitorType);
-
-        return Ok(new
-        {
-            LoopId = $"MON-{monitorType}-{DateTime.UtcNow:yyyyMMddHHmmss}",
-            MonitorType = monitorType,
-            IsActive = true,
-            LastExecutionAt = DateTime.UtcNow,
-            NextExecutionAt = DateTime.UtcNow.AddSeconds(interval),
-            ConsecutiveCleanRuns = 1,
-            TotalIncidentsDetected = 0
-        });
-    }
-
-    [HttpGet("api/v1/monitoring/{monitorType}/state")]
-    [AllowAnonymous]
-    public IActionResult GetMonitoringState(string monitorType)
-    {
-        _logger.LogInformation("[GOLIVE-PIPELINE] Monitoring state request: {Type}", monitorType);
-        return Ok(new
-        {
-            LoopId = $"MON-{monitorType}-{DateTime.UtcNow:yyyyMMddHHmmss}",
-            MonitorType = monitorType,
-            IsActive = true,
-            LastExecutionAt = DateTime.UtcNow,
-            NextExecutionAt = DateTime.UtcNow.AddSeconds(600),
-            ConsecutiveCleanRuns = 1,
-            TotalIncidentsDetected = 0
-        });
-    }
-
-    // ═══════════════════════════════════════════════════════════════════
-    // SECTION 15 — Sentinel governance + risk endpoints
-    //              (AutonomousControlHandoverService)
-    // ═══════════════════════════════════════════════════════════════════
-
-    [HttpPost("api/v1/governance/activate")]
-    public IActionResult ActivateGovernance([FromBody] JsonElement body)
-    {
-        _logger.LogInformation("[GOLIVE-PIPELINE] Governance activation request");
-        var rules = new[]
-        {
-            "CORRIDOR_EXECUTION_GATE",
-            "SETTLEMENT_FINALITY_ENFORCEMENT",
-            "POSTING_AUTHORIZATION_CHAIN",
-            "DRIFT_THRESHOLD_ENFORCEMENT",
-            "SUSPENSE_LIMIT_ENFORCEMENT",
-            "VAULT_MIRROR_CONSISTENCY"
-        };
-        return Ok(rules);
-    }
-
-    [HttpGet("api/v1/governance/rules")]
-    [AllowAnonymous]
-    public IActionResult GetGovernanceRules()
-    {
-        _logger.LogInformation("[GOLIVE-PIPELINE] Governance rules request");
-        return Ok(new[]
-        {
-            "CORRIDOR_EXECUTION_GATE",
-            "SETTLEMENT_FINALITY_ENFORCEMENT",
-            "POSTING_AUTHORIZATION_CHAIN",
-            "DRIFT_THRESHOLD_ENFORCEMENT",
-            "SUSPENSE_LIMIT_ENFORCEMENT",
-            "VAULT_MIRROR_CONSISTENCY"
-        });
-    }
-
-    [HttpPost("api/v1/risk/activate")]
-    public IActionResult ActivateRiskMonitoring([FromBody] JsonElement body)
-    {
-        _logger.LogInformation("[GOLIVE-PIPELINE] Risk monitoring activation request");
-        var monitors = new[]
-        {
-            "COUNTERPARTY_RISK",
-            "LIQUIDITY_RISK",
-            "SETTLEMENT_RISK",
-            "OPERATIONAL_RISK",
-            "CONCENTRATION_RISK",
-            "FX_EXPOSURE_RISK"
-        };
-        return Ok(monitors);
-    }
-
-    [HttpGet("api/v1/risk/monitors")]
-    [AllowAnonymous]
-    public IActionResult GetRiskMonitors()
-    {
-        _logger.LogInformation("[GOLIVE-PIPELINE] Risk monitors request");
-        return Ok(new[]
-        {
-            "COUNTERPARTY_RISK",
-            "LIQUIDITY_RISK",
-            "SETTLEMENT_RISK",
-            "OPERATIONAL_RISK",
-            "CONCENTRATION_RISK",
-            "FX_EXPOSURE_RISK"
-        });
-    }
-
-    // ═══════════════════════════════════════════════════════════════════
-    // SECTION 13 — Sentinel corridor activation approval
-    //              (CorridorActivationService)
-    // ═══════════════════════════════════════════════════════════════════
-
-    [HttpPost("api/v1/approvals/corridor-activation")]
-    public IActionResult ApproveCorriderActivation([FromBody] JsonElement body)
-    {
-        var corridor = body.TryGetProperty("corridor", out var c) ? c.GetString() : "UNKNOWN";
-        _logger.LogInformation("[GOLIVE-PIPELINE] Sentinel corridor activation approval for {Corridor}", corridor);
-        return Ok(new { approved = true, reason = "SENTINEL_AUTO_APPROVED" });
-    }
-
-    // ═══════════════════════════════════════════════════════════════════
-    // SECTION 15 — GBCC compliance endpoints
-    //              (AutonomousControlHandoverService)
-    // ═══════════════════════════════════════════════════════════════════
-
-    [HttpPost("api/v1/compliance/activate")]
-    public IActionResult ActivateCompliance([FromBody] JsonElement body)
-    {
-        _logger.LogInformation("[GOLIVE-PIPELINE] Compliance activation request");
-        var validators = new[]
-        {
-            "AML_SCREENING",
-            "SANCTIONS_CHECK",
-            "KYC_VERIFICATION",
-            "REGULATORY_REPORTING",
-            "TRANSACTION_MONITORING",
-            "CROSS_BORDER_COMPLIANCE"
-        };
-        return Ok(validators);
-    }
-
-    [HttpGet("api/v1/compliance/validators")]
-    [AllowAnonymous]
-    public IActionResult GetComplianceValidators()
-    {
-        _logger.LogInformation("[GOLIVE-PIPELINE] Compliance validators request");
-        return Ok(new[]
-        {
-            "AML_SCREENING",
-            "SANCTIONS_CHECK",
-            "KYC_VERIFICATION",
-            "REGULATORY_REPORTING",
-            "TRANSACTION_MONITORING",
-            "CROSS_BORDER_COMPLIANCE"
-        });
     }
 }
