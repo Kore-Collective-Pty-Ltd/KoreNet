@@ -171,6 +171,11 @@ public class CanonicalLedgerMergeService : ICanonicalLedgerMergeService
             _logger.LogWarning(ex, "[SECTION 8] Orchestrator unreachable for {Layer} state of corridor {Corridor} — returning empty state", layer, corridor);
             return new LedgerLayerState(LayerName: layer, Balance: 0m, Currency: "USD", AsOfDate: DateTime.UtcNow, TransactionCount: 0, SourceSystem: "UNAVAILABLE");
         }
+        catch (TaskCanceledException ex)
+        {
+            _logger.LogWarning(ex, "[SECTION 8] Orchestrator timed out for {Layer} state of corridor {Corridor} — returning empty state", layer, corridor);
+            return new LedgerLayerState(LayerName: layer, Balance: 0m, Currency: "USD", AsOfDate: DateTime.UtcNow, TransactionCount: 0, SourceSystem: "UNAVAILABLE");
+        }
         catch (Exception ex)
         {
             _logger.LogError(ex, "[SECTION 8] Failed to fetch {Layer} state for corridor {Corridor}", layer, corridor);
@@ -192,8 +197,8 @@ public class CanonicalLedgerMergeService : ICanonicalLedgerMergeService
             return new DriftScore(
                 Corridor: corridor,
                 Grade: DriftGrades.CRITICAL,
-                Score: decimal.MaxValue,
-                MaxVariance: decimal.MaxValue,
+                Score: 999999.9999m,
+                MaxVariance: 999999.9999m,
                 Details: new List<DriftDetail>
                 {
                     new DriftDetail("UNAVAILABLE", "UNAVAILABLE", 0, 0,
