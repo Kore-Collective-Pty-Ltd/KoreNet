@@ -276,7 +276,7 @@ public class SentinelGoLiveController : ControllerBase
             {
                 Id = Guid.NewGuid(),
                 EventType = Entities.Enums.SentinelEventType.MANUAL_INTERVENTION,
-                Severity = approved ? Entities.Enums.Severity.INFO : Entities.Enums.Severity.WARNING,
+                Severity = approved ? Entities.Enums.Severity.INFO : Entities.Enums.Severity.HIGH,
                 Description = reason,
                 OccurredAt = timestamp,
                 Actor = "SENTINEL-APPROVAL-ENGINE",
