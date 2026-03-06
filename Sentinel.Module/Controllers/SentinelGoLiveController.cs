@@ -86,7 +86,7 @@ public class SentinelGoLiveController : ControllerBase
             var auditEvent = new Entities.SentinelEvent
             {
                 Id = Guid.NewGuid(),
-                EventType = Entities.Enums.SentinelEventType.TRANSACTION_CREATED,
+                EventType = Entities.Enums.SentinelEventType.STATE_CHANGED,
                 Severity = Entities.Enums.Severity.INFO,
                 Description = $"Governance activation: {activatedRules.Count} rules activated for handover {request.HandoverId}",
                 OccurredAt = timestamp,
@@ -154,7 +154,7 @@ public class SentinelGoLiveController : ControllerBase
             var auditEvent = new Entities.SentinelEvent
             {
                 Id = Guid.NewGuid(),
-                EventType = Entities.Enums.SentinelEventType.TRANSACTION_CREATED,
+                EventType = Entities.Enums.SentinelEventType.STATE_CHANGED,
                 Severity = Entities.Enums.Severity.INFO,
                 Description = $"Risk monitoring activation: {activatedMonitors.Count} monitors activated for handover {request.HandoverId}",
                 OccurredAt = timestamp,
@@ -275,7 +275,7 @@ public class SentinelGoLiveController : ControllerBase
             var auditEvent = new Entities.SentinelEvent
             {
                 Id = Guid.NewGuid(),
-                EventType = Entities.Enums.SentinelEventType.TRANSACTION_CREATED,
+                EventType = Entities.Enums.SentinelEventType.MANUAL_INTERVENTION,
                 Severity = approved ? Entities.Enums.Severity.INFO : Entities.Enums.Severity.WARNING,
                 Description = reason,
                 OccurredAt = timestamp,
