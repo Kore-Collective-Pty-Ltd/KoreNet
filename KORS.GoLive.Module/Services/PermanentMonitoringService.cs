@@ -64,13 +64,15 @@ public class PermanentMonitoringService : IPermanentMonitoringService
         {
             try
             {
+                var monTs = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
                 var activationPayload = JsonSerializer.Serialize(new
                 {
                     monitorType,
                     enabled = true,
                     intervalSeconds = GetMonitorInterval(monitorType),
                     triggerOnAnomaly = true,
-                    lickSignature = _lickSigner.Sign($"MONITOR_ACTIVATE:{monitorType}:{DateTime.UtcNow:O}", DateTimeOffset.UtcNow.ToUnixTimeSeconds())
+                    lickSignature = _lickSigner.Sign($"MONITOR_ACTIVATE:{monitorType}", monTs),
+                    lickTimestamp = monTs
                 });
 
                 var content = new StringContent(activationPayload, System.Text.Encoding.UTF8, "application/json");
