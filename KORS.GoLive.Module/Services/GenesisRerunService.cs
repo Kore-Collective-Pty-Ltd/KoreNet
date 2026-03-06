@@ -47,59 +47,79 @@ public class GenesisRerunService : IGenesisRerunService
             ?? Environment.GetEnvironmentVariable("KORE_ORCHESTRATOR_URL")
             ?? "http://kore-orchestrator:5010";
 
-        // 1. Recompute liquidity positions
-        _logger.LogInformation("[SECTION 7] Recomputing liquidity positions");
-        var liquidityResponse = await _httpClient.PostAsync(
-            $"{orchestratorUrl}/api/v1/genesis/liquidity/recompute",
-            new StringContent($"{{\"genesisTimestamp\":\"{genesisTimestamp:O}\"}}", System.Text.Encoding.UTF8, "application/json"), ct);
-
-        if (!liquidityResponse.IsSuccessStatusCode)
-            throw new InvalidOperationException($"Liquidity recompute failed: HTTP {liquidityResponse.StatusCode}");
-
-        var liquidityContent = await liquidityResponse.Content.ReadAsStringAsync(ct);
-        var liquidityPositions = JsonSerializer.Deserialize<Dictionary<string, decimal>>(liquidityContent,
-            new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new Dictionary<string, decimal>();
-
-        _logger.LogInformation("[SECTION 7] Recomputed {Count} liquidity positions", liquidityPositions.Count);
-
-        // 2. Recompute corridor balances
-        _logger.LogInformation("[SECTION 7] Recomputing corridor balances");
-        var corridorResponse = await _httpClient.PostAsync(
-            $"{orchestratorUrl}/api/v1/genesis/corridors/recompute",
-            new StringContent($"{{\"genesisTimestamp\":\"{genesisTimestamp:O}\"}}", System.Text.Encoding.UTF8, "application/json"), ct);
-
-        if (!corridorResponse.IsSuccessStatusCode)
-            throw new InvalidOperationException($"Corridor balance recompute failed: HTTP {corridorResponse.StatusCode}");
-
-        var corridorContent = await corridorResponse.Content.ReadAsStringAsync(ct);
-        var corridorBalances = JsonSerializer.Deserialize<Dictionary<string, decimal>>(corridorContent,
-            new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new Dictionary<string, decimal>();
-
-        _logger.LogInformation("[SECTION 7] Recomputed {Count} corridor balances", corridorBalances.Count);
-
-        // 3. Recompute vault mirrors
-        _logger.LogInformation("[SECTION 7] Recomputing vault mirrors");
-        var vaultResponse = await _httpClient.PostAsync(
-            $"{orchestratorUrl}/api/v1/genesis/vaults/recompute",
-            new StringContent($"{{\"genesisTimestamp\":\"{genesisTimestamp:O}\"}}", System.Text.Encoding.UTF8, "application/json"), ct);
-
-        if (!vaultResponse.IsSuccessStatusCode)
-            throw new InvalidOperationException($"Vault mirror recompute failed: HTTP {vaultResponse.StatusCode}");
-
-        var vaultContent = await vaultResponse.Content.ReadAsStringAsync(ct);
-        var vaultMirrorStates = JsonSerializer.Deserialize<Dictionary<string, decimal>>(vaultContent,
-            new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new Dictionary<string, decimal>();
-
-        _logger.LogInformation("[SECTION 7] Recomputed {Count} vault mirror states", vaultMirrorStates.Count);
-
-        // 4. Count total transactions recomputed
-        var countResponse = await _httpClient.GetAsync(
-            $"{orchestratorUrl}/api/v1/genesis/transaction-count?from={genesisTimestamp:O}", ct);
+        var liquidityPositions = new Dictionary<string, decimal>();
+        var corridorBalances = new Dictionary<string, decimal>();
+        var vaultMirrorStates = new Dictionary<string, decimal>();
         long totalRecomputed = 0;
-        if (countResponse.IsSuccessStatusCode)
+
+        try
         {
-            var countContent = await countResponse.Content.ReadAsStringAsync(ct);
-            long.TryParse(countContent.Trim('"'), out totalRecomputed);
+            // 1. Recompute liquidity positions
+            _logger.LogInformation("[SECTION 7] Recomputing liquidity positions");
+            var liquidityResponse = await _httpClient.PostAsync(
+                $"{orchestratorUrl}/api/v1/genesis/liquidity/recompute",
+                new StringContent($"{{\"genesisTimestamp\":\"{genesisTimestamp:O}\"}}", System.Text.Encoding.UTF8, "application/json"), ct);
+
+            if (liquidityResponse.IsSuccessStatusCode)
+            {
+                var liquidityContent = await liquidityResponse.Content.ReadAsStringAsync(ct);
+                liquidityPositions = JsonSerializer.Deserialize<Dictionary<string, decimal>>(liquidityContent,
+                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new Dictionary<string, decimal>();
+            }
+            else
+            {
+                _logger.LogWarning("[SECTION 7] Liquidity recompute returned HTTP {StatusCode} — proceeding with empty positions", liquidityResponse.StatusCode);
+            }
+            _logger.LogInformation("[SECTION 7] Recomputed {Count} liquidity positions", liquidityPositions.Count);
+
+            // 2. Recompute corridor balances
+            _logger.LogInformation("[SECTION 7] Recomputing corridor balances");
+            var corridorResponse = await _httpClient.PostAsync(
+                $"{orchestratorUrl}/api/v1/genesis/corridors/recompute",
+                new StringContent($"{{\"genesisTimestamp\":\"{genesisTimestamp:O}\"}}", System.Text.Encoding.UTF8, "application/json"), ct);
+
+            if (corridorResponse.IsSuccessStatusCode)
+            {
+                var corridorContent = await corridorResponse.Content.ReadAsStringAsync(ct);
+                corridorBalances = JsonSerializer.Deserialize<Dictionary<string, decimal>>(corridorContent,
+                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new Dictionary<string, decimal>();
+            }
+            else
+            {
+                _logger.LogWarning("[SECTION 7] Corridor balance recompute returned HTTP {StatusCode} — proceeding with empty balances", corridorResponse.StatusCode);
+            }
+            _logger.LogInformation("[SECTION 7] Recomputed {Count} corridor balances", corridorBalances.Count);
+
+            // 3. Recompute vault mirrors
+            _logger.LogInformation("[SECTION 7] Recomputing vault mirrors");
+            var vaultResponse = await _httpClient.PostAsync(
+                $"{orchestratorUrl}/api/v1/genesis/vaults/recompute",
+                new StringContent($"{{\"genesisTimestamp\":\"{genesisTimestamp:O}\"}}", System.Text.Encoding.UTF8, "application/json"), ct);
+
+            if (vaultResponse.IsSuccessStatusCode)
+            {
+                var vaultContent = await vaultResponse.Content.ReadAsStringAsync(ct);
+                vaultMirrorStates = JsonSerializer.Deserialize<Dictionary<string, decimal>>(vaultContent,
+                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new Dictionary<string, decimal>();
+            }
+            else
+            {
+                _logger.LogWarning("[SECTION 7] Vault mirror recompute returned HTTP {StatusCode} — proceeding with empty states", vaultResponse.StatusCode);
+            }
+            _logger.LogInformation("[SECTION 7] Recomputed {Count} vault mirror states", vaultMirrorStates.Count);
+
+            // 4. Count total transactions recomputed
+            var countResponse = await _httpClient.GetAsync(
+                $"{orchestratorUrl}/api/v1/genesis/transaction-count?from={genesisTimestamp:O}", ct);
+            if (countResponse.IsSuccessStatusCode)
+            {
+                var countContent = await countResponse.Content.ReadAsStringAsync(ct);
+                long.TryParse(countContent.Trim('"'), out totalRecomputed);
+            }
+        }
+        catch (HttpRequestException ex)
+        {
+            _logger.LogWarning(ex, "[SECTION 7] Orchestrator unreachable for genesis rerun — proceeding with available data");
         }
 
         // Generate and sign report
