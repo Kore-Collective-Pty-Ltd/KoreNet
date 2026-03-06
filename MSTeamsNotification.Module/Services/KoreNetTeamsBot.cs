@@ -1,5 +1,7 @@
+using System.Security.Claims;
 using Microsoft.Bot.Builder;
 using Microsoft.Bot.Builder.Teams;
+using Microsoft.Bot.Connector.Authentication;
 using Microsoft.Bot.Schema;
 using Microsoft.Bot.Schema.Teams;
 using Microsoft.Extensions.Configuration;
@@ -12,21 +14,26 @@ public class KoreNetTeamsBot : TeamsActivityHandler
     private readonly ILogger<KoreNetTeamsBot> _logger;
     private readonly IConfiguration _configuration;
     private readonly ITeamsNotificationService _notificationService;
+    private readonly PersonaRouter _personaRouter;
 
     public KoreNetTeamsBot(
         ILogger<KoreNetTeamsBot> logger,
         IConfiguration configuration,
-        ITeamsNotificationService notificationService)
+        ITeamsNotificationService notificationService,
+        PersonaRouter personaRouter)
     {
         _logger = logger;
         _configuration = configuration;
         _notificationService = notificationService;
+        _personaRouter = personaRouter;
     }
 
     protected override async Task OnMessageActivityAsync(ITurnContext<IMessageActivity> turnContext, CancellationToken cancellationToken)
     {
-        _logger.LogInformation("Received message from {User}: {Text}",
-            turnContext.Activity.From?.Name, turnContext.Activity.Text);
+        var persona = ResolvePersona(turnContext);
+
+        _logger.LogInformation("[{Persona}] Received message from {User}: {Text}",
+            persona.Name, turnContext.Activity.From?.Name, turnContext.Activity.Text);
 
         var text = turnContext.Activity.Text?.Trim()?.ToLowerInvariant() ?? string.Empty;
 
@@ -46,17 +53,18 @@ public class KoreNetTeamsBot : TeamsActivityHandler
             }
         }
 
+        // Route to persona-specific or shared command handlers
         var response = text switch
         {
-            "help" or "?" => GetHelpCard(),
-            "status" => await GetStatusResponseAsync(cancellationToken),
+            "help" or "?" => GetPersonaHelpCard(persona),
+            "status" => await GetPersonaStatusResponseAsync(persona, cancellationToken),
             "health" => await GetHealthResponseAsync(cancellationToken),
             var t when t.StartsWith("notify ") => await HandleNotifyCommandAsync(t[7..], turnContext, cancellationToken),
             var t when t.StartsWith("alert ") => await HandleAlertCommandAsync(t[6..], turnContext, cancellationToken),
             var t when t.StartsWith("case ") => await HandleCaseCommandAsync(t[5..], turnContext, cancellationToken),
             var t when t.StartsWith("trace ") => await HandleTraceCommandAsync(t[6..], turnContext, cancellationToken),
             var t when t.StartsWith("escalate ") => await HandleEscalateCommandAsync(t[9..], turnContext, cancellationToken),
-            _ => CreateTextResponse($"KoreNet Bot v7.7.7 - I received your message: \"{turnContext.Activity.Text}\"\n\nType **help** to see available commands.")
+            _ => HandlePersonaDefault(persona, turnContext.Activity.Text ?? "")
         };
 
         await turnContext.SendActivityAsync(response, cancellationToken);
@@ -64,13 +72,16 @@ public class KoreNetTeamsBot : TeamsActivityHandler
 
     protected override async Task OnMembersAddedAsync(IList<ChannelAccount> membersAdded, ITurnContext<IConversationUpdateActivity> turnContext, CancellationToken cancellationToken)
     {
+        var persona = ResolvePersona(turnContext);
+
         foreach (var member in membersAdded)
         {
             if (member.Id != turnContext.Activity.Recipient.Id)
             {
-                _logger.LogInformation("New member added: {Name}", member.Name);
-                var welcomeCard = CreateAdaptiveCard("Welcome to KoreNet",
-                    $"Welcome **{member.Name}**! I'm the KoreNet Bot.\n\nI can help you with:\n- Payment monitoring & alerts\n- Case management\n- Trace requests\n- Escalation handling\n- System health checks\n\nType **help** to get started.");
+                _logger.LogInformation("[{Persona}] New member added: {Name}", persona.Name, member.Name);
+                var welcomeCard = CreateAdaptiveCard(
+                    $"Welcome to {persona.Name}",
+                    $"Welcome **{member.Name}**!\n\n{persona.Greeting}");
                 await turnContext.SendActivityAsync(welcomeCard, cancellationToken);
             }
         }
@@ -82,44 +93,51 @@ public class KoreNetTeamsBot : TeamsActivityHandler
         return Task.CompletedTask;
     }
 
-    private IActivity GetHelpCard()
+    /// <summary>
+    /// Resolves the persona for the current turn context based on the bot's app ID from claims.
+    /// </summary>
+    private AgentPersona ResolvePersona(ITurnContext turnContext)
     {
-        return CreateAdaptiveCard("KoreNet Bot - Commands",
-            "**Available Commands:**\n\n" +
-            "- **status** - Get system status overview\n" +
-            "- **health** - Check service health\n" +
-            "- **notify [channel] [message]** - Send a notification\n" +
-            "- **alert [severity] [message]** - Create an alert\n" +
-            "- **case [action] [id]** - Manage cases (view/create/update)\n" +
-            "- **trace [transaction-id]** - Request payment trace\n" +
-            "- **escalate [case-id] [reason]** - Escalate a case\n" +
-            "- **help** - Show this help message\n\n" +
-            "_KoreNet v7.7.7 | LICK Authenticated | UV Enabled_");
+        var claimsIdentity = turnContext.TurnState.Get<ClaimsIdentity>("BotIdentity");
+        var botAppId = claimsIdentity?.FindFirst(AuthenticationConstants.AudienceClaim)?.Value
+            ?? claimsIdentity?.FindFirst("aud")?.Value
+            ?? claimsIdentity?.FindFirst("appid")?.Value;
+
+        var persona = _personaRouter.GetPersona(botAppId);
+
+        _logger.LogDebug("Resolved persona: {PersonaName} for app ID: {AppId}", persona.Name, botAppId ?? "unknown");
+        return persona;
     }
 
-    private Task<IActivity> GetStatusResponseAsync(CancellationToken cancellationToken)
+    private IActivity GetPersonaHelpCard(AgentPersona persona)
     {
-        var status = new
-        {
-            System = "KoreNet",
-            Version = "7.7.7",
-            Environment = _configuration["ASPNETCORE_ENVIRONMENT"] ?? "Production",
-            TeamsIntegration = "Active",
-            ServiceBus = !string.IsNullOrEmpty(_configuration["ServiceBus__ConnectionString"]) ? "Connected" : "Not Configured",
-            GraphApi = !string.IsNullOrEmpty(_configuration["Teams__Graph__ClientId"]) ? "Configured" : "Not Configured",
-            Timestamp = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss UTC")
-        };
+        var commandList = string.Join("\n", persona.Commands.Select(c => $"- **{c.Name}** - {c.Description}"));
 
-        var card = CreateAdaptiveCard("KoreNet System Status",
-            $"**System:** {status.System}\n" +
-            $"**Version:** {status.Version}\n" +
-            $"**Environment:** {status.Environment}\n" +
-            $"**Teams Integration:** {status.TeamsIntegration}\n" +
-            $"**Service Bus:** {status.ServiceBus}\n" +
-            $"**Graph API:** {status.GraphApi}\n" +
-            $"**Timestamp:** {status.Timestamp}");
+        return CreateAdaptiveCard(
+            $"{persona.Name} - Commands",
+            $"**{persona.Title}**\n\n**Available Commands:**\n\n{commandList}\n\n_KoreNet v7.7.7 | {persona.Name} Agent_");
+    }
+
+    private Task<IActivity> GetPersonaStatusResponseAsync(AgentPersona persona, CancellationToken cancellationToken)
+    {
+        var card = CreateAdaptiveCard($"{persona.Name} - Status",
+            $"**Agent:** {persona.Name}\n" +
+            $"**Role:** {persona.Title}\n" +
+            $"**System:** KoreNet v7.7.7\n" +
+            $"**Environment:** {_configuration["ASPNETCORE_ENVIRONMENT"] ?? "Production"}\n" +
+            $"**Teams Integration:** Active\n" +
+            $"**Service Bus:** {(!string.IsNullOrEmpty(_configuration["ServiceBus__ConnectionString"]) ? "Connected" : "Not Configured")}\n" +
+            $"**Graph API:** {(!string.IsNullOrEmpty(_configuration["Teams__Graph__ClientId"]) ? "Configured" : "Not Configured")}\n" +
+            $"**Timestamp:** {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss UTC}");
 
         return Task.FromResult(card);
+    }
+
+    private IActivity HandlePersonaDefault(AgentPersona persona, string originalText)
+    {
+        return CreateAdaptiveCard(
+            persona.Name,
+            $"{persona.Greeting}\n\n---\n\nYou said: \"{originalText}\"\n\nI'm processing your request. Type **help** to see my available commands.");
     }
 
     private Task<IActivity> GetHealthResponseAsync(CancellationToken cancellationToken)

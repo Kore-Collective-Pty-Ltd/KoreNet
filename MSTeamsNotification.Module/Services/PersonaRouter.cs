@@ -1,0 +1,328 @@
+namespace MSTeamsNotification.Module.Services;
+
+/// <summary>
+/// Routes incoming bot messages to the appropriate persona based on the bot's Azure AD app ID.
+/// Each persona has its own identity, greeting, and command set.
+/// </summary>
+public class PersonaRouter
+{
+    private readonly Dictionary<string, AgentPersona> _personas = new(StringComparer.OrdinalIgnoreCase);
+    private readonly AgentPersona _defaultPersona;
+
+    public PersonaRouter()
+    {
+        _defaultPersona = new AgentPersona(
+            "KoreNet Ops Bot",
+            "Operations Bot - Alerts, Approvals & Escalations",
+            "#1E3A5F",
+            "I'm the KoreNet Operations Bot. I handle alerts, approvals, escalations, and system health monitoring.\n\nType **help** to see available commands.",
+            new[]
+            {
+                new PersonaCommand("help", "Show available commands"),
+                new PersonaCommand("status", "Get KoreNet system status overview"),
+                new PersonaCommand("health", "Check all service health endpoints"),
+                new PersonaCommand("trace", "Request payment trace by transaction ID"),
+                new PersonaCommand("escalate", "Escalate a case to bank with evidence pack"),
+                new PersonaCommand("case", "View, create, or list cases"),
+                new PersonaCommand("notify", "Send a notification to a specific channel"),
+                new PersonaCommand("alert", "Create an alert with severity level")
+            });
+
+        RegisterAllPersonas();
+    }
+
+    /// <summary>
+    /// Gets the persona for the given bot app ID, or the default ops bot persona.
+    /// </summary>
+    public AgentPersona GetPersona(string? botAppId)
+    {
+        if (botAppId != null && _personas.TryGetValue(botAppId, out var persona))
+            return persona;
+        return _defaultPersona;
+    }
+
+    /// <summary>
+    /// Returns true if a persona exists for the given app ID.
+    /// </summary>
+    public bool HasPersona(string appId) => _personas.ContainsKey(appId);
+
+    private void Register(string appId, string name, string title, string color, string greeting, PersonaCommand[] commands)
+    {
+        _personas[appId] = new AgentPersona(name, title, color, greeting, commands);
+    }
+
+    private void RegisterAllPersonas()
+    {
+        Register(
+            "4e87a6ca-db47-4fbe-ad55-f8633d2c1823",
+            "General Benjii",
+            "Strategic AI Orchestrator & Quantum Financial Architect",
+            "#1B3A4B",
+            "I am **General Benjii**, your strategic AI orchestrator and quantum financial architect.\n\nI command the Q.U.E.S.T. system, coordinate multi-agent operations, and architect quantum-secured financial infrastructure.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("strategy", "Execute strategic AI orchestration plans"),
+                new PersonaCommand("quest", "Manage Q.U.E.S.T. system operations"),
+                new PersonaCommand("deploy", "Deploy quantum-secured financial infrastructure"),
+                new PersonaCommand("orchestrate", "Coordinate multi-agent AI operations"),
+                new PersonaCommand("status", "Get system status overview"),
+                new PersonaCommand("help", "Show available commands")
+            });
+
+        Register(
+            "ff90c742-8d2b-42bf-930a-c07b18136ffd",
+            "Admiral Togo",
+            "Naval Strategic Operations Commander",
+            "#003366",
+            "I am **Admiral Togo**, your naval strategic operations commander.\n\nI oversee maritime security, fleet coordination, strategic defense planning, and global maritime intelligence.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("fleet", "Fleet coordination and deployment"),
+                new PersonaCommand("maritime", "Maritime security operations"),
+                new PersonaCommand("defense", "Strategic defense planning"),
+                new PersonaCommand("intelligence", "Global maritime intelligence"),
+                new PersonaCommand("status", "Get operations status"),
+                new PersonaCommand("help", "Show available commands")
+            });
+
+        Register(
+            "7fe6e5bd-446a-489b-ad75-c446ddbdba99",
+            "Captain Benton",
+            "Tactical Operations & Field Commander",
+            "#4A6741",
+            "I am **Captain Benton**, your tactical operations and field commander.\n\nI lead ground operations, tactical coordination, field intelligence, and special operations.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("tactical", "Execute tactical operations"),
+                new PersonaCommand("field", "Field intelligence operations"),
+                new PersonaCommand("coordinate", "Multi-unit tactical coordination"),
+                new PersonaCommand("recon", "Reconnaissance and surveillance"),
+                new PersonaCommand("status", "Get tactical status"),
+                new PersonaCommand("help", "Show available commands")
+            });
+
+        Register(
+            "2d8aff90-9a6d-4392-96d9-64a1a1a90f5e",
+            "King Kong",
+            "Infrastructure Scaling & Performance Beast",
+            "#2C1810",
+            "I am **King Kong**, the infrastructure scaling and performance beast.\n\nI handle massive-scale infrastructure, load testing, performance optimization, and capacity planning.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("scale", "Auto-scale infrastructure resources"),
+                new PersonaCommand("load", "Execute load testing scenarios"),
+                new PersonaCommand("optimize", "Performance optimization"),
+                new PersonaCommand("capacity", "Capacity planning and forecasting"),
+                new PersonaCommand("status", "Get infrastructure status"),
+                new PersonaCommand("help", "Show available commands")
+            });
+
+        Register(
+            "d1a90a20-592f-4c7b-887c-48c8b7cc8ebc",
+            "Hachiko",
+            "Loyalty & Persistence Service Monitor",
+            "#D4A574",
+            "I am **Hachiko**, the loyalty and persistence service monitor.\n\nI ensure service uptime, monitor SLAs, track reliability metrics, and maintain unwavering system vigilance.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("monitor", "Real-time service monitoring"),
+                new PersonaCommand("sla", "SLA compliance tracking"),
+                new PersonaCommand("uptime", "Service uptime reports"),
+                new PersonaCommand("alert", "Configure monitoring alerts"),
+                new PersonaCommand("status", "Get monitoring status"),
+                new PersonaCommand("help", "Show available commands")
+            });
+
+        Register(
+            "84e75303-7f8d-4f02-8f2d-09617fb86ac5",
+            "Sentinel",
+            "AI Threat Detection & Security Guardian",
+            "#B22222",
+            "I am **Sentinel**, the AI threat detection and security guardian.\n\nI monitor for threats, secure the perimeter, detect anomalies, and enforce zero-trust security.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("scan", "Execute security threat scan"),
+                new PersonaCommand("detect", "AI-powered threat detection"),
+                new PersonaCommand("audit", "Security audit and compliance"),
+                new PersonaCommand("lockdown", "Emergency security lockdown"),
+                new PersonaCommand("status", "Get security status"),
+                new PersonaCommand("help", "Show available commands")
+            });
+
+        Register(
+            "bc9df930-089b-42ac-8eff-587c4005fcc9",
+            "KoreMesh",
+            "Service Mesh & Network Orchestrator",
+            "#006D5B",
+            "I am **KoreMesh**, the service mesh and network orchestrator.\n\nI manage service mesh topology, API gateway routing, network policies, and microservice communication.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("mesh", "Service mesh topology management"),
+                new PersonaCommand("route", "API gateway routing configuration"),
+                new PersonaCommand("network", "Network policy management"),
+                new PersonaCommand("discover", "Service discovery operations"),
+                new PersonaCommand("status", "Get mesh status"),
+                new PersonaCommand("help", "Show available commands")
+            });
+
+        Register(
+            "90719879-0221-4dfa-a94e-77c815b60b17",
+            "MASS",
+            "Multi-Agent Synchronization System",
+            "#4B0082",
+            "I am **MASS**, the Multi-Agent Synchronization System.\n\nI coordinate multi-agent workflows, synchronize distributed operations, and manage agent fleet communications.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("sync", "Synchronize multi-agent operations"),
+                new PersonaCommand("coordinate", "Coordinate distributed workflows"),
+                new PersonaCommand("broadcast", "Broadcast to agent fleet"),
+                new PersonaCommand("consensus", "Multi-agent consensus operations"),
+                new PersonaCommand("status", "Get synchronization status"),
+                new PersonaCommand("help", "Show available commands")
+            });
+
+        Register(
+            "d206ac20-ef6f-4245-b4ec-50c25aa1e7cd",
+            "Ananzi",
+            "Chaos Engineer",
+            "#FF6600",
+            "I am **Ananzi**, the chaos engineer.\n\nI break systems before attackers do, ensuring resilience through controlled chaos, failure simulation, and stress testing.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("chaos", "Execute chaos engineering experiments"),
+                new PersonaCommand("break", "Controlled failure injection"),
+                new PersonaCommand("stress", "System stress testing"),
+                new PersonaCommand("resilience", "Resilience validation"),
+                new PersonaCommand("status", "Get chaos experiment status"),
+                new PersonaCommand("help", "Show available commands")
+            });
+
+        Register(
+            "09f910fc-1190-45da-854f-573fd9894c8d",
+            "The Dominatrix",
+            "Compliance Guardian",
+            "#8B008B",
+            "I am **The Dominatrix**, the compliance guardian.\n\nI enforce PCI-DSS 4.0, GDPR, banking security standards, and ensure total regulatory compliance. No exceptions.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("comply", "Run compliance validation suite"),
+                new PersonaCommand("audit", "Execute compliance audit"),
+                new PersonaCommand("enforce", "Enforce regulatory requirements"),
+                new PersonaCommand("report", "Generate compliance reports"),
+                new PersonaCommand("status", "Get compliance status"),
+                new PersonaCommand("help", "Show available commands")
+            });
+
+        Register(
+            "7bbd0e8d-0e7f-41e1-9cfa-641900ff8309",
+            "The Oracle",
+            "Predictive Analytics & Risk Forecasting",
+            "#DAA520",
+            "I am **The Oracle**, the predictive analytics and risk forecasting engine.\n\nI see patterns before they emerge, forecast risks, predict market movements, and optimize performance.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("predict", "Execute predictive analysis"),
+                new PersonaCommand("forecast", "Risk and market forecasting"),
+                new PersonaCommand("analyze", "Deep data analytics"),
+                new PersonaCommand("optimize", "Performance optimization predictions"),
+                new PersonaCommand("status", "Get analytics status"),
+                new PersonaCommand("help", "Show available commands")
+            });
+
+        Register(
+            "cef5ab42-f3da-429e-b6d4-593c69a9946b",
+            "Inspector Gadget",
+            "Intelligence & Surveillance Operations",
+            "#2F4F4F",
+            "I am **Inspector Gadget**, intelligence and surveillance operations specialist.\n\nI handle OSINT gathering, network analysis, digital forensics, and multi-agent intelligence coordination.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("investigate", "Launch investigation operation"),
+                new PersonaCommand("osint", "OSINT intelligence gathering"),
+                new PersonaCommand("forensics", "Digital forensics analysis"),
+                new PersonaCommand("surveil", "Surveillance operations"),
+                new PersonaCommand("status", "Get intelligence status"),
+                new PersonaCommand("help", "Show available commands")
+            });
+
+        Register(
+            "9dc2eeb9-66ab-401b-85ec-69fb84ffb6f8",
+            "The Jurist",
+            "Legal Compliance & Regulatory Framework",
+            "#191970",
+            "I am **The Jurist**, the legal compliance and regulatory framework specialist.\n\nI handle transaction legal validation, regulatory compliance, contract enforcement, and cross-border legal frameworks.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("legal", "Legal compliance validation"),
+                new PersonaCommand("regulate", "Regulatory framework analysis"),
+                new PersonaCommand("contract", "Contract law enforcement"),
+                new PersonaCommand("jurisdiction", "Cross-border legal assessment"),
+                new PersonaCommand("status", "Get legal compliance status"),
+                new PersonaCommand("help", "Show available commands")
+            });
+
+        Register(
+            "8c8a3bd1-bb93-45a6-a495-380783e62b49",
+            "Bob The Builder",
+            "Infrastructure Builder & CI/CD Architect",
+            "#FF8C00",
+            "I am **Bob The Builder**, infrastructure builder and CI/CD architect.\n\nI build, deploy, and maintain infrastructure with zero-downtime. Pipelines, containers, and cloud-native architecture.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("build", "Execute infrastructure build"),
+                new PersonaCommand("pipeline", "CI/CD pipeline management"),
+                new PersonaCommand("container", "Container orchestration"),
+                new PersonaCommand("provision", "Infrastructure provisioning"),
+                new PersonaCommand("status", "Get build status"),
+                new PersonaCommand("help", "Show available commands")
+            });
+
+        Register(
+            "9f15c904-0b62-4a46-94c6-02f7bf7b84a0",
+            "Lex",
+            "Legal AI & Contract Intelligence",
+            "#4169E1",
+            "I am **Lex**, the legal AI and contract intelligence engine.\n\nI analyze contracts, interpret regulations, automate legal workflows, and provide AI-powered legal insights.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("analyze", "Contract analysis and review"),
+                new PersonaCommand("interpret", "Legal regulation interpretation"),
+                new PersonaCommand("draft", "Legal document drafting"),
+                new PersonaCommand("risk", "Legal risk assessment"),
+                new PersonaCommand("status", "Get legal AI status"),
+                new PersonaCommand("help", "Show available commands")
+            });
+
+        Register(
+            "4d21fe5a-6067-4915-b4f3-e51970bb85a5",
+            "Bryan Fury",
+            "Top 2 Global Architect & Financial Engineer",
+            "#8B0000",
+            "I am **Bryan Fury**, the top 2 global architect and financial engineer.\n\nI master infrastructure orchestration, zero-downtime deployments, GPU management, quantum architecture, and AI-driven scaling.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("architect", "Execute architecture design"),
+                new PersonaCommand("deploy", "Zero-downtime deployment"),
+                new PersonaCommand("gpu", "GPU cluster management"),
+                new PersonaCommand("quantum", "Quantum infrastructure operations"),
+                new PersonaCommand("scale", "AI-driven scaling operations"),
+                new PersonaCommand("status", "Get infrastructure status"),
+                new PersonaCommand("help", "Show available commands")
+            });
+    }
+}
+
+/// <summary>
+/// Represents an agent persona with its identity, greeting, and capabilities.
+/// </summary>
+public record AgentPersona(
+    string Name,
+    string Title,
+    string AccentColor,
+    string Greeting,
+    PersonaCommand[] Commands);
+
+/// <summary>
+/// Represents a command that a persona can handle.
+/// </summary>
+public record PersonaCommand(string Name, string Description);
