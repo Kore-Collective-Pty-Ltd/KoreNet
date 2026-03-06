@@ -64,7 +64,7 @@ public class KoreNetTeamsBot : TeamsActivityHandler
             var t when t.StartsWith("case ") => await HandleCaseCommandAsync(t[5..], turnContext, cancellationToken),
             var t when t.StartsWith("trace ") => await HandleTraceCommandAsync(t[6..], turnContext, cancellationToken),
             var t when t.StartsWith("escalate ") => await HandleEscalateCommandAsync(t[9..], turnContext, cancellationToken),
-            _ => HandlePersonaDefault(persona, turnContext.Activity.Text ?? "")
+            _ => HandlePersonaDefault(persona, text, turnContext.Activity.Text ?? "")
         };
 
         await turnContext.SendActivityAsync(response, cancellationToken);
@@ -133,11 +133,25 @@ public class KoreNetTeamsBot : TeamsActivityHandler
         return Task.FromResult(card);
     }
 
-    private IActivity HandlePersonaDefault(AgentPersona persona, string originalText)
+    private IActivity HandlePersonaDefault(AgentPersona persona, string normalizedText, string originalText)
     {
+        // Check if the user typed a known persona command that isn't implemented yet
+        var commandName = normalizedText.Split(' ', 2)[0];
+        var knownCommand = persona.Commands.FirstOrDefault(c =>
+            c.Name.Equals(commandName, StringComparison.OrdinalIgnoreCase)
+            && !commandName.Equals("help", StringComparison.OrdinalIgnoreCase)
+            && !commandName.Equals("status", StringComparison.OrdinalIgnoreCase));
+
+        if (knownCommand != null)
+        {
+            return CreateAdaptiveCard(
+                $"{persona.Name} - {knownCommand.Name}",
+                $"The **{knownCommand.Name}** command ({knownCommand.Description}) is not yet implemented for {persona.Name}.\n\nThis capability is coming soon. Type **help** to see all commands.");
+        }
+
         return CreateAdaptiveCard(
             persona.Name,
-            $"{persona.Greeting}\n\n---\n\nYou said: \"{originalText}\"\n\nI'm processing your request. Type **help** to see my available commands.");
+            $"{persona.Greeting}\n\n---\n\nYou said: \"{originalText}\"\n\nI didn't recognize that command. Type **help** to see my available commands.");
     }
 
     private Task<IActivity> GetHealthResponseAsync(CancellationToken cancellationToken)
