@@ -954,7 +954,7 @@ def nostro_page():
         <div class="q-metric"><span class="q-label">Fedwire (USD)</span><span class="q-val q-green">09:00-18:30 EST</span></div>
         <div class="q-metric"><span class="q-label">TARGET2 (EUR)</span><span class="q-val q-green">07:00-18:00 CET</span></div>
         <div class="q-metric"><span class="q-label">CHAPS (GBP)</span><span class="q-val q-green">06:00-18:00 GMT</span></div>
-        <div class="q-metric"><span class="q-label">CNAPS (CNY)</span><span class="q-val q_green">08:30-17:00 CST</span></div>
+        <div class="q-metric"><span class="q-label">CNAPS (CNY)</span><span class="q-val q-green">08:30-17:00 CST</span></div>
         <div class="q-metric"><span class="q-label">RTGS HK (HKD)</span><span class="q-val q-green">08:30-18:30 HKT</span></div>
       </div>
       <div class="quantum-card">
