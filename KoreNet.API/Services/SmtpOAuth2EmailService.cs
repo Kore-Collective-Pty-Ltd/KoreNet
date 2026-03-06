@@ -38,8 +38,8 @@ namespace KoreNet.API.Services
             _configuration = configuration;
 
             _opsMailbox = _configuration["MicrosoftGraph:OpsMailbox"] ?? "ops@korenet.cloud";
-            _treasuryOpsMailbox = _configuration["MicrosoftGraph:TreasuryOpsMailbox"] ?? "treasuryops@korenet.cloud";
-            _bankOpsMailbox = _configuration["MicrosoftGraph:BankOpsMailbox"] ?? "bankops@korenet.cloud";
+            _treasuryOpsMailbox = _configuration["MicrosoftGraph:TreasuryOpsMailbox"] ?? "acbliquidityops@korenet.cloud";
+            _bankOpsMailbox = _configuration["MicrosoftGraph:BankOpsMailbox"] ?? "acbops@korenet.cloud";
 
             _smtpPassword = _configuration["Smtp:Password"]
                 ?? Environment.GetEnvironmentVariable("SMTP_PASSWORD") ?? "";
