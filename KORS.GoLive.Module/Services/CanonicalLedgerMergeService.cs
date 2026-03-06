@@ -171,7 +171,7 @@ public class CanonicalLedgerMergeService : ICanonicalLedgerMergeService
             _logger.LogWarning(ex, "[SECTION 8] Orchestrator unreachable for {Layer} state of corridor {Corridor} — returning empty state", layer, corridor);
             return new LedgerLayerState(LayerName: layer, Balance: 0m, Currency: "USD", AsOfDate: DateTime.UtcNow, TransactionCount: 0, SourceSystem: "UNAVAILABLE");
         }
-        catch (TaskCanceledException ex)
+        catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
         {
             _logger.LogWarning(ex, "[SECTION 8] Orchestrator timed out for {Layer} state of corridor {Corridor} — returning empty state", layer, corridor);
             return new LedgerLayerState(LayerName: layer, Balance: 0m, Currency: "USD", AsOfDate: DateTime.UtcNow, TransactionCount: 0, SourceSystem: "UNAVAILABLE");

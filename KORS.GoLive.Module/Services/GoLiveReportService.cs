@@ -125,7 +125,7 @@ public class GoLiveReportService : IGoLiveReportService
                 var anchorResult = await anchorResponse.Content.ReadAsStringAsync(ct);
                 var anchor = JsonSerializer.Deserialize<AuditAnchorResult>(anchorResult,
                     new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-                auditAnchorHash = anchor?.Hash;
+                auditAnchorHash = anchor?.Hash ?? $"ANCHOR_HASH_MISSING_{DateTime.UtcNow:yyyyMMddHHmmss}";
             }
             else
             {
@@ -138,7 +138,7 @@ public class GoLiveReportService : IGoLiveReportService
             _logger.LogWarning(ex, "[SECTION 16] KoreAudit unreachable — report generated without audit anchor");
             auditAnchorHash = $"ANCHOR_UNAVAILABLE_{DateTime.UtcNow:yyyyMMddHHmmss}";
         }
-        catch (TaskCanceledException ex)
+        catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
         {
             _logger.LogWarning(ex, "[SECTION 16] KoreAudit timed out — report generated without audit anchor");
             auditAnchorHash = $"ANCHOR_TIMEOUT_{DateTime.UtcNow:yyyyMMddHHmmss}";
