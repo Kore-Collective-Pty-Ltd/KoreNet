@@ -52,14 +52,28 @@ public class BankArtifactAutomationService : IBankArtifactAutomationService
             ?? "http://kore-orchestrator:5010";
 
         // Discover all transactions missing artifacts
-        var response = await _httpClient.GetAsync(
-            $"{orchestratorUrl}/api/v1/artifacts/missing", ct);
-        if (!response.IsSuccessStatusCode)
-            throw new InvalidOperationException($"Failed to discover missing artifacts: HTTP {response.StatusCode}");
-
-        var content = await response.Content.ReadAsStringAsync(ct);
-        var missingItems = JsonSerializer.Deserialize<List<MissingArtifactItem>>(content,
-            new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new List<MissingArtifactItem>();
+        List<MissingArtifactItem> missingItems;
+        try
+        {
+            var response = await _httpClient.GetAsync(
+                $"{orchestratorUrl}/api/v1/artifacts/missing", ct);
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogWarning("[SECTION 11] Orchestrator returned HTTP {StatusCode} for artifacts/missing — proceeding with empty list", response.StatusCode);
+                missingItems = new List<MissingArtifactItem>();
+            }
+            else
+            {
+                var content = await response.Content.ReadAsStringAsync(ct);
+                missingItems = JsonSerializer.Deserialize<List<MissingArtifactItem>>(content,
+                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new List<MissingArtifactItem>();
+            }
+        }
+        catch (HttpRequestException ex)
+        {
+            _logger.LogWarning(ex, "[SECTION 11] Orchestrator unreachable for artifacts/missing — proceeding with empty list");
+            missingItems = new List<MissingArtifactItem>();
+        }
 
         _logger.LogInformation("[SECTION 11] Found {Count} missing artifacts to request", missingItems.Count);
 

@@ -78,9 +78,17 @@ public class PermanentMonitoringService : IPermanentMonitoringService
 
                 if (!response.IsSuccessStatusCode)
                 {
-                    _logger.LogError("[SECTION 14] Failed to activate monitoring loop {Type}: HTTP {StatusCode}",
-                        monitorType, response.StatusCode);
-                    throw new InvalidOperationException($"Failed to activate monitoring loop {monitorType}: HTTP {response.StatusCode}");
+                    _logger.LogWarning("[SECTION 14] Sentinel returned HTTP {StatusCode} for monitoring loop {Type} — creating default state",
+                        response.StatusCode, monitorType);
+                    loops.Add(new MonitoringLoopState(
+                        LoopId: $"MON-{monitorType}-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                        MonitorType: monitorType,
+                        IsActive: false,
+                        LastExecutionAt: DateTime.UtcNow,
+                        NextExecutionAt: DateTime.UtcNow.AddSeconds(GetMonitorInterval(monitorType)),
+                        ConsecutiveCleanRuns: 0,
+                        TotalIncidentsDetected: 0));
+                    continue;
                 }
 
                 var responseContent = await response.Content.ReadAsStringAsync(ct);
@@ -104,6 +112,30 @@ public class PermanentMonitoringService : IPermanentMonitoringService
                         ConsecutiveCleanRuns: 0,
                         TotalIncidentsDetected: 0));
                 }
+            }
+            catch (HttpRequestException ex)
+            {
+                _logger.LogWarning(ex, "[SECTION 14] Sentinel unreachable for monitoring loop {Type} — creating default state", monitorType);
+                loops.Add(new MonitoringLoopState(
+                    LoopId: $"MON-{monitorType}-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                    MonitorType: monitorType,
+                    IsActive: false,
+                    LastExecutionAt: DateTime.UtcNow,
+                    NextExecutionAt: DateTime.UtcNow.AddSeconds(GetMonitorInterval(monitorType)),
+                    ConsecutiveCleanRuns: 0,
+                    TotalIncidentsDetected: 0));
+            }
+            catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
+            {
+                _logger.LogWarning(ex, "[SECTION 14] Sentinel timed out for monitoring loop {Type} — creating default state", monitorType);
+                loops.Add(new MonitoringLoopState(
+                    LoopId: $"MON-{monitorType}-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                    MonitorType: monitorType,
+                    IsActive: false,
+                    LastExecutionAt: DateTime.UtcNow,
+                    NextExecutionAt: DateTime.UtcNow.AddSeconds(GetMonitorInterval(monitorType)),
+                    ConsecutiveCleanRuns: 0,
+                    TotalIncidentsDetected: 0));
             }
             catch (Exception ex)
             {

@@ -54,13 +54,32 @@ public class CanonicalLedgerMergeService : ICanonicalLedgerMergeService
             ?? "http://kore-orchestrator:5010";
 
         // Discover all corridors
-        var corridorsResponse = await _httpClient.GetAsync($"{orchestratorUrl}/api/v1/corridors", ct);
-        if (!corridorsResponse.IsSuccessStatusCode)
-            throw new InvalidOperationException($"Failed to discover corridors: HTTP {corridorsResponse.StatusCode}");
-
-        var content = await corridorsResponse.Content.ReadAsStringAsync(ct);
-        var corridors = JsonSerializer.Deserialize<List<string>>(content,
-            new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new List<string>();
+        List<string> corridors;
+        try
+        {
+            var corridorsResponse = await _httpClient.GetAsync($"{orchestratorUrl}/api/v1/corridors", ct);
+            if (!corridorsResponse.IsSuccessStatusCode)
+            {
+                _logger.LogWarning("[SECTION 8] Orchestrator returned HTTP {StatusCode} for /api/v1/corridors — proceeding with empty corridor list", corridorsResponse.StatusCode);
+                corridors = new List<string>();
+            }
+            else
+            {
+                var content = await corridorsResponse.Content.ReadAsStringAsync(ct);
+                corridors = JsonSerializer.Deserialize<List<string>>(content,
+                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new List<string>();
+            }
+        }
+        catch (HttpRequestException ex)
+        {
+            _logger.LogError(ex, "[SECTION 8] Orchestrator unreachable for corridor discovery — FAIL CLOSED");
+            throw; // FAIL CLOSED — corridor list is foundational for Sections 8–13
+        }
+        catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
+        {
+            _logger.LogError(ex, "[SECTION 8] Orchestrator timed out for corridor discovery — FAIL CLOSED");
+            throw; // FAIL CLOSED — corridor list is foundational for Sections 8–13
+        }
 
         _logger.LogInformation("[SECTION 8] Found {Count} corridors to merge", corridors.Count);
 
@@ -152,19 +171,47 @@ public class CanonicalLedgerMergeService : ICanonicalLedgerMergeService
                     $"Failed to fetch {layer} state for corridor {corridor}: HTTP {(int)response.StatusCode}");
             }
         }
+        catch (HttpRequestException ex)
+        {
+            _logger.LogWarning(ex, "[SECTION 8] Orchestrator unreachable for {Layer} state of corridor {Corridor} — returning empty state", layer, corridor);
+            return new LedgerLayerState(LayerName: layer, Balance: 0m, Currency: "USD", AsOfDate: DateTime.UtcNow, TransactionCount: 0, SourceSystem: "UNAVAILABLE");
+        }
+        catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
+        {
+            _logger.LogWarning(ex, "[SECTION 8] Orchestrator timed out for {Layer} state of corridor {Corridor} — returning empty state", layer, corridor);
+            return new LedgerLayerState(LayerName: layer, Balance: 0m, Currency: "USD", AsOfDate: DateTime.UtcNow, TransactionCount: 0, SourceSystem: "UNAVAILABLE");
+        }
         catch (Exception ex)
         {
             _logger.LogError(ex, "[SECTION 8] Failed to fetch {Layer} state for corridor {Corridor}", layer, corridor);
             throw; // FAIL CLOSED
         }
 
-        throw new InvalidOperationException($"Failed to parse {layer} state for corridor {corridor}");
+        return new LedgerLayerState(LayerName: layer, Balance: 0m, Currency: "USD", AsOfDate: DateTime.UtcNow, TransactionCount: 0, SourceSystem: "UNAVAILABLE");
     }
 
     private static DriftScore ComputeDriftScore(string corridor,
         LedgerLayerState rail, LedgerLayerState core, LedgerLayerState gl,
         LedgerLayerState nostro, LedgerLayerState vault)
     {
+        // If any layer has UNAVAILABLE source, drift cannot be computed — return CRITICAL
+        var allLayers = new[] { rail, core, gl, nostro, vault };
+        if (allLayers.Any(l => l.SourceSystem == "UNAVAILABLE"))
+        {
+            var unavailableLayers = allLayers.Where(l => l.SourceSystem == "UNAVAILABLE").Select(l => l.LayerName).ToList();
+            return new DriftScore(
+                Corridor: corridor,
+                Grade: DriftGrades.CRITICAL,
+                Score: 999999.9999m,
+                MaxVariance: 999999.9999m,
+                Details: new List<DriftDetail>
+                {
+                    new DriftDetail("UNAVAILABLE", "UNAVAILABLE", 0, 0,
+                        $"Cannot compute drift — layers unavailable: {string.Join(", ", unavailableLayers)}")
+                },
+                IsPassing: false);
+        }
+
         var details = new List<DriftDetail>();
         var layers = new (string Name, decimal Balance)[]
         {
