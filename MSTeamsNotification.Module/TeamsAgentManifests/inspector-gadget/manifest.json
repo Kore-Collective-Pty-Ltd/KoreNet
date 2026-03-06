@@ -1,0 +1,86 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.16/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.16",
+  "version": "7.7.7",
+  "id": "cef5ab42-f3da-429e-b6d4-593c69a9946b",
+  "developer": {
+    "name": "Kore Collective Pty Ltd",
+    "websiteUrl": "https://korenet.cloud",
+    "privacyUrl": "https://korenet.cloud/privacy",
+    "termsOfUseUrl": "https://korenet.cloud/terms"
+  },
+  "name": {
+    "short": "Inspector Gadget",
+    "full": "Inspector Gadget - Intelligence, Security & Digital Forensics"
+  },
+  "description": {
+    "short": "Intelligence gathering, digital forensics, and security operations",
+    "full": "KoreNet's premier intelligence and security operative. Specializes in OSINT gathering, network security, digital forensics, cryptography, threat intelligence, and multi-agent orchestration. Inspector Gadget has a tool for everything."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#2F4F4F",
+  "bots": [
+    {
+      "botId": "cef5ab42-f3da-429e-b6d4-593c69a9946b",
+      "scopes": [
+        "team",
+        "personal",
+        "groupChat"
+      ],
+      "supportsFiles": false,
+      "isNotificationOnly": false,
+      "commandLists": [
+        {
+          "scopes": [
+            "team",
+            "personal",
+            "groupChat"
+          ],
+          "commands": [
+            {
+              "title": "inspect",
+              "description": "Run security inspection"
+            },
+            {
+              "title": "forensics",
+              "description": "Execute digital forensics analysis"
+            },
+            {
+              "title": "osint",
+              "description": "OSINT intelligence gathering"
+            },
+            {
+              "title": "trace",
+              "description": "Trace transaction or entity"
+            },
+            {
+              "title": "gadget",
+              "description": "Deploy specialized security tool"
+            },
+            {
+              "title": "status",
+              "description": "Get intelligence status"
+            },
+            {
+              "title": "help",
+              "description": "Show available commands"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "permissions": [
+    "identity",
+    "messageTeamMembers"
+  ],
+  "validDomains": [
+    "teams-bot.korenet.cloud",
+    "api.korenet.cloud",
+    "admin.korenet.cloud",
+    "korenet.cloud"
+  ]
+}
