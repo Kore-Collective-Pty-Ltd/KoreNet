@@ -35,7 +35,7 @@ public class FlexcubeConnector : CoreBankingConnectorBase
 
     protected override async Task<ConnectorHealthResult> CheckHealthCoreAsync(CancellationToken ct)
     {
-        var response = await _httpClient.GetAsync($"{_gatewayUrl}/api/v1/health", ct);
+        var response = await _httpClient.GetAsync($"{_gatewayUrl}/health", ct);
         return new ConnectorHealthResult(
             response.IsSuccessStatusCode,
             ConnectorId, SystemName, Version, DateTime.UtcNow,

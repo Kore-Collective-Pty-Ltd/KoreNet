@@ -51,24 +51,32 @@ public class GlobalCorrelationGraphService : IGlobalCorrelationGraphService
         var edges = new List<TopologyEdge>();
 
         // Discover institutions
-        var institutionsResponse = await _httpClient.GetAsync($"{orchestratorUrl}/api/v1/topology/institutions", ct);
-        if (institutionsResponse.IsSuccessStatusCode)
+        try
         {
-            var content = await institutionsResponse.Content.ReadAsStringAsync(ct);
-            var institutionNodes = JsonSerializer.Deserialize<List<TopologyNode>>(content,
-                new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new List<TopologyNode>();
-            nodes.AddRange(institutionNodes);
+            var institutionsResponse = await _httpClient.GetAsync($"{orchestratorUrl}/api/v1/topology/institutions", ct);
+            if (institutionsResponse.IsSuccessStatusCode)
+            {
+                var content = await institutionsResponse.Content.ReadAsStringAsync(ct);
+                var institutionNodes = JsonSerializer.Deserialize<List<TopologyNode>>(content,
+                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new List<TopologyNode>();
+                nodes.AddRange(institutionNodes);
+            }
         }
+        catch (HttpRequestException ex) { _logger.LogWarning(ex, "[SECTION 6] Orchestrator unreachable for topology/institutions — continuing with empty set"); }
 
         // Discover core systems
-        var systemsResponse = await _httpClient.GetAsync($"{orchestratorUrl}/api/v1/topology/systems", ct);
-        if (systemsResponse.IsSuccessStatusCode)
+        try
         {
-            var content = await systemsResponse.Content.ReadAsStringAsync(ct);
-            var systemNodes = JsonSerializer.Deserialize<List<TopologyNode>>(content,
-                new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new List<TopologyNode>();
-            nodes.AddRange(systemNodes);
+            var systemsResponse = await _httpClient.GetAsync($"{orchestratorUrl}/api/v1/topology/systems", ct);
+            if (systemsResponse.IsSuccessStatusCode)
+            {
+                var content = await systemsResponse.Content.ReadAsStringAsync(ct);
+                var systemNodes = JsonSerializer.Deserialize<List<TopologyNode>>(content,
+                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new List<TopologyNode>();
+                nodes.AddRange(systemNodes);
+            }
         }
+        catch (HttpRequestException ex) { _logger.LogWarning(ex, "[SECTION 6] Orchestrator unreachable for topology/systems — continuing with empty set"); }
 
         // Discover accounts, ledgers, vaults, corridors, rails
         var topologyTypes = new[] { "accounts", "ledgers", "vaults", "corridors", "rails", "artifacts" };
@@ -85,6 +93,14 @@ public class GlobalCorrelationGraphService : IGlobalCorrelationGraphService
                     nodes.AddRange(typeNodes);
                     _logger.LogInformation("[SECTION 6] Discovered {Count} {Type} nodes", typeNodes.Count, topologyType);
                 }
+            }
+            catch (HttpRequestException ex)
+            {
+                _logger.LogWarning(ex, "[SECTION 6] Orchestrator unreachable for topology/{Type} — continuing", topologyType);
+            }
+            catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
+            {
+                _logger.LogWarning(ex, "[SECTION 6] Orchestrator timed out for topology/{Type} — continuing", topologyType);
             }
             catch (Exception ex)
             {
@@ -104,6 +120,14 @@ public class GlobalCorrelationGraphService : IGlobalCorrelationGraphService
                     new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new List<TopologyEdge>();
                 edges.AddRange(discoveredEdges);
             }
+        }
+        catch (HttpRequestException ex)
+        {
+            _logger.LogWarning(ex, "[SECTION 6] Orchestrator unreachable for topology/edges — continuing with empty set");
+        }
+        catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
+        {
+            _logger.LogWarning(ex, "[SECTION 6] Orchestrator timed out for topology/edges — continuing with empty set");
         }
         catch (Exception ex)
         {
@@ -126,6 +150,14 @@ public class GlobalCorrelationGraphService : IGlobalCorrelationGraphService
                 edges.AddRange(correlatedEdges);
                 _logger.LogInformation("[SECTION 6] Built {Count} correlation edges", correlatedEdges.Count);
             }
+        }
+        catch (HttpRequestException ex)
+        {
+            _logger.LogWarning(ex, "[SECTION 6] Orchestrator unreachable for topology/correlate — continuing with empty set");
+        }
+        catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
+        {
+            _logger.LogWarning(ex, "[SECTION 6] Orchestrator timed out for topology/correlate — continuing with empty set");
         }
         catch (Exception ex)
         {
