@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Sentinel.Module.Data;
+using Sentinel.Module.Enums;
 using System.Security.Cryptography;
 using System.Text;
 using System.Collections.Concurrent;
@@ -86,8 +87,8 @@ public class SentinelGoLiveController : ControllerBase
             var auditEvent = new Entities.SentinelEvent
             {
                 Id = Guid.NewGuid(),
-                EventType = Entities.Enums.SentinelEventType.STATE_CHANGED,
-                Severity = Entities.Enums.Severity.INFO,
+                EventType = SentinelEventType.STATE_CHANGED,
+                Severity = Severity.INFO,
                 Description = $"Governance activation: {activatedRules.Count} rules activated for handover {request.HandoverId}",
                 OccurredAt = timestamp,
                 Actor = "KORS-GOLIVE",
@@ -154,8 +155,8 @@ public class SentinelGoLiveController : ControllerBase
             var auditEvent = new Entities.SentinelEvent
             {
                 Id = Guid.NewGuid(),
-                EventType = Entities.Enums.SentinelEventType.STATE_CHANGED,
-                Severity = Entities.Enums.Severity.INFO,
+                EventType = SentinelEventType.STATE_CHANGED,
+                Severity = Severity.INFO,
                 Description = $"Risk monitoring activation: {activatedMonitors.Count} monitors activated for handover {request.HandoverId}",
                 OccurredAt = timestamp,
                 Actor = "KORS-GOLIVE",
@@ -275,8 +276,8 @@ public class SentinelGoLiveController : ControllerBase
             var auditEvent = new Entities.SentinelEvent
             {
                 Id = Guid.NewGuid(),
-                EventType = Entities.Enums.SentinelEventType.MANUAL_INTERVENTION,
-                Severity = approved ? Entities.Enums.Severity.INFO : Entities.Enums.Severity.HIGH,
+                EventType = SentinelEventType.MANUAL_INTERVENTION,
+                Severity = approved ? Severity.INFO : Severity.HIGH,
                 Description = reason,
                 OccurredAt = timestamp,
                 Actor = "SENTINEL-APPROVAL-ENGINE",
