@@ -73,6 +73,13 @@ public static class DependencyInjection
             .AddHttpMessageHandler<ServiceJwtDelegatingHandler>();
         services.AddScoped<IGoLiveReportService>(sp => sp.GetRequiredService<GoLiveReportService>());
 
+        // LICK / UV / Service Bus / Graph API integration services
+        services.AddScoped<IGoLiveLickIntegrationService, GoLiveLickIntegrationService>();
+        services.AddScoped<IGoLiveUvIntegrationService, GoLiveUvIntegrationService>();
+        services.AddScoped<IGoLiveServiceBusIntegrationService, GoLiveServiceBusIntegrationService>();
+        services.AddScoped<IGoLiveGraphApiIntegrationService, GoLiveGraphApiIntegrationService>();
+        services.AddScoped<IGoLiveCrossValidationService, GoLiveCrossValidationService>();
+
         // Master orchestrator
         services.AddScoped<IGoLiveOrchestrator, GoLiveOrchestrator>();
 

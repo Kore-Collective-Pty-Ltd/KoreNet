@@ -285,11 +285,55 @@ public class GoLiveReportService : IGoLiveReportService
         }
         sb.AppendLine();
 
+        // Cross-Validation Summary (LICK + UV + Service Bus + Graph API)
+        if (report.CrossValidation != null)
+        {
+            sb.AppendLine("## Cross-Validation Summary");
+            sb.AppendLine();
+            sb.AppendLine($"- **All Valid:** {report.CrossValidation.AllValid}");
+            sb.AppendLine($"- **LICK Signatures Generated:** {report.CrossValidation.TotalLickSignatures}");
+            sb.AppendLine($"- **UV Events Emitted:** {report.CrossValidation.TotalUvEvents}");
+            sb.AppendLine($"- **Service Bus Messages Published:** {report.CrossValidation.TotalServiceBusMessages}");
+            sb.AppendLine($"- **Graph API Notifications Sent:** {report.CrossValidation.TotalGraphNotifications}");
+            sb.AppendLine();
+
+            if (report.CrossValidation.LickMatrix.TotalVariantsUsed > 0)
+            {
+                sb.AppendLine("### LICK Variant Matrix");
+                sb.AppendLine();
+                sb.AppendLine($"- **Variants Used:** {report.CrossValidation.LickMatrix.TotalVariantsUsed}");
+                sb.AppendLine($"- **Total Signatures:** {report.CrossValidation.LickMatrix.TotalSignaturesGenerated}");
+                sb.AppendLine($"- **Multi-Sig Valid:** {report.CrossValidation.LickMatrix.MultiSigValidation.IsValid}");
+                sb.AppendLine();
+            }
+
+            if (report.CrossValidation.ServiceBusSummary.TotalEventsPublished > 0)
+            {
+                sb.AppendLine("### Service Bus Summary");
+                sb.AppendLine();
+                sb.AppendLine($"- **Total Published:** {report.CrossValidation.ServiceBusSummary.TotalEventsPublished}");
+                sb.AppendLine($"- **Successful:** {report.CrossValidation.ServiceBusSummary.SuccessfulPublishes}");
+                sb.AppendLine($"- **Failed:** {report.CrossValidation.ServiceBusSummary.FailedPublishes}");
+                sb.AppendLine($"- **Topics Used:** {string.Join(", ", report.CrossValidation.ServiceBusSummary.TopicsUsed)}");
+                sb.AppendLine();
+            }
+
+            if (report.CrossValidation.GraphApiSummary.TotalNotificationsSent > 0)
+            {
+                sb.AppendLine("### Graph API Summary");
+                sb.AppendLine();
+                sb.AppendLine($"- **Total Sent:** {report.CrossValidation.GraphApiSummary.TotalNotificationsSent}");
+                sb.AppendLine($"- **Successful:** {report.CrossValidation.GraphApiSummary.SuccessfulNotifications}");
+                sb.AppendLine($"- **Failed:** {report.CrossValidation.GraphApiSummary.FailedNotifications}");
+                sb.AppendLine();
+            }
+        }
+
         sb.AppendLine("---");
         sb.AppendLine();
         sb.AppendLine($"**GlobalAutonomyState = {report.GlobalAutonomyState}**");
         sb.AppendLine();
-        sb.AppendLine($"_Report signed with LICK and anchored in KoreAudit._");
+        sb.AppendLine($"_Report signed with LICK and anchored in KoreAudit. Cross-validated with UV, Service Bus, and Graph API._");
 
         return sb.ToString();
     }
