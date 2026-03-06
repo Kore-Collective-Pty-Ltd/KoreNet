@@ -1,3 +1,4 @@
+using Common.Fabric.Services.Sentinel;
 using CoreBanking.Connectors.Module;
 using KORS.GoLive.Module.Services;
 using MessagingRail.Adapters.Module;
@@ -72,6 +73,9 @@ public static class DependencyInjection
         services.AddHttpClient<GoLiveReportService>()
             .AddHttpMessageHandler<ServiceJwtDelegatingHandler>();
         services.AddScoped<IGoLiveReportService>(sp => sp.GetRequiredService<GoLiveReportService>());
+
+        // Force Local Posting service (reconciled with Section 10 global sweep)
+        services.AddForceLocalPostingServices();
 
         // LICK / UV / Service Bus / Graph API integration services
         services.AddScoped<IGoLiveLickIntegrationService, GoLiveLickIntegrationService>();
