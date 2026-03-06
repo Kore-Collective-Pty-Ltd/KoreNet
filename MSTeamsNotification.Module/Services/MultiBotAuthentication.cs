@@ -16,7 +16,7 @@ namespace MSTeamsNotification.Module.Services;
 /// </summary>
 public class MultiBotAuthentication : BotFrameworkAuthentication
 {
-    private readonly Dictionary<string, BotFrameworkAuthentication> _authInstances = new();
+    private readonly Dictionary<string, BotFrameworkAuthentication> _authInstances = new(StringComparer.OrdinalIgnoreCase);
     private readonly BotFrameworkAuthentication _defaultAuth;
     private readonly ILogger<MultiBotAuthentication> _logger;
 
