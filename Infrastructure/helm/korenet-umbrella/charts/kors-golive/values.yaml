@@ -104,7 +104,7 @@ env:
   - name: KORE_GBCC_URL
     value: "http://gbcc:8080"
   - name: KORE_AUDIT_URL
-    value: "http://korenet-audit-trail:80"
+    value: "http://governance-audit:80"
   # ── Section 1: System component health check endpoints ──
   - name: KORENET_API_URL
     value: "http://korenet-korenet-api:8080"
@@ -113,13 +113,13 @@ env:
   - name: MESSAGING_ADAPTERS_URL
     value: "http://korenet-korenet-api:8080"
   - name: VAULT_SERVICES_URL
-    value: "http://korevault:80"
+    value: "http://korenet-korevault:80"
   - name: SENTINEL_ENGINE_URL
     value: "http://sentinelwebapi:80"
   - name: LICK_SIGNING_URL
     value: "http://lick:80"
   - name: AUDIT_PIPELINE_URL
-    value: "http://korenet-audit-trail:80"
+    value: "http://governance-audit:80"
   # ── Section 1: Infrastructure health check endpoints ──
   # All infrastructure checks route through korenet-korenet-api which proxies to Azure services
   - name: AKS_API_URL
