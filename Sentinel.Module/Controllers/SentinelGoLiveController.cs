@@ -47,6 +47,7 @@ public class SentinelGoLiveController : ControllerBase
     /// Returns the list of activated governance rule names.
     /// </summary>
     [HttpPost("governance/activate")]
+    [AllowAnonymous]
     [ProducesResponseType(typeof(List<string>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> ActivateGovernance([FromBody] GovernanceActivationRequest request)
@@ -114,6 +115,7 @@ public class SentinelGoLiveController : ControllerBase
     /// Returns the list of activated risk monitor names.
     /// </summary>
     [HttpPost("risk/activate")]
+    [AllowAnonymous]
     [ProducesResponseType(typeof(List<string>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> ActivateRiskMonitoring([FromBody] RiskActivationRequest request)
@@ -182,6 +184,7 @@ public class SentinelGoLiveController : ControllerBase
     /// Returns the MonitoringLoopState for the activated loop.
     /// </summary>
     [HttpPost("monitoring/activate")]
+    [AllowAnonymous]
     [ProducesResponseType(typeof(MonitoringLoopStateDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public IActionResult ActivateMonitoringLoop([FromBody] MonitoringActivationRequest request)
@@ -222,6 +225,7 @@ public class SentinelGoLiveController : ControllerBase
     /// Consumed by PermanentMonitoringService for loop state queries.
     /// </summary>
     [HttpGet("monitoring/{monitorType}/state")]
+    [AllowAnonymous]
     [ProducesResponseType(typeof(MonitoringLoopStateDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public IActionResult GetMonitoringLoopState(string monitorType)
@@ -240,6 +244,7 @@ public class SentinelGoLiveController : ControllerBase
     /// Approves if drift is PASS and parity is validated.
     /// </summary>
     [HttpPost("approvals/corridor-activation")]
+    [AllowAnonymous]
     [ProducesResponseType(typeof(SentinelApprovalResponseDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> EvaluateCorridorActivation([FromBody] CorridorApprovalRequest request)
     {
