@@ -46,6 +46,14 @@ public class GoLiveController : ControllerBase
         {
             return StatusCode(503, new { error = ex.Message, halted = true });
         }
+        catch (HttpRequestException ex)
+        {
+            return StatusCode(503, new { error = $"GO-LIVE HALTED: Downstream service unreachable — {ex.Message}", halted = true, section = "DOWNSTREAM_FAILURE" });
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new { error = $"GO-LIVE HALTED: Unhandled exception — {ex.Message}", halted = true, section = "UNKNOWN" });
+        }
     }
 
     /// <summary>

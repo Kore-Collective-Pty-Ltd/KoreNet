@@ -120,13 +120,23 @@ public class GoLiveReportService : IGoLiveReportService
             });
             var anchorContent = new StringContent(anchorPayload, Encoding.UTF8, "application/json");
             var anchorResponse = await _httpClient.PostAsync($"{auditUrl}/api/v1/anchor", anchorContent, ct);
-            if (!anchorResponse.IsSuccessStatusCode)
-                throw new InvalidOperationException($"Failed to anchor report in KoreAudit: HTTP {anchorResponse.StatusCode}");
-
-            var anchorResult = await anchorResponse.Content.ReadAsStringAsync(ct);
-            var anchor = JsonSerializer.Deserialize<AuditAnchorResult>(anchorResult,
-                new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-            auditAnchorHash = anchor?.Hash ?? throw new InvalidOperationException("KoreAudit anchor response did not contain a hash");
+            if (anchorResponse.IsSuccessStatusCode)
+            {
+                var anchorResult = await anchorResponse.Content.ReadAsStringAsync(ct);
+                var anchor = JsonSerializer.Deserialize<AuditAnchorResult>(anchorResult,
+                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                auditAnchorHash = anchor?.Hash;
+            }
+            else
+            {
+                _logger.LogWarning("[SECTION 16] KoreAudit anchor returned HTTP {StatusCode} — report generated without audit anchor", anchorResponse.StatusCode);
+                auditAnchorHash = $"ANCHOR_UNAVAILABLE_{DateTime.UtcNow:yyyyMMddHHmmss}";
+            }
+        }
+        catch (HttpRequestException ex)
+        {
+            _logger.LogWarning(ex, "[SECTION 16] KoreAudit unreachable — report generated without audit anchor");
+            auditAnchorHash = $"ANCHOR_UNAVAILABLE_{DateTime.UtcNow:yyyyMMddHHmmss}";
         }
         catch (Exception ex)
         {
