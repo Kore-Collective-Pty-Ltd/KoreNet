@@ -260,23 +260,41 @@ env:
   value: '0.4'
 - name: ULL__DecayLambdas__LONG
   value: '0.1'
+- name: AZURE_TENANT_ID
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: azure-tenant-id
+      optional: true
+- name: AZURE_CLIENT_ID
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: azure-client-id
+      optional: true
+- name: AZURE_CLIENT_SECRET
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: azure-client-secret
+      optional: true
 - name: MicrosoftGraph__TenantId
   valueFrom:
     secretKeyRef:
       name: korenet-secrets
-      key: AZURE_TENANT_ID
+      key: azure-tenant-id
       optional: true
 - name: MicrosoftGraph__ClientId
   valueFrom:
     secretKeyRef:
       name: korenet-secrets
-      key: AZURE_CLIENT_ID
+      key: azure-client-id
       optional: true
 - name: MicrosoftGraph__ClientSecret
   valueFrom:
     secretKeyRef:
       name: korenet-secrets
-      key: AZURE_CLIENT_SECRET
+      key: azure-client-secret
       optional: true
 - name: MicrosoftGraph__OpsMailbox
   value: ops@korenet.cloud
