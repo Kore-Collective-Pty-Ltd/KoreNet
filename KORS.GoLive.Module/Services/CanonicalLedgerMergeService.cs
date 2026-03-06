@@ -72,8 +72,13 @@ public class CanonicalLedgerMergeService : ICanonicalLedgerMergeService
         }
         catch (HttpRequestException ex)
         {
-            _logger.LogWarning(ex, "[SECTION 8] Orchestrator unreachable for corridor discovery — proceeding with empty list");
-            corridors = new List<string>();
+            _logger.LogError(ex, "[SECTION 8] Orchestrator unreachable for corridor discovery — FAIL CLOSED");
+            throw; // FAIL CLOSED — corridor list is foundational for Sections 8–13
+        }
+        catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
+        {
+            _logger.LogError(ex, "[SECTION 8] Orchestrator timed out for corridor discovery — FAIL CLOSED");
+            throw; // FAIL CLOSED — corridor list is foundational for Sections 8–13
         }
 
         _logger.LogInformation("[SECTION 8] Found {Count} corridors to merge", corridors.Count);
