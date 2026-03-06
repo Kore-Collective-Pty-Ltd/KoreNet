@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Cryptography;
 using System.Text;
+using System.Collections.Concurrent;
 using System.Text.Json;
 
 namespace KoreAudit.Module.Controllers;
@@ -22,7 +23,7 @@ public class AuditAnchorController : ControllerBase
     /// For the Go-Live activation cycle, in-memory state is sufficient as the
     /// anchor hash is returned immediately and included in the Go-Live report.
     /// </summary>
-    private static readonly Dictionary<string, AnchorRecord> AnchorStore = new();
+    private static readonly ConcurrentDictionary<string, AnchorRecord> AnchorStore = new();
 
     public AuditAnchorController(ILogger<AuditAnchorController> logger)
     {
