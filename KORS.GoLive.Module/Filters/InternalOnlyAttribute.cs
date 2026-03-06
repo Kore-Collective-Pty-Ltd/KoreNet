@@ -15,11 +15,14 @@ namespace KORS.GoLive.Module.Filters;
 ///
 /// Allows: 127.0.0.1, ::1 (localhost self-calls from the same pod)
 /// Blocks: All other remote IPs with 403 Forbidden
+///
+/// Implements IAuthorizationFilter so the check runs before model binding
+/// and other action filters — failing fast for unauthorized callers.
 /// </summary>
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = false)]
-public class InternalOnlyAttribute : ActionFilterAttribute
+public class InternalOnlyAttribute : Attribute, IAuthorizationFilter
 {
-    public override void OnActionExecuting(ActionExecutingContext context)
+    public void OnAuthorization(AuthorizationFilterContext context)
     {
         var remoteIp = context.HttpContext.Connection.RemoteIpAddress;
 
@@ -29,23 +32,16 @@ public class InternalOnlyAttribute : ActionFilterAttribute
             return;
         }
 
-        var isLocalhost = IPAddress.IsLoopback(remoteIp)
-            || remoteIp.Equals(IPAddress.IPv6Loopback)
-            || remoteIp.Equals(IPAddress.Loopback);
-
-        if (!isLocalhost)
+        if (!IPAddress.IsLoopback(remoteIp))
         {
             context.Result = new JsonResult(new
             {
-                error = "This endpoint is restricted to internal pod-to-pod calls only.",
+                error = "Forbidden",
                 status = 403
             })
             {
                 StatusCode = 403
             };
-            return;
         }
-
-        base.OnActionExecuting(context);
     }
 }
