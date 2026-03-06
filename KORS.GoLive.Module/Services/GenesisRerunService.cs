@@ -173,6 +173,14 @@ public class GenesisRerunService : IGenesisRerunService
         // IsComplete only if ALL three recomputation steps returned data (AND logic)
         var isComplete = liquidityPositions.Count > 0 && corridorBalances.Count > 0 && vaultMirrorStates.Count > 0;
 
+        if (!isComplete)
+        {
+            _logger.LogError("[SECTION 7] Genesis rerun incomplete — liquidity: {Liq}, corridors: {Cor}, vaults: {Vlt}. FAIL CLOSED",
+                liquidityPositions.Count, corridorBalances.Count, vaultMirrorStates.Count);
+            throw new InvalidOperationException(
+                $"GO-LIVE HALTED: Genesis rerun incomplete — liquidity positions: {liquidityPositions.Count}, corridor balances: {corridorBalances.Count}, vault mirrors: {vaultMirrorStates.Count}");
+        }
+
         var report = new GenesisCompletionReport(
             ReportId: $"GCR-{DateTime.UtcNow:yyyyMMddHHmmss}",
             GenesisTimestamp: genesisTimestamp,
