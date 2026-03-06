@@ -392386,7 +392386,7 @@
     },
     {
       "isin": "NL9669033044",
-      "cusip": "A59226166",
+      "cusip": "A05677520",
       "bank_name": "ABN AMRO Bank N.V.",
       "bic": "ABNANL2A",
       "country": "NL",
@@ -392406,11 +392406,11 @@
       "settlement_system": "EUROCLEAR_CLEARSTREAM",
       "status": "REGISTERED",
       "globally_searchable": true,
-      "registration_timestamp": "2026-03-06T08:35:06.942495+00:00",
-      "ncd_id": "NCD-ABNAMRO-4AD9263C",
-      "kore_id": "KORE-NCD-6D1ACB99-C5E8",
-      "uetr": "12B72C96B35F4584A7CEED70624DC69BBD45",
-      "certificate_number": "NCD-ABNAMRO-4AD9263C"
+      "registration_timestamp": "2026-03-06T08:41:00.504078+00:00",
+      "ncd_id": "NCD-ABNAMRO-516A3BAA",
+      "kore_id": "KORE-NCD-ABC9B183-3318",
+      "uetr": "F61EF650E5424E4187F4D0E38FA7FB7DC74B",
+      "certificate_number": "NCD-ABNAMRO-516A3BAA"
     }
   ],
   "NL4466192325": {
