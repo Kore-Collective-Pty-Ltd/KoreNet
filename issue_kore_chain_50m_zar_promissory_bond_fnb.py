@@ -6,28 +6,51 @@ Bank: FNB South Africa - Platinum Business Account
 200% Lloyd's Insurance Wrap | 130% Escrow at FNB | T+0 Settlement
 Intrabank Rail Delivery | Put Call Execution with Fund Distribution
 
-Bank details are loaded from environment variables:
-  KORE_CHAIN_ACCOUNT_NUMBER, KORE_CHAIN_BRANCH_CODE
-  KORE_COLLECTIVE_ACCOUNT_NUMBER, KORE_COLLECTIVE_BRANCH_CODE
-  FNB_SWIFT_CODE
+Bank details are loaded from environment variables.
 
-See .env.example for required environment variables.
+Required:
+  KORE_CHAIN_ACCOUNT_NUMBER       Beneficiary FNB account number
+  KORE_CHAIN_BRANCH_CODE          Beneficiary FNB branch code
+  KORE_COLLECTIVE_ACCOUNT_NUMBER  Issuer FNB account number
+  KORE_COLLECTIVE_BRANCH_CODE     Issuer FNB branch code
+
+Optional (with defaults):
+  FNB_SWIFT_CODE                  Default: FIRNZAJJ
+  KORE_CHAIN_BRANCH_NAME          Default: SUNWARD PARK 003
+  KORE_CHAIN_FNB_REFERENCE        Default: (empty)
 """
 
-import json
 import datetime
+import hashlib
+import json
+import os
 import time
 import uuid
-import hashlib
-import os
-import sys
 from decimal import Decimal
-from xml.sax.saxutils import escape as xml_escape
 
 
 def _env(name, fallback=""):
     """Read a value from the environment, falling back to *fallback*."""
     return os.environ.get(name, fallback)
+
+
+_REQUIRED_ENV_VARS = [
+    "KORE_CHAIN_ACCOUNT_NUMBER",
+    "KORE_CHAIN_BRANCH_CODE",
+    "KORE_COLLECTIVE_ACCOUNT_NUMBER",
+    "KORE_COLLECTIVE_BRANCH_CODE",
+]
+
+
+def _validate_env():
+    """Fail fast if any required environment variable is missing."""
+    missing = [v for v in _REQUIRED_ENV_VARS if not os.environ.get(v)]
+    if missing:
+        raise SystemExit(
+            "ERROR: Required environment variables are not set:\n  "
+            + "\n  ".join(missing)
+            + "\nSee .env.example for details."
+        )
 
 
 # Required environment variables – fail fast if any are missing.
@@ -50,21 +73,19 @@ def _validate_env():
         )
 
 try:
-    from reportlab.lib.pagesizes import A4, letter
-    from reportlab.lib.units import inch
     from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import inch
     from reportlab.platypus import (
-        SimpleDocTemplate,
+        PageBreak,
         Paragraph,
+        SimpleDocTemplate,
         Spacer,
         Table,
         TableStyle,
-        PageBreak,
-        KeepTogether,
     )
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
-    from reportlab.pdfgen import canvas
 
     REPORTLAB_AVAILABLE = True
 except ImportError:
@@ -1684,6 +1705,7 @@ via FNB intrabank rails and a put call has been executed to withdraw all funds t
 
 
 if __name__ == "__main__":
+    _validate_env()
     issuer = KoreChainPromissoryBondIssuer()
     result = issuer.execute()
     if result["success"]:
