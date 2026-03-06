@@ -118,12 +118,13 @@ public class CorridorActivationService : ICorridorActivationService
             else
             {
                 // Activate the corridor
+                var activateTs = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
                 var activationPayload = JsonSerializer.Serialize(new
                 {
                     corridor,
                     executionEnabled = true,
-                    lickSignature = _lickSigner.Sign($"CORRIDOR_ACTIVATE:{corridor}", approvalTs),
-                    lickTimestamp = approvalTs
+                    lickSignature = _lickSigner.Sign($"CORRIDOR_ACTIVATE:{corridor}", activateTs),
+                    lickTimestamp = activateTs
                 });
                 var activationContent = new StringContent(activationPayload, System.Text.Encoding.UTF8, "application/json");
                 var activationResponse = await _httpClient.PostAsync(
