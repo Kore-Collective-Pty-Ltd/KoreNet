@@ -29,6 +29,26 @@ def _env(name, fallback=""):
     """Read a value from the environment, falling back to *fallback*."""
     return os.environ.get(name, fallback)
 
+
+# Required environment variables – fail fast if any are missing.
+_REQUIRED_ENV_VARS = [
+    "KORE_CHAIN_ACCOUNT_NUMBER",
+    "KORE_CHAIN_BRANCH_CODE",
+    "KORE_COLLECTIVE_ACCOUNT_NUMBER",
+    "KORE_COLLECTIVE_BRANCH_CODE",
+]
+
+
+def _validate_env():
+    """Raise RuntimeError if any required bank-detail env vars are unset."""
+    missing = [v for v in _REQUIRED_ENV_VARS if not os.environ.get(v)]
+    if missing:
+        raise RuntimeError(
+            "Missing required environment variables for bank details: "
+            + ", ".join(missing)
+            + "\nSet them before running this script (see docstring)."
+        )
+
 try:
     from reportlab.lib.pagesizes import A4, letter
     from reportlab.lib.units import inch
@@ -117,6 +137,7 @@ class KoreChainPromissoryBondIssuer:
     """
 
     def __init__(self):
+        _validate_env()
         self.timestamp = int(time.time())
         self.datetime_utc = datetime.datetime.now(datetime.timezone.utc)
         self.date_str = self.datetime_utc.strftime("%Y%m%d_%H%M%S")
