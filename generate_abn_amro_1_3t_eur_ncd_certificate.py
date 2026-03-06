@@ -171,7 +171,9 @@ def generate_kore_id() -> str:
 
 def generate_uetr() -> str:
     """Generate UETR — 36 alphanumeric chars, no hyphens, per KoreNet spec."""
-    return uuid.uuid4().hex.upper() + uuid.uuid4().hex[:4].upper()
+    raw = str(uuid.uuid4()).replace("-", "").upper()  # 32 hex chars
+    suffix = uuid.uuid4().hex[:4].upper()  # 4 more to reach 36
+    return raw + suffix
 
 
 def generate_ncd_id() -> str:
@@ -727,9 +729,11 @@ def main():
     nsin = str(_isin_hash % 10**9).zfill(9)
     isin = generate_isin("NL", nsin)
 
-    # CUSIP
-    issuer_base = f"A{str(abs(hash('ABNAMRO-NCD')) % 10**5).zfill(5)}"
-    issue_num = f"{str(abs(hash('1.3T-EUR-NCD')) % 100).zfill(2)}"
+    # CUSIP — deterministic via hashlib (not hash()) to match ISIN approach
+    _cusip_seed_issuer = f"ABNAMRO-NCD-ISSUER-{NCD_CURRENCY}"
+    issuer_base = f"A{str(int(hashlib.sha256(_cusip_seed_issuer.encode()).hexdigest(), 16) % 10**5).zfill(5)}"
+    _cusip_seed_issue = f"1.3T-EUR-NCD-{NCD_HOLDER}"
+    issue_num = f"{str(int(hashlib.sha256(_cusip_seed_issue.encode()).hexdigest(), 16) % 100).zfill(2)}"
     cusip = generate_cusip(issuer_base, issue_num)
 
     # Other identifiers
