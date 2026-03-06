@@ -54,23 +54,30 @@ env:
     value: "Production"
   - name: ASPNETCORE_URLS
     value: "http://+:8080"
-  # .NET config env var mapping: EnvVar__Key → Config:Key
+  # JWT config — aligned with korenet-api deployment pattern
+  - name: JWT__SecretKey
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: jwt-secret-key
+  - name: JWT__Issuer
+    value: "korenet.cloud"
+  - name: JWT__Audience
+    value: "api.korenet.cloud"
   - name: JwtValidation__SecretKey
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: jwt-secret
+        key: jwt-secret-key
+  - name: JwtValidation__Issuer
+    value: "korenet.cloud"
+  - name: JwtValidation__Audience
+    value: "api.korenet.cloud"
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
         key: lick-secret-key
-  # Keep original env var names for non-config usage
-  - name: KORE_JWT_SECRET
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: jwt-secret
   - name: KORE_LICK_HMAC_KEY
     valueFrom:
       secretKeyRef:
