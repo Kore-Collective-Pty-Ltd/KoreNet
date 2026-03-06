@@ -112,7 +112,7 @@ env:
   - name: SENTINEL_ENGINE_URL
     value: "http://sentinelwebapi:80"
   - name: LICK_SIGNING_URL
-    value: "http://localhost:8080"
+    value: "http://lick:8080"
   - name: AUDIT_PIPELINE_URL
     value: "http://governance-audit:80"
   # ── Section 1: Infrastructure health check endpoints ──
