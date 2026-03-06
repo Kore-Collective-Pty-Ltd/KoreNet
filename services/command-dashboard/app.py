@@ -202,28 +202,7 @@ td{padding:8px 10px;font-size:12px;border-bottom:1px solid #0d1f3c}
   </div>
 </div>
 <div class="sidebar">
-  <div class="section">Command</div>
-  <a href="/" class="active">Dashboard</a>
-  <a href="/services">Services</a>
-  <a href="/deployments">Deployments</a>
-  <div class="section">Operations</div>
-  <a href="/transactions">Transactions</a>
-  <a href="/settlements">Settlements</a>
-  <a href="/treasury">Treasury</a>
-  <a href="/rails">Payment Rails</a>
-  <div class="section">Monitoring</div>
-  <a href="/sentinel">Sentinel</a>
-  <a href="/watchdog">Watchdog</a>
-  <a href="/health-ui">Health Check</a>
-  <a href="/alerts">Alerts</a>
-  <div class="section">Infrastructure</div>
-  <a href="/blockchain">Blockchain</a>
-  <a href="/mesh">Global Mesh</a>
-  <a href="/bridges">Bridges</a>
-  <a href="/gateways">Gateways</a>
-  <div class="section">System</div>
-  <a href="/logs">Command Log</a>
-  <a href="/config">Configuration</a>
+  {{ sidebar_html | safe }}
 </div>
 <div class="main">
   <div class="alert-bar">
@@ -521,6 +500,7 @@ def dashboard():
         services=SERVICES,
         svc_count=len(SERVICES),
         quantum_block=847291,
+        sidebar_html=_sidebar("/"),
     )
 
 
