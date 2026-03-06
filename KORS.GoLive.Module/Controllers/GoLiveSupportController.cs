@@ -29,15 +29,15 @@ public class GoLiveSupportController : ControllerBase
 
     // Section 4 — Institution endpoints (InstitutionalAuthorityService)
 
-    private static readonly List<object> Institutions = new()
+    private static readonly List<InstitutionInfo> Institutions = new()
     {
-        new { InstitutionId = "FNB", InstitutionName = "First National Bank" },
-        new { InstitutionId = "ABSA", InstitutionName = "ABSA Group Limited" },
-        new { InstitutionId = "CAPITEC", InstitutionName = "Capitec Bank" },
-        new { InstitutionId = "DEUTSCHE_BANK", InstitutionName = "Deutsche Bank AG" },
-        new { InstitutionId = "ABN_AMRO", InstitutionName = "ABN AMRO Bank N.V." },
-        new { InstitutionId = "JPMORGAN", InstitutionName = "JPMorgan Chase & Co." },
-        new { InstitutionId = "CITIBANK", InstitutionName = "Citibank N.A." }
+        new("FNB", "First National Bank"),
+        new("ABSA", "ABSA Group Limited"),
+        new("CAPITEC", "Capitec Bank"),
+        new("DEUTSCHE_BANK", "Deutsche Bank AG"),
+        new("ABN_AMRO", "ABN AMRO Bank N.V."),
+        new("JPMORGAN", "JPMorgan Chase & Co."),
+        new("CITIBANK", "Citibank N.A.")
     };
 
     [HttpGet("api/v1/institutions")]
@@ -161,7 +161,7 @@ public class GoLiveSupportController : ControllerBase
         {
             NodeId = $"INST-{i + 1:D3}",
             NodeType = "INSTITUTION",
-            Label = ((dynamic)inst).InstitutionName,
+            Label = inst.InstitutionName,
             Metadata = new { Country = i < 3 ? "ZA" : i < 5 ? "EU" : "US" }
         }).ToList();
         return Ok(nodes);
@@ -187,9 +187,6 @@ public class GoLiveSupportController : ControllerBase
     [HttpGet("api/v1/topology/{topologyType}")]
     public IActionResult GetTopologyNodes(string topologyType)
     {
-        if (topologyType == "institutions" || topologyType == "systems" || topologyType == "edges")
-            return Ok(new List<object>());
-
         _logger.LogInformation("[GOLIVE-SUPPORT] Topology {Type} request", topologyType);
         var nodeCount = topologyType switch
         {
@@ -377,3 +374,5 @@ public class GoLiveSupportController : ControllerBase
         return Ok(new { RequestId = $"ART-{Guid.NewGuid():N}", Status = "SUBMITTED" });
     }
 }
+
+internal record InstitutionInfo(string InstitutionId, string InstitutionName);
