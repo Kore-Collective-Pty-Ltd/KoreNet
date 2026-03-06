@@ -74,6 +74,7 @@ public class CorridorActivationService : ICorridorActivationService
             bool sentinelApproved = false;
             try
             {
+                var approvalTs = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
                 var approvalPayload = JsonSerializer.Serialize(new
                 {
                     corridor,
@@ -81,7 +82,8 @@ public class CorridorActivationService : ICorridorActivationService
                     driftPassing,
                     parityValidated,
                     requestType = "CORRIDOR_ACTIVATION",
-                    lickSignature = _lickSigner.Sign($"SENTINEL_APPROVAL:{corridor}:{DateTime.UtcNow:O}", DateTimeOffset.UtcNow.ToUnixTimeSeconds())
+                    lickSignature = _lickSigner.Sign($"SENTINEL_APPROVAL:{corridor}", approvalTs),
+                    lickTimestamp = approvalTs
                 });
                 var approvalContent = new StringContent(approvalPayload, System.Text.Encoding.UTF8, "application/json");
                 var approvalResponse = await _httpClient.PostAsync(
@@ -120,7 +122,8 @@ public class CorridorActivationService : ICorridorActivationService
                 {
                     corridor,
                     executionEnabled = true,
-                    lickSignature = _lickSigner.Sign($"CORRIDOR_ACTIVATE:{corridor}:{DateTime.UtcNow:O}", DateTimeOffset.UtcNow.ToUnixTimeSeconds())
+                    lickSignature = _lickSigner.Sign($"CORRIDOR_ACTIVATE:{corridor}", approvalTs),
+                    lickTimestamp = approvalTs
                 });
                 var activationContent = new StringContent(activationPayload, System.Text.Encoding.UTF8, "application/json");
                 var activationResponse = await _httpClient.PostAsync(
