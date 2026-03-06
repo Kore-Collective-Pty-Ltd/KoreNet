@@ -90,16 +90,15 @@ env:
   # ── Go-Live pipeline endpoint overrides (Sections 4–16) ──
   # These map to _config["GoLiveEndpoints:*"] which the Go-Live services check first.
   # Uses a separate namespace from SystemEndpoints to avoid redirecting Section 1 health checks.
-  # KoreOrchestrator and AuditPipeline controllers are hosted directly in kors-golive
-  # to avoid dependency on koreorchestrator/koreaudit image builds.
+  # All endpoints route to real services (ClusterIP, not internet-reachable).
   - name: GoLiveEndpoints__KoreOrchestrator
-    value: "http://localhost:8080"
+    value: "http://koreorchestrator:5010"
   - name: GoLiveEndpoints__SentinelEngine
-    value: "http://localhost:8080"
+    value: "http://sentinelwebapi:80"
   - name: GoLiveEndpoints__GBCC
-    value: "http://localhost:8080"
+    value: "http://gbcc:8080"
   - name: GoLiveEndpoints__AuditPipeline
-    value: "http://localhost:8080"
+    value: "http://governance-audit:80"
   # ── Section 1: System component health check endpoints ──
   - name: KORENET_API_URL
     value: "http://korenet-korenet-api:8080"
