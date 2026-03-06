@@ -125,7 +125,7 @@ public class PermanentMonitoringService : IPermanentMonitoringService
                     ConsecutiveCleanRuns: 0,
                     TotalIncidentsDetected: 0));
             }
-            catch (TaskCanceledException ex)
+            catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
             {
                 _logger.LogWarning(ex, "[SECTION 14] Sentinel timed out for monitoring loop {Type} — creating default state", monitorType);
                 loops.Add(new MonitoringLoopState(
