@@ -1,0 +1,82 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.16/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.16",
+  "version": "7.7.7",
+  "id": "9f15c904-0b62-4a46-94c6-02f7bf7b84a0",
+  "developer": {
+    "name": "Kore Collective Pty Ltd",
+    "websiteUrl": "https://korenet.cloud",
+    "privacyUrl": "https://korenet.cloud/privacy",
+    "termsOfUseUrl": "https://korenet.cloud/terms"
+  },
+  "name": {
+    "short": "Lex",
+    "full": "Lex - Legal & Compliance Intelligence"
+  },
+  "description": {
+    "short": "PCI-DSS, GDPR, banking security, and cybersecurity compliance",
+    "full": "Legal and compliance intelligence specialist. Handles PCI-DSS validation, GDPR compliance, banking security standards enforcement, cybersecurity mastery, advanced digital forensics, and legal compliance training across the entire KoreNet platform."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#2C3E50",
+  "bots": [
+    {
+      "botId": "9f15c904-0b62-4a46-94c6-02f7bf7b84a0",
+      "scopes": [
+        "team",
+        "personal",
+        "groupChat"
+      ],
+      "supportsFiles": false,
+      "isNotificationOnly": false,
+      "commandLists": [
+        {
+          "scopes": [
+            "team",
+            "personal",
+            "groupChat"
+          ],
+          "commands": [
+            {
+              "title": "legal",
+              "description": "Legal compliance check"
+            },
+            {
+              "title": "pci",
+              "description": "PCI-DSS validation"
+            },
+            {
+              "title": "gdpr",
+              "description": "GDPR compliance scan"
+            },
+            {
+              "title": "cyber",
+              "description": "Cybersecurity assessment"
+            },
+            {
+              "title": "status",
+              "description": "Get compliance status"
+            },
+            {
+              "title": "help",
+              "description": "Show available commands"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "permissions": [
+    "identity",
+    "messageTeamMembers"
+  ],
+  "validDomains": [
+    "teams-bot.korenet.cloud",
+    "api.korenet.cloud",
+    "admin.korenet.cloud",
+    "korenet.cloud"
+  ]
+}
