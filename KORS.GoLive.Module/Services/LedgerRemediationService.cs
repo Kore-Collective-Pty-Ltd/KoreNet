@@ -167,6 +167,14 @@ public class LedgerRemediationService : ILedgerRemediationService
                     }
                 }
             }
+            catch (HttpRequestException ex)
+            {
+                _logger.LogWarning(ex, "[SECTION 9] Orchestrator unreachable for repair class {Class} in corridor {Corridor} — continuing", repairClass, corridor);
+            }
+            catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
+            {
+                _logger.LogWarning(ex, "[SECTION 9] Orchestrator timed out for repair class {Class} in corridor {Corridor} — continuing", repairClass, corridor);
+            }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[SECTION 9] Failed to process repair class {Class} for corridor {Corridor}",
