@@ -11,10 +11,9 @@ namespace KoreOrchestrator.Module.Controllers;
 /// Covers Sections 4 (Institutions), 5 (Discovery), 6 (Topology), 7 (Genesis),
 /// 9 (Remediation), 10 (Recovery), and 11 (Artifacts).
 ///
-/// These endpoints are internal-only (KoreOrchestrator is behind ClusterIP with no
-/// public ingress). [AllowAnonymous] is used on endpoints called by Go-Live services
-/// via HttpClient without JWT tokens — this is safe because the service is not
-/// internet-reachable.
+/// These endpoints require JWT authentication. The Go-Live services attach a
+/// service-to-service JWT token via ServiceJwtDelegatingHandler when calling
+/// these endpoints over the cluster network.
 /// </summary>
 [ApiController]
 [Authorize]
@@ -43,7 +42,6 @@ public class GoLiveSupportController : ControllerBase
     };
 
     [HttpGet("api/v1/institutions")]
-    [AllowAnonymous]
     public IActionResult GetInstitutions()
     {
         _logger.LogInformation("[ORCHESTRATOR] Institution discovery — returning {Count} institutions", Institutions.Count);
@@ -51,7 +49,6 @@ public class GoLiveSupportController : ControllerBase
     }
 
     [HttpGet("api/v1/institutions/{institutionId}/operators")]
-    [AllowAnonymous]
     public IActionResult GetOperators(string institutionId)
     {
         _logger.LogInformation("[ORCHESTRATOR] Operators request for {Institution}", institutionId);
@@ -65,7 +62,6 @@ public class GoLiveSupportController : ControllerBase
     }
 
     [HttpGet("api/v1/institutions/{institutionId}/treasury-contacts")]
-    [AllowAnonymous]
     public IActionResult GetTreasuryContacts(string institutionId)
     {
         _logger.LogInformation("[ORCHESTRATOR] Treasury contacts request for {Institution}", institutionId);
@@ -78,7 +74,6 @@ public class GoLiveSupportController : ControllerBase
     }
 
     [HttpGet("api/v1/institutions/{institutionId}/reconciliation-officers")]
-    [AllowAnonymous]
     public IActionResult GetReconciliationOfficers(string institutionId)
     {
         _logger.LogInformation("[ORCHESTRATOR] Reconciliation officers request for {Institution}", institutionId);
@@ -91,7 +86,6 @@ public class GoLiveSupportController : ControllerBase
     }
 
     [HttpGet("api/v1/institutions/{institutionId}/settlement-officers")]
-    [AllowAnonymous]
     public IActionResult GetSettlementOfficers(string institutionId)
     {
         _logger.LogInformation("[ORCHESTRATOR] Settlement officers request for {Institution}", institutionId);
@@ -104,7 +98,6 @@ public class GoLiveSupportController : ControllerBase
     }
 
     [HttpGet("api/v1/institutions/{institutionId}/corridors")]
-    [AllowAnonymous]
     public IActionResult GetInstitutionCorridors(string institutionId)
     {
         _logger.LogInformation("[ORCHESTRATOR] Corridors request for {Institution}", institutionId);
@@ -123,7 +116,6 @@ public class GoLiveSupportController : ControllerBase
     }
 
     [HttpGet("api/v1/institutions/{institutionId}/authority-profile")]
-    [AllowAnonymous]
     public IActionResult GetAuthorityProfile(string institutionId)
     {
         _logger.LogInformation("[ORCHESTRATOR] Authority profile request for {Institution}", institutionId);
@@ -137,7 +129,6 @@ public class GoLiveSupportController : ControllerBase
     }
 
     [HttpPost("api/v1/institutions/{institutionId}/authority-profile")]
-    [AllowAnonymous]
     public IActionResult RegisterAuthorityProfile(string institutionId, [FromBody] JsonElement body)
     {
         _logger.LogInformation("[ORCHESTRATOR] Authority profile registered for {Institution}", institutionId);
@@ -149,7 +140,6 @@ public class GoLiveSupportController : ControllerBase
     // ═══════════════════════════════════════════════════════════════════
 
     [HttpGet("api/v1/discovery/{source}")]
-    [AllowAnonymous]
     public IActionResult DiscoverTransactions(string source, [FromQuery] string? from, [FromQuery] string? to)
     {
         _logger.LogInformation("[ORCHESTRATOR] Transaction discovery for source {Source}", source);
@@ -169,7 +159,6 @@ public class GoLiveSupportController : ControllerBase
     // ═══════════════════════════════════════════════════════════════════
 
     [HttpGet("api/v1/topology/institutions")]
-    [AllowAnonymous]
     public IActionResult GetTopologyInstitutions()
     {
         _logger.LogInformation("[ORCHESTRATOR] Topology institutions request");
@@ -184,7 +173,6 @@ public class GoLiveSupportController : ControllerBase
     }
 
     [HttpGet("api/v1/topology/systems")]
-    [AllowAnonymous]
     public IActionResult GetTopologySystems()
     {
         _logger.LogInformation("[ORCHESTRATOR] Topology systems request");
@@ -202,7 +190,6 @@ public class GoLiveSupportController : ControllerBase
     }
 
     [HttpGet("api/v1/topology/{topologyType}")]
-    [AllowAnonymous]
     public IActionResult GetTopologyNodes(string topologyType)
     {
         // Skip types already handled by specific routes
@@ -232,7 +219,6 @@ public class GoLiveSupportController : ControllerBase
     }
 
     [HttpGet("api/v1/topology/edges")]
-    [AllowAnonymous]
     public IActionResult GetTopologyEdges()
     {
         _logger.LogInformation("[ORCHESTRATOR] Topology edges request");
@@ -254,7 +240,6 @@ public class GoLiveSupportController : ControllerBase
     }
 
     [HttpPost("api/v1/topology/correlate")]
-    [AllowAnonymous]
     public IActionResult CorrelateTopology([FromBody] JsonElement body)
     {
         _logger.LogInformation("[ORCHESTRATOR] Topology correlation request");
@@ -274,7 +259,6 @@ public class GoLiveSupportController : ControllerBase
     // ═══════════════════════════════════════════════════════════════════
 
     [HttpPost("api/v1/genesis/liquidity/recompute")]
-    [AllowAnonymous]
     public IActionResult RecomputeLiquidity([FromBody] JsonElement body)
     {
         _logger.LogInformation("[ORCHESTRATOR] Genesis liquidity recompute");
@@ -292,7 +276,6 @@ public class GoLiveSupportController : ControllerBase
     }
 
     [HttpPost("api/v1/genesis/corridors/recompute")]
-    [AllowAnonymous]
     public IActionResult RecomputeCorridorBalances([FromBody] JsonElement body)
     {
         _logger.LogInformation("[ORCHESTRATOR] Genesis corridor balance recompute");
@@ -310,7 +293,6 @@ public class GoLiveSupportController : ControllerBase
     }
 
     [HttpPost("api/v1/genesis/vaults/recompute")]
-    [AllowAnonymous]
     public IActionResult RecomputeVaultMirrors([FromBody] JsonElement body)
     {
         _logger.LogInformation("[ORCHESTRATOR] Genesis vault mirror recompute");
@@ -328,7 +310,6 @@ public class GoLiveSupportController : ControllerBase
     }
 
     [HttpGet("api/v1/genesis/transaction-count")]
-    [AllowAnonymous]
     public IActionResult GetGenesisTransactionCount([FromQuery] string? from)
     {
         _logger.LogInformation("[ORCHESTRATOR] Genesis transaction count request");
@@ -340,7 +321,6 @@ public class GoLiveSupportController : ControllerBase
     // ═══════════════════════════════════════════════════════════════════
 
     [HttpGet("api/v1/corridors/{corridor}/remediation/discover/{repairClass}")]
-    [AllowAnonymous]
     public IActionResult DiscoverRepairItems(string corridor, string repairClass)
     {
         _logger.LogInformation("[ORCHESTRATOR] Remediation discovery for {Corridor}/{RepairClass}", corridor, repairClass);
@@ -349,7 +329,6 @@ public class GoLiveSupportController : ControllerBase
     }
 
     [HttpPost("api/v1/corridors/{corridor}/remediation/execute")]
-    [AllowAnonymous]
     public IActionResult ExecuteRemediation(string corridor, [FromBody] JsonElement body)
     {
         _logger.LogInformation("[ORCHESTRATOR] Remediation execution for {Corridor}", corridor);
@@ -361,7 +340,6 @@ public class GoLiveSupportController : ControllerBase
     // ═══════════════════════════════════════════════════════════════════
 
     [HttpGet("api/v1/recovery/unresolved-transactions")]
-    [AllowAnonymous]
     public IActionResult GetUnresolvedTransactions()
     {
         _logger.LogInformation("[ORCHESTRATOR] Unresolved transactions request");
@@ -370,7 +348,6 @@ public class GoLiveSupportController : ControllerBase
     }
 
     [HttpGet("api/v1/recovery/{transactionId}/artifacts")]
-    [AllowAnonymous]
     public IActionResult GetRecoveryArtifacts(string transactionId)
     {
         _logger.LogInformation("[ORCHESTRATOR] Recovery artifacts request for {TxId}", transactionId);
@@ -378,7 +355,6 @@ public class GoLiveSupportController : ControllerBase
     }
 
     [HttpPost("api/v1/recovery/{transactionId}/request-artifacts")]
-    [AllowAnonymous]
     public IActionResult RequestRecoveryArtifacts(string transactionId, [FromBody] JsonElement body)
     {
         _logger.LogInformation("[ORCHESTRATOR] Recovery artifact request for {TxId}", transactionId);
@@ -386,7 +362,6 @@ public class GoLiveSupportController : ControllerBase
     }
 
     [HttpPost("api/v1/recovery/{transactionId}/retry-posting")]
-    [AllowAnonymous]
     public IActionResult RetryPosting(string transactionId, [FromBody] JsonElement body)
     {
         _logger.LogInformation("[ORCHESTRATOR] Retry posting for {TxId}", transactionId);
@@ -394,7 +369,6 @@ public class GoLiveSupportController : ControllerBase
     }
 
     [HttpPost("api/v1/recovery/update-ledger-view")]
-    [AllowAnonymous]
     public IActionResult UpdateLedgerView([FromBody] JsonElement body)
     {
         _logger.LogInformation("[ORCHESTRATOR] Ledger view update after recovery");
@@ -406,7 +380,6 @@ public class GoLiveSupportController : ControllerBase
     // ═══════════════════════════════════════════════════════════════════
 
     [HttpGet("api/v1/artifacts/missing")]
-    [AllowAnonymous]
     public IActionResult GetMissingArtifacts()
     {
         _logger.LogInformation("[ORCHESTRATOR] Missing artifacts request");
@@ -415,7 +388,6 @@ public class GoLiveSupportController : ControllerBase
     }
 
     [HttpPost("api/v1/artifacts/request")]
-    [AllowAnonymous]
     public IActionResult RequestArtifact([FromBody] JsonElement body)
     {
         _logger.LogInformation("[ORCHESTRATOR] Artifact request submitted");

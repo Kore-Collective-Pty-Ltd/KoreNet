@@ -106,7 +106,7 @@ env:
   # Uses a separate namespace from SystemEndpoints to avoid redirecting Section 1 health checks.
   # All endpoints route to real services (ClusterIP, not internet-reachable).
   - name: GoLiveEndpoints__KoreOrchestrator
-    value: "http://koreorchestrator:5010"
+    value: "http://koreorchestrator:80"
   - name: GoLiveEndpoints__SentinelEngine
     value: "http://sentinelwebapi:80"
   - name: GoLiveEndpoints__GBCC

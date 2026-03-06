@@ -13,46 +13,64 @@ public static class DependencyInjection
         services.AddCoreBankingConnectors();
         services.AddMessagingRailAdapters();
 
+        // Register the service-to-service JWT auth handler
+        services.AddTransient<ServiceJwtDelegatingHandler>();
+
         // Register Go-Live services (Sections 1-16)
-        services.AddHttpClient<SystemValidationService>();
+        // All HttpClients use ServiceJwtDelegatingHandler to attach JWT tokens
+        // for authenticated service-to-service calls.
+        services.AddHttpClient<SystemValidationService>()
+            .AddHttpMessageHandler<ServiceJwtDelegatingHandler>();
         services.AddScoped<ISystemValidationService>(sp => sp.GetRequiredService<SystemValidationService>());
 
-        services.AddHttpClient<InstitutionalAuthorityService>();
+        services.AddHttpClient<InstitutionalAuthorityService>()
+            .AddHttpMessageHandler<ServiceJwtDelegatingHandler>();
         services.AddScoped<IInstitutionalAuthorityService>(sp => sp.GetRequiredService<InstitutionalAuthorityService>());
 
-        services.AddHttpClient<GlobalTransactionDiscoveryService>();
+        services.AddHttpClient<GlobalTransactionDiscoveryService>()
+            .AddHttpMessageHandler<ServiceJwtDelegatingHandler>();
         services.AddScoped<IGlobalTransactionDiscoveryService>(sp => sp.GetRequiredService<GlobalTransactionDiscoveryService>());
 
-        services.AddHttpClient<GlobalCorrelationGraphService>();
+        services.AddHttpClient<GlobalCorrelationGraphService>()
+            .AddHttpMessageHandler<ServiceJwtDelegatingHandler>();
         services.AddScoped<IGlobalCorrelationGraphService>(sp => sp.GetRequiredService<GlobalCorrelationGraphService>());
 
-        services.AddHttpClient<GenesisRerunService>();
+        services.AddHttpClient<GenesisRerunService>()
+            .AddHttpMessageHandler<ServiceJwtDelegatingHandler>();
         services.AddScoped<IGenesisRerunService>(sp => sp.GetRequiredService<GenesisRerunService>());
 
-        services.AddHttpClient<CanonicalLedgerMergeService>();
+        services.AddHttpClient<CanonicalLedgerMergeService>()
+            .AddHttpMessageHandler<ServiceJwtDelegatingHandler>();
         services.AddScoped<ICanonicalLedgerMergeService>(sp => sp.GetRequiredService<CanonicalLedgerMergeService>());
 
-        services.AddHttpClient<LedgerRemediationService>();
+        services.AddHttpClient<LedgerRemediationService>()
+            .AddHttpMessageHandler<ServiceJwtDelegatingHandler>();
         services.AddScoped<ILedgerRemediationService>(sp => sp.GetRequiredService<LedgerRemediationService>());
 
-        services.AddHttpClient<GlobalPaymentRecoveryService>();
+        services.AddHttpClient<GlobalPaymentRecoveryService>()
+            .AddHttpMessageHandler<ServiceJwtDelegatingHandler>();
         services.AddScoped<IGlobalPaymentRecoveryService>(sp => sp.GetRequiredService<GlobalPaymentRecoveryService>());
 
-        services.AddHttpClient<BankArtifactAutomationService>();
+        services.AddHttpClient<BankArtifactAutomationService>()
+            .AddHttpMessageHandler<ServiceJwtDelegatingHandler>();
         services.AddScoped<IBankArtifactAutomationService>(sp => sp.GetRequiredService<BankArtifactAutomationService>());
 
         services.AddScoped<IParityValidationService, ParityValidationService>();
 
-        services.AddHttpClient<CorridorActivationService>();
+        services.AddHttpClient<CorridorActivationService>()
+            .AddHttpMessageHandler<ServiceJwtDelegatingHandler>();
         services.AddScoped<ICorridorActivationService>(sp => sp.GetRequiredService<CorridorActivationService>());
 
-        services.AddHttpClient<PermanentMonitoringService>();
+        services.AddHttpClient<PermanentMonitoringService>()
+            .AddHttpMessageHandler<ServiceJwtDelegatingHandler>();
         services.AddScoped<IPermanentMonitoringService>(sp => sp.GetRequiredService<PermanentMonitoringService>());
 
-        services.AddHttpClient<AutonomousControlHandoverService>();
+        services.AddHttpClient<AutonomousControlHandoverService>()
+            .AddHttpMessageHandler<ServiceJwtDelegatingHandler>();
         services.AddScoped<IAutonomousControlHandoverService>(sp => sp.GetRequiredService<AutonomousControlHandoverService>());
 
-        services.AddHttpClient<GoLiveReportService>();
+        services.AddHttpClient<GoLiveReportService>()
+            .AddHttpMessageHandler<ServiceJwtDelegatingHandler>();
         services.AddScoped<IGoLiveReportService>(sp => sp.GetRequiredService<GoLiveReportService>());
 
         // Master orchestrator
