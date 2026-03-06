@@ -128,9 +128,10 @@ env:
   # ── Go-Live pipeline endpoint overrides (Sections 4–16) ──
   # These map to _config["GoLiveEndpoints:*"] which the Go-Live services check first.
   # Uses a separate namespace from SystemEndpoints to avoid redirecting Section 1 health checks.
-  # All endpoints route to localhost:8080 (self) because the downstream services
-  # (KoreOrchestrator, Sentinel, GBCC, KoreAudit) have not been rebuilt with
-  # the GoLive support controllers. The controllers are inlined in kors-golive.
+  # All endpoints route to localhost:8080 (self) — GoLive support controllers are inlined
+  # in kors-golive. Downstream services (KoreOrchestrator, Sentinel, GBCC, KoreAudit)
+  # have pre-existing compilation errors preventing image rebuild from main.
+  # Sentinel image rebuilt and pushed to ACR (korenet/sentinel:7.7.7) for future routing.
   - name: GoLiveEndpoints__KoreOrchestrator
     value: "http://localhost:8080"
   - name: GoLiveEndpoints__SentinelEngine
