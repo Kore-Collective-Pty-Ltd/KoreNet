@@ -60,15 +60,13 @@ public class CanonicalLedgerMergeService : ICanonicalLedgerMergeService
             var corridorsResponse = await _httpClient.GetAsync($"{orchestratorUrl}/api/v1/corridors", ct);
             if (!corridorsResponse.IsSuccessStatusCode)
             {
-                _logger.LogWarning("[SECTION 8] Orchestrator returned HTTP {StatusCode} for /api/v1/corridors — proceeding with empty corridor list", corridorsResponse.StatusCode);
-                corridors = new List<string>();
+                _logger.LogError("[SECTION 8] Orchestrator returned HTTP {StatusCode} for /api/v1/corridors — FAIL CLOSED", corridorsResponse.StatusCode);
+                throw new InvalidOperationException($"Failed to discover corridors: HTTP {corridorsResponse.StatusCode}");
             }
-            else
-            {
-                var content = await corridorsResponse.Content.ReadAsStringAsync(ct);
-                corridors = JsonSerializer.Deserialize<List<string>>(content,
-                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new List<string>();
-            }
+
+            var content = await corridorsResponse.Content.ReadAsStringAsync(ct);
+            corridors = JsonSerializer.Deserialize<List<string>>(content,
+                new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new List<string>();
         }
         catch (HttpRequestException ex)
         {
@@ -149,6 +147,10 @@ public class CanonicalLedgerMergeService : ICanonicalLedgerMergeService
         return snapshot;
     }
 
+    // NOTE: Intentional soft-fail (returns UNAVAILABLE instead of throwing) for per-layer HTTP errors.
+    // This is the opposite of FAIL CLOSED by design: ComputeDriftScore detects UNAVAILABLE layers and
+    // returns CRITICAL grade with IsPassing: false, which blocks corridor activation. This allows
+    // the merge to continue for other corridors rather than halting the entire pipeline.
     private async Task<LedgerLayerState> FetchLayerStateAsync(
         string orchestratorUrl, string corridor, string layer, CancellationToken ct)
     {
@@ -165,10 +167,9 @@ public class CanonicalLedgerMergeService : ICanonicalLedgerMergeService
             }
             else
             {
-                _logger.LogError("[SECTION 8] HTTP {StatusCode} fetching {Layer} state for corridor {Corridor}",
+                _logger.LogWarning("[SECTION 8] HTTP {StatusCode} fetching {Layer} state for corridor {Corridor} — returning UNAVAILABLE",
                     (int)response.StatusCode, layer, corridor);
-                throw new InvalidOperationException(
-                    $"Failed to fetch {layer} state for corridor {corridor}: HTTP {(int)response.StatusCode}");
+                return new LedgerLayerState(LayerName: layer, Balance: 0m, Currency: "USD", AsOfDate: DateTime.UtcNow, TransactionCount: 0, SourceSystem: "UNAVAILABLE");
             }
         }
         catch (HttpRequestException ex)
