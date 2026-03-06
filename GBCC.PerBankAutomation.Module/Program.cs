@@ -234,10 +234,18 @@ app.MapPost("/api/v1/compliance/activate", async (
     IGBCCPerBankAutomationService gbccService,
     IAuditTrail auditTrail) => {
 
-    using var reader = new StreamReader(context.Request.Body);
-    var body = await reader.ReadToEndAsync();
-    var request = System.Text.Json.JsonSerializer.Deserialize<ComplianceActivationRequest>(body,
-        new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+    ComplianceActivationRequest? request;
+    try
+    {
+        using var reader = new StreamReader(context.Request.Body);
+        var body = await reader.ReadToEndAsync();
+        request = System.Text.Json.JsonSerializer.Deserialize<ComplianceActivationRequest>(body,
+            new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+    }
+    catch (System.Text.Json.JsonException)
+    {
+        return Results.BadRequest(new { error = "Invalid JSON request body" });
+    }
 
     if (request?.Validators == null || request.Validators.Length == 0)
     {
