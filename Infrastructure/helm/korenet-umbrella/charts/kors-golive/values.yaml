@@ -68,36 +68,98 @@ env:
     value: "Production"
   - name: ASPNETCORE_URLS
     value: "http://+:8080"
-  # .NET config env var mapping: EnvVar__Key → Config:Key
+  # JWT config — aligned with korenet-api deployment pattern
+  - name: JWT__SecretKey
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: jwt-secret-key
+  - name: JWT__Issuer
+    value: "korenet.cloud"
+  - name: JWT__Audience
+    value: "api.korenet.cloud"
   - name: JwtValidation__SecretKey
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: jwt-secret
+        key: jwt-secret-key
+  - name: JwtValidation__Issuer
+    value: "korenet.cloud"
+  - name: JwtValidation__Audience
+    value: "api.korenet.cloud"
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
         key: lick-secret-key
-  # Keep original env var names for non-config usage
-  - name: KORE_JWT_SECRET
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: jwt-secret
   - name: KORE_LICK_HMAC_KEY
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
         key: lick-secret-key
   - name: KORE_ORCHESTRATOR_URL
-    value: "http://korenet-orchestrator:80"
+    value: "http://enterprise-orchestration:80"
   - name: KORE_SENTINEL_URL
-    value: "http://korenet-korenet-sentinel:80"
+    value: "http://sentinelwebapi:80"
   - name: KORE_GBCC_URL
     value: "http://gbcc:8080"
   - name: KORE_AUDIT_URL
-    value: "http://korenet-api:8080"
+    value: "http://governance-audit:80"
+  # ── Section 1: System component health check endpoints ──
+  - name: KORENET_API_URL
+    value: "http://korenet-korenet-api:8080"
+  - name: CORE_ADAPTERS_URL
+    value: "http://korenet-korenet-api:8080"
+  - name: MESSAGING_ADAPTERS_URL
+    value: "http://korenet-korenet-api:8080"
+  - name: VAULT_SERVICES_URL
+    value: "http://korenet-korevault:80"
+  - name: SENTINEL_ENGINE_URL
+    value: "http://sentinelwebapi:80"
+  - name: LICK_SIGNING_URL
+    value: "http://lick:80"
+  - name: AUDIT_PIPELINE_URL
+    value: "http://governance-audit:80"
+  # ── Section 1: Infrastructure health check endpoints ──
+  # All infrastructure checks route through korenet-korenet-api which proxies to Azure services
+  - name: AKS_API_URL
+    value: "http://korenet-korenet-api:8080"
+  - name: SERVICE_BUS_URL
+    value: "http://korenet-korenet-api:8080"
+  - name: COSMOS_DB_URL
+    value: "http://korenet-korenet-api:8080"
+  - name: SQL_SERVER_URL
+    value: "http://korenet-korenet-api:8080"
+  - name: KEY_VAULT_URL
+    value: "http://korenet-korenet-api:8080"
+  - name: LOGIC_APPS_URL
+    value: "http://korenet-korenet-api:8080"
+  # ── CoreBanking connector gateway URLs (routed through korenet-korenet-api) ──
+  - name: CoreBanking__Flexcube__GatewayUrl
+    value: "http://korenet-korenet-api:8080"
+  - name: CoreBanking__Hogan__GatewayUrl
+    value: "http://korenet-korenet-api:8080"
+  - name: CoreBanking__Finacle__GatewayUrl
+    value: "http://korenet-korenet-api:8080"
+  - name: CoreBanking__Temenos__GatewayUrl
+    value: "http://korenet-korenet-api:8080"
+  - name: CoreBanking__SAPBanking__GatewayUrl
+    value: "http://korenet-korenet-api:8080"
+  - name: CoreBanking__Mambu__GatewayUrl
+    value: "http://korenet-korenet-api:8080"
+  - name: CoreBanking__FIS__GatewayUrl
+    value: "http://korenet-korenet-api:8080"
+  - name: CoreBanking__Fiserv__GatewayUrl
+    value: "http://korenet-korenet-api:8080"
+  # ── MessagingRail adapter gateway URLs (routed through korenet-korenet-api) ──
+  - name: MessagingRails__ACH__GatewayUrl
+    value: "http://korenet-korenet-api:8080"
+  - name: MessagingRails__CardSettlement__GatewayUrl
+    value: "http://korenet-korenet-api:8080"
+  - name: MessagingRails__FIX__GatewayUrl
+    value: "http://korenet-korenet-api:8080"
+  - name: MessagingRails__FpML__GatewayUrl
+    value: "http://korenet-korenet-api:8080"
 
 livenessProbe:
   httpGet:
