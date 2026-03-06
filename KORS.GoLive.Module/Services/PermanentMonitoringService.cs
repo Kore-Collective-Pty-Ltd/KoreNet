@@ -44,7 +44,8 @@ public class PermanentMonitoringService : IPermanentMonitoringService
     {
         _logger.LogInformation("[SECTION 14] Activating permanent monitoring loops");
 
-        var sentinelUrl = _config["SystemEndpoints:SentinelEngine"]
+        var sentinelUrl = _config["GoLiveEndpoints:SentinelEngine"]
+            ?? _config["SystemEndpoints:SentinelEngine"]
             ?? Environment.GetEnvironmentVariable("SENTINEL_ENGINE_URL")
             ?? "http://sentinel-engine:5004";
 
@@ -157,7 +158,8 @@ public class PermanentMonitoringService : IPermanentMonitoringService
 
     public async Task<MonitoringLoopState> GetLoopStateAsync(string monitorType, CancellationToken ct = default)
     {
-        var sentinelUrl = _config["SystemEndpoints:SentinelEngine"]
+        var sentinelUrl = _config["GoLiveEndpoints:SentinelEngine"]
+            ?? _config["SystemEndpoints:SentinelEngine"]
             ?? Environment.GetEnvironmentVariable("SENTINEL_ENGINE_URL")
             ?? "http://sentinel-engine:5004";
 
