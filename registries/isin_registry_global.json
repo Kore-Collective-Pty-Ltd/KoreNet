@@ -392356,5 +392356,32 @@
       "maturity_date": "19 December 2030",
       "status": "REGISTERED"
     }
-  ]
+  ],
+  "NL4466192325": {
+    "isin": "NL4466192325",
+    "cusip": "A61462981",
+    "issuer": "ABN AMRO Bank N.V.",
+    "issuer_swift": "ABNANL2A",
+    "issuer_country": "NL",
+    "issuer_lei": "BFXS5XCH7N0Y05NIXW11",
+    "holder": "Kore Collective Pty Ltd",
+    "instrument_type": "NCD",
+    "principal": "1300000000000",
+    "currency": "EUR",
+    "issue_date": "2026-03-06",
+    "maturity_date": "2031-03-06",
+    "coupon_rate": "5.00",
+    "payment_frequency": "ANNUAL",
+    "puttable": true,
+    "clearstream_deposit_ref": "CEDEL-NL4466192325-20260306",
+    "clearstream_depository": "Clearstream Banking S.A.",
+    "clearstream_code": "CEDELULLXXX",
+    "settlement_system": "EUROCLEAR_CLEARSTREAM",
+    "status": "REGISTERED",
+    "globally_searchable": true,
+    "registration_timestamp": "2026-03-06T08:08:45.870845+00:00",
+    "ncd_id": "NCD-ABNAMRO-6A314F0F",
+    "kore_id": "KORE-NCD-75986B6C-4F92",
+    "uetr": "1FE5A756-5580-4079-B4B6-86D61EEE7D8E"
+  }
 }
