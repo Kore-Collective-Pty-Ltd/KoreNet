@@ -118,7 +118,6 @@ public class AnchorRequest
     public string? ReportType { get; set; }
     public string? Payload { get; set; }
     public string? LickSignature { get; set; }
-    public DateTime? Timestamp { get; set; }
 }
 
 public class AuditAnchorResponse
