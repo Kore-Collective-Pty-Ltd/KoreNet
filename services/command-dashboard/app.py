@@ -206,6 +206,12 @@ td{padding:8px 10px;font-size:12px;border-bottom:1px solid #0d1f3c}
   <a href="/" class="active">Dashboard</a>
   <a href="/services">Services</a>
   <a href="/deployments">Deployments</a>
+  <div class="section">Orchestration</div>
+  <a href="/orchestration">Pipeline</a>
+  <a href="/escrow">Escrow</a>
+  <a href="/reconciliation">Reconciliation</a>
+  <a href="/corridors">Corridors</a>
+  <a href="/nostro">Nostro/Vostro</a>
   <div class="section">Operations</div>
   <a href="/transactions">Transactions</a>
   <a href="/settlements">Settlements</a>
