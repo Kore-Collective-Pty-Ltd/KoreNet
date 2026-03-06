@@ -15,6 +15,7 @@ Author: Devin AI
 Date: 2026-03-06
 """
 
+import calendar
 import os
 import sys
 import json
@@ -740,11 +741,10 @@ def main():
     maturity_year = datetime.now(timezone.utc).year + NCD_TERM_YEARS
     maturity_month = datetime.now(timezone.utc).month
     maturity_day = datetime.now(timezone.utc).day
-    # Handle leap year
-    if maturity_month == 2 and maturity_day == 29:
-        import calendar
-        if not calendar.isleap(maturity_year):
-            maturity_day = 28
+    # Clamp maturity day to last valid day of the maturity month
+    max_day = calendar.monthrange(maturity_year, maturity_month)[1]
+    if maturity_day > max_day:
+        maturity_day = max_day
     maturity_date = f"{maturity_year}-{maturity_month:02d}-{maturity_day:02d}"
 
     # Verification hash and blockchain anchor
