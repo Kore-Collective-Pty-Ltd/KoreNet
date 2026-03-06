@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Cryptography;
 using System.Text;
@@ -13,6 +14,7 @@ namespace KoreAudit.Module.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/v1")]
+[Authorize]
 public class AuditAnchorController : ControllerBase
 {
     private readonly ILogger<AuditAnchorController> _logger;
@@ -61,7 +63,7 @@ public class AuditAnchorController : ControllerBase
             PayloadHash = ComputeAnchorHash(request.Payload),
             LickSignature = request.LickSignature,
             AnchoredAt = timestamp,
-            AnchorChain = GetAnchorChain(anchorHash)
+            AnchorChain = GetAnchorChain(anchorHash, timestamp)
         };
 
         AnchorStore[anchorHash] = record;
@@ -103,9 +105,9 @@ public class AuditAnchorController : ControllerBase
     /// Builds the anchor chain identifier linking this anchor to the
     /// KoreAudit immutable ledger. Format: KOREAUDIT-{prefix}-{timestamp}.
     /// </summary>
-    private static string GetAnchorChain(string hash)
+    private static string GetAnchorChain(string hash, DateTime timestamp)
     {
-        return $"KOREAUDIT-{hash[..8]}-{DateTime.UtcNow:yyyyMMddHHmmss}";
+        return $"KOREAUDIT-{hash[..8]}-{timestamp:yyyyMMddHHmmss}";
     }
 }
 
