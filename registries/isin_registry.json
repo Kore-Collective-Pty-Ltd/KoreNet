@@ -1,8 +1,8 @@
 {
   "metadata": {
     "created_at": "2025-12-16T22:50:11+00:00",
-    "last_updated": "2026-03-03T22:49:29.443628+00:00",
-    "total_isins": 168
+    "last_updated": "2026-03-06T09:13:57.443585+00:00",
+    "total_isins": 169
   },
   "isins": {
     "GB9BAFA78579": {
@@ -5623,6 +5623,48 @@
         "cusip": "7B755D032",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX"
+      }
+    },
+    "ZA8403138175": {
+      "isin": "ZA8403138175",
+      "coreledger_isin": "CLBK20260306E45A7E",
+      "registration_id": "ISIN-REG-D971270E6DDB",
+      "instrument_type": "SOVEREIGN_SURETY_BOND",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Tiger Plant Mining Pty Ltd",
+      "principal": 20000000000.0,
+      "currency": "ZAR",
+      "issue_date": "2026-03-06T09:13:57.437390",
+      "maturity_date": "2036-03-03T09:13:57.437390",
+      "ncd_id": "SSB_1772788437_TPM_20B_ZAR",
+      "coreledger_ref": "CLBK2026030678E2F4",
+      "deposit_reference": "CLR-SSB-20B-ZAR-TPM",
+      "registration_timestamp": "2026-03-06T09:13:57.443446+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "5",
+        "country_code": "ZA"
+      },
+      "blockchain_anchor": "e999cf9be5b224ddc533901853967ae1fe618d0efbb057ef3896dc4d617732bc",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "bond_type": "SOVEREIGN_SURETY_BOND",
+        "callable_status": "IMMEDIATELY_CALLABLE",
+        "puttable_status": "IMMEDIATELY_PUTTABLE",
+        "lloyds_wrap_percentage": 200,
+        "exchange_registrations": [
+          "BINANCE"
+        ],
+        "clearstream_registered": true,
+        "source_of_funds": "Cash held in escrow across multiple prime banks",
+        "transferable": true,
+        "beneficiary_bank": "Capitec Bank (CABLZAJJ)",
+        "beneficiary_account": "1053670109"
       }
     }
   }
