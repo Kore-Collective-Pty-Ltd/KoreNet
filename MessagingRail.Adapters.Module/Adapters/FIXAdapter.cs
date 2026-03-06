@@ -33,7 +33,7 @@ public class FIXAdapter : MessagingRailAdapterBase
 
     protected override async Task<AdapterHealthResult> CheckHealthCoreAsync(CancellationToken ct)
     {
-        var response = await _httpClient.GetAsync($"{_gatewayUrl}/api/v1/health", ct);
+        var response = await _httpClient.GetAsync($"{_gatewayUrl}/health", ct);
         return new AdapterHealthResult(
             response.IsSuccessStatusCode,
             AdapterId, RailName, DateTime.UtcNow,
