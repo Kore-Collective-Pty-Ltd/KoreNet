@@ -269,6 +269,7 @@ public class SentinelGoLiveController : ControllerBase
         }
 
         // Persist approval decision
+        var timestamp = DateTime.UtcNow;
         try
         {
             var auditEvent = new Entities.SentinelEvent
@@ -277,12 +278,12 @@ public class SentinelGoLiveController : ControllerBase
                 EventType = Entities.Enums.SentinelEventType.TRANSACTION_CREATED,
                 Severity = approved ? Entities.Enums.Severity.INFO : Entities.Enums.Severity.WARNING,
                 Description = reason,
-                OccurredAt = DateTime.UtcNow,
+                OccurredAt = timestamp,
                 Actor = "SENTINEL-APPROVAL-ENGINE",
                 CorrelationId = Guid.NewGuid(),
                 KoreId = $"APPROVAL-{request.Corridor}",
-                EventHash = ComputeHash($"APPROVAL:{request.Corridor}:{approved}:{DateTime.UtcNow:O}"),
-                CreatedAt = DateTime.UtcNow
+                EventHash = ComputeHash($"APPROVAL:{request.Corridor}:{approved}:{timestamp:O}"),
+                CreatedAt = timestamp
             };
             _dbContext.SentinelEvents.Add(auditEvent);
             await _dbContext.SaveChangesAsync();
