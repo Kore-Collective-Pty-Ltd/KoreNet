@@ -100,6 +100,10 @@ public class AutonomousControlHandoverService : IAutonomousControlHandoverServic
             _logger.LogError(ex, "[SECTION 15] Sentinel governance activation timed out — FAIL CLOSED");
             throw; // FAIL CLOSED — Sentinel is a critical safety subsystem
         }
+        catch (InvalidOperationException)
+        {
+            throw; // Already logged above — FAIL CLOSED
+        }
         catch (Exception ex)
         {
             _logger.LogError(ex, "[SECTION 15] Sentinel governance activation failed");
@@ -151,6 +155,10 @@ public class AutonomousControlHandoverService : IAutonomousControlHandoverServic
             _logger.LogError(ex, "[SECTION 15] Sentinel risk monitoring activation timed out — FAIL CLOSED");
             throw; // FAIL CLOSED — Sentinel is a critical safety subsystem
         }
+        catch (InvalidOperationException)
+        {
+            throw; // Already logged above — FAIL CLOSED
+        }
         catch (Exception ex)
         {
             _logger.LogError(ex, "[SECTION 15] Sentinel risk monitoring activation failed");
@@ -201,6 +209,10 @@ public class AutonomousControlHandoverService : IAutonomousControlHandoverServic
         {
             _logger.LogError(ex, "[SECTION 15] GBCC compliance activation timed out — FAIL CLOSED");
             throw; // FAIL CLOSED — GBCC is a critical safety subsystem
+        }
+        catch (InvalidOperationException)
+        {
+            throw; // Already logged above — FAIL CLOSED
         }
         catch (Exception ex)
         {
