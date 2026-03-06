@@ -93,11 +93,13 @@ public class AutonomousControlHandoverService : IAutonomousControlHandoverServic
         }
         catch (HttpRequestException ex)
         {
-            _logger.LogWarning(ex, "[SECTION 15] Sentinel unreachable for governance activation — continuing with empty rules");
+            _logger.LogError(ex, "[SECTION 15] Sentinel unreachable for governance activation — FAIL CLOSED");
+            throw; // FAIL CLOSED — Sentinel is a critical safety subsystem
         }
         catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
         {
-            _logger.LogWarning(ex, "[SECTION 15] Sentinel governance activation timed out — continuing with empty rules");
+            _logger.LogError(ex, "[SECTION 15] Sentinel governance activation timed out — FAIL CLOSED");
+            throw; // FAIL CLOSED — Sentinel is a critical safety subsystem
         }
         catch (Exception ex)
         {
@@ -143,11 +145,13 @@ public class AutonomousControlHandoverService : IAutonomousControlHandoverServic
         }
         catch (HttpRequestException ex)
         {
-            _logger.LogWarning(ex, "[SECTION 15] Sentinel unreachable for risk monitoring activation — continuing with empty monitors");
+            _logger.LogError(ex, "[SECTION 15] Sentinel unreachable for risk monitoring activation — FAIL CLOSED");
+            throw; // FAIL CLOSED — Sentinel is a critical safety subsystem
         }
         catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
         {
-            _logger.LogWarning(ex, "[SECTION 15] Sentinel risk monitoring activation timed out — continuing with empty monitors");
+            _logger.LogError(ex, "[SECTION 15] Sentinel risk monitoring activation timed out — FAIL CLOSED");
+            throw; // FAIL CLOSED — Sentinel is a critical safety subsystem
         }
         catch (Exception ex)
         {
@@ -193,11 +197,13 @@ public class AutonomousControlHandoverService : IAutonomousControlHandoverServic
         }
         catch (HttpRequestException ex)
         {
-            _logger.LogWarning(ex, "[SECTION 15] GBCC unreachable for compliance activation — continuing with empty validators");
+            _logger.LogError(ex, "[SECTION 15] GBCC unreachable for compliance activation — FAIL CLOSED");
+            throw; // FAIL CLOSED — GBCC is a critical safety subsystem
         }
         catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
         {
-            _logger.LogWarning(ex, "[SECTION 15] GBCC compliance activation timed out — continuing with empty validators");
+            _logger.LogError(ex, "[SECTION 15] GBCC compliance activation timed out — FAIL CLOSED");
+            throw; // FAIL CLOSED — GBCC is a critical safety subsystem
         }
         catch (Exception ex)
         {
