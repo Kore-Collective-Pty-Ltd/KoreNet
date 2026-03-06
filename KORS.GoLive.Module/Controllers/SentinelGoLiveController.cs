@@ -180,6 +180,7 @@ public class SentinelGovernanceActivationRequest
     public string? HandoverId { get; set; }
     public string[]? Rules { get; set; }
     public string? LickSignature { get; set; }
+    public long LickTimestamp { get; set; }
 }
 
 public class SentinelRiskActivationRequest
@@ -187,6 +188,7 @@ public class SentinelRiskActivationRequest
     public string? HandoverId { get; set; }
     public string[]? Monitors { get; set; }
     public string? LickSignature { get; set; }
+    public long LickTimestamp { get; set; }
 }
 
 public class SentinelMonitoringActivationRequest
@@ -196,6 +198,7 @@ public class SentinelMonitoringActivationRequest
     public int IntervalSeconds { get; set; }
     public bool TriggerOnAnomaly { get; set; }
     public string? LickSignature { get; set; }
+    public long LickTimestamp { get; set; }
 }
 
 public class SentinelCorridorApprovalRequest
@@ -206,6 +209,7 @@ public class SentinelCorridorApprovalRequest
     public bool ParityValidated { get; set; }
     public string RequestType { get; set; } = string.Empty;
     public string? LickSignature { get; set; }
+    public long LickTimestamp { get; set; }
 }
 
 public class SentinelMonitoringLoopState
