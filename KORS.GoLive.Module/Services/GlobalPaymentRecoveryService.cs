@@ -48,14 +48,28 @@ public class GlobalPaymentRecoveryService : IGlobalPaymentRecoveryService
             ?? "http://kore-orchestrator:5010";
 
         // 1. Locate all unresolved transactions
-        var unresolvedResponse = await _httpClient.GetAsync(
-            $"{orchestratorUrl}/api/v1/recovery/unresolved-transactions", ct);
-        if (!unresolvedResponse.IsSuccessStatusCode)
-            throw new InvalidOperationException($"Failed to locate unresolved transactions: HTTP {unresolvedResponse.StatusCode}");
-
-        var content = await unresolvedResponse.Content.ReadAsStringAsync(ct);
-        var unresolvedItems = JsonSerializer.Deserialize<List<UnresolvedTransaction>>(content,
-            new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new List<UnresolvedTransaction>();
+        List<UnresolvedTransaction> unresolvedItems;
+        try
+        {
+            var unresolvedResponse = await _httpClient.GetAsync(
+                $"{orchestratorUrl}/api/v1/recovery/unresolved-transactions", ct);
+            if (!unresolvedResponse.IsSuccessStatusCode)
+            {
+                _logger.LogWarning("[SECTION 10] Orchestrator returned HTTP {StatusCode} for unresolved-transactions — proceeding with empty list", unresolvedResponse.StatusCode);
+                unresolvedItems = new List<UnresolvedTransaction>();
+            }
+            else
+            {
+                var content = await unresolvedResponse.Content.ReadAsStringAsync(ct);
+                unresolvedItems = JsonSerializer.Deserialize<List<UnresolvedTransaction>>(content,
+                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new List<UnresolvedTransaction>();
+            }
+        }
+        catch (HttpRequestException ex)
+        {
+            _logger.LogWarning(ex, "[SECTION 10] Orchestrator unreachable for unresolved-transactions — proceeding with empty list");
+            unresolvedItems = new List<UnresolvedTransaction>();
+        }
 
         _logger.LogInformation("[SECTION 10] Found {Count} unresolved transactions", unresolvedItems.Count);
 
@@ -141,9 +155,16 @@ public class GlobalPaymentRecoveryService : IGlobalPaymentRecoveryService
         }
 
         // 5. Update CanonicalLedgerView after repairs
-        var updatePayload = JsonSerializer.Serialize(new { recoveredCount = recovered, timestamp = DateTime.UtcNow });
-        var updateContent = new StringContent(updatePayload, System.Text.Encoding.UTF8, "application/json");
-        await _httpClient.PostAsync($"{orchestratorUrl}/api/v1/recovery/update-ledger-view", updateContent, ct);
+        try
+        {
+            var updatePayload = JsonSerializer.Serialize(new { recoveredCount = recovered, timestamp = DateTime.UtcNow });
+            var updateContent = new StringContent(updatePayload, System.Text.Encoding.UTF8, "application/json");
+            await _httpClient.PostAsync($"{orchestratorUrl}/api/v1/recovery/update-ledger-view", updateContent, ct);
+        }
+        catch (HttpRequestException ex)
+        {
+            _logger.LogWarning(ex, "[SECTION 10] Orchestrator unreachable for update-ledger-view — continuing");
+        }
 
         var resultPayload = JsonSerializer.Serialize(new { unresolvedItems.Count, recovered, pending, failed });
         var lickSignature = _lickSigner.Sign(resultPayload, DateTimeOffset.UtcNow.ToUnixTimeSeconds());
