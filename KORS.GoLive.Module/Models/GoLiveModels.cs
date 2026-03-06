@@ -232,7 +232,24 @@ public record PaymentRecoveryResult(
     int FailedCount,
     List<RecoveryAction> Actions,
     DateTime ExecutedAt,
-    string? LickSignature = null);
+    string? LickSignature = null,
+    List<ForcePostRecoveryDetail>? ForcePostDetails = null);
+
+/// <summary>
+/// Detail record for each force-post execution during recovery sweep.
+/// Links the global sweep transaction to the ForceLocalPostingService execution.
+/// </summary>
+public record ForcePostRecoveryDetail(
+    string TransactionId,
+    string CertificateId,
+    string ExecutionId,
+    bool Success,
+    string FinalState,
+    string PostingInstructionId,
+    bool SlaBreached,
+    List<string> DispatchedChannels,
+    string? ErrorCode = null,
+    string? ErrorMessage = null);
 
 public record RecoveryAction(
     string ActionId,
