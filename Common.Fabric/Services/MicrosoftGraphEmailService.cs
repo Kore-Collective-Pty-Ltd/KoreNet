@@ -15,7 +15,7 @@ namespace Common.Fabric.Services
     /// <summary>
     /// Microsoft Graph API email service for sending emails via Microsoft 365 mailboxes.
     /// This service is shared across all KoreNet modules for consistent email functionality.
-    /// Configured mailboxes: ops@korenet.cloud, treasuryops@korenet.cloud, bankops@korenet.cloud
+    /// Configured mailboxes: ops@korenet.cloud, acbliquidityops@korenet.cloud, acbops@korenet.cloud
     /// </summary>
     public class MicrosoftGraphEmailService : IEmailService
     {
@@ -36,8 +36,8 @@ namespace Common.Fabric.Services
 
             // Load mailbox addresses from configuration with defaults
             _opsMailbox = _configuration["MicrosoftGraph:OpsMailbox"] ?? "ops@korenet.cloud";
-            _treasuryOpsMailbox = _configuration["MicrosoftGraph:TreasuryOpsMailbox"] ?? "treasuryops@korenet.cloud";
-            _bankOpsMailbox = _configuration["MicrosoftGraph:BankOpsMailbox"] ?? "bankops@korenet.cloud";
+            _treasuryOpsMailbox = _configuration["MicrosoftGraph:TreasuryOpsMailbox"] ?? "acbliquidityops@korenet.cloud";
+            _bankOpsMailbox = _configuration["MicrosoftGraph:BankOpsMailbox"] ?? "acbops@korenet.cloud";
 
             try
             {
