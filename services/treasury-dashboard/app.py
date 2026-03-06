@@ -1,3 +1,4 @@
+import hashlib
 import os
 from datetime import datetime, timezone
 
@@ -1051,7 +1052,6 @@ def cash_management_page():
 @app.route("/api/v1/treasury/liquidity", methods=["POST"])
 def api_liquidity():
     data = request.get_json() or {}
-    import hashlib
     pool = data.get("pool", "USD Pool")
     amount = data.get("amount", 50000000)
     return jsonify({
@@ -1066,7 +1066,6 @@ def api_liquidity():
 @app.route("/api/v1/treasury/transfer", methods=["POST"])
 def api_transfer():
     data = request.get_json() or {}
-    import hashlib
     now = datetime.now(timezone.utc)
     tx_hash = hashlib.sha256(f"{data}{now.isoformat()}".encode()).hexdigest()[:8].upper()
     suffix = hashlib.sha256(f"{now.timestamp()}".encode()).hexdigest()[:4].upper()
@@ -1085,7 +1084,6 @@ def api_transfer():
 @app.route("/api/v1/treasury/fx", methods=["POST"])
 def api_fx():
     data = request.get_json() or {}
-    import hashlib
     now = datetime.now(timezone.utc)
     trade_hash = hashlib.sha256(f"{data}{now.isoformat()}".encode()).hexdigest()[:8].upper()
     amount = data.get("amount", 10000000)
@@ -1132,7 +1130,6 @@ def api_reconcile():
 @app.route("/api/v1/treasury/bonds", methods=["POST"])
 def api_bonds():
     data = request.get_json() or {}
-    import hashlib
     now = datetime.now(timezone.utc)
     trade_hash = hashlib.sha256(f"{data}{now.isoformat()}".encode()).hexdigest()[:8].upper()
     face = data.get("faceValue", 10000000)
