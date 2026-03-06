@@ -11,7 +11,7 @@ serviceAccount:
   create: false
   automount: true
   annotations: {}
-  name: korenet-deploy
+  name: korenet-workload-sa
 podAnnotations:
   prometheus.io/scrape: 'true'
   prometheus.io/port: '8080'
