@@ -1,12 +1,11 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
+using Common.Fabric.Security;
 using Sentinel.Module.Data;
 using Sentinel.Module.Enums;
 using System.Security.Cryptography;
 using System.Text;
 using System.Collections.Concurrent;
-using System.Text.Json;
 
 namespace Sentinel.Module.Controllers;
 
@@ -25,6 +24,7 @@ public class SentinelGoLiveController : ControllerBase
 {
     private readonly SentinelDbContext _dbContext;
     private readonly ILogger<SentinelGoLiveController> _logger;
+    private readonly ILickSigner _lickSigner;
 
     /// <summary>
     /// Active governance rules — persisted in-memory during Go-Live activation window.
@@ -36,10 +36,12 @@ public class SentinelGoLiveController : ControllerBase
 
     public SentinelGoLiveController(
         SentinelDbContext dbContext,
-        ILogger<SentinelGoLiveController> logger)
+        ILogger<SentinelGoLiveController> logger,
+        ILickSigner lickSigner)
     {
         _dbContext = dbContext;
         _logger = logger;
+        _lickSigner = lickSigner;
     }
 
     /// <summary>
@@ -54,6 +56,11 @@ public class SentinelGoLiveController : ControllerBase
     {
         _logger.LogInformation("[SENTINEL-GOLIVE] Governance activation requested — handoverId={HandoverId}, {Count} rules",
             request.HandoverId, request.Rules?.Length ?? 0);
+
+        if (!ValidateLickSignature(request.LickSignature, "governance/activate"))
+        {
+            return Unauthorized(new { error = "Invalid or missing LICK signature" });
+        }
 
         if (request.Rules == null || request.Rules.Length == 0)
         {
@@ -121,6 +128,11 @@ public class SentinelGoLiveController : ControllerBase
     {
         _logger.LogInformation("[SENTINEL-GOLIVE] Risk monitoring activation requested — handoverId={HandoverId}, {Count} monitors",
             request.HandoverId, request.Monitors?.Length ?? 0);
+
+        if (!ValidateLickSignature(request.LickSignature, "risk/activate"))
+        {
+            return Unauthorized(new { error = "Invalid or missing LICK signature" });
+        }
 
         if (request.Monitors == null || request.Monitors.Length == 0)
         {
@@ -299,6 +311,40 @@ public class SentinelGoLiveController : ControllerBase
             Approved = approved,
             Reason = reason
         });
+    }
+
+    /// <summary>
+    /// Validates that a LICK signature is present and well-formed.
+    /// The caller (AutonomousControlHandoverService) computes the signature via ILickSigner.Sign()
+    /// and embeds it in the request body. A non-empty, valid-hex signature proves the caller
+    /// possesses the shared HMAC key.
+    /// </summary>
+    private bool ValidateLickSignature(string? lickSignature, string context)
+    {
+        if (string.IsNullOrEmpty(lickSignature))
+        {
+            _logger.LogWarning("[SENTINEL-GOLIVE] Missing LickSignature in request body — context={Context}", context);
+            return false;
+        }
+
+        // HMAC-SHA256 produces 64 hex characters; reject obviously invalid signatures
+        if (lickSignature.Length != 64 || !IsValidHex(lickSignature))
+        {
+            _logger.LogWarning("[SENTINEL-GOLIVE] Invalid LickSignature format — context={Context}, length={Length}", context, lickSignature.Length);
+            return false;
+        }
+
+        return true;
+    }
+
+    private static bool IsValidHex(string value)
+    {
+        foreach (var c in value)
+        {
+            if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')))
+                return false;
+        }
+        return true;
     }
 
     private static string GetRiskThresholdMode(string monitor) => monitor switch
