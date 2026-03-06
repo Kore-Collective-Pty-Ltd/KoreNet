@@ -247,11 +247,12 @@ app.MapPost("/api/v1/compliance/activate", async (
     var activatedValidators = new List<string>();
     var timestamp = DateTime.UtcNow;
 
+    // Fetch bank profiles once — used across all validator activations
+    var bankProfiles = await gbccService.GetAllBankProfilesAsync();
+
     // Activate each compliance validator with per-bank authority enforcement
     foreach (var validator in request.Validators)
     {
-        // Validate against GBCC per-bank profiles to ensure compliance authority is established
-        var bankProfiles = await gbccService.GetAllBankProfilesAsync();
         var validatorConfig = GetValidatorConfiguration(validator, bankProfiles.Count);
 
         activatedValidators.Add(validator);
