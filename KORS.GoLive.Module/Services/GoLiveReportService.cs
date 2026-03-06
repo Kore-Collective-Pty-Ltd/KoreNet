@@ -104,7 +104,8 @@ public class GoLiveReportService : IGoLiveReportService
         var lickSignature = _lickSigner.Sign(reportPayload, DateTimeOffset.UtcNow.ToUnixTimeSeconds());
 
         // Anchor in KoreAudit
-        var auditUrl = _config["SystemEndpoints:AuditPipeline"]
+        var auditUrl = _config["GoLiveEndpoints:AuditPipeline"]
+            ?? _config["SystemEndpoints:AuditPipeline"]
             ?? Environment.GetEnvironmentVariable("AUDIT_PIPELINE_URL")
             ?? "http://audit-pipeline:5006";
 

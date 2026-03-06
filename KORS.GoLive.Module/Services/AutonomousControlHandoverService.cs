@@ -42,11 +42,13 @@ public class AutonomousControlHandoverService : IAutonomousControlHandoverServic
     {
         _logger.LogInformation("[SECTION 15] Starting autonomous control handover to Sentinel and GBCC");
 
-        var sentinelUrl = _config["SystemEndpoints:SentinelEngine"]
+        var sentinelUrl = _config["GoLiveEndpoints:SentinelEngine"]
+            ?? _config["SystemEndpoints:SentinelEngine"]
             ?? Environment.GetEnvironmentVariable("SENTINEL_ENGINE_URL")
             ?? "http://sentinel-engine:5004";
 
-        var gbccUrl = _config["SystemEndpoints:GBCC"]
+        var gbccUrl = _config["GoLiveEndpoints:GBCC"]
+            ?? _config["SystemEndpoints:GBCC"]
             ?? Environment.GetEnvironmentVariable("KORE_GBCC_URL")
             ?? Environment.GetEnvironmentVariable("GBCC_URL")
             ?? "http://gbcc:8080";
