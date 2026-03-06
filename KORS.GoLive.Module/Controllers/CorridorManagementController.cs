@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Collections.Concurrent;
 using System.Text.Json;
+using KORS.GoLive.Module.Filters;
 
 namespace KORS.GoLive.Module.Controllers;
 
@@ -15,6 +16,7 @@ namespace KORS.GoLive.Module.Controllers;
 [ApiController]
 [Route("api/v1/corridors")]
 [AllowAnonymous]
+[InternalOnly]
 public class CorridorManagementController : ControllerBase
 {
     private readonly ILogger<CorridorManagementController> _logger;
