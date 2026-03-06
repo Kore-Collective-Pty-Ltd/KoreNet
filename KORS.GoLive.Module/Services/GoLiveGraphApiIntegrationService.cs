@@ -459,8 +459,8 @@ public class GoLiveGraphApiIntegrationService : IGoLiveGraphApiIntegrationServic
         sb.AppendLine($"<tr><td><strong>Outstanding Incidents</strong></td><td>{report.OutstandingIncidents.Count}</td></tr>");
         sb.AppendLine($"<tr><td><strong>Monitoring Loops</strong></td><td>{report.MonitoringLoops.Count}</td></tr>");
         sb.AppendLine($"<tr><td><strong>Control Handover</strong></td><td>{(report.ControlHandover.Success ? "SUCCESS" : "PENDING")}</td></tr>");
-        sb.AppendLine($"<tr><td><strong>LICK Signature</strong></td><td><code>{report.LickSignature?[..Math.Min(16, report.LickSignature?.Length ?? 0)]}...</code></td></tr>");
-        sb.AppendLine($"<tr><td><strong>Audit Anchor</strong></td><td><code>{report.AuditAnchorHash?[..Math.Min(16, report.AuditAnchorHash?.Length ?? 0)]}...</code></td></tr>");
+        sb.AppendLine($"<tr><td><strong>LICK Signature</strong></td><td><code>{WebUtility.HtmlEncode(report.LickSignature?[..Math.Min(16, report.LickSignature?.Length ?? 0)])}...</code></td></tr>");
+        sb.AppendLine($"<tr><td><strong>Audit Anchor</strong></td><td><code>{WebUtility.HtmlEncode(report.AuditAnchorHash?[..Math.Min(16, report.AuditAnchorHash?.Length ?? 0)])}...</code></td></tr>");
         sb.AppendLine("</table>");
         if (report.OutstandingIncidents.Count > 0)
         {
