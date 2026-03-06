@@ -77,9 +77,9 @@ public class GoLiveLickIntegrationService : IGoLiveLickIntegrationService
     /// </summary>
     private static readonly Dictionary<int, string> SectionVariantMap = new()
     {
-        [1] = "standard",           // System Validation
-        [2] = "standard",           // Connector Discovery
-        [3] = "standard",           // Messaging Rail
+        [1] = "core",               // System Validation
+        [2] = "core",               // Connector Discovery
+        [3] = "core",               // Messaging Rail
         [4] = "enhanced",           // Institutional Authority
         [5] = "enhanced",           // Transaction Discovery
         [6] = "enhanced",           // Correlation Graph
@@ -299,7 +299,7 @@ public class GoLiveLickIntegrationService : IGoLiveLickIntegrationService
 
     public string DetermineVariantForSection(int sectionNumber)
     {
-        return SectionVariantMap.GetValueOrDefault(sectionNumber, "standard");
+        return SectionVariantMap.GetValueOrDefault(sectionNumber, "core");
     }
 
     public IReadOnlyList<string> GetSupportedVariants()

@@ -4,6 +4,7 @@ using Common.Fabric.Services;
 using KORS.GoLive.Module.Models;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using System.Collections.Concurrent;
 using System.Net;
 using System.Text;
 
@@ -72,7 +73,7 @@ public class GoLiveGraphApiIntegrationService : IGoLiveGraphApiIntegrationServic
     private readonly IAuditTrail _auditTrail;
     private readonly IConfiguration _config;
     private readonly ILogger<GoLiveGraphApiIntegrationService> _logger;
-    private readonly List<GraphEmailNotificationResult> _notificationResults = new();
+    private readonly ConcurrentBag<GraphEmailNotificationResult> _notificationResults = new();
 
     // Notification recipients from configuration
     private readonly string[] _opsRecipients;
@@ -360,12 +361,13 @@ public class GoLiveGraphApiIntegrationService : IGoLiveGraphApiIntegrationServic
 
     public GraphApiGoLiveSummary GetNotificationSummary()
     {
+        var snapshot = _notificationResults.ToArray();
         return new GraphApiGoLiveSummary
         {
-            TotalNotificationsSent = _notificationResults.Count,
-            SuccessfulNotifications = _notificationResults.Count(r => r.Success),
-            FailedNotifications = _notificationResults.Count(r => !r.Success),
-            NotificationResults = _notificationResults.ToList(),
+            TotalNotificationsSent = snapshot.Length,
+            SuccessfulNotifications = snapshot.Count(r => r.Success),
+            FailedNotifications = snapshot.Count(r => !r.Success),
+            NotificationResults = snapshot.ToList(),
             CompletedAt = DateTime.UtcNow
         };
     }

@@ -296,7 +296,25 @@ public class GoLiveOrchestrator : IGoLiveOrchestrator
         var report = await _reportService.GenerateReportAsync(reportInput, ct);
 
         // Run full cross-validation: LICK variant matrix, UV broadcast, Service Bus, Graph API report
-        var crossValidation = await _crossValidation.OnReportGeneratedAsync(report, ct);
+        // Wrapped in try/catch so integration failures never block the completed pipeline
+        GoLiveCrossValidationResult crossValidation;
+        try
+        {
+            crossValidation = await _crossValidation.OnReportGeneratedAsync(report, ct);
+        }
+        catch (OperationCanceledException)
+        {
+            throw; // Propagate cancellation
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Cross-validation failed — continuing with empty result");
+            crossValidation = new GoLiveCrossValidationResult
+            {
+                ReportId = report.ReportId,
+                ValidatedAt = DateTime.UtcNow
+            };
+        }
 
         // Attach cross-validation result to report
         report = report with { CrossValidation = crossValidation };
