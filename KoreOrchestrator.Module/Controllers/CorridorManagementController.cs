@@ -137,7 +137,8 @@ public class CorridorManagementController : ControllerBase
 
         ActivatedCorridors[corridor] = true;
 
-        var activationHash = ComputeHash($"CORRIDOR_ACTIVATE:{corridor}:{DateTime.UtcNow:O}");
+        var activationTimestamp = DateTime.UtcNow;
+        var activationHash = ComputeHash($"CORRIDOR_ACTIVATE:{corridor}:{activationTimestamp:O}");
 
         _logger.LogInformation("[CORRIDOR-MGMT] Corridor {Corridor} ACTIVATED — execution enabled", corridor);
 
@@ -145,7 +146,7 @@ public class CorridorManagementController : ControllerBase
         {
             Corridor = corridor,
             ExecutionEnabled = true,
-            ActivatedAt = DateTime.UtcNow,
+            ActivatedAt = activationTimestamp,
             ActivationHash = activationHash,
             Institution = definition.Institution,
             Rail = definition.Rail
