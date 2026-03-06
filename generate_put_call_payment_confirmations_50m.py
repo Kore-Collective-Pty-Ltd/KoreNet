@@ -182,7 +182,7 @@ def _build_payments():
 
     return [
         {
-            "leg": 1,
+            "leg": 3,
             "slug": "Kore_Chain",
             "title": "BENEFICIARY PAYOUT – KORE CHAIN (PTY) LTD",
             "subtitle": "Put Call Distribution Leg 3 – 70% of Face Value",
@@ -218,7 +218,7 @@ def _build_payments():
             "settlement_time": "T+0 (Real-time FNB Intrabank)",
         },
         {
-            "leg": 3,
+            "leg": 1,
             "slug": "FNB_Balance_Sheet",
             "title": "BANK RETENTION – FNB BALANCE SHEET",
             "subtitle": "Put Call Distribution Leg 1 – 15% of Face Value",
@@ -252,7 +252,7 @@ def _generate_payment_pdf(payment):
 
     filename = (
         f"Payment_Confirmation_{payment['slug']}_"
-        f"R{payment['amount']:,.0f}_{DATE_STR}_{TIME_STR}.pdf"
+        f"R{payment['amount']:.0f}_{DATE_STR}_{TIME_STR}.pdf"
     )
     doc = SimpleDocTemplate(
         filename, pagesize=A4,
