@@ -1,0 +1,82 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.16/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.16",
+  "version": "7.7.7",
+  "id": "d1a90a20-592f-4c7b-887c-48c8b7cc8ebc",
+  "developer": {
+    "name": "Kore Collective Pty Ltd",
+    "websiteUrl": "https://korenet.cloud",
+    "privacyUrl": "https://korenet.cloud/privacy",
+    "termsOfUseUrl": "https://korenet.cloud/terms"
+  },
+  "name": {
+    "short": "Hachiko",
+    "full": "Hachiko - Loyalty Monitoring & Watchdog Services"
+  },
+  "description": {
+    "short": "Loyalty monitoring, watchdog services, and persistent surveillance",
+    "full": "The ever-faithful watchdog of KoreNet operations. Provides persistent monitoring, loyalty tracking, and unwavering surveillance of system health. Never stops watching, never stops alerting. Ensures service uptime and operational continuity."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#8B4513",
+  "bots": [
+    {
+      "botId": "d1a90a20-592f-4c7b-887c-48c8b7cc8ebc",
+      "scopes": [
+        "team",
+        "personal",
+        "groupChat"
+      ],
+      "supportsFiles": false,
+      "isNotificationOnly": false,
+      "commandLists": [
+        {
+          "scopes": [
+            "team",
+            "personal",
+            "groupChat"
+          ],
+          "commands": [
+            {
+              "title": "watch",
+              "description": "Set up persistent monitoring"
+            },
+            {
+              "title": "guard",
+              "description": "Guard critical operations"
+            },
+            {
+              "title": "health",
+              "description": "Check all service health endpoints"
+            },
+            {
+              "title": "alert",
+              "description": "Manage watchdog alerts"
+            },
+            {
+              "title": "status",
+              "description": "Get monitoring status overview"
+            },
+            {
+              "title": "help",
+              "description": "Show available commands"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "permissions": [
+    "identity",
+    "messageTeamMembers"
+  ],
+  "validDomains": [
+    "teams-bot.korenet.cloud",
+    "api.korenet.cloud",
+    "admin.korenet.cloud",
+    "korenet.cloud"
+  ]
+}
