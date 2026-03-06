@@ -214,8 +214,8 @@ public class AutonomousControlHandoverService : IAutonomousControlHandoverServic
         });
         var lickSignature = _lickSigner.Sign(resultPayload, DateTimeOffset.UtcNow.ToUnixTimeSeconds());
 
-        // Success only if at least one governance rule, risk monitor, or compliance validator was activated
-        var handoverSuccess = governanceRules.Count > 0 || riskMonitors.Count > 0 || complianceValidators.Count > 0;
+        // Success only if ALL three safety subsystems activated (AND logic — banking FAIL CLOSED)
+        var handoverSuccess = governanceRules.Count > 0 && riskMonitors.Count > 0 && complianceValidators.Count > 0;
 
         var result = new ControlHandoverResult(
             Success: handoverSuccess,
