@@ -57,7 +57,7 @@ public class SentinelGoLiveController : ControllerBase
         _logger.LogInformation("[SENTINEL-GOLIVE] Governance activation requested — handoverId={HandoverId}, {Count} rules",
             request.HandoverId, request.Rules?.Length ?? 0);
 
-        if (!ValidateLickSignature(request.LickSignature, "governance/activate"))
+        if (!ValidateLickSignature(request.LickSignature, request.LickTimestamp, $"GOVERNANCE_ACTIVATE:{request.HandoverId}"))
         {
             return Unauthorized(new { error = "Invalid or missing LICK signature" });
         }
@@ -129,7 +129,7 @@ public class SentinelGoLiveController : ControllerBase
         _logger.LogInformation("[SENTINEL-GOLIVE] Risk monitoring activation requested — handoverId={HandoverId}, {Count} monitors",
             request.HandoverId, request.Monitors?.Length ?? 0);
 
-        if (!ValidateLickSignature(request.LickSignature, "risk/activate"))
+        if (!ValidateLickSignature(request.LickSignature, request.LickTimestamp, $"RISK_ACTIVATE:{request.HandoverId}"))
         {
             return Unauthorized(new { error = "Invalid or missing LICK signature" });
         }
@@ -202,6 +202,11 @@ public class SentinelGoLiveController : ControllerBase
         _logger.LogInformation("[SENTINEL-GOLIVE] Monitoring loop activation requested — type={MonitorType}, interval={Interval}s",
             request.MonitorType, request.IntervalSeconds);
 
+        if (!ValidateLickSignature(request.LickSignature, request.LickTimestamp, $"MONITOR_ACTIVATE:{request.MonitorType}"))
+        {
+            return Unauthorized(new { error = "Invalid or missing LICK signature" });
+        }
+
         if (string.IsNullOrEmpty(request.MonitorType))
         {
             return BadRequest(new { error = "Monitor type is required" });
@@ -259,6 +264,11 @@ public class SentinelGoLiveController : ControllerBase
         _logger.LogInformation("[SENTINEL-GOLIVE] Corridor activation approval requested — corridor={Corridor}, drift={DriftGrade}, parity={Parity}",
             request.Corridor, request.DriftGrade, request.ParityValidated);
 
+        if (!ValidateLickSignature(request.LickSignature, request.LickTimestamp, $"SENTINEL_APPROVAL:{request.Corridor}"))
+        {
+            return Unauthorized(new { error = "Invalid or missing LICK signature" });
+        }
+
         var approved = false;
         string? reason = null;
 
@@ -314,37 +324,31 @@ public class SentinelGoLiveController : ControllerBase
     }
 
     /// <summary>
-    /// Validates that a LICK signature is present and well-formed.
-    /// The caller (AutonomousControlHandoverService) computes the signature via ILickSigner.Sign()
-    /// and embeds it in the request body. A non-empty, valid-hex signature proves the caller
-    /// possesses the shared HMAC key.
+    /// Validates the LICK HMAC-SHA256 signature using the shared key.
+    /// The caller computes the signature via ILickSigner.Sign(body, ts) and sends
+    /// both lickSignature and lickTimestamp in the request. The receiver reconstructs
+    /// the signed body from known request fields and verifies via ILickSigner.Verify().
     /// </summary>
-    private bool ValidateLickSignature(string? lickSignature, string context)
+    private bool ValidateLickSignature(string? lickSignature, long lickTimestamp, string signedBody)
     {
         if (string.IsNullOrEmpty(lickSignature))
         {
-            _logger.LogWarning("[SENTINEL-GOLIVE] Missing LickSignature in request body — context={Context}", context);
+            _logger.LogWarning("[SENTINEL-GOLIVE] Missing LickSignature — body={Body}", signedBody);
             return false;
         }
 
-        // HMAC-SHA256 produces 64 hex characters; reject obviously invalid signatures
-        if (lickSignature.Length != 64 || !IsValidHex(lickSignature))
+        if (lickTimestamp <= 0)
         {
-            _logger.LogWarning("[SENTINEL-GOLIVE] Invalid LickSignature format — context={Context}, length={Length}", context, lickSignature.Length);
+            _logger.LogWarning("[SENTINEL-GOLIVE] Missing or invalid LickTimestamp — body={Body}", signedBody);
             return false;
         }
 
-        return true;
-    }
-
-    private static bool IsValidHex(string value)
-    {
-        foreach (var c in value)
+        var verified = _lickSigner.Verify(signedBody, lickTimestamp, lickSignature);
+        if (!verified)
         {
-            if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')))
-                return false;
+            _logger.LogWarning("[SENTINEL-GOLIVE] LICK HMAC verification failed — body={Body}", signedBody);
         }
-        return true;
+        return verified;
     }
 
     private static string GetRiskThresholdMode(string monitor) => monitor switch
@@ -372,6 +376,7 @@ public class GovernanceActivationRequest
     public string? HandoverId { get; set; }
     public string[]? Rules { get; set; }
     public string? LickSignature { get; set; }
+    public long LickTimestamp { get; set; }
 }
 
 public class RiskActivationRequest
@@ -379,6 +384,7 @@ public class RiskActivationRequest
     public string? HandoverId { get; set; }
     public string[]? Monitors { get; set; }
     public string? LickSignature { get; set; }
+    public long LickTimestamp { get; set; }
 }
 
 public class MonitoringActivationRequest
@@ -388,6 +394,7 @@ public class MonitoringActivationRequest
     public int IntervalSeconds { get; set; }
     public bool TriggerOnAnomaly { get; set; }
     public string? LickSignature { get; set; }
+    public long LickTimestamp { get; set; }
 }
 
 public class CorridorApprovalRequest
@@ -398,6 +405,7 @@ public class CorridorApprovalRequest
     public bool ParityValidated { get; set; }
     public string RequestType { get; set; } = string.Empty;
     public string? LickSignature { get; set; }
+    public long LickTimestamp { get; set; }
 }
 
 public class SentinelApprovalResponseDto
