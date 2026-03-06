@@ -1,0 +1,82 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.16/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.16",
+  "version": "7.7.7",
+  "id": "8c8a3bd1-bb93-45a6-a495-380783e62b49",
+  "developer": {
+    "name": "Kore Collective Pty Ltd",
+    "websiteUrl": "https://korenet.cloud",
+    "privacyUrl": "https://korenet.cloud/privacy",
+    "termsOfUseUrl": "https://korenet.cloud/terms"
+  },
+  "name": {
+    "short": "Bob The Builder",
+    "full": "Bob The Builder - Infrastructure Architecture & DevOps"
+  },
+  "description": {
+    "short": "Infrastructure architecture, cloud-native deployment, and DevOps pipelines",
+    "full": "Can we build it? Yes we can! Infrastructure architecture specialist handling cloud-native deployment, scalability engineering, DevOps pipeline mastery, security hardening, performance optimization, and disaster recovery planning."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#E8A317",
+  "bots": [
+    {
+      "botId": "8c8a3bd1-bb93-45a6-a495-380783e62b49",
+      "scopes": [
+        "team",
+        "personal",
+        "groupChat"
+      ],
+      "supportsFiles": false,
+      "isNotificationOnly": false,
+      "commandLists": [
+        {
+          "scopes": [
+            "team",
+            "personal",
+            "groupChat"
+          ],
+          "commands": [
+            {
+              "title": "build",
+              "description": "Execute infrastructure build"
+            },
+            {
+              "title": "deploy",
+              "description": "Cloud-native deployment"
+            },
+            {
+              "title": "scale",
+              "description": "Scalability engineering"
+            },
+            {
+              "title": "pipeline",
+              "description": "DevOps pipeline operations"
+            },
+            {
+              "title": "status",
+              "description": "Get infrastructure status"
+            },
+            {
+              "title": "help",
+              "description": "Show available commands"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "permissions": [
+    "identity",
+    "messageTeamMembers"
+  ],
+  "validDomains": [
+    "teams-bot.korenet.cloud",
+    "api.korenet.cloud",
+    "admin.korenet.cloud",
+    "korenet.cloud"
+  ]
+}

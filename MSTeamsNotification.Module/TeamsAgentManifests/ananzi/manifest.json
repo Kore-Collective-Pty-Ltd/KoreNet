@@ -1,0 +1,82 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.16/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.16",
+  "version": "7.7.7",
+  "id": "d206ac20-ef6f-4245-b4ec-50c25aa1e7cd",
+  "developer": {
+    "name": "Kore Collective Pty Ltd",
+    "websiteUrl": "https://korenet.cloud",
+    "privacyUrl": "https://korenet.cloud/privacy",
+    "termsOfUseUrl": "https://korenet.cloud/terms"
+  },
+  "name": {
+    "short": "Ananzi",
+    "full": "Ananzi - Chaos Engineer & Resilience Specialist"
+  },
+  "description": {
+    "short": "Chaos engineering, resilience testing, and failure simulation",
+    "full": "Breaks systems before attackers do, ensuring resilience through controlled chaos. Ananzi spins webs of failure scenarios to test system resilience, network partitions, pod failures, and resource exhaustion. Master of chaos engineering and quantum-resistant security testing."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#3D0C02",
+  "bots": [
+    {
+      "botId": "d206ac20-ef6f-4245-b4ec-50c25aa1e7cd",
+      "scopes": [
+        "team",
+        "personal",
+        "groupChat"
+      ],
+      "supportsFiles": false,
+      "isNotificationOnly": false,
+      "commandLists": [
+        {
+          "scopes": [
+            "team",
+            "personal",
+            "groupChat"
+          ],
+          "commands": [
+            {
+              "title": "chaos",
+              "description": "Execute chaos engineering experiment"
+            },
+            {
+              "title": "break",
+              "description": "Run failure simulation"
+            },
+            {
+              "title": "resilience",
+              "description": "Test system resilience"
+            },
+            {
+              "title": "recover",
+              "description": "Validate recovery procedures"
+            },
+            {
+              "title": "status",
+              "description": "Get chaos test status"
+            },
+            {
+              "title": "help",
+              "description": "Show available commands"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "permissions": [
+    "identity",
+    "messageTeamMembers"
+  ],
+  "validDomains": [
+    "teams-bot.korenet.cloud",
+    "api.korenet.cloud",
+    "admin.korenet.cloud",
+    "korenet.cloud"
+  ]
+}
