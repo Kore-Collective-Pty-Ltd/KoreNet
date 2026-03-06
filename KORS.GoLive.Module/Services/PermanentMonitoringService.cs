@@ -105,6 +105,18 @@ public class PermanentMonitoringService : IPermanentMonitoringService
                         TotalIncidentsDetected: 0));
                 }
             }
+            catch (HttpRequestException ex)
+            {
+                _logger.LogWarning(ex, "[SECTION 14] Sentinel unreachable for monitoring loop {Type} — creating default state", monitorType);
+                loops.Add(new MonitoringLoopState(
+                    LoopId: $"MON-{monitorType}-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                    MonitorType: monitorType,
+                    IsActive: false,
+                    LastExecutionAt: DateTime.UtcNow,
+                    NextExecutionAt: DateTime.UtcNow.AddSeconds(GetMonitorInterval(monitorType)),
+                    ConsecutiveCleanRuns: 0,
+                    TotalIncidentsDetected: 0));
+            }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[SECTION 14] Failed to activate monitoring loop {Type}", monitorType);
