@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Cryptography;
 using System.Text;
+using System.Collections.Concurrent;
 using System.Text.Json;
 
 namespace KoreOrchestrator.Module.Controllers;
@@ -52,7 +53,7 @@ public class CorridorManagementController : ControllerBase
     /// In production, this state is persisted to the database — here we use in-memory
     /// for the Go-Live activation cycle which runs within a single deployment window.
     /// </summary>
-    private static readonly HashSet<string> ActivatedCorridors = new();
+    private static readonly ConcurrentDictionary<string, bool> ActivatedCorridors = new();
 
     public CorridorManagementController(
         ILogger<CorridorManagementController> logger,
@@ -124,7 +125,6 @@ public class CorridorManagementController : ControllerBase
     /// Consumed by CorridorActivationService (Section 13) after drift/parity/Sentinel checks pass.
     /// </summary>
     [HttpPost("{corridor}/activate")]
-    [AllowAnonymous]
     [ProducesResponseType(typeof(CorridorActivationResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public IActionResult ActivateCorridor(string corridor, [FromBody] JsonElement body)
@@ -135,7 +135,7 @@ public class CorridorManagementController : ControllerBase
             return NotFound(new { error = $"Corridor not found: {corridor}" });
         }
 
-        ActivatedCorridors.Add(corridor);
+        ActivatedCorridors[corridor] = true;
 
         var activationHash = ComputeHash($"CORRIDOR_ACTIVATE:{corridor}:{DateTime.UtcNow:O}");
 

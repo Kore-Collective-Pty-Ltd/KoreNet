@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Sentinel.Module.Data;
 using System.Security.Cryptography;
 using System.Text;
+using System.Collections.Concurrent;
 using System.Text.Json;
 
 namespace Sentinel.Module.Controllers;
@@ -18,6 +19,7 @@ namespace Sentinel.Module.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/v1")]
+[Authorize]
 public class SentinelGoLiveController : ControllerBase
 {
     private readonly SentinelDbContext _dbContext;
@@ -27,9 +29,9 @@ public class SentinelGoLiveController : ControllerBase
     /// Active governance rules — persisted in-memory during Go-Live activation window.
     /// Each rule enforces a specific aspect of corridor execution safety.
     /// </summary>
-    private static readonly Dictionary<string, GovernanceRuleState> GovernanceRules = new();
-    private static readonly Dictionary<string, RiskMonitorState> RiskMonitors = new();
-    private static readonly Dictionary<string, MonitoringLoopStateDto> MonitoringLoops = new();
+    private static readonly ConcurrentDictionary<string, GovernanceRuleState> GovernanceRules = new();
+    private static readonly ConcurrentDictionary<string, RiskMonitorState> RiskMonitors = new();
+    private static readonly ConcurrentDictionary<string, MonitoringLoopStateDto> MonitoringLoops = new();
 
     public SentinelGoLiveController(
         SentinelDbContext dbContext,
