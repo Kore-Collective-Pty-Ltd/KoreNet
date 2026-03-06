@@ -48,11 +48,13 @@ public class CorridorActivationService : ICorridorActivationService
     {
         _logger.LogInformation("[SECTION 13] Starting corridor re-activation for {Count} corridors", snapshots.Count);
 
-        var orchestratorUrl = _config["SystemEndpoints:KoreOrchestrator"]
+        var orchestratorUrl = _config["GoLiveEndpoints:KoreOrchestrator"]
+            ?? _config["SystemEndpoints:KoreOrchestrator"]
             ?? Environment.GetEnvironmentVariable("KORE_ORCHESTRATOR_URL")
             ?? "http://kore-orchestrator:5010";
 
-        var sentinelUrl = _config["SystemEndpoints:SentinelEngine"]
+        var sentinelUrl = _config["GoLiveEndpoints:SentinelEngine"]
+            ?? _config["SystemEndpoints:SentinelEngine"]
             ?? Environment.GetEnvironmentVariable("SENTINEL_ENGINE_URL")
             ?? "http://sentinel-engine:5004";
 
