@@ -85,12 +85,8 @@ env:
         key: lick-secret-key
   - name: KORE_ORCHESTRATOR_URL
     value: "http://enterprise-orchestration:80"
-  - name: KORE_SENTINEL_URL
-    value: "http://sentinelwebapi:80"
   - name: KORE_GBCC_URL
     value: "http://gbcc:8080"
-  - name: KORE_AUDIT_URL
-    value: "http://governance-audit:80"
   # ── Go-Live pipeline endpoint overrides (Sections 4–16) ──
   # These map to _config["GoLiveEndpoints:*"] which the Go-Live services check first.
   # Uses a separate namespace from SystemEndpoints to avoid redirecting Section 1 health checks.
