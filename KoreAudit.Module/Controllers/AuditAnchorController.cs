@@ -38,6 +38,7 @@ public class AuditAnchorController : ControllerBase
     /// Returns the anchor hash and timestamp.
     /// </summary>
     [HttpPost("anchor")]
+    [AllowAnonymous]
     [ProducesResponseType(typeof(AuditAnchorResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public IActionResult AnchorReport([FromBody] AnchorRequest request)
@@ -83,6 +84,7 @@ public class AuditAnchorController : ControllerBase
     /// Used for audit verification and compliance queries.
     /// </summary>
     [HttpGet("anchor/{hash}")]
+    [AllowAnonymous]
     [ProducesResponseType(typeof(AnchorRecord), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public IActionResult GetAnchor(string hash)
