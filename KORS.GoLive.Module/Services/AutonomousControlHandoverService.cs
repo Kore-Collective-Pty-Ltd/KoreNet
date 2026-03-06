@@ -47,8 +47,9 @@ public class AutonomousControlHandoverService : IAutonomousControlHandoverServic
             ?? "http://sentinel-engine:5004";
 
         var gbccUrl = _config["SystemEndpoints:GBCC"]
+            ?? Environment.GetEnvironmentVariable("KORE_GBCC_URL")
             ?? Environment.GetEnvironmentVariable("GBCC_URL")
-            ?? "http://gbcc:5020";
+            ?? "http://gbcc:8080";
 
         var handoverId = $"HND-{DateTime.UtcNow:yyyyMMddHHmmss}";
         var governanceRules = new List<string>();
