@@ -138,6 +138,11 @@ public class GoLiveReportService : IGoLiveReportService
             _logger.LogWarning(ex, "[SECTION 16] KoreAudit unreachable — report generated without audit anchor");
             auditAnchorHash = $"ANCHOR_UNAVAILABLE_{DateTime.UtcNow:yyyyMMddHHmmss}";
         }
+        catch (TaskCanceledException ex)
+        {
+            _logger.LogWarning(ex, "[SECTION 16] KoreAudit timed out — report generated without audit anchor");
+            auditAnchorHash = $"ANCHOR_TIMEOUT_{DateTime.UtcNow:yyyyMMddHHmmss}";
+        }
         catch (Exception ex)
         {
             _logger.LogError(ex, "[SECTION 16] Failed to anchor report in KoreAudit");
