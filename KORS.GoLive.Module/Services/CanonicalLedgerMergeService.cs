@@ -63,12 +63,10 @@ public class CanonicalLedgerMergeService : ICanonicalLedgerMergeService
                 _logger.LogError("[SECTION 8] Orchestrator returned HTTP {StatusCode} for /api/v1/corridors — FAIL CLOSED", corridorsResponse.StatusCode);
                 throw new InvalidOperationException($"Failed to discover corridors: HTTP {corridorsResponse.StatusCode}");
             }
-            else
-            {
-                var content = await corridorsResponse.Content.ReadAsStringAsync(ct);
-                corridors = JsonSerializer.Deserialize<List<string>>(content,
-                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new List<string>();
-            }
+
+            var content = await corridorsResponse.Content.ReadAsStringAsync(ct);
+            corridors = JsonSerializer.Deserialize<List<string>>(content,
+                new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new List<string>();
         }
         catch (HttpRequestException ex)
         {
@@ -149,6 +147,10 @@ public class CanonicalLedgerMergeService : ICanonicalLedgerMergeService
         return snapshot;
     }
 
+    // NOTE: Intentional soft-fail (returns UNAVAILABLE instead of throwing) for per-layer HTTP errors.
+    // This is the opposite of FAIL CLOSED by design: ComputeDriftScore detects UNAVAILABLE layers and
+    // returns CRITICAL grade with IsPassing: false, which blocks corridor activation. This allows
+    // the merge to continue for other corridors rather than halting the entire pipeline.
     private async Task<LedgerLayerState> FetchLayerStateAsync(
         string orchestratorUrl, string corridor, string layer, CancellationToken ct)
     {
