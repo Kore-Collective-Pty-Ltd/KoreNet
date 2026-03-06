@@ -873,7 +873,7 @@ botAgents:
     enabled: true
     keyVaultName: koreconfigsa
     tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
-    userAssignedIdentityID: ''
+    clientID: e824a6cc-047e-4c01-93ca-43c75759a40a
   agents:
     - slug: general-benjii
       name: GeneralBenjii
