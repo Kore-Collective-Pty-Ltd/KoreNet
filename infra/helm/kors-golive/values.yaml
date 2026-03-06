@@ -84,3 +84,57 @@ env:
     value: "http://gbcc:8080"
   - name: KORE_AUDIT_URL
     value: "http://korenet-api:8080"
+  # ── Section 1: System component health check endpoints ──
+  - name: KORENET_API_URL
+    value: "http://korenet-api:8080"
+  - name: CORE_ADAPTERS_URL
+    value: "http://korenet-api:8080"
+  - name: MESSAGING_ADAPTERS_URL
+    value: "http://korenet-api:8080"
+  - name: VAULT_SERVICES_URL
+    value: "http://korevault:80"
+  - name: SENTINEL_ENGINE_URL
+    value: "http://sentinel-api:80"
+  - name: LICK_SIGNING_URL
+    value: "http://lick:80"
+  - name: AUDIT_PIPELINE_URL
+    value: "http://korenet-audit-trail:80"
+  # ── Section 1: Infrastructure health check endpoints ──
+  - name: AKS_API_URL
+    value: "http://korenet-api:8080"
+  - name: SERVICE_BUS_URL
+    value: "http://korenet-api:8080"
+  - name: COSMOS_DB_URL
+    value: "http://korenet-api:8080"
+  - name: SQL_SERVER_URL
+    value: "http://korenet-api:8080"
+  - name: KEY_VAULT_URL
+    value: "http://korenet-api:8080"
+  - name: LOGIC_APPS_URL
+    value: "http://korenet-api:8080"
+  # ── CoreBanking connector gateway URLs ──
+  - name: CoreBanking__Flexcube__GatewayUrl
+    value: "http://korenet-api:8080"
+  - name: CoreBanking__Hogan__GatewayUrl
+    value: "http://korenet-api:8080"
+  - name: CoreBanking__Finacle__GatewayUrl
+    value: "http://korenet-api:8080"
+  - name: CoreBanking__Temenos__GatewayUrl
+    value: "http://korenet-api:8080"
+  - name: CoreBanking__SAPBanking__GatewayUrl
+    value: "http://korenet-api:8080"
+  - name: CoreBanking__Mambu__GatewayUrl
+    value: "http://korenet-api:8080"
+  - name: CoreBanking__FIS__GatewayUrl
+    value: "http://korenet-api:8080"
+  - name: CoreBanking__Fiserv__GatewayUrl
+    value: "http://korenet-api:8080"
+  # ── MessagingRail adapter gateway URLs ──
+  - name: MessagingRails__ACH__GatewayUrl
+    value: "http://korenet-api:8080"
+  - name: MessagingRails__CardSettlement__GatewayUrl
+    value: "http://korenet-api:8080"
+  - name: MessagingRails__FIX__GatewayUrl
+    value: "http://korenet-api:8080"
+  - name: MessagingRails__FpML__GatewayUrl
+    value: "http://korenet-api:8080"
