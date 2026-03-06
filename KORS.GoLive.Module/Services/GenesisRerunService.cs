@@ -43,7 +43,8 @@ public class GenesisRerunService : IGenesisRerunService
     {
         _logger.LogInformation("[SECTION 7] Starting genesis rerun from {Genesis}", genesisTimestamp);
 
-        var orchestratorUrl = _config["SystemEndpoints:KoreOrchestrator"]
+        var orchestratorUrl = _config["GoLiveEndpoints:KoreOrchestrator"]
+            ?? _config["SystemEndpoints:KoreOrchestrator"]
             ?? Environment.GetEnvironmentVariable("KORE_ORCHESTRATOR_URL")
             ?? "http://kore-orchestrator:5010";
 

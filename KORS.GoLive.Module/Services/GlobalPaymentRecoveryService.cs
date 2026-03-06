@@ -43,7 +43,8 @@ public class GlobalPaymentRecoveryService : IGlobalPaymentRecoveryService
     {
         _logger.LogInformation("[SECTION 10] Starting global payment recovery sweep");
 
-        var orchestratorUrl = _config["SystemEndpoints:KoreOrchestrator"]
+        var orchestratorUrl = _config["GoLiveEndpoints:KoreOrchestrator"]
+            ?? _config["SystemEndpoints:KoreOrchestrator"]
             ?? Environment.GetEnvironmentVariable("KORE_ORCHESTRATOR_URL")
             ?? "http://kore-orchestrator:5010";
 

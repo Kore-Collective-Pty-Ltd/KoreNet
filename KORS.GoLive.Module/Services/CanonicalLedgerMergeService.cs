@@ -49,7 +49,8 @@ public class CanonicalLedgerMergeService : ICanonicalLedgerMergeService
     {
         _logger.LogInformation("[SECTION 8] Starting global ledger merge for all corridors");
 
-        var orchestratorUrl = _config["SystemEndpoints:KoreOrchestrator"]
+        var orchestratorUrl = _config["GoLiveEndpoints:KoreOrchestrator"]
+            ?? _config["SystemEndpoints:KoreOrchestrator"]
             ?? Environment.GetEnvironmentVariable("KORE_ORCHESTRATOR_URL")
             ?? "http://kore-orchestrator:5010";
 
@@ -104,7 +105,8 @@ public class CanonicalLedgerMergeService : ICanonicalLedgerMergeService
     {
         _logger.LogInformation("[SECTION 8] Merging ledger for corridor {Corridor}", corridor);
 
-        var orchestratorUrl = _config["SystemEndpoints:KoreOrchestrator"]
+        var orchestratorUrl = _config["GoLiveEndpoints:KoreOrchestrator"]
+            ?? _config["SystemEndpoints:KoreOrchestrator"]
             ?? Environment.GetEnvironmentVariable("KORE_ORCHESTRATOR_URL")
             ?? "http://kore-orchestrator:5010";
 
