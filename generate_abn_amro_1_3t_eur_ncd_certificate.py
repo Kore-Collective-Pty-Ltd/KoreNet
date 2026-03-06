@@ -19,6 +19,7 @@ import calendar
 import os
 import sys
 import json
+import tempfile
 import uuid
 import hashlib
 from datetime import datetime, timezone
@@ -886,7 +887,6 @@ def main():
                 # Fallback: treat as flat dict if structure differs
                 global_registry[isin] = new_entry
 
-            import tempfile
             tmp_fd, tmp_path = tempfile.mkstemp(
                 dir=str(global_registry_path.parent),
                 suffix=".tmp",
@@ -895,7 +895,7 @@ def main():
                 with os.fdopen(tmp_fd, 'w') as f:
                     json.dump(global_registry, f, indent=2)
                 os.replace(tmp_path, str(global_registry_path))
-            except BaseException:
+            except Exception:
                 if os.path.exists(tmp_path):
                     os.unlink(tmp_path)
                 raise
