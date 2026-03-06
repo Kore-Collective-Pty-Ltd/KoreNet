@@ -143,8 +143,9 @@ public class CorridorActivationService : ICorridorActivationService
                 }
             }
 
+            var resultTs = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             var resultSignature = _lickSigner.Sign(
-                $"CORRIDOR_RESULT:{corridor}:{canActivate}:{DateTime.UtcNow:O}", DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+                $"CORRIDOR_RESULT:{corridor}:{canActivate}", resultTs);
 
             results.Add(new CorridorActivationResult(
                 Corridor: corridor,
