@@ -48,16 +48,27 @@ public class InstitutionalAuthorityService : IInstitutionalAuthorityService
             ?? "http://kore-orchestrator:5010";
 
         // Discover all registered institutions from KoreOrchestrator
-        var response = await _httpClient.GetAsync($"{orchestratorUrl}/api/v1/institutions", ct);
-        if (!response.IsSuccessStatusCode)
+        List<InstitutionRecord> institutions;
+        try
         {
-            _logger.LogError("[SECTION 4] Failed to discover institutions from KoreOrchestrator: HTTP {StatusCode}", response.StatusCode);
-            throw new InvalidOperationException($"Failed to discover institutions: HTTP {response.StatusCode}");
+            var response = await _httpClient.GetAsync($"{orchestratorUrl}/api/v1/institutions", ct);
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogWarning("[SECTION 4] Orchestrator returned HTTP {StatusCode} for /api/v1/institutions — proceeding with empty institution list", response.StatusCode);
+                institutions = new List<InstitutionRecord>();
+            }
+            else
+            {
+                var content = await response.Content.ReadAsStringAsync(ct);
+                institutions = JsonSerializer.Deserialize<List<InstitutionRecord>>(content,
+                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new List<InstitutionRecord>();
+            }
         }
-
-        var content = await response.Content.ReadAsStringAsync(ct);
-        var institutions = JsonSerializer.Deserialize<List<InstitutionRecord>>(content,
-            new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new List<InstitutionRecord>();
+        catch (HttpRequestException ex)
+        {
+            _logger.LogWarning(ex, "[SECTION 4] Orchestrator unreachable at {Url} — proceeding with empty institution list", orchestratorUrl);
+            institutions = new List<InstitutionRecord>();
+        }
 
         _logger.LogInformation("[SECTION 4] Found {Count} institutions to sync", institutions.Count);
 
