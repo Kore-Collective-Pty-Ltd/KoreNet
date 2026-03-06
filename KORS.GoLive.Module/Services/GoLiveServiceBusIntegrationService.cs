@@ -4,6 +4,7 @@ using Common.Fabric.Security;
 using KORS.GoLive.Module.Models;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using System.Collections.Concurrent;
 using System.Text.Json;
 
 namespace KORS.GoLive.Module.Services;
@@ -78,7 +79,7 @@ public class GoLiveServiceBusIntegrationService : IGoLiveServiceBusIntegrationSe
     private readonly ILickSigner _lickSigner;
     private readonly IAuditTrail _auditTrail;
     private readonly ILogger<GoLiveServiceBusIntegrationService> _logger;
-    private readonly List<ServiceBusPublishResult> _publishResults = new();
+    private readonly ConcurrentBag<ServiceBusPublishResult> _publishResults = new();
 
     // Service Bus topic names for Go-Live events
     private const string TopicSectionStart = "golive.section.start";
@@ -399,8 +400,8 @@ public class GoLiveServiceBusIntegrationService : IGoLiveServiceBusIntegrationSe
             TotalEventsPublished = _publishResults.Count,
             SuccessfulPublishes = _publishResults.Count(r => r.Success),
             FailedPublishes = _publishResults.Count(r => !r.Success),
-            PublishResults = _publishResults.ToList(),
-            TopicsUsed = _publishResults.Select(r => r.Topic).Distinct().ToList(),
+            PublishResults = _publishResults.ToArray().ToList(),
+            TopicsUsed = _publishResults.ToArray().Select(r => r.Topic).Distinct().ToList(),
             CompletedAt = DateTime.UtcNow
         };
     }

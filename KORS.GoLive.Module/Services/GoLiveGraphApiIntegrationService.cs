@@ -4,6 +4,7 @@ using Common.Fabric.Services;
 using KORS.GoLive.Module.Models;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using System.Net;
 using System.Text;
 
 namespace KORS.GoLive.Module.Services;
@@ -411,10 +412,10 @@ public class GoLiveGraphApiIntegrationService : IGoLiveGraphApiIntegrationServic
         sb.AppendLine("<html><body style='font-family: Arial, sans-serif;'>");
         sb.AppendLine("<h2 style='color: #cc0000;'>KORS Go-Live — CRITICAL Section Failure</h2>");
         sb.AppendLine("<hr/>");
-        sb.AppendLine($"<p><strong>Section:</strong> {sectionNumber} — {sectionName}</p>");
+        sb.AppendLine($"<p><strong>Section:</strong> {sectionNumber} — {WebUtility.HtmlEncode(sectionName)}</p>");
         sb.AppendLine($"<p><strong>Failed At:</strong> {DateTime.UtcNow:O}</p>");
         sb.AppendLine($"<p><strong>Failure Reason:</strong></p>");
-        sb.AppendLine($"<pre style='background: #fff0f0; padding: 10px; border: 1px solid #cc0000;'>{failureReason}</pre>");
+        sb.AppendLine($"<pre style='background: #fff0f0; padding: 10px; border: 1px solid #cc0000;'>{WebUtility.HtmlEncode(failureReason)}</pre>");
         sb.AppendLine("<p style='color: #cc0000;'><strong>Action Required:</strong> Investigate and resolve before re-executing the pipeline.</p>");
         sb.AppendLine("</body></html>");
         return sb.ToString();
@@ -434,7 +435,7 @@ public class GoLiveGraphApiIntegrationService : IGoLiveGraphApiIntegrationServic
         foreach (var a in activations)
         {
             var rowColor = a.ExecutionEnabled ? "#f0fff0" : "#fff0f0";
-            sb.AppendLine($"<tr style='background: {rowColor};'><td>{a.Corridor}</td><td>{(a.ExecutionEnabled ? "YES" : "NO")}</td><td>{a.DriftGrade}</td><td>{(a.ParityValidated ? "YES" : "NO")}</td><td>{(a.SentinelApproved ? "YES" : "NO")}</td><td>{a.BlockReason ?? "—"}</td></tr>");
+            sb.AppendLine($"<tr style='background: {rowColor};'><td>{WebUtility.HtmlEncode(a.Corridor)}</td><td>{(a.ExecutionEnabled ? "YES" : "NO")}</td><td>{WebUtility.HtmlEncode(a.DriftGrade)}</td><td>{(a.ParityValidated ? "YES" : "NO")}</td><td>{(a.SentinelApproved ? "YES" : "NO")}</td><td>{WebUtility.HtmlEncode(a.BlockReason ?? "—")}</td></tr>");
         }
         sb.AppendLine("</table>");
         sb.AppendLine("</body></html>");
@@ -445,9 +446,9 @@ public class GoLiveGraphApiIntegrationService : IGoLiveGraphApiIntegrationServic
     {
         var sb = new StringBuilder();
         sb.AppendLine("<html><body style='font-family: Arial, sans-serif;'>");
-        sb.AppendLine($"<h2 style='color: #0066cc;'>KORS Global Go-Live Report — {report.ReportId}</h2>");
+        sb.AppendLine($"<h2 style='color: #0066cc;'>KORS Global Go-Live Report — {WebUtility.HtmlEncode(report.ReportId)}</h2>");
         sb.AppendLine("<hr/>");
-        sb.AppendLine($"<p><strong>Global Autonomy State:</strong> <span style='font-size: 1.2em; font-weight: bold; color: {(report.GlobalAutonomyState == "ACTIVE" ? "#009900" : "#cc6600")};'>{report.GlobalAutonomyState}</span></p>");
+        sb.AppendLine($"<p><strong>Global Autonomy State:</strong> <span style='font-size: 1.2em; font-weight: bold; color: {(report.GlobalAutonomyState == "ACTIVE" ? "#009900" : "#cc6600")};'>{WebUtility.HtmlEncode(report.GlobalAutonomyState)}</span></p>");
         sb.AppendLine($"<p><strong>Generated At:</strong> {report.GeneratedAt:O}</p>");
         sb.AppendLine("<h3>Summary</h3>");
         sb.AppendLine("<table border='1' cellpadding='5' cellspacing='0' style='border-collapse: collapse;'>");
@@ -467,7 +468,7 @@ public class GoLiveGraphApiIntegrationService : IGoLiveGraphApiIntegrationServic
             sb.AppendLine("<ul>");
             foreach (var incident in report.OutstandingIncidents)
             {
-                sb.AppendLine($"<li>{incident}</li>");
+                sb.AppendLine($"<li>{WebUtility.HtmlEncode(incident)}</li>");
             }
             sb.AppendLine("</ul>");
         }
@@ -482,10 +483,10 @@ public class GoLiveGraphApiIntegrationService : IGoLiveGraphApiIntegrationServic
         sb.AppendLine("<html><body style='font-family: Arial, sans-serif;'>");
         sb.AppendLine("<h2 style='color: #cc0000;'>KORS Go-Live — Security Event</h2>");
         sb.AppendLine("<hr/>");
-        sb.AppendLine($"<p><strong>Event Type:</strong> {eventType}</p>");
+        sb.AppendLine($"<p><strong>Event Type:</strong> {WebUtility.HtmlEncode(eventType)}</p>");
         sb.AppendLine($"<p><strong>Detected At:</strong> {DateTime.UtcNow:O}</p>");
         sb.AppendLine($"<p><strong>Description:</strong></p>");
-        sb.AppendLine($"<pre style='background: #fff0f0; padding: 10px; border: 1px solid #cc0000;'>{description}</pre>");
+        sb.AppendLine($"<pre style='background: #fff0f0; padding: 10px; border: 1px solid #cc0000;'>{WebUtility.HtmlEncode(description)}</pre>");
         sb.AppendLine("<p style='color: #cc0000;'><strong>Action Required:</strong> Review security event and take appropriate action.</p>");
         sb.AppendLine("</body></html>");
         return sb.ToString();
