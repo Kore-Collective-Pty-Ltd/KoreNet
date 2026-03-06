@@ -98,6 +98,10 @@ public class GlobalCorrelationGraphService : IGlobalCorrelationGraphService
             {
                 _logger.LogWarning(ex, "[SECTION 6] Orchestrator unreachable for topology/{Type} — continuing", topologyType);
             }
+            catch (TaskCanceledException ex)
+            {
+                _logger.LogWarning(ex, "[SECTION 6] Orchestrator timed out for topology/{Type} — continuing", topologyType);
+            }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[SECTION 6] Failed to discover {Type} nodes", topologyType);
@@ -120,6 +124,10 @@ public class GlobalCorrelationGraphService : IGlobalCorrelationGraphService
         catch (HttpRequestException ex)
         {
             _logger.LogWarning(ex, "[SECTION 6] Orchestrator unreachable for topology/edges — continuing with empty set");
+        }
+        catch (TaskCanceledException ex)
+        {
+            _logger.LogWarning(ex, "[SECTION 6] Orchestrator timed out for topology/edges — continuing with empty set");
         }
         catch (Exception ex)
         {
@@ -146,6 +154,10 @@ public class GlobalCorrelationGraphService : IGlobalCorrelationGraphService
         catch (HttpRequestException ex)
         {
             _logger.LogWarning(ex, "[SECTION 6] Orchestrator unreachable for topology/correlate — continuing with empty set");
+        }
+        catch (TaskCanceledException ex)
+        {
+            _logger.LogWarning(ex, "[SECTION 6] Orchestrator timed out for topology/correlate — continuing with empty set");
         }
         catch (Exception ex)
         {

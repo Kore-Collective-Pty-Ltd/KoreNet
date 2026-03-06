@@ -52,10 +52,10 @@ public class GenesisRerunService : IGenesisRerunService
         var vaultMirrorStates = new Dictionary<string, decimal>();
         long totalRecomputed = 0;
 
+        // 1. Recompute liquidity positions
+        _logger.LogInformation("[SECTION 7] Recomputing liquidity positions");
         try
         {
-            // 1. Recompute liquidity positions
-            _logger.LogInformation("[SECTION 7] Recomputing liquidity positions");
             var liquidityResponse = await _httpClient.PostAsync(
                 $"{orchestratorUrl}/api/v1/genesis/liquidity/recompute",
                 new StringContent($"{{\"genesisTimestamp\":\"{genesisTimestamp:O}\"}}", System.Text.Encoding.UTF8, "application/json"), ct);
@@ -70,10 +70,21 @@ public class GenesisRerunService : IGenesisRerunService
             {
                 _logger.LogWarning("[SECTION 7] Liquidity recompute returned HTTP {StatusCode} — proceeding with empty positions", liquidityResponse.StatusCode);
             }
-            _logger.LogInformation("[SECTION 7] Recomputed {Count} liquidity positions", liquidityPositions.Count);
+        }
+        catch (HttpRequestException ex)
+        {
+            _logger.LogWarning(ex, "[SECTION 7] Orchestrator unreachable for liquidity recompute — proceeding with empty positions");
+        }
+        catch (TaskCanceledException ex)
+        {
+            _logger.LogWarning(ex, "[SECTION 7] Orchestrator timed out for liquidity recompute — proceeding with empty positions");
+        }
+        _logger.LogInformation("[SECTION 7] Recomputed {Count} liquidity positions", liquidityPositions.Count);
 
-            // 2. Recompute corridor balances
-            _logger.LogInformation("[SECTION 7] Recomputing corridor balances");
+        // 2. Recompute corridor balances
+        _logger.LogInformation("[SECTION 7] Recomputing corridor balances");
+        try
+        {
             var corridorResponse = await _httpClient.PostAsync(
                 $"{orchestratorUrl}/api/v1/genesis/corridors/recompute",
                 new StringContent($"{{\"genesisTimestamp\":\"{genesisTimestamp:O}\"}}", System.Text.Encoding.UTF8, "application/json"), ct);
@@ -88,10 +99,21 @@ public class GenesisRerunService : IGenesisRerunService
             {
                 _logger.LogWarning("[SECTION 7] Corridor balance recompute returned HTTP {StatusCode} — proceeding with empty balances", corridorResponse.StatusCode);
             }
-            _logger.LogInformation("[SECTION 7] Recomputed {Count} corridor balances", corridorBalances.Count);
+        }
+        catch (HttpRequestException ex)
+        {
+            _logger.LogWarning(ex, "[SECTION 7] Orchestrator unreachable for corridor balance recompute — proceeding with empty balances");
+        }
+        catch (TaskCanceledException ex)
+        {
+            _logger.LogWarning(ex, "[SECTION 7] Orchestrator timed out for corridor balance recompute — proceeding with empty balances");
+        }
+        _logger.LogInformation("[SECTION 7] Recomputed {Count} corridor balances", corridorBalances.Count);
 
-            // 3. Recompute vault mirrors
-            _logger.LogInformation("[SECTION 7] Recomputing vault mirrors");
+        // 3. Recompute vault mirrors
+        _logger.LogInformation("[SECTION 7] Recomputing vault mirrors");
+        try
+        {
             var vaultResponse = await _httpClient.PostAsync(
                 $"{orchestratorUrl}/api/v1/genesis/vaults/recompute",
                 new StringContent($"{{\"genesisTimestamp\":\"{genesisTimestamp:O}\"}}", System.Text.Encoding.UTF8, "application/json"), ct);
@@ -106,9 +128,20 @@ public class GenesisRerunService : IGenesisRerunService
             {
                 _logger.LogWarning("[SECTION 7] Vault mirror recompute returned HTTP {StatusCode} — proceeding with empty states", vaultResponse.StatusCode);
             }
-            _logger.LogInformation("[SECTION 7] Recomputed {Count} vault mirror states", vaultMirrorStates.Count);
+        }
+        catch (HttpRequestException ex)
+        {
+            _logger.LogWarning(ex, "[SECTION 7] Orchestrator unreachable for vault mirror recompute — proceeding with empty states");
+        }
+        catch (TaskCanceledException ex)
+        {
+            _logger.LogWarning(ex, "[SECTION 7] Orchestrator timed out for vault mirror recompute — proceeding with empty states");
+        }
+        _logger.LogInformation("[SECTION 7] Recomputed {Count} vault mirror states", vaultMirrorStates.Count);
 
-            // 4. Count total transactions recomputed
+        // 4. Count total transactions recomputed
+        try
+        {
             var countResponse = await _httpClient.GetAsync(
                 $"{orchestratorUrl}/api/v1/genesis/transaction-count?from={genesisTimestamp:O}", ct);
             if (countResponse.IsSuccessStatusCode)
@@ -119,7 +152,11 @@ public class GenesisRerunService : IGenesisRerunService
         }
         catch (HttpRequestException ex)
         {
-            _logger.LogWarning(ex, "[SECTION 7] Orchestrator unreachable for genesis rerun — proceeding with available data");
+            _logger.LogWarning(ex, "[SECTION 7] Orchestrator unreachable for transaction count — proceeding with zero");
+        }
+        catch (TaskCanceledException ex)
+        {
+            _logger.LogWarning(ex, "[SECTION 7] Orchestrator timed out for transaction count — proceeding with zero");
         }
 
         // Generate and sign report
