@@ -12,10 +12,11 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddHttpClient();
 
-// Bot Framework registration
-builder.Services.AddSingleton<BotFrameworkAuthentication, ConfigurationBotFrameworkAuthentication>();
+// Bot Framework registration - MultiBotAuthentication supports all 16 agent personas
+builder.Services.AddSingleton<BotFrameworkAuthentication, MultiBotAuthentication>();
 builder.Services.AddSingleton<IBotFrameworkHttpAdapter, AdapterWithErrorHandler>();
 builder.Services.AddSingleton<ITeamsNotificationService, TeamsNotificationService>();
+builder.Services.AddSingleton<PersonaRouter>();
 builder.Services.AddTransient<IBot, KoreNetTeamsBot>();
 
 
