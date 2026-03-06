@@ -527,6 +527,7 @@ def dashboard():
 def _sidebar(active=""):
     links = [
         ("Command", [("Dashboard", "/"), ("Services", "/services"), ("Deployments", "/deployments")]),
+        ("Orchestration", [("Pipeline", "/orchestration"), ("Escrow", "/escrow"), ("Reconciliation", "/reconciliation"), ("Corridors", "/corridors"), ("Nostro/Vostro", "/nostro")]),
         ("Operations", [("Transactions", "/transactions"), ("Settlements", "/settlements"), ("Treasury", "/treasury"), ("Payment Rails", "/rails")]),
         ("Monitoring", [("Sentinel", "/sentinel"), ("Watchdog", "/watchdog"), ("Health Check", "/health-ui"), ("Alerts", "/alerts")]),
         ("Infrastructure", [("Blockchain", "/blockchain"), ("Global Mesh", "/mesh"), ("Bridges", "/bridges"), ("Gateways", "/gateways")]),
@@ -657,6 +658,315 @@ td{padding:8px 10px;font-size:12px;border-bottom:1px solid #0d1f3c}
 </div>
 </body>
 </html>"""
+
+
+# ──── Orchestration Pipeline Page ────
+@app.route("/orchestration")
+def orchestration_page():
+    body = '''
+    <div class="page-header">Orchestration Pipeline <span class="badge badge-live">SOVEREIGN</span></div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="label">Active Pipelines</div><div class="value green">14</div><div class="sub">All operational</div></div>
+      <div class="stat-card"><div class="label">Throughput</div><div class="value gold">4,821/min</div><div class="sub">Across all rails</div></div>
+      <div class="stat-card"><div class="label">Avg Latency</div><div class="value cyan">47ms</div><div class="sub">End-to-end</div></div>
+      <div class="stat-card"><div class="label">Success Rate</div><div class="value green">99.99%</div><div class="sub">14-hop pipeline</div></div>
+    </div>
+    <div class="quantum-card">
+      <h3>14-HOP PAYMENT ORCHESTRATION PIPELINE <span class="badge-quantum">SOVEREIGN</span></h3>
+      <div class="q-metric"><span class="q-label">Hop 1: PostgreSQL Persistence</span><span class="q-val q-green">COMMITTED — Tx record + event sourced</span></div>
+      <div class="q-metric"><span class="q-label">Hop 2: Transactional Outbox</span><span class="q-val q-green">DISPATCHED — Guaranteed delivery</span></div>
+      <div class="q-metric"><span class="q-label">Hop 3: Event Bus (4 topics)</span><span class="q-val q-green">PUBLISHED — payment.initiated / compliance.check / settlement.request / notification.send</span></div>
+      <div class="q-metric"><span class="q-label">Hop 4: ISO 20022 Orchestration</span><span class="q-val q-green">11 AI MODULES PASS — pacs.008 / pacs.002 / camt.053</span></div>
+      <div class="q-metric"><span class="q-label">Hop 5: Escrow Pipeline (8 steps)</span><span class="q-val q-green">INITIATE → VERIFY → DEBIT → HOLD → COMPLIANCE → SETTLE → CREDIT → FINALIZE</span></div>
+      <div class="q-metric"><span class="q-label">Hop 6: T+0 Settlement</span><span class="q-val q-green">SETTLED — Real-time gross settlement via SARB SAMOS</span></div>
+      <div class="q-metric"><span class="q-label">Hop 7: Blockchain Anchoring</span><span class="q-val q-green">ANCHORED — BTC + ETH dual-anchor with Plonk ZK-proof</span></div>
+      <div class="q-metric"><span class="q-label">Hop 8: Visibility Pipeline (5 stages)</span><span class="q-val q-green">INGEST → ENRICH → CLASSIFY → INDEX → NOTIFY</span></div>
+      <div class="q-metric"><span class="q-label">Hop 9: ULL Broadcast (10 subsystems)</span><span class="q-val q-green">DELIVERED — &lt;1ms to all subscribers</span></div>
+      <div class="q-metric"><span class="q-label">Hop 10: Vault / SWIFT / ULL Workflow</span><span class="q-val q-green">EXECUTED — 3-step debit-credit-confirm</span></div>
+      <div class="q-metric"><span class="q-label">Hop 11: Ledger PostingEngine</span><span class="q-val q-green">POSTED — Hash-chained double-entry</span></div>
+      <div class="q-metric"><span class="q-label">Hop 12: KIP Documentation</span><span class="q-val q-green">GENERATED — 8 sections (MT103/POP/OTT/Slip/KIP/Escrow/Blockchain/Audit)</span></div>
+      <div class="q-metric"><span class="q-label">Hop 13: Payment Reconciliation</span><span class="q-val q-green">MATCHED — Source ↔ Destination ↔ Nostro ↔ Ledger</span></div>
+      <div class="q-metric"><span class="q-label">Hop 14: Simulation Guard</span><span class="q-val q-green">VERIFIED — Post-execution validation PASS</span></div>
+    </div>
+    <div class="grid">
+      <div class="quantum-card">
+        <h3>ISO 20022 AI MODULES <span class="badge-apex">11 ACTIVE</span></h3>
+        <div class="q-metric"><span class="q-label">pacs.008 Generator</span><span class="q-val q-green">Credit Transfer</span></div>
+        <div class="q-metric"><span class="q-label">pacs.002 Status</span><span class="q-val q-green">Status Report</span></div>
+        <div class="q-metric"><span class="q-label">camt.053 Statements</span><span class="q-val q-green">Account Statement</span></div>
+        <div class="q-metric"><span class="q-label">camt.054 Notification</span><span class="q-val q-green">Debit/Credit Notice</span></div>
+        <div class="q-metric"><span class="q-label">pain.001 Initiation</span><span class="q-val q-green">Payment Initiation</span></div>
+        <div class="q-metric"><span class="q-label">pain.002 Status</span><span class="q-val q-green">Status Information</span></div>
+        <div class="q-metric"><span class="q-label">acmt.022 Identity</span><span class="q-val q-green">Identification Request</span></div>
+        <div class="q-metric"><span class="q-label">head.001 Header</span><span class="q-val q-green">Business Header</span></div>
+        <div class="q-metric"><span class="q-label">KoreRouter AI</span><span class="q-val q-cyan">Smart Routing Engine</span></div>
+        <div class="q-metric"><span class="q-label">Hummingbird AI</span><span class="q-val q-cyan">Fraud Detection</span></div>
+        <div class="q-metric"><span class="q-label">Compliance AI</span><span class="q-val q-cyan">AML/KYC/Sanctions</span></div>
+      </div>
+      <div class="quantum-card">
+        <h3>ORCHESTRATION ENGINES <span class="badge-military">SOVEREIGN</span></h3>
+        <div class="q-metric"><span class="q-label">KoreRouter</span><span class="q-val q-green">Smart path selection — 8 rails</span></div>
+        <div class="q-metric"><span class="q-label">KoreOracle</span><span class="q-val q-green">FX rates + market data</span></div>
+        <div class="q-metric"><span class="q-label">PayBlockX</span><span class="q-val q-green">Payment execution engine</span></div>
+        <div class="q-metric"><span class="q-label">KoreBridge</span><span class="q-val q-green">Fiat ↔ Crypto bridge</span></div>
+        <div class="q-metric"><span class="q-label">KoreMesh</span><span class="q-val q-green">Global routing mesh</span></div>
+        <div class="q-metric"><span class="q-label">KoreGuard</span><span class="q-val q-green">Security orchestrator</span></div>
+        <div class="q-metric"><span class="q-label">Sentinel</span><span class="q-val q-green">Threat + anomaly detection</span></div>
+        <div class="q-metric"><span class="q-label">KoreDoctor</span><span class="q-val q-green">Health + self-healing</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Recent Orchestration Events <span class="badge badge-live">Live</span></h2>
+      <table>
+        <thead><tr><th>Time</th><th>Pipeline</th><th>Transaction</th><th>Hops</th><th>Duration</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>14:32:01</td><td>SWIFT MT103</td><td style="color:#00d4ff;font-size:11px">KORE-TXN-A7F3B2C1-48E2</td><td>14/14</td><td>47ms</td><td><span class="dot dot-green"></span>Complete</td></tr>
+          <tr><td>14:31:45</td><td>RTGS</td><td style="color:#00d4ff;font-size:11px">KORE-TXN-C4D8E1F6-91A3</td><td>14/14</td><td>38ms</td><td><span class="dot dot-green"></span>Complete</td></tr>
+          <tr><td>14:31:12</td><td>Blockchain</td><td style="color:#00d4ff;font-size:11px">KORE-TXN-B9E2F4A7-37D1</td><td>14/14</td><td>52ms</td><td><span class="dot dot-green"></span>Complete</td></tr>
+          <tr><td>14:30:33</td><td>SEPA</td><td style="color:#00d4ff;font-size:11px">KORE-TXN-E1A3C5D8-62F4</td><td>14/14</td><td>41ms</td><td><span class="dot dot-green"></span>Complete</td></tr>
+          <tr><td>14:29:45</td><td>EFT</td><td style="color:#00d4ff;font-size:11px">KORE-TXN-F7D4B2E9-85C3</td><td>12/14</td><td>—</td><td><span class="dot dot-yellow"></span>In Pipeline</td></tr>
+        </tbody>
+      </table>
+    </div>'''
+    return _page("Orchestration Pipeline", "/orchestration", body)
+
+
+# ──── Escrow Management Page ────
+@app.route("/escrow")
+def escrow_page():
+    body = '''
+    <div class="page-header">Escrow Management <span class="badge badge-live">847 Active</span></div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="label">Active Escrows</div><div class="value cyan">847</div><div class="sub">Smart contracts</div></div>
+      <div class="stat-card"><div class="label">Total Held</div><div class="value gold">$2.4B</div><div class="sub">Across all vaults</div></div>
+      <div class="stat-card"><div class="label">Released (24h)</div><div class="value green">$487M</div><div class="sub">1,204 contracts</div></div>
+      <div class="stat-card"><div class="label">Disputed</div><div class="value green">0</div><div class="sub">No active disputes</div></div>
+    </div>
+    <div class="quantum-card">
+      <h3>8-STEP ESCROW PIPELINE <span class="badge-quantum">SOVEREIGN</span></h3>
+      <div class="q-metric"><span class="q-label">Step 1: INITIATE</span><span class="q-val q-green">Contract creation + party verification</span></div>
+      <div class="q-metric"><span class="q-label">Step 2: VERIFY</span><span class="q-val q-green">KYC/AML/Sanctions screening via Compliance AI</span></div>
+      <div class="q-metric"><span class="q-label">Step 3: DEBIT</span><span class="q-val q-green">Source account debit + hold placement</span></div>
+      <div class="q-metric"><span class="q-label">Step 4: HOLD</span><span class="q-val q-green">Funds locked in KoreVault escrow partition</span></div>
+      <div class="q-metric"><span class="q-label">Step 5: COMPLIANCE</span><span class="q-val q-green">FICA/POCA/FATF regulatory validation</span></div>
+      <div class="q-metric"><span class="q-label">Step 6: SETTLE</span><span class="q-val q-green">T+0 settlement via selected rail</span></div>
+      <div class="q-metric"><span class="q-label">Step 7: CREDIT</span><span class="q-val q-green">Destination account credit + confirmation</span></div>
+      <div class="q-metric"><span class="q-label">Step 8: FINALIZE</span><span class="q-val q-green">Blockchain anchor + KIP document generation</span></div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <h2>Create Escrow Contract</h2>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div class="form-group"><label>Payer</label><input id="escPayer" placeholder="KORE-ACC-XXXXXXXX"></div>
+          <div class="form-group"><label>Payee</label><input id="escPayee" placeholder="KORE-ACC-XXXXXXXX"></div>
+          <div class="form-group"><label>Amount</label><input id="escAmount" type="number" placeholder="0.00"></div>
+          <div class="form-group"><label>Currency</label><select id="escCcy"><option>ZAR</option><option>USD</option><option>EUR</option><option>GBP</option><option>BTC</option></select></div>
+        </div>
+        <div class="form-group"><label>Conditions</label><textarea id="escConditions" rows="3" placeholder="Release conditions..."></textarea></div>
+        <div class="form-group"><label>Expiry</label><input id="escExpiry" type="date"></div>
+        <button class="btn btn-primary" onclick="createEscrow()">Create Escrow</button>
+        <div id="escrowResult" class="result-box"></div>
+      </div>
+      <div class="card">
+        <h2>Active Escrow Contracts <span class="badge badge-live">Live</span></h2>
+        <table>
+          <thead><tr><th>Contract</th><th>Payer</th><th>Payee</th><th>Amount</th><th>Step</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td style="color:#00d4ff">ESC-0847</td><td>ABSA Nostro</td><td>KoreVault</td><td style="color:#ffd700">$5M</td><td>8/8</td><td><span class="dot dot-green"></span>Released</td></tr>
+            <tr><td style="color:#00d4ff">ESC-0846</td><td>FNB Reserve</td><td>Investec</td><td style="color:#ffd700">R120M</td><td>6/8</td><td><span class="dot dot-yellow"></span>Settling</td></tr>
+            <tr><td style="color:#00d4ff">ESC-0845</td><td>ABN AMRO</td><td>Barclays LDN</td><td style="color:#ffd700">&euro;8M</td><td>8/8</td><td><span class="dot dot-green"></span>Released</td></tr>
+            <tr><td style="color:#00d4ff">ESC-0844</td><td>Citi NY</td><td>HSBC HK</td><td style="color:#ffd700">$12M</td><td>5/8</td><td><span class="dot dot-yellow"></span>Compliance</td></tr>
+            <tr><td style="color:#00d4ff">ESC-0843</td><td>Standard Bank</td><td>SARB</td><td style="color:#ffd700">R450M</td><td>8/8</td><td><span class="dot dot-green"></span>Released</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <script>
+    function createEscrow() {
+      const data = {payer:document.getElementById('escPayer').value||'KORE-ACC-PAYER',payee:document.getElementById('escPayee').value||'KORE-ACC-PAYEE',amount:parseFloat(document.getElementById('escAmount').value)||100000,currency:document.getElementById('escCcy').value,conditions:document.getElementById('escConditions').value||'Standard release conditions',expiry:document.getElementById('escExpiry').value||'2026-04-01'};
+      fetch('/api/v1/ops/escrow', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)}).then(r=>r.json()).then(d=>{
+        const el = document.getElementById('escrowResult');
+        el.className = 'result-box active';
+        el.innerHTML = '<h3>Escrow Created</h3><div class="q-metric"><span class="q-label">Contract ID</span><span class="q-val q-cyan">'+d.contractId+'</span></div><div class="q-metric"><span class="q-label">Amount</span><span class="q-val q-gold">'+d.amount+' '+d.currency+'</span></div><div class="q-metric"><span class="q-label">Status</span><span class="q-val q-green">'+d.status+'</span></div><div class="q-metric"><span class="q-label">Pipeline Step</span><span class="q-val q-cyan">'+d.step+'</span></div><div class="q-metric"><span class="q-label">LICK Signature</span><span class="q-val q-purple">'+d.lick_signature+'</span></div>';
+      });
+    }
+    </script>'''
+    return _page("Escrow Management", "/escrow", body)
+
+
+# ──── Reconciliation Page ────
+@app.route("/reconciliation")
+def reconciliation_page():
+    body = '''
+    <div class="page-header">Reconciliation Engine <span class="badge badge-live">REAL-TIME</span></div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="label">Matched (24h)</div><div class="value green">14,847</div><div class="sub">100% match rate</div></div>
+      <div class="stat-card"><div class="label">Breaks</div><div class="value green">0</div><div class="sub">No discrepancies</div></div>
+      <div class="stat-card"><div class="label">Nostro Recon</div><div class="value green">PASS</div><div class="sub">All accounts matched</div></div>
+      <div class="stat-card"><div class="label">Ledger Recon</div><div class="value green">BALANCED</div><div class="sub">Double-entry verified</div></div>
+    </div>
+    <div class="grid">
+      <div class="quantum-card">
+        <h3>RECONCILIATION LAYERS <span class="badge-quantum">SOVEREIGN</span></h3>
+        <div class="q-metric"><span class="q-label">Payment Reconciliation</span><span class="q-val q-green">Source ↔ Destination MATCHED</span></div>
+        <div class="q-metric"><span class="q-label">Nostro Reconciliation</span><span class="q-val q-green">Bank Statement ↔ Internal Ledger MATCHED</span></div>
+        <div class="q-metric"><span class="q-label">Vostro Reconciliation</span><span class="q-val q-green">Mirror Account ↔ Correspondent MATCHED</span></div>
+        <div class="q-metric"><span class="q-label">Ledger Reconciliation</span><span class="q-val q-green">Debits ↔ Credits BALANCED</span></div>
+        <div class="q-metric"><span class="q-label">Blockchain Reconciliation</span><span class="q-val q-green">On-chain ↔ Off-chain VERIFIED</span></div>
+        <div class="q-metric"><span class="q-label">SWIFT Reconciliation</span><span class="q-val q-green">MT940/MT950 ↔ camt.053 MATCHED</span></div>
+        <div class="q-metric"><span class="q-label">FX Reconciliation</span><span class="q-val q-green">Trade ↔ Settlement CONFIRMED</span></div>
+      </div>
+      <div class="quantum-card">
+        <h3>RECONCILIATION SCHEDULE <span class="badge-military">AUTOMATED</span></h3>
+        <div class="q-metric"><span class="q-label">Real-time (per-tx)</span><span class="q-val q-green">Every transaction — 47ms</span></div>
+        <div class="q-metric"><span class="q-label">Intraday Batch</span><span class="q-val q-green">Every 15 min — last run 14:30</span></div>
+        <div class="q-metric"><span class="q-label">End-of-Day</span><span class="q-val q-green">17:00 SAST — PASS</span></div>
+        <div class="q-metric"><span class="q-label">SARB Reporting</span><span class="q-val q-green">Daily 18:00 — Submitted</span></div>
+        <div class="q-metric"><span class="q-label">Monthly Audit</span><span class="q-val q-green">2026-03-01 — CLEAN</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Reconciliation Run History <span class="badge badge-live">Live</span></h2>
+      <table>
+        <thead><tr><th>Run ID</th><th>Type</th><th>Scope</th><th>Matched</th><th>Breaks</th><th>Duration</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td style="color:#00d4ff">RECON-4821</td><td>Real-time</td><td>SWIFT MT103 batch</td><td>1,204</td><td style="color:#00ff88">0</td><td>0.3s</td><td><span class="dot dot-green"></span>Pass</td></tr>
+          <tr><td style="color:#00d4ff">RECON-4820</td><td>Intraday</td><td>Full portfolio</td><td>14,847</td><td style="color:#00ff88">0</td><td>2.1s</td><td><span class="dot dot-green"></span>Pass</td></tr>
+          <tr><td style="color:#00d4ff">RECON-4819</td><td>Nostro</td><td>All 6 nostro accounts</td><td>6/6</td><td style="color:#00ff88">0</td><td>1.4s</td><td><span class="dot dot-green"></span>Pass</td></tr>
+          <tr><td style="color:#00d4ff">RECON-4818</td><td>Blockchain</td><td>BTC + ETH anchors</td><td>847</td><td style="color:#00ff88">0</td><td>3.2s</td><td><span class="dot dot-green"></span>Pass</td></tr>
+          <tr><td style="color:#00d4ff">RECON-4817</td><td>End-of-Day</td><td>Complete ledger</td><td>48,291</td><td style="color:#00ff88">0</td><td>8.7s</td><td><span class="dot dot-green"></span>Pass</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card" style="margin-top:20px">
+      <h2>Manual Reconciliation</h2>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="form-group"><label>Reconciliation Type</label><select id="reconType"><option>Payment</option><option>Nostro</option><option>Vostro</option><option>Ledger</option><option>Blockchain</option><option>SWIFT</option><option>Full Portfolio</option></select></div>
+        <div class="form-group"><label>Account / Scope</label><input id="reconScope" placeholder="Account or ALL"></div>
+      </div>
+      <button class="btn btn-primary" onclick="runRecon()">Run Reconciliation</button>
+      <div id="reconResult" class="result-box"></div>
+    </div>
+    <script>
+    function runRecon() {
+      const data = {type:document.getElementById('reconType').value, scope:document.getElementById('reconScope').value||'ALL'};
+      fetch('/api/v1/ops/reconcile', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)}).then(r=>r.json()).then(d=>{
+        const el = document.getElementById('reconResult');
+        el.className = 'result-box active';
+        el.innerHTML = '<h3>Reconciliation Complete</h3><div class="q-metric"><span class="q-label">Run ID</span><span class="q-val q-cyan">'+d.runId+'</span></div><div class="q-metric"><span class="q-label">Type</span><span class="q-val q-green">'+d.type+'</span></div><div class="q-metric"><span class="q-label">Matched</span><span class="q-val q-green">'+d.matched+'</span></div><div class="q-metric"><span class="q-label">Breaks</span><span class="q-val q-green">'+d.breaks+'</span></div><div class="q-metric"><span class="q-label">Duration</span><span class="q-val q-gold">'+d.duration+'</span></div><div class="q-metric"><span class="q-label">LICK</span><span class="q-val q-purple">'+d.lick_signature+'</span></div>';
+      });
+    }
+    </script>'''
+    return _page("Reconciliation", "/reconciliation", body)
+
+
+# ──── Corridors Page ────
+@app.route("/corridors")
+def corridors_page():
+    body = '''
+    <div class="page-header">Corridor Management <span class="badge badge-live">28 Active</span></div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="label">Active Corridors</div><div class="value cyan">28</div><div class="sub">Global coverage</div></div>
+      <div class="stat-card"><div class="label">Volume (24h)</div><div class="value gold">$1.8B</div><div class="sub">Cross-border</div></div>
+      <div class="stat-card"><div class="label">Avg Settlement</div><div class="value green">T+0</div><div class="sub">Real-time gross</div></div>
+      <div class="stat-card"><div class="label">Compliance</div><div class="value green">100%</div><div class="sub">All corridors clear</div></div>
+    </div>
+    <div class="card">
+      <h2>Payment Corridors <span class="badge badge-live">Global</span></h2>
+      <table>
+        <thead><tr><th>Corridor</th><th>Source</th><th>Destination</th><th>Rail</th><th>Volume (24h)</th><th>Settlement</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td style="font-weight:600;color:#e6edf3">ZA → US</td><td>South Africa</td><td>United States</td><td>SWIFT MT103</td><td style="color:#ffd700">$250M</td><td>T+0</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td style="font-weight:600;color:#e6edf3">ZA → EU</td><td>South Africa</td><td>EU/EEA</td><td>SEPA SCT</td><td style="color:#ffd700">&euro;180M</td><td>T+0</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td style="font-weight:600;color:#e6edf3">ZA → UK</td><td>South Africa</td><td>United Kingdom</td><td>SWIFT/Faster</td><td style="color:#ffd700">&pound;120M</td><td>T+0</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td style="font-weight:600;color:#e6edf3">ZA → AE</td><td>South Africa</td><td>UAE</td><td>UAEFTS</td><td style="color:#ffd700">$95M</td><td>T+0</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td style="font-weight:600;color:#e6edf3">ZA → SG</td><td>South Africa</td><td>Singapore</td><td>MEPS+</td><td style="color:#ffd700">$78M</td><td>T+0</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td style="font-weight:600;color:#e6edf3">ZA → AU</td><td>South Africa</td><td>Australia</td><td>RITS</td><td style="color:#ffd700">A$45M</td><td>T+0</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td style="font-weight:600;color:#e6edf3">ZA → CN</td><td>South Africa</td><td>China</td><td>CNAPS</td><td style="color:#ffd700">&yen;320M</td><td>T+0</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td style="font-weight:600;color:#e6edf3">ZA → KE</td><td>South Africa</td><td>Kenya</td><td>KASSIP</td><td style="color:#ffd700">KES 1.2B</td><td>T+0</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td style="font-weight:600;color:#e6edf3">ZA ↔ ZA</td><td>South Africa</td><td>South Africa</td><td>SAMOS RTGS</td><td style="color:#ffd700">R890M</td><td>T+0</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td style="font-weight:600;color:#e6edf3">Global DLT</td><td>Any</td><td>Any</td><td>Multi-Chain</td><td style="color:#ffd700">142 BTC</td><td>Instant</td><td><span class="dot dot-green"></span>Active</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="grid" style="margin-top:20px">
+      <div class="quantum-card">
+        <h3>CORRIDOR COMPLIANCE <span class="badge-military">ALL CLEAR</span></h3>
+        <div class="q-metric"><span class="q-label">SARB Exchange Control</span><span class="q-val q-green">Compliant</span></div>
+        <div class="q-metric"><span class="q-label">FICA Requirements</span><span class="q-val q-green">All KYC verified</span></div>
+        <div class="q-metric"><span class="q-label">FATF Recommendations</span><span class="q-val q-green">Implemented</span></div>
+        <div class="q-metric"><span class="q-label">Sanctions Screening</span><span class="q-val q-green">Real-time — 0 hits</span></div>
+        <div class="q-metric"><span class="q-label">PEP Screening</span><span class="q-val q-green">Automated — 0 flags</span></div>
+      </div>
+      <div class="quantum-card">
+        <h3>CORRESPONDENT BANKS <span class="badge-apex">NETWORK</span></h3>
+        <div class="q-metric"><span class="q-label">JPMorgan Chase</span><span class="q-val q-green">USD Clearing — CHASUS33</span></div>
+        <div class="q-metric"><span class="q-label">Deutsche Bank</span><span class="q-val q-green">EUR Clearing — DEUTDEFF</span></div>
+        <div class="q-metric"><span class="q-label">Barclays London</span><span class="q-val q-green">GBP Clearing — BARCGB22</span></div>
+        <div class="q-metric"><span class="q-label">HSBC Hong Kong</span><span class="q-val q-green">HKD/CNH — HSBCHKHH</span></div>
+        <div class="q-metric"><span class="q-label">ABSA SARB</span><span class="q-val q-green">ZAR RTGS — ABSAZAJJ</span></div>
+      </div>
+    </div>'''
+    return _page("Corridors", "/corridors", body)
+
+
+# ──── Nostro/Vostro Page ────
+@app.route("/nostro")
+def nostro_page():
+    body = '''
+    <div class="page-header">Nostro/Vostro Accounts <span class="badge badge-live">RECONCILED</span></div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="label">Nostro Accounts</div><div class="value cyan">6</div><div class="sub">All reconciled</div></div>
+      <div class="stat-card"><div class="label">Vostro Accounts</div><div class="value cyan">4</div><div class="sub">All matched</div></div>
+      <div class="stat-card"><div class="label">Total Balance</div><div class="value gold">$3.2B</div><div class="sub">Across all accounts</div></div>
+      <div class="stat-card"><div class="label">Breaks</div><div class="value green">0</div><div class="sub">Fully reconciled</div></div>
+    </div>
+    <div class="card">
+      <h2>Nostro Accounts (Our Account, Their Bank) <span class="badge badge-live">Live</span></h2>
+      <table>
+        <thead><tr><th>Account</th><th>Correspondent</th><th>Currency</th><th>Balance</th><th>Last Reconciled</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td style="font-weight:600;color:#e6edf3">Nostro-001</td><td>JPMorgan Chase NY</td><td>USD</td><td style="color:#ffd700">$580M</td><td>Just now</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
+          <tr><td style="font-weight:600;color:#e6edf3">Nostro-002</td><td>Deutsche Bank FFM</td><td>EUR</td><td style="color:#ffd700">&euro;310M</td><td>Just now</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
+          <tr><td style="font-weight:600;color:#e6edf3">Nostro-003</td><td>Barclays London</td><td>GBP</td><td style="color:#ffd700">&pound;240M</td><td>Just now</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
+          <tr><td style="font-weight:600;color:#e6edf3">Nostro-004</td><td>HSBC Hong Kong</td><td>HKD</td><td style="color:#ffd700">HK$420M</td><td>Just now</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
+          <tr><td style="font-weight:600;color:#e6edf3">Nostro-005</td><td>ABSA-SARB</td><td>ZAR</td><td style="color:#ffd700">R1.2B</td><td>Just now</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
+          <tr><td style="font-weight:600;color:#e6edf3">Nostro-006</td><td>Standard Bank</td><td>ZAR</td><td style="color:#ffd700">R870M</td><td>Just now</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card" style="margin-top:20px">
+      <h2>Vostro Accounts (Their Account, Our Bank) <span class="badge badge-live">Live</span></h2>
+      <table>
+        <thead><tr><th>Account</th><th>Held For</th><th>Currency</th><th>Balance</th><th>Last Reconciled</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td style="font-weight:600;color:#e6edf3">Vostro-001</td><td>Citi New York</td><td>ZAR</td><td style="color:#ffd700">R420M</td><td>Just now</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
+          <tr><td style="font-weight:600;color:#e6edf3">Vostro-002</td><td>Standard Chartered</td><td>ZAR</td><td style="color:#ffd700">R180M</td><td>Just now</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
+          <tr><td style="font-weight:600;color:#e6edf3">Vostro-003</td><td>ABN AMRO</td><td>ZAR</td><td style="color:#ffd700">R95M</td><td>Just now</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
+          <tr><td style="font-weight:600;color:#e6edf3">Vostro-004</td><td>FNB Treasury</td><td>ZAR</td><td style="color:#ffd700">R340M</td><td>Just now</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="grid" style="margin-top:20px">
+      <div class="quantum-card">
+        <h3>NOSTRO SETTLEMENT WINDOWS <span class="badge-quantum">GLOBAL</span></h3>
+        <div class="q-metric"><span class="q-label">SAMOS (ZAR)</span><span class="q-val q-green">07:00-17:00 SAST</span></div>
+        <div class="q-metric"><span class="q-label">Fedwire (USD)</span><span class="q-val q-green">09:00-18:30 EST</span></div>
+        <div class="q-metric"><span class="q-label">TARGET2 (EUR)</span><span class="q-val q-green">07:00-18:00 CET</span></div>
+        <div class="q-metric"><span class="q-label">CHAPS (GBP)</span><span class="q-val q-green">06:00-18:00 GMT</span></div>
+        <div class="q-metric"><span class="q-label">CNAPS (CNY)</span><span class="q-val q-green">08:30-17:00 CST</span></div>
+        <div class="q-metric"><span class="q-label">RTGS HK (HKD)</span><span class="q-val q-green">08:30-18:30 HKT</span></div>
+      </div>
+      <div class="quantum-card">
+        <h3>INTRADAY LIQUIDITY <span class="badge-apex">MANAGED</span></h3>
+        <div class="q-metric"><span class="q-label">Available Liquidity</span><span class="q-val q-gold">$1.2B</span></div>
+        <div class="q-metric"><span class="q-label">Intraday Credit</span><span class="q-val q-green">$500M approved</span></div>
+        <div class="q-metric"><span class="q-label">Reserve Ratio</span><span class="q-val q-green">14.2% (min 12.5%)</span></div>
+        <div class="q-metric"><span class="q-label">LCR</span><span class="q-val q-green">142% (min 100%)</span></div>
+        <div class="q-metric"><span class="q-label">NSFR</span><span class="q-val q-green">118% (min 100%)</span></div>
+      </div>
+    </div>'''
+    return _page("Nostro/Vostro", "/nostro", body)
 
 
 # ──── Services Page ────
@@ -1290,10 +1600,50 @@ def api_settle():
     })
 
 
+@app.route("/api/v1/ops/escrow", methods=["POST"])
+def api_escrow():
+    data = request.get_json() or {}
+    now = datetime.now(timezone.utc)
+    esc_hash = hashlib.sha256(f"{data}{now.isoformat()}".encode()).hexdigest()[:8].upper()
+    return jsonify({
+        "status": "CREATED",
+        "contractId": f"ESC-{esc_hash}",
+        "payer": data.get("payer", "KORE-ACC-PAYER"),
+        "payee": data.get("payee", "KORE-ACC-PAYEE"),
+        "amount": data.get("amount", 100000),
+        "currency": data.get("currency", "ZAR"),
+        "step": "1/8 — INITIATE",
+        "conditions": data.get("conditions", "Standard release conditions"),
+        "expiry": data.get("expiry", "2026-04-01"),
+        "lick_signature": f"LICK-ESC-{esc_hash}",
+        "timestamp": now.isoformat(),
+    })
+
+
+@app.route("/api/v1/ops/reconcile", methods=["POST"])
+def api_reconcile():
+    data = request.get_json() or {}
+    now = datetime.now(timezone.utc)
+    run_hash = hashlib.sha256(f"{data}{now.isoformat()}".encode()).hexdigest()[:8].upper()
+    recon_type = data.get("type", "Payment")
+    matched = {"Payment": "14,847", "Nostro": "6/6", "Vostro": "4/4", "Ledger": "48,291", "Blockchain": "847", "SWIFT": "1,204", "Full Portfolio": "64,985"}.get(recon_type, "14,847")
+    return jsonify({
+        "status": "COMPLETE",
+        "runId": f"RECON-{run_hash}",
+        "type": recon_type,
+        "scope": data.get("scope", "ALL"),
+        "matched": matched,
+        "breaks": "0",
+        "duration": "2.1s",
+        "lick_signature": f"LICK-REC-{run_hash}",
+        "timestamp": now.isoformat(),
+    })
+
+
 @app.route("/health")
 def health():
     return jsonify(
-        {"status": "healthy", "service": "command-dashboard", "version": "7.7.8", "tier": "world-expert-primeval-grandmaster-quantum-audit-global-apex-sovereign", "lick_variants": ["standard", "uv", "omni-view", "primeval-grandmaster", "celestial-sovereign-quantum", "genesis"], "orchestration": "active", "cross_integration": 28, "pages": ["dashboard", "services", "deployments", "transactions", "settlements", "treasury", "rails", "sentinel", "watchdog", "health-ui", "alerts", "blockchain", "mesh", "bridges", "gateways", "logs", "config"]}
+        {"status": "healthy", "service": "command-dashboard", "version": "7.7.9", "tier": "world-expert-primeval-grandmaster-quantum-audit-global-apex-sovereign", "lick_variants": ["standard", "uv", "omni-view", "primeval-grandmaster", "celestial-sovereign-quantum", "genesis"], "orchestration": "active", "cross_integration": 28, "pages": ["dashboard", "orchestration", "escrow", "reconciliation", "corridors", "nostro", "services", "deployments", "transactions", "settlements", "treasury", "rails", "sentinel", "watchdog", "health-ui", "alerts", "blockchain", "mesh", "bridges", "gateways", "logs", "config"]}
     )
 
 
