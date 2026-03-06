@@ -47,7 +47,8 @@ public class BankArtifactAutomationService : IBankArtifactAutomationService
     {
         _logger.LogInformation("[SECTION 11] Starting bank artifact automation");
 
-        var orchestratorUrl = _config["SystemEndpoints:KoreOrchestrator"]
+        var orchestratorUrl = _config["GoLiveEndpoints:KoreOrchestrator"]
+            ?? _config["SystemEndpoints:KoreOrchestrator"]
             ?? Environment.GetEnvironmentVariable("KORE_ORCHESTRATOR_URL")
             ?? "http://kore-orchestrator:5010";
 
@@ -107,7 +108,8 @@ public class BankArtifactAutomationService : IBankArtifactAutomationService
     public async Task<ArtifactRequest> RequestArtifactAsync(
         string transactionId, string artifactType, string institutionId, CancellationToken ct = default)
     {
-        var orchestratorUrl = _config["SystemEndpoints:KoreOrchestrator"]
+        var orchestratorUrl = _config["GoLiveEndpoints:KoreOrchestrator"]
+            ?? _config["SystemEndpoints:KoreOrchestrator"]
             ?? Environment.GetEnvironmentVariable("KORE_ORCHESTRATOR_URL")
             ?? "http://kore-orchestrator:5010";
 
