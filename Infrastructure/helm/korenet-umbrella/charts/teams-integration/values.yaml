@@ -11,7 +11,7 @@ serviceAccount:
   create: false
   automount: true
   annotations: {}
-  name: korenet-workload-sa
+  name: korenet-deploy
 podAnnotations:
   prometheus.io/scrape: 'true'
   prometheus.io/port: '8080'
@@ -870,7 +870,7 @@ enhancedCrossIntegration:
     endpoint: http://koreoracle.korenet.svc:80
 botAgents:
   secretProvider:
-    enabled: true
+    enabled: false
     keyVaultName: koreconfigsa
     tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
     clientID: e824a6cc-047e-4c01-93ca-43c75759a40a
