@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 from datetime import datetime, timezone
@@ -213,7 +214,7 @@ td{padding:8px 10px;font-size:12px;border-bottom:1px solid #0d1f3c}
   <div class="section">Monitoring</div>
   <a href="/sentinel">Sentinel</a>
   <a href="/watchdog">Watchdog</a>
-  <a href="/health">Health Check</a>
+  <a href="/health-ui">Health Check</a>
   <a href="/alerts">Alerts</a>
   <div class="section">Infrastructure</div>
   <a href="/blockchain">Blockchain</a>
@@ -1210,7 +1211,6 @@ def config_page():
 @app.route("/api/v1/ops/deploy", methods=["POST"])
 def api_deploy():
     data = request.get_json() or {}
-    import hashlib
     name = data.get("name", "korenet-api")
     tag = data.get("tag", "7.7.8")
     replicas = data.get("replicas", 2)
@@ -1230,7 +1230,6 @@ def api_deploy():
 @app.route("/api/v1/ops/transaction", methods=["POST"])
 def api_transaction():
     data = request.get_json() or {}
-    import hashlib
     now = datetime.now(timezone.utc)
     tx_hash = hashlib.sha256(f"{data}{now.isoformat()}".encode()).hexdigest()[:8].upper()
     suffix = hashlib.sha256(f"{now.timestamp()}".encode()).hexdigest()[:4].upper()
@@ -1281,7 +1280,6 @@ def api_trace():
 @app.route("/api/v1/ops/settle", methods=["POST"])
 def api_settle():
     data = request.get_json() or {}
-    import hashlib
     sig = hashlib.sha256(f"{data}{datetime.now(timezone.utc).isoformat()}".encode()).hexdigest()[:16]
     return jsonify({
         "status": "SETTLED",
