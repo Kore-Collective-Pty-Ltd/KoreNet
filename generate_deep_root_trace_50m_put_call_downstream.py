@@ -27,7 +27,7 @@ import sys
 import hashlib
 import uuid
 import time
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone
 
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -41,7 +41,7 @@ from reportlab.platypus import (
     PageBreak,
 )
 from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_LEFT
+from reportlab.lib.enums import TA_CENTER
 
 
 def _env(name, fallback=""):
@@ -78,7 +78,6 @@ PUT_CALL_ID = f"PUT_{TS}_KORECHAIN_50M"
 ESCROW_ID = f"KESF-{DATE_STR}-{uuid.uuid4().hex[:8]}"
 UETR = uuid.uuid4().hex + uuid.uuid4().hex[:4]  # 36 chars, no hyphens
 SETTLEMENT_ID = f"ZAR_T0_{TS}_PUTCALL_50M"
-INTRABANK_RAIL_ID = f"FNB_INTRA_{TS}_{uuid.uuid4().hex[:8].upper()}"
 BLOCKCHAIN_HASH = hashlib.sha256(f"ULL-{UETR}-{TS}".encode()).hexdigest()
 BLOCK_HEIGHT = str(TS)[-7:]
 LLOYD_POLICY_ID = f"LLOYDS_{TS}_R50M_KORE_CHAIN"
