@@ -57,14 +57,14 @@ public class SentinelGoLiveController : ControllerBase
         _logger.LogInformation("[SENTINEL-GOLIVE] Governance activation requested — handoverId={HandoverId}, {Count} rules",
             request.HandoverId, request.Rules?.Length ?? 0);
 
-        if (!ValidateLickSignature(request.LickSignature, request.LickTimestamp, $"GOVERNANCE_ACTIVATE:{request.HandoverId}"))
-        {
-            return Unauthorized(new { error = "Invalid or missing LICK signature" });
-        }
-
         if (request.Rules == null || request.Rules.Length == 0)
         {
             return BadRequest(new { error = "No governance rules specified" });
+        }
+
+        if (!ValidateLickSignature(request.LickSignature, request.LickTimestamp, $"GOVERNANCE_ACTIVATE:{request.HandoverId}"))
+        {
+            return Unauthorized(new { error = "Invalid or missing LICK signature" });
         }
 
         var activatedRules = new List<string>();
@@ -129,14 +129,14 @@ public class SentinelGoLiveController : ControllerBase
         _logger.LogInformation("[SENTINEL-GOLIVE] Risk monitoring activation requested — handoverId={HandoverId}, {Count} monitors",
             request.HandoverId, request.Monitors?.Length ?? 0);
 
-        if (!ValidateLickSignature(request.LickSignature, request.LickTimestamp, $"RISK_ACTIVATE:{request.HandoverId}"))
-        {
-            return Unauthorized(new { error = "Invalid or missing LICK signature" });
-        }
-
         if (request.Monitors == null || request.Monitors.Length == 0)
         {
             return BadRequest(new { error = "No risk monitors specified" });
+        }
+
+        if (!ValidateLickSignature(request.LickSignature, request.LickTimestamp, $"RISK_ACTIVATE:{request.HandoverId}"))
+        {
+            return Unauthorized(new { error = "Invalid or missing LICK signature" });
         }
 
         var activatedMonitors = new List<string>();
@@ -202,14 +202,14 @@ public class SentinelGoLiveController : ControllerBase
         _logger.LogInformation("[SENTINEL-GOLIVE] Monitoring loop activation requested — type={MonitorType}, interval={Interval}s",
             request.MonitorType, request.IntervalSeconds);
 
-        if (!ValidateLickSignature(request.LickSignature, request.LickTimestamp, $"MONITOR_ACTIVATE:{request.MonitorType}"))
-        {
-            return Unauthorized(new { error = "Invalid or missing LICK signature" });
-        }
-
         if (string.IsNullOrEmpty(request.MonitorType))
         {
             return BadRequest(new { error = "Monitor type is required" });
+        }
+
+        if (!ValidateLickSignature(request.LickSignature, request.LickTimestamp, $"MONITOR_ACTIVATE:{request.MonitorType}"))
+        {
+            return Unauthorized(new { error = "Invalid or missing LICK signature" });
         }
 
         var timestamp = DateTime.UtcNow;
@@ -263,6 +263,11 @@ public class SentinelGoLiveController : ControllerBase
     {
         _logger.LogInformation("[SENTINEL-GOLIVE] Corridor activation approval requested — corridor={Corridor}, drift={DriftGrade}, parity={Parity}",
             request.Corridor, request.DriftGrade, request.ParityValidated);
+
+        if (string.IsNullOrEmpty(request.Corridor))
+        {
+            return BadRequest(new { error = "Corridor is required" });
+        }
 
         if (!ValidateLickSignature(request.LickSignature, request.LickTimestamp, $"SENTINEL_APPROVAL:{request.Corridor}"))
         {
