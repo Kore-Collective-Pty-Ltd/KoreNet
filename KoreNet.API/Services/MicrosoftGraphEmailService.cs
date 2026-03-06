@@ -31,8 +31,8 @@ namespace KoreNet.API.Services
 
             // Load mailbox addresses from configuration with defaults
             _opsMailbox = _configuration["MicrosoftGraph:OpsMailbox"] ?? "ops@korenet.cloud";
-            _treasuryOpsMailbox = _configuration["MicrosoftGraph:TreasuryOpsMailbox"] ?? "treasuryops@korenet.cloud";
-            _bankOpsMailbox = _configuration["MicrosoftGraph:BankOpsMailbox"] ?? "bankops@korenet.cloud";
+            _treasuryOpsMailbox = _configuration["MicrosoftGraph:TreasuryOpsMailbox"] ?? "acbliquidityops@korenet.cloud";
+            _bankOpsMailbox = _configuration["MicrosoftGraph:BankOpsMailbox"] ?? "acbops@korenet.cloud";
 
             try
             {

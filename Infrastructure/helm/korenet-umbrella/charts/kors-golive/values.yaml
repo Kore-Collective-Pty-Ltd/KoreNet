@@ -132,9 +132,9 @@ env:
   - name: MicrosoftGraph__OpsMailbox
     value: "ops@korenet.cloud"
   - name: MicrosoftGraph__TreasuryOpsMailbox
-    value: "treasuryops@korenet.cloud"
+    value: "acbliquidityops@korenet.cloud"
   - name: MicrosoftGraph__BankOpsMailbox
-    value: "bankops@korenet.cloud"
+    value: "acbops@korenet.cloud"
   - name: KORE_ORCHESTRATOR_URL
     value: "http://enterprise-orchestration:80"
   - name: KORE_GBCC_URL
