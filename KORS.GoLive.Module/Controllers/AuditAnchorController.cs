@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using System.Security.Cryptography;
 using System.Text;
 using System.Collections.Concurrent;
+using KORS.GoLive.Module.Filters;
 
 namespace KORS.GoLive.Module.Controllers;
 
@@ -15,6 +16,7 @@ namespace KORS.GoLive.Module.Controllers;
 [ApiController]
 [Route("api/v1")]
 [AllowAnonymous]
+[InternalOnly]
 public class AuditAnchorController : ControllerBase
 {
     private readonly ILogger<AuditAnchorController> _logger;
