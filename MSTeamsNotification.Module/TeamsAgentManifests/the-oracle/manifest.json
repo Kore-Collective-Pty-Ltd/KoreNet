@@ -1,0 +1,82 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.16/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.16",
+  "version": "7.7.7",
+  "id": "7bbd0e8d-0e7f-41e1-9cfa-641900ff8309",
+  "developer": {
+    "name": "Kore Collective Pty Ltd",
+    "websiteUrl": "https://korenet.cloud",
+    "privacyUrl": "https://korenet.cloud/privacy",
+    "termsOfUseUrl": "https://korenet.cloud/terms"
+  },
+  "name": {
+    "short": "The Oracle",
+    "full": "The Oracle - Predictive Analytics & Risk Forecasting"
+  },
+  "description": {
+    "short": "Predictive analytics, risk forecasting, and performance optimization",
+    "full": "The all-seeing eye of KoreNet. Provides predictive analytics, risk forecasting, and performance optimization through advanced ML models. The Oracle sees patterns others miss, predicts failures before they happen, and optimizes operations with quantum-ML capabilities."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#1A0A3E",
+  "bots": [
+    {
+      "botId": "7bbd0e8d-0e7f-41e1-9cfa-641900ff8309",
+      "scopes": [
+        "team",
+        "personal",
+        "groupChat"
+      ],
+      "supportsFiles": false,
+      "isNotificationOnly": false,
+      "commandLists": [
+        {
+          "scopes": [
+            "team",
+            "personal",
+            "groupChat"
+          ],
+          "commands": [
+            {
+              "title": "predict",
+              "description": "Run predictive analysis"
+            },
+            {
+              "title": "forecast",
+              "description": "Generate risk forecast"
+            },
+            {
+              "title": "optimize",
+              "description": "Performance optimization recommendations"
+            },
+            {
+              "title": "vision",
+              "description": "Get future state prediction"
+            },
+            {
+              "title": "status",
+              "description": "Get analytics status"
+            },
+            {
+              "title": "help",
+              "description": "Show available commands"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "permissions": [
+    "identity",
+    "messageTeamMembers"
+  ],
+  "validDomains": [
+    "teams-bot.korenet.cloud",
+    "api.korenet.cloud",
+    "admin.korenet.cloud",
+    "korenet.cloud"
+  ]
+}

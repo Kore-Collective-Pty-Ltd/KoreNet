@@ -1,0 +1,82 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.16/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.16",
+  "version": "7.7.7",
+  "id": "4e87a6ca-db47-4fbe-ad55-f8633d2c1823",
+  "developer": {
+    "name": "Kore Collective Pty Ltd",
+    "websiteUrl": "https://korenet.cloud",
+    "privacyUrl": "https://korenet.cloud/privacy",
+    "termsOfUseUrl": "https://korenet.cloud/terms"
+  },
+  "name": {
+    "short": "General Benjii",
+    "full": "General Benjii - Strategic AI Orchestrator & Quantum Financial Architect"
+  },
+  "description": {
+    "short": "Strategic AI orchestration, quantum finance, and blockchain architecture",
+    "full": "Master strategist and AI orchestration expert. Lead architect of quantum-secured financial systems, blockchain integration, and military-grade infrastructure deployment. Commands Q.U.E.S.T. system operations, multi-agent coordination, and NVIDIA AI integration."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#1B3A4B",
+  "bots": [
+    {
+      "botId": "4e87a6ca-db47-4fbe-ad55-f8633d2c1823",
+      "scopes": [
+        "team",
+        "personal",
+        "groupChat"
+      ],
+      "supportsFiles": false,
+      "isNotificationOnly": false,
+      "commandLists": [
+        {
+          "scopes": [
+            "team",
+            "personal",
+            "groupChat"
+          ],
+          "commands": [
+            {
+              "title": "strategy",
+              "description": "Execute strategic AI orchestration plans"
+            },
+            {
+              "title": "quest",
+              "description": "Manage Q.U.E.S.T. system operations"
+            },
+            {
+              "title": "deploy",
+              "description": "Deploy quantum-secured financial infrastructure"
+            },
+            {
+              "title": "orchestrate",
+              "description": "Coordinate multi-agent AI operations"
+            },
+            {
+              "title": "status",
+              "description": "Get system status overview"
+            },
+            {
+              "title": "help",
+              "description": "Show available commands"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "permissions": [
+    "identity",
+    "messageTeamMembers"
+  ],
+  "validDomains": [
+    "teams-bot.korenet.cloud",
+    "api.korenet.cloud",
+    "admin.korenet.cloud",
+    "korenet.cloud"
+  ]
+}
