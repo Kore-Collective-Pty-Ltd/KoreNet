@@ -261,15 +261,27 @@ public class GoLiveOrchestrator : IGoLiveOrchestrator
         _logger.LogInformation("╚══ SECTION 8 COMPLETE — {Count} corridor snapshots ══╝", ledgerSnapshots.Count);
 
         // ══════════════════════════════════════════════════════
-        // SECTION 9 — LEDGER REMEDIATION
+        // SECTION 9 — LEDGER REMEDIATION + TRANSACTION REPAIR
         // ══════════════════════════════════════════════════════
-        _logger.LogInformation("╔══ SECTION 9 — LEDGER REMEDIATION ══╗");
+        _logger.LogInformation("╔══ SECTION 9 — LEDGER REMEDIATION + TRANSACTION REPAIR ══╗");
         await _crossValidation.OnSectionStartAsync(9, "LedgerRemediation", ct);
         var remediationResults = await _remediationService.RemediateAllAsync(ledgerSnapshots, ct);
+        var totalRepairs = remediationResults.Sum(r => r.TotalRepairs);
+        var successfulRepairs = remediationResults.Sum(r => r.SuccessfulRepairs);
+        var transactionRepairs = remediationResults.Sum(r => r.Repairs.Count(rp => rp.RepairClass == RepairClasses.TRANSACTION_REPAIR));
+        var orphanedPostings = remediationResults.Sum(r => r.Repairs.Count(rp => rp.RepairClass == RepairClasses.ORPHANED_POSTING));
+        var fxSettlementFixes = remediationResults.Sum(r => r.Repairs.Count(rp => rp.RepairClass == RepairClasses.FX_SETTLEMENT_MISMATCH));
         await _crossValidation.OnSectionCompleteAsync(9, "LedgerRemediation", true,
-            new Dictionary<string, object> { ["repairs"] = remediationResults.Sum(r => r.TotalRepairs) }, ct);
-        _logger.LogInformation("╚══ SECTION 9 COMPLETE — {Count} repairs executed ══╝",
-            remediationResults.Sum(r => r.TotalRepairs));
+            new Dictionary<string, object>
+            {
+                ["repairs"] = totalRepairs,
+                ["successfulRepairs"] = successfulRepairs,
+                ["transactionRepairs"] = transactionRepairs,
+                ["orphanedPostings"] = orphanedPostings,
+                ["fxSettlementFixes"] = fxSettlementFixes
+            }, ct);
+        _logger.LogInformation("╚══ SECTION 9 COMPLETE — {Total} repairs ({Success} successful), TxRepair={TxRepair}, Orphaned={Orphan}, FX={FX} ══╝",
+            totalRepairs, successfulRepairs, transactionRepairs, orphanedPostings, fxSettlementFixes);
 
         // ══════════════════════════════════════════════════════
         // SECTION 10 — GLOBAL PAYMENT RECOVERY SWEEP
