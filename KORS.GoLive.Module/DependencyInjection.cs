@@ -10,6 +10,9 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddKorsGoLive(this IServiceCollection services)
     {
+        // Register IMemoryCache for byte-level caching (graph, profiles, etc.)
+        services.AddMemoryCache();
+
         // Register upstream modules
         services.AddCoreBankingConnectors();
         services.AddMessagingRailAdapters();
