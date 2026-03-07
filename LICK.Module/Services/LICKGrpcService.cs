@@ -144,7 +144,8 @@ public class LICKGrpcService : LICKService.LICKServiceBase
             {
                 Payload = s.Payload,
                 Signature = s.Signature,
-                SignerId = s.SignerId
+                SignerId = s.SignerId,
+                Timestamp = s.Timestamp
             }).ToList();
 
             var result = await _universalLickService.ValidateMultiSignatureAsync(
