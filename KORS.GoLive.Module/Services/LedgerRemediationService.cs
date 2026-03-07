@@ -51,11 +51,14 @@ public class LedgerRemediationService : ILedgerRemediationService
         _logger.LogInformation("[SECTION 9] Starting ledger remediation for {Count} corridors", snapshots.Count);
 
         var results = new List<LedgerRemediationResult>();
-        var driftingCorridors = snapshots.Where(s => !s.DriftScore.IsPassing).ToList();
 
-        _logger.LogInformation("[SECTION 9] {Count} corridors require remediation", driftingCorridors.Count);
+        // Remediate ALL corridors — force local posting and global sweep require
+        // running repair discovery across every corridor regardless of drift grade.
+        // Previously only drifting corridors were remediated, but production genesis
+        // requires proactive repair of orphaned settlements, nostro mismatches, etc.
+        _logger.LogInformation("[SECTION 9] Running forced remediation on ALL {Count} corridors (force local post + global sweep)", snapshots.Count);
 
-        foreach (var snapshot in driftingCorridors)
+        foreach (var snapshot in snapshots)
         {
             var result = await RemediateCorridorAsync(snapshot.Corridor, snapshot.DriftScore, ct);
             results.Add(result);
@@ -63,7 +66,7 @@ public class LedgerRemediationService : ILedgerRemediationService
 
         await _auditTrail.LogAsync("LedgerRemediationComplete", new
         {
-            TotalCorridors = driftingCorridors.Count,
+            TotalCorridors = snapshots.Count,
             TotalRepairs = results.Sum(r => r.TotalRepairs),
             SuccessfulRepairs = results.Sum(r => r.SuccessfulRepairs),
             FailedRepairs = results.Sum(r => r.FailedRepairs)
