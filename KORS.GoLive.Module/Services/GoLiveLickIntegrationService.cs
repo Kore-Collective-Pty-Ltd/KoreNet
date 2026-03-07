@@ -209,7 +209,7 @@ public class GoLiveLickIntegrationService : IGoLiveLickIntegrationService
             sectionSignatures[section][primaryVariant] = primarySig;
 
             // For critical sections (13-16), also sign with all supported variants
-            if (section >= 13)
+            if (section >= 13 && section <= 16)
             {
                 foreach (var variant in allVariants)
                 {
