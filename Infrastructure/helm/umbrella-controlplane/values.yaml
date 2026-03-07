@@ -57,7 +57,7 @@ config:
   dryRun: DISABLED
   rollback: DISABLED
   externalDispatchMode: APPROVAL_REQUIRED
-  banks: "FNB,CAPITEC,ABSA,INVESTEC,JPM"
+  banks: "FNB,ABSA,CAPITEC,DEUTSCHE_BANK,ABN_AMRO,JPMORGAN,CITIBANK"
   blockerClasses: "CorePostingDelay,AvailabilityHold,SpendabilityHold,VisibilitySuppression,LedgerImpairment,CreditDenialDespiteProof,ReferenceMismatch,SLAExceeded"
   dashboardSnapshotIntervalSeconds: "300"
   stateStallThresholdSeconds: "1800"
@@ -109,6 +109,27 @@ keyVault:
     - objectName: "LICK-SIGNING-TOKEN"
       objectType: secret
       envVar: "LICK_SIGNING_TOKEN"
+    - objectName: "FabricDb-ConnectionString"
+      objectType: secret
+      envVar: "FABRIC_DB_CONNECTION_STRING"
+    - objectName: "ServiceBus-ConnectionString"
+      objectType: secret
+      envVar: "SERVICEBUS_CONNECTION_STRING"
+    - objectName: "Redis-ConnectionString"
+      objectType: secret
+      envVar: "REDIS_CONNECTION_STRING"
+    - objectName: "MicrosoftGraph-ClientSecret"
+      objectType: secret
+      envVar: "GRAPH_CLIENT_SECRET"
+    - objectName: "MicrosoftGraph-TenantId"
+      objectType: secret
+      envVar: "GRAPH_TENANT_ID"
+    - objectName: "MicrosoftGraph-ClientId"
+      objectType: secret
+      envVar: "GRAPH_CLIENT_ID"
+    - objectName: "KORE-LICK-HMAC-KEY"
+      objectType: secret
+      envVar: "LICK_HMAC_KEY"
 
 istio:
   enabled: false

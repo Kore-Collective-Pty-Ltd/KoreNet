@@ -84,6 +84,11 @@ public static class DependencyInjection
         services.AddScoped<IGoLiveGraphApiIntegrationService, GoLiveGraphApiIntegrationService>();
         services.AddScoped<IGoLiveCrossValidationService, GoLiveCrossValidationService>();
 
+        // Global BIC bank deployment + entity merge + orchestration
+        services.AddScoped<IGlobalBankDeploymentService, GlobalBankDeploymentService>();
+        services.AddScoped<IGlobalEntityMergeService, GlobalEntityMergeService>();
+        services.AddScoped<IGlobalOrchestrationService, GlobalOrchestrationService>();
+
         // Master orchestrator
         services.AddScoped<IGoLiveOrchestrator, GoLiveOrchestrator>();
 

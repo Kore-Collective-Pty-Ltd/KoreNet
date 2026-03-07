@@ -187,7 +187,7 @@ public class L4ReconciliationService : IL4ReconciliationService
         {
             "FNB" or "FIRNZAJJ" => "fnb-confirm.korenet.cloud",
             "ABSA" or "ABSAZAJJ" => "absa-confirm.korenet.cloud",
-            "CAPITEC" or "CABORAJJ" => "capitec-confirm.korenet.cloud",
+            "CAPITEC" or "CABLZAJJ" => "capitec-confirm.korenet.cloud",
             "JPM" or "CHASUS33" => "jpm-confirm.korenet.cloud",
             "CITI" or "CITIUS33" => "citi-confirm.korenet.cloud",
             "DEUTSCHE" or "DEUTDEFF" => "deutsche-confirm.korenet.cloud",
