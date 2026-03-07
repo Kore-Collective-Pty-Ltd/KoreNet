@@ -361,6 +361,25 @@ def generate_pay_pack_v777(index: int, beneficiary: Dict, ids: Dict) -> str:
             canvas_obj.drawImage(KORE_STAMP_PATH, A4[0] - 2.2 * inch, 0.55 * inch,
                                  width=1.8 * inch, height=0.9 * inch, preserveAspectRatio=True, mask="auto")
 
+        # AUTHORISED stamp on EVERY page - prominent green badge
+        # Positioned to the left of the Korenation crest to avoid overlap
+        auth_x = A4[0] - 3.7 * inch
+        auth_y = A4[1] - 1.05 * inch
+        # Green border rectangle
+        canvas_obj.setStrokeColor(colors.HexColor("#15803d"))
+        canvas_obj.setLineWidth(2.5)
+        canvas_obj.setFillColor(colors.HexColor("#f0fdf4"))
+        canvas_obj.roundRect(auth_x, auth_y, 2.1 * inch, 0.4 * inch, 4, fill=1, stroke=1)
+        # AUTHORISED text
+        canvas_obj.setFillColor(colors.HexColor("#15803d"))
+        canvas_obj.setFont("Helvetica-Bold", 14)
+        canvas_obj.drawCentredString(auth_x + 1.05 * inch, auth_y + 0.15 * inch, "AUTHORISED")
+        # Small auth reference below stamp
+        canvas_obj.setFont("Helvetica", 5.5)
+        canvas_obj.setFillColor(colors.HexColor("#166534"))
+        canvas_obj.drawCentredString(auth_x + 1.05 * inch, auth_y + 0.04 * inch,
+                                     f"Auth: {kore_id} | {VALUE_DATE}")
+
         # Deutsche Bank branded footer bar on EVERY page
         canvas_obj.setFillColor(bank_color)
         canvas_obj.rect(0, 0, A4[0], 0.45 * inch, fill=1, stroke=0)
