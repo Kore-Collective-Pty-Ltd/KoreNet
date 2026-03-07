@@ -138,16 +138,16 @@ public class GlobalCorrelationGraphService : IGlobalCorrelationGraphService
         }
 
         // Compute graph-wide integrity digest (bytes)
-        var graphBytes = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new
+        var graphPayload = JsonSerializer.Serialize(new
         {
             NodeCount = nodes.Count,
             EdgeCount = edges.Count,
             TotalInstitutions = allBanks.Count,
             Countries = byCountry.Count,
             Corridors = uniqueConnectors.Count
-        }));
-        var graphDigest = Convert.ToHexString(SHA256.HashData(graphBytes)).ToLowerInvariant();
-        var lickSignature = _lickSigner.Sign(Convert.ToBase64String(graphBytes), DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+        });
+        var graphDigest = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(graphPayload))).ToLowerInvariant();
+        var lickSignature = _lickSigner.Sign(graphPayload, DateTimeOffset.UtcNow.ToUnixTimeSeconds());
 
         var graph = new GlobalTopologyGraph(
             GraphId: $"GTG-{DateTime.UtcNow:yyyyMMddHHmmss}",
