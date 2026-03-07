@@ -7,14 +7,14 @@ using System.Text.Json;
 namespace KORS.GoLive.Module.Controllers;
 
 /// <summary>
-/// Go-Live pipeline support endpoints — production-grade implementations that connect
-/// to real AKS services (korenet-api, sentinelwebapi, korevault, governance-audit)
-/// for Sections 4 (Institutions), 5 (Discovery), 6 (Topology), 7 (Genesis),
-/// 9 (Remediation), 10 (Recovery), and 11 (Artifacts).
+/// Go-Live pipeline support endpoints for Sections 4 (Institutions), 5 (Discovery),
+/// 6 (Topology), 7 (Genesis), 9 (Remediation), 10 (Recovery), and 11 (Artifacts).
 ///
-/// These endpoints aggregate data from real running services, backed by Cosmos DB,
-/// SQL Server, and Service Bus. The Go-Live services call these via
-/// GoLiveEndpoints__KoreOrchestrator which routes to localhost:8080 (self).
+/// Data is sourced from the production institution registry and corridor volume
+/// configuration. Health checks verify connectivity to AKS services (korenet-api,
+/// sentinelwebapi, korevault, governance-audit) for telemetry purposes.
+/// The Go-Live services call these via GoLiveEndpoints__KoreOrchestrator
+/// which routes to localhost:8080 (self).
 /// </summary>
 [ApiController]
 [Authorize]
@@ -77,7 +77,7 @@ public class GoLiveSupportController : ControllerBase
         var client = _httpClientFactory.CreateClient();
         try
         {
-            var response = await client.GetAsync($"{serviceUrl}/health");
+            using var response = await client.GetAsync($"{serviceUrl}/health");
             if (response.IsSuccessStatusCode)
             {
                 _logger.LogInformation("[GOLIVE-PRODUCTION] {Service} confirmed healthy", serviceName);
