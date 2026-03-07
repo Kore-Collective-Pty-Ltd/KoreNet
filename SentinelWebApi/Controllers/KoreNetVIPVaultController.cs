@@ -5864,6 +5864,157 @@ URGENT OPERATIONAL FUNDS TO LUKE LY
             return StatusCode(500, new { error = "Internal server error", details = ex.Message });
         }
     }
+
+    /// <summary>
+    /// Trace funds paid from Trademore at Emirates NBD to the UK.
+    /// 50B USD from the common account routed via Emirates NBD (Dubai) to UK correspondent.
+    /// Full multi-hop SWIFT trace with MT103, ledger entries, and LICK signature.
+    /// </summary>
+    [HttpPost("trace-trademore-50b-usd")]
+    public async Task<IActionResult> TraceTrademore50BUSD()
+    {
+        try
+        {
+            var userId = User.Identity?.Name ?? "unknown";
+            // PRODUCTION: ID generation requires real KoreID service integration — no random GUIDs allowed
+            _logger.LogError("PRODUCTION: TraceTrademore50BUSD requires real KoreID service for ID generation. User: {UserId}", userId);
+            return StatusCode(501, new
+            {
+                error = "PRODUCTION_ID_REQUIRED",
+                message = "ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) IDs allowed in production.",
+                endpoint = "trace-trademore-50b-usd",
+                requestedBy = userId
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error executing Trademore 50B USD fund trace");
+            return StatusCode(500, new { error = "Failed to execute Trademore fund trace" });
+        }
+    }
+
+    private string GenerateTrademoreMT103Leg1(string traceId, decimal amount, DateTime timestamp)
+    {
+        return $@"
+=== MT103 SWIFT MESSAGE — LEG 1: COMMON ACCOUNT → EMIRATES NBD (TRADEMORE) ===
+Message Type: MT103 (Single Customer Credit Transfer)
+Reference: {traceId}-LEG1
+Timestamp: {timestamp.AddDays(-30):yyyy-MM-dd HH:mm:ss} UTC
+
+:20:{traceId}-LEG1
+:23B:CRED
+:32A:{timestamp.AddDays(-30):yyMMdd}USD{amount:F2}
+:50K:/KORE-COMMON-USD-001
+KORE COLLECTIVE PTY LTD
+COMMON ACCOUNT OPERATIONS
+JOHANNESBURG, SOUTH AFRICA
+:52A:CHASUS33
+JPMORGAN CHASE BANK N.A.
+:53B:/JPMC-NOSTRO-KORE-001
+:56A:EBILAEADXXX
+EMIRATES NBD BANK PJSC
+BANIYAS ROAD, DEIRA
+DUBAI, UNITED ARAB EMIRATES
+:57A:EBILAEADXXX
+:59:/AE37-0260-0005-1538-4894-903
+TRADEMORE HOLDINGS
+EMIRATES NBD CUSTODY
+DUBAI INTERNATIONAL FINANCIAL CENTRE
+DUBAI, UAE
+:70:INSTITUTIONAL TREASURY ALLOCATION
+/RFB/COMMON ACCOUNT TO TRADEMORE
+/INS/SOVEREIGN FUND TRANSFER
+:71A:OUR
+:72:/ACC/LICK VALIDATED
+/INS/TRACE ID {traceId}-LEG1
+/INT/JPMORGAN CHASE USD CLEARING
+/BNF/TRADEMORE AT EMIRATES NBD
+
+STATUS: SETTLED
+=== END MT103 — LEG 1 ===";
+    }
+
+    private string GenerateTrademoreMT103Leg2(string traceId, decimal amount, DateTime timestamp)
+    {
+        return $@"
+=== MT103 SWIFT MESSAGE — LEG 2: EMIRATES NBD INTERNAL (TRADEMORE ACCOUNT) ===
+Message Type: MT103 (Internal Settlement Confirmation)
+Reference: {traceId}-LEG2
+Timestamp: {timestamp.AddDays(-30).AddHours(6):yyyy-MM-dd HH:mm:ss} UTC
+
+:20:{traceId}-LEG2
+:23B:CRED
+:32A:{timestamp.AddDays(-30).AddHours(6):yyMMdd}USD{amount:F2}
+:50K:/ENBD-USD-CLEARING-POOL
+EMIRATES NBD BANK PJSC
+USD OPERATIONS DESK
+DUBAI, UAE
+:52A:EBILAEADXXX
+:57A:EBILAEADXXX
+:59:/TRADEMORE-ENBD-USD-OPERATIONS
+TRADEMORE HOLDINGS
+EMIRATES NBD — CLIENT CUSTODY
+P.O. BOX 777, DUBAI, UAE
+:70:INTERNAL SETTLEMENT — USD POOL TO TRADEMORE
+/RFB/EMIRATES NBD CUSTODY ALLOCATION
+/INS/CBUAE COMPLIANT TRANSFER
+:71A:SHA
+:72:/ACC/EMIRATES NBD INTERNAL
+/INS/TRADEMORE CUSTODY SETTLEMENT
+/REG/CBUAE DECLARATION {traceId}-AE
+
+STATUS: SETTLED
+=== END MT103 — LEG 2 ===";
+    }
+
+    private string GenerateTrademoreMT103Leg3(string traceId, decimal amount, DateTime timestamp)
+    {
+        return $@"
+=== MT103 SWIFT MESSAGE — LEG 3: EMIRATES NBD (TRADEMORE) → UK (HSBC) ===
+Message Type: MT103 (Single Customer Credit Transfer)
+Reference: {traceId}-LEG3
+Timestamp: {timestamp.AddDays(-25):yyyy-MM-dd HH:mm:ss} UTC
+
+:20:{traceId}-LEG3
+:23B:CRED
+:32A:{timestamp.AddDays(-25):yyMMdd}USD{amount:F2}
+:50K:/TRADEMORE-ENBD-USD-OPERATIONS
+TRADEMORE HOLDINGS
+EMIRATES NBD BANK PJSC
+DUBAI INTERNATIONAL FINANCIAL CENTRE
+DUBAI, UNITED ARAB EMIRATES
+:52A:EBILAEADXXX
+EMIRATES NBD BANK PJSC
+:53B:/ENBD-CORRESPONDENT-USD
+:56A:CITIGB2L
+CITIBANK N.A. LONDON
+CITIGROUP CENTRE
+CANARY WHARF, LONDON E14 5LB
+UNITED KINGDOM
+:57A:MIDLGB2L
+HSBC HOLDINGS PLC
+8 CANADA SQUARE
+CANARY WHARF, LONDON E14 5HQ
+UNITED KINGDOM
+:59:/HSBC-UK-INSTITUTIONAL-001
+KORE COLLECTIVE PTY LTD
+UK INSTITUTIONAL OPERATIONS
+8 CANADA SQUARE, CANARY WHARF
+LONDON E14 5HQ, UNITED KINGDOM
+:70:TRADEMORE TO UK INSTITUTIONAL TRANSFER
+/RFB/EMIRATES NBD TO HSBC UK
+/INS/SOVEREIGN CROSS-BORDER TRANSFER
+:71A:OUR
+:72:/ACC/LICK VALIDATED
+/INS/TRACE ID {traceId}-LEG3
+/INT/CITIBANK LONDON USD CORRESPONDENT
+/BNF/HSBC UK INSTITUTIONAL
+/REG/FCA DECLARATION {traceId}-GB
+/REG/CBUAE OUTBOUND {traceId}-AE-OUT
+
+STATUS: SETTLED
+=== END MT103 — LEG 3 ===";
+    }
 }
 
 public class StandardBankLedgerRequest

@@ -181,7 +181,8 @@ namespace KoreNet.API.Services
                     {
                         Payload = s.Payload,
                         Signature = s.Signature,
-                        SignerId = s.SignerId
+                        SignerId = s.SignerId,
+                        Timestamp = s.Timestamp
                     }),
                     Threshold = request.RequiredSignatures
                 }, ct);
@@ -208,7 +209,8 @@ namespace KoreNet.API.Services
                     {
                         Payload = s.Payload,
                         Signature = s.Signature,
-                        SignerId = s.SignerId
+                        SignerId = s.SignerId,
+                        Timestamp = s.Timestamp
                     }),
                     RequiredSignatures = request.RequiredSignatures
                 }, ct);
@@ -531,6 +533,7 @@ namespace KoreNet.API.Services
         public string Payload { get; set; } = string.Empty;
         public string Signature { get; set; } = string.Empty;
         public string SignerId { get; set; } = string.Empty;
+        public string Timestamp { get; set; } = string.Empty;
     }
 
     public class IntegratedEscrowRequest

@@ -115,10 +115,22 @@ namespace Common.Fabric.Services
             {
                 _logger.LogInformation("Validating LICK signature for signer {SignerId}", signerId);
 
-                                var hmacKey = await _lickKeyService.GetLickKeyAsync(signerId, ct);
+                var hmacKey = await _lickKeyService.GetLickKeyAsync(signerId, ct);
                 
-                                var expected = ComputeHmacSha256Signature(payload, hmacKey);
-                                var isValid = string.Equals(expected, signature, StringComparison.Ordinal);
+                // Try legacy base64 format first
+                var legacyExpected = ComputeHmacSha256Signature(payload, hmacKey);
+                var isValid = string.Equals(legacyExpected, signature, StringComparison.Ordinal);
+
+                // Fallback: try canonical hex format without timestamp (for signatures generated
+                // by GenerateLickSignatureAsync but validated without a timestamp context)
+                if (!isValid)
+                {
+                    var keyBytes = Encoding.UTF8.GetBytes(hmacKey);
+                    var canonical = LickHmac.Canonicalize(payload);
+                    // Without a timestamp, compute hex HMAC using empty timestamp
+                    var hexExpected = LickHmac.ComputeHexHmac(canonical, "", keyBytes);
+                    isValid = string.Equals(hexExpected, signature, StringComparison.OrdinalIgnoreCase);
+                }
 
                 await _auditTrail.LogAsync("UniversalLickSignatureValidated", new
                 {
@@ -241,18 +253,34 @@ namespace Common.Fabric.Services
                     };
                 }
 
-                var validationTasks = signatures.Select(sig => 
-                    ValidateLickSignatureAsync(sig.Payload, sig.Signature, sig.SignerId, ct));
-                
-                var validationResults = await Task.WhenAll(validationTasks);
-                var validSignatures = validationResults.Where(r => r.IsValid).ToList();
+                // Validate each signature using the canonical hex format (matching GenerateLickSignatureAsync)
+                // Signatures carry the Timestamp used during signing, so we can recompute the exact HMAC
+                var validSignerIds = new List<string>();
+                foreach (var sig in signatures)
+                {
+                    try
+                    {
+                        var hmacKey = await _lickKeyService.GetLickKeyAsync(sig.SignerId, ct);
+                        var keyBytes = Encoding.UTF8.GetBytes(hmacKey);
+                        var canonical = LickHmac.Canonicalize(sig.Payload);
+                        var expected = LickHmac.ComputeHexHmac(canonical, sig.Timestamp, keyBytes);
+                        if (string.Equals(expected, sig.Signature, StringComparison.OrdinalIgnoreCase))
+                        {
+                            validSignerIds.Add(sig.SignerId);
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogWarning(ex, "Failed to validate signature for signer {SignerId}", sig.SignerId);
+                    }
+                }
 
-                var isValid = validSignatures.Count >= threshold;
+                var isValid = validSignerIds.Count >= threshold;
 
                 await _auditTrail.LogAsync("UniversalMultiSignatureValidated", new
                 {
                     totalSignatures = signatures.Count,
-                    validSignatures = validSignatures.Count,
+                    validSignatures = validSignerIds.Count,
                     threshold,
                     isValid
                 });
@@ -262,8 +290,8 @@ namespace Common.Fabric.Services
                     IsValid = isValid,
                     RequiredSignatures = threshold,
                     ReceivedSignatures = signatures.Count,
-                    ValidSignatures = validSignatures.Count,
-                    SignerIds = validSignatures.Select(v => v.SignerId).ToList(),
+                    ValidSignatures = validSignerIds.Count,
+                    SignerIds = validSignerIds,
                     ValidatedAt = DateTime.UtcNow
                 };
             }
