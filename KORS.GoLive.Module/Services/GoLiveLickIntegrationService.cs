@@ -273,7 +273,7 @@ public class GoLiveLickIntegrationService : IGoLiveLickIntegrationService
                 Payload = payload,
                 Signature = s.LickSignature,
                 SignerId = s.SignerId,
-                Timestamp = s.Timestamp.ToString()
+                Timestamp = s.Timestamp
             })
             .ToList();
 
