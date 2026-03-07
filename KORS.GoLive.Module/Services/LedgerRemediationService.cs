@@ -93,7 +93,10 @@ public class LedgerRemediationService : ILedgerRemediationService
             RepairClasses.NOSTRO_MISMATCH,
             RepairClasses.SUSPENSE_ACCUMULATION,
             RepairClasses.VAULT_MIRROR_DRIFT,
-            RepairClasses.CLEARING_QUEUE_FAILURE
+            RepairClasses.CLEARING_QUEUE_FAILURE,
+            RepairClasses.TRANSACTION_REPAIR,
+            RepairClasses.ORPHANED_POSTING,
+            RepairClasses.FX_SETTLEMENT_MISMATCH
         };
 
         foreach (var repairClass in repairClasses)

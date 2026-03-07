@@ -218,6 +218,9 @@ public static class RepairClasses
     public const string SUSPENSE_ACCUMULATION = "SUSPENSE_ACCUMULATION";
     public const string VAULT_MIRROR_DRIFT = "VAULT_MIRROR_DRIFT";
     public const string CLEARING_QUEUE_FAILURE = "CLEARING_QUEUE_FAILURE";
+    public const string TRANSACTION_REPAIR = "TRANSACTION_REPAIR";
+    public const string ORPHANED_POSTING = "ORPHANED_POSTING";
+    public const string FX_SETTLEMENT_MISMATCH = "FX_SETTLEMENT_MISMATCH";
 }
 
 // ══════════════════════════════════════════════════════════════════
