@@ -36,7 +36,7 @@ public class LickSectionValidation
 }
 
 /// <summary>
-/// The full LICK variant matrix for all 16 Go-Live sections.
+/// The full LICK variant matrix for all 19 Go-Live sections (1-16 + 17/18/19 for 6.5/6.6/6.7).
 /// Each section is signed with its primary variant, critical sections (13-16) get all variants.
 /// </summary>
 public class LickVariantMatrix
@@ -191,7 +191,7 @@ public class GraphApiGoLiveSummary
 
 /// <summary>
 /// Result of cross-validating LICK signatures, UV broadcasts, Service Bus events,
-/// and Graph API notifications across all 16 Go-Live sections.
+/// and Graph API notifications across all 19 Go-Live sections.
 /// </summary>
 public class GoLiveCrossValidationResult
 {
