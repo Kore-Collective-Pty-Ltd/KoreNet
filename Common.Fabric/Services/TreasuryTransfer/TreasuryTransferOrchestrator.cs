@@ -726,7 +726,8 @@ namespace Common.Fabric.Services.TreasuryTransfer
                             {
                                 Payload = payload,
                                 Signature = secondaryResult.Signature,
-                                SignerId = secondarySignerId
+                                SignerId = secondarySignerId,
+                                Timestamp = secondaryResult.Timestamp
                             });
                         }
 
@@ -750,7 +751,8 @@ namespace Common.Fabric.Services.TreasuryTransfer
                                     {
                                         Payload = payload,
                                         Signature = approverResult.Signature,
-                                        SignerId = approverId
+                                        SignerId = approverId,
+                                        Timestamp = approverResult.Timestamp
                                     });
                                 }
                             }
