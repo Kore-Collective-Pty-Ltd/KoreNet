@@ -290,7 +290,8 @@ var batchId = $"BATCH-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                     {
                         Payload = s.Payload,
                         Signature = s.Signature,
-                        SignerId = s.SignerId
+                        SignerId = s.SignerId,
+                        Timestamp = s.Timestamp
                     }).ToList(),
                     RequiredSignatures = request.RequiredSignatures
                 };
@@ -471,7 +472,8 @@ var batchId = $"BATCH-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 {
                     Payload = s.Payload,
                     Signature = s.Signature,
-                    SignerId = s.SignerId
+                    SignerId = s.SignerId,
+                    Timestamp = s.Timestamp
                 }).ToList();
 
                 var result = await _lickService.ValidateMultiSignatureAsync(signatures, request.Threshold, ct);
