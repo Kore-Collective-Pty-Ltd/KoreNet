@@ -263,7 +263,7 @@ def generate_transfer_ids(index: int, beneficiary: Dict) -> Dict[str, str]:
     ts_str = TIMESTAMP.strftime("%Y%m%d%H%M%S")
     short_bank = beneficiary["branch"].replace(" ", "").upper()[:6]
     return {
-        "uetr": str(uuid.uuid4()).upper(),
+        "uetr": (uuid.uuid4().hex.upper() + uuid.uuid4().hex[:4].upper())[:36],
         "kore_id": f"KORE-TXN-{TIMESTAMP.strftime('%d%m%y')}/{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}",
         "trn": f"PAY-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}",
         "message_id": f"PACS008-{ts_str}-{uuid.uuid4().hex[:8].upper()}",
@@ -1114,7 +1114,7 @@ def save_execution_summary(all_ids: List[Dict], pdf_paths: List[str]) -> str:
                 "primary_pid": ids["primary_pid"],
                 "secondary_pid": ids["secondary_pid"],
             },
-            "pay_pack_pdf": pdf_path,
+            "pay_pack_pdf": os.path.relpath(pdf_path, SCRIPT_DIR) if pdf_path else "",
         })
 
     summary = {
