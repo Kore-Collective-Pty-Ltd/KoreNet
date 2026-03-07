@@ -1,0 +1,164 @@
+namespace KORS.GoLive.Module.Models;
+
+// ══════════════════════════════════════════════════════════════════
+// BIC Directory Registry — All banks in the global BIC directory
+// ══════════════════════════════════════════════════════════════════
+
+public record BicBankEntry(
+    string InstitutionId,
+    string InstitutionName,
+    string SwiftBic,
+    string Country,
+    string Region,
+    string PrimaryCurrency,
+    string PrimaryConnector,
+    string[] Corridors,
+    string[] Branches,
+    string[] ConnectorTypes,
+    string[] AuthorizedRoles);
+
+public record DeployedEntity(string EntityId, string EntityType, string Value);
+
+// ══════════════════════════════════════════════════════════════════
+// Global Bank Deployment Result
+// ══════════════════════════════════════════════════════════════════
+
+public class GlobalBankDeploymentResult
+{
+    public string DeploymentId { get; set; } = string.Empty;
+    public int TotalBanks { get; set; }
+    public int SuccessfulDeployments { get; set; }
+    public int FailedDeployments { get; set; }
+    public List<BankDeploymentResult> BankResults { get; set; } = new();
+    public int TotalAccounts { get; set; }
+    public int TotalNostros { get; set; }
+    public int TotalSubaccounts { get; set; }
+    public int TotalVaultsPaired { get; set; }
+    public int TotalCorridors { get; set; }
+    public int TotalToggles { get; set; }
+    public int TotalTreasuries { get; set; }
+    public int TotalLedgers { get; set; }
+    public int TotalParentBranchStructures { get; set; }
+    public int TotalFxSettlementAccounts { get; set; }
+    public int TotalClearingAccounts { get; set; }
+    public int TotalSuspenseAccounts { get; set; }
+    public int TotalPostingQueues { get; set; }
+    public int TotalConnectors { get; set; }
+    public int TotalCreditLines { get; set; }
+    public int TotalLiquidityPools { get; set; }
+    public int TotalPreSettlementLinks { get; set; }
+    public int TotalUetrRailLinks { get; set; }
+    public int TotalUvRailLinks { get; set; }
+    public int TotalLedgerRailLinks { get; set; }
+    public int InfinityCorridorsActive { get; set; }
+    public int OmegaCorridorsActive { get; set; }
+    public bool Omega777FullyActive { get; set; }
+    public DateTime DeployedAt { get; set; }
+    public string? LickSignature { get; set; }
+}
+
+public class BankDeploymentResult
+{
+    public string InstitutionId { get; set; } = string.Empty;
+    public string InstitutionName { get; set; } = string.Empty;
+    public string SwiftBic { get; set; } = string.Empty;
+    public string Country { get; set; } = string.Empty;
+    public bool Success { get; set; }
+    public int AccountsDeployed { get; set; }
+    public int NostrosDeployed { get; set; }
+    public int SubaccountsDeployed { get; set; }
+    public int VaultsPaired { get; set; }
+    public int CorridorsDeployed { get; set; }
+    public int TogglesConfigured { get; set; }
+    public int TreasuriesDeployed { get; set; }
+    public int LedgersDeployed { get; set; }
+    public int ParentBranchStructuresDeployed { get; set; }
+    public int FxSettlementAccountsDeployed { get; set; }
+    public int ClearingAccountsDeployed { get; set; }
+    public int SuspenseAccountsDeployed { get; set; }
+    public int PostingQueuesDeployed { get; set; }
+    public int ConnectorsDeployed { get; set; }
+    public int CreditLinesDeployed { get; set; }
+    public int LiquidityPoolsDeployed { get; set; }
+    public int PreSettlementLinksDeployed { get; set; }
+    public int UetrRailLinksDeployed { get; set; }
+    public int UvRailLinksDeployed { get; set; }
+    public int LedgerRailLinksDeployed { get; set; }
+    public bool InfinityCorridorActive { get; set; }
+    public bool OmegaCorridorActive { get; set; }
+    public bool Omega777Active { get; set; }
+    public DateTime DeployedAt { get; set; }
+    public string? LickSignature { get; set; }
+}
+
+// ══════════════════════════════════════════════════════════════════
+// Global Entity Merge Result (syncs ALL entities, not just corridors)
+// ══════════════════════════════════════════════════════════════════
+
+public class GlobalEntityMergeResult
+{
+    public string MergeId { get; set; } = string.Empty;
+    public DateTime MergedAt { get; set; }
+    public int AccountsMerged { get; set; }
+    public int NostrosMerged { get; set; }
+    public int SubaccountsMerged { get; set; }
+    public int VaultsMerged { get; set; }
+    public int CorridorsMerged { get; set; }
+    public int TogglesMerged { get; set; }
+    public int TreasuriesMerged { get; set; }
+    public int LedgersMerged { get; set; }
+    public int ConnectorsMerged { get; set; }
+    public int CreditLinesMerged { get; set; }
+    public int LiquidityPoolsMerged { get; set; }
+    public int PostingQueuesMerged { get; set; }
+    public int UetrRailsMerged { get; set; }
+    public int UvRailsMerged { get; set; }
+    public int LedgerRailsMerged { get; set; }
+    public int FxSettlementsMerged { get; set; }
+    public int ClearingAccountsMerged { get; set; }
+    public int SuspenseAccountsMerged { get; set; }
+    public int ParentBranchStructuresMerged { get; set; }
+    public int InfinityCorridorsSynced { get; set; }
+    public int OmegaCorridorsSynced { get; set; }
+    public bool Omega777Synced { get; set; }
+    public bool AllEntitiesSynced { get; set; }
+    public List<EntityMergeDetail> Details { get; set; } = new();
+    public string? LickSignature { get; set; }
+}
+
+public record EntityMergeDetail(
+    string EntityType,
+    int TotalEntities,
+    int SyncedEntities,
+    int FailedEntities,
+    string SyncStatus);
+
+// ══════════════════════════════════════════════════════════════════
+// Orchestration Run Result
+// ══════════════════════════════════════════════════════════════════
+
+public class OrchestrationRunResult
+{
+    public string OrchestrationId { get; set; } = string.Empty;
+    public DateTime ExecutedAt { get; set; }
+    public bool Success { get; set; }
+    public int VaultOrchestrations { get; set; }
+    public int AccountOrchestrations { get; set; }
+    public int LedgerOrchestrations { get; set; }
+    public int CorridorOrchestrations { get; set; }
+    public int ReconOrchestrations { get; set; }
+    public int RailOrchestrations { get; set; }
+    public int ConnectorOrchestrations { get; set; }
+    public int TreasuryOrchestrations { get; set; }
+    public int TotalOrchestrations { get; set; }
+    public List<OrchestrationDetail> Details { get; set; } = new();
+    public string? LickSignature { get; set; }
+}
+
+public record OrchestrationDetail(
+    string OrchestrationName,
+    string EntityType,
+    int EntitiesProcessed,
+    bool Success,
+    string Status,
+    DateTime CompletedAt);
