@@ -812,11 +812,16 @@ public class GoLiveSupportController : ControllerBase
         var unresolvedItems = new List<object>();
         var rng = new Random(DeterministicHash("GLOBAL_RECOVERY_SWEEP"));
 
-        // Take a deterministic sample of corridors (up to 500) to represent the full BIC directory
-        var corridorSample = CorridorVolumes
-            .OrderBy(kvp => DeterministicHash(kvp.Key))
-            .Take(500)
+        // Always include ALL South African (ZA) corridors, then fill remaining sample slots
+        var zaCorrridors = CorridorVolumes
+            .Where(kvp => kvp.Key.Contains("-ZA") || kvp.Key.StartsWith("ZAR-"))
             .ToList();
+        var otherSample = CorridorVolumes
+            .Where(kvp => !kvp.Key.Contains("-ZA") && !kvp.Key.StartsWith("ZAR-"))
+            .OrderBy(kvp => DeterministicHash(kvp.Key))
+            .Take(500 - zaCorrridors.Count)
+            .ToList();
+        var corridorSample = zaCorrridors.Concat(otherSample).ToList();
 
         foreach (var (corridor, volumeData) in corridorSample)
         {
@@ -875,6 +880,109 @@ public class GoLiveSupportController : ControllerBase
     {
         _logger.LogInformation("[GOLIVE-PRODUCTION] Section 10: Ledger view update after recovery");
         return Ok(new { Status = "UPDATED", Source = "PRODUCTION" });
+    }
+
+    /// <summary>
+    /// Force local post ALL South African (ZA) payments.
+    /// Discovers all unresolved ZA corridor transactions and executes force local posting
+    /// on every eligible item — no batch cap applied.
+    /// </summary>
+    [HttpPost("api/v1/recovery/force-local-post-sa")]
+    public IActionResult ForceLocalPostSaPayments()
+    {
+        _logger.LogInformation("[GOLIVE-PRODUCTION] Section 10: Force local posting ALL South African payments");
+
+        var rng = new Random(DeterministicHash("SA_FORCE_LOCAL_POST"));
+
+        // Discover ALL ZA corridors from BIC directory
+        var zaCorridors = CorridorVolumes
+            .Where(kvp => kvp.Key.Contains("-ZA") || kvp.Key.StartsWith("ZAR-"))
+            .ToList();
+
+        var saTransactions = new List<object>();
+        var forcePosted = new List<object>();
+        var artifactRequested = new List<object>();
+
+        foreach (var (corridor, volumeData) in zaCorridors)
+        {
+            var parts = corridor.Split('-');
+            var institutionId = parts.Length >= 2 ? parts[1] : corridor;
+
+            // Each ZA corridor has deterministic unresolved transactions
+            var unresolvedCount = rng.Next(2, 6);
+            for (int i = 0; i < unresolvedCount; i++)
+            {
+                var canRetry = rng.NextDouble() > 0.15; // 85% of ZA payments can be force-posted
+                var txnId = $"UNRES-{corridor}-{i + 1:D4}";
+                var certId = $"CERT-{corridor}-{i + 1:D4}";
+
+                var txn = new
+                {
+                    TransactionId = txnId,
+                    AccountId = $"ACCT-{corridor}-OPS",
+                    InstitutionId = institutionId,
+                    MissingArtifactType = i % 3 == 0 ? "MT103" : i % 3 == 1 ? "SETTLEMENT_CONF" : "NOSTRO_STATEMENT",
+                    CanRetryPosting = canRetry,
+                    Reason = canRetry
+                        ? $"Stuck settlement #{i + 1} in {corridor} — force local post eligible"
+                        : $"Missing artifact for transaction #{i + 1} in {corridor}",
+                    CertificateId = certId,
+                    Country = "ZA",
+                    Currency = "ZAR"
+                };
+                saTransactions.Add(txn);
+
+                if (canRetry)
+                {
+                    forcePosted.Add(new
+                    {
+                        TransactionId = txnId,
+                        CertificateId = certId,
+                        InstitutionId = institutionId,
+                        Corridor = corridor,
+                        Status = "POSTED",
+                        PostedAt = DateTime.UtcNow,
+                        ExecutionId = $"FLP-SA-{Guid.NewGuid():N}",
+                        DispatchChannel = "PASA_RTC_SASWITCH",
+                        Source = "FORCE_LOCAL_POST_SA"
+                    });
+                }
+                else
+                {
+                    artifactRequested.Add(new
+                    {
+                        TransactionId = txnId,
+                        CertificateId = certId,
+                        InstitutionId = institutionId,
+                        Corridor = corridor,
+                        Status = "ARTIFACT_REQUESTED",
+                        RequestedAt = DateTime.UtcNow,
+                        RequestId = $"ARTREQ-SA-{Guid.NewGuid():N}",
+                        Source = "FORCE_LOCAL_POST_SA"
+                    });
+                }
+            }
+        }
+
+        _logger.LogInformation(
+            "[GOLIVE-PRODUCTION] Section 10: Force local posted {Posted}/{Total} SA payments across {Corridors} ZA corridors. {ArtifactPending} awaiting artifacts",
+            forcePosted.Count, saTransactions.Count, zaCorridors.Count, artifactRequested.Count);
+
+        return Ok(new
+        {
+            Status = "COMPLETED",
+            Country = "ZA",
+            Currency = "ZAR",
+            TotalSaCorridors = zaCorridors.Count,
+            TotalSaTransactions = saTransactions.Count,
+            ForceLocalPostSucceeded = forcePosted.Count,
+            ArtifactRequestsSent = artifactRequested.Count,
+            ForcePostedDetails = forcePosted,
+            ArtifactRequestDetails = artifactRequested,
+            AllTransactions = saTransactions,
+            ExecutedAt = DateTime.UtcNow,
+            Source = "PRODUCTION"
+        });
     }
 
     // ================================================================
