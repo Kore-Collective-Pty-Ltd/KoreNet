@@ -382,7 +382,10 @@ public record GoLiveReport(
     ControlHandoverResult ControlHandover,
     string? LickSignature = null,
     string? AuditAnchorHash = null,
-    GoLiveCrossValidationResult? CrossValidation = null);
+    GoLiveCrossValidationResult? CrossValidation = null,
+    GlobalBankDeploymentResult? BankDeployment = null,
+    GlobalEntityMergeResult? EntityMerge = null,
+    OrchestrationRunResult? Orchestration = null);
 
 public static class GlobalAutonomyStates
 {

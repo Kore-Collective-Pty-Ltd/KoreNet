@@ -36,7 +36,7 @@ public interface IGoLiveLickIntegrationService
         CancellationToken ct = default);
 
     /// <summary>
-    /// Signs all 16 Go-Live sections using the full LICK variant matrix.
+    /// Signs all 19 Go-Live sections (1-16 + 17/18/19 for 6.5/6.6/6.7) using the full LICK variant matrix.
     /// Returns a dictionary of section number to variant to signature.
     /// </summary>
     Task<LickVariantMatrix> GenerateVariantMatrixAsync(
@@ -92,7 +92,10 @@ public class GoLiveLickIntegrationService : IGoLiveLickIntegrationService
         [13] = "omega",             // Corridor Activation
         [14] = "sentinel",          // Permanent Monitoring
         [15] = "primeval",          // Control Handover
-        [16] = "world-expert"       // Final Report
+        [16] = "world-expert",      // Final Report
+        [17] = "enhanced",          // Global Bank Deployment (Section 6.5)
+        [18] = "enhanced",          // Global Entity Merge (Section 6.6)
+        [19] = "enhanced"           // Global Orchestration (Section 6.7)
     };
 
     public GoLiveLickIntegrationService(
@@ -196,7 +199,7 @@ public class GoLiveLickIntegrationService : IGoLiveLickIntegrationService
         var sectionSignatures = new Dictionary<int, Dictionary<string, LickSectionSignature>>();
 
         // Sign each section with its designated primary variant
-        for (int section = 1; section <= 16; section++)
+        for (int section = 1; section <= 19; section++)
         {
             sectionSignatures[section] = new Dictionary<string, LickSectionSignature>();
             var primaryVariant = DetermineVariantForSection(section);
@@ -317,6 +320,9 @@ public class GoLiveLickIntegrationService : IGoLiveLickIntegrationService
             4 => JsonSerializer.Serialize(new { section, profiles = "synced" }),
             5 => JsonSerializer.Serialize(new { section, transactions = report.GenesisReport.TotalTransactionsRecomputed }),
             6 => JsonSerializer.Serialize(new { section, correlationGraph = "built" }),
+            17 => JsonSerializer.Serialize(new { section, bankDeployment = report.BankDeployment != null, banks = report.BankDeployment?.TotalBanks ?? 0, success = report.BankDeployment?.SuccessfulDeployments == report.BankDeployment?.TotalBanks }),
+            18 => JsonSerializer.Serialize(new { section, entityMerge = report.EntityMerge != null, allSynced = report.EntityMerge?.AllEntitiesSynced ?? false }),
+            19 => JsonSerializer.Serialize(new { section, orchestration = report.Orchestration != null, success = report.Orchestration?.Success ?? false, total = report.Orchestration?.TotalOrchestrations ?? 0 }),
             7 => JsonSerializer.Serialize(new { section, genesisComplete = report.GenesisReport.IsComplete }),
             8 => JsonSerializer.Serialize(new { section, snapshots = report.LedgerSnapshots.Count }),
             9 => JsonSerializer.Serialize(new { section, repairs = report.LedgerRepairsExecuted }),
@@ -349,6 +355,9 @@ public class GoLiveLickIntegrationService : IGoLiveLickIntegrationService
         14 => "PermanentMonitoring",
         15 => "ControlHandover",
         16 => "FinalReport",
+        17 => "GlobalBankDeployment",
+        18 => "GlobalEntityMerge",
+        19 => "GlobalOrchestration",
         _ => $"Section{section}"
     };
 }
