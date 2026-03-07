@@ -712,7 +712,8 @@ namespace Common.Fabric.Services.TreasuryTransfer
                             {
                                 Payload = payload,
                                 Signature = result.Signature,
-                                SignerId = signerId
+                                SignerId = signerId,
+                                Timestamp = result.Timestamp
                             }
                         };
 
