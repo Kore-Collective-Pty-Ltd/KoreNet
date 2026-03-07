@@ -26,18 +26,16 @@ Includes:
 """
 
 import os
-import sys
 import json
 import uuid
 import hashlib
 import datetime
 import logging
-from pathlib import Path
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import mm, inch
+from reportlab.lib.units import mm
 from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+from reportlab.lib.enums import TA_CENTER
 from reportlab.platypus import (
     SimpleDocTemplate,
     Paragraph,
@@ -243,7 +241,7 @@ def build_deep_root_trace():
          "component": "Bank of England CHAPS",
          "account_name": "CHAPS Sterling Settlement",
          "account_number": "N/A - Clearing System",
-         "bank": "Bank of England", "swift": "BABORUGK",
+         "bank": "Bank of England", "swift": "BKENGB2L",
          "status": "COMPLETED",
          "timestamp": f"{TIMESTAMP.strftime('%Y-%m-%dT')}06:00:04.000Z",
          "hash": hashlib.sha256(f"CHAPS-{UETR}-13".encode()).hexdigest()[:32],
