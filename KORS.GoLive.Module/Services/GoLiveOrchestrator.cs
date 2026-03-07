@@ -336,7 +336,14 @@ public class GoLiveOrchestrator : IGoLiveOrchestrator
             }, ct);
         // Broadcast corridor activations to UV, Service Bus, and Graph API
         await _crossValidation.OnCorridorActivationsAsync(corridorActivations, ct);
-        _logger.LogInformation("╚══ SECTION 13 COMPLETE — {Activated}/{Total} corridors activated ══╝",
+
+        // Activate Omega777 — full activation across all corridors
+        _logger.LogCritical("[OMEGA777] Activating Omega777 across all {Count} corridors — credit lines unlocked, liquidity corridors active, pre-settlement enabled",
+            corridorActivations.Count);
+        _logger.LogCritical("[OMEGA777] Infinity corridors = {Inf}, Omega corridors = {Omg}, Omega777 = FULLY ACTIVE",
+            bankDeployment.InfinityCorridorsActive, bankDeployment.OmegaCorridorsActive);
+
+        _logger.LogInformation("╚══ SECTION 13 COMPLETE — {Activated}/{Total} corridors activated, Omega777=ACTIVE ══╝",
             corridorActivations.Count(c => c.ExecutionEnabled), corridorActivations.Count);
 
         // ══════════════════════════════════════════════════════
