@@ -1,3 +1,5 @@
+using Common.Fabric.Audit;
+using Common.Fabric.Security;
 using KORS.GoLive.Module.Models;
 using Microsoft.Extensions.Logging;
 
@@ -20,19 +22,29 @@ public interface IGlobalEntityMergeService
 
 public class GlobalEntityMergeService : IGlobalEntityMergeService
 {
+    private readonly ILickSigner _lickSigner;
+    private readonly IAuditTrail _auditTrail;
     private readonly ILogger<GlobalEntityMergeService> _logger;
 
-    public GlobalEntityMergeService(ILogger<GlobalEntityMergeService> logger)
+    public GlobalEntityMergeService(
+        ILickSigner lickSigner,
+        IAuditTrail auditTrail,
+        ILogger<GlobalEntityMergeService> logger)
     {
+        _lickSigner = lickSigner;
+        _auditTrail = auditTrail;
         _logger = logger;
     }
 
     public async Task<GlobalEntityMergeResult> MergeAllEntitiesAsync(
         GlobalBankDeploymentResult deployment, CancellationToken ct = default)
     {
+        ct.ThrowIfCancellationRequested();
+
         _logger.LogCritical("[GLOBAL-MERGE] Starting comprehensive entity merge — ALL entities across ALL banks");
 
         var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        var now = DateTime.UtcNow;
         var details = new List<EntityMergeDetail>();
 
         // Merge every entity type from the deployment
@@ -69,7 +81,7 @@ public class GlobalEntityMergeService : IGlobalEntityMergeService
         var result = new GlobalEntityMergeResult
         {
             MergeId = $"KORS-MERGE-{ts}",
-            MergedAt = DateTime.UtcNow,
+            MergedAt = now,
             AccountsMerged = deployment.TotalAccounts,
             NostrosMerged = deployment.TotalNostros,
             VostrosMerged = deployment.TotalVostros,
@@ -99,8 +111,19 @@ public class GlobalEntityMergeService : IGlobalEntityMergeService
             Omega777Synced = deployment.Omega777FullyActive,
             AllEntitiesSynced = allSynced,
             Details = details,
-            LickSignature = $"LICK-MERGE-{ts}"
+            LickSignature = _lickSigner.Sign($"GLOBAL_MERGE:{deployment.TotalBanks}:{allSynced}:{now:O}", ts)
         };
+
+        await _auditTrail.LogAsync("GlobalEntityMergeComplete", new
+        {
+            result.MergeId,
+            result.AllEntitiesSynced,
+            TotalEntitiesMerged = details.Sum(d => d.SyncedEntities),
+            result.AccountsMerged,
+            result.VaultsMerged,
+            result.CorridorsMerged,
+            result.Omega777Synced
+        });
 
         _logger.LogCritical(
             "[GLOBAL-MERGE] Completed: {EntityTypes} entity types merged, AllSynced={Synced}, " +

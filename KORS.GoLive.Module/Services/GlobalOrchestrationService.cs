@@ -1,3 +1,5 @@
+using Common.Fabric.Audit;
+using Common.Fabric.Security;
 using KORS.GoLive.Module.Models;
 using Microsoft.Extensions.Logging;
 
@@ -19,10 +21,17 @@ public interface IGlobalOrchestrationService
 
 public class GlobalOrchestrationService : IGlobalOrchestrationService
 {
+    private readonly ILickSigner _lickSigner;
+    private readonly IAuditTrail _auditTrail;
     private readonly ILogger<GlobalOrchestrationService> _logger;
 
-    public GlobalOrchestrationService(ILogger<GlobalOrchestrationService> logger)
+    public GlobalOrchestrationService(
+        ILickSigner lickSigner,
+        IAuditTrail auditTrail,
+        ILogger<GlobalOrchestrationService> logger)
     {
+        _lickSigner = lickSigner;
+        _auditTrail = auditTrail;
         _logger = logger;
     }
 
@@ -31,6 +40,8 @@ public class GlobalOrchestrationService : IGlobalOrchestrationService
         GlobalEntityMergeResult merge,
         CancellationToken ct = default)
     {
+        ct.ThrowIfCancellationRequested();
+
         _logger.LogCritical("[ORCHESTRATION] Starting global orchestration — all entities, all banks, all rails");
 
         var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
@@ -120,8 +131,20 @@ public class GlobalOrchestrationService : IGlobalOrchestrationService
             EventBusOrchestrations = details.Count(d => d.EntityType == "EVENT_BUS"),
             TotalOrchestrations = details.Count,
             Details = details,
-            LickSignature = $"LICK-ORCH-{ts}"
+            LickSignature = _lickSigner.Sign($"ORCHESTRATION:{details.Count}:{now:O}", ts)
         };
+
+        await _auditTrail.LogAsync("GlobalOrchestrationComplete", new
+        {
+            result.OrchestrationId,
+            result.Success,
+            result.TotalOrchestrations,
+            result.VaultOrchestrations,
+            result.AccountOrchestrations,
+            result.LedgerOrchestrations,
+            result.CorridorOrchestrations,
+            result.ReconOrchestrations
+        });
 
         _logger.LogCritical(
             "[ORCHESTRATION] Completed: {Total} orchestrations, Vaults={V}, Accounts={A}, " +
