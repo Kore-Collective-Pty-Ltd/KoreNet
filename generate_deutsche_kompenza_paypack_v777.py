@@ -362,7 +362,8 @@ def generate_pay_pack_v777(index: int, beneficiary: Dict, ids: Dict) -> str:
                                  width=1.8 * inch, height=0.9 * inch, preserveAspectRatio=True, mask="auto")
 
         # AUTHORISED stamp on EVERY page - prominent green badge
-        auth_x = A4[0] - 2.6 * inch
+        # Positioned to the left of the Korenation crest to avoid overlap
+        auth_x = A4[0] - 3.7 * inch
         auth_y = A4[1] - 1.05 * inch
         # Green border rectangle
         canvas_obj.setStrokeColor(colors.HexColor("#15803d"))
