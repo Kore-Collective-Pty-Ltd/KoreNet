@@ -218,6 +218,15 @@ public static class RepairClasses
     public const string SUSPENSE_ACCUMULATION = "SUSPENSE_ACCUMULATION";
     public const string VAULT_MIRROR_DRIFT = "VAULT_MIRROR_DRIFT";
     public const string CLEARING_QUEUE_FAILURE = "CLEARING_QUEUE_FAILURE";
+    public const string TRANSACTION_REPAIR = "TRANSACTION_REPAIR";
+    public const string ORPHANED_POSTING = "ORPHANED_POSTING";
+    public const string FX_SETTLEMENT_MISMATCH = "FX_SETTLEMENT_MISMATCH";
+    public const string INFINITY_CREDIT_LINE_UNLOCK = "INFINITY_CREDIT_LINE_UNLOCK";
+    public const string OMEGA_CREDIT_LINE_UNLOCK = "OMEGA_CREDIT_LINE_UNLOCK";
+    public const string INFINITY_LIQUIDITY_CORRIDOR = "INFINITY_LIQUIDITY_CORRIDOR";
+    public const string OMEGA_LIQUIDITY_CORRIDOR = "OMEGA_LIQUIDITY_CORRIDOR";
+    public const string INFINITY_PRESETTLEMENT = "INFINITY_PRESETTLEMENT";
+    public const string OMEGA_PRESETTLEMENT = "OMEGA_PRESETTLEMENT";
 }
 
 // ══════════════════════════════════════════════════════════════════
@@ -232,7 +241,24 @@ public record PaymentRecoveryResult(
     int FailedCount,
     List<RecoveryAction> Actions,
     DateTime ExecutedAt,
-    string? LickSignature = null);
+    string? LickSignature = null,
+    List<ForcePostRecoveryDetail>? ForcePostDetails = null);
+
+/// <summary>
+/// Detail record for each force-post execution during recovery sweep.
+/// Links the global sweep transaction to the ForceLocalPostingService execution.
+/// </summary>
+public record ForcePostRecoveryDetail(
+    string TransactionId,
+    string CertificateId,
+    string ExecutionId,
+    bool Success,
+    string FinalState,
+    string PostingInstructionId,
+    bool SlaBreached,
+    List<string> DispatchedChannels,
+    string? ErrorCode = null,
+    string? ErrorMessage = null);
 
 public record RecoveryAction(
     string ActionId,
@@ -356,6 +382,7 @@ public record GoLiveReport(
     List<string> CorridorsActivated,
     int TransactionsRecovered,
     int LedgerRepairsExecuted,
+    int ForceLocalPostingSucceeded,
     List<string> OutstandingIncidents,
     SystemValidationResult SystemValidation,
     GenesisCompletionReport GenesisReport,
@@ -363,8 +390,15 @@ public record GoLiveReport(
     List<CorridorActivationResult> CorridorActivations,
     List<MonitoringLoopState> MonitoringLoops,
     ControlHandoverResult ControlHandover,
+    string SentinelState = "UNKNOWN",
+    string GbccState = "UNKNOWN",
+    string KorsState = "UNKNOWN",
     string? LickSignature = null,
-    string? AuditAnchorHash = null);
+    string? AuditAnchorHash = null,
+    GoLiveCrossValidationResult? CrossValidation = null,
+    GlobalBankDeploymentResult? BankDeployment = null,
+    GlobalEntityMergeResult? EntityMerge = null,
+    OrchestrationRunResult? Orchestration = null);
 
 public static class GlobalAutonomyStates
 {

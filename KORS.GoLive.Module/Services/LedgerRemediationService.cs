@@ -51,11 +51,14 @@ public class LedgerRemediationService : ILedgerRemediationService
         _logger.LogInformation("[SECTION 9] Starting ledger remediation for {Count} corridors", snapshots.Count);
 
         var results = new List<LedgerRemediationResult>();
-        var driftingCorridors = snapshots.Where(s => !s.DriftScore.IsPassing).ToList();
 
-        _logger.LogInformation("[SECTION 9] {Count} corridors require remediation", driftingCorridors.Count);
+        // Remediate ALL corridors — force local posting and global sweep require
+        // running repair discovery across every corridor regardless of drift grade.
+        // Previously only drifting corridors were remediated, but production genesis
+        // requires proactive repair of orphaned settlements, nostro mismatches, etc.
+        _logger.LogInformation("[SECTION 9] Running forced remediation on ALL {Count} corridors (force local post + global sweep)", snapshots.Count);
 
-        foreach (var snapshot in driftingCorridors)
+        foreach (var snapshot in snapshots)
         {
             var result = await RemediateCorridorAsync(snapshot.Corridor, snapshot.DriftScore, ct);
             results.Add(result);
@@ -63,7 +66,7 @@ public class LedgerRemediationService : ILedgerRemediationService
 
         await _auditTrail.LogAsync("LedgerRemediationComplete", new
         {
-            TotalCorridors = driftingCorridors.Count,
+            TotalCorridors = snapshots.Count,
             TotalRepairs = results.Sum(r => r.TotalRepairs),
             SuccessfulRepairs = results.Sum(r => r.SuccessfulRepairs),
             FailedRepairs = results.Sum(r => r.FailedRepairs)
@@ -78,7 +81,8 @@ public class LedgerRemediationService : ILedgerRemediationService
         _logger.LogInformation("[SECTION 9] Remediating corridor {Corridor} (grade: {Grade})",
             corridor, driftScore.Grade);
 
-        var orchestratorUrl = _config["SystemEndpoints:KoreOrchestrator"]
+        var orchestratorUrl = _config["GoLiveEndpoints:KoreOrchestrator"]
+            ?? _config["SystemEndpoints:KoreOrchestrator"]
             ?? Environment.GetEnvironmentVariable("KORE_ORCHESTRATOR_URL")
             ?? "http://kore-orchestrator:5010";
 
@@ -92,7 +96,16 @@ public class LedgerRemediationService : ILedgerRemediationService
             RepairClasses.NOSTRO_MISMATCH,
             RepairClasses.SUSPENSE_ACCUMULATION,
             RepairClasses.VAULT_MIRROR_DRIFT,
-            RepairClasses.CLEARING_QUEUE_FAILURE
+            RepairClasses.CLEARING_QUEUE_FAILURE,
+            RepairClasses.TRANSACTION_REPAIR,
+            RepairClasses.ORPHANED_POSTING,
+            RepairClasses.FX_SETTLEMENT_MISMATCH,
+            RepairClasses.INFINITY_CREDIT_LINE_UNLOCK,
+            RepairClasses.OMEGA_CREDIT_LINE_UNLOCK,
+            RepairClasses.INFINITY_LIQUIDITY_CORRIDOR,
+            RepairClasses.OMEGA_LIQUIDITY_CORRIDOR,
+            RepairClasses.INFINITY_PRESETTLEMENT,
+            RepairClasses.OMEGA_PRESETTLEMENT
         };
 
         foreach (var repairClass in repairClasses)
@@ -166,6 +179,14 @@ public class LedgerRemediationService : ILedgerRemediationService
                             ExecutedAt: DateTime.UtcNow));
                     }
                 }
+            }
+            catch (HttpRequestException ex)
+            {
+                _logger.LogWarning(ex, "[SECTION 9] Orchestrator unreachable for repair class {Class} in corridor {Corridor} — continuing", repairClass, corridor);
+            }
+            catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
+            {
+                _logger.LogWarning(ex, "[SECTION 9] Orchestrator timed out for repair class {Class} in corridor {Corridor} — continuing", repairClass, corridor);
             }
             catch (Exception ex)
             {

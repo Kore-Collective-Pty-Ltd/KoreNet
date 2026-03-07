@@ -1,0 +1,82 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.16/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.16",
+  "version": "7.7.7",
+  "id": "9dc2eeb9-66ab-401b-85ec-69fb84ffb6f8",
+  "developer": {
+    "name": "Kore Collective Pty Ltd",
+    "websiteUrl": "https://korenet.cloud",
+    "privacyUrl": "https://korenet.cloud/privacy",
+    "termsOfUseUrl": "https://korenet.cloud/terms"
+  },
+  "name": {
+    "short": "The Jurist",
+    "full": "The Jurist - Legal Compliance & Financial Law Expert"
+  },
+  "description": {
+    "short": "Transaction legal validation, regulatory analysis, and contract law",
+    "full": "KoreNet's legal authority. Specializes in transaction legal validation, regulatory compliance analysis, contract law enforcement, financial law interpretation, cross-border legal frameworks, and litigation risk assessment."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#1C1C3C",
+  "bots": [
+    {
+      "botId": "9dc2eeb9-66ab-401b-85ec-69fb84ffb6f8",
+      "scopes": [
+        "team",
+        "personal",
+        "groupChat"
+      ],
+      "supportsFiles": false,
+      "isNotificationOnly": false,
+      "commandLists": [
+        {
+          "scopes": [
+            "team",
+            "personal",
+            "groupChat"
+          ],
+          "commands": [
+            {
+              "title": "validate",
+              "description": "Legal validation of transaction"
+            },
+            {
+              "title": "regulate",
+              "description": "Regulatory compliance analysis"
+            },
+            {
+              "title": "contract",
+              "description": "Contract law enforcement"
+            },
+            {
+              "title": "risk",
+              "description": "Litigation risk assessment"
+            },
+            {
+              "title": "status",
+              "description": "Get legal compliance status"
+            },
+            {
+              "title": "help",
+              "description": "Show available commands"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "permissions": [
+    "identity",
+    "messageTeamMembers"
+  ],
+  "validDomains": [
+    "teams-bot.korenet.cloud",
+    "api.korenet.cloud",
+    "admin.korenet.cloud",
+    "korenet.cloud"
+  ]
+}

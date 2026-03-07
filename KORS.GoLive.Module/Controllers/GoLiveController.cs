@@ -1,6 +1,7 @@
 using KORS.GoLive.Module.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 
 namespace KORS.GoLive.Module.Controllers;
 
@@ -14,19 +15,22 @@ public class GoLiveController : ControllerBase
     private readonly ISystemValidationService _systemValidation;
     private readonly ICanonicalLedgerMergeService _ledgerMerge;
     private readonly IParityValidationService _parityValidation;
+    private readonly ILogger<GoLiveController> _logger;
 
     public GoLiveController(
         IGoLiveOrchestrator orchestrator,
         IGoLiveReportService reportService,
         ISystemValidationService systemValidation,
         ICanonicalLedgerMergeService ledgerMerge,
-        IParityValidationService parityValidation)
+        IParityValidationService parityValidation,
+        ILogger<GoLiveController> logger)
     {
         _orchestrator = orchestrator;
         _reportService = reportService;
         _systemValidation = systemValidation;
         _ledgerMerge = ledgerMerge;
         _parityValidation = parityValidation;
+        _logger = logger;
     }
 
     /// <summary>
@@ -45,6 +49,21 @@ public class GoLiveController : ControllerBase
         catch (InvalidOperationException ex) when (ex.Message.StartsWith("GO-LIVE HALTED"))
         {
             return StatusCode(503, new { error = ex.Message, halted = true });
+        }
+        catch (HttpRequestException ex)
+        {
+            _logger.LogError(ex, "GO-LIVE HALTED: Downstream service unreachable");
+            return StatusCode(503, new { error = "GO-LIVE HALTED: Downstream service unreachable", halted = true, section = "DOWNSTREAM_FAILURE" });
+        }
+        catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
+        {
+            _logger.LogError(ex, "GO-LIVE HALTED: Downstream service timeout");
+            return StatusCode(503, new { error = "GO-LIVE HALTED: Downstream service timeout", halted = true, section = "DOWNSTREAM_TIMEOUT" });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "GO-LIVE HALTED: Unhandled exception");
+            return StatusCode(500, new { error = "GO-LIVE HALTED: Unhandled exception", halted = true, section = "UNKNOWN" });
         }
     }
 

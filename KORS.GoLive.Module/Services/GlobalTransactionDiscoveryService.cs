@@ -76,6 +76,11 @@ public class GlobalTransactionDiscoveryService : IGlobalTransactionDiscoveryServ
                 _logger.LogInformation("[SECTION 5] Discovered {Count} transactions from rail {Rail}",
                     messages.Count, adapter.RailName);
             }
+            catch (HttpRequestException ex)
+            {
+                _logger.LogWarning(ex, "[SECTION 5] Rail adapter {Rail} unreachable — continuing", adapter.RailName);
+                transactionsByRail[adapter.RailName] = 0;
+            }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[SECTION 5] Failed to discover transactions from rail {Rail}", adapter.RailName);
@@ -116,6 +121,11 @@ public class GlobalTransactionDiscoveryService : IGlobalTransactionDiscoveryServ
                         connectorTotal, connector.SystemName);
                 }
             }
+            catch (HttpRequestException ex)
+            {
+                _logger.LogWarning(ex, "[SECTION 5] Core system {System} unreachable — continuing", connector.SystemName);
+                transactionsBySource[$"Core_{connector.ConnectorId}"] = 0;
+            }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[SECTION 5] Failed to discover transactions from core system {System}",
@@ -125,7 +135,8 @@ public class GlobalTransactionDiscoveryService : IGlobalTransactionDiscoveryServ
         }
 
         // 3. Discover from GL ledgers, nostro statements, vault mirrors, liquidity engines
-        var orchestratorUrl = _config["SystemEndpoints:KoreOrchestrator"]
+        var orchestratorUrl = _config["GoLiveEndpoints:KoreOrchestrator"]
+            ?? _config["SystemEndpoints:KoreOrchestrator"]
             ?? Environment.GetEnvironmentVariable("KORE_ORCHESTRATOR_URL")
             ?? "http://kore-orchestrator:5010";
 
@@ -149,6 +160,10 @@ public class GlobalTransactionDiscoveryService : IGlobalTransactionDiscoveryServ
                             sourceResult.TransactionCount, source);
                     }
                 }
+            }
+            catch (HttpRequestException ex)
+            {
+                _logger.LogWarning(ex, "[SECTION 5] Orchestrator unreachable for discovery/{Source} — continuing", source);
             }
             catch (Exception ex)
             {
