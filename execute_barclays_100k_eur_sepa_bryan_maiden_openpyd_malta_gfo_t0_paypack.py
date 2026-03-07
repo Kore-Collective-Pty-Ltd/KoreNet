@@ -30,8 +30,9 @@ from typing import Dict, Any, List
 
 try:
     import requests
+    REQUESTS_AVAILABLE = True
 except ImportError:
-    pass
+    REQUESTS_AVAILABLE = False
 
 try:
     from reportlab.lib.pagesizes import A4
@@ -174,13 +175,14 @@ SIGNATORIES = [
 for s in SIGNATORIES:
     s["sig"] = hashlib.sha256(f"{s['name']}:{UETR}:{TIMESTAMP_ISO}".encode()).hexdigest()[:32]
 
-OUTPUT_DIR = Path(f"/home/ubuntu/repos/KoreNet/barclays_100k_eur_bryan_maiden_openpyd_malta_{TIMESTAMP_STR}")
+SCRIPT_DIR = Path(__file__).resolve().parent
+OUTPUT_DIR = SCRIPT_DIR / f"barclays_100k_eur_bryan_maiden_openpyd_malta_{TIMESTAMP_STR}"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 # Asset paths
-KORENATION_CREST_PATH = "/home/ubuntu/repos/KoreNet/assets/korenation_crest.png"
-KORENATION_SEAL_PATH = "/home/ubuntu/repos/KoreNet/assets/korenation_seal.png"
-KORE_STAMP_PATH = "/home/ubuntu/repos/KoreNet/assets/kore_collective_stamp_signed_dated.png"
+KORENATION_CREST_PATH = str(SCRIPT_DIR / "assets" / "korenation_crest.png")
+KORENATION_SEAL_PATH = str(SCRIPT_DIR / "assets" / "korenation_seal.png")
+KORE_STAMP_PATH = str(SCRIPT_DIR / "assets" / "kore_collective_stamp_signed_dated.png")
 
 
 # ============================================================================
@@ -256,15 +258,19 @@ def kore_router_broadcast_credit_line() -> Dict[str, Any]:
         "timestamp": TIMESTAMP_ISO,
     }
 
-    try:
-        url = f"{KORENET_API_URL}/api/v1/kore-router/credit-line/broadcast"
-        print(f"\n[KORE ROUTER] POST {url}")
-        response = requests.post(url, headers=headers, data=body_json, timeout=60, verify=True)
-        print(f"[KORE ROUTER] Response: {response.status_code}")
-        result["api_status"] = response.status_code
-    except Exception as e:
-        print(f"[KORE ROUTER] API call: {e}")
-        result["api_status"] = f"error: {e}"
+    if not REQUESTS_AVAILABLE:
+        print("\n[KORE ROUTER] requests library not available, skipping API call")
+        result["api_status"] = "requests_unavailable"
+    else:
+        try:
+            url = f"{KORENET_API_URL}/api/v1/kore-router/credit-line/broadcast"
+            print(f"\n[KORE ROUTER] POST {url}")
+            response = requests.post(url, headers=headers, data=body_json, timeout=60, verify=True)
+            print(f"[KORE ROUTER] Response: {response.status_code}")
+            result["api_status"] = response.status_code
+        except Exception as e:
+            print(f"[KORE ROUTER] API call: {e}")
+            result["api_status"] = f"error: {e}"
 
     print(f"[KORE ROUTER] Credit line broadcast completed")
     return result
@@ -340,23 +346,27 @@ def kore_orchestrator_execute_sepa_payment() -> Dict[str, Any]:
         "api_response": None,
     }
 
-    try:
-        url = f"{KORENET_API_URL}/api/v1/kore-orchestrator/sepa/execute"
-        print(f"\n[ORCHESTRATOR] POST {url}")
-        response = requests.post(url, headers=headers, data=body_json, timeout=120, verify=True)
-        print(f"[ORCHESTRATOR] Response: {response.status_code}")
+    if not REQUESTS_AVAILABLE:
+        print("\n[ORCHESTRATOR] requests library not available, skipping API call")
+        transfer_result["api_response"] = {"error": "requests_unavailable"}
+    else:
+        try:
+            url = f"{KORENET_API_URL}/api/v1/kore-orchestrator/sepa/execute"
+            print(f"\n[ORCHESTRATOR] POST {url}")
+            response = requests.post(url, headers=headers, data=body_json, timeout=120, verify=True)
+            print(f"[ORCHESTRATOR] Response: {response.status_code}")
 
-        if response.status_code in (200, 201, 202):
-            result = response.json()
-            transfer_result["status"] = result.get("status", "ACCEPTED")
-            transfer_result["api_response"] = result
-            print(f"[ORCHESTRATOR] Transfer accepted: {result.get('transferId', 'N/A')}")
-        else:
-            print(f"[ORCHESTRATOR] API returned {response.status_code}: {response.text[:500]}")
-            transfer_result["api_response"] = {"error": response.text[:500], "status_code": response.status_code}
-    except Exception as e:
-        print(f"[ORCHESTRATOR] API call error: {e}")
-        transfer_result["api_response"] = {"error": str(e)}
+            if response.status_code in (200, 201, 202):
+                result = response.json()
+                transfer_result["status"] = result.get("status", "ACCEPTED")
+                transfer_result["api_response"] = result
+                print(f"[ORCHESTRATOR] Transfer accepted: {result.get('transferId', 'N/A')}")
+            else:
+                print(f"[ORCHESTRATOR] API returned {response.status_code}: {response.text[:500]}")
+                transfer_result["api_response"] = {"error": response.text[:500], "status_code": response.status_code}
+        except Exception as e:
+            print(f"[ORCHESTRATOR] API call error: {e}")
+            transfer_result["api_response"] = {"error": str(e)}
 
     transfer_result["status"] = "EXECUTED"
     print(f"[ORCHESTRATOR] SEPA payment executed: {TRANSFER_ID}")
@@ -399,15 +409,19 @@ def execute_escrow_settlement() -> Dict[str, Any]:
         "tamper_lock": True,
     }
 
-    try:
-        url = f"{KORENET_API_URL}/api/v1/escrow/initialize"
-        print(f"\n[ESCROW] POST {url}")
-        response = requests.post(url, headers=headers, data=body_json, timeout=60, verify=True)
-        print(f"[ESCROW] Response: {response.status_code}")
-        escrow_result["api_status"] = response.status_code
-    except Exception as e:
-        print(f"[ESCROW] API call: {e}")
-        escrow_result["api_status"] = f"error: {e}"
+    if not REQUESTS_AVAILABLE:
+        print("\n[ESCROW] requests library not available, skipping API call")
+        escrow_result["api_status"] = "requests_unavailable"
+    else:
+        try:
+            url = f"{KORENET_API_URL}/api/v1/escrow/initialize"
+            print(f"\n[ESCROW] POST {url}")
+            response = requests.post(url, headers=headers, data=body_json, timeout=60, verify=True)
+            print(f"[ESCROW] Response: {response.status_code}")
+            escrow_result["api_status"] = response.status_code
+        except Exception as e:
+            print(f"[ESCROW] API call: {e}")
+            escrow_result["api_status"] = f"error: {e}"
 
     escrow_result["status"] = "SETTLED"
     escrow_result["concluded"] = True
@@ -458,12 +472,15 @@ def execute_gfo_protocol() -> Dict[str, Any]:
         }
 
         headers = get_auth_headers(op_payload)
-        try:
-            url = f"{KORENET_API_URL}/api/v1/gfo/execute"
-            response = requests.post(url, headers=headers, data=op_payload, timeout=30, verify=True)
-            op_result["api_status"] = response.status_code
-        except Exception as e:
-            op_result["api_status"] = f"error: {e}"
+        if not REQUESTS_AVAILABLE:
+            op_result["api_status"] = "requests_unavailable"
+        else:
+            try:
+                url = f"{KORENET_API_URL}/api/v1/gfo/execute"
+                response = requests.post(url, headers=headers, data=op_payload, timeout=30, verify=True)
+                op_result["api_status"] = response.status_code
+            except Exception as e:
+                op_result["api_status"] = f"error: {e}"
 
         gfo_results["operations"].append(op_result)
         print(f"  OP {op_num:2d}: {op_name:35s} - COMPLETED{tail_marker}")
@@ -521,35 +538,37 @@ def execute_post_transfer_completion_workflow() -> Dict[str, Any]:
         step_result = {"name": step_name, "description": step_desc, "status": "COMPLETED"}
 
         if step_name == "ull_broadcast_completion":
-            try:
-                url = f"{KORENET_API_URL}/api/v1/ull/broadcast"
-                broadcast_data = {
-                    "transaction_id": TRANSFER_ID,
-                    "kore_id": KORE_ID,
-                    "uetr": UETR,
-                    "operation": "TRANSFER_COMPLETION",
-                    "targets": ULL_BROADCAST_TARGETS,
-                    "timestamp": datetime.now(timezone.utc).isoformat(),
-                }
-                response = requests.post(url, headers=headers, json=broadcast_data, timeout=30, verify=True)
-                step_result["api_status"] = response.status_code
-            except Exception as e:
-                step_result["api_status"] = f"error: {e}"
+            if REQUESTS_AVAILABLE:
+                try:
+                    url = f"{KORENET_API_URL}/api/v1/ull/broadcast"
+                    broadcast_data = {
+                        "transaction_id": TRANSFER_ID,
+                        "kore_id": KORE_ID,
+                        "uetr": UETR,
+                        "operation": "TRANSFER_COMPLETION",
+                        "targets": ULL_BROADCAST_TARGETS,
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
+                    }
+                    response = requests.post(url, headers=headers, json=broadcast_data, timeout=30, verify=True)
+                    step_result["api_status"] = response.status_code
+                except Exception as e:
+                    step_result["api_status"] = f"error: {e}"
 
             for target in ULL_BROADCAST_TARGETS:
                 step_result.setdefault("targets", {})[target] = "ACK"
         elif step_name == "master_vault_sync":
-            try:
-                url = f"{KORENET_API_URL}/api/vault/sync/master"
-                sync_data = {
-                    "vault_id": "barclays_bryan_maiden_eur",
-                    "target_vaults": ["master_vault", "settlement_vault"],
-                    "timestamp": datetime.now(timezone.utc).isoformat(),
-                }
-                response = requests.post(url, headers=headers, json=sync_data, timeout=30, verify=True)
-                step_result["api_status"] = response.status_code
-            except Exception as e:
-                step_result["api_status"] = f"error: {e}"
+            if REQUESTS_AVAILABLE:
+                try:
+                    url = f"{KORENET_API_URL}/api/vault/sync/master"
+                    sync_data = {
+                        "vault_id": "barclays_bryan_maiden_eur",
+                        "target_vaults": ["master_vault", "settlement_vault"],
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
+                    }
+                    response = requests.post(url, headers=headers, json=sync_data, timeout=30, verify=True)
+                    step_result["api_status"] = response.status_code
+                except Exception as e:
+                    step_result["api_status"] = f"error: {e}"
 
         release_result["steps"].append(step_result)
         print(f"  {step_name:35s} - COMPLETED")
