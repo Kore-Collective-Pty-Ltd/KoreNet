@@ -228,6 +228,156 @@ env:
       optional: true
 - name: Teams__Graph__UseCertificateAuth
   value: 'false'
+# Bot Framework authentication - ops bot (default)
+- name: MicrosoftAppType
+  value: SingleTenant
+- name: MicrosoftAppTenantId
+  valueFrom:
+    secretKeyRef:
+      name: teams-secrets
+      key: tenant-id
+      optional: true
+- name: MicrosoftAppId
+  valueFrom:
+    secretKeyRef:
+      name: teams-secrets
+      key: bot-app-id
+      optional: true
+- name: MicrosoftAppPassword
+  valueFrom:
+    secretKeyRef:
+      name: teams-secrets
+      key: bot-app-password
+      optional: true
+# Bot agent credentials - 16 agent personas (passwords from Key Vault via teams-bot-agents secret)
+- name: BotAgents__0__AppId
+  value: 4e87a6ca-db47-4fbe-ad55-f8633d2c1823
+- name: BotAgents__0__AppPassword
+  valueFrom:
+    secretKeyRef:
+      name: teams-bot-agents
+      key: general-benjii-secret
+      optional: true
+- name: BotAgents__1__AppId
+  value: ff90c742-8d2b-42bf-930a-c07b18136ffd
+- name: BotAgents__1__AppPassword
+  valueFrom:
+    secretKeyRef:
+      name: teams-bot-agents
+      key: admiral-togo-secret
+      optional: true
+- name: BotAgents__2__AppId
+  value: 7fe6e5bd-446a-489b-ad75-c446ddbdba99
+- name: BotAgents__2__AppPassword
+  valueFrom:
+    secretKeyRef:
+      name: teams-bot-agents
+      key: captain-benton-secret
+      optional: true
+- name: BotAgents__3__AppId
+  value: 2d8aff90-9a6d-4392-96d9-64a1a1a90f5e
+- name: BotAgents__3__AppPassword
+  valueFrom:
+    secretKeyRef:
+      name: teams-bot-agents
+      key: king-kong-secret
+      optional: true
+- name: BotAgents__4__AppId
+  value: d1a90a20-592f-4c7b-887c-48c8b7cc8ebc
+- name: BotAgents__4__AppPassword
+  valueFrom:
+    secretKeyRef:
+      name: teams-bot-agents
+      key: hachiko-secret
+      optional: true
+- name: BotAgents__5__AppId
+  value: 84e75303-7f8d-4f02-8f2d-09617fb86ac5
+- name: BotAgents__5__AppPassword
+  valueFrom:
+    secretKeyRef:
+      name: teams-bot-agents
+      key: sentinel-secret
+      optional: true
+- name: BotAgents__6__AppId
+  value: bc9df930-089b-42ac-8eff-587c4005fcc9
+- name: BotAgents__6__AppPassword
+  valueFrom:
+    secretKeyRef:
+      name: teams-bot-agents
+      key: koremesh-secret
+      optional: true
+- name: BotAgents__7__AppId
+  value: 90719879-0221-4dfa-a94e-77c815b60b17
+- name: BotAgents__7__AppPassword
+  valueFrom:
+    secretKeyRef:
+      name: teams-bot-agents
+      key: mass-secret
+      optional: true
+- name: BotAgents__8__AppId
+  value: d206ac20-ef6f-4245-b4ec-50c25aa1e7cd
+- name: BotAgents__8__AppPassword
+  valueFrom:
+    secretKeyRef:
+      name: teams-bot-agents
+      key: ananzi-secret
+      optional: true
+- name: BotAgents__9__AppId
+  value: 09f910fc-1190-45da-854f-573fd9894c8d
+- name: BotAgents__9__AppPassword
+  valueFrom:
+    secretKeyRef:
+      name: teams-bot-agents
+      key: the-dominatrix-secret
+      optional: true
+- name: BotAgents__10__AppId
+  value: 7bbd0e8d-0e7f-41e1-9cfa-641900ff8309
+- name: BotAgents__10__AppPassword
+  valueFrom:
+    secretKeyRef:
+      name: teams-bot-agents
+      key: the-oracle-secret
+      optional: true
+- name: BotAgents__11__AppId
+  value: cef5ab42-f3da-429e-b6d4-593c69a9946b
+- name: BotAgents__11__AppPassword
+  valueFrom:
+    secretKeyRef:
+      name: teams-bot-agents
+      key: inspector-gadget-secret
+      optional: true
+- name: BotAgents__12__AppId
+  value: 9dc2eeb9-66ab-401b-85ec-69fb84ffb6f8
+- name: BotAgents__12__AppPassword
+  valueFrom:
+    secretKeyRef:
+      name: teams-bot-agents
+      key: the-jurist-secret
+      optional: true
+- name: BotAgents__13__AppId
+  value: 8c8a3bd1-bb93-45a6-a495-380783e62b49
+- name: BotAgents__13__AppPassword
+  valueFrom:
+    secretKeyRef:
+      name: teams-bot-agents
+      key: bob-the-builder-secret
+      optional: true
+- name: BotAgents__14__AppId
+  value: 9f15c904-0b62-4a46-94c6-02f7bf7b84a0
+- name: BotAgents__14__AppPassword
+  valueFrom:
+    secretKeyRef:
+      name: teams-bot-agents
+      key: lex-secret
+      optional: true
+- name: BotAgents__15__AppId
+  value: 4d21fe5a-6067-4915-b4f3-e51970bb85a5
+- name: BotAgents__15__AppPassword
+  valueFrom:
+    secretKeyRef:
+      name: teams-bot-agents
+      key: bryan-fury-secret
+      optional: true
 - name: Teams__CardSecurity__HmacSecret
   valueFrom:
     secretKeyRef:
@@ -718,3 +868,58 @@ enhancedCrossIntegration:
   koreoracle:
     enabled: true
     endpoint: http://koreoracle.korenet.svc:80
+botAgents:
+  secretProvider:
+    enabled: true
+    keyVaultName: koreconfigsa
+    tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+    clientID: e824a6cc-047e-4c01-93ca-43c75759a40a
+  agents:
+    - slug: general-benjii
+      name: GeneralBenjii
+      appId: 4e87a6ca-db47-4fbe-ad55-f8633d2c1823
+    - slug: admiral-togo
+      name: AdmiralTogo
+      appId: ff90c742-8d2b-42bf-930a-c07b18136ffd
+    - slug: captain-benton
+      name: CaptainBenton
+      appId: 7fe6e5bd-446a-489b-ad75-c446ddbdba99
+    - slug: king-kong
+      name: KingKong
+      appId: 2d8aff90-9a6d-4392-96d9-64a1a1a90f5e
+    - slug: hachiko
+      name: Hachiko
+      appId: d1a90a20-592f-4c7b-887c-48c8b7cc8ebc
+    - slug: sentinel
+      name: Sentinel
+      appId: 84e75303-7f8d-4f02-8f2d-09617fb86ac5
+    - slug: koremesh
+      name: KoreMesh
+      appId: bc9df930-089b-42ac-8eff-587c4005fcc9
+    - slug: mass
+      name: MASS
+      appId: 90719879-0221-4dfa-a94e-77c815b60b17
+    - slug: ananzi
+      name: Ananzi
+      appId: d206ac20-ef6f-4245-b4ec-50c25aa1e7cd
+    - slug: the-dominatrix
+      name: TheDominatrix
+      appId: 09f910fc-1190-45da-854f-573fd9894c8d
+    - slug: the-oracle
+      name: TheOracle
+      appId: 7bbd0e8d-0e7f-41e1-9cfa-641900ff8309
+    - slug: inspector-gadget
+      name: InspectorGadget
+      appId: cef5ab42-f3da-429e-b6d4-593c69a9946b
+    - slug: the-jurist
+      name: TheJurist
+      appId: 9dc2eeb9-66ab-401b-85ec-69fb84ffb6f8
+    - slug: bob-the-builder
+      name: BobTheBuilder
+      appId: 8c8a3bd1-bb93-45a6-a495-380783e62b49
+    - slug: lex
+      name: Lex
+      appId: 9f15c904-0b62-4a46-94c6-02f7bf7b84a0
+    - slug: bryan-fury
+      name: BryanFury
+      appId: 4d21fe5a-6067-4915-b4f3-e51970bb85a5

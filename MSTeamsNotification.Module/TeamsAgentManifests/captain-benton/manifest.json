@@ -1,0 +1,78 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.16/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.16",
+  "version": "7.7.7",
+  "id": "7fe6e5bd-446a-489b-ad75-c446ddbdba99",
+  "developer": {
+    "name": "Kore Collective Pty Ltd",
+    "websiteUrl": "https://korenet.cloud",
+    "privacyUrl": "https://korenet.cloud/privacy",
+    "termsOfUseUrl": "https://korenet.cloud/terms"
+  },
+  "name": {
+    "short": "Captain Benton",
+    "full": "Captain Benton - Tactical Operations & Reconnaissance"
+  },
+  "description": {
+    "short": "Tactical operations, recon, and real-time transaction monitoring",
+    "full": "Tactical operations specialist and reconnaissance expert. Handles real-time transaction monitoring, anomaly detection, and rapid response to operational threats. Provides ground-level intelligence for financial operations."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#2D4A22",
+  "bots": [
+    {
+      "botId": "7fe6e5bd-446a-489b-ad75-c446ddbdba99",
+      "scopes": [
+        "team",
+        "personal",
+        "groupChat"
+      ],
+      "supportsFiles": false,
+      "isNotificationOnly": false,
+      "commandLists": [
+        {
+          "scopes": [
+            "team",
+            "personal",
+            "groupChat"
+          ],
+          "commands": [
+            {
+              "title": "recon",
+              "description": "Run tactical reconnaissance operations"
+            },
+            {
+              "title": "monitor",
+              "description": "Real-time transaction monitoring"
+            },
+            {
+              "title": "alert",
+              "description": "Manage tactical alerts"
+            },
+            {
+              "title": "status",
+              "description": "Get tactical status overview"
+            },
+            {
+              "title": "help",
+              "description": "Show available commands"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "permissions": [
+    "identity",
+    "messageTeamMembers"
+  ],
+  "validDomains": [
+    "teams-bot.korenet.cloud",
+    "api.korenet.cloud",
+    "admin.korenet.cloud",
+    "korenet.cloud"
+  ]
+}
