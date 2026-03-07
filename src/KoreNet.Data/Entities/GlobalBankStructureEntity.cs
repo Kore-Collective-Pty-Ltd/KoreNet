@@ -28,7 +28,7 @@ namespace KoreNet.Data.Entities
 
         [Required]
         [Column("SwiftBic")]
-        [MaxLength(8)]
+        [MaxLength(11)]
         public string SwiftBic { get; set; } = string.Empty;
 
         [Required]
@@ -101,9 +101,12 @@ namespace KoreNet.Data.Entities
         [MaxLength(100)]
         public string? UpdatedBy { get; set; }
 
-        [Timestamp]
-        [Column("RowVersion")]
-        public byte[]? RowVersion { get; set; }
+        /// <summary>
+        /// Concurrency token using PostgreSQL xmin system column.
+        /// </summary>
+        [Column("xmin")]
+        [System.ComponentModel.DataAnnotations.Schema.DatabaseGenerated(DatabaseGeneratedOption.Computed)]
+        public uint RowVersion { get; set; }
     }
 
     /// <summary>

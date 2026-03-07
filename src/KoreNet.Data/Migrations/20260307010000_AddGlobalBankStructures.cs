@@ -19,7 +19,7 @@ namespace KoreNet.Data.Migrations
                     Id = table.Column<Guid>(type: "uuid", nullable: false, defaultValueSql: "gen_random_uuid()"),
                     InstitutionId = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     InstitutionName = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
-                    SwiftBic = table.Column<string>(type: "character varying(8)", maxLength: 8, nullable: false),
+                    SwiftBic = table.Column<string>(type: "character varying(11)", maxLength: 11, nullable: false),
                     Country = table.Column<string>(type: "character varying(2)", maxLength: 2, nullable: false),
                     Region = table.Column<string>(type: "character varying(10)", maxLength: 10, nullable: false),
                     PrimaryCurrency = table.Column<string>(type: "character varying(3)", maxLength: 3, nullable: false),
@@ -35,8 +35,7 @@ namespace KoreNet.Data.Migrations
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false, defaultValueSql: "now()"),
                     CreatedBy = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
                     UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
-                    UpdatedBy = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
-                    RowVersion = table.Column<byte[]>(type: "bytea", rowVersion: true, nullable: true)
+                    UpdatedBy = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true)
                 },
                 constraints: table =>
                 {
