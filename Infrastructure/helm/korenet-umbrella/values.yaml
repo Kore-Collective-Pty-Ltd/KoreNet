@@ -327,7 +327,7 @@ korevaultdao:
 sentinelcli:
   enabled: true
 morrison:
-  enabled: true
+  enabled: false
 lick:
   enabled: true
 licksovereign:
@@ -2605,7 +2605,7 @@ korenet-api-client:
     tag: "7.7.7"
 
 morrison:
-  enabled: true
+  enabled: false
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/morrison

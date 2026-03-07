@@ -76,10 +76,10 @@ variable "cosmos_account_name" {
   default     = "korenetcosmos"
 }
 
-variable "sql_server_name" {
-  description = "Name of the existing SQL Server"
+variable "postgresql_server_name" {
+  description = "Name of the existing Azure Database for PostgreSQL Flexible Server"
   type        = string
-  default     = "koresql0001"
+  default     = "korenetprog"
 }
 
 variable "subscription_id" {
@@ -124,9 +124,9 @@ data "azurerm_servicebus_namespace" "korenet" {
   resource_group_name = var.shared_resource_group
 }
 
-# Data source: Existing SQL Server
-data "azurerm_mssql_server" "koresql" {
-  name                = var.sql_server_name
+# Data source: Existing Azure Database for PostgreSQL Flexible Server
+data "azurerm_postgresql_flexible_server" "korenetprog" {
+  name                = var.postgresql_server_name
   resource_group_name = var.shared_resource_group
 }
 
@@ -195,14 +195,14 @@ output "service_bus_endpoint" {
   value       = data.azurerm_servicebus_namespace.korenet.endpoint
 }
 
-output "sql_server_fqdn" {
-  description = "Fully qualified domain name of the SQL Server"
-  value       = data.azurerm_mssql_server.koresql.fully_qualified_domain_name
+output "postgresql_server_fqdn" {
+  description = "Fully qualified domain name of the PostgreSQL server"
+  value       = data.azurerm_postgresql_flexible_server.korenetprog.fqdn
 }
 
-output "sql_server_id" {
-  description = "ID of the SQL Server"
-  value       = data.azurerm_mssql_server.koresql.id
+output "postgresql_server_id" {
+  description = "ID of the PostgreSQL server"
+  value       = data.azurerm_postgresql_flexible_server.korenetprog.id
 }
 
 # Local values for Helm deployment
@@ -223,8 +223,8 @@ locals {
       serviceBus = {
         endpoint = data.azurerm_servicebus_namespace.korenet.endpoint
       }
-      sql = {
-        server = data.azurerm_mssql_server.koresql.fully_qualified_domain_name
+      postgresql = {
+        server = data.azurerm_postgresql_flexible_server.korenetprog.fqdn
       }
     }
   }
