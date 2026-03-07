@@ -149,7 +149,9 @@ public class GoLiveOrchestrator : IGoLiveOrchestrator
         var authorityProfiles = await _authorityService.SyncAllInstitutionsAsync(ct);
         // authorityProfiles contains batch summaries (~9 batches), not individual profiles (~45K).
         // Report the actual institution count from BicDirectoryRegistry, not the batch count.
-        var totalInstitutions = BicDirectoryRegistry.GetAllBanks().Count;
+        // Note: SyncAllInstitutionsAsync iterates the same registry and is fail-closed,
+        // so if it returns without throwing, all banks were processed.
+        var totalInstitutions = BicDirectoryRegistry.TotalBankCount;
         await _crossValidation.OnSectionCompleteAsync(4, "InstitutionalAuthority", true,
             new Dictionary<string, object> { ["profiles"] = totalInstitutions, ["batches"] = authorityProfiles.Count }, ct);
         _logger.LogInformation("╚══ SECTION 4 COMPLETE — {Count} institutions synced ({Batches} batches) ══╝", totalInstitutions, authorityProfiles.Count);
