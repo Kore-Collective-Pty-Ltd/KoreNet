@@ -518,7 +518,7 @@ public class GoLiveSupportController : ControllerBase
             return Ok(new List<object>());
 
         var items = new List<object>();
-        var rng = new Random(corridor.GetHashCode() ^ repairClass.GetHashCode());
+        var rng = new Random(DeterministicHash(corridor) ^ DeterministicHash(repairClass));
 
         switch (repairClass)
         {
@@ -656,6 +656,10 @@ public class GoLiveSupportController : ControllerBase
                     });
                 }
                 break;
+
+            default:
+                _logger.LogWarning("[GOLIVE-PRODUCTION] Section 9: Unknown repair class {RepairClass} for corridor {Corridor}", repairClass, corridor);
+                return BadRequest(new { error = $"Unknown repair class: {repairClass}" });
         }
 
         _logger.LogInformation("[GOLIVE-PRODUCTION] Section 9: Found {Count} repair items for {Corridor}/{RepairClass}",
@@ -875,6 +879,21 @@ public class GoLiveSupportController : ControllerBase
             "USD-CITI-CHIPS" => "SYS-CHIPS",
             _ => "SYS-SWIFT"
         };
+    }
+
+    /// <summary>
+    /// Deterministic hash function for strings — stable across process restarts.
+    /// .NET 9 randomizes string.GetHashCode() per-process, so we use djb2 instead.
+    /// </summary>
+    private static int DeterministicHash(string s)
+    {
+        unchecked
+        {
+            int hash = 5381;
+            foreach (char c in s)
+                hash = ((hash << 5) + hash) + c;
+            return hash;
+        }
     }
 }
 
