@@ -129,6 +129,11 @@ public class GoLiveLickIntegrationService : IGoLiveLickIntegrationService
         var ts = long.TryParse(lickTs, out var parsedTs) ? parsedTs : DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         var hmacSignature = _lickSigner.Sign($"SECTION:{sectionNumber}:{variant}:{payload}", ts);
 
+        // Always store the timestamp that was actually used for the HMAC computation.
+        // On the failure path, lickTs may be empty and ts falls back to UtcNow;
+        // storing lickTs would make the HMAC unverifiable against the stored timestamp.
+        var storedTs = ts.ToString();
+
         var result = new LickSectionSignature
         {
             SectionNumber = sectionNumber,
@@ -137,7 +142,7 @@ public class GoLiveLickIntegrationService : IGoLiveLickIntegrationService
             LickSignature = signatureResult.Success ? signatureResult.Signature : string.Empty,
             HmacSignature = hmacSignature,
             SignerId = signerId,
-            Timestamp = lickTs,
+            Timestamp = storedTs,
             Success = signatureResult.Success,
             ErrorMessage = signatureResult.ErrorMessage,
             GeneratedAt = DateTime.UtcNow
