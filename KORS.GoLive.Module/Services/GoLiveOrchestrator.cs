@@ -147,9 +147,12 @@ public class GoLiveOrchestrator : IGoLiveOrchestrator
         _logger.LogInformation("╔══ SECTION 4 — ORGANIZATION & HR STRUCTURE SYNC ══╗");
         await _crossValidation.OnSectionStartAsync(4, "InstitutionalAuthority", ct);
         var authorityProfiles = await _authorityService.SyncAllInstitutionsAsync(ct);
+        // authorityProfiles contains batch summaries (~9 batches), not individual profiles (~45K).
+        // Report the actual institution count from BicDirectoryRegistry, not the batch count.
+        var totalInstitutions = BicDirectoryRegistry.GetAllBanks().Count;
         await _crossValidation.OnSectionCompleteAsync(4, "InstitutionalAuthority", true,
-            new Dictionary<string, object> { ["profiles"] = authorityProfiles.Count }, ct);
-        _logger.LogInformation("╚══ SECTION 4 COMPLETE — {Count} profiles synced ══╝", authorityProfiles.Count);
+            new Dictionary<string, object> { ["profiles"] = totalInstitutions, ["batches"] = authorityProfiles.Count }, ct);
+        _logger.LogInformation("╚══ SECTION 4 COMPLETE — {Count} institutions synced ({Batches} batches) ══╝", totalInstitutions, authorityProfiles.Count);
 
         // ══════════════════════════════════════════════════════
         // SECTION 5 — GLOBAL TRANSACTION DISCOVERY
