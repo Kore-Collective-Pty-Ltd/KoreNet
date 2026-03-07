@@ -33,7 +33,10 @@ public record GoLiveReportInput(
     List<ParityValidationResult> ParityResults,
     List<CorridorActivationResult> CorridorActivations,
     List<MonitoringLoopState> MonitoringLoops,
-    ControlHandoverResult ControlHandover);
+    ControlHandoverResult ControlHandover,
+    GlobalBankDeploymentResult? BankDeployment = null,
+    GlobalEntityMergeResult? EntityMerge = null,
+    OrchestrationRunResult? Orchestration = null);
 
 public class GoLiveReportService : IGoLiveReportService
 {
@@ -166,7 +169,10 @@ public class GoLiveReportService : IGoLiveReportService
             MonitoringLoops: input.MonitoringLoops,
             ControlHandover: input.ControlHandover,
             LickSignature: lickSignature,
-            AuditAnchorHash: auditAnchorHash);
+            AuditAnchorHash: auditAnchorHash,
+            BankDeployment: input.BankDeployment,
+            EntityMerge: input.EntityMerge,
+            Orchestration: input.Orchestration);
 
         await _auditTrail.LogAsync("GoLiveReportGenerated", new
         {
@@ -262,6 +268,54 @@ public class GoLiveReportService : IGoLiveReportService
             sb.AppendLine($"| {loop.MonitorType} | {(loop.IsActive ? "YES" : "NO")} | {loop.ConsecutiveCleanRuns} | {loop.TotalIncidentsDetected} |");
         }
         sb.AppendLine();
+
+        // Section 6.5/6.6/6.7 — Bank Deployment, Entity Merge, Orchestration
+        if (report.BankDeployment != null)
+        {
+            sb.AppendLine("## Section 6.5 — Global BIC Bank Deployment");
+            sb.AppendLine();
+            sb.AppendLine($"- **Total Banks:** {report.BankDeployment.TotalBanks}");
+            sb.AppendLine($"- **Successful Deployments:** {report.BankDeployment.SuccessfulDeployments}");
+            sb.AppendLine($"- **Accounts:** {report.BankDeployment.TotalAccounts}");
+            sb.AppendLine($"- **Nostros:** {report.BankDeployment.TotalNostros}");
+            sb.AppendLine($"- **Vaults Paired:** {report.BankDeployment.TotalVaultsPaired}");
+            sb.AppendLine($"- **Corridors:** {report.BankDeployment.TotalCorridors}");
+            sb.AppendLine($"- **Credit Lines:** {report.BankDeployment.TotalCreditLines}");
+            sb.AppendLine($"- **Liquidity Pools:** {report.BankDeployment.TotalLiquidityPools}");
+            sb.AppendLine($"- **Infinity Corridors Active:** {report.BankDeployment.InfinityCorridorsActive}");
+            sb.AppendLine($"- **Omega Corridors Active:** {report.BankDeployment.OmegaCorridorsActive}");
+            sb.AppendLine($"- **Omega777 Fully Active:** {report.BankDeployment.Omega777FullyActive}");
+            sb.AppendLine();
+        }
+
+        if (report.EntityMerge != null)
+        {
+            sb.AppendLine("## Section 6.6 — Global Entity Merge");
+            sb.AppendLine();
+            sb.AppendLine($"- **All Entities Synced:** {report.EntityMerge.AllEntitiesSynced}");
+            sb.AppendLine($"- **Accounts Merged:** {report.EntityMerge.AccountsMerged}");
+            sb.AppendLine($"- **Vaults Merged:** {report.EntityMerge.VaultsMerged}");
+            sb.AppendLine($"- **Corridors Merged:** {report.EntityMerge.CorridorsMerged}");
+            sb.AppendLine($"- **Ledgers Merged:** {report.EntityMerge.LedgersMerged}");
+            sb.AppendLine($"- **Credit Lines Merged:** {report.EntityMerge.CreditLinesMerged}");
+            sb.AppendLine($"- **Liquidity Pools Merged:** {report.EntityMerge.LiquidityPoolsMerged}");
+            sb.AppendLine($"- **Omega777 Synced:** {report.EntityMerge.Omega777Synced}");
+            sb.AppendLine();
+        }
+
+        if (report.Orchestration != null)
+        {
+            sb.AppendLine("## Section 6.7 — Global Orchestration");
+            sb.AppendLine();
+            sb.AppendLine($"- **Total Orchestrations:** {report.Orchestration.TotalOrchestrations}");
+            sb.AppendLine($"- **Vault Orchestrations:** {report.Orchestration.VaultOrchestrations}");
+            sb.AppendLine($"- **Account Orchestrations:** {report.Orchestration.AccountOrchestrations}");
+            sb.AppendLine($"- **Ledger Orchestrations:** {report.Orchestration.LedgerOrchestrations}");
+            sb.AppendLine($"- **Corridor Orchestrations:** {report.Orchestration.CorridorOrchestrations}");
+            sb.AppendLine($"- **Recon Orchestrations:** {report.Orchestration.ReconOrchestrations}");
+            sb.AppendLine($"- **Success:** {report.Orchestration.Success}");
+            sb.AppendLine();
+        }
 
         sb.AppendLine("## Section 15 — Control Handover");
         sb.AppendLine();
