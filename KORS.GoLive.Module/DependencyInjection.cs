@@ -24,17 +24,15 @@ public static class DependencyInjection
             .AddHttpMessageHandler<ServiceJwtDelegatingHandler>();
         services.AddScoped<ISystemValidationService>(sp => sp.GetRequiredService<SystemValidationService>());
 
-        services.AddHttpClient<InstitutionalAuthorityService>()
-            .AddHttpMessageHandler<ServiceJwtDelegatingHandler>();
-        services.AddScoped<IInstitutionalAuthorityService>(sp => sp.GetRequiredService<InstitutionalAuthorityService>());
+        // InstitutionalAuthorityService uses BicDirectoryRegistry in-memory — no HTTP needed
+        services.AddScoped<IInstitutionalAuthorityService, InstitutionalAuthorityService>();
 
         services.AddHttpClient<GlobalTransactionDiscoveryService>()
             .AddHttpMessageHandler<ServiceJwtDelegatingHandler>();
         services.AddScoped<IGlobalTransactionDiscoveryService>(sp => sp.GetRequiredService<GlobalTransactionDiscoveryService>());
 
-        services.AddHttpClient<GlobalCorrelationGraphService>()
-            .AddHttpMessageHandler<ServiceJwtDelegatingHandler>();
-        services.AddScoped<IGlobalCorrelationGraphService>(sp => sp.GetRequiredService<GlobalCorrelationGraphService>());
+        // GlobalCorrelationGraphService uses BicDirectoryRegistry in-memory — no HTTP needed
+        services.AddScoped<IGlobalCorrelationGraphService, GlobalCorrelationGraphService>();
 
         services.AddHttpClient<GenesisRerunService>()
             .AddHttpMessageHandler<ServiceJwtDelegatingHandler>();
