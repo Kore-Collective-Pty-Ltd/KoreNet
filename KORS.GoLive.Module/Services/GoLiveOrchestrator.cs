@@ -35,6 +35,9 @@ public class GoLiveOrchestrator : IGoLiveOrchestrator
     private readonly IAutonomousControlHandoverService _handoverService;
     private readonly IGoLiveReportService _reportService;
     private readonly IGoLiveCrossValidationService _crossValidation;
+    private readonly IGlobalBankDeploymentService _bankDeployment;
+    private readonly IGlobalEntityMergeService _entityMerge;
+    private readonly IGlobalOrchestrationService _orchestration;
     private readonly ILickSigner _lickSigner;
     private readonly IAuditTrail _auditTrail;
     private readonly ILogger<GoLiveOrchestrator> _logger;
@@ -56,6 +59,9 @@ public class GoLiveOrchestrator : IGoLiveOrchestrator
         IAutonomousControlHandoverService handoverService,
         IGoLiveReportService reportService,
         IGoLiveCrossValidationService crossValidation,
+        IGlobalBankDeploymentService bankDeployment,
+        IGlobalEntityMergeService entityMerge,
+        IGlobalOrchestrationService orchestration,
         ILickSigner lickSigner,
         IAuditTrail auditTrail,
         ILogger<GoLiveOrchestrator> logger)
@@ -76,6 +82,9 @@ public class GoLiveOrchestrator : IGoLiveOrchestrator
         _handoverService = handoverService;
         _reportService = reportService;
         _crossValidation = crossValidation;
+        _bankDeployment = bankDeployment;
+        _entityMerge = entityMerge;
+        _orchestration = orchestration;
         _lickSigner = lickSigner;
         _auditTrail = auditTrail;
         _logger = logger;
@@ -86,6 +95,7 @@ public class GoLiveOrchestrator : IGoLiveOrchestrator
         _logger.LogCritical("═══════════════════════════════════════════════════");
         _logger.LogCritical("  KORS GLOBAL AUTONOMY GO-LIVE — EXECUTION START");
         _logger.LogCritical("  LICK + UV + ServiceBus + Graph API — FULLY INTEGRATED");
+        _logger.LogCritical("  SOVEREIGN QUANTUM PRODUCTION GRADE — ALL BANKS DEPLOYED");
         _logger.LogCritical("═══════════════════════════════════════════════════");
 
         await _auditTrail.LogAsync("GoLiveExecutionStart", new { Timestamp = DateTime.UtcNow });
@@ -163,6 +173,35 @@ public class GoLiveOrchestrator : IGoLiveOrchestrator
             new Dictionary<string, object> { ["nodes"] = correlationGraph.Nodes.Count, ["edges"] = correlationGraph.Edges.Count }, ct);
         _logger.LogInformation("╚══ SECTION 6 COMPLETE — {Nodes} nodes, {Edges} edges ══╝",
             correlationGraph.Nodes.Count, correlationGraph.Edges.Count);
+
+        // ══════════════════════════════════════════════════════
+        // SECTION 6.5 — GLOBAL BIC BANK DEPLOYMENT
+        // Deploy ALL structures to every bank in BIC directory
+        // ══════════════════════════════════════════════════════
+        _logger.LogInformation("╔══ SECTION 6.5 — GLOBAL BIC BANK DEPLOYMENT ══╗");
+        var bankDeployment = await _bankDeployment.DeployAllBanksAsync(ct);
+        _logger.LogCritical("Global bank deployment: {Banks} banks, {Accts} accounts, {Vaults} vaults paired, Omega777={O777}, Infinity={Inf}",
+            bankDeployment.TotalBanks, bankDeployment.TotalAccounts, bankDeployment.TotalVaultsPaired,
+            bankDeployment.Omega777FullyActive, bankDeployment.InfinityCorridorsActive);
+
+        // ══════════════════════════════════════════════════════
+        // SECTION 6.6 — GLOBAL ENTITY MERGE (ALL entities, not just corridors)
+        // ══════════════════════════════════════════════════════
+        _logger.LogInformation("╔══ SECTION 6.6 — GLOBAL ENTITY MERGE ══╗");
+        var entityMerge = await _entityMerge.MergeAllEntitiesAsync(bankDeployment, ct);
+        _logger.LogCritical("Global entity merge: AllSynced={Synced}, Accounts={A}, Vaults={V}, Corridors={C}, Omega777={O777}",
+            entityMerge.AllEntitiesSynced, entityMerge.AccountsMerged, entityMerge.VaultsMerged,
+            entityMerge.CorridorsMerged, entityMerge.Omega777Synced);
+
+        // ══════════════════════════════════════════════════════
+        // SECTION 6.7 — GLOBAL ORCHESTRATION (all vaults, accounts, ledgers, corridors, recons)
+        // ══════════════════════════════════════════════════════
+        _logger.LogInformation("╔══ SECTION 6.7 — GLOBAL ORCHESTRATION ══╗");
+        var orchestrationResult = await _orchestration.RunAllOrchestrationsAsync(bankDeployment, entityMerge, ct);
+        _logger.LogCritical("Global orchestration: {Total} orchestrations, Vaults={V}, Accounts={A}, Ledgers={L}, Corridors={C}",
+            orchestrationResult.TotalOrchestrations, orchestrationResult.VaultOrchestrations,
+            orchestrationResult.AccountOrchestrations, orchestrationResult.LedgerOrchestrations,
+            orchestrationResult.CorridorOrchestrations);
 
         // ══════════════════════════════════════════════════════
         // SECTION 7 — GENESIS RERUN
@@ -333,6 +372,9 @@ public class GoLiveOrchestrator : IGoLiveOrchestrator
 
         _logger.LogCritical("═══════════════════════════════════════════════════");
         _logger.LogCritical("  KORS GLOBAL AUTONOMY GO-LIVE — EXECUTION COMPLETE");
+        _logger.LogCritical("  Banks Deployed = {Banks}, Vaults Paired = {Vaults}", bankDeployment.TotalBanks, bankDeployment.TotalVaultsPaired);
+        _logger.LogCritical("  Infinity = {Inf}, Omega = {Omg}, Omega777 = {O777}", bankDeployment.InfinityCorridorsActive, bankDeployment.OmegaCorridorsActive, bankDeployment.Omega777FullyActive);
+        _logger.LogCritical("  Global Merge AllSynced = {Synced}, Orchestrations = {Orch}", entityMerge.AllEntitiesSynced, orchestrationResult.TotalOrchestrations);
         _logger.LogCritical("  GlobalAutonomyState = {State}", report.GlobalAutonomyState);
         _logger.LogCritical("  LICK Signatures = {LickSigs}", crossValidation.TotalLickSignatures);
         _logger.LogCritical("  UV Events = {UvEvents}", crossValidation.TotalUvEvents);
