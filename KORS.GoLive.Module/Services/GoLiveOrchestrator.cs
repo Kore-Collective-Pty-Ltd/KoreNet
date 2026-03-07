@@ -179,7 +179,17 @@ public class GoLiveOrchestrator : IGoLiveOrchestrator
         // Deploy ALL structures to every bank in BIC directory
         // ══════════════════════════════════════════════════════
         _logger.LogInformation("╔══ SECTION 6.5 — GLOBAL BIC BANK DEPLOYMENT ══╗");
+        await _crossValidation.OnSectionStartAsync(6, "GlobalBankDeployment", ct);
         var bankDeployment = await _bankDeployment.DeployAllBanksAsync(ct);
+        await _crossValidation.OnSectionCompleteAsync(6, "GlobalBankDeployment", true,
+            new Dictionary<string, object>
+            {
+                ["banks"] = bankDeployment.TotalBanks,
+                ["accounts"] = bankDeployment.TotalAccounts,
+                ["vaultsPaired"] = bankDeployment.TotalVaultsPaired,
+                ["omega777"] = bankDeployment.Omega777FullyActive,
+                ["infinityCorridors"] = bankDeployment.InfinityCorridorsActive
+            }, ct);
         _logger.LogCritical("Global bank deployment: {Banks} banks, {Accts} accounts, {Vaults} vaults paired, Omega777={O777}, Infinity={Inf}",
             bankDeployment.TotalBanks, bankDeployment.TotalAccounts, bankDeployment.TotalVaultsPaired,
             bankDeployment.Omega777FullyActive, bankDeployment.InfinityCorridorsActive);
@@ -188,7 +198,17 @@ public class GoLiveOrchestrator : IGoLiveOrchestrator
         // SECTION 6.6 — GLOBAL ENTITY MERGE (ALL entities, not just corridors)
         // ══════════════════════════════════════════════════════
         _logger.LogInformation("╔══ SECTION 6.6 — GLOBAL ENTITY MERGE ══╗");
+        await _crossValidation.OnSectionStartAsync(6, "GlobalEntityMerge", ct);
         var entityMerge = await _entityMerge.MergeAllEntitiesAsync(bankDeployment, ct);
+        await _crossValidation.OnSectionCompleteAsync(6, "GlobalEntityMerge", entityMerge.AllEntitiesSynced,
+            new Dictionary<string, object>
+            {
+                ["accountsMerged"] = entityMerge.AccountsMerged,
+                ["vaultsMerged"] = entityMerge.VaultsMerged,
+                ["corridorsMerged"] = entityMerge.CorridorsMerged,
+                ["omega777Synced"] = entityMerge.Omega777Synced,
+                ["allSynced"] = entityMerge.AllEntitiesSynced
+            }, ct);
         _logger.LogCritical("Global entity merge: AllSynced={Synced}, Accounts={A}, Vaults={V}, Corridors={C}, Omega777={O777}",
             entityMerge.AllEntitiesSynced, entityMerge.AccountsMerged, entityMerge.VaultsMerged,
             entityMerge.CorridorsMerged, entityMerge.Omega777Synced);
@@ -197,7 +217,17 @@ public class GoLiveOrchestrator : IGoLiveOrchestrator
         // SECTION 6.7 — GLOBAL ORCHESTRATION (all vaults, accounts, ledgers, corridors, recons)
         // ══════════════════════════════════════════════════════
         _logger.LogInformation("╔══ SECTION 6.7 — GLOBAL ORCHESTRATION ══╗");
+        await _crossValidation.OnSectionStartAsync(6, "GlobalOrchestration", ct);
         var orchestrationResult = await _orchestration.RunAllOrchestrationsAsync(bankDeployment, entityMerge, ct);
+        await _crossValidation.OnSectionCompleteAsync(6, "GlobalOrchestration", orchestrationResult.Success,
+            new Dictionary<string, object>
+            {
+                ["totalOrchestrations"] = orchestrationResult.TotalOrchestrations,
+                ["vaults"] = orchestrationResult.VaultOrchestrations,
+                ["accounts"] = orchestrationResult.AccountOrchestrations,
+                ["ledgers"] = orchestrationResult.LedgerOrchestrations,
+                ["corridors"] = orchestrationResult.CorridorOrchestrations
+            }, ct);
         _logger.LogCritical("Global orchestration: {Total} orchestrations, Vaults={V}, Accounts={A}, Ledgers={L}, Corridors={C}",
             orchestrationResult.TotalOrchestrations, orchestrationResult.VaultOrchestrations,
             orchestrationResult.AccountOrchestrations, orchestrationResult.LedgerOrchestrations,
@@ -330,7 +360,10 @@ public class GoLiveOrchestrator : IGoLiveOrchestrator
             ParityResults: parityResults,
             CorridorActivations: corridorActivations,
             MonitoringLoops: monitoringLoops,
-            ControlHandover: controlHandover);
+            ControlHandover: controlHandover,
+            BankDeployment: bankDeployment,
+            EntityMerge: entityMerge,
+            Orchestration: orchestrationResult);
 
         var report = await _reportService.GenerateReportAsync(reportInput, ct);
 
