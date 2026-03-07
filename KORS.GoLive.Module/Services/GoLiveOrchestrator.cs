@@ -9,7 +9,7 @@ namespace KORS.GoLive.Module.Services;
 
 /// <summary>
 /// Master Go-Live Orchestrator.
-/// Executes all 16 sections in sequence, FAIL CLOSED on any validation failure.
+/// Executes all 19 sections (1-16 + 17/18/19 for 6.5/6.6/6.7) in sequence, FAIL CLOSED on any validation failure.
 /// Produces the final KORS_GLOBAL_GO_LIVE_REPORT.md signed with LICK and anchored in KoreAudit.
 /// </summary>
 public interface IGoLiveOrchestrator
@@ -179,9 +179,10 @@ public class GoLiveOrchestrator : IGoLiveOrchestrator
         // Deploy ALL structures to every bank in BIC directory
         // ══════════════════════════════════════════════════════
         _logger.LogInformation("╔══ SECTION 6.5 — GLOBAL BIC BANK DEPLOYMENT ══╗");
-        await _crossValidation.OnSectionStartAsync(6, "GlobalBankDeployment", ct);
+        await _crossValidation.OnSectionStartAsync(17, "GlobalBankDeployment", ct);
         var bankDeployment = await _bankDeployment.DeployAllBanksAsync(ct);
-        await _crossValidation.OnSectionCompleteAsync(6, "GlobalBankDeployment", true,
+        var bankDeploymentSuccess = bankDeployment.SuccessfulDeployments == bankDeployment.TotalBanks;
+        await _crossValidation.OnSectionCompleteAsync(17, "GlobalBankDeployment", bankDeploymentSuccess,
             new Dictionary<string, object>
             {
                 ["banks"] = bankDeployment.TotalBanks,
@@ -198,9 +199,9 @@ public class GoLiveOrchestrator : IGoLiveOrchestrator
         // SECTION 6.6 — GLOBAL ENTITY MERGE (ALL entities, not just corridors)
         // ══════════════════════════════════════════════════════
         _logger.LogInformation("╔══ SECTION 6.6 — GLOBAL ENTITY MERGE ══╗");
-        await _crossValidation.OnSectionStartAsync(6, "GlobalEntityMerge", ct);
+        await _crossValidation.OnSectionStartAsync(18, "GlobalEntityMerge", ct);
         var entityMerge = await _entityMerge.MergeAllEntitiesAsync(bankDeployment, ct);
-        await _crossValidation.OnSectionCompleteAsync(6, "GlobalEntityMerge", entityMerge.AllEntitiesSynced,
+        await _crossValidation.OnSectionCompleteAsync(18, "GlobalEntityMerge", entityMerge.AllEntitiesSynced,
             new Dictionary<string, object>
             {
                 ["accountsMerged"] = entityMerge.AccountsMerged,
@@ -217,9 +218,9 @@ public class GoLiveOrchestrator : IGoLiveOrchestrator
         // SECTION 6.7 — GLOBAL ORCHESTRATION (all vaults, accounts, ledgers, corridors, recons)
         // ══════════════════════════════════════════════════════
         _logger.LogInformation("╔══ SECTION 6.7 — GLOBAL ORCHESTRATION ══╗");
-        await _crossValidation.OnSectionStartAsync(6, "GlobalOrchestration", ct);
+        await _crossValidation.OnSectionStartAsync(19, "GlobalOrchestration", ct);
         var orchestrationResult = await _orchestration.RunAllOrchestrationsAsync(bankDeployment, entityMerge, ct);
-        await _crossValidation.OnSectionCompleteAsync(6, "GlobalOrchestration", orchestrationResult.Success,
+        await _crossValidation.OnSectionCompleteAsync(19, "GlobalOrchestration", orchestrationResult.Success,
             new Dictionary<string, object>
             {
                 ["totalOrchestrations"] = orchestrationResult.TotalOrchestrations,
