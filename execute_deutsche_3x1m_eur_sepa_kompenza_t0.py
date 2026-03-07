@@ -44,14 +44,13 @@ import sys
 import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from dataclasses import asdict, dataclass, field
-from datetime import datetime, timedelta, timezone
+from dataclasses import asdict, dataclass
+from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 import requests
-from requests.exceptions import RequestException
 
 # PDF generation
 try:
@@ -235,7 +234,7 @@ ULL_TARGETS = [
 ]
 
 # Output directory
-OUTPUT_DIR = Path(f"/home/ubuntu/repos/KoreNet/deutsche_3x1m_eur_sepa_kompenza_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}")
+OUTPUT_DIR = Path(__file__).parent / f"deutsche_3x1m_eur_sepa_kompenza_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}"
 
 # =============================================================================
 # DATA CLASSES
@@ -955,8 +954,14 @@ def execute_all_transfers_parallel(hmac_key_bytes: bytes) -> List[TransferResult
                 )
                 results.append(error_result)
     
-    # Sort by index
-    results.sort(key=lambda r: int(r.transfer_id.split('-')[2]) if '-' in r.transfer_id else 0)
+    # Sort by index — transfer_id format: DB-KOMPENZA-{index}-... or ERROR-{index}
+    def _sort_key(r):
+        parts = r.transfer_id.split('-')
+        try:
+            return int(parts[2]) if len(parts) > 2 else int(parts[1]) if len(parts) > 1 else 0
+        except (ValueError, IndexError):
+            return 0
+    results.sort(key=_sort_key)
     
     return results
 
@@ -1004,7 +1009,7 @@ def save_results(results: List[TransferResult]):
                 return str(obj)
             return super().default(obj)
 
-    summary_path = OUTPUT_DIR / f"BATCH_SUMMARY_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+    summary_path = OUTPUT_DIR / f"BATCH_SUMMARY_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
     with open(summary_path, "w") as f:
         json.dump(batch_summary, f, indent=2, cls=DecimalEncoder)
     logger.info(f"Batch summary saved: {summary_path}")
