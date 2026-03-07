@@ -15,7 +15,7 @@ public class LickSectionSignature
     public string LickSignature { get; set; } = string.Empty;
     public string HmacSignature { get; set; } = string.Empty;
     public string SignerId { get; set; } = string.Empty;
-    public long Timestamp { get; set; }
+    public string Timestamp { get; set; } = string.Empty;
     public bool Success { get; set; }
     public string ErrorMessage { get; set; } = string.Empty;
     public DateTime GeneratedAt { get; set; }
