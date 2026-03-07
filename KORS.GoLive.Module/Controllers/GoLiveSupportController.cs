@@ -813,15 +813,15 @@ public class GoLiveSupportController : ControllerBase
         var rng = new Random(DeterministicHash("GLOBAL_RECOVERY_SWEEP"));
 
         // Always include ALL South African (ZA) corridors, then fill remaining sample slots
-        var zaCorrridors = CorridorVolumes
+        var zaCorridors = CorridorVolumes
             .Where(kvp => kvp.Key.Contains("-ZA") || kvp.Key.StartsWith("ZAR-"))
             .ToList();
         var otherSample = CorridorVolumes
             .Where(kvp => !kvp.Key.Contains("-ZA") && !kvp.Key.StartsWith("ZAR-"))
             .OrderBy(kvp => DeterministicHash(kvp.Key))
-            .Take(500 - zaCorrridors.Count)
+            .Take(500 - zaCorridors.Count)
             .ToList();
-        var corridorSample = zaCorrridors.Concat(otherSample).ToList();
+        var corridorSample = zaCorridors.Concat(otherSample).ToList();
 
         foreach (var (corridor, volumeData) in corridorSample)
         {
@@ -892,7 +892,8 @@ public class GoLiveSupportController : ControllerBase
     {
         _logger.LogInformation("[GOLIVE-PRODUCTION] Section 10: Force local posting ALL South African payments");
 
-        var rng = new Random(DeterministicHash("SA_FORCE_LOCAL_POST"));
+        // Use same RNG seed as GetUnresolvedTransactions for consistent ZA transaction data
+        var rng = new Random(DeterministicHash("GLOBAL_RECOVERY_SWEEP"));
 
         // Discover ALL ZA corridors from BIC directory
         var zaCorridors = CorridorVolumes
@@ -912,7 +913,7 @@ public class GoLiveSupportController : ControllerBase
             var unresolvedCount = rng.Next(2, 6);
             for (int i = 0; i < unresolvedCount; i++)
             {
-                var canRetry = rng.NextDouble() > 0.15; // 85% of ZA payments can be force-posted
+                var canRetry = rng.NextDouble() > 0.2; // 80% can be force-posted (matches GetUnresolvedTransactions threshold)
                 var txnId = $"UNRES-{corridor}-{i + 1:D4}";
                 var certId = $"CERT-{corridor}-{i + 1:D4}";
 
