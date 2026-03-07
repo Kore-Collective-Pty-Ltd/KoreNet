@@ -805,9 +805,7 @@ public class GoLiveSupportController : ControllerBase
         _logger.LogInformation("[GOLIVE-PRODUCTION] Section 10: Unresolved transactions discovery across entire BIC directory");
 
         var korenetUrl = GetServiceUrl("KORENET_API_URL", "KORENET_API_URL", "http://korenet-korenet-api:8080");
-        // Health check is advisory only — do not let it block discovery
-        try { await CheckServiceHealthAsync(korenetUrl, "KoreNet API"); }
-        catch (Exception ex) { _logger.LogWarning(ex, "[GOLIVE-PRODUCTION] Section 10: KoreNet API health check failed — continuing with discovery"); }
+        await CheckServiceHealthAsync(korenetUrl, "KoreNet API");
 
         // Discover unresolved transactions across all corridors for force local posting + global sweep
         // Use a representative sample of corridors to avoid OOM on the full 45K+ set
@@ -890,9 +888,7 @@ public class GoLiveSupportController : ControllerBase
         _logger.LogInformation("[GOLIVE-PRODUCTION] Section 11: Missing artifacts discovery across BIC directory");
 
         var auditUrl = GetServiceUrl("AUDIT_PIPELINE_URL", "AUDIT_PIPELINE_URL", "http://governance-audit:80");
-        // Health check is advisory only — do not let it block discovery
-        try { await CheckServiceHealthAsync(auditUrl, "Governance Audit"); }
-        catch (Exception ex) { _logger.LogWarning(ex, "[GOLIVE-PRODUCTION] Section 11: Governance Audit health check failed — continuing with discovery"); }
+        await CheckServiceHealthAsync(auditUrl, "Governance Audit");
 
         // Discover missing artifacts across all corridors
         // Use a representative sample of corridors to avoid OOM on the full 45K+ set
@@ -950,7 +946,8 @@ public class GoLiveSupportController : ControllerBase
         var nodes = new List<object>();
         foreach (var inst in ProductionInstitutions)
         {
-            var currency = inst.PrimaryConnector.Split('-')[0];
+            var parts = inst.PrimaryConnector.Split('-');
+            var currency = parts.Length >= 1 ? parts[0] : "USD";
             nodes.Add(new { NodeId = $"ACCT-OPS-{inst.InstitutionId}", NodeType = "ACCOUNT", Label = $"Operations Account ({inst.InstitutionName})", Metadata = new { Type = "OPERATIONS", Currency = currency, Institution = inst.InstitutionId } });
             nodes.Add(new { NodeId = $"ACCT-NOSTRO-{inst.InstitutionId}", NodeType = "ACCOUNT", Label = $"Nostro Account ({inst.InstitutionName})", Metadata = new { Type = "NOSTRO", Currency = currency, Institution = inst.InstitutionId } });
             nodes.Add(new { NodeId = $"ACCT-SUSPENSE-{inst.InstitutionId}", NodeType = "ACCOUNT", Label = $"Suspense Account ({inst.InstitutionName})", Metadata = new { Type = "SUSPENSE", Currency = currency, Institution = inst.InstitutionId } });
