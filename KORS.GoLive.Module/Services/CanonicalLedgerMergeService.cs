@@ -25,8 +25,6 @@ public class CanonicalLedgerMergeService : ICanonicalLedgerMergeService
     private readonly IConnectorRegistryService _connectorRegistry;
     private readonly ILickSigner _lickSigner;
     private readonly IAuditTrail _auditTrail;
-    private readonly IGlobalBankDeploymentService _bankDeployment;
-    private readonly IGlobalEntityMergeService _entityMerge;
     private readonly ILogger<CanonicalLedgerMergeService> _logger;
     private readonly HttpClient _httpClient;
     private readonly Microsoft.Extensions.Configuration.IConfiguration _config;
@@ -35,8 +33,6 @@ public class CanonicalLedgerMergeService : ICanonicalLedgerMergeService
         IConnectorRegistryService connectorRegistry,
         ILickSigner lickSigner,
         IAuditTrail auditTrail,
-        IGlobalBankDeploymentService bankDeployment,
-        IGlobalEntityMergeService entityMerge,
         ILogger<CanonicalLedgerMergeService> logger,
         HttpClient httpClient,
         Microsoft.Extensions.Configuration.IConfiguration config)
@@ -44,8 +40,6 @@ public class CanonicalLedgerMergeService : ICanonicalLedgerMergeService
         _connectorRegistry = connectorRegistry;
         _lickSigner = lickSigner;
         _auditTrail = auditTrail;
-        _bankDeployment = bankDeployment;
-        _entityMerge = entityMerge;
         _logger = logger;
         _httpClient = httpClient;
         _config = config;
@@ -104,14 +98,6 @@ public class CanonicalLedgerMergeService : ICanonicalLedgerMergeService
 
         _logger.LogInformation("[SECTION 8] Global ledger merge complete: {Pass}/{Total} corridors passing",
             snapshots.Count(s => s.DriftScore.IsPassing), snapshots.Count);
-
-        // After corridor-level ledger merge, execute full global entity merge across all banks
-        _logger.LogInformation("[SECTION 8] Starting global entity merge — hydrating all accounts, ledgers, vaults, credit lines, liquidity pools across all BIC banks");
-        var deploymentResult = await _bankDeployment.DeployAllBanksAsync(ct);
-        var mergeResult = await _entityMerge.MergeAllEntitiesAsync(deploymentResult, ct);
-        _logger.LogCritical("[SECTION 8] Global entity merge complete: AllSynced={Synced}, Accounts={Accts}, Vaults={Vaults}, CreditLines={CL}, LiquidityPools={LP}, Omega777={O777}",
-            mergeResult.AllEntitiesSynced, mergeResult.AccountsMerged, mergeResult.VaultsMerged,
-            mergeResult.CreditLinesMerged, mergeResult.LiquidityPoolsMerged, mergeResult.Omega777Synced);
 
         return snapshots;
     }
