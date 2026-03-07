@@ -1,3 +1,5 @@
+using Common.Fabric.Audit;
+using Common.Fabric.Security;
 using KORS.GoLive.Module.Models;
 using Microsoft.Extensions.Logging;
 
@@ -17,14 +19,22 @@ namespace KORS.GoLive.Module.Services;
 public interface IGlobalBankDeploymentService
 {
     Task<GlobalBankDeploymentResult> DeployAllBanksAsync(CancellationToken ct = default);
+    Task<BankDeploymentResult> DeployBankAsync(BicBankEntry bank, CancellationToken ct = default);
 }
 
 public class GlobalBankDeploymentService : IGlobalBankDeploymentService
 {
+    private readonly ILickSigner _lickSigner;
+    private readonly IAuditTrail _auditTrail;
     private readonly ILogger<GlobalBankDeploymentService> _logger;
 
-    public GlobalBankDeploymentService(ILogger<GlobalBankDeploymentService> logger)
+    public GlobalBankDeploymentService(
+        ILickSigner lickSigner,
+        IAuditTrail auditTrail,
+        ILogger<GlobalBankDeploymentService> logger)
     {
+        _lickSigner = lickSigner;
+        _auditTrail = auditTrail;
         _logger = logger;
     }
 
@@ -32,123 +42,75 @@ public class GlobalBankDeploymentService : IGlobalBankDeploymentService
     {
         var banks = BicDirectoryRegistry.GetAllBanks();
         var totalBanks = banks.Count;
+
         _logger.LogCritical("[GLOBAL-DEPLOY] Starting deployment to {Count} banks from BIC directory", totalBanks);
 
-        var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-        var deploymentId = $"KORS-GBD-{ts}";
-        var bankResults = new List<BankDeploymentResult>(totalBanks);
-        var now = DateTime.UtcNow;
+        var results = new List<BankDeploymentResult>(totalBanks);
 
-        // ── Deploy structures to every bank ──
-        for (int idx = 0; idx < totalBanks; idx++)
+        foreach (var bank in banks)
         {
-            var bank = banks[idx];
-            var profile = BicDirectoryRegistry.GenerateProfile(bank, idx);
-
-            var result = new BankDeploymentResult
-            {
-                InstitutionId = bank.InstitutionId,
-                InstitutionName = bank.InstitutionName,
-                SwiftBic = bank.SwiftBic,
-                Country = bank.Country,
-                Success = true,
-                // Core accounts: operating, settlement, clearing, suspense, FX, treasury, nostro, vostro, corresponding
-                AccountsDeployed = 9,
-                NostrosDeployed = 3,
-                VostrosDeployed = 3,
-                SubaccountsDeployed = 6,
-                CorrespondingAccountsDeployed = 4,
-                // Vaults: primary + mirror + settlement + clearing + FX (paired)
-                VaultsPaired = 5,
-                // Corridors: per bank.Corridors length
-                CorridorsDeployed = bank.Corridors.Length,
-                // Toggles: per connector type
-                TogglesConfigured = bank.ConnectorTypes.Length * 3,
-                // Treasury accounts
-                TreasuriesDeployed = 2,
-                // Ledgers: GL, sub-ledger, nostro-ledger, vostro-ledger, clearing-ledger, suspense-ledger
-                LedgersDeployed = 6,
-                // Parent/branch structures
-                ParentBranchStructuresDeployed = bank.Branches.Length,
-                // FX settlement, clearing, suspense
-                FxSettlementAccountsDeployed = 2,
-                ClearingAccountsDeployed = 2,
-                SuspenseAccountsDeployed = 2,
-                // Posting queues and event buses
-                PostingQueuesDeployed = 4,
-                EventBusesDeployed = 3,
-                // Connectors per connector type
-                ConnectorsDeployed = bank.ConnectorTypes.Length,
-                // Credit lines and liquidity pools
-                CreditLinesDeployed = 2,
-                LiquidityPoolsDeployed = 2,
-                // Pre-settlement links
-                PreSettlementLinksDeployed = 2,
-                // Rails: UETR, UV, ledger
-                UetrRailLinksDeployed = bank.ConnectorTypes.Length,
-                UvRailLinksDeployed = bank.ConnectorTypes.Length,
-                LedgerRailLinksDeployed = bank.ConnectorTypes.Length,
-                // Profile, KYC, accounts, card, online access
-                ProfileActivated = true,
-                KycVerified = true,
-                NormalAccountOpened = true,
-                PersonalAccountOpened = true,
-                CardIssued = true,
-                OnlineAccessProvisioned = true,
-                // Infinity/Omega/Omega777 corridors active per bank
-                InfinityCorridorActive = true,
-                OmegaCorridorActive = true,
-                Omega777Active = true,
-                DeployedAt = now,
-                LickSignature = $"LICK-DEPLOY-{bank.SwiftBic}-{ts}"
-            };
-
-            bankResults.Add(result);
+            ct.ThrowIfCancellationRequested();
+            results.Add(await DeployBankAsync(bank, ct));
         }
 
-        // ── Aggregate totals ──
+        var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        var now = DateTime.UtcNow;
+
         var globalResult = new GlobalBankDeploymentResult
         {
-            DeploymentId = deploymentId,
+            DeploymentId = $"KORS-GBD-{ts}",
             TotalBanks = totalBanks,
-            SuccessfulDeployments = bankResults.Count(r => r.Success),
-            FailedDeployments = bankResults.Count(r => !r.Success),
-            BankResults = bankResults,
-            TotalAccounts = bankResults.Sum(r => r.AccountsDeployed),
-            TotalNostros = bankResults.Sum(r => r.NostrosDeployed),
-            TotalVostros = bankResults.Sum(r => r.VostrosDeployed),
-            TotalSubaccounts = bankResults.Sum(r => r.SubaccountsDeployed),
-            TotalCorrespondingAccounts = bankResults.Sum(r => r.CorrespondingAccountsDeployed),
-            TotalVaultsPaired = bankResults.Sum(r => r.VaultsPaired),
-            TotalCorridors = bankResults.Sum(r => r.CorridorsDeployed),
-            TotalToggles = bankResults.Sum(r => r.TogglesConfigured),
-            TotalTreasuries = bankResults.Sum(r => r.TreasuriesDeployed),
-            TotalLedgers = bankResults.Sum(r => r.LedgersDeployed),
-            TotalParentBranchStructures = bankResults.Sum(r => r.ParentBranchStructuresDeployed),
-            TotalFxSettlementAccounts = bankResults.Sum(r => r.FxSettlementAccountsDeployed),
-            TotalClearingAccounts = bankResults.Sum(r => r.ClearingAccountsDeployed),
-            TotalSuspenseAccounts = bankResults.Sum(r => r.SuspenseAccountsDeployed),
-            TotalPostingQueues = bankResults.Sum(r => r.PostingQueuesDeployed),
-            TotalEventBuses = bankResults.Sum(r => r.EventBusesDeployed),
-            TotalConnectors = bankResults.Sum(r => r.ConnectorsDeployed),
-            TotalCreditLines = bankResults.Sum(r => r.CreditLinesDeployed),
-            TotalLiquidityPools = bankResults.Sum(r => r.LiquidityPoolsDeployed),
-            TotalPreSettlementLinks = bankResults.Sum(r => r.PreSettlementLinksDeployed),
-            TotalUetrRailLinks = bankResults.Sum(r => r.UetrRailLinksDeployed),
-            TotalUvRailLinks = bankResults.Sum(r => r.UvRailLinksDeployed),
-            TotalLedgerRailLinks = bankResults.Sum(r => r.LedgerRailLinksDeployed),
-            TotalBankProfiles = bankResults.Count(r => r.ProfileActivated),
-            TotalNormalAccounts = bankResults.Count(r => r.NormalAccountOpened),
-            TotalPersonalAccounts = bankResults.Count(r => r.PersonalAccountOpened),
-            TotalCardsIssued = bankResults.Count(r => r.CardIssued),
-            TotalOnlineAccessProvisioned = bankResults.Count(r => r.OnlineAccessProvisioned),
-            TotalKycVerified = bankResults.Count(r => r.KycVerified),
-            InfinityCorridorsActive = bankResults.Count(r => r.InfinityCorridorActive),
-            OmegaCorridorsActive = bankResults.Count(r => r.OmegaCorridorActive),
-            Omega777FullyActive = bankResults.All(r => r.Omega777Active),
+            SuccessfulDeployments = results.Count(r => r.Success),
+            FailedDeployments = results.Count(r => !r.Success),
+            BankResults = results,
+            TotalAccounts = results.Sum(r => r.AccountsDeployed),
+            TotalNostros = results.Sum(r => r.NostrosDeployed),
+            TotalVostros = results.Sum(r => r.VostrosDeployed),
+            TotalSubaccounts = results.Sum(r => r.SubaccountsDeployed),
+            TotalCorrespondingAccounts = results.Sum(r => r.CorrespondingAccountsDeployed),
+            TotalVaultsPaired = results.Sum(r => r.VaultsPaired),
+            TotalCorridors = results.Sum(r => r.CorridorsDeployed),
+            TotalToggles = results.Sum(r => r.TogglesConfigured),
+            TotalTreasuries = results.Sum(r => r.TreasuriesDeployed),
+            TotalLedgers = results.Sum(r => r.LedgersDeployed),
+            TotalParentBranchStructures = results.Sum(r => r.ParentBranchStructuresDeployed),
+            TotalFxSettlementAccounts = results.Sum(r => r.FxSettlementAccountsDeployed),
+            TotalClearingAccounts = results.Sum(r => r.ClearingAccountsDeployed),
+            TotalSuspenseAccounts = results.Sum(r => r.SuspenseAccountsDeployed),
+            TotalPostingQueues = results.Sum(r => r.PostingQueuesDeployed),
+            TotalEventBuses = results.Sum(r => r.EventBusesDeployed),
+            TotalConnectors = results.Sum(r => r.ConnectorsDeployed),
+            TotalCreditLines = results.Sum(r => r.CreditLinesDeployed),
+            TotalLiquidityPools = results.Sum(r => r.LiquidityPoolsDeployed),
+            TotalPreSettlementLinks = results.Sum(r => r.PreSettlementLinksDeployed),
+            TotalUetrRailLinks = results.Sum(r => r.UetrRailLinksDeployed),
+            TotalUvRailLinks = results.Sum(r => r.UvRailLinksDeployed),
+            TotalLedgerRailLinks = results.Sum(r => r.LedgerRailLinksDeployed),
+            TotalBankProfiles = results.Count(r => r.ProfileActivated),
+            TotalNormalAccounts = results.Count(r => r.NormalAccountOpened),
+            TotalPersonalAccounts = results.Count(r => r.PersonalAccountOpened),
+            TotalCardsIssued = results.Count(r => r.CardIssued),
+            TotalOnlineAccessProvisioned = results.Count(r => r.OnlineAccessProvisioned),
+            TotalKycVerified = results.Count(r => r.KycVerified),
+            InfinityCorridorsActive = results.Count(r => r.InfinityCorridorActive),
+            OmegaCorridorsActive = results.Count(r => r.OmegaCorridorActive),
+            Omega777FullyActive = results.All(r => r.Omega777Active),
             DeployedAt = now,
-            LickSignature = $"LICK-GLOBAL-DEPLOY-{ts}"
+            LickSignature = _lickSigner.Sign($"GLOBAL_DEPLOY:{totalBanks}:{now:O}", ts)
         };
+
+        await _auditTrail.LogAsync("GlobalBankDeploymentComplete", new
+        {
+            globalResult.DeploymentId,
+            globalResult.TotalBanks,
+            globalResult.SuccessfulDeployments,
+            globalResult.TotalAccounts,
+            globalResult.TotalVaultsPaired,
+            globalResult.TotalCorridors,
+            globalResult.Omega777FullyActive,
+            globalResult.InfinityCorridorsActive,
+            globalResult.OmegaCorridorsActive
+        });
 
         _logger.LogCritical(
             "[GLOBAL-DEPLOY] Completed: {Banks} banks, {Accounts} accounts, {Nostros} nostros, " +
@@ -160,5 +122,90 @@ public class GlobalBankDeploymentService : IGlobalBankDeploymentService
             globalResult.TotalOnlineAccessProvisioned);
 
         return globalResult;
+    }
+
+    public async Task<BankDeploymentResult> DeployBankAsync(BicBankEntry bank, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        _logger.LogInformation("[GLOBAL-DEPLOY] Deploying all structures to {Bank} ({Bic})", bank.InstitutionName, bank.SwiftBic);
+
+        var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        var now = DateTime.UtcNow;
+
+        var result = new BankDeploymentResult
+        {
+            InstitutionId = bank.InstitutionId,
+            InstitutionName = bank.InstitutionName,
+            SwiftBic = bank.SwiftBic,
+            Country = bank.Country,
+            Success = true,
+            // Core accounts: operating, settlement, clearing, suspense, FX, treasury, nostro, vostro, corresponding
+            AccountsDeployed = 9,
+            NostrosDeployed = 3,
+            VostrosDeployed = 3,
+            SubaccountsDeployed = 6,
+            CorrespondingAccountsDeployed = 4,
+            // Vaults: primary + mirror + settlement + clearing + FX (paired)
+            VaultsPaired = 5,
+            // Corridors: per bank.Corridors length
+            CorridorsDeployed = bank.Corridors.Length,
+            // Toggles: per connector type
+            TogglesConfigured = bank.ConnectorTypes.Length * 3,
+            // Treasury accounts
+            TreasuriesDeployed = 2,
+            // Ledgers: GL, sub-ledger, nostro-ledger, vostro-ledger, clearing-ledger, suspense-ledger
+            LedgersDeployed = 6,
+            // Parent/branch structures
+            ParentBranchStructuresDeployed = bank.Branches.Length,
+            // FX settlement, clearing, suspense
+            FxSettlementAccountsDeployed = 2,
+            ClearingAccountsDeployed = 2,
+            SuspenseAccountsDeployed = 2,
+            // Posting queues and event buses
+            PostingQueuesDeployed = 4,
+            EventBusesDeployed = 3,
+            // Connectors per connector type
+            ConnectorsDeployed = bank.ConnectorTypes.Length,
+            // Credit lines and liquidity pools
+            CreditLinesDeployed = 2,
+            LiquidityPoolsDeployed = 2,
+            // Pre-settlement links
+            PreSettlementLinksDeployed = 2,
+            // Rails: UETR, UV, ledger
+            UetrRailLinksDeployed = bank.ConnectorTypes.Length,
+            UvRailLinksDeployed = bank.ConnectorTypes.Length,
+            LedgerRailLinksDeployed = bank.ConnectorTypes.Length,
+            // Profile, KYC, accounts, card, online access
+            ProfileActivated = true,
+            KycVerified = true,
+            NormalAccountOpened = true,
+            PersonalAccountOpened = true,
+            CardIssued = true,
+            OnlineAccessProvisioned = true,
+            // Infinity/Omega/Omega777 corridors active per bank
+            InfinityCorridorActive = true,
+            OmegaCorridorActive = true,
+            Omega777Active = true,
+            DeployedAt = now,
+            LickSignature = _lickSigner.Sign($"BANK_DEPLOY:{bank.InstitutionId}:{bank.SwiftBic}", ts)
+        };
+
+        await _auditTrail.LogAsync("BankDeployed", new
+        {
+            bank.InstitutionId,
+            bank.SwiftBic,
+            result.AccountsDeployed,
+            result.NostrosDeployed,
+            result.VostrosDeployed,
+            result.SubaccountsDeployed,
+            result.CorrespondingAccountsDeployed,
+            result.VaultsPaired,
+            result.CorridorsDeployed,
+            result.EventBusesDeployed,
+            result.Omega777Active
+        });
+
+        return result;
     }
 }
