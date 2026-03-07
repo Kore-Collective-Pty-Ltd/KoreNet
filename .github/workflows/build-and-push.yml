@@ -296,6 +296,12 @@ jobs:
             "gbcc")
               DOCKERFILE_PATH="GBCC.PerBankAutomation.Module/Dockerfile"
               ;;
+            "koreorchestrator")
+              DOCKERFILE_PATH="KoreOrchestrator.Module/Dockerfile"
+              ;;
+            "koreaudit")
+              DOCKERFILE_PATH="KoreAudit.Module/Dockerfile"
+              ;;
             "kors-golive")
               DOCKERFILE_PATH="KORS.GoLive.Module/Dockerfile"
               ;;

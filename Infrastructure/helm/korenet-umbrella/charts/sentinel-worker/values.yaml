@@ -110,9 +110,9 @@ env:
 - name: MicrosoftGraph__OpsMailbox
   value: ops@korenet.cloud
 - name: MicrosoftGraph__TreasuryOpsMailbox
-  value: treasuryops@korenet.cloud
+  value: acbliquidityops@korenet.cloud
 - name: MicrosoftGraph__BankOpsMailbox
-  value: bankops@korenet.cloud
+  value: acbops@korenet.cloud
 - name: BLOCKCHAIN_MODE
   value: PRODUCTION
 - name: NO_MOCKS
