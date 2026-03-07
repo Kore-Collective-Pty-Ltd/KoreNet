@@ -126,6 +126,8 @@ public class GlobalCorrelationGraphService : IGlobalCorrelationGraphService
             graph.GraphId,
             NodeCount = nodes.Count,
             EdgeCount = edges.Count,
+            NodeTypes = nodes.GroupBy(n => n.NodeType).ToDictionary(g => g.Key, g => g.Count()),
+            EdgeTypes = edges.GroupBy(e => e.EdgeType).ToDictionary(g => g.Key, g => g.Count()),
             InstitutionCount = allBanks.Count,
             CorridorCount = uniqueConnectors.Count
         });
@@ -137,15 +139,19 @@ public class GlobalCorrelationGraphService : IGlobalCorrelationGraphService
 
     private static string GetRailSystemId(string connector)
     {
-        return connector switch
-        {
-            "SWIFT" => "SYS-SWIFT",
-            "SEPA" or "TARGET2" => "SYS-SEPA",
-            "FEDWIRE" or "FEDNOW" => "SYS-FEDWIRE",
-            "CHIPS" => "SYS-CHIPS",
-            "RTC" or "PASA" => "SYS-RTC",
-            "EFT" or "ACH" => "SYS-LOCAL",
-            _ => "SYS-SWIFT"
-        };
+        // PrimaryConnector is a compound corridor string (e.g. "ZAR-FNB-SWIFT", "USD-JPM-FEDWIRE")
+        // — match on suffix/rail component, not the full string
+        if (connector.EndsWith("-SWIFT", StringComparison.OrdinalIgnoreCase)) return "SYS-SWIFT";
+        if (connector.EndsWith("-SEPA", StringComparison.OrdinalIgnoreCase) ||
+            connector.Contains("TARGET2", StringComparison.OrdinalIgnoreCase)) return "SYS-SEPA";
+        if (connector.EndsWith("-FEDWIRE", StringComparison.OrdinalIgnoreCase) ||
+            connector.Contains("FEDNOW", StringComparison.OrdinalIgnoreCase)) return "SYS-FEDWIRE";
+        if (connector.EndsWith("-CHIPS", StringComparison.OrdinalIgnoreCase)) return "SYS-CHIPS";
+        if (connector.EndsWith("-RTC", StringComparison.OrdinalIgnoreCase) ||
+            connector.Contains("PASA", StringComparison.OrdinalIgnoreCase)) return "SYS-RTC";
+        if (connector.EndsWith("-LOCAL", StringComparison.OrdinalIgnoreCase) ||
+            connector.Contains("EFT", StringComparison.OrdinalIgnoreCase) ||
+            connector.Contains("ACH", StringComparison.OrdinalIgnoreCase)) return "SYS-LOCAL";
+        return "SYS-SWIFT";
     }
 }

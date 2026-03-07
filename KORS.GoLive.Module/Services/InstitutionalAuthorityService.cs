@@ -185,15 +185,22 @@ public class InstitutionalAuthorityService : IInstitutionalAuthorityService
     // SettlementOfficer(OfficerId, Name, Email, Phone?, AssignedRails)
     private static List<SettlementOfficer> BuildSettlementOfficers(BicBankEntry bank)
     {
-        var railType = bank.PrimaryConnector switch
-        {
-            "SWIFT" => "MT103/202",
-            "FEDWIRE" => "FEDWIRE_FUNDS",
-            "CHIPS" => "CHIPS_UID",
-            "TARGET2" or "SEPA" => "PACS008_SCT",
-            "CHAPS" => "CHAPS_MT103",
-            _ => "ISO20022"
-        };
+        // PrimaryConnector is a compound corridor string (e.g. "ZAR-FNB-SWIFT", "USD-JPM-FEDWIRE")
+        var connector = bank.PrimaryConnector;
+        string railType;
+        if (connector.EndsWith("-SWIFT", StringComparison.OrdinalIgnoreCase))
+            railType = "MT103/202";
+        else if (connector.EndsWith("-FEDWIRE", StringComparison.OrdinalIgnoreCase))
+            railType = "FEDWIRE_FUNDS";
+        else if (connector.EndsWith("-CHIPS", StringComparison.OrdinalIgnoreCase))
+            railType = "CHIPS_UID";
+        else if (connector.EndsWith("-SEPA", StringComparison.OrdinalIgnoreCase) ||
+                 connector.Contains("TARGET2", StringComparison.OrdinalIgnoreCase))
+            railType = "PACS008_SCT";
+        else if (connector.Contains("CHAPS", StringComparison.OrdinalIgnoreCase))
+            railType = "CHAPS_MT103";
+        else
+            railType = "ISO20022";
         return new List<SettlementOfficer>
         {
             new($"SO-{bank.InstitutionId}-001", $"Settlement Manager ({bank.InstitutionName})",
