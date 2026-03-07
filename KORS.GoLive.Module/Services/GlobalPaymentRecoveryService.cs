@@ -52,7 +52,7 @@ public class GlobalPaymentRecoveryService : IGlobalPaymentRecoveryService
         List<UnresolvedTransaction> unresolvedItems;
         try
         {
-            var unresolvedResponse = await _httpClient.GetAsync(
+            using var unresolvedResponse = await _httpClient.GetAsync(
                 $"{orchestratorUrl}/api/v1/recovery/unresolved-transactions", ct);
             if (!unresolvedResponse.IsSuccessStatusCode)
             {
@@ -90,7 +90,7 @@ public class GlobalPaymentRecoveryService : IGlobalPaymentRecoveryService
             try
             {
                 // 2. Gather evidence artifacts
-                var artifactResponse = await _httpClient.GetAsync(
+                using var artifactResponse = await _httpClient.GetAsync(
                     $"{orchestratorUrl}/api/v1/recovery/{item.TransactionId}/artifacts", ct);
                 bool hasArtifacts = artifactResponse.IsSuccessStatusCode;
 
@@ -104,8 +104,8 @@ public class GlobalPaymentRecoveryService : IGlobalPaymentRecoveryService
                         institutionId = item.InstitutionId,
                         artifactType = item.MissingArtifactType
                     });
-                    var requestContent = new StringContent(requestPayload, System.Text.Encoding.UTF8, "application/json");
-                    var artifactRequestResponse = await _httpClient.PostAsync(
+                    using var requestContent = new StringContent(requestPayload, System.Text.Encoding.UTF8, "application/json");
+                    using var artifactRequestResponse = await _httpClient.PostAsync(
                         $"{orchestratorUrl}/api/v1/recovery/{item.TransactionId}/request-artifacts", requestContent, ct);
 
                     if (artifactRequestResponse.IsSuccessStatusCode)
@@ -139,8 +139,8 @@ public class GlobalPaymentRecoveryService : IGlobalPaymentRecoveryService
                         lickSignature = _lickSigner.Sign($"FORCE_POST:{item.TransactionId}:{item.CertificateId}",
                             DateTimeOffset.UtcNow.ToUnixTimeSeconds())
                     });
-                    var retryContent = new StringContent(retryPayload, System.Text.Encoding.UTF8, "application/json");
-                    var retryResponse = await _httpClient.PostAsync(
+                    using var retryContent = new StringContent(retryPayload, System.Text.Encoding.UTF8, "application/json");
+                    using var retryResponse = await _httpClient.PostAsync(
                         $"{orchestratorUrl}/api/v1/recovery/{item.TransactionId}/retry-posting", retryContent, ct);
 
                     var executionId = $"FLP-{Guid.NewGuid():N}";
@@ -213,8 +213,8 @@ public class GlobalPaymentRecoveryService : IGlobalPaymentRecoveryService
         try
         {
             var updatePayload = JsonSerializer.Serialize(new { recoveredCount = recovered, timestamp = DateTime.UtcNow });
-            var updateContent = new StringContent(updatePayload, System.Text.Encoding.UTF8, "application/json");
-            await _httpClient.PostAsync($"{orchestratorUrl}/api/v1/recovery/update-ledger-view", updateContent, ct);
+            using var updateContent = new StringContent(updatePayload, System.Text.Encoding.UTF8, "application/json");
+            using var updateResponse = await _httpClient.PostAsync($"{orchestratorUrl}/api/v1/recovery/update-ledger-view", updateContent, ct);
         }
         catch (HttpRequestException ex)
         {
