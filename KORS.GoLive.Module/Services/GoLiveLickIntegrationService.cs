@@ -123,8 +123,10 @@ public class GoLiveLickIntegrationService : IGoLiveLickIntegrationService
         var signerId = $"golive-section-{sectionNumber}-{variant}";
         var signatureResult = await _lickService.GenerateLickSignatureAsync(payload, signerId, ct);
 
-        // Also generate a LICK HMAC signature for cross-verification
-        var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        // Use the exact timestamp from the LICK signature result for cross-verification
+        // This ensures ValidateMultiVariantSignaturesAsync recomputes with the same timestamp
+        var lickTs = signatureResult.Timestamp;
+        var ts = long.TryParse(lickTs, out var parsedTs) ? parsedTs : DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         var hmacSignature = _lickSigner.Sign($"SECTION:{sectionNumber}:{variant}:{payload}", ts);
 
         var result = new LickSectionSignature
@@ -135,7 +137,7 @@ public class GoLiveLickIntegrationService : IGoLiveLickIntegrationService
             LickSignature = signatureResult.Success ? signatureResult.Signature : string.Empty,
             HmacSignature = hmacSignature,
             SignerId = signerId,
-            Timestamp = ts,
+            Timestamp = lickTs,
             Success = signatureResult.Success,
             ErrorMessage = signatureResult.ErrorMessage,
             GeneratedAt = DateTime.UtcNow
