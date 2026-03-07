@@ -693,6 +693,20 @@
     "version": "7.7.7"
   },
   {
+    "name": "koreorchestrator",
+    "path": "KoreOrchestrator.Module",
+    "dockerfile": "KoreOrchestrator.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/koreorchestrator",
+    "version": "7.7.7"
+  },
+  {
+    "name": "koreaudit",
+    "path": "KoreAudit.Module",
+    "dockerfile": "KoreAudit.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/koreaudit",
+    "version": "7.7.7"
+  },
+  {
     "name": "kors-golive",
     "path": "KORS.GoLive.Module",
     "dockerfile": "KORS.GoLive.Module/Dockerfile",

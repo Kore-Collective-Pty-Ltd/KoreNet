@@ -1,0 +1,78 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.16/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.16",
+  "version": "7.7.7",
+  "id": "2d8aff90-9a6d-4392-96d9-64a1a1a90f5e",
+  "developer": {
+    "name": "Kore Collective Pty Ltd",
+    "websiteUrl": "https://korenet.cloud",
+    "privacyUrl": "https://korenet.cloud/privacy",
+    "termsOfUseUrl": "https://korenet.cloud/terms"
+  },
+  "name": {
+    "short": "King Kong",
+    "full": "King Kong - Domain Power Operations & Force Multiplier"
+  },
+  "description": {
+    "short": "Domain power operations, force multiplication, and heavy-duty processing",
+    "full": "Domain power operations specialist and force multiplier. Handles heavy-duty batch processing, large-scale data operations, and brute-force computational tasks. The powerhouse behind massive settlement runs and bulk reconciliation."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#4A1A2E",
+  "bots": [
+    {
+      "botId": "2d8aff90-9a6d-4392-96d9-64a1a1a90f5e",
+      "scopes": [
+        "team",
+        "personal",
+        "groupChat"
+      ],
+      "supportsFiles": false,
+      "isNotificationOnly": false,
+      "commandLists": [
+        {
+          "scopes": [
+            "team",
+            "personal",
+            "groupChat"
+          ],
+          "commands": [
+            {
+              "title": "power",
+              "description": "Execute power operations"
+            },
+            {
+              "title": "batch",
+              "description": "Run bulk processing operations"
+            },
+            {
+              "title": "force",
+              "description": "Force-execute pending operations"
+            },
+            {
+              "title": "status",
+              "description": "Get power operations status"
+            },
+            {
+              "title": "help",
+              "description": "Show available commands"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "permissions": [
+    "identity",
+    "messageTeamMembers"
+  ],
+  "validDomains": [
+    "teams-bot.korenet.cloud",
+    "api.korenet.cloud",
+    "admin.korenet.cloud",
+    "korenet.cloud"
+  ]
+}

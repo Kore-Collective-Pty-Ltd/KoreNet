@@ -1,0 +1,86 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.16/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.16",
+  "version": "7.7.7",
+  "id": "09f910fc-1190-45da-854f-573fd9894c8d",
+  "developer": {
+    "name": "Kore Collective Pty Ltd",
+    "websiteUrl": "https://korenet.cloud",
+    "privacyUrl": "https://korenet.cloud/privacy",
+    "termsOfUseUrl": "https://korenet.cloud/terms"
+  },
+  "name": {
+    "short": "The Dominatrix",
+    "full": "The Dominatrix - Compliance Guardian & Regulatory Enforcer"
+  },
+  "description": {
+    "short": "PCI-DSS 4.0, GDPR, Basel III compliance and regulatory enforcement",
+    "full": "Ensures all operations meet PCI-DSS 4.0, GDPR, Basel III, MiFID II, and banking security standards. The Dominatrix enforces compliance with an iron fist - no transaction passes without proper validation, no system escapes audit, no exception goes unlogged."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#4A0E4E",
+  "bots": [
+    {
+      "botId": "09f910fc-1190-45da-854f-573fd9894c8d",
+      "scopes": [
+        "team",
+        "personal",
+        "groupChat"
+      ],
+      "supportsFiles": false,
+      "isNotificationOnly": false,
+      "commandLists": [
+        {
+          "scopes": [
+            "team",
+            "personal",
+            "groupChat"
+          ],
+          "commands": [
+            {
+              "title": "comply",
+              "description": "Run compliance validation"
+            },
+            {
+              "title": "audit",
+              "description": "Execute compliance audit"
+            },
+            {
+              "title": "enforce",
+              "description": "Enforce regulatory standards"
+            },
+            {
+              "title": "pci",
+              "description": "PCI-DSS 4.0 validation check"
+            },
+            {
+              "title": "gdpr",
+              "description": "GDPR compliance check"
+            },
+            {
+              "title": "status",
+              "description": "Get compliance status overview"
+            },
+            {
+              "title": "help",
+              "description": "Show available commands"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "permissions": [
+    "identity",
+    "messageTeamMembers"
+  ],
+  "validDomains": [
+    "teams-bot.korenet.cloud",
+    "api.korenet.cloud",
+    "admin.korenet.cloud",
+    "korenet.cloud"
+  ]
+}
