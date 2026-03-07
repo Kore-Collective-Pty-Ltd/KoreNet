@@ -117,9 +117,20 @@ namespace Common.Fabric.Services
 
                 var hmacKey = await _lickKeyService.GetLickKeyAsync(signerId, ct);
                 
-                // Try legacy base64 format first, then canonical hex (without timestamp — for single-sig validation)
+                // Try legacy base64 format first
                 var legacyExpected = ComputeHmacSha256Signature(payload, hmacKey);
                 var isValid = string.Equals(legacyExpected, signature, StringComparison.Ordinal);
+
+                // Fallback: try canonical hex format without timestamp (for signatures generated
+                // by GenerateLickSignatureAsync but validated without a timestamp context)
+                if (!isValid)
+                {
+                    var keyBytes = Encoding.UTF8.GetBytes(hmacKey);
+                    var canonical = LickHmac.Canonicalize(payload);
+                    // Without a timestamp, compute hex HMAC using empty timestamp
+                    var hexExpected = LickHmac.ComputeHexHmac(canonical, "", keyBytes);
+                    isValid = string.Equals(hexExpected, signature, StringComparison.OrdinalIgnoreCase);
+                }
 
                 await _auditTrail.LogAsync("UniversalLickSignatureValidated", new
                 {
