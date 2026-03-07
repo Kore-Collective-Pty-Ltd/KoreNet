@@ -13,6 +13,8 @@ namespace KORS.GoLive.Module.Services;
 /// </summary>
 public static class BicDirectoryRegistry
 {
+    private static readonly object CacheLock = new();
+
     private static readonly (string Country, string Region, string Currency, string[] Connectors, int BankCount)[] CountryDirectory = new[]
     {
         // ── Africa (40 countries) ──
@@ -255,45 +257,50 @@ public static class BicDirectoryRegistry
     {
         if (_cachedBanks != null) return _cachedBanks;
 
-        var banks = new List<BicBankEntry>(50000);
-        var usedBics = new HashSet<string>();
-        var usedIds = new HashSet<string>();
-
-        foreach (var (country, region, currency, connectors, bankCount) in CountryDirectory)
+        lock (CacheLock)
         {
-            var prefixes = InstitutionPrefixes.GetValueOrDefault(region, InstitutionPrefixes["EU"]);
+            if (_cachedBanks != null) return _cachedBanks;
 
-            for (int i = 0; i < bankCount; i++)
+            var banks = new List<BicBankEntry>(50000);
+            var usedBics = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var usedIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (var (country, region, currency, connectors, bankCount) in CountryDirectory)
             {
-                var prefix = prefixes[i % prefixes.Length];
-                var suffix = BankSuffixes[i % BankSuffixes.Length];
-                var seqStr = bankCount > prefixes.Length ? $" {(i / prefixes.Length) + 1}" : "";
-                var institutionName = $"{prefix} {suffix}{seqStr}";
-                var institutionId = GenerateUniqueInstitutionId(country, i, usedIds);
-                var swiftBic = GenerateSwiftBic(country, i, usedBics);
+                var prefixes = InstitutionPrefixes.GetValueOrDefault(region, InstitutionPrefixes["EU"]);
 
-                var corridors = GenerateCorridors(currency, institutionId, connectors);
-                var branches = BranchTypes.Take(Math.Min(4 + (i % 5), BranchTypes.Length)).ToArray();
-                var roles = AuthorizedRoleTypes.Take(Math.Min(3 + (i % 6), AuthorizedRoleTypes.Length)).ToArray();
-                var primaryConnector = $"{currency}-{institutionId}-{connectors[0]}";
+                for (int i = 0; i < bankCount; i++)
+                {
+                    var prefix = prefixes[i % prefixes.Length];
+                    var suffix = BankSuffixes[i % BankSuffixes.Length];
+                    var seqStr = bankCount > prefixes.Length ? $" {(i / prefixes.Length) + 1}" : "";
+                    var institutionName = $"{prefix} {suffix}{seqStr}";
+                    var institutionId = GenerateUniqueInstitutionId(country, i, usedIds);
+                    var swiftBic = GenerateSwiftBic(country, i, usedBics);
 
-                banks.Add(new BicBankEntry(
-                    InstitutionId: institutionId,
-                    InstitutionName: institutionName,
-                    SwiftBic: swiftBic,
-                    Country: country == "XF" ? "MULTI" : country,
-                    Region: region,
-                    PrimaryCurrency: currency,
-                    PrimaryConnector: primaryConnector,
-                    Corridors: corridors,
-                    Branches: branches,
-                    ConnectorTypes: connectors,
-                    AuthorizedRoles: roles));
+                    var corridors = GenerateCorridors(currency, institutionId, connectors);
+                    var branches = BranchTypes.Take(Math.Min(4 + (i % 5), BranchTypes.Length)).ToArray();
+                    var roles = AuthorizedRoleTypes.Take(Math.Min(3 + (i % 6), AuthorizedRoleTypes.Length)).ToArray();
+                    var primaryConnector = $"{currency}-{institutionId}-{connectors[0]}";
+
+                    banks.Add(new BicBankEntry(
+                        InstitutionId: institutionId,
+                        InstitutionName: institutionName,
+                        SwiftBic: swiftBic,
+                        Country: country == "XF" ? "MULTI" : country,
+                        Region: region,
+                        PrimaryCurrency: currency,
+                        PrimaryConnector: primaryConnector,
+                        Corridors: corridors,
+                        Branches: branches,
+                        ConnectorTypes: connectors,
+                        AuthorizedRoles: roles));
+                }
             }
-        }
 
-        _cachedBanks = banks;
-        return banks;
+            _cachedBanks = banks;
+            return banks;
+        }
     }
 
     public static List<BicBankEntry> GetBanksByCountry(string countryCode)
@@ -341,13 +348,18 @@ public static class BicDirectoryRegistry
     private static string GenerateUniqueInstitutionId(string country, int index, HashSet<string> usedIds)
     {
         var effectiveCountry = country == "XF" ? "FT" : country;
-        var id = $"{effectiveCountry}{index:D5}".ToUpperInvariant();
+        var suffix = index;
+        var id = $"{effectiveCountry}{suffix:D5}".ToUpperInvariant();
         var attempt = 0;
+
         while (usedIds.Contains(id))
         {
             attempt++;
-            id = $"{effectiveCountry}{index + attempt * 100000:D5}".ToUpperInvariant();
+            suffix = index + attempt;
+            if (suffix >= 100000) suffix %= 100000;
+            id = $"{effectiveCountry}{suffix:D5}".ToUpperInvariant();
         }
+
         usedIds.Add(id);
         return id;
     }
@@ -357,7 +369,7 @@ public static class BicDirectoryRegistry
         var effectiveCountry = country == "XF" ? "GB" : country;
         if (effectiveCountry.Length != 2) effectiveCountry = "GB";
 
-        // Safe consonant-only alphabet — no vowels to prevent ABOR and offensive words
+        // Safe consonant-only alphabet — no vowels to reduce the chance of offensive words
         var safeChars = "BCDFGHJKLMNPQRSTVWXYZ";
         var b0 = safeChars[(index * 7 + 3) % safeChars.Length];
         var b1 = safeChars[(index * 13 + 5) % safeChars.Length];
@@ -368,15 +380,17 @@ public static class BicDirectoryRegistry
         var l0 = locChars[(index * 3 + 1) % locChars.Length];
         var l1 = locChars[(index * 5 + 2) % locChars.Length];
 
-        var bic = $"{b0}{b1}{b2}{b3}{effectiveCountry}{l0}{l1}";
+        string Compose() => $"{b0}{b1}{b2}{b3}{effectiveCountry}{l0}{l1}";
 
+        var bic = Compose();
         var attempts = 0;
-        while (usedBics.Contains(bic) && attempts < 500)
+
+        while (usedBics.Contains(bic) && attempts < 5000)
         {
             attempts++;
             b3 = safeChars[(index * 17 + 11 + attempts * 3) % safeChars.Length];
             l1 = locChars[(index * 5 + 2 + attempts * 7) % locChars.Length];
-            bic = $"{b0}{b1}{b2}{b3}{effectiveCountry}{l0}{l1}";
+            bic = Compose();
         }
 
         // Final safety — never allow ABOR anywhere
@@ -384,6 +398,9 @@ public static class BicDirectoryRegistry
         {
             bic = $"K{bic[1..3]}N{effectiveCountry}{l0}{l1}";
         }
+
+        if (usedBics.Contains(bic))
+            throw new InvalidOperationException($"Unable to generate unique BIC for {effectiveCountry} index={index}");
 
         usedBics.Add(bic);
         return bic;
