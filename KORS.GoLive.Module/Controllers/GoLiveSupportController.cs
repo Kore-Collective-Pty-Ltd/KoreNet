@@ -814,10 +814,10 @@ public class GoLiveSupportController : ControllerBase
 
         // Always include ALL South African (ZA) corridors, then fill remaining sample slots
         var zaCorridors = CorridorVolumes
-            .Where(kvp => kvp.Key.Contains("-ZA") || kvp.Key.StartsWith("ZAR-"))
+            .Where(kvp => IsZaCorridor(kvp.Key))
             .ToList();
         var otherSample = CorridorVolumes
-            .Where(kvp => !kvp.Key.Contains("-ZA") && !kvp.Key.StartsWith("ZAR-"))
+            .Where(kvp => !IsZaCorridor(kvp.Key))
             .OrderBy(kvp => DeterministicHash(kvp.Key))
             .Take(500 - zaCorridors.Count)
             .ToList();
@@ -897,7 +897,7 @@ public class GoLiveSupportController : ControllerBase
 
         // Discover ALL ZA corridors from BIC directory
         var zaCorridors = CorridorVolumes
-            .Where(kvp => kvp.Key.Contains("-ZA") || kvp.Key.StartsWith("ZAR-"))
+            .Where(kvp => IsZaCorridor(kvp.Key))
             .ToList();
 
         var saTransactions = new List<object>();
@@ -1167,6 +1167,21 @@ public class GoLiveSupportController : ControllerBase
             "USD-CITI-CHIPS" => "SYS-CHIPS",
             _ => "SYS-SWIFT"
         };
+    }
+
+    /// <summary>
+    /// Checks whether a corridor key belongs to a South African (ZA) institution.
+    /// Corridor format is {CURRENCY}-{INSTITUTION_ID}-{CONNECTOR}, where ZA institution
+    /// IDs are formatted as ZA{5digits} (e.g. ZA00001). We check the institution segment
+    /// rather than substring matching to avoid false positives (e.g. Israeli ZAHAV corridors).
+    /// </summary>
+    private static bool IsZaCorridor(string corridorKey)
+    {
+        var parts = corridorKey.Split('-');
+        // Check institution ID segment (parts[1]) starts with "ZA" followed by a digit
+        if (parts.Length >= 2 && parts[1].Length >= 3 && parts[1].StartsWith("ZA") && char.IsDigit(parts[1][2]))
+            return true;
+        return false;
     }
 
     /// <summary>
