@@ -199,6 +199,16 @@ public class GlobalPaymentRecoveryService : IGlobalPaymentRecoveryService
             }
         }
 
+        // Account for unbatched items — they remain pending (not yet processed)
+        var unbatchedCount = unresolvedItems.Count - processingBatch.Count;
+        if (unbatchedCount > 0)
+        {
+            pending += unbatchedCount;
+            _logger.LogInformation(
+                "[SECTION 10] {Unbatched} items beyond batch cap recorded as pending",
+                unbatchedCount);
+        }
+
         // 5. Update CanonicalLedgerView after repairs
         try
         {
