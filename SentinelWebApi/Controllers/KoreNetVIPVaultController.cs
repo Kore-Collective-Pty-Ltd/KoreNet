@@ -5876,6 +5876,9 @@ URGENT OPERATIONAL FUNDS TO LUKE LY
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) IDs allowed in production." });
             var timestamp = DateTime.UtcNow;
             var traceId = $"TRADEMORE-TRACE-{timestamp:yyyyMMddHHmmss}";
             var amount = 50_000_000_000m; // 50B USD
