@@ -98,6 +98,7 @@ public class CanonicalLedgerMergeService : ICanonicalLedgerMergeService
 
         _logger.LogInformation("[SECTION 8] Global ledger merge complete: {Pass}/{Total} corridors passing",
             snapshots.Count(s => s.DriftScore.IsPassing), snapshots.Count);
+
         return snapshots;
     }
 

@@ -52,6 +52,13 @@ namespace KoreNet.Data
         /// </summary>
         public DbSet<EvidenceBundleEntity> EvidenceBundles { get; set; } = null!;
 
+        /// <summary>
+        /// Global bank structures — tracks all deployed banking entities
+        /// (accounts, nostros, vaults, corridors, credit lines, liquidity pools, etc.)
+        /// for every bank in the BIC directory.
+        /// </summary>
+        public DbSet<GlobalBankStructureEntity> GlobalBankStructures { get; set; } = null!;
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -64,6 +71,7 @@ namespace KoreNet.Data
             modelBuilder.ApplyConfiguration(new LiquidityStateConfiguration());
             modelBuilder.ApplyConfiguration(new ForensicEventConfiguration());
             modelBuilder.ApplyConfiguration(new EvidenceBundleConfiguration());
+            modelBuilder.ApplyConfiguration(new GlobalBankStructureConfiguration());
         }
 
         /// <summary>
