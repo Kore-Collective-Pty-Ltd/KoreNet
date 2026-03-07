@@ -669,6 +669,96 @@ public class GoLiveSupportController : ControllerBase
                 }
                 break;
 
+            case "INFINITY_CREDIT_LINE_UNLOCK":
+                // Unlock Infinity credit lines for this corridor
+                var infCreditCount = rng.Next(1, 4);
+                for (int i = 0; i < infCreditCount; i++)
+                {
+                    items.Add(new
+                    {
+                        TransactionId = $"INF-CL-{corridor}-{i + 1:D4}",
+                        AccountId = $"CREDITLINE-INF-{corridor}",
+                        Description = $"Infinity credit line unlock #{i + 1}: {currency} credit facility activation for {corridor}",
+                        SuggestedAction = "UNLOCK_INFINITY_CREDIT_LINE"
+                    });
+                }
+                break;
+
+            case "OMEGA_CREDIT_LINE_UNLOCK":
+                // Unlock Omega credit lines for this corridor
+                var omgCreditCount = rng.Next(1, 4);
+                for (int i = 0; i < omgCreditCount; i++)
+                {
+                    items.Add(new
+                    {
+                        TransactionId = $"OMG-CL-{corridor}-{i + 1:D4}",
+                        AccountId = $"CREDITLINE-OMG-{corridor}",
+                        Description = $"Omega credit line unlock #{i + 1}: {currency} omega facility activation for {corridor}",
+                        SuggestedAction = "UNLOCK_OMEGA_CREDIT_LINE"
+                    });
+                }
+                break;
+
+            case "INFINITY_LIQUIDITY_CORRIDOR":
+                // Activate Infinity liquidity corridor pathways
+                var infLiqCount = rng.Next(1, 3);
+                for (int i = 0; i < infLiqCount; i++)
+                {
+                    items.Add(new
+                    {
+                        TransactionId = $"INF-LIQ-{corridor}-{i + 1:D4}",
+                        AccountId = $"LIQPOOL-INF-{corridor}",
+                        Description = $"Infinity liquidity corridor #{i + 1}: {currency} liquidity pool activation for {corridor}",
+                        SuggestedAction = "ACTIVATE_INFINITY_LIQUIDITY"
+                    });
+                }
+                break;
+
+            case "OMEGA_LIQUIDITY_CORRIDOR":
+                // Activate Omega liquidity corridor pathways
+                var omgLiqCount = rng.Next(1, 3);
+                for (int i = 0; i < omgLiqCount; i++)
+                {
+                    items.Add(new
+                    {
+                        TransactionId = $"OMG-LIQ-{corridor}-{i + 1:D4}",
+                        AccountId = $"LIQPOOL-OMG-{corridor}",
+                        Description = $"Omega liquidity corridor #{i + 1}: {currency} omega liquidity pool for {corridor}",
+                        SuggestedAction = "ACTIVATE_OMEGA_LIQUIDITY"
+                    });
+                }
+                break;
+
+            case "INFINITY_PRESETTLEMENT":
+                // Unlock Infinity pre-settlement links
+                var infPreCount = rng.Next(1, 3);
+                for (int i = 0; i < infPreCount; i++)
+                {
+                    items.Add(new
+                    {
+                        TransactionId = $"INF-PRE-{corridor}-{i + 1:D4}",
+                        AccountId = $"PRESETTLE-INF-{corridor}",
+                        Description = $"Infinity pre-settlement #{i + 1}: {currency} pre-settlement link activation for {corridor}",
+                        SuggestedAction = "UNLOCK_INFINITY_PRESETTLEMENT"
+                    });
+                }
+                break;
+
+            case "OMEGA_PRESETTLEMENT":
+                // Unlock Omega pre-settlement links (Omega777)
+                var omgPreCount = rng.Next(1, 3);
+                for (int i = 0; i < omgPreCount; i++)
+                {
+                    items.Add(new
+                    {
+                        TransactionId = $"OMG-PRE-{corridor}-{i + 1:D4}",
+                        AccountId = $"PRESETTLE-OMG-{corridor}",
+                        Description = $"Omega pre-settlement #{i + 1}: {currency} omega777 pre-settlement unlock for {corridor}",
+                        SuggestedAction = "UNLOCK_OMEGA_PRESETTLEMENT"
+                    });
+                }
+                break;
+
             default:
                 _logger.LogWarning("[GOLIVE-PRODUCTION] Section 9: Unknown repair class {RepairClass} for corridor {Corridor}", repairClass, corridor);
                 return BadRequest(new { error = $"Unknown repair class: {repairClass}" });

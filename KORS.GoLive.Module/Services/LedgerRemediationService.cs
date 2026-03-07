@@ -99,7 +99,13 @@ public class LedgerRemediationService : ILedgerRemediationService
             RepairClasses.CLEARING_QUEUE_FAILURE,
             RepairClasses.TRANSACTION_REPAIR,
             RepairClasses.ORPHANED_POSTING,
-            RepairClasses.FX_SETTLEMENT_MISMATCH
+            RepairClasses.FX_SETTLEMENT_MISMATCH,
+            RepairClasses.INFINITY_CREDIT_LINE_UNLOCK,
+            RepairClasses.OMEGA_CREDIT_LINE_UNLOCK,
+            RepairClasses.INFINITY_LIQUIDITY_CORRIDOR,
+            RepairClasses.OMEGA_LIQUIDITY_CORRIDOR,
+            RepairClasses.INFINITY_PRESETTLEMENT,
+            RepairClasses.OMEGA_PRESETTLEMENT
         };
 
         foreach (var repairClass in repairClasses)
