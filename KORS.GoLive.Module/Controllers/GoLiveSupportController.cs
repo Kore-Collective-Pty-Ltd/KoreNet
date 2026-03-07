@@ -235,7 +235,7 @@ public class GoLiveSupportController : ControllerBase
         if (institution == null)
             return NotFound(new { error = $"Institution {institutionId} not found" });
 
-        return Ok(new[] { institution.PrimaryConnector });
+        return Ok(institution.Corridors);
     }
 
     [HttpGet("api/v1/institutions/{institutionId}/authority-profile")]

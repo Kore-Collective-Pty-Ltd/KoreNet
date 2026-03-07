@@ -38,6 +38,10 @@ namespace KoreNet.Data.Configuration
 
             builder.Property(e => e.CreatedAt)
                 .HasDefaultValueSql("now()");
+
+            // Use PostgreSQL xmin system column for optimistic concurrency
+            builder.Property(e => e.RowVersion)
+                .IsRowVersion();
         }
     }
 }
