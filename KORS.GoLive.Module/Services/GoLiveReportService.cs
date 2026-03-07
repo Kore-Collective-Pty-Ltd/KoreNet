@@ -67,6 +67,7 @@ public class GoLiveReportService : IGoLiveReportService
         var activatedCorridors = input.CorridorActivations.Where(c => c.ExecutionEnabled).Select(c => c.Corridor).ToList();
         var transactionsRecovered = input.RecoveryResult.RecoveredCount;
         var ledgerRepairs = input.RemediationResults.Sum(r => r.SuccessfulRepairs);
+        var forceLocalPostingSucceeded = input.RecoveryResult.ForcePostDetails?.Count(d => d.Success) ?? 0;
 
         // Determine outstanding incidents
         var outstandingIncidents = new List<string>();
@@ -93,6 +94,13 @@ public class GoLiveReportService : IGoLiveReportService
             ? GlobalAutonomyStates.ACTIVE
             : GlobalAutonomyStates.MONITORING;
 
+        // Determine Sentinel/GBCC/KORS armed state
+        var sentinelState = (input.ControlHandover.Success && input.ControlHandover.GovernanceRulesActivated.Count > 0
+            && input.ControlHandover.RiskMonitorsActivated.Count > 0) ? "ARMED_ACTIVE" : "INACTIVE";
+        var gbccState = (input.ControlHandover.Success && input.ControlHandover.ComplianceValidatorsActivated.Count > 0)
+            ? "ARMED_ACTIVE" : "INACTIVE";
+        var korsState = (allCorridorsActive && monitoringActive && sentinelActive) ? "ARMED_ACTIVE" : "STANDBY";
+
         var reportPayload = JsonSerializer.Serialize(new
         {
             autonomyState,
@@ -100,6 +108,7 @@ public class GoLiveReportService : IGoLiveReportService
             corridorsActivated = activatedCorridors.Count,
             transactionsRecovered,
             ledgerRepairs,
+            forceLocalPostingSucceeded,
             outstandingIncidents = outstandingIncidents.Count,
             timestamp = DateTime.UtcNow
         });
@@ -161,6 +170,7 @@ public class GoLiveReportService : IGoLiveReportService
             CorridorsActivated: activatedCorridors,
             TransactionsRecovered: transactionsRecovered,
             LedgerRepairsExecuted: ledgerRepairs,
+            ForceLocalPostingSucceeded: forceLocalPostingSucceeded,
             OutstandingIncidents: outstandingIncidents,
             SystemValidation: input.SystemValidation,
             GenesisReport: input.GenesisReport,
@@ -168,6 +178,9 @@ public class GoLiveReportService : IGoLiveReportService
             CorridorActivations: input.CorridorActivations,
             MonitoringLoops: input.MonitoringLoops,
             ControlHandover: input.ControlHandover,
+            SentinelState: sentinelState,
+            GbccState: gbccState,
+            KorsState: korsState,
             LickSignature: lickSignature,
             AuditAnchorHash: auditAnchorHash,
             BankDeployment: input.BankDeployment,
@@ -381,6 +394,9 @@ public class GoLiveReportService : IGoLiveReportService
         sb.AppendLine($"- **Governance Rules:** {report.ControlHandover.GovernanceRulesActivated.Count}");
         sb.AppendLine($"- **Risk Monitors:** {report.ControlHandover.RiskMonitorsActivated.Count}");
         sb.AppendLine($"- **Compliance Validators:** {report.ControlHandover.ComplianceValidatorsActivated.Count}");
+        sb.AppendLine($"- **Sentinel State:** {report.SentinelState}");
+        sb.AppendLine($"- **GBCC State:** {report.GbccState}");
+        sb.AppendLine($"- **KORS State:** {report.KorsState}");
         sb.AppendLine();
 
         sb.AppendLine("## Outstanding Incidents");
@@ -443,6 +459,10 @@ public class GoLiveReportService : IGoLiveReportService
         sb.AppendLine("---");
         sb.AppendLine();
         sb.AppendLine($"**GlobalAutonomyState = {report.GlobalAutonomyState}**");
+        sb.AppendLine($"**Sentinel = {report.SentinelState} | GBCC = {report.GbccState} | KORS = {report.KorsState}**");
+        sb.AppendLine($"**ForceLocalPostingSucceeded = {report.ForceLocalPostingSucceeded}**");
+        sb.AppendLine($"**LedgerRepairsExecuted = {report.LedgerRepairsExecuted}**");
+        sb.AppendLine($"**TransactionsRecovered = {report.TransactionsRecovered}**");
         sb.AppendLine();
         sb.AppendLine($"_Report signed with LICK and anchored in KoreAudit. Cross-validated with UV, Service Bus, and Graph API._");
 

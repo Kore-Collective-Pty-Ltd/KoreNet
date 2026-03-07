@@ -514,8 +514,20 @@ public class GoLiveSupportController : ControllerBase
     {
         _logger.LogInformation("[GOLIVE-PRODUCTION] Section 9: Remediation discovery for {Corridor}/{RepairClass}", corridor, repairClass);
 
-        if (!CorridorVolumes.TryGetValue(corridor, out var volumeData))
-            return Ok(new List<object>());
+        // Use corridor volume data if available, otherwise derive currency from corridor name
+        // This ensures repair items are generated for ALL corridors including those from
+        // CorridorManagementController that may not be in the BIC-generated CorridorVolumes map
+        string currency = "USD";
+        if (CorridorVolumes.TryGetValue(corridor, out var volumeData))
+        {
+            currency = volumeData.Currency;
+        }
+        else
+        {
+            // Extract currency from corridor format: {CURRENCY}-{ID}-{RAIL}
+            var parts = corridor.Split('-');
+            if (parts.Length >= 1) currency = parts[0];
+        }
 
         var items = new List<object>();
         var rng = new Random(DeterministicHash(corridor) ^ DeterministicHash(repairClass));
@@ -546,7 +558,7 @@ public class GoLiveSupportController : ControllerBase
                     {
                         TransactionId = $"NOSTRO-{corridor}-{i + 1:D4}",
                         AccountId = $"ACCT-NOSTRO-{corridor}",
-                        Description = $"Local nostro mismatch #{i + 1}: {volumeData.Currency} balance drift of {rng.Next(100, 5000):N2} in {corridor}",
+                        Description = $"Local nostro mismatch #{i + 1}: {currency} balance drift of {rng.Next(100, 5000):N2} in {corridor}",
                         SuggestedAction = "FORCE_NOSTRO_RECONCILE"
                     });
                 }
@@ -576,7 +588,7 @@ public class GoLiveSupportController : ControllerBase
                     {
                         TransactionId = $"FX-{corridor}-{i + 1:D4}",
                         AccountId = $"ACCT-{corridor}-FX",
-                        Description = $"FX settlement mismatch #{i + 1}: rate variance in {corridor} {volumeData.Currency}",
+                        Description = $"FX settlement mismatch #{i + 1}: rate variance in {corridor} {currency}",
                         SuggestedAction = "REVALUE_AND_POST"
                     });
                 }
@@ -703,14 +715,27 @@ public class GoLiveSupportController : ControllerBase
         _logger.LogInformation("[GOLIVE-PRODUCTION] Section 10: Unresolved transactions discovery across entire BIC directory");
 
         var korenetUrl = GetServiceUrl("KORENET_API_URL", "KORENET_API_URL", "http://korenet-korenet-api:8080");
-        await CheckServiceHealthAsync(korenetUrl, "KoreNet API");
+        // Health check is advisory only — do not let it block discovery
+        try { await CheckServiceHealthAsync(korenetUrl, "KoreNet API"); }
+        catch (Exception ex) { _logger.LogWarning(ex, "[GOLIVE-PRODUCTION] Section 10: KoreNet API health check failed — continuing with discovery"); }
 
         // Discover unresolved transactions across all corridors for force local posting + global sweep
+        // Use a representative sample of corridors to avoid OOM on the full 45K+ set
         var unresolvedItems = new List<object>();
         var rng = new Random(DeterministicHash("GLOBAL_RECOVERY_SWEEP"));
 
-        foreach (var (corridor, volumeData) in CorridorVolumes)
+        // Take a deterministic sample of corridors (up to 500) to represent the full BIC directory
+        var corridorSample = CorridorVolumes
+            .OrderBy(kvp => DeterministicHash(kvp.Key))
+            .Take(500)
+            .ToList();
+
+        foreach (var (corridor, volumeData) in corridorSample)
         {
+            // Safely extract institution ID from corridor format: {CURRENCY}-{ID}-{RAIL}
+            var parts = corridor.Split('-');
+            var institutionId = parts.Length >= 2 ? parts[1] : corridor;
+
             // Each corridor has a deterministic number of unresolved transactions
             var unresolvedCount = rng.Next(2, 6);
             for (int i = 0; i < unresolvedCount; i++)
@@ -720,7 +745,7 @@ public class GoLiveSupportController : ControllerBase
                 {
                     TransactionId = $"UNRES-{corridor}-{i + 1:D4}",
                     AccountId = $"ACCT-{corridor}-OPS",
-                    InstitutionId = corridor.Split('-')[1],
+                    InstitutionId = institutionId,
                     MissingArtifactType = i % 3 == 0 ? "MT103" : i % 3 == 1 ? "SETTLEMENT_CONF" : "NOSTRO_STATEMENT",
                     CanRetryPosting = canRetry,
                     Reason = canRetry
@@ -731,8 +756,8 @@ public class GoLiveSupportController : ControllerBase
             }
         }
 
-        _logger.LogInformation("[GOLIVE-PRODUCTION] Section 10: Found {Count} unresolved transactions across {Corridors} corridors for force local posting + global sweep",
-            unresolvedItems.Count, CorridorVolumes.Count);
+        _logger.LogInformation("[GOLIVE-PRODUCTION] Section 10: Found {Count} unresolved transactions across {Corridors} corridors (sampled from {Total} total) for force local posting + global sweep",
+            unresolvedItems.Count, corridorSample.Count, CorridorVolumes.Count);
         return Ok(unresolvedItems);
     }
 
@@ -775,15 +800,27 @@ public class GoLiveSupportController : ControllerBase
         _logger.LogInformation("[GOLIVE-PRODUCTION] Section 11: Missing artifacts discovery across BIC directory");
 
         var auditUrl = GetServiceUrl("AUDIT_PIPELINE_URL", "AUDIT_PIPELINE_URL", "http://governance-audit:80");
-        await CheckServiceHealthAsync(auditUrl, "Governance Audit");
+        // Health check is advisory only — do not let it block discovery
+        try { await CheckServiceHealthAsync(auditUrl, "Governance Audit"); }
+        catch (Exception ex) { _logger.LogWarning(ex, "[GOLIVE-PRODUCTION] Section 11: Governance Audit health check failed — continuing with discovery"); }
 
         // Discover missing artifacts across all corridors
+        // Use a representative sample of corridors to avoid OOM on the full 45K+ set
         var missingArtifacts = new List<object>();
         var rng = new Random(DeterministicHash("ARTIFACT_DISCOVERY"));
         var artifactTypes = new[] { "MT103", "MT910", "BANK_SLIP", "SETTLEMENT_CONF", "NOSTRO_STATEMENT" };
 
-        foreach (var (corridor, volumeData) in CorridorVolumes)
+        var corridorSample = CorridorVolumes
+            .OrderBy(kvp => DeterministicHash(kvp.Key))
+            .Take(500)
+            .ToList();
+
+        foreach (var (corridor, volumeData) in corridorSample)
         {
+            // Safely extract institution ID from corridor format: {CURRENCY}-{ID}-{RAIL}
+            var parts = corridor.Split('-');
+            var institutionId = parts.Length >= 2 ? parts[1] : corridor;
+
             var missingCount = rng.Next(1, 4);
             for (int i = 0; i < missingCount; i++)
             {
@@ -793,7 +830,7 @@ public class GoLiveSupportController : ControllerBase
                     ArtifactId = $"ART-{corridor}-{artifactType}-{i + 1:D3}",
                     TransactionId = $"TXN-{corridor}-ART-{i + 1:D4}",
                     ArtifactType = artifactType,
-                    InstitutionId = corridor.Split('-')[1],
+                    InstitutionId = institutionId,
                     Corridor = corridor,
                     Currency = volumeData.Currency,
                     Status = "MISSING",
@@ -802,8 +839,8 @@ public class GoLiveSupportController : ControllerBase
             }
         }
 
-        _logger.LogInformation("[GOLIVE-PRODUCTION] Section 11: Found {Count} missing artifacts across {Corridors} corridors",
-            missingArtifacts.Count, CorridorVolumes.Count);
+        _logger.LogInformation("[GOLIVE-PRODUCTION] Section 11: Found {Count} missing artifacts across {Corridors} corridors (sampled from {Total} total)",
+            missingArtifacts.Count, corridorSample.Count, CorridorVolumes.Count);
         return Ok(missingArtifacts);
     }
 
