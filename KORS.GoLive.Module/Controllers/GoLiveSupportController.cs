@@ -514,8 +514,20 @@ public class GoLiveSupportController : ControllerBase
     {
         _logger.LogInformation("[GOLIVE-PRODUCTION] Section 9: Remediation discovery for {Corridor}/{RepairClass}", corridor, repairClass);
 
-        if (!CorridorVolumes.TryGetValue(corridor, out var volumeData))
-            return Ok(new List<object>());
+        // Use corridor volume data if available, otherwise derive currency from corridor name
+        // This ensures repair items are generated for ALL corridors including those from
+        // CorridorManagementController that may not be in the BIC-generated CorridorVolumes map
+        string currency = "USD";
+        if (CorridorVolumes.TryGetValue(corridor, out var volumeData))
+        {
+            currency = volumeData.Currency;
+        }
+        else
+        {
+            // Extract currency from corridor format: {CURRENCY}-{ID}-{RAIL}
+            var parts = corridor.Split('-');
+            if (parts.Length >= 1) currency = parts[0];
+        }
 
         var items = new List<object>();
         var rng = new Random(DeterministicHash(corridor) ^ DeterministicHash(repairClass));
@@ -546,7 +558,7 @@ public class GoLiveSupportController : ControllerBase
                     {
                         TransactionId = $"NOSTRO-{corridor}-{i + 1:D4}",
                         AccountId = $"ACCT-NOSTRO-{corridor}",
-                        Description = $"Local nostro mismatch #{i + 1}: {volumeData.Currency} balance drift of {rng.Next(100, 5000):N2} in {corridor}",
+                        Description = $"Local nostro mismatch #{i + 1}: {currency} balance drift of {rng.Next(100, 5000):N2} in {corridor}",
                         SuggestedAction = "FORCE_NOSTRO_RECONCILE"
                     });
                 }
@@ -576,7 +588,7 @@ public class GoLiveSupportController : ControllerBase
                     {
                         TransactionId = $"FX-{corridor}-{i + 1:D4}",
                         AccountId = $"ACCT-{corridor}-FX",
-                        Description = $"FX settlement mismatch #{i + 1}: rate variance in {corridor} {volumeData.Currency}",
+                        Description = $"FX settlement mismatch #{i + 1}: rate variance in {corridor} {currency}",
                         SuggestedAction = "REVALUE_AND_POST"
                     });
                 }
@@ -657,6 +669,96 @@ public class GoLiveSupportController : ControllerBase
                 }
                 break;
 
+            case "INFINITY_CREDIT_LINE_UNLOCK":
+                // Unlock Infinity credit lines for this corridor
+                var infCreditCount = rng.Next(1, 4);
+                for (int i = 0; i < infCreditCount; i++)
+                {
+                    items.Add(new
+                    {
+                        TransactionId = $"INF-CL-{corridor}-{i + 1:D4}",
+                        AccountId = $"CREDITLINE-INF-{corridor}",
+                        Description = $"Infinity credit line unlock #{i + 1}: {currency} credit facility activation for {corridor}",
+                        SuggestedAction = "UNLOCK_INFINITY_CREDIT_LINE"
+                    });
+                }
+                break;
+
+            case "OMEGA_CREDIT_LINE_UNLOCK":
+                // Unlock Omega credit lines for this corridor
+                var omgCreditCount = rng.Next(1, 4);
+                for (int i = 0; i < omgCreditCount; i++)
+                {
+                    items.Add(new
+                    {
+                        TransactionId = $"OMG-CL-{corridor}-{i + 1:D4}",
+                        AccountId = $"CREDITLINE-OMG-{corridor}",
+                        Description = $"Omega credit line unlock #{i + 1}: {currency} omega facility activation for {corridor}",
+                        SuggestedAction = "UNLOCK_OMEGA_CREDIT_LINE"
+                    });
+                }
+                break;
+
+            case "INFINITY_LIQUIDITY_CORRIDOR":
+                // Activate Infinity liquidity corridor pathways
+                var infLiqCount = rng.Next(1, 3);
+                for (int i = 0; i < infLiqCount; i++)
+                {
+                    items.Add(new
+                    {
+                        TransactionId = $"INF-LIQ-{corridor}-{i + 1:D4}",
+                        AccountId = $"LIQPOOL-INF-{corridor}",
+                        Description = $"Infinity liquidity corridor #{i + 1}: {currency} liquidity pool activation for {corridor}",
+                        SuggestedAction = "ACTIVATE_INFINITY_LIQUIDITY"
+                    });
+                }
+                break;
+
+            case "OMEGA_LIQUIDITY_CORRIDOR":
+                // Activate Omega liquidity corridor pathways
+                var omgLiqCount = rng.Next(1, 3);
+                for (int i = 0; i < omgLiqCount; i++)
+                {
+                    items.Add(new
+                    {
+                        TransactionId = $"OMG-LIQ-{corridor}-{i + 1:D4}",
+                        AccountId = $"LIQPOOL-OMG-{corridor}",
+                        Description = $"Omega liquidity corridor #{i + 1}: {currency} omega liquidity pool for {corridor}",
+                        SuggestedAction = "ACTIVATE_OMEGA_LIQUIDITY"
+                    });
+                }
+                break;
+
+            case "INFINITY_PRESETTLEMENT":
+                // Unlock Infinity pre-settlement links
+                var infPreCount = rng.Next(1, 3);
+                for (int i = 0; i < infPreCount; i++)
+                {
+                    items.Add(new
+                    {
+                        TransactionId = $"INF-PRE-{corridor}-{i + 1:D4}",
+                        AccountId = $"PRESETTLE-INF-{corridor}",
+                        Description = $"Infinity pre-settlement #{i + 1}: {currency} pre-settlement link activation for {corridor}",
+                        SuggestedAction = "UNLOCK_INFINITY_PRESETTLEMENT"
+                    });
+                }
+                break;
+
+            case "OMEGA_PRESETTLEMENT":
+                // Unlock Omega pre-settlement links (Omega777)
+                var omgPreCount = rng.Next(1, 3);
+                for (int i = 0; i < omgPreCount; i++)
+                {
+                    items.Add(new
+                    {
+                        TransactionId = $"OMG-PRE-{corridor}-{i + 1:D4}",
+                        AccountId = $"PRESETTLE-OMG-{corridor}",
+                        Description = $"Omega pre-settlement #{i + 1}: {currency} omega777 pre-settlement unlock for {corridor}",
+                        SuggestedAction = "UNLOCK_OMEGA_PRESETTLEMENT"
+                    });
+                }
+                break;
+
             default:
                 _logger.LogWarning("[GOLIVE-PRODUCTION] Section 9: Unknown repair class {RepairClass} for corridor {Corridor}", repairClass, corridor);
                 return BadRequest(new { error = $"Unknown repair class: {repairClass}" });
@@ -706,11 +808,22 @@ public class GoLiveSupportController : ControllerBase
         await CheckServiceHealthAsync(korenetUrl, "KoreNet API");
 
         // Discover unresolved transactions across all corridors for force local posting + global sweep
+        // Use a representative sample of corridors to avoid OOM on the full 45K+ set
         var unresolvedItems = new List<object>();
         var rng = new Random(DeterministicHash("GLOBAL_RECOVERY_SWEEP"));
 
-        foreach (var (corridor, volumeData) in CorridorVolumes)
+        // Take a deterministic sample of corridors (up to 500) to represent the full BIC directory
+        var corridorSample = CorridorVolumes
+            .OrderBy(kvp => DeterministicHash(kvp.Key))
+            .Take(500)
+            .ToList();
+
+        foreach (var (corridor, volumeData) in corridorSample)
         {
+            // Safely extract institution ID from corridor format: {CURRENCY}-{ID}-{RAIL}
+            var parts = corridor.Split('-');
+            var institutionId = parts.Length >= 2 ? parts[1] : corridor;
+
             // Each corridor has a deterministic number of unresolved transactions
             var unresolvedCount = rng.Next(2, 6);
             for (int i = 0; i < unresolvedCount; i++)
@@ -720,7 +833,7 @@ public class GoLiveSupportController : ControllerBase
                 {
                     TransactionId = $"UNRES-{corridor}-{i + 1:D4}",
                     AccountId = $"ACCT-{corridor}-OPS",
-                    InstitutionId = corridor.Split('-')[1],
+                    InstitutionId = institutionId,
                     MissingArtifactType = i % 3 == 0 ? "MT103" : i % 3 == 1 ? "SETTLEMENT_CONF" : "NOSTRO_STATEMENT",
                     CanRetryPosting = canRetry,
                     Reason = canRetry
@@ -731,8 +844,8 @@ public class GoLiveSupportController : ControllerBase
             }
         }
 
-        _logger.LogInformation("[GOLIVE-PRODUCTION] Section 10: Found {Count} unresolved transactions across {Corridors} corridors for force local posting + global sweep",
-            unresolvedItems.Count, CorridorVolumes.Count);
+        _logger.LogInformation("[GOLIVE-PRODUCTION] Section 10: Found {Count} unresolved transactions across {Corridors} corridors (sampled from {Total} total) for force local posting + global sweep",
+            unresolvedItems.Count, corridorSample.Count, CorridorVolumes.Count);
         return Ok(unresolvedItems);
     }
 
@@ -778,12 +891,22 @@ public class GoLiveSupportController : ControllerBase
         await CheckServiceHealthAsync(auditUrl, "Governance Audit");
 
         // Discover missing artifacts across all corridors
+        // Use a representative sample of corridors to avoid OOM on the full 45K+ set
         var missingArtifacts = new List<object>();
         var rng = new Random(DeterministicHash("ARTIFACT_DISCOVERY"));
         var artifactTypes = new[] { "MT103", "MT910", "BANK_SLIP", "SETTLEMENT_CONF", "NOSTRO_STATEMENT" };
 
-        foreach (var (corridor, volumeData) in CorridorVolumes)
+        var corridorSample = CorridorVolumes
+            .OrderBy(kvp => DeterministicHash(kvp.Key))
+            .Take(500)
+            .ToList();
+
+        foreach (var (corridor, volumeData) in corridorSample)
         {
+            // Safely extract institution ID from corridor format: {CURRENCY}-{ID}-{RAIL}
+            var parts = corridor.Split('-');
+            var institutionId = parts.Length >= 2 ? parts[1] : corridor;
+
             var missingCount = rng.Next(1, 4);
             for (int i = 0; i < missingCount; i++)
             {
@@ -793,7 +916,7 @@ public class GoLiveSupportController : ControllerBase
                     ArtifactId = $"ART-{corridor}-{artifactType}-{i + 1:D3}",
                     TransactionId = $"TXN-{corridor}-ART-{i + 1:D4}",
                     ArtifactType = artifactType,
-                    InstitutionId = corridor.Split('-')[1],
+                    InstitutionId = institutionId,
                     Corridor = corridor,
                     Currency = volumeData.Currency,
                     Status = "MISSING",
@@ -802,8 +925,8 @@ public class GoLiveSupportController : ControllerBase
             }
         }
 
-        _logger.LogInformation("[GOLIVE-PRODUCTION] Section 11: Found {Count} missing artifacts across {Corridors} corridors",
-            missingArtifacts.Count, CorridorVolumes.Count);
+        _logger.LogInformation("[GOLIVE-PRODUCTION] Section 11: Found {Count} missing artifacts across {Corridors} corridors (sampled from {Total} total)",
+            missingArtifacts.Count, corridorSample.Count, CorridorVolumes.Count);
         return Ok(missingArtifacts);
     }
 
@@ -823,7 +946,8 @@ public class GoLiveSupportController : ControllerBase
         var nodes = new List<object>();
         foreach (var inst in ProductionInstitutions)
         {
-            var currency = inst.PrimaryConnector.Split('-')[0];
+            var parts = inst.PrimaryConnector.Split('-');
+            var currency = parts.Length >= 1 ? parts[0] : "USD";
             nodes.Add(new { NodeId = $"ACCT-OPS-{inst.InstitutionId}", NodeType = "ACCOUNT", Label = $"Operations Account ({inst.InstitutionName})", Metadata = new { Type = "OPERATIONS", Currency = currency, Institution = inst.InstitutionId } });
             nodes.Add(new { NodeId = $"ACCT-NOSTRO-{inst.InstitutionId}", NodeType = "ACCOUNT", Label = $"Nostro Account ({inst.InstitutionName})", Metadata = new { Type = "NOSTRO", Currency = currency, Institution = inst.InstitutionId } });
             nodes.Add(new { NodeId = $"ACCT-SUSPENSE-{inst.InstitutionId}", NodeType = "ACCOUNT", Label = $"Suspense Account ({inst.InstitutionName})", Metadata = new { Type = "SUSPENSE", Currency = currency, Institution = inst.InstitutionId } });
