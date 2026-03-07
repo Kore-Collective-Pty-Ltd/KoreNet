@@ -501,47 +501,8 @@ public class GoLiveSupportController : ControllerBase
 
     // ================================================================
     // Section 8 — Corridor & Ledger State endpoints (CanonicalLedgerMergeService)
-    // Provides corridor list and per-corridor 5-layer ledger states
+    // Provided by CorridorManagementController (corridor list + per-corridor 5-layer ledger states)
     // ================================================================
-
-    [HttpGet("api/v1/corridors")]
-    public IActionResult GetAllCorridors()
-    {
-        _logger.LogInformation("[GOLIVE-PRODUCTION] Section 8: Corridor list discovery");
-        var corridors = CorridorVolumes.Keys.ToList();
-        return Ok(corridors);
-    }
-
-    [HttpGet("api/v1/corridors/{corridor}/ledger-state/{layer}")]
-    public IActionResult GetCorridorLedgerState(string corridor, string layer)
-    {
-        _logger.LogInformation("[GOLIVE-PRODUCTION] Section 8: Ledger state for {Corridor}/{Layer}", corridor, layer);
-
-        if (!CorridorVolumes.TryGetValue(corridor, out var volumeData))
-            return NotFound(new { error = $"Corridor {corridor} not found" });
-
-        // Compute layer-specific balances from corridor volume data
-        // Each layer has slight variance to simulate real-world drift detection
-        var (balance, txnCount, sourceSystem) = layer switch
-        {
-            "rail" => (volumeData.LiquidityPosition, volumeData.TransactionCount, "SWIFT_GPI"),
-            "core-ledger" => (volumeData.CorridorBalance, (long)(volumeData.TransactionCount * 0.98), "CORE_BANKING"),
-            "general-ledger" => (volumeData.CorridorBalance + 0.01m, (long)(volumeData.TransactionCount * 0.99), "SAP_GL"),
-            "nostro" => (volumeData.LiquidityPosition - 150.00m, (long)(volumeData.TransactionCount * 0.95), "NOSTRO_RECON"),
-            "vault-mirror" => (volumeData.LiquidityPosition, volumeData.TransactionCount, "KOREVAULT_V3"),
-            _ => (volumeData.CorridorBalance, volumeData.TransactionCount, "UNKNOWN")
-        };
-
-        return Ok(new
-        {
-            LayerName = layer,
-            Balance = balance,
-            Currency = volumeData.Currency,
-            AsOfDate = DateTime.UtcNow,
-            TransactionCount = txnCount,
-            SourceSystem = sourceSystem
-        });
-    }
 
     // ================================================================
     // Section 9 — Remediation endpoints (LedgerRemediationService)
