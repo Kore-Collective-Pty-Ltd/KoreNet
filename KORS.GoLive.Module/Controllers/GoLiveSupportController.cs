@@ -720,7 +720,7 @@ public class GoLiveSupportController : ControllerBase
                 {
                     TransactionId = $"UNRES-{corridor}-{i + 1:D4}",
                     AccountId = $"ACCT-{corridor}-OPS",
-                    InstitutionId = $"INST-{corridor.Split('-')[1]}",
+                    InstitutionId = corridor.Split('-')[1],
                     MissingArtifactType = i % 3 == 0 ? "MT103" : i % 3 == 1 ? "SETTLEMENT_CONF" : "NOSTRO_STATEMENT",
                     CanRetryPosting = canRetry,
                     Reason = canRetry
@@ -793,7 +793,7 @@ public class GoLiveSupportController : ControllerBase
                     ArtifactId = $"ART-{corridor}-{artifactType}-{i + 1:D3}",
                     TransactionId = $"TXN-{corridor}-ART-{i + 1:D4}",
                     ArtifactType = artifactType,
-                    InstitutionId = $"INST-{corridor.Split('-')[1]}",
+                    InstitutionId = corridor.Split('-')[1],
                     Corridor = corridor,
                     Currency = volumeData.Currency,
                     Status = "MISSING",
