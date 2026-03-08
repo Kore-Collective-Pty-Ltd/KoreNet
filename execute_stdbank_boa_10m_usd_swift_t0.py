@@ -19,7 +19,7 @@ LOCKED-IN ELEMENTS (every page):
 - Sender-branded header bar (bank color, SWIFT, account)
 - Sender-branded footer bar (KoreID, UETR, TRN, digital signatures)
 
-29-PAGE ECOSYSTEM STANDARD STRUCTURE:
+28-PAGE ECOSYSTEM STANDARD STRUCTURE:
 - Page 1:  Transaction Details
 - Page 2:  MT103 Official Customer Copy
 - Page 3:  MT199 Acknowledgment
