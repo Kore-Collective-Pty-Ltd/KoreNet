@@ -1300,7 +1300,7 @@ Receiver BIC: {beneficiary['bic']}
         ["Fund Release", "COMPLETED"],
         ["Vault Pairing Dissolve", "COMPLETED"],
         ["Master Vault Sync", "COMPLETED"],
-        ["ULL Broadcast (15 targets)", "COMPLETED"],
+        [f"ULL Broadcast ({len(ULL_BROADCAST_TARGETS)} targets)", "COMPLETED"],
         ["Pairing Reinstatement", "COMPLETED"],
         ["Settlement Confirmation", "COMPLETED"],
         ["Force Local Posting", "COMPLETED"],
