@@ -904,7 +904,7 @@ public class GoLiveSupportController : ControllerBase
         try
         {
             var resp = await client.PostAsync(
-                $"{apiUrl}/api/transfer/settlement-confirm",
+                $"{apiUrl}/api/payments/ingest/settlement-confirmation",
                 new StringContent(
                     System.Text.Json.JsonSerializer.Serialize(new { transactionId, retrySource = "RECOVERY_RETRY" }),
                     System.Text.Encoding.UTF8, "application/json"));
@@ -922,7 +922,7 @@ public class GoLiveSupportController : ControllerBase
         try
         {
             var resp = await client.PostAsync(
-                $"{apiUrl}/api/kip/resync",
+                $"{apiUrl}/api/Orchestrator/kip/resync",
                 new StringContent(
                     System.Text.Json.JsonSerializer.Serialize(new { transactionId, forceResync = true }),
                     System.Text.Encoding.UTF8, "application/json"));
@@ -940,7 +940,7 @@ public class GoLiveSupportController : ControllerBase
         try
         {
             var resp = await client.PostAsync(
-                $"{apiUrl}/api/vaults/master-sync",
+                $"{apiUrl}/api/Vault/master-sync",
                 new StringContent(
                     System.Text.Json.JsonSerializer.Serialize(new { transactionId }),
                     System.Text.Encoding.UTF8, "application/json"));
@@ -965,7 +965,7 @@ public class GoLiveSupportController : ControllerBase
             try
             {
                 var resp = await client.PostAsync(
-                    $"{apiUrl}/api/ledger/credit-beneficiary",
+                    $"{apiUrl}/api/clearing-resolution/confirm-credit",
                     new StringContent(
                         System.Text.Json.JsonSerializer.Serialize(new { transactionId, source = "SETTLEMENT_RETRY" }),
                         System.Text.Encoding.UTF8, "application/json"));
