@@ -903,7 +903,7 @@ public class GoLiveSupportController : ControllerBase
         // Phase 1 — Settlement Confirmation
         try
         {
-            var resp = await client.PostAsync(
+            using var resp = await client.PostAsync(
                 $"{apiUrl}/api/payments/ingest/settlement-confirmation",
                 new StringContent(
                     System.Text.Json.JsonSerializer.Serialize(new { PaymentId = transactionId, KoreId = transactionId, ClearingSystem = "KORS", Source = "RECOVERY_RETRY" }),
@@ -921,7 +921,7 @@ public class GoLiveSupportController : ControllerBase
         // Phase 2 — KIP Resync
         try
         {
-            var resp = await client.PostAsync(
+            using var resp = await client.PostAsync(
                 $"{apiUrl}/api/Orchestrator/kip/resync",
                 new StringContent(
                     System.Text.Json.JsonSerializer.Serialize(new { transactionId, forceResync = true }),
@@ -939,7 +939,7 @@ public class GoLiveSupportController : ControllerBase
         // Phase 3 — Master Vault Sync
         try
         {
-            var resp = await client.PostAsync(
+            using var resp = await client.PostAsync(
                 $"{apiUrl}/api/Vault/master-sync",
                 new StringContent(
                     System.Text.Json.JsonSerializer.Serialize(new { transactionId }),
@@ -964,7 +964,7 @@ public class GoLiveSupportController : ControllerBase
         {
             try
             {
-                var resp = await client.PostAsync(
+                using var resp = await client.PostAsync(
                     $"{apiUrl}/api/clearing-resolution/confirm-credit",
                     new StringContent(
                         System.Text.Json.JsonSerializer.Serialize(new { TransactionReference = transactionId, HasCreditAdvice = true, HasValueDateConfirmation = true, HasBalanceAvailabilitySignal = true }),
