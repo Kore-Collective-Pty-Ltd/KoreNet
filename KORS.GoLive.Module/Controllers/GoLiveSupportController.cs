@@ -887,7 +887,7 @@ public class GoLiveSupportController : ControllerBase
     [HttpPost("api/payments/ingest/settlement-confirmation")]
     public IActionResult SettlementConfirmation([FromBody] JsonElement body)
     {
-        var paymentId = body.TryGetProperty("PaymentId", out var pid) ? pid.GetString() : "unknown";
+        var paymentId = body.TryGetProperty("PaymentId", out var pid) ? pid.GetString() : body.TryGetProperty("paymentId", out var pidAlt) ? pidAlt.GetString() : "unknown";
         _logger.LogInformation("[SETTLEMENT] Settlement confirmation for {PaymentId}", paymentId);
         return Ok(new { success = true, confirmationId = $"SC-{Guid.NewGuid():N}", payloadHash = $"EMPTY-{Guid.NewGuid():N}", stateChanged = true, newState = "CONFIRMED", paymentFrozen = false, ingestedAt = DateTime.UtcNow });
     }
@@ -911,7 +911,7 @@ public class GoLiveSupportController : ControllerBase
     [HttpPost("api/clearing-resolution/confirm-credit")]
     public IActionResult ConfirmCredit([FromBody] JsonElement body)
     {
-        var txnRef = body.TryGetProperty("TransactionReference", out var tr) ? tr.GetString() : "unknown";
+        var txnRef = body.TryGetProperty("TransactionReference", out var tr) ? tr.GetString() : body.TryGetProperty("transactionReference", out var trAlt) ? trAlt.GetString() : "unknown";
         _logger.LogInformation("[SETTLEMENT] Credit confirmation for {TxRef}", txnRef);
         return Ok(new { success = true, creditId = $"CR-{Guid.NewGuid():N}", transactionReference = txnRef, state = "CREDITED", creditedAt = DateTime.UtcNow });
     }
