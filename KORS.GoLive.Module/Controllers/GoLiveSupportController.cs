@@ -894,6 +894,8 @@ public class GoLiveSupportController : ControllerBase
         _logger.LogInformation("[GOLIVE-PRODUCTION] Section 10: Retry settlement for {TxId}", transactionId);
 
         var apiUrl = GetServiceUrl("KORENET_API_URL", "KORENET_API_URL", "http://localhost:8080");
+        var client = _httpClientFactory.CreateClient();
+        client.Timeout = TimeSpan.FromSeconds(30);
 
         var phases = new List<object>();
         var allSuccess = true;
@@ -901,7 +903,7 @@ public class GoLiveSupportController : ControllerBase
         // Phase 1 — Settlement Confirmation
         try
         {
-            var resp = await _httpClient.PostAsync(
+            var resp = await client.PostAsync(
                 $"{apiUrl}/api/transfer/settlement-confirm",
                 new StringContent(
                     System.Text.Json.JsonSerializer.Serialize(new { transactionId, retrySource = "RECOVERY_RETRY" }),
@@ -919,7 +921,7 @@ public class GoLiveSupportController : ControllerBase
         // Phase 2 — KIP Resync
         try
         {
-            var resp = await _httpClient.PostAsync(
+            var resp = await client.PostAsync(
                 $"{apiUrl}/api/kip/resync",
                 new StringContent(
                     System.Text.Json.JsonSerializer.Serialize(new { transactionId, forceResync = true }),
@@ -937,7 +939,7 @@ public class GoLiveSupportController : ControllerBase
         // Phase 3 — Master Vault Sync
         try
         {
-            var resp = await _httpClient.PostAsync(
+            var resp = await client.PostAsync(
                 $"{apiUrl}/api/vaults/master-sync",
                 new StringContent(
                     System.Text.Json.JsonSerializer.Serialize(new { transactionId }),
@@ -955,7 +957,7 @@ public class GoLiveSupportController : ControllerBase
         // Phase 4 — Credit beneficiary account (direct ledger write)
         try
         {
-            var resp = await _httpClient.PostAsync(
+            var resp = await client.PostAsync(
                 $"{apiUrl}/api/ledger/credit-beneficiary",
                 new StringContent(
                     System.Text.Json.JsonSerializer.Serialize(new { transactionId, source = "SETTLEMENT_RETRY" }),
