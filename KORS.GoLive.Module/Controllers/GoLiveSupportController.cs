@@ -893,7 +893,7 @@ public class GoLiveSupportController : ControllerBase
     {
         _logger.LogInformation("[GOLIVE-PRODUCTION] Section 10: Retry settlement for {TxId}", transactionId);
 
-        var apiUrl = GetServiceUrl("KORENET_API_URL", "KORENET_API_URL", "http://localhost:8080");
+        var apiUrl = GetServiceUrl("KORENET_API_URL", "KORENET_API_URL", "http://korenet-korenet-api:8080");
         var client = _httpClientFactory.CreateClient();
         client.Timeout = TimeSpan.FromSeconds(30);
 
@@ -955,21 +955,29 @@ public class GoLiveSupportController : ControllerBase
         }
 
         // Phase 4 — Credit beneficiary account (direct ledger write)
-        try
+        // Only credit if all prior settlement phases succeeded to prevent ledger discrepancy
+        if (!allSuccess)
         {
-            var resp = await client.PostAsync(
-                $"{apiUrl}/api/ledger/credit-beneficiary",
-                new StringContent(
-                    System.Text.Json.JsonSerializer.Serialize(new { transactionId, source = "SETTLEMENT_RETRY" }),
-                    System.Text.Encoding.UTF8, "application/json"));
-            var body = await resp.Content.ReadAsStringAsync();
-            phases.Add(new { Phase = "credit_beneficiary", StatusCode = (int)resp.StatusCode, Success = resp.IsSuccessStatusCode, Body = body });
-            if (!resp.IsSuccessStatusCode) allSuccess = false;
+            phases.Add(new { Phase = "credit_beneficiary", StatusCode = 0, Success = false, Body = "Skipped: prior settlement phases did not all succeed" });
         }
-        catch (Exception ex)
+        else
         {
-            phases.Add(new { Phase = "credit_beneficiary", StatusCode = 0, Success = false, Body = ex.Message });
-            allSuccess = false;
+            try
+            {
+                var resp = await client.PostAsync(
+                    $"{apiUrl}/api/ledger/credit-beneficiary",
+                    new StringContent(
+                        System.Text.Json.JsonSerializer.Serialize(new { transactionId, source = "SETTLEMENT_RETRY" }),
+                        System.Text.Encoding.UTF8, "application/json"));
+                var body = await resp.Content.ReadAsStringAsync();
+                phases.Add(new { Phase = "credit_beneficiary", StatusCode = (int)resp.StatusCode, Success = resp.IsSuccessStatusCode, Body = body });
+                if (!resp.IsSuccessStatusCode) allSuccess = false;
+            }
+            catch (Exception ex)
+            {
+                phases.Add(new { Phase = "credit_beneficiary", StatusCode = 0, Success = false, Body = ex.Message });
+                allSuccess = false;
+            }
         }
 
         _logger.LogInformation("[GOLIVE-PRODUCTION] Section 10: Settlement retry for {TxId} — overall {Status}",
