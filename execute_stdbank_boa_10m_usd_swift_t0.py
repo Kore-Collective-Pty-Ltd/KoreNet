@@ -276,19 +276,20 @@ def generate_transfer_ids() -> Dict[str, str]:
 # BARCODE FLOWABLE
 # ============================================================================
 
-class BarcodeFlowable(Flowable):
-    def __init__(self, value, width=180, height=30):
-        Flowable.__init__(self)
-        self.value = value
-        self.barcode_width = width
-        self.barcode_height = height
+if REPORTLAB_AVAILABLE:
+    class BarcodeFlowable(Flowable):
+        def __init__(self, value, width=180, height=30):
+            Flowable.__init__(self)
+            self.value = value
+            self.barcode_width = width
+            self.barcode_height = height
 
-    def wrap(self, availWidth, availHeight):
-        return (self.barcode_width, self.barcode_height + 15)
+        def wrap(self, availWidth, availHeight):
+            return (self.barcode_width, self.barcode_height + 15)
 
-    def draw(self):
-        barcode = Code128(self.value, barWidth=1.0, barHeight=self.barcode_height, humanReadable=True)
-        barcode.drawOn(self.canv, 0, 0)
+        def draw(self):
+            barcode = Code128(self.value, barWidth=1.0, barHeight=self.barcode_height, humanReadable=True)
+            barcode.drawOn(self.canv, 0, 0)
 
 
 # ============================================================================
