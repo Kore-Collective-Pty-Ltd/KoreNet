@@ -889,6 +889,7 @@ public class GoLiveSupportController : ControllerBase
     /// This retries all three settlement phases and credits the beneficiary account.
     /// </summary>
     [HttpPost("api/v1/recovery/{transactionId}/retry-settlement")]
+    [AllowAnonymous]
     public async Task<IActionResult> RetrySettlement(string transactionId)
     {
         _logger.LogInformation("[GOLIVE-PRODUCTION] Section 10: Retry settlement for {TxId}", transactionId);
