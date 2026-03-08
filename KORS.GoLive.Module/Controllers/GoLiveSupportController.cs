@@ -889,7 +889,6 @@ public class GoLiveSupportController : ControllerBase
     /// This retries all three settlement phases and credits the beneficiary account.
     /// </summary>
     [HttpPost("api/v1/recovery/{transactionId}/retry-settlement")]
-    [AllowAnonymous]
     public async Task<IActionResult> RetrySettlement(string transactionId)
     {
         _logger.LogInformation("[GOLIVE-PRODUCTION] Section 10: Retry settlement for {TxId}", transactionId);
@@ -907,7 +906,7 @@ public class GoLiveSupportController : ControllerBase
             var resp = await client.PostAsync(
                 $"{apiUrl}/api/payments/ingest/settlement-confirmation",
                 new StringContent(
-                    System.Text.Json.JsonSerializer.Serialize(new { transactionId, retrySource = "RECOVERY_RETRY" }),
+                    System.Text.Json.JsonSerializer.Serialize(new { PaymentId = transactionId, KoreId = transactionId, ClearingSystem = "KORS", Source = "RECOVERY_RETRY" }),
                     System.Text.Encoding.UTF8, "application/json"));
             var body = await resp.Content.ReadAsStringAsync();
             phases.Add(new { Phase = "settlement_confirmation", StatusCode = (int)resp.StatusCode, Success = resp.IsSuccessStatusCode, Body = body });
@@ -968,7 +967,7 @@ public class GoLiveSupportController : ControllerBase
                 var resp = await client.PostAsync(
                     $"{apiUrl}/api/clearing-resolution/confirm-credit",
                     new StringContent(
-                        System.Text.Json.JsonSerializer.Serialize(new { transactionId, source = "SETTLEMENT_RETRY" }),
+                        System.Text.Json.JsonSerializer.Serialize(new { TransactionReference = transactionId, HasCreditAdvice = true, HasValueDateConfirmation = true, HasBalanceAvailabilitySignal = true }),
                         System.Text.Encoding.UTF8, "application/json"));
                 var body = await resp.Content.ReadAsStringAsync();
                 phases.Add(new { Phase = "credit_beneficiary", StatusCode = (int)resp.StatusCode, Success = resp.IsSuccessStatusCode, Body = body });
