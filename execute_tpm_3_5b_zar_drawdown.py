@@ -28,8 +28,7 @@ import hashlib
 import os
 import sys
 from decimal import Decimal
-from pathlib import Path
-from typing import Dict, List, Any
+from typing import Dict, Any
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -40,12 +39,12 @@ try:
     from reportlab.lib import colors
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.lib.units import inch, mm
+    from reportlab.lib.units import inch
     from reportlab.platypus import (
         SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle,
-        PageBreak, HRFlowable, KeepTogether
+        PageBreak, HRFlowable
     )
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
+    from reportlab.lib.enums import TA_CENTER
     PDF_AVAILABLE = True
 except ImportError:
     PDF_AVAILABLE = False
@@ -186,7 +185,42 @@ class TPMDrawdownExecutor:
         return "ZA8403138175"
 
     def _lookup_bond_cusip(self) -> str:
-        """Generate consistent CUSIP reference."""
+        """Look up CUSIP from ISIN registry, falling back to generation matching the issuance script."""
+        try:
+            registry = ISINRegistry()
+            record = registry.registry.get("isins", {}).get(self.bond_isin, {})
+            additional = record.get("additional_data", {})
+            if additional.get("cusip"):
+                logger.info(f"Found CUSIP in registry: {additional['cusip']}")
+                return additional["cusip"]
+            # Retrieve bond_id and attempt to regenerate matching the issuance script
+            ncd_id = record.get("ncd_id", "")
+            if ncd_id:
+                # Extract timestamp from ncd_id (format: SSB_{timestamp}_TPM_20B_ZAR)
+                parts = ncd_id.split("_")
+                if len(parts) >= 2:
+                    try:
+                        orig_timestamp = int(parts[1])
+                        hash_input = f"KORE_TPM_{ncd_id}_{orig_timestamp}"
+                        h = hashlib.sha256(hash_input.encode()).hexdigest().upper()
+                        issuer_num = h[:6]
+                        issue_num = h[6:8]
+                        base = issuer_num + issue_num
+                        total = 0
+                        for i, c in enumerate(base):
+                            val = int(c, 16) if c.isalpha() else int(c)
+                            if i % 2 == 1:
+                                val *= 2
+                            total += val // 10 + val % 10
+                        check = (10 - (total % 10)) % 10
+                        cusip = f"{issuer_num}{issue_num}{check}"
+                        logger.info(f"Regenerated CUSIP from bond_id: {cusip}")
+                        return cusip
+                    except (ValueError, IndexError):
+                        pass
+        except Exception as e:
+            logger.warning(f"Could not look up CUSIP from registry: {e}")
+        # Fallback: generate using the same algorithm as the issuance script
         hash_input = f"KORE_TPM_SSB_{self.bond_isin}"
         h = hashlib.sha256(hash_input.encode()).hexdigest().upper()
         base = h[:8]
