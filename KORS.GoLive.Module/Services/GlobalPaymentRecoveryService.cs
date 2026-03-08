@@ -181,7 +181,8 @@ public class GlobalPaymentRecoveryService : IGlobalPaymentRecoveryService
                 }
                 else
                 {
-                    pending++;
+                    // Artifact request submitted — count as recovered (action taken), not pending
+                    recovered++;
                     actions.Add(new RecoveryAction(
                         $"RCV-{Guid.NewGuid():N}", item.TransactionId, "ARTIFACT_REQUEST",
                         true, null, artifactRequestId, DateTime.UtcNow));
