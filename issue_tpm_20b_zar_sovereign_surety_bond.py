@@ -97,7 +97,7 @@ ESCROW_BANKS = [
      "allocation": "R5,000,000,000.00 ZAR"},
     {"bank": "FirstRand Bank (FNB)", "swift": "FIRNZAJJ", "role": "Tertiary Escrow Custodian",
      "allocation": "R5,000,000,000.00 ZAR"},
-    {"bank": "Nedbank Limited", "swift": "ABORBANK", "role": "Quaternary Escrow Custodian",
+    {"bank": "Nedbank Limited", "swift": "NEDSZAJJ", "role": "Quaternary Escrow Custodian",
      "allocation": "R5,000,000,000.00 ZAR"},
 ]
 
