@@ -1,0 +1,70 @@
+{
+  "execution": {
+    "script": "execute_stdbank_boa_10m_usd_swift_t0.py",
+    "timestamp": "2026-03-08T10:49:45.755984+00:00",
+    "version": "7.7.7"
+  },
+  "transfer": {
+    "transfer_id": "STDBANK-BOA-USD10M-1772966985",
+    "kore_id": "KORE-TXN-080326/29EAFA24-EF52",
+    "uetr": "4C7E812F77F84114A0FB63C58E6A78EFA9A7",
+    "trn": "PAY-20260308-B71B",
+    "amount": "10000000.00",
+    "currency": "USD",
+    "formatted": "USD 10,000,000.00",
+    "settlement": "T+0 SWIFT MT103",
+    "network": "SWIFT Network (MT103)",
+    "purpose": "Legal services - Reference: Kore Collective Pty Ltd"
+  },
+  "source": {
+    "bank": "The Standard Bank of South Africa Limited",
+    "swift": "SBZAZAJJ",
+    "account": "410009627352",
+    "holder": "Kore Collective Pty Ltd"
+  },
+  "beneficiary": {
+    "name": "Bank of America, N.A. - Media Law Group",
+    "bank": "Bank of America, N.A.",
+    "swift": "BOFAUS3N",
+    "account": "898170054629",
+    "routing": "026009593",
+    "reference": "Kore Collective Pty Ltd"
+  },
+  "settlement": {
+    "status": "T+0_SETTLED",
+    "apo_state": "SPENDABLE",
+    "escrow": "KESF-20260308-00599DF9BAE7",
+    "gfo_session": "GFO-20260308104945-C28A506A"
+  },
+  "compliance": {
+    "aml": "CLEARED",
+    "kyc": "PASSED",
+    "pep": "CLEARED",
+    "ofac": "CLEARED",
+    "sanctions": "CLEARED"
+  },
+  "signatories": [
+    {
+      "name": "BW Maiden",
+      "title": "Governor"
+    },
+    {
+      "name": "General Benjii",
+      "title": "Chief Operating Officer"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "title": "Institutional Authority"
+    },
+    {
+      "name": "Notary Public",
+      "title": "Digital Notary"
+    }
+  ],
+  "documentation": {
+    "template": "Pay Pack v7.7.7 ECOSYSTEM STANDARD - SENDER BRANDED (Standard Bank)",
+    "pages_per_pdf": 28,
+    "total_pdfs": 1,
+    "pdf_path": "/home/ubuntu/repos/KoreNet/stdbank_boa_10m_usd_paypack_v777_20260308_104945/PAY_PACK_V777_USD10M_BOA_MEDIALAWGRP_20260308_104945.pdf"
+  }
+}
