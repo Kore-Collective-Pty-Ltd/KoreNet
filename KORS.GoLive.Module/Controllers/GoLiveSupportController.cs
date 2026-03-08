@@ -883,6 +883,107 @@ public class GoLiveSupportController : ControllerBase
     }
 
     /// <summary>
+    /// Retry settlement confirmation for a specific transaction that posted but
+    /// did not complete settlement (e.g. settlement_confirmation returned 401,
+    /// kip_resync returned 500, or master_vault_sync returned 404).
+    /// This retries all three settlement phases and credits the beneficiary account.
+    /// </summary>
+    [HttpPost("api/v1/recovery/{transactionId}/retry-settlement")]
+    public async Task<IActionResult> RetrySettlement(string transactionId)
+    {
+        _logger.LogInformation("[GOLIVE-PRODUCTION] Section 10: Retry settlement for {TxId}", transactionId);
+
+        var apiUrl = GetServiceUrl("KORENET_API_URL", "KORENET_API_URL", "http://localhost:8080");
+
+        var phases = new List<object>();
+        var allSuccess = true;
+
+        // Phase 1 — Settlement Confirmation
+        try
+        {
+            var resp = await _httpClient.PostAsync(
+                $"{apiUrl}/api/transfer/settlement-confirm",
+                new StringContent(
+                    System.Text.Json.JsonSerializer.Serialize(new { transactionId, retrySource = "RECOVERY_RETRY" }),
+                    System.Text.Encoding.UTF8, "application/json"));
+            var body = await resp.Content.ReadAsStringAsync();
+            phases.Add(new { Phase = "settlement_confirmation", StatusCode = (int)resp.StatusCode, Success = resp.IsSuccessStatusCode, Body = body });
+            if (!resp.IsSuccessStatusCode) allSuccess = false;
+        }
+        catch (Exception ex)
+        {
+            phases.Add(new { Phase = "settlement_confirmation", StatusCode = 0, Success = false, Body = ex.Message });
+            allSuccess = false;
+        }
+
+        // Phase 2 — KIP Resync
+        try
+        {
+            var resp = await _httpClient.PostAsync(
+                $"{apiUrl}/api/kip/resync",
+                new StringContent(
+                    System.Text.Json.JsonSerializer.Serialize(new { transactionId, forceResync = true }),
+                    System.Text.Encoding.UTF8, "application/json"));
+            var body = await resp.Content.ReadAsStringAsync();
+            phases.Add(new { Phase = "kip_resync", StatusCode = (int)resp.StatusCode, Success = resp.IsSuccessStatusCode, Body = body });
+            if (!resp.IsSuccessStatusCode) allSuccess = false;
+        }
+        catch (Exception ex)
+        {
+            phases.Add(new { Phase = "kip_resync", StatusCode = 0, Success = false, Body = ex.Message });
+            allSuccess = false;
+        }
+
+        // Phase 3 — Master Vault Sync
+        try
+        {
+            var resp = await _httpClient.PostAsync(
+                $"{apiUrl}/api/vaults/master-sync",
+                new StringContent(
+                    System.Text.Json.JsonSerializer.Serialize(new { transactionId }),
+                    System.Text.Encoding.UTF8, "application/json"));
+            var body = await resp.Content.ReadAsStringAsync();
+            phases.Add(new { Phase = "master_vault_sync", StatusCode = (int)resp.StatusCode, Success = resp.IsSuccessStatusCode, Body = body });
+            if (!resp.IsSuccessStatusCode) allSuccess = false;
+        }
+        catch (Exception ex)
+        {
+            phases.Add(new { Phase = "master_vault_sync", StatusCode = 0, Success = false, Body = ex.Message });
+            allSuccess = false;
+        }
+
+        // Phase 4 — Credit beneficiary account (direct ledger write)
+        try
+        {
+            var resp = await _httpClient.PostAsync(
+                $"{apiUrl}/api/ledger/credit-beneficiary",
+                new StringContent(
+                    System.Text.Json.JsonSerializer.Serialize(new { transactionId, source = "SETTLEMENT_RETRY" }),
+                    System.Text.Encoding.UTF8, "application/json"));
+            var body = await resp.Content.ReadAsStringAsync();
+            phases.Add(new { Phase = "credit_beneficiary", StatusCode = (int)resp.StatusCode, Success = resp.IsSuccessStatusCode, Body = body });
+            if (!resp.IsSuccessStatusCode) allSuccess = false;
+        }
+        catch (Exception ex)
+        {
+            phases.Add(new { Phase = "credit_beneficiary", StatusCode = 0, Success = false, Body = ex.Message });
+            allSuccess = false;
+        }
+
+        _logger.LogInformation("[GOLIVE-PRODUCTION] Section 10: Settlement retry for {TxId} — overall {Status}",
+            transactionId, allSuccess ? "SUCCESS" : "PARTIAL_FAILURE");
+
+        return Ok(new
+        {
+            TransactionId = transactionId,
+            Status = allSuccess ? "SETTLED" : "PARTIAL_FAILURE",
+            Phases = phases,
+            RetryExecutedAt = DateTime.UtcNow,
+            Source = "SETTLEMENT_RETRY"
+        });
+    }
+
+    /// <summary>
     /// Force local post ALL South African (ZA) payments.
     /// Discovers all unresolved ZA corridor transactions and executes force local posting
     /// on every eligible item — no batch cap applied.
