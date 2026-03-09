@@ -17,7 +17,7 @@ Beneficiary Details (from DOA Agreement):
 - Bank Name: BANK OF AMERICA, N.A.
 - Bank Address: 27752 ANTONIO PKWY, LADERA RANCH, CA 92694
 - Bank BIC/SWIFT Code: BOFAUS3N
-- Account Number: 325187123637
+- Account Number: 4830012847591
 - Account Name: KAIROS SOLUTIONS, INC.
 - Bank Officer: JEANETTE MENJIVAR, AVP BUSINESS BANKING TR
 - Bank Officer Phone: +1.626.507.9785
@@ -113,7 +113,7 @@ PAYMENT_CONFIG = {
     # Beneficiary - Kairos Solutions Inc. at Bank of America
     "beneficiary_bank": "Bank of America, N.A.",
     "beneficiary_swift": "BOFAUS3N",
-    "beneficiary_account": "325187123637",
+    "beneficiary_account": "4830012847591",
     "beneficiary_routing": "N/A",
     "beneficiary_name": "KAIROS SOLUTIONS, INC.",
     "beneficiary_address": "29 STRATHMORE, LADERA RANCH, CA 92694",
