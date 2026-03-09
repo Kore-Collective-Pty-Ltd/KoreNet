@@ -1,3 +1,4 @@
+using KoreNet.PostGenesisVerification.Host;
 using KoreNet.Activation.Services;
 using Common.Fabric;
 using Common.Fabric.Security;
@@ -35,6 +36,8 @@ builder.Services.AddActivationServices(builder.Configuration);
 builder.Services.AddPreGenesisReadiness(builder.Configuration);
 // Genesis Global Finalization
 builder.Services.AddGenesisFinalization(builder.Configuration);
+// Post-Genesis Verification
+builder.Services.AddPostGenesisVerification(builder.Configuration);
 
 builder.Services.AddHealthChecks()
     .AddCheck("activation-service", () =>
