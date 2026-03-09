@@ -375,7 +375,7 @@ public sealed class GenesisDbContext : DbContext
             e.Property(x => x.CreatedBy).HasMaxLength(256);
             e.Property(x => x.UpdatedBy).HasMaxLength(256);
             e.HasIndex(x => x.TenantId);
-            e.HasIndex(x => x.RunId).IsUnique();
+            e.HasIndex(x => new { x.RunId, x.ReportType }).IsUnique();
             e.HasQueryFilter(x => x.TenantId != Guid.Empty);
         });
 
