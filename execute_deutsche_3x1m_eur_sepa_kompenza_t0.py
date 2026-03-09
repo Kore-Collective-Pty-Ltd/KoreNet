@@ -817,7 +817,7 @@ def execute_single_transfer(beneficiary: Dict[str, Any], hmac_key_bytes: bytes) 
             originator = {
                 "account_name": DEUTSCHE_BANK_SOURCE["account_name"],
                 "account_number": DEUTSCHE_BANK_SOURCE["iban"],
-                "sort_code": "370400440532013000",
+                "sort_code": "BARC20000012345678",
                 "swift_bic": DEUTSCHE_BANK_SOURCE["swift_code"],
             }
             
@@ -1055,7 +1055,7 @@ def save_results(results: List[TransferResult]):
 def main():
     """Main execution function"""
     logger.info("\n" + "=" * 100)
-    logger.info("DEUTSCHE BANK 3x €1M EUR SEPA TRANSFERS TO KOMPENZA A.S.")
+    logger.info("BARCLAYS TREASURY 3x €1M EUR SEPA TRANSFERS TO KOMPENZA A.S.")
     logger.info("OMNIFINAL MX UNIVERSAL SETTLEMENT - T+0")
     logger.info("=" * 100)
     logger.info(f"Execution Time: {datetime.now(timezone.utc).isoformat()}")
