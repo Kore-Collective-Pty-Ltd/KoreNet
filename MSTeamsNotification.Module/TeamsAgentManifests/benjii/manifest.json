@@ -1,8 +1,8 @@
 {
   "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.16/MicrosoftTeams.schema.json",
   "manifestVersion": "1.16",
-  "version": "7.7.9",
-  "id": "4e87a6ca-db47-4fbe-ad55-f8633d2c1823",
+    "version": "8.0.0",
+    "id": "7178fbe6-a8a9-4637-b28b-89f55ee03307",
   "developer": {
     "name": "Kore Collective Pty Ltd",
     "websiteUrl": "https://korenet.cloud",
@@ -10,8 +10,8 @@
     "termsOfUseUrl": "https://korenet.cloud/terms"
   },
   "name": {
-    "short": "General Benjii",
-    "full": "General Benjii - Strategic AI Orchestrator & Quantum Financial Architect"
+        "short": "Benjii",
+        "full": "Benjii - Strategic AI Orchestrator & Quantum Financial Architect"
   },
   "description": {
     "short": "Strategic AI orchestration, quantum finance, and blockchain architecture",
@@ -24,7 +24,7 @@
   "accentColor": "#1B3A4B",
   "bots": [
     {
-      "botId": "4e87a6ca-db47-4fbe-ad55-f8633d2c1823",
+      "botId": "7178fbe6-a8a9-4637-b28b-89f55ee03307",
       "scopes": [
         "team",
         "personal",
