@@ -36,6 +36,7 @@ import uuid
 import subprocess
 import textwrap
 from datetime import datetime, timezone, timedelta
+from dateutil.relativedelta import relativedelta
 from decimal import Decimal
 from pathlib import Path
 from io import BytesIO
@@ -136,7 +137,7 @@ CONTACT_INFO = {
 # ---------------------------------------------------------------------------
 NOW = datetime.now(timezone.utc)
 ISSUE_DATE = NOW.strftime("%Y-%m-%d")
-MATURITY_DATE = (NOW + timedelta(days=5 * 365)).strftime("%Y-%m-%d")
+MATURITY_DATE = (NOW + relativedelta(years=5)).strftime("%Y-%m-%d")
 TIMESTAMP_STR = NOW.strftime("%Y%m%d_%H%M%S")
 
 NCD_CONFIGS = [
@@ -409,8 +410,29 @@ def register_isin_for_ncd(ncd_cfg):
             "immediately_callable": True,
             "immediately_puttable": True,
             "coupon_rate": "5.00%",
+            "globally_searchable": True,
         },
     )
+
+    # Mark ISIN as globally searchable in the registry
+    isin_code = record["isin"]
+    registry_path = Path(__file__).parent / "registries" / "isin_registry.json"
+    with open(registry_path, "r") as f:
+        reg_data = json.load(f)
+    if isin_code in reg_data.get("isins", {}):
+        reg_data["isins"][isin_code]["globally_searchable"] = True
+        reg_data["isins"][isin_code]["searchable_identifiers"] = {
+            "isin": isin_code,
+            "cusip": ncd_cfg.get("cusip", ""),
+            "ncd_id": ncd_cfg["ncd_id"],
+            "instrument_kore_id": ncd_cfg["instrument_kore_id"],
+            "clearstream_code": "CEDELULLXXX",
+            "euroclear_code": "MABORBEAXXX",
+            "binance_registered": True,
+        }
+        with open(registry_path, "w") as f:
+            json.dump(reg_data, f, indent=2, default=str)
+
     return record
 
 
