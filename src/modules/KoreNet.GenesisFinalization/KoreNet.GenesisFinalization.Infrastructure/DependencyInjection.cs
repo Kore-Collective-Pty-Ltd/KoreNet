@@ -14,7 +14,8 @@ public static class DependencyInjection
     {
         var connectionString = configuration.GetConnectionString("GenesisDb")
             ?? configuration.GetConnectionString("DefaultConnection")
-            ?? throw new InvalidOperationException("A connection string named 'GenesisDb' or 'DefaultConnection' is required for Genesis Finalization.");
+            ?? configuration.GetValue<string>("Data:PostgresConnectionString")
+            ?? throw new InvalidOperationException("A connection string named 'GenesisDb', 'DefaultConnection', or config key 'Data:PostgresConnectionString' is required for Genesis Finalization.");
 
         services.AddDbContext<GenesisDbContext>(options =>
         {
