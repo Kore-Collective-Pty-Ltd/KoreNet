@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Barclays Treasury 3x €1M EUR SEPA Transfers to KOMPENZA A.S. - T+0 Settlement
-===============================================================================
+Standard Bank Treasury 3x €1M EUR SEPA Transfers to KOMPENZA A.S. - T+0 Settlement
+====================================================================================
 
-Executes 3 SEPA Credit Transfers of €1,000,000.00 each from Barclays
+Executes 3 SEPA Credit Transfers of €1,000,000.00 each from Standard Bank
 Treasury Account to KOMPENZA A.S. across three Slovak banks:
 1. KOMPENZA A.S. - Tatra Banka - €1,000,000.00
 2. KOMPENZA A.S. - Slovenská Sporiteľňa - €1,000,000.00  
@@ -112,17 +112,18 @@ LICK_SECRET_NAME = "KORE-LICK-HMAC-KEY"
 JWT_SECRET_NAME = "JWT-API-KEY"
 
 # =============================================================================
-# BARCLAYS TREASURY SOURCE ACCOUNT CONFIGURATION
+# STANDARD BANK TREASURY SOURCE ACCOUNT CONFIGURATION
 # =============================================================================
 
 DEUTSCHE_BANK_SOURCE = {
-    "bank_name": "Barclays Bank PLC",
-    "swift_code": "BARCGB22",
-    "iban": "GB82BARC20000012345678",
-    "account_name": "Kore Collective Pty Ltd - Barclays Treasury",
-    "account_type": "Treasury",
-    "country": "United Kingdom",
-    "address": "1 Churchill Place, Canary Wharf, London E14 5HP, United Kingdom",
+    "bank_name": "Standard Bank of South Africa Limited",
+    "swift_code": "SBZAZAJJ",
+    "iban": "0510011203134905",
+    "account_name": "Kore Collective Pty Ltd - Standard Bank Treasury",
+    "account_type": "Commercial Treasury",
+    "country": "South Africa",
+    "address": "30 Baker Street, Rosebank, Johannesburg, 2196, South Africa",
+    "branch_code": "051001",
 }
 
 # =============================================================================
@@ -452,10 +453,10 @@ def get_all_lick_and_uv_headers(body_str: str, operation: str, hmac_key_bytes: b
         "x-lick-signer": "bryan-maiden",
         "x-uv-variants": ",".join(UV_VARIANTS),
         "x-sentinel-trace": str(uuid.uuid4()),
-        "x-krpt-route": "deutsche-sepa-kompenza-t0",
+        "x-krpt-route": "standardbank-sepa-kompenza-t0",
         "idempotency-key": str(uuid.uuid4()),
-        "audit-tags": "production,deutsche,sepa,kompenza,t0,omnifinal-mx",
-        "X-KoreNet-Client": "deutsche-3x1m-eur-sepa-kompenza/v7.7.7",
+        "audit-tags": "production,standardbank,sepa,kompenza,t0,omnifinal-mx",
+        "X-KoreNet-Client": "standardbank-3x1m-eur-sepa-kompenza/v7.7.7",
         "X-OmniVision-Enabled": "true",
         "X-UV-Enabled": "true",
         "X-All-LICK-Variants": "true",
@@ -817,7 +818,7 @@ def execute_single_transfer(beneficiary: Dict[str, Any], hmac_key_bytes: bytes) 
             originator = {
                 "account_name": DEUTSCHE_BANK_SOURCE["account_name"],
                 "account_number": DEUTSCHE_BANK_SOURCE["iban"],
-                "sort_code": "BARC20000012345678",
+                "sort_code": "051001",
                 "swift_bic": DEUTSCHE_BANK_SOURCE["swift_code"],
             }
             
@@ -1055,7 +1056,7 @@ def save_results(results: List[TransferResult]):
 def main():
     """Main execution function"""
     logger.info("\n" + "=" * 100)
-    logger.info("BARCLAYS TREASURY 3x €1M EUR SEPA TRANSFERS TO KOMPENZA A.S.")
+    logger.info("STANDARD BANK TREASURY 3x €1M EUR SEPA TRANSFERS TO KOMPENZA A.S.")
     logger.info("OMNIFINAL MX UNIVERSAL SETTLEMENT - T+0")
     logger.info("=" * 100)
     logger.info(f"Execution Time: {datetime.now(timezone.utc).isoformat()}")
