@@ -51,10 +51,12 @@ public sealed class GenesisDbContext : DbContext
             e.ToTable("genesis_runs", "genesis_core");
             e.HasKey(x => x.Id);
             e.Property(x => x.TenantId).IsRequired();
+            e.Property(x => x.RunLabel).HasMaxLength(512);
             e.Property(x => x.Status).HasConversion<string>().HasMaxLength(64);
             e.Property(x => x.TotalSections).IsRequired();
             e.Property(x => x.CompletedSections);
             e.Property(x => x.FailedSections);
+            e.Property(x => x.SummaryJson).HasColumnType("jsonb");
             e.Property(x => x.CreatedBy).HasMaxLength(256);
             e.Property(x => x.UpdatedBy).HasMaxLength(256);
             e.HasIndex(x => x.TenantId);

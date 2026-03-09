@@ -36,10 +36,12 @@ public sealed class S13_LedgerReconciliationExecutor : ISectionExecutor
         var ledgerTypes = Enum.GetValues<LedgerType>();
         var jobs = new List<LedgerMergeJob>();
 
+        // Hoist query outside loop to avoid N+1 round-trips
+        var existingJobs = await _mergeJobRepo.GetByRunIdAsync(context.RunId, ct);
+
         foreach (var ledgerType in ledgerTypes)
         {
             // Check for existing reconciliation job (idempotent)
-            var existingJobs = await _mergeJobRepo.GetByRunIdAsync(context.RunId, ct);
             var existingJob = existingJobs.FirstOrDefault(j => j.LedgerType == ledgerType);
             if (existingJob is not null)
             {
@@ -49,7 +51,7 @@ public sealed class S13_LedgerReconciliationExecutor : ISectionExecutor
 
             var job = LedgerMergeJob.Create(
                 context.TenantId, context.RunId,
-                ledgerType, $"Genesis reconciliation: {ledgerType}");
+                ledgerType);
 
             // Execute reconciliation validation steps
             job.UpdateStatus(LedgerMergeStatus.ReconcilingBalances);
