@@ -296,7 +296,7 @@ if REPORTLAB_AVAILABLE:
 
 
 # ============================================================================
-# PAY PACK PDF V7.7.7 GENERATION - 28-PAGE ECOSYSTEM STANDARD
+# PAY PACK PDF V7.7.7 GENERATION - 31-PAGE ECOSYSTEM STANDARD
 # ============================================================================
 
 def generate_pay_pack_v777(ids: Dict) -> str:
@@ -1532,7 +1532,7 @@ def save_execution_summary(ids: Dict, pdf_path: str) -> str:
             "template": "Pay Pack v7.7.7 ECOSYSTEM STANDARD - SENDER BRANDED (Standard Bank)",
             "pages_per_pdf": 31,
             "total_pdfs": 1,
-            "pdf_path": pdf_path,
+            "pdf_path": str(Path(pdf_path).relative_to(SCRIPT_DIR)) if pdf_path else "",
         },
     }
     summary_path = str(OUTPUT_DIR / f"execution_summary_{TIMESTAMP_STR}.json")

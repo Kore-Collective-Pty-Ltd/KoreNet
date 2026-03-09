@@ -65,6 +65,6 @@
     "template": "Pay Pack v7.7.7 ECOSYSTEM STANDARD - SENDER BRANDED (Standard Bank)",
     "pages_per_pdf": 31,
     "total_pdfs": 1,
-    "pdf_path": "/home/ubuntu/repos/KoreNet/stdbank_boa_10m_usd_paypack_v777_20260309_072556/PAY_PACK_V777_USD10M_BOA_MEDIALAWGRP_20260309_072556.pdf"
+    "pdf_path": "stdbank_boa_10m_usd_paypack_v777_20260309_072556/PAY_PACK_V777_USD10M_BOA_MEDIALAWGRP_20260309_072556.pdf"
   }
 }
