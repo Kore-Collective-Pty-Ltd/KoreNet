@@ -18,7 +18,7 @@ public static class ServiceCollectionExtensions
         {
             var baseUrl = configuration["Bankserv:BaseUrl"] ?? "https://api.bankserv.co.za";
             client.BaseAddress = new Uri(baseUrl);
-            client.Timeout = TimeSpan.FromSeconds(30);
+            client.Timeout = Timeout.InfiniteTimeSpan;
         })
         .AddStandardResilienceHandler();
 
