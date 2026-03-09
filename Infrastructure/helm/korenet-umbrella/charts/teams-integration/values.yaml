@@ -2,7 +2,7 @@ replicaCount: 2
 image:
   repository: korenetsacr.azurecr.io/korenet/teams-integration
   pullPolicy: Always
-  tag: 8.0.0
+  tag: 8.0.1
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''
