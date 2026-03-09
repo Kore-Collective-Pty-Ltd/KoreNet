@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 LABEL version="7.7.7"
 WORKDIR /src
 COPY ["LICKSovereign.Module/LICKSovereign.Module.csproj", "LICKSovereign.Module/"]
@@ -13,7 +13,7 @@ WORKDIR "/src/LICKSovereign.Module"
 RUN dotnet build "LICKSovereign.Module.csproj" -c Release -o /app/build
 RUN dotnet publish "LICKSovereign.Module.csproj" -c Release -o /app/publish
 
-FROM mcr.microsoft.com/dotnet/aspnet:9.0
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
 EXPOSE 8080
 EXPOSE 50051

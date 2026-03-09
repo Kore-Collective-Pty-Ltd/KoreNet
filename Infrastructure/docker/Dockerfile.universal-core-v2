@@ -1,11 +1,11 @@
 # Universal Core - Multi-Chain RPC Orchestrator
 # Version 7.7.7
-FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
 WORKDIR /app
 EXPOSE 8080 50051 9090
 EXPOSE 8332 8545 8575 8576 8547 8548 9650
 
-FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
 # Copy project files

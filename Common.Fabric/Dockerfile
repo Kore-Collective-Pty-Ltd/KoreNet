@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 LABEL version="7.7.7"
 WORKDIR /src
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
@@ -10,7 +10,7 @@ WORKDIR "/src/Common.Fabric"
 RUN dotnet build "Common.Fabric.csproj" -c Release -o /app/build
 RUN dotnet publish "Common.Fabric.csproj" -c Release -o /app/publish
 
-FROM mcr.microsoft.com/dotnet/aspnet:9.0
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
 COPY --from=build /app/publish .
 ENTRYPOINT ["dotnet", "Common.Fabric.dll"]
