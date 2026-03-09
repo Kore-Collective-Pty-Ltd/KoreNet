@@ -793,7 +793,6 @@ def generate_ncd_long_form_certificate(output_dir, ncd_cfg, isin_record, cusip):
             for para in cell.paragraphs:
                 for run in para.runs:
                     run.font.size = Pt(7)
-    doc.add_page_break()
 
     # 5. Assignment, Transfer and Drawing Rights
     add_section_header(doc, "5. ASSIGNMENT, TRANSFER, AND DRAWING RIGHTS")
