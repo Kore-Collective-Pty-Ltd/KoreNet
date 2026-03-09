@@ -1134,12 +1134,16 @@ def api_generate():
 
 @app.route("/api/download/<filename>")
 def api_download(filename):
+    # Sanitize filename to prevent path traversal
+    safe_filename = os.path.basename(filename)
+    if not safe_filename or safe_filename != filename:
+        return jsonify({"error": "Invalid filename"}), 400
     # Search in /tmp for the file
     for d in os.listdir("/tmp"):
         if d.startswith("ncd_pack_"):
-            fpath = os.path.join("/tmp", d, filename)
+            fpath = os.path.join("/tmp", d, safe_filename)
             if os.path.exists(fpath):
-                return send_file(fpath, as_attachment=True, download_name=filename)
+                return send_file(fpath, as_attachment=True, download_name=safe_filename)
     return jsonify({"error": "File not found"}), 404
 
 
