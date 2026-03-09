@@ -115,7 +115,7 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22;color:#e6edf3
   <a href="/api-docs" {% if active_page == 'api-docs' %}class="active"{% endif %}>API Docs</a>
 </div>
 <div class="main">
-  {{ page_content }}
+  {{ page_content | safe }}
 </div>
 </body>
 </html>"""
