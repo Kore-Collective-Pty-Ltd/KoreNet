@@ -171,10 +171,10 @@ NCD_CONFIGS = [
         "principal": Decimal("100000000.00"),
         "principal_words": "One Hundred Million United States Dollars",
         "currency": "USD",
-        "interest_rate": Decimal("5.00"),
+        "interest_rate": Decimal("0.00"),
         "term_years": 5,
         "day_count": "ACT/360",
-        "payment_frequency": "SEMI_ANNUAL",
+        "payment_frequency": "ZERO_COUPON",
         "issue_date": ISSUE_DATE,
         "maturity_date": MATURITY_DATE,
         "uetr": str(uuid.uuid4()),
@@ -674,7 +674,7 @@ def register_isin_for_ncd(ncd_cfg):
             "escrow_id": ncd_cfg["escrow_id"],
             "immediately_callable": True,
             "immediately_puttable": True,
-            "coupon_rate": "5.00%",
+            "coupon_rate": f"{float(ncd_cfg['interest_rate']):.2f}%",
         },
     )
     return record
@@ -710,8 +710,9 @@ def generate_ncd_long_form_certificate(output_dir, ncd_cfg, isin_record, cusip):
     add_key_value(doc, "Principal Amount", f"USD {float(ncd_cfg['principal']):,.2f}")
     add_key_value(doc, "Issue Date", ncd_cfg["issue_date"])
     add_key_value(doc, "Maturity Date", ncd_cfg["maturity_date"])
-    add_key_value(doc, "Interest Rate", f"{ncd_cfg['interest_rate']}% per annum (fixed)")
-    add_key_value(doc, "Coupon Frequency", "Semi-Annual")
+    is_zero_coupon = ncd_cfg["interest_rate"] == Decimal("0.00")
+    add_key_value(doc, "Interest Rate", "0.00% — Zero Coupon" if is_zero_coupon else f"{ncd_cfg['interest_rate']}% per annum (fixed)")
+    add_key_value(doc, "Coupon Frequency", "Zero Coupon (No periodic payments)" if is_zero_coupon else "Semi-Annual")
     add_key_value(doc, "Day Count Convention", ncd_cfg["day_count"])
     add_key_value(doc, "Callable", "IMMEDIATELY CALLABLE BY HOLDER")
     add_key_value(doc, "Puttable", "IMMEDIATELY PUTTABLE BY HOLDER")
@@ -723,7 +724,10 @@ def generate_ncd_long_form_certificate(output_dir, ncd_cfg, isin_record, cusip):
     add_body_text(doc, "The Holder of this Certificate of Deposit has the unconditional and irrevocable right to demand immediate repayment of the full Principal Amount together with all accrued and unpaid interest at any time prior to the Maturity Date (the \"Call Right\").")
     add_body_text(doc, "Upon exercise of the Call Right by delivery of written notice to the Issuer, the Issuer shall pay to the Holder, in immediately available funds, the aggregate of:")
     add_body_text(doc, "  (a) the Principal Amount of USD {:,.2f}; and".format(float(ncd_cfg["principal"])))
-    add_body_text(doc, "  (b) all accrued and unpaid interest calculated at the rate of 5.00% per annum on an ACT/360 basis from the most recent Interest Payment Date to the date of repayment.")
+    if is_zero_coupon:
+        add_body_text(doc, "  (b) This is a Zero Coupon instrument. No periodic interest payments are due. The Holder is entitled to repayment of the Principal Amount only.")
+    else:
+        add_body_text(doc, f"  (b) all accrued and unpaid interest calculated at the rate of {ncd_cfg['interest_rate']}% per annum on an ACT/360 basis from the most recent Interest Payment Date to the date of repayment.")
     add_body_text(doc, "The Call Right shall be exercisable without penalty, premium, or additional cost to the Holder.")
 
     # 3. Holder's Immediate Put Right
@@ -733,34 +737,39 @@ def generate_ncd_long_form_certificate(output_dir, ncd_cfg, isin_record, cusip):
 
     # 4. Interest and Maturity Value
     add_section_header(doc, "4. INTEREST AND MATURITY VALUE")
-    add_key_value(doc, "Semi-Annual Interest Payment", f"USD {float(ncd_cfg['semi_annual_interest']):,.2f}")
-    add_key_value(doc, "Total Interest (5 Years)", f"USD {float(ncd_cfg['total_interest']):,.2f}")
-    add_key_value(doc, "Maturity Value (Principal + Interest)", f"USD {float(ncd_cfg['maturity_value']):,.2f}")
+    if is_zero_coupon:
+        add_key_value(doc, "Coupon Type", "ZERO COUPON — No periodic interest payments")
+        add_key_value(doc, "Maturity Value", f"USD {float(ncd_cfg['principal']):,.2f} (Principal only)")
+        add_body_text(doc, "This instrument is issued at par as a Zero Coupon Negotiable Certificate of Deposit. No semi-annual or other periodic interest payments are due. At maturity, the Holder is entitled to repayment of the full Principal Amount only.")
+    else:
+        add_key_value(doc, "Semi-Annual Interest Payment", f"USD {float(ncd_cfg['semi_annual_interest']):,.2f}")
+        add_key_value(doc, "Total Interest (5 Years)", f"USD {float(ncd_cfg['total_interest']):,.2f}")
+        add_key_value(doc, "Maturity Value (Principal + Interest)", f"USD {float(ncd_cfg['maturity_value']):,.2f}")
 
-    add_subsection_header(doc, "Interest Payment Schedule")
-    table = doc.add_table(rows=11, cols=3)
-    table.alignment = WD_TABLE_ALIGNMENT.CENTER
-    for i, h in enumerate(["Payment #", "Payment Date", "Amount"]):
-        table.rows[0].cells[i].text = h
-        for para in table.rows[0].cells[i].paragraphs:
-            for run in para.runs:
-                run.bold = True
-                run.font.size = Pt(9)
-
-    base_date = NOW
-    for pmt_idx in range(10):
-        pmt_date = base_date + relativedelta(months=(pmt_idx + 1) * 6)
-        row = table.rows[pmt_idx + 1]
-        row.cells[0].text = str(pmt_idx + 1)
-        row.cells[1].text = pmt_date.strftime("%Y-%m-%d")
-        amt = f"USD {float(ncd_cfg['semi_annual_interest']):,.2f}"
-        if pmt_idx == 9:
-            amt += " + Principal"
-        row.cells[2].text = amt
-        for cell in row.cells:
-            for para in cell.paragraphs:
+        add_subsection_header(doc, "Interest Payment Schedule")
+        table = doc.add_table(rows=11, cols=3)
+        table.alignment = WD_TABLE_ALIGNMENT.CENTER
+        for i, h in enumerate(["Payment #", "Payment Date", "Amount"]):
+            table.rows[0].cells[i].text = h
+            for para in table.rows[0].cells[i].paragraphs:
                 for run in para.runs:
+                    run.bold = True
                     run.font.size = Pt(9)
+
+        base_date = NOW
+        for pmt_idx in range(10):
+            pmt_date = base_date + relativedelta(months=(pmt_idx + 1) * 6)
+            row = table.rows[pmt_idx + 1]
+            row.cells[0].text = str(pmt_idx + 1)
+            row.cells[1].text = pmt_date.strftime("%Y-%m-%d")
+            amt = f"USD {float(ncd_cfg['semi_annual_interest']):,.2f}"
+            if pmt_idx == 9:
+                amt += " + Principal"
+            row.cells[2].text = amt
+            for cell in row.cells:
+                for para in cell.paragraphs:
+                    for run in para.runs:
+                        run.font.size = Pt(9)
     doc.add_page_break()
 
     # 5. Assignment, Transfer and Drawing Rights
