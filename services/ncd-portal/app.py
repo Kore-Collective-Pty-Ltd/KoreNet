@@ -312,8 +312,8 @@ def generate_ncd_pack(params):
     isin = generate_isin(bank_jurisdiction[:2].upper() if len(bank_jurisdiction) >= 2 else "FR")
     cusip = generate_cusip(swift_code[:6] if swift_code else "XXXXXX")
 
-    # Create output directory
-    output_dir = os.path.join("/tmp", f"ncd_pack_{ts}")
+    # Create output directory (include uuid to prevent race conditions under concurrent requests)
+    output_dir = os.path.join("/tmp", f"ncd_pack_{ts}_{uuid.uuid4().hex[:8]}")
     os.makedirs(output_dir, exist_ok=True)
 
     generated_files = []
@@ -861,8 +861,6 @@ def generate_ncd_pack(params):
         "cusip": cusip,
         "uetr": uetr,
         "instrument_kore_id": instrument_kore_id,
-        "output_dir": output_dir,
-        "zip_path": zip_path,
         "zip_filename": zip_fname,
         "documents": manifest["documents"],
         "files": generated_files,
@@ -1152,12 +1150,29 @@ def api_generate():
         return jsonify({"success": False, "error": str(e)}), 500
 
 
+def _cleanup_old_ncd_packs(max_age_seconds=3600):
+    """Remove ncd_pack_* directories older than max_age_seconds from /tmp."""
+    try:
+        now = datetime.now().timestamp()
+        for d in os.listdir("/tmp"):
+            if d.startswith("ncd_pack_"):
+                dirpath = os.path.join("/tmp", d)
+                if os.path.isdir(dirpath):
+                    age = now - os.path.getmtime(dirpath)
+                    if age > max_age_seconds:
+                        shutil.rmtree(dirpath, ignore_errors=True)
+    except Exception:
+        pass
+
+
 @app.route("/api/download/<filename>")
 def api_download(filename):
     # Sanitize filename to prevent path traversal
     safe_filename = os.path.basename(filename)
     if not safe_filename or safe_filename != filename:
         return jsonify({"error": "Invalid filename"}), 400
+    # Clean up old packs before searching
+    _cleanup_old_ncd_packs()
     # Search in /tmp for the file
     for d in os.listdir("/tmp"):
         if d.startswith("ncd_pack_"):
