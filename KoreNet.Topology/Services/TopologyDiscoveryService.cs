@@ -32,17 +32,15 @@ public sealed class TopologyDiscoveryService
         await using var conn = new NpgsqlConnection(_connectionString);
         await conn.OpenAsync(ct);
 
-        // Discover all node types in parallel
-        var vaultTask = DiscoverVaultsAsync(conn, graph, ct);
-        var accountTask = DiscoverAccountsAsync(conn, graph, ct);
-        var corridorTask = DiscoverCorridorsAsync(conn, graph, ct);
-        var ledgerTask = DiscoverLedgersAsync(conn, graph, ct);
-        var walletTask = DiscoverWalletsAsync(conn, graph, ct);
-        var connectorTask = DiscoverConnectorsAsync(conn, graph, ct);
-        var treasuryTask = DiscoverTreasuryNodesAsync(conn, graph, ct);
-        var poolTask = DiscoverLiquidityPoolsAsync(conn, graph, ct);
-
-        await Task.WhenAll(vaultTask, accountTask, corridorTask, ledgerTask, walletTask, connectorTask, treasuryTask, poolTask);
+        // Discover all node types sequentially — NpgsqlConnection is not thread-safe
+        await DiscoverVaultsAsync(conn, graph, ct);
+        await DiscoverAccountsAsync(conn, graph, ct);
+        await DiscoverCorridorsAsync(conn, graph, ct);
+        await DiscoverLedgersAsync(conn, graph, ct);
+        await DiscoverWalletsAsync(conn, graph, ct);
+        await DiscoverConnectorsAsync(conn, graph, ct);
+        await DiscoverTreasuryNodesAsync(conn, graph, ct);
+        await DiscoverLiquidityPoolsAsync(conn, graph, ct);
 
         // Discover relationships
         await DiscoverVaultPairingsAsync(conn, graph, ct);
