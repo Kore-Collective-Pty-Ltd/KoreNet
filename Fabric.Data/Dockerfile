@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
 LABEL version="7.7.7"
 WORKDIR /app
 EXPOSE 50051
@@ -20,7 +20,7 @@ RUN curl -sSL "https://github.com/fullstorydev/grpcurl/releases/download/v1.8.9/
 RUN curl -sSL "https://github.com/grpc-ecosystem/grpc-health-probe/releases/download/v0.4.24/grpc_health_probe-linux-amd64" -o /bin/grpc_health_probe && \
     chmod +x /bin/grpc_health_probe
 
-FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
