@@ -118,9 +118,9 @@ JWT_SECRET_NAME = "JWT-API-KEY"
 DEUTSCHE_BANK_SOURCE = {
     "bank_name": "Deutsche Bank AG",
     "swift_code": "DEUTDEFFXXX",
-    "iban": "DE89370400440532013000",
-    "account_name": "Kore Collective Pty Ltd - Deutsche Bank Corporate Treasury",
-    "account_type": "Corporate Treasury",
+    "iban": "DE94370400441902575283",
+    "account_name": "Kore Collective Pty Ltd - Deutsche Bank Sovereign Corporate",
+    "account_type": "Sovereign Corporate",
     "country": "Germany",
     "address": "Taunusanlage 12, 60325 Frankfurt am Main, Germany",
 }
@@ -481,8 +481,8 @@ def generate_kore_id() -> str:
     return f"{timestamp}/{unique_id}"
 
 def generate_uetr() -> str:
-    """Generate UETR (36 chars, no hyphens)"""
-    return uuid.uuid4().hex.upper()[:32] + uuid.uuid4().hex.upper()[:4]
+    """Generate UETR (UUID format with dashes - visible, searchable, clear for receiver)"""
+    return str(uuid.uuid4()).upper()
 
 def generate_trn(bank_code: str) -> str:
     """Generate Transaction Reference Number"""
