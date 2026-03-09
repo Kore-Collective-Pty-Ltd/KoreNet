@@ -38,6 +38,7 @@
     <ProjectReference Include="..\..\KoreNet.Approvals\KoreNet.Approvals.Application\KoreNet.Approvals.Application.csproj" />
     <ProjectReference Include="..\..\KoreNet.Approvals\KoreNet.Approvals.Infrastructure\KoreNet.Approvals.Infrastructure.csproj" />
     <ProjectReference Include="..\..\KoreNet.PreGenesisReadiness\KoreNet.PreGenesisReadiness.Host\KoreNet.PreGenesisReadiness.Host.csproj" />
+    <ProjectReference Include="..\..\KoreNet.GenesisFinalization\KoreNet.GenesisFinalization.Host\KoreNet.GenesisFinalization.Host.csproj" />
   </ItemGroup>
 
 </Project>
