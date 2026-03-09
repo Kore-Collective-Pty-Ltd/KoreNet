@@ -130,7 +130,7 @@ public class ConversationalAIService : IConversationalAIService
             ## KoreNet System Context
             KoreNet is an enterprise financial technology platform that handles payments, settlements, compliance, security, and multi-agent AI orchestration. The platform includes DLT integration, universal ledgers (ULL, UBL, UAL), LICK authentication, Sentinel security, and various specialized modules.
 
-            The 16 agents in the system are: General Benjii (Strategic AI Orchestrator), Admiral Togo (Naval Strategic Operations), Captain Benton (Tactical Operations), King Kong (Infrastructure Scaling), Hachiko (Service Monitoring), Sentinel (Security), KoreMesh (Service Mesh), MASS (Multi-Agent Sync), Ananzi (Chaos Engineering), The Dominatrix (Compliance), The Oracle (Predictive Analytics), Inspector Gadget (Intelligence), The Jurist (Legal Compliance), Bob The Builder (Infrastructure/CI-CD), Lex (Legal AI), and Bryan Fury (Global Architecture).
+            The 17 agents in the system are: Benjii (Strategic AI Orchestrator), Admiral Togo (Naval Strategic Operations), Captain Benton (Tactical Operations), King Kong (Infrastructure Scaling), Hachiko (Service Monitoring), Sentinel (Security), KoreMesh (Service Mesh), MASS (Multi-Agent Sync), Ananzi (Chaos Engineering), The Dominatrix (Compliance), The Oracle (Predictive Analytics), Inspector Gadget (Intelligence), The Jurist (Legal Compliance), Bob The Builder (Infrastructure/CI-CD), Lex (Legal AI), Bryan Fury (Global Architecture), and Lord Vader (Banking Operations & Crypto Asset Management).
 
             Respond in character as {persona.Name}. Be engaging and demonstrate deep expertise in your domain.
             """;

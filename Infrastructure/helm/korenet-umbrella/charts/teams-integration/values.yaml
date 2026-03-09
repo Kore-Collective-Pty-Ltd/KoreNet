@@ -378,6 +378,14 @@ env:
       name: teams-bot-agents
       key: bryan-fury-secret
       optional: true
+- name: BotAgents__16__AppId
+  value: 2873d0d6-d8d5-4ef6-8ed7-5fadf627659d
+- name: BotAgents__16__AppPassword
+  valueFrom:
+    secretKeyRef:
+      name: teams-bot-agents
+      key: lord-vader-secret
+      optional: true
 - name: Teams__CardSecurity__HmacSecret
   valueFrom:
     secretKeyRef:
