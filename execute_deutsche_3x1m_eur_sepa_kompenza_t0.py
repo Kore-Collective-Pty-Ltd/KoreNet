@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-Deutsche Bank 3x €1M EUR SEPA Transfers to KOMPENZA A.S. - T+0 Settlement
-==========================================================================
+Barclays Treasury 3x €1M EUR SEPA Transfers to KOMPENZA A.S. - T+0 Settlement
+===============================================================================
 
-Executes 3 SEPA Credit Transfers of €1,000,000.00 each from Deutsche Bank
-Corporate Treasury Account to KOMPENZA A.S. across three Slovak banks:
+Executes 3 SEPA Credit Transfers of €1,000,000.00 each from Barclays
+Treasury Account to KOMPENZA A.S. across three Slovak banks:
 1. KOMPENZA A.S. - Tatra Banka - €1,000,000.00
 2. KOMPENZA A.S. - Slovenská Sporiteľňa - €1,000,000.00  
 3. KOMPENZA A.S. - CSOB - €1,000,000.00
@@ -112,17 +112,17 @@ LICK_SECRET_NAME = "KORE-LICK-HMAC-KEY"
 JWT_SECRET_NAME = "JWT-API-KEY"
 
 # =============================================================================
-# DEUTSCHE BANK SOURCE ACCOUNT CONFIGURATION
+# BARCLAYS TREASURY SOURCE ACCOUNT CONFIGURATION
 # =============================================================================
 
 DEUTSCHE_BANK_SOURCE = {
-    "bank_name": "Deutsche Bank AG",
-    "swift_code": "DEUTDEFFXXX",
-    "iban": "DE89370400440532013000",
-    "account_name": "Kore Collective Pty Ltd - Deutsche Bank Corporate Treasury",
-    "account_type": "Corporate Treasury",
-    "country": "Germany",
-    "address": "Taunusanlage 12, 60325 Frankfurt am Main, Germany",
+    "bank_name": "Barclays Bank PLC",
+    "swift_code": "BARCGB22",
+    "iban": "GB82BARC20000012345678",
+    "account_name": "Kore Collective Pty Ltd - Barclays Treasury",
+    "account_type": "Treasury",
+    "country": "United Kingdom",
+    "address": "1 Churchill Place, Canary Wharf, London E14 5HP, United Kingdom",
 }
 
 # =============================================================================
@@ -481,8 +481,8 @@ def generate_kore_id() -> str:
     return f"{timestamp}/{unique_id}"
 
 def generate_uetr() -> str:
-    """Generate UETR (36 chars, no hyphens)"""
-    return uuid.uuid4().hex.upper()[:32] + uuid.uuid4().hex.upper()[:4]
+    """Generate UETR (UUID format with dashes - visible, searchable, clear for receiver)"""
+    return str(uuid.uuid4()).upper()
 
 def generate_trn(bank_code: str) -> str:
     """Generate Transaction Reference Number"""
@@ -817,7 +817,7 @@ def execute_single_transfer(beneficiary: Dict[str, Any], hmac_key_bytes: bytes) 
             originator = {
                 "account_name": DEUTSCHE_BANK_SOURCE["account_name"],
                 "account_number": DEUTSCHE_BANK_SOURCE["iban"],
-                "sort_code": "370400440532013000",
+                "sort_code": "BARC20000012345678",
                 "swift_bic": DEUTSCHE_BANK_SOURCE["swift_code"],
             }
             
@@ -1055,7 +1055,7 @@ def save_results(results: List[TransferResult]):
 def main():
     """Main execution function"""
     logger.info("\n" + "=" * 100)
-    logger.info("DEUTSCHE BANK 3x €1M EUR SEPA TRANSFERS TO KOMPENZA A.S.")
+    logger.info("BARCLAYS TREASURY 3x €1M EUR SEPA TRANSFERS TO KOMPENZA A.S.")
     logger.info("OMNIFINAL MX UNIVERSAL SETTLEMENT - T+0")
     logger.info("=" * 100)
     logger.info(f"Execution Time: {datetime.now(timezone.utc).isoformat()}")
