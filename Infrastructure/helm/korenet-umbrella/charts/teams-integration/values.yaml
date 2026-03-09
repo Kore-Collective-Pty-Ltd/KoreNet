@@ -387,13 +387,13 @@ env:
 - name: ServiceBus__ConnectionString
   valueFrom:
     secretKeyRef:
-      name: korenet-secrets
+      name: teams-secrets
       key: servicebus-connection
       optional: true
 - name: Storage__ConnectionString
   valueFrom:
     secretKeyRef:
-      name: korenet-secrets
+      name: teams-secrets
       key: storage-connection
       optional: true
 - name: BLOCKCHAIN_MODE
