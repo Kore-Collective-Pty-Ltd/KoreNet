@@ -9,6 +9,7 @@
     <ProjectReference Include="..\KoreNet.Correspondent.Domain\KoreNet.Correspondent.Domain.csproj" />
     <ProjectReference Include="..\KoreNet.Correspondent.Infrastructure\KoreNet.Correspondent.Infrastructure.csproj" />
     <ProjectReference Include="..\KoreNet.Correspondent.Workers\KoreNet.Correspondent.Workers.csproj" />
+    <ProjectReference Include="..\modules\KoreNet.PreGenesisReadiness\KoreNet.PreGenesisReadiness.Host\KoreNet.PreGenesisReadiness.Host.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="9.0.0" />
