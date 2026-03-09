@@ -396,6 +396,24 @@ env:
       name: teams-secrets
       key: storage-connection
       optional: true
+- name: AzureOpenAI__Endpoint
+  valueFrom:
+    secretKeyRef:
+      name: teams-secrets
+      key: azure-openai-endpoint
+      optional: true
+- name: AzureOpenAI__ApiKey
+  valueFrom:
+    secretKeyRef:
+      name: teams-secrets
+      key: azure-openai-key
+      optional: true
+- name: AzureOpenAI__DeploymentName
+  valueFrom:
+    secretKeyRef:
+      name: teams-secrets
+      key: azure-openai-deployment
+      optional: true
 - name: BLOCKCHAIN_MODE
   value: PRODUCTION
 - name: NO_MOCKS
