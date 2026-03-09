@@ -11,7 +11,7 @@ WORKDIR /src/UmbrellaEvidenceWorker
 
 RUN echo '<Project Sdk="Microsoft.NET.Sdk.Web">' > UmbrellaEvidenceWorker.csproj && \
     echo '  <PropertyGroup>' >> UmbrellaEvidenceWorker.csproj && \
-    echo '    <TargetFramework>net9.0</TargetFramework>' >> UmbrellaEvidenceWorker.csproj && \
+    echo '    <TargetFramework>net10.0</TargetFramework>' >> UmbrellaEvidenceWorker.csproj && \
     echo '    <Nullable>enable</Nullable>' >> UmbrellaEvidenceWorker.csproj && \
     echo '    <ImplicitUsings>enable</ImplicitUsings>' >> UmbrellaEvidenceWorker.csproj && \
     echo '  </PropertyGroup>' >> UmbrellaEvidenceWorker.csproj && \

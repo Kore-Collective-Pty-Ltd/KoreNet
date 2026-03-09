@@ -19,8 +19,8 @@ COPY RailSync.Module/RailSync.Module.csproj RailSync.Module/
 # Copy proto files needed by Common.Fabric
 COPY Fabric.Data/Protos/ Fabric.Data/Protos/
 
-# Restore dependencies - use net9.0 framework only (skip android)
-RUN dotnet restore InspectorGadget.Module/InspectorGadget.Module.csproj -p:TargetFramework=net9.0
+# Restore dependencies - use net10.0 framework only (skip android)
+RUN dotnet restore InspectorGadget.Module/InspectorGadget.Module.csproj -p:TargetFramework=net10.0
 
 # Copy source code
 COPY InspectorGadget.Module/ InspectorGadget.Module/
@@ -31,9 +31,9 @@ COPY Fabric.Data/ Fabric.Data/
 COPY KoreCardGateway.Module/ KoreCardGateway.Module/
 COPY RailSync.Module/ RailSync.Module/
 
-# Build and publish - explicitly target net9.0 to skip android
+# Build and publish - explicitly target net10.0 to skip android
 WORKDIR /src/InspectorGadget.Module
-RUN dotnet publish -c Release -o /app/publish -f net9.0 /p:TargetFramework=net9.0
+RUN dotnet publish -c Release -o /app/publish -f net10.0 /p:TargetFramework=net10.0
 
 # Runtime image
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
