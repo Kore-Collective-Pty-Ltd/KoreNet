@@ -17,6 +17,7 @@ builder.Services.AddSingleton<BotFrameworkAuthentication, MultiBotAuthentication
 builder.Services.AddSingleton<IBotFrameworkHttpAdapter, AdapterWithErrorHandler>();
 builder.Services.AddSingleton<ITeamsNotificationService, TeamsNotificationService>();
 builder.Services.AddSingleton<PersonaRouter>();
+builder.Services.AddSingleton<IConversationalAIService, ConversationalAIService>();
 builder.Services.AddTransient<IBot, KoreNetTeamsBot>();
 
 
@@ -64,26 +65,26 @@ app.MapPost("/notify", async (NotificationRequest req, IHttpClientFactory httpCl
 app.MapGet("/health", () => Results.Ok(new { 
     status = "healthy", 
     module = "MSTeamsNotification", 
-    version = "7.7.7",
-    state = "omega-celestial-sovereign"
+        version = "7.7.9",
+        state = "omega-celestial-sovereign"
 }));
 app.MapGet("/health/ready", () => Results.Ok(new { 
     status = "ready", 
     module = "MSTeamsNotification", 
-    version = "7.7.7",
-    quantumState = "entangled"
+        version = "7.7.9",
+        quantumState = "entangled"
 }));
 app.MapGet("/health/live", () => Results.Ok(new { 
     status = "live", 
     module = "MSTeamsNotification", 
-    version = "7.7.7",
-    grandmasterMode = true
+        version = "7.7.9",
+        grandmasterMode = true
 }));
 app.MapGet("/health/omniversal", () => Results.Ok(new { 
     status = "omniversal", 
     module = "MSTeamsNotification", 
-    version = "7.7.7",
-    aiMlEnabled = true,
+        version = "7.7.9",
+        aiMlEnabled = true,
     monitoringEnabled = true,
     orchestrationEnabled = true,
     validationEnabled = true,
@@ -121,8 +122,8 @@ app.MapGet("/health/omniversal", () => Results.Ok(new {
 app.MapGet("/health/quantum", () => Results.Ok(new {
     status = "quantum-ready",
     module = "MSTeamsNotification",
-    version = "7.7.7",
-    entanglementState = "coherent",
+        version = "7.7.9",
+        entanglementState = "coherent",
     quantumSignatureVerification = true,
     postQuantumCryptography = true,
     quantumKeyDistribution = true
@@ -130,8 +131,8 @@ app.MapGet("/health/quantum", () => Results.Ok(new {
 app.MapGet("/health/grandmaster", () => Results.Ok(new {
     status = "grandmaster-active",
     module = "MSTeamsNotification",
-    version = "7.7.7",
-    aiOrchestration = true,
+        version = "7.7.9",
+        aiOrchestration = true,
     totalityControl = true,
     omniversalIntegration = true,
     symbolicPassportValidation = true,
@@ -140,8 +141,8 @@ app.MapGet("/health/grandmaster", () => Results.Ok(new {
 app.MapGet("/health/dlt", () => Results.Ok(new {
     status = "dlt-integrated",
     module = "MSTeamsNotification",
-    version = "7.7.7",
-    universalLiquidityLedger = new { enabled = true, syncStatus = "active", broadcastReady = true },
+        version = "7.7.9",
+        universalLiquidityLedger = new { enabled = true, syncStatus = "active", broadcastReady = true },
     universalBankingLedger = new { enabled = true, syncStatus = "active", reconciliationActive = true },
     universalAssetLedger = new { enabled = true, syncStatus = "active", assetTrackingEnabled = true },
     universalVisibility = new { enabled = true, syncStatus = "active", realTimeTracking = true }
@@ -149,8 +150,8 @@ app.MapGet("/health/dlt", () => Results.Ok(new {
 app.MapGet("/health/payments", () => Results.Ok(new {
     status = "payments-integrated",
     module = "MSTeamsNotification",
-    version = "7.7.7",
-    stripe = new { enabled = true, webhooksActive = true, settlementReady = true },
+        version = "7.7.9",
+        stripe = new { enabled = true, webhooksActive = true, settlementReady = true },
     wise = new { enabled = true, apiConnected = true, multiCurrencyEnabled = true },
     okx = new { enabled = true, tradingEnabled = true, withdrawalsEnabled = true },
     binance = new { enabled = true, spotEnabled = true, futuresEnabled = true },
@@ -207,7 +208,7 @@ app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigne
         authMessage,
         traceId,
         module = "MSTeamsNotification",
-        version = "7.7.7-omega-celestial-sovereign",
+        version = "7.7.9-omega-celestial-sovereign",
         lickVariant,
         lickVariants = new {
             standardLick = new { enabled = true, hmacSha256 = true, azureKeyVaultIntegration = true },
