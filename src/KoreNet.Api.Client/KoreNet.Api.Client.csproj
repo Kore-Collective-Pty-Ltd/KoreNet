@@ -23,4 +23,8 @@
     <PackageReference Include="System.Text.Json" Version="8.0.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\modules\KoreNet.PreGenesisReadiness\KoreNet.PreGenesisReadiness.Host\KoreNet.PreGenesisReadiness.Host.csproj" />
+  </ItemGroup>
+
 </Project>
