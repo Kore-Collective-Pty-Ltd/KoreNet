@@ -65,4 +65,14 @@ public sealed class GenesisSectionResult : BaseEntity
         ErrorJson = errorJson;
         SetAudit(actor);
     }
+
+    public void Skip(
+        string? detailJson,
+        string actor = "genesis-engine")
+    {
+        Status = SectionStatus.Skipped;
+        CompletedAt = DateTime.UtcNow;
+        DetailJson = detailJson;
+        SetAudit(actor);
+    }
 }

@@ -63,7 +63,7 @@ public sealed class GenesisOrchestrator : IGenesisOrchestrator
             if (hasFailed)
             {
                 var skippedResult = GenesisSectionResult.Create(tenantId, run.Id, executor.Section);
-                skippedResult.Fail(0, JsonSerializer.Serialize(new { reason = "skipped_due_to_prior_failure" }));
+                skippedResult.Skip(JsonSerializer.Serialize(new { reason = "skipped_due_to_prior_failure" }));
                 sectionResults.Add(skippedResult);
                 continue;
             }
@@ -142,7 +142,7 @@ public sealed class GenesisOrchestrator : IGenesisOrchestrator
     {
         _logger.LogInformation("Starting partial Genesis execution: {Sections}", string.Join(", ", sections));
 
-        var run = GenesisRun.Create(tenantId, $"Genesis-Partial-{correlationId}");
+        var run = GenesisRun.Create(tenantId, $"Genesis-Partial-{correlationId}", sections.Length);
         await _runRepo.AddAsync(run, ct);
         await _runRepo.SaveChangesAsync(ct);
 
