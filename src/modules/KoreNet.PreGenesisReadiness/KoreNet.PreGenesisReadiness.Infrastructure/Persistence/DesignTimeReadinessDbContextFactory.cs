@@ -14,7 +14,7 @@ public sealed class DesignTimeReadinessDbContextFactory : IDesignTimeDbContextFa
         var optionsBuilder = new DbContextOptionsBuilder<ReadinessDbContext>();
 
         var connectionString = Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-            ?? "Host=korenetprog.postgres.database.azure.com;Database=korenet_readiness;Username=bryanadmin;SSL Mode=Require;Trust Server Certificate=true";
+            ?? "Host=localhost;Database=korenet_readiness;Username=postgres;SSL Mode=Prefer";
 
         optionsBuilder.UseNpgsql(connectionString, o =>
         {

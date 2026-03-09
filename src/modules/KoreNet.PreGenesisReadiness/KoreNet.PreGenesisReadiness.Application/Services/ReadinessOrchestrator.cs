@@ -159,7 +159,7 @@ public sealed class ReadinessOrchestrator : IReadinessOrchestrator
                 domainResult.Checks.Count(c => c.Status == CheckStatus.Passed),
                 domainResult.Checks.Count(c => c.Status == CheckStatus.Warning),
                 domainResult.Checks.Count(c => c.Status == CheckStatus.Failed),
-                domainResult.Checks.Count(c => c.IsGenesisBlocker && c.Status == CheckStatus.Failed),
+                domainResult.Checks.Count(c => c.IsGenesisBlocker && (c.Status == CheckStatus.Failed || c.Status == CheckStatus.Error)),
                 domainScore,
                 JsonSerializer.Serialize(new { domain = validator.Domain.ToString(), classification = domainClassification.ToString() }));
 
@@ -188,7 +188,7 @@ public sealed class ReadinessOrchestrator : IReadinessOrchestrator
         var passedChecks = domainResults.Sum(d => d.Checks.Count(c => c.Status == CheckStatus.Passed));
         var warningChecks = domainResults.Sum(d => d.Checks.Count(c => c.Status == CheckStatus.Warning));
         var failedChecksTotal = domainResults.Sum(d => d.Checks.Count(c => c.Status == CheckStatus.Failed));
-        var blockerCount = domainResults.Sum(d => d.Checks.Count(c => c.IsGenesisBlocker && c.Status == CheckStatus.Failed));
+        var blockerCount = domainResults.Sum(d => d.Checks.Count(c => c.IsGenesisBlocker && (c.Status == CheckStatus.Failed || c.Status == CheckStatus.Error)));
 
         var summaryJson = JsonSerializer.Serialize(new
         {

@@ -19,7 +19,7 @@ public sealed class ReadinessCheckResultRepository : IReadinessCheckResultReposi
         => await _db.ReadinessCheckResults.Where(r => r.RunId == runId && r.Domain == domain).ToListAsync(ct);
 
     public async Task<IReadOnlyList<ReadinessCheckResult>> GetBlockersByRunIdAsync(Guid runId, CancellationToken ct = default)
-        => await _db.ReadinessCheckResults.Where(r => r.RunId == runId && r.IsGenesisBlocker && r.Status == CheckStatus.Failed).ToListAsync(ct);
+        => await _db.ReadinessCheckResults.Where(r => r.RunId == runId && r.IsGenesisBlocker && (r.Status == CheckStatus.Failed || r.Status == CheckStatus.Error)).ToListAsync(ct);
 
     public async Task AddAsync(ReadinessCheckResult result, CancellationToken ct = default)
         => await _db.ReadinessCheckResults.AddAsync(result, ct);
