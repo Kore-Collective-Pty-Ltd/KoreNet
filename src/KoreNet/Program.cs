@@ -5,6 +5,7 @@ using Common.Fabric.ULL;
 using Common.Fabric.Compliance;
 using Common.Fabric.Security;
 using KoreNet.Middleware;
+using KoreNet.PreGenesisReadiness.Host;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -40,6 +41,9 @@ builder.Services.AddScoped<IAuditTrail, AuditTrail>();
 builder.Services.AddScoped<IUniversalLiquidityLedgerService, UniversalLiquidityLedgerService>();
 builder.Services.AddScoped<IRegulatoryComplianceEngine, RegulatoryComplianceEngine>();
 builder.Services.AddScoped<IEncryptionService, EncryptionService>();
+
+// Pre-Genesis Readiness Assessment
+builder.Services.AddPreGenesisReadiness(builder.Configuration);
 
 // Military-Grade Security for ZeroTrustMiddleware
 builder.Services.AddSingleton<IMilitaryGradeSecurity, MilitaryGradeSecurity>();
