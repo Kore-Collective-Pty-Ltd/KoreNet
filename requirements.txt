@@ -10,6 +10,7 @@ dataclasses; python_version < "3.7"
 pytest
 pytest-asyncio
 PyPDF2
+pypdf>=3.0
 black==24.3.0
 isort==5.12.0
 pre-commit==3.4.0
