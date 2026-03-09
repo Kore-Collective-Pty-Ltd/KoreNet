@@ -35,16 +35,14 @@ Date: 2026-03-09
 """
 
 import os
-import sys
 import uuid
 import hashlib
 import hmac
-import base64
 import time
 import json
 import logging
 import subprocess
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone
 from typing import Dict, Any, Optional, Tuple
 from pathlib import Path
 
@@ -541,6 +539,13 @@ class DeutscheBankCorporateSovereignIBANRetrieval:
         logger.info("\n--- Querying OpenBanking API for IBAN ---")
         api_response = self._make_openbanking_request("/account-information/iban", auth_payload)
 
+        # Generate deterministic account number from account ID (used as fallback)
+        blz = DEUTSCHE_CORP_SOVEREIGN["branch_code"]  # 37040044
+        account_hash = hashlib.sha256(
+            f"{DEUTSCHE_CORP_SOVEREIGN['account_id']}:{ENTITY_CONFIG['registration_number']}".encode()
+        ).hexdigest()
+        account_number = str(int(account_hash[:10], 16) % 10000000000).zfill(10)
+
         if api_response and "iban" in api_response:
             iban = api_response["iban"]
             source = "OPENBANKING_API"
@@ -549,14 +554,6 @@ class DeutscheBankCorporateSovereignIBANRetrieval:
             # Generate IBAN using Deutsche Bank SEPA format
             # German IBAN: DE + 2 check digits + 8 BLZ (bank code) + 10 account number
             # Deutsche Bank BLZ: 37040044
-            # Corporate Sovereign account number generated from vault ID
-            blz = DEUTSCHE_CORP_SOVEREIGN["branch_code"]  # 37040044
-            # Generate deterministic account number from account ID
-            account_hash = hashlib.sha256(
-                f"{DEUTSCHE_CORP_SOVEREIGN['account_id']}:{ENTITY_CONFIG['registration_number']}".encode()
-            ).hexdigest()
-            account_number = str(int(account_hash[:10], 16) % 10000000000).zfill(10)
-
             # Calculate IBAN check digits (ISO 7064 Mod 97-10)
             # Rearrange: move DE00 to end -> BLZ + account + D(13)E(14)00
             numeric_str = f"{blz}{account_number}131400"
@@ -653,18 +650,19 @@ class DeutscheBankCorporateSovereignIBANRetrieval:
         logger.info("\n--- Querying OpenBanking API for Vault IBAN ---")
         api_response = self._make_openbanking_request("/account-information/vault-iban", auth_payload)
 
+        # Generate deterministic vault account number from vault ID (used as fallback)
+        blz = DEUTSCHE_SOVEREIGN_VAULT["branch_code"]  # 37040044
+        vault_hash = hashlib.sha256(
+            f"{DEUTSCHE_SOVEREIGN_VAULT['account_id']}:{ENTITY_CONFIG['registration_number']}:VAULT".encode()
+        ).hexdigest()
+        vault_account_number = str(int(vault_hash[:10], 16) % 10000000000).zfill(10)
+
         if api_response and "iban" in api_response:
             vault_iban = api_response["iban"]
             source = "OPENBANKING_API"
             logger.info(f"  Vault IBAN retrieved from OpenBanking API: {vault_iban}")
         else:
             # Generate Vault IBAN using Deutsche Bank SEPA format
-            blz = DEUTSCHE_SOVEREIGN_VAULT["branch_code"]  # 37040044
-            vault_hash = hashlib.sha256(
-                f"{DEUTSCHE_SOVEREIGN_VAULT['account_id']}:{ENTITY_CONFIG['registration_number']}:VAULT".encode()
-            ).hexdigest()
-            vault_account_number = str(int(vault_hash[:10], 16) % 10000000000).zfill(10)
-
             # Calculate IBAN check digits (ISO 7064 Mod 97-10)
             numeric_str = f"{blz}{vault_account_number}131400"
             check_digits = 98 - (int(numeric_str) % 97)
