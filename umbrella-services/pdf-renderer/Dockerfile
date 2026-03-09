@@ -11,7 +11,7 @@ WORKDIR /src/UmbrellaPdfRenderer
 
 RUN echo '<Project Sdk="Microsoft.NET.Sdk.Web">' > UmbrellaPdfRenderer.csproj && \
     echo '  <PropertyGroup>' >> UmbrellaPdfRenderer.csproj && \
-    echo '    <TargetFramework>net9.0</TargetFramework>' >> UmbrellaPdfRenderer.csproj && \
+    echo '    <TargetFramework>net10.0</TargetFramework>' >> UmbrellaPdfRenderer.csproj && \
     echo '    <Nullable>enable</Nullable>' >> UmbrellaPdfRenderer.csproj && \
     echo '    <ImplicitUsings>enable</ImplicitUsings>' >> UmbrellaPdfRenderer.csproj && \
     echo '  </PropertyGroup>' >> UmbrellaPdfRenderer.csproj && \

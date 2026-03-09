@@ -14,7 +14,7 @@ WORKDIR /src/UmbrellaApi
 # Create project file
 RUN echo '<Project Sdk="Microsoft.NET.Sdk.Web">' > UmbrellaApi.csproj && \
     echo '  <PropertyGroup>' >> UmbrellaApi.csproj && \
-    echo '    <TargetFramework>net9.0</TargetFramework>' >> UmbrellaApi.csproj && \
+    echo '    <TargetFramework>net10.0</TargetFramework>' >> UmbrellaApi.csproj && \
     echo '    <Nullable>enable</Nullable>' >> UmbrellaApi.csproj && \
     echo '    <ImplicitUsings>enable</ImplicitUsings>' >> UmbrellaApi.csproj && \
     echo '  </PropertyGroup>' >> UmbrellaApi.csproj && \
