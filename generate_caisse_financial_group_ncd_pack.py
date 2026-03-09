@@ -305,6 +305,11 @@ def add_key_value(doc, key, value):
 
 
 def add_signatory_table(doc):
+    # Add a "keep with next" paragraph before the table so it doesn't split from its header
+    anchor = doc.add_paragraph()
+    anchor.paragraph_format.keep_with_next = True
+    anchor.paragraph_format.space_after = Pt(0)
+
     table = doc.add_table(rows=5, cols=4)
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
     for i, h in enumerate(["Signatory", "Role", "Signature", "Date"]):
@@ -323,6 +328,11 @@ def add_signatory_table(doc):
             for para in cell.paragraphs:
                 for run in para.runs:
                     run.font.size = Pt(9)
+    # Keep all rows together on the same page
+    for row in table.rows:
+        for cell in row.cells:
+            for para in cell.paragraphs:
+                para.paragraph_format.keep_with_next = True
     return table
 
 
@@ -605,13 +615,29 @@ def _create_branding_overlay_page(
     c.drawCentredString(stamp_bx + stamp_bw / 2, stamp_by + stamp_bh - 0.27 * rl_inch, f"Reg: {KORE_COLLECTIVE_REG}")
     c.drawCentredString(stamp_bx + stamp_bw / 2, stamp_by + stamp_bh - 0.37 * rl_inch, "70 Kruger St President Park AH")
     c.drawCentredString(stamp_bx + stamp_bw / 2, stamp_by + stamp_bh - 0.47 * rl_inch, "Midrand 1685 South Africa")
-    # Date and Signature line
+    # Date and Signature lines — date ABOVE the Date: line, signature image next to Signature:
     current_date_str = NOW.strftime("%Y-%m-%d")
-    c.setFont("Helvetica", 5)
-    c.drawString(stamp_bx + 0.08 * rl_inch, stamp_by + 0.18 * rl_inch, "Date: ____________")
-    c.drawString(stamp_bx + stamp_bw / 2, stamp_by + 0.18 * rl_inch, "Signature: ____________")
+    line_y = stamp_by + 0.18 * rl_inch
+    # Date value above the line
     c.setFont("Helvetica-Bold", 6)
-    c.drawString(stamp_bx + 0.08 * rl_inch, stamp_by + 0.06 * rl_inch, current_date_str)
+    c.drawString(stamp_bx + 0.08 * rl_inch, line_y + 0.10 * rl_inch, current_date_str)
+    # Date: label on the line
+    c.setFont("Helvetica", 5)
+    c.drawString(stamp_bx + 0.08 * rl_inch, line_y, "Date: ____________")
+    # Signature: label on the line
+    c.drawString(stamp_bx + stamp_bw / 2, line_y, "Signature: ____________")
+    # Bryan signature image above the Signature: line
+    sig_path = str(_REPO_ROOT / "assets" / "bryan_signature.jpg")
+    if os.path.exists(sig_path):
+        c.drawImage(
+            sig_path,
+            stamp_bx + stamp_bw / 2 + 0.35 * rl_inch,
+            line_y + 0.02 * rl_inch,
+            width=0.55 * rl_inch,
+            height=0.22 * rl_inch,
+            preserveAspectRatio=True,
+            mask="auto",
+        )
 
     c.showPage()
     c.save()
@@ -751,7 +777,7 @@ def generate_ncd_long_form_certificate(output_dir, ncd_cfg, isin_record, cusip):
         for para in table.rows[0].cells[i].paragraphs:
             for run in para.runs:
                 run.bold = True
-                run.font.size = Pt(9)
+                run.font.size = Pt(7)
 
     base_date = NOW
     for pmt_idx in range(10):
@@ -766,7 +792,7 @@ def generate_ncd_long_form_certificate(output_dir, ncd_cfg, isin_record, cusip):
         for cell in row.cells:
             for para in cell.paragraphs:
                 for run in para.runs:
-                    run.font.size = Pt(9)
+                    run.font.size = Pt(7)
     doc.add_page_break()
 
     # 5. Assignment, Transfer and Drawing Rights
