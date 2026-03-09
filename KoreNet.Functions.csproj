@@ -45,7 +45,6 @@
     <PackageReference Include="Microsoft.Extensions.Logging" Version="8.0.0" />
     
     <!-- JSON Serialization -->
-    <PackageReference Include="System.Text.Json" Version="8.0.4" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
     
     <!-- Health Checks -->
