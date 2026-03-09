@@ -670,10 +670,10 @@ def generate_ncd_long_form_certificate(output_dir, ncd_cfg, isin_record, cusip):
     doc = create_document_from_template()
 
     # Title + Certificate Details on same page (no orphan title page)
-    add_title(doc, "CAISSE FINANCIAL GROUP", size=16)
+    add_title(doc, "ABN AMRO BANK N.V.", size=16)
     add_title(doc, "NEGOTIABLE CERTIFICATE OF DEPOSIT", size=14)
     add_title(doc, "Long Form Certificate", size=12)
-    add_title(doc, f"USD {float(ncd_cfg['principal']):,.2f}", size=16)
+    add_title(doc, f"EUR {float(ncd_cfg['principal']):,.2f}", size=16)
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     r = p.add_run(f"({ncd_cfg['principal_words']})")
@@ -687,7 +687,7 @@ def generate_ncd_long_form_certificate(output_dir, ncd_cfg, isin_record, cusip):
     add_key_value(doc, "CoreLedger ISIN", isin_record["coreledger_isin"])
     add_key_value(doc, "Owner", HOLDER_CONFIG["entity_name"])
     add_key_value(doc, "SIN Number", HOLDER_CONFIG.get("sin_number", ""))
-    add_key_value(doc, "Principal Amount", f"USD {float(ncd_cfg['principal']):,.2f}")
+    add_key_value(doc, "Principal Amount", f"EUR {float(ncd_cfg['principal']):,.2f}")
     add_key_value(doc, "Issue Date", ncd_cfg["issue_date"])
     add_key_value(doc, "Maturity Date", ncd_cfg["maturity_date"])
     add_key_value(doc, "Interest Rate", f"{ncd_cfg['interest_rate']}% per annum (fixed)")
@@ -702,7 +702,7 @@ def generate_ncd_long_form_certificate(output_dir, ncd_cfg, isin_record, cusip):
     add_section_header(doc, "2. HOLDER'S IMMEDIATE CALL RIGHT")
     add_body_text(doc, "The Holder of this Certificate of Deposit has the unconditional and irrevocable right to demand immediate repayment of the full Principal Amount together with all accrued and unpaid interest at any time prior to the Maturity Date (the \"Call Right\").")
     add_body_text(doc, "Upon exercise of the Call Right by delivery of written notice to the Issuer, the Issuer shall pay to the Holder, in immediately available funds, the aggregate of:")
-    add_body_text(doc, "  (a) the Principal Amount of USD {:,.2f}; and".format(float(ncd_cfg["principal"])))
+    add_body_text(doc, "  (a) the Principal Amount of EUR {:,.2f}; and".format(float(ncd_cfg["principal"])))
     add_body_text(doc, "  (b) all accrued and unpaid interest calculated at the rate of 5.00% per annum on an ACT/360 basis from the most recent Interest Payment Date to the date of repayment.")
     add_body_text(doc, "The Call Right shall be exercisable without penalty, premium, or additional cost to the Holder.")
 
@@ -713,9 +713,9 @@ def generate_ncd_long_form_certificate(output_dir, ncd_cfg, isin_record, cusip):
 
     # 4. Interest and Maturity Value
     add_section_header(doc, "4. INTEREST AND MATURITY VALUE")
-    add_key_value(doc, "Semi-Annual Interest Payment", f"USD {float(ncd_cfg['semi_annual_interest']):,.2f}")
-    add_key_value(doc, "Total Interest (5 Years)", f"USD {float(ncd_cfg['total_interest']):,.2f}")
-    add_key_value(doc, "Maturity Value (Principal + Interest)", f"USD {float(ncd_cfg['maturity_value']):,.2f}")
+    add_key_value(doc, "Semi-Annual Interest Payment", f"EUR {float(ncd_cfg['semi_annual_interest']):,.2f}")
+    add_key_value(doc, "Total Interest (5 Years)", f"EUR {float(ncd_cfg['total_interest']):,.2f}")
+    add_key_value(doc, "Maturity Value (Principal + Interest)", f"EUR {float(ncd_cfg['maturity_value']):,.2f}")
 
     add_subsection_header(doc, "Interest Payment Schedule")
     table = doc.add_table(rows=11, cols=3)
@@ -733,7 +733,7 @@ def generate_ncd_long_form_certificate(output_dir, ncd_cfg, isin_record, cusip):
         row = table.rows[pmt_idx + 1]
         row.cells[0].text = str(pmt_idx + 1)
         row.cells[1].text = pmt_date.strftime("%Y-%m-%d")
-        amt = f"USD {float(ncd_cfg['semi_annual_interest']):,.2f}"
+        amt = f"EUR {float(ncd_cfg['semi_annual_interest']):,.2f}"
         if pmt_idx == 9:
             amt += " + Principal"
         row.cells[2].text = amt
@@ -812,7 +812,7 @@ def generate_ownership_certificate(output_dir, ncd_cfg, isin_record, cusip):
     add_key_value(doc, "ISIN", isin_record["isin"])
     add_key_value(doc, "CUSIP", cusip)
     add_key_value(doc, "Issuer", ISSUER_CONFIG["bank_name"])
-    add_key_value(doc, "Principal Amount", f"USD {float(ncd_cfg['principal']):,.2f}")
+    add_key_value(doc, "Principal Amount", f"EUR {float(ncd_cfg['principal']):,.2f}")
     add_key_value(doc, "Interest Rate", f"{ncd_cfg['interest_rate']}% per annum")
     add_key_value(doc, "Term", f"{ncd_cfg['term_years']} Years")
     add_key_value(doc, "Issue Date", ncd_cfg["issue_date"])
@@ -865,7 +865,7 @@ def generate_pacs008(output_dir, ncd_cfg, isin_record):
     SubElement(pmt_id, "EndToEndId").text = ncd_cfg["uetr"]
     SubElement(pmt_id, "UETR").text = ncd_cfg["uetr"]
 
-    amt = SubElement(cdt_trf, "IntrBkSttlmAmt", Ccy="USD")
+    amt = SubElement(cdt_trf, "IntrBkSttlmAmt", Ccy=ncd_cfg["currency"])
     amt.text = str(ncd_cfg["principal"])
     SubElement(cdt_trf, "IntrBkSttlmDt").text = ncd_cfg["issue_date"]
 
@@ -919,7 +919,7 @@ def generate_pacs008(output_dir, ncd_cfg, isin_record):
         ("KoreID", ncd_cfg["kore_id_ref"]),
         ("Instruction ID", ncd_cfg["ncd_id"]),
         ("End-to-End ID (UETR)", ncd_cfg["uetr"]),
-        ("Amount", f"USD {float(ncd_cfg['principal']):,.2f}"),
+        ("Amount", f"{ncd_cfg['currency']} {float(ncd_cfg['principal']):,.2f}"),
         ("Settlement Date", ncd_cfg["issue_date"]),
         ("Debtor (Issuer)", ISSUER_CONFIG["bank_name"]),
         ("Debtor Account", ISSUER_CONFIG["treasury_account"]),
@@ -962,7 +962,7 @@ def generate_mt103(output_dir, ncd_cfg, isin_record):
         "{4:",
         f":20:{ref}",
         ":23B:CRED",
-        f":32A:{NOW.strftime('%y%m%d')}USD{float(ncd_cfg['principal']):.2f}",
+        f":32A:{NOW.strftime('%y%m%d')}{ncd_cfg['currency']}{float(ncd_cfg['principal']):.2f}",
         f":50K:/{ISSUER_CONFIG['treasury_account']}",
         f"  {ISSUER_CONFIG['bank_name']}",
         f"  {ISSUER_CONFIG['address']}",
@@ -1002,7 +1002,7 @@ def generate_mt103(output_dir, ncd_cfg, isin_record):
     mt103_fields = [
         ("Field 20 — Txn Reference", ref),
         ("Field 23B — Bank Op Code", "CRED"),
-        ("Field 32A — Date/Ccy/Amt", f"{NOW.strftime('%y%m%d')}USD{float(ncd_cfg['principal']):,.2f}"),
+        ("Field 32A — Date/Ccy/Amt", f"{NOW.strftime('%y%m%d')}{ncd_cfg['currency']}{float(ncd_cfg['principal']):,.2f}"),
         ("Field 50K — Ordering Cust", f"{ISSUER_CONFIG['bank_name']}, {ISSUER_CONFIG['address']}"),
         ("Field 52A — Ordering Inst", ISSUER_CONFIG["swift_code"]),
         ("Field 57A — Acct With Inst", "ABORFRPPXXX"),
@@ -1048,7 +1048,7 @@ def generate_balance_sheet_and_location(output_dir, ncd_cfg, isin_record, cusip)
 
     add_title(doc, "BALANCE SHEET ENTRY & FUND LOCATION GUIDE", size=14)
     add_title(doc, ISSUER_CONFIG["bank_name"], size=12)
-    add_title(doc, f"NCD — USD {float(ncd_cfg['principal']):,.2f}", size=12)
+    add_title(doc, f"NCD — EUR {float(ncd_cfg['principal']):,.2f}", size=12)
 
     # Balance Sheet Entry
     add_section_header(doc, "1. BALANCE SHEET ENTRY")
@@ -1059,7 +1059,7 @@ def generate_balance_sheet_and_location(output_dir, ncd_cfg, isin_record, cusip)
     add_key_value(doc, "NCD ID", ncd_cfg["ncd_id"])
     add_key_value(doc, "ISIN", isin_record["isin"])
     add_key_value(doc, "CUSIP", cusip)
-    add_key_value(doc, "Credit Amount", f"USD {float(ncd_cfg['principal']):,.2f}")
+    add_key_value(doc, "Credit Amount", f"EUR {float(ncd_cfg['principal']):,.2f}")
     add_key_value(doc, "Entry Type", "CREDIT — Deposit Liability")
     add_key_value(doc, "Counterparty", HOLDER_CONFIG["entity_name"])
     add_key_value(doc, "Booking Date", ncd_cfg["issue_date"])
@@ -1070,7 +1070,7 @@ def generate_balance_sheet_and_location(output_dir, ncd_cfg, isin_record, cusip)
 
     add_subsection_header(doc, "ASSETS — Treasury Funds Allocation")
     add_key_value(doc, "Account", "Treasury Funds — NCD Backing")
-    add_key_value(doc, "Debit Amount", f"USD {float(ncd_cfg['principal']):,.2f}")
+    add_key_value(doc, "Debit Amount", f"EUR {float(ncd_cfg['principal']):,.2f}")
     add_key_value(doc, "Entry Type", "DEBIT — Fund Allocation")
     add_key_value(doc, "Vault Reference", ncd_cfg["escrow_id"])
     add_key_value(doc, "Status", "ALLOCATED")
@@ -1173,7 +1173,7 @@ def generate_black_screen(output_dir, ncd_cfg, isin_record, cusip):
     y = 20
     draw.text((20, y), "=" * 100, fill=cyan, font=font_med); y += 25
     draw.text((20, y), f"  KORENET SETTLEMENT SYSTEM — NCD FUND TRANSFER CONFIRMATION", fill=cyan, font=font_large); y += 30
-    draw.text((20, y), f"  ABN AMRO Bank N.V. — USD {float(ncd_cfg['principal']):,.2f} NCD Issuance", fill=yellow, font=font_large); y += 30
+    draw.text((20, y), f"  ABN AMRO Bank N.V. — EUR {float(ncd_cfg['principal']):,.2f} NCD Issuance", fill=yellow, font=font_large); y += 30
     draw.text((20, y), "=" * 100, fill=cyan, font=font_med); y += 30
 
     draw.text((20, y), f"  Timestamp:           {NOW.strftime('%Y-%m-%d %H:%M:%S UTC')}", fill=green, font=font_med); y += 22
@@ -1189,14 +1189,14 @@ def generate_black_screen(output_dir, ncd_cfg, isin_record, cusip):
     draw.text((20, y), f"  Source Account:       {ISSUER_CONFIG['treasury_account']}", fill=white, font=font_med); y += 22
     draw.text((20, y), f"  Source SWIFT:         {ISSUER_CONFIG['swift_code']}", fill=white, font=font_med); y += 22
     draw.text((20, y), f"  Destination:          {HOLDER_CONFIG['entity_name']}", fill=white, font=font_med); y += 22
-    draw.text((20, y), f"  Amount:               USD {float(ncd_cfg['principal']):,.2f}", fill=yellow, font=font_large); y += 30
+    draw.text((20, y), f"  Amount:               EUR {float(ncd_cfg['principal']):,.2f}", fill=yellow, font=font_large); y += 30
     draw.text((20, y), f"  Status:               COMPLETED — SETTLED", fill=green, font=font_large); y += 35
 
     draw.text((20, y), "  ── BALANCE SHEET IMPACT ──────────────────────────────────────", fill=cyan, font=font_med); y += 25
     draw.text((20, y), f"  LIABILITIES (Credit):", fill=yellow, font=font_med); y += 22
-    draw.text((20, y), f"    NCD Deposits Issued:     +USD {float(ncd_cfg['principal']):,.2f}", fill=green, font=font_med); y += 22
+    draw.text((20, y), f"    NCD Deposits Issued:     +EUR {float(ncd_cfg['principal']):,.2f}", fill=green, font=font_med); y += 22
     draw.text((20, y), f"  ASSETS (Debit):", fill=yellow, font=font_med); y += 22
-    draw.text((20, y), f"    Treasury Funds Allocated: -USD {float(ncd_cfg['principal']):,.2f}", fill=red, font=font_med); y += 30
+    draw.text((20, y), f"    Treasury Funds Allocated: -EUR {float(ncd_cfg['principal']):,.2f}", fill=red, font=font_med); y += 30
 
     draw.text((20, y), "  ── REGISTRATIONS ─────────────────────────────────────────────", fill=cyan, font=font_med); y += 25
     draw.text((20, y), f"  Clearstream:  REGISTERED  (CEDELULLXXX)    Ref: CLR-{ncd_cfg['ncd_id'][:30]}", fill=green, font=font_small); y += 20
@@ -1236,7 +1236,7 @@ def generate_isin_cusip_registration(output_dir, ncd_cfg, isin_record, cusip):
     add_section_header(doc, "2. ISIN VALIDATION")
     add_key_value(doc, "ISIN Valid", "Yes" if isin_record["validation"]["isin_valid"] else "No")
     add_key_value(doc, "Check Digit", isin_record["validation"]["check_digit"])
-    add_key_value(doc, "Country Code", f"{isin_record['validation']['country_code']} (France)")
+    add_key_value(doc, "Country Code", isin_record['validation']['country_code'])
     add_key_value(doc, "Validation Method", "ISO 6166 Luhn Algorithm")
     doc.add_paragraph()
 
@@ -1253,7 +1253,7 @@ def generate_isin_cusip_registration(output_dir, ncd_cfg, isin_record, cusip):
     add_key_value(doc, "Instrument Type", "NCD — Immediately Callable & Puttable")
     add_key_value(doc, "Issuer", ISSUER_CONFIG["bank_name"])
     add_key_value(doc, "Holder", HOLDER_CONFIG["entity_name"])
-    add_key_value(doc, "Principal", f"USD {float(ncd_cfg['principal']):,.2f}")
+    add_key_value(doc, "Principal", f"EUR {float(ncd_cfg['principal']):,.2f}")
     add_key_value(doc, "Issue Date", ncd_cfg["issue_date"])
     add_key_value(doc, "Maturity Date", ncd_cfg["maturity_date"])
     add_key_value(doc, "NCD ID", ncd_cfg["ncd_id"])
@@ -1309,7 +1309,7 @@ def generate_clearstream_registration(output_dir, ncd_cfg, isin_record, cusip):
     add_section_header(doc, "2. SECURITY DETAILS")
     add_key_value(doc, "Security Type", "NCD — Immediately Callable & Puttable")
     add_key_value(doc, "Issuer", ISSUER_CONFIG["bank_name"])
-    add_key_value(doc, "Nominal Amount", f"USD {float(ncd_cfg['principal']):,.2f}")
+    add_key_value(doc, "Nominal Amount", f"EUR {float(ncd_cfg['principal']):,.2f}")
     add_key_value(doc, "Interest Rate", f"{ncd_cfg['interest_rate']}% p.a. Semi-Annual")
     add_key_value(doc, "Issue Date", ncd_cfg["issue_date"])
     add_key_value(doc, "Maturity Date", ncd_cfg["maturity_date"])
@@ -1326,7 +1326,7 @@ def generate_clearstream_registration(output_dir, ncd_cfg, isin_record, cusip):
     add_section_header(doc, "4. SETTLEMENT INSTRUCTIONS")
     add_key_value(doc, "Settlement Method", "Delivery versus Payment (DVP)")
     add_key_value(doc, "Settlement Cycle", "T+2")
-    add_key_value(doc, "Settlement Currency", "USD")
+    add_key_value(doc, "Settlement Currency", "EUR")
     add_key_value(doc, "Clearing System", "Clearstream Banking Luxembourg")
     doc.add_paragraph()
 
