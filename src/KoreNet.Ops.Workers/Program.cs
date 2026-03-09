@@ -1,3 +1,4 @@
+using KoreNet.PostGenesisVerification.Host;
 using Azure.Messaging.ServiceBus;
 using KoreNet.Ops.Domain;
 using KoreNet.Ops.Workers;
@@ -24,6 +25,8 @@ builder.Services.AddApplicationInsightsTelemetryWorkerService(options =>
 builder.Services.AddPreGenesisReadiness(builder.Configuration);
 // Genesis Global Finalization
 builder.Services.AddGenesisFinalization(builder.Configuration);
+// Post-Genesis Verification
+builder.Services.AddPostGenesisVerification(builder.Configuration);
 
 builder.Services.AddHostedService<InstructionProcessorWorker>();
 builder.Services.AddHostedService<UvReconcilerWorker>();
