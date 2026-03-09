@@ -475,9 +475,9 @@ def _create_branding_overlay_page(
     c.setFillColor(_BRAND_DARK_BLUE)
     c.rect(0, h - bar_h, w, bar_h, fill=1, stroke=0)
 
-    bank_name = ncd_cfg.get("issuer_name", "ABN AMRO BANK N.V.")
-    swift = ncd_cfg.get("swift", "ABNANL2A")
-    jurisdiction = ncd_cfg.get("jurisdiction", "Netherlands")
+    bank_name = ncd_cfg.get("issuer_name", ISSUER_CONFIG["bank_name"].upper())
+    swift = ncd_cfg.get("swift", ISSUER_CONFIG["swift_code"])
+    jurisdiction = ncd_cfg.get("jurisdiction", ISSUER_CONFIG["jurisdiction"])
 
     c.setFont("Helvetica-Bold", 14)
     c.setFillColor(rl_colors.white)
