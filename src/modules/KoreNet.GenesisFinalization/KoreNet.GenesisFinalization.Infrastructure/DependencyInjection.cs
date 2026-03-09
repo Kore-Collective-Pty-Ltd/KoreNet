@@ -13,7 +13,8 @@ public static class DependencyInjection
         this IServiceCollection services, IConfiguration configuration)
     {
         var connectionString = configuration.GetConnectionString("GenesisDb")
-            ?? configuration.GetConnectionString("DefaultConnection");
+            ?? configuration.GetConnectionString("DefaultConnection")
+            ?? throw new InvalidOperationException("A connection string named 'GenesisDb' or 'DefaultConnection' is required for Genesis Finalization.");
 
         services.AddDbContext<GenesisDbContext>(options =>
         {
