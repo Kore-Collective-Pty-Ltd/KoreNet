@@ -1,3 +1,4 @@
+using KoreNet.PostGenesisVerification.Host;
 using KoreNet.Correspondent.Domain.Interfaces;
 using KoreNet.Correspondent.Infrastructure.Persistence;
 using KoreNet.Correspondent.Infrastructure.Services;
@@ -47,6 +48,8 @@ builder.Services.AddScoped<EvidencePackService>(sp =>
 builder.Services.AddPreGenesisReadiness(builder.Configuration);
 // Genesis Global Finalization
 builder.Services.AddGenesisFinalization(builder.Configuration);
+// Post-Genesis Verification
+builder.Services.AddPostGenesisVerification(builder.Configuration);
 
 builder.Services.AddControllers();
 
