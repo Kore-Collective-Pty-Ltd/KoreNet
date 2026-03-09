@@ -5,7 +5,7 @@
 # ============================================================================
 
 # Build stage
-FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 LABEL version="7.7.7"
 WORKDIR /src
 
@@ -30,7 +30,7 @@ FROM build AS publish
 RUN dotnet publish "KoreNet.JPM.Genesis.Module.csproj" -c Release -o /app/publish /p:UseAppHost=false
 
 # Runtime stage
-FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS final
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app
 
 # Install required system dependencies for PDF generation

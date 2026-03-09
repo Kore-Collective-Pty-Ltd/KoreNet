@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 LABEL version="7.7.7"
 WORKDIR /src
 COPY ["src/KoreNet.ForensicPack/KoreNet.ForensicPack.csproj", "src/KoreNet.ForensicPack/"]
@@ -14,7 +14,7 @@ WORKDIR "/src/src/KoreNet.ForensicPack"
 RUN dotnet build "KoreNet.ForensicPack.csproj" -c Release -o /app/build
 RUN dotnet publish "KoreNet.ForensicPack.csproj" -c Release -o /app/publish
 
-FROM mcr.microsoft.com/dotnet/aspnet:9.0
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
 EXPOSE 80
 COPY --from=build /app/publish .
