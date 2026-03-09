@@ -977,17 +977,28 @@ def generate_ncd_pack(params):
         json.dump(manifest, f, indent=2, default=str)
     generated_files.append(manifest_fname)
 
-    # Merge all PDFs into branded full pack
+    # Merge all PDFs into branded full pack (in logical document order)
     merger = BrandPdfWriter()
-    for fn in sorted(os.listdir(output_dir)):
-        if fn.endswith(".pdf") and not fn.startswith("NCD_Pack_"):
-            fp = os.path.join(output_dir, fn)
+    pdf_merge_order = [
+        f"NCD_Long_Form_Certificate_{ts}.pdf",
+        f"NCD_Ownership_Certificate_{ts}.pdf",
+        f"PACS008_Customer_Copy_{ts}.pdf",
+        f"MT103_Customer_Copy_{ts}.pdf",
+        f"Balance_Sheet_Location_Guide_{ts}.pdf",
+        f"ISIN_CUSIP_Registration_{ts}.pdf",
+        f"Clearstream_Registration_{ts}.pdf",
+        f"Euroclear_Registration_{ts}.pdf",
+        f"Binance_Registration_{ts}.pdf",
+    ]
+    for fn in pdf_merge_order:
+        fp = os.path.join(output_dir, fn)
+        if os.path.exists(fp):
             try:
                 r = BrandPdfReader(fp)
                 for pg in r.pages:
                     merger.add_page(pg)
-            except Exception:
-                pass
+            except Exception as e:
+                print(f"Warning: failed to read {fn} for merge: {e}")
     merged_unbranded = os.path.join(output_dir, f"NCD_Pack_{ncd_id}_unbranded.pdf")
     with open(merged_unbranded, "wb") as f:
         merger.write(f)

@@ -1761,12 +1761,7 @@ def main():
             "signatories": SIGNATORIES,
         }
 
-        manifest_path = os.path.join(ncd_dir, f"manifest_{label}_{TIMESTAMP_STR}.json")
-        with open(manifest_path, "w") as f:
-            json.dump(manifest, f, indent=2, default=str)
-
         all_manifests.append(manifest)
-        print(f"\n  Manifest saved: {manifest_path}")
         print(f"  Documents generated: {len(manifest['documents'])}")
 
         # ── MERGE all PDFs into a single branded pack ───────────────────────
@@ -1804,6 +1799,12 @@ def main():
         apply_branding_overlay(merged_unbranded, merged_branded, ncd_cfg, isin_record)
         manifest["full_pack_pdf"] = merged_branded
         print(f"    Branded Full Pack: {merged_branded}")
+
+        # Save per-NCD manifest (after full_pack_pdf is set)
+        manifest_path = os.path.join(ncd_dir, f"manifest_{label}_{TIMESTAMP_STR}.json")
+        with open(manifest_path, "w") as f:
+            json.dump(manifest, f, indent=2, default=str)
+        print(f"\n  Manifest saved: {manifest_path}")
 
     # Save combined manifest
     combined_manifest = {
