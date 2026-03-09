@@ -495,9 +495,9 @@ def _create_branding_overlay_page(
     c.setFillColor(_BRAND_DARK_BLUE)
     c.rect(0, h - bar_h, w, bar_h, fill=1, stroke=0)
 
-    bank_name = ncd_cfg.get("issuer_name", "CAISSE FINANCIAL GROUP")
-    swift = ncd_cfg.get("swift", "CAISFGXX")
-    jurisdiction = ncd_cfg.get("jurisdiction", "France")
+    bank_name = ncd_cfg.get("issuer_name", ISSUER_CONFIG["bank_name"].upper())
+    swift = ncd_cfg.get("swift", ISSUER_CONFIG["swift_code"])
+    jurisdiction = ncd_cfg.get("jurisdiction", ISSUER_CONFIG["jurisdiction"])
 
     c.setFont("Helvetica-Bold", 14)
     c.setFillColor(rl_colors.white)
@@ -1256,7 +1256,7 @@ def generate_isin_cusip_registration(output_dir, ncd_cfg, isin_record, cusip):
     add_section_header(doc, "2. ISIN VALIDATION")
     add_key_value(doc, "ISIN Valid", "Yes" if isin_record["validation"]["isin_valid"] else "No")
     add_key_value(doc, "Check Digit", isin_record["validation"]["check_digit"])
-    add_key_value(doc, "Country Code", f"{isin_record['validation']['country_code']} (France)")
+    add_key_value(doc, "Country Code", f"{isin_record['validation']['country_code']} ({ISSUER_CONFIG['jurisdiction']})")
     add_key_value(doc, "Validation Method", "ISO 6166 Luhn Algorithm")
     doc.add_paragraph()
 
