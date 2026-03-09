@@ -4,6 +4,7 @@ using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using Common.Fabric.Genesis;
 using Common.Fabric.Genesis.Activation;
+using KoreNet.PreGenesisReadiness.Host;
 using OpenTelemetry.Trace;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -29,6 +30,9 @@ builder.Services.AddScoped<IPostingEngine, PostingEngine>();
 builder.Services.AddSingleton<IPostingEventPublisher, PostingEventPublisher>();
 
 builder.Services.AddActivationServices(builder.Configuration);
+
+// Pre-Genesis Readiness Assessment
+builder.Services.AddPreGenesisReadiness(builder.Configuration);
 
 builder.Services.AddHealthChecks()
     .AddCheck("posting-engine", () =>

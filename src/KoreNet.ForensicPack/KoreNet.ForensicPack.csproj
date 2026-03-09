@@ -10,5 +10,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../Common.Fabric/Common.Fabric.csproj" />
+    <ProjectReference Include="..\modules\KoreNet.PreGenesisReadiness\KoreNet.PreGenesisReadiness.Host\KoreNet.PreGenesisReadiness.Host.csproj" />
   </ItemGroup>
 </Project>
