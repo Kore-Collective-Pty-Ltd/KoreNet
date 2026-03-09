@@ -1,3 +1,4 @@
+using KoreNet.PostGenesisVerification.Host;
 using Common.Fabric.Services.LedgerAssertion;
 using KoreNet.PreGenesisReadiness.Host;
 using KoreNet.GenesisFinalization.Host;
@@ -18,6 +19,8 @@ builder.Services.AddScoped<ForensicRegulatorPackService>();
 builder.Services.AddPreGenesisReadiness(builder.Configuration);
 // Genesis Global Finalization
 builder.Services.AddGenesisFinalization(builder.Configuration);
+// Post-Genesis Verification
+builder.Services.AddPostGenesisVerification(builder.Configuration);
 
 var app = builder.Build();
 

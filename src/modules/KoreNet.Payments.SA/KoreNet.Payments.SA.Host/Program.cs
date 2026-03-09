@@ -1,3 +1,4 @@
+using KoreNet.PostGenesisVerification.Host;
 using KoreNet.Payments.SA.Application;
 using KoreNet.Payments.SA.Infrastructure.Extensions;
 using KoreNet.Bankserv.SA.Application;
@@ -41,6 +42,8 @@ builder.Services.AddApprovalsInfrastructure(builder.Configuration);
 builder.Services.AddPreGenesisReadiness(builder.Configuration);
 // Genesis Global Finalization
 builder.Services.AddGenesisFinalization(builder.Configuration);
+// Post-Genesis Verification
+builder.Services.AddPostGenesisVerification(builder.Configuration);
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
