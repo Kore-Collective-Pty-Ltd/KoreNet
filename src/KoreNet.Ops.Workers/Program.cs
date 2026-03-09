@@ -1,6 +1,7 @@
 using Azure.Messaging.ServiceBus;
 using KoreNet.Ops.Domain;
 using KoreNet.Ops.Workers;
+using KoreNet.PreGenesisReadiness.Host;
 
 var builder = Host.CreateApplicationBuilder(args);
 
@@ -17,6 +18,9 @@ builder.Services.AddApplicationInsightsTelemetryWorkerService(options =>
 {
     options.ConnectionString = builder.Configuration["ApplicationInsights:ConnectionString"];
 });
+
+// Pre-Genesis Readiness Assessment
+builder.Services.AddPreGenesisReadiness(builder.Configuration);
 
 builder.Services.AddHostedService<InstructionProcessorWorker>();
 builder.Services.AddHostedService<UvReconcilerWorker>();

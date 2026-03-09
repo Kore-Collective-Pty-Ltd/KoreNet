@@ -3,6 +3,7 @@ using Common.Fabric;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using Common.Fabric.Genesis;
+using KoreNet.PreGenesisReadiness.Host;
 using OpenTelemetry.Trace;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -28,6 +29,9 @@ builder.Services.AddScoped<KoreNet.Activation.Services.IActivationService, KoreN
 builder.Services.AddSingleton<KoreNet.Activation.Services.IActivationEventPublisher, KoreNet.Activation.Services.ActivationEventPublisher>();
 
 builder.Services.AddActivationServices(builder.Configuration);
+
+// Pre-Genesis Readiness Assessment
+builder.Services.AddPreGenesisReadiness(builder.Configuration);
 
 builder.Services.AddHealthChecks()
     .AddCheck("activation-service", () =>

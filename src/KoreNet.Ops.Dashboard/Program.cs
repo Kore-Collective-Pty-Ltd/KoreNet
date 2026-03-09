@@ -1,6 +1,7 @@
 using Azure.Messaging.ServiceBus;
 using KoreNet.Ops.Domain;
 using KoreNet.Ops.Dashboard.Services;
+using KoreNet.PreGenesisReadiness.Host;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -25,6 +26,9 @@ builder.Services.AddSingleton(_ =>
 });
 
 builder.Services.AddSingleton<QueueHealthService>();
+
+// Pre-Genesis Readiness Assessment
+builder.Services.AddPreGenesisReadiness(builder.Configuration);
 builder.Services.AddApplicationInsightsTelemetry(options =>
 {
     options.ConnectionString = builder.Configuration["ApplicationInsights:ConnectionString"];
