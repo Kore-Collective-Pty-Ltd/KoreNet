@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+
 namespace KoreNet.Shared.Contracts.Events;
 
 /// <summary>
@@ -33,6 +35,8 @@ public class SentinelAlert : BaseEvent
     /// Alert category.
     /// </summary>
     public AlertCategory Category { get; set; }
+
+    /// <summary>
     /// Current escalation state.
     /// </summary>
     public EscalationState EscalationState { get; set; }
@@ -87,6 +91,8 @@ public class SentinelAlert : BaseEvent
     /// SLA deadline (if applicable).
     /// </summary>
     public DateTimeOffset? SlaDeadline { get; set; }
+
+    /// <summary>
     /// Entity ID that triggered the alert.
     /// </summary>
     public string? TriggerEntityId { get; set; }
@@ -175,6 +181,8 @@ public class SentinelAlert : BaseEvent
     /// Genesis hash for audit trail.
     /// </summary>
     public string? GenesisHash { get; set; }
+
+    /// <summary>
     /// Resolution timestamp.
     /// </summary>
     public DateTime? ResolvedAtUtc { get; set; }
