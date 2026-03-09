@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using KoreNet.PreGenesisReadiness.Host;
 using KoreNet.Forensics.Enums;
 using KoreNet.Forensics.Models;
 using KoreNet.Forensics.Services;
@@ -48,6 +49,9 @@ builder.Services.AddSingleton<IEvidenceBundleRepository>(sp =>
 builder.Services.AddSingleton<IMerkleProofService, MerkleProofService>();
 builder.Services.AddSingleton<IForensicLedgerService, ForensicLedgerService>();
 builder.Services.AddSingleton<IEvidenceBundleGeneratorService, EvidenceBundleGeneratorService>();
+
+// Pre-Genesis Readiness Assessment
+builder.Services.AddPreGenesisReadiness(builder.Configuration);
 
 builder.Services.AddLogging(logging =>
 {
