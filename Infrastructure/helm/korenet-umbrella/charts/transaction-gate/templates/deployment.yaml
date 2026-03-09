@@ -1,7 +1,7 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{- include "transaction-gate.fullname" . }}
+  name: {{ include "transaction-gate.fullname" . }}
   labels:
     {{- include "transaction-gate.labels" . | nindent 4 }}
 spec:
