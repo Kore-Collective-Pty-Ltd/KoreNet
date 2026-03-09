@@ -2,7 +2,7 @@ replicaCount: 2
 image:
   repository: korenetsacr.azurecr.io/korenet/teams-integration
   pullPolicy: Always
-  tag: 7.7.9
+  tag: 8.0.0
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''
@@ -251,12 +251,12 @@ env:
       optional: true
 # Bot agent credentials - 16 agent personas (passwords from Key Vault via teams-bot-agents secret)
 - name: BotAgents__0__AppId
-  value: 4e87a6ca-db47-4fbe-ad55-f8633d2c1823
+  value: 7178fbe6-a8a9-4637-b28b-89f55ee03307
 - name: BotAgents__0__AppPassword
   valueFrom:
     secretKeyRef:
       name: teams-bot-agents
-      key: general-benjii-secret
+      key: benjii-secret
       optional: true
 - name: BotAgents__1__AppId
   value: ff90c742-8d2b-42bf-930a-c07b18136ffd
