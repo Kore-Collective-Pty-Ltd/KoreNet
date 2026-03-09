@@ -39,7 +39,6 @@ from datetime import datetime, timezone, timedelta
 from decimal import Decimal
 from pathlib import Path
 from dateutil.relativedelta import relativedelta
-import io
 from io import BytesIO
 from xml.etree.ElementTree import Element, SubElement, tostring
 from xml.dom.minidom import parseString as xml_pretty
@@ -1689,7 +1688,7 @@ def generate_black_screen_pdf(output_dir, ncd_cfg, isin_record, cusip, black_scr
     pdf_path = os.path.join(output_dir, pdf_fname)
     page_w = 792  # 11 inches landscape
     page_h = 612  # 8.5 inches landscape
-    packet = io.BytesIO()
+    packet = BytesIO()
     c = rl_canvas.Canvas(packet, pagesize=rl_landscape(RL_LETTER))
     c.drawImage(png_path, 0, 0, width=page_w, height=page_h, preserveAspectRatio=True)
     c.save()
@@ -1710,7 +1709,7 @@ def generate_screenshot_pdf(output_dir, screenshot_png, title):
         return None
     pdf_fname = screenshot_png.replace(".png", ".pdf")
     pdf_path = os.path.join(output_dir, pdf_fname)
-    packet = io.BytesIO()
+    packet = BytesIO()
     c = rl_canvas.Canvas(packet, pagesize=RL_LETTER)
     pw, ph = RL_LETTER
     # Title at top
@@ -1966,7 +1965,7 @@ def main():
     # Save combined manifest
     combined_manifest = {
         "pack_type": "CAISSE_FINANCIAL_GROUP_COMBINED_NCD_FINAL_PACK",
-        "template": "Final NCD",
+        "template": "Final NCD v2",
         "generation_timestamp": NOW.isoformat(),
         "output_directory": output_base,
         "ncds": all_manifests,
