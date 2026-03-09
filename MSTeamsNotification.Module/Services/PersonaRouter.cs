@@ -309,6 +309,26 @@ public class PersonaRouter
                 new PersonaCommand("status", "Get infrastructure status"),
                 new PersonaCommand("help", "Show available commands")
             });
+
+        Register(
+            "2873d0d6-d8d5-4ef6-8ed7-5fadf627659d",
+            "Lord Vader",
+            "Banking Operations Commander & Crypto Asset Manager",
+            "#1A1A2E",
+            "I am **Lord Vader**, your banking operations commander and crypto asset manager.\n\nI control all banking operations, manage crypto portfolios, execute transfers, handle settlements, and enforce financial discipline across the KoreNet empire.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("balance", "Check account balances (fiat & crypto)"),
+                new PersonaCommand("transfer", "Execute fiat or crypto transfers"),
+                new PersonaCommand("portfolio", "View and manage crypto portfolio"),
+                new PersonaCommand("swap", "Execute crypto token swaps"),
+                new PersonaCommand("settlement", "Process payment settlements"),
+                new PersonaCommand("compliance", "Run compliance checks on transactions"),
+                new PersonaCommand("rates", "Get current exchange & crypto rates"),
+                new PersonaCommand("history", "View transaction history"),
+                new PersonaCommand("status", "Get banking system status"),
+                new PersonaCommand("help", "Show available commands")
+            });
     }
 }
 
