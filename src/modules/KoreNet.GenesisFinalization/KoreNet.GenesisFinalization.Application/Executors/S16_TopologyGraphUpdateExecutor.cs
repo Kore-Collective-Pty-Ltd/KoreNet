@@ -33,6 +33,17 @@ public sealed class S16_TopologyGraphUpdateExecutor : ISectionExecutor
     {
         _logger.LogInformation("Section 16: Updating global topology graphs for STANLIB");
 
+        // Idempotency check — use GraphType filter to distinguish S16 entries from S11
+        var existingEntries = await _graphRepo.GetByGraphTypeAsync(context.RunId, TopologyGraphType.Bank, ct);
+        if (existingEntries.Any(e => e.NodeName.StartsWith("STANLIB_INSTITUTION")))
+        {
+            return new SectionExecutionResult
+            {
+                Section = Section, Status = SectionStatus.Completed,
+                DetailJson = JsonSerializer.Serialize(new { action = "already_exists" })
+            };
+        }
+
         var entries = new List<TopologyGraphEntry>();
 
         // Bank topology — register STANLIB in global bank graph

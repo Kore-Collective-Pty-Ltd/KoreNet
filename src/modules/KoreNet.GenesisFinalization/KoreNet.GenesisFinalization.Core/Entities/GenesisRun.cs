@@ -23,13 +23,14 @@ public sealed class GenesisRun : BaseEntity
     public static GenesisRun Create(
         Guid tenantId,
         string runLabel,
+        int totalSections = 18,
         string actor = "genesis-engine")
     {
         var run = new GenesisRun
         {
             RunLabel = runLabel,
             Status = GenesisExecutionStatus.InProgress,
-            TotalSections = 18,
+            TotalSections = totalSections,
             StartedAt = DateTime.UtcNow
         };
         run.SetTenant(tenantId);
