@@ -1,0 +1,52 @@
+using KoreNet.GenesisFinalization.Core.Interfaces;
+using KoreNet.GenesisFinalization.Infrastructure.Persistence;
+using KoreNet.GenesisFinalization.Infrastructure.Repositories;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace KoreNet.GenesisFinalization.Infrastructure;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddGenesisFinalizationInfrastructure(
+        this IServiceCollection services, IConfiguration configuration)
+    {
+        var connectionString = configuration.GetConnectionString("GenesisDb")
+            ?? configuration.GetConnectionString("DefaultConnection")
+            ?? throw new InvalidOperationException("A connection string named 'GenesisDb' or 'DefaultConnection' is required for Genesis Finalization.");
+
+        services.AddDbContext<GenesisDbContext>(options =>
+        {
+            options.UseNpgsql(connectionString, npgsqlOptions =>
+            {
+                npgsqlOptions.MigrationsHistoryTable("__ef_migrations_history", "genesis_core");
+                npgsqlOptions.EnableRetryOnFailure(
+                    maxRetryCount: 5,
+                    maxRetryDelay: TimeSpan.FromSeconds(30),
+                    errorCodesToAdd: null);
+            });
+        });
+
+        // Register repositories
+        services.AddScoped<IGenesisRunRepository, GenesisRunRepository>();
+        services.AddScoped<IGenesisSectionResultRepository, GenesisSectionResultRepository>();
+        services.AddScoped<IInstitutionRepository, InstitutionRepository>();
+        services.AddScoped<ISignatoryRepository, SignatoryRepository>();
+        services.AddScoped<IAccountRepository, AccountRepository>();
+        services.AddScoped<ITreasuryProfileRepository, TreasuryProfileRepository>();
+        services.AddScoped<IVaultRepository, VaultRepository>();
+        services.AddScoped<ICorridorRepository, CorridorRepository>();
+        services.AddScoped<IToggleRepository, ToggleRepository>();
+        services.AddScoped<IVaultHydrationEventRepository, VaultHydrationEventRepository>();
+        services.AddScoped<ILiquidityRouteRepository, LiquidityRouteRepository>();
+        services.AddScoped<ILedgerMergeJobRepository, LedgerMergeJobRepository>();
+        services.AddScoped<ILedgerSyncEventRepository, LedgerSyncEventRepository>();
+        services.AddScoped<ITopologyGraphEntryRepository, TopologyGraphEntryRepository>();
+        services.AddScoped<IPaymentRemediationTaskRepository, PaymentRemediationTaskRepository>();
+        services.AddScoped<IGenesisAuditRepository, GenesisAuditRepository>();
+        services.AddScoped<IGenesisReportRepository, GenesisReportRepository>();
+
+        return services;
+    }
+}
