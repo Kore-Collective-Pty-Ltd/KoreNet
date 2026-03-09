@@ -111,9 +111,9 @@ HOLDER_CONFIG = {
 ISSUER_CONFIG = {
     "bank_name": "Caisse Financial Group",
     "swift_code": "CAISFGXX",
-    "jurisdiction": "France",
-    "regulator": "Autorite de Controle Prudentiel et de Resolution (ACPR), Banque de France",
-    "address": "56 Rue de Lille, 75007 Paris, France",
+    "jurisdiction": "Canada",
+    "regulator": "Office of the Superintendent of Financial Institutions (OSFI), Canada",
+    "address": "400 - 205 Provencher Boulevard, Winnipeg, Manitoba R2H 0G4, Canada",
     "treasury_account": "CFG-TREASURY-USD-001",
 }
 
@@ -124,7 +124,7 @@ CONTACT_INFO = {
         "phone": "+33 1 58 50 00 00",
         "email": "treasury.operations@caissefinancialgroup.com",
         "swift": "CAISFGXX",
-        "address": "56 Rue de Lille, 75007 Paris, France",
+        "address": "400 - 205 Provencher Boulevard, Winnipeg, Manitoba R2H 0G4, Canada",
     },
     "clearstream": {
         "department": "Clearstream Banking S.A.",
