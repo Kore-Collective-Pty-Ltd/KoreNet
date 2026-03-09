@@ -1,4 +1,5 @@
 using KoreNet.Extensions;
+using KoreNet.PreGenesisReadiness.Host;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using System.Reflection;
@@ -7,6 +8,9 @@ using System.Text.Json;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddKoreNetApi(builder.Configuration);
+
+// Pre-Genesis Readiness Assessment
+builder.Services.AddPreGenesisReadiness(builder.Configuration);
 
 var app = builder.Build();
 

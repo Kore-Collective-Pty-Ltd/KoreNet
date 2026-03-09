@@ -13,6 +13,7 @@ using KoreNet.VisibilityEngine.SA.Infrastructure;
 using KoreNet.Cases.Application;
 using KoreNet.Cases.Infrastructure;
 using KoreNet.Approvals.Infrastructure;
+using KoreNet.PreGenesisReadiness.Host;
 using Common.Fabric.Auth;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using OpenTelemetry.Trace;
@@ -34,6 +35,9 @@ builder.Services.AddVisibilityEngineSaInfrastructure(builder.Configuration);
 builder.Services.AddCasesApplication();
 builder.Services.AddCasesInfrastructure(builder.Configuration);
 builder.Services.AddApprovalsInfrastructure(builder.Configuration);
+
+// Pre-Genesis Readiness Assessment
+builder.Services.AddPreGenesisReadiness(builder.Configuration);
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
