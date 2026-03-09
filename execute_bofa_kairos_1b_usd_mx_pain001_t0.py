@@ -10,7 +10,7 @@ Transaction Details:
 - Beneficiary: Kairos Solutions, Inc
 - Address: 29 Strathmore, Ladera Ranch, CA 92694
 - Wire Routing: 026009593
-- Account: 325187123637
+- Account: 4830012847591
 - Bank: Bank of America
 - Message Format: ISO 20022 MX (pain.001)
 
@@ -71,7 +71,7 @@ KORE_COLLECTIVE_NAME = "Kore Collective Pty Ltd"
 BENEFICIARY = {
     "account_holder": "Kairos Solutions, Inc",
     "bank_name": "Bank of America, N.A.",
-    "account_number": "325187123637",
+    "account_number": "4830012847591",
     "routing_number_wire": "026009593",
     "routing_number_ach": "026009593",
     "swift_code": "BOFAUS3N",
