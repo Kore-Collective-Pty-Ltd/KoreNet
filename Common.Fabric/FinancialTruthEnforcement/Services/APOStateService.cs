@@ -166,8 +166,8 @@ public class APOStateService : IAPOStateService
 
         var ledgerJson = await db.StringGetAsync($"{LedgerPrefix}{transactionId}");
         var ledgerState = ledgerJson.HasValue
-            ? JsonSerializer.Deserialize<TransactionLedgerState>(ledgerJson!)
-            : null;
+                        ? JsonSerializer.Deserialize<TransactionLedgerState>(ledgerJson.ToString())
+                        : null;
 
         var uetrRaw = ledgerState?.Uetr ?? transactionId;
         var uetrFormatted = FormatUetrForReceiver(uetrRaw);
@@ -384,8 +384,8 @@ public class APOStateService : IAPOStateService
 
             var historyJson = await db.StringGetAsync($"{HistoryPrefix}{transactionId}");
             var history = historyJson.HasValue
-                ? JsonSerializer.Deserialize<List<APOStateTransition>>(historyJson!) ?? new List<APOStateTransition>()
-                : new List<APOStateTransition>();
+                                ? JsonSerializer.Deserialize<List<APOStateTransition>>(historyJson.ToString()) ?? new List<APOStateTransition>()
+                                : new List<APOStateTransition>();
             history.Add(transition);
             await db.StringSetAsync($"{HistoryPrefix}{transactionId}", JsonSerializer.Serialize(history));
 
@@ -468,7 +468,7 @@ public class APOStateService : IAPOStateService
         var historyJson = await db.StringGetAsync($"{HistoryPrefix}{transactionId}");
         if (historyJson.HasValue)
         {
-            return JsonSerializer.Deserialize<List<APOStateTransition>>(historyJson!) ?? new List<APOStateTransition>();
+            return JsonSerializer.Deserialize<List<APOStateTransition>>(historyJson.ToString()) ?? new List<APOStateTransition>();
         }
 
         return new List<APOStateTransition>();
@@ -507,7 +507,7 @@ public class APOStateService : IAPOStateService
             };
         }
 
-        var ledgerState = JsonSerializer.Deserialize<TransactionLedgerState>(ledgerJson!);
+        var ledgerState = JsonSerializer.Deserialize<TransactionLedgerState>(ledgerJson.ToString());
         if (ledgerState == null)
         {
             return new LedgerStatusValidationResult
