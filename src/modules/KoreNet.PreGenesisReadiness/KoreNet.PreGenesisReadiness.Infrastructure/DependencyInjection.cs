@@ -14,7 +14,8 @@ public static class DependencyInjection
     {
         var connectionString = configuration.GetConnectionString("ReadinessDb")
             ?? configuration.GetConnectionString("DefaultConnection")
-            ?? configuration.GetValue<string>("Data:PostgresConnectionString");
+            ?? configuration.GetValue<string>("Data:PostgresConnectionString")
+            ?? throw new InvalidOperationException("A connection string named 'ReadinessDb', 'DefaultConnection', or config key 'Data:PostgresConnectionString' is required for Pre-Genesis Readiness.");
 
         services.AddDbContext<ReadinessDbContext>(options =>
         {
