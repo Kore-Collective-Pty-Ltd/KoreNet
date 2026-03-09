@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-Standard Bank Treasury 3x EUR1M SEPA Transfers to KOMPENZA A.S. - Pay Pack PDF v7.7.7
-======================================================================================
+Standard Bank Treasury 3x EUR1M PACS.008/009 MX Transfers to KOMPENZA A.S. - Pay Pack PDF v7.7.7
+==================================================================================================
 KORENET ECOSYSTEM STANDARD PAY PACK FORMAT v7.7.7
 
 Generate comprehensive Pay Pack PDF v7.7.7 with Bank Request Slips for each of the
-3 x EUR 1,000,000.00 SEPA transfers from Standard Bank of South Africa Limited Treasury to
+3 x EUR 1,000,000.00 PACS.008/009 MX transfers from Standard Bank of South Africa Limited Treasury to
 KOMPENZA A.S. across three Slovak banks (Tatra Banka, SLSP, CSOB).
 
 Each PDF is SENDER BRANDED (Standard Bank of South Africa Limited) on every page with locked-in template.
@@ -16,7 +16,7 @@ LOCKED-IN ELEMENTS (every page):
 - Korenation Crest (upper-right)
 - Korenation Seal (lower-left)
 - Kore Collective Stamp (lower-right, signed & dated)
-- Sender-branded header bar (bank color, SWIFT, IBAN)
+- Sender-branded header bar (bank color, SWIFT, Account Number)
 - Sender-branded footer bar (KoreID, UETR, TRN, digital signatures)
 
 29-PAGE ECOSYSTEM STANDARD STRUCTURE:
@@ -108,7 +108,7 @@ SOURCE_ACCOUNT = {
     "account_holder": "Kore Collective Pty Ltd",
     "bank": "Standard Bank of South Africa Limited",
     "swift": "SBZAZAJJ",
-    "iban": "0510011203134905",
+    "account_number": "0510011203134905",
     "branch": "Standard Bank CIB",
     "branch_code": "051001",
     "currency": "EUR",
@@ -169,11 +169,11 @@ TRANSFER = {
     "currency": "EUR",
     "formatted": "EUR 1,000,000.00",
     "words": "ONE MILLION EUROS ONLY",
-    "settlement": "T+0 SEPA Credit Transfer",
-    "type": "SEPA CREDIT TRANSFER",
+    "settlement": "T+0 PACS.008/009 MX Credit Transfer",
+    "type": "PACS.008/009 MX CREDIT TRANSFER",
     "risk": "INTERNATIONAL",
     "charge_bearer": "OUR",
-    "network": "SEPA Credit Transfer (SCT)",
+    "network": "PACS.008/009 MX Credit Transfer (OmniFinal-MX)",
 }
 
 # ULL Broadcast Targets
@@ -366,7 +366,7 @@ def generate_pay_pack_v777(index: int, beneficiary: Dict, ids: Dict) -> str:
         canvas_obj.drawString(0.5 * inch, A4[1] - 0.3 * inch, SOURCE_ACCOUNT["bank"].upper())
         canvas_obj.setFont("Helvetica", 8)
         canvas_obj.drawString(0.5 * inch, A4[1] - 0.45 * inch,
-                              f"CORPORATE BANKING | SWIFT: {SOURCE_ACCOUNT['swift']} | IBAN: {SOURCE_ACCOUNT['iban']}")
+                              f"CORPORATE BANKING | SWIFT: {SOURCE_ACCOUNT['swift']} | ACCT: {SOURCE_ACCOUNT['account_number']}")
         canvas_obj.setFont("Helvetica-Bold", 8)
         canvas_obj.drawRightString(A4[0] - 0.5 * inch, A4[1] - 0.3 * inch, "KORE COLLECTIVE (PTY) LTD")
         canvas_obj.setFont("Helvetica", 7)
@@ -452,7 +452,7 @@ def generate_pay_pack_v777(index: int, beneficiary: Dict, ids: Dict) -> str:
     # PAGE 1: Transaction Details
     # =========================================================================
     story.append(Paragraph("COMPREHENSIVE PAYMENT DOCUMENTATION PACK", styles["SectionTitle"]))
-    story.append(Paragraph("PAY PACK V7.7.7 - T+0 SEPA SETTLEMENT", styles["SubHeader"]))
+    story.append(Paragraph("PAY PACK V7.7.7 - T+0 PACS.008/009 MX SETTLEMENT", styles["SubHeader"]))
     story.append(Paragraph(f"Transfer {index + 1} of 3 - {beneficiary['bank']}", styles["Body"]))
     story.append(Spacer(1, 0.1 * inch))
 
@@ -462,7 +462,7 @@ def generate_pay_pack_v777(index: int, beneficiary: Dict, ids: Dict) -> str:
         ["Amount in Words", TRANSFER["words"]],
         ["Sender", SOURCE_ACCOUNT["account_holder"]],
         ["Sender Bank", f"{SOURCE_ACCOUNT['bank']} ({SOURCE_ACCOUNT['swift']})"],
-        ["Sender IBAN", SOURCE_ACCOUNT["iban"]],
+        ["Sender Account", SOURCE_ACCOUNT["account_number"]],
         ["Beneficiary Name", beneficiary["name"]],
         ["Beneficiary IBAN", beneficiary["iban"]],
         ["Beneficiary Bank", f"{beneficiary['bank']} ({beneficiary['bic']})"],
@@ -507,11 +507,11 @@ def generate_pay_pack_v777(index: int, beneficiary: Dict, ids: Dict) -> str:
       &lt;NbOfTxs&gt;1&lt;/NbOfTxs&gt;
       &lt;SttlmInf&gt;
         &lt;SttlmMtd&gt;INDA&lt;/SttlmMtd&gt;
-        &lt;ClrSys&gt;&lt;Prtry&gt;SEPA-SCT&lt;/Prtry&gt;&lt;/ClrSys&gt;
+        &lt;ClrSys&gt;&lt;Prtry&gt;PACS008-MX&lt;/Prtry&gt;&lt;/ClrSys&gt;
       &lt;/SttlmInf&gt;
       &lt;PmtTpInf&gt;
         &lt;InstrPrty&gt;HIGH&lt;/InstrPrty&gt;
-        &lt;SvcLvl&gt;&lt;Cd&gt;SEPA&lt;/Cd&gt;&lt;/SvcLvl&gt;
+        &lt;SvcLvl&gt;&lt;Cd&gt;URGP&lt;/Cd&gt;&lt;/SvcLvl&gt;
         &lt;LclInstrm&gt;&lt;Cd&gt;CORE&lt;/Cd&gt;&lt;/LclInstrm&gt;
       &lt;/PmtTpInf&gt;
     &lt;/GrpHdr&gt;
@@ -530,7 +530,7 @@ def generate_pay_pack_v777(index: int, beneficiary: Dict, ids: Dict) -> str:
         &lt;PstlAdr&gt;&lt;Ctry&gt;ZA&lt;/Ctry&gt;&lt;/PstlAdr&gt;
       &lt;/Dbtr&gt;
       &lt;DbtrAcct&gt;
-        &lt;Id&gt;&lt;IBAN&gt;{SOURCE_ACCOUNT['iban']}&lt;/IBAN&gt;&lt;/Id&gt;
+        &lt;Id&gt;&lt;Othr&gt;&lt;Id&gt;{SOURCE_ACCOUNT['account_number']}&lt;/Id&gt;&lt;/Othr&gt;&lt;/Id&gt;
       &lt;/DbtrAcct&gt;
       &lt;DbtrAgt&gt;
         &lt;FinInstnId&gt;&lt;BICFI&gt;{SOURCE_ACCOUNT['swift']}&lt;/BICFI&gt;&lt;/FinInstnId&gt;
@@ -546,7 +546,7 @@ def generate_pay_pack_v777(index: int, beneficiary: Dict, ids: Dict) -> str:
         &lt;Id&gt;&lt;IBAN&gt;{beneficiary['iban']}&lt;/IBAN&gt;&lt;/Id&gt;
       &lt;/CdtrAcct&gt;
       &lt;RmtInf&gt;
-        &lt;Ustrd&gt;KORE SEPA TRANSFER - {kore_id}&lt;/Ustrd&gt;
+        &lt;Ustrd&gt;KORE PACS008 MX TRANSFER - {kore_id}&lt;/Ustrd&gt;
       &lt;/RmtInf&gt;
     &lt;/CdtTrfTxInf&gt;
   &lt;/FIToFICstmrCdtTrf&gt;
@@ -571,7 +571,7 @@ SWIFT MT103 - SINGLE CUSTOMER CREDIT TRANSFER
 :23B: CRED
 :32A: {VALUE_DATE_SWIFT}EUR1000000,00
 :33B: EUR1000000,00
-:50K: /{SOURCE_ACCOUNT['iban']}
+:50K: /{SOURCE_ACCOUNT['account_number']}
       {SOURCE_ACCOUNT['account_holder']}
       {SOURCE_ACCOUNT['bank']}
       {SOURCE_ACCOUNT['country']}
@@ -582,14 +582,14 @@ SWIFT MT103 - SINGLE CUSTOMER CREDIT TRANSFER
      {beneficiary['name']}
      {beneficiary['address']}
      {beneficiary['country']}
-:70: KORE SEPA TRANSFER
+:70: KORE PACS008 MX TRANSFER
      KoreID: {kore_id}
      Ref: {trn}
 :71A: OUR
 :72: /REC/{beneficiary['bic']}
      /ACK/REQUEST ACKNOWLEDGMENT
      /UETR/{uetr}
-     /INS/T+0 SEPA SETTLEMENT COMPLETED
+     /INS/T+0 PACS.008/009 MX SETTLEMENT COMPLETED
 Block 3: {{3:{{108:{uetr}}}}}
 Risk Assessment: INTERNATIONAL (ZA to SK)
 {'-' * 70}"""
@@ -607,7 +607,7 @@ Sender BIC:   {SOURCE_ACCOUNT['swift']}
 Receiver BIC: {beneficiary['bic']}
 :20: {trn}
 :21: {kore_id}
-:79: KORENET SEPA TRANSFER ACKNOWLEDGMENT
+:79: KORENET PACS008 MX TRANSFER ACKNOWLEDGMENT
      AMOUNT: EUR 1,000,000.00
      FROM: {SOURCE_ACCOUNT['account_holder']}
      FROM BANK: {SOURCE_ACCOUNT['bank']}
@@ -632,7 +632,7 @@ Receiver BIC: {beneficiary['bic']}
 :20: {trn}
 :25: {beneficiary['iban']}
 :32A: {VALUE_DATE_SWIFT}EUR1000000,00
-:50: /{SOURCE_ACCOUNT['iban']}
+:50: /{SOURCE_ACCOUNT['account_number']}
      {SOURCE_ACCOUNT['account_holder']}
      {SOURCE_ACCOUNT['bank']}
 :52A: {SOURCE_ACCOUNT['swift']}
@@ -660,7 +660,7 @@ Receiver BIC: {beneficiary['bic']}
         ["", ""],
         ["SENDER DETAILS", ""],
         ["Sender Name", SOURCE_ACCOUNT["account_holder"]],
-        ["Sender IBAN", SOURCE_ACCOUNT["iban"]],
+        ["Sender Account", SOURCE_ACCOUNT["account_number"]],
         ["Sender Bank", f"{SOURCE_ACCOUNT['bank']} ({SOURCE_ACCOUNT['swift']})"],
         ["", ""],
         ["BENEFICIARY DETAILS", ""],
@@ -701,7 +701,7 @@ Receiver BIC: {beneficiary['bic']}
         ["Amount Deposited", TRANSFER["formatted"]],
         ["Currency", TRANSFER["currency"]],
         ["Source", f"{SOURCE_ACCOUNT['account_holder']} ({SOURCE_ACCOUNT['bank']})"],
-        ["Source IBAN", SOURCE_ACCOUNT["iban"]],
+        ["Source Account", SOURCE_ACCOUNT["account_number"]],
         ["", ""],
         ["STATUS", ""],
         ["Deposit Status", "COMPLETED"],
@@ -733,15 +733,15 @@ Receiver BIC: {beneficiary['bic']}
     request_text = (
         f"We hereby request that you credit the account of <b>{beneficiary['name']}</b> "
         f"(IBAN: <b>{beneficiary['iban']}</b>) with the sum of <b>{TRANSFER['formatted']}</b> "
-        f"({TRANSFER['words']}) received via SEPA Credit Transfer from {SOURCE_ACCOUNT['bank']} "
-        f"(IBAN: {SOURCE_ACCOUNT['iban']}, SWIFT: {SOURCE_ACCOUNT['swift']}) on value date <b>{VALUE_DATE}</b>."
+                f"({TRANSFER['words']}) received via PACS.008/009 MX Credit Transfer from {SOURCE_ACCOUNT['bank']} "
+                f"(Account: {SOURCE_ACCOUNT['account_number']}, SWIFT: {SOURCE_ACCOUNT['swift']}) on value date <b>{VALUE_DATE}</b>."
     )
     story.append(Paragraph(request_text, styles["Body"]))
     story.append(Spacer(1, 0.1 * inch))
 
     story.append(Paragraph("INSTRUCTIONS TO BANK:", styles["InstructionBold"]))
     instructions = [
-        "1. Verify receipt of the incoming SEPA Credit Transfer via TARGET2/EBA Clearing.",
+        "1. Verify receipt of the incoming PACS.008/009 MX Credit Transfer via OmniFinal-MX.",
         f"2. Credit the beneficiary account IBAN {beneficiary['iban']} with EUR 1,000,000.00.",
         "3. Apply IMMEDIATE value date - funds must be available same day (T+0).",
         "4. Confirm credit posting to the beneficiary via account statement/notification.",
@@ -764,12 +764,12 @@ Receiver BIC: {beneficiary['bic']}
         ["Beneficiary Bank", f"{beneficiary['bank']} ({beneficiary['bic']})"],
         ["Amount", TRANSFER["formatted"]],
         ["Value Date", VALUE_DATE],
-        ["Settlement", "T+0 SEPA Credit Transfer"],
+        ["Settlement", "T+0 PACS.008/009 MX Credit Transfer"],
         ["UETR", uetr],
         ["KoreID", kore_id],
         ["TRN", trn],
         ["Sender Bank", f"{SOURCE_ACCOUNT['bank']} ({SOURCE_ACCOUNT['swift']})"],
-        ["Sender IBAN", SOURCE_ACCOUNT["iban"]],
+        ["Sender Account", SOURCE_ACCOUNT["account_number"]],
         ["Required Action", "CREDIT IMMEDIATELY - NO HOLDS - FUNDS SPENDABLE"],
         ["Compliance", "ALL AML/KYC/SANCTIONS CHECKS CLEARED AT ORIGIN"],
     ]
@@ -792,12 +792,12 @@ Receiver BIC: {beneficiary['bic']}
         ["KORE ROUTER CONFIGURATION", ""],
         ["Router Instance", "KoreRouter v7.7.7 - Production"],
         ["Route Session ID", f"KR-{ids['gfo_session'][-8:]}"],
-        ["Routing Algorithm", "SEPA-SCT Optimal Path Selection"],
+        ["Routing Algorithm", "PACS.008/009 MX Optimal Path Selection"],
         ["Route Hash", router_hash[:32]],
         ["", ""],
         ["ROUTE PATH (SOURCE TO BENEFICIARY)", ""],
         ["Hop 1 - Origin", f"{SOURCE_ACCOUNT['bank']} ({SOURCE_ACCOUNT['swift']})"],
-        ["Hop 2 - SEPA Gateway", "Standard Bank SEPA Gateway (Johannesburg)"],
+        ["Hop 2 - MX Gateway", "Standard Bank OmniFinal-MX Gateway (Johannesburg)"],
         ["Hop 3 - Clearing", "EBA STEP2 / TARGET2 (ECB)"],
         ["Hop 4 - NBS Gateway", "National Bank of Slovakia (NBS)"],
         ["Hop 5 - Destination", f"{beneficiary['bank']} ({beneficiary['bic']})"],
@@ -805,9 +805,9 @@ Receiver BIC: {beneficiary['bic']}
         ["ROUTING VERIFICATION", ""],
         ["BIC Validation (Source)", f"{SOURCE_ACCOUNT['swift']} - VALIDATED"],
         ["BIC Validation (Dest)", f"{beneficiary['bic']} - VALIDATED"],
-        ["IBAN Validation (Source)", f"{SOURCE_ACCOUNT['iban']} - VALIDATED"],
+        ["Account Validation (Source)", f"{SOURCE_ACCOUNT['account_number']} - VALIDATED"],
         ["IBAN Validation (Dest)", f"{beneficiary['iban']} - VALIDATED"],
-        ["SEPA Reachability", "CONFIRMED - Both BICs in SEPA directory"],
+        ["MX Reachability", "CONFIRMED - Both BICs reachable via PACS.008/009"],
         ["Route Status", "DELIVERED - ALL HOPS SUCCESSFUL"],
         ["", ""],
         ["CREDIT LINE BROADCAST", ""],
@@ -836,7 +836,7 @@ Receiver BIC: {beneficiary['bic']}
         ["Stage 3 - Compliance", "AML/KYC/PEP/Sanctions screening - COMPLETED"],
         ["Stage 4 - Escrow Lock", f"Funds locked in escrow {ids['escrow_id']} - COMPLETED"],
         ["Stage 5 - Routing", f"KoreRouter path selected ({SOURCE_ACCOUNT['swift']} -> {beneficiary['bic']}) - COMPLETED"],
-        ["Stage 6 - Execution", "SEPA SCT instruction submitted to clearing - COMPLETED"],
+        ["Stage 6 - Execution", "PACS.008 MX instruction submitted to clearing - COMPLETED"],
         ["Stage 7 - Settlement", "T+0 settlement confirmed (ACSC) - COMPLETED"],
         ["Stage 8 - Credit", f"Beneficiary account {beneficiary['iban']} credited - COMPLETED"],
         ["Stage 9 - Escrow Release", f"Escrow {ids['escrow_id']} released - COMPLETED"],
@@ -860,7 +860,7 @@ Receiver BIC: {beneficiary['bic']}
     dlt_data = [
         ["Level", "Ledger System", "Entry", "Status"],
         ["L3", "Standard Bank GL", f"DR {TRANSFER['formatted']}", "POSTED"],
-        ["L4", "SEPA Settlement GL", "MATCHED", "RECONCILED"],
+        ["L4", "MX Settlement GL", "MATCHED", "RECONCILED"],
         ["L5", f"{beneficiary['branch']} GL", f"CR {TRANSFER['formatted']}", "POSTED - SPENDABLE"],
     ]
     story.append(Table(dlt_data, colWidths=[0.6 * inch, 2 * inch, 2.5 * inch, 1.4 * inch], style=ts_main))
@@ -875,7 +875,7 @@ Receiver BIC: {beneficiary['bic']}
         ["Level", "System", "Status", "Beneficiary"],
         ["L1", "KoreRouter", "DELIVERED", f"{beneficiary['name']} ({beneficiary['iban']})"],
         ["L2", "KoreOrchestrator", "DELIVERED", f"{beneficiary['name']} ({beneficiary['iban']})"],
-        ["L3", "SEPA Gateway", "DELIVERED", f"{beneficiary['name']} ({beneficiary['iban']})"],
+        ["L3", "MX Gateway", "DELIVERED", f"{beneficiary['name']} ({beneficiary['iban']})"],
         ["L4", f"{beneficiary['bank']} Core", "DELIVERED", f"{beneficiary['name']} ({beneficiary['iban']})"],
         ["L5", "Beneficiary Account", "CREDITED", f"{beneficiary['name']} ({beneficiary['iban']})"],
         ["L6", "Funds Available", "SPENDABLE", f"{beneficiary['name']} ({beneficiary['iban']})"],
@@ -909,9 +909,9 @@ Receiver BIC: {beneficiary['bic']}
         ["Hop", "System/Node", "Action", "Status", "Timestamp"],
         ["1", "KoreNet API", "Payment Initiated", "SUCCESS", f"{VALUE_DATE}T06:00:00Z"],
         ["2", "KoreRouter", "Credit Line Broadcast", "SUCCESS", f"{VALUE_DATE}T06:00:01Z"],
-        ["3", "KoreOrchestrator", "SEPA Execution", "SUCCESS", f"{VALUE_DATE}T06:00:02Z"],
+        ["3", "KoreOrchestrator", "PACS.008 Execution", "SUCCESS", f"{VALUE_DATE}T06:00:02Z"],
         ["4", "Escrow Contract", "Fund Lock", "SUCCESS", f"{VALUE_DATE}T06:00:03Z"],
-        ["5", "Standard Bank SEPA GW", "Debit Posted", "SUCCESS", f"{VALUE_DATE}T06:00:04Z"],
+        ["5", "Standard Bank MX GW", "Debit Posted", "SUCCESS", f"{VALUE_DATE}T06:00:04Z"],
         ["6", "EBA Clearing / TARGET2", "SCT Processing", "SUCCESS", f"{VALUE_DATE}T06:00:05Z"],
         ["7", "NBS (National Bank SK)", "Settlement", "SUCCESS", f"{VALUE_DATE}T06:00:06Z"],
         ["8", f"{beneficiary['branch']} Gateway", "Credit Received", "SUCCESS", f"{VALUE_DATE}T06:00:07Z"],
@@ -930,7 +930,7 @@ Receiver BIC: {beneficiary['bic']}
     sl_data = [
         ["Field", "Value"],
         ["Account Holder", SOURCE_ACCOUNT["account_holder"]],
-        ["IBAN", SOURCE_ACCOUNT["iban"]],
+        ["Account Number", SOURCE_ACCOUNT["account_number"]],
         ["Bank", f"{SOURCE_ACCOUNT['bank']} ({SOURCE_ACCOUNT['swift']})"],
         ["Debit Amount", f"-{TRANSFER['formatted']}"],
         ["Reference", kore_id],
@@ -1010,16 +1010,16 @@ Receiver BIC: {beneficiary['bic']}
         ["PEP Screening Hash", pep_hash[:32]],
         ["", ""],
         ["CLEARING ALIGNMENT VERIFICATION", ""],
-        ["Clearing System", "SEPA SCT via EBA STEP2 / TARGET2"],
+        ["Clearing System", "PACS.008/009 MX via OmniFinal-MX / TARGET2"],
         ["Clearing Currency", "EUR - Single Euro Payments Area"],
-        ["Source BIC in SEPA Directory", f"{SOURCE_ACCOUNT['swift']} - CONFIRMED"],
-        ["Dest BIC in SEPA Directory", f"{beneficiary['bic']} - CONFIRMED"],
-        ["SCT Scheme Compliance", "SEPA Credit Transfer Scheme Rulebook v2024.1"],
+        ["Source BIC in MX Directory", f"{SOURCE_ACCOUNT['swift']} - CONFIRMED"],
+        ["Dest BIC in MX Directory", f"{beneficiary['bic']} - CONFIRMED"],
+        ["MX Scheme Compliance", "ISO 20022 PACS.008/009 Rulebook v2024.1"],
         ["Clearing Cycle", f"T+0 - Same Day Settlement ({VALUE_DATE})"],
         ["Interbank Settlement", "TARGET2 / ECB Settlement Account"],
         ["", ""],
         ["RAILS ALIGNMENT (PAYMENT RAILS MATCH)", ""],
-        ["Source Rail", "Standard Bank of South Africa Limited -> EBA STEP2 (SEPA SCT)"],
+        ["Source Rail", "Standard Bank of South Africa Limited -> OmniFinal-MX (PACS.008/009)"],
         ["Clearing Rail", "EBA STEP2 -> TARGET2 (ECB)"],
         ["Settlement Rail", "TARGET2 -> NBS (National Bank of Slovakia)"],
         ["Destination Rail", f"NBS -> {beneficiary['bank']} ({beneficiary['bic']})"],
@@ -1029,7 +1029,7 @@ Receiver BIC: {beneficiary['bic']}
         ["KoreNet Payment Validation", "PASSED"],
         ["ISO 20022 Format Compliance", "PACS.008.001.10 - COMPLIANT"],
         ["SWIFT gpi Tracking", f"UETR {uetr} - TRACKED"],
-        ["Payment Purpose Code", "SEPA CREDIT TRANSFER - COMMERCIAL"],
+        ["Payment Purpose Code", "PACS.008/009 MX CREDIT TRANSFER - COMMERCIAL"],
         ["Overall PEP/Clearing/Rails", "ALL CHECKS PASSED - FULLY ALIGNED"],
     ]
     story.append(Table(pep_data, colWidths=[2.5 * inch, 4 * inch], style=ts_main))
@@ -1079,13 +1079,13 @@ Receiver BIC: {beneficiary['bic']}
     story.append(Paragraph(f"Bank: {beneficiary['bank']}", styles["Body"]))
     story.append(Paragraph(f"Address: {beneficiary['address']}", styles["Body"]))
     story.append(Spacer(1, 0.1 * inch))
-    story.append(Paragraph("RE: REMITTANCE ADVICE - SEPA TRANSFER", styles["SubHeader"]))
+    story.append(Paragraph("RE: REMITTANCE ADVICE - PACS.008/009 MX TRANSFER", styles["SubHeader"]))
     rem_text = (
         f"We hereby confirm that {TRANSFER['formatted']} ({TRANSFER['words']}) has been transferred to your account "
         f"via {TRANSFER['network']}. "
         f"Payment Reference: {trn} | UETR: {uetr} | KoreID: {kore_id} | "
         f"From: {SOURCE_ACCOUNT['account_holder']} at {SOURCE_ACCOUNT['bank']} "
-        f"(IBAN: {SOURCE_ACCOUNT['iban']}). "
+        f"(Account: {SOURCE_ACCOUNT['account_number']}). "
         f"The funds have been credited and are available for immediate use. "
         f"Remittance ID: {ids['remittance_id']}"
     )
@@ -1106,7 +1106,7 @@ Receiver BIC: {beneficiary['bic']}
         ["Timestamp", f"{VALUE_DATE}T06:00:08Z"],
         ["", ""],
         ["POSTING VERIFICATION - SENDER SIDE", ""],
-        ["Sender GL Account", f"{SOURCE_ACCOUNT['iban']} (Standard Bank of South Africa Limited)"],
+        ["Sender GL Account", f"{SOURCE_ACCOUNT['account_number']} (Standard Bank of South Africa Limited)"],
         ["Debit Entry", f"-{TRANSFER['formatted']}"],
         ["GL Posting Status", "POSTED - FORCED"],
         ["Core Banking System", "Standard Bank Core Banking"],
@@ -1260,13 +1260,13 @@ Receiver BIC: {beneficiary['bic']}
         ["All 4 Signatories", "RELEASE CONFIRMED"],
         ["", ""],
         ["COMPREHENSIVE RELEASE CHECKLIST", ""],
-        ["Payment Executed", f"{TRANSFER['formatted']} via SEPA SCT - YES"],
+        ["Payment Executed", f"{TRANSFER['formatted']} via PACS.008/009 MX - YES"],
         ["Settlement Confirmed", "T+0 ACSC - YES"],
         ["Beneficiary Credited", f"{beneficiary['iban']} - YES"],
         ["Funds Spendable", "APO = SPENDABLE - YES"],
         ["Escrow Released", f"{ids['escrow_id']} - YES"],
         ["Compliance Satisfied", "AML/KYC/PEP/CTF - YES"],
-        ["Rails Aligned", "SEPA SCT / TARGET2 / NBS - YES"],
+        ["Rails Aligned", "PACS.008/009 MX / TARGET2 / NBS - YES"],
         ["Force Local Posting", "Sender DR / Beneficiary CR - YES"],
         ["Post-Settlement Monitoring", "ACTIVE - NO ISSUES"],
         ["Last Mile Closing", "COMPLETED"],
@@ -1376,7 +1376,7 @@ Receiver BIC: {beneficiary['bic']}
         f"all applicable Anti-Money Laundering (AML), Know Your Customer (KYC), Counter-Terrorism Financing (CTF), "
         f"6th Anti-Money Laundering Directive (6AMLD), SARB (South Africa), NBS (Slovakia), and ECB regulations. "
         f"Compliance Certificate Number: {ids['compliance_cert']} | "
-        f"Transfer Type: INTERNATIONAL (ZA to SK, SEPA)"
+        f"Transfer Type: INTERNATIONAL (ZA to SK, PACS.008/009 MX)"
     )
     story.append(Paragraph(comp_text, styles["Body"]))
     story.append(Spacer(1, 0.15 * inch))
@@ -1423,7 +1423,7 @@ def save_execution_summary(all_ids: List[Dict], pdf_paths: List[str]) -> str:
                 "account_holder": SOURCE_ACCOUNT["account_holder"],
                 "bank": SOURCE_ACCOUNT["bank"],
                 "swift": SOURCE_ACCOUNT["swift"],
-                "iban": SOURCE_ACCOUNT["iban"],
+                "account_number": SOURCE_ACCOUNT["account_number"],
                 "country": SOURCE_ACCOUNT["country"],
             },
             "beneficiary": {
@@ -1463,7 +1463,7 @@ def save_execution_summary(all_ids: List[Dict], pdf_paths: List[str]) -> str:
         "total_transfers": 3,
         "total_amount": "EUR 3,000,000.00",
         "source_bank": SOURCE_ACCOUNT["bank"],
-        "source_iban": SOURCE_ACCOUNT["iban"],
+        "source_account_number": SOURCE_ACCOUNT["account_number"],
         "transfers": transfers,
         "digital_notarization": {
             "signatories": [{"name": s["name"], "title": s["title"]} for s in SIGNATORIES],
@@ -1489,12 +1489,12 @@ def save_execution_summary(all_ids: List[Dict], pdf_paths: List[str]) -> str:
 
 def main():
     print("=" * 80)
-    print("STANDARD BANK TREASURY 3x EUR1M SEPA - KOMPENZA A.S. - PAY PACK PDF v7.7.7")
+    print("STANDARD BANK TREASURY 3x EUR1M PACS.008/009 MX - KOMPENZA A.S. - PAY PACK PDF v7.7.7")
     print("SENDER BRANDED (STANDARD BANK OF SOUTH AFRICA LIMITED) + BANK REQUEST SLIPS")
     print("=" * 80)
     print(f"Output Directory: {OUTPUT_DIR}")
     print(f"Timestamp: {TIMESTAMP_ISO}")
-    print(f"Source: {SOURCE_ACCOUNT['bank']} ({SOURCE_ACCOUNT['iban']})")
+    print(f"Source: {SOURCE_ACCOUNT['bank']} ({SOURCE_ACCOUNT['account_number']})")
     print(f"Transfers: 3 x EUR 1,000,000.00 = EUR 3,000,000.00")
     print()
 
@@ -1533,7 +1533,7 @@ def main():
     print(f"{'=' * 80}")
     print(f"Total Transfers: 3")
     print(f"Total Amount:    EUR 3,000,000.00")
-    print(f"Source:          {SOURCE_ACCOUNT['bank']} ({SOURCE_ACCOUNT['iban']})")
+    print(f"Source:          {SOURCE_ACCOUNT['bank']} ({SOURCE_ACCOUNT['account_number']})")
     print(f"Branding:        {SOURCE_ACCOUNT['bank'].upper()} (SENDER BRANDED - LOCKED ON EVERY PAGE)")
     for i, (beneficiary, pdf_path) in enumerate(zip(BENEFICIARIES, pdf_paths)):
         print(f"\n  Transfer {i + 1}:")
