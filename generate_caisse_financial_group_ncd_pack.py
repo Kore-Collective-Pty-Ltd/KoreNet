@@ -327,19 +327,12 @@ def add_signatory_table(doc):
 
 
 def add_stamp_paragraph(doc):
-    """Add minimal KC signed-dated stamp with date — branding overlay handles crest/seal."""
-    stamp_img = str(_REPO_ROOT / "assets" / "kore_collective_stamp_signed_dated.png")
-    if os.path.exists(stamp_img):
-        p = doc.add_paragraph()
-        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        r = p.add_run()
-        r.add_picture(stamp_img, width=Inches(2.0))
-    p2 = doc.add_paragraph()
-    p2.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    r2 = p2.add_run(NOW.strftime("%Y-%m-%d"))
-    r2.font.size = Pt(8)
-    r2.font.color.rgb = RGBColor(0x4A, 0x55, 0x68)
-    return p2
+    """No-op — branding overlay handles all stamps, seals, and dates.
+
+    Kept as stub so existing callers don't break, but adds nothing to the
+    document body (eliminates blank stamp-only pages).
+    """
+    return None
 
 
 def add_image_to_doc(doc, img_path, width_inches=5.5, caption=None):
@@ -386,8 +379,6 @@ def add_table_of_contents(doc, toc_entries):
         row.cells[0].width = Inches(0.4)
         row.cells[1].width = Inches(3.0)
         row.cells[2].width = Inches(3.0)
-    doc.add_paragraph()
-    add_stamp_paragraph(doc)
     return table
 
 
@@ -519,7 +510,7 @@ def _create_branding_overlay_page(
     )
 
     # ── Green AUTHORISED stamp ───────────────────────────────────────────
-    stamp_w, stamp_h = 2.0 * rl_inch, 0.38 * rl_inch
+    stamp_w, stamp_h = 3.2 * rl_inch, 0.45 * rl_inch
     stamp_x = (w - stamp_w) / 2
     stamp_y = h - bar_h - stamp_h - 0.08 * rl_inch
 
@@ -529,14 +520,14 @@ def _create_branding_overlay_page(
     c.roundRect(stamp_x, stamp_y, stamp_w, stamp_h, 4, fill=1, stroke=1)
 
     c.setFillColor(_BRAND_GREEN_BORDER)
-    c.setFont("Helvetica-Bold", 11)
-    c.drawCentredString(w / 2, stamp_y + stamp_h - 0.18 * rl_inch, "AUTHORISED")
+    c.setFont("Helvetica-Bold", 12)
+    c.drawCentredString(w / 2, stamp_y + stamp_h - 0.22 * rl_inch, "AUTHORISED")
 
     kore_id_ref = ncd_cfg.get("kore_id_ref", "")
-    issue_date = ncd_cfg.get("issue_date", "")
-    c.setFont("Helvetica", 5.5)
+    current_date = NOW.strftime("%Y-%m-%d")
+    c.setFont("Helvetica-Bold", 6.5)
     c.drawCentredString(
-        w / 2, stamp_y + 0.04 * rl_inch, f"Auth: {kore_id_ref} | {issue_date}",
+        w / 2, stamp_y + 0.06 * rl_inch, f"Auth: {kore_id_ref} | {current_date}",
     )
 
     # ── KoreNation crest (top-right, beside stamp) ───────────────────────
@@ -595,18 +586,32 @@ def _create_branding_overlay_page(
             mask="auto",
         )
 
-    # ── Kore Collective stamp (bottom-right) ─────────────────────────────
-    kc_stamp = str(_REPO_ROOT / "templates" / "kore_stamp.png")
-    if os.path.exists(kc_stamp):
-        c.drawImage(
-            kc_stamp,
-            w - 1.6 * rl_inch,
-            footer_y + footer_h + 0.05 * rl_inch,
-            width=1.3 * rl_inch,
-            height=0.6 * rl_inch,
-            preserveAspectRatio=True,
-            mask="auto",
-        )
+    # ── Kore Collective stamp (bottom-right) — drawn dynamically with current date ──
+    stamp_bx = w - 2.4 * rl_inch
+    stamp_by = footer_y + footer_h + 0.08 * rl_inch
+    stamp_bw = 2.1 * rl_inch
+    stamp_bh = 0.85 * rl_inch
+    # Border
+    c.setStrokeColor(rl_colors.HexColor("#1B3A5C"))
+    c.setLineWidth(1.5)
+    c.setFillColor(rl_colors.white)
+    c.rect(stamp_bx, stamp_by, stamp_bw, stamp_bh, fill=1, stroke=1)
+    c.rect(stamp_bx + 2, stamp_by + 2, stamp_bw - 4, stamp_bh - 4, fill=0, stroke=1)
+    # Company name
+    c.setFillColor(rl_colors.HexColor("#1B3A5C"))
+    c.setFont("Helvetica-Bold", 7)
+    c.drawCentredString(stamp_bx + stamp_bw / 2, stamp_by + stamp_bh - 0.16 * rl_inch, "KORE Collective Pty Ltd")
+    c.setFont("Helvetica", 5.5)
+    c.drawCentredString(stamp_bx + stamp_bw / 2, stamp_by + stamp_bh - 0.27 * rl_inch, f"Reg: {KORE_COLLECTIVE_REG}")
+    c.drawCentredString(stamp_bx + stamp_bw / 2, stamp_by + stamp_bh - 0.37 * rl_inch, "70 Kruger St President Park AH")
+    c.drawCentredString(stamp_bx + stamp_bw / 2, stamp_by + stamp_bh - 0.47 * rl_inch, "Midrand 1685 South Africa")
+    # Date and Signature line
+    current_date_str = NOW.strftime("%Y-%m-%d")
+    c.setFont("Helvetica", 5)
+    c.drawString(stamp_bx + 0.08 * rl_inch, stamp_by + 0.18 * rl_inch, "Date: ____________")
+    c.drawString(stamp_bx + stamp_bw / 2, stamp_by + 0.18 * rl_inch, "Signature: ____________")
+    c.setFont("Helvetica-Bold", 6)
+    c.drawString(stamp_bx + 0.08 * rl_inch, stamp_by + 0.06 * rl_inch, current_date_str)
 
     c.showPage()
     c.save()
@@ -798,7 +803,6 @@ def generate_ncd_long_form_certificate(output_dir, ncd_cfg, isin_record, cusip):
     add_body_text(doc, "IN WITNESS WHEREOF, the Issuer has caused this Certificate of Deposit to be duly executed by its authorized signatories.")
     add_signatory_table(doc)
     add_release_codes(doc, ncd_cfg)
-    add_stamp_paragraph(doc)
 
     fname = f"Caisse_Financial_Group_{ncd_cfg['label']}_USD_NCD_Long_Form_Certificate_{TIMESTAMP_STR}"
     docx_path = os.path.join(output_dir, f"{fname}.docx")
@@ -853,7 +857,6 @@ def generate_ownership_certificate(output_dir, ncd_cfg, isin_record, cusip):
     add_body_text(doc, "We hereby certify that the above-named individual is the sole legal and beneficial owner of the described instrument.")
     add_signatory_table(doc)
     add_release_codes(doc, ncd_cfg)
-    add_stamp_paragraph(doc)
 
     fname = f"Caisse_Financial_Group_{ncd_cfg['label']}_USD_NCD_Ownership_Certificate_{TIMESTAMP_STR}"
     docx_path = os.path.join(output_dir, f"{fname}.docx")
@@ -925,43 +928,45 @@ def generate_pacs008(output_dir, ncd_cfg, isin_record):
     generate_barcode_image(msg_id[:40], barcode_path)
     barcode_png = barcode_path + ".png"
 
-    # Customer copy DOCX — HSBC-style table layout with word wrap
+    # Customer copy DOCX — HSBC raw format with barcode
     doc = create_document_from_template()
-    add_title(doc, "OFFICIAL PACS.008.001.09 CUSTOMER COPY", size=14)
-    add_title(doc, "ISO 20022 Customer Credit Transfer", size=11)
-    add_title(doc, ISSUER_CONFIG["bank_name"], size=11)
+    add_title(doc, "PACS.008.001.09 OFFICIAL CUSTOMER COPY", size=14)
 
-    # All fields in a single word-wrapped table — no overlapping text
-    pacs_fields = [
-        ("Message ID", msg_id),
-        ("Creation Date/Time", creation_dt),
-        ("Number of Transactions", "1"),
-        ("Settlement Method", "CLRG"),
-        ("KoreID", ncd_cfg["kore_id_ref"]),
-        ("Instruction ID", ncd_cfg["ncd_id"]),
-        ("End-to-End ID (UETR)", ncd_cfg["uetr"]),
-        ("Amount", f"USD {float(ncd_cfg['principal']):,.2f}"),
-        ("Settlement Date", ncd_cfg["issue_date"]),
-        ("Debtor (Issuer)", ISSUER_CONFIG["bank_name"]),
-        ("Debtor Account", ISSUER_CONFIG["treasury_account"]),
-        ("Debtor SWIFT/BIC", ISSUER_CONFIG["swift_code"]),
-        ("Creditor (Beneficiary)", HOLDER_CONFIG["entity_name"]),
-        ("Creditor SIN", HOLDER_CONFIG.get("sin_number", "")),
-        ("Remittance Info", f"NCD Issuance {ncd_cfg['ncd_id']} ISIN {isin_record['isin']} {ncd_cfg['kore_id_ref']}"),
-    ]
-    add_mt103_pacs_table(doc, pacs_fields)
-
-    # Barcode
-    add_section_header(doc, "TRANSACTION BARCODE (Code 128)")
+    # Banking barcode
+    p_bc_label = doc.add_paragraph()
+    p_bc_label.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    r_bc_label = p_bc_label.add_run("Banking Barcode (Code 128 — Transaction Reference)")
+    r_bc_label.font.size = Pt(10)
+    r_bc_label.bold = True
     if os.path.exists(barcode_png):
-        p = doc.add_paragraph()
-        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        r = p.add_run()
-        r.add_picture(barcode_png, width=Inches(4))
-    add_body_text(doc, f"Encoded Reference: {msg_id[:40]}")
+        p_bc = doc.add_paragraph()
+        p_bc.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        r_bc = p_bc.add_run()
+        r_bc.add_picture(barcode_png, width=Inches(4.5))
+    p_ref = doc.add_paragraph()
+    p_ref.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    r_ref = p_ref.add_run(msg_id[:40])
+    r_ref.font.name = "Courier New"
+    r_ref.font.size = Pt(9)
 
-    add_signatory_table(doc)
-    add_stamp_paragraph(doc)
+    # Separator
+    doc.add_paragraph("─" * 70)
+
+    # Raw ISO 20022 PACS.008 message
+    p_hdr = doc.add_paragraph()
+    p_hdr.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    r_hdr = p_hdr.add_run("ISO 20022 PACS.008.001.09 — CUSTOMER CREDIT TRANSFER")
+    r_hdr.font.name = "Courier New"
+    r_hdr.font.size = Pt(9)
+    r_hdr.bold = True
+
+    # Raw XML content in monospaced font
+    for line in xml_str.split("\n"):
+        p = doc.add_paragraph()
+        r = p.add_run(line)
+        r.font.name = "Courier New"
+        r.font.size = Pt(7)
+    doc.add_paragraph("─" * 70)
 
     fname = f"Caisse_Financial_Group_{ncd_cfg['label']}_PACS008_Customer_Copy_{TIMESTAMP_STR}"
     docx_path = os.path.join(output_dir, f"{fname}.docx")
@@ -1013,47 +1018,44 @@ def generate_mt103(output_dir, ncd_cfg, isin_record):
     generate_barcode_image(ref[:40], barcode_path)
     barcode_png = barcode_path + ".png"
 
-    # Customer copy DOCX — HSBC-style table layout with word wrap
+    # Customer copy DOCX — HSBC raw format with barcode
     doc = create_document_from_template()
-    add_title(doc, "OFFICIAL SWIFT MT103 CUSTOMER COPY", size=14)
-    add_title(doc, "Single Customer Credit Transfer", size=11)
-    add_title(doc, ISSUER_CONFIG["bank_name"], size=11)
+    add_title(doc, "MT103 OFFICIAL CUSTOMER COPY", size=14)
 
-    # All MT103 fields in a single word-wrapped table — no overlapping text
-    mt103_fields = [
-        ("Field 20 — Txn Reference", ref),
-        ("Field 23B — Bank Op Code", "CRED"),
-        ("Field 32A — Date/Ccy/Amt", f"{NOW.strftime('%y%m%d')}USD{float(ncd_cfg['principal']):,.2f}"),
-        ("Field 50K — Ordering Cust", f"{ISSUER_CONFIG['bank_name']}, {ISSUER_CONFIG['address']}"),
-        ("Field 52A — Ordering Inst", ISSUER_CONFIG["swift_code"]),
-        ("Field 57A — Acct With Inst", "ABORFRPPXXX"),
-        ("Field 59 — Beneficiary", f"{HOLDER_CONFIG['entity_name']}, {HOLDER_CONFIG['address']}"),
-        ("Field 70 — Remittance", f"NCD ISSUANCE {ncd_cfg['ncd_id']} ISIN {isin_record['isin']} {ncd_cfg['kore_id_ref']}"),
-        ("Field 71A — Charges", "SHA"),
-        ("Field 72 — Sndr to Rcvr", f"/ACK/REQUEST ACKNOWLEDGMENT /KOREID/{ncd_cfg['kore_id_ref']}"),
-        ("UETR (Block 3 Tag 121)", ncd_cfg["uetr"]),
-        ("Risk Assessment", "International Transfer"),
-    ]
-    add_mt103_pacs_table(doc, mt103_fields)
+    # Banking barcode
+    p_bc_label = doc.add_paragraph()
+    p_bc_label.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    r_bc_label = p_bc_label.add_run("Banking Barcode (Code 128 — Transaction Reference)")
+    r_bc_label.font.size = Pt(10)
+    r_bc_label.bold = True
+    if os.path.exists(barcode_png):
+        p_bc = doc.add_paragraph()
+        p_bc.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        r_bc = p_bc.add_run()
+        r_bc.add_picture(barcode_png, width=Inches(4.5))
+    p_ref = doc.add_paragraph()
+    p_ref.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    r_ref = p_ref.add_run(ref)
+    r_ref.font.name = "Courier New"
+    r_ref.font.size = Pt(9)
 
-    add_section_header(doc, "RAW MT103 MESSAGE")
+    # Separator
+    doc.add_paragraph("─" * 70)
+
+    # Raw SWIFT MT103 message in monospaced font
+    p_hdr = doc.add_paragraph()
+    p_hdr.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    r_hdr = p_hdr.add_run("SWIFT MT103 — SINGLE CUSTOMER CREDIT TRANSFER")
+    r_hdr.font.name = "Courier New"
+    r_hdr.font.size = Pt(9)
+    r_hdr.bold = True
+
     for line in mt103_lines:
         p = doc.add_paragraph()
         r = p.add_run(line)
         r.font.name = "Courier New"
         r.font.size = Pt(8)
-
-    # Barcode
-    add_section_header(doc, "TRANSACTION BARCODE (Code 128)")
-    if os.path.exists(barcode_png):
-        p = doc.add_paragraph()
-        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        r = p.add_run()
-        r.add_picture(barcode_png, width=Inches(4))
-    add_body_text(doc, f"Encoded Reference: {ref}")
-
-    add_signatory_table(doc)
-    add_stamp_paragraph(doc)
+    doc.add_paragraph("─" * 70)
 
     fname = f"Caisse_Financial_Group_{ncd_cfg['label']}_MT103_Customer_Copy_{TIMESTAMP_STR}"
     docx_path = os.path.join(output_dir, f"{fname}.docx")
@@ -1159,7 +1161,6 @@ def generate_balance_sheet_and_location(output_dir, ncd_cfg, isin_record, cusip)
         doc.add_paragraph()
 
     add_signatory_table(doc)
-    add_stamp_paragraph(doc)
 
     fname = f"Caisse_Financial_Group_{ncd_cfg['label']}_Balance_Sheet_Location_Guide_{TIMESTAMP_STR}"
     docx_path = os.path.join(output_dir, f"{fname}.docx")
@@ -1294,7 +1295,6 @@ def generate_isin_cusip_registration(output_dir, ncd_cfg, isin_record, cusip):
     add_body_text(doc, "This document certifies the above ISIN and CUSIP have been duly registered and are valid for use in financial transactions.")
     doc.add_paragraph()
     add_signatory_table(doc)
-    add_stamp_paragraph(doc)
 
     fname = f"Caisse_Financial_Group_{ncd_cfg['label']}_ISIN_CUSIP_Registration_{TIMESTAMP_STR}"
     docx_path = os.path.join(output_dir, f"{fname}.docx")
@@ -1355,7 +1355,6 @@ def generate_clearstream_registration(output_dir, ncd_cfg, isin_record, cusip):
     add_body_text(doc, "This document certifies that the above security has been duly registered with Clearstream Banking S.A.")
     doc.add_paragraph()
     add_signatory_table(doc)
-    add_stamp_paragraph(doc)
 
     fname = f"Caisse_Financial_Group_{ncd_cfg['label']}_Clearstream_Registration_{TIMESTAMP_STR}"
     docx_path = os.path.join(output_dir, f"{fname}.docx")
@@ -1478,7 +1477,6 @@ def generate_euroclear_registration(output_dir, ncd_cfg, isin_record, cusip):
     add_body_text(doc, "This document certifies that the above security has been duly registered with Euroclear Bank SA/NV and is eligible for settlement through the Euroclear system.")
     doc.add_paragraph()
     add_signatory_table(doc)
-    add_stamp_paragraph(doc)
 
     fname = f"Caisse_Financial_Group_{ncd_cfg['label']}_Euroclear_Registration_{TIMESTAMP_STR}"
     docx_path = os.path.join(output_dir, f"{fname}.docx")
@@ -1608,7 +1606,6 @@ def generate_binance_registration(output_dir, ncd_cfg, isin_record, cusip):
     add_body_text(doc, "This document certifies that the above NCD has been registered on the Binance Digital Asset Exchange with all security identifiers cross-referenced for global searchability.")
     doc.add_paragraph()
     add_signatory_table(doc)
-    add_stamp_paragraph(doc)
 
     fname = f"Caisse_Financial_Group_{ncd_cfg['label']}_Binance_Registration_{TIMESTAMP_STR}"
     docx_path = os.path.join(output_dir, f"{fname}.docx")
