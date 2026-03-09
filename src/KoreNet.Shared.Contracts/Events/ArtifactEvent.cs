@@ -39,6 +39,7 @@ public class ArtifactEvent : BaseEvent
 
     /// <summary>
     /// Size in bytes.
+    /// </summary>
     public string MimeType { get; set; } = "application/octet-stream";
 
     /// <summary>
@@ -86,8 +87,7 @@ public class ArtifactEvent : BaseEvent
     /// </summary>
     public DateTimeOffset? ExpiresAt { get; set; }
 
-
-/// <summary>
+    /// <summary>
     /// Digital signature (if signed).
     /// </summary>
     public string? Signature { get; set; }
@@ -97,7 +97,7 @@ public class ArtifactEvent : BaseEvent
     /// </summary>
     public bool IsSigned { get; set; }
 
-/// <summary>
+    /// <summary>
     /// Related entity ID (transaction, vault, etc.).
     /// </summary>
     public string? RelatedEntityId { get; set; }
