@@ -1,8 +1,8 @@
 {
   "metadata": {
     "created_at": "2025-12-16T22:50:11+00:00",
-    "last_updated": "2026-03-09T00:56:32.667813+00:00",
-    "total_isins": 179
+    "last_updated": "2026-03-09T03:06:32.545166+00:00",
+    "total_isins": 181
   },
   "isins": {
     "GB9BAFA78579": {
@@ -6121,6 +6121,92 @@
         "instrument_kore_id": "KORE-NCD-FC3F7DA5-E33C",
         "uetr": "b7dc2ebe-db97-4393-b449-70ba63326d2c",
         "escrow_id": "KESF-CFG-20260309-a6a6e522",
+        "immediately_callable": true,
+        "immediately_puttable": true,
+        "coupon_rate": "5.00%"
+      }
+    },
+    "FR5322734808": {
+      "isin": "FR5322734808",
+      "coreledger_isin": "CLBK20260309A79A59",
+      "registration_id": "ISIN-REG-0BECD5A42F69",
+      "instrument_type": "NCD",
+      "issuer": "Caisse Financial Group",
+      "holder": "Albert Paul Vandal",
+      "principal": 100000000.0,
+      "currency": "USD",
+      "issue_date": "2026-03-09",
+      "maturity_date": "2031-03-09",
+      "ncd_id": "CFG-NCD-100MUSD-5Y-20260309-134A43DC",
+      "coreledger_ref": "CLBK20260309A6305C",
+      "deposit_reference": "CLEARSTREAM-CFG-NCD-100MUSD-5Y-20260309-134A43DC",
+      "registration_timestamp": "2026-03-09T03:05:52.612792+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "8",
+        "country_code": "FR"
+      },
+      "blockchain_anchor": "bb8526bc6762a23754fb4fe40388ff58a5f060df5fe4dbaeec4a1b2967e83772",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "euroclear_listing": "Euroclear Bank SA/NV",
+        "binance_listing": "Binance Exchange",
+        "depository_code": "CEDELULLXXX",
+        "euroclear_code": "MABORBEAXXX",
+        "term_years": 5,
+        "interest_rate": 5.0,
+        "day_count": "ACT/360",
+        "payment_frequency": "SEMI_ANNUAL",
+        "instrument_kore_id": "KORE-NCD-F89B460E-7F80",
+        "uetr": "65760f15-f302-4dc9-8527-6fb12a417b60",
+        "escrow_id": "KESF-CFG-20260309-dd4efa4f",
+        "immediately_callable": true,
+        "immediately_puttable": true,
+        "coupon_rate": "5.00%"
+      }
+    },
+    "FR2060062203": {
+      "isin": "FR2060062203",
+      "coreledger_isin": "CLBK2026030939146B",
+      "registration_id": "ISIN-REG-38CA29620477",
+      "instrument_type": "NCD",
+      "issuer": "Caisse Financial Group",
+      "holder": "Albert Paul Vandal",
+      "principal": 15000000000.0,
+      "currency": "USD",
+      "issue_date": "2026-03-09",
+      "maturity_date": "2031-03-09",
+      "ncd_id": "CFG-NCD-15BUSD-5Y-20260309-C6C9A6F7",
+      "coreledger_ref": "CLBK202603099107B2",
+      "deposit_reference": "CLEARSTREAM-CFG-NCD-15BUSD-5Y-20260309-C6C9A6F7",
+      "registration_timestamp": "2026-03-09T03:06:32.545105+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "3",
+        "country_code": "FR"
+      },
+      "blockchain_anchor": "e6dc96155cc6215550f2a8488de384f7e0b004b0f1a464c6a9b942336133556f",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "euroclear_listing": "Euroclear Bank SA/NV",
+        "binance_listing": "Binance Exchange",
+        "depository_code": "CEDELULLXXX",
+        "euroclear_code": "MABORBEAXXX",
+        "term_years": 5,
+        "interest_rate": 5.0,
+        "day_count": "ACT/360",
+        "payment_frequency": "SEMI_ANNUAL",
+        "instrument_kore_id": "KORE-NCD-923982D5-5B41",
+        "uetr": "de9f5954-a4a6-4ce7-9aea-4335219d294f",
+        "escrow_id": "KESF-CFG-20260309-72b3096b",
         "immediately_callable": true,
         "immediately_puttable": true,
         "coupon_rate": "5.00%"
