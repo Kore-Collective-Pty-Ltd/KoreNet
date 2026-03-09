@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using KoreNet.PreGenesisReadiness.Host;
+using KoreNet.GenesisFinalization.Host;
 using KoreNet.Sentinel.Enums;
 using KoreNet.Sentinel.Models;
 using KoreNet.Sentinel.Services;
@@ -28,6 +29,8 @@ builder.Services.AddHealthChecks();
 
 // Pre-Genesis Readiness Assessment
 builder.Services.AddPreGenesisReadiness(builder.Configuration);
+// Genesis Global Finalization
+builder.Services.AddGenesisFinalization(builder.Configuration);
 
 builder.Services.AddSingleton<AnomalyDetectionConfig>(sp => new AnomalyDetectionConfig
 {
