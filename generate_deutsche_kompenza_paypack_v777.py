@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """
-Deutsche Bank 3x EUR1M SEPA Transfers to KOMPENZA A.S. - Pay Pack PDF v7.7.7
-=============================================================================
+Barclays Treasury 3x EUR1M SEPA Transfers to KOMPENZA A.S. - Pay Pack PDF v7.7.7
+=================================================================================
 KORENET ECOSYSTEM STANDARD PAY PACK FORMAT v7.7.7
 
 Generate comprehensive Pay Pack PDF v7.7.7 with Bank Request Slips for each of the
-3 x EUR 1,000,000.00 SEPA transfers from Deutsche Bank AG Corporate Treasury to
+3 x EUR 1,000,000.00 SEPA transfers from Barclays Bank PLC Treasury to
 KOMPENZA A.S. across three Slovak banks (Tatra Banka, SLSP, CSOB).
 
-Each PDF is SENDER BRANDED (Deutsche Bank AG) on every page with locked-in template.
+Each PDF is SENDER BRANDED (Barclays Bank PLC) on every page with locked-in template.
 This format is the ECOSYSTEM STANDARD for all KoreNet payments and transfers.
 
 LOCKED-IN ELEMENTS (every page):
@@ -102,18 +102,18 @@ VALUE_DATE_SWIFT = TIMESTAMP.strftime("%y%m%d")
 COMPANY_NAME = "Kore Collective Pty Ltd"
 COMPANY_REG = "2020/118214/07"
 
-# Source Account - Deutsche Bank AG Corporate Treasury
+# Source Account - Barclays Bank PLC Treasury
 SOURCE_ACCOUNT = {
-    "name": "Deutsche Bank AG - Corporate Treasury",
+    "name": "Barclays Bank PLC - Treasury",
     "account_holder": "Kore Collective Pty Ltd",
-    "bank": "Deutsche Bank AG",
-    "swift": "DEUTDEFFXXX",
-    "iban": "DE89370400440532013000",
-    "branch": "Deutsche Bank Corporate Banking",
+    "bank": "Barclays Bank PLC",
+    "swift": "BARCGB22",
+    "iban": "GB82BARC20000012345678",
+    "branch": "Barclays Treasury",
     "currency": "EUR",
-    "type": "Corporate EUR Account",
-    "country": "Germany",
-    "color": "#0018A8",  # Deutsche Bank blue
+    "type": "Treasury EUR Account",
+    "country": "United Kingdom",
+    "color": "#00AEEF",  # Barclays blue
 }
 
 # Three KOMPENZA A.S. Beneficiary Accounts
@@ -283,7 +283,7 @@ def generate_transfer_ids(index: int, beneficiary: Dict) -> Dict[str, str]:
     ts_str = TIMESTAMP.strftime("%Y%m%d%H%M%S")
     short_bank = beneficiary["branch"].replace(" ", "").upper()[:6]
     return {
-        "uetr": (uuid.uuid4().hex.upper() + uuid.uuid4().hex[:4].upper())[:36],
+        "uetr": str(uuid.uuid4()).upper(),
         "kore_id": f"KORE-TXN-{TIMESTAMP.strftime('%d%m%y')}/{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}",
         "trn": f"PAY-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}",
         "message_id": f"PACS008-{ts_str}-{uuid.uuid4().hex[:8].upper()}",
@@ -325,7 +325,7 @@ class BarcodeFlowable(Flowable):
 # ============================================================================
 
 def generate_pay_pack_v777(index: int, beneficiary: Dict, ids: Dict) -> str:
-    """Generate comprehensive Pay Pack v7.7.7 PDF for a single transfer - SENDER BRANDED (Deutsche Bank)"""
+    """Generate comprehensive Pay Pack v7.7.7 PDF for a single transfer - SENDER BRANDED (Barclays Bank PLC)"""
     if not REPORTLAB_AVAILABLE:
         print(f"[PDF] reportlab not available, skipping PDF generation for beneficiary {index + 1}")
         return ""
@@ -357,7 +357,7 @@ def generate_pay_pack_v777(index: int, beneficiary: Dict, ids: Dict) -> str:
 
     def page_template(canvas_obj, doc_obj):
         canvas_obj.saveState()
-        # Deutsche Bank branded header bar on EVERY page
+        # Barclays branded header bar on EVERY page
         canvas_obj.setFillColor(bank_color)
         canvas_obj.rect(0, A4[1] - 0.55 * inch, A4[0], 0.55 * inch, fill=1, stroke=0)
         canvas_obj.setFont("Helvetica-Bold", 11)
@@ -400,7 +400,7 @@ def generate_pay_pack_v777(index: int, beneficiary: Dict, ids: Dict) -> str:
         canvas_obj.drawCentredString(auth_x + 1.05 * inch, auth_y + 0.04 * inch,
                                      f"Auth: {kore_id} | {VALUE_DATE}")
 
-        # Deutsche Bank branded footer bar on EVERY page
+        # Barclays branded footer bar on EVERY page
         canvas_obj.setFillColor(bank_color)
         canvas_obj.rect(0, 0, A4[0], 0.45 * inch, fill=1, stroke=0)
         canvas_obj.setFont("Helvetica", 6)
@@ -796,7 +796,7 @@ Receiver BIC: {beneficiary['bic']}
         ["", ""],
         ["ROUTE PATH (SOURCE TO BENEFICIARY)", ""],
         ["Hop 1 - Origin", f"{SOURCE_ACCOUNT['bank']} ({SOURCE_ACCOUNT['swift']})"],
-        ["Hop 2 - SEPA Gateway", "Deutsche Bank SEPA Gateway (Frankfurt)"],
+        ["Hop 2 - SEPA Gateway", "Barclays SEPA Gateway (London)"],
         ["Hop 3 - Clearing", "EBA STEP2 / TARGET2 (ECB)"],
         ["Hop 4 - NBS Gateway", "National Bank of Slovakia (NBS)"],
         ["Hop 5 - Destination", f"{beneficiary['bank']} ({beneficiary['bic']})"],
@@ -858,7 +858,7 @@ Receiver BIC: {beneficiary['bic']}
     story.append(Spacer(1, 0.1 * inch))
     dlt_data = [
         ["Level", "Ledger System", "Entry", "Status"],
-        ["L3", "Deutsche Bank GL", f"DR {TRANSFER['formatted']}", "POSTED"],
+        ["L3", "Barclays Bank GL", f"DR {TRANSFER['formatted']}", "POSTED"],
         ["L4", "SEPA Settlement GL", "MATCHED", "RECONCILED"],
         ["L5", f"{beneficiary['branch']} GL", f"CR {TRANSFER['formatted']}", "POSTED - SPENDABLE"],
     ]
@@ -910,7 +910,7 @@ Receiver BIC: {beneficiary['bic']}
         ["2", "KoreRouter", "Credit Line Broadcast", "SUCCESS", f"{VALUE_DATE}T06:00:01Z"],
         ["3", "KoreOrchestrator", "SEPA Execution", "SUCCESS", f"{VALUE_DATE}T06:00:02Z"],
         ["4", "Escrow Contract", "Fund Lock", "SUCCESS", f"{VALUE_DATE}T06:00:03Z"],
-        ["5", "Deutsche Bank SEPA GW", "Debit Posted", "SUCCESS", f"{VALUE_DATE}T06:00:04Z"],
+        ["5", "Barclays SEPA GW", "Debit Posted", "SUCCESS", f"{VALUE_DATE}T06:00:04Z"],
         ["6", "EBA Clearing / TARGET2", "SCT Processing", "SUCCESS", f"{VALUE_DATE}T06:00:05Z"],
         ["7", "NBS (National Bank SK)", "Settlement", "SUCCESS", f"{VALUE_DATE}T06:00:06Z"],
         ["8", f"{beneficiary['branch']} Gateway", "Credit Received", "SUCCESS", f"{VALUE_DATE}T06:00:07Z"],
@@ -1018,7 +1018,7 @@ Receiver BIC: {beneficiary['bic']}
         ["Interbank Settlement", "TARGET2 / ECB Settlement Account"],
         ["", ""],
         ["RAILS ALIGNMENT (PAYMENT RAILS MATCH)", ""],
-        ["Source Rail", "Deutsche Bank AG -> EBA STEP2 (SEPA SCT)"],
+        ["Source Rail", "Barclays Bank PLC -> EBA STEP2 (SEPA SCT)"],
         ["Clearing Rail", "EBA STEP2 -> TARGET2 (ECB)"],
         ["Settlement Rail", "TARGET2 -> NBS (National Bank of Slovakia)"],
         ["Destination Rail", f"NBS -> {beneficiary['bank']} ({beneficiary['bic']})"],
@@ -1105,10 +1105,10 @@ Receiver BIC: {beneficiary['bic']}
         ["Timestamp", f"{VALUE_DATE}T06:00:08Z"],
         ["", ""],
         ["POSTING VERIFICATION - SENDER SIDE", ""],
-        ["Sender GL Account", f"{SOURCE_ACCOUNT['iban']} (Deutsche Bank AG)"],
+        ["Sender GL Account", f"{SOURCE_ACCOUNT['iban']} (Barclays Bank PLC)"],
         ["Debit Entry", f"-{TRANSFER['formatted']}"],
         ["GL Posting Status", "POSTED - FORCED"],
-        ["Core Banking System", "Deutsche Bank SAP Core Banking"],
+        ["Core Banking System", "Barclays Core Banking"],
         ["Posting Reference", f"FLP-DR-{trn}"],
         ["Real-Time Balance Update", "CONFIRMED"],
         ["", ""],
@@ -1469,7 +1469,7 @@ def save_execution_summary(all_ids: List[Dict], pdf_paths: List[str]) -> str:
             "timestamp": TIMESTAMP_ISO,
         },
         "documentation": {
-            "template": "Pay Pack v7.7.7 ECOSYSTEM STANDARD - SENDER BRANDED (Deutsche Bank AG)",
+            "template": "Pay Pack v7.7.7 ECOSYSTEM STANDARD - SENDER BRANDED (Barclays Bank PLC)",
             "pages_per_pdf": 29,
             "total_pdfs": 3,
         },
@@ -1488,8 +1488,8 @@ def save_execution_summary(all_ids: List[Dict], pdf_paths: List[str]) -> str:
 
 def main():
     print("=" * 80)
-    print("DEUTSCHE BANK 3x EUR1M SEPA - KOMPENZA A.S. - PAY PACK PDF v7.7.7")
-    print("SENDER BRANDED (DEUTSCHE BANK AG) + BANK REQUEST SLIPS")
+    print("BARCLAYS TREASURY 3x EUR1M SEPA - KOMPENZA A.S. - PAY PACK PDF v7.7.7")
+    print("SENDER BRANDED (BARCLAYS BANK PLC) + BANK REQUEST SLIPS")
     print("=" * 80)
     print(f"Output Directory: {OUTPUT_DIR}")
     print(f"Timestamp: {TIMESTAMP_ISO}")
