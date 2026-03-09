@@ -491,7 +491,7 @@ def _create_branding_overlay_page(
 
     bank_name = ncd_cfg.get("issuer_name", "JPMORGAN CHASE BANK N.A.")
     swift = ncd_cfg.get("swift", "CHASUS33")
-    jurisdiction = ncd_cfg.get("jurisdiction", "France")
+    jurisdiction = ncd_cfg.get("jurisdiction", "United States")
 
     c.setFont("Helvetica-Bold", 14)
     c.setFillColor(rl_colors.white)
@@ -2096,51 +2096,51 @@ def main():
         os.makedirs(ncd_dir, exist_ok=True)
 
         # 1. Register ISIN
-        print(f"\n[1/12] Registering ISIN in KoreNet Registry...")
+        print(f"\n[1/15] Registering ISIN in KoreNet Registry...")
         isin_record = register_isin_for_ncd(ncd_cfg)
         print(f"  ISIN: {isin_record['isin']}")
         print(f"  CoreLedger ISIN: {isin_record['coreledger_isin']}")
         print(f"  Registration ID: {isin_record['registration_id']}")
 
         # 2. Generate CUSIP
-        print(f"\n[2/12] Generating CUSIP...")
+        print(f"\n[2/15] Generating CUSIP...")
         cusip = generate_cusip("JPMORG")
         print(f"  CUSIP: {cusip}")
 
         # 3. NCD Long Form Certificate
-        print(f"\n[3/12] Generating NCD Long Form Certificate...")
+        print(f"\n[3/15] Generating NCD Long Form Certificate...")
         cert_file = generate_ncd_long_form_certificate(ncd_dir, ncd_cfg, isin_record, cusip)
 
         # 4. Ownership Certificate
-        print(f"\n[4/12] Generating Ownership Certificate...")
+        print(f"\n[4/15] Generating Ownership Certificate...")
         ownership_file = generate_ownership_certificate(ncd_dir, ncd_cfg, isin_record, cusip)
 
         # 5. PACS008
-        print(f"\n[5/12] Generating PACS008.009 Customer Copy with barcode...")
+        print(f"\n[5/15] Generating PACS008.009 Customer Copy with barcode...")
         pacs_file = generate_pacs008(ncd_dir, ncd_cfg, isin_record)
 
         # 6. MT103
-        print(f"\n[6/12] Generating MT103 Customer Copy with barcode...")
+        print(f"\n[6/15] Generating MT103 Customer Copy with barcode...")
         mt103_file = generate_mt103(ncd_dir, ncd_cfg, isin_record)
 
         # 7. Balance Sheet & Location Guide
-        print(f"\n[7/12] Generating Balance Sheet & Fund Location Guide...")
+        print(f"\n[7/15] Generating Balance Sheet & Fund Location Guide...")
         balance_file = generate_balance_sheet_and_location(ncd_dir, ncd_cfg, isin_record, cusip)
 
         # 8. Black Screen
-        print(f"\n[8/12] Generating Black Screen Transfer Visualization...")
+        print(f"\n[8/15] Generating Black Screen Transfer Visualization...")
         black_screen_file = generate_black_screen(ncd_dir, ncd_cfg, isin_record, cusip)
 
         # 9. ISIN & CUSIP Registration
-        print(f"\n[9/12] Generating ISIN & CUSIP Registration Certificate...")
+        print(f"\n[9/15] Generating ISIN & CUSIP Registration Certificate...")
         isin_cusip_file = generate_isin_cusip_registration(ncd_dir, ncd_cfg, isin_record, cusip)
 
         # 10. Clearstream Registration
-        print(f"\n[10/12] Generating Clearstream Registration...")
+        print(f"\n[10/15] Generating Clearstream Registration...")
         clearstream_file, clearstream_screenshot = generate_clearstream_registration(ncd_dir, ncd_cfg, isin_record, cusip)
 
         # 11. Euroclear Registration
-        print(f"\n[11/12] Generating Euroclear Registration...")
+        print(f"\n[11/15] Generating Euroclear Registration...")
         euroclear_file, euroclear_screenshot = generate_euroclear_registration(ncd_dir, ncd_cfg, isin_record, cusip)
 
         # 12. Binance Registration
