@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """
-Barclays Treasury 3x EUR1M SEPA Transfers to KOMPENZA A.S. - Pay Pack PDF v7.7.7
-=================================================================================
+Standard Bank Treasury 3x EUR1M SEPA Transfers to KOMPENZA A.S. - Pay Pack PDF v7.7.7
+======================================================================================
 KORENET ECOSYSTEM STANDARD PAY PACK FORMAT v7.7.7
 
 Generate comprehensive Pay Pack PDF v7.7.7 with Bank Request Slips for each of the
-3 x EUR 1,000,000.00 SEPA transfers from Barclays Bank PLC Treasury to
+3 x EUR 1,000,000.00 SEPA transfers from Standard Bank of South Africa Limited Treasury to
 KOMPENZA A.S. across three Slovak banks (Tatra Banka, SLSP, CSOB).
 
-Each PDF is SENDER BRANDED (Barclays Bank PLC) on every page with locked-in template.
+Each PDF is SENDER BRANDED (Standard Bank of South Africa Limited) on every page with locked-in template.
 This format is the ECOSYSTEM STANDARD for all KoreNet payments and transfers.
 
 LOCKED-IN ELEMENTS (every page):
@@ -102,18 +102,19 @@ VALUE_DATE_SWIFT = TIMESTAMP.strftime("%y%m%d")
 COMPANY_NAME = "Kore Collective Pty Ltd"
 COMPANY_REG = "2020/118214/07"
 
-# Source Account - Barclays Bank PLC Treasury
+# Source Account - Standard Bank of South Africa Limited Treasury
 SOURCE_ACCOUNT = {
-    "name": "Barclays Bank PLC - Treasury",
+    "name": "Standard Bank of South Africa Limited - Commercial Treasury",
     "account_holder": "Kore Collective Pty Ltd",
-    "bank": "Barclays Bank PLC",
-    "swift": "BARCGB22",
-    "iban": "GB82BARC20000012345678",
-    "branch": "Barclays Treasury",
+    "bank": "Standard Bank of South Africa Limited",
+    "swift": "SBZAZAJJ",
+    "iban": "0510011203134905",
+    "branch": "Standard Bank CIB",
+    "branch_code": "051001",
     "currency": "EUR",
-    "type": "Treasury EUR Account",
-    "country": "United Kingdom",
-    "color": "#00AEEF",  # Barclays blue
+    "type": "Commercial Treasury EUR Account",
+    "country": "South Africa",
+    "color": "#003DA5",  # Standard Bank blue
 }
 
 # Three KOMPENZA A.S. Beneficiary Accounts
@@ -287,8 +288,8 @@ def generate_transfer_ids(index: int, beneficiary: Dict) -> Dict[str, str]:
         "kore_id": f"KORE-TXN-{TIMESTAMP.strftime('%d%m%y')}/{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}",
         "trn": f"PAY-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}",
         "message_id": f"PACS008-{ts_str}-{uuid.uuid4().hex[:8].upper()}",
-        "instruction_id": f"INSTR-DEUTSCHE-KOMPENZA-{short_bank}-{TIMESTAMP.strftime('%Y%m%d')}",
-        "transfer_id": f"DB-KOMPENZA-{index + 1}-{short_bank}-EUR1M-{int(TIMESTAMP.timestamp())}",
+        "instruction_id": f"INSTR-STDBANK-KOMPENZA-{short_bank}-{TIMESTAMP.strftime('%Y%m%d')}",
+        "transfer_id": f"SB-KOMPENZA-{index + 1}-{short_bank}-EUR1M-{int(TIMESTAMP.timestamp())}",
         "escrow_id": f"KESF-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:12].upper()}",
         "settlement_id": f"SET-{uuid.uuid4().hex[:8].upper()}",
         "compliance_cert": f"CC-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:12]}",
@@ -325,7 +326,7 @@ class BarcodeFlowable(Flowable):
 # ============================================================================
 
 def generate_pay_pack_v777(index: int, beneficiary: Dict, ids: Dict) -> str:
-    """Generate comprehensive Pay Pack v7.7.7 PDF for a single transfer - SENDER BRANDED (Barclays Bank PLC)"""
+    """Generate comprehensive Pay Pack v7.7.7 PDF for a single transfer - SENDER BRANDED (Standard Bank of South Africa Limited)"""
     if not REPORTLAB_AVAILABLE:
         print(f"[PDF] reportlab not available, skipping PDF generation for beneficiary {index + 1}")
         return ""
@@ -357,7 +358,7 @@ def generate_pay_pack_v777(index: int, beneficiary: Dict, ids: Dict) -> str:
 
     def page_template(canvas_obj, doc_obj):
         canvas_obj.saveState()
-        # Barclays branded header bar on EVERY page
+        # Standard Bank branded header bar on EVERY page
         canvas_obj.setFillColor(bank_color)
         canvas_obj.rect(0, A4[1] - 0.55 * inch, A4[0], 0.55 * inch, fill=1, stroke=0)
         canvas_obj.setFont("Helvetica-Bold", 11)
@@ -400,7 +401,7 @@ def generate_pay_pack_v777(index: int, beneficiary: Dict, ids: Dict) -> str:
         canvas_obj.drawCentredString(auth_x + 1.05 * inch, auth_y + 0.04 * inch,
                                      f"Auth: {kore_id} | {VALUE_DATE}")
 
-        # Barclays branded footer bar on EVERY page
+        # Standard Bank branded footer bar on EVERY page
         canvas_obj.setFillColor(bank_color)
         canvas_obj.rect(0, 0, A4[0], 0.45 * inch, fill=1, stroke=0)
         canvas_obj.setFont("Helvetica", 6)
@@ -526,7 +527,7 @@ def generate_pay_pack_v777(index: int, beneficiary: Dict, ids: Dict) -> str:
       &lt;ChrgBr&gt;SLEV&lt;/ChrgBr&gt;
       &lt;Dbtr&gt;
         &lt;Nm&gt;{SOURCE_ACCOUNT['account_holder']}&lt;/Nm&gt;
-        &lt;PstlAdr&gt;&lt;Ctry&gt;DE&lt;/Ctry&gt;&lt;/PstlAdr&gt;
+        &lt;PstlAdr&gt;&lt;Ctry&gt;ZA&lt;/Ctry&gt;&lt;/PstlAdr&gt;
       &lt;/Dbtr&gt;
       &lt;DbtrAcct&gt;
         &lt;Id&gt;&lt;IBAN&gt;{SOURCE_ACCOUNT['iban']}&lt;/IBAN&gt;&lt;/Id&gt;
@@ -590,7 +591,7 @@ SWIFT MT103 - SINGLE CUSTOMER CREDIT TRANSFER
      /UETR/{uetr}
      /INS/T+0 SEPA SETTLEMENT COMPLETED
 Block 3: {{3:{{108:{uetr}}}}}
-Risk Assessment: INTERNATIONAL (DE to SK)
+Risk Assessment: INTERNATIONAL (ZA to SK)
 {'-' * 70}"""
     for line in mt103.strip().split("\n"):
         story.append(Paragraph(line, styles["Mono"]))
@@ -796,7 +797,7 @@ Receiver BIC: {beneficiary['bic']}
         ["", ""],
         ["ROUTE PATH (SOURCE TO BENEFICIARY)", ""],
         ["Hop 1 - Origin", f"{SOURCE_ACCOUNT['bank']} ({SOURCE_ACCOUNT['swift']})"],
-        ["Hop 2 - SEPA Gateway", "Barclays SEPA Gateway (London)"],
+        ["Hop 2 - SEPA Gateway", "Standard Bank SEPA Gateway (Johannesburg)"],
         ["Hop 3 - Clearing", "EBA STEP2 / TARGET2 (ECB)"],
         ["Hop 4 - NBS Gateway", "National Bank of Slovakia (NBS)"],
         ["Hop 5 - Destination", f"{beneficiary['bank']} ({beneficiary['bic']})"],
@@ -858,7 +859,7 @@ Receiver BIC: {beneficiary['bic']}
     story.append(Spacer(1, 0.1 * inch))
     dlt_data = [
         ["Level", "Ledger System", "Entry", "Status"],
-        ["L3", "Barclays Bank GL", f"DR {TRANSFER['formatted']}", "POSTED"],
+        ["L3", "Standard Bank GL", f"DR {TRANSFER['formatted']}", "POSTED"],
         ["L4", "SEPA Settlement GL", "MATCHED", "RECONCILED"],
         ["L5", f"{beneficiary['branch']} GL", f"CR {TRANSFER['formatted']}", "POSTED - SPENDABLE"],
     ]
@@ -910,7 +911,7 @@ Receiver BIC: {beneficiary['bic']}
         ["2", "KoreRouter", "Credit Line Broadcast", "SUCCESS", f"{VALUE_DATE}T06:00:01Z"],
         ["3", "KoreOrchestrator", "SEPA Execution", "SUCCESS", f"{VALUE_DATE}T06:00:02Z"],
         ["4", "Escrow Contract", "Fund Lock", "SUCCESS", f"{VALUE_DATE}T06:00:03Z"],
-        ["5", "Barclays SEPA GW", "Debit Posted", "SUCCESS", f"{VALUE_DATE}T06:00:04Z"],
+        ["5", "Standard Bank SEPA GW", "Debit Posted", "SUCCESS", f"{VALUE_DATE}T06:00:04Z"],
         ["6", "EBA Clearing / TARGET2", "SCT Processing", "SUCCESS", f"{VALUE_DATE}T06:00:05Z"],
         ["7", "NBS (National Bank SK)", "Settlement", "SUCCESS", f"{VALUE_DATE}T06:00:06Z"],
         ["8", f"{beneficiary['branch']} Gateway", "Credit Received", "SUCCESS", f"{VALUE_DATE}T06:00:07Z"],
@@ -1018,7 +1019,7 @@ Receiver BIC: {beneficiary['bic']}
         ["Interbank Settlement", "TARGET2 / ECB Settlement Account"],
         ["", ""],
         ["RAILS ALIGNMENT (PAYMENT RAILS MATCH)", ""],
-        ["Source Rail", "Barclays Bank PLC -> EBA STEP2 (SEPA SCT)"],
+        ["Source Rail", "Standard Bank of South Africa Limited -> EBA STEP2 (SEPA SCT)"],
         ["Clearing Rail", "EBA STEP2 -> TARGET2 (ECB)"],
         ["Settlement Rail", "TARGET2 -> NBS (National Bank of Slovakia)"],
         ["Destination Rail", f"NBS -> {beneficiary['bank']} ({beneficiary['bic']})"],
@@ -1105,10 +1106,10 @@ Receiver BIC: {beneficiary['bic']}
         ["Timestamp", f"{VALUE_DATE}T06:00:08Z"],
         ["", ""],
         ["POSTING VERIFICATION - SENDER SIDE", ""],
-        ["Sender GL Account", f"{SOURCE_ACCOUNT['iban']} (Barclays Bank PLC)"],
+        ["Sender GL Account", f"{SOURCE_ACCOUNT['iban']} (Standard Bank of South Africa Limited)"],
         ["Debit Entry", f"-{TRANSFER['formatted']}"],
         ["GL Posting Status", "POSTED - FORCED"],
-        ["Core Banking System", "Barclays Core Banking"],
+        ["Core Banking System", "Standard Bank Core Banking"],
         ["Posting Reference", f"FLP-DR-{trn}"],
         ["Real-Time Balance Update", "CONFIRMED"],
         ["", ""],
@@ -1469,7 +1470,7 @@ def save_execution_summary(all_ids: List[Dict], pdf_paths: List[str]) -> str:
             "timestamp": TIMESTAMP_ISO,
         },
         "documentation": {
-            "template": "Pay Pack v7.7.7 ECOSYSTEM STANDARD - SENDER BRANDED (Barclays Bank PLC)",
+            "template": "Pay Pack v7.7.7 ECOSYSTEM STANDARD - SENDER BRANDED (Standard Bank of South Africa Limited)",
             "pages_per_pdf": 29,
             "total_pdfs": 3,
         },
@@ -1488,8 +1489,8 @@ def save_execution_summary(all_ids: List[Dict], pdf_paths: List[str]) -> str:
 
 def main():
     print("=" * 80)
-    print("BARCLAYS TREASURY 3x EUR1M SEPA - KOMPENZA A.S. - PAY PACK PDF v7.7.7")
-    print("SENDER BRANDED (BARCLAYS BANK PLC) + BANK REQUEST SLIPS")
+    print("STANDARD BANK TREASURY 3x EUR1M SEPA - KOMPENZA A.S. - PAY PACK PDF v7.7.7")
+    print("SENDER BRANDED (STANDARD BANK OF SOUTH AFRICA LIMITED) + BANK REQUEST SLIPS")
     print("=" * 80)
     print(f"Output Directory: {OUTPUT_DIR}")
     print(f"Timestamp: {TIMESTAMP_ISO}")
