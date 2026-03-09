@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-Deutsche Bank 3x €1M EUR SEPA Transfers to KOMPENZA A.S. - T+0 Settlement
-==========================================================================
+Barclays Treasury 3x €1M EUR SEPA Transfers to KOMPENZA A.S. - T+0 Settlement
+===============================================================================
 
-Executes 3 SEPA Credit Transfers of €1,000,000.00 each from Deutsche Bank
-Corporate Treasury Account to KOMPENZA A.S. across three Slovak banks:
+Executes 3 SEPA Credit Transfers of €1,000,000.00 each from Barclays
+Treasury Account to KOMPENZA A.S. across three Slovak banks:
 1. KOMPENZA A.S. - Tatra Banka - €1,000,000.00
 2. KOMPENZA A.S. - Slovenská Sporiteľňa - €1,000,000.00  
 3. KOMPENZA A.S. - CSOB - €1,000,000.00
@@ -112,17 +112,17 @@ LICK_SECRET_NAME = "KORE-LICK-HMAC-KEY"
 JWT_SECRET_NAME = "JWT-API-KEY"
 
 # =============================================================================
-# DEUTSCHE BANK SOURCE ACCOUNT CONFIGURATION
+# BARCLAYS TREASURY SOURCE ACCOUNT CONFIGURATION
 # =============================================================================
 
 DEUTSCHE_BANK_SOURCE = {
-    "bank_name": "Deutsche Bank AG",
-    "swift_code": "DEUTDEFFXXX",
-    "iban": "DE94370400441902575283",
-    "account_name": "Kore Collective Pty Ltd - Deutsche Bank Sovereign Corporate",
-    "account_type": "Sovereign Corporate",
-    "country": "Germany",
-    "address": "Taunusanlage 12, 60325 Frankfurt am Main, Germany",
+    "bank_name": "Barclays Bank PLC",
+    "swift_code": "BARCGB22",
+    "iban": "GB82BARC20000012345678",
+    "account_name": "Kore Collective Pty Ltd - Barclays Treasury",
+    "account_type": "Treasury",
+    "country": "United Kingdom",
+    "address": "1 Churchill Place, Canary Wharf, London E14 5HP, United Kingdom",
 }
 
 # =============================================================================
