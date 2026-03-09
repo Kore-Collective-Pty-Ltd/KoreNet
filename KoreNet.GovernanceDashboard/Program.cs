@@ -9,7 +9,7 @@ builder.Services.AddRazorComponents()
 builder.Services.AddSignalR();
 
 var postgresConnectionString = builder.Configuration.GetConnectionString("GovernanceDb")
-    ?? "Host=korenetprog.postgres.database.azure.com;Database=korenet_governance;SSL Mode=Require;Trust Server Certificate=true";
+    ?? throw new InvalidOperationException("Connection string 'GovernanceDb' is not configured. Set ConnectionStrings__GovernanceDb or add it to appsettings.json.");
 
 builder.Services.AddSingleton(sp =>
     new GovernanceDashboardDataService(

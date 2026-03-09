@@ -108,11 +108,18 @@
         // Auto-refresh every 10 seconds
         refreshTimer = new System.Threading.Timer(async _ =>
         {
-            if (hubConnection?.State == HubConnectionState.Connected)
+            try
             {
-                await hubConnection.InvokeAsync("RequestRecentDecisions", 50);
-                await hubConnection.InvokeAsync("RequestDecisionStats");
-                await hubConnection.InvokeAsync("RequestSystemHealth");
+                if (hubConnection?.State == HubConnectionState.Connected)
+                {
+                    await hubConnection.InvokeAsync("RequestRecentDecisions", 50);
+                    await hubConnection.InvokeAsync("RequestDecisionStats");
+                    await hubConnection.InvokeAsync("RequestSystemHealth");
+                }
+            }
+            catch (Exception)
+            {
+                // Swallow errors from disconnected hub — auto-reconnect will restore
             }
         }, null, TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(10));
     }
