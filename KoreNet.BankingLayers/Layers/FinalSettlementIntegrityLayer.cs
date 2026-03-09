@@ -99,11 +99,13 @@ public sealed class FinalSettlementIntegrityLayer : IBankingLayer
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Final settlement integrity check degraded for {TransactionId}", context.TransactionId);
-            eval.Status = LayerEvaluationStatus.Degraded;
-            eval.ReasonCode = "SETTLEMENT_INTEGRITY_DEGRADED";
-            eval.ReasonDescription = $"Settlement integrity provider unavailable: {ex.Message}";
-            eval.Severity = GovernanceSeverity.Medium;
+            // Settlement integrity failure is BLOCKING — fail closed (consistent with ComplianceSanctions)
+            _logger.LogError(ex, "Final settlement integrity check FAILED for {TransactionId} — failing closed", context.TransactionId);
+            eval.Status = LayerEvaluationStatus.Fail;
+            eval.ReasonCode = "SETTLEMENT_INTEGRITY_CHECK_FAILED";
+            eval.ReasonDescription = $"Settlement integrity provider unavailable — failing closed: {ex.Message}";
+            eval.Severity = GovernanceSeverity.Critical;
+            eval.IsBlocking = true;
         }
 
         return eval;
