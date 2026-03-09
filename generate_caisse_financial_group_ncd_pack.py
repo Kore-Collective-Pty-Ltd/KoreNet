@@ -38,6 +38,7 @@ import textwrap
 from datetime import datetime, timezone, timedelta
 from decimal import Decimal
 from pathlib import Path
+from dateutil.relativedelta import relativedelta
 from io import BytesIO
 from xml.etree.ElementTree import Element, SubElement, tostring
 from xml.dom.minidom import parseString as xml_pretty
@@ -58,8 +59,15 @@ from barcode.writer import ImageWriter
 # ---------------------------------------------------------------------------
 # Template & entity configuration
 # ---------------------------------------------------------------------------
-TEMPLATE_PATH = "/home/ubuntu/attachments/2f1ef3b9-7332-40ff-896b-725c02b02a6e/Kore_Collective_Template_Final.docx"
-STAMP_PATH = "/home/ubuntu/repos/KoreNet/templates/kore_stamp.png"
+_REPO_ROOT = Path(__file__).parent
+TEMPLATE_PATH = os.environ.get(
+    "KORE_TEMPLATE_PATH",
+    str(_REPO_ROOT / "templates" / "Kore_Collective_Template_Final.docx"),
+)
+STAMP_PATH = os.environ.get(
+    "KORE_STAMP_PATH",
+    str(_REPO_ROOT / "templates" / "kore_stamp.png"),
+)
 
 KORE_COLLECTIVE_REG = "2020/118214/07"
 
@@ -136,7 +144,7 @@ CONTACT_INFO = {
 # ---------------------------------------------------------------------------
 NOW = datetime.now(timezone.utc)
 ISSUE_DATE = NOW.strftime("%Y-%m-%d")
-MATURITY_DATE = (NOW + timedelta(days=5 * 365)).strftime("%Y-%m-%d")
+MATURITY_DATE = (NOW + relativedelta(years=5)).strftime("%Y-%m-%d")
 TIMESTAMP_STR = NOW.strftime("%Y%m%d_%H%M%S")
 
 NCD_CONFIGS = [
@@ -375,13 +383,12 @@ def convert_docx_to_pdf(docx_path, output_dir):
 # ISIN registration
 # ---------------------------------------------------------------------------
 def register_isin_for_ncd(ncd_cfg):
-    """Register ISIN in the KoreNet ISIN Registry."""
-    from isin_registry import ISINRegistry, generate_valid_isin
+    """Register ISIN in the KoreNet ISIN Registry (idempotent)."""
+    from isin_registry import ISINRegistry
 
     registry = ISINRegistry()
-    isin = generate_valid_isin("FR")  # France for Caisse Financial Group
 
-    record = registry.register_isin(
+    record = registry.register_or_reissue_isin(
         country_code="FR",
         instrument_type="NCD",
         issuer=ISSUER_CONFIG["bank_name"],
@@ -498,8 +505,7 @@ def generate_ncd_long_form_certificate(output_dir, ncd_cfg, isin_record, cusip):
 
     base_date = NOW
     for pmt_idx in range(10):
-        months_offset = (pmt_idx + 1) * 6
-        pmt_date = base_date + timedelta(days=months_offset * 30)
+        pmt_date = base_date + relativedelta(months=(pmt_idx + 1) * 6)
         row = table.rows[pmt_idx + 1]
         row.cells[0].text = str(pmt_idx + 1)
         row.cells[1].text = pmt_date.strftime("%Y-%m-%d")
@@ -762,7 +768,7 @@ def generate_mt103(output_dir, ncd_cfg, isin_record):
     mt103_lines = [
         "{1:F01" + ISSUER_CONFIG["swift_code"] + "AXXX0000000000}",
         "{2:O1030900" + NOW.strftime("%y%m%d") + ISSUER_CONFIG["swift_code"] + "AXXX00000000000000N}",
-        "{3:{108:" + ncd_cfg["uetr"] + "}}",
+        "{3:{121:" + ncd_cfg["uetr"] + "}}",
         "{4:",
         f":20:{ref}",
         ":23B:CRED",
@@ -816,7 +822,7 @@ def generate_mt103(output_dir, ncd_cfg, isin_record):
     add_key_value(doc, "Field 70 — Remittance Information", f"NCD ISSUANCE {ncd_cfg['ncd_id']} ISIN {isin_record['isin']} {ncd_cfg['kore_id_ref']}")
     add_key_value(doc, "Field 71A — Details of Charges", "SHA")
     add_key_value(doc, "Field 72 — Sender to Receiver", f"/ACK/REQUEST ACKNOWLEDGMENT /KOREID/{ncd_cfg['kore_id_ref']}")
-    add_key_value(doc, "UETR (Block 3 Tag 108)", ncd_cfg["uetr"])
+    add_key_value(doc, "UETR (Block 3 Tag 121)", ncd_cfg["uetr"])
     add_key_value(doc, "Risk Assessment", "International Transfer")
     doc.add_paragraph()
 
@@ -1440,7 +1446,7 @@ def main():
     print("=" * 80)
 
     # Create output directory
-    output_base = f"/home/ubuntu/repos/KoreNet/caisse_financial_group_ncds_{TIMESTAMP_STR}"
+    output_base = str(_REPO_ROOT / f"caisse_financial_group_ncds_{TIMESTAMP_STR}")
     os.makedirs(output_base, exist_ok=True)
     print(f"\nOutput directory: {output_base}")
 
