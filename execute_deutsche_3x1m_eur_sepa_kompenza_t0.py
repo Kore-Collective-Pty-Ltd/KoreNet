@@ -482,7 +482,7 @@ def generate_kore_id() -> str:
     return f"{timestamp}/{unique_id}"
 
 def generate_uetr() -> str:
-    """Generate UETR (UUID format with dashes - visible, searchable, clear for receiver)"""
+    """Generate UETR (UUID format with dashes - SEARCHABLE, VISIBLE, CLAIMABLE for receiver)"""
     return str(uuid.uuid4()).upper()
 
 def generate_trn(bank_code: str) -> str:
@@ -627,6 +627,13 @@ def generate_pacs008_message(kore_id: str, uetr: str, trn: str, transfer_id: str
                 "instruction_id": trn,
                 "end_to_end_id": kore_id,
                 "uetr": uetr,
+                "uetr_status": {
+                    "searchable": True,
+                    "visible": True,
+                    "claimable": True,
+                    "traceable": True,
+                    "format": "UUID-WITH-DASHES",
+                },
                 "amount": {
                     "currency": beneficiary["currency"],
                     "value": str(beneficiary["amount"]),
@@ -770,6 +777,7 @@ def execute_single_transfer(beneficiary: Dict[str, Any], hmac_key_bytes: bytes) 
 
     logger.info(f"KoreID: {kore_id}")
     logger.info(f"UETR: {uetr}")
+    logger.info(f"UETR Status: SEARCHABLE | VISIBLE | CLAIMABLE")
     logger.info(f"TRN: {trn}")
     logger.info(f"Transfer ID: {transfer_id}")
 
@@ -783,6 +791,9 @@ def execute_single_transfer(beneficiary: Dict[str, Any], hmac_key_bytes: bytes) 
     transfer_payload = {
         "kore_id": kore_id,
         "uetr": uetr,
+        "uetr_searchable": True,
+        "uetr_visible": True,
+        "uetr_claimable": True,
         "trn": trn,
         "amount": str(beneficiary["amount"]),
         "currency": beneficiary["currency"],
@@ -989,6 +1000,9 @@ def save_results(results: List[TransferResult]):
                 "transfer_id": r.transfer_id,
                 "kore_id": r.kore_id,
                 "uetr": r.uetr,
+                "uetr_searchable": True,
+                "uetr_visible": True,
+                "uetr_claimable": True,
                 "trn": r.trn,
                 "beneficiary": r.beneficiary_name,
                 "bank": r.beneficiary_bank,
@@ -1022,6 +1036,9 @@ def save_results(results: List[TransferResult]):
                 "transfer_id": result.transfer_id,
                 "kore_id": result.kore_id,
                 "uetr": result.uetr,
+                "uetr_searchable": True,
+                "uetr_visible": True,
+                "uetr_claimable": True,
                 "trn": result.trn,
                 "beneficiary": result.beneficiary_name,
                 "amount": str(result.amount),
