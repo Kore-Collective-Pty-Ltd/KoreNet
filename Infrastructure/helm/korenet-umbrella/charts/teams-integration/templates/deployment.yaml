@@ -19,6 +19,9 @@ spec:
         {{- end }}
       labels:
         {{- include "teams-integration.labels" . | nindent 8 }}
+        {{- if .Values.botAgents.secretProvider.enabled }}
+        azure.workload.identity/use: "true"
+        {{- end }}
         {{- with .Values.podLabels }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
