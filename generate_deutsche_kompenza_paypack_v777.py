@@ -104,14 +104,14 @@ COMPANY_REG = "2020/118214/07"
 
 # Source Account - Deutsche Bank AG Corporate Treasury
 SOURCE_ACCOUNT = {
-    "name": "Deutsche Bank AG - Corporate Treasury",
+    "name": "Deutsche Bank AG - Sovereign Corporate Treasury",
     "account_holder": "Kore Collective Pty Ltd",
     "bank": "Deutsche Bank AG",
     "swift": "DEUTDEFFXXX",
-    "iban": "DE89370400440532013000",
+    "iban": "DE94370400441902575283",
     "branch": "Deutsche Bank Corporate Banking",
     "currency": "EUR",
-    "type": "Corporate EUR Account",
+    "type": "Sovereign Corporate EUR Account",
     "country": "Germany",
     "color": "#0018A8",  # Deutsche Bank blue
 }
@@ -283,7 +283,7 @@ def generate_transfer_ids(index: int, beneficiary: Dict) -> Dict[str, str]:
     ts_str = TIMESTAMP.strftime("%Y%m%d%H%M%S")
     short_bank = beneficiary["branch"].replace(" ", "").upper()[:6]
     return {
-        "uetr": (uuid.uuid4().hex.upper() + uuid.uuid4().hex[:4].upper())[:36],
+        "uetr": str(uuid.uuid4()).upper(),
         "kore_id": f"KORE-TXN-{TIMESTAMP.strftime('%d%m%y')}/{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}",
         "trn": f"PAY-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}",
         "message_id": f"PACS008-{ts_str}-{uuid.uuid4().hex[:8].upper()}",
