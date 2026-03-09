@@ -588,15 +588,19 @@ def _create_branding_overlay_page(
             mask="auto",
         )
 
-    # ── Kore Collective stamp (bottom-right) ─────────────────────────────
-    kc_stamp = str(_REPO_ROOT / "templates" / "kore_stamp.png")
-    if os.path.exists(kc_stamp):
+    # ── KC Signed & Dated Stamp (bottom-right) ───────────────────────────
+    kc_stamp_signed = str(_REPO_ROOT / "assets" / "kore_collective_stamp_signed_dated.png")
+    kc_stamp_fallback = str(_REPO_ROOT / "templates" / "kore_stamp.png")
+    stamp_file = kc_stamp_signed if os.path.exists(kc_stamp_signed) else kc_stamp_fallback
+    if os.path.exists(stamp_file):
+        stamp_w_sz = 1.8 * rl_inch
+        stamp_h_sz = 1.2 * rl_inch
         c.drawImage(
-            kc_stamp,
-            w - 1.6 * rl_inch,
-            footer_y + footer_h + 0.05 * rl_inch,
-            width=1.3 * rl_inch,
-            height=0.6 * rl_inch,
+            stamp_file,
+            w - stamp_w_sz - 0.3 * rl_inch,
+            footer_y + footer_h + 0.08 * rl_inch,
+            width=stamp_w_sz,
+            height=stamp_h_sz,
             preserveAspectRatio=True,
             mask="auto",
         )
