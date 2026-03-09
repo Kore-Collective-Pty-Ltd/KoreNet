@@ -2,7 +2,7 @@ replicaCount: 2
 image:
   repository: korenetsacr.azurecr.io/korenet/teams-integration
   pullPolicy: Always
-  tag: 7.7.7
+  tag: 7.7.9
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''
@@ -387,14 +387,32 @@ env:
 - name: ServiceBus__ConnectionString
   valueFrom:
     secretKeyRef:
-      name: korenet-secrets
+      name: teams-secrets
       key: servicebus-connection
       optional: true
 - name: Storage__ConnectionString
   valueFrom:
     secretKeyRef:
-      name: korenet-secrets
+      name: teams-secrets
       key: storage-connection
+      optional: true
+- name: AzureOpenAI__Endpoint
+  valueFrom:
+    secretKeyRef:
+      name: teams-secrets
+      key: azure-openai-endpoint
+      optional: true
+- name: AzureOpenAI__ApiKey
+  valueFrom:
+    secretKeyRef:
+      name: teams-secrets
+      key: azure-openai-key
+      optional: true
+- name: AzureOpenAI__DeploymentName
+  valueFrom:
+    secretKeyRef:
+      name: teams-secrets
+      key: azure-openai-deployment
       optional: true
 - name: BLOCKCHAIN_MODE
   value: PRODUCTION
@@ -870,7 +888,7 @@ enhancedCrossIntegration:
     endpoint: http://koreoracle.korenet.svc:80
 botAgents:
   secretProvider:
-    enabled: true
+    enabled: false
     keyVaultName: koreconfigsa
     tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
     clientID: e824a6cc-047e-4c01-93ca-43c75759a40a
