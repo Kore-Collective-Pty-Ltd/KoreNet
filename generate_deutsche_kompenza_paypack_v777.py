@@ -980,7 +980,7 @@ Receiver BIC: {beneficiary['bic']}
         ["Transaction Monitoring", "APPROVED"],
         ["", ""],
         ["REGULATORY COMPLIANCE", ""],
-        ["BaFin (Germany) Compliance", "APPROVED"],
+        ["SARB (South Africa) Compliance", "APPROVED"],
         ["NBS (Slovakia) Compliance", "APPROVED"],
         ["ECB (Eurozone) Compliance", "APPROVED"],
         ["GDPR Compliance", "COMPLIANT"],
@@ -1374,9 +1374,9 @@ Receiver BIC: {beneficiary['bic']}
     comp_text = (
         f"This document certifies that the financial transfer described herein has been executed in full compliance with "
         f"all applicable Anti-Money Laundering (AML), Know Your Customer (KYC), Counter-Terrorism Financing (CTF), "
-        f"6th Anti-Money Laundering Directive (6AMLD), BaFin (Germany), NBS (Slovakia), and ECB regulations. "
+        f"6th Anti-Money Laundering Directive (6AMLD), SARB (South Africa), NBS (Slovakia), and ECB regulations. "
         f"Compliance Certificate Number: {ids['compliance_cert']} | "
-        f"Transfer Type: INTERNATIONAL (DE to SK, SEPA)"
+        f"Transfer Type: INTERNATIONAL (ZA to SK, SEPA)"
     )
     story.append(Paragraph(comp_text, styles["Body"]))
     story.append(Spacer(1, 0.15 * inch))

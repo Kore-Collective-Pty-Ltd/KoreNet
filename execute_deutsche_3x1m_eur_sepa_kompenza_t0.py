@@ -489,13 +489,13 @@ def generate_trn(bank_code: str) -> str:
     """Generate Transaction Reference Number"""
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d")
     unique_id = uuid.uuid4().hex[:8].upper()
-    return f"DB-{bank_code}-{timestamp[:8]}-{unique_id}"
+    return f"SB-{bank_code}-{timestamp[:8]}-{unique_id}"
 
 def generate_transfer_id(index: int) -> str:
     """Generate unique transfer ID"""
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
     unique_id = str(uuid.uuid4())[:8].upper()
-    return f"DB-KOMPENZA-{index}-{timestamp}-{unique_id}"
+    return f"SB-KOMPENZA-{index}-{timestamp}-{unique_id}"
 
 def generate_pid_code(prefix: str = "PID") -> str:
     """Generate PID code"""
