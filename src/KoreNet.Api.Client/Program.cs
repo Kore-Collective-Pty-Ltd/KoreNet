@@ -1,3 +1,4 @@
+using KoreNet.PostGenesisVerification.Host;
 using KoreNet.Extensions;
 using KoreNet.PreGenesisReadiness.Host;
 using KoreNet.GenesisFinalization.Host;
@@ -14,6 +15,8 @@ builder.Services.AddKoreNetApi(builder.Configuration);
 builder.Services.AddPreGenesisReadiness(builder.Configuration);
 // Genesis Global Finalization
 builder.Services.AddGenesisFinalization(builder.Configuration);
+// Post-Genesis Verification
+builder.Services.AddPostGenesisVerification(builder.Configuration);
 
 var app = builder.Build();
 

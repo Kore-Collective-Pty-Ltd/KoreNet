@@ -1,3 +1,4 @@
+using KoreNet.PostGenesisVerification.Host;
 using Kore.ISO20022;
 using Common.Fabric.Services;
 using Common.Fabric.Audit;
@@ -47,6 +48,8 @@ builder.Services.AddScoped<IEncryptionService, EncryptionService>();
 builder.Services.AddPreGenesisReadiness(builder.Configuration);
 // Genesis Global Finalization
 builder.Services.AddGenesisFinalization(builder.Configuration);
+// Post-Genesis Verification
+builder.Services.AddPostGenesisVerification(builder.Configuration);
 
 // Military-Grade Security for ZeroTrustMiddleware
 builder.Services.AddSingleton<IMilitaryGradeSecurity, MilitaryGradeSecurity>();
