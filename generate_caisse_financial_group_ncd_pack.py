@@ -153,7 +153,7 @@ NCD_CONFIGS = [
         "payment_frequency": "SEMI_ANNUAL",
         "issue_date": ISSUE_DATE,
         "maturity_date": MATURITY_DATE,
-        "uetr": uuid.uuid4().hex[:32] + uuid.uuid4().hex[:4],
+        "uetr": str(uuid.uuid4()),
         "escrow_id": f"KESF-CFG-{NOW.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}",
         "kore_id_ref": f"KORE-TXN-CFG1-{NOW.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
         "trn": f"CFG1-{NOW.strftime('%Y%m%d')}",
@@ -171,7 +171,7 @@ NCD_CONFIGS = [
         "payment_frequency": "SEMI_ANNUAL",
         "issue_date": ISSUE_DATE,
         "maturity_date": MATURITY_DATE,
-        "uetr": uuid.uuid4().hex[:32] + uuid.uuid4().hex[:4],
+        "uetr": str(uuid.uuid4()),
         "escrow_id": f"KESF-CFG-{NOW.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}",
         "kore_id_ref": f"KORE-TXN-CFG2-{NOW.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
         "trn": f"CFG2-{NOW.strftime('%Y%m%d')}",
@@ -663,7 +663,8 @@ def generate_pacs008(output_dir, ncd_cfg, isin_record):
     SubElement(dbtr, "Nm").text = ISSUER_CONFIG["bank_name"]
     dbtr_acct = SubElement(cdt_trf, "DbtrAcct")
     dbtr_id = SubElement(dbtr_acct, "Id")
-    SubElement(dbtr_id, "Othr").text = ISSUER_CONFIG["treasury_account"]
+    dbtr_othr = SubElement(dbtr_id, "Othr")
+    SubElement(dbtr_othr, "Id").text = ISSUER_CONFIG["treasury_account"]
     dbtr_agt = SubElement(cdt_trf, "DbtrAgt")
     dbtr_fin = SubElement(dbtr_agt, "FinInstnId")
     SubElement(dbtr_fin, "BICFI").text = ISSUER_CONFIG["swift_code"]
@@ -756,7 +757,7 @@ def generate_mt103(output_dir, ncd_cfg, isin_record):
     """Generate official MT103 customer copy with Code 128 barcode."""
     print(f"  [{ncd_cfg['label']}] Generating MT103 Customer Copy with barcode...")
 
-    ref = f"MT103-{ncd_cfg['ncd_id'][:20]}"
+    ref = f"MT103-{ncd_cfg['ncd_id'][:10]}"
     # Build MT103 FIN message
     mt103_lines = [
         "{1:F01" + ISSUER_CONFIG["swift_code"] + "AXXX0000000000}",
@@ -765,7 +766,7 @@ def generate_mt103(output_dir, ncd_cfg, isin_record):
         "{4:",
         f":20:{ref}",
         ":23B:CRED",
-        f":32A:{NOW.strftime('%y%m%d')}USD{float(ncd_cfg['principal']):,.2f}",
+        f":32A:{NOW.strftime('%y%m%d')}USD{float(ncd_cfg['principal']):.2f}",
         f":50K:/{ISSUER_CONFIG['treasury_account']}",
         f"  {ISSUER_CONFIG['bank_name']}",
         f"  {ISSUER_CONFIG['address']}",
