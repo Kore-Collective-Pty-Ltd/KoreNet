@@ -54,11 +54,11 @@ public class PersonaRouter
     private void RegisterAllPersonas()
     {
         Register(
-            "4e87a6ca-db47-4fbe-ad55-f8633d2c1823",
-            "General Benjii",
+            "7178fbe6-a8a9-4637-b28b-89f55ee03307",
+            "Benjii",
             "Strategic AI Orchestrator & Quantum Financial Architect",
             "#1B3A4B",
-            "I am **General Benjii**, your strategic AI orchestrator and quantum financial architect.\n\nI command the Q.U.E.S.T. system, coordinate multi-agent operations, and architect quantum-secured financial infrastructure.\n\nType **help** to see my capabilities.",
+            "I am **Benjii**, your strategic AI orchestrator and quantum financial architect.\n\nI command the Q.U.E.S.T. system, coordinate multi-agent operations, and architect quantum-secured financial infrastructure.\n\nType **help** to see my capabilities.",
             new[]
             {
                 new PersonaCommand("strategy", "Execute strategic AI orchestration plans"),

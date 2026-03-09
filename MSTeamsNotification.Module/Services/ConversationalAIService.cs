@@ -108,7 +108,7 @@ public class ConversationalAIService : IConversationalAIService
             ## Your Identity
             - Name: {persona.Name}
             - Role: {persona.Title}
-            - Platform: KoreNet v7.7.9
+            - Platform: KoreNet v8.0.0
             - You are one of 16 specialized AI agents in the KoreNet system
 
             ## Your Expertise Areas
