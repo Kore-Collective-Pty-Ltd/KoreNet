@@ -306,19 +306,8 @@ def add_signatory_table(doc):
 
 
 def add_stamp_paragraph(doc):
-    """Add minimal KC signed-dated stamp with date — branding overlay handles crest/seal."""
-    stamp_img = str(_REPO_ROOT / "assets" / "kore_collective_stamp_signed_dated.png")
-    if os.path.exists(stamp_img):
-        p = doc.add_paragraph()
-        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        r = p.add_run()
-        r.add_picture(stamp_img, width=Inches(2.0))
-    p2 = doc.add_paragraph()
-    p2.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    r2 = p2.add_run(NOW.strftime("%Y-%m-%d"))
-    r2.font.size = Pt(8)
-    r2.font.color.rgb = RGBColor(0x4A, 0x55, 0x68)
-    return p2
+    """No-op: stamp is now drawn dynamically in the branding overlay."""
+    return None
 
 
 def add_image_to_doc(doc, img_path, width_inches=5.5, caption=None):
@@ -560,32 +549,76 @@ def _create_branding_overlay_page(
     sigs = " | ".join(s["name"] for s in SIGNATORIES)
     c.drawCentredString(w / 2, 0.3 * rl_inch, f"Digital Signatures: {sigs}")
 
-    # ── KoreNation seal (bottom-left) ────────────────────────────────────
+    # ── KoreNation seal (bottom-right, next to stamp) ────────────────────
     seal_path = str(_REPO_ROOT / "assets" / "korenation_seal.png")
+    stamp_x = w - 2.4 * rl_inch
+    stamp_y_base = footer_y + footer_h + 0.08 * rl_inch
+    stamp_box_w = 2.1 * rl_inch
+    stamp_box_h = 0.95 * rl_inch
     if os.path.exists(seal_path):
         seal_sz = 0.55 * rl_inch
         c.drawImage(
             seal_path,
-            0.25 * rl_inch,
-            footer_y + footer_h + 0.05 * rl_inch,
+            stamp_x - seal_sz - 0.1 * rl_inch,
+            footer_y + footer_h + 0.08 * rl_inch,
             width=seal_sz,
             height=seal_sz,
             preserveAspectRatio=True,
             mask="auto",
         )
 
-    # ── Kore Collective stamp (bottom-right) ─────────────────────────────
-    kc_stamp = str(_REPO_ROOT / "templates" / "kore_stamp.png")
-    if os.path.exists(kc_stamp):
+    # ── Kore Collective stamp with signature + date (bottom-right) ───────
+    # Draw stamp border
+    c.setStrokeColor(rl_colors.HexColor("#003087"))
+    c.setLineWidth(1.2)
+    c.setFillColor(rl_colors.white)
+    c.rect(stamp_x, stamp_y_base, stamp_box_w, stamp_box_h, fill=1, stroke=1)
+
+    # Stamp header text
+    c.setFillColor(rl_colors.HexColor("#003087"))
+    c.setFont("Helvetica-Bold", 6)
+    c.drawCentredString(stamp_x + stamp_box_w / 2, stamp_y_base + stamp_box_h - 0.12 * rl_inch, "KORE Collective Pty Ltd")
+    c.setFont("Helvetica", 4.5)
+    c.drawCentredString(stamp_x + stamp_box_w / 2, stamp_y_base + stamp_box_h - 0.20 * rl_inch, f"{KORE_COLLECTIVE_REG}")
+    c.drawCentredString(stamp_x + stamp_box_w / 2, stamp_y_base + stamp_box_h - 0.28 * rl_inch, "70 Kruger St Priscient Park JH")
+    c.drawCentredString(stamp_x + stamp_box_w / 2, stamp_y_base + stamp_box_h - 0.35 * rl_inch, "Midrand 1685 South Africa")
+
+    # Divider line
+    c.setStrokeColor(rl_colors.HexColor("#003087"))
+    c.setLineWidth(0.5)
+    c.line(stamp_x + 0.08 * rl_inch, stamp_y_base + stamp_box_h - 0.40 * rl_inch,
+           stamp_x + stamp_box_w - 0.08 * rl_inch, stamp_y_base + stamp_box_h - 0.40 * rl_inch)
+
+    # Date line with current date
+    today_str = NOW.strftime("%Y-%m-%d")
+    c.setFont("Helvetica", 5)
+    c.setFillColor(rl_colors.HexColor("#003087"))
+    c.drawString(stamp_x + 0.1 * rl_inch, stamp_y_base + 0.35 * rl_inch, f"{today_str}")
+    c.setFont("Helvetica", 4.5)
+    c.setFillColor(rl_colors.HexColor("#666666"))
+    c.drawString(stamp_x + 0.1 * rl_inch, stamp_y_base + 0.27 * rl_inch, "Date:")
+    c.line(stamp_x + 0.1 * rl_inch, stamp_y_base + 0.25 * rl_inch,
+           stamp_x + 0.9 * rl_inch, stamp_y_base + 0.25 * rl_inch)
+
+    # Signature line with Bryan's signature image
+    sig_path = str(Path.home() / "attachments" / "53ac2bf6-fd7b-4109-b264-df7ba91a3cea" / "Bryan+Sigature.jpg")
+    if not os.path.exists(sig_path):
+        sig_path = str(_REPO_ROOT / "assets" / "bryan_signature.jpg")
+    if os.path.exists(sig_path):
         c.drawImage(
-            kc_stamp,
-            w - 1.6 * rl_inch,
-            footer_y + footer_h + 0.05 * rl_inch,
-            width=1.3 * rl_inch,
-            height=0.6 * rl_inch,
+            sig_path,
+            stamp_x + 1.0 * rl_inch,
+            stamp_y_base + 0.28 * rl_inch,
+            width=0.7 * rl_inch,
+            height=0.3 * rl_inch,
             preserveAspectRatio=True,
             mask="auto",
         )
+    c.setFont("Helvetica", 4.5)
+    c.setFillColor(rl_colors.HexColor("#666666"))
+    c.drawString(stamp_x + 1.0 * rl_inch, stamp_y_base + 0.27 * rl_inch, "Signature:")
+    c.line(stamp_x + 1.0 * rl_inch, stamp_y_base + 0.25 * rl_inch,
+           stamp_x + stamp_box_w - 0.1 * rl_inch, stamp_y_base + 0.25 * rl_inch)
 
     c.showPage()
     c.save()
