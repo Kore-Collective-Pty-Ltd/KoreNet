@@ -13,7 +13,8 @@ public static class DependencyInjection
         this IServiceCollection services, IConfiguration configuration)
     {
         var connectionString = configuration.GetConnectionString("ReadinessDb")
-            ?? configuration.GetConnectionString("DefaultConnection");
+            ?? configuration.GetConnectionString("DefaultConnection")
+            ?? configuration.GetValue<string>("Data:PostgresConnectionString");
 
         services.AddDbContext<ReadinessDbContext>(options =>
         {
