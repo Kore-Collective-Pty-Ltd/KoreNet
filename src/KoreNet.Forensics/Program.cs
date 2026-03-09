@@ -1,3 +1,4 @@
+using KoreNet.PostGenesisVerification.Host;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -55,6 +56,8 @@ builder.Services.AddSingleton<IEvidenceBundleGeneratorService, EvidenceBundleGen
 builder.Services.AddPreGenesisReadiness(builder.Configuration);
 // Genesis Global Finalization
 builder.Services.AddGenesisFinalization(builder.Configuration);
+// Post-Genesis Verification
+builder.Services.AddPostGenesisVerification(builder.Configuration);
 
 builder.Services.AddLogging(logging =>
 {

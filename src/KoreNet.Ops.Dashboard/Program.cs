@@ -1,3 +1,4 @@
+using KoreNet.PostGenesisVerification.Host;
 using Azure.Messaging.ServiceBus;
 using KoreNet.Ops.Domain;
 using KoreNet.Ops.Dashboard.Services;
@@ -32,6 +33,8 @@ builder.Services.AddSingleton<QueueHealthService>();
 builder.Services.AddPreGenesisReadiness(builder.Configuration);
 // Genesis Global Finalization
 builder.Services.AddGenesisFinalization(builder.Configuration);
+// Post-Genesis Verification
+builder.Services.AddPostGenesisVerification(builder.Configuration);
 builder.Services.AddApplicationInsightsTelemetry(options =>
 {
     options.ConnectionString = builder.Configuration["ApplicationInsights:ConnectionString"];
