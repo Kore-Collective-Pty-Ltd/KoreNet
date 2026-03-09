@@ -2,8 +2,7 @@ using KoreCardGateway.Module.Configuration;
 using KoreCardGateway.Module.Services;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Polly;
-using Polly.Extensions.Http;
+using Microsoft.Extensions.Http.Resilience;
 
 namespace KoreCardGateway.Module;
 
@@ -14,19 +13,19 @@ public static class DependencyInjection
         services.Configure<CardNetworkOptions>(configuration.GetSection("CardNetworks"));
 
         services.AddHttpClient<VisaNetworkService>()
-            .AddPolicyHandler(GetRetryPolicy());
+            .AddStandardResilienceHandler();
 
         services.AddHttpClient<MasterCardNetworkService>()
-            .AddPolicyHandler(GetRetryPolicy());
+            .AddStandardResilienceHandler();
 
         services.AddHttpClient<AmexNetworkService>()
-            .AddPolicyHandler(GetRetryPolicy());
+            .AddStandardResilienceHandler();
 
         services.AddHttpClient<DiscoverNetworkService>()
-            .AddPolicyHandler(GetRetryPolicy());
+            .AddStandardResilienceHandler();
 
         services.AddHttpClient<UnionPayNetworkService>()
-            .AddPolicyHandler(GetRetryPolicy());
+            .AddStandardResilienceHandler();
 
         services.AddScoped<ICardNetworkService, VisaNetworkService>();
         services.AddScoped<ICardNetworkService, MasterCardNetworkService>();
@@ -37,12 +36,5 @@ public static class DependencyInjection
         services.AddScoped<ICardGatewayCoordinator, CardGatewayCoordinator>();
 
         return services;
-    }
-
-    private static IAsyncPolicy<HttpResponseMessage> GetRetryPolicy()
-    {
-        return HttpPolicyExtensions
-            .HandleTransientHttpError()
-            .WaitAndRetryAsync(3, retryAttempt => TimeSpan.FromMilliseconds(500 * retryAttempt));
     }
 }
