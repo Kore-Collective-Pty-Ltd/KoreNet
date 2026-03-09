@@ -16,7 +16,7 @@ on:
   workflow_dispatch:
 
 env:
-  DOTNET_VERSION: '9.0.x'
+  DOTNET_VERSION: '10.0.x'
   JAVA_VERSION: '17'
   ANDROID_API_LEVEL: '34'
   BUILD_TOOLS_VERSION: '34.0.0'

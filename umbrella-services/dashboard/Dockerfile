@@ -11,7 +11,7 @@ WORKDIR /src/UmbrellaDashboard
 
 RUN echo '<Project Sdk="Microsoft.NET.Sdk.Web">' > UmbrellaDashboard.csproj && \
     echo '  <PropertyGroup>' >> UmbrellaDashboard.csproj && \
-    echo '    <TargetFramework>net9.0</TargetFramework>' >> UmbrellaDashboard.csproj && \
+    echo '    <TargetFramework>net10.0</TargetFramework>' >> UmbrellaDashboard.csproj && \
     echo '    <Nullable>enable</Nullable>' >> UmbrellaDashboard.csproj && \
     echo '    <ImplicitUsings>enable</ImplicitUsings>' >> UmbrellaDashboard.csproj && \
     echo '  </PropertyGroup>' >> UmbrellaDashboard.csproj && \

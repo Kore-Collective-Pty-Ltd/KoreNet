@@ -18,7 +18,7 @@ on:
 env:
   AZURE_WEBAPP_NAME: sentinel-api-korenet
   AZURE_WEBAPP_PACKAGE_PATH: './publish'
-  DOTNET_VERSION: '9.0.x'
+  DOTNET_VERSION: '10.0.x'
   REGISTRY: sentinelregistry.azurecr.io
   IMAGE_NAME: sentinel-api
 
@@ -36,13 +36,13 @@ jobs:
         dotnet-version: ${{ env.DOTNET_VERSION }}
         
     - name: Restore dependencies
-      run: dotnet restore Sentinel.Linux.sln /p:TargetFramework=net9.0
+      run: dotnet restore Sentinel.Linux.sln /p:TargetFramework=net10.0
       
     - name: Build solution
-      run: dotnet build Sentinel.Linux.sln --no-restore --configuration Release /p:TargetFramework=net9.0
+      run: dotnet build Sentinel.Linux.sln --no-restore --configuration Release /p:TargetFramework=net10.0
       
     - name: Run tests
-      run: dotnet test Sentinel.Linux.sln --no-build --configuration Release --verbosity normal /p:TargetFramework=net9.0
+      run: dotnet test Sentinel.Linux.sln --no-build --configuration Release --verbosity normal /p:TargetFramework=net10.0
       
     - name: Publish API
       run: dotnet publish SentinelWebApi/SentinelWebApi.csproj --configuration Release --output ${{ env.AZURE_WEBAPP_PACKAGE_PATH }}
