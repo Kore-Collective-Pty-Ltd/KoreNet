@@ -56,6 +56,13 @@ from PIL import Image, ImageDraw, ImageFont
 import barcode
 from barcode.writer import ImageWriter
 
+# ReportLab for branding overlay (matching Pay Pack v7.7.7 reference style)
+from reportlab.lib import colors as rl_colors
+from reportlab.lib.pagesizes import A4 as RL_A4
+from reportlab.lib.units import inch as rl_inch
+from reportlab.pdfgen import canvas as rl_canvas
+from pypdf import PdfReader, PdfWriter
+
 # ---------------------------------------------------------------------------
 # Template & entity configuration
 # ---------------------------------------------------------------------------
@@ -398,6 +405,172 @@ def convert_docx_to_pdf(docx_path, output_dir):
     except Exception as e:
         print(f"  Warning: PDF conversion failed: {e}")
         return False
+
+
+# ---------------------------------------------------------------------------
+# Pay Pack v7.7.7 branding overlay  (ReportLab + pypdf)
+# ---------------------------------------------------------------------------
+_BRAND_DARK_BLUE = rl_colors.Color(0.0, 0.15, 0.35)
+_BRAND_LIGHT_BLUE = rl_colors.Color(0.0, 0.20, 0.45)
+_BRAND_GREEN_BORDER = rl_colors.Color(0.0, 0.55, 0.25)
+_BRAND_GREEN_BG = rl_colors.Color(0.85, 0.95, 0.85)
+_BRAND_GREY = rl_colors.Color(0.4, 0.4, 0.4)
+
+
+def _create_branding_overlay_page(
+    page_width, page_height, ncd_cfg, isin_record, page_num, total_pages,
+):
+    """Create a single-page ReportLab PDF with Pay Pack v7.7.7 branding overlay."""
+    buf = BytesIO()
+    c = rl_canvas.Canvas(buf, pagesize=(page_width, page_height))
+    w, h = page_width, page_height
+
+    # ── Dark-blue header bar (0.55 inch) ─────────────────────────────────
+    bar_h = 0.55 * rl_inch
+    c.setFillColor(_BRAND_DARK_BLUE)
+    c.rect(0, h - bar_h, w, bar_h, fill=1, stroke=0)
+
+    bank_name = ncd_cfg.get("issuer_name", "CAISSE FINANCIAL GROUP")
+    swift = ncd_cfg.get("swift", "CAISFGXX")
+    jurisdiction = ncd_cfg.get("jurisdiction", "France")
+
+    c.setFont("Helvetica-Bold", 14)
+    c.setFillColor(rl_colors.white)
+    c.drawString(0.5 * rl_inch, h - 0.35 * rl_inch, bank_name.upper())
+    c.setFont("Helvetica", 8)
+    c.drawString(
+        0.5 * rl_inch,
+        h - 0.48 * rl_inch,
+        f"NCD ISSUANCE | SWIFT: {swift} | {jurisdiction}",
+    )
+
+    c.setFont("Helvetica-Bold", 8)
+    c.setFillColor(rl_colors.white)
+    c.drawRightString(w - 0.5 * rl_inch, h - 0.3 * rl_inch, "KORE COLLECTIVE (PTY) LTD")
+    c.setFont("Helvetica", 7)
+    c.drawRightString(
+        w - 0.5 * rl_inch, h - 0.43 * rl_inch, f"Reg: {KORE_COLLECTIVE_REG}",
+    )
+
+    # ── Green AUTHORISED stamp ───────────────────────────────────────────
+    stamp_w, stamp_h = 2.0 * rl_inch, 0.38 * rl_inch
+    stamp_x = (w - stamp_w) / 2
+    stamp_y = h - bar_h - stamp_h - 0.08 * rl_inch
+
+    c.setStrokeColor(_BRAND_GREEN_BORDER)
+    c.setFillColor(_BRAND_GREEN_BG)
+    c.setLineWidth(1.5)
+    c.roundRect(stamp_x, stamp_y, stamp_w, stamp_h, 4, fill=1, stroke=1)
+
+    c.setFillColor(_BRAND_GREEN_BORDER)
+    c.setFont("Helvetica-Bold", 11)
+    c.drawCentredString(w / 2, stamp_y + stamp_h - 0.18 * rl_inch, "AUTHORISED")
+
+    kore_id_ref = ncd_cfg.get("kore_id_ref", "")
+    issue_date = ncd_cfg.get("issue_date", "")
+    c.setFont("Helvetica", 5.5)
+    c.drawCentredString(
+        w / 2, stamp_y + 0.04 * rl_inch, f"Auth: {kore_id_ref} | {issue_date}",
+    )
+
+    # ── KoreNation crest (top-right, beside stamp) ───────────────────────
+    crest_path = str(_REPO_ROOT / "assets" / "korenation_crest.png")
+    if os.path.exists(crest_path):
+        crest_w, crest_h = 0.6 * rl_inch, 0.65 * rl_inch
+        c.drawImage(
+            crest_path,
+            w - 0.5 * rl_inch - crest_w,
+            stamp_y - crest_h + 0.05 * rl_inch,
+            width=crest_w,
+            height=crest_h,
+            preserveAspectRatio=True,
+            mask="auto",
+        )
+
+    # ── Blue footer info bar (0.22 inch) ─────────────────────────────────
+    footer_h = 0.22 * rl_inch
+    footer_y = 0.45 * rl_inch
+    c.setFillColor(_BRAND_LIGHT_BLUE)
+    c.rect(0, footer_y, w, footer_h, fill=1, stroke=0)
+
+    kore_id = ncd_cfg.get("kore_id_ref", "")
+    uetr = ncd_cfg.get("uetr", "")
+    ncd_id = ncd_cfg.get("ncd_id", "")
+    c.setFont("Helvetica", 5.5)
+    c.setFillColor(rl_colors.white)
+    c.drawString(
+        0.3 * rl_inch,
+        footer_y + 0.06 * rl_inch,
+        f"KoreID: {kore_id} | UETR: {uetr} | NCD: {ncd_id}",
+    )
+    c.drawRightString(
+        w - 0.3 * rl_inch,
+        footer_y + 0.06 * rl_inch,
+        f"Page {page_num}",
+    )
+
+    # ── Digital signatures line ──────────────────────────────────────────
+    c.setFillColor(_BRAND_GREY)
+    c.setFont("Helvetica", 5)
+    sigs = " | ".join(s["name"] for s in SIGNATORIES)
+    c.drawCentredString(w / 2, 0.3 * rl_inch, f"Digital Signatures: {sigs}")
+
+    # ── KoreNation seal (bottom-left) ────────────────────────────────────
+    seal_path = str(_REPO_ROOT / "assets" / "korenation_seal.png")
+    if os.path.exists(seal_path):
+        seal_sz = 0.55 * rl_inch
+        c.drawImage(
+            seal_path,
+            0.25 * rl_inch,
+            footer_y + footer_h + 0.05 * rl_inch,
+            width=seal_sz,
+            height=seal_sz,
+            preserveAspectRatio=True,
+            mask="auto",
+        )
+
+    # ── Kore Collective stamp (bottom-right) ─────────────────────────────
+    kc_stamp = str(_REPO_ROOT / "templates" / "kore_stamp.png")
+    if os.path.exists(kc_stamp):
+        c.drawImage(
+            kc_stamp,
+            w - 1.6 * rl_inch,
+            footer_y + footer_h + 0.05 * rl_inch,
+            width=1.3 * rl_inch,
+            height=0.6 * rl_inch,
+            preserveAspectRatio=True,
+            mask="auto",
+        )
+
+    c.showPage()
+    c.save()
+    buf.seek(0)
+    return buf
+
+
+def apply_branding_overlay(input_pdf_path, output_pdf_path, ncd_cfg, isin_record):
+    """Apply Pay Pack v7.7.7 branding overlay to every page of *input_pdf_path*."""
+    reader = PdfReader(input_pdf_path)
+    writer = PdfWriter()
+    total = len(reader.pages)
+
+    for idx, page in enumerate(reader.pages):
+        mb = page.mediabox
+        pw = float(mb.width)
+        ph = float(mb.height)
+
+        overlay_buf = _create_branding_overlay_page(
+            pw, ph, ncd_cfg, isin_record, idx + 1, total,
+        )
+        overlay_reader = PdfReader(overlay_buf)
+        overlay_page = overlay_reader.pages[0]
+
+        page.merge_page(overlay_page)
+        writer.add_page(page)
+
+    with open(output_pdf_path, "wb") as f:
+        writer.write(f)
+    print(f"  Branding overlay applied: {output_pdf_path}")
 
 
 # ---------------------------------------------------------------------------
@@ -1588,13 +1761,50 @@ def main():
             "signatories": SIGNATORIES,
         }
 
+        all_manifests.append(manifest)
+        print(f"  Documents generated: {len(manifest['documents'])}")
+
+        # ── MERGE all PDFs into a single branded pack ───────────────────────
+        print(f"\n  Merging all PDFs into branded Full Pack...")
+        merger = PdfWriter()
+        pdf_doc_types = [
+            ("ncd_long_form_certificate", f"{cert_file}.pdf"),
+            ("ownership_certificate", f"{ownership_file}.pdf"),
+            ("pacs008_customer_copy", f"{pacs_file}.pdf"),
+            ("mt103_customer_copy", f"{mt103_file}.pdf"),
+            ("balance_sheet_location_guide", f"{balance_file}.pdf"),
+            ("isin_cusip_registration", f"{isin_cusip_file}.pdf"),
+            ("clearstream_registration", f"{clearstream_file}.pdf"),
+            ("euroclear_registration", f"{euroclear_file}.pdf"),
+            ("binance_registration", f"{binance_file}.pdf"),
+        ]
+        for doc_type, pdf_name in pdf_doc_types:
+            pdf_path = os.path.join(ncd_dir, pdf_name)
+            if os.path.exists(pdf_path):
+                reader = PdfReader(pdf_path)
+                for page in reader.pages:
+                    merger.add_page(page)
+                print(f"    Added {doc_type}: {len(reader.pages)} pages")
+            else:
+                print(f"    Warning: {pdf_name} not found, skipping")
+
+        # Write merged (unbranded) PDF
+        merged_unbranded = os.path.join(ncd_dir, f"Caisse_Financial_Group_{label}_USD_NCD_Full_Pack_unbranded.pdf")
+        with open(merged_unbranded, 'wb') as f:
+            merger.write(f)
+        print(f"    Merged PDF: {merged_unbranded}")
+
+        # Apply Pay Pack v7.7.7 branding overlay to every page
+        merged_branded = os.path.join(output_base, f"Caisse_Financial_Group_{label}_USD_NCD_Full_Pack.pdf")
+        apply_branding_overlay(merged_unbranded, merged_branded, ncd_cfg, isin_record)
+        manifest["full_pack_pdf"] = merged_branded
+        print(f"    Branded Full Pack: {merged_branded}")
+
+        # Save per-NCD manifest (after full_pack_pdf is set)
         manifest_path = os.path.join(ncd_dir, f"manifest_{label}_{TIMESTAMP_STR}.json")
         with open(manifest_path, "w") as f:
             json.dump(manifest, f, indent=2, default=str)
-
-        all_manifests.append(manifest)
         print(f"\n  Manifest saved: {manifest_path}")
-        print(f"  Documents generated: {len(manifest['documents'])}")
 
     # Save combined manifest
     combined_manifest = {
