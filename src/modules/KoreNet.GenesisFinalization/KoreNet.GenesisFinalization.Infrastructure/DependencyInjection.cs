@@ -1,3 +1,4 @@
+using KoreNet.Config.Services;
 using KoreNet.GenesisFinalization.Core.Interfaces;
 using KoreNet.GenesisFinalization.Infrastructure.Persistence;
 using KoreNet.GenesisFinalization.Infrastructure.Repositories;
@@ -28,6 +29,10 @@ public static class DependencyInjection
                     errorCodesToAdd: null);
             });
         });
+
+        // Register BankProfileRegistry for S01 institution registration
+        services.AddSingleton<IBankProfileRegistry>(sp =>
+            new BankProfileRegistry(logger: sp.GetService<Microsoft.Extensions.Logging.ILogger<BankProfileRegistry>>()));
 
         // Register repositories
         services.AddScoped<IGenesisRunRepository, GenesisRunRepository>();
