@@ -19,7 +19,7 @@ LOCKED-IN ELEMENTS (every page):
 - Sender-branded header bar (bank color, SWIFT, account)
 - Sender-branded footer bar (KoreID, UETR, TRN, digital signatures)
 
-28-PAGE ECOSYSTEM STANDARD STRUCTURE:
+29-PAGE ECOSYSTEM STANDARD STRUCTURE:
 - Page 1:  Transaction Details
 - Page 2:  MT103 Official Customer Copy
 - Page 3:  MT199 Acknowledgment
@@ -41,13 +41,14 @@ LOCKED-IN ELEMENTS (every page):
 - Page 19: Remittance Advice
 - Page 20: Force Local Posting Verification
 - Page 21: Post-Settlement Monitoring
-- Page 22: Last Mile Closing
-- Page 23: Post-Transfer Completion
-- Page 24: Final Comprehensive Release
-- Page 25: Release Workflow & Codes
-- Page 26: Escrow Settlement Information
-- Page 27: GFO 16-Operation Protocol Log
-- Page 28: Digital Notarization & Signatures
+- Page 22: ULL Settlement Notifications
+- Page 23: Last Mile Closing
+- Page 24: Post-Transfer Completion
+- Page 25: Final Comprehensive Release
+- Page 26: Release Workflow & Codes
+- Page 27: Escrow Settlement Information
+- Page 28: GFO 16-Operation Protocol Log
+- Page 29: Digital Notarization & Signatures
 """
 
 import os
@@ -254,7 +255,7 @@ def generate_transfer_ids() -> Dict[str, str]:
     """Generate unique transaction identifiers"""
     ts_str = TIMESTAMP.strftime("%Y%m%d%H%M%S")
     return {
-        "uetr": (uuid.uuid4().hex.upper() + uuid.uuid4().hex[:4].upper())[:36],
+        "uetr": str(uuid.uuid4()).upper(),
         "kore_id": f"KORE-TXN-{TIMESTAMP.strftime('%d%m%y')}/{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}",
         "trn": f"PAY-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}",
         "message_id": f"MT103-{ts_str}-{uuid.uuid4().hex[:8].upper()}",
@@ -1005,7 +1006,64 @@ def generate_pay_pack_v777(ids: Dict) -> str:
     story.append(Table(psm_data, colWidths=[2.5 * inch, 4 * inch], style=ts_main))
     story.append(PageBreak())
 
-    # PAGE 22: Last Mile Closing
+    # PAGE 22: ULL Settlement Notifications
+    story.append(Paragraph("ULL SETTLEMENT NOTIFICATIONS", styles["SectionTitle"]))
+    story.append(Spacer(1, 0.1 * inch))
+    ull_hash = hashlib.sha256(f"ULL-NOTIFY-{uetr}-{kore_id}-{TIMESTAMP_ISO}".encode()).hexdigest()
+    ull_data = [
+        ["ULL SETTLEMENT NOTIFICATION LOG", ""],
+        ["Notification Session ID", f"ULL-NOTIFY-{ids['gfo_session'][-8:]}"],
+        ["Notification Hash", ull_hash[:32]],
+        ["UETR (Searchable)", uetr],
+        ["KoreID", kore_id],
+        ["TRN", trn],
+        ["Broadcast Initiated", f"{VALUE_DATE}T06:00:08Z"],
+        ["Broadcast Completed", f"{VALUE_DATE}T06:00:09Z"],
+        ["Total Targets Notified", f"{len(ULL_BROADCAST_TARGETS)} systems"],
+        ["", ""],
+        ["SETTLEMENT NOTIFICATION DETAILS", ""],
+        ["Amount Settled", TRANSFER["formatted"]],
+        ["Settlement Type", "T+0 SWIFT MT103 - SAME DAY"],
+        ["Settlement Status", "ACSC (Accepted Settlement Completed)"],
+        ["Sender Debited", f"{SOURCE_ACCOUNT['account_number']} ({SOURCE_ACCOUNT['swift']})"],
+        ["Beneficiary Credited", f"{beneficiary['account_number']} ({beneficiary['bic']})"],
+        ["APO State", "SPENDABLE (FINAL - IRREVOCABLE)"],
+        ["Funds Available", "IMMEDIATELY - NO HOLD PERIOD"],
+    ]
+    story.append(Table(ull_data, colWidths=[2.5 * inch, 4 * inch], style=ts_main))
+    story.append(Spacer(1, 0.15 * inch))
+
+    # ULL Broadcast Target Status Table
+    story.append(Paragraph("ULL BROADCAST TARGET STATUS", styles["SubHeader"]))
+    ull_target_data = [["#", "TARGET SYSTEM", "NOTIFICATION STATUS", "TIMESTAMP"]]
+    for idx_t, target in enumerate(ULL_BROADCAST_TARGETS, 1):
+        t_hash = hashlib.sha256(f"ULL-{target}-{uetr}-{TIMESTAMP_ISO}".encode()).hexdigest()[:8].upper()
+        ull_target_data.append([
+            str(idx_t),
+            target,
+            f"DELIVERED (ACK: {t_hash})",
+            f"{VALUE_DATE}T06:00:{8 + (idx_t % 2):02d}Z",
+        ])
+    story.append(Table(ull_target_data, colWidths=[0.4 * inch, 1.8 * inch, 2.5 * inch, 1.5 * inch], style=ts_main))
+    story.append(Spacer(1, 0.1 * inch))
+
+    # Recipient Permanent Record
+    ull_perm_data = [
+        ["RECIPIENT PERMANENT SETTLEMENT RECORD", ""],
+        ["Record Type", "PERMANENT - IMMUTABLE - SEARCHABLE"],
+        ["UETR (Permanent Reference)", uetr],
+        ["Searchable By Recipient", "YES - PERMANENTLY VISIBLE"],
+        ["Searchable By Sender", "YES - PERMANENTLY VISIBLE"],
+        ["Searchable By SWIFT Network", "YES - STANDARD UETR LOOKUP"],
+        ["Record Retention", "PERMANENT - NO EXPIRY"],
+        ["Notification to Beneficiary", f"SENT to {beneficiary['name']}"],
+        ["Notification to Sender", f"SENT to {SOURCE_ACCOUNT['account_holder']}"],
+        ["Settlement Finality Notice", "IRREVOCABLE - FUNDS SPENDABLE"],
+    ]
+    story.append(Table(ull_perm_data, colWidths=[2.5 * inch, 4 * inch], style=ts_main))
+    story.append(PageBreak())
+
+    # PAGE 23: Last Mile Closing
     story.append(Paragraph("LAST MILE CLOSING", styles["SectionTitle"]))
     story.append(Spacer(1, 0.1 * inch))
     lmc_hash = hashlib.sha256(f"LMC-{uetr}-{kore_id}-{TIMESTAMP_ISO}".encode()).hexdigest()
@@ -1035,7 +1093,7 @@ def generate_pay_pack_v777(ids: Dict) -> str:
     story.append(Table(lmc_data, colWidths=[2.5 * inch, 4 * inch], style=ts_main))
     story.append(PageBreak())
 
-    # PAGE 23: Post-Transfer Completion
+    # PAGE 24: Post-Transfer Completion
     story.append(Paragraph("POST-TRANSFER COMPLETION", styles["SectionTitle"]))
     story.append(Spacer(1, 0.1 * inch))
     ptc_hash = hashlib.sha256(f"PTC-{uetr}-{kore_id}-{TIMESTAMP_ISO}".encode()).hexdigest()
@@ -1074,7 +1132,7 @@ def generate_pay_pack_v777(ids: Dict) -> str:
     story.append(Table(ptc_data, colWidths=[2.5 * inch, 4 * inch], style=ts_main))
     story.append(PageBreak())
 
-    # PAGE 24: Final Comprehensive Release
+    # PAGE 25: Final Comprehensive Release
     story.append(Paragraph("FINAL COMPREHENSIVE RELEASE", styles["SectionTitle"]))
     story.append(Spacer(1, 0.1 * inch))
     fcr_hash = hashlib.sha256(f"FCR-{uetr}-{kore_id}-{TIMESTAMP_ISO}".encode()).hexdigest()
@@ -1114,7 +1172,7 @@ def generate_pay_pack_v777(ids: Dict) -> str:
     story.append(Table(fcr_data, colWidths=[2.5 * inch, 4 * inch], style=ts_main))
     story.append(PageBreak())
 
-    # PAGE 25: Release Workflow & Codes
+    # PAGE 26: Release Workflow & Codes
     story.append(Paragraph("RELEASE WORKFLOW WITH CODES", styles["SectionTitle"]))
     story.append(Spacer(1, 0.1 * inch))
     rw_data = [
@@ -1148,7 +1206,7 @@ def generate_pay_pack_v777(ids: Dict) -> str:
     story.append(Table(rw_data, colWidths=[2.5 * inch, 4 * inch], style=ts_main))
     story.append(PageBreak())
 
-    # PAGE 26: Escrow Settlement
+    # PAGE 27: Escrow Settlement
     story.append(Paragraph("ESCROW SETTLEMENT INFORMATION", styles["SectionTitle"]))
     story.append(Spacer(1, 0.1 * inch))
     ei_data = [
@@ -1181,7 +1239,7 @@ def generate_pay_pack_v777(ids: Dict) -> str:
     story.append(Table(ei_data, colWidths=[2.5 * inch, 4 * inch], style=ts_main))
     story.append(PageBreak())
 
-    # PAGE 27: GFO 16-Operation Protocol
+    # PAGE 28: GFO 16-Operation Protocol
     story.append(Paragraph("GFO 16-OPERATION PROTOCOL LOG", styles["SectionTitle"]))
     story.append(Spacer(1, 0.1 * inch))
     gfo_data = [["OP", "OPERATION NAME", "DESCRIPTION", "STATUS"]]
@@ -1194,7 +1252,7 @@ def generate_pay_pack_v777(ids: Dict) -> str:
     story.append(Paragraph("CLSL: FINALIZED | LCR: COMMITTED | SHADE-tags: CLEARED", styles["Body"]))
     story.append(PageBreak())
 
-    # PAGE 28: Digital Notarization & Signatures
+    # PAGE 29: Digital Notarization & Signatures
     story.append(Paragraph("DIGITAL NOTARIZATION & SIGNATURES", styles["SectionTitle"]))
     story.append(Spacer(1, 0.1 * inch))
     comp_text = (
@@ -1282,7 +1340,7 @@ def save_execution_summary(ids: Dict, pdf_path: str) -> str:
         "signatories": [{"name": s["name"], "title": s["title"]} for s in SIGNATORIES],
         "documentation": {
             "template": "Pay Pack v7.7.7 ECOSYSTEM STANDARD - SENDER BRANDED (Standard Bank)",
-            "pages_per_pdf": 28,
+            "pages_per_pdf": 29,
             "total_pdfs": 1,
             "pdf_path": pdf_path,
         },
