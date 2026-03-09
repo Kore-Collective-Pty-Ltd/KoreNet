@@ -39,6 +39,13 @@ from PIL import Image, ImageDraw, ImageFont
 import barcode
 from barcode.writer import ImageWriter
 
+# ReportLab for branding overlay (matching Pay Pack v7.7.7 reference style)
+from reportlab.lib import colors as rl_colors
+from reportlab.lib.pagesizes import A4 as RL_A4
+from reportlab.lib.units import inch as rl_inch
+from reportlab.pdfgen import canvas as rl_canvas
+from pypdf import PdfReader as BrandPdfReader, PdfWriter as BrandPdfWriter
+
 app = Flask(__name__)
 CORS(app)
 
@@ -211,6 +218,128 @@ def convert_docx_to_pdf(docx_path, output_dir):
         return True
     except Exception:
         return False
+
+
+# ---------------------------------------------------------------------------
+# Pay Pack v7.7.7 branding overlay  (ReportLab + pypdf)
+# ---------------------------------------------------------------------------
+_BRAND_DARK_BLUE = rl_colors.Color(0.0, 0.15, 0.35)
+_BRAND_LIGHT_BLUE = rl_colors.Color(0.0, 0.20, 0.45)
+_BRAND_GREEN_BORDER = rl_colors.Color(0.0, 0.55, 0.25)
+_BRAND_GREEN_BG = rl_colors.Color(0.85, 0.95, 0.85)
+_BRAND_GREY = rl_colors.Color(0.4, 0.4, 0.4)
+
+
+def _create_branding_overlay_page(
+    page_width, page_height, bank_name, swift_code, jurisdiction,
+    kore_id_ref, issue_date, uetr, ncd_id, page_num, total_pages,
+):
+    """Create a single-page ReportLab PDF with Pay Pack v7.7.7 branding overlay."""
+    buf = BytesIO()
+    c = rl_canvas.Canvas(buf, pagesize=(page_width, page_height))
+    w, h = page_width, page_height
+
+    # Dark-blue header bar
+    bar_h = 0.55 * rl_inch
+    c.setFillColor(_BRAND_DARK_BLUE)
+    c.rect(0, h - bar_h, w, bar_h, fill=1, stroke=0)
+
+    c.setFont("Helvetica-Bold", 14)
+    c.setFillColor(rl_colors.white)
+    c.drawString(0.5 * rl_inch, h - 0.35 * rl_inch, bank_name.upper())
+    c.setFont("Helvetica", 8)
+    c.drawString(0.5 * rl_inch, h - 0.48 * rl_inch,
+                 f"NCD ISSUANCE | SWIFT: {swift_code} | {jurisdiction}")
+
+    c.setFont("Helvetica-Bold", 8)
+    c.setFillColor(rl_colors.white)
+    c.drawRightString(w - 0.5 * rl_inch, h - 0.3 * rl_inch, "KORE COLLECTIVE (PTY) LTD")
+    c.setFont("Helvetica", 7)
+    c.drawRightString(w - 0.5 * rl_inch, h - 0.43 * rl_inch, f"Reg: {KORE_COLLECTIVE_REG}")
+
+    # Green AUTHORISED stamp
+    stamp_w, stamp_h = 2.0 * rl_inch, 0.38 * rl_inch
+    stamp_x = (w - stamp_w) / 2
+    stamp_y = h - bar_h - stamp_h - 0.08 * rl_inch
+    c.setStrokeColor(_BRAND_GREEN_BORDER)
+    c.setFillColor(_BRAND_GREEN_BG)
+    c.setLineWidth(1.5)
+    c.roundRect(stamp_x, stamp_y, stamp_w, stamp_h, 4, fill=1, stroke=1)
+    c.setFillColor(_BRAND_GREEN_BORDER)
+    c.setFont("Helvetica-Bold", 11)
+    c.drawCentredString(w / 2, stamp_y + stamp_h - 0.18 * rl_inch, "AUTHORISED")
+    c.setFont("Helvetica", 5.5)
+    c.drawCentredString(w / 2, stamp_y + 0.04 * rl_inch,
+                        f"Auth: {kore_id_ref} | {issue_date}")
+
+    # KoreNation crest
+    crest_path = os.path.abspath(CREST_PATH)
+    if os.path.exists(crest_path):
+        crest_w, crest_h = 0.6 * rl_inch, 0.65 * rl_inch
+        c.drawImage(crest_path, w - 0.5 * rl_inch - crest_w,
+                    stamp_y - crest_h + 0.05 * rl_inch,
+                    width=crest_w, height=crest_h,
+                    preserveAspectRatio=True, mask="auto")
+
+    # Blue footer info bar
+    footer_h = 0.22 * rl_inch
+    footer_y = 0.45 * rl_inch
+    c.setFillColor(_BRAND_LIGHT_BLUE)
+    c.rect(0, footer_y, w, footer_h, fill=1, stroke=0)
+    c.setFont("Helvetica", 5.5)
+    c.setFillColor(rl_colors.white)
+    c.drawString(0.3 * rl_inch, footer_y + 0.06 * rl_inch,
+                 f"KoreID: {kore_id_ref} | UETR: {uetr} | NCD: {ncd_id}")
+    c.drawRightString(w - 0.3 * rl_inch, footer_y + 0.06 * rl_inch,
+                      f"Page {page_num}")
+
+    # Digital signatures line
+    c.setFillColor(_BRAND_GREY)
+    c.setFont("Helvetica", 5)
+    sigs = " | ".join(s["name"] for s in SIGNATORIES)
+    c.drawCentredString(w / 2, 0.3 * rl_inch, f"Digital Signatures: {sigs}")
+
+    # KoreNation seal (bottom-left)
+    seal_path = os.path.abspath(SEAL_PATH)
+    if os.path.exists(seal_path):
+        seal_sz = 0.55 * rl_inch
+        c.drawImage(seal_path, 0.25 * rl_inch, footer_y + footer_h + 0.05 * rl_inch,
+                    width=seal_sz, height=seal_sz,
+                    preserveAspectRatio=True, mask="auto")
+
+    # Kore Collective stamp (bottom-right)
+    kc_stamp = os.path.abspath(STAMP_PATH)
+    if os.path.exists(kc_stamp):
+        c.drawImage(kc_stamp, w - 1.6 * rl_inch, footer_y + footer_h + 0.05 * rl_inch,
+                    width=1.3 * rl_inch, height=0.6 * rl_inch,
+                    preserveAspectRatio=True, mask="auto")
+
+    c.showPage()
+    c.save()
+    buf.seek(0)
+    return buf
+
+
+def apply_branding_overlay_portal(
+    input_pdf_path, output_pdf_path, bank_name, swift_code, jurisdiction,
+    kore_id_ref, issue_date, uetr, ncd_id,
+):
+    """Apply Pay Pack v7.7.7 branding overlay to every page."""
+    reader = BrandPdfReader(input_pdf_path)
+    writer = BrandPdfWriter()
+    total = len(reader.pages)
+    for idx, page in enumerate(reader.pages):
+        mb = page.mediabox
+        pw, ph = float(mb.width), float(mb.height)
+        overlay_buf = _create_branding_overlay_page(
+            pw, ph, bank_name, swift_code, jurisdiction,
+            kore_id_ref, issue_date, uetr, ncd_id, idx + 1, total,
+        )
+        overlay_reader = BrandPdfReader(overlay_buf)
+        page.merge_page(overlay_reader.pages[0])
+        writer.add_page(page)
+    with open(output_pdf_path, "wb") as f:
+        writer.write(f)
 
 
 def generate_cusip(issuer_prefix):
@@ -848,13 +977,47 @@ def generate_ncd_pack(params):
         json.dump(manifest, f, indent=2, default=str)
     generated_files.append(manifest_fname)
 
+    # Merge all PDFs into branded full pack (in logical document order)
+    merger = BrandPdfWriter()
+    pdf_merge_order = [
+        f"NCD_Long_Form_Certificate_{ts}.pdf",
+        f"NCD_Ownership_Certificate_{ts}.pdf",
+        f"PACS008_Customer_Copy_{ts}.pdf",
+        f"MT103_Customer_Copy_{ts}.pdf",
+        f"Balance_Sheet_Location_Guide_{ts}.pdf",
+        f"ISIN_CUSIP_Registration_{ts}.pdf",
+        f"Clearstream_Registration_{ts}.pdf",
+        f"Euroclear_Registration_{ts}.pdf",
+        f"Binance_Registration_{ts}.pdf",
+    ]
+    for fn in pdf_merge_order:
+        fp = os.path.join(output_dir, fn)
+        if os.path.exists(fp):
+            try:
+                r = BrandPdfReader(fp)
+                for pg in r.pages:
+                    merger.add_page(pg)
+            except Exception as e:
+                print(f"Warning: failed to read {fn} for merge: {e}")
+    merged_unbranded = os.path.join(output_dir, f"NCD_Pack_{ncd_id}_unbranded.pdf")
+    with open(merged_unbranded, "wb") as f:
+        merger.write(f)
+
+    # Apply branding overlay
+    branded_pdf = os.path.join(output_dir, f"NCD_Pack_{ncd_id}_Full_Pack.pdf")
+    apply_branding_overlay_portal(
+        merged_unbranded, branded_pdf, bank_name, swift_code,
+        bank_jurisdiction, kore_id_ref, issue_date, uetr, ncd_id,
+    )
+    generated_files.append(f"NCD_Pack_{ncd_id}_Full_Pack.pdf")
+
     # Create ZIP archive
     zip_fname = f"NCD_Pack_{ncd_id}_{ts}.zip"
     zip_path = os.path.join(output_dir, zip_fname)
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
         for fn in os.listdir(output_dir):
             fp = os.path.join(output_dir, fn)
-            if fp != zip_path and os.path.isfile(fp):
+            if fp != zip_path and os.path.isfile(fp) and not fn.endswith("_unbranded.pdf"):
                 zf.write(fp, fn)
 
     return {
