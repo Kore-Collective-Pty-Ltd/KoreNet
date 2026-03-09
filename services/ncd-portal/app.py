@@ -145,41 +145,26 @@ def add_signatory_table(doc, now):
     return table
 
 
+# Path to the signed/dated KC stamp (rectangular company stamp with Date/Signature)
+KC_SIGNED_STAMP_PATH = os.path.join(_REPO_ROOT, "assets", "kore_collective_stamp_signed_dated.png")
+
+
 def add_stamp_paragraph(doc, now):
-    """Add KoreNation crest, seal, and Kore Collective stamp with signed date to document."""
-    # KoreNation Crest
-    crest = os.path.abspath(CREST_PATH)
-    if os.path.exists(crest):
-        pc = doc.add_paragraph()
-        pc.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        rc = pc.add_run()
-        rc.add_picture(crest, width=Inches(1.2))
-    # KoreNation Seal
-    seal = os.path.abspath(SEAL_PATH)
-    if os.path.exists(seal):
-        ps = doc.add_paragraph()
-        ps.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        rs = ps.add_run()
-        rs.add_picture(seal, width=Inches(1.0))
-    # Kore Collective Stamp
-    stamp = os.path.abspath(STAMP_PATH)
-    if os.path.exists(stamp):
+    """Add Kore Collective signed-dated stamp with current date to document."""
+    # Current date above the stamp
+    p_date = doc.add_paragraph()
+    p_date.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    r_date = p_date.add_run(now.strftime("%Y-%m-%d"))
+    r_date.font.size = Pt(9)
+    r_date.font.color.rgb = RGBColor(0x1B, 0x3A, 0x6B)
+    # KC signed/dated stamp image
+    kc_stamp = os.path.abspath(KC_SIGNED_STAMP_PATH)
+    if os.path.exists(kc_stamp):
         p = doc.add_paragraph()
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         r = p.add_run()
-        r.add_picture(stamp, width=Inches(1.5))
-    p2 = doc.add_paragraph()
-    p2.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    r2 = p2.add_run(f"AUTHORIZED -- KORENATION SOVEREIGN AUTHORITY -- Kore Collective (Pty) Ltd -- Reg: {KORE_COLLECTIVE_REG}")
-    r2.bold = True
-    r2.font.size = Pt(9)
-    r2.font.color.rgb = RGBColor(0xC5, 0x30, 0x30)
-    p3 = doc.add_paragraph()
-    p3.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    r3 = p3.add_run(f"Signed and dated: {now.strftime('%Y-%m-%d %H:%M:%S UTC')}")
-    r3.font.size = Pt(8)
-    r3.font.color.rgb = RGBColor(0x4A, 0x55, 0x68)
-    return p2
+        r.add_picture(kc_stamp, width=Inches(2.0))
+    return p_date
 
 
 def add_release_codes(doc, ncd_id, now):
@@ -258,7 +243,7 @@ def _create_branding_overlay_page(
     c.drawRightString(w - 0.5 * rl_inch, h - 0.43 * rl_inch, f"Reg: {KORE_COLLECTIVE_REG}")
 
     # Green AUTHORISED stamp
-    stamp_w, stamp_h = 2.0 * rl_inch, 0.38 * rl_inch
+    stamp_w, stamp_h = 2.8 * rl_inch, 0.45 * rl_inch
     stamp_x = (w - stamp_w) / 2
     stamp_y = h - bar_h - stamp_h - 0.08 * rl_inch
     c.setStrokeColor(_BRAND_GREEN_BORDER)
@@ -267,9 +252,9 @@ def _create_branding_overlay_page(
     c.roundRect(stamp_x, stamp_y, stamp_w, stamp_h, 4, fill=1, stroke=1)
     c.setFillColor(_BRAND_GREEN_BORDER)
     c.setFont("Helvetica-Bold", 11)
-    c.drawCentredString(w / 2, stamp_y + stamp_h - 0.18 * rl_inch, "AUTHORISED")
-    c.setFont("Helvetica", 5.5)
-    c.drawCentredString(w / 2, stamp_y + 0.04 * rl_inch,
+    c.drawCentredString(w / 2, stamp_y + stamp_h - 0.17 * rl_inch, "AUTHORISED")
+    c.setFont("Helvetica-Bold", 6.5)
+    c.drawCentredString(w / 2, stamp_y + 0.05 * rl_inch,
                         f"Auth: {kore_id_ref} | {issue_date}")
 
     # KoreNation crest
@@ -299,19 +284,13 @@ def _create_branding_overlay_page(
     sigs = " | ".join(s["name"] for s in SIGNATORIES)
     c.drawCentredString(w / 2, 0.3 * rl_inch, f"Digital Signatures: {sigs}")
 
-    # KoreNation seal (bottom-left)
+    # KoreNation seal (bottom-right)
     seal_path = os.path.abspath(SEAL_PATH)
     if os.path.exists(seal_path):
         seal_sz = 0.55 * rl_inch
-        c.drawImage(seal_path, 0.25 * rl_inch, footer_y + footer_h + 0.05 * rl_inch,
+        c.drawImage(seal_path, w - 0.25 * rl_inch - seal_sz,
+                    footer_y + footer_h + 0.05 * rl_inch,
                     width=seal_sz, height=seal_sz,
-                    preserveAspectRatio=True, mask="auto")
-
-    # Kore Collective stamp (bottom-right)
-    kc_stamp = os.path.abspath(STAMP_PATH)
-    if os.path.exists(kc_stamp):
-        c.drawImage(kc_stamp, w - 1.6 * rl_inch, footer_y + footer_h + 0.05 * rl_inch,
-                    width=1.3 * rl_inch, height=0.6 * rl_inch,
                     preserveAspectRatio=True, mask="auto")
 
     c.showPage()
