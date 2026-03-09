@@ -18,7 +18,7 @@ on:
 env:
   AZURE_WEBAPP_NAME: sentinel-web-korenet
   AZURE_WEBAPP_PACKAGE_PATH: './publish'
-  DOTNET_VERSION: '9.0.x'
+  DOTNET_VERSION: '10.0.x'
   REGISTRY: sentinelregistry.azurecr.io
   IMAGE_NAME: sentinel-web
 
