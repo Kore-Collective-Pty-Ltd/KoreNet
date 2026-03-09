@@ -222,10 +222,11 @@ public sealed class CompositeGovernanceEngine : ITransactionGovernanceEngine
         var conditionalResults = allResults.Where(r => r.Status == LayerEvaluationStatus.ConditionalPass).ToList();
         if (conditionalResults.Count > 0 || conditions.Count > 0)
         {
+            var maxSeverity = conditionalResults.Count > 0 ? conditionalResults.Max(c => c.Severity) : GovernanceSeverity.Medium;
             return BuildVerdict(evaluationId, context, bankingResults, omegaResults, conditions, totalDurationMs,
                 GovernanceDecision.AllowWithConditions, true, "CONDITIONAL_PASS",
                 $"Conditions from: {string.Join(", ", conditionalResults.Select(c => c.LayerName))}",
-                conditionalResults.Max(c => c.Severity));
+                maxSeverity);
         }
 
         // Non-critical errors with degraded data => Allow with warning
