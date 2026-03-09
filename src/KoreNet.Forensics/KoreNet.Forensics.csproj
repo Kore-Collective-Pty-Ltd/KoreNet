@@ -27,6 +27,10 @@
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="9.0.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\modules\KoreNet.PreGenesisReadiness\KoreNet.PreGenesisReadiness.Host\KoreNet.PreGenesisReadiness.Host.csproj" />
+  </ItemGroup>
+
   <!-- Project references removed for standalone build - services are self-contained -->
 
 </Project>

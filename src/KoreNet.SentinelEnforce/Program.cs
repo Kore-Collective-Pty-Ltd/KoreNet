@@ -1,4 +1,5 @@
 using Common.Fabric.Services.LedgerAssertion;
+using KoreNet.PreGenesisReadiness.Host;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -11,6 +12,9 @@ builder.Services.AddHealthChecks();
 
 // Register SentinelEnforcementService
 builder.Services.AddScoped<SentinelEnforcementService>();
+
+// Pre-Genesis Readiness Assessment
+builder.Services.AddPreGenesisReadiness(builder.Configuration);
 
 var app = builder.Build();
 
