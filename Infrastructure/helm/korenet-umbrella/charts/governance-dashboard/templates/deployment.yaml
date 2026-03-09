@@ -1,7 +1,7 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{- include "governance-dashboard.fullname" . }}
+  name: {{ include "governance-dashboard.fullname" . }}
   labels:
     {{- include "governance-dashboard.labels" . | nindent 4 }}
 spec:
