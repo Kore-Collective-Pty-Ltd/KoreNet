@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>MSGID-20260309161202-8032B9</MsgId>
+      <CreDtTm>2026-03-09T16:12:02.307525+00:00</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf><SttlmMtd>CLRG</SttlmMtd></SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>KORE-TXN-37116F9A-26030916</InstrId>
+        <EndToEndId>1F7951D3-9A5E-470C-AD02-537238A39A45</EndToEndId>
+        <TxId>MX-20260309-E082C64D</TxId>
+        <UETR>1F7951D3-9A5E-470C-AD02-537238A39A45</UETR>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="USD">1000000000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-03-09</IntrBkSttlmDt>
+      <ChrgBr>SHAR</ChrgBr>
+      <DbtrAgt><FinInstnId><BICFI>CHASUS33</BICFI></FinInstnId></DbtrAgt>
+      <CdtrAgt><FinInstnId><BICFI>BOFAUS3N</BICFI></FinInstnId></CdtrAgt>
+      <Cdtr><Nm>Kairos Solutions, Inc</Nm><PstlAdr><Ctry>US</Ctry></PstlAdr></Cdtr>
+      <CdtrAcct><Id><Othr><Id>325187123637</Id></Othr></Id></CdtrAcct>
+      <RmtInf><Ustrd>KORE/KORE-TXN-37116F9A-26030916/UETR/1F7951D3-9A5E-470C-AD02-537238A39A45</Ustrd></RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>
