@@ -46,7 +46,11 @@ CORS(app)
 # Configuration
 # ---------------------------------------------------------------------------
 KORE_COLLECTIVE_REG = "2020/118214/07"
-STAMP_PATH = os.path.join(os.path.dirname(__file__), "..", "..", "templates", "kore_stamp.png")
+_PORTAL_DIR = os.path.dirname(os.path.abspath(__file__))
+_REPO_ROOT = os.path.join(_PORTAL_DIR, "..", "..")
+STAMP_PATH = os.path.join(_REPO_ROOT, "templates", "kore_stamp.png")
+CREST_PATH = os.path.join(_REPO_ROOT, "assets", "korenation_crest.png")
+SEAL_PATH = os.path.join(_REPO_ROOT, "assets", "korenation_seal.png")
 TEMPLATE_PATH = os.environ.get("NCD_TEMPLATE_PATH", "")
 
 SIGNATORIES = [
@@ -135,6 +139,22 @@ def add_signatory_table(doc, now):
 
 
 def add_stamp_paragraph(doc, now):
+    """Add KoreNation crest, seal, and Kore Collective stamp with signed date to document."""
+    # KoreNation Crest
+    crest = os.path.abspath(CREST_PATH)
+    if os.path.exists(crest):
+        pc = doc.add_paragraph()
+        pc.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        rc = pc.add_run()
+        rc.add_picture(crest, width=Inches(1.2))
+    # KoreNation Seal
+    seal = os.path.abspath(SEAL_PATH)
+    if os.path.exists(seal):
+        ps = doc.add_paragraph()
+        ps.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        rs = ps.add_run()
+        rs.add_picture(seal, width=Inches(1.0))
+    # Kore Collective Stamp
     stamp = os.path.abspath(STAMP_PATH)
     if os.path.exists(stamp):
         p = doc.add_paragraph()
@@ -143,7 +163,7 @@ def add_stamp_paragraph(doc, now):
         r.add_picture(stamp, width=Inches(1.5))
     p2 = doc.add_paragraph()
     p2.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    r2 = p2.add_run(f"AUTHORIZED -- KORE COLLECTIVE (PTY) LTD -- Reg: {KORE_COLLECTIVE_REG}")
+    r2 = p2.add_run(f"AUTHORIZED -- KORENATION SOVEREIGN AUTHORITY -- Kore Collective (Pty) Ltd -- Reg: {KORE_COLLECTIVE_REG}")
     r2.bold = True
     r2.font.size = Pt(9)
     r2.font.color.rgb = RGBColor(0xC5, 0x30, 0x30)
