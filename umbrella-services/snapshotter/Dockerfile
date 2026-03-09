@@ -11,7 +11,7 @@ WORKDIR /src/UmbrellaSnapshotter
 RUN echo '<Project Sdk="Microsoft.NET.Sdk">' > UmbrellaSnapshotter.csproj && \
     echo '  <PropertyGroup>' >> UmbrellaSnapshotter.csproj && \
     echo '    <OutputType>Exe</OutputType>' >> UmbrellaSnapshotter.csproj && \
-    echo '    <TargetFramework>net9.0</TargetFramework>' >> UmbrellaSnapshotter.csproj && \
+    echo '    <TargetFramework>net10.0</TargetFramework>' >> UmbrellaSnapshotter.csproj && \
     echo '    <Nullable>enable</Nullable>' >> UmbrellaSnapshotter.csproj && \
     echo '    <ImplicitUsings>enable</ImplicitUsings>' >> UmbrellaSnapshotter.csproj && \
     echo '  </PropertyGroup>' >> UmbrellaSnapshotter.csproj && \
