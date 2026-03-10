@@ -1,0 +1,40 @@
+{
+  "generation_timestamp": "2026-03-10T17:00:52.629901+00:00",
+  "entity": "Kore Collective Pty Ltd",
+  "registration": "2020/118214/07",
+  "bank": "WELLS_FARGO",
+  "bank_name": "Wells Fargo Bank, N.A.",
+  "swift_code": "WFBIUS6S",
+  "document_types": [
+    "origin_of_funds",
+    "proof_of_funds",
+    "proof_of_reserves",
+    "passport",
+    "cipc_document"
+  ],
+  "total_documents": 5,
+  "total_blackscreens": 5,
+  "output_directory": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO",
+  "results": {
+    "origin_of_funds": {
+      "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/01_Origin_of_Funds_WELLS_FARGO_20260310_170052.pdf",
+      "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/01_Origin_of_Funds_WELLS_FARGO_20260310_170052_blackscreen.png"
+    },
+    "proof_of_funds": {
+      "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/02_Proof_of_Funds_WELLS_FARGO_20260310_170052.pdf",
+      "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/02_Proof_of_Funds_WELLS_FARGO_20260310_170052_blackscreen.png"
+    },
+    "proof_of_reserves": {
+      "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/03_Proof_of_Reserves_WELLS_FARGO_20260310_170052.pdf",
+      "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/03_Proof_of_Reserves_WELLS_FARGO_20260310_170052_blackscreen.png"
+    },
+    "passport": {
+      "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/04_Passport_Bryan_Wayne_Maiden_WELLS_FARGO_20260310_170052.pdf",
+      "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/04_Passport_Bryan_Wayne_Maiden_WELLS_FARGO_20260310_170052_blackscreen.png"
+    },
+    "cipc_document": {
+      "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/05_CIPC_Document_WELLS_FARGO_20260310_170052.pdf",
+      "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/05_CIPC_Document_WELLS_FARGO_20260310_170052_blackscreen.png"
+    }
+  }
+}
