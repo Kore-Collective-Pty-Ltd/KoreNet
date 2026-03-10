@@ -195,6 +195,46 @@ WELLS_FARGO = {
             "depository": "DTC (Depository Trust Company)",
             "depository_code": "DTCYUS33",
         },
+        {
+            "ncd_id": "NCD-WFC-2026-2600B-USD-006",
+            "isin": "US949746WF06",
+            "cusip": "949746WF5",
+            "principal": Decimal("2600000000000"),
+            "currency": "USD",
+            "issue_date": "2026-03-01",
+            "maturity": "2031-03-01",
+            "coupon_rate": Decimal("5.00"),
+            "payment_frequency": "SEMI-ANNUAL",
+            "day_count": "ACT/360",
+            "puttable": True,
+            "clearstream_ref": "CEDEL-US949746WF06-20260301",
+            "euroclear_ref": "ECLEAR-US949746WF06-20260301",
+            "binance_custody_ref": "BNC-WFC-NCD006-20260301",
+            "depository": "DTC (Depository Trust Company)",
+            "depository_code": "DTCYUS33",
+        },
+    ],
+    "treasury_bills": [
+        {
+            "tb_id": "TB-WFC-2026-50B-USD-001",
+            "isin": "US949746WF07",
+            "cusip": "949746WF6",
+            "face_value": Decimal("50000000000"),
+            "purchase_price": Decimal("37500000000"),
+            "discount_rate": Decimal("25.00"),
+            "currency": "USD",
+            "issue_date": "2026-03-10",
+            "maturity": "2031-03-10",
+            "coupon_rate": Decimal("5.00"),
+            "payment_frequency": "SEMI-ANNUAL",
+            "day_count": "ACT/360",
+            "puttable": True,
+            "clearstream_ref": "CEDEL-US949746WF07-20260310",
+            "euroclear_ref": "ECLEAR-US949746WF07-20260310",
+            "binance_custody_ref": "BNC-WFC-TB001-20260310",
+            "depository": "DTC (Depository Trust Company)",
+            "depository_code": "DTCYUS33",
+        },
     ],
     "relationship_manager": {
         "name": "Wells Fargo Institutional Services",
@@ -1338,7 +1378,156 @@ class WellsFargoKYCPackGenerator:
         return filename, bs_path
 
     # -------------------------------------------------------------------------
-    # Generate all 6 documents
+    # Treasury Bill Certificate (separate from NCD pack)
+    # -------------------------------------------------------------------------
+
+    def generate_treasury_bill(self, output_dir):
+        """Generate Treasury Bill certificate - separate from NCD pack."""
+        doc_id = generate_doc_id("KC-TB-WF")
+        filename = os.path.join(output_dir, f"07_Treasury_Bill_WELLS_FARGO_{self.timestamp.strftime('%Y%m%d_%H%M%S')}.pdf")
+
+        elements = []
+        tb_list = self.bank.get("treasury_bills", [])
+        if not tb_list:
+            return None
+
+        for tb_idx, tb in enumerate(tb_list, 1):
+            elements.extend(self.letterhead())
+            elements.extend(self.doc_header(
+                f"TREASURY BILL CERTIFICATE - {tb['tb_id']}",
+                f"Wells Fargo Bank, N.A. (WFBIUS6S) - ISSUED",
+                doc_id,
+            ))
+
+            # TB Details
+            elements.append(Paragraph(f"TREASURY BILL {tb_idx} of {len(tb_list)} - CERTIFICATE", self.header_style))
+            elements.append(Spacer(1, 5))
+
+            cert_data = [
+                ["Field", "Details"],
+                ["Instrument Type", "TREASURY BILL"],
+                ["TB ID", tb["tb_id"]],
+                ["ISIN", tb["isin"]],
+                ["CUSIP", tb["cusip"]],
+                ["Face Value (Par)", fmt_amount(tb["face_value"], tb["currency"])],
+                ["Discount Rate", f"{tb['discount_rate']}%"],
+                ["Purchase Price", fmt_amount(tb["purchase_price"], tb["currency"])],
+                ["Discount Amount", fmt_amount(tb["face_value"] - tb["purchase_price"], tb["currency"])],
+                ["Currency", tb["currency"]],
+                ["Issue Date", tb["issue_date"]],
+                ["Maturity Date", tb["maturity"]],
+                ["Term", "5 Years"],
+                ["Coupon Rate", f"{tb['coupon_rate']}% per annum"],
+                ["Payment Frequency", tb["payment_frequency"]],
+                ["Day Count Convention", tb["day_count"]],
+                ["Puttable by Holder", "YES - Immediately" if tb["puttable"] else "NO"],
+                ["Issuing Bank", self.bank["bank_name"]],
+                ["SWIFT Code", self.bank["swift_code"]],
+                ["Holder", ENTITY["legal_name"]],
+                ["Holder Registration", ENTITY["registration_number"]],
+            ]
+            elements.append(self.make_table(cert_data))
+            elements.append(Spacer(1, 10))
+
+            # ISIN & CUSIP Registration
+            elements.append(Paragraph(f"ISIN &amp; CUSIP REGISTRATION - {tb['tb_id']}", self.header_style))
+            isin_data = [
+                ["Identifier", "Value", "Registry", "Status"],
+                ["ISIN", tb["isin"], "KoreNet ISIN Registry / ISO 6166", "ACTIVE - GLOBALLY SEARCHABLE"],
+                ["CUSIP", tb["cusip"], "CUSIP Global Services (CGS)", "ACTIVE - GLOBALLY SEARCHABLE"],
+            ]
+            elements.append(self.make_table(isin_data, col_widths=[1 * inch, 1.5 * inch, 2.3 * inch, 1.5 * inch]))
+            elements.append(Spacer(1, 10))
+
+            # Depository Registration
+            elements.append(Paragraph(f"DEPOSITORY &amp; CUSTODIAN REGISTRATION - {tb['tb_id']}", self.header_style))
+            dep_data = [
+                ["Depository / Custodian", "Reference", "Location", "Status"],
+                ["DTC (Depository Trust Company)", tb["depository_code"], "New York, USA", "REGISTERED"],
+                ["Clearstream Banking S.A.", tb["clearstream_ref"], "Luxembourg", "REGISTERED"],
+                ["Euroclear Bank SA/NV", tb["euroclear_ref"], "Brussels, Belgium", "REGISTERED"],
+                ["Binance Custody (Ceffu)", tb["binance_custody_ref"], "Global (Digital)", "REGISTERED"],
+            ]
+            elements.append(self.make_table(dep_data, col_widths=[2 * inch, 2.3 * inch, 1.2 * inch, 0.8 * inch]))
+            elements.append(Spacer(1, 10))
+
+            # Discount & Yield Summary
+            elements.append(Paragraph("DISCOUNT &amp; YIELD SUMMARY", self.header_style))
+            yield_data = [
+                ["Metric", "Value"],
+                ["Face Value (Par)", fmt_amount(tb["face_value"], tb["currency"])],
+                ["Discount Rate", f"{tb['discount_rate']}%"],
+                ["Purchase Price (75% of Par)", fmt_amount(tb["purchase_price"], tb["currency"])],
+                ["Discount Amount (25% of Par)", fmt_amount(tb["face_value"] - tb["purchase_price"], tb["currency"])],
+                ["Coupon Rate", f"{tb['coupon_rate']}% per annum"],
+                ["Annual Coupon Payment", fmt_amount(tb["face_value"] * tb["coupon_rate"] / Decimal("100"), tb["currency"])],
+                ["Total Coupon Over 5 Years", fmt_amount(tb["face_value"] * tb["coupon_rate"] / Decimal("100") * 5, tb["currency"])],
+                ["Total Return (Discount + Coupons)", fmt_amount(
+                    (tb["face_value"] - tb["purchase_price"]) + (tb["face_value"] * tb["coupon_rate"] / Decimal("100") * 5),
+                    tb["currency"],
+                )],
+                ["Payment Frequency", tb["payment_frequency"]],
+                ["Day Count", tb["day_count"]],
+            ]
+            elements.append(self.make_table(yield_data))
+            elements.append(Spacer(1, 10))
+
+            # Certification
+            cert_text = (
+                f"This certifies that Treasury Bill <b>{tb['tb_id']}</b> "
+                f"(ISIN: {tb['isin']}, CUSIP: {tb['cusip']}) with face value of "
+                f"<b>{fmt_amount(tb['face_value'], tb['currency'])}</b> has been duly issued by "
+                f"<b>{self.bank['bank_name']}</b> at a <b>{tb['discount_rate']}% discount</b> "
+                f"(purchase price: {fmt_amount(tb['purchase_price'], tb['currency'])}) with a "
+                f"<b>{tb['coupon_rate']}% coupon</b> payable {tb['payment_frequency'].lower()} over a "
+                f"5-year term maturing {tb['maturity']}. "
+                f"The Treasury Bill is held by <b>{ENTITY['legal_name']}</b> "
+                f"(Reg: {ENTITY['registration_number']}). "
+                f"It is registered with Clearstream Banking S.A. "
+                f"(Ref: {tb['clearstream_ref']}), Euroclear Bank SA/NV (Ref: {tb['euroclear_ref']}), "
+                f"and Binance Custody/Ceffu (Ref: {tb['binance_custody_ref']}). "
+                f"The ISIN and CUSIP are globally searchable through Bloomberg, Reuters, DTC, Clearstream, "
+                f"Euroclear, Binance, SWIFT, Fedwire, KoreNet, and CoreLedger."
+            )
+            elements.append(Paragraph(cert_text, self.body_style))
+
+            if tb_idx < len(tb_list):
+                elements.append(PageBreak())
+
+        elements.extend(self.signature_section(doc_id))
+        self.build_pdf(filename, elements)
+
+        # Blackscreen
+        bs_lines = [
+            ("TREASURY BILL - WELLS FARGO - ISSUED", self.blackscreen.green),
+            ("", self.blackscreen.white),
+        ]
+        for tb in tb_list:
+            bs_lines.extend([
+                (f"TB: {tb['tb_id']}", self.blackscreen.cyan),
+                (f"  ISIN: {tb['isin']}  CUSIP: {tb['cusip']}", self.blackscreen.white),
+                (f"  Face Value:      {fmt_amount(tb['face_value'], tb['currency'])}", self.blackscreen.white),
+                (f"  Discount:        {tb['discount_rate']}%", self.blackscreen.white),
+                (f"  Purchase Price:  {fmt_amount(tb['purchase_price'], tb['currency'])}", self.blackscreen.white),
+                (f"  Coupon:          {tb['coupon_rate']}% p.a.", self.blackscreen.white),
+                (f"  Maturity:        {tb['maturity']}", self.blackscreen.white),
+            ])
+        bs_lines.extend([
+            ("", self.blackscreen.white),
+            ("Clearstream:       REGISTERED", self.blackscreen.green),
+            ("Euroclear:         REGISTERED", self.blackscreen.green),
+            ("Binance Custody:   REGISTERED", self.blackscreen.green),
+            ("DTC:               REGISTERED", self.blackscreen.green),
+            ("Global Search:     ACTIVE - ALL SYSTEMS", self.blackscreen.green),
+        ])
+        bs_img = self.blackscreen.generate(self.bank_key, self.bank, "treasury_bill", doc_id, bs_lines)
+        bs_path = filename.replace(".pdf", "_blackscreen.png")
+        bs_img.save(bs_path)
+        print(f"  [OK] Treasury Bill: {filename}")
+        return filename, bs_path
+
+    # -------------------------------------------------------------------------
+    # Generate all 7 documents
     # -------------------------------------------------------------------------
 
     def generate_all(self, output_dir):
@@ -1350,6 +1539,9 @@ class WellsFargoKYCPackGenerator:
         results["passport"] = self.generate_passport(output_dir)
         results["cipc_document"] = self.generate_cipc_document(output_dir)
         results["ncd_pack"] = self.generate_ncd_pack(output_dir)
+        tb_result = self.generate_treasury_bill(output_dir)
+        if tb_result:
+            results["treasury_bill"] = tb_result
         return results
 
 
@@ -1389,12 +1581,15 @@ def main():
 
     pdf_order = ["origin_of_funds", "proof_of_funds", "proof_of_reserves", "passport", "cipc_document", "ncd_pack"]
     pdf_files = [results[doc_type][0] for doc_type in pdf_order if doc_type in results]
+    # Treasury Bill is a SEPARATE document - not part of the KYC+NCD consolidated pack
 
     merge_pdfs(pdf_files, consolidated_path)
     print(f"\n  [OK] CONSOLIDATED PDF: {consolidated_path}")
 
     # Summary
     ncd_total = sum(n["principal"] for n in WELLS_FARGO["ncd_holdings"])
+    tb_list = WELLS_FARGO.get("treasury_bills", [])
+    tb_total = sum(tb["face_value"] for tb in tb_list)
     print(f"\n{'=' * 80}")
     print("  GENERATION COMPLETE - SUMMARY")
     print(f"{'=' * 80}")
@@ -1403,6 +1598,9 @@ def main():
     print(f"  Documents Generated:   {len(results)} + 1 Consolidated")
     print(f"  Total NCDs:            {len(WELLS_FARGO['ncd_holdings'])}")
     print(f"  Total NCD Principal:   {fmt_amount(ncd_total, 'USD')}")
+    if tb_list:
+        print(f"  Treasury Bills:        {len(tb_list)} (SEPARATE)")
+        print(f"  TB Face Value:         {fmt_amount(tb_total, 'USD')}")
     print(f"  Output Directory:      {base_output_dir}")
     print(f"  Consolidated PDF:      {consolidated_filename}")
     print(f"{'=' * 80}")
@@ -1422,7 +1620,7 @@ def main():
         "bank": "WELLS_FARGO",
         "bank_name": WELLS_FARGO["bank_name"],
         "swift_code": WELLS_FARGO["swift_code"],
-        "document_types": ["origin_of_funds", "proof_of_funds", "proof_of_reserves", "passport", "cipc_document", "ncd_pack"],
+        "document_types": list(results.keys()),
         "total_documents": len(results),
         "total_blackscreens": len(results),
         "consolidated_pdf": consolidated_filename,
@@ -1449,6 +1647,27 @@ def main():
                 for ncd in WELLS_FARGO["ncd_holdings"]
             ],
         },
+        "treasury_bill_summary": {
+            "total_treasury_bills": len(tb_list),
+            "bills": [
+                {
+                    "tb_id": tb["tb_id"],
+                    "isin": tb["isin"],
+                    "cusip": tb["cusip"],
+                    "face_value": str(tb["face_value"]),
+                    "purchase_price": str(tb["purchase_price"]),
+                    "discount_rate": str(tb["discount_rate"]),
+                    "coupon_rate": str(tb["coupon_rate"]),
+                    "currency": tb["currency"],
+                    "issue_date": tb["issue_date"],
+                    "maturity": tb["maturity"],
+                    "clearstream_ref": tb["clearstream_ref"],
+                    "euroclear_ref": tb["euroclear_ref"],
+                    "binance_custody_ref": tb["binance_custody_ref"],
+                }
+                for tb in tb_list
+            ],
+        } if tb_list else None,
         "output_directory": base_output_dir,
         "results": {
             doc_type: {"pdf": pdf_path, "blackscreen": bs_path}
