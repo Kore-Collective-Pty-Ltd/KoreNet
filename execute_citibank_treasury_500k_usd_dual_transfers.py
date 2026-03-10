@@ -114,7 +114,7 @@ class CitibankTreasuryTransferExecutor:
 
     def generate_uetr(self) -> str:
         """Generate Unique End-to-End Transaction Reference"""
-        return str(uuid.uuid4()).upper()
+        return str(uuid.uuid4())
 
     def generate_kore_id(self, transfer_id: str, currency: str) -> str:
         """Generate KoreID for SWIFT reference"""

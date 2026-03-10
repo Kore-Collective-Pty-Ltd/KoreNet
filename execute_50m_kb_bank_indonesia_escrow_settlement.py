@@ -128,7 +128,7 @@ class KBBankIndonesiaEscrowOrchestrator:
         )
 
         self.kore_id = self.generate_kore_id()
-        self.uetr = str(uuid.uuid4()).upper()
+        self.uetr = str(uuid.uuid4())
         self.transaction_ref = f"PAY-{datetime.datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
         self.escrow_id = f"ESC-KBIDN-{datetime.datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
         self.settlement_id = f"SETTLE-50M-USD-{datetime.datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"

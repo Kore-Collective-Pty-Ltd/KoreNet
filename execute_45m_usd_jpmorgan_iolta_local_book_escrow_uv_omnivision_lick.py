@@ -631,7 +631,7 @@ def execute_local_book_transfer(escrow: EscrowContract) -> TransferResult:
     logger.info("STEP 2: Executing local book transfer with escrow settlement...")
     
     kore_id = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
-    uetr = str(uuid.uuid4()).upper()
+    uetr = str(uuid.uuid4())
     trn = f"PAY-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
     mt103_ref = f"MT103-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}"
     pacs008_ref = f"PACS008-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}"

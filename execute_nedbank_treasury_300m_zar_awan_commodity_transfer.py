@@ -155,7 +155,7 @@ class GlobalAccountOrchestrator:
     def __init__(self):
         self.execution_time = datetime.now(timezone.utc)
         self.kore_id = f"KORE-TXN-{self.execution_time.strftime('%d%m%y%H')}/{uuid.uuid4().hex[:8].upper()}"
-        self.uetr = str(uuid.uuid4()).upper()
+        self.uetr = str(uuid.uuid4())
         self.trn = f"TRN{self.execution_time.strftime('%Y%m%d%H%M%S')}{uuid.uuid4().hex[:6].upper()}"
         self.escrow_id = f"KESF-{self.execution_time.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
         self.release_id = f"REL-{self.execution_time.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}"

@@ -387,7 +387,7 @@ class StandardBankInfinityUSDTDrawdown:
         return {
             "transaction_id": f"TXN-100M-USDT-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
             "kore_id": f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}",
-            "uetr": str(uuid.uuid4()).upper(),
+            "uetr": str(uuid.uuid4()),
             "escrow_id": f"ESC-INFINITY-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
             "settlement_id": f"KESF-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
             "release_id": f"REL-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",

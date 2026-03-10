@@ -268,7 +268,7 @@ class UgandaKIPResyncGFOWorkflow:
         
         # Extract key identifiers
         self.kore_id = self.summary.get('kore_id', self.summary.get('transfer', {}).get('kore_id', generate_id("KORE-TXN")))
-        self.uetr = self.summary.get('uetr', self.summary.get('transfer', {}).get('uetr', str(uuid.uuid4()).upper()))
+        self.uetr = self.summary.get('uetr', self.summary.get('transfer', {}).get('uetr', str(uuid.uuid4())))
         self.trn = self.summary.get('trn', self.summary.get('transfer', {}).get('trn', generate_id("TRN")))
         
         # Results container

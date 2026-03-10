@@ -127,7 +127,7 @@ SOURCE_ACCOUNT = {
 TRANSFER_1 = {
     "transfer_id": f"FDW-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}",
     "kore_id": f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{TIMESTAMP.strftime('%y%m%d%H')}",
-    "uetr": str(uuid.uuid4()).upper(),
+    "uetr": str(uuid.uuid4()),
     "trn": f"PAY-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
     "imad": f"IMAD-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-CITI-BOFA",
     "omad": f"OMAD-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-BOFA",
@@ -153,7 +153,7 @@ TRANSFER_1 = {
 TRANSFER_2 = {
     "transfer_id": f"FDW-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}",
     "kore_id": f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{TIMESTAMP.strftime('%y%m%d%H')}",
-    "uetr": str(uuid.uuid4()).upper(),
+    "uetr": str(uuid.uuid4()),
     "trn": f"PAY-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
     "imad": f"IMAD-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-CITI-WF",
     "omad": f"OMAD-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-WF",

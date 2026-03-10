@@ -66,7 +66,7 @@ class CorneKotzeFNBForceCredit:
         # Generate identifiers
         self.koreid = self.generate_korenet_koreid()
         self.transaction_ref = f"FORCE-CREDIT-{datetime.datetime.now().strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
-        self.uetr = str(uuid.uuid4()).upper()
+        self.uetr = str(uuid.uuid4())
         self.timestamp = str(int(time.time() * 1000))
         
         # LICK HMAC key for authentication

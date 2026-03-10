@@ -85,7 +85,7 @@ def generate_kore_id():
     return f"{date_part}/{uuid_part[:8]}-{uuid_part[8:12]}-{uuid_part[12:16]}-{uuid_part[16:20]}"
 
 def generate_uetr():
-    return str(uuid.uuid4()).upper().replace('-', '')
+    return str(uuid.uuid4()).replace('-', '')
 
 def generate_trn(currency):
     return f"SWIFT-INT-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
