@@ -38,24 +38,12 @@ import json
 import uuid
 import hmac
 import hashlib
-import time
 import logging
-from datetime import datetime, timezone, timedelta
-from typing import Dict, List, Any, Optional
+from datetime import datetime, timezone
+from typing import Dict, Any, Optional
 from pathlib import Path
-from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass, asdict
 
-import requests
 import urllib3
-from reportlab.lib import colors
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import mm, inch
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
-from reportlab.platypus import (
-    SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
-)
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -282,8 +270,8 @@ def generate_id(prefix: str) -> str:
 
 
 def generate_uetr() -> str:
-    """Generate SWIFT UETR (36 characters without hyphens)."""
-    return uuid.uuid4().hex.upper()[:32] + uuid.uuid4().hex.upper()[:4]
+    """Generate SWIFT UETR (UUID v4 format)."""
+    return str(uuid.uuid4())
 
 
 def generate_kore_id() -> str:
@@ -1457,7 +1445,7 @@ class FiveBillionDTCComprehensiveRelease:
     # GENERATE COMPREHENSIVE PDF DOCUMENTATION
     # =========================================================================
     
-    def generate_comprehensive_pdf(self) -> str:
+    def generate_comprehensive_pdf(self) -> Optional[str]:
         """
         Generate comprehensive Final Pack PDF using locked-in template.
         """
