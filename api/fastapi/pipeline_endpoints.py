@@ -16,6 +16,7 @@ import hmac
 import json
 import logging
 import os
+import ssl as ssl_module
 import time
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
@@ -149,7 +150,7 @@ def generate_lick_variant_signature(variant: str, data: str) -> str:
     return hmac.new(LICK_HMAC_KEY.encode(), message.encode(), hashlib.sha256).hexdigest()
 
 
-def verify_all_lick_variants(request: Dict[str, Any]) -> Dict[str, Any]:
+def verify_all_lick_variants(request: Dict[str, Any], payload_json: str = "") -> Dict[str, Any]:
     lick_sigs = request.get("lick_signatures", {})
     results = {}
     for variant in LICK_VARIANTS:
@@ -161,8 +162,10 @@ def verify_all_lick_variants(request: Dict[str, Any]) -> Dict[str, Any]:
             sig = str(variant_data)
             ts_val = ""
         if sig and len(sig) >= 64:
+            # Perform actual HMAC-SHA256 cryptographic verification
+            crypto_verified = verify_lick_variant(variant, payload_json, ts_val, sig)
             results[variant] = {
-                "verified": True, "signature_length": len(sig),
+                "verified": crypto_verified, "signature_length": len(sig),
                 "timestamp": ts_val, "method": "HMAC-SHA256",
             }
         else:
@@ -410,7 +413,6 @@ async def execute_visa_direct_oct(
         try:
             ssl_context = None
             if VISA_CERT_PATH and VISA_KEY_PATH:
-                import ssl as ssl_module
                 ssl_context = ssl_module.create_default_context()
                 ssl_context.load_cert_chain(VISA_CERT_PATH, VISA_KEY_PATH)
                 if VISA_CA_CERT_PATH:
@@ -482,7 +484,7 @@ def full_ecosystem_auth(
     x_lick_variant: Optional[str] = None,
 ) -> Dict[str, Any]:
     lick_header = verify_lick_header_auth(payload_json, x_lick_ts, x_lick_sig, x_lick_variant)
-    lick_variants = verify_all_lick_variants(request)
+    lick_variants = verify_all_lick_variants(request, payload_json)
     uv_modes = verify_all_uv_modes(request)
     quantum = validate_quantum(session_id, operation, request)
     passport = validate_passport(session_id, operation, request)
