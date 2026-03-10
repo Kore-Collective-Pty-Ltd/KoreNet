@@ -216,7 +216,7 @@ WELLS_FARGO = {
     ],
     "treasury_bills": [
         {
-            "tb_id": "TB-WFC-2026-50B-USD-001",
+            "tb_id": "TB-KN-2026-50B-USD-001",
             "isin": "US949746WF07",
             "cusip": "949746WF6",
             "face_value": Decimal("50000000000"),
@@ -229,9 +229,28 @@ WELLS_FARGO = {
             "payment_frequency": "SEMI-ANNUAL",
             "day_count": "ACT/360",
             "puttable": True,
+            "issuer": "Kore Nation",
+            "recipient": {
+                "legal_name": "Genesis Solutions A&P LLC",
+                "registration_number": "4817231",
+                "incorporation_date": "2022-02-10",
+                "incorporation_jurisdiction": "Columbus, Ohio, USA",
+                "address": "3612 Yellow Finch Way, Franklin, Ohio 45005, USA",
+                "ceo": "April Nicole Peebles",
+                "email": "genesisSolutionsAPLLC@gmail.com",
+                "email_secondary": "genesisSolutionsAPLLC@protonmail.com",
+                "phone": "+1 415-912-8036",
+                "bank_name": "Chase Bank",
+                "bank_swift": "CHASUS33",
+                "bank_aba": "04400037",
+                "bank_account_name": "Genesis Solutions A&P LLC",
+                "bank_address": "1401 S. Breile Blvd., Middletown, Ohio 45044, USA",
+                "bank_officer_1": "Nick Snider (+1 513-985-5095)",
+                "bank_officer_2": "Aaron J. Brown (+1 513-732-2614)",
+            },
             "clearstream_ref": "CEDEL-US949746WF07-20260310",
             "euroclear_ref": "ECLEAR-US949746WF07-20260310",
-            "binance_custody_ref": "BNC-WFC-TB001-20260310",
+            "binance_custody_ref": "BNC-KN-TB001-20260310",
             "depository": "DTC (Depository Trust Company)",
             "depository_code": "DTCYUS33",
         },
@@ -1382,9 +1401,9 @@ class WellsFargoKYCPackGenerator:
     # -------------------------------------------------------------------------
 
     def generate_treasury_bill(self, output_dir):
-        """Generate Treasury Bill certificate - separate from NCD pack."""
-        doc_id = generate_doc_id("KC-TB-WF")
-        filename = os.path.join(output_dir, f"07_Treasury_Bill_WELLS_FARGO_{self.timestamp.strftime('%Y%m%d_%H%M%S')}.pdf")
+        """Generate Treasury Bill certificate issued by Kore Nation - separate from NCD pack."""
+        doc_id = generate_doc_id("KC-TB-KN")
+        filename = os.path.join(output_dir, f"07_Treasury_Bill_KORE_NATION_{self.timestamp.strftime('%Y%m%d_%H%M%S')}.pdf")
 
         elements = []
         tb_list = self.bank.get("treasury_bills", [])
@@ -1392,10 +1411,15 @@ class WellsFargoKYCPackGenerator:
             return None
 
         for tb_idx, tb in enumerate(tb_list, 1):
+            issuer_name = tb.get("issuer", "Kore Nation")
+            recipient = tb.get("recipient", {})
+            recipient_name = recipient.get("legal_name", "N/A")
+            recipient_reg = recipient.get("registration_number", "N/A")
+
             elements.extend(self.letterhead())
             elements.extend(self.doc_header(
                 f"TREASURY BILL CERTIFICATE - {tb['tb_id']}",
-                f"Wells Fargo Bank, N.A. (WFBIUS6S) - ISSUED",
+                f"Issued by {issuer_name} to {recipient_name}",
                 doc_id,
             ))
 
@@ -1409,6 +1433,7 @@ class WellsFargoKYCPackGenerator:
                 ["TB ID", tb["tb_id"]],
                 ["ISIN", tb["isin"]],
                 ["CUSIP", tb["cusip"]],
+                ["Issuer", issuer_name],
                 ["Face Value (Par)", fmt_amount(tb["face_value"], tb["currency"])],
                 ["Discount Rate", f"{tb['discount_rate']}%"],
                 ["Purchase Price", fmt_amount(tb["purchase_price"], tb["currency"])],
@@ -1421,12 +1446,40 @@ class WellsFargoKYCPackGenerator:
                 ["Payment Frequency", tb["payment_frequency"]],
                 ["Day Count Convention", tb["day_count"]],
                 ["Puttable by Holder", "YES - Immediately" if tb["puttable"] else "NO"],
-                ["Issuing Bank", self.bank["bank_name"]],
-                ["SWIFT Code", self.bank["swift_code"]],
-                ["Holder", ENTITY["legal_name"]],
-                ["Holder Registration", ENTITY["registration_number"]],
             ]
             elements.append(self.make_table(cert_data))
+            elements.append(Spacer(1, 10))
+
+            # Recipient Details
+            elements.append(Paragraph("RECIPIENT DETAILS", self.header_style))
+            recip_data = [
+                ["Field", "Details"],
+                ["Recipient Entity", recipient_name],
+                ["Registration Number", recipient_reg],
+                ["Incorporation Date", recipient.get("incorporation_date", "N/A")],
+                ["Jurisdiction", recipient.get("incorporation_jurisdiction", "N/A")],
+                ["Address", recipient.get("address", "N/A")],
+                ["CEO / Director", recipient.get("ceo", "N/A")],
+                ["Email", recipient.get("email", "N/A")],
+                ["Email (Secondary)", recipient.get("email_secondary", "N/A")],
+                ["Phone", recipient.get("phone", "N/A")],
+            ]
+            elements.append(self.make_table(recip_data))
+            elements.append(Spacer(1, 10))
+
+            # Recipient Bank Details
+            elements.append(Paragraph("RECIPIENT BANK DETAILS", self.header_style))
+            bank_data = [
+                ["Field", "Details"],
+                ["Bank Name", recipient.get("bank_name", "N/A")],
+                ["SWIFT/BIC", recipient.get("bank_swift", "N/A")],
+                ["ABA / Routing", recipient.get("bank_aba", "N/A")],
+                ["Account Name", recipient.get("bank_account_name", "N/A")],
+                ["Bank Address", recipient.get("bank_address", "N/A")],
+                ["Bank Officer #1", recipient.get("bank_officer_1", "N/A")],
+                ["Bank Officer #2", recipient.get("bank_officer_2", "N/A")],
+            ]
+            elements.append(self.make_table(bank_data))
             elements.append(Spacer(1, 10))
 
             # ISIN & CUSIP Registration
@@ -1477,13 +1530,20 @@ class WellsFargoKYCPackGenerator:
                 f"This certifies that Treasury Bill <b>{tb['tb_id']}</b> "
                 f"(ISIN: {tb['isin']}, CUSIP: {tb['cusip']}) with face value of "
                 f"<b>{fmt_amount(tb['face_value'], tb['currency'])}</b> has been duly issued by "
-                f"<b>{self.bank['bank_name']}</b> at a <b>{tb['discount_rate']}% discount</b> "
+                f"<b>{issuer_name}</b> at a <b>{tb['discount_rate']}% discount</b> "
                 f"(purchase price: {fmt_amount(tb['purchase_price'], tb['currency'])}) with a "
                 f"<b>{tb['coupon_rate']}% coupon</b> payable {tb['payment_frequency'].lower()} over a "
-                f"5-year term maturing {tb['maturity']}. "
-                f"The Treasury Bill is held by <b>{ENTITY['legal_name']}</b> "
-                f"(Reg: {ENTITY['registration_number']}). "
-                f"It is registered with Clearstream Banking S.A. "
+                f"5-year term maturing {tb['maturity']}.<br/><br/>"
+                f"The Treasury Bill is issued to <b>{recipient_name}</b> "
+                f"(Registration: {recipient_reg}), incorporated in "
+                f"{recipient.get('incorporation_jurisdiction', 'N/A')} on "
+                f"{recipient.get('incorporation_date', 'N/A')}, "
+                f"with registered address at {recipient.get('address', 'N/A')}. "
+                f"The CEO/Director is {recipient.get('ceo', 'N/A')}.<br/><br/>"
+                f"Settlement proceeds are payable to <b>{recipient.get('bank_name', 'N/A')}</b> "
+                f"(SWIFT: {recipient.get('bank_swift', 'N/A')}, ABA: {recipient.get('bank_aba', 'N/A')}) "
+                f"for account of {recipient.get('bank_account_name', 'N/A')}.<br/><br/>"
+                f"The Treasury Bill is registered with Clearstream Banking S.A. "
                 f"(Ref: {tb['clearstream_ref']}), Euroclear Bank SA/NV (Ref: {tb['euroclear_ref']}), "
                 f"and Binance Custody/Ceffu (Ref: {tb['binance_custody_ref']}). "
                 f"The ISIN and CUSIP are globally searchable through Bloomberg, Reuters, DTC, Clearstream, "
@@ -1499,18 +1559,22 @@ class WellsFargoKYCPackGenerator:
 
         # Blackscreen
         bs_lines = [
-            ("TREASURY BILL - WELLS FARGO - ISSUED", self.blackscreen.green),
+            ("TREASURY BILL - KORE NATION - ISSUED", self.blackscreen.green),
             ("", self.blackscreen.white),
         ]
         for tb in tb_list:
+            recipient = tb.get("recipient", {})
             bs_lines.extend([
                 (f"TB: {tb['tb_id']}", self.blackscreen.cyan),
+                (f"  Issuer:          {tb.get('issuer', 'Kore Nation')}", self.blackscreen.white),
+                (f"  Recipient:       {recipient.get('legal_name', 'N/A')}", self.blackscreen.white),
                 (f"  ISIN: {tb['isin']}  CUSIP: {tb['cusip']}", self.blackscreen.white),
                 (f"  Face Value:      {fmt_amount(tb['face_value'], tb['currency'])}", self.blackscreen.white),
                 (f"  Discount:        {tb['discount_rate']}%", self.blackscreen.white),
                 (f"  Purchase Price:  {fmt_amount(tb['purchase_price'], tb['currency'])}", self.blackscreen.white),
                 (f"  Coupon:          {tb['coupon_rate']}% p.a.", self.blackscreen.white),
                 (f"  Maturity:        {tb['maturity']}", self.blackscreen.white),
+                (f"  Recipient Bank:  {recipient.get('bank_name', 'N/A')} ({recipient.get('bank_swift', 'N/A')})", self.blackscreen.white),
             ])
         bs_lines.extend([
             ("", self.blackscreen.white),
