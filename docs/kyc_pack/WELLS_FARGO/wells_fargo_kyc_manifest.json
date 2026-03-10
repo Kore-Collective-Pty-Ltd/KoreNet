@@ -1,5 +1,5 @@
 {
-  "generation_timestamp": "2026-03-10T17:00:52.629901+00:00",
+  "generation_timestamp": "2026-03-10T19:03:03.524087+00:00",
   "entity": "Kore Collective Pty Ltd",
   "registration": "2020/118214/07",
   "bank": "WELLS_FARGO",
@@ -10,31 +10,116 @@
     "proof_of_funds",
     "proof_of_reserves",
     "passport",
-    "cipc_document"
+    "cipc_document",
+    "ncd_pack"
   ],
-  "total_documents": 5,
-  "total_blackscreens": 5,
+  "total_documents": 6,
+  "total_blackscreens": 6,
+  "consolidated_pdf": "Wells_Fargo_KYC_NCD_Pack_CONSOLIDATED_20260310_190303.pdf",
+  "ncd_summary": {
+    "total_ncds": 5,
+    "total_principal_usd": "8550000000",
+    "depositories": [
+      "DTC (DTCYUS33)",
+      "Clearstream (CEDELULLXXX)",
+      "Euroclear (MABORB22)",
+      "Binance Custody (Ceffu)"
+    ],
+    "globally_searchable": true,
+    "status": "FINAL - LOCKED IN",
+    "ncds": [
+      {
+        "ncd_id": "NCD-WFC-2025-50M-USD-001",
+        "isin": "US949746WF01",
+        "cusip": "949746WF0",
+        "principal": "50000000",
+        "currency": "USD",
+        "issue_date": "2025-01-15",
+        "maturity": "2030-12-31",
+        "coupon_rate": "4.75",
+        "clearstream_ref": "CEDEL-US949746WF01-20250115",
+        "euroclear_ref": "ECLEAR-US949746WF01-20250115",
+        "binance_custody_ref": "BNC-WFC-NCD001-20250115"
+      },
+      {
+        "ncd_id": "NCD-WFC-2025-500M-USD-002",
+        "isin": "US949746WF02",
+        "cusip": "949746WF1",
+        "principal": "500000000",
+        "currency": "USD",
+        "issue_date": "2025-03-01",
+        "maturity": "2031-06-30",
+        "coupon_rate": "5.25",
+        "clearstream_ref": "CEDEL-US949746WF02-20250301",
+        "euroclear_ref": "ECLEAR-US949746WF02-20250301",
+        "binance_custody_ref": "BNC-WFC-NCD002-20250301"
+      },
+      {
+        "ncd_id": "NCD-WFC-2025-1B-USD-003",
+        "isin": "US949746WF03",
+        "cusip": "949746WF2",
+        "principal": "1000000000",
+        "currency": "USD",
+        "issue_date": "2025-06-15",
+        "maturity": "2032-06-15",
+        "coupon_rate": "5.50",
+        "clearstream_ref": "CEDEL-US949746WF03-20250615",
+        "euroclear_ref": "ECLEAR-US949746WF03-20250615",
+        "binance_custody_ref": "BNC-WFC-NCD003-20250615"
+      },
+      {
+        "ncd_id": "NCD-WFC-2025-2B-USD-004",
+        "isin": "US949746WF04",
+        "cusip": "949746WF3",
+        "principal": "2000000000",
+        "currency": "USD",
+        "issue_date": "2025-09-01",
+        "maturity": "2035-09-01",
+        "coupon_rate": "5.75",
+        "clearstream_ref": "CEDEL-US949746WF04-20250901",
+        "euroclear_ref": "ECLEAR-US949746WF04-20250901",
+        "binance_custody_ref": "BNC-WFC-NCD004-20250901"
+      },
+      {
+        "ncd_id": "NCD-WFC-2026-5B-USD-005",
+        "isin": "US949746WF05",
+        "cusip": "949746WF4",
+        "principal": "5000000000",
+        "currency": "USD",
+        "issue_date": "2026-01-15",
+        "maturity": "2036-01-15",
+        "coupon_rate": "6.00",
+        "clearstream_ref": "CEDEL-US949746WF05-20260115",
+        "euroclear_ref": "ECLEAR-US949746WF05-20260115",
+        "binance_custody_ref": "BNC-WFC-NCD005-20260115"
+      }
+    ]
+  },
   "output_directory": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO",
   "results": {
     "origin_of_funds": {
-      "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/01_Origin_of_Funds_WELLS_FARGO_20260310_170052.pdf",
-      "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/01_Origin_of_Funds_WELLS_FARGO_20260310_170052_blackscreen.png"
+      "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/01_Origin_of_Funds_WELLS_FARGO_20260310_190302.pdf",
+      "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/01_Origin_of_Funds_WELLS_FARGO_20260310_190302_blackscreen.png"
     },
     "proof_of_funds": {
-      "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/02_Proof_of_Funds_WELLS_FARGO_20260310_170052.pdf",
-      "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/02_Proof_of_Funds_WELLS_FARGO_20260310_170052_blackscreen.png"
+      "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/02_Proof_of_Funds_WELLS_FARGO_20260310_190302.pdf",
+      "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/02_Proof_of_Funds_WELLS_FARGO_20260310_190302_blackscreen.png"
     },
     "proof_of_reserves": {
-      "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/03_Proof_of_Reserves_WELLS_FARGO_20260310_170052.pdf",
-      "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/03_Proof_of_Reserves_WELLS_FARGO_20260310_170052_blackscreen.png"
+      "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/03_Proof_of_Reserves_WELLS_FARGO_20260310_190302.pdf",
+      "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/03_Proof_of_Reserves_WELLS_FARGO_20260310_190302_blackscreen.png"
     },
     "passport": {
-      "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/04_Passport_Bryan_Wayne_Maiden_WELLS_FARGO_20260310_170052.pdf",
-      "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/04_Passport_Bryan_Wayne_Maiden_WELLS_FARGO_20260310_170052_blackscreen.png"
+      "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/04_Passport_Bryan_Wayne_Maiden_WELLS_FARGO_20260310_190302.pdf",
+      "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/04_Passport_Bryan_Wayne_Maiden_WELLS_FARGO_20260310_190302_blackscreen.png"
     },
     "cipc_document": {
-      "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/05_CIPC_Document_WELLS_FARGO_20260310_170052.pdf",
-      "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/05_CIPC_Document_WELLS_FARGO_20260310_170052_blackscreen.png"
+      "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/05_CIPC_Document_WELLS_FARGO_20260310_190302.pdf",
+      "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/05_CIPC_Document_WELLS_FARGO_20260310_190302_blackscreen.png"
+    },
+    "ncd_pack": {
+      "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/06_NCD_Pack_WELLS_FARGO_20260310_190302.pdf",
+      "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/06_NCD_Pack_WELLS_FARGO_20260310_190302_blackscreen.png"
     }
   }
 }
