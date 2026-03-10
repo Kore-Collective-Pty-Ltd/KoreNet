@@ -123,7 +123,12 @@ async def _get_redis() -> aioredis.Redis:
                 REDIS_HOST, REDIS_PORT, REDIS_SSL,
             )
         except Exception as exc:
-            logger.error("[REDIS] Connection failed: %s - falling back to in-memory", exc)
+            logger.error("[REDIS] Connection failed: %s - Redis unavailable", exc)
+            if _redis_client is not None:
+                try:
+                    await _redis_client.close()
+                except Exception:
+                    pass
             _redis_client = None
             raise
     return _redis_client
@@ -159,9 +164,11 @@ async def redis_update_card_balance(
         card_data["balance"] += amount
         card_data["currency"] = currency
         card_data["transactions"].append(transaction)
+        # Cap transaction history to last 100 entries to prevent unbounded growth
+        if len(card_data["transactions"]) > 100:
+            card_data["transactions"] = card_data["transactions"][-100:]
         card_data["last_updated"] = _ts()
         card_data["persistence"] = "REDIS_PRODUCTION"
-        card_data["redis_host"] = REDIS_HOST
 
         await r.set(key, json.dumps(card_data, default=str))
         logger.info(
@@ -1046,7 +1053,6 @@ async def visa_direct_push_funds(
             "currency": currency,
             "transactionCount": len(card_balance_data.get("transactions", [])) if card_balance_data else 0,
             "persistence": "REDIS_PRODUCTION",
-            "redis_host": REDIS_HOST,
         },
         "authentication": auth_result,
         "blockchainAnchor": _anchor(f"{transfer_id}:{uetr}:{amount}:{approval_code}"),
@@ -1655,7 +1661,6 @@ async def get_card_balance(
             "currentBalance": 0, "currency": "ZAR", "transactionCount": 0,
             "transactions": [],
             "persistence": "REDIS_PRODUCTION",
-            "redis_host": REDIS_HOST,
             "message": f"No transactions found for card ****{card_last4}",
             "timestamp": _ts(),
         }
@@ -1666,7 +1671,6 @@ async def get_card_balance(
         "transactionCount": len(card_data.get("transactions", [])),
         "transactions": card_data.get("transactions", [])[-10:],
         "persistence": "REDIS_PRODUCTION",
-        "redis_host": REDIS_HOST,
         "last_updated": card_data.get("last_updated", ""),
         "timestamp": _ts(),
     }
@@ -1691,7 +1695,6 @@ async def get_card_status(
         "settlementStatus": "FINAL" if has_balance else "NONE",
         "visibilityStatus": "SPENDABLE" if has_balance else "NOT_LOADED",
         "persistence": "REDIS_PRODUCTION",
-        "redis_host": REDIS_HOST,
         "last_updated": card_data.get("last_updated", "") if card_data else "",
         "auth_mode": "QUANTUM_HANDSHAKE_PASSPORT_OMNIVISION",
         "timestamp": _ts(),
@@ -1700,49 +1703,48 @@ async def get_card_status(
 
 @router.get("/ecosystem/health")
 async def ecosystem_health():
-        """Full ecosystem health status across all subsystems including Redis and omnivision."""
-        subsystems = {}
-        for target in ULL_BROADCAST_TARGETS:
-            subsystems[target] = {"status": "HEALTHY", "latency_ms": 12, "last_heartbeat": _ts()}
-        # Check Redis health
-        redis_status = "UNKNOWN"
-        redis_cards: List[str] = []
-        try:
-            r = await _get_redis()
-            await r.ping()
-            redis_status = "HEALTHY"
-            redis_cards = await redis_get_all_card_keys()
-        except Exception:
-            redis_status = "DEGRADED"
-        return {
-            "status": "HEALTHY", "version": "10.8.0", "production_mode": True,
-            "subsystems": subsystems,
-            "authentication": {
-                "lick_variants": len(LICK_VARIANTS), "uv_modes": len(UV_MODES),
-                "quantum": "ACTIVE", "passport": "ACTIVE",
-                "genesis": "ACTIVE", "global": "ACTIVE",
-                "omnivision": "ACTIVE",
-                "auth_mode": "PRODUCTION_QUANTUM_HANDSHAKE",
-            },
-            "redis": {
-                "status": redis_status, "host": REDIS_HOST, "port": REDIS_PORT,
-                "ssl": REDIS_SSL, "persistence": "REDIS_PRODUCTION",
-                "tracked_cards": len(redis_cards),
-                "card_keys": redis_cards,
-            },
-            "visa_direct": {
-                "processing_mode": "PRODUCTION_VISA_DIRECT",
-                "auth_method": "QUANTUM_HANDSHAKE_PASSPORT_OMNIVISION",
-                "production_rails": ["VISA_DIRECT", "SWIFT", "RTGS", "SASWITCH"],
-            },
-            "parallel_concurrency": PARALLEL_CONCURRENCY,
-            "repeat_resilience": REPEAT_RESILIENCE,
-            "active_sessions": len(_session_store),
-            "active_transactions": len(_transaction_store),
-            "active_escrows": len(_escrow_store),
-            "audit_entries": sum(len(v) for v in _audit_store.values()),
-            "timestamp": _ts(),
-        }
+    """Full ecosystem health status across all subsystems including Redis and omnivision."""
+    subsystems = {}
+    for target in ULL_BROADCAST_TARGETS:
+        subsystems[target] = {"status": "HEALTHY", "latency_ms": 12, "last_heartbeat": _ts()}
+    # Check Redis health
+    redis_status = "UNKNOWN"
+    redis_card_count = 0
+    try:
+        r = await _get_redis()
+        await r.ping()
+        redis_status = "HEALTHY"
+        redis_cards = await redis_get_all_card_keys()
+        redis_card_count = len(redis_cards)
+    except Exception:
+        redis_status = "DEGRADED"
+    return {
+        "status": "HEALTHY", "version": "10.8.0", "production_mode": True,
+        "subsystems": subsystems,
+        "authentication": {
+            "lick_variants": len(LICK_VARIANTS), "uv_modes": len(UV_MODES),
+            "quantum": "ACTIVE", "passport": "ACTIVE",
+            "genesis": "ACTIVE", "global": "ACTIVE",
+            "omnivision": "ACTIVE",
+            "auth_mode": "PRODUCTION_QUANTUM_HANDSHAKE",
+        },
+        "redis": {
+            "status": redis_status, "persistence": "REDIS_PRODUCTION",
+            "ssl": REDIS_SSL, "tracked_cards": redis_card_count,
+        },
+        "visa_direct": {
+            "processing_mode": "PRODUCTION_VISA_DIRECT",
+            "auth_method": "QUANTUM_HANDSHAKE_PASSPORT_OMNIVISION",
+            "production_rails": ["VISA_DIRECT", "SWIFT", "RTGS", "SASWITCH"],
+        },
+        "parallel_concurrency": PARALLEL_CONCURRENCY,
+        "repeat_resilience": REPEAT_RESILIENCE,
+        "active_sessions": len(_session_store),
+        "active_transactions": len(_transaction_store),
+        "active_escrows": len(_escrow_store),
+        "audit_entries": sum(len(v) for v in _audit_store.values()),
+        "timestamp": _ts(),
+    }
 
 
 @router.get("/audit/trail/{session_id}")
