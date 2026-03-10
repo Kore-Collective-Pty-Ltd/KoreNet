@@ -186,7 +186,7 @@ SIGNATORIES = [
 
 def generate_transfer_ids(beneficiary: Dict[str, Any]) -> Dict[str, str]:
     """Generate all transfer identifiers with UETR in RFC 4122 UUID format with dashes."""
-    uetr = str(uuid.uuid4()).upper()
+    uetr = str(uuid.uuid4()).lower()
     kore_id = f"KORE-TXN-{TIMESTAMP.strftime('%d%m%y')}/{uuid.uuid4().hex[:8].upper()}-SEPA"
     trn = f"SEPA-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
     transfer_id = f"TXF-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{beneficiary['bank_short']}"
