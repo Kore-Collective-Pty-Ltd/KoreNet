@@ -522,7 +522,7 @@ def generate_pay_pack_v777(ids: Dict) -> str:
         f"OrgnlMsgNmId:   pacs.008.001.10",
         f"OrgnlCreDtTm:   {TIMESTAMP_ISO}",
         f"OrgnlNbOfTxs:   1",
-        f"OrgnlCtrlSum:   50000000.00",
+        f"OrgnlCtrlSum:   30000000.00",
         f"GrpSts:         ACSC",
         f"StsRsnInf:      Accepted Settlement Completed",
         "",
@@ -1688,7 +1688,7 @@ def save_execution_summary(ids: Dict, pdf_path: str) -> str:
         "signatories": [{"name": s["name"], "title": s["title"]} for s in SIGNATORIES],
         "documentation": {
             "template": "Pay Pack v7.7.7 ECOSYSTEM STANDARD - SENDER BRANDED (Standard Bank)",
-            "pages_per_pdf": 31,
+            "pages_per_pdf": 34,
             "total_pdfs": 1,
             "pdf_path": str(Path(pdf_path).relative_to(SCRIPT_DIR)) if pdf_path else "",
         },
