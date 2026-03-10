@@ -248,6 +248,17 @@ WELLS_FARGO = {
                 "bank_officer_1": "Nick Snider (+1 513-985-5095)",
                 "bank_officer_2": "Aaron J. Brown (+1 513-732-2614)",
             },
+            "wrap": {
+                "provider": "Lloyds of London",
+                "provider_swift": "LONGGB2L",
+                "wrap_percentage": Decimal("200.00"),
+                "wrap_value": Decimal("100000000000"),
+                "wrap_ref": "LLOYDS-WRAP-TB-KN-2026-001",
+                "wrap_type": "Full Principal + Coupon Guarantee",
+                "wrap_status": "ACTIVE - WRAPPED",
+                "wrap_effective_date": "2026-03-10",
+                "wrap_expiry_date": "2031-03-10",
+            },
             "clearstream_ref": "CEDEL-US949746WF07-20260310",
             "euroclear_ref": "ECLEAR-US949746WF07-20260310",
             "binance_custody_ref": "BNC-KN-TB001-20260310",
@@ -1401,7 +1412,7 @@ class WellsFargoKYCPackGenerator:
     # -------------------------------------------------------------------------
 
     def generate_treasury_bill(self, output_dir):
-        """Generate Treasury Bill certificate issued by Kore Nation - separate from NCD pack."""
+        """Generate Treasury Bill pack issued by Kore Nation - wrapped by Lloyds at 200% - FINAL LOCKED IN."""
         doc_id = generate_doc_id("KC-TB-KN")
         filename = os.path.join(output_dir, f"07_Treasury_Bill_KORE_NATION_{self.timestamp.strftime('%Y%m%d_%H%M%S')}.pdf")
 
@@ -1410,20 +1421,66 @@ class WellsFargoKYCPackGenerator:
         if not tb_list:
             return None
 
+        # ---- TB Portfolio Summary (matches NCD pack style) ----
+        elements.extend(self.letterhead())
+        elements.extend(self.doc_header(
+            "TREASURY BILL PACK - COMPREHENSIVE",
+            "Kore Nation - FINAL LOCKED IN",
+            doc_id,
+        ))
+
+        tb_total_face = sum(t["face_value"] for t in tb_list)
+        tb_total_purchase = sum(t["purchase_price"] for t in tb_list)
+
+        elements.append(Paragraph("1. TREASURY BILL PORTFOLIO SUMMARY", self.header_style))
+        summary_data = [
+            ["Field", "Details"],
+            ["Issuer", tb_list[0].get("issuer", "Kore Nation")],
+            ["Issuer Entity", f"{ENTITY['legal_name']} (Reg: {ENTITY['registration_number']})"],
+            ["Recipient", tb_list[0].get("recipient", {}).get("legal_name", "N/A")],
+            ["Total Treasury Bills", str(len(tb_list))],
+            ["Total Face Value (Par)", fmt_amount(tb_total_face, "USD")],
+            ["Total Purchase Price", fmt_amount(tb_total_purchase, "USD")],
+            ["Wrap Provider", "Lloyds of London (LONGGB2L)"],
+            ["Wrap Percentage", "200% of Face Value"],
+            ["Wrap Value", fmt_amount(tb_list[0].get("wrap", {}).get("wrap_value", Decimal("0")), "USD")],
+            ["Primary Depository", "DTC (Depository Trust Company) - DTCYUS33"],
+            ["Clearstream", "Clearstream Banking S.A. - CEDELULLXXX - REGISTERED"],
+            ["Euroclear", "Euroclear Bank SA/NV - MGTCBEBEECL - REGISTERED"],
+            ["Binance Custody", "Binance Custody (Ceffu) - REGISTERED"],
+            ["Global Searchability", "ACTIVE - ALL SYSTEMS"],
+            ["Status", "FINAL - LOCKED IN"],
+        ]
+        elements.append(self.make_table(summary_data))
+        elements.append(Spacer(1, 10))
+
+        # ---- Global Searchability Table (matches NCD pack) ----
+        elements.append(Paragraph("2. GLOBAL SEARCHABILITY - REGISTERED SYSTEMS", self.header_style))
+        search_data = [
+            ["System", "Type", "Status", "Coverage"],
+            ["Bloomberg Terminal", "Financial Data", "SEARCHABLE", "Global"],
+            ["Reuters Eikon / Refinitiv", "Financial Data", "SEARCHABLE", "Global"],
+            ["DTC (Depository Trust Company)", "CSD", "REGISTERED", "USA"],
+            ["Clearstream Banking S.A.", "ICSD", "REGISTERED", "Luxembourg / Global"],
+            ["Euroclear Bank SA/NV", "ICSD", "REGISTERED", "Brussels / Global"],
+            ["Binance Custody (Ceffu)", "Digital Custody", "REGISTERED", "Global"],
+            ["SWIFT Network", "Messaging", "ACTIVE", "Global"],
+            ["Fedwire Securities", "Settlement", "ACTIVE", "USA"],
+            ["KoreNet ISIN Registry", "Blockchain Registry", "REGISTERED", "Global"],
+            ["CoreLedger Bank AG", "DLT Custody", "REGISTERED", "Switzerland / Global"],
+        ]
+        elements.append(self.make_table(search_data, col_widths=[2.2 * inch, 1.2 * inch, 1.2 * inch, 1.7 * inch]))
+        elements.append(PageBreak())
+
+        # ---- Individual TB Certificates ----
         for tb_idx, tb in enumerate(tb_list, 1):
             issuer_name = tb.get("issuer", "Kore Nation")
             recipient = tb.get("recipient", {})
             recipient_name = recipient.get("legal_name", "N/A")
             recipient_reg = recipient.get("registration_number", "N/A")
+            wrap = tb.get("wrap", {})
 
             elements.extend(self.letterhead())
-            elements.extend(self.doc_header(
-                f"TREASURY BILL CERTIFICATE - {tb['tb_id']}",
-                f"Issued by {issuer_name} to {recipient_name}",
-                doc_id,
-            ))
-
-            # TB Details
             elements.append(Paragraph(f"TREASURY BILL {tb_idx} of {len(tb_list)} - CERTIFICATE", self.header_style))
             elements.append(Spacer(1, 5))
 
@@ -1446,8 +1503,38 @@ class WellsFargoKYCPackGenerator:
                 ["Payment Frequency", tb["payment_frequency"]],
                 ["Day Count Convention", tb["day_count"]],
                 ["Puttable by Holder", "YES - Immediately" if tb["puttable"] else "NO"],
+                ["Wrap", f"{wrap.get('wrap_percentage', 'N/A')}% by {wrap.get('provider', 'N/A')}"],
             ]
             elements.append(self.make_table(cert_data))
+            elements.append(Spacer(1, 10))
+
+            # Lloyds Wrap Section
+            elements.append(Paragraph(f"LLOYDS OF LONDON - 200% WRAP GUARANTEE - {tb['tb_id']}", self.header_style))
+            wrap_data = [
+                ["Field", "Details"],
+                ["Wrap Provider", wrap.get("provider", "Lloyds of London")],
+                ["Provider SWIFT/BIC", wrap.get("provider_swift", "LONGGB2L")],
+                ["Wrap Percentage", f"{wrap.get('wrap_percentage', '200.00')}%"],
+                ["Instrument Face Value", fmt_amount(tb["face_value"], tb["currency"])],
+                ["Wrap Value (200% of Face)", fmt_amount(wrap.get("wrap_value", Decimal("0")), tb["currency"])],
+                ["Wrap Reference", wrap.get("wrap_ref", "N/A")],
+                ["Wrap Type", wrap.get("wrap_type", "Full Principal + Coupon Guarantee")],
+                ["Effective Date", wrap.get("wrap_effective_date", "N/A")],
+                ["Expiry Date", wrap.get("wrap_expiry_date", "N/A")],
+                ["Wrap Status", wrap.get("wrap_status", "ACTIVE - WRAPPED")],
+            ]
+            elements.append(self.make_table(wrap_data))
+            wrap_text = (
+                f"This Treasury Bill is wrapped at <b>200%</b> by <b>{wrap.get('provider', 'Lloyds of London')}</b> "
+                f"(SWIFT: {wrap.get('provider_swift', 'LONGGB2L')}). The wrap guarantees repayment of "
+                f"<b>{fmt_amount(wrap.get('wrap_value', Decimal('0')), tb['currency'])}</b> "
+                f"(200% of the face value of {fmt_amount(tb['face_value'], tb['currency'])}), covering "
+                f"full principal, coupon payments, and discount amount. The wrap is irrevocable and unconditional, "
+                f"effective from {wrap.get('wrap_effective_date', 'N/A')} to {wrap.get('wrap_expiry_date', 'N/A')} "
+                f"(co-terminus with Treasury Bill maturity). Wrap Reference: <b>{wrap.get('wrap_ref', 'N/A')}</b>."
+            )
+            elements.append(Spacer(1, 5))
+            elements.append(Paragraph(wrap_text, self.body_style))
             elements.append(Spacer(1, 10))
 
             # Recipient Details
@@ -1519,6 +1606,7 @@ class WellsFargoKYCPackGenerator:
                     (tb["face_value"] - tb["purchase_price"]) + (tb["face_value"] * tb["coupon_rate"] / Decimal("100") * 5),
                     tb["currency"],
                 )],
+                ["Lloyds Wrap Guarantee", fmt_amount(wrap.get("wrap_value", Decimal("0")), tb["currency"])],
                 ["Payment Frequency", tb["payment_frequency"]],
                 ["Day Count", tb["day_count"]],
             ]
@@ -1534,6 +1622,10 @@ class WellsFargoKYCPackGenerator:
                 f"(purchase price: {fmt_amount(tb['purchase_price'], tb['currency'])}) with a "
                 f"<b>{tb['coupon_rate']}% coupon</b> payable {tb['payment_frequency'].lower()} over a "
                 f"5-year term maturing {tb['maturity']}.<br/><br/>"
+                f"The Treasury Bill is <b>wrapped at 200%</b> by <b>{wrap.get('provider', 'Lloyds of London')}</b> "
+                f"(SWIFT: {wrap.get('provider_swift', 'LONGGB2L')}) with a wrap value of "
+                f"<b>{fmt_amount(wrap.get('wrap_value', Decimal('0')), tb['currency'])}</b>. "
+                f"Wrap Reference: {wrap.get('wrap_ref', 'N/A')}. The wrap is irrevocable and unconditional.<br/><br/>"
                 f"The Treasury Bill is issued to <b>{recipient_name}</b> "
                 f"(Registration: {recipient_reg}), incorporated in "
                 f"{recipient.get('incorporation_jurisdiction', 'N/A')} on "
@@ -1547,23 +1639,164 @@ class WellsFargoKYCPackGenerator:
                 f"(Ref: {tb['clearstream_ref']}), Euroclear Bank SA/NV (Ref: {tb['euroclear_ref']}), "
                 f"and Binance Custody/Ceffu (Ref: {tb['binance_custody_ref']}). "
                 f"The ISIN and CUSIP are globally searchable through Bloomberg, Reuters, DTC, Clearstream, "
-                f"Euroclear, Binance, SWIFT, Fedwire, KoreNet, and CoreLedger."
+                f"Euroclear, Binance, SWIFT, Fedwire, KoreNet, and CoreLedger. "
+                f"Status: <b>FINAL - LOCKED IN</b>."
             )
             elements.append(Paragraph(cert_text, self.body_style))
 
             if tb_idx < len(tb_list):
                 elements.append(PageBreak())
 
+        elements.append(PageBreak())
+
+        # ---- Lloyds of London Wrap Certificate ----
+        elements.extend(self.letterhead())
+        elements.append(Paragraph("LLOYDS OF LONDON - 200% WRAP GUARANTEE CERTIFICATE", self.header_style))
+        wrap_cert_text = (
+            "This certificate confirms that the following Treasury Bill(s) issued by "
+            "<b>Kore Nation</b> (Kore Collective Pty Ltd) have been wrapped at <b>200%</b> by "
+            "<b>Lloyds of London</b> (SWIFT: LONGGB2L). The wrap provides an irrevocable "
+            "and unconditional guarantee covering full principal repayment, all coupon payments, "
+            "and the discount amount. The wrap is co-terminus with Treasury Bill maturity."
+        )
+        elements.append(Paragraph(wrap_cert_text, self.body_style))
+        elements.append(Spacer(1, 10))
+
+        wrap_summary = [["TB ID", "ISIN", "Face Value", "Wrap %", "Wrap Value", "Wrap Ref", "Status"]]
+        for tb in tb_list:
+            w = tb.get("wrap", {})
+            wrap_summary.append([
+                tb["tb_id"], tb["isin"],
+                fmt_amount(tb["face_value"], tb["currency"]),
+                f"{w.get('wrap_percentage', 'N/A')}%",
+                fmt_amount(w.get("wrap_value", Decimal("0")), tb["currency"]),
+                w.get("wrap_ref", "N/A"), w.get("wrap_status", "ACTIVE"),
+            ])
+        elements.append(self.make_table(wrap_summary, col_widths=[1.1 * inch, 1.0 * inch, 0.8 * inch, 0.6 * inch, 0.8 * inch, 1.4 * inch, 0.7 * inch]))
+        elements.append(Spacer(1, 10))
+        elements.append(Paragraph(f"<b>Total Wrap Guarantee: {fmt_amount(sum(t.get('wrap', {}).get('wrap_value', Decimal('0')) for t in tb_list), 'USD')}</b>", self.normal_style))
+        elements.append(Paragraph("<b>Wrap Provider:</b> Lloyds of London (LONGGB2L)", self.normal_style))
+        elements.append(Paragraph("<b>Wrap Type:</b> Full Principal + Coupon Guarantee - Irrevocable &amp; Unconditional", self.normal_style))
+        elements.append(PageBreak())
+
+        # ---- Clearstream Registration Certificate ----
+        elements.extend(self.letterhead())
+        elements.append(Paragraph("CLEARSTREAM BANKING S.A. - REGISTRATION CERTIFICATE", self.header_style))
+        cs_text = (
+            "This certificate confirms that the following Treasury Bill(s) "
+            "issued by Kore Nation have been registered with <b>Clearstream Banking S.A.</b> "
+            "(Depository Code: CEDELULLXXX, Location: Luxembourg) and are available for settlement "
+            "through the Euroclear/Clearstream settlement system."
+        )
+        elements.append(Paragraph(cs_text, self.body_style))
+        elements.append(Spacer(1, 10))
+
+        cs_data = [["TB ID", "ISIN", "CUSIP", "Face Value", "Clearstream Ref", "Status"]]
+        for tb in tb_list:
+            cs_data.append([
+                tb["tb_id"], tb["isin"], tb["cusip"],
+                fmt_amount(tb["face_value"], tb["currency"]),
+                tb["clearstream_ref"], "REGISTERED",
+            ])
+        elements.append(self.make_table(cs_data, col_widths=[1.3 * inch, 1.1 * inch, 0.9 * inch, 0.9 * inch, 1.5 * inch, 0.7 * inch]))
+        elements.append(Spacer(1, 10))
+        elements.append(Paragraph(f"<b>Total Clearstream Registered: {fmt_amount(tb_total_face, 'USD')}</b>", self.normal_style))
+        elements.append(Paragraph("<b>Settlement System:</b> EUROCLEAR_CLEARSTREAM", self.normal_style))
+        elements.append(Paragraph("<b>Searchable:</b> GLOBALLY SEARCHABLE via Clearstream CASCADE", self.normal_style))
+        elements.append(PageBreak())
+
+        # ---- Euroclear Registration Certificate ----
+        elements.extend(self.letterhead())
+        elements.append(Paragraph("EUROCLEAR BANK SA/NV - REGISTRATION CERTIFICATE", self.header_style))
+        ec_text = (
+            "This certificate confirms that the following Treasury Bill(s) "
+            "issued by Kore Nation have been registered with <b>Euroclear Bank SA/NV</b> "
+            "(BIC: MGTCBEBEECL, Location: Brussels, Belgium) and are available for settlement "
+            "through the Euroclear settlement system."
+        )
+        elements.append(Paragraph(ec_text, self.body_style))
+        elements.append(Spacer(1, 10))
+
+        ec_data = [["TB ID", "ISIN", "CUSIP", "Face Value", "Euroclear Ref", "Status"]]
+        for tb in tb_list:
+            ec_data.append([
+                tb["tb_id"], tb["isin"], tb["cusip"],
+                fmt_amount(tb["face_value"], tb["currency"]),
+                tb["euroclear_ref"], "REGISTERED",
+            ])
+        elements.append(self.make_table(ec_data, col_widths=[1.3 * inch, 1.1 * inch, 0.9 * inch, 0.9 * inch, 1.5 * inch, 0.7 * inch]))
+        elements.append(Spacer(1, 10))
+        elements.append(Paragraph(f"<b>Total Euroclear Registered: {fmt_amount(tb_total_face, 'USD')}</b>", self.normal_style))
+        elements.append(Paragraph("<b>Settlement System:</b> EUROCLEAR", self.normal_style))
+        elements.append(Paragraph("<b>Searchable:</b> GLOBALLY SEARCHABLE via Euroclear Bank", self.normal_style))
+        elements.append(PageBreak())
+
+        # ---- Binance Custody (Ceffu) Registration Certificate ----
+        elements.extend(self.letterhead())
+        elements.append(Paragraph("BINANCE CUSTODY (CEFFU) - REGISTRATION CERTIFICATE", self.header_style))
+        bn_text = (
+            "This certificate confirms that the following Treasury Bill(s) "
+            "issued by Kore Nation have been registered with <b>Binance Custody</b> "
+            "(operated by Ceffu, formerly Binance Custody) for digital asset custody and "
+            "are searchable through the Binance institutional platform."
+        )
+        elements.append(Paragraph(bn_text, self.body_style))
+        elements.append(Spacer(1, 10))
+
+        bn_data = [["TB ID", "ISIN", "CUSIP", "Face Value", "Binance Custody Ref", "Status"]]
+        for tb in tb_list:
+            bn_data.append([
+                tb["tb_id"], tb["isin"], tb["cusip"],
+                fmt_amount(tb["face_value"], tb["currency"]),
+                tb["binance_custody_ref"], "REGISTERED",
+            ])
+        elements.append(self.make_table(bn_data, col_widths=[1.3 * inch, 1.1 * inch, 0.9 * inch, 0.9 * inch, 1.5 * inch, 0.7 * inch]))
+        elements.append(Spacer(1, 10))
+        elements.append(Paragraph(f"<b>Total Binance Custody Registered: {fmt_amount(tb_total_face, 'USD')}</b>", self.normal_style))
+        elements.append(Paragraph("<b>Platform:</b> Binance Institutional / Ceffu Custody", self.normal_style))
+        elements.append(Paragraph("<b>Searchable:</b> GLOBALLY SEARCHABLE via Binance Custody", self.normal_style))
+        elements.append(PageBreak())
+
+        # ---- TB Pack Attestation - FINAL LOCKED IN ----
+        elements.extend(self.letterhead())
+        elements.append(Paragraph("TREASURY BILL PACK ATTESTATION - FINAL LOCKED IN", self.header_style))
+        attest = (
+            f"We, the undersigned, hereby attest that <b>Kore Nation</b> "
+            f"({ENTITY['legal_name']}, Registration: {ENTITY['registration_number']}) has issued "
+            f"<b>{len(tb_list)} Treasury Bill(s)</b> with a combined face value of "
+            f"<b>{fmt_amount(tb_total_face, 'USD')}</b> to <b>{tb_list[0].get('recipient', {}).get('legal_name', 'N/A')}</b> "
+            f"(Registration: {tb_list[0].get('recipient', {}).get('registration_number', 'N/A')}).<br/><br/>"
+            f"All Treasury Bills are <b>wrapped at 200%</b> by <b>Lloyds of London</b> (SWIFT: LONGGB2L) "
+            f"with a total wrap guarantee of <b>{fmt_amount(sum(t.get('wrap', {}).get('wrap_value', Decimal('0')) for t in tb_list), 'USD')}</b>. "
+            f"The wrap is irrevocable and unconditional, covering full principal, coupon payments, and discount amount.<br/><br/>"
+            f"All Treasury Bills are registered with the following depositories and custodians:<br/>"
+            f"<b>1.</b> DTC (Depository Trust Company) - DTCYUS33 - New York, USA<br/>"
+            f"<b>2.</b> Clearstream Banking S.A. - CEDELULLXXX - Luxembourg<br/>"
+            f"<b>3.</b> Euroclear Bank SA/NV - MGTCBEBEECL - Brussels, Belgium<br/>"
+            f"<b>4.</b> Binance Custody (Ceffu) - Global Digital Custody<br/><br/>"
+            f"All ISIN and CUSIP identifiers are globally searchable through Bloomberg, Reuters/Refinitiv, "
+            f"DTC, Clearstream CASCADE, Euroclear, Binance, SWIFT Network, Fedwire Securities, "
+            f"KoreNet ISIN Registry, and CoreLedger Bank AG.<br/><br/>"
+            f"This Treasury Bill Pack is designated as <b>FINAL - LOCKED IN</b> and constitutes the definitive "
+            f"record of Treasury Bill issuance by Kore Nation."
+        )
+        elements.append(Paragraph(attest, self.body_style))
+
         elements.extend(self.signature_section(doc_id))
         self.build_pdf(filename, elements)
 
         # Blackscreen
         bs_lines = [
-            ("TREASURY BILL - KORE NATION - ISSUED", self.blackscreen.green),
+            ("TREASURY BILL PACK - KORE NATION - FINAL LOCKED IN", self.blackscreen.green),
+            ("", self.blackscreen.white),
+            (f"Total TBs:         {len(tb_list)}", self.blackscreen.white),
+            (f"Total Face Value:  {fmt_amount(tb_total_face, 'USD')}", self.blackscreen.cyan),
+            (f"Lloyds Wrap:       200% ({fmt_amount(sum(t.get('wrap', {}).get('wrap_value', Decimal('0')) for t in tb_list), 'USD')})", self.blackscreen.cyan),
             ("", self.blackscreen.white),
         ]
         for tb in tb_list:
             recipient = tb.get("recipient", {})
+            wrap = tb.get("wrap", {})
             bs_lines.extend([
                 (f"TB: {tb['tb_id']}", self.blackscreen.cyan),
                 (f"  Issuer:          {tb.get('issuer', 'Kore Nation')}", self.blackscreen.white),
@@ -1574,20 +1807,23 @@ class WellsFargoKYCPackGenerator:
                 (f"  Purchase Price:  {fmt_amount(tb['purchase_price'], tb['currency'])}", self.blackscreen.white),
                 (f"  Coupon:          {tb['coupon_rate']}% p.a.", self.blackscreen.white),
                 (f"  Maturity:        {tb['maturity']}", self.blackscreen.white),
+                (f"  Lloyds Wrap:     {wrap.get('wrap_percentage', 'N/A')}% - {wrap.get('wrap_ref', 'N/A')}", self.blackscreen.white),
                 (f"  Recipient Bank:  {recipient.get('bank_name', 'N/A')} ({recipient.get('bank_swift', 'N/A')})", self.blackscreen.white),
             ])
         bs_lines.extend([
             ("", self.blackscreen.white),
+            ("Lloyds Wrap:       200% - ACTIVE - WRAPPED", self.blackscreen.green),
             ("Clearstream:       REGISTERED", self.blackscreen.green),
             ("Euroclear:         REGISTERED", self.blackscreen.green),
             ("Binance Custody:   REGISTERED", self.blackscreen.green),
             ("DTC:               REGISTERED", self.blackscreen.green),
             ("Global Search:     ACTIVE - ALL SYSTEMS", self.blackscreen.green),
+            ("Status:            FINAL - LOCKED IN", self.blackscreen.green),
         ])
         bs_img = self.blackscreen.generate(self.bank_key, self.bank, "treasury_bill", doc_id, bs_lines)
         bs_path = filename.replace(".pdf", "_blackscreen.png")
         bs_img.save(bs_path)
-        print(f"  [OK] Treasury Bill: {filename}")
+        print(f"  [OK] Treasury Bill Pack: {filename}")
         return filename, bs_path
 
     # -------------------------------------------------------------------------
