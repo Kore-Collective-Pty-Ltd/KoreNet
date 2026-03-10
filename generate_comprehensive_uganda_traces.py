@@ -141,7 +141,7 @@ class ComprehensiveTraceGenerator:
         return f"{date_prefix}{type_code}/{type_code}{sequence}-{guid_part}"
 
     def generate_uetr(self) -> str:
-        return str(uuid.uuid4()).upper()
+        return str(uuid.uuid4())
 
     def generate_ott_token(self, uetr: str) -> str:
         return f"OTT-{uetr[-8:]}-{int(time.time()) % 10000:04d}"

@@ -97,7 +97,7 @@ class ProductionForceCredit:
 
     def generate_uetr(self) -> str:
         """Generate SWIFT UETR"""
-        return str(uuid.uuid4()).upper()
+        return str(uuid.uuid4())
 
     def generate_transaction_reference(self, bank_prefix: str) -> str:
         """Generate transaction reference"""

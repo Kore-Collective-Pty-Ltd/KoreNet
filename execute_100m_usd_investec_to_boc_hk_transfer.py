@@ -71,7 +71,7 @@ def get_auth_headers():
 
 def generate_uetr():
     """Generate UETR (Unique End-to-End Transaction Reference)"""
-    return str(uuid.uuid4()).upper()
+    return str(uuid.uuid4())
 
 
 def generate_transaction_reference():

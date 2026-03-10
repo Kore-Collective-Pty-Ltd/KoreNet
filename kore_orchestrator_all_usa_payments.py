@@ -896,7 +896,7 @@ def execute_single_payment(payment: Dict) -> Dict[str, Any]:
     # Generate identifiers
     transfer_id = f"FDW-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
     kore_id = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{TIMESTAMP.strftime('%y%m%d%H')}"
-    uetr = str(uuid.uuid4()).upper()
+    uetr = str(uuid.uuid4())
     trn = f"PAY-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
     imad = f"IMAD-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{payment['source_treasury']}"
     omad = f"OMAD-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{payment['beneficiary']['swift'][:4]}"

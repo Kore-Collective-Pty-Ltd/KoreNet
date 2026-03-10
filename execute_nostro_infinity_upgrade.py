@@ -383,7 +383,7 @@ class NostroInfinityUpgrade:
         return {
             "transaction_id": f"TXN-{prefix}-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
             "kore_id": f"{datetime.now().strftime('%d%m%y%H')}/{uuid.uuid4()}",
-            "uetr": str(uuid.uuid4()).upper(),
+            "uetr": str(uuid.uuid4()),
             "escrow_id": f"ESC-{prefix}-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
         }
 

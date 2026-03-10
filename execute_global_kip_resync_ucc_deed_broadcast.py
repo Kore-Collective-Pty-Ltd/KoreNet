@@ -196,7 +196,7 @@ class GlobalKIPResyncOrchestrator:
         if match:
             return match.group(0).upper()
         
-        return str(uuid.uuid4()).upper()
+        return str(uuid.uuid4())
 
     def _should_exclude_transaction(self, data: Dict[str, Any], filename: str) -> bool:
         """Check if transaction should be excluded (HK or common account KB Bank)"""

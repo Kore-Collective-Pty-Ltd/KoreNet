@@ -44,7 +44,7 @@ class MstarBOCHK100MPayment:
 
         self.transfer_id = f"TXN-{uuid.uuid4().hex[:8].upper()}"
         self.kore_id = self.generate_kore_id()
-        self.uetr = str(uuid.uuid4()).upper()
+        self.uetr = str(uuid.uuid4())
         self.trn = f"BOC-MSTAR-{self.timestamp.strftime('%Y%m%d%H%M%S')}"
 
         self.jwt_token = os.getenv("JWT_BEARER")

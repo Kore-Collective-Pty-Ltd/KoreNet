@@ -89,7 +89,7 @@ class GFOMultiTransfer:
         ts = self.timestamp
         workflow_id = f"FNB-TREASURY-{ts.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         kore_id = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
-        uetr = str(uuid.uuid4()).upper()
+        uetr = str(uuid.uuid4())
         transaction_ref = f"PAY-{ts.strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
         swift_ref = f"FT{ts.strftime('%y%j')}{uuid.uuid4().hex[:8].upper()}"
         
