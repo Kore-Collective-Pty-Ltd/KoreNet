@@ -149,7 +149,7 @@ TRANSFER = {
     "settlement": "T+0 PACS.008 OmniFinal MX",
     "type": "PACS.008 MX (ISO 20022)",
     "risk": "INTERNATIONAL",
-    "charge_bearer": "OUR",
+    "charge_bearer": "SLEV",
     "network": "PACS.008 MX (ISO 20022)",
     "purpose": "Kore Collective Pty Ltd",
 }
