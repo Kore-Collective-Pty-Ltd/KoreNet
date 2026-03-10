@@ -494,7 +494,7 @@ def generate_pay_pack_v777(ids: Dict) -> str:
         f"UETR:           {uetr}",
         f"IntrBkSttlmAmt: USD 30,000,000.00",
         f"IntrBkSttlmDt:  {VALUE_DATE}",
-        f"ChrgBr:         {TRANSFER['charge_bearer']}",
+        f"ChrgBr:         SLEV",
         f"Dbtr/Nm:        {SOURCE_ACCOUNT['account_holder']}",
         f"DbtrAcct/Id:    {SOURCE_ACCOUNT['account_number']}",
         f"DbtrAgt/BICFI:  {SOURCE_ACCOUNT['swift']}",
