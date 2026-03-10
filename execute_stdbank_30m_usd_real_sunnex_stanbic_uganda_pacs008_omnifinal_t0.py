@@ -21,7 +21,7 @@ LOCKED-IN ELEMENTS (every page):
 - Sender-branded header bar (bank color, SWIFT, account)
 - Sender-branded footer bar (KoreID, UETR, TRN, digital signatures)
 
-31-PAGE ECOSYSTEM STANDARD STRUCTURE:
+34-PAGE ECOSYSTEM STANDARD STRUCTURE (31 base + 3 PTC pages):
 - Page 1:  Transaction Details
 - Page 2:  PACS.008 OmniFinal MX Official Copy (ISO 20022)
 - Page 3:  PACS.002 Status Acknowledgment (ISO 20022)
@@ -53,6 +53,9 @@ LOCKED-IN ELEMENTS (every page):
 - Page 29: Escrow Settlement Information
 - Page 30: GFO 16-Operation Protocol Log
 - Page 31: Digital Notarization & Signatures
+- Page 32: Post-Transfer Completion Workflow (PTC) - 15 Steps
+- Page 33: Lift Invisibility Blanket - LICK/UV Variant Clearance
+- Page 34: KIP Resync OmniFinal-MX Mode
 """
 
 import os
@@ -302,7 +305,7 @@ if REPORTLAB_AVAILABLE:
 
 
 # ============================================================================
-# PAY PACK PDF V7.7.7 GENERATION - 31-PAGE ECOSYSTEM STANDARD
+# PAY PACK PDF V7.7.7 GENERATION - 34-PAGE ECOSYSTEM STANDARD
 # ============================================================================
 
 def generate_pay_pack_v777(ids: Dict) -> str:
@@ -522,7 +525,7 @@ def generate_pay_pack_v777(ids: Dict) -> str:
         f"OrgnlMsgNmId:   pacs.008.001.10",
         f"OrgnlCreDtTm:   {TIMESTAMP_ISO}",
         f"OrgnlNbOfTxs:   1",
-        f"OrgnlCtrlSum:   50000000.00",
+        f"OrgnlCtrlSum:   30000000.00",
         f"GrpSts:         ACSC",
         f"StsRsnInf:      Accepted Settlement Completed",
         "",
