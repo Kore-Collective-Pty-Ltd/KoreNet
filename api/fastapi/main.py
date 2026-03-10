@@ -71,6 +71,13 @@ try:
 except Exception as e:
     logger.warning(f"⚠️ Could not load KIP endpoints: {e}")
 
+try:
+    from pipeline_endpoints import router as pipeline_router
+    app.include_router(pipeline_router)
+    logger.info("✅ Pipeline endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load pipeline endpoints: {e}")
+
 # Security
 security = HTTPBearer()
 
