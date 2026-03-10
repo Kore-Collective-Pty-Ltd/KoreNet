@@ -1,0 +1,30 @@
+{
+  "generation_timestamp": "2026-03-10T16:44:48.270781+00:00",
+  "entity": "Kore Collective Pty Ltd",
+  "registration": "2020/118214/07",
+  "bank": "WELLS_FARGO",
+  "bank_name": "Wells Fargo Bank, N.A.",
+  "swift_code": "WFBIUS6S",
+  "document_types": [
+    "origin_of_funds",
+    "proof_of_funds",
+    "proof_of_reserves"
+  ],
+  "total_documents": 3,
+  "total_blackscreens": 3,
+  "output_directory": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO",
+  "results": {
+    "origin_of_funds": {
+      "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/01_Origin_of_Funds_WELLS_FARGO_20260310_164447.pdf",
+      "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/01_Origin_of_Funds_WELLS_FARGO_20260310_164447_blackscreen.png"
+    },
+    "proof_of_funds": {
+      "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/02_Proof_of_Funds_WELLS_FARGO_20260310_164447.pdf",
+      "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/02_Proof_of_Funds_WELLS_FARGO_20260310_164447_blackscreen.png"
+    },
+    "proof_of_reserves": {
+      "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/03_Proof_of_Reserves_WELLS_FARGO_20260310_164447.pdf",
+      "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/03_Proof_of_Reserves_WELLS_FARGO_20260310_164447_blackscreen.png"
+    }
+  }
+}
