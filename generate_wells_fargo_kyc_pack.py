@@ -1112,7 +1112,7 @@ class WellsFargoKYCPackGenerator:
             ["Total Principal", fmt_amount(ncd_total, "USD")],
             ["Primary Depository", "DTC (Depository Trust Company) - DTCYUS33"],
             ["Clearstream", "Clearstream Banking S.A. - CEDELULLXXX - REGISTERED"],
-            ["Euroclear", "Euroclear Bank SA/NV - MABORB22 - REGISTERED"],
+            ["Euroclear", "Euroclear Bank SA/NV - MGTCBEBEECL - REGISTERED"],
             ["Binance Custody", "Binance Custody (Ceffu) - REGISTERED"],
             ["Global Searchability", "ACTIVE - ALL SYSTEMS"],
             ["Status", "FINAL - LOCKED IN"],
@@ -1239,7 +1239,7 @@ class WellsFargoKYCPackGenerator:
         ec_text = (
             "This certificate confirms that the following Negotiable Certificates of Deposit "
             "issued by Wells Fargo Bank, N.A. have been registered with <b>Euroclear Bank SA/NV</b> "
-            "(BIC: MABORB22, Location: Brussels, Belgium) and are available for settlement "
+            "(BIC: MGTCBEBEECL, Location: Brussels, Belgium) and are available for settlement "
             "through the Euroclear settlement system."
         )
         elements.append(Paragraph(ec_text, self.body_style))
@@ -1297,7 +1297,7 @@ class WellsFargoKYCPackGenerator:
             f"All NCDs are registered with the following depositories and custodians:<br/>"
             f"<b>1.</b> DTC (Depository Trust Company) - DTCYUS33 - New York, USA<br/>"
             f"<b>2.</b> Clearstream Banking S.A. - CEDELULLXXX - Luxembourg<br/>"
-            f"<b>3.</b> Euroclear Bank SA/NV - MABORB22 - Brussels, Belgium<br/>"
+            f"<b>3.</b> Euroclear Bank SA/NV - MGTCBEBEECL - Brussels, Belgium<br/>"
             f"<b>4.</b> Binance Custody (Ceffu) - Global Digital Custody<br/><br/>"
             f"All ISIN and CUSIP identifiers are globally searchable through Bloomberg, Reuters/Refinitiv, "
             f"DTC, Clearstream CASCADE, Euroclear, Binance, SWIFT Network, Fedwire Securities, "
@@ -1429,7 +1429,7 @@ def main():
         "ncd_summary": {
             "total_ncds": len(WELLS_FARGO["ncd_holdings"]),
             "total_principal_usd": str(ncd_total),
-            "depositories": ["DTC (DTCYUS33)", "Clearstream (CEDELULLXXX)", "Euroclear (MABORB22)", "Binance Custody (Ceffu)"],
+            "depositories": ["DTC (DTCYUS33)", "Clearstream (CEDELULLXXX)", "Euroclear (MGTCBEBEECL)", "Binance Custody (Ceffu)"],
             "globally_searchable": True,
             "status": "FINAL - LOCKED IN",
             "ncds": [
