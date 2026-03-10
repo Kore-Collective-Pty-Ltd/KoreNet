@@ -400,6 +400,8 @@ def generate_pay_pack_v777(ids: Dict) -> str:
                               spaceAfter=6, leftIndent=10))
     styles.add(ParagraphStyle(name="InstructionBold", fontName="Helvetica-Bold", fontSize=10,
                               spaceAfter=8, textColor=bank_color))
+    styles.add(ParagraphStyle(name="PageHeader", fontName="Helvetica-Bold", fontSize=8,
+                              textColor=colors.grey, spaceAfter=4))
 
     ts_main = TableStyle([
         ("BACKGROUND", (0, 0), (-1, 0), bank_color),
