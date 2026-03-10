@@ -313,7 +313,7 @@ class VisaDirectLoadExecutor:
         self.session_id = f"SESS-VD-{uuid.uuid4().hex[:12].upper()}"
         self.transfer_id = f"VD-ZAR-100K-{uuid.uuid4().hex[:8].upper()}"
         self.kore_id = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
-        self.uetr = str(uuid.uuid4())
+        self.uetr = uuid.uuid4().hex + uuid.uuid4().hex[:4]
         self.trn = f"FNB{datetime.now(timezone.utc).strftime('%Y%m%d')}{uuid.uuid4().hex[:8].upper()}"
         self.timestamp = datetime.now(timezone.utc)
         self.auth_token = None
