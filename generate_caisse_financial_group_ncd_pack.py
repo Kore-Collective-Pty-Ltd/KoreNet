@@ -82,7 +82,8 @@ def generate_uetr() -> str:
     UETR format per ISO 20022 / SWIFT gpi specifications.
     """
     uetr = str(uuid.uuid4()).lower()
-    assert _UETR_PATTERN.match(uetr), f"Invalid UETR format: {uetr}"
+    if not _UETR_PATTERN.match(uetr):
+        raise ValueError(f"Invalid UETR format: {uetr}")
     return uetr
 
 
