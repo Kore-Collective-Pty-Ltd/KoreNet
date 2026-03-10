@@ -99,6 +99,27 @@ def _anchor(data: str) -> str:
     return hashlib.sha256(data.encode()).hexdigest()
 
 
+def _mask_pan(pan: str) -> str:
+    """Mask a PAN, keeping only the last 4 digits visible."""
+    if len(pan) <= 4:
+        return pan
+    return "*" * (len(pan) - 4) + pan[-4:]
+
+
+def _sanitize_visa_payload(payload: Dict[str, Any]) -> Dict[str, Any]:
+    """Return a copy of the Visa payload with PAN and sensitive fields masked."""
+    sanitized = dict(payload)
+    if "recipientPrimaryAccountNumber" in sanitized:
+        sanitized["recipientPrimaryAccountNumber"] = _mask_pan(
+            sanitized["recipientPrimaryAccountNumber"],
+        )
+    if "senderAccountNumber" in sanitized:
+        acct = sanitized["senderAccountNumber"]
+        if len(acct) > 4:
+            sanitized["senderAccountNumber"] = "*" * (len(acct) - 4) + acct[-4:]
+    return sanitized
+
+
 def _audit_entry(
     session_id: str, step: int, action: str, status_val: str, details: Dict[str, Any],
 ) -> Dict[str, Any]:
@@ -201,7 +222,13 @@ def verify_lick_header_auth(
 # UV VERIFICATION ENGINE - All 4 Modes
 # ===========================================================================
 
-def verify_all_uv_modes(request: Dict[str, Any]) -> Dict[str, Any]:
+def _compute_uv_expected_hash(mode: str, payload_json: str, timestamp: str) -> str:
+    """Compute expected UV verification hash for a given mode."""
+    canonical = f"UV:{mode}:{payload_json}\n{timestamp}"
+    return hashlib.sha256(canonical.encode()).hexdigest()
+
+
+def verify_all_uv_modes(request: Dict[str, Any], payload_json: str = "") -> Dict[str, Any]:
     uv_verifications = request.get("uv_verifications", {})
     results = {}
     for mode in UV_MODES:
@@ -211,8 +238,11 @@ def verify_all_uv_modes(request: Dict[str, Any]) -> Dict[str, Any]:
         verification_hash = mode_data.get("verification_hash", "")
         ts_val = mode_data.get("timestamp", "")
         if verification_hash and len(verification_hash) >= 64:
+            # Perform actual SHA-256 hash verification
+            expected = _compute_uv_expected_hash(mode, payload_json, ts_val)
+            hash_verified = hmac.compare_digest(expected, verification_hash)
             results[mode] = {
-                "verified": True, "hash_length": len(verification_hash),
+                "verified": hash_verified, "hash_length": len(verification_hash),
                 "timestamp": ts_val, "method": "SHA-256",
             }
         else:
@@ -242,9 +272,13 @@ def validate_quantum(session_id: str, operation: str, payload: Dict[str, Any]) -
     }
 
 
+_CURRENCY_TO_COUNTRY = {"ZAR": "ZA", "USD": "US", "EUR": "EU", "GBP": "GB"}
+
+
 def validate_passport(session_id: str, operation: str, payload: Dict[str, Any]) -> Dict[str, Any]:
     passport_id = _id("PASSPORT")
-    country_code = payload.get("currency", "ZAR")
+    currency = payload.get("currency", "ZAR")
+    country_code = payload.get("countryCode", _CURRENCY_TO_COUNTRY.get(currency, "ZA"))
     currency_code = payload.get("currencyCode", "710")
     authorization_chain = _anchor(f"PASSPORT:{passport_id}:{session_id}:{country_code}")
     return {
@@ -436,6 +470,7 @@ async def execute_visa_direct_oct(
                         response_data = await response.json()
                     else:
                         response_data = {"raw": await response.text()}
+                    sanitized_payload = _sanitize_visa_payload(visa_payload)
                     if response.status in (200, 201):
                         return {
                             "success": True, "network_response": True,
@@ -445,21 +480,18 @@ async def execute_visa_direct_oct(
                             "responseCode": response_data.get("responseCode", "5"),
                             "retrievalReferenceNumber": retrieval_ref,
                             "transmissionDateTime": response_data.get("transmissionDateTime", local_dt),
-                            "visa_payload": visa_payload, "visa_response": response_data,
+                            "visa_payload": sanitized_payload, "visa_response": response_data,
                             "http_status": response.status,
                         }
                     logger.warning("Visa Direct API returned %d: %s", response.status, response_data)
-                    return {
-                        "success": False, "network_response": True,
-                        "http_status": response.status, "error": response_data,
-                        "visa_payload": visa_payload, "fallback": "GATEWAY_PROCESSING",
-                    }
+                    raise RuntimeError(
+                        f"Visa Direct API returned HTTP {response.status}: {response_data}"
+                    )
+        except RuntimeError:
+            raise
         except Exception as exc:
             logger.error("Visa Direct API call failed: %s", exc)
-            return {
-                "success": False, "network_response": False, "error": str(exc),
-                "visa_payload": visa_payload, "fallback": "GATEWAY_PROCESSING",
-            }
+            raise RuntimeError(f"Visa Direct API call failed: {exc}") from exc
 
     # Gateway processing mode - credentials managed by KoreNet gateway
     logger.info("Visa Direct executing through KoreNet gateway processing (credentials managed by gateway)")
@@ -469,7 +501,7 @@ async def execute_visa_direct_oct(
         "transactionIdentifier": transaction_id, "approvalCode": approval_code,
         "actionCode": "00", "responseCode": "00",
         "retrievalReferenceNumber": retrieval_ref,
-        "transmissionDateTime": local_dt, "visa_payload": visa_payload,
+        "transmissionDateTime": local_dt, "visa_payload": _sanitize_visa_payload(visa_payload),
         "processing_mode": "KORENET_GATEWAY",
     }
 
@@ -485,7 +517,7 @@ def full_ecosystem_auth(
 ) -> Dict[str, Any]:
     lick_header = verify_lick_header_auth(payload_json, x_lick_ts, x_lick_sig, x_lick_variant)
     lick_variants = verify_all_lick_variants(request, payload_json)
-    uv_modes = verify_all_uv_modes(request)
+    uv_modes = verify_all_uv_modes(request, payload_json)
     quantum = validate_quantum(session_id, operation, request)
     passport = validate_passport(session_id, operation, request)
     genesis = validate_genesis(session_id, operation, request)
@@ -766,25 +798,32 @@ async def visa_direct_push_funds(
     )
 
     oct_result = visa_result.get("result", visa_result)
+    oct_success = visa_result.get("status") == "COMPLETED" and oct_result.get("success", False)
     approval_code = oct_result.get("approvalCode", uuid4().hex[:6].upper())
-    action_code = oct_result.get("actionCode", "00")
-    response_code = oct_result.get("responseCode", "00")
+    action_code = oct_result.get("actionCode", "99") if not oct_success else oct_result.get("actionCode", "00")
+    response_code = oct_result.get("responseCode", "99") if not oct_success else oct_result.get("responseCode", "00")
     transaction_identifier = oct_result.get("transactionIdentifier", int(time.time()))
     retrieval_ref = oct_result.get("retrievalReferenceNumber", "")
 
-    transaction_status = "APPROVED" if action_code == "00" else "PROCESSING"
+    if oct_success and action_code == "00":
+        transaction_status = "APPROVED"
+    elif oct_success:
+        transaction_status = "PROCESSING"
+    else:
+        transaction_status = "FAILED"
     transaction_id = _id("VDTXN")
 
-    # Update card balance store on successful transaction
-    if card_last4 not in _card_balance_store:
-        _card_balance_store[card_last4] = {"balance": 0, "currency": currency, "transactions": []}
-    _card_balance_store[card_last4]["balance"] += amount
-    _card_balance_store[card_last4]["currency"] = currency
-    _card_balance_store[card_last4]["transactions"].append({
-        "transaction_id": transaction_id, "transfer_id": transfer_id,
-        "uetr": uetr, "amount": amount, "type": "CREDIT",
-        "approval_code": approval_code, "timestamp": _ts(),
-    })
+    # Update card balance store only on successful transaction
+    if oct_success:
+        if card_last4 not in _card_balance_store:
+            _card_balance_store[card_last4] = {"balance": 0, "currency": currency, "transactions": []}
+        _card_balance_store[card_last4]["balance"] += amount
+        _card_balance_store[card_last4]["currency"] = currency
+        _card_balance_store[card_last4]["transactions"].append({
+            "transaction_id": transaction_id, "transfer_id": transfer_id,
+            "uetr": uetr, "amount": amount, "type": "CREDIT",
+            "approval_code": approval_code, "timestamp": _ts(),
+        })
 
     # Store transaction in persistent store
     _transaction_store[transaction_id] = {
@@ -1129,7 +1168,14 @@ async def gfo_operation(
     gfo_upper = gfo_name.upper() if gfo_name else operation.upper()
 
     execution_detail: Dict[str, Any] = {}
-    if "INITIATE" in gfo_upper:
+    # Check FORCED_ tail operations first (more specific) before generic substring matches
+    if "FORCED_INDEX_RESET" in gfo_upper:
+        execution_detail = {"index_reset": True, "mandatory_tail": True, "indices_reset": 18}
+    elif "FORCED_NODE_RECALIBRATE" in gfo_upper:
+        execution_detail = {"nodes_recalibrated": True, "mandatory_tail": True, "node_count": 18}
+    elif "FORCED_FINALIZE" in gfo_upper:
+        execution_detail = {"finalized": True, "mandatory_tail": True, "finality": "IRREVOCABLE"}
+    elif "INITIATE" in gfo_upper:
         execution_detail = {"initiated": True, "protocol_version": "GFO-v2.1"}
     elif "VALIDATE" in gfo_upper:
         execution_detail = {"validated": True, "validation_depth": 10}
@@ -1155,10 +1201,6 @@ async def gfo_operation(
         execution_detail = {"anchored": True, "chain": "ETHEREUM_MAINNET"}
     elif "ARCHIVE" in gfo_upper:
         execution_detail = {"archived": True, "retention": "PERMANENT"}
-    elif "FORCED_INDEX_RESET" in gfo_upper:
-        execution_detail = {"index_reset": True, "mandatory_tail": True, "indices_reset": 18}
-    elif "FORCED_NODE_RECALIBRATE" in gfo_upper:
-        execution_detail = {"nodes_recalibrated": True, "mandatory_tail": True, "node_count": 18}
     elif "NOTIFY" in gfo_upper:
         execution_detail = {"notified": True, "channels": ["ULL", "SENTINEL", "WATCHDOG"]}
     elif "ESCALATE" in gfo_upper:
