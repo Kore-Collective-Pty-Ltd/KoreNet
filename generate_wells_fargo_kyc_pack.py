@@ -819,7 +819,192 @@ class WellsFargoKYCPackGenerator:
         return filename, bs_path
 
     # -------------------------------------------------------------------------
-    # Generate all 3 documents
+    # 4. Passport
+    # -------------------------------------------------------------------------
+
+    def generate_passport(self, output_dir):
+        doc_id = generate_doc_id("KC-PPT-WF")
+        filename = os.path.join(output_dir, f"04_Passport_Bryan_Wayne_Maiden_WELLS_FARGO_{self.timestamp.strftime('%Y%m%d_%H%M%S')}.pdf")
+
+        elements = []
+        elements.extend(self.letterhead())
+        elements.extend(self.doc_header("PASSPORT VERIFICATION CERTIFICATE", f"For submission to Wells Fargo Bank, N.A.", doc_id))
+
+        elements.append(Paragraph("1. PASSPORT HOLDER DETAILS", self.header_style))
+        pp_data = [
+            ["Field", "Details"],
+            ["Full Legal Name", DIRECTOR_PRIMARY["full_name"]],
+            ["Nationality", DIRECTOR_PRIMARY["nationality"]],
+            ["Document Type", DIRECTOR_PRIMARY["id_document"]],
+            ["Passport Number", DIRECTOR_PRIMARY["passport_number"]],
+            ["Position", DIRECTOR_PRIMARY["position"]],
+            ["Entity", ENTITY["legal_name"]],
+            ["Entity Registration", ENTITY["registration_number"]],
+            ["PEP Status", DIRECTOR_PRIMARY["pep_status"]],
+            ["Sanctions Screening", DIRECTOR_PRIMARY["sanctions_screening"]],
+        ]
+        elements.append(self.make_table(pp_data))
+        elements.append(Spacer(1, 10))
+
+        elements.append(Paragraph("2. SECONDARY DIRECTOR", self.header_style))
+        dir2_data = [
+            ["Field", "Details"],
+            ["Full Name", DIRECTOR_SECONDARY["full_name"]],
+            ["Position", DIRECTOR_SECONDARY["position"]],
+            ["Nationality", DIRECTOR_SECONDARY["nationality"]],
+            ["Signatory Authority", DIRECTOR_SECONDARY["signatory_authority"]],
+            ["PEP Status", DIRECTOR_SECONDARY["pep_status"]],
+            ["Sanctions Screening", DIRECTOR_SECONDARY["sanctions_screening"]],
+        ]
+        elements.append(self.make_table(dir2_data))
+        elements.append(Spacer(1, 10))
+
+        elements.append(Paragraph("3. VERIFICATION STATUS", self.header_style))
+        ver_data = [
+            ["Verification Check", "Status", "Reference"],
+            ["Identity Verification", "VERIFIED", f"IDV-{doc_id[-8:]}"],
+            ["Address Verification", "VERIFIED", f"ADV-{doc_id[-8:]}"],
+            ["Document Authenticity", "VERIFIED", f"DOC-{doc_id[-8:]}"],
+            ["Biometric Match", "VERIFIED", f"BIO-{doc_id[-8:]}"],
+            ["OFAC/SDN Screening", "CLEAR", f"OFAC-{doc_id[-8:]}"],
+            ["UN Sanctions", "CLEAR", f"UN-{doc_id[-8:]}"],
+            ["EU Sanctions", "CLEAR", f"EU-{doc_id[-8:]}"],
+            ["BSA/AML Check", "CLEAR", f"BSA-{doc_id[-8:]}"],
+        ]
+        elements.append(self.make_table(ver_data, col_widths=[2.3 * inch, 1.5 * inch, 2.5 * inch], header_color=colors.darkgreen))
+        elements.append(Spacer(1, 10))
+
+        elements.append(Paragraph("4. CERTIFICATION", self.header_style))
+        cert = (
+            f"This certificate confirms that the passport of <b>{DIRECTOR_PRIMARY['full_name']}</b> "
+            f"(Passport No: {DIRECTOR_PRIMARY['passport_number']}) has been verified and authenticated "
+            f"for the purposes of KYC compliance with <b>Wells Fargo Bank, N.A.</b> (SWIFT: WFBIUS6S). "
+            f"The document has been certified as genuine, unaltered, and belonging to the named individual. "
+            f"This verification is provided in connection with the account relationship maintained by "
+            f"{ENTITY['legal_name']} (Reg: {ENTITY['registration_number']}). Verification complies with "
+            f"US federal banking regulations including BSA/AML requirements and OFAC sanctions screening."
+        )
+        elements.append(Paragraph(cert, self.body_style))
+
+        elements.extend(self.signature_section(doc_id))
+        self.build_pdf(filename, elements)
+
+        # Blackscreen
+        bs_lines = [
+            ("PASSPORT VERIFICATION - CONFIRMED", self.blackscreen.green),
+            ("", self.blackscreen.white),
+            (f"Name:              {DIRECTOR_PRIMARY['full_name']}", self.blackscreen.white),
+            (f"Passport No:       {DIRECTOR_PRIMARY['passport_number']}", self.blackscreen.white),
+            (f"Nationality:       {DIRECTOR_PRIMARY['nationality']}", self.blackscreen.white),
+            (f"Position:          {DIRECTOR_PRIMARY['position']}", self.blackscreen.white),
+            ("", self.blackscreen.white),
+            ("Identity:          VERIFIED", self.blackscreen.green),
+            ("Document:          AUTHENTIC", self.blackscreen.green),
+            ("Biometric:         MATCH", self.blackscreen.green),
+            ("OFAC/SDN:          CLEAR", self.blackscreen.green),
+            ("BSA/AML:           CLEAR", self.blackscreen.green),
+            ("UN/EU Sanctions:   CLEAR", self.blackscreen.green),
+            (f"Submitted to:      Wells Fargo", self.blackscreen.cyan),
+        ]
+        bs_img = self.blackscreen.generate(self.bank_key, self.bank, "passport_verification", doc_id, bs_lines)
+        bs_path = filename.replace(".pdf", "_blackscreen.png")
+        bs_img.save(bs_path)
+        print(f"  [OK] Passport: {filename}")
+        return filename, bs_path
+
+    # -------------------------------------------------------------------------
+    # 5. CIPC Document
+    # -------------------------------------------------------------------------
+
+    def generate_cipc_document(self, output_dir):
+        doc_id = generate_doc_id("KC-CIPC-WF")
+        filename = os.path.join(output_dir, f"05_CIPC_Document_WELLS_FARGO_{self.timestamp.strftime('%Y%m%d_%H%M%S')}.pdf")
+
+        elements = []
+        elements.extend(self.letterhead())
+        elements.extend(self.doc_header(
+            "COMPANIES AND INTELLECTUAL PROPERTY COMMISSION (CIPC)",
+            f"Company Registration Certificate - For Wells Fargo Bank, N.A.",
+            doc_id,
+        ))
+
+        elements.append(Paragraph("1. COMPANY REGISTRATION DETAILS", self.header_style))
+        cipc_data = [
+            ["Field", "Details"],
+            ["Company Name", ENTITY["legal_name"]],
+            ["Trading Name", ENTITY["trading_name"]],
+            ["Registration Number", ENTITY["registration_number"]],
+            ["Company Type", ENTITY["entity_type"]],
+            ["Date of Incorporation", ENTITY["date_of_incorporation"]],
+            ["Registered Address", ENTITY["registered_address"]],
+            ["Business Activity", ENTITY["business_activity"]],
+            ["Industry Classification", ENTITY["industry_sector"]],
+            ["Tax Status", f"Registered with {ENTITY['tax_jurisdiction']}"],
+            ["Company Status", "ACTIVE - IN GOOD STANDING"],
+        ]
+        elements.append(self.make_table(cipc_data))
+        elements.append(Spacer(1, 10))
+
+        elements.append(Paragraph("2. DIRECTORS", self.header_style))
+        dir_data = [
+            ["Director", "Position", "Nationality", "Signatory Authority"],
+            [DIRECTOR_PRIMARY["full_name"], DIRECTOR_PRIMARY["position"], DIRECTOR_PRIMARY["nationality"], "Primary & Sole Signatory"],
+            [DIRECTOR_SECONDARY["full_name"], DIRECTOR_SECONDARY["position"], DIRECTOR_SECONDARY["nationality"], "Secondary Signatory"],
+        ]
+        elements.append(self.make_table(dir_data, col_widths=[1.8 * inch, 1.6 * inch, 1.3 * inch, 1.6 * inch]))
+        elements.append(Spacer(1, 10))
+
+        elements.append(Paragraph("3. BENEFICIAL OWNERSHIP", self.header_style))
+        ubo_data = [
+            ["UBO Details", "Information"],
+            ["Ultimate Beneficial Owner", DIRECTOR_PRIMARY["full_name"]],
+            ["Ownership Percentage", "100%"],
+            ["Verified Through", "CIPC Records / KoreNet UBO Register"],
+            ["PEP Status", "Not a Politically Exposed Person"],
+            ["Sanctions Check", "CLEAR"],
+        ]
+        elements.append(self.make_table(ubo_data))
+        elements.append(Spacer(1, 10))
+
+        elements.append(Paragraph("4. CIPC CERTIFICATION", self.header_style))
+        cert = (
+            f"This document certifies that <b>{ENTITY['legal_name']}</b> "
+            f"(Registration No: {ENTITY['registration_number']}) is a duly registered company with the "
+            f"Companies and Intellectual Property Commission of South Africa. The company is in good standing, "
+            f"all annual returns are up to date, and the company is authorized to conduct business as described. "
+            f"This certification is provided for KYC compliance purposes with <b>Wells Fargo Bank, N.A.</b> "
+            f"(SWIFT: WFBIUS6S). The company meets all regulatory requirements for maintaining an institutional "
+            f"treasury relationship with a US-regulated financial institution under OCC, Federal Reserve, and "
+            f"FDIC oversight."
+        )
+        elements.append(Paragraph(cert, self.body_style))
+
+        elements.extend(self.signature_section(doc_id))
+        self.build_pdf(filename, elements)
+
+        # Blackscreen
+        bs_lines = [
+            ("CIPC COMPANY REGISTRATION - VERIFIED", self.blackscreen.green),
+            ("", self.blackscreen.white),
+            (f"Company:           {ENTITY['legal_name']}", self.blackscreen.white),
+            (f"Reg No:            {ENTITY['registration_number']}", self.blackscreen.white),
+            (f"Type:              {ENTITY['entity_type']}", self.blackscreen.white),
+            (f"Status:            ACTIVE - IN GOOD STANDING", self.blackscreen.green),
+            ("", self.blackscreen.white),
+            (f"Director 1:        {DIRECTOR_PRIMARY['full_name']} (Executive)", self.blackscreen.white),
+            (f"Director 2:        {DIRECTOR_SECONDARY['full_name']} (Non-Executive)", self.blackscreen.white),
+            (f"UBO:               {DIRECTOR_PRIMARY['full_name']} (100%)", self.blackscreen.white),
+            ("Annual Returns:    UP TO DATE", self.blackscreen.green),
+            (f"Submitted to:      Wells Fargo", self.blackscreen.cyan),
+        ]
+        bs_img = self.blackscreen.generate(self.bank_key, self.bank, "cipc_document", doc_id, bs_lines)
+        bs_path = filename.replace(".pdf", "_blackscreen.png")
+        bs_img.save(bs_path)
+        print(f"  [OK] CIPC Document: {filename}")
+        return filename, bs_path
+
+    # -------------------------------------------------------------------------
+    # Generate all 5 documents
     # -------------------------------------------------------------------------
 
     def generate_all(self, output_dir):
@@ -828,6 +1013,8 @@ class WellsFargoKYCPackGenerator:
         results["origin_of_funds"] = self.generate_origin_of_funds(output_dir)
         results["proof_of_funds"] = self.generate_proof_of_funds(output_dir)
         results["proof_of_reserves"] = self.generate_proof_of_reserves(output_dir)
+        results["passport"] = self.generate_passport(output_dir)
+        results["cipc_document"] = self.generate_cipc_document(output_dir)
         return results
 
 
@@ -872,7 +1059,7 @@ def main():
         "bank": "WELLS_FARGO",
         "bank_name": WELLS_FARGO["bank_name"],
         "swift_code": WELLS_FARGO["swift_code"],
-        "document_types": ["origin_of_funds", "proof_of_funds", "proof_of_reserves"],
+        "document_types": ["origin_of_funds", "proof_of_funds", "proof_of_reserves", "passport", "cipc_document"],
         "total_documents": len(results),
         "total_blackscreens": len(results),
         "output_directory": base_output_dir,
