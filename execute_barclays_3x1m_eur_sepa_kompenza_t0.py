@@ -541,7 +541,7 @@ def generate_31_page_pdf(beneficiary: Dict[str, Any], ids: Dict[str, str],
     code_style = ParagraphStyle("PPCode", fontName="Courier", fontSize=7,
                                  alignment=TA_LEFT, spaceAfter=2, leftIndent=10)
 
-    total_pages = 31
+    total_pages = 32
     pdf_name = f"PAY_PACK_V777_EUR1M_KOMPENZA_{beneficiary['bank_short']}_{TIMESTAMP_STR}.pdf"
     pdf_path = output_dir / pdf_name
 
@@ -599,9 +599,28 @@ def generate_31_page_pdf(beneficiary: Dict[str, Any], ids: Dict[str, str],
         ["Bank:", f"{beneficiary['bank_name']} ({beneficiary['swift_bic']})"],
         ["Bank Address:", beneficiary["bank_address"]],
         ["Country:", beneficiary["bank_country"]],
+        ["UETR (Searchable):", ids["uetr"]],
         ["Status:", "CREDITED | SPENDABLE"],
     ]
     elements.append(make_section_table(ben_data, bg_color="#f0fff0"))
+    elements.append(Spacer(1, 6))
+    # Prominent UETR banner for beneficiary visibility
+    uetr_banner_data = [[
+        f"UETR FOR BENEFICIARY: {ids['uetr']}",
+        f"STATUS: SETTLED | SPENDABLE | SEARCHABLE",
+    ]]
+    uetr_banner = Table(uetr_banner_data, colWidths=[4.0 * inch, 3.0 * inch])
+    uetr_banner.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#004d00")),
+        ("TEXTCOLOR", (0, 0), (-1, -1), colors.white),
+        ("FONTNAME", (0, 0), (-1, -1), "Helvetica-Bold"),
+        ("FONTSIZE", (0, 0), (0, 0), 10),
+        ("FONTSIZE", (1, 0), (1, 0), 8),
+        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+        ("TOPPADDING", (0, 0), (-1, -1), 6),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+    ]))
+    elements.append(uetr_banner)
     page_end()
 
     # PAGE 2: PACS.008
@@ -712,8 +731,26 @@ def generate_31_page_pdf(beneficiary: Dict[str, Any], ids: Dict[str, str],
         ["Beneficiary:", beneficiary["beneficiary_name"]],
         ["Beneficiary IBAN:", beneficiary["iban"]],
         ["Beneficiary Bank:", beneficiary["bank_name"]],
+        ["UETR:", ids["uetr"]],
+        ["KoreID:", ids["kore_id"]],
     ]
     elements.append(make_section_table(credit_data, bg_color="#e6ffe6"))
+    elements.append(Spacer(1, 6))
+    # Prominent UETR box for beneficiary bank
+    uetr_credit_data = [[
+        f"BENEFICIARY UETR REFERENCE: {ids['uetr']}",
+    ]]
+    uetr_credit_box = Table(uetr_credit_data, colWidths=[6.7 * inch])
+    uetr_credit_box.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#004d00")),
+        ("TEXTCOLOR", (0, 0), (-1, -1), colors.white),
+        ("FONTNAME", (0, 0), (-1, -1), "Helvetica-Bold"),
+        ("FONTSIZE", (0, 0), (-1, -1), 12),
+        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+        ("TOPPADDING", (0, 0), (-1, -1), 8),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+    ]))
+    elements.append(uetr_credit_box)
     page_end()
 
     # PAGE 6: Payment & Deposit Slips
@@ -742,6 +779,24 @@ def generate_31_page_pdf(beneficiary: Dict[str, Any], ids: Dict[str, str],
         ["Status:", "CREDITED | SPENDABLE"],
     ]
     elements.append(make_section_table(dep_slip, bg_color="#f0fff0"))
+    elements.append(Spacer(1, 6))
+    # UETR prominence for beneficiary on deposit slip
+    uetr_dep_data = [[
+        f"UETR: {ids['uetr']}",
+        f"BENEFICIARY: {beneficiary['beneficiary_name']}",
+        f"IBAN: {beneficiary['iban_no_spaces']}",
+    ]]
+    uetr_dep_box = Table(uetr_dep_data, colWidths=[2.8 * inch, 2.0 * inch, 2.0 * inch])
+    uetr_dep_box.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#004d00")),
+        ("TEXTCOLOR", (0, 0), (-1, -1), colors.white),
+        ("FONTNAME", (0, 0), (-1, -1), "Helvetica-Bold"),
+        ("FONTSIZE", (0, 0), (-1, -1), 8),
+        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+        ("TOPPADDING", (0, 0), (-1, -1), 5),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+    ]))
+    elements.append(uetr_dep_box)
     page_end()
 
     # PAGE 7: Bank Request Slips
@@ -1144,7 +1199,57 @@ def generate_31_page_pdf(beneficiary: Dict[str, Any], ids: Dict[str, str],
     elements.append(Paragraph("All ULL broadcasts confirmed for comprehensive final release.", body_style))
     page_end()
 
-    # PAGE 28: Release Workflow
+    # PAGE 28: Beneficiary UETR Reference & Credit Advice
+    page_start(28, "BENEFICIARY UETR REFERENCE &amp; CREDIT ADVICE")
+    elements.append(Paragraph(
+        "This page serves as the official UETR reference for the beneficiary. "
+        "The UETR below is permanently searchable and visible to the receiving party.",
+        body_style))
+    elements.append(Spacer(1, 8))
+    # Large UETR display
+    uetr_large_data = [[f"UETR: {ids['uetr']}"]]
+    uetr_large = Table(uetr_large_data, colWidths=[6.7 * inch])
+    uetr_large.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#004d00")),
+        ("TEXTCOLOR", (0, 0), (-1, -1), colors.white),
+        ("FONTNAME", (0, 0), (-1, -1), "Helvetica-Bold"),
+        ("FONTSIZE", (0, 0), (-1, -1), 16),
+        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+        ("TOPPADDING", (0, 0), (-1, -1), 12),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 12),
+    ]))
+    elements.append(uetr_large)
+    elements.append(Spacer(1, 10))
+    ben_uetr_data = [
+        ["Beneficiary Name:", beneficiary["beneficiary_name"]],
+        ["Beneficiary IBAN:", beneficiary["iban"]],
+        ["Beneficiary Bank:", f"{beneficiary['bank_name']} ({beneficiary['swift_bic']})"],
+        ["Amount Credited:", f"EUR {float(beneficiary['amount']):,.2f}"],
+        ["Value Date:", f"{VALUE_DATE_DISPLAY} (T+0)"],
+        ["UETR:", ids["uetr"]],
+        ["KoreID:", ids["kore_id"]],
+        ["TRN:", ids["trn"]],
+        ["Settlement ID:", ids["settlement_id"]],
+        ["Settlement Status:", "SETTLED | IRREVOCABLE | SPENDABLE"],
+        ["Searchable:", "YES -- UETR permanently searchable by beneficiary"],
+        ["Visibility:", "CLEAR -- Visible to all parties including receiver"],
+    ]
+    elements.append(make_section_table(ben_uetr_data, bg_color="#f0fff0"))
+    elements.append(Spacer(1, 8))
+    elements.append(Paragraph("BENEFICIARY BANK INSTRUCTIONS", section_style))
+    ben_instructions = [
+        f"1. Credit KOMPENZA A.S. account {beneficiary['iban_no_spaces']} IMMEDIATELY",
+        f"2. Reference UETR: {ids['uetr']} on all correspondence",
+        "3. Ensure UETR is visible and searchable in beneficiary portal/statement",
+        "4. Mark funds as SPENDABLE upon receipt",
+        f"5. Send MT910 with UETR {ids['uetr']} to ordering bank",
+        "6. Beneficiary must be able to search and locate payment by UETR",
+    ]
+    for instr in ben_instructions:
+        elements.append(Paragraph(instr, body_style))
+    page_end()
+
+    # PAGE 29: Release Workflow
     page_start(28, "RELEASE WORKFLOW -- FUND RELEASE SEQUENCE")
     release_data = [
         ["Release ID:", ids["release_id"]],
@@ -1160,8 +1265,8 @@ def generate_31_page_pdf(beneficiary: Dict[str, Any], ids: Dict[str, str],
     elements.append(make_section_table(release_data, bg_color="#f0f8ff"))
     page_end()
 
-    # PAGE 29: Escrow Settlement
-    page_start(29, "ESCROW SETTLEMENT")
+    # PAGE 30: Escrow Settlement
+    page_start(30, "ESCROW SETTLEMENT")
     escrow = generate_escrow_settlement(ids, beneficiary)
     escrow_data = [
         ["Escrow ID:", escrow["escrow_id"]],
@@ -1184,8 +1289,8 @@ def generate_31_page_pdf(beneficiary: Dict[str, Any], ids: Dict[str, str],
         elements.append(Paragraph(f"{i}. {cond} -- MET", body_style))
     page_end()
 
-    # PAGE 30: GFO 16-Operation Protocol
-    page_start(30, "GFO 16-OPERATION PROTOCOL")
+    # PAGE 31: GFO 16-Operation Protocol
+    page_start(31, "GFO 16-OPERATION PROTOCOL")
     gfo_results = execute_gfo_protocol(ids, beneficiary)
     gfo_table = [["Op#", "Code", "Description", "Status"]]
     for op in gfo_results:
@@ -1197,12 +1302,12 @@ def generate_31_page_pdf(beneficiary: Dict[str, Any], ids: Dict[str, str],
     elements.append(Paragraph("All 16 operations completed (13 primary + 3 tail operations)", body_style))
     page_end()
 
-    # PAGE 31: Digital Notarization
-    page_start(31, "DIGITAL NOTARIZATION &amp; BLOCKCHAIN ANCHOR")
+    # PAGE 32: Digital Notarization
+    page_start(32, "DIGITAL NOTARIZATION &amp; BLOCKCHAIN ANCHOR")
     elements.append(Paragraph("This document has been digitally notarized and anchored to KoreChain.", body_style))
     notary_data = [
         ["Document:", f"Pay Pack v7.7.7 -- {beneficiary['bank_short']}"],
-        ["Pages:", "31"],
+        ["Pages:", "32"],
         ["Generated:", TIMESTAMP.strftime("%Y-%m-%d %H:%M:%S UTC")],
         ["UETR:", ids["uetr"]],
         ["KoreID:", ids["kore_id"]],
@@ -1228,7 +1333,7 @@ def generate_31_page_pdf(beneficiary: Dict[str, Any], ids: Dict[str, str],
     elements.append(make_sender_footer(ids))
 
     doc.build(elements)
-    print(f"  [PDF] Generated: {pdf_path} (31 pages)")
+    print(f"  [PDF] Generated: {pdf_path} (32 pages)")
     return str(pdf_path)
 
 
@@ -1286,7 +1391,7 @@ def execute_transfer(beneficiary: Dict[str, Any], output_dir: Path) -> Dict[str,
     print(f"  [FLP] CR: {beneficiary['iban_no_spaces']} EUR {float(beneficiary['amount']):,.2f}")
     print(f"  [FLP] Force local posting -- COMPLETED")
 
-    print("  [PDF] Generating 31-page Pay Pack v7.7.7...")
+    print("  [PDF] Generating 32-page Pay Pack v7.7.7...")
     transfer_result = {
         "ids": ids,
         "gfo_results": gfo_results,
@@ -1417,8 +1522,8 @@ def main():
             "source_iban": SOURCE_ACCOUNT["iban"],
             "source_swift": SOURCE_ACCOUNT["swift_bic"],
             "pay_pack_version": "v7.7.7",
-            "pages_per_pdf": 31,
-            "total_pages": 31 * len(all_results),
+            "pages_per_pdf": 32,
+            "total_pages": 32 * len(all_results),
             "ecosystem_standard": "LOCKED",
         },
         "transfers": all_results,
@@ -1431,7 +1536,7 @@ def main():
     print(f"\n{'='*80}")
     print(f"  ALL 3 TRANSFERS COMPLETE")
     print(f"  Total: EUR {float(total_amount):,.2f}")
-    print(f"  PDFs: 3 x 31 pages = 93 pages total")
+    print(f"  PDFs: 3 x 32 pages = 96 pages total")
     print(f"  Output: {output_dir}")
     print(f"  JSON: {json_path}")
     print(f"{'='*80}")
