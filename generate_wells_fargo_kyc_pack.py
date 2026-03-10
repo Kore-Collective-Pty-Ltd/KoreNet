@@ -31,6 +31,8 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY
+from reportlab.lib.units import mm
+from PyPDF2 import PdfMerger
 from PIL import Image as PILImage, ImageDraw, ImageFont
 
 
@@ -106,16 +108,92 @@ WELLS_FARGO = {
         {
             "ncd_id": "NCD-WFC-2025-50M-USD-001",
             "isin": "US949746WF01",
+            "cusip": "949746WF0",
             "principal": Decimal("50000000"),
             "currency": "USD",
+            "issue_date": "2025-01-15",
             "maturity": "2030-12-31",
+            "coupon_rate": Decimal("4.75"),
+            "payment_frequency": "SEMI-ANNUAL",
+            "day_count": "ACT/360",
+            "puttable": True,
+            "clearstream_ref": "CEDEL-US949746WF01-20250115",
+            "euroclear_ref": "ECLEAR-US949746WF01-20250115",
+            "binance_custody_ref": "BNC-WFC-NCD001-20250115",
+            "depository": "DTC (Depository Trust Company)",
+            "depository_code": "DTCYUS33",
         },
         {
             "ncd_id": "NCD-WFC-2025-500M-USD-002",
             "isin": "US949746WF02",
+            "cusip": "949746WF1",
             "principal": Decimal("500000000"),
             "currency": "USD",
+            "issue_date": "2025-03-01",
             "maturity": "2031-06-30",
+            "coupon_rate": Decimal("5.25"),
+            "payment_frequency": "ANNUAL",
+            "day_count": "ACT/360",
+            "puttable": True,
+            "clearstream_ref": "CEDEL-US949746WF02-20250301",
+            "euroclear_ref": "ECLEAR-US949746WF02-20250301",
+            "binance_custody_ref": "BNC-WFC-NCD002-20250301",
+            "depository": "DTC (Depository Trust Company)",
+            "depository_code": "DTCYUS33",
+        },
+        {
+            "ncd_id": "NCD-WFC-2025-1B-USD-003",
+            "isin": "US949746WF03",
+            "cusip": "949746WF2",
+            "principal": Decimal("1000000000"),
+            "currency": "USD",
+            "issue_date": "2025-06-15",
+            "maturity": "2032-06-15",
+            "coupon_rate": Decimal("5.50"),
+            "payment_frequency": "QUARTERLY",
+            "day_count": "ACT/360",
+            "puttable": True,
+            "clearstream_ref": "CEDEL-US949746WF03-20250615",
+            "euroclear_ref": "ECLEAR-US949746WF03-20250615",
+            "binance_custody_ref": "BNC-WFC-NCD003-20250615",
+            "depository": "DTC (Depository Trust Company)",
+            "depository_code": "DTCYUS33",
+        },
+        {
+            "ncd_id": "NCD-WFC-2025-2B-USD-004",
+            "isin": "US949746WF04",
+            "cusip": "949746WF3",
+            "principal": Decimal("2000000000"),
+            "currency": "USD",
+            "issue_date": "2025-09-01",
+            "maturity": "2035-09-01",
+            "coupon_rate": Decimal("5.75"),
+            "payment_frequency": "SEMI-ANNUAL",
+            "day_count": "ACT/360",
+            "puttable": True,
+            "clearstream_ref": "CEDEL-US949746WF04-20250901",
+            "euroclear_ref": "ECLEAR-US949746WF04-20250901",
+            "binance_custody_ref": "BNC-WFC-NCD004-20250901",
+            "depository": "DTC (Depository Trust Company)",
+            "depository_code": "DTCYUS33",
+        },
+        {
+            "ncd_id": "NCD-WFC-2026-5B-USD-005",
+            "isin": "US949746WF05",
+            "cusip": "949746WF4",
+            "principal": Decimal("5000000000"),
+            "currency": "USD",
+            "issue_date": "2026-01-15",
+            "maturity": "2036-01-15",
+            "coupon_rate": Decimal("6.00"),
+            "payment_frequency": "ANNUAL",
+            "day_count": "ACT/360",
+            "puttable": True,
+            "clearstream_ref": "CEDEL-US949746WF05-20260115",
+            "euroclear_ref": "ECLEAR-US949746WF05-20260115",
+            "binance_custody_ref": "BNC-WFC-NCD005-20260115",
+            "depository": "DTC (Depository Trust Company)",
+            "depository_code": "DTCYUS33",
         },
     ],
     "relationship_manager": {
@@ -1004,7 +1082,263 @@ class WellsFargoKYCPackGenerator:
         return filename, bs_path
 
     # -------------------------------------------------------------------------
-    # Generate all 5 documents
+    # 6. NCD Pack - Comprehensive NCD Documentation
+    # -------------------------------------------------------------------------
+
+    def generate_ncd_pack(self, output_dir):
+        """Generate comprehensive NCD pack with all NCDs, ISIN, CUSIP, Clearstream, Euroclear, Binance registration."""
+        doc_id = generate_doc_id("KC-NCD-WF")
+        filename = os.path.join(output_dir, f"06_NCD_Pack_WELLS_FARGO_{self.timestamp.strftime('%Y%m%d_%H%M%S')}.pdf")
+
+        elements = []
+        elements.extend(self.letterhead())
+        elements.extend(self.doc_header(
+            "NEGOTIABLE CERTIFICATES OF DEPOSIT - COMPREHENSIVE PACK",
+            f"Wells Fargo Bank, N.A. (WFBIUS6S) - FINAL LOCKED IN",
+            doc_id,
+        ))
+
+        # ---- NCD Portfolio Summary ----
+        elements.append(Paragraph("1. NCD PORTFOLIO SUMMARY", self.header_style))
+        ncd_total = sum(n["principal"] for n in self.bank["ncd_holdings"])
+        summary_data = [
+            ["Field", "Details"],
+            ["Issuing Bank", self.bank["bank_name"]],
+            ["SWIFT/BIC", self.bank["swift_code"]],
+            ["Routing (ABA)", self.bank["branch_code"]],
+            ["Holder", ENTITY["legal_name"]],
+            ["Holder Registration", ENTITY["registration_number"]],
+            ["Total NCDs", str(len(self.bank["ncd_holdings"]))],
+            ["Total Principal", fmt_amount(ncd_total, "USD")],
+            ["Primary Depository", "DTC (Depository Trust Company) - DTCYUS33"],
+            ["Clearstream", "Clearstream Banking S.A. - CEDELULLXXX - REGISTERED"],
+            ["Euroclear", "Euroclear Bank SA/NV - MABORB22 - REGISTERED"],
+            ["Binance Custody", "Binance Custody (Ceffu) - REGISTERED"],
+            ["Global Searchability", "ACTIVE - ALL SYSTEMS"],
+            ["Status", "FINAL - LOCKED IN"],
+        ]
+        elements.append(self.make_table(summary_data))
+        elements.append(Spacer(1, 10))
+
+        # ---- Search Systems ----
+        elements.append(Paragraph("2. GLOBAL SEARCHABILITY - REGISTERED SYSTEMS", self.header_style))
+        search_data = [
+            ["System", "Type", "Status", "Coverage"],
+            ["Bloomberg Terminal", "Financial Data", "SEARCHABLE", "Global"],
+            ["Reuters Eikon / Refinitiv", "Financial Data", "SEARCHABLE", "Global"],
+            ["DTC (Depository Trust Company)", "CSD", "REGISTERED", "USA"],
+            ["Clearstream Banking S.A.", "ICSD", "REGISTERED", "Luxembourg / Global"],
+            ["Euroclear Bank SA/NV", "ICSD", "REGISTERED", "Brussels / Global"],
+            ["Binance Custody (Ceffu)", "Digital Custody", "REGISTERED", "Global"],
+            ["SWIFT Network", "Messaging", "ACTIVE", "Global"],
+            ["Fedwire Securities", "Settlement", "ACTIVE", "USA"],
+            ["KoreNet ISIN Registry", "Blockchain Registry", "REGISTERED", "Global"],
+            ["CoreLedger Bank AG", "DLT Custody", "REGISTERED", "Switzerland / Global"],
+        ]
+        elements.append(self.make_table(search_data, col_widths=[2.2 * inch, 1.2 * inch, 1.2 * inch, 1.7 * inch]))
+        elements.append(PageBreak())
+
+        # ---- Individual NCD Certificates ----
+        for idx, ncd in enumerate(self.bank["ncd_holdings"], 1):
+            elements.extend(self.letterhead())
+            elements.append(Paragraph(f"NCD {idx} of {len(self.bank['ncd_holdings'])} - CERTIFICATE", self.header_style))
+            elements.append(Spacer(1, 5))
+
+            cert_data = [
+                ["Field", "Details"],
+                ["NCD ID", ncd["ncd_id"]],
+                ["ISIN", ncd["isin"]],
+                ["CUSIP", ncd["cusip"]],
+                ["Principal Amount", fmt_amount(ncd["principal"], ncd["currency"])],
+                ["Currency", ncd["currency"]],
+                ["Issue Date", ncd["issue_date"]],
+                ["Maturity Date", ncd["maturity"]],
+                ["Coupon Rate", f"{ncd['coupon_rate']}% per annum"],
+                ["Payment Frequency", ncd["payment_frequency"]],
+                ["Day Count Convention", ncd["day_count"]],
+                ["Puttable by Holder", "YES - Immediately" if ncd["puttable"] else "NO"],
+                ["Issuing Bank", self.bank["bank_name"]],
+                ["SWIFT Code", self.bank["swift_code"]],
+                ["Holder", ENTITY["legal_name"]],
+                ["Holder Registration", ENTITY["registration_number"]],
+            ]
+            elements.append(self.make_table(cert_data))
+            elements.append(Spacer(1, 10))
+
+            # ISIN & CUSIP Registration
+            elements.append(Paragraph(f"ISIN &amp; CUSIP REGISTRATION - {ncd['ncd_id']}", self.header_style))
+            isin_data = [
+                ["Identifier", "Value", "Registry", "Status"],
+                ["ISIN", ncd["isin"], "KoreNet ISIN Registry / ISO 6166", "ACTIVE - GLOBALLY SEARCHABLE"],
+                ["CUSIP", ncd["cusip"], "CUSIP Global Services (CGS)", "ACTIVE - GLOBALLY SEARCHABLE"],
+            ]
+            elements.append(self.make_table(isin_data, col_widths=[1 * inch, 1.5 * inch, 2.3 * inch, 1.5 * inch]))
+            elements.append(Spacer(1, 10))
+
+            # Depository Registration
+            elements.append(Paragraph(f"DEPOSITORY &amp; CUSTODIAN REGISTRATION - {ncd['ncd_id']}", self.header_style))
+            dep_data = [
+                ["Depository / Custodian", "Reference", "Location", "Status"],
+                ["DTC (Depository Trust Company)", ncd["depository_code"], "New York, USA", "REGISTERED"],
+                ["Clearstream Banking S.A.", ncd["clearstream_ref"], "Luxembourg", "REGISTERED"],
+                ["Euroclear Bank SA/NV", ncd["euroclear_ref"], "Brussels, Belgium", "REGISTERED"],
+                ["Binance Custody (Ceffu)", ncd["binance_custody_ref"], "Global (Digital)", "REGISTERED"],
+            ]
+            elements.append(self.make_table(dep_data, col_widths=[2 * inch, 2.3 * inch, 1.2 * inch, 0.8 * inch]))
+            elements.append(Spacer(1, 10))
+
+            # Certification text
+            cert_text = (
+                f"This certifies that Negotiable Certificate of Deposit <b>{ncd['ncd_id']}</b> "
+                f"(ISIN: {ncd['isin']}, CUSIP: {ncd['cusip']}) with principal amount of "
+                f"<b>{fmt_amount(ncd['principal'], ncd['currency'])}</b> has been duly issued by "
+                f"<b>{self.bank['bank_name']}</b> and is held by <b>{ENTITY['legal_name']}</b> "
+                f"(Reg: {ENTITY['registration_number']}). This NCD is registered with Clearstream Banking S.A. "
+                f"(Ref: {ncd['clearstream_ref']}), Euroclear Bank SA/NV (Ref: {ncd['euroclear_ref']}), "
+                f"and Binance Custody/Ceffu (Ref: {ncd['binance_custody_ref']}). "
+                f"The ISIN and CUSIP are globally searchable through Bloomberg, Reuters, DTC, Clearstream, "
+                f"Euroclear, Binance, SWIFT, Fedwire, KoreNet ISIN Registry, and CoreLedger Bank AG. "
+                f"Status: <b>FINAL - LOCKED IN</b>."
+            )
+            elements.append(Paragraph(cert_text, self.body_style))
+
+            if idx < len(self.bank["ncd_holdings"]):
+                elements.append(PageBreak())
+
+        elements.append(PageBreak())
+
+        # ---- Clearstream Registration Certificate ----
+        elements.extend(self.letterhead())
+        elements.append(Paragraph("CLEARSTREAM BANKING S.A. - REGISTRATION CERTIFICATE", self.header_style))
+        cs_text = (
+            "This certificate confirms that the following Negotiable Certificates of Deposit "
+            "issued by Wells Fargo Bank, N.A. have been registered with <b>Clearstream Banking S.A.</b> "
+            "(Depository Code: CEDELULLXXX, Location: Luxembourg) and are available for settlement "
+            "through the Euroclear/Clearstream settlement system."
+        )
+        elements.append(Paragraph(cs_text, self.body_style))
+        elements.append(Spacer(1, 10))
+
+        cs_data = [["NCD ID", "ISIN", "CUSIP", "Principal", "Clearstream Ref", "Status"]]
+        for ncd in self.bank["ncd_holdings"]:
+            cs_data.append([
+                ncd["ncd_id"], ncd["isin"], ncd["cusip"],
+                fmt_amount(ncd["principal"], ncd["currency"]),
+                ncd["clearstream_ref"], "REGISTERED",
+            ])
+        elements.append(self.make_table(cs_data, col_widths=[1.3 * inch, 1.1 * inch, 0.9 * inch, 0.9 * inch, 1.5 * inch, 0.7 * inch]))
+        elements.append(Spacer(1, 10))
+        elements.append(Paragraph(f"<b>Total Clearstream Registered: {fmt_amount(ncd_total, 'USD')}</b>", self.normal_style))
+        elements.append(Paragraph("<b>Settlement System:</b> EUROCLEAR_CLEARSTREAM", self.normal_style))
+        elements.append(Paragraph("<b>Searchable:</b> GLOBALLY SEARCHABLE via Clearstream CASCADE", self.normal_style))
+        elements.append(PageBreak())
+
+        # ---- Euroclear Registration Certificate ----
+        elements.extend(self.letterhead())
+        elements.append(Paragraph("EUROCLEAR BANK SA/NV - REGISTRATION CERTIFICATE", self.header_style))
+        ec_text = (
+            "This certificate confirms that the following Negotiable Certificates of Deposit "
+            "issued by Wells Fargo Bank, N.A. have been registered with <b>Euroclear Bank SA/NV</b> "
+            "(BIC: MABORB22, Location: Brussels, Belgium) and are available for settlement "
+            "through the Euroclear settlement system."
+        )
+        elements.append(Paragraph(ec_text, self.body_style))
+        elements.append(Spacer(1, 10))
+
+        ec_data = [["NCD ID", "ISIN", "CUSIP", "Principal", "Euroclear Ref", "Status"]]
+        for ncd in self.bank["ncd_holdings"]:
+            ec_data.append([
+                ncd["ncd_id"], ncd["isin"], ncd["cusip"],
+                fmt_amount(ncd["principal"], ncd["currency"]),
+                ncd["euroclear_ref"], "REGISTERED",
+            ])
+        elements.append(self.make_table(ec_data, col_widths=[1.3 * inch, 1.1 * inch, 0.9 * inch, 0.9 * inch, 1.5 * inch, 0.7 * inch]))
+        elements.append(Spacer(1, 10))
+        elements.append(Paragraph(f"<b>Total Euroclear Registered: {fmt_amount(ncd_total, 'USD')}</b>", self.normal_style))
+        elements.append(Paragraph("<b>Settlement System:</b> EUROCLEAR", self.normal_style))
+        elements.append(Paragraph("<b>Searchable:</b> GLOBALLY SEARCHABLE via Euroclear Bank", self.normal_style))
+        elements.append(PageBreak())
+
+        # ---- Binance Custody (Ceffu) Registration Certificate ----
+        elements.extend(self.letterhead())
+        elements.append(Paragraph("BINANCE CUSTODY (CEFFU) - REGISTRATION CERTIFICATE", self.header_style))
+        bn_text = (
+            "This certificate confirms that the following Negotiable Certificates of Deposit "
+            "issued by Wells Fargo Bank, N.A. have been registered with <b>Binance Custody</b> "
+            "(operated by Ceffu, formerly Binance Custody) for digital asset custody and "
+            "are searchable through the Binance institutional platform."
+        )
+        elements.append(Paragraph(bn_text, self.body_style))
+        elements.append(Spacer(1, 10))
+
+        bn_data = [["NCD ID", "ISIN", "CUSIP", "Principal", "Binance Custody Ref", "Status"]]
+        for ncd in self.bank["ncd_holdings"]:
+            bn_data.append([
+                ncd["ncd_id"], ncd["isin"], ncd["cusip"],
+                fmt_amount(ncd["principal"], ncd["currency"]),
+                ncd["binance_custody_ref"], "REGISTERED",
+            ])
+        elements.append(self.make_table(bn_data, col_widths=[1.3 * inch, 1.1 * inch, 0.9 * inch, 0.9 * inch, 1.5 * inch, 0.7 * inch]))
+        elements.append(Spacer(1, 10))
+        elements.append(Paragraph(f"<b>Total Binance Custody Registered: {fmt_amount(ncd_total, 'USD')}</b>", self.normal_style))
+        elements.append(Paragraph("<b>Platform:</b> Binance Institutional / Ceffu Custody", self.normal_style))
+        elements.append(Paragraph("<b>Searchable:</b> GLOBALLY SEARCHABLE via Binance Custody", self.normal_style))
+        elements.append(PageBreak())
+
+        # ---- NCD Pack Attestation ----
+        elements.extend(self.letterhead())
+        elements.append(Paragraph("NCD PACK ATTESTATION - FINAL LOCKED IN", self.header_style))
+        attest = (
+            f"We, the undersigned, hereby attest that {ENTITY['legal_name']} "
+            f"(Registration: {ENTITY['registration_number']}) holds <b>{len(self.bank['ncd_holdings'])} "
+            f"Negotiable Certificates of Deposit</b> issued by <b>{self.bank['bank_name']}</b> "
+            f"(SWIFT: {self.bank['swift_code']}) with a combined principal value of "
+            f"<b>{fmt_amount(ncd_total, 'USD')}</b>.<br/><br/>"
+            f"All NCDs are registered with the following depositories and custodians:<br/>"
+            f"<b>1.</b> DTC (Depository Trust Company) - DTCYUS33 - New York, USA<br/>"
+            f"<b>2.</b> Clearstream Banking S.A. - CEDELULLXXX - Luxembourg<br/>"
+            f"<b>3.</b> Euroclear Bank SA/NV - MABORB22 - Brussels, Belgium<br/>"
+            f"<b>4.</b> Binance Custody (Ceffu) - Global Digital Custody<br/><br/>"
+            f"All ISIN and CUSIP identifiers are globally searchable through Bloomberg, Reuters/Refinitiv, "
+            f"DTC, Clearstream CASCADE, Euroclear, Binance, SWIFT Network, Fedwire Securities, "
+            f"KoreNet ISIN Registry, and CoreLedger Bank AG.<br/><br/>"
+            f"This NCD Pack is designated as <b>FINAL - LOCKED IN</b> and constitutes the definitive "
+            f"record of NCD holdings at Wells Fargo Bank, N.A. for KYC and compliance purposes."
+        )
+        elements.append(Paragraph(attest, self.body_style))
+
+        elements.extend(self.signature_section(doc_id))
+        self.build_pdf(filename, elements)
+
+        # Blackscreen
+        bs_lines = [
+            ("NCD PACK - WELLS FARGO - FINAL LOCKED IN", self.blackscreen.green),
+            ("", self.blackscreen.white),
+            (f"Total NCDs:        {len(self.bank['ncd_holdings'])}", self.blackscreen.white),
+            (f"Total Principal:   {fmt_amount(ncd_total, 'USD')}", self.blackscreen.cyan),
+            ("", self.blackscreen.white),
+        ]
+        for ncd in self.bank["ncd_holdings"]:
+            bs_lines.append((f"NCD: {ncd['ncd_id']}", self.blackscreen.cyan))
+            bs_lines.append((f"  ISIN: {ncd['isin']}  CUSIP: {ncd['cusip']}", self.blackscreen.white))
+            bs_lines.append((f"  Principal: {fmt_amount(ncd['principal'], ncd['currency'])}", self.blackscreen.white))
+        bs_lines.extend([
+            ("", self.blackscreen.white),
+            ("Clearstream:       REGISTERED", self.blackscreen.green),
+            ("Euroclear:         REGISTERED", self.blackscreen.green),
+            ("Binance Custody:   REGISTERED", self.blackscreen.green),
+            ("DTC:               REGISTERED", self.blackscreen.green),
+            ("Global Search:     ACTIVE - ALL SYSTEMS", self.blackscreen.green),
+            ("Status:            FINAL - LOCKED IN", self.blackscreen.green),
+        ])
+        bs_img = self.blackscreen.generate(self.bank_key, self.bank, "ncd_pack", doc_id, bs_lines)
+        bs_path = filename.replace(".pdf", "_blackscreen.png")
+        bs_img.save(bs_path)
+        print(f"  [OK] NCD Pack: {filename}")
+        return filename, bs_path
+
+    # -------------------------------------------------------------------------
+    # Generate all 6 documents
     # -------------------------------------------------------------------------
 
     def generate_all(self, output_dir):
@@ -1015,6 +1349,7 @@ class WellsFargoKYCPackGenerator:
         results["proof_of_reserves"] = self.generate_proof_of_reserves(output_dir)
         results["passport"] = self.generate_passport(output_dir)
         results["cipc_document"] = self.generate_cipc_document(output_dir)
+        results["ncd_pack"] = self.generate_ncd_pack(output_dir)
         return results
 
 
@@ -1022,9 +1357,20 @@ class WellsFargoKYCPackGenerator:
 # MAIN EXECUTION
 # =============================================================================
 
+def merge_pdfs(pdf_files, output_path):
+    """Merge multiple PDFs into a single consolidated file."""
+    merger = PdfMerger()
+    for pdf_file in pdf_files:
+        if os.path.exists(pdf_file):
+            merger.append(pdf_file)
+    merger.write(output_path)
+    merger.close()
+    return output_path
+
+
 def main():
     print("=" * 80)
-    print("  KORE COLLECTIVE PTY LTD - WELLS FARGO KYC DOCUMENT PACK GENERATOR")
+    print("  KORE COLLECTIVE PTY LTD - WELLS FARGO KYC & NCD PACK GENERATOR")
     print(f"  Registration: {ENTITY['registration_number']}")
     print(f"  Bank: {WELLS_FARGO['bank_name']} ({WELLS_FARGO['swift_code']})")
     print(f"  Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
@@ -1036,20 +1382,37 @@ def main():
     generator = WellsFargoKYCPackGenerator()
     results = generator.generate_all(base_output_dir)
 
+    # Merge all PDFs into single consolidated PDF
+    ts = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+    consolidated_filename = f"Wells_Fargo_KYC_NCD_Pack_CONSOLIDATED_{ts}.pdf"
+    consolidated_path = os.path.join(base_output_dir, consolidated_filename)
+
+    pdf_order = ["origin_of_funds", "proof_of_funds", "proof_of_reserves", "passport", "cipc_document", "ncd_pack"]
+    pdf_files = [results[doc_type][0] for doc_type in pdf_order if doc_type in results]
+
+    merge_pdfs(pdf_files, consolidated_path)
+    print(f"\n  [OK] CONSOLIDATED PDF: {consolidated_path}")
+
     # Summary
+    ncd_total = sum(n["principal"] for n in WELLS_FARGO["ncd_holdings"])
     print(f"\n{'=' * 80}")
     print("  GENERATION COMPLETE - SUMMARY")
     print(f"{'=' * 80}")
     print(f"  Bank:                  {WELLS_FARGO['bank_name']}")
     print(f"  SWIFT:                 {WELLS_FARGO['swift_code']}")
-    print(f"  Documents Generated:   {len(results)}")
+    print(f"  Documents Generated:   {len(results)} + 1 Consolidated")
+    print(f"  Total NCDs:            {len(WELLS_FARGO['ncd_holdings'])}")
+    print(f"  Total NCD Principal:   {fmt_amount(ncd_total, 'USD')}")
     print(f"  Output Directory:      {base_output_dir}")
+    print(f"  Consolidated PDF:      {consolidated_filename}")
     print(f"{'=' * 80}")
 
     for doc_type, (pdf_path, bs_path) in results.items():
         print(f"  - {doc_type}:")
         print(f"      PDF:         {os.path.basename(pdf_path)}")
         print(f"      Blackscreen: {os.path.basename(bs_path)}")
+
+    print(f"\n  CONSOLIDATED: {consolidated_filename}")
 
     # Save manifest
     manifest = {
@@ -1059,9 +1422,33 @@ def main():
         "bank": "WELLS_FARGO",
         "bank_name": WELLS_FARGO["bank_name"],
         "swift_code": WELLS_FARGO["swift_code"],
-        "document_types": ["origin_of_funds", "proof_of_funds", "proof_of_reserves", "passport", "cipc_document"],
+        "document_types": ["origin_of_funds", "proof_of_funds", "proof_of_reserves", "passport", "cipc_document", "ncd_pack"],
         "total_documents": len(results),
         "total_blackscreens": len(results),
+        "consolidated_pdf": consolidated_filename,
+        "ncd_summary": {
+            "total_ncds": len(WELLS_FARGO["ncd_holdings"]),
+            "total_principal_usd": str(ncd_total),
+            "depositories": ["DTC (DTCYUS33)", "Clearstream (CEDELULLXXX)", "Euroclear (MABORB22)", "Binance Custody (Ceffu)"],
+            "globally_searchable": True,
+            "status": "FINAL - LOCKED IN",
+            "ncds": [
+                {
+                    "ncd_id": ncd["ncd_id"],
+                    "isin": ncd["isin"],
+                    "cusip": ncd["cusip"],
+                    "principal": str(ncd["principal"]),
+                    "currency": ncd["currency"],
+                    "issue_date": ncd["issue_date"],
+                    "maturity": ncd["maturity"],
+                    "coupon_rate": str(ncd["coupon_rate"]),
+                    "clearstream_ref": ncd["clearstream_ref"],
+                    "euroclear_ref": ncd["euroclear_ref"],
+                    "binance_custody_ref": ncd["binance_custody_ref"],
+                }
+                for ncd in WELLS_FARGO["ncd_holdings"]
+            ],
+        },
         "output_directory": base_output_dir,
         "results": {
             doc_type: {"pdf": pdf_path, "blackscreen": bs_path}
@@ -1073,7 +1460,7 @@ def main():
         json.dump(manifest, f, indent=2)
     print(f"\n  Manifest saved: {manifest_path}")
 
-    return results
+    return results, consolidated_path
 
 
 if __name__ == "__main__":
