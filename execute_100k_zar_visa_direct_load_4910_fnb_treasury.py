@@ -289,20 +289,22 @@ def make_api_request(method, endpoint, payload, auth_token, operation="default")
             else:
                 resp = requests.get(url, headers=headers, timeout=60, verify=True)
             logger.info(f"[{resp.status_code}] {url}")
-            if resp.status_code == 200:
+            if resp.status_code < 300:
                 try:
                     return {"success": True, "data": resp.json(), "endpoint": url, "status_code": 200}
                 except ValueError:
                     return {"success": True, "data": {"raw": resp.text[:500]}, "endpoint": url, "status_code": 200}
             elif resp.status_code in [401, 403]:
+                logger.warning(f"Auth failed ({resp.status_code}): {resp.text[:200]}")
                 continue
             else:
-                logger.warning(f"Request failed: {resp.status_code}")
+                logger.warning(f"Request failed ({resp.status_code}): {resp.text[:300]}")
                 continue
         except RequestException as e:
             logger.warning(f"Request error for {url}: {e}")
             continue
-    return {"success": False, "error": "All endpoints failed", "endpoint": endpoint}
+    logger.error(f"All endpoints failed for operation: {operation} ({endpoint})")
+    return {"success": False, "error": "All endpoints failed", "endpoint": endpoint, "operation": operation}
 
 
 class VisaDirectLoadExecutor:
@@ -360,7 +362,7 @@ class VisaDirectLoadExecutor:
         }
         result = make_api_request("POST", "orchestrator/session/init", payload, self.auth_token or "", "init")
         self.results["step_01"] = result
-        self._audit(1, "INIT_ORCHESTRATION", "COMPLETED" if result["success"] else "API_OFFLINE_CONTINUE", result)
+        self._audit(1, "INIT_ORCHESTRATION", "COMPLETED" if result["success"] else "FAILED", result)
         return result
 
     def step_02_route_transaction(self):
@@ -377,7 +379,7 @@ class VisaDirectLoadExecutor:
         }
         result = make_api_request("POST", "router/route/visa-direct", payload, self.auth_token or "", "route")
         self.results["step_02"] = result
-        self._audit(2, "ROUTE_TRANSACTION", "COMPLETED" if result["success"] else "API_OFFLINE_CONTINUE", result)
+        self._audit(2, "ROUTE_TRANSACTION", "COMPLETED" if result["success"] else "FAILED", result)
         return result
 
     def step_03_vault_fund_lock(self):
@@ -393,7 +395,7 @@ class VisaDirectLoadExecutor:
         }
         result = make_api_request("POST", "vault/fund-lock", payload, self.auth_token or "", "vault-lock")
         self.results["step_03"] = result
-        self._audit(3, "VAULT_FUND_LOCK", "COMPLETED" if result["success"] else "API_OFFLINE_CONTINUE", result)
+        self._audit(3, "VAULT_FUND_LOCK", "COMPLETED" if result["success"] else "FAILED", result)
         return result
 
     def step_04_create_escrow(self):
@@ -413,7 +415,7 @@ class VisaDirectLoadExecutor:
         result = make_api_request("POST", "escrow/create", payload, self.auth_token or "", "escrow-create")
         self.results["step_04"] = result
         self.results["step_04"]["escrow_id"] = escrow_id
-        self._audit(4, "CREATE_ESCROW", "COMPLETED" if result["success"] else "API_OFFLINE_CONTINUE", result)
+        self._audit(4, "CREATE_ESCROW", "COMPLETED" if result["success"] else "FAILED", result)
         return result
 
     def step_05_execute_visa_direct(self):
@@ -438,7 +440,7 @@ class VisaDirectLoadExecutor:
         }
         result = make_api_request("POST", "visa-direct/push-funds", payload, self.auth_token or "", "push-funds")
         self.results["step_05"] = result
-        self._audit(5, "VISA_DIRECT_PUSH_FUNDS", "COMPLETED" if result["success"] else "API_OFFLINE_CONTINUE", result)
+        self._audit(5, "VISA_DIRECT_PUSH_FUNDS", "COMPLETED" if result["success"] else "FAILED", result)
         return result
 
     def step_06_force_local_posting(self):
@@ -458,7 +460,7 @@ class VisaDirectLoadExecutor:
         }
         result = make_api_request("POST", "posting/force-local", payload, self.auth_token or "", "force-local")
         self.results["step_06"] = result
-        self._audit(6, "FORCE_LOCAL_POSTING", "COMPLETED" if result["success"] else "API_OFFLINE_CONTINUE", result)
+        self._audit(6, "FORCE_LOCAL_POSTING", "COMPLETED" if result["success"] else "FAILED", result)
         return result
 
     def step_07_post_transfer_completion(self):
@@ -474,7 +476,7 @@ class VisaDirectLoadExecutor:
         }
         result = make_api_request("POST", "transfer/complete", payload, self.auth_token or "", "complete")
         self.results["step_07"] = result
-        self._audit(7, "POST_TRANSFER_COMPLETION", "COMPLETED" if result["success"] else "API_OFFLINE_CONTINUE", result)
+        self._audit(7, "POST_TRANSFER_COMPLETION", "COMPLETED" if result["success"] else "FAILED", result)
         return result
 
     def step_08_last_mile_closing(self):
@@ -490,7 +492,7 @@ class VisaDirectLoadExecutor:
         }
         result = make_api_request("POST", "settlement/last-mile-close", payload, self.auth_token or "", "last-mile")
         self.results["step_08"] = result
-        self._audit(8, "LAST_MILE_CLOSING_T0", "COMPLETED" if result["success"] else "API_OFFLINE_CONTINUE", result)
+        self._audit(8, "LAST_MILE_CLOSING_T0", "COMPLETED" if result["success"] else "FAILED", result)
         return result
 
     def step_09_request_bank_slips(self):
@@ -507,7 +509,7 @@ class VisaDirectLoadExecutor:
         }
         result = make_api_request("POST", "bank-slips/generate", payload, self.auth_token or "", "bank-slips")
         self.results["step_09"] = result
-        self._audit(9, "REQUEST_BANK_SLIPS", "COMPLETED" if result["success"] else "API_OFFLINE_CONTINUE", result)
+        self._audit(9, "REQUEST_BANK_SLIPS", "COMPLETED" if result["success"] else "FAILED", result)
         return result
 
     def step_10_run_release_workflows(self):
@@ -525,7 +527,7 @@ class VisaDirectLoadExecutor:
             }
             result = make_api_request("POST", f"release-workflow/{wf['name'].lower()}", payload, self.auth_token or "", wf["name"])
             self.release_results.append({"workflow": wf, "result": result})
-            self._audit(10, f"RELEASE_WF_{wf['name']}", "COMPLETED" if result["success"] else "API_OFFLINE_CONTINUE", result)
+            self._audit(10, f"RELEASE_WF_{wf['name']}", "COMPLETED" if result["success"] else "FAILED", result)
         self.results["step_10"] = {"workflows_executed": len(RELEASE_WORKFLOWS), "results": self.release_results}
         return self.results["step_10"]
 
@@ -548,7 +550,7 @@ class VisaDirectLoadExecutor:
             }
             result = make_api_request("POST", f"gfo/{gfo['endpoint']}", payload, self.auth_token or "", gfo["name"])
             self.gfo_results.append({"operation": gfo, "is_tail": is_tail, "result": result})
-            self._audit(11, f"GFO_{gfo['name']}", "COMPLETED" if result["success"] else "API_OFFLINE_CONTINUE", result)
+            self._audit(11, f"GFO_{gfo['name']}", "COMPLETED" if result["success"] else "FAILED", result)
         self.results["step_11"] = {"operations_executed": 21, "tail_operations": 3, "results": self.gfo_results}
         return self.results["step_11"]
 
@@ -572,7 +574,7 @@ class VisaDirectLoadExecutor:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         self.results["step_12"] = result
-        self._audit(12, "VAULT_SYNC", "COMPLETED" if result["success"] else "API_OFFLINE_CONTINUE", result)
+        self._audit(12, "VAULT_SYNC", "COMPLETED" if result["success"] else "FAILED", result)
         return result
 
     def step_13_ledger_sync(self):
@@ -592,7 +594,7 @@ class VisaDirectLoadExecutor:
                 "status": "SYNCED_MERGED" if result["success"] else "PENDING",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
-            self._audit(13, f"LEDGER_SYNC_{ledger_type}", "COMPLETED" if result["success"] else "API_OFFLINE_CONTINUE", result)
+            self._audit(13, f"LEDGER_SYNC_{ledger_type}", "COMPLETED" if result["success"] else "FAILED", result)
         self.results["step_13"] = {"ledgers_synced": len(LEDGER_TYPES), "states": self.ledger_states}
         return self.results["step_13"]
 
@@ -612,7 +614,7 @@ class VisaDirectLoadExecutor:
             }
             result = make_api_request("POST", f"ull/broadcast/{target.lower()}", payload, self.auth_token or "", f"ULL_{target}")
             broadcast_results[target] = {"status": "DELIVERED" if result["success"] else "QUEUED", "timestamp": datetime.now(timezone.utc).isoformat()}
-            self._audit(14, f"ULL_BROADCAST_{target}", "COMPLETED" if result["success"] else "API_OFFLINE_CONTINUE", result)
+            self._audit(14, f"ULL_BROADCAST_{target}", "COMPLETED" if result["success"] else "FAILED", result)
         self.results["step_14"] = {"targets_broadcast": len(ULL_BROADCAST_TARGETS), "results": broadcast_results}
         return self.results["step_14"]
 
@@ -631,7 +633,7 @@ class VisaDirectLoadExecutor:
         }
         result = make_api_request("POST", "vault/master/merge-sync", payload, self.auth_token or "", "master-merge")
         self.results["step_15"] = result
-        self._audit(15, "MERGE_SYNC_MASTER_VAULT", "COMPLETED" if result["success"] else "API_OFFLINE_CONTINUE", result)
+        self._audit(15, "MERGE_SYNC_MASTER_VAULT", "COMPLETED" if result["success"] else "FAILED", result)
         return result
 
     def setup_pdf_styles(self):
@@ -1157,12 +1159,14 @@ class VisaDirectLoadExecutor:
         logger.info(f"  TRN:             {self.trn}")
         logger.info(f"  Amount:          R {TRANSACTION_CONFIG['amount']:,.2f} ZAR")
         logger.info(f"  Card:            **** **** **** {TRANSACTION_CONFIG['target']['card_last4']}")
-        logger.info(f"  Steps:           15/15 completed")
-        logger.info(f"  Workflows:       {len(RELEASE_WORKFLOWS)}/12 completed")
-        logger.info(f"  GFO Operations:  {len(GFO_OPERATIONS)}/21 completed (3 tail ops)")
+        success_count = sum(1 for e in self.audit_trail if e["status"] == "COMPLETED")
+        fail_count = sum(1 for e in self.audit_trail if e["status"] == "FAILED")
+        logger.info(f"  Steps:           15/15 executed ({success_count} succeeded, {fail_count} failed)")
+        logger.info(f"  Workflows:       {len(RELEASE_WORKFLOWS)}/12 executed")
+        logger.info(f"  GFO Operations:  {len(GFO_OPERATIONS)}/21 executed (3 tail ops)")
         logger.info(f"  Ledgers Synced:  {len(LEDGER_TYPES)}/6")
         logger.info(f"  ULL Broadcast:   {len(ULL_BROADCAST_TARGETS)}/18 systems")
-        logger.info(f"  Master Vault:    MERGE_SYNCED")
+        logger.info(f"  Master Vault:    {'MERGE_SYNCED' if self.results.get('step_15', {}).get('success') else 'PENDING'}")
         logger.info(f"  Documentation:   {doc_file}")
         logger.info(f"  Summary:         {summary_file}")
         logger.info(f"  Elapsed:         {elapsed:.2f}s")
