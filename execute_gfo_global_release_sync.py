@@ -311,7 +311,7 @@ class GFOExecutor:
         
         transfer_id = generate_id("TXN")
         kore_id = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
-        uetr = str(uuid.uuid4()).upper()
+        uetr = str(uuid.uuid4())
         
         instruction = {
             "transfer_id": transfer_id,

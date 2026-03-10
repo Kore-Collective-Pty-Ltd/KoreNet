@@ -254,7 +254,7 @@ def generate_kore_id() -> str:
 
 def generate_uetr() -> str:
     """Generate SWIFT gpi UETR"""
-    return str(uuid.uuid4()).upper()
+    return str(uuid.uuid4())
 
 
 def format_currency(amount: float, currency: str = "ZAR") -> str:

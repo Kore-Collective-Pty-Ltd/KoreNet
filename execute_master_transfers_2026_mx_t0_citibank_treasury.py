@@ -516,7 +516,7 @@ def generate_transfer_identifiers(transfer: Dict) -> Dict[str, str]:
     
     return {
         "trn": f"{prefix}-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}",
-        "uetr": str(uuid.uuid4()).upper(),
+        "uetr": str(uuid.uuid4()),
         "kore_id": f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{TIMESTAMP.strftime('%y%m%d%H')}",
         "imad": f"IMAD-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-CITI-{transfer['id']:03d}",
         "omad": f"OMAD-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{transfer['swift'][:4] if transfer.get('swift') else 'BNFR'}"
