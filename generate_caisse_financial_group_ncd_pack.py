@@ -63,6 +63,30 @@ from reportlab.lib.units import inch as rl_inch
 from reportlab.pdfgen import canvas as rl_canvas
 from pypdf import PdfReader, PdfWriter
 
+import re as _re
+
+# ---------------------------------------------------------------------------
+# UETR generation — locked to lowercase UUID v4 with dashes
+# Format: xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx (RFC 4122 v4)
+# ---------------------------------------------------------------------------
+_UETR_PATTERN = _re.compile(
+    r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+)
+
+
+def generate_uetr() -> str:
+    """Generate a valid UETR in lowercase UUID v4 with dashes.
+
+    Returns a string in the format: xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx
+    where all hex characters are lowercase. This is the standard SWIFT gpi
+    UETR format per ISO 20022 / SWIFT gpi specifications.
+    """
+    uetr = str(uuid.uuid4()).lower()
+    if not _UETR_PATTERN.match(uetr):
+        raise ValueError(f"Invalid UETR format: {uetr}")
+    return uetr
+
+
 # ---------------------------------------------------------------------------
 # Template & entity configuration
 # ---------------------------------------------------------------------------
@@ -177,7 +201,7 @@ NCD_CONFIGS = [
         "payment_frequency": "SEMI_ANNUAL",
         "issue_date": ISSUE_DATE,
         "maturity_date": MATURITY_DATE,
-        "uetr": str(uuid.uuid4()),
+        "uetr": generate_uetr(),
         "escrow_id": f"KESF-CFG-{NOW.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}",
         "kore_id_ref": f"KORE-TXN-CFG1-{NOW.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
         "trn": f"CFG1-{NOW.strftime('%Y%m%d')}",
@@ -195,7 +219,7 @@ NCD_CONFIGS = [
         "payment_frequency": "SEMI_ANNUAL",
         "issue_date": ISSUE_DATE,
         "maturity_date": MATURITY_DATE,
-        "uetr": str(uuid.uuid4()),
+        "uetr": generate_uetr(),
         "escrow_id": f"KESF-CFG-{NOW.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}",
         "kore_id_ref": f"KORE-TXN-CFG2-{NOW.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
         "trn": f"CFG2-{NOW.strftime('%Y%m%d')}",
