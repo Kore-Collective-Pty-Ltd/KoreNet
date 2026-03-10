@@ -73,7 +73,7 @@ def generate_trn():
 
 def generate_uetr():
     """Generate UETR (UUID format for SWIFT GPI)"""
-    return str(uuid.uuid4()).upper()
+    return str(uuid.uuid4())
 
 def generate_kore_id():
     """Generate KoreID in proper format"""

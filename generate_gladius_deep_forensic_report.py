@@ -292,7 +292,7 @@ class GladiusForensicReportGenerator:
 
     def generate_uetr(self) -> str:
         """Generate UETR (Unique End-to-End Transaction Reference)"""
-        return str(uuid.uuid4()).upper()
+        return str(uuid.uuid4())
 
     def analyze_payment(self, payment: Dict[str, Any]) -> Dict[str, Any]:
         """Perform deep forensic analysis on a single payment"""

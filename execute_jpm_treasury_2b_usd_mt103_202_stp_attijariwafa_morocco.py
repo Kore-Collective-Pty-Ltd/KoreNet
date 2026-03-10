@@ -131,7 +131,7 @@ CURRENCY = "USD"
 # Production TRN format: KORENET + date + sequence (16 chars for SWIFT compliance)
 TRN = f"KORENET{TIMESTAMP.strftime('%Y%m%d')}{uuid.uuid4().hex[:4].upper()}"
 # Production UETR: Standard UUID4 format (36 characters including hyphens)
-UETR = str(uuid.uuid4()).upper()  # Format: XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX (36 chars)
+UETR = str(uuid.uuid4())  # Format: XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX (36 chars)
 # KoreID for internal tracking
 KORE_ID = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
 

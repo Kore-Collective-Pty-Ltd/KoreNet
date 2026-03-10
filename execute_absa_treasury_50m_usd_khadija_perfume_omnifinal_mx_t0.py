@@ -62,7 +62,7 @@ VALUE_DATE_SWIFT = TIMESTAMP.strftime("%y%m%d")
 COMPANY_NAME = "Kore Collective Pty Ltd"
 COMPANY_REG = "2020/118214/07"
 
-UETR = str(uuid.uuid4()).upper()
+UETR = str(uuid.uuid4())
 KORE_ID = f"KORE-TXN-{TIMESTAMP.strftime('%d%m%y')}03/{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
 TRN = f"TRN{TIMESTAMP.strftime('%Y%m%d%H%M%S')}{uuid.uuid4().hex[:6].upper()}"
 MESSAGE_ID = f"PACS008-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"

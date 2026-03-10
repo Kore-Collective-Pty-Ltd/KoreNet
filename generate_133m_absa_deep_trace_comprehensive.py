@@ -78,7 +78,7 @@ class ABSA133MDeepTraceGenerator:
     def _get_transaction_data(self):
         now = datetime.datetime.now(datetime.timezone.utc)
         kore_id = f"KORE-TXN-{hashlib.md5(str(now.timestamp()).encode()).hexdigest()[:8].upper()}-{hashlib.md5(str(uuid.uuid4()).encode()).hexdigest()[:4].upper()}"
-        uetr = str(uuid.uuid4()).upper()
+        uetr = str(uuid.uuid4())
 
         return {
             "transaction_id": "PAY-20250813-0002",

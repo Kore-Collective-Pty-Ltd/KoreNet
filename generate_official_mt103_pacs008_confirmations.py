@@ -91,7 +91,7 @@ class OfficialPaymentConfirmationGenerator:
         )
 
     def generate_uetr(self) -> str:
-        return str(uuid.uuid4()).upper()
+        return str(uuid.uuid4())
 
     def generate_kore_id(self, transfer_id: str, currency: str) -> str:
         timestamp = datetime.datetime.now().strftime("%Y%m%d%H%M%S")

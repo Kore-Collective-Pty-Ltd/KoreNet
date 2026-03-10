@@ -73,7 +73,7 @@ SESSION_ID = str(int(TIMESTAMP.timestamp()))
 # Transfer identifiers
 TRANSFER_ID = f"FDW-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
 KORE_ID = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{TIMESTAMP.strftime('%y%m%d%H')}"
-UETR = str(uuid.uuid4()).upper()
+UETR = str(uuid.uuid4())
 TRN = f"PAY-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
 IMAD = f"IMAD-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-CITI"
 OMAD = f"OMAD-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-COLB"

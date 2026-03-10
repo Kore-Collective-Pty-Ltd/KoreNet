@@ -159,7 +159,7 @@ LEDGER_TRANSACTIONS = [
         "credit": 500_000_000.00,
         "balance": 500_000_000.00,
         "status": "SETTLED",
-        "uetr": str(uuid.uuid4()).upper(),
+        "uetr": str(uuid.uuid4()),
     },
     {
         "date": "2026-01-06",
@@ -169,7 +169,7 @@ LEDGER_TRANSACTIONS = [
         "credit": 250_000_000.00,
         "balance": 750_000_000.00,
         "status": "SETTLED",
-        "uetr": str(uuid.uuid4()).upper(),
+        "uetr": str(uuid.uuid4()),
     },
     {
         "date": "2026-01-07",
@@ -179,7 +179,7 @@ LEDGER_TRANSACTIONS = [
         "credit": 250_000_000.00,
         "balance": 1_000_000_000.00,
         "status": "SETTLED",
-        "uetr": str(uuid.uuid4()).upper(),
+        "uetr": str(uuid.uuid4()),
     },
 ]
 

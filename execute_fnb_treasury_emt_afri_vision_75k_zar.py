@@ -25,7 +25,7 @@ class FNBTreasuryTransfer:
         self.timestamp = datetime.now(timezone.utc)
         self.workflow_id = f"FNB-TREASURY-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         self.kore_id = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
-        self.uetr = str(uuid.uuid4()).upper()
+        self.uetr = str(uuid.uuid4())
         self.transaction_ref = f"PAY-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
         
         self.source = {"vault_id": "FNB-TREASURY-ZAR-OPERATIONAL", "bank": "First National Bank", "swift": "FIRNZAJJ", "holder": "KORE COLLECTIVE PTY LTD - TREASURY"}

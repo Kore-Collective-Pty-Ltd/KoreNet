@@ -65,7 +65,7 @@ def _generate_kore_id() -> str:
 
 
 def _generate_uetr() -> str:
-    return str(uuid.uuid4()).upper()
+    return str(uuid.uuid4())
 
 
 def _generate_message_id() -> str:

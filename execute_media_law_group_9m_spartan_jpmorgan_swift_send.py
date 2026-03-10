@@ -65,7 +65,7 @@ PRODUCTION_JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade
 # Generate IMMUTABLE identifiers at module load time
 TIMESTAMP = datetime.now(timezone.utc)
 TRN = f"PAY-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
-UETR = str(uuid.uuid4()).upper()
+UETR = str(uuid.uuid4())
 KORE_ID = f"{TIMESTAMP.strftime('%d%m%y')}13/{uuid.uuid4().hex[:8]}-840c-0a1b-03e8-{uuid.uuid4().hex[:12]}"
 
 # Payment Configuration

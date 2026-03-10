@@ -61,7 +61,7 @@ SOURCE_ACCOUNT = {
 
 TRANSFER_1_CORRECTED = {
     "id": f"FDW-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}",
-    "uetr": str(uuid.uuid4()).upper(),
+    "uetr": str(uuid.uuid4()),
     "kore_id": f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{TIMESTAMP.strftime('%y%m%d%H')}",
     "amount": 10000000.00,
     "currency": "USD",
@@ -82,7 +82,7 @@ TRANSFER_1_CORRECTED = {
 
 TRANSFER_2_GROTH_SECOND = {
     "id": f"FDW-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}",
-    "uetr": str(uuid.uuid4()).upper(),
+    "uetr": str(uuid.uuid4()),
     "kore_id": f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{TIMESTAMP.strftime('%y%m%d%H')}",
     "amount": 5000000.00,
     "currency": "USD",
