@@ -121,8 +121,8 @@ CONTACT_INFO = {
     "caisse_treasury": {
         "department": "Caisse Financial Group Treasury Operations",
         "contact_name": "Treasury Operations Desk",
-        "phone": "+33 1 58 50 00 00",
-        "email": "treasury.operations@caissefinancialgroup.com",
+        "phone": "+1 204-237-8988",
+        "email": "info@caisse.biz",
         "swift": "CAISFGXX",
         "address": "400 - 205 Provencher Boulevard, Winnipeg, Manitoba R2H 0G4, Canada",
     },
@@ -497,7 +497,7 @@ def _create_branding_overlay_page(
 
     bank_name = ncd_cfg.get("issuer_name", "CAISSE FINANCIAL GROUP")
     swift = ncd_cfg.get("swift", "CAISFGXX")
-    jurisdiction = ncd_cfg.get("jurisdiction", "France")
+    jurisdiction = ncd_cfg.get("jurisdiction", "Canada")
 
     c.setFont("Helvetica-Bold", 14)
     c.setFillColor(rl_colors.white)
@@ -648,7 +648,7 @@ def register_isin_for_ncd(ncd_cfg):
     registry = ISINRegistry()
 
     record = registry.register_or_reissue_isin(
-        country_code="FR",
+        country_code="CA",
         instrument_type="NCD",
         issuer=ISSUER_CONFIG["bank_name"],
         principal=float(ncd_cfg["principal"]),
@@ -1256,7 +1256,7 @@ def generate_isin_cusip_registration(output_dir, ncd_cfg, isin_record, cusip):
     add_section_header(doc, "2. ISIN VALIDATION")
     add_key_value(doc, "ISIN Valid", "Yes" if isin_record["validation"]["isin_valid"] else "No")
     add_key_value(doc, "Check Digit", isin_record["validation"]["check_digit"])
-    add_key_value(doc, "Country Code", f"{isin_record['validation']['country_code']} (France)")
+    add_key_value(doc, "Country Code", f"{isin_record['validation']['country_code']} (Canada)")
     add_key_value(doc, "Validation Method", "ISO 6166 Luhn Algorithm")
     doc.add_paragraph()
 
