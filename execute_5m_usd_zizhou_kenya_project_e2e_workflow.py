@@ -136,7 +136,7 @@ class ZizhouKenyaPaymentOrchestrator:
     def __init__(self):
         self.session = requests.Session()
         self.operation_id = str(uuid.uuid4())
-        self.uetr = str(uuid.uuid4()).upper()
+        self.uetr = str(uuid.uuid4())
         self.kore_id = f"KORE-TXN-{datetime.now().strftime('%Y%m%d%H%M')}-{uuid.uuid4().hex[:8].upper()}"
         self.jwt_token = None
         self.lick_hmac_key = None

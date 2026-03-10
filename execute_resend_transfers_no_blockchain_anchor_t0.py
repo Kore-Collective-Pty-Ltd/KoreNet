@@ -32,7 +32,7 @@ def gen_id(prefix):
     return f"{prefix}-{TSTAMP}-{uuid.uuid4().hex[:8].upper()}"
 
 def gen_uetr():
-    return str(uuid.uuid4()).upper()
+    return str(uuid.uuid4())
 
 def gen_hash(data):
     return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()

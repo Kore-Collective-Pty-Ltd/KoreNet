@@ -137,7 +137,7 @@ class MediaLawGroupEscrowSettlement:
 
     def __init__(self):
         self.kore_id = self.generate_kore_id()
-        self.uetr = str(uuid.uuid4()).upper()
+        self.uetr = str(uuid.uuid4())
         self.trn = f"MLG-{datetime.datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}"
         self.escrow_id = f"KESF-{datetime.datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}"
         self.treasury_hold_id = f"THD-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6]}"

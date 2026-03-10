@@ -47,7 +47,7 @@ SESSION_ID = int(datetime.now().timestamp())
 TIMESTAMP = datetime.now(timezone.utc)
 TRANSFER_ID = f"FDW-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
 KORE_ID = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{TIMESTAMP.strftime('%y%m%d%H')}"
-UETR = str(uuid.uuid4()).upper()
+UETR = str(uuid.uuid4())
 TRN = f"TRN-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}"
 
 OUTPUT_DIR = Path(f"/home/ubuntu/repos/KoreNet/jpm_fedwire_vandal_enterprises_{SESSION_ID}")

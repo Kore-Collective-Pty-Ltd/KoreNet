@@ -190,7 +190,7 @@ def generate_kore_id() -> str:
 
 def generate_uetr() -> str:
     """Generate UETR (UUID v4 format per ISO 20022)."""
-    return str(uuid.uuid4()).upper()
+    return str(uuid.uuid4())
 
 def xml_escape(text: str) -> str:
     """Escape XML special characters for ReportLab Paragraph."""

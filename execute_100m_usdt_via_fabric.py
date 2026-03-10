@@ -35,7 +35,7 @@ def generate_kore_id():
 
 def generate_uetr():
     """Generate UETR (Unique End-to-End Transaction Reference)"""
-    return str(uuid.uuid4()).upper()
+    return str(uuid.uuid4())
 
 def generate_lick_signature(body_json: str, timestamp: str, hmac_key: str) -> str:
     """Generate LICK HMAC-SHA256 signature"""

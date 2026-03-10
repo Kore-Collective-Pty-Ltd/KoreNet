@@ -307,7 +307,7 @@ class ABSATreasuryMJLaas30MGFO:
         
         return TransactionIdentifiers(
             kore_id=f"KORE-TXN-{date_part}/{parent_part}-{currency_part}-{network_part1}-{network_part2}-{sequence_part}",
-            uetr=str(uuid.uuid4()).upper(),
+            uetr=str(uuid.uuid4()),
             trn=f"TRN{datetime.now().strftime('%Y%m%d%H%M%S')}{uuid.uuid4().hex[:6].upper()}",
             treasury_ticket=f"TT-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:12].upper()}",
             escrow_id=f"KESF-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",

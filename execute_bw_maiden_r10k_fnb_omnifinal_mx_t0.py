@@ -13,7 +13,7 @@ OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 TRANSFER = {
     "transfer_id": f"CAPITEC-FNB-R10K-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
     "kore_id": f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{TIMESTAMP.strftime('%m%d%y')}/{uuid.uuid4().hex[:4].upper()}-{uuid.uuid4().hex[:4].upper()}",
-    "uetr": str(uuid.uuid4()).upper(),
+    "uetr": str(uuid.uuid4()),
     "trn": f"TRN-CAPITEC-FNB-R10K-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}",
     "message_id": f"PAY-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
     "amount": Decimal("10000.00"),

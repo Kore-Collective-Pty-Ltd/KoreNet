@@ -50,7 +50,7 @@ class FifteenBillionUSDLinglanRedirect:
 
         self.transfer_id = f"TXN-{uuid.uuid4().hex[:8].upper()}"
         self.kore_id = f"KORE-TXN-{dt.utcnow().strftime('%m%d%y%H')}/{uuid.uuid4().hex[:4].upper()}-{uuid.uuid4().hex[:4].upper()}"
-        self.uetr = str(uuid.uuid4()).upper()
+        self.uetr = str(uuid.uuid4())
 
         self.jwt_secret = os.getenv("JWT_SECRET")
         self.jwt_token = os.getenv("JWT_BEARER")

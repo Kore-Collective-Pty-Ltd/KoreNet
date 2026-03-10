@@ -115,7 +115,7 @@ AMOUNT_IN_WORDS = "ONE HUNDRED FORTY-EIGHT MILLION UNITED STATES DOLLARS ONLY"
 CURRENCY = "USD"
 
 TRN = f"CBK-PREMIER-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
-UETR = str(uuid.uuid4()).upper()
+UETR = str(uuid.uuid4())
 KORE_ID = f"{TIMESTAMP.strftime('%d%m%y')}02/{uuid.uuid4().hex[:8]}-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:12]}"
 
 CBK_SWIFT_BIC = "CBKEKEXX"

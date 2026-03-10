@@ -12,7 +12,7 @@ import random
 
 def generate_uetr():
     """Generate UETR (Unique End-to-End Transaction Reference) in standard format"""
-    return str(uuid.uuid4()).upper()
+    return str(uuid.uuid4())
 
 def generate_level_3_deep_ledger_trace(payment_data):
     """Generate Level 3 Deep Ledger Trace with vault ledger entries and settlement processing"""

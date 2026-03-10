@@ -18,7 +18,7 @@ from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 def generate_transfer_data():
     """Generate transfer identifiers and data"""
     kore_id = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}"
-    uetr = str(uuid.uuid4()).upper()
+    uetr = str(uuid.uuid4())
     transaction_ref = f"FNB-{datetime.datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
     
     return {
