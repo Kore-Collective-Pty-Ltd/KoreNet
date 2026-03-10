@@ -1691,7 +1691,7 @@ def save_execution_summary(ids: Dict, pdf_path: str) -> str:
         "signatories": [{"name": s["name"], "title": s["title"]} for s in SIGNATORIES],
         "documentation": {
             "template": "Pay Pack v7.7.7 ECOSYSTEM STANDARD - SENDER BRANDED (Standard Bank)",
-            "pages_per_pdf": 31,
+            "pages_per_pdf": 34,
             "total_pdfs": 1,
             "pdf_path": str(Path(pdf_path).relative_to(SCRIPT_DIR)) if pdf_path else "",
         },
