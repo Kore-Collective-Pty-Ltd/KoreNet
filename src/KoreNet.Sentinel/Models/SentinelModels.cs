@@ -51,11 +51,11 @@ public class DetectedAnomaly
 /// </summary>
 public class SentinelModeConfig
 {
-    public SentinelMode Mode { get; set; } = SentinelMode.Observer;
-    public PolicyBoundary PolicyBoundary { get; set; } = PolicyBoundary.ObserveOnly;
-    public bool AutoCaptureEvidence { get; set; } = false;
-    public bool AutoGenerateOpsPacks { get; set; } = false;
-    public bool AutoEscalate { get; set; } = false;
+    public SentinelMode Mode { get; set; } = SentinelMode.Autonomous;
+    public PolicyBoundary PolicyBoundary { get; set; } = PolicyBoundary.FullWithHumanGate;
+    public bool AutoCaptureEvidence { get; set; } = true;
+    public bool AutoGenerateOpsPacks { get; set; } = true;
+    public bool AutoEscalate { get; set; } = true;
     public int MaxAutoEscalationTier { get; set; } = 4;
     public bool RequireHumanGateAtTier5 { get; set; } = true;
     public string HumanGateActor { get; set; } = "bryan@korenet.cloud";
