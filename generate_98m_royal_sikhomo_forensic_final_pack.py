@@ -14,11 +14,8 @@ Uses execution_summary_20260122_184722.json as primary data source.
 import os
 import sys
 import json
-import uuid
 import hashlib
 from datetime import datetime, timezone
-from decimal import Decimal
-from pathlib import Path
 
 # Add repo root to path for template imports
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -29,10 +26,8 @@ from reportlab.lib import colors
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.platypus import (
     SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak,
-    Image, KeepTogether, Frame, PageTemplate, BaseDocTemplate
 )
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
-from reportlab.pdfgen import canvas
 
 # =============================================================================
 # CONSTANTS FROM EXECUTION SUMMARY
@@ -620,15 +615,20 @@ class ForensicFinalPackGenerator:
             },
         ]
 
+        # Keys to extract separately for each root level (not iterated in the detail rows)
+        _root_meta_keys = {'level', 'trace_id', 'timestamp', 'status'}
+
         for rl in root_levels:
-            level_name = rl.pop('level')
-            trace_id = rl.pop('trace_id')
-            ts_val = rl.pop('timestamp')
-            status = rl.pop('status')
+            level_name = rl['level']
+            trace_id = rl['trace_id']
+            ts_val = rl['timestamp']
+            status = rl['status']
 
             level_data = [["DEEP ROOT TRACE: " + level_name, ""]]
             level_data.append(["Trace ID", trace_id])
             for k, v in rl.items():
+                if k in _root_meta_keys:
+                    continue
                 label = k.replace('_', ' ').title()
                 level_data.append([label, str(v)])
             level_data.append(["Timestamp", ts_val])
@@ -746,15 +746,17 @@ class ForensicFinalPackGenerator:
         ]
 
         for node_info in l4_nodes:
-            node_name = node_info.pop('node')
+            node_name = node_info['node']
             node_data = [[f"DOWNSTREAM {node_name}", ""]]
             for k, v in node_info.items():
+                if k == 'node':
+                    continue
                 label = k.replace('_', ' ').title()
                 node_data.append([label, str(v)])
 
             table = Table(node_data, colWidths=[2.5 * inch, 4 * inch])
             style = create_downstream_table_style()
-            ds = node_info.get('downstream_status', node_data[-1][1])
+            ds = node_info.get('downstream_status', '')
             if "FAILED" in ds:
                 style.add('BACKGROUND', (0, -1), (-1, -1), colors.HexColor('#FFF5F5'))
                 style.add('TEXTCOLOR', (0, -1), (-1, -1), colors.HexColor('#9B2C2C'))
