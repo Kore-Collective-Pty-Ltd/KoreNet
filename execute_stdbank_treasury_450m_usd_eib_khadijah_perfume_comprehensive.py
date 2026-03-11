@@ -67,22 +67,13 @@ except ImportError:
 # ============================================================================
 # CONFIGURATION
 # ============================================================================
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s',
-    handlers=[
-        logging.StreamHandler(),
-        logging.FileHandler(f'stdbank_eib_khadijah_450m_usd_{datetime.now().strftime("%Y%m%d_%H%M%S")}.log')
-    ]
-)
 logger = logging.getLogger(__name__)
 
 TIMESTAMP = datetime.now(timezone.utc)
 SESSION_ID = str(int(TIMESTAMP.timestamp()))
 TIMESTAMP_STR = TIMESTAMP.strftime("%Y%m%d_%H%M%S")
 
-OUTPUT_DIR = Path(f"/home/ubuntu/repos/KoreNet/stdbank_eib_khadijah_450m_usd_{TIMESTAMP_STR}")
-OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+OUTPUT_DIR = Path(os.getenv("KORENET_OUTPUT_DIR", str(Path(__file__).resolve().parent))) / f"stdbank_eib_khadijah_450m_usd_{TIMESTAMP_STR}"
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 TIMEOUT = 120
@@ -286,7 +277,7 @@ class TransactionContext:
         """Generate all transaction IDs"""
         ts = TIMESTAMP.strftime("%Y%m%d")
         self.kore_id = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{ts}"
-        self.uetr = uuid.uuid4().hex  # 36 chars without hyphens as required
+        self.uetr = str(uuid.uuid4())  # Standard 36-char UUID with hyphens per SWIFT UETR format
         self.trn = f"MX-{ts}-{uuid.uuid4().hex[:8].upper()}"
         self.settlement_id = f"STL-{uuid.uuid4().hex[:8].upper()}"
         self.gfo_session_id = f"GFO-FLP-{ts}-{uuid.uuid4().hex[:12].upper()}"
@@ -355,6 +346,9 @@ class StandardBankEIBKhadijah450MOrchestrator:
     
     def _generate_jwt_token(self, jwt_secret: str) -> str:
         """Generate superadmin JWT token"""
+        if not JWT_AVAILABLE:
+            logger.warning("PyJWT not available, cannot generate JWT token")
+            return ""
         payload = {
             "sub": "superadmin",
             "email": "superadmin@korenet.vip",
@@ -2141,6 +2135,16 @@ def generate_bank_slips_t0(ctx: TransactionContext) -> List[str]:
 # MAIN
 # ============================================================================
 def main():
+    logging.basicConfig(
+        level=logging.INFO,
+        format='%(asctime)s - %(levelname)s - %(message)s',
+        handlers=[
+            logging.StreamHandler(),
+            logging.FileHandler(f'stdbank_eib_khadijah_450m_usd_{datetime.now().strftime("%Y%m%d_%H%M%S")}.log')
+        ]
+    )
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+
     print("\n" + "=" * 100)
     print("STANDARD BANK TREASURY -> EMIRATES ISLAMIC BANK (KHADIJAH PERFUME)")
     print(f"AMOUNT: {format_amount(PAYMENT_CONFIG['amount'], PAYMENT_CONFIG['currency'])}")
