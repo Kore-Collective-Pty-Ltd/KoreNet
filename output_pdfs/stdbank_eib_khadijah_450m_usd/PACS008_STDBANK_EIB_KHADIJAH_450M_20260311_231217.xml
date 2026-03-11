@@ -11,7 +11,7 @@
       <PmtId>
         <InstrId>MX-20260311-E2CA15BA</InstrId>
         <EndToEndId>KORE-TXN-E68F02DF-20260311</EndToEndId>
-        <UETR>df49a0b3c236421fb6c70f1ae41b34d5</UETR>
+        <UETR>df49a0b3-c236-421f-b6c7-0f1ae41b34d5</UETR>
       </PmtId>
       <PmtTpInf><SvcLvl><Cd>URGP</Cd></SvcLvl></PmtTpInf>
       <IntrBkSttlmAmt Ccy="USD">450000000.00</IntrBkSttlmAmt>
