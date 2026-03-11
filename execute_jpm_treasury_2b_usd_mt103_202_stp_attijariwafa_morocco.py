@@ -1057,7 +1057,6 @@ def force_local_post() -> Dict[str, Any]:
     logger.info("FORCE LOCAL POST")
     logger.info("=" * 80)
 
-    timestamp = str(int(TIMESTAMP.timestamp() * 1000))
     payload = {
         "trn": TRN,
         "uetr": UETR,
@@ -1082,6 +1081,8 @@ def force_local_post() -> Dict[str, Any]:
         if response.status_code == 200:
             logger.info("Force local post: API confirmed")
             return {"status": "POSTED_VIA_API", "response": response.json(), "timestamp": TIMESTAMP.isoformat()}
+        else:
+            logger.warning(f"Force local post API returned status {response.status_code}")
     except Exception as e:
         logger.debug(f"Force local post API call: {e}")
 
@@ -1133,6 +1134,8 @@ def last_mile_complete() -> Dict[str, Any]:
         if response.status_code == 200:
             logger.info("Last mile complete: API confirmed")
             return {"status": "LAST_MILE_COMPLETE_VIA_API", "response": response.json(), "timestamp": TIMESTAMP.isoformat()}
+        else:
+            logger.warning(f"Last mile API returned status {response.status_code}")
     except Exception as e:
         logger.debug(f"Last mile API call: {e}")
 
@@ -1224,6 +1227,8 @@ def kip_resync_omnifinal_mx() -> Dict[str, Any]:
         if response.status_code == 200:
             logger.info("KIP resync omnifinal-mx: API confirmed")
             return {"status": "RESYNCED_VIA_API", "response": response.json(), "timestamp": TIMESTAMP.isoformat()}
+        else:
+            logger.warning(f"KIP resync API returned status {response.status_code}")
     except Exception as e:
         logger.debug(f"KIP resync API call: {e}")
 
@@ -1859,6 +1864,7 @@ def execute_treasury_transfer() -> Dict[str, Any]:
     # UIP Visible with all details, PEP confirmation, aligned rail/clearing
     logger.info("")
     uip_result = build_uip_visible()
+    orchestrator.register_phase("uip_visible", uip_result)
 
     # GBCC Monitoring - activate all 7 subsystems
     logger.info("")
