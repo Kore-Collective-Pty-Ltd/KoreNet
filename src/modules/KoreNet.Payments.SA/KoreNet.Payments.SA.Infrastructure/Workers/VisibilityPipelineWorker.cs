@@ -103,7 +103,35 @@ public sealed class VisibilityPipelineWorker : BackgroundService
             var elapsed = DateTime.UtcNow - (txn.SettlementDate ?? txn.CreatedAt);
             if (elapsed >= TimeSpan.FromMinutes(15) && txn.HoldState == HoldState.None)
             {
-                await AdvanceWithLog(unitOfWork, txn, VisibilityState.Spendable, "Settlement cooling period elapsed", ct);
+                // PASA Rail Gate: Funds MUST NOT advance to SPENDABLE until PASA rails
+                // have crossed node desk. Verify via ClearingConfirmation that a successful
+                // clearing confirmation exists for this transaction before allowing progression.
+                var clearingConfirmations = await unitOfWork.ClearingConfirmations
+                    .GetByTransactionIdAsync(txn.Id, ct);
+                var hasSuccessfulClearing = clearingConfirmations
+                    .Any(c => c.IsSuccessful);
+
+                if (!hasSuccessfulClearing)
+                {
+                    _logger.LogWarning(
+                        "PASA_RAIL_GATE: Blocking {TransactionId} from SPENDABLE — " +
+                        "no successful ClearingConfirmation (PASA rail has not crossed node desk). " +
+                        "KoreId: {KoreId}",
+                        txn.Id, txn.KoreId);
+
+                    // Trigger Sentinel escalation if POSTED but not spendable and no legal hold
+                    if (txn.Status >= TransactionStatus.Settled
+                        && txn.HoldState == HoldState.None
+                        && escalationService is not null)
+                    {
+                        await escalationService.EvaluateAndEscalateAsync(txn, ct);
+                    }
+
+                    continue;
+                }
+
+                await AdvanceWithLog(unitOfWork, txn, VisibilityState.Spendable,
+                    "Settlement cooling period elapsed and PASA rail crossing confirmed", ct);
             }
         }
 
