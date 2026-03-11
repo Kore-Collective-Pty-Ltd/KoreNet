@@ -45,31 +45,33 @@ import hashlib
 import json
 import time
 import base64
-import requests
 from datetime import datetime, timezone
-from typing import Dict, Any, Optional, List, Tuple
-from dataclasses import dataclass
+from typing import Dict, Any, List
 from enum import Enum
-from pathlib import Path
 from decimal import Decimal
 
 # PDF Generation
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.units import inch, mm
-from reportlab.lib import colors
-from reportlab.platypus import (
-    SimpleDocTemplate,
-    Table,
-    TableStyle,
-    Paragraph,
-    Spacer,
-    PageBreak,
-    HRFlowable,
-    KeepTogether,
-    Image as RLImage,
-)
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
+try:
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.units import inch, mm
+    from reportlab.lib import colors
+    from reportlab.platypus import (
+        SimpleDocTemplate,
+        Table,
+        TableStyle,
+        Paragraph,
+        Spacer,
+        PageBreak,
+        HRFlowable,
+        KeepTogether,
+        Image as RLImage,
+    )
+    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
+    PDF_AVAILABLE = True
+except ImportError:
+    PDF_AVAILABLE = False
+    print("Warning: reportlab not available. PDF generation will be limited.")
 
 # Add scripts directory to path for Pay Pack v7.7.7 template
 sys.path.insert(0, '/home/ubuntu/repos/KoreNet/scripts')
@@ -254,7 +256,6 @@ OUTPUT_DIR = os.path.join(
     os.path.dirname(__file__), 
     f"standard_bank_treasury_jungjuruti_4_1b_zar_consolidated_{TIMESTAMP_NOW}"
 )
-os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 
 # =============================================================================
@@ -500,6 +501,7 @@ class StandardBankTreasuryToJungjurutiABSA:
     """Standard Bank Treasury to Jungjuruti Logistics ABSA 4.1B ZAR Transfer Executor"""
     
     def __init__(self):
+        os.makedirs(OUTPUT_DIR, exist_ok=True)
         self.kore_id = generate_kore_id()
         self.uetr = generate_uetr()
         self.trn = generate_trn("CONS-T0")
@@ -1341,7 +1343,7 @@ class StandardBankTreasuryToJungjurutiABSA:
         
         return release_result
     
-    def generate_blackscreens(self) -> List[str]:
+    def generate_blackscreens(self) -> List[Dict[str, Any]]:
         """Generate blackscreens for all transactions and accounts"""
         print("\n" + "=" * 100)
         print("GENERATING BLACKSCREENS")
