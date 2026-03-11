@@ -93,14 +93,19 @@ VAULTS_LEDGER = [
 ]
 
 # Merge Configuration
+# CRITICAL: Conflict resolution must be TRUTHFUL — never optimistically promote
+# status. All ledger legs must agree before marking a status as complete.
+# UseLowestStatus/UseLowestVisibility ensures the most conservative (truthful)
+# value is used when ledgers disagree. RequireConsensus blocks completion
+# entirely until all sources report the same state.
 MERGE_CONFIG = {
     "conflict_resolution": {
-        "amount": "UseHighestValue",
-        "currency": "UseHighestPriority",
-        "status": "UseHighestStatus",
-        "visibility": "UseHighestVisibility",
-        "sender_account": "UseHighestPriority",
-        "receiver_account": "UseHighestPriority",
+        "amount": "RequireExactMatch",
+        "currency": "RequireExactMatch",
+        "status": "UseLowestStatus",
+        "visibility": "UseLowestVisibility",
+        "sender_account": "RequireConsensus",
+        "receiver_account": "RequireConsensus",
     },
     "source_priority": [
         "KoreLedger",
@@ -136,7 +141,11 @@ def generate_merge_id() -> str:
 
 
 def merge_koreledger_system(system: dict) -> dict:
-    """Merge a KoreLedger system component"""
+    """Merge a KoreLedger system component.
+
+    Uses RequireConsensus conflict resolution — merge_status stays
+    PENDING_CONSENSUS until all counterpart ledgers confirm the same state.
+    """
     merge_id = generate_merge_id()
     return {
         "name": system["name"],
@@ -144,56 +153,74 @@ def merge_koreledger_system(system: dict) -> dict:
         "version": system["version"],
         "merge_id": merge_id,
         "source": "KoreLedger",
-        "merge_status": "MERGED",
-        "unified_ledger": True,
+        "merge_status": "PENDING_CONSENSUS",
+        "consensus_required": True,
+        "unified_ledger": False,
         "timestamp": datetime.utcnow().isoformat()
     }
 
 
 def merge_coreledger_system(system: dict) -> dict:
-    """Merge a CoreLedger system component"""
+    """Merge a CoreLedger system component.
+
+    Uses RequireConsensus — merge_status stays PENDING_CONSENSUS
+    until all counterpart ledgers confirm the same state.
+    """
     merge_id = generate_merge_id()
     return {
         "name": system["name"],
         "type": system["type"],
         "merge_id": merge_id,
         "source": "CoreLedger",
-        "merge_status": "MERGED",
-        "unified_ledger": True,
+        "merge_status": "PENDING_CONSENSUS",
+        "consensus_required": True,
+        "unified_ledger": False,
         "records": system.get("records", "N/A"),
         "timestamp": datetime.utcnow().isoformat()
     }
 
 
 def merge_bank_ledger(bank: dict) -> dict:
-    """Merge bank ledger integration"""
+    """Merge bank ledger integration.
+
+    Bank ledger merge requires consensus from both KoreLedger and CoreLedger
+    before marking as MERGED. Until consensus, status is PENDING_CONSENSUS
+    and unified_ledger remains False to prevent premature status promotion.
+    """
     merge_id = generate_merge_id()
     return {
         "bank": bank["name"],
         "swift": bank["swift"],
         "ledger_type": bank["ledger_type"],
         "merge_id": merge_id,
-        "koreledger_sync": "ACTIVE",
-        "coreledger_sync": "ACTIVE",
-        "unified_ledger": True,
+        "koreledger_sync": "AWAITING_CONSENSUS",
+        "coreledger_sync": "AWAITING_CONSENSUS",
+        "unified_ledger": False,
+        "consensus_required": True,
         "integration": bank["integration"],
-        "merge_status": "MERGED",
+        "merge_status": "PENDING_CONSENSUS",
         "timestamp": datetime.utcnow().isoformat()
     }
 
 
 def merge_vault_ledger(vault: dict) -> dict:
-    """Merge vault ledger integration"""
+    """Merge vault ledger integration.
+
+    Vault merge requires consensus — stays PENDING_CONSENSUS until
+    all ledger sources confirm matching state. Never marks complete
+    unless all legs agree.
+    """
     merge_id = generate_merge_id()
     return {
         "vault": vault["name"],
         "capacity": vault["capacity"],
         "merge_id": merge_id,
-        "koreledger_sync": "ACTIVE",
-        "coreledger_sync": "ACTIVE",
-        "unified_ledger": True,
+        "koreledger_sync": "AWAITING_CONSENSUS",
+        "coreledger_sync": "AWAITING_CONSENSUS",
+        "unified_ledger": False,
+        "consensus_required": True,
         "ledger_sync": vault["ledger_sync"],
-        "merge_status": "MERGED",
+        "merge_status": "PENDING_CONSENSUS",
         "timestamp": datetime.utcnow().isoformat()
     }
 
