@@ -149,7 +149,7 @@ TRANSFER = {
     "settlement": "T+0 PACS.008 OmniFinal MX",
     "type": "PACS.008 MX (ISO 20022)",
     "risk": "INTERNATIONAL",
-    "charge_bearer": "SLEV",
+    "charge_bearer": "OUR",
     "network": "PACS.008 MX (ISO 20022)",
     "purpose": "Kore Collective Pty Ltd",
 }
@@ -494,7 +494,7 @@ def generate_pay_pack_v777(ids: Dict) -> str:
         f"UETR:           {uetr}",
         f"IntrBkSttlmAmt: USD 30,000,000.00",
         f"IntrBkSttlmDt:  {VALUE_DATE}",
-        f"ChrgBr:         SLEV",
+        f"ChrgBr:         OUR",
         f"Dbtr/Nm:        {SOURCE_ACCOUNT['account_holder']}",
         f"DbtrAcct/Id:    {SOURCE_ACCOUNT['account_number']}",
         f"DbtrAgt/BICFI:  {SOURCE_ACCOUNT['swift']}",
