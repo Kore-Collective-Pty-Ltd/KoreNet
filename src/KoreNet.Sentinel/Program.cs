@@ -55,11 +55,11 @@ builder.Services.AddSingleton<AutonomousExecutionConfig>(sp => new AutonomousExe
 
 builder.Services.AddSingleton<SentinelModeConfig>(sp => new SentinelModeConfig
 {
-    Mode = SentinelMode.Observer,
-    PolicyBoundary = PolicyBoundary.ObserveOnly,
-    AutoCaptureEvidence = false,
-    AutoGenerateOpsPacks = false,
-    AutoEscalate = false,
+    Mode = SentinelMode.Autonomous,
+    PolicyBoundary = PolicyBoundary.FullWithHumanGate,
+    AutoCaptureEvidence = true,
+    AutoGenerateOpsPacks = true,
+    AutoEscalate = true,
     MaxAutoEscalationTier = 4,
     RequireHumanGateAtTier5 = true,
     HumanGateActor = "bryan@korenet.cloud"
