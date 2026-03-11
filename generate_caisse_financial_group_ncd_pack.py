@@ -8,7 +8,7 @@ Generates comprehensive NCD documentation packs for TWO Caisse Financial Group N
   2. USD 15,000,000,000.00 (Fifteen Billion)
 
 Each NCD pack includes:
-  - NCD Long Form Certificate (immediately callable & puttable, 5yr 5% coupon)
+  - NCD Long Form Certificate (immediately callable & puttable, 5yr; 100M=zero coupon, 15B=5% coupon)
   - Ownership Certificate
   - Official PACS008.009 Customer Copy with Code 128 barcode
   - Official MT103 Customer Copy with Code 128 barcode
@@ -195,10 +195,10 @@ NCD_CONFIGS = [
         "principal": Decimal("100000000.00"),
         "principal_words": "One Hundred Million United States Dollars",
         "currency": "USD",
-        "interest_rate": Decimal("5.00"),
+        "interest_rate": Decimal("0.00"),
         "term_years": 5,
         "day_count": "ACT/360",
-        "payment_frequency": "SEMI_ANNUAL",
+        "payment_frequency": "ZERO_COUPON",
         "issue_date": ISSUE_DATE,
         "maturity_date": MATURITY_DATE,
         "uetr": generate_uetr(),
@@ -226,11 +226,22 @@ NCD_CONFIGS = [
     },
 ]
 
-# Compute semi-annual interest and totals
+# Compute interest and totals; derive display helpers
 for cfg in NCD_CONFIGS:
-    cfg["semi_annual_interest"] = (cfg["principal"] * cfg["interest_rate"] / Decimal("100") / 2).quantize(Decimal("0.01"))
-    cfg["total_interest"] = (cfg["principal"] * cfg["interest_rate"] / Decimal("100") * cfg["term_years"]).quantize(Decimal("0.01"))
-    cfg["maturity_value"] = cfg["principal"] + cfg["total_interest"]
+    is_zero_coupon = cfg["payment_frequency"] == "ZERO_COUPON"
+    cfg["is_zero_coupon"] = is_zero_coupon
+    if is_zero_coupon:
+        cfg["semi_annual_interest"] = Decimal("0.00")
+        cfg["total_interest"] = Decimal("0.00")
+        cfg["maturity_value"] = cfg["principal"]
+        cfg["interest_rate_display"] = "Zero Coupon"
+        cfg["coupon_frequency_display"] = "N/A — Zero Coupon"
+    else:
+        cfg["semi_annual_interest"] = (cfg["principal"] * cfg["interest_rate"] / Decimal("100") / 2).quantize(Decimal("0.01"))
+        cfg["total_interest"] = (cfg["principal"] * cfg["interest_rate"] / Decimal("100") * cfg["term_years"]).quantize(Decimal("0.01"))
+        cfg["maturity_value"] = cfg["principal"] + cfg["total_interest"]
+        cfg["interest_rate_display"] = f"{cfg['interest_rate']}% p.a. Semi-Annual"
+        cfg["coupon_frequency_display"] = "Semi-Annual"
 
 
 # ---------------------------------------------------------------------------
@@ -698,7 +709,7 @@ def register_isin_for_ncd(ncd_cfg):
             "escrow_id": ncd_cfg["escrow_id"],
             "immediately_callable": True,
             "immediately_puttable": True,
-            "coupon_rate": "5.00%",
+            "coupon_rate": "Zero Coupon" if ncd_cfg["is_zero_coupon"] else f"{float(ncd_cfg['interest_rate']):.2f}%",
         },
     )
     return record
@@ -709,7 +720,7 @@ def register_isin_for_ncd(ncd_cfg):
 # ---------------------------------------------------------------------------
 
 def generate_ncd_long_form_certificate(output_dir, ncd_cfg, isin_record, cusip):
-    """Generate NCD Long Form Certificate — immediately callable & puttable, 5yr 5% coupon."""
+    """Generate NCD Long Form Certificate — immediately callable & puttable."""
     print(f"  [{ncd_cfg['label']}] Generating NCD Long Form Certificate...")
     doc = create_document_from_template()
 
@@ -734,8 +745,8 @@ def generate_ncd_long_form_certificate(output_dir, ncd_cfg, isin_record, cusip):
     add_key_value(doc, "Principal Amount", f"USD {float(ncd_cfg['principal']):,.2f}")
     add_key_value(doc, "Issue Date", ncd_cfg["issue_date"])
     add_key_value(doc, "Maturity Date", ncd_cfg["maturity_date"])
-    add_key_value(doc, "Interest Rate", f"{ncd_cfg['interest_rate']}% per annum (fixed)")
-    add_key_value(doc, "Coupon Frequency", "Semi-Annual")
+    add_key_value(doc, "Interest Rate", ncd_cfg["interest_rate_display"])
+    add_key_value(doc, "Coupon Frequency", ncd_cfg["coupon_frequency_display"])
     add_key_value(doc, "Day Count Convention", ncd_cfg["day_count"])
     add_key_value(doc, "Callable", "IMMEDIATELY CALLABLE BY HOLDER")
     add_key_value(doc, "Puttable", "IMMEDIATELY PUTTABLE BY HOLDER")
@@ -744,47 +755,60 @@ def generate_ncd_long_form_certificate(output_dir, ncd_cfg, isin_record, cusip):
 
     # 2. Holder's Immediate Call Right
     add_section_header(doc, "2. HOLDER'S IMMEDIATE CALL RIGHT")
-    add_body_text(doc, "The Holder of this Certificate of Deposit has the unconditional and irrevocable right to demand immediate repayment of the full Principal Amount together with all accrued and unpaid interest at any time prior to the Maturity Date (the \"Call Right\").")
-    add_body_text(doc, "Upon exercise of the Call Right by delivery of written notice to the Issuer, the Issuer shall pay to the Holder, in immediately available funds, the aggregate of:")
-    add_body_text(doc, "  (a) the Principal Amount of USD {:,.2f}; and".format(float(ncd_cfg["principal"])))
-    add_body_text(doc, "  (b) all accrued and unpaid interest calculated at the rate of 5.00% per annum on an ACT/360 basis from the most recent Interest Payment Date to the date of repayment.")
+    if ncd_cfg["is_zero_coupon"]:
+        add_body_text(doc, "The Holder of this Certificate of Deposit has the unconditional and irrevocable right to demand immediate repayment of the full Principal Amount at any time prior to the Maturity Date (the \"Call Right\").")
+        add_body_text(doc, "Upon exercise of the Call Right by delivery of written notice to the Issuer, the Issuer shall pay to the Holder, in immediately available funds:")
+        add_body_text(doc, "  (a) the Principal Amount of USD {:,.2f}.".format(float(ncd_cfg["principal"])))
+    else:
+        add_body_text(doc, "The Holder of this Certificate of Deposit has the unconditional and irrevocable right to demand immediate repayment of the full Principal Amount together with all accrued and unpaid interest at any time prior to the Maturity Date (the \"Call Right\").")
+        add_body_text(doc, "Upon exercise of the Call Right by delivery of written notice to the Issuer, the Issuer shall pay to the Holder, in immediately available funds, the aggregate of:")
+        add_body_text(doc, "  (a) the Principal Amount of USD {:,.2f}; and".format(float(ncd_cfg["principal"])))
+        add_body_text(doc, f"  (b) all accrued and unpaid interest calculated at the rate of {ncd_cfg['interest_rate']}% per annum on an ACT/360 basis from the most recent Interest Payment Date to the date of repayment.")
     add_body_text(doc, "The Call Right shall be exercisable without penalty, premium, or additional cost to the Holder.")
 
     # 3. Holder's Immediate Put Right
     add_section_header(doc, "3. HOLDER'S IMMEDIATE PUT RIGHT")
-    add_body_text(doc, "The Holder has the unconditional right to put (sell back) this Certificate of Deposit to the Issuer at any time prior to the Maturity Date at the full Principal Amount plus all accrued interest (the \"Put Right\").")
+    if ncd_cfg["is_zero_coupon"]:
+        add_body_text(doc, "The Holder has the unconditional right to put (sell back) this Certificate of Deposit to the Issuer at any time prior to the Maturity Date at the full Principal Amount (the \"Put Right\").")
+    else:
+        add_body_text(doc, "The Holder has the unconditional right to put (sell back) this Certificate of Deposit to the Issuer at any time prior to the Maturity Date at the full Principal Amount plus all accrued interest (the \"Put Right\").")
     add_body_text(doc, "The Issuer is obligated to repurchase the Certificate within two (2) business days of receiving the Put Notice, paying the Holder in immediately available funds.")
 
     # 4. Interest and Maturity Value
-    add_section_header(doc, "4. INTEREST AND MATURITY VALUE")
-    add_key_value(doc, "Semi-Annual Interest Payment", f"USD {float(ncd_cfg['semi_annual_interest']):,.2f}")
-    add_key_value(doc, "Total Interest (5 Years)", f"USD {float(ncd_cfg['total_interest']):,.2f}")
-    add_key_value(doc, "Maturity Value (Principal + Interest)", f"USD {float(ncd_cfg['maturity_value']):,.2f}")
+    if ncd_cfg["is_zero_coupon"]:
+        add_section_header(doc, "4. MATURITY VALUE")
+        add_key_value(doc, "Coupon", "Zero Coupon — no periodic interest payments")
+        add_key_value(doc, "Maturity Value", f"USD {float(ncd_cfg['maturity_value']):,.2f}")
+    else:
+        add_section_header(doc, "4. INTEREST AND MATURITY VALUE")
+        add_key_value(doc, "Semi-Annual Interest Payment", f"USD {float(ncd_cfg['semi_annual_interest']):,.2f}")
+        add_key_value(doc, "Total Interest (5 Years)", f"USD {float(ncd_cfg['total_interest']):,.2f}")
+        add_key_value(doc, "Maturity Value (Principal + Interest)", f"USD {float(ncd_cfg['maturity_value']):,.2f}")
 
-    add_subsection_header(doc, "Interest Payment Schedule")
-    table = doc.add_table(rows=11, cols=3)
-    table.alignment = WD_TABLE_ALIGNMENT.CENTER
-    for i, h in enumerate(["Payment #", "Payment Date", "Amount"]):
-        table.rows[0].cells[i].text = h
-        for para in table.rows[0].cells[i].paragraphs:
-            for run in para.runs:
-                run.bold = True
-                run.font.size = Pt(9)
-
-    base_date = NOW
-    for pmt_idx in range(10):
-        pmt_date = base_date + relativedelta(months=(pmt_idx + 1) * 6)
-        row = table.rows[pmt_idx + 1]
-        row.cells[0].text = str(pmt_idx + 1)
-        row.cells[1].text = pmt_date.strftime("%Y-%m-%d")
-        amt = f"USD {float(ncd_cfg['semi_annual_interest']):,.2f}"
-        if pmt_idx == 9:
-            amt += " + Principal"
-        row.cells[2].text = amt
-        for cell in row.cells:
-            for para in cell.paragraphs:
+        add_subsection_header(doc, "Interest Payment Schedule")
+        table = doc.add_table(rows=11, cols=3)
+        table.alignment = WD_TABLE_ALIGNMENT.CENTER
+        for i, h in enumerate(["Payment #", "Payment Date", "Amount"]):
+            table.rows[0].cells[i].text = h
+            for para in table.rows[0].cells[i].paragraphs:
                 for run in para.runs:
+                    run.bold = True
                     run.font.size = Pt(9)
+
+        base_date = NOW
+        for pmt_idx in range(10):
+            pmt_date = base_date + relativedelta(months=(pmt_idx + 1) * 6)
+            row = table.rows[pmt_idx + 1]
+            row.cells[0].text = str(pmt_idx + 1)
+            row.cells[1].text = pmt_date.strftime("%Y-%m-%d")
+            amt = f"USD {float(ncd_cfg['semi_annual_interest']):,.2f}"
+            if pmt_idx == 9:
+                amt += " + Principal"
+            row.cells[2].text = amt
+            for cell in row.cells:
+                for para in cell.paragraphs:
+                    for run in para.runs:
+                        run.font.size = Pt(9)
     doc.add_page_break()
 
     # 5. Assignment, Transfer and Drawing Rights
@@ -798,7 +822,10 @@ def generate_ncd_long_form_certificate(output_dir, ncd_cfg, isin_record, cusip):
 
     # 6. Maturity
     add_section_header(doc, "6. MATURITY")
-    add_body_text(doc, f"Unless the Call Right or Put Right is exercised prior to the Maturity Date, this Certificate shall remain outstanding until the Maturity Date ({ncd_cfg['maturity_date']}), at which time the Issuer shall pay to the Holder the Principal Amount together with the final interest payment.")
+    if ncd_cfg["is_zero_coupon"]:
+        add_body_text(doc, f"Unless the Call Right or Put Right is exercised prior to the Maturity Date, this Certificate shall remain outstanding until the Maturity Date ({ncd_cfg['maturity_date']}), at which time the Issuer shall pay to the Holder the full Principal Amount.")
+    else:
+        add_body_text(doc, f"Unless the Call Right or Put Right is exercised prior to the Maturity Date, this Certificate shall remain outstanding until the Maturity Date ({ncd_cfg['maturity_date']}), at which time the Issuer shall pay to the Holder the Principal Amount together with the final interest payment.")
 
     # 7. Governing Law
     add_section_header(doc, "7. GOVERNING LAW")
@@ -857,7 +884,7 @@ def generate_ownership_certificate(output_dir, ncd_cfg, isin_record, cusip):
     add_key_value(doc, "CUSIP", cusip)
     add_key_value(doc, "Issuer", ISSUER_CONFIG["bank_name"])
     add_key_value(doc, "Principal Amount", f"USD {float(ncd_cfg['principal']):,.2f}")
-    add_key_value(doc, "Interest Rate", f"{ncd_cfg['interest_rate']}% per annum")
+    add_key_value(doc, "Interest Rate", ncd_cfg["interest_rate_display"])
     add_key_value(doc, "Term", f"{ncd_cfg['term_years']} Years")
     add_key_value(doc, "Issue Date", ncd_cfg["issue_date"])
     add_key_value(doc, "Maturity Date", ncd_cfg["maturity_date"])
@@ -870,6 +897,7 @@ def generate_ownership_certificate(output_dir, ncd_cfg, isin_record, cusip):
     add_key_value(doc, "Clearstream", "Registered — CEDELULLXXX")
     add_key_value(doc, "Euroclear", "Registered — MGTCBEBEECL")
     add_key_value(doc, "Binance", "Registered — Binance Digital Asset Exchange")
+    add_key_value(doc, "Nexus", "Searchable — Nexus Repository")
     add_key_value(doc, "Blockchain Anchor", isin_record["blockchain_anchor"])
 
     add_section_header(doc, "5. CERTIFICATION")
@@ -1108,7 +1136,7 @@ def generate_balance_sheet_and_location(output_dir, ncd_cfg, isin_record, cusip)
     add_key_value(doc, "Counterparty", HOLDER_CONFIG["entity_name"])
     add_key_value(doc, "Booking Date", ncd_cfg["issue_date"])
     add_key_value(doc, "Maturity Date", ncd_cfg["maturity_date"])
-    add_key_value(doc, "Interest Accrual", f"{ncd_cfg['interest_rate']}% p.a. semi-annual")
+    add_key_value(doc, "Interest Accrual", ncd_cfg["interest_rate_display"])
     add_key_value(doc, "Status", "BOOKED")
     doc.add_paragraph()
 
@@ -1162,7 +1190,7 @@ def generate_balance_sheet_and_location(output_dir, ncd_cfg, isin_record, cusip)
     doc.add_paragraph()
 
     add_subsection_header(doc, "Step 5: ISIN Registry Search")
-    add_body_text(doc, "The ISIN is registered in the KoreNet ISIN Registry and globally searchable.")
+    add_body_text(doc, "The ISIN is registered in the KoreNet ISIN Registry and globally searchable via Nexus.")
     add_body_text(doc, f"ISIN: {isin_record['isin']} — validated with ISO 6166 Luhn check digit.")
     add_body_text(doc, f"CUSIP: {cusip}")
 
@@ -1246,6 +1274,7 @@ def generate_black_screen(output_dir, ncd_cfg, isin_record, cusip):
     draw.text((20, y), f"  Clearstream:  REGISTERED  (CEDELULLXXX)    Ref: CLR-{ncd_cfg['ncd_id'][:30]}", fill=green, font=font_small); y += 20
     draw.text((20, y), f"  Euroclear:    REGISTERED  (MGTCBEBEECL)    Ref: EUR-{ncd_cfg['ncd_id'][:30]}", fill=green, font=font_small); y += 20
     draw.text((20, y), f"  Binance:      REGISTERED  (Binance)        Ref: BNB-{ncd_cfg['ncd_id'][:30]}", fill=green, font=font_small); y += 20
+    draw.text((20, y), f"  Nexus:        SEARCHABLE  (Nexus)          ISIN: {isin_record['isin']}", fill=green, font=font_small); y += 20
     draw.text((20, y), f"  Blockchain:   ANCHORED    Hash: {isin_record['blockchain_anchor'][:50]}", fill=green, font=font_small); y += 30
 
     draw.text((20, y), f"  Authorized: KORE COLLECTIVE (PTY) LTD — Reg: {KORE_COLLECTIVE_REG}", fill=yellow, font=font_med); y += 22
@@ -1310,7 +1339,7 @@ def generate_isin_cusip_registration(output_dir, ncd_cfg, isin_record, cusip):
     doc.add_paragraph()
 
     add_section_header(doc, "6. GLOBALLY SEARCHABLE")
-    add_body_text(doc, f"The ISIN {isin_record['isin']} and CUSIP {cusip} are registered in the KoreNet ISIN Registry and are globally searchable through the KoreNet portal, Clearstream, Euroclear, and Binance platforms.")
+    add_body_text(doc, f"The ISIN {isin_record['isin']} and CUSIP {cusip} are registered in the KoreNet ISIN Registry and are globally searchable through the KoreNet portal, Clearstream, Euroclear, Binance, and Nexus platforms.")
     doc.add_paragraph()
 
     add_section_header(doc, "7. CERTIFICATION")
@@ -1354,7 +1383,7 @@ def generate_clearstream_registration(output_dir, ncd_cfg, isin_record, cusip):
     add_key_value(doc, "Security Type", "NCD — Immediately Callable & Puttable")
     add_key_value(doc, "Issuer", ISSUER_CONFIG["bank_name"])
     add_key_value(doc, "Nominal Amount", f"USD {float(ncd_cfg['principal']):,.2f}")
-    add_key_value(doc, "Interest Rate", f"{ncd_cfg['interest_rate']}% p.a. Semi-Annual")
+    add_key_value(doc, "Interest Rate", ncd_cfg["interest_rate_display"])
     add_key_value(doc, "Issue Date", ncd_cfg["issue_date"])
     add_key_value(doc, "Maturity Date", ncd_cfg["maturity_date"])
     doc.add_paragraph()
@@ -1374,8 +1403,12 @@ def generate_clearstream_registration(output_dir, ncd_cfg, isin_record, cusip):
     add_key_value(doc, "Clearing System", "Clearstream Banking Luxembourg")
     doc.add_paragraph()
 
-    add_section_header(doc, "5. CERTIFICATION")
-    add_body_text(doc, "This document certifies that the above security has been duly registered with Clearstream Banking S.A.")
+    add_section_header(doc, "5. NEXUS SEARCHABILITY")
+    add_body_text(doc, f"This security is searchable on Nexus via ISIN {isin_record['isin']} and CUSIP {cusip}.")
+    doc.add_paragraph()
+
+    add_section_header(doc, "6. CERTIFICATION")
+    add_body_text(doc, "This document certifies that the above security has been duly registered with Clearstream Banking S.A. and is searchable on Nexus.")
     doc.add_paragraph()
     add_signatory_table(doc)
     add_stamp_paragraph(doc)
@@ -1425,13 +1458,14 @@ def generate_clearstream_screenshot(output_dir, ncd_cfg, isin_record, cusip, ref
         ("Security Type:", "Negotiable Certificate of Deposit"),
         ("Issuer:", ISSUER_CONFIG["bank_name"]),
         ("Nominal Amount:", f"USD {float(ncd_cfg['principal']):,.2f}"),
-        ("Interest Rate:", f"{ncd_cfg['interest_rate']}% p.a. Semi-Annual"),
+        ("Interest Rate:", ncd_cfg["interest_rate_display"]),
         ("Issue Date:", ncd_cfg["issue_date"]),
         ("Maturity Date:", ncd_cfg["maturity_date"]),
         ("Callable:", "IMMEDIATELY CALLABLE BY HOLDER"),
         ("Puttable:", "IMMEDIATELY PUTTABLE BY HOLDER"),
         ("Holder:", HOLDER_CONFIG["entity_name"]),
         ("Status:", "REGISTERED — ACTIVE"),
+        ("Nexus:", "SEARCHABLE"),
         ("Settlement:", "DVP — T+2 — USD"),
     ]
 
@@ -1477,7 +1511,7 @@ def generate_euroclear_registration(output_dir, ncd_cfg, isin_record, cusip):
     add_key_value(doc, "Security Type", "NCD — Immediately Callable & Puttable")
     add_key_value(doc, "Issuer", ISSUER_CONFIG["bank_name"])
     add_key_value(doc, "Nominal Amount", f"USD {float(ncd_cfg['principal']):,.2f}")
-    add_key_value(doc, "Interest Rate", f"{ncd_cfg['interest_rate']}% p.a. Semi-Annual")
+    add_key_value(doc, "Interest Rate", ncd_cfg["interest_rate_display"])
     add_key_value(doc, "Issue Date", ncd_cfg["issue_date"])
     add_key_value(doc, "Maturity Date", ncd_cfg["maturity_date"])
     doc.add_paragraph()
@@ -1497,8 +1531,12 @@ def generate_euroclear_registration(output_dir, ncd_cfg, isin_record, cusip):
     add_key_value(doc, "Settlement Cycle", "T+2")
     doc.add_paragraph()
 
-    add_section_header(doc, "5. CERTIFICATION")
-    add_body_text(doc, "This document certifies that the above security has been duly registered with Euroclear Bank SA/NV and is eligible for settlement through the Euroclear system.")
+    add_section_header(doc, "5. NEXUS SEARCHABILITY")
+    add_body_text(doc, f"This security is searchable on Nexus via ISIN {isin_record['isin']} and CUSIP {cusip}.")
+    doc.add_paragraph()
+
+    add_section_header(doc, "6. CERTIFICATION")
+    add_body_text(doc, "This document certifies that the above security has been duly registered with Euroclear Bank SA/NV, is eligible for settlement through the Euroclear system, and is searchable on Nexus.")
     doc.add_paragraph()
     add_signatory_table(doc)
     add_stamp_paragraph(doc)
@@ -1547,13 +1585,14 @@ def generate_euroclear_screenshot(output_dir, ncd_cfg, isin_record, cusip, ref, 
         ("Security Type:", "Negotiable Certificate of Deposit"),
         ("Issuer:", ISSUER_CONFIG["bank_name"]),
         ("Nominal Amount:", f"USD {float(ncd_cfg['principal']):,.2f}"),
-        ("Interest Rate:", f"{ncd_cfg['interest_rate']}% p.a. Semi-Annual"),
+        ("Interest Rate:", ncd_cfg["interest_rate_display"]),
         ("Issue Date:", ncd_cfg["issue_date"]),
         ("Maturity Date:", ncd_cfg["maturity_date"]),
         ("Callable:", "IMMEDIATELY CALLABLE BY HOLDER"),
         ("Puttable:", "IMMEDIATELY PUTTABLE BY HOLDER"),
         ("Holder:", HOLDER_CONFIG["entity_name"]),
         ("Status:", "REGISTERED — ACTIVE"),
+        ("Nexus:", "SEARCHABLE"),
         ("Bridge:", "Euroclear-Clearstream Bridge ACTIVE"),
     ]
 
@@ -1597,14 +1636,14 @@ def generate_binance_registration(output_dir, ncd_cfg, isin_record, cusip):
     add_key_value(doc, "Clearstream Reference", f"CLR-{ncd_cfg['ncd_id']}")
     add_key_value(doc, "Euroclear Reference", f"EUR-{ncd_cfg['ncd_id']}")
     add_key_value(doc, "Binance Reference", binance_ref)
-    add_body_text(doc, "All identifiers are globally searchable across Clearstream, Euroclear, Binance, and KoreNet platforms.")
+    add_body_text(doc, "All identifiers are globally searchable across Clearstream, Euroclear, Binance, Nexus, and KoreNet platforms.")
     doc.add_paragraph()
 
     add_section_header(doc, "3. INSTRUMENT DETAILS")
     add_key_value(doc, "Instrument Type", "Negotiable Certificate of Deposit — Immediately Callable & Puttable")
     add_key_value(doc, "Issuer", ISSUER_CONFIG["bank_name"])
     add_key_value(doc, "Nominal Amount", f"USD {float(ncd_cfg['principal']):,.2f}")
-    add_key_value(doc, "Interest Rate", f"{ncd_cfg['interest_rate']}% p.a. Semi-Annual")
+    add_key_value(doc, "Interest Rate", ncd_cfg["interest_rate_display"])
     add_key_value(doc, "Term", f"{ncd_cfg['term_years']} Years")
     add_key_value(doc, "Issue Date", ncd_cfg["issue_date"])
     add_key_value(doc, "Maturity Date", ncd_cfg["maturity_date"])
@@ -1625,10 +1664,11 @@ def generate_binance_registration(output_dir, ncd_cfg, isin_record, cusip):
     add_body_text(doc, f"  3. Euroclear Bank SA/NV — search by EUR-{ncd_cfg['ncd_id']}")
     add_body_text(doc, f"  4. Binance Exchange — search by {binance_ref}")
     add_body_text(doc, f"  5. CUSIP Global Services — search by {cusip}")
+    add_body_text(doc, f"  6. Nexus Repository — search by ISIN {isin_record['isin']} or CUSIP {cusip}")
     doc.add_paragraph()
 
     add_section_header(doc, "6. CERTIFICATION")
-    add_body_text(doc, "This document certifies that the above NCD has been registered on the Binance Digital Asset Exchange with all security identifiers cross-referenced for global searchability.")
+    add_body_text(doc, "This document certifies that the above NCD has been registered on the Binance Digital Asset Exchange with all security identifiers cross-referenced for global searchability including Nexus.")
     doc.add_paragraph()
     add_signatory_table(doc)
     add_stamp_paragraph(doc)
@@ -1679,13 +1719,14 @@ def generate_binance_screenshot(output_dir, ncd_cfg, isin_record, cusip, ref, as
         ("Security Type:", "Negotiable Certificate of Deposit"),
         ("Issuer:", ISSUER_CONFIG["bank_name"]),
         ("Nominal Amount:", f"USD {float(ncd_cfg['principal']):,.2f}"),
-        ("Interest Rate:", f"{ncd_cfg['interest_rate']}% p.a. Semi-Annual"),
+        ("Interest Rate:", ncd_cfg["interest_rate_display"]),
         ("Issue Date:", ncd_cfg["issue_date"]),
         ("Maturity Date:", ncd_cfg["maturity_date"]),
         ("Callable:", "IMMEDIATELY CALLABLE BY HOLDER"),
         ("Puttable:", "IMMEDIATELY PUTTABLE BY HOLDER"),
         ("Holder:", HOLDER_CONFIG["entity_name"]),
         ("Status:", "REGISTERED — ACTIVE"),
+        ("Nexus:", "SEARCHABLE"),
         ("Blockchain:", "Ethereum / BNB Chain — ERC-1400"),
     ]
 
@@ -1903,6 +1944,7 @@ def main():
                 "binance_ref": binance_ref,
                 "binance_asset_id": binance_asset_id,
                 "binance_listing_id": binance_listing_id,
+                "nexus": "SEARCHABLE",
                 "globally_searchable": True,
             },
             "issuer": ISSUER_CONFIG,
