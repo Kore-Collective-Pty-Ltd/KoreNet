@@ -25,7 +25,7 @@ from decimal import Decimal
 from reportlab.lib.pagesizes import A4
 from reportlab.platypus import (
     SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle,
-    PageBreak, HRFlowable,
+    PageBreak, HRFlowable, KeepTogether,
 )
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch
@@ -1204,6 +1204,7 @@ class WellsFargoKYCPackGenerator:
             ["Fedwire Securities", "Settlement", "ACTIVE", "USA"],
             ["KoreNet ISIN Registry", "Blockchain Registry", "REGISTERED", "Global"],
             ["CoreLedger Bank AG", "DLT Custody", "REGISTERED", "Switzerland / Global"],
+            ["Nexus", "Cross-Border Settlement", "SEARCHABLE", "Global"],
         ]
         elements.append(self.make_table(search_data, col_widths=[2.2 * inch, 1.2 * inch, 1.2 * inch, 1.7 * inch]))
         elements.append(PageBreak())
@@ -1371,7 +1372,7 @@ class WellsFargoKYCPackGenerator:
             f"<b>4.</b> Binance Custody (Ceffu) - Global Digital Custody<br/><br/>"
             f"All ISIN and CUSIP identifiers are globally searchable through Bloomberg, Reuters/Refinitiv, "
             f"DTC, Clearstream CASCADE, Euroclear, Binance, SWIFT Network, Fedwire Securities, "
-            f"KoreNet ISIN Registry, and CoreLedger Bank AG.<br/><br/>"
+            f"KoreNet ISIN Registry, CoreLedger Bank AG, and Nexus.<br/><br/>"
             f"This NCD Pack is designated as <b>FINAL - LOCKED IN</b> and constitutes the definitive "
             f"record of NCD holdings at Wells Fargo Bank, N.A. for KYC and compliance purposes."
         )
@@ -1398,7 +1399,7 @@ class WellsFargoKYCPackGenerator:
             ("Euroclear:         REGISTERED", self.blackscreen.green),
             ("Binance Custody:   REGISTERED", self.blackscreen.green),
             ("DTC:               REGISTERED", self.blackscreen.green),
-            ("Global Search:     ACTIVE - ALL SYSTEMS", self.blackscreen.green),
+            ("Global Search:     ACTIVE - ALL SYSTEMS (incl. Nexus)", self.blackscreen.green),
             ("Status:            FINAL - LOCKED IN", self.blackscreen.green),
         ])
         bs_img = self.blackscreen.generate(self.bank_key, self.bank, "ncd_pack", doc_id, bs_lines)
@@ -1468,6 +1469,7 @@ class WellsFargoKYCPackGenerator:
             ["Fedwire Securities", "Settlement", "ACTIVE", "USA"],
             ["KoreNet ISIN Registry", "Blockchain Registry", "REGISTERED", "Global"],
             ["CoreLedger Bank AG", "DLT Custody", "REGISTERED", "Switzerland / Global"],
+            ["Nexus", "Cross-Border Settlement", "SEARCHABLE", "Global"],
         ]
         elements.append(self.make_table(search_data, col_widths=[2.2 * inch, 1.2 * inch, 1.2 * inch, 1.7 * inch]))
         elements.append(PageBreak())
@@ -1506,9 +1508,10 @@ class WellsFargoKYCPackGenerator:
                 ["Wrap", f"{wrap.get('wrap_percentage', 'N/A')}% by {wrap.get('provider', 'N/A')}"],
             ]
             elements.append(self.make_table(cert_data))
-            elements.append(Spacer(1, 10))
+            elements.append(PageBreak())
 
-            # Lloyds Wrap Section
+            # -- Page: Lloyds Wrap Section --
+            elements.extend(self.letterhead())
             elements.append(Paragraph(f"LLOYDS OF LONDON - 200% WRAP GUARANTEE - {tb['tb_id']}", self.header_style))
             wrap_data = [
                 ["Field", "Details"],
@@ -1535,9 +1538,10 @@ class WellsFargoKYCPackGenerator:
             )
             elements.append(Spacer(1, 5))
             elements.append(Paragraph(wrap_text, self.body_style))
-            elements.append(Spacer(1, 10))
+            elements.append(PageBreak())
 
-            # Recipient Details
+            # -- Page: Recipient Details --
+            elements.extend(self.letterhead())
             elements.append(Paragraph("RECIPIENT DETAILS", self.header_style))
             recip_data = [
                 ["Field", "Details"],
@@ -1552,9 +1556,9 @@ class WellsFargoKYCPackGenerator:
                 ["Phone", recipient.get("phone", "N/A")],
             ]
             elements.append(self.make_table(recip_data))
-            elements.append(Spacer(1, 10))
+            elements.append(Spacer(1, 15))
 
-            # Recipient Bank Details
+            # Recipient Bank Details (same page)
             elements.append(Paragraph("RECIPIENT BANK DETAILS", self.header_style))
             bank_data = [
                 ["Field", "Details"],
@@ -1567,9 +1571,10 @@ class WellsFargoKYCPackGenerator:
                 ["Bank Officer #2", recipient.get("bank_officer_2", "N/A")],
             ]
             elements.append(self.make_table(bank_data))
-            elements.append(Spacer(1, 10))
+            elements.append(PageBreak())
 
-            # ISIN & CUSIP Registration
+            # -- Page: ISIN/CUSIP + Depository Registration --
+            elements.extend(self.letterhead())
             elements.append(Paragraph(f"ISIN &amp; CUSIP REGISTRATION - {tb['tb_id']}", self.header_style))
             isin_data = [
                 ["Identifier", "Value", "Registry", "Status"],
@@ -1577,9 +1582,9 @@ class WellsFargoKYCPackGenerator:
                 ["CUSIP", tb["cusip"], "CUSIP Global Services (CGS)", "ACTIVE - GLOBALLY SEARCHABLE"],
             ]
             elements.append(self.make_table(isin_data, col_widths=[1 * inch, 1.5 * inch, 2.3 * inch, 1.5 * inch]))
-            elements.append(Spacer(1, 10))
+            elements.append(Spacer(1, 15))
 
-            # Depository Registration
+            # Depository Registration (same page)
             elements.append(Paragraph(f"DEPOSITORY &amp; CUSTODIAN REGISTRATION - {tb['tb_id']}", self.header_style))
             dep_data = [
                 ["Depository / Custodian", "Reference", "Location", "Status"],
@@ -1589,9 +1594,10 @@ class WellsFargoKYCPackGenerator:
                 ["Binance Custody (Ceffu)", tb["binance_custody_ref"], "Global (Digital)", "REGISTERED"],
             ]
             elements.append(self.make_table(dep_data, col_widths=[2 * inch, 2.3 * inch, 1.2 * inch, 0.8 * inch]))
-            elements.append(Spacer(1, 10))
+            elements.append(PageBreak())
 
-            # Discount & Yield Summary
+            # -- Page: Discount & Yield Summary --
+            elements.extend(self.letterhead())
             elements.append(Paragraph("DISCOUNT &amp; YIELD SUMMARY", self.header_style))
             yield_data = [
                 ["Metric", "Value"],
@@ -1611,9 +1617,9 @@ class WellsFargoKYCPackGenerator:
                 ["Day Count", tb["day_count"]],
             ]
             elements.append(self.make_table(yield_data))
-            elements.append(Spacer(1, 10))
+            elements.append(Spacer(1, 15))
 
-            # Certification
+            # Certification (same page as yield)
             cert_text = (
                 f"This certifies that Treasury Bill <b>{tb['tb_id']}</b> "
                 f"(ISIN: {tb['isin']}, CUSIP: {tb['cusip']}) with face value of "
@@ -1621,31 +1627,17 @@ class WellsFargoKYCPackGenerator:
                 f"<b>{issuer_name}</b> at a <b>{tb['discount_rate']}% discount</b> "
                 f"(purchase price: {fmt_amount(tb['purchase_price'], tb['currency'])}) with a "
                 f"<b>{tb['coupon_rate']}% coupon</b> payable {tb['payment_frequency'].lower()} over a "
-                f"5-year term maturing {tb['maturity']}.<br/><br/>"
-                f"The Treasury Bill is <b>wrapped at 200%</b> by <b>{wrap.get('provider', 'Lloyds of London')}</b> "
-                f"(SWIFT: {wrap.get('provider_swift', 'LONGGB2L')}) with a wrap value of "
-                f"<b>{fmt_amount(wrap.get('wrap_value', Decimal('0')), tb['currency'])}</b>. "
-                f"Wrap Reference: {wrap.get('wrap_ref', 'N/A')}. The wrap is irrevocable and unconditional.<br/><br/>"
-                f"The Treasury Bill is issued to <b>{recipient_name}</b> "
-                f"(Registration: {recipient_reg}), incorporated in "
-                f"{recipient.get('incorporation_jurisdiction', 'N/A')} on "
-                f"{recipient.get('incorporation_date', 'N/A')}, "
-                f"with registered address at {recipient.get('address', 'N/A')}. "
-                f"The CEO/Director is {recipient.get('ceo', 'N/A')}.<br/><br/>"
-                f"Settlement proceeds are payable to <b>{recipient.get('bank_name', 'N/A')}</b> "
-                f"(SWIFT: {recipient.get('bank_swift', 'N/A')}, ABA: {recipient.get('bank_aba', 'N/A')}) "
-                f"for account of {recipient.get('bank_account_name', 'N/A')}.<br/><br/>"
-                f"The Treasury Bill is registered with Clearstream Banking S.A. "
-                f"(Ref: {tb['clearstream_ref']}), Euroclear Bank SA/NV (Ref: {tb['euroclear_ref']}), "
-                f"and Binance Custody/Ceffu (Ref: {tb['binance_custody_ref']}). "
-                f"The ISIN and CUSIP are globally searchable through Bloomberg, Reuters, DTC, Clearstream, "
-                f"Euroclear, Binance, SWIFT, Fedwire, KoreNet, and CoreLedger. "
+                f"5-year term maturing {tb['maturity']}. "
+                f"Wrapped at 200% by {wrap.get('provider', 'Lloyds of London')} "
+                f"({wrap.get('wrap_ref', 'N/A')}). "
+                f"Issued to {recipient_name} (Reg: {recipient_reg}). "
+                f"Settlement to {recipient.get('bank_name', 'N/A')} "
+                f"(SWIFT: {recipient.get('bank_swift', 'N/A')}). "
+                f"Registered with Clearstream, Euroclear (MGTCBEBEECL), Binance Custody, and DTC. "
+                f"ISIN/CUSIP globally searchable via Bloomberg, Reuters, Nexus, SWIFT, Fedwire, KoreNet, CoreLedger. "
                 f"Status: <b>FINAL - LOCKED IN</b>."
             )
             elements.append(Paragraph(cert_text, self.body_style))
-
-            if tb_idx < len(tb_list):
-                elements.append(PageBreak())
 
         elements.append(PageBreak())
 
@@ -1776,7 +1768,7 @@ class WellsFargoKYCPackGenerator:
             f"<b>4.</b> Binance Custody (Ceffu) - Global Digital Custody<br/><br/>"
             f"All ISIN and CUSIP identifiers are globally searchable through Bloomberg, Reuters/Refinitiv, "
             f"DTC, Clearstream CASCADE, Euroclear, Binance, SWIFT Network, Fedwire Securities, "
-            f"KoreNet ISIN Registry, and CoreLedger Bank AG.<br/><br/>"
+            f"KoreNet ISIN Registry, CoreLedger Bank AG, and Nexus.<br/><br/>"
             f"This Treasury Bill Pack is designated as <b>FINAL - LOCKED IN</b> and constitutes the definitive "
             f"record of Treasury Bill issuance by Kore Nation."
         )
@@ -1817,7 +1809,7 @@ class WellsFargoKYCPackGenerator:
             ("Euroclear:         REGISTERED", self.blackscreen.green),
             ("Binance Custody:   REGISTERED", self.blackscreen.green),
             ("DTC:               REGISTERED", self.blackscreen.green),
-            ("Global Search:     ACTIVE - ALL SYSTEMS", self.blackscreen.green),
+            ("Global Search:     ACTIVE - ALL SYSTEMS (incl. Nexus)", self.blackscreen.green),
             ("Status:            FINAL - LOCKED IN", self.blackscreen.green),
         ])
         bs_img = self.blackscreen.generate(self.bank_key, self.bank, "treasury_bill", doc_id, bs_lines)
