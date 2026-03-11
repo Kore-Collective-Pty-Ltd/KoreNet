@@ -62,7 +62,7 @@ KOREONE_PROCESSOR_URL = os.getenv("KOREONE_PROCESSOR_URL", "https://api.korenet.
 # Funding source registration - supported banks
 SUPPORTED_FUNDING_BANKS = {
     "CAPITEC": {"name": "Capitec Bank", "swift_bic": "CABORZSJ", "branch_code": "470010", "country": "ZA"},
-    "FNB": {"name": "First National Bank", "swift_bic": "FIABORZSJ", "branch_code": "250655", "country": "ZA"},
+    "FNB": {"name": "First National Bank", "swift_bic": "FIRNZAJJ", "branch_code": "250655", "country": "ZA"},
     "STANDARD_BANK": {"name": "Standard Bank", "swift_bic": "SBZAZAJJ", "branch_code": "051001", "country": "ZA"},
     "ABSA": {"name": "ABSA Bank", "swift_bic": "ABSAZAJJ", "branch_code": "632005", "country": "ZA"},
     "NEDBANK": {"name": "Nedbank", "swift_bic": "NEDSZAJJ", "branch_code": "198765", "country": "ZA"},
@@ -1014,7 +1014,7 @@ async def execute_mastercard_send(
         "amount": str(amount),
         "currency": currency_code,
         "paymentReference": payment_reference,
-        "senderAccountUri": f"pan:{_mask_pan(sender_account)}",
+        "senderAccountUri": f"pan:{sender_account}",
         "recipientAccountUri": f"pan:{recipient_pan}",
         "recipientName": recipient_name,
         "senderName": sender_name,
