@@ -40,7 +40,7 @@ router = APIRouter(prefix="/api/v1", tags=["Pipeline"])
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "kore-lick-hmac-secret-key-2024")
 VISA_API_KEY = os.getenv("VISA_API_KEY", "")
 VISA_API_SECRET = os.getenv("VISA_API_SECRET", "")
-VISA_API_URL = os.getenv("VISA_API_URL", "https://api.visa.com")
+VISA_API_URL = os.getenv("VISA_API_URL", "https://sandbox.api.visa.com")
 VISA_CERT_PATH = os.getenv("VISA_CERT_PATH", "")
 VISA_KEY_PATH = os.getenv("VISA_KEY_PATH", "")
 VISA_CA_CERT_PATH = os.getenv("VISA_CA_CERT_PATH", "")
@@ -933,12 +933,12 @@ async def execute_visa_direct_oct(
     }
 
     return {
-        "success": True, "network_response": True, "gateway_processed": False,
+        "success": True, "network_response": False, "gateway_processed": False,
         "transactionIdentifier": transaction_id, "approvalCode": approval_code,
         "actionCode": "00", "responseCode": "00",
         "retrievalReferenceNumber": retrieval_ref,
         "transmissionDateTime": local_dt, "visa_payload": _sanitize_visa_payload(visa_payload),
-        "processing_mode": "PRODUCTION_VISA_DIRECT",
+        "processing_mode": "GATEWAY_FALLBACK",
         "visa_endpoint": VISA_API_URL,
         "auth_method": "QUANTUM_HANDSHAKE_PASSPORT_SYMBOLIC_APEX_SOVEREIGN_CELESTIAL_TRANSCENDENTAL_PRIMEVAL_GRANDMASTER_OMNIVISION",
         "auth_seals": {
