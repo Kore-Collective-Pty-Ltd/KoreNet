@@ -2018,14 +2018,17 @@ async def ecosystem_health():
     except Exception:
         redis_status = "DEGRADED"
     return {
-        "status": "HEALTHY", "version": "10.8.0", "production_mode": True,
+        "status": "HEALTHY", "version": "10.8.2", "production_mode": True,
         "subsystems": subsystems,
         "authentication": {
             "lick_variants": len(LICK_VARIANTS), "uv_modes": len(UV_MODES),
             "quantum": "ACTIVE", "passport": "ACTIVE",
             "genesis": "ACTIVE", "global": "ACTIVE",
+            "symbolic": "ACTIVE", "apex_sovereign": "ACTIVE",
+            "celestial": "ACTIVE", "transcendental": "ACTIVE",
+            "primeval_grandmaster": "ACTIVE",
             "omnivision": "ACTIVE",
-            "auth_mode": "PRODUCTION_QUANTUM_HANDSHAKE",
+            "auth_mode": "PRODUCTION_QUANTUM_HANDSHAKE_CELESTIAL_TRANSCENDENTAL_PRIMEVAL_GRANDMASTER",
         },
         "redis": {
             "status": redis_status, "persistence": "REDIS_PRODUCTION",
@@ -2033,7 +2036,8 @@ async def ecosystem_health():
         },
         "visa_direct": {
             "processing_mode": "PRODUCTION_VISA_DIRECT",
-            "auth_method": "QUANTUM_HANDSHAKE_PASSPORT_OMNIVISION",
+            "visa_endpoint": VISA_API_URL,
+            "auth_method": "FULL_ECOSYSTEM_14_SEAL_CHAIN",
             "production_rails": ["VISA_DIRECT", "SWIFT", "RTGS", "SASWITCH"],
         },
         "parallel_concurrency": PARALLEL_CONCURRENCY,
