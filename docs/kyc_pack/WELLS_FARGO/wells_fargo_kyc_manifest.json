@@ -1,5 +1,5 @@
 {
-  "generation_timestamp": "2026-03-10T23:30:03.834251+00:00",
+  "generation_timestamp": "2026-03-11T17:11:52.239664+00:00",
   "entity": "Kore Collective Pty Ltd",
   "registration": "2020/118214/07",
   "bank": "WELLS_FARGO",
@@ -16,7 +16,7 @@
   ],
   "total_documents": 7,
   "total_blackscreens": 7,
-  "consolidated_pdf": "Wells_Fargo_KYC_NCD_Pack_CONSOLIDATED_20260310_233003.pdf",
+  "consolidated_pdf": "Wells_Fargo_KYC_NCD_Pack_CONSOLIDATED_20260311_171152.pdf",
   "ncd_summary": {
     "total_ncds": 6,
     "total_principal_usd": "2608550000000",
@@ -132,32 +132,32 @@
   "output_directory": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO",
   "results": {
     "origin_of_funds": {
-      "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/01_Origin_of_Funds_WELLS_FARGO_20260310_233002.pdf",
-      "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/01_Origin_of_Funds_WELLS_FARGO_20260310_233002_blackscreen.png"
+      "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/01_Origin_of_Funds_WELLS_FARGO_20260311_171151.pdf",
+      "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/01_Origin_of_Funds_WELLS_FARGO_20260311_171151_blackscreen.png"
     },
     "proof_of_funds": {
-      "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/02_Proof_of_Funds_WELLS_FARGO_20260310_233002.pdf",
-      "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/02_Proof_of_Funds_WELLS_FARGO_20260310_233002_blackscreen.png"
+      "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/02_Proof_of_Funds_WELLS_FARGO_20260311_171151.pdf",
+      "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/02_Proof_of_Funds_WELLS_FARGO_20260311_171151_blackscreen.png"
     },
     "proof_of_reserves": {
-      "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/03_Proof_of_Reserves_WELLS_FARGO_20260310_233002.pdf",
-      "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/03_Proof_of_Reserves_WELLS_FARGO_20260310_233002_blackscreen.png"
+      "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/03_Proof_of_Reserves_WELLS_FARGO_20260311_171151.pdf",
+      "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/03_Proof_of_Reserves_WELLS_FARGO_20260311_171151_blackscreen.png"
     },
     "passport": {
-      "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/04_Passport_Bryan_Wayne_Maiden_WELLS_FARGO_20260310_233002.pdf",
-      "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/04_Passport_Bryan_Wayne_Maiden_WELLS_FARGO_20260310_233002_blackscreen.png"
+      "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/04_Passport_Bryan_Wayne_Maiden_WELLS_FARGO_20260311_171151.pdf",
+      "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/04_Passport_Bryan_Wayne_Maiden_WELLS_FARGO_20260311_171151_blackscreen.png"
     },
     "cipc_document": {
-      "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/05_CIPC_Document_WELLS_FARGO_20260310_233002.pdf",
-      "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/05_CIPC_Document_WELLS_FARGO_20260310_233002_blackscreen.png"
+      "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/05_CIPC_Document_WELLS_FARGO_20260311_171151.pdf",
+      "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/05_CIPC_Document_WELLS_FARGO_20260311_171151_blackscreen.png"
     },
     "ncd_pack": {
-      "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/06_NCD_Pack_WELLS_FARGO_20260310_233002.pdf",
-      "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/06_NCD_Pack_WELLS_FARGO_20260310_233002_blackscreen.png"
+      "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/06_NCD_Pack_WELLS_FARGO_20260311_171151.pdf",
+      "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/06_NCD_Pack_WELLS_FARGO_20260311_171151_blackscreen.png"
     },
     "treasury_bill": {
-      "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/07_Treasury_Bill_KORE_NATION_20260310_233002.pdf",
-      "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/07_Treasury_Bill_KORE_NATION_20260310_233002_blackscreen.png"
+      "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/07_Treasury_Bill_KORE_NATION_20260311_171151.pdf",
+      "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/WELLS_FARGO/07_Treasury_Bill_KORE_NATION_20260311_171151_blackscreen.png"
     }
   }
 }
