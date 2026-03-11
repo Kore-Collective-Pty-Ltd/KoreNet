@@ -464,7 +464,7 @@ def generate_all_lick_signatures(payload: Dict, vault_id: str) -> Dict[str, Any]
     """Generate signatures for ALL LICK variants"""
     timestamp = int(time.time() * 1000)
     nonce = uuid.uuid4().hex
-    signer_id = 'korenet-sbza-capitec-cvisser-600k-samos-t0'
+    signer_id = 'korenet-sbza-capitec-capiteus-4m-samos-t0'
     
     signatures = {}
     for variant in ALL_LICK_VARIANTS:
@@ -1450,7 +1450,7 @@ class StandardBankToCapiteusCapitecSAMOST0:
         elements.append(Spacer(1, 12))
         
         # Beneficiary Account
-        elements.append(Paragraph("BENEFICIARY ACCOUNT - CHRIS VISSER", header_style))
+        elements.append(Paragraph("BENEFICIARY ACCOUNT - CAPITEUS PTY LTD", header_style))
         beneficiary_data = [
             ["Account Name", BENEFICIARY_ACCOUNT["accountName"]],
             ["Account Number", BENEFICIARY_ACCOUNT["accountNumber"]],
@@ -1637,7 +1637,7 @@ class StandardBankToCapiteusCapitecSAMOST0:
         
         # ===== DYNAMICS LEDGER NOTE =====
         elements.append(Paragraph("DYNAMICS LEDGER NOTE", header_style))
-        dynamics = self.results.get("dynamics_ledger", {})
+        dynamics = self.results.get("dynamics_note", {})
         dynamics_data = [
             ["Note ID", dynamics.get("noteId", "")],
             ["Note Type", "RELEASE_TO_BENEFICIARY_LEDGER"],
