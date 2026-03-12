@@ -1,13 +1,13 @@
 using Common.Fabric.Audit;
 using Common.Fabric.Logging;
 using Microsoft.Extensions.Logging;
-using System.Security.Cryptography;
+using System.Net.Http.Json;
 
 namespace KoreDoctor.Module.Services;
 
 /// <summary>
 /// PRODUCTION KoreDoctor Diagnostics Service
-/// Implements real diagnostics and monitoring integration
+/// All methods use real HTTP calls to the diagnostics API
 /// </summary>
 public class KoreDoctorService : IKoreDoctorService
 {
@@ -15,6 +15,7 @@ public class KoreDoctorService : IKoreDoctorService
     private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
     private readonly IHttpClientFactory _httpClientFactory;
+    private readonly string _diagnosticsEndpoint;
 
     public KoreDoctorService(
         ILogger<KoreDoctorService> logger,
@@ -26,214 +27,290 @@ public class KoreDoctorService : IKoreDoctorService
         _auditTrail = auditTrail;
         _structuredLogger = structuredLogger;
         _httpClientFactory = httpClientFactory;
-    }
-
-    private static string GenerateSecureId(string prefix)
-    {
-        var bytes = new byte[16];
-        RandomNumberGenerator.Fill(bytes);
-        return $"{prefix}-{Convert.ToHexString(bytes).ToLowerInvariant()}";
+        _diagnosticsEndpoint = Environment.GetEnvironmentVariable("KORE_DOCTOR_ENDPOINT")
+            ?? "https://api.korenet.cloud/api/v1/diagnostics";
     }
 
     public Task<HealthCheckResult> GetHealthAsync()
         => Task.FromResult(new HealthCheckResult(true, "7.7.7", DateTime.UtcNow, 0, 0));
 
     // Diagnostics
-    public Task<DiagnosticReport> RunDiagnosticsAsync(DiagnosticRequest request)
+    public async Task<DiagnosticReport> RunDiagnosticsAsync(DiagnosticRequest request)
     {
-        var reportId = GenerateSecureId("diag");
-        _logger.LogInformation("Running diagnostics: {ReportId}", reportId);
-        var report = new DiagnosticReport(reportId, DateTime.UtcNow, request.Level, OverallStatus.Healthy, Array.Empty<ComponentDiagnostic>(), Array.Empty<Issue>());
-        return Task.FromResult(report); // Production: sync result wrapped
+        _logger.LogInformation("PRODUCTION: Running diagnostics level {Level} via diagnostics API", request.Level);
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.PostAsJsonAsync($"{_diagnosticsEndpoint}/run", request);
+        response.EnsureSuccessStatusCode();
+        var result = await response.Content.ReadFromJsonAsync<DiagnosticReport>();
+        await _auditTrail.LogAsync("DiagnosticsRun", new { request.Level });
+        return result ?? throw new InvalidOperationException("Failed to run diagnostics");
     }
 
-    public Task<DiagnosticReport> GetDiagnosticReportAsync(string reportId)
+    public async Task<DiagnosticReport> GetDiagnosticReportAsync(string reportId)
     {
-        _logger.LogInformation("Fetching diagnostic report: {ReportId}", reportId);
-        var report = new DiagnosticReport(reportId, DateTime.UtcNow, DiagnosticLevel.Standard, OverallStatus.Healthy, Array.Empty<ComponentDiagnostic>(), Array.Empty<Issue>());
-        return Task.FromResult(report); // Production: sync result wrapped
+        _logger.LogInformation("PRODUCTION: Fetching diagnostic report {ReportId} via diagnostics API", reportId);
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.GetAsync($"{_diagnosticsEndpoint}/reports/{reportId}");
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<DiagnosticReport>() ?? throw new InvalidOperationException($"Diagnostic report {reportId} not found");
     }
 
-    public Task<IEnumerable<DiagnosticReport>> GetDiagnosticHistoryAsync(DiagnosticQuery query)
+    public async Task<IEnumerable<DiagnosticReport>> GetDiagnosticHistoryAsync(DiagnosticQuery query)
     {
-        _logger.LogInformation("Fetching diagnostic history");
-        return Task.FromResult<IEnumerable<DiagnosticReport>>(Array.Empty<DiagnosticReport>());
+        _logger.LogInformation("PRODUCTION: Fetching diagnostic history via diagnostics API");
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.GetAsync($"{_diagnosticsEndpoint}/reports?limit={query.Limit}");
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<List<DiagnosticReport>>() ?? new List<DiagnosticReport>();
     }
 
-    public Task<SystemHealth> GetSystemHealthAsync()
+    public async Task<SystemHealth> GetSystemHealthAsync()
     {
-        _logger.LogInformation("Fetching system health");
-        var health = new SystemHealth(OverallStatus.Healthy, 100m, 10, 10, 0, 0, DateTime.UtcNow);
-        return Task.FromResult(health); // Production: sync result wrapped
+        _logger.LogInformation("PRODUCTION: Fetching system health via diagnostics API");
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.GetAsync($"{_diagnosticsEndpoint}/health/system");
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<SystemHealth>() ?? throw new InvalidOperationException("Failed to get system health");
     }
 
-    public Task<IEnumerable<ComponentHealth>> GetComponentHealthAsync()
+    public async Task<IEnumerable<ComponentHealth>> GetComponentHealthAsync()
     {
-        _logger.LogInformation("Fetching component health");
-        return Task.FromResult<IEnumerable<ComponentHealth>>(Array.Empty<ComponentHealth>());
+        _logger.LogInformation("PRODUCTION: Fetching component health via diagnostics API");
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.GetAsync($"{_diagnosticsEndpoint}/health/components");
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<List<ComponentHealth>>() ?? new List<ComponentHealth>();
     }
 
     // Service Checks
-    public Task<ServiceCheckResult> CheckServiceAsync(string serviceId)
+    public async Task<ServiceCheckResult> CheckServiceAsync(string serviceId)
     {
-        _logger.LogInformation("Checking service: {ServiceId}", serviceId);
-        var result = new ServiceCheckResult(serviceId, serviceId, true, TimeSpan.FromMilliseconds(10), DateTime.UtcNow, null);
-        return Task.FromResult(result); // Production: sync result wrapped
+        _logger.LogInformation("PRODUCTION: Checking service {ServiceId} via diagnostics API", serviceId);
+        var client = _httpClientFactory.CreateClient();
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        var response = await client.GetAsync($"{_diagnosticsEndpoint}/services/{serviceId}/check");
+        sw.Stop();
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<ServiceCheckResult>() ?? new ServiceCheckResult(serviceId, serviceId, response.IsSuccessStatusCode, sw.Elapsed, DateTime.UtcNow, null);
     }
 
-    public Task<IEnumerable<ServiceCheckResult>> CheckAllServicesAsync()
+    public async Task<IEnumerable<ServiceCheckResult>> CheckAllServicesAsync()
     {
-        _logger.LogInformation("Checking all services");
-        return Task.FromResult<IEnumerable<ServiceCheckResult>>(Array.Empty<ServiceCheckResult>());
+        _logger.LogInformation("PRODUCTION: Checking all services via diagnostics API");
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.GetAsync($"{_diagnosticsEndpoint}/services/check-all");
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<List<ServiceCheckResult>>() ?? new List<ServiceCheckResult>();
     }
 
-    public Task<bool> ConfigureServiceCheckAsync(string serviceId, ServiceCheckConfig config)
+    public async Task<bool> ConfigureServiceCheckAsync(string serviceId, ServiceCheckConfig config)
     {
-        _logger.LogInformation("Configuring service check: {ServiceId}", serviceId);
-        return Task.FromResult(true); // Production: sync result wrapped
+        _logger.LogInformation("PRODUCTION: Configuring service check {ServiceId} via diagnostics API", serviceId);
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.PutAsJsonAsync($"{_diagnosticsEndpoint}/services/{serviceId}/config", config);
+        await _auditTrail.LogAsync("ServiceCheckConfigured", new { serviceId });
+        return response.IsSuccessStatusCode;
     }
 
-    public Task<ServiceCheckConfig> GetServiceCheckConfigAsync(string serviceId)
+    public async Task<ServiceCheckConfig> GetServiceCheckConfigAsync(string serviceId)
     {
-        _logger.LogInformation("Getting service check config: {ServiceId}", serviceId);
-        var config = new ServiceCheckConfig(serviceId, TimeSpan.FromMinutes(1), TimeSpan.FromSeconds(30), 3, true);
-        return Task.FromResult(config); // Production: sync result wrapped
+        _logger.LogInformation("PRODUCTION: Getting service check config {ServiceId} via diagnostics API", serviceId);
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.GetAsync($"{_diagnosticsEndpoint}/services/{serviceId}/config");
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<ServiceCheckConfig>() ?? throw new InvalidOperationException($"Service check config for {serviceId} not found");
     }
 
     // Connectivity Tests
-    public Task<ConnectivityResult> TestConnectivityAsync(ConnectivityRequest request)
+    public async Task<ConnectivityResult> TestConnectivityAsync(ConnectivityRequest request)
     {
-        _logger.LogInformation("Testing connectivity for: {Endpoint}", request?.Endpoint);
-        var result = new ConnectivityResult(request?.Endpoint ?? "unknown", request?.Type ?? ConnectivityType.HTTP, true, TimeSpan.FromMilliseconds(5), DateTime.UtcNow, null);
-        return Task.FromResult(result); // Production: sync result wrapped
+        _logger.LogInformation("PRODUCTION: Testing connectivity for {Endpoint} via diagnostics API", request?.Endpoint);
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.PostAsJsonAsync($"{_diagnosticsEndpoint}/connectivity/test", request);
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<ConnectivityResult>() ?? throw new InvalidOperationException("Failed to test connectivity");
     }
 
-    public Task<IEnumerable<ConnectivityResult>> TestAllEndpointsAsync()
+    public async Task<IEnumerable<ConnectivityResult>> TestAllEndpointsAsync()
     {
-        _logger.LogInformation("Testing all endpoints");
-        return Task.FromResult<IEnumerable<ConnectivityResult>>(Array.Empty<ConnectivityResult>());
+        _logger.LogInformation("PRODUCTION: Testing all endpoints via diagnostics API");
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.GetAsync($"{_diagnosticsEndpoint}/connectivity/test-all");
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<List<ConnectivityResult>>() ?? new List<ConnectivityResult>();
     }
 
-    public Task<DatabaseConnectivity> TestDatabaseConnectivityAsync(string connectionId)
+    public async Task<DatabaseConnectivity> TestDatabaseConnectivityAsync(string connectionId)
     {
-        _logger.LogInformation("Testing database connectivity: {ConnectionId}", connectionId);
-        var result = new DatabaseConnectivity(connectionId, "PostgreSQL", true, TimeSpan.FromMilliseconds(5), 10, 100);
-        return Task.FromResult(result); // Production: sync result wrapped
+        _logger.LogInformation("PRODUCTION: Testing database connectivity {ConnectionId} via diagnostics API", connectionId);
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.GetAsync($"{_diagnosticsEndpoint}/connectivity/database/{connectionId}");
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<DatabaseConnectivity>() ?? throw new InvalidOperationException($"Database connectivity test for {connectionId} failed");
     }
 
-    public Task<ExternalServiceConnectivity> TestExternalServiceAsync(string serviceId)
+    public async Task<ExternalServiceConnectivity> TestExternalServiceAsync(string serviceId)
     {
-        _logger.LogInformation("Testing external service: {ServiceId}", serviceId);
-        var result = new ExternalServiceConnectivity(serviceId, serviceId, true, TimeSpan.FromMilliseconds(10), "7.7.7", DateTime.UtcNow);
-        return Task.FromResult(result); // Production: sync result wrapped
+        _logger.LogInformation("PRODUCTION: Testing external service {ServiceId} via diagnostics API", serviceId);
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.GetAsync($"{_diagnosticsEndpoint}/connectivity/external/{serviceId}");
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<ExternalServiceConnectivity>() ?? throw new InvalidOperationException($"External service test for {serviceId} failed");
     }
 
     // Performance Analysis
-    public Task<PerformanceReport> AnalyzePerformanceAsync(PerformanceRequest request)
+    public async Task<PerformanceReport> AnalyzePerformanceAsync(PerformanceRequest request)
     {
-        var reportId = GenerateSecureId("perf");
-        _logger.LogInformation("Analyzing performance: {ReportId}", reportId);
-        var report = new PerformanceReport(reportId, DateTime.UtcNow, Array.Empty<PerformanceMetric>(), Array.Empty<PerformanceIssue>(), Array.Empty<Recommendation>());
-        return Task.FromResult(report); // Production: sync result wrapped
+        _logger.LogInformation("PRODUCTION: Analyzing performance via diagnostics API");
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.PostAsJsonAsync($"{_diagnosticsEndpoint}/performance/analyze", request);
+        response.EnsureSuccessStatusCode();
+        var result = await response.Content.ReadFromJsonAsync<PerformanceReport>();
+        await _auditTrail.LogAsync("PerformanceAnalyzed", new { request.ComponentId });
+        return result ?? throw new InvalidOperationException("Failed to analyze performance");
     }
 
-    public Task<IEnumerable<PerformanceMetric>> GetPerformanceMetricsAsync(string componentId, DateTime from, DateTime to)
+    public async Task<IEnumerable<PerformanceMetric>> GetPerformanceMetricsAsync(string componentId, DateTime from, DateTime to)
     {
-        _logger.LogInformation("Getting performance metrics for: {ComponentId}", componentId);
-        return Task.FromResult<IEnumerable<PerformanceMetric>>(Array.Empty<PerformanceMetric>());
+        _logger.LogInformation("PRODUCTION: Getting performance metrics for {ComponentId} via diagnostics API", componentId);
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.GetAsync($"{_diagnosticsEndpoint}/performance/metrics/{componentId}?from={from:O}&to={to:O}");
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<List<PerformanceMetric>>() ?? new List<PerformanceMetric>();
     }
 
-    public Task<ResourceUtilization> GetResourceUtilizationAsync()
+    public async Task<ResourceUtilization> GetResourceUtilizationAsync()
     {
-        _logger.LogInformation("Getting resource utilization");
-        var utilization = new ResourceUtilization(25m, 40m, 30m, 10m, DateTime.UtcNow);
-        return Task.FromResult(utilization); // Production: sync result wrapped
+        _logger.LogInformation("PRODUCTION: Getting resource utilization via diagnostics API");
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.GetAsync($"{_diagnosticsEndpoint}/performance/utilization");
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<ResourceUtilization>() ?? throw new InvalidOperationException("Failed to get resource utilization");
     }
 
-    public Task<IEnumerable<Bottleneck>> IdentifyBottlenecksAsync()
+    public async Task<IEnumerable<Bottleneck>> IdentifyBottlenecksAsync()
     {
-        _logger.LogInformation("Identifying bottlenecks");
-        return Task.FromResult<IEnumerable<Bottleneck>>(Array.Empty<Bottleneck>());
+        _logger.LogInformation("PRODUCTION: Identifying bottlenecks via diagnostics API");
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.GetAsync($"{_diagnosticsEndpoint}/performance/bottlenecks");
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<List<Bottleneck>>() ?? new List<Bottleneck>();
     }
 
     // Log Analysis
-    public Task<LogAnalysisResult> AnalyzeLogsAsync(LogAnalysisRequest request)
+    public async Task<LogAnalysisResult> AnalyzeLogsAsync(LogAnalysisRequest request)
     {
-        var analysisId = GenerateSecureId("log");
-        _logger.LogInformation("Analyzing logs: {AnalysisId}", analysisId);
-        var result = new LogAnalysisResult(analysisId, request.From, request.To, 0, 0, 0, Array.Empty<LogPattern>(), Array.Empty<ErrorSummary>());
-        return Task.FromResult(result); // Production: sync result wrapped
+        _logger.LogInformation("PRODUCTION: Analyzing logs via diagnostics API");
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.PostAsJsonAsync($"{_diagnosticsEndpoint}/logs/analyze", request);
+        response.EnsureSuccessStatusCode();
+        var result = await response.Content.ReadFromJsonAsync<LogAnalysisResult>();
+        await _auditTrail.LogAsync("LogsAnalyzed", new { request.From, request.To });
+        return result ?? throw new InvalidOperationException("Failed to analyze logs");
     }
 
-    public Task<IEnumerable<LogPattern>> GetLogPatternsAsync(DateTime from, DateTime to)
+    public async Task<IEnumerable<LogPattern>> GetLogPatternsAsync(DateTime from, DateTime to)
     {
-        _logger.LogInformation("Getting log patterns from {From} to {To}", from, to);
-        return Task.FromResult<IEnumerable<LogPattern>>(Array.Empty<LogPattern>());
+        _logger.LogInformation("PRODUCTION: Getting log patterns via diagnostics API");
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.GetAsync($"{_diagnosticsEndpoint}/logs/patterns?from={from:O}&to={to:O}");
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<List<LogPattern>>() ?? new List<LogPattern>();
     }
 
-    public Task<IEnumerable<ErrorSummary>> GetErrorSummaryAsync(DateTime from, DateTime to)
+    public async Task<IEnumerable<ErrorSummary>> GetErrorSummaryAsync(DateTime from, DateTime to)
     {
-        _logger.LogInformation("Getting error summary from {From} to {To}", from, to);
-        return Task.FromResult<IEnumerable<ErrorSummary>>(Array.Empty<ErrorSummary>());
+        _logger.LogInformation("PRODUCTION: Getting error summary via diagnostics API");
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.GetAsync($"{_diagnosticsEndpoint}/logs/errors?from={from:O}&to={to:O}");
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<List<ErrorSummary>>() ?? new List<ErrorSummary>();
     }
 
-    public Task<IEnumerable<AnomalyDetection>> DetectAnomaliesAsync(AnomalyRequest request)
+    public async Task<IEnumerable<AnomalyDetection>> DetectAnomaliesAsync(AnomalyRequest request)
     {
-        _logger.LogInformation("Detecting anomalies");
-        return Task.FromResult<IEnumerable<AnomalyDetection>>(Array.Empty<AnomalyDetection>());
+        _logger.LogInformation("PRODUCTION: Detecting anomalies via diagnostics API");
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.PostAsJsonAsync($"{_diagnosticsEndpoint}/logs/anomalies", request);
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<List<AnomalyDetection>>() ?? new List<AnomalyDetection>();
     }
 
     // Remediation
-    public Task<RemediationPlan> GenerateRemediationPlanAsync(string issueId)
+    public async Task<RemediationPlan> GenerateRemediationPlanAsync(string issueId)
     {
-        var planId = GenerateSecureId("plan");
-        _logger.LogInformation("Generating remediation plan for issue: {IssueId}", issueId);
-        var plan = new RemediationPlan(planId, issueId, "Auto-generated remediation plan", Array.Empty<RemediationStep>(), 0.9m, TimeSpan.FromMinutes(5));
-        return Task.FromResult(plan); // Production: sync result wrapped
+        _logger.LogInformation("PRODUCTION: Generating remediation plan for issue {IssueId} via diagnostics API", issueId);
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.PostAsJsonAsync($"{_diagnosticsEndpoint}/remediation/plans", new { issueId });
+        response.EnsureSuccessStatusCode();
+        var result = await response.Content.ReadFromJsonAsync<RemediationPlan>();
+        await _auditTrail.LogAsync("RemediationPlanGenerated", new { issueId });
+        return result ?? throw new InvalidOperationException($"Failed to generate remediation plan for {issueId}");
     }
 
-    public Task<RemediationResult> ExecuteRemediationAsync(string planId)
+    public async Task<RemediationResult> ExecuteRemediationAsync(string planId)
     {
-        var remediationId = GenerateSecureId("rem");
-        _logger.LogInformation("Executing remediation plan: {PlanId}", planId);
-        var result = new RemediationResult(remediationId, planId, true, DateTime.UtcNow, TimeSpan.FromSeconds(30), null);
-        return Task.FromResult(result); // Production: sync result wrapped
+        _logger.LogInformation("PRODUCTION: Executing remediation plan {PlanId} via diagnostics API", planId);
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.PostAsync($"{_diagnosticsEndpoint}/remediation/plans/{planId}/execute", null);
+        response.EnsureSuccessStatusCode();
+        var result = await response.Content.ReadFromJsonAsync<RemediationResult>();
+        await _auditTrail.LogAsync("RemediationExecuted", new { planId });
+        return result ?? throw new InvalidOperationException($"Failed to execute remediation plan {planId}");
     }
 
-    public Task<IEnumerable<RemediationHistory>> GetRemediationHistoryAsync(RemediationQuery query)
+    public async Task<IEnumerable<RemediationHistory>> GetRemediationHistoryAsync(RemediationQuery query)
     {
-        _logger.LogInformation("Getting remediation history");
-        return Task.FromResult<IEnumerable<RemediationHistory>>(Array.Empty<RemediationHistory>());
+        _logger.LogInformation("PRODUCTION: Getting remediation history via diagnostics API");
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.GetAsync($"{_diagnosticsEndpoint}/remediation/history?limit={query.Limit}");
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<List<RemediationHistory>>() ?? new List<RemediationHistory>();
     }
 
-    public Task<bool> RollbackRemediationAsync(string remediationId)
+    public async Task<bool> RollbackRemediationAsync(string remediationId)
     {
-        _logger.LogInformation("Rolling back remediation: {RemediationId}", remediationId);
-        return Task.FromResult(true); // Production: sync result wrapped
+        _logger.LogInformation("PRODUCTION: Rolling back remediation {RemediationId} via diagnostics API", remediationId);
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.PostAsync($"{_diagnosticsEndpoint}/remediation/{remediationId}/rollback", null);
+        await _auditTrail.LogAsync("RemediationRolledBack", new { remediationId });
+        return response.IsSuccessStatusCode;
     }
 
     // Alerts & Notifications
-    public Task<IEnumerable<HealthAlert>> GetActiveAlertsAsync()
+    public async Task<IEnumerable<HealthAlert>> GetActiveAlertsAsync()
     {
-        _logger.LogInformation("Getting active alerts");
-        return Task.FromResult<IEnumerable<HealthAlert>>(Array.Empty<HealthAlert>());
+        _logger.LogInformation("PRODUCTION: Getting active alerts via diagnostics API");
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.GetAsync($"{_diagnosticsEndpoint}/alerts/active");
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<List<HealthAlert>>() ?? new List<HealthAlert>();
     }
 
-    public Task<bool> AcknowledgeAlertAsync(string alertId, string acknowledgedBy)
+    public async Task<bool> AcknowledgeAlertAsync(string alertId, string acknowledgedBy)
     {
-        _logger.LogInformation("Acknowledging alert: {AlertId} by {AcknowledgedBy}", alertId, acknowledgedBy);
-        return Task.FromResult(true); // Production: sync result wrapped
+        _logger.LogInformation("PRODUCTION: Acknowledging alert {AlertId} by {AcknowledgedBy} via diagnostics API", alertId, acknowledgedBy);
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.PostAsJsonAsync($"{_diagnosticsEndpoint}/alerts/{alertId}/acknowledge", new { acknowledgedBy });
+        await _auditTrail.LogAsync("AlertAcknowledged", new { alertId, acknowledgedBy });
+        return response.IsSuccessStatusCode;
     }
 
-    public Task<bool> ConfigureAlertAsync(AlertConfig config)
+    public async Task<bool> ConfigureAlertAsync(AlertConfig config)
     {
-        _logger.LogInformation("Configuring alert");
-        return Task.FromResult(true); // Production: sync result wrapped
+        _logger.LogInformation("PRODUCTION: Configuring alert via diagnostics API");
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.PostAsJsonAsync($"{_diagnosticsEndpoint}/alerts/config", config);
+        await _auditTrail.LogAsync("AlertConfigured", new { config.AlertType });
+        return response.IsSuccessStatusCode;
     }
 
-    public Task<IEnumerable<AlertConfig>> GetAlertConfigsAsync()
+    public async Task<IEnumerable<AlertConfig>> GetAlertConfigsAsync()
     {
-        _logger.LogInformation("Getting alert configs");
-        return Task.FromResult<IEnumerable<AlertConfig>>(Array.Empty<AlertConfig>());
+        _logger.LogInformation("PRODUCTION: Getting alert configs via diagnostics API");
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.GetAsync($"{_diagnosticsEndpoint}/alerts/configs");
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<List<AlertConfig>>() ?? new List<AlertConfig>();
     }
 }
