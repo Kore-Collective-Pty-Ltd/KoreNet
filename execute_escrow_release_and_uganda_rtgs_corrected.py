@@ -46,7 +46,7 @@ def get_auth_token():
             )
         
         print("⚠️  Warning: KORENET_PROD_TOKEN not found - set env var or use ENVIRONMENT=production")
-        raise RuntimeError("KORENET_PROD_TOKEN must be set. No placeholder tokens in production.")
+        raise RuntimeError("KORENET_PROD_TOKEN must be set. No placeholder tokens allowed.")
     return token
 
 

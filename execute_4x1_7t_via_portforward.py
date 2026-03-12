@@ -5,6 +5,7 @@ Using kubectl port-forward to access internal Kubernetes service
 PRODUCTION MODE - REAL TRANSFERS ONLY
 """
 
+import os
 import requests
 import json
 import uuid
@@ -29,7 +30,7 @@ API_BASE_URL = "http://api.korenet.cloud"
 TRANSFER_ENDPOINT = f"{API_BASE_URL}/api/transfer/execute"
 VAULT_ENDPOINT = f"{API_BASE_URL}/api/vault"
 
-JWT_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzeXN0ZW0iLCJpc3MiOiJrb3JlbmV0LmNsb3VkIiwiYXVkIjoiYXBpLmtvcmVuZXQuY2xvdWQiLCJleHAiOjE3NjE4MjcwMjIsImlhdCI6MTc2MTgyMzQyMiwicm9sZXMiOiJrb3JldmF1bHQud3JpdGUsdHJhbnNmZXJzLnJlYWQsdHJhbnNmZXJzLndyaXRlLHBkZi52aWV3LGtvcmV2YXVsdC5yZWFkIn0.-0-GNwnZAsTC6WuUyGbXty9Oi3JJbp7ow4_VKZzPdW8"
+JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
 LICK_HMAC_SECRET = "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
 
 MAHKOTA_VAULT_ID = "MAHKOTA-VAULT-20251018225553"
