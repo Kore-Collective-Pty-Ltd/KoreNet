@@ -17,47 +17,46 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 class DixonAttorneysReleaseWorkflow:
     def __init__(self):
-        pass
-        # self.dixon_transfers = [
-            # {
-                # 'transfer_id': 'R5B_DIXON_TRANSFER',
-                # 'amount': 5000000000.00,  # 5B ZAR
-                # 'currency': 'ZAR',
-                # 'source_account': '1051447178',  # Capitec
-                # 'destination_account': '6304 2640 359',  # Dixon Attorneys FNB
-                # 'beneficiary_name': 'Dixon Attorneys',
-                # 'bank_name': 'First National Bank',
-                # 'swift_code': 'FIRNZAJJ',
-                # 'branch_code': '250655',
-                # 'kip_reference': 'KIP-DIXON-R5B-1758990000'
-            # },
-            # {
-                # 'transfer_id': 'R3B_DIXON_TRANSFER',
-                # 'amount': 3000000000.00,  # 3B ZAR
-                # 'currency': 'ZAR',
-                # 'source_account': '1051447178',  # Capitec
-                # 'destination_account': '6304 2640 359',  # Dixon Attorneys FNB
-                # 'beneficiary_name': 'Dixon Attorneys',
-                # 'bank_name': 'First National Bank',
-                # 'swift_code': 'FIRNZAJJ',
-                # 'branch_code': '250655',
-                # 'kip_reference': 'KIP-DIXON-R3B-1758990597'
-            # },
-            # {
-                # 'transfer_id': 'R1B_DIXON_TRANSFER',
-                # 'amount': 1000000000.00,  # 1B ZAR
-                # 'currency': 'ZAR',
-                # 'source_account': '1051447178',  # Capitec
-                # 'destination_account': '6304 2640 359',  # Dixon Attorneys FNB
-                # 'beneficiary_name': 'Dixon Attorneys',
-                # 'bank_name': 'First National Bank',
-                # 'swift_code': 'FIRNZAJJ',
-                # 'branch_code': '250655',
-                # 'kip_reference': 'KIP-DIXON-R1B-ESTIMATED'
-            # }
-    # ]
-        # self.user_email = "bryan@korenet.cloud"
-        # self.workflow_reference = f"DIXON-RELEASE-WORKFLOW-{int(time.time())}"
+        self.dixon_transfers = [
+            {
+                'transfer_id': 'R5B_DIXON_TRANSFER',
+                'amount': 5000000000.00,
+                'currency': 'ZAR',
+                'source_account': '1051447178',
+                'destination_account': '6304 2640 359',
+                'beneficiary_name': 'Dixon Attorneys',
+                'bank_name': 'First National Bank',
+                'swift_code': 'FIRNZAJJ',
+                'branch_code': '250655',
+                'kip_reference': 'KIP-DIXON-R5B-1758990000'
+            },
+            {
+                'transfer_id': 'R3B_DIXON_TRANSFER',
+                'amount': 3000000000.00,
+                'currency': 'ZAR',
+                'source_account': '1051447178',
+                'destination_account': '6304 2640 359',
+                'beneficiary_name': 'Dixon Attorneys',
+                'bank_name': 'First National Bank',
+                'swift_code': 'FIRNZAJJ',
+                'branch_code': '250655',
+                'kip_reference': 'KIP-DIXON-R3B-1758990597'
+            },
+            {
+                'transfer_id': 'R1B_DIXON_TRANSFER',
+                'amount': 1000000000.00,
+                'currency': 'ZAR',
+                'source_account': '1051447178',
+                'destination_account': '6304 2640 359',
+                'beneficiary_name': 'Dixon Attorneys',
+                'bank_name': 'First National Bank',
+                'swift_code': 'FIRNZAJJ',
+                'branch_code': '250655',
+                'kip_reference': 'KIP-DIXON-R1B-ESTIMATED'
+            }
+        ]
+        self.user_email = "bryan@korenet.cloud"
+        self.workflow_reference = f"DIXON-RELEASE-WORKFLOW-{int(time.time())}"
 
     # def generate_lick_signature(self, payload: str) -> str:
         # """Generate LICK HMAC-SHA256 signature for authentication"""
