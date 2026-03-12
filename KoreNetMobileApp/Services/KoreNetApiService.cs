@@ -187,6 +187,39 @@ public class KoreNetApiService : IKoreNetApiService
         }
     }
 
+    public async Task<ApiResponse<Payment>> UpdatePaymentAsync(Payment payment)
+    {
+        try
+        {
+            var client = await GetAuthenticatedClientAsync();
+            var response = await client.PutAsJsonAsync($"{_baseUrl}/payments/{payment.Id}", payment, _jsonOptions);
+            
+            if (response.IsSuccessStatusCode)
+            {
+                var updatedPayment = await response.Content.ReadFromJsonAsync<Payment>(_jsonOptions);
+                return new ApiResponse<Payment>
+                {
+                    Success = true,
+                    Data = updatedPayment
+                };
+            }
+            
+            return new ApiResponse<Payment>
+            {
+                Success = false,
+                Message = $"Failed to update payment: {response.StatusCode}"
+            };
+        }
+        catch (Exception ex)
+        {
+            return new ApiResponse<Payment>
+            {
+                Success = false,
+                Message = $"Error: {ex.Message}"
+            };
+        }
+    }
+
     public async Task<ApiResponse<Transfer>> CreateTransferAsync(Transfer transfer)
     {
         try
