@@ -52,11 +52,11 @@ class CapitecReleaseWorkflow:
 
     def setup_authentication(self):
         """Setup production authentication for KoreNet API"""
-        try:
-            production_jwt = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
-            if not production_jwt:
-                raise RuntimeError("KORENET_PROD_TOKEN or JWT_BEARER environment variable is not set. Cannot proceed without a valid production token.")
+        production_jwt = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+        if not production_jwt:
+            raise RuntimeError("KORENET_PROD_TOKEN or JWT_BEARER environment variable is not set. Cannot proceed without a valid production token.")
 
+        try:
             os.environ["KORENET_PROD_TOKEN"] = production_jwt
             os.environ["LICK_HMAC_SECRET"] = production_jwt
             os.environ["LICK_AUTH_MODE"] = "hmac"

@@ -21,7 +21,7 @@ TRON_CONFIG = {
 }
 
 OVEX_CONFIG = {
-    "jwt_token": os.getenv("KORENET_PROD_TOKEN", ""),
+    "jwt_token": os.getenv("OVEX_JWT_TOKEN", ""),
     "api_url": "https://api.ovex.io/v2",
 }
 
