@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-import os
 """
 Direct Production Blockchain Execution
 Bypassing KoreNet API and using direct blockchain services
 Using production credentials found in codebase
 """
 
+import os
 import requests
 import json
 import hashlib
