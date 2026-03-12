@@ -102,30 +102,18 @@ MOCK_JWT = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJjZm8uYXV0aG9yaXplZEB
 
 
 def test_api_connectivity():
-    pass
-
-    # """Test API connectivity and authentication"""
-
-    # try:
-    # print("Testing API connectivity...")
-
-    # response = requests.get(f"{KORENET_API_BASE}/api/test-auth", timeout=10)
-
-    # print(f"Test endpoint response: {response.status_code}")
-
-    # if response.status_code == 200:
-
-    # print(f"API Response: {response.json()}")
-
-    # return True
-
-    # return False
-
-    # except Exception as e:
-
-    # print(f"API connectivity test failed: {e}")
-
-    # return False
+    """Test API connectivity and authentication"""
+    try:
+        print("Testing API connectivity...")
+        response = requests.get(f"{KORENET_API_BASE}/api/test-auth", timeout=10)
+        print(f"Test endpoint response: {response.status_code}")
+        if response.status_code == 200:
+            print(f"API Response: {response.json()}")
+            return True
+        return False
+    except Exception as e:
+        print(f"API connectivity test failed: {e}")
+        return False
 
 
 # def execute_settlement():

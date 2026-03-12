@@ -39,8 +39,6 @@ JWT_AUDIENCE = "api.korenet.cloud"
 
 
 def generate_jwt_token():
-    pass
-
     """Generate JWT token for KoreNet API authentication"""
 
     payload = {
