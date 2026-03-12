@@ -12,10 +12,7 @@ from datetime import datetime
 from typing import Dict, Any
 
 OVEX_API_URL = "https://api.ovex.io/v2"
-OVEX_JWT_TOKEN = (
-    os.getenv("OVEX_JWT_TOKEN")
-    or os.getenv("OVEX_JWT_TOKEN", "")
-)
+OVEX_JWT_TOKEN = os.getenv("OVEX_JWT_TOKEN", "")
 
 BTC_AMOUNT = 50.0
 OPERATOR = "bryan@korechain.cloud"
