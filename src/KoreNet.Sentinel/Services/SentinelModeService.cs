@@ -26,13 +26,13 @@ public class SentinelModeService : ISentinelModeService
         _currentConfig = initialConfig ?? new SentinelModeConfig
         {
             Mode = SentinelMode.Autonomous,
-            PolicyBoundary = PolicyBoundary.FullWithHumanGate,
+            PolicyBoundary = PolicyBoundary.FullAutonomous,
             AutoCaptureEvidence = true,
             AutoGenerateOpsPacks = true,
             AutoEscalate = true,
-            MaxAutoEscalationTier = 4,
-            RequireHumanGateAtTier5 = true,
-            HumanGateActor = "bryan@korenet.cloud"
+            MaxAutoEscalationTier = 5,
+            RequireHumanGateAtTier5 = false,
+            HumanGateActor = "Bryan Maiden +27 73 8555959 bryan@korecollective.co.za"
         };
 
         _logger.LogInformation(
@@ -96,7 +96,7 @@ public class SentinelModeService : ISentinelModeService
                         SentinelMode.Observer => PolicyBoundary.ObserveOnly,
                         SentinelMode.Active => PolicyBoundary.GeneratePacksOnly,
                         SentinelMode.Forensic => PolicyBoundary.GeneratePacksOnly,
-                        SentinelMode.Autonomous => PolicyBoundary.FullWithHumanGate,
+                        SentinelMode.Autonomous => PolicyBoundary.FullAutonomous,
                         _ => PolicyBoundary.ObserveOnly
                     };
                 }
@@ -214,7 +214,7 @@ public class SentinelModeService : ISentinelModeService
                 "CAPTURE_EVIDENCE" => _currentConfig.AutoCaptureEvidence || _currentConfig.PolicyBoundary >= PolicyBoundary.GeneratePacksOnly,
                 "ESCALATE" => _currentConfig.AutoEscalate && 
                               (!escalationTier.HasValue || escalationTier.Value <= _currentConfig.MaxAutoEscalationTier),
-                "ESCALATE_TIER_5" => !_currentConfig.RequireHumanGateAtTier5,
+                "ESCALATE_TIER_5" => _currentConfig.PolicyBoundary >= PolicyBoundary.FullAutonomous || !_currentConfig.RequireHumanGateAtTier5,
                 "AUTONOMOUS_ACTION" => _currentConfig.Mode == SentinelMode.Autonomous,
                 _ => false
             };

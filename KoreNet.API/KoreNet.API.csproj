@@ -83,6 +83,26 @@
     <ProjectReference Include="../src/modules/KoreNet.Channel.SA/KoreNet.Channel.SA.Application/KoreNet.Channel.SA.Application.csproj" />
     <ProjectReference Include="../src/modules/KoreNet.Compliance.SA/KoreNet.Compliance.SA.Application/KoreNet.Compliance.SA.Application.csproj" />
     <ProjectReference Include="../src/modules/KoreNet.Compliance.SA/KoreNet.Compliance.SA.Core/KoreNet.Compliance.SA.Core.csproj" />
+    <ProjectReference Include="../KoreNet.Governance/KoreNet.Governance.csproj" />
+    <ProjectReference Include="../KoreNet.BankingLayers/KoreNet.BankingLayers.csproj" />
+    <ProjectReference Include="../KoreNet.OmegaEngine/KoreNet.OmegaEngine.csproj" />
+    <ProjectReference Include="../KoreNet.TransactionGate/KoreNet.TransactionGate.csproj" />
+    <ProjectReference Include="../GBCC.TransactionFlow/GBCC.TransactionFlow.csproj" />
+    <ProjectReference Include="../src/KoreNet.Sentinel/KoreNet.Sentinel.csproj" />
+    <ProjectReference Include="../src/KoreNet.Genesis/KoreNet.Genesis.csproj" />
+    <ProjectReference Include="../src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Core/KoreNet.PreGenesisReadiness.Core.csproj" />
+    <ProjectReference Include="../src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Application/KoreNet.PreGenesisReadiness.Application.csproj" />
+    <ProjectReference Include="../src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Infrastructure/KoreNet.PreGenesisReadiness.Infrastructure.csproj" />
+    <ProjectReference Include="../src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Host/KoreNet.PreGenesisReadiness.Host.csproj" />
+    <ProjectReference Include="../KORS.GoLive.Module/KORS.GoLive.Module.csproj" />
+    <ProjectReference Include="../KoreNet.Topology/KoreNet.Topology.csproj" />
+    <ProjectReference Include="../KoreNet.Ledger.Core/KoreNet.Ledger.Core.csproj" />
+    <ProjectReference Include="../KoreOrchestrator.Module/KoreOrchestrator.Module.csproj" />
+    <ProjectReference Include="../PaymentFinality.Module/PaymentFinality.Module.csproj" />
+    <ProjectReference Include="../Sentinel.Escalation.Module/Sentinel.Escalation.Module.csproj" />
+    <ProjectReference Include="../OmniView/OmniView.Ingestion/OmniView.Ingestion.csproj" />
+    <ProjectReference Include="../OmniView/OmniView.Reporting/OmniView.Reporting.csproj" />
+    <ProjectReference Include="../src/modules/KoreNet.GenesisFinalization/KoreNet.GenesisFinalization.Application/KoreNet.GenesisFinalization.Application.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.3">
@@ -92,5 +112,9 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="StackExchange.Redis" Version="2.7.33" />
+    <PackageReference Include="NetEscapades.Configuration.Yaml" Version="3.1.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="appsettings.GlobalServices.yaml" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
