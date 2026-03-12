@@ -407,11 +407,11 @@ def sweep_reissue(record):
 def generate_pay_pack_pdf_content(sa_payments, intl_payments, unknown_payments, royal_sikhomo, stats):
     """Generate pay pack content for PDF 7.7.7."""
     lines = []
-    lines.append("=" * 80)
+    lines.append("#" * 80)
     lines.append("KORENET GLOBAL PAYMENT RESYNC — PAY PACK 7.7.7")
     lines.append(f"Generated: {datetime.now(timezone.utc).isoformat()}")
     lines.append("Sole Signatory: Bryan Wayne Maiden +27 73 8555959 bryan@korecollective.co.za")
-    lines.append("=" * 80)
+    lines.append("#" * 80)
     lines.append("")
 
     # Summary
@@ -483,9 +483,9 @@ def generate_pay_pack_pdf_content(sa_payments, intl_payments, unknown_payments, 
     lines.append(f"Version:         7.7.7")
     lines.append(f"Authority:       Sole Signatory Bryan Wayne Maiden")
     lines.append("")
-    lines.append("═" * 80)
+    lines.append("#" * 80)
     lines.append("END OF PAY PACK 7.7.7")
-    lines.append("═" * 80)
+    lines.append("#" * 80)
 
     return "\n".join(lines)
 
