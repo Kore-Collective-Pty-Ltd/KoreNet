@@ -1,8 +1,8 @@
-import os
 #!/usr/bin/env python3
 """
 Try multiple LICK variations based on smart friend's suggestions
 """
+import os
 import json
 import requests
 import uuid

@@ -18,9 +18,9 @@ def get_auth_headers():
     """Get production authentication headers"""
     token = os.getenv("KORENET_PROD_TOKEN")
     if not token:
-        token = os.getenv("KORENET_PROD_TOKEN", "")
-        print(
-            "Using Azure Identity JWT superadmin token with korenet.api audience (24hr expiration)"
+        raise RuntimeError(
+            "KORENET_PROD_TOKEN environment variable is not set. "
+            "Cannot proceed without a valid production token."
         )
 
     return {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}

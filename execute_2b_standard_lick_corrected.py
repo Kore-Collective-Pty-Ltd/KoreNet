@@ -1,4 +1,3 @@
-import os
 #!/usr/bin/env python3
 """
 Execute $2B USD Transfer - CORRECTED Standard LICK Authentication
@@ -7,6 +6,7 @@ Based on smart friend's feedback:
 2. Fresh timestamp per request
 3. Sign exact bytes that are sent
 """
+import os
 import json
 import requests
 import uuid

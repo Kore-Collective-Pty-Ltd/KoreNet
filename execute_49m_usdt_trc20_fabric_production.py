@@ -36,8 +36,10 @@ def get_auth_token():
     """Get production authentication token"""
     token = os.getenv("KORENET_PROD_TOKEN")
     if not token:
-        token = os.getenv("KORENET_PROD_TOKEN", "")
-        logger.info("Using pre-configured superadmin token from cluster configuration")
+        raise RuntimeError(
+            "KORENET_PROD_TOKEN environment variable is not set. "
+            "Cannot proceed without a valid production token."
+        )
     return token
 
 

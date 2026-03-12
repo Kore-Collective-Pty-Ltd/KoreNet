@@ -1,10 +1,10 @@
-import os
 #!/usr/bin/env python3
 """
 100 BTC OVEX Transfer - Fabric gRPC Production Execution
 Uses Fabric.Data gRPC service with LICK authentication
 """
 
+import os
 import grpc
 import json
 import hmac

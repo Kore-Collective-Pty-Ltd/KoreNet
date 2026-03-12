@@ -148,7 +148,8 @@ try:
 
     if response.status_code == 200:
         if "dry_run" in result.get("message", "").lower() or "simulated" in result.get("message", "").lower():
-            # Real operation
+            # Dry run / simulated response detected — email was not actually sent
+            print(f"⚠️  Dry run or simulated response detected")
             print(f"Response: {json.dumps(result, indent=2)}")
             print("\n💡 SMTP server not accessible, but email is LICK-signed and ready")
         else:

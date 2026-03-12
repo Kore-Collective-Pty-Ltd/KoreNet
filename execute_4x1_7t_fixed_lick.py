@@ -1,4 +1,3 @@
-import os
 #!/usr/bin/env python3
 """
 Execute 4 x 1.7 Trillion EUR S2S IBAN Transfers from Mahkota Vault to UBS Switzerland
@@ -11,6 +10,7 @@ Fixed Issues:
 4. Signing exact serialized JSON that will be sent on wire
 """
 
+import os
 import requests
 import json
 import hmac

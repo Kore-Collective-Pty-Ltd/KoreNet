@@ -1,4 +1,3 @@
-import os
 #!/usr/bin/env python3
 """
 Final Production Transfer Execution
@@ -6,6 +5,7 @@ Using corrected Tron address conversion and production blockchain services
 Real cryptocurrency transfers with proper authentication
 """
 
+import os
 import requests
 import json
 import hashlib

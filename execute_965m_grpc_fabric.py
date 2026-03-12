@@ -1,10 +1,10 @@
-import os
 #!/usr/bin/env python3
 """
 Execute $965.85M transfer via gRPC Fabric payments service
 Bypasses REST API authentication issues by using direct gRPC with LICK
 """
 
+import os
 import grpc
 import json
 import time
