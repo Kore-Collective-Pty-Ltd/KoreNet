@@ -699,7 +699,7 @@ Reference: {self.sarb_config['reference']}
 SECTION 2: WORKFLOW EXECUTION SUMMARY
 --------------------------------------------------------------------------------
 Total Phases: 15
-Execution Status: {'SUCCESS' if all(r.get('status') in ['completed', 'simulated'] for r in results.values()) else 'PARTIAL'}
+Execution Status: {'SUCCESS' if all(r.get('status') in ['completed'] for r in results.values()) else 'PARTIAL'}
 
 Phase 1 - SARB RTGS Withdrawal: {results.get('phase_1', {}).get('status', 'N/A').upper()}
 Phase 2 - Named Ledger Creation: {results.get('phase_2', {}).get('status', 'N/A').upper()}
@@ -1146,7 +1146,7 @@ Verification QR Code: QR-{uuid.uuid4().hex[:16].upper()}
                 "overall_status": (
                     "SUCCESS"
                     if all(
-                        r.get("status") in ["completed", "failed"]
+                        r.get("status") in ["completed"]
                         for r in results.values()
                     )
                     else "PARTIAL"
@@ -1169,7 +1169,7 @@ Verification QR Code: QR-{uuid.uuid4().hex[:16].upper()}
             logger.info(f"Overall Status: {workflow_results['overall_status']}")
             logger.info(f"Total Phases: 15")
             logger.info(
-                f"Completed/Simulated: {sum(1 for r in results.values() if r.get('status') in ['completed', 'simulated'])}"
+                f"Completed: {sum(1 for r in results.values() if r.get('status') in ['completed'])}"
             )
             logger.info(f"Documentation Files: 3")
             logger.info("=" * 80)
