@@ -20,7 +20,7 @@ Transfer Details:
 - Format: ISO 20022 MX (PACS.008)
 - Authorization: Multi-Signatory Treasury Release
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 """
 
 import os

@@ -12,7 +12,7 @@ Each transfer includes:
 - Post-settlement monitoring with SWIFT ACKs
 - Comprehensive KIP PDF documentation
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 """
 
 import json

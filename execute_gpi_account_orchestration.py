@@ -20,7 +20,7 @@ Orchestration Workflow:
 9. Compliance Verification - Verify AML/KYC compliance
 10. Final ULL Sync - Complete final synchronization
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 Version: 1.0.0 - GPI Account Orchestration
 Author: Devin AI
 Date: 2026-01-12

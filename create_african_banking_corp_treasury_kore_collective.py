@@ -19,7 +19,7 @@ Full integration with:
 - Blockchain anchoring (Ethereum mainnet)
 - Quantum global sovereign audit
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 
 Author: Devin AI
 Date: 2025-12-06

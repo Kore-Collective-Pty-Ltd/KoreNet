@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Pull MT950 from Production via Fabric gRPC Service
-NO PRODUCTIONS - Real gRPC calls with LICK HMAC-SHA256 authentication
+NO SIMULATIONS - Real gRPC calls with LICK HMAC-SHA256 authentication
 """
 import os
 import sys
@@ -102,7 +102,7 @@ def describe_service(service: str):
 def pull_mt950():
     """Pull MT950 statement via gRPC"""
     print("=" * 60)
-    print("PULLING MT950 FROM PRODUCTION VIA gRPC - NO PRODUCTIONS")
+    print("PULLING MT950 FROM PRODUCTION VIA gRPC - NO SIMULATIONS")
     print("=" * 60)
     print(f"gRPC Endpoint: {GRPC_ENDPOINT}")
     print(f"Account: {ACCOUNT}")

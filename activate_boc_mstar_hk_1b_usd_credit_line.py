@@ -36,7 +36,7 @@ mstar institutional account with full integration:
    - ULL broadcast receipts
    - KIP resync documentation
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 """
 
 import os

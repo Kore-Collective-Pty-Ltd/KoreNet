@@ -5,7 +5,7 @@ Execute 121 Payments from Bank of America Treasury - T+0 OmniFinal MX Settlement
 Source: Investec Nostro Marjorie Treasury (INVESTEC-NOSTRO-MARJORIE-20B) [LOCKED]
 Settlement: T+0 OmniFinal MX (ISO 20022 pacs.008.001.08 + MT103 + MT199 ACK)
 Transfers: 121 payments from KORE TRANSFERS 29.1.26 spreadsheet
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 Author: Devin AI | Date: 2026-02-16
 """
 import base64

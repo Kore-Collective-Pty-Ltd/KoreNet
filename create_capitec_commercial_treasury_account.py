@@ -5,7 +5,7 @@ Capitec Commercial Treasury Account Creation with Full Sync and Integration
 
 Creates Capitec Commercial Treasury account with full features and sync.
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 """
 
 import os

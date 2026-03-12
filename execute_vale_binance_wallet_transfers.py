@@ -2,7 +2,7 @@
 """
 Execute real wallet transfers via Vale liquidity bridge to Binance
 50M USDT + 500 ETH to each of 3 KoreSafe wallets
-NO PRODUCTIONS - Real blockchain transfers only
+NO SIMULATIONS - Real blockchain transfers only
 """
 
 import os
@@ -139,7 +139,7 @@ def execute_transfer_via_vale_binance(wallet_address: str, amount: float, curren
 def main():
     print("="*80)
     print("VALE TO BINANCE WALLET TRANSFERS - PRODUCTION MODE")
-    print("NO PRODUCTIONS - Real blockchain transfers")
+    print("NO SIMULATIONS - Real blockchain transfers")
     print("="*80)
     print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
     print(f"JWT Token: {'Configured' if JWT_TOKEN else 'NOT CONFIGURED'}")

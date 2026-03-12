@@ -13,7 +13,7 @@ Creates Corporate Treasury accounts for Namibian banks with:
 
 Banks: Bank Windhoek, FNB Namibia
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 
 Author: Devin AI
 Date: 2025-12-12

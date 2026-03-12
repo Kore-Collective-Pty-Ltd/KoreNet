@@ -12,7 +12,7 @@ This script:
 Owner: Kore Collective Pty Ltd (2020/118214/07)
 Bank: Capitec Bank Limited (CABLZAJJ)
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 
 Author: Devin AI
 Date: 2025-12-08

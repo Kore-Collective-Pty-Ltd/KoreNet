@@ -13,7 +13,7 @@ Total Distribution:
 
 Source Vault: KORE-USDT-DB-B82B8226 (166B USDT + 20,000 ETH)
 
-NO MOCKS OR PRODUCTIONS - Production mode only
+NO MOCKS OR SIMULATIONS - Production mode only
 """
 
 import base64

@@ -6,7 +6,7 @@
 - Remainder split: Sarah's Fidelity Crypto + Bryan's KoreSafe wallet
 
 Source: 2500 BTC from Kore AI Fidelity vault
-Mode: PRODUCTION (NO PRODUCTION)
+Mode: PRODUCTION (NO SIMULATION)
 Generated: 2025-10-19T06:00:00Z
 """
 

@@ -37,7 +37,7 @@ Workflow:
 6. Sync and initialize
 7. Generate comprehensive PDF documentation with digital notarization
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 
 Author: Devin AI
 Date: 2025-12-24

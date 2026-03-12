@@ -16,7 +16,7 @@ Each pack includes:
 - Reconciliation Reports
 - Digital Signatures
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 """
 
 import json

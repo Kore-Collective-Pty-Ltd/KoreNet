@@ -14,7 +14,7 @@ Beneficiary Details:
 - Reference: DENZIL THOMAS & CO. (Repurchase of securities for Investments)
 - Officer: Dorothy Cancino (dorothy.cancino@hsbc.com.ph)
 
-NO MOCKS, PRODUCTIONS, PLACEHOLDERS, STUBS, OR FAKE GENERATIONS
+NO MOCKS, SIMULATIONS, PLACEHOLDERS, STUBS, OR FAKE GENERATIONS
 Production mode only - all data must be real and operational
 
 Owner: Kore Collective Pty Ltd (Registration: 2020/118214/07)

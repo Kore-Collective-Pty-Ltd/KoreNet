@@ -14,7 +14,7 @@ Ledger merge: KoreLedger with CoreLedger
 Owner: Kore Collective Pty Ltd (Registration: 2020/118214/07)
 Authorized Signatories: Bryan Wayne Maiden (Governor), Francis van Heerden (Director), General Benjii (COO)
 
-NO MOCKS OR PRODUCTIONS - Production mode only
+NO MOCKS OR SIMULATIONS - Production mode only
 Patents: LCX-QUANTBANK-2025, GBJ-ROUTINGAI-2025, KORE-ULTRAVAULT-2025
 """
 

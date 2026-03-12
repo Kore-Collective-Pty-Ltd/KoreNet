@@ -15,7 +15,7 @@ Transfer Details:
 - Settlement: T+0 Fedwire
 - Post-Settlement Monitoring: Enabled
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 """
 
 import os

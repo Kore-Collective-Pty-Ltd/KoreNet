@@ -31,7 +31,7 @@ ULL: CONTINUOUS BROADCAST ESPECIALLY FOR SETTLEMENT
 
 Signatories: BW Maiden Governor, General Benjii, Kore Society Sovereign DAO Cooperative, Notary Public
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 """
 
 import hashlib
