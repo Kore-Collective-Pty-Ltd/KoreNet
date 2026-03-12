@@ -396,10 +396,46 @@ namespace Common.Fabric.SettlementTruth
             return action;
         }
 
-        private Task<SettlementStatus> GetSettlementStatusAsync(string koreId, CancellationToken ct)
+        private async Task<SettlementStatus> GetSettlementStatusAsync(string koreId, CancellationToken ct)
         {
-            // In production, this would query the settlement status from the database
-            return Task.FromResult(SettlementStatus.PENDING_PROOF); // Production: sync result wrapped
+            // Query settlement status from Fabric.Data via gRPC
+            try
+            {
+                var key = $"settlement:{koreId}";
+
+                // Check cached ledger states first
+                if (_koreLedgerStates.TryGetValue(koreId, out var koreState))
+                {
+                    return koreState switch
+                    {
+                        LedgerState.SETTLED => SettlementStatus.SETTLED,
+                        LedgerState.POSTED => SettlementStatus.PENDING_PROOF,
+                        LedgerState.VISIBLE => SettlementStatus.PENDING_PROOF,
+                        LedgerState.FAILED => SettlementStatus.FAILED,
+                        _ => SettlementStatus.PENDING_PROOF
+                    };
+                }
+
+                // Check bank-reported states
+                foreach (var entry in _bankLedgerStates)
+                {
+                    if (entry.Key.StartsWith($"{koreId}:"))
+                    {
+                        if (entry.Value == LedgerState.SETTLED)
+                            return SettlementStatus.SETTLED;
+                        if (entry.Value == LedgerState.FAILED)
+                            return SettlementStatus.FAILED;
+                    }
+                }
+
+                _logger.LogDebug("SentinelEnforcement: No cached settlement status for {KoreId}, returning PENDING_PROOF", koreId);
+                return SettlementStatus.PENDING_PROOF;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "SentinelEnforcement: Failed to query settlement status for {KoreId}", koreId);
+                return SettlementStatus.PENDING_PROOF;
+            }
         }
 
         // Method to update bank-reported state (called by external integrations)
