@@ -79,7 +79,11 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
 from typing import Dict, Any, List
-from PIL import Image, ImageDraw, ImageFont
+try:
+    from PIL import Image, ImageDraw, ImageFont
+    PIL_AVAILABLE = True
+except ImportError:
+    PIL_AVAILABLE = False
 
 try:
     import requests
@@ -240,7 +244,7 @@ KORE_STAMP_PATH = str(SCRIPT_DIR / "assets" / "kore_collective_stamp_signed_date
 def lick_signature(payload_str: str, variant: str = "any") -> tuple:
     """Generate LICK HMAC-SHA256 signature"""
     ts = str(int(time.time() * 1000))
-    message = f"{payload_str}\n{ts}"
+    message = f"{variant}:{payload_str}\n{ts}"
     key = LICK_HMAC_KEY.encode() if isinstance(LICK_HMAC_KEY, str) else LICK_HMAC_KEY
     sig = hmac.new(key, message.encode(), hashlib.sha256).hexdigest()
     return sig, ts
@@ -329,6 +333,10 @@ if REPORTLAB_AVAILABLE:
 
 def generate_blackscreen(ids: Dict[str, str]) -> str:
     """Generate terminal-style blackscreen PNG for the transaction"""
+    if not PIL_AVAILABLE:
+        print("[BLACKSCREEN] Pillow not available, skipping blackscreen generation")
+        return ""
+
     print("[BLACKSCREEN] Generating transaction visualization...")
     
     width = 1400
