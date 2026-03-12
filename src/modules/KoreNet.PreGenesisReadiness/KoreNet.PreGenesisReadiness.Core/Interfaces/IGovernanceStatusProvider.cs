@@ -8,7 +8,9 @@ namespace KoreNet.PreGenesisReadiness.Core.Interfaces;
 public interface IGovernanceStatusProvider
 {
     /// <summary>
-    /// Gets the current armed/autonomous state of Sentinel.
+    /// Checks whether Sentinel is armed, in Autonomous mode, and actively enforcing.
+    /// Must verify: Mode == Autonomous, PolicyBoundary == FullWithHumanGate,
+    /// AutoEscalate == true, AutoCaptureEvidence == true, AutoGenerateOpsPacks == true.
     /// </summary>
     Task<GovernanceSystemState> GetSentinelStateAsync(CancellationToken ct = default);
 
