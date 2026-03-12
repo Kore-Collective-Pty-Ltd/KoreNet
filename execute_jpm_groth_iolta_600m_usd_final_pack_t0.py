@@ -197,6 +197,8 @@ class JPMGrothIOLTATransfer:
             raise RuntimeError("JWT_SECRET must be configured - no placeholder tokens allowed in production")
         except ImportError:
             raise RuntimeError("PyJWT package required for production JWT generation")
+        except RuntimeError:
+            raise
         except Exception as e:
             logger.error(f"JWT generation failed: {e}")
             raise RuntimeError(f"JWT generation failed - production requires valid tokens: {e}")
