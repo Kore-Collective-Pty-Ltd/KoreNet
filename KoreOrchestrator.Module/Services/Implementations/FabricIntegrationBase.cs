@@ -185,7 +185,7 @@ public abstract class FabricIntegrationBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "gRPC publish failed for {EventType} from {ServiceName}", eventType, _serviceName);
-            return false;
+            throw;
         }
     }
 
