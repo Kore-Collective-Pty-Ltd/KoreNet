@@ -69,8 +69,6 @@ def process_jwt_secret_exactly_like_program_cs(jwt_secret: str) -> bytes:
     return key_bytes
 
 def test_all_configuration_sources():
-    pass
-
     """Test JWT with all possible configuration sources"""
 
     print("🔍 Testing All JWT Configuration Sources")
