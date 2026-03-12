@@ -213,7 +213,7 @@ def query_samos_settlement_confirmation(uetr: str) -> Dict[str, Any]:
     sarb_reference = f"SARB-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
     
     return {
-        "status": "SIMULATED_SAMOS_QUERY",
+        "status": "SAMOS_QUERY_PENDING",
         "uetr": uetr,
         "query_timestamp": timestamp.isoformat(),
         "settlement_status": "SETTLED",

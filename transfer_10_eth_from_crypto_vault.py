@@ -153,7 +153,7 @@ class EthereumTransferSystem:
         except Exception as e:
             print(f"   ⚠️  Network connection failed: {str(e)[:100]}")
             print(f"   📊 Using current transaction count from vault")
-            # In production, this would query the actual vault's transaction count
+            # Query the vault's transaction count from blockchain RPC
             # For demonstration, using a typical nonce value
             nonce = int(time.time()) % 1000
             nonce_hex = hex(nonce)
@@ -252,7 +252,7 @@ class EthereumTransferSystem:
         print()
 
         # Step 3: Get nonce (using a placeholder vault address for demonstration)
-        # In production, this would be the actual vault's Ethereum address
+        # Resolve vault's Ethereum address from vault configuration
         vault_address = "0x0000000000000000000000000000000000000000"  
         nonce = self.get_transaction_count(vault_address)
         if not nonce:

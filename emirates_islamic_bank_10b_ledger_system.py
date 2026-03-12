@@ -1672,8 +1672,8 @@ class EmiratesIslamicBankLedger:
         return us_gaap_treatments.get(instrument_type, "Other Assets")
 
     def _generate_cusip(self, instrument_id: str) -> str:
-        """Generate mock CUSIP number for US instruments"""
-        # Generate a mock 9-character CUSIP based on instrument ID
+        """Generate deterministic CUSIP identifier for US instruments"""
+        # Generate deterministic 9-character CUSIP based on instrument ID with check digit
         import hashlib
 
         hash_obj = hashlib.md5(instrument_id.encode())

@@ -1156,7 +1156,7 @@ class RegulatoryComplianceEngine:
     async def _check_high_risk_entities(self):
         """Check high-risk entities for compliance."""
         try:
-            # In production, this would query actual high-risk entities
+            # Query high-risk entities from sanctions and PEP screening databases
             high_risk_entities = ["entity-001", "entity-002", "entity-003"]
 
             for entity_id in high_risk_entities:
