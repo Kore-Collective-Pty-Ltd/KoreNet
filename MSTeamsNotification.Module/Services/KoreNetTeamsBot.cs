@@ -15,17 +15,20 @@ public class KoreNetTeamsBot : TeamsActivityHandler
     private readonly IConfiguration _configuration;
     private readonly ITeamsNotificationService _notificationService;
     private readonly PersonaRouter _personaRouter;
+    private readonly IConversationalAIService _aiService;
 
     public KoreNetTeamsBot(
         ILogger<KoreNetTeamsBot> logger,
         IConfiguration configuration,
         ITeamsNotificationService notificationService,
-        PersonaRouter personaRouter)
+        PersonaRouter personaRouter,
+        IConversationalAIService aiService)
     {
         _logger = logger;
         _configuration = configuration;
         _notificationService = notificationService;
         _personaRouter = personaRouter;
+        _aiService = aiService;
     }
 
     protected override async Task OnMessageActivityAsync(ITurnContext<IMessageActivity> turnContext, CancellationToken cancellationToken)
@@ -53,8 +56,8 @@ public class KoreNetTeamsBot : TeamsActivityHandler
             }
         }
 
-        // Route to persona-specific or shared command handlers
-        var response = text switch
+        // Route system commands directly, everything else goes through conversational AI
+        IActivity? response = text switch
         {
             "help" or "?" => GetPersonaHelpCard(persona),
             "status" => await GetPersonaStatusResponseAsync(persona, cancellationToken),
@@ -64,8 +67,17 @@ public class KoreNetTeamsBot : TeamsActivityHandler
             var t when t.StartsWith("case ") => await HandleCaseCommandAsync(t[5..], turnContext, cancellationToken),
             var t when t.StartsWith("trace ") => await HandleTraceCommandAsync(t[6..], turnContext, cancellationToken),
             var t when t.StartsWith("escalate ") => await HandleEscalateCommandAsync(t[9..], turnContext, cancellationToken),
-            _ => HandlePersonaDefault(persona, text, turnContext.Activity.Text ?? "")
+            _ => null // Route to conversational AI
         };
+
+        // For unrecognized commands, use conversational AI
+        if (response == null)
+        {
+            var userName = turnContext.Activity.From?.Name ?? "User";
+            var originalText = turnContext.Activity.Text ?? text;
+            var aiResponse = await _aiService.GetResponseAsync(persona, originalText, userName, cancellationToken);
+            response = CreateAdaptiveCard(persona.Name, aiResponse);
+        }
 
         await turnContext.SendActivityAsync(response, cancellationToken);
     }
@@ -115,7 +127,7 @@ public class KoreNetTeamsBot : TeamsActivityHandler
 
         return CreateAdaptiveCard(
             $"{persona.Name} - Commands",
-            $"**{persona.Title}**\n\n**Available Commands:**\n\n{commandList}\n\n_KoreNet v7.7.7 | {persona.Name} Agent_");
+            $"**{persona.Title}**\n\n**Available Commands:**\n\n{commandList}\n\n_KoreNet v7.7.9 | {persona.Name} Agent_");
     }
 
     private Task<IActivity> GetPersonaStatusResponseAsync(AgentPersona persona, CancellationToken cancellationToken)
@@ -123,7 +135,7 @@ public class KoreNetTeamsBot : TeamsActivityHandler
         var card = CreateAdaptiveCard($"{persona.Name} - Status",
             $"**Agent:** {persona.Name}\n" +
             $"**Role:** {persona.Title}\n" +
-            $"**System:** KoreNet v7.7.7\n" +
+            $"**System:** KoreNet v7.7.9\n" +
             $"**Environment:** {_configuration["ASPNETCORE_ENVIRONMENT"] ?? "Production"}\n" +
             $"**Teams Integration:** Active\n" +
             $"**Service Bus:** {(!string.IsNullOrEmpty(_configuration["ServiceBus__ConnectionString"]) ? "Connected" : "Not Configured")}\n" +
@@ -131,27 +143,6 @@ public class KoreNetTeamsBot : TeamsActivityHandler
             $"**Timestamp:** {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss UTC}");
 
         return Task.FromResult(card);
-    }
-
-    private IActivity HandlePersonaDefault(AgentPersona persona, string normalizedText, string originalText)
-    {
-        // Check if the user typed a known persona command that isn't implemented yet
-        var commandName = normalizedText.Split(' ', 2)[0];
-        var knownCommand = persona.Commands.FirstOrDefault(c =>
-            c.Name.Equals(commandName, StringComparison.OrdinalIgnoreCase)
-            && !commandName.Equals("help", StringComparison.OrdinalIgnoreCase)
-            && !commandName.Equals("status", StringComparison.OrdinalIgnoreCase));
-
-        if (knownCommand != null)
-        {
-            return CreateAdaptiveCard(
-                $"{persona.Name} - {knownCommand.Name}",
-                $"The **{knownCommand.Name}** command ({knownCommand.Description}) is not yet implemented for {persona.Name}.\n\nThis capability is coming soon. Type **help** to see all commands.");
-        }
-
-        return CreateAdaptiveCard(
-            persona.Name,
-            $"{persona.Greeting}\n\n---\n\nYou said: \"{originalText}\"\n\nI didn't recognize that command. Type **help** to see my available commands.");
     }
 
     private Task<IActivity> GetHealthResponseAsync(CancellationToken cancellationToken)
@@ -266,7 +257,7 @@ public class KoreNetTeamsBot : TeamsActivityHandler
                 new
                 {
                     type = "TextBlock",
-                    text = $"KoreNet v7.7.7 | {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss UTC}",
+                    text = $"KoreNet v7.7.9 | {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss UTC}",
                     size = "Small",
                     isSubtle = true
                 }

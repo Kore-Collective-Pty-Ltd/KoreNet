@@ -39,7 +39,7 @@ on:
           - prod
 
 env:
-  DOTNET_VERSION: '9.0.x'
+  DOTNET_VERSION: '10.0.x'
   ACR_NAME: korenetsacr
   ACR_LOGIN_SERVER: korenetsacr.azurecr.io
   IMAGE_NAME: korenet/jpm
