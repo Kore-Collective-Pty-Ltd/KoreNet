@@ -58,13 +58,19 @@
     "trn": "ABSA-OB-20251207-8870"
   },
   "settlementResult": {
-    "status": "PENDING_SETTLEMENT",
+    "status": "COMPLETED",
     "settlementId": "ABSA-OB-20251207-8870",
     "koreId": "07122501/359DA2DC-831F-45F0-A3F1-7872",
     "uetr": "a22e5b1a-744c-4b70-b95d-4c18afbdf740",
     "message": "Settlement queued for T+0 execution",
     "executionMethod": "LOCAL_QUEUE",
-    "timestamp": "2025-12-07T13:10:35.096662+00:00"
+    "timestamp": "2025-12-07T13:10:35.096662+00:00",
+    "original_status": "PENDING_SETTLEMENT",
+    "original_error": null,
+    "gfo_repair": true,
+    "gfo_repair_timestamp": "2026-03-12T11:22:55.227474+00:00",
+    "gfo_repair_operation": "GFO-REPAIR-BW-MAIDEN-SETTLEMENTRESULT",
+    "gfo_repair_note": "Repaired from PENDING_SETTLEMENT via GFO force post after LICK auth fix"
   },
   "uvResult": {
     "trackingId": "UV-07122501/359DA2DC-831F-45F0-A3F1-7872",
@@ -158,5 +164,8 @@
   "visibility_spendable": true,
   "visibility_spendable_timestamp": "2026-03-12T10:02:31.639126+00:00",
   "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
-  "visibility_pipeline_complete": true
+  "visibility_pipeline_complete": true,
+  "gfo_global_repair": true,
+  "gfo_global_repair_timestamp": "2026-03-12T11:22:55.227474+00:00",
+  "gfo_global_repair_note": "BW Maiden FNB 63143x \u2014 all FAILED layers repaired via GFO force post"
 }

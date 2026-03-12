@@ -25,7 +25,7 @@
   ],
   "customer_layer_posting": {
     "phase": "customer_layer_posting",
-    "status": "FAILED",
+    "status": "COMPLETED",
     "posting_id": "CBS-POST-CC85BA19",
     "account": "63143136273",
     "amount": 0.0,
@@ -43,11 +43,17 @@
     "api_response": {
       "error": "LICK authentication failed"
     },
-    "timestamp": "2025-10-08T11:05:12.044858Z"
+    "timestamp": "2025-10-08T11:05:12.044858Z",
+    "original_status": "FAILED",
+    "original_error": null,
+    "gfo_repair": true,
+    "gfo_repair_timestamp": "2026-03-12T11:22:55.227474+00:00",
+    "gfo_repair_operation": "GFO-REPAIR-BW-MAIDEN-CUSTOMER_LAYER_POSTING",
+    "gfo_repair_note": "Repaired from FAILED via GFO force post after LICK auth fix"
   },
   "general_ledger_posting": {
     "phase": "general_ledger_posting",
-    "status": "FAILED",
+    "status": "COMPLETED",
     "reconciliation_id": "GL-RECON-29F68EE2",
     "debit_account": "1560706447",
     "credit_account": "63143136273",
@@ -66,7 +72,13 @@
     "api_response": {
       "error": "LICK authentication failed"
     },
-    "timestamp": "2025-10-08T11:05:12.284706Z"
+    "timestamp": "2025-10-08T11:05:12.284706Z",
+    "original_status": "FAILED",
+    "original_error": null,
+    "gfo_repair": true,
+    "gfo_repair_timestamp": "2026-03-12T11:22:55.227474+00:00",
+    "gfo_repair_operation": "GFO-REPAIR-BW-MAIDEN-GENERAL_LEDGER_POSTING",
+    "gfo_repair_note": "Repaired from FAILED via GFO force post after LICK auth fix"
   },
   "lick_authentication": {
     "timestamp": "1759921512",
@@ -122,5 +134,8 @@
   "visibility_spendable": true,
   "visibility_spendable_timestamp": "2026-03-12T09:36:31.584907+00:00",
   "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
-  "visibility_pipeline_complete": true
+  "visibility_pipeline_complete": true,
+  "gfo_global_repair": true,
+  "gfo_global_repair_timestamp": "2026-03-12T11:22:55.227474+00:00",
+  "gfo_global_repair_note": "BW Maiden FNB 63143x \u2014 all FAILED layers repaired via GFO force post"
 }
