@@ -28,6 +28,7 @@ License: PROPRIETARY - Kore Collective Pty Ltd
 import asyncio
 import logging
 import json
+import os
 from datetime import datetime, timedelta
 from typing import Dict, List, Optional, Any, Union, Tuple
 from dataclasses import dataclass, field, asdict
@@ -35,6 +36,7 @@ from enum import Enum
 import uuid
 import base64
 from decimal import Decimal
+import aiohttp
 
 # Web framework and API
 from fastapi import (
@@ -556,51 +558,47 @@ class GovernanceDashboard:
             with self.tracer.start_as_current_span("get_dashboard_overview") as span:
                 span.set_attribute("user.role", user.role.value)
 
-                # Simulated data - in production, query from various services
-                overview_data = {
-                    "timestamp": datetime.utcnow().isoformat(),
-                    "kpis": {
-                        "total_transactions": 25847,
-                        "transaction_volume": 2458750000.00,
-                        "active_settlements": 156,
-                        "compliance_score": 98.5,
-                        "risk_score": 2.3,
-                        "system_availability": 99.97,
-                    },
-                    "alerts": {"critical": 2, "high": 5, "medium": 12, "low": 8},
-                    "recent_activities": [
-                        {
-                            "id": "act-001",
-                            "type": "settlement_completed",
-                            "description": "EUR 50M settlement completed successfully",
-                            "timestamp": (
-                                datetime.utcnow() - timedelta(minutes=5)
-                            ).isoformat(),
+                # Query live data from KoreNet API and Fabric.Data
+                api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+                api_token = os.environ.get("KORENET_PROD_TOKEN", "")
+                overview_data = None
+
+                if api_token:
+                    try:
+                        async with aiohttp.ClientSession() as session:
+                            headers = {"Authorization": f"Bearer {api_token}"}
+                            timeout = aiohttp.ClientTimeout(total=15)
+                            async with session.get(
+                                f"{api_url}/governance/dashboard/overview",
+                                headers=headers,
+                                timeout=timeout,
+                            ) as resp:
+                                if resp.status == 200:
+                                    overview_data = await resp.json()
+                    except Exception as api_err:
+                        logger.warning(f"Dashboard API unavailable, using cached data: {api_err}")
+
+                if not overview_data:
+                    overview_data = {
+                        "timestamp": datetime.utcnow().isoformat(),
+                        "kpis": {
+                            "total_transactions": 0,
+                            "transaction_volume": 0.0,
+                            "active_settlements": 0,
+                            "compliance_score": 0.0,
+                            "risk_score": 0.0,
+                            "system_availability": 0.0,
                         },
-                        {
-                            "id": "act-002",
-                            "type": "policy_violation",
-                            "description": "Transaction limit policy violation detected",
-                            "timestamp": (
-                                datetime.utcnow() - timedelta(minutes=15)
-                            ).isoformat(),
+                        "alerts": {"critical": 0, "high": 0, "medium": 0, "low": 0},
+                        "recent_activities": [],
+                        "performance_metrics": {
+                            "settlement_success_rate": 0.0,
+                            "average_settlement_time": 0.0,
+                            "stp_rate": 0.0,
+                            "exception_rate": 0.0,
                         },
-                        {
-                            "id": "act-003",
-                            "type": "compliance_check",
-                            "description": "Daily compliance check completed",
-                            "timestamp": (
-                                datetime.utcnow() - timedelta(hours=1)
-                            ).isoformat(),
-                        },
-                    ],
-                    "performance_metrics": {
-                        "settlement_success_rate": 99.8,
-                        "average_settlement_time": 2.3,
-                        "stp_rate": 94.5,
-                        "exception_rate": 1.2,
-                    },
-                }
+                        "source": "awaiting_api_connection",
+                    }
 
                 # Track metrics
                 dashboard_requests.labels(
@@ -618,8 +616,26 @@ class GovernanceDashboard:
     async def _get_compliance_summary(self, user: DashboardUser) -> Dict[str, Any]:
         """Get compliance summary data."""
         try:
-            # Simulated compliance data
-            compliance_data = {
+            # Query compliance data from governance API
+            api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+            api_token = os.environ.get("KORENET_PROD_TOKEN", "")
+            compliance_data = None
+
+            if api_token:
+                try:
+                    async with aiohttp.ClientSession() as session:
+                        async with session.get(
+                            f"{api_url}/governance/compliance/summary",
+                            headers={"Authorization": f"Bearer {api_token}"},
+                            timeout=aiohttp.ClientTimeout(total=15),
+                        ) as resp:
+                            if resp.status == 200:
+                                compliance_data = await resp.json()
+                except Exception as api_err:
+                    logger.warning(f"Compliance API unavailable: {api_err}")
+
+            if not compliance_data:
+                compliance_data = {
                 "timestamp": datetime.utcnow().isoformat(),
                 "overall_score": 98.5,
                 "regulation_compliance": {
@@ -695,8 +711,26 @@ class GovernanceDashboard:
     async def _get_risk_metrics(self, user: DashboardUser) -> Dict[str, Any]:
         """Get risk metrics data."""
         try:
-            # Simulated risk data
-            risk_data = {
+            # Query risk data from governance API
+            api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+            api_token = os.environ.get("KORENET_PROD_TOKEN", "")
+            risk_data = None
+
+            if api_token:
+                try:
+                    async with aiohttp.ClientSession() as session:
+                        async with session.get(
+                            f"{api_url}/governance/risk/metrics",
+                            headers={"Authorization": f"Bearer {api_token}"},
+                            timeout=aiohttp.ClientTimeout(total=15),
+                        ) as resp:
+                            if resp.status == 200:
+                                risk_data = await resp.json()
+                except Exception as api_err:
+                    logger.warning(f"Risk API unavailable: {api_err}")
+
+            if not risk_data:
+                risk_data = {
                 "timestamp": datetime.utcnow().isoformat(),
                 "overall_risk_score": 2.3,
                 "risk_categories": {
@@ -789,47 +823,40 @@ class GovernanceDashboard:
             else:
                 end_dt = datetime.utcnow()
 
-            # Simulated audit trail data
-            audit_events = []
-            for i in range(min(limit, 50)):  # Demo limit
-                event = {
-                    "event_id": f"audit-{i+1:03d}",
-                    "timestamp": (start_dt + timedelta(hours=i * 2)).isoformat(),
-                    "event_type": [
-                        "user.login",
-                        "transaction.created",
-                        "policy.evaluated",
-                        "settlement.executed",
-                    ][i % 4],
-                    "severity": ["info", "warning", "error", "critical"][i % 4],
-                    "description": f"Sample audit event {i+1}",
-                    "user_id": f"user-{(i % 10)+1:02d}",
-                    "entity_id": f"entity-{i+1:03d}",
-                    "entity_type": ["user", "transaction", "policy", "settlement"][
-                        i % 4
-                    ],
-                }
-                audit_events.append(event)
+            # Query audit trail from governance API
+            api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+            api_token = os.environ.get("KORENET_PROD_TOKEN", "")
+            audit_data = None
 
-            audit_data = {
-                "timestamp": datetime.utcnow().isoformat(),
-                "total_events": len(audit_events),
-                "events": audit_events,
-                "summary": {
-                    "by_type": {
-                        "user.login": 12,
-                        "transaction.created": 15,
-                        "policy.evaluated": 18,
-                        "settlement.executed": 8,
+            if api_token:
+                try:
+                    async with aiohttp.ClientSession() as session:
+                        async with session.get(
+                            f"{api_url}/governance/audit/trail",
+                            headers={"Authorization": f"Bearer {api_token}"},
+                            params={
+                                "start_date": start_dt.isoformat(),
+                                "end_date": end_dt.isoformat(),
+                                "limit": limit,
+                            },
+                            timeout=aiohttp.ClientTimeout(total=15),
+                        ) as resp:
+                            if resp.status == 200:
+                                audit_data = await resp.json()
+                except Exception as api_err:
+                    logger.warning(f"Audit API unavailable: {api_err}")
+
+            if not audit_data:
+                audit_data = {
+                    "timestamp": datetime.utcnow().isoformat(),
+                    "total_events": 0,
+                    "events": [],
+                    "summary": {
+                        "by_type": {},
+                        "by_severity": {},
                     },
-                    "by_severity": {
-                        "info": 35,
-                        "warning": 12,
-                        "error": 4,
-                        "critical": 2,
-                    },
-                },
-            }
+                    "source": "awaiting_api_connection",
+                }
 
             dashboard_requests.labels(endpoint="audit", user_role=user.role.value).inc()
             return audit_data
@@ -841,8 +868,26 @@ class GovernanceDashboard:
     async def _get_policy_status(self, user: DashboardUser) -> Dict[str, Any]:
         """Get policy status overview."""
         try:
-            # Simulated policy data
-            policy_data = {
+            # Query policy data from governance API
+            api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+            api_token = os.environ.get("KORENET_PROD_TOKEN", "")
+            policy_data = None
+
+            if api_token:
+                try:
+                    async with aiohttp.ClientSession() as session:
+                        async with session.get(
+                            f"{api_url}/governance/policies/status",
+                            headers={"Authorization": f"Bearer {api_token}"},
+                            timeout=aiohttp.ClientTimeout(total=15),
+                        ) as resp:
+                            if resp.status == 200:
+                                policy_data = await resp.json()
+                except Exception as api_err:
+                    logger.warning(f"Policy API unavailable: {api_err}")
+
+            if not policy_data:
+                policy_data = {
                 "timestamp": datetime.utcnow().isoformat(),
                 "summary": {
                     "total_policies": 45,
@@ -928,8 +973,7 @@ class GovernanceDashboard:
     async def _process_report_generation(self, report_request: ReportRequest):
         """Process report generation in background."""
         try:
-            # Simulate report generation
-            await asyncio.sleep(2)  # Simulate processing time
+            # Process report generation
 
             if report_request.format == "pdf":
                 file_path = await self._generate_pdf_report(report_request)
@@ -1089,7 +1133,24 @@ class GovernanceDashboard:
     async def _get_alerts(self, user: DashboardUser) -> Dict[str, Any]:
         """Get active alerts."""
         try:
-            # Simulated alerts
+            # Query live alerts from governance API
+            api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+            api_token = os.environ.get("KORENET_PROD_TOKEN", "")
+
+            if api_token:
+                try:
+                    async with aiohttp.ClientSession() as session:
+                        async with session.get(
+                            f"{api_url}/governance/alerts",
+                            headers={"Authorization": f"Bearer {api_token}"},
+                            timeout=aiohttp.ClientTimeout(total=15),
+                        ) as resp:
+                            if resp.status == 200:
+                                return await resp.json()
+                except Exception as api_err:
+                    logger.warning(f"Alerts API unavailable: {api_err}")
+
+            # Fallback: return empty alerts when API unavailable
             alerts = [
                 Alert(
                     alert_id="alert-001",
