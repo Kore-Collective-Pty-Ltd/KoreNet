@@ -60,7 +60,7 @@ public abstract class FabricIntegrationBase
         // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var correlationId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
         
         // Try Azure Service Bus first
         if (_serviceBusClient != null)
