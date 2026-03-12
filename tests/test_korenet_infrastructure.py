@@ -481,6 +481,32 @@ class TestInfinityEngine:
         assert r["status"] == InfinityStatus.DEGRADED.value
 
 
+# ─── Omega Engine FAIL CLOSED ────────────────────────────────────────────────
+
+class TestOmegaFailClosed:
+    def test_partial_failure_blocked(self):
+        """FAIL CLOSED: partial check failure must return BLOCKED, not READY."""
+        eng = OmegaEngine()
+        r = eng.validate_release(
+            {"kore_id": "test", "uetr": "test"},
+            escrow_locked=True,
+            compliance_cleared=False,
+            route_stable=True,
+        )
+        assert r["status"] == OmegaStatus.BLOCKED.value
+        assert not r["all_passed"]
+
+    def test_single_failure_blocked(self):
+        eng = OmegaEngine()
+        r = eng.validate_release(
+            {"kore_id": "test", "uetr": "test"},
+            escrow_locked=False,
+            compliance_cleared=True,
+            route_stable=True,
+        )
+        assert r["status"] == OmegaStatus.BLOCKED.value
+
+
 # ─── Omega Engine ────────────────────────────────────────────────────────────
 
 class TestOmegaEngine:
@@ -841,6 +867,13 @@ class TestSouthAfricaDeployment:
         sa = SouthAfricaDeployment()
         for bank_profile in SA_TARGET_BANKS:
             assert bank_profile.connectivity_status == "INTEGRATION_READY"
+
+    def test_bics_pass_validation(self):
+        """All SA target bank BICs must pass ISO 9362 validation."""
+        v = BICValidator()
+        for bank in SA_TARGET_BANKS:
+            r = v.validate(bank.bic)
+            assert r.valid, f"{bank.name} BIC {bank.bic} failed validation: {r.error_message}"
 
 
 # ─── Genesis Transaction Executor ───────────────────────────────────────────
