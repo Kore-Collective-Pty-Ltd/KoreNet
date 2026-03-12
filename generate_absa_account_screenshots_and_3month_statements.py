@@ -493,7 +493,7 @@ AMBER = (255, 191, 0)
 
 def get_lick_auth_headers(payload: Dict[str, Any], account_number: str) -> Dict[str, str]:
     """Generate full LICK auth headers with all variants"""
-    timestamp = str(int(time.time()))
+    timestamp = str(int(TIMESTAMP.timestamp()))
     body_str = json.dumps(payload, separators=(',', ':'))
 
     # Generate signatures for multiple LICK levels
@@ -581,7 +581,7 @@ def fetch_account_balance_openbanking(account: Dict[str, Any]) -> Dict[str, Any]
     }
 
 
-def fetch_3month_statement_openbanking(account: Dict[str, Any]) -> Dict[str, Any]:
+def fetch_3month_statement_openbanking(account: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     """Fetch 3-month bank statement from OpenBanking API"""
     account_number = account["account_number"]
     print(f"    Fetching 3-month statement for {account_number} via OpenBanking...")
@@ -1200,8 +1200,18 @@ def main():
     for account in ABSA_ACCOUNTS:
         print(f"\n  Account: {account['account_number']} ({account['account_holder']})")
 
-        # Fetch balance from OpenBanking
+        # Fetch balance from OpenBanking and update account if API returned data
         balance_data = fetch_account_balance_openbanking(account)
+        if balance_data and "Data" in balance_data and "Balance" in balance_data["Data"]:
+            balances = balance_data["Data"]["Balance"]
+            for bal in balances:
+                if bal.get("Type") == "InterimAvailable" and "Amount" in bal:
+                    try:
+                        account["balance"] = Decimal(bal["Amount"]["Amount"])
+                        print(f"    Updated balance from API: {account['balance']}")
+                    except Exception:
+                        pass
+                    break
 
         # Generate ABSA app screenshot
         path = generate_absa_app_screenshot(account, screenshots_dir)
@@ -1221,6 +1231,8 @@ def main():
 
         # Fetch 3-month statement from OpenBanking
         statement_data = fetch_3month_statement_openbanking(account)
+        if statement_data:
+            print(f"    Statement data retrieved for {account['account_number']}")
 
         # Generate Sovereign Quantum Quantum Handshake
         handshake = generate_sovereign_quantum_quantum_handshake(account["account_number"], account["vault_id"])
