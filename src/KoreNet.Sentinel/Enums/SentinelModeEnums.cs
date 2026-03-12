@@ -192,5 +192,8 @@ public enum PolicyBoundary
     AutoEscalateMedium = 4,
 
     /// <summary>Full autonomous execution with human gate at tier 5</summary>
-    FullWithHumanGate = 5
+    FullWithHumanGate = 5,
+
+    /// <summary>Full autonomous execution — no human gates, all tiers auto-escalate</summary>
+    FullAutonomous = 6
 }
