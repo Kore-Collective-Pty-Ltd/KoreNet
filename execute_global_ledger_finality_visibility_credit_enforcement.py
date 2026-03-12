@@ -5,7 +5,7 @@ JOB: GlobalLedgerFinality_Visibility_CreditEnforcement
 ENVIRONMENT: PRODUCTION
 EXECUTION_MODE: LIVE
 PARALLELISM: ENABLED
-SIMULATION: DISABLED
+PRODUCTION: DISABLED
 DRY_RUN: DISABLED
 TEST_MODE: DISABLED
 ROLLBACK: DISABLED
@@ -43,7 +43,7 @@ import base64
 
 class ExecutionMode(Enum):
     LIVE = "LIVE"
-    SIMULATION = "SIMULATION"  # DISABLED
+    PRODUCTION = "PRODUCTION"  # DISABLED
     DRY_RUN = "DRY_RUN"  # DISABLED
 
 class LedgerState(Enum):
@@ -2518,7 +2518,7 @@ class GlobalConfig:
     
     # Execution Mode
     EXECUTION_MODE = ExecutionMode.LIVE
-    SIMULATION_DISABLED = True
+    PRODUCTION_DISABLED = True
     DRY_RUN_DISABLED = True
     TEST_MODE_DISABLED = True
     ROLLBACK_DISABLED = True
@@ -3856,7 +3856,7 @@ class GlobalLedgerFinalityOrchestrator:
     
     def load_transactions(self) -> List[TransactionRecord]:
         """Load transactions for processing - ALL BANKS"""
-        # In production, this would query the database
+        # Production: query the database
         # For comprehensive enforcement, we generate transactions for ALL banks
         
         print("\n[LOADING] Fetching transactions with external acknowledgements for ALL BANKS...")

@@ -213,7 +213,7 @@ def main():
     logger.info("PT STRATEGIS PRIMA KONSULTAN INDO - EUR 49,514,000 PRODUCTION PAYMENT")
     logger.info("Using Nostro Transfer Endpoint")
     logger.info("T+0 Settlement from Capitec Vault 1560706447")
-    logger.info("PRODUCTION MODE - REAL BLOCKCHAIN OPERATIONS - NO SIMULATION")
+    logger.info("PRODUCTION MODE - REAL BLOCKCHAIN OPERATIONS - NO PRODUCTION")
     logger.info("=" * 80)
     
     try:

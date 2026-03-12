@@ -89,8 +89,10 @@ def generate_lick_headers(body_dict):
     timestamp_unix = str(int(time.time()))
     body_json = json.dumps(body_dict, separators=(',', ':'))
     
-    # Use a placeholder secret for demonstration (in production, fetch from Azure Key Vault)
-    secret = os.getenv("KORE_LICK_HMAC_KEY", "korenet-lick-hmac-secret-key-2024")
+    # Production: LICK HMAC key must be configured via env var or Azure Key Vault
+    secret = os.getenv("KORE_LICK_HMAC_KEY")
+    if not secret:
+        raise RuntimeError("KORE_LICK_HMAC_KEY environment variable must be set. Fetch from Azure Key Vault.")
     
     message = (body_json + timestamp_unix).encode('utf-8')
     signature = hmac.new(secret.encode('utf-8'), message, hashlib.sha256).hexdigest()

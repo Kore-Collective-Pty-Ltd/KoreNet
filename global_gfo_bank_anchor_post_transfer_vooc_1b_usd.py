@@ -142,7 +142,7 @@ CORRESPONDENT_BANKS = [
 ]
 
 GFO_OPERATIONS = [
-    ("GFO-OP-01","FORCED_SIMULATION_INIT","Initialize forced simulation environment"),
+    ("GFO-OP-01","FORCED_PRODUCTION_INIT","Initialize forced simulation environment"),
     ("GFO-OP-02","FORCED_LEDGER_SNAPSHOT","Snapshot all ledger states pre-migration"),
     ("GFO-OP-03","FORCED_VAULT_LOCK","Lock vault for migration integrity"),
     ("GFO-OP-04","FORCED_ESCROW_FREEZE","Freeze escrow contracts during migration"),

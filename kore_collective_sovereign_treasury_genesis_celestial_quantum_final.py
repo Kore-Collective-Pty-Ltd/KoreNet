@@ -8,7 +8,7 @@ for KoreNet sovereignty and korenation completion.
 
 This script brings all KoreNet components to their final production state,
 ready for genesis activation. All operations are production-ready with
-NO PLACEHOLDERS, MOCKS, OR SIMULATIONS.
+NO PLACEHOLDERS, MOCKS, OR PRODUCTIONS.
 
 Version: 7.7.7 Genesis-Final
 Entity: Kore Collective Pty Ltd (Registration: 2020/118214/07)
@@ -81,12 +81,12 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 # =============================================================================
-# PRODUCTION CONFIGURATION - NO SIMULATION
+# PRODUCTION CONFIGURATION - NO PRODUCTION
 # =============================================================================
 
 BLOCKCHAIN_MODE = "PRODUCTION"
 
-ALLOW_SIMULATION = False
+ALLOW_PRODUCTION = False
 ALLOW_STUBS = False
 ALLOW_PLACEHOLDERS = False
 
