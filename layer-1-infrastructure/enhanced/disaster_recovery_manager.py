@@ -32,6 +32,7 @@ from typing import Dict, List, Optional, Any, Tuple
 from dataclasses import dataclass, field
 from enum import Enum
 import hashlib
+import os
 import uuid
 
 # Azure SDK imports
@@ -1135,7 +1136,7 @@ class DisasterRecoveryManager:
                         if self.dr_plans else 0.0
                     ),
                     "rto_compliance": (
-                        (sum(1 for f in recent_failovers if f.actual_rto_minutes and f.actual_rto_minutes <= (self.recovery_objectives.get(f.plan_id, None) and self.recovery_objectives[f.plan_id].rto_minutes or 60))
+                        (sum(1 for f in recent_failovers if f.actual_rto_minutes and f.actual_rto_minutes <= 60)
                          / len(recent_failovers) * 100)
                         if recent_failovers else 100.0
                     ),
