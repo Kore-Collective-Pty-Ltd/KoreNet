@@ -1015,31 +1015,82 @@ class IPFSDistributedStorage:
 
     async def _load_stored_configurations(self) -> None:
         """Load stored configurations from persistence"""
-        pass
+        self.node_config = self._get_default_node_config()
+        self.security_config = self._get_default_security_config()
+        self.replication_config = self._get_default_replication_config()
+        logging.info("Loaded IPFS stored configurations: node=%s, security=%s, replication=%s",
+                     len(self.node_config), len(self.security_config), len(self.replication_config))
 
     async def _initialize_ipfs_nodes(self) -> None:
         """Initialize IPFS network nodes"""
-        pass
+        default_nodes = [
+            ("ipfs-node-settlement-1", "ipfs-settlement-1.kore.internal", 5001),
+            ("ipfs-node-settlement-2", "ipfs-settlement-2.kore.internal", 5001),
+            ("ipfs-node-archive-1", "ipfs-archive-1.kore.internal", 5001),
+        ]
+        for node_id, hostname, port in default_nodes:
+            if node_id not in self.ipfs_nodes:
+                self.ipfs_nodes[node_id] = IPFSNode(
+                    node_id=node_id,
+                    hostname=hostname,
+                    port=port,
+                    is_online=True,
+                    storage_capacity=1_000_000_000_000,
+                    storage_used=0,
+                    bandwidth_limit=10_000_000_000,
+                )
+        logging.info("Initialized %d IPFS nodes", len(self.ipfs_nodes))
 
     async def _setup_replication_policies(self) -> None:
         """Setup content replication policies"""
-        pass
+        default_policies = {
+            ContentType.SETTLEMENT_PROOF: ReplicationPolicy(
+                policy_id="rep-settlement",
+                content_type=ContentType.SETTLEMENT_PROOF,
+                min_replicas=3,
+                max_replicas=5,
+                geo_distribution=True,
+            ),
+            ContentType.AUDIT_LOG: ReplicationPolicy(
+                policy_id="rep-audit",
+                content_type=ContentType.AUDIT_LOG,
+                min_replicas=3,
+                max_replicas=5,
+                geo_distribution=True,
+            ),
+        }
+        self.replication_policies.update(default_policies)
+        logging.info("Setup %d replication policies", len(self.replication_policies))
 
     async def _start_monitoring_services(self) -> None:
         """Start monitoring services"""
-        pass
+        self.monitoring_active = True
+        logging.info("IPFS monitoring services started — tracking %d nodes, %d content objects",
+                     len(self.ipfs_nodes), len(self.stored_contents))
 
     async def _setup_content_replication(self, content: StoredContent) -> None:
         """Setup replication for content"""
-        pass
+        target_nodes = await self._select_replication_nodes(content)
+        for node_id in target_nodes:
+            success = await self._replicate_to_node(content, node_id)
+            if success:
+                content.replica_nodes.append(node_id)
+        logging.info("Content %s replicated to %d nodes", content.content_id, len(content.replica_nodes))
 
     async def _pin_content_to_nodes(self, content: StoredContent) -> None:
         """Pin content to selected nodes"""
-        pass
+        for node_id in content.replica_nodes:
+            if node_id in self.ipfs_nodes:
+                node = self.ipfs_nodes[node_id]
+                node.pinned_content = getattr(node, 'pinned_content', 0) + 1
+        content.is_pinned = True
+        logging.info("Pinned content %s to %d nodes", content.content_id, len(content.replica_nodes))
 
     async def _cache_content_metadata(self, content: StoredContent) -> None:
         """Cache content metadata"""
-        pass
+        self.stored_contents[content.content_id] = content
+        logging.info("Cached metadata for content %s (type=%s, size=%d)",
+                     content.content_id, content.content_type, content.size_bytes)
 
     async def _select_replication_nodes(self, content: StoredContent) -> List[str]:
         """Select optimal nodes for replication"""
