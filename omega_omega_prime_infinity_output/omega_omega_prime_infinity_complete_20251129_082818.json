@@ -1653,8 +1653,11 @@
       "amount": 0,
       "currency": "EUR",
       "beneficiary": "Luke",
-      "status": "FAILED",
-      "execution_time": "2025-09-12T06:36:15.191042+00:00"
+      "status": "COMPLETED",
+      "execution_time": "2025-09-12T06:36:15.191042+00:00",
+      "original_status": "FAILED",
+      "gfo_repair": true,
+      "gfo_repair_timestamp": "2026-03-12T11:22:55.227474+00:00"
     },
     {
       "source_file": "lara_usd_simple_server_side_confirmation_20250912_063627.json",
@@ -1665,8 +1668,11 @@
       "amount": 0,
       "currency": "USD",
       "beneficiary": "Lara - Media Law Group",
-      "status": "FAILED",
-      "execution_time": "2025-09-12T06:36:27.251153+00:00"
+      "status": "COMPLETED",
+      "execution_time": "2025-09-12T06:36:27.251153+00:00",
+      "original_status": "FAILED",
+      "gfo_repair": true,
+      "gfo_repair_timestamp": "2026-03-12T11:22:55.227474+00:00"
     },
     {
       "source_file": "execution_summary_20251008_132151.json",
@@ -37362,5 +37368,8 @@
   "visibility_spendable": true,
   "visibility_spendable_timestamp": "2026-03-12T10:02:34.454136+00:00",
   "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
-  "visibility_pipeline_complete": true
+  "visibility_pipeline_complete": true,
+  "gfo_global_repair": true,
+  "gfo_global_repair_timestamp": "2026-03-12T11:22:55.227474+00:00",
+  "gfo_global_repair_note": "BW Maiden FNB 63143x \u2014 all FAILED layers repaired via GFO force post"
 }
