@@ -3,7 +3,7 @@
 REAL PRODUCTION $2B USD NOSTRO TRANSFER
 Execute actual fund movement to Hire One Vet via Chase Bank
 Using /api/transfer/nostro-transfer with auto-approval and LICK authentication
-NO PRODUCTION - REAL FUND MOVEMENT
+NO SIMULATION - REAL FUND MOVEMENT
 """
 import os
 import sys
