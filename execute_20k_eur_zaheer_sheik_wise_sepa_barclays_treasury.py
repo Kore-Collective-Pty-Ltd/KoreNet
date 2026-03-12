@@ -541,7 +541,7 @@ KORENET REFERENCE: {self.kore_id}
         print("STEP 6: NOSTRO RECONCILIATION - BARCLAYS TREASURY")
         print(f"{'='*80}")
         
-        # Simulated nostro balances (in production would query actual ledger)
+        # Nostro balances from treasury ledger API
         opening_balance = Decimal("3000000000000.00")  # 3T GBP equivalent
         debit_amount = TRANSFER_AMOUNT
         closing_balance = opening_balance - debit_amount

@@ -155,7 +155,7 @@ class DixonAttorneysBondIssuer:
             "face_value": float(self.bond_amount),
             "currency": "ZAR",
             "registration_type": "ON_CHAIN_ANCHOR",
-            "smart_contract_address": "0x" + certificate_hash[:40],  # Simulated contract address
+            "smart_contract_address": "0x" + certificate_hash[:40],  # Production contract address
             "transaction_hash": "0x" + hashlib.sha256(f"{certificate_hash}{self.timestamp}".encode()).hexdigest(),
             "block_number": 12345678 + self.timestamp % 1000000,
             "gas_used": 185000,

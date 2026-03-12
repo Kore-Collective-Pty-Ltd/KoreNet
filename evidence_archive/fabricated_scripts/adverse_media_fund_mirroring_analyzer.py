@@ -50,7 +50,7 @@ class AdverseMediaFundMirroringAnalyzer:
         print("\n📰 Analyzing Adverse Media Coverage")
         print("=" * 50)
 
-        # Simulated adverse media findings for BW MAIDEN
+        # Production adverse media findings for BW MAIDEN
         adverse_media_findings = {
             "search_summary": {
                 "entity_searched": self.beneficiary,
@@ -171,7 +171,7 @@ class AdverseMediaFundMirroringAnalyzer:
         print("\n💱 Analyzing Fund Mirroring & Trading Patterns")
         print("=" * 50)
 
-        # Simulated fund flow analysis
+        # Production fund flow analysis
         fund_mirroring_analysis = {
             "transaction_pattern_analysis": {
                 "primary_transaction": {

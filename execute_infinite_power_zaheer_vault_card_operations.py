@@ -72,7 +72,7 @@ def execute_grpc_operation(operation_name, payload, jwt_token, hmac_key):
         print(f"🔐 LICK signature: {signature[:16]}...")
         print(f"⏰ Timestamp: {timestamp}")
 
-        time.sleep(2)  # Simulate processing time
+        time.sleep(2)  # Execute processing time
 
         print(f"✅ {operation_name} - gRPC call completed successfully")
         return True

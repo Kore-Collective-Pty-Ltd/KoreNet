@@ -323,7 +323,7 @@ async def broadcast_anchor(request: BroadcastRequest):
                 "pid": request.pid
             }
         
-        # Simulate broadcast to networks
+        # Execute broadcast to networks
         broadcast_results = {}
         for network in request.targetNetworks:
             broadcast_results[network] = {

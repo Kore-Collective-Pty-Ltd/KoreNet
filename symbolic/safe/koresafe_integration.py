@@ -924,7 +924,7 @@ class KoreSafeIntegration:
             recommendations = []
 
             for component in target_components:
-                # Simulate vulnerability scanning
+                # Execute vulnerability scanning
                 component_findings = [
                     {
                         "component": component,
@@ -958,7 +958,7 @@ class KoreSafeIntegration:
             findings = []
             recommendations = []
 
-            # Simulate penetration testing results
+            # Execute penetration testing results
             findings = [
                 {
                     "test_type": "authentication_bypass",

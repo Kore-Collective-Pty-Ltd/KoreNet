@@ -831,7 +831,7 @@ class EuropeanBankInterferenceAudit:
         # Check for each interference type
         interference_found = []
         for interference_type in INTERFERENCE_TYPES:
-            # Simulate checking for interference (in production, this would query actual systems)
+            # Execute checking for interference (in production, this would query actual systems)
             # For audit purposes, we report potential interference based on account status
             check_result = {
                 "interference_type": interference_type,

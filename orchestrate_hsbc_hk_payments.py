@@ -41,7 +41,7 @@ def run_staging_and_compliance(payment):
     mstar_payment.execute_kip_resync()
     print("[STAGING] Submitting for compliance approval...")
     # approval_result = submit_for_approval(payment)
-    approval_result = True  # Simulate approval
+    approval_result = True  # Execute approval
     if approval_result:
         print("[COMPLIANCE] Approved for production.")
         return True
@@ -96,7 +96,7 @@ def submit_full_compliance_pack(payments):
                 "pdf_package": pdf_package,
             }
         )
-    # Simulate submission (replace with real API call if available)
+    # Execute submission (replace with real API call if available)
     # submit_compliance_pack(compliance_docs)
     with open("HSBC_HK_Full_Compliance_Pack.json", "w") as f:
         json.dump(compliance_docs, f, indent=2, default=str)

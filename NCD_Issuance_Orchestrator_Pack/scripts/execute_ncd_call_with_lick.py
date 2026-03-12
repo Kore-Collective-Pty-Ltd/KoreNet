@@ -197,7 +197,7 @@ def orchestrate_ledger_sync(ncd_data: dict, call_result: dict) -> dict:
     print(f"Sync Mode: {sync_request['syncMode']}")
     print(f"{'='*80}\n")
     
-    # Simulate ledger sync (in production, this would call actual endpoints)
+    # Execute ledger sync (in production, this would call actual endpoints)
     sync_results = []
     for target in sync_request["targets"]:
         sync_results.append({

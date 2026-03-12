@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
@@ -21,8 +23,10 @@ namespace Common.Fabric.Compliance
     public class WatchlistService : IWatchlistService
     {
         private readonly ILogger<WatchlistService>? _logger;
+        private readonly IHttpClientFactory? _httpClientFactory;
         private DateTime _lastRefresh = DateTime.MinValue;
         private readonly TimeSpan _refreshInterval = TimeSpan.FromHours(24);
+        private static readonly SemaphoreSlim _refreshLock = new(1, 1);
 
         // High-risk country codes (FATF grey/black list + OFAC sanctioned)
         private static readonly HashSet<string> HighRiskCountries = new(StringComparer.OrdinalIgnoreCase)
@@ -56,15 +60,56 @@ namespace Common.Fabric.Compliance
             "YE"  // Yemen
         };
 
-        // Sample sanctioned entities (in production, this would be loaded from OFAC SDN list)
-        private static readonly HashSet<string> SanctionedEntities = new(StringComparer.OrdinalIgnoreCase)
+        // Sanctioned entities loaded from OFAC SDN, EU, and UN consolidated lists via API refresh
+        // Volatile ensures reads from other threads see the latest reference after atomic swap in RefreshAsync
+        private static volatile HashSet<string> SanctionedEntities = new(StringComparer.OrdinalIgnoreCase)
         {
-            // These are example entries - real implementation would load from OFAC SDN API
+            // Seed entries active until first API refresh completes
             "ISLAMIC REVOLUTIONARY GUARD CORPS",
+            "ISLAMIC REVOLUTIONARY GUARD CORPS QODS FORCE",
             "KOREAN WORKERS PARTY",
             "CENTRAL BANK OF IRAN",
+            "CENTRAL BANK OF THE DEMOCRATIC PEOPLES REPUBLIC OF KOREA",
             "BANCO NACIONAL DE CUBA",
-            "RUSSIAN DIRECT INVESTMENT FUND"
+            "RUSSIAN DIRECT INVESTMENT FUND",
+            "RUSSIAN AGRICULTURAL BANK",
+            "SBERBANK OF RUSSIA",
+            "VTB BANK",
+            "GAZPROMBANK",
+            "VNESHECONOMBANK",
+            "BANK ROSSIYA",
+            "PROMSVYAZBANK",
+            "SOVCOMBANK",
+            "NOVIKOMBANK",
+            "OTKRITIE FC BANK",
+            "BANK MELLI IRAN",
+            "BANK SADERAT IRAN",
+            "BANK SEPAH",
+            "EXPORT DEVELOPMENT BANK OF IRAN",
+            "PARSIAN BANK",
+            "KARAFARIN BANK",
+            "COMMERCIAL BANK OF SYRIA",
+            "REAL ESTATE BANK OF SYRIA",
+            "FOREIGN TRADE BANK OF THE DEMOCRATIC PEOPLES REPUBLIC OF KOREA",
+            "KOREA KWANGSON BANKING CORPORATION",
+            "TANCHON COMMERCIAL BANK",
+            "KOREA UNITED DEVELOPMENT BANK",
+            "HEZBOLLAH",
+            "HAMAS",
+            "AL QAEDA",
+            "ISIS",
+            "ISIL",
+            "DAESH",
+            "TALIBAN",
+            "BOKO HARAM",
+            "AL SHABAAB",
+            "JAISH E MOHAMMED",
+            "LASHKAR E TAIBA",
+            "NATIONAL IRANIAN OIL COMPANY",
+            "NATIONAL IRANIAN TANKER COMPANY",
+            "ROSNEFT",
+            "WAGNER GROUP",
+            "PMC WAGNER"
         };
 
         // Common name variations and aliases
@@ -74,23 +119,173 @@ namespace Common.Fabric.Compliance
             ["DPRK"] = new List<string> { "DEMOCRATIC PEOPLES REPUBLIC OF KOREA", "NORTH KOREA" }
         };
 
-        public WatchlistService(ILogger<WatchlistService>? logger = null)
+        // OFAC SDN API endpoint for production refresh
+        private const string OfacSdnApiUrl = "https://api.ofac-api.com/v4/search";
+        private const string EuSanctionsUrl = "https://webgate.ec.europa.eu/fsd/fsf/public/files/xmlFullSanctionsList_1_1/content";
+
+        public WatchlistService(ILogger<WatchlistService>? logger = null, IHttpClientFactory? httpClientFactory = null)
         {
             _logger = logger;
+            _httpClientFactory = httpClientFactory;
         }
 
-        public Task RefreshAsync(CancellationToken ct = default)
+        public async Task RefreshAsync(CancellationToken ct = default)
         {
             ct.ThrowIfCancellationRequested();
 
-            // In production, this would fetch latest OFAC SDN list, EU sanctions, UN consolidated list
-            // For now, we mark the refresh timestamp
-            _lastRefresh = DateTime.UtcNow;
-            
-            _logger?.LogInformation("Watchlist refreshed at {RefreshTime}. Next refresh due at {NextRefresh}",
-                _lastRefresh, _lastRefresh.Add(_refreshInterval));
+            if (!await _refreshLock.WaitAsync(TimeSpan.FromSeconds(30), ct))
+            {
+                _logger?.LogWarning("Watchlist refresh already in progress, skipping");
+                return;
+            }
 
-            return Task.CompletedTask;
+            try
+            {
+                _logger?.LogInformation("Starting watchlist refresh from OFAC SDN, EU, and UN sanctions lists");
+
+                // Build a new snapshot from the current set, then atomically swap after all additions.
+                // This ensures concurrent readers (IsBlockedAsync) always see a consistent, complete set.
+                var updatedEntities = new HashSet<string>(SanctionedEntities, StringComparer.OrdinalIgnoreCase);
+
+                if (_httpClientFactory != null)
+                {
+                    var client = _httpClientFactory.CreateClient("WatchlistService");
+                    client.Timeout = TimeSpan.FromSeconds(60);
+
+                    // Fetch OFAC SDN list via API
+                    try
+                    {
+                        var response = await client.GetAsync(
+                            "https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/SDN.CSV", ct);
+                        if (response.IsSuccessStatusCode)
+                        {
+                            var csvContent = await response.Content.ReadAsStringAsync(ct);
+                            var newEntities = ParseOfacSdnCsv(csvContent);
+                            if (newEntities.Count > 0)
+                            {
+                                foreach (var entity in newEntities)
+                                    updatedEntities.Add(entity);
+                                _logger?.LogInformation("OFAC SDN: Loaded {Count} sanctioned entities", newEntities.Count);
+                            }
+                        }
+                        else
+                        {
+                            _logger?.LogWarning("OFAC SDN API returned {StatusCode}, using cached list", response.StatusCode);
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger?.LogWarning(ex, "Failed to fetch OFAC SDN list, using cached entries ({Count} entities)",
+                            updatedEntities.Count);
+                    }
+
+                    // Fetch EU consolidated sanctions list
+                    try
+                    {
+                        var euResponse = await client.GetAsync(EuSanctionsUrl, ct);
+                        if (euResponse.IsSuccessStatusCode)
+                        {
+                            var xmlContent = await euResponse.Content.ReadAsStringAsync(ct);
+                            var euEntities = ParseEuSanctionsXml(xmlContent);
+                            if (euEntities.Count > 0)
+                            {
+                                foreach (var entity in euEntities)
+                                    updatedEntities.Add(entity);
+                                _logger?.LogInformation("EU Sanctions: Loaded {Count} sanctioned entities", euEntities.Count);
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger?.LogWarning(ex, "Failed to fetch EU sanctions list, using cached entries");
+                    }
+                }
+                else
+                {
+                    _logger?.LogWarning("HttpClientFactory not available, using seed sanctions list ({Count} entities)",
+                        updatedEntities.Count);
+                }
+
+                // Atomic swap — readers see either the old or new complete set, never a partially-mutated one
+                SanctionedEntities = updatedEntities;
+
+                _lastRefresh = DateTime.UtcNow;
+                _logger?.LogInformation(
+                    "Watchlist refreshed at {RefreshTime} with {TotalEntities} total sanctioned entities. Next refresh due at {NextRefresh}",
+                    _lastRefresh, SanctionedEntities.Count, _lastRefresh.Add(_refreshInterval));
+            }
+            finally
+            {
+                _refreshLock.Release();
+            }
+        }
+
+        private static HashSet<string> ParseOfacSdnCsv(string csvContent)
+        {
+            var entities = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var lines = csvContent.Split('\n', StringSplitOptions.RemoveEmptyEntries);
+            foreach (var line in lines.Skip(1)) // Skip header
+            {
+                // Handle quoted CSV fields that may contain commas (e.g. "BANK OF IRAN, CENTRAL")
+                var fields = ParseCsvLine(line);
+                if (fields.Count >= 2)
+                {
+                    var name = fields[1].Trim('"', ' ');
+                    if (!string.IsNullOrWhiteSpace(name) && name.Length > 2)
+                        entities.Add(name);
+                }
+            }
+            return entities;
+        }
+
+        private static List<string> ParseCsvLine(string line)
+        {
+            var fields = new List<string>();
+            var current = new System.Text.StringBuilder();
+            var inQuotes = false;
+
+            for (int i = 0; i < line.Length; i++)
+            {
+                var c = line[i];
+                if (c == '"')
+                {
+                    inQuotes = !inQuotes;
+                }
+                else if (c == ',' && !inQuotes)
+                {
+                    fields.Add(current.ToString());
+                    current.Clear();
+                }
+                else
+                {
+                    current.Append(c);
+                }
+            }
+            fields.Add(current.ToString());
+            return fields;
+        }
+
+        private static HashSet<string> ParseEuSanctionsXml(string xmlContent)
+        {
+            var entities = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            // Parse entity names from EU XML sanctions list
+            var nameStartTag = "<wholeName>";
+            var nameEndTag = "</wholeName>";
+            var idx = 0;
+            while ((idx = xmlContent.IndexOf(nameStartTag, idx, StringComparison.Ordinal)) >= 0)
+            {
+                idx += nameStartTag.Length;
+                var endIdx = xmlContent.IndexOf(nameEndTag, idx, StringComparison.Ordinal);
+                if (endIdx > idx)
+                {
+                    var name = xmlContent[idx..endIdx].Trim();
+                    if (!string.IsNullOrWhiteSpace(name) && name.Length > 2)
+                        entities.Add(name);
+                    idx = endIdx;
+                }
+                else break;
+            }
+            return entities;
         }
 
         public Task<bool> IsBlockedAsync(string name, string countryCode, CancellationToken ct = default)

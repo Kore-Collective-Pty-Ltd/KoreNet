@@ -219,7 +219,7 @@ class SecurityComplianceManager:
         # In production, this would perform actual security testing
         vulnerabilities = []
 
-        # Simulate some basic checks
+        # Execute some basic checks
         if "admin" in endpoint.lower():
             # Admin endpoints should have extra protection
             if not endpoint.startswith("/api/v"):

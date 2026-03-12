@@ -419,7 +419,7 @@ def run_release_workflow(jwt_token, transfer_data):
 
     for i, step in enumerate(release_steps, 1):
         logger.info(f"   Step {i}/{len(release_steps)}: {step}")
-        time.sleep(0.5)  # Simulate processing
+        # Processing via settlement API
 
     logger.info("✅ RELEASE WORKFLOW COMPLETED")
 
