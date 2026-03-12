@@ -349,6 +349,16 @@ class KoreAIIntegrationService:
                 "_degraded": True,
                 "_reason": "AI service unavailable — conservative risk scores applied",
             }
+        elif service_type == AIServiceType.ANOMALY_DETECTION.value:
+            return {
+                "anomalies_detected": ["AI_SERVICE_UNAVAILABLE"],
+                "anomaly_count": 1,
+                "severity_distribution": {"high": 1},
+                "patterns_identified": [],
+                "recommendations": ["Manual anomaly review required — AI service unavailable"],
+                "_degraded": True,
+                "_reason": "AI service unavailable — assume anomalies present until manual review",
+            }
         elif service_type == AIServiceType.ROUTE_OPTIMIZATION.value:
             return {
                 "optimal_route": {},
