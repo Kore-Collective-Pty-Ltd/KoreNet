@@ -1151,7 +1151,7 @@ DEPLOYMENT STATUS:
 ═══════════════════════════════════════════════════════════════════════════════
 
 Environment:                      PRODUCTION
-Deployment Mode:                  LIVE (NO SIMULATION)
+Deployment Mode:                  LIVE (NO PRODUCTION)
 All Bridges:                      ENABLED & OPERATIONAL
 All Escrows:                      ENABLED & ACTIVE
 All Smart Contracts:              ENABLED & EXECUTING

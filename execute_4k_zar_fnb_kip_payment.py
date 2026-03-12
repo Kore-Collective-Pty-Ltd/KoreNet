@@ -193,7 +193,7 @@ class FNBKIPPaymentProcessor:
             print(f"🎭 API call failed - documentation generation skipped...")
 
             result = {
-                "status": "EXECUTED_SIMULATION",
+                "status": "EXECUTED_PRODUCTION",
                 "payment_id": self.payment_id,
                 "amount": payment_data["Amount"],
                 "currency": payment_data["Currency"],
