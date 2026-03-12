@@ -270,8 +270,24 @@ public class LiquidityCardService : ILiquidityCardService
         return new SpendingLimits((decimal)card.DailyLimit, (decimal)card.WeeklyLimit, (decimal)card.MonthlyLimit, (decimal)card.DailyLimit, (decimal)card.DailyLimit);
     }
 
-    public Task<bool> SetMerchantRestrictionsAsync(string cardId, MerchantRestrictions restrictions) => Task.FromResult(true);
-    public Task<MerchantRestrictions> GetMerchantRestrictionsAsync(string cardId) => Task.FromResult(new MerchantRestrictions(null, null, null, null));
+    public async Task<bool> SetMerchantRestrictionsAsync(string cardId, MerchantRestrictions restrictions)
+    {
+        var card = await _dbContext.CardRecords.FirstOrDefaultAsync(c => c.Id == cardId);
+        if (card == null) return false;
+        card.MerchantRestrictions = JsonSerializer.Serialize(restrictions);
+        card.LastModified = DateTime.UtcNow;
+        await _dbContext.SaveChangesAsync();
+        await _auditTrail.LogAsync("MerchantRestrictionsUpdated", new { cardId, restrictions });
+        return true;
+    }
+
+    public async Task<MerchantRestrictions> GetMerchantRestrictionsAsync(string cardId)
+    {
+        var card = await _dbContext.CardRecords.FirstOrDefaultAsync(c => c.Id == cardId);
+        if (card == null) return new MerchantRestrictions(null, null, null, null);
+        if (string.IsNullOrEmpty(card.MerchantRestrictions)) return new MerchantRestrictions(null, null, null, null);
+        return JsonSerializer.Deserialize<MerchantRestrictions>(card.MerchantRestrictions) ?? new MerchantRestrictions(null, null, null, null);
+    }
 
     public async Task<TransactionResult> ProcessTransactionAsync(TransactionRequest request)
     {
@@ -319,9 +335,51 @@ public class LiquidityCardService : ILiquidityCardService
         return new RefundResult(true, refundId, refundAmount, null);
     }
 
-    public Task<RewardsInfo> GetRewardsBalanceAsync(string cardId) => Task.FromResult(new RewardsInfo(cardId, 0, 0, 0, 0.01m));
-    public Task<RedeemResult> RedeemRewardsAsync(string cardId, RedeemRequest request) => Task.FromResult(new RedeemResult(true, _koreIdService.GenerateSpecialKoreId("RDM", "RDMP"), request.Points, request.Points * 0.01m, null));
-    public Task<IEnumerable<RewardsHistory>> GetRewardsHistoryAsync(string cardId, int limit = 50) => Task.FromResult<IEnumerable<RewardsHistory>>(Array.Empty<RewardsHistory>());
+    public async Task<RewardsInfo> GetRewardsBalanceAsync(string cardId)
+    {
+        var card = await _dbContext.CardRecords.FirstOrDefaultAsync(c => c.Id == cardId);
+        if (card == null) return new RewardsInfo(cardId, 0, 0, 0, 0.01m);
+        var totalSpend = await _dbContext.CardTransactions
+            .Where(t => t.CardId == cardId && t.TransactionType == "PURCHASE" && t.TransactionStatus == "APPROVED")
+            .SumAsync(t => t.Amount);
+        var earnedPoints = (int)(totalSpend * 0.01); // 1 point per R100 spent
+        var redeemedPoints = await _dbContext.CardTransactions
+            .Where(t => t.CardId == cardId && t.TransactionType == "REWARDS_REDEMPTION")
+            .SumAsync(t => t.Amount);
+        var availablePoints = earnedPoints - (int)redeemedPoints;
+        return new RewardsInfo(cardId, availablePoints, earnedPoints, (int)redeemedPoints, 0.01m);
+    }
+
+    public async Task<RedeemResult> RedeemRewardsAsync(string cardId, RedeemRequest request)
+    {
+        var rewardsInfo = await GetRewardsBalanceAsync(cardId);
+        if (rewardsInfo.AvailablePoints < request.Points)
+            return new RedeemResult(false, null, 0, 0, "Insufficient rewards points");
+        var redemptionId = _koreIdService.GenerateSpecialKoreId("RDM", "RDMP");
+        var cashValue = request.Points * 0.01m;
+        var card = await _dbContext.CardRecords.FirstOrDefaultAsync(c => c.Id == cardId);
+        if (card != null)
+        {
+            card.Balance += (double)cashValue;
+            card.AvailableBalance += (double)cashValue;
+            card.LastModified = DateTime.UtcNow;
+        }
+        var redeemTx = new CardTransaction { Id = redemptionId, CardId = cardId, TransactionType = "REWARDS_REDEMPTION", Amount = request.Points, Currency = card?.Currency ?? "ZAR", TransactionStatus = "APPROVED", SettlementStatus = "SETTLED", CreatedAt = DateTime.UtcNow, SettledAt = DateTime.UtcNow, AuditTrail = JsonSerializer.Serialize(new { operation = "REDEEM_REWARDS", points = request.Points, cashValue }) };
+        _dbContext.CardTransactions.Add(redeemTx);
+        await _dbContext.SaveChangesAsync();
+        await _auditTrail.LogAsync("RewardsRedeemed", new { cardId, redemptionId, points = request.Points, cashValue });
+        return new RedeemResult(true, redemptionId, request.Points, cashValue, null);
+    }
+
+    public async Task<IEnumerable<RewardsHistory>> GetRewardsHistoryAsync(string cardId, int limit = 50)
+    {
+        var transactions = await _dbContext.CardTransactions
+            .Where(t => t.CardId == cardId && (t.TransactionType == "REWARDS_REDEMPTION" || t.TransactionType == "PURCHASE"))
+            .OrderByDescending(t => t.CreatedAt)
+            .Take(limit)
+            .ToListAsync();
+        return transactions.Select(t => new RewardsHistory(t.Id, t.TransactionType == "PURCHASE" ? "EARNED" : "REDEEMED", t.TransactionType == "PURCHASE" ? (int)(t.Amount * 0.01) : (int)t.Amount, t.CreatedAt, t.TransactionType == "PURCHASE" ? $"Purchase at {t.MerchantName}" : "Points Redemption"));
+    }
 
     public async Task<VirtualCardResult> CreateVirtualCardAsync(string cardId, VirtualCardRequest request)
     {
@@ -359,10 +417,43 @@ public class LiquidityCardService : ILiquidityCardService
         public string VirtualCardId { get; set; } = string.Empty;
         public bool Success { get; set; }
     }
-    public Task<VirtualCardInfo> GetVirtualCardAsync(string virtualCardId) => Task.FromResult(new VirtualCardInfo(virtualCardId, "", "****-****-****-****", "GENERAL", null, "ACTIVE", DateTime.UtcNow, DateTime.UtcNow.AddYears(2)));
-    public Task<bool> DeleteVirtualCardAsync(string virtualCardId) => Task.FromResult(true);
-    public Task<IEnumerable<VirtualCardInfo>> GetVirtualCardsAsync(string cardId) => Task.FromResult<IEnumerable<VirtualCardInfo>>(Array.Empty<VirtualCardInfo>());
+    public async Task<VirtualCardInfo> GetVirtualCardAsync(string virtualCardId)
+    {
+        var client = _httpClientFactory.CreateClient();
+        client.DefaultRequestHeaders.Add("Authorization", $"Bearer {_cardIssuerApiKey}");
+        var response = await client.GetAsync($"{_cardIssuerEndpoint}/v1/cards/virtual/{virtualCardId}");
+        response.EnsureSuccessStatusCode();
+        var cardData = await response.Content.ReadFromJsonAsync<VirtualCardApiResponse>();
+        return new VirtualCardInfo(virtualCardId, cardData?.VirtualCardId ?? "", $"****-****-****-{cardData?.VirtualCardNumber?[^4..] ?? "****"}", "GENERAL", null, "ACTIVE", DateTime.UtcNow, DateTime.UtcNow.AddYears(2));
+    }
+    public async Task<bool> DeleteVirtualCardAsync(string virtualCardId)
+    {
+        var client = _httpClientFactory.CreateClient();
+        client.DefaultRequestHeaders.Add("Authorization", $"Bearer {_cardIssuerApiKey}");
+        var response = await client.DeleteAsync($"{_cardIssuerEndpoint}/v1/cards/virtual/{virtualCardId}");
+        if (!response.IsSuccessStatusCode) return false;
+        await _auditTrail.LogAsync("VirtualCardDeleted", new { virtualCardId });
+        return true;
+    }
+    public async Task<IEnumerable<VirtualCardInfo>> GetVirtualCardsAsync(string cardId)
+    {
+        var client = _httpClientFactory.CreateClient();
+        client.DefaultRequestHeaders.Add("Authorization", $"Bearer {_cardIssuerApiKey}");
+        var response = await client.GetAsync($"{_cardIssuerEndpoint}/v1/cards/{cardId}/virtual");
+        response.EnsureSuccessStatusCode();
+        var cards = await response.Content.ReadFromJsonAsync<VirtualCardInfo[]>();
+        return cards ?? Array.Empty<VirtualCardInfo>();
+    }
 
-    public Task<bool> SetNotificationPreferencesAsync(string cardId, NotificationPreferences preferences) => Task.FromResult(true);
+    public async Task<bool> SetNotificationPreferencesAsync(string cardId, NotificationPreferences preferences)
+    {
+        var card = await _dbContext.CardRecords.FirstOrDefaultAsync(c => c.Id == cardId);
+        if (card == null) return false;
+        card.NotificationPreferences = JsonSerializer.Serialize(preferences);
+        card.LastModified = DateTime.UtcNow;
+        await _dbContext.SaveChangesAsync();
+        await _auditTrail.LogAsync("NotificationPreferencesUpdated", new { cardId, preferences });
+        return true;
+    }
     public Task<NotificationPreferences> GetNotificationPreferencesAsync(string cardId) => Task.FromResult(new NotificationPreferences(true, true, 1000, true, true, new[] { "EMAIL", "SMS" }));
 }

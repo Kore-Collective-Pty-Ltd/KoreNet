@@ -605,8 +605,7 @@ def process_file(path: Path, apply: bool) -> (bool, str):
 
 
 def main():
-    pass
-
+    """Fix korenetsacr mid-path tags across the repository"""
     parser = argparse.ArgumentParser(description="Fix korenetsacr mid-path tags")
 
     parser.add_argument("--apply", action="store_true", help="Write changes (creates .bak files). Default is dry-run.")
