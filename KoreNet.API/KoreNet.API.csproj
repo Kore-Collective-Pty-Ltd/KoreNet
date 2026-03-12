@@ -94,6 +94,14 @@
     <ProjectReference Include="../src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Application/KoreNet.PreGenesisReadiness.Application.csproj" />
     <ProjectReference Include="../src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Infrastructure/KoreNet.PreGenesisReadiness.Infrastructure.csproj" />
     <ProjectReference Include="../KORS.GoLive.Module/KORS.GoLive.Module.csproj" />
+    <ProjectReference Include="../KoreNet.Topology/KoreNet.Topology.csproj" />
+    <ProjectReference Include="../KoreNet.Ledger.Core/KoreNet.Ledger.Core.csproj" />
+    <ProjectReference Include="../KoreOrchestrator.Module/KoreOrchestrator.Module.csproj" />
+    <ProjectReference Include="../PaymentFinality.Module/PaymentFinality.Module.csproj" />
+    <ProjectReference Include="../Sentinel.Escalation.Module/Sentinel.Escalation.Module.csproj" />
+    <ProjectReference Include="../OmniView/OmniView.Ingestion/OmniView.Ingestion.csproj" />
+    <ProjectReference Include="../OmniView/OmniView.Reporting/OmniView.Reporting.csproj" />
+    <ProjectReference Include="../src/modules/KoreNet.GenesisFinalization/KoreNet.GenesisFinalization.Application/KoreNet.GenesisFinalization.Application.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.3">
