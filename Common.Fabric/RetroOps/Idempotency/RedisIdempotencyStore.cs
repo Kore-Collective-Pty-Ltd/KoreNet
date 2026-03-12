@@ -117,7 +117,7 @@ namespace Common.Fabric.RetroOps.Idempotency
                     return null;
                 }
 
-                return JsonSerializer.Deserialize<IdempotencyRecord>(json!);
+                return JsonSerializer.Deserialize<IdempotencyRecord>(json.ToString());
             }
             catch (Exception ex)
             {

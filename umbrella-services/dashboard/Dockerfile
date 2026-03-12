@@ -1,9 +1,9 @@
 # Umbrella Dashboard - UI
-FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
 WORKDIR /app
 EXPOSE 8080
 
-FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
 RUN mkdir -p /src/UmbrellaDashboard
@@ -11,7 +11,7 @@ WORKDIR /src/UmbrellaDashboard
 
 RUN echo '<Project Sdk="Microsoft.NET.Sdk.Web">' > UmbrellaDashboard.csproj && \
     echo '  <PropertyGroup>' >> UmbrellaDashboard.csproj && \
-    echo '    <TargetFramework>net9.0</TargetFramework>' >> UmbrellaDashboard.csproj && \
+    echo '    <TargetFramework>net10.0</TargetFramework>' >> UmbrellaDashboard.csproj && \
     echo '    <Nullable>enable</Nullable>' >> UmbrellaDashboard.csproj && \
     echo '    <ImplicitUsings>enable</ImplicitUsings>' >> UmbrellaDashboard.csproj && \
     echo '  </PropertyGroup>' >> UmbrellaDashboard.csproj && \

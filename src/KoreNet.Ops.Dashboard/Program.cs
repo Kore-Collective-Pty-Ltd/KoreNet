@@ -1,6 +1,9 @@
+using KoreNet.PostGenesisVerification.Host;
 using Azure.Messaging.ServiceBus;
 using KoreNet.Ops.Domain;
 using KoreNet.Ops.Dashboard.Services;
+using KoreNet.PreGenesisReadiness.Host;
+using KoreNet.GenesisFinalization.Host;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -9,7 +12,7 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
-    options.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
+    options.SwaggerDoc("v1", new Microsoft.OpenApi.OpenApiInfo
     {
         Title = "KoreNet Ops Dashboard API",
         Version = "v1",
@@ -25,6 +28,13 @@ builder.Services.AddSingleton(_ =>
 });
 
 builder.Services.AddSingleton<QueueHealthService>();
+
+// Pre-Genesis Readiness Assessment
+builder.Services.AddPreGenesisReadiness(builder.Configuration);
+// Genesis Global Finalization
+builder.Services.AddGenesisFinalization(builder.Configuration);
+// Post-Genesis Verification
+builder.Services.AddPostGenesisVerification(builder.Configuration);
 builder.Services.AddApplicationInsightsTelemetry(options =>
 {
     options.ConnectionString = builder.Configuration["ApplicationInsights:ConnectionString"];
