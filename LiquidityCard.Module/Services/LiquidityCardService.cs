@@ -424,7 +424,8 @@ public class LiquidityCardService : ILiquidityCardService
         var response = await client.GetAsync($"{_cardIssuerEndpoint}/v1/cards/virtual/{virtualCardId}");
         response.EnsureSuccessStatusCode();
         var cardData = await response.Content.ReadFromJsonAsync<VirtualCardApiResponse>();
-        return new VirtualCardInfo(virtualCardId, cardData?.VirtualCardId ?? "", $"****-****-****-{cardData?.VirtualCardNumber?[^4..] ?? "****"}", "GENERAL", null, "ACTIVE", DateTime.UtcNow, DateTime.UtcNow.AddYears(2));
+        var lastFour = cardData?.VirtualCardNumber is { Length: >= 4 } cn ? cn[^4..] : "****";
+        return new VirtualCardInfo(virtualCardId, cardData?.VirtualCardId ?? "", $"****-****-****-{lastFour}", "GENERAL", null, "ACTIVE", DateTime.UtcNow, DateTime.UtcNow.AddYears(2));
     }
     public async Task<bool> DeleteVirtualCardAsync(string virtualCardId)
     {
