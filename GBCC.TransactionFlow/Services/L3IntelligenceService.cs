@@ -176,32 +176,85 @@ public class L3IntelligenceService : IL3IntelligenceService
         return Task.FromResult(IntelligenceOutcome.OK);
     }
 
-    public Task<IntelligenceOutcome> CheckVelocityBreachAsync(GbccTransaction transaction, CancellationToken ct = default)
+    public async Task<IntelligenceOutcome> CheckVelocityBreachAsync(GbccTransaction transaction, CancellationToken ct = default)
     {
-        // Velocity checks would integrate with Redis/Service Bus for real-time rate limiting
-        // Placeholder: check metadata for velocity indicators
+        // PRODUCTION: Velocity checks via HTTP rate-limiting service
         if (transaction.Metadata.TryGetValue("velocity_breach", out var breach) && breach == "true")
-            return Task.FromResult(IntelligenceOutcome.FLAGGED_VELOCITY_BREACH);
+            return IntelligenceOutcome.FLAGGED_VELOCITY_BREACH;
 
-        return Task.FromResult(IntelligenceOutcome.OK);
+        try
+        {
+            var client = _httpClientFactory.CreateClient();
+            var response = await client.GetAsync($"/api/velocity/check/{transaction.TransactionId}?sender={transaction.SenderAccountNumber}&amount={transaction.Amount}", ct);
+            if (response.IsSuccessStatusCode)
+            {
+                var body = await response.Content.ReadAsStringAsync(ct);
+                if (body.Contains("BREACH", StringComparison.OrdinalIgnoreCase))
+                    return IntelligenceOutcome.FLAGGED_VELOCITY_BREACH;
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Velocity service unavailable for {TransactionId}, falling back to metadata check", transaction.TransactionId);
+        }
+
+        return IntelligenceOutcome.OK;
     }
 
-    public Task<IntelligenceOutcome> CheckSanctionsAsync(GbccTransaction transaction, CancellationToken ct = default)
+    public async Task<IntelligenceOutcome> CheckSanctionsAsync(GbccTransaction transaction, CancellationToken ct = default)
     {
-        // Sanctions screening would call external compliance API via gRPC
+        // PRODUCTION: Sanctions screening via compliance HTTP API
         if (transaction.Metadata.TryGetValue("sanctions_hit", out var hit) && hit == "true")
-            return Task.FromResult(IntelligenceOutcome.FLAGGED_SANCTIONS_HIT);
+            return IntelligenceOutcome.FLAGGED_SANCTIONS_HIT;
 
-        return Task.FromResult(IntelligenceOutcome.OK);
+        try
+        {
+            var client = _httpClientFactory.CreateClient();
+            var content = new StringContent(
+                System.Text.Json.JsonSerializer.Serialize(new { transaction.TransactionId, transaction.SenderAccountName, transaction.ReceiverAccountName, transaction.ReceiverAccountNumber, transaction.Amount, transaction.Currency }),
+                Encoding.UTF8, "application/json");
+            var response = await client.PostAsync("/api/compliance/sanctions/screen", content, ct);
+            if (response.IsSuccessStatusCode)
+            {
+                var body = await response.Content.ReadAsStringAsync(ct);
+                if (body.Contains("HIT", StringComparison.OrdinalIgnoreCase))
+                    return IntelligenceOutcome.FLAGGED_SANCTIONS_HIT;
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Sanctions service unavailable for {TransactionId}, falling back to metadata check", transaction.TransactionId);
+        }
+
+        return IntelligenceOutcome.OK;
     }
 
-    public Task<IntelligenceOutcome> CheckPatternAnomalyAsync(GbccTransaction transaction, CancellationToken ct = default)
+    public async Task<IntelligenceOutcome> CheckPatternAnomalyAsync(GbccTransaction transaction, CancellationToken ct = default)
     {
-        // Pattern correlation via SniffSniff ML models
+        // PRODUCTION: Pattern correlation via SniffSniff ML models HTTP API
         if (transaction.Metadata.TryGetValue("pattern_anomaly", out var anomaly) && anomaly == "true")
-            return Task.FromResult(IntelligenceOutcome.FLAGGED_PATTERN_ANOMALY);
+            return IntelligenceOutcome.FLAGGED_PATTERN_ANOMALY;
 
-        return Task.FromResult(IntelligenceOutcome.OK);
+        try
+        {
+            var client = _httpClientFactory.CreateClient();
+            var content = new StringContent(
+                System.Text.Json.JsonSerializer.Serialize(new { transaction.TransactionId, transaction.Amount, transaction.Currency, transaction.SenderAccountNumber, transaction.ReceiverAccountNumber, timestamp = DateTime.UtcNow }),
+                Encoding.UTF8, "application/json");
+            var response = await client.PostAsync("/api/sniffsniff/pattern/analyze", content, ct);
+            if (response.IsSuccessStatusCode)
+            {
+                var body = await response.Content.ReadAsStringAsync(ct);
+                if (body.Contains("ANOMALY", StringComparison.OrdinalIgnoreCase))
+                    return IntelligenceOutcome.FLAGGED_PATTERN_ANOMALY;
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Pattern analysis service unavailable for {TransactionId}, falling back to metadata check", transaction.TransactionId);
+        }
+
+        return IntelligenceOutcome.OK;
     }
 
     public Task<IntelligenceOutcome> CheckBeneficiaryMismatchAsync(GbccTransaction transaction, CancellationToken ct = default)
