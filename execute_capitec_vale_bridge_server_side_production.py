@@ -4,7 +4,7 @@ CAPITEC VALE BRIDGE 3M ZAR - SERVER-SIDE PRODUCTION EXECUTION
 Executes comprehensive Capitec card pairing with Vale liquidity bridge workflow
 directly from KoreNet pods to bypass API connectivity issues.
 
-PRODUCTION MODE ONLY - NO PRODUCTIONS
+PRODUCTION MODE ONLY - NO SIMULATIONS
 """
 
 import subprocess

@@ -213,7 +213,7 @@ class SentinelNonPostingSimulator:
         }
         
         print(f"\n{'=' * 60}")
-        print(f"PRODUCTION COMPLETED - {self.bank['name']}")
+        print(f"SIMULATION COMPLETED - {self.bank['name']}")
         print(f"Evidence Bundle Generated: {evidence_bundle['bundle_id']}")
         print(f"{'=' * 60}")
         

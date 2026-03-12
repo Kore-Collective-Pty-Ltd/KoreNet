@@ -4,7 +4,7 @@ Execute 100,000 EUR Payment to Wieglia Beheer B.V. via Wise SEPA T+0 OmniFinal-M
 with GFO Post-Transfer Completion Account Orchestrator
 ===================================================================================
 
-PRODUCTION MODE - REAL WISE API CALLS - NO PRODUCTIONS
+PRODUCTION MODE - REAL WISE API CALLS - NO SIMULATIONS
 
 Transfer Details:
 - Amount: EUR 100,000.00

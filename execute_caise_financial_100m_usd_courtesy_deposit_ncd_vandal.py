@@ -35,7 +35,7 @@ Features:
 - Digital Notarization by BW Maiden and General Benjii
 - Blockchain Anchoring
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 
 Version: 7.7.7 - Omega Ultra Prime Infinity+++ Edition
 Author: Devin AI

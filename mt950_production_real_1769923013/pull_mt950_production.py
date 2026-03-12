@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Pull MT950 from Production via Real KoreNet API
-NO PRODUCTIONS - Real API calls with LICK HMAC-SHA256 authentication
+NO SIMULATIONS - Real API calls with LICK HMAC-SHA256 authentication
 """
 import os
 import sys
@@ -78,7 +78,7 @@ def make_lick_request(endpoint: str, method: str = "GET", body: dict = None) -> 
 def pull_mt950_statement():
     """Pull MT950 statement from production API"""
     print("=" * 60)
-    print("PULLING MT950 FROM PRODUCTION - NO PRODUCTIONS")
+    print("PULLING MT950 FROM PRODUCTION - NO SIMULATIONS")
     print("=" * 60)
     print(f"API Base: {API_BASE}")
     print(f"Account: {ACCOUNT}")

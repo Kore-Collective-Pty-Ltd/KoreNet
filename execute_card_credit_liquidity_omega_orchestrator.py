@@ -25,7 +25,7 @@ Cross-Module Integration:
 - KoreNow real-time processing, KoreRouter for transaction routing
 - KoreGuard for fraud detection and transaction analysis
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 
 Author: Devin AI
 Date: 2025-12-29
@@ -1360,7 +1360,7 @@ def main():
     logger.info("=" * 80)
     logger.info("Card, Credit Line, and Liquidity Omega-Omega-Prime-Infinity+++ Orchestrator")
     logger.info("=" * 80)
-    logger.info("NO PRODUCTION - PRODUCTION MODE ONLY")
+    logger.info("NO SIMULATION - PRODUCTION MODE ONLY")
     logger.info("")
     
     # Phase 1: Run 2 times sequentially

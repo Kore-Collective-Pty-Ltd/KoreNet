@@ -5,7 +5,7 @@ via CFTEMTM1XXX - MARFLEET ESTATE INVESTMENTS LIMITED
 OmniFinal-MX T+0 with GFO, Post-Transfer Completion, Last Mile Closing, Pay Pack PDF v7.7.7
 =================================================================================================
 
-PRODUCTION MODE - REAL WISE API CALLS - NO PRODUCTIONS
+PRODUCTION MODE - REAL WISE API CALLS - NO SIMULATIONS
 
 Transfer Details:
 - Amount: EUR 46,894,231.00

@@ -3,7 +3,7 @@
 FINAL PRODUCTION TRANSFER: $965.85M USD to Nordic Trust Alliance KB
 Using CORRECT LICK authentication pattern from reference script
 
-NO PRODUCTION - Real KoreNet API Integration
+NO SIMULATION - Real KoreNet API Integration
 """
 
 import base64

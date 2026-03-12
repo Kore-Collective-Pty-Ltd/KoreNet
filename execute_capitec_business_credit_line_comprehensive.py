@@ -20,7 +20,7 @@ Includes:
 - Universal and sovereign LICK authentication
 - ULL visibility and broadcasting
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 """
 
 import os

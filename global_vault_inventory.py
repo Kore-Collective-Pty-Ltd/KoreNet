@@ -2,7 +2,7 @@
 """
 Global Vault Inventory Script
 Authoritative read-only inventory of all vaults globally using gRPC Fabric.Data
-NO MOCKS OR PRODUCTIONS - Production mode only
+NO MOCKS OR SIMULATIONS - Production mode only
 """
 
 import os

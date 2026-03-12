@@ -15,7 +15,7 @@ with full omniversal integration following the BOC MSTAR pattern:
 7. MT199 SWIFT Message Generation (1T USD Citibank confirmation to ABSA)
 8. Comprehensive Documentation Generation
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 """
 
 import os

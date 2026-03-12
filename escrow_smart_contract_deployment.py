@@ -2,7 +2,7 @@
 """
 Escrow Smart Contract Deployment Script
 Deploy escrow smart contracts for all vaults globally
-NO MOCKS OR PRODUCTIONS - Production mode with real blockchain transactions only
+NO MOCKS OR SIMULATIONS - Production mode with real blockchain transactions only
 """
 
 import os

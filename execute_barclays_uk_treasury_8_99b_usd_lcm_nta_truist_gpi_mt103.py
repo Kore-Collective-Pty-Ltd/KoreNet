@@ -30,7 +30,7 @@ Supporting Documents Included:
 - Treasury Mandate Sole Signatory
 - Treasury Reclassification
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 """
 
 import os

@@ -21,7 +21,7 @@ escalation at Truist Bank, including:
 - Escalation letter to Truist Bank operations
 - Comprehensive consolidated PDF pack
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 """
 
 import json

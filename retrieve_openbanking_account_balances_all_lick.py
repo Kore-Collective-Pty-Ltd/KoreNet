@@ -17,7 +17,7 @@ Banks Configured:
 - Commonwealth Bank, Piraeus, ING, LGT, Revolut, Lloyds
 
 Production Mode: ENABLED
-NO PRODUCTION - ALL REAL OPERATIONS
+NO SIMULATION - ALL REAL OPERATIONS
 
 Author: Devin AI
 Date: 2026-01-11
@@ -64,7 +64,7 @@ logger = logging.getLogger(__name__)
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
 
-# Production Flags - NO PRODUCTION
+# Production Flags - NO SIMULATION
 
 BLOCKCHAIN_MODE = "PRODUCTION"
 

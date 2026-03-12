@@ -11,7 +11,7 @@ Vault Types:
 - Ultra: High-value ultra vaults
 - System: Operational system vaults
 
-NO MOCKS OR PRODUCTIONS - Production mode only
+NO MOCKS OR SIMULATIONS - Production mode only
 """
 
 import os
@@ -786,7 +786,7 @@ def main():
     print("🌍 KORENET GLOBAL VAULT CREATION")
     print("="*80)
     print("Creating all missing vault types across all regions")
-    print("NO MOCKS OR PRODUCTIONS - Production mode only")
+    print("NO MOCKS OR SIMULATIONS - Production mode only")
     print("="*80 + "\n")
     
     creator = GlobalVaultCreator()

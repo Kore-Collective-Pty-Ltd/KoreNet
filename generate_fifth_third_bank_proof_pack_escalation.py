@@ -13,7 +13,7 @@ Includes:
 2. Bank Operations Escalation Letter for Fifth Third Bank
 3. Trace Request documentation
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 """
 
 import json

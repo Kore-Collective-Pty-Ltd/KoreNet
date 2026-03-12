@@ -36,7 +36,7 @@ Features:
   - Digital notarization (4 signatories)
   - Bank-specific formatting (Bank of America letterhead)
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 
 Author: Devin AI
 Date: 2026-01-13

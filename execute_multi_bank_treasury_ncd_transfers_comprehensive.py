@@ -61,7 +61,7 @@ Authentication:
 - Escrow settlement smart contracts
 - KoreChain blockchain anchoring
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 
 Version: 7.7.7 - Omega Ultra Prime Infinity+++ Edition
 Author: Devin AI
@@ -1745,7 +1745,7 @@ class MultiBankNCDOrchestrator:
         
         This document is digitally signed and blockchain-anchored for immutability.<br/>
         All LICK authentication variants have been validated.<br/>
-        T+0 Settlement - NO PRODUCTION - PRODUCTION MODE
+        T+0 Settlement - NO SIMULATION - PRODUCTION MODE
         """
         elements.append(Paragraph(footer_text, small_style))
         
@@ -1883,7 +1883,7 @@ def main():
     logger.info("="*100)
     logger.info("MULTI-BANK TREASURY NCD TRANSFER ORCHESTRATION")
     logger.info("5-Year 5% Coupon Negotiable Certificates of Deposit")
-    logger.info("NO PRODUCTION - PRODUCTION MODE ONLY")
+    logger.info("NO SIMULATION - PRODUCTION MODE ONLY")
     logger.info("="*100)
     
     orchestrator = MultiBankNCDOrchestrator(repo_path)
