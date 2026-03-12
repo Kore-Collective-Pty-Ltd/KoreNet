@@ -198,10 +198,10 @@ class CardNetworkManager:
             elif network_id == "ultracard":
                 headers = self._get_ultracard_headers()
 
-            config = self.network_configs.get(network_id, {})
-            base_url = config.get("base_url", "")
+            config = self.networks.get(network_id, {})
+            base_url = config.get("api_base", "")
             if not base_url:
-                self.logger.warning(f"No base_url configured for {network_id}")
+                self.logger.warning(f"No api_base configured for {network_id}")
                 return False
 
             async with session.get(f"{base_url}/health", headers=headers, timeout=10) as response:
