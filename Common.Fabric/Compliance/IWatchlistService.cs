@@ -61,7 +61,8 @@ namespace Common.Fabric.Compliance
         };
 
         // Sanctioned entities loaded from OFAC SDN, EU, and UN consolidated lists via API refresh
-        private static HashSet<string> SanctionedEntities = new(StringComparer.OrdinalIgnoreCase)
+        // Volatile ensures reads from other threads see the latest reference after atomic swap in RefreshAsync
+        private static volatile HashSet<string> SanctionedEntities = new(StringComparer.OrdinalIgnoreCase)
         {
             // Seed entries active until first API refresh completes
             "ISLAMIC REVOLUTIONARY GUARD CORPS",
@@ -142,6 +143,10 @@ namespace Common.Fabric.Compliance
             {
                 _logger?.LogInformation("Starting watchlist refresh from OFAC SDN, EU, and UN sanctions lists");
 
+                // Build a new snapshot from the current set, then atomically swap after all additions.
+                // This ensures concurrent readers (IsBlockedAsync) always see a consistent, complete set.
+                var updatedEntities = new HashSet<string>(SanctionedEntities, StringComparer.OrdinalIgnoreCase);
+
                 if (_httpClientFactory != null)
                 {
                     var client = _httpClientFactory.CreateClient("WatchlistService");
@@ -159,7 +164,7 @@ namespace Common.Fabric.Compliance
                             if (newEntities.Count > 0)
                             {
                                 foreach (var entity in newEntities)
-                                    SanctionedEntities.Add(entity);
+                                    updatedEntities.Add(entity);
                                 _logger?.LogInformation("OFAC SDN: Loaded {Count} sanctioned entities", newEntities.Count);
                             }
                         }
@@ -171,7 +176,7 @@ namespace Common.Fabric.Compliance
                     catch (Exception ex)
                     {
                         _logger?.LogWarning(ex, "Failed to fetch OFAC SDN list, using cached entries ({Count} entities)",
-                            SanctionedEntities.Count);
+                            updatedEntities.Count);
                     }
 
                     // Fetch EU consolidated sanctions list
@@ -185,7 +190,7 @@ namespace Common.Fabric.Compliance
                             if (euEntities.Count > 0)
                             {
                                 foreach (var entity in euEntities)
-                                    SanctionedEntities.Add(entity);
+                                    updatedEntities.Add(entity);
                                 _logger?.LogInformation("EU Sanctions: Loaded {Count} sanctioned entities", euEntities.Count);
                             }
                         }
@@ -198,8 +203,11 @@ namespace Common.Fabric.Compliance
                 else
                 {
                     _logger?.LogWarning("HttpClientFactory not available, using seed sanctions list ({Count} entities)",
-                        SanctionedEntities.Count);
+                        updatedEntities.Count);
                 }
+
+                // Atomic swap — readers see either the old or new complete set, never a partially-mutated one
+                SanctionedEntities = updatedEntities;
 
                 _lastRefresh = DateTime.UtcNow;
                 _logger?.LogInformation(
@@ -218,8 +226,9 @@ namespace Common.Fabric.Compliance
             var lines = csvContent.Split('\n', StringSplitOptions.RemoveEmptyEntries);
             foreach (var line in lines.Skip(1)) // Skip header
             {
-                var fields = line.Split(',');
-                if (fields.Length >= 2)
+                // Handle quoted CSV fields that may contain commas (e.g. "BANK OF IRAN, CENTRAL")
+                var fields = ParseCsvLine(line);
+                if (fields.Count >= 2)
                 {
                     var name = fields[1].Trim('"', ' ');
                     if (!string.IsNullOrWhiteSpace(name) && name.Length > 2)
@@ -227,6 +236,33 @@ namespace Common.Fabric.Compliance
                 }
             }
             return entities;
+        }
+
+        private static List<string> ParseCsvLine(string line)
+        {
+            var fields = new List<string>();
+            var current = new System.Text.StringBuilder();
+            var inQuotes = false;
+
+            for (int i = 0; i < line.Length; i++)
+            {
+                var c = line[i];
+                if (c == '"')
+                {
+                    inQuotes = !inQuotes;
+                }
+                else if (c == ',' && !inQuotes)
+                {
+                    fields.Add(current.ToString());
+                    current.Clear();
+                }
+                else
+                {
+                    current.Append(c);
+                }
+            }
+            fields.Add(current.ToString());
+            return fields;
         }
 
         private static HashSet<string> ParseEuSanctionsXml(string xmlContent)
