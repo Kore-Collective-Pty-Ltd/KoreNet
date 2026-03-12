@@ -277,7 +277,8 @@ class KoreAIIntegrationService:
         Call kore.ai service
         """
         if not self.integration_enabled:
-            return self._mock_ai_response(request)
+            print("WARNING: AI integration disabled (KORE_AI_INTEGRATION_ENABLED=false). Returning degraded response.")
+            return self._degraded_ai_response(request)
 
         try:
             async with httpx.AsyncClient() as client:
@@ -293,68 +294,74 @@ class KoreAIIntegrationService:
                 return response.json()
         except Exception as e:
             print(f"AI service call failed: {e}")
-            return self._mock_ai_response(request)
+            return self._degraded_ai_response(request)
 
-    def _mock_ai_response(self, request: Dict[str, Any]) -> Dict[str, Any]:
+    def _degraded_ai_response(self, request: Dict[str, Any]) -> Dict[str, Any]:
         """
-        Mock AI response for testing
+        Degraded AI response when kore.ai service is unreachable.
+        Returns conservative defaults that flag transactions for manual review.
         """
         service_type = request.get("service_type")
 
         if service_type == AIServiceType.TRANSACTION_ANALYSIS.value:
             return {
-                "risk_score": 15,
-                "fraud_probability": 2,
-                "compliance_status": "approved",
-                "recommended_action": "approve",
-                "confidence": 95,
+                "risk_score": 50,
+                "fraud_probability": 50,
+                "compliance_status": "pending_manual_review",
+                "recommended_action": "manual_review",
+                "confidence": 0,
+                "_degraded": True,
+                "_reason": "AI service unavailable — conservative defaults applied",
             }
         elif service_type == AIServiceType.FRAUD_DETECTION.value:
             return {
                 "fraud_detected": False,
-                "fraud_score": 5,
-                "fraud_indicators": [],
+                "fraud_score": 50,
+                "fraud_indicators": ["AI_SERVICE_UNAVAILABLE"],
                 "behavioral_anomalies": [],
-                "recommended_action": "proceed",
-                "confidence_level": 98,
+                "recommended_action": "manual_review",
+                "confidence_level": 0,
+                "_degraded": True,
+                "_reason": "AI service unavailable — fraud detection deferred to manual review",
             }
         elif service_type == AIServiceType.COMPLIANCE_SCREENING.value:
             return {
                 "sanctions_match": False,
                 "pep_match": False,
-                "risk_rating": "low",
-                "databases_checked": ["OFAC", "FATF", "UN", "EU", "SARB"],
+                "risk_rating": "unknown",
+                "databases_checked": [],
+                "_degraded": True,
+                "_reason": "AI service unavailable — compliance screening incomplete, manual review required",
             }
         elif service_type == AIServiceType.RISK_ASSESSMENT.value:
             return {
-                "overall_risk_score": 20,
-                "risk_category": "low",
+                "overall_risk_score": 75,
+                "risk_category": "high",
                 "risk_factors": {
-                    "market": 15,
-                    "credit": 10,
-                    "operational": 25,
-                    "liquidity": 20,
-                    "compliance": 5,
+                    "market": 50,
+                    "credit": 50,
+                    "operational": 50,
+                    "liquidity": 50,
+                    "compliance": 50,
                 },
-                "mitigation_recommendations": [],
-                "predicted_risk_trend": "stable",
+                "mitigation_recommendations": ["Manual review required — AI risk assessment unavailable"],
+                "predicted_risk_trend": "unknown",
+                "_degraded": True,
+                "_reason": "AI service unavailable — conservative risk scores applied",
             }
         elif service_type == AIServiceType.ROUTE_OPTIMIZATION.value:
             return {
-                "optimal_route": {
-                    "rail": "SWIFT",
-                    "path": ["Source Bank", "Intermediary", "Destination Bank"],
-                    "cost": 25.00,
-                    "duration": "2-4 hours",
-                },
+                "optimal_route": None,
                 "alternative_routes": [],
-                "cost_estimate": 25.00,
-                "estimated_duration": "2-4 hours",
-                "reliability_score": 98,
-                "route_efficiency": 95,
+                "cost_estimate": None,
+                "estimated_duration": "unknown",
+                "reliability_score": 0,
+                "route_efficiency": 0,
+                "_degraded": True,
+                "_reason": "AI service unavailable — route optimization deferred, use default SWIFT rail",
             }
         else:
-            return {"status": "processed", "confidence": 90}
+            return {"status": "degraded", "confidence": 0, "_degraded": True, "_reason": "AI service unavailable"}
 
 
 async def main():
