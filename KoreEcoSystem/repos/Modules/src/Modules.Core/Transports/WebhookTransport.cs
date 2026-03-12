@@ -22,7 +22,7 @@ public sealed class WebhookTransportConnector : IConnectorPlugin
     public Task<SignResult> SignOrVerifyWithLICKAsync(string p, string op, CancellationToken ct = default)
     {
         _logger.LogInformation("Webhook LICK sign/verify: operation={Operation}", op);
-        return Task.FromResult(new SignResult(op, "signed", true));
+        return Task.FromResult(new SignResult("pending", "pending", false));
     }
     public Task<DispatchResult> DispatchAsync(string payload, IDictionary<string, string> metadata, CancellationToken ct = default)
     {
