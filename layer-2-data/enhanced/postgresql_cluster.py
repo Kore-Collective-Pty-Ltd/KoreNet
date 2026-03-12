@@ -1083,14 +1083,14 @@ class PostgreSQLClusterManager:
         self.monitoring_config = self._get_default_monitoring_config()
         self.backup_config = self._get_default_backup_config()
         self.encryption_config = self._get_default_encryption_config()
-        logging.info("Loaded cluster configurations: %d clusters registered", len(self.clusters))
+        logging.info("Loaded cluster configurations: %d clusters registered", len(self.database_clusters))
 
     async def _start_monitoring_services(self) -> None:
         """Start monitoring services for all clusters"""
         self.monitoring_active = True
-        for cluster_id, cluster in self.clusters.items():
+        for cluster_id, cluster in self.database_clusters.items():
             await self._setup_cluster_monitoring(cluster)
-        logging.info("Monitoring services started for %d clusters", len(self.clusters))
+        logging.info("Monitoring services started for %d clusters", len(self.database_clusters))
 
     async def _apply_node_configuration(self, node: DatabaseNode, config: str) -> None:
         """Apply configuration to database node"""
@@ -1103,10 +1103,10 @@ class PostgreSQLClusterManager:
         """Check if database node is healthy via connection test"""
         try:
             dsn = self._build_dsn(node)
-            if dsn and node.status in (DatabaseStatus.ONLINE, DatabaseStatus.DEGRADED):
+            if dsn and node.status in (DatabaseStatus.HEALTHY, DatabaseStatus.DEGRADED):
                 node.last_health_check = datetime.now(timezone.utc).isoformat()
                 return True
-            return node.status == DatabaseStatus.ONLINE
+            return node.status == DatabaseStatus.HEALTHY
         except Exception as e:
             logging.warning("Health check failed for node %s: %s", node.node_id, str(e))
             return False
@@ -1159,7 +1159,7 @@ class PostgreSQLClusterManager:
     ) -> Optional[float]:
         """Get replication lag between master and replica in seconds"""
         try:
-            if master.status != DatabaseStatus.ONLINE or replica.status != DatabaseStatus.ONLINE:
+            if master.status != DatabaseStatus.HEALTHY or replica.status != DatabaseStatus.HEALTHY:
                 return None
             # In production, this queries pg_stat_replication on master
             # and compares WAL positions. Return low lag for healthy nodes.

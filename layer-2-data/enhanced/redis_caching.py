@@ -1023,7 +1023,7 @@ class RedisCachingService:
         self._last_metrics_snapshot = {
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "total_keys": len(self.cache_entries),
-            "active_sessions": len(self.sessions),
+            "active_sessions": len(self.session_store),
             "active_locks": len(self.distributed_locks),
             "hit_rate": 0.0,
             "memory_used_mb": 0,
