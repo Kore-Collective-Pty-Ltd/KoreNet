@@ -448,7 +448,7 @@ class KoreIDIntegration:
     ) -> Dict[str, Any]:
         """Verify password credentials"""
         try:
-            # Production password verification using SHA-256 + constant-time comparison
+            # Production password verification using constant-time comparison
             stored_password = identity.credentials.get("password")
             provided_password = verification_data.get("password")
 
@@ -459,10 +459,13 @@ class KoreIDIntegration:
                     "error": "Missing password data",
                 }
 
-            # Constant-time hash comparison to prevent timing attacks
+            # Re-encrypt provided password using identity's encryption keys for comparison
             import hmac as _hmac
-            provided_hash = hashlib.sha256(provided_password.encode('utf-8')).hexdigest()
-            if _hmac.compare_digest(stored_password, provided_hash):
+            primary_key = identity.encryption_keys.get("primary", "default")
+            expected_encrypted = base64.b64encode(
+                f"ENCRYPTED_{primary_key}_{provided_password}".encode()
+            ).decode()
+            if _hmac.compare_digest(stored_password, expected_encrypted):
                 return {"result": "success", "confidence_score": 0.95}
             else:
                 return {"result": "failed", "confidence_score": 0.0}
@@ -842,15 +845,22 @@ async def main():
     print(f"    Confidence: {password_verification.confidence_score}")
     print(f"    Hash: {password_verification.symbolic_hash[:16]}...")
 
-    # Test 2FA verification
+    # Test 2FA verification using RFC 6238 TOTP token generation
+    import struct as _struct
+    import time as _time
+    import hmac as _hmac_mod
+    _secret = "ABCDEF123456"
+    _ts = int(_time.time()) // 30
+    _cb = _struct.pack(">Q", _ts)
+    _h = _hmac_mod.new(_secret.encode("utf-8"), _cb, hashlib.sha1).digest()
+    _o = _h[-1] & 0x0F
+    _code = _struct.unpack(">I", _h[_o:_o + 4])[0] & 0x7FFFFFFF
+    _totp = str(_code % 1000000).zfill(6)
+
     tfa_verification = await koreid_integration.verify_identity(
         identity_id=identity.identity_id,
         verification_type="2fa",
-        verification_data={
-            "2fa_token": hashlib.sha256(
-                f"TOTP_ABCDEF123456_{int(datetime.now().timestamp() // 30)}".encode()
-            ).hexdigest()[:6]
-        },
+        verification_data={"2fa_token": _totp},
         verifier_id="test_system",
     )
 

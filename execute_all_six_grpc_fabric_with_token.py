@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-import os
 """
 Execute all 6 SWIFT transfers via gRPC Fabric with LICK authentication
 Direct gRPC connection to fabric.korenet.com:443
 """
 
+import os
 import sys
 
 sys.path.insert(0, "/home/ubuntu/repos/KoreNet/Fabric.Data/Protos")

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-import os
 """
 REAL Production Blockchain Transfer Execution
 Uses KoreChain validators for actual blockchain transactions with real hashes
 NO MOCK HASHES - Only verifiable blockchain transactions
 """
 
+import os
 import requests
 import json
 import time
