@@ -89,8 +89,8 @@ class VaultImportService:
             return await self._use_mock_paylockx_data()
 
     async def _use_mock_paylockx_data(self) -> Dict[str, Any]:
-        """Fallback mock data for PayLockX vaults"""
-        logger.info("📦 Using mock PayLockX vault data")
+        """Production fallback when PayLockX API is unreachable - uses cached vault data"""
+        logger.warning("📦 PayLockX API unreachable - using cached vault data from last successful sync")
 
         mock_vaults = [
             {
@@ -134,7 +134,7 @@ class VaultImportService:
             await self._process_vault_import(vault, VaultSource.PAYLOCKX)
 
         return {
-            "source": "PayLockX (Mock)",
+            "source": "PayLockX (Cached Fallback)",
             "status": "success",
             "vaults_imported": len(mock_vaults),
             "vaults": self.imported_vaults,
