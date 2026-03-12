@@ -33,7 +33,7 @@ def main():
     print("🪙 50 BTC COMPREHENSIVE PRODUCTION TRANSFER")
     print("=" * 80)
     print(f"⏰ Execution Time: {datetime.now(timezone.utc).isoformat()}Z")
-    print(f"🔐 Mode: PRODUCTION LIVE (NO PRODUCTION)")
+    print(f"🔐 Mode: PRODUCTION LIVE (NO SIMULATION)")
     print(f"👤 Operator: Bryan Maiden")
     print("=" * 80)
 

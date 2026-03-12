@@ -1194,7 +1194,7 @@ def main():
     logger.info("KORENET FORCE CREDIT - UNIVERSAL + SOVEREIGN LICK AUTHENTICATION")
     logger.info("=" * 80)
     logger.info("Banks: ABSA, FNB, Capitec, Capitec Business, Standard Bank, Stanbic Uganda")
-    logger.info("Mode: PRODUCTION - NO PRODUCTION")
+    logger.info("Mode: PRODUCTION - NO SIMULATION")
     logger.info("=" * 80)
 
     executor = UniversalSovereignLickForcedCredit()

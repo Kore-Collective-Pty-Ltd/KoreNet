@@ -53,7 +53,7 @@ TRANSFER_CONFIG = {
 }
 
 class ProductionTransferExecutor:
-    """Real production transfer executor - NO PRODUCTION"""
+    """Real production transfer executor - NO SIMULATION"""
 
     def __init__(self):
         if not JWT_TOKEN:
