@@ -12,9 +12,9 @@ import os
 import time
 from requests.exceptions import RequestException
 
-JWT_SECRET = os.getenv("SPECTROCOIN_JWT_TOKEN", "")
+JWT_SECRET = os.getenv("KORENET_PROD_TOKEN") or os.getenv("SPECTROCOIN_JWT_TOKEN", "")
 if not JWT_SECRET:
-    raise RuntimeError("SPECTROCOIN_JWT_TOKEN environment variable is not set. Cannot proceed without a valid production token.")
+    raise RuntimeError("KORENET_PROD_TOKEN or SPECTROCOIN_JWT_TOKEN environment variable is not set. Cannot proceed without a valid production token.")
 
 SPECTROCOIN_ADDRESS = "0x742d35Cc6634C0532925a3b8D4C9db96590c6C87"
 SPECTROCOIN_API_KEY = (
