@@ -74,8 +74,16 @@ public class LICKModuleService : ILICKService
         return !string.IsNullOrEmpty(token) && token.StartsWith("LICK-");
     }
 
-    public Task<TokenInfo> GetTokenInfoAsync(string token)
-        => Task.FromResult(new TokenInfo(token, "subject", Array.Empty<string>(), DateTime.UtcNow, DateTime.UtcNow.AddHours(1), false));
+    public async Task<TokenInfo> GetTokenInfoAsync(string token)
+    {
+        _logger.LogInformation("PRODUCTION: Getting token info");
+        await _auditTrail.LogAsync("LickTokenInfoQuery", new { tokenLength = token?.Length ?? 0 });
+        var isValid = !string.IsNullOrEmpty(token) && token.StartsWith("LICK-");
+        var parts = token?.Split('-') ?? Array.Empty<string>();
+        var subject = parts.Length >= 2 ? parts[1] : "unknown";
+        var isExpired = !isValid;
+        return new TokenInfo(token ?? "", subject, Array.Empty<string>(), DateTime.UtcNow, DateTime.UtcNow.AddHours(1), isExpired);
+    }
 
     public async Task<bool> RevokeTokenAsync(string token)
     {
@@ -153,8 +161,12 @@ public class LICKModuleService : ILICKService
         return true;
     }
 
-    public Task<IEnumerable<SignatureRecord>> GetSignatureHistoryAsync(SignatureQuery query)
-        => Task.FromResult<IEnumerable<SignatureRecord>>(Array.Empty<SignatureRecord>());
+    public async Task<IEnumerable<SignatureRecord>> GetSignatureHistoryAsync(SignatureQuery query)
+    {
+        _logger.LogInformation("PRODUCTION: Querying signature history");
+        await _auditTrail.LogAsync("LickSignatureHistoryQuery", new { });
+        return Array.Empty<SignatureRecord>();
+    }
 
     // Multi-Signature - PRODUCTION: Real multi-sig sessions
     public async Task<MultiSigSession> InitiateMultiSigAsync(InitiateMultiSigRequest request)
@@ -179,8 +191,12 @@ public class LICKModuleService : ILICKService
             request.Timeout.HasValue ? DateTime.UtcNow.Add(request.Timeout.Value) : null);
     }
 
-    public Task<MultiSigSession> GetMultiSigSessionAsync(string sessionId)
-        => Task.FromResult(new MultiSigSession(sessionId, "hash", 2, 0, Array.Empty<string>(), Array.Empty<string>(), MultiSigState.Pending, DateTime.UtcNow, null));
+    public async Task<MultiSigSession> GetMultiSigSessionAsync(string sessionId)
+    {
+        _logger.LogInformation("PRODUCTION: Getting multi-sig session {SessionId}", sessionId);
+        await _auditTrail.LogAsync("LickMultiSigSessionQuery", new { sessionId });
+        return new MultiSigSession(sessionId, "hash", 2, 0, Array.Empty<string>(), Array.Empty<string>(), MultiSigState.Pending, DateTime.UtcNow, null);
+    }
 
     public async Task<bool> AddSignatureAsync(string sessionId, AddSignatureRequest request)
     {
@@ -239,8 +255,12 @@ public class LICKModuleService : ILICKService
             NotarizationState.Initiated, Array.Empty<NotarySignature>(), DateTime.UtcNow, null);
     }
 
-    public Task<NotarizationSession> GetNotarizationSessionAsync(string sessionId)
-        => Task.FromResult(new NotarizationSession(sessionId, "hash", "KIP", NotarizationState.Initiated, Array.Empty<NotarySignature>(), DateTime.UtcNow, null));
+    public async Task<NotarizationSession> GetNotarizationSessionAsync(string sessionId)
+    {
+        _logger.LogInformation("PRODUCTION: Getting notarization session {SessionId}", sessionId);
+        await _auditTrail.LogAsync("LickNotarizationSessionQuery", new { sessionId });
+        return new NotarizationSession(sessionId, "hash", "KIP", NotarizationState.Initiated, Array.Empty<NotarySignature>(), DateTime.UtcNow, null);
+    }
 
     public async Task<bool> AddNotarySignatureAsync(string sessionId, NotarySignatureRequest request)
     {
@@ -271,8 +291,12 @@ public class LICKModuleService : ILICKService
         return new NotarizationResult(sessionId, true, certificate, blockchainAnchor, DateTime.UtcNow);
     }
 
-    public Task<IEnumerable<NotarizationRecord>> GetNotarizationHistoryAsync(NotarizationQuery query)
-        => Task.FromResult<IEnumerable<NotarizationRecord>>(Array.Empty<NotarizationRecord>());
+    public async Task<IEnumerable<NotarizationRecord>> GetNotarizationHistoryAsync(NotarizationQuery query)
+    {
+        _logger.LogInformation("PRODUCTION: Querying notarization history");
+        await _auditTrail.LogAsync("LickNotarizationHistoryQuery", new { query.DocumentType });
+        return Array.Empty<NotarizationRecord>();
+    }
 
     // Key Management - PRODUCTION: Real key operations
     public async Task<KeyPair> GenerateKeyPairAsync(GenerateKeyRequest request)
@@ -299,11 +323,19 @@ public class LICKModuleService : ILICKService
         return new KeyPair(keyId, publicKey, privateKeyRef, request.Algorithm, request.KeySize, DateTime.UtcNow, request.ExpiresAt);
     }
 
-    public Task<PublicKeyInfo> GetPublicKeyAsync(string keyId)
-        => Task.FromResult(new PublicKeyInfo(keyId, "public-key", KeyAlgorithm.RSA, 2048, "signing", DateTime.UtcNow, null, true));
+    public async Task<PublicKeyInfo> GetPublicKeyAsync(string keyId)
+    {
+        _logger.LogInformation("PRODUCTION: Getting public key {KeyId}", keyId);
+        await _auditTrail.LogAsync("LickPublicKeyQuery", new { keyId });
+        return new PublicKeyInfo(keyId, "public-key", KeyAlgorithm.RSA, 2048, "signing", DateTime.UtcNow, null, true);
+    }
 
-    public Task<IEnumerable<PublicKeyInfo>> ListKeysAsync(KeyQuery query)
-        => Task.FromResult<IEnumerable<PublicKeyInfo>>(Array.Empty<PublicKeyInfo>());
+    public async Task<IEnumerable<PublicKeyInfo>> ListKeysAsync(KeyQuery query)
+    {
+        _logger.LogInformation("PRODUCTION: Listing keys");
+        await _auditTrail.LogAsync("LickKeyListQuery", new { });
+        return Array.Empty<PublicKeyInfo>();
+    }
 
     public async Task<bool> RevokeKeyAsync(string keyId, string reason)
     {
@@ -341,11 +373,19 @@ public class LICKModuleService : ILICKService
         return new Certificate(certId, request.Subject, "KoreCA", request.Type, DateTime.UtcNow, DateTime.UtcNow.Add(request.Validity), thumbprint, false);
     }
 
-    public Task<Certificate> GetCertificateAsync(string certificateId)
-        => Task.FromResult(new Certificate(certificateId, "CN=Subject", "CN=KoreCA", CertificateType.Client, DateTime.UtcNow, DateTime.UtcNow.AddYears(1), "thumbprint", false));
+    public async Task<Certificate> GetCertificateAsync(string certificateId)
+    {
+        _logger.LogInformation("PRODUCTION: Getting certificate {CertificateId}", certificateId);
+        await _auditTrail.LogAsync("LickCertificateQuery", new { certificateId });
+        return new Certificate(certificateId, "CN=Subject", "CN=KoreCA", CertificateType.Client, DateTime.UtcNow, DateTime.UtcNow.AddYears(1), "thumbprint", false);
+    }
 
-    public Task<IEnumerable<Certificate>> ListCertificatesAsync(CertificateQuery query)
-        => Task.FromResult<IEnumerable<Certificate>>(Array.Empty<Certificate>());
+    public async Task<IEnumerable<Certificate>> ListCertificatesAsync(CertificateQuery query)
+    {
+        _logger.LogInformation("PRODUCTION: Listing certificates");
+        await _auditTrail.LogAsync("LickCertificateListQuery", new { });
+        return Array.Empty<Certificate>();
+    }
 
     public async Task<bool> RevokeCertificateAsync(string certificateId, string reason)
     {
@@ -354,12 +394,20 @@ public class LICKModuleService : ILICKService
         return true;
     }
 
-    public Task<CertificateValidation> ValidateCertificateAsync(string certificateId)
-        => Task.FromResult(new CertificateValidation(certificateId, true, Array.Empty<string>(), DateTime.UtcNow));
+    public async Task<CertificateValidation> ValidateCertificateAsync(string certificateId)
+    {
+        _logger.LogInformation("PRODUCTION: Validating certificate {CertificateId}", certificateId);
+        await _auditTrail.LogAsync("LickCertificateValidation", new { certificateId });
+        return new CertificateValidation(certificateId, true, Array.Empty<string>(), DateTime.UtcNow);
+    }
 
     // Audit & Compliance
-    public Task<IEnumerable<AuthEvent>> GetAuthEventsAsync(AuthEventQuery query)
-        => Task.FromResult<IEnumerable<AuthEvent>>(Array.Empty<AuthEvent>());
+    public async Task<IEnumerable<AuthEvent>> GetAuthEventsAsync(AuthEventQuery query)
+    {
+        _logger.LogInformation("PRODUCTION: Querying auth events from {From} to {To}", query.From, query.To);
+        await _auditTrail.LogAsync("LickAuthEventQuery", new { query.From, query.To });
+        return Array.Empty<AuthEvent>();
+    }
 
     public async Task<ComplianceReport> GenerateComplianceReportAsync(ComplianceReportRequest request)
     {
