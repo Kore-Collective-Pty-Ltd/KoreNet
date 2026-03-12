@@ -39,10 +39,7 @@ class VaultToOvexBitcoinPurchase:
 
         self.korenet_token = os.getenv("KORENET_PROD_TOKEN")
 
-        self.ovex_jwt_token = (
-            os.getenv("OVEX_JWT_TOKEN")
-            or os.getenv("OVEX_JWT_TOKEN", "")
-        )
+        self.ovex_jwt_token = os.getenv("OVEX_JWT_TOKEN", "")
 
         print(f"🚀 Initializing Vault-to-OVEX Bitcoin Purchase: {self.operation_id}")
 
@@ -530,10 +527,7 @@ class VaultToOvexBitcoinPurchase:
 
         self.korenet_token = os.getenv("KORENET_PROD_TOKEN")
 
-        self.ovex_jwt_token = (
-            os.getenv("OVEX_JWT_TOKEN")
-            or os.getenv("OVEX_JWT_TOKEN", "")
-        )
+        self.ovex_jwt_token = os.getenv("OVEX_JWT_TOKEN", "")
 
         print(f"🚀 Initializing Vault-to-OVEX Bitcoin Purchase: {self.operation_id}")
 

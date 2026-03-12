@@ -503,7 +503,7 @@ class KoreIDIntegration:
                 return {"result": "success", "confidence_score": 0.95}
             else:
                 
-                # Calculate similarity using byte-level comparison
+                # Calculate similarity using byte-level equality ratio
                 hash_a = provided_hash.encode()
                 hash_b = identity.biometric_hash.encode()
                 min_len = min(len(hash_a), len(hash_b))
@@ -531,13 +531,16 @@ class KoreIDIntegration:
                     "error": "Missing 2FA data",
                 }
 
+            # Decrypt the stored 2FA secret (credentials are encrypted by _encrypt_credentials)
+            raw_secret = self._decrypt_credential(stored_2fa_secret, identity.encryption_keys)
+
             # RFC 6238 TOTP verification with +/- 1 time-step drift tolerance
             import struct, time as _time, hmac as _hmac2
             time_step = int(_time.time()) // 30
             for offset in [-1, 0, 1]:
                 counter = time_step + offset
                 counter_bytes = struct.pack(">Q", counter)
-                h = _hmac2.new(stored_2fa_secret.encode("utf-8"), counter_bytes, hashlib.sha1).digest()
+                h = _hmac2.new(raw_secret.encode("utf-8"), counter_bytes, hashlib.sha1).digest()
                 o = h[-1] & 0x0F
                 code = struct.unpack(">I", h[o:o + 4])[0] & 0x7FFFFFFF
                 totp_code = str(code % 1000000).zfill(6)
@@ -580,6 +583,17 @@ class KoreIDIntegration:
 
         except Exception as e:
             return {"result": "error", "confidence_score": 0.0, "error": str(e)}
+
+    def _decrypt_credential(self, encrypted_value: str, keys: Dict[str, str]) -> str:
+        """Decrypt a credential encrypted by _encrypt_credentials"""
+        try:
+            decoded = base64.b64decode(encrypted_value.encode()).decode()
+            prefix = f"ENCRYPTED_{keys.get('primary', 'default')}_"
+            if decoded.startswith(prefix):
+                return decoded[len(prefix):]
+            return encrypted_value
+        except Exception:
+            return encrypted_value
 
     def _sanitize_verification_data(
         self, verification_data: Dict[str, Any]

@@ -26,10 +26,7 @@ class VaultToOvexUsdtPurchase:
         )
         self.ovex_api_url = "https://api.ovex.io/api/v2"
         self.korenet_token = os.getenv("KORENET_PROD_TOKEN")
-        self.ovex_jwt_token = os.getenv(
-            "OVEX_JWT_TOKEN",
-            os.getenv("OVEX_JWT_TOKEN", ""),
-        )
+        self.ovex_jwt_token = os.getenv("OVEX_JWT_TOKEN", "")
         self.purchase_amount = 100.0
         self.operation_report = {
             "operation_id": self.operation_id,
