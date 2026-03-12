@@ -89,7 +89,7 @@ transaction_date = datetime.now(timezone.utc)
 
 KAIROS_SOLUTIONS_CONFIG = {
     "entity_name": "KAIROS SOLUTIONS, INC.",
-    "account_number": "4830012847591",
+    "account_number": "325187123637",
     "bank_name": "Bank of America, N.A.",
     "bank_address": "27752 ANTONIO PKWY, LADERA RANCH, CA 92694",
     "branch_code": "026009593",

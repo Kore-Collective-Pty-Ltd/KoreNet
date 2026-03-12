@@ -1,0 +1,48 @@
+<?xml version="1.0" ?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.09">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>PACS008-KORECONX-NCD-1BUSD-5Y-20260312-E91269DE-20260312_061633</MsgId>
+      <CreDtTm>2026-03-12T06:16:33</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>CLRG</SttlmMtd>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>KORECONX-NCD-1BUSD-5Y-20260312-E91269DE</InstrId>
+        <EndToEndId>5567193a-895a-4b16-9f36-ad1d97f1b5f1</EndToEndId>
+        <UETR>5567193a-895a-4b16-9f36-ad1d97f1b5f1</UETR>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="USD">1000000000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-03-12</IntrBkSttlmDt>
+      <Dbtr>
+        <Nm>Kore Conx Solutions Pty Ltd</Nm>
+      </Dbtr>
+      <DbtrAcct>
+        <Id>
+          <Othr>
+            <Id>KORECONX-TREASURY-USD-001</Id>
+          </Othr>
+        </Id>
+      </DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>KORCNXXX</BICFI>
+        </FinInstnId>
+      </DbtrAgt>
+      <Cdtr>
+        <Nm>Kore Collective Pty Ltd</Nm>
+      </Cdtr>
+      <CdtrAgt>
+        <FinInstnId>
+          <BICFI>KORCNXXX</BICFI>
+        </FinInstnId>
+      </CdtrAgt>
+      <RmtInf>
+        <Ustrd>NCD Issuance KORECONX-NCD-1BUSD-5Y-20260312-E91269DE ISIN ZA3094364628 KORE-TXN-KORECONX-20260312061633-951DD7B2</Ustrd>
+      </RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

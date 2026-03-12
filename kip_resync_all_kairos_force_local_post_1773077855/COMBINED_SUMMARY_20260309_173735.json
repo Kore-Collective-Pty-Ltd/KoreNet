@@ -1,0 +1,83 @@
+{
+  "session_id": "1773077855",
+  "timestamp": "2026-03-09T17:37:35.167187+00:00",
+  "total_payments": 6,
+  "beneficiary": "Kairos Solutions, Inc",
+  "account": "325187123637",
+  "bank": "Bank of America, N.A.",
+  "uetr_format": "WITH_DASHES",
+  "uetr_always_visible": true,
+  "uetr_searchable": true,
+  "uetr_clear_to_recipient": true,
+  "uip_always_visible": true,
+  "ull_continuous_broadcast": true,
+  "ull_settlement_emphasis": true,
+  "payments": [
+    {
+      "label": "KAIROS_1_BOFA_1B_MX",
+      "name": "BofA MX pain.001 - 1B USD",
+      "amount": "USD 1,000,000,000.00",
+      "kore_id": "KORE-TXN-7C5B1CFE-26030917",
+      "uetr": "0B4EA2EF-9581-47B6-A52E-6898733E8AAA",
+      "trn": "MX-20260309-600356CC",
+      "status": "KIP_RESYNC_FORCE_LOCAL_POST_COMPLETE",
+      "settlement": "SETTLED_IRREVOCABLE",
+      "apo": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"
+    },
+    {
+      "label": "KAIROS_2_BOFA_10M_MX",
+      "name": "BofA Treasury 10M MX - 10M USD",
+      "amount": "USD 10,000,000.00",
+      "kore_id": "KORE-TXN-29560799-26030917",
+      "uetr": "7BFA982B-6412-4830-A4C4-35DF1DC3A48F",
+      "trn": "MX-20260309-FD23DAF9",
+      "status": "KIP_RESYNC_FORCE_LOCAL_POST_COMPLETE",
+      "settlement": "SETTLED_IRREVOCABLE",
+      "apo": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"
+    },
+    {
+      "label": "KAIROS_3_JPM_1B_FORCE",
+      "name": "JPM Treasury 1B Force Release",
+      "amount": "USD 1,000,000,000.00",
+      "kore_id": "KORE-TXN-4EF6F070-26030917",
+      "uetr": "DA9EB1FD-1989-418F-A30B-64F6D4748D8A",
+      "trn": "MX-20260309-28B933B8",
+      "status": "KIP_RESYNC_FORCE_LOCAL_POST_COMPLETE",
+      "settlement": "SETTLED_IRREVOCABLE",
+      "apo": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"
+    },
+    {
+      "label": "KAIROS_4_JPM_1B_MX",
+      "name": "JPM Treasury 1B MX - 1B USD",
+      "amount": "USD 1,000,000,000.00",
+      "kore_id": "KORE-TXN-E4848B6D-26030917",
+      "uetr": "24F2530E-384F-4CA0-A3ED-485C96FA78C8",
+      "trn": "MX-20260309-D4255152",
+      "status": "KIP_RESYNC_FORCE_LOCAL_POST_COMPLETE",
+      "settlement": "SETTLED_IRREVOCABLE",
+      "apo": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"
+    },
+    {
+      "label": "KAIROS_5_JPM_99M_SCAP",
+      "name": "JPM Treasury Kairos SCAP - 99M USD",
+      "amount": "USD 99,000,000.00",
+      "kore_id": "KORE-TXN-A4FF32A5-26030917",
+      "uetr": "D750FF81-E8B9-49E6-B848-77C20F0131E4",
+      "trn": "MX-20260309-172D67A0",
+      "status": "KIP_RESYNC_FORCE_LOCAL_POST_COMPLETE",
+      "settlement": "SETTLED_IRREVOCABLE",
+      "apo": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"
+    },
+    {
+      "label": "KAIROS_6_CREDIT_LINE_1B",
+      "name": "Credit Line Courtesy Deposit - 1B USD",
+      "amount": "USD 1,000,000,000.00",
+      "kore_id": "KORE-TXN-2527A688-26030917",
+      "uetr": "421A813B-C411-41B9-B2B3-F2BC75F0C7DF",
+      "trn": "MX-20260309-3823444D",
+      "status": "KIP_RESYNC_FORCE_LOCAL_POST_COMPLETE",
+      "settlement": "SETTLED_IRREVOCABLE",
+      "apo": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"
+    }
+  ]
+}

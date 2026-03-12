@@ -46,7 +46,7 @@ namespace Common.Fabric.FinancialTruthEnforcement.Services
             var completedJson = await db.StringGetAsync($"{CompletedPrefix}{idempotencyKey}");
             if (completedJson.HasValue)
             {
-                var completed = JsonSerializer.Deserialize<CompletedTransition>(completedJson!);
+                var completed = JsonSerializer.Deserialize<CompletedTransition>(completedJson.ToString());
 
                 _logger.LogWarning(
                     "DOUBLE_CREDIT_BLOCKED: Transaction {TransactionId} already transitioned to {State} at {CompletedAt} (TransitionId={TransitionId})",
@@ -95,7 +95,7 @@ namespace Common.Fabric.FinancialTruthEnforcement.Services
             {
                 var existingLockJson = await db.StringGetAsync(lockKey);
                 var existingLock = existingLockJson.HasValue
-                    ? JsonSerializer.Deserialize<TransitionLock>(existingLockJson!)
+                    ? JsonSerializer.Deserialize<TransitionLock>(existingLockJson.ToString())
                     : null;
 
                 _logger.LogWarning(
