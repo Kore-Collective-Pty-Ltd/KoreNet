@@ -49,7 +49,8 @@ public class PaymentService : IPaymentService
 
     public async Task<Payment?> GetPaymentByIdAsync(Guid paymentId)
     {
-        return await Task.FromResult<Payment?>(null);
+        var payments = await GetAllPaymentsAsync();
+        return payments.FirstOrDefault(p => p.Id == paymentId);
     }
 
     public async Task<string?> GeneratePaymentPdfAsync(Payment payment)
@@ -66,6 +67,11 @@ public class PaymentService : IPaymentService
 
     public async Task<bool> ApprovePaymentAsync(Guid paymentId)
     {
-        return await Task.FromResult(false);
+        var payment = await GetPaymentByIdAsync(paymentId);
+        if (payment == null) return false;
+
+        payment.Status = "Approved";
+        var response = await _apiService.CreatePaymentAsync(payment);
+        return response.Success;
     }
 }

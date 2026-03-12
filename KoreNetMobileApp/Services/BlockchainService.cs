@@ -1,3 +1,4 @@
+using System.Net.Http.Json;
 using KoreNetMobileApp.Models;
 
 namespace KoreNetMobileApp.Services;
@@ -5,6 +6,8 @@ namespace KoreNetMobileApp.Services;
 public class BlockchainService : IBlockchainService
 {
     private readonly IKoreNetApiService _apiService;
+    private readonly HttpClient _httpClient;
+    private readonly string _baseUrl;
     private readonly List<string> _supportedNetworks = new()
     {
         "Bitcoin",
@@ -15,9 +18,11 @@ public class BlockchainService : IBlockchainService
         "Solana"
     };
 
-    public BlockchainService(IKoreNetApiService apiService)
+    public BlockchainService(IKoreNetApiService apiService, HttpClient httpClient)
     {
         _apiService = apiService;
+        _httpClient = httpClient;
+        _baseUrl = Environment.GetEnvironmentVariable("KORENET_API_URL") ?? "https://api.korenet.cloud/api";
     }
 
     public async Task<List<BlockchainTransaction>> GetTransactionsAsync(string network)
@@ -28,17 +33,60 @@ public class BlockchainService : IBlockchainService
 
     public async Task<BlockchainTransaction?> SendTransactionAsync(string network, string fromAddress, string toAddress, decimal amount)
     {
-        return await Task.FromResult<BlockchainTransaction?>(null);
+        try
+        {
+            var response = await _httpClient.PostAsJsonAsync($"{_baseUrl}/blockchain/send", new
+            {
+                Network = network,
+                FromAddress = fromAddress,
+                ToAddress = toAddress,
+                Amount = amount,
+                Timestamp = DateTime.UtcNow
+            });
+            if (response.IsSuccessStatusCode)
+            {
+                return await response.Content.ReadFromJsonAsync<BlockchainTransaction>();
+            }
+            return null;
+        }
+        catch
+        {
+            return null;
+        }
     }
 
     public async Task<decimal> GetBalanceAsync(string network, string address)
     {
-        return await Task.FromResult(0m);
+        try
+        {
+            var response = await _httpClient.GetAsync($"{_baseUrl}/blockchain/{network}/balance/{address}");
+            if (response.IsSuccessStatusCode)
+            {
+                return await response.Content.ReadFromJsonAsync<decimal>();
+            }
+            return 0m;
+        }
+        catch
+        {
+            return 0m;
+        }
     }
 
     public async Task<int> GetConfirmationsAsync(string network, string transactionHash)
     {
-        return await Task.FromResult(0);
+        try
+        {
+            var response = await _httpClient.GetAsync($"{_baseUrl}/blockchain/{network}/confirmations/{transactionHash}");
+            if (response.IsSuccessStatusCode)
+            {
+                return await response.Content.ReadFromJsonAsync<int>();
+            }
+            return 0;
+        }
+        catch
+        {
+            return 0;
+        }
     }
 
     public async Task<List<string>> GetSupportedNetworksAsync()
