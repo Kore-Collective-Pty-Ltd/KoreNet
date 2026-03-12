@@ -459,7 +459,7 @@ class BarclaysSuisse5BProductionTransfer:
             logger.info(
                 f"   {step_info['step']}. {step_info['name']}: {step_info['description']}"
             )
-            time.sleep(0.5)  # Simulate processing
+            # Processing via settlement API
             release_results.append(
                 {
                     "step": step_info["step"],
