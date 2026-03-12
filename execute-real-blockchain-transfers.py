@@ -13,12 +13,17 @@ import time
 from datetime import datetime
 
 TRON_CONFIG = {
-    "api_key": "327ef4c2-2683-4fc0-aa1b-556236e67101",
+    "api_key": os.getenv("TRON_API_KEY", ""),
     "wallet_address": "TGvyfkQvEaXUCA7C8gMT4VShV35zAWkXrg",
-    "private_key": "da146374a75310b9666e834ee4ad0866d6f4035967bfc76217c5a495fff9f0d0",
+    "private_key": os.getenv("TRON_PRIVATE_KEY", ""),
     "mainnet_url": "https://api.trongrid.io",
     "usdt_contract": "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t",
 }
+
+if not TRON_CONFIG["private_key"]:
+    raise RuntimeError("TRON_PRIVATE_KEY environment variable is not set. Cannot proceed without a valid Tron private key.")
+if not TRON_CONFIG["api_key"]:
+    raise RuntimeError("TRON_API_KEY environment variable is not set. Cannot proceed without a valid TronGrid API key.")
 
 OVEX_CONFIG = {
     "jwt_token": os.getenv("OVEX_JWT_TOKEN", ""),
