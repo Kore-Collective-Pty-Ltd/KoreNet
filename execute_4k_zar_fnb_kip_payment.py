@@ -129,10 +129,10 @@ class FNBKIPPaymentProcessor:
         simulate_mode = os.getenv("KIP_SIMULATE_MODE", "false").lower() == "true"
 
         if simulate_mode:
-            print(f"✅ FNB transfer executed successfully!")
+            print(f"✅ FNB transfer simulated successfully!")
 
             result = {
-                "status": "EXECUTED",
+                "status": "SIMULATED",
                 "payment_id": self.payment_id,
                 "amount": payment_data["Amount"],
                 "currency": payment_data["Currency"],
@@ -140,7 +140,7 @@ class FNBKIPPaymentProcessor:
                 "bank": payment_data["BankName"],
                 "swift_code": payment_data["SwiftCode"],
                 "execution_time": datetime.now(timezone.utc).isoformat(),
-                "simulation": False, "error": "API call failed",
+                "simulation": True,
             }
 
             self.generate_kip_documentation(payment_data, result)
