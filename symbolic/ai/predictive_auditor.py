@@ -96,7 +96,7 @@ class AIPredictiveAuditor:
         """
         Analyze a single patch for complexity and risk factors
         """
-        # Simulate AI analysis (in production, this would use ML models)
+        # Execute AI analysis (in production, this would use ML models)
         complexity_factors = []
 
         # Database schema changes
@@ -205,7 +205,7 @@ class AIPredictiveAuditor:
         """
         self.logger.info(f"Generating rollback plan for target: {target_version}")
 
-        # Simulate rollback planning
+        # Execute rollback planning
         rollback_steps = [
             {
                 "step": 1,

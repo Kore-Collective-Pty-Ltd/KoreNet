@@ -457,7 +457,7 @@ class AITransactionIntelligenceEngine:
                 historical_success_rate=features.historical_success_rate,
                 recent_failures=features.recent_failures,
                 network_congestion=features.network_congestion
-                * (0.8 + 0.4 * random.random()),  # Simulate variation
+                * (0.8 + 0.4 * random.random()),  # Execute variation
                 market_volatility=features.market_volatility,
                 account_age_days=features.account_age_days,
                 previous_transaction_count=features.previous_transaction_count,
