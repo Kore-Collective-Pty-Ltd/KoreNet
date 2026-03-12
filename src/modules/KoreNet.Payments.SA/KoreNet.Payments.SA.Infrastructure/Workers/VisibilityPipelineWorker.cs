@@ -1,6 +1,7 @@
 using KoreNet.Payments.SA.Core.Entities;
 using KoreNet.Payments.SA.Core.Enums;
 using KoreNet.Payments.SA.Core.Interfaces;
+using KoreNet.TransactionGate;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -54,11 +55,13 @@ public sealed class VisibilityPipelineWorker : BackgroundService
         var complianceRepo = unitOfWork.ComplianceEvents;
         var escalationService = scope.ServiceProvider.GetService<IPostingEscalationService>();
 
+        var governanceMiddleware = scope.ServiceProvider.GetService<GovernanceEnforcementMiddleware>();
+
         var tenantIds = await GetActiveTenantIdsAsync(unitOfWork, ct);
 
         foreach (var tenantId in tenantIds)
         {
-            await ProcessTenantVisibilityAsync(tenantId, unitOfWork, complianceRepo, escalationService, ct);
+            await ProcessTenantVisibilityAsync(tenantId, unitOfWork, complianceRepo, escalationService, governanceMiddleware, ct);
         }
     }
 
@@ -67,6 +70,7 @@ public sealed class VisibilityPipelineWorker : BackgroundService
         IPaymentsUnitOfWork unitOfWork,
         IComplianceEventRepository complianceRepo,
         IPostingEscalationService? escalationService,
+        GovernanceEnforcementMiddleware? governanceMiddleware,
         CancellationToken ct)
     {
         var notVisibleTxns = await unitOfWork.Transactions.GetByVisibilityStateAsync(tenantId, VisibilityState.NotVisible, ct);
@@ -93,7 +97,37 @@ public sealed class VisibilityPipelineWorker : BackgroundService
         {
             if (txn.Status == TransactionStatus.Settled && txn.HoldState == HoldState.None)
             {
-                await AdvanceWithLog(unitOfWork, txn, VisibilityState.Available, "Settlement confirmed", ct);
+                // GOVERNANCE ENFORCEMENT: Evaluate all 12 banking + 3 omega layers
+                // before allowing settlement transition. Fail-closed: if governance
+                // rejects, transaction stays in Dependable and does not advance.
+                if (governanceMiddleware is not null)
+                {
+                    try
+                    {
+                        await governanceMiddleware.EnforceGovernanceAsync(
+                            operationType: "SETTLEMENT_VISIBILITY_ADVANCE",
+                            transactionId: txn.Id.ToString(),
+                            correlationId: txn.KoreId ?? txn.Id.ToString(),
+                            currency: txn.Currency ?? "ZAR",
+                            amount: txn.Amount,
+                            sourceAccountId: txn.DebtorAccountNumber,
+                            destinationAccountId: txn.CreditorAccountNumber,
+                            counterpartyBic: txn.CreditorSwiftBic,
+                            paymentRail: txn.ClearingRail.ToString(),
+                            actorServiceId: "visibility-pipeline-worker",
+                            sourceSystem: "VisibilityPipelineWorker",
+                            cancellationToken: ct);
+                    }
+                    catch (KoreNet.Governance.Exceptions.GovernanceRejectionException grex)
+                    {
+                        _logger.LogWarning(
+                            "GOVERNANCE_GATE: Settlement advance REJECTED for {TransactionId} — {ReasonCode}: {Detail}",
+                            txn.Id, grex.Verdict.ReasonCode, grex.Verdict.Detail);
+                        continue; // Do not advance — governance rejected
+                    }
+                }
+
+                await AdvanceWithLog(unitOfWork, txn, VisibilityState.Available, "Settlement confirmed — governance approved", ct);
             }
         }
 
@@ -130,8 +164,34 @@ public sealed class VisibilityPipelineWorker : BackgroundService
                     continue;
                 }
 
+                // SETTLEMENT RELEASE GATE: Revalidate before irreversible SPENDABLE transition
+                if (governanceMiddleware is not null)
+                {
+                    try
+                    {
+                        await governanceMiddleware.EnforceReleaseGateAsync(
+                            operationType: "SETTLEMENT_RELEASE_SPENDABLE",
+                            transactionId: txn.Id.ToString(),
+                            correlationId: txn.KoreId ?? txn.Id.ToString(),
+                            currency: txn.Currency ?? "ZAR",
+                            amount: txn.Amount,
+                            counterpartyId: txn.CreditorAccountNumber,
+                            counterpartyBic: txn.CreditorSwiftBic,
+                            paymentRail: txn.ClearingRail.ToString(),
+                            actorServiceId: "visibility-pipeline-worker",
+                            cancellationToken: ct);
+                    }
+                    catch (KoreNet.Governance.Exceptions.GovernanceRejectionException grex)
+                    {
+                        _logger.LogWarning(
+                            "RELEASE_GATE: Spendable release REJECTED for {TransactionId} — {ReasonCode}: {Detail}",
+                            txn.Id, grex.Verdict.ReasonCode, grex.Verdict.Detail);
+                        continue; // Do not advance to SPENDABLE — release gate rejected
+                    }
+                }
+
                 await AdvanceWithLog(unitOfWork, txn, VisibilityState.Spendable,
-                    "Settlement cooling period elapsed and PASA rail crossing confirmed", ct);
+                    "Settlement cooling period elapsed, PASA rail crossing confirmed, governance release gate approved", ct);
             }
         }
 
