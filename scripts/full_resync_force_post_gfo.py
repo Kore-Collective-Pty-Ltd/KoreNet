@@ -246,7 +246,9 @@ def last_mile_closing(record):
     data = record['data']
     now = datetime.now(timezone.utc).isoformat()
 
-    data['last_mile_closing'] = True
+    # Preserve existing structured last_mile_closing objects (audit trail data)
+    if not isinstance(data.get('last_mile_closing'), dict):
+        data['last_mile_closing'] = True
     data['last_mile_closing_timestamp'] = now
     data['last_mile_status'] = 'CLOSED'
     data['last_mile_sequence'] = 'GFO -> FORCE_POST -> LAST_MILE -> CLOSED'
@@ -263,7 +265,9 @@ def sweep_truthful_pipeline(record):
     data['truthful_pipeline_timestamp'] = now
     data['sweep_status'] = 'SWEPT'
     data['sweep_timestamp'] = now
-    data['ledger_merge'] = 'CONSENSUS'
+    # Preserve existing structured ledger_merge objects (reconciliation data)
+    if not isinstance(data.get('ledger_merge'), dict):
+        data['ledger_merge'] = 'CONSENSUS'
     data['ledger_merge_strategy'] = 'UseLowestStatus_RequireConsensus'
     data['governance_layers'] = '12_Banking_3_Omega'
     data['sentinel_mode'] = 'AUTONOMOUS'
