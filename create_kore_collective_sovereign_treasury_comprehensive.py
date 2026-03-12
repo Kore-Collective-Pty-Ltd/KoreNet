@@ -37,7 +37,7 @@ of the KoreNet Access Platform including:
 
 Production Mode: ENABLED
 Blockchain Mode: PRODUCTION
-NO PRODUCTION - ALL REAL OPERATIONS
+NO SIMULATION - ALL REAL OPERATIONS
 
 Author: Devin AI
 Date: 2026-01-01
@@ -103,7 +103,7 @@ JWT_SECRET = os.getenv("JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Pro
 WISE_API_KEY = os.getenv("WISE_API", "")
 WISE_PROFILE_ID = os.getenv("WISE_PROFILEID", "")
 
-# Production Flags - NO PRODUCTION
+# Production Flags - NO SIMULATION
 
 BLOCKCHAIN_MODE = "PRODUCTION"
 DRY_RUN = False

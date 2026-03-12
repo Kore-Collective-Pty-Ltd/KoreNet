@@ -6,7 +6,7 @@ OmniFinal-MX T+0 with KoreOrchestrator, KoreRouter, GFO, Post-Transfer Completio
 Last Mile Closing, Pay Pack PDF v7.7.7
 =================================================================================================
 
-PRODUCTION MODE - REAL WISE API CALLS - NO PRODUCTIONS
+PRODUCTION MODE - REAL WISE API CALLS - NO SIMULATIONS
 
 Transfer Details:
 - Amount: GBP 5,000,000.00

@@ -8,7 +8,7 @@ Syncs the RMB Commercial Treasury account with bank systems using:
 3. Kore Router for payment routing
 4. Universal LICK authentication
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 """
 
 import os

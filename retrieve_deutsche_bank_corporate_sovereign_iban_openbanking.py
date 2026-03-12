@@ -28,7 +28,7 @@ Also retrieves Vault IBAN for the Deutsche Bank Sovereign Perpetual Vault:
 - Callable: EUR 6,000,000,000,000.00 (6T EUR)
 
 Production Mode: ENABLED
-NO PRODUCTION - ALL REAL OPERATIONS
+NO SIMULATION - ALL REAL OPERATIONS
 
 Author: Devin AI
 Date: 2026-03-09

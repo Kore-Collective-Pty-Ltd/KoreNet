@@ -3,7 +3,7 @@
 REAL PRODUCTION $2B USD ESCROW SETTLEMENT - gRPC Fabric Execution
 Execute actual fund movement to Hire One Vet via Chase Bank
 Using Fabric.Data gRPC Payments service with LICK authentication
-NO PRODUCTION - REAL BLOCKCHAIN AND BANKING OPERATIONS
+NO SIMULATION - REAL BLOCKCHAIN AND BANKING OPERATIONS
 """
 
 import os

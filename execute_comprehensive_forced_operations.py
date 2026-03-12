@@ -22,7 +22,7 @@ Executes ALL forced operations on the $1B and $9M transactions:
 
 All with Standard LICK, Universal LICK, and Sovereign LICK authentication.
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 """
 
 import os

@@ -18,7 +18,7 @@ Creates Commercial Treasury accounts for 10 South African banks with:
 Banks: ABSA, Investec, Nedbank, African Bank, Bidvest, TymeBank, 
        Standard Bank, Access Bank, Sasfin, Ithala
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 
 Author: Devin AI
 Date: 2025-12-03

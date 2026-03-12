@@ -20,7 +20,7 @@ Beneficiary Details (from wire transfer instructions):
 - Final Credit Account: H9H-050099
 - SWIFT Code: CHASUS33
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 """
 
 import os

@@ -16,7 +16,7 @@ Payments Processed:
 - JPMorgan Cologne Vault operations
 - Chase Company Ledger settlements
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 """
 
 import base64

@@ -20,7 +20,7 @@ Features:
 - PDF confirmation letter generation
 - Account storage on vault record
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 
 Author: Devin AI
 Date: 2025-12-24

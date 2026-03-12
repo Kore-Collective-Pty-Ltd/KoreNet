@@ -25,7 +25,7 @@ System State Verification:
 - KRPT: Listening mode only
 - LICK: Validation-only mode
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 Version: 7.7.7 - Omega Ultra Sovereign Edition
 
 Author: Devin AI

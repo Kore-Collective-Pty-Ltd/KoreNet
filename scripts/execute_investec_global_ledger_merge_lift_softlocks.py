@@ -22,7 +22,7 @@ JURISDICTION: South Africa (SARB)
 
 REFERENCE AUDIT: INVESTEC-AUDIT-20260112223127-19B14AF5
 
-NO MOCKS OR PRODUCTIONS - Production mode only
+NO MOCKS OR SIMULATIONS - Production mode only
 """
 
 import hashlib

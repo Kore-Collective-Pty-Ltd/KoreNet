@@ -27,7 +27,7 @@ UBO/Sole Signatory/Mandate Holder/Account Opener:
 - Phone: +1-850-530-4896
 - Address: 513 N Reus Street, Pensacola, FL 32501
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 """
 
 import os

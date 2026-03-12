@@ -33,7 +33,7 @@ Authentication:
 - KoreChain blockchain anchoring
 - 1.2T Credit Line Broadcast
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 
 Version: 8.0.0 - Omega Ultra Prime Infinity+++ Edition
 Author: Devin AI

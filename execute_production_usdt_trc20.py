@@ -2,7 +2,7 @@
 """
 PRODUCTION USDT TRC20 TRANSFER - REAL BLOCKCHAIN EXECUTION
 Uses KoreNet Liquidity Bridge with production authentication
-NO MOCKS - NO PRODUCTIONS - REAL TRANSFER ONLY
+NO MOCKS - NO SIMULATIONS - REAL TRANSFER ONLY
 """
 import hmac
 import hashlib

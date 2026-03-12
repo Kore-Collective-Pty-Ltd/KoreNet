@@ -6,7 +6,7 @@ REVOLUT ACE GLOBAL 42M EUR Payment with Audit Trail
 Executes 42,000,000 EUR transfer via SWIFT MX (ISO 20022) PACS.008 message
 With comprehensive audit trail and Proof of Payment (POP) generation.
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 """
 
 import os

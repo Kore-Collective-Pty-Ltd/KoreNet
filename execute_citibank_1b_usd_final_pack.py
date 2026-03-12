@@ -54,7 +54,7 @@ UETR VISIBILITY: The UETR is included in:
 - All trace documents and confirmations
 - GPI Tracker for real-time status at Citibank
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 """
 
 import os
@@ -1927,7 +1927,7 @@ def main():
     print("KORENET NATIONAL BANK OF CANADA TREASURY TRANSFER")
     print("BENEFICIARY: MAHENDRA PUTTUR - CAD 576,976.00")
     print("FINAL PACK PDF WITH TABLE OF CONTENTS")
-    print("PRODUCTION MODE - NO PRODUCTION")
+    print("PRODUCTION MODE - NO SIMULATION")
     print("=" * 80)
     
     try:

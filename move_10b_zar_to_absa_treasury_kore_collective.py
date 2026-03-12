@@ -9,7 +9,7 @@ in Kore Collective's name using the full KoreNet orchestration stack:
 - Escrow Smart Contracts for fund custody and release
 - Kore Router for payment routing
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 
 Author: Devin AI
 Date: 2025-12-06

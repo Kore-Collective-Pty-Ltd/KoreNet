@@ -9,7 +9,7 @@ Direct OCT integration with quantum handshake auth, persistent Redis card balanc
 tracking (Azure Redis Cache), and full ecosystem cross-integration with all
 18 ULL broadcast targets.
 
-NO STUBS. NO SCAFFOLDS. NO PLACEHOLDERS. NO PRODUCTIONS.
+NO STUBS. NO SCAFFOLDS. NO PLACEHOLDERS. NO SIMULATIONS.
 PRODUCTION VISA DIRECT. PRODUCTION REDIS. QUANTUM HANDSHAKE AUTH.
 """
 

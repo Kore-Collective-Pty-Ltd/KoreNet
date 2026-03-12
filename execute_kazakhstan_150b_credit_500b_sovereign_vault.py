@@ -35,7 +35,7 @@ Creates and integrates:
    - Credit line confirmations
    - Release notes and digital notarization
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 """
 
 import os

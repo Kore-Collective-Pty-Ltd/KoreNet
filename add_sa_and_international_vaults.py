@@ -4,7 +4,7 @@ Add South African and International Bank Vaults to KoreNet Inventory
 Ensures all SA banks (ABSA, FNB, Nedbank, Capitec, Investec, Stanbic, African Bank, TymeBank, Discovery Bank)
 and specified international banks (JP Morgan, HSBC UK, HSBC HK, Wells Fargo, Citibank) are in the vault inventory.
 
-NO MOCKS OR PRODUCTIONS - Production mode only
+NO MOCKS OR SIMULATIONS - Production mode only
 """
 
 import os
@@ -447,7 +447,7 @@ def main():
     print("Adding all South African banks and specified international banks")
     print("SA Banks: ABSA, FNB, Nedbank, Capitec, Investec, Standard Bank, Stanbic, African Bank, TymeBank, Discovery Bank")
     print("International: JP Morgan, HSBC UK, HSBC HK, Wells Fargo, Citibank")
-    print("NO MOCKS OR PRODUCTIONS - Production mode only")
+    print("NO MOCKS OR SIMULATIONS - Production mode only")
     print("="*80 + "\n")
     
     manager = VaultInventoryManager()
