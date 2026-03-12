@@ -1,8 +1,10 @@
+using KoreNet.PostGenesisVerification.Host;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using KoreNet.PreGenesisReadiness.Host;
+using KoreNet.GenesisFinalization.Host;
 using KoreNet.Forensics.Enums;
 using KoreNet.Forensics.Models;
 using KoreNet.Forensics.Services;
@@ -52,6 +54,10 @@ builder.Services.AddSingleton<IEvidenceBundleGeneratorService, EvidenceBundleGen
 
 // Pre-Genesis Readiness Assessment
 builder.Services.AddPreGenesisReadiness(builder.Configuration);
+// Genesis Global Finalization
+builder.Services.AddGenesisFinalization(builder.Configuration);
+// Post-Genesis Verification
+builder.Services.AddPostGenesisVerification(builder.Configuration);
 
 builder.Services.AddLogging(logging =>
 {

@@ -1,9 +1,11 @@
+using KoreNet.PostGenesisVerification.Host;
 using KoreNet.Activation.Services;
 using Common.Fabric;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using Common.Fabric.Genesis;
 using KoreNet.PreGenesisReadiness.Host;
+using KoreNet.GenesisFinalization.Host;
 using OpenTelemetry.Trace;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -32,6 +34,10 @@ builder.Services.AddActivationServices(builder.Configuration);
 
 // Pre-Genesis Readiness Assessment
 builder.Services.AddPreGenesisReadiness(builder.Configuration);
+// Genesis Global Finalization
+builder.Services.AddGenesisFinalization(builder.Configuration);
+// Post-Genesis Verification
+builder.Services.AddPostGenesisVerification(builder.Configuration);
 
 builder.Services.AddHealthChecks()
     .AddCheck("activation-service", () =>

@@ -12,8 +12,14 @@ public static class DependencyInjection
     public static IServiceCollection AddPreGenesisReadinessInfrastructure(
         this IServiceCollection services, IConfiguration configuration)
     {
-        var connectionString = configuration.GetConnectionString("ReadinessDb")
-            ?? configuration.GetConnectionString("DefaultConnection");
+        var connectionString = NonEmpty(configuration.GetConnectionString("ReadinessDb"))
+            ?? NonEmpty(configuration.GetConnectionString("DefaultConnection"))
+            ?? NonEmpty(configuration.GetConnectionString("FabricDb"))
+            ?? NonEmpty(configuration.GetConnectionString("KoreNetDb"))
+            ?? NonEmpty(configuration.GetValue<string>("Data:PostgresConnectionString"))
+            ?? throw new InvalidOperationException(
+                "A connection string named 'ReadinessDb', 'DefaultConnection', 'FabricDb', 'KoreNetDb', " +
+                "or config key 'Data:PostgresConnectionString' is required for Pre-Genesis Readiness.");
 
         services.AddDbContext<ReadinessDbContext>(options =>
         {
@@ -38,4 +44,9 @@ public static class DependencyInjection
 
         return services;
     }
+
+    private static string? NonEmpty(string? value) =>
+        string.IsNullOrWhiteSpace(value) || value.StartsWith("${") || value.StartsWith("#{")
+            ? null
+            : value;
 }

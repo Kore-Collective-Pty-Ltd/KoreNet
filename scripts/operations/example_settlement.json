@@ -5,15 +5,15 @@
   "settlement_type": "multi_koreid_batch",
   "total_transactions": 6,
   "total_amount": {
-    "USD": 15000000.00,
-    "EUR": 8000000.00,
-    "GBP": 5000000.00
+    "USD": 15000000.0,
+    "EUR": 8000000.0,
+    "GBP": 5000000.0
   },
   "transactions": [
     {
       "koreid": "KORE-TXN-20251021-001A-4B2C-8D3E-9F1A2B3C4D5E",
       "transaction_type": "vault_to_vault",
-      "amount": 5000000.00,
+      "amount": 5000000.0,
       "currency": "USD",
       "from_vault": "VAULT-KCSA-550e8400-e29b-41d4-a716-446655440000",
       "to_vault": "VAULT-INVESTEC-MARJORIE-20B",
@@ -22,7 +22,10 @@
       "settlement_rail": "SWIFT",
       "priority": "high",
       "compliance_status": "approved",
-      "signers": ["bryan-maiden", "general-benjii"],
+      "signers": [
+        "bryan-maiden",
+        "general-benjii"
+      ],
       "bank_msg_id": null,
       "uetr": null,
       "metadata": {
@@ -34,7 +37,7 @@
     {
       "koreid": "KORE-TXN-20251021-002B-5C3D-9E4F-0A2B3C4D5E6F",
       "transaction_type": "nostro_transfer",
-      "amount": 3000000.00,
+      "amount": 3000000.0,
       "currency": "EUR",
       "from_account": "INVESTEC-NOSTRO-MARJORIE-20B",
       "to_account": "BOC-ESCROW-MARJORIE-20B-USD",
@@ -43,7 +46,10 @@
       "settlement_rail": "SEPA",
       "priority": "high",
       "compliance_status": "approved",
-      "signers": ["bryan-maiden", "general-benjii"],
+      "signers": [
+        "bryan-maiden",
+        "general-benjii"
+      ],
       "bank_msg_id": null,
       "uetr": null,
       "metadata": {
@@ -55,7 +61,7 @@
     {
       "koreid": "KORE-TXN-20251021-003C-6D4E-0F5A-1B3C4D5E6F7A",
       "transaction_type": "crypto_transfer",
-      "amount": 2000000.00,
+      "amount": 2000000.0,
       "currency": "USD",
       "from_wallet": "KCSA-BTC-WALLET-001",
       "to_wallet": "EXCHANGE-WALLET-OVEX-001",
@@ -65,7 +71,9 @@
       "settlement_rail": "BLOCKCHAIN",
       "priority": "medium",
       "compliance_status": "approved",
-      "signers": ["bryan-maiden"],
+      "signers": [
+        "bryan-maiden"
+      ],
       "tx_hash": null,
       "metadata": {
         "purpose": "Crypto settlement",
@@ -76,7 +84,7 @@
     {
       "koreid": "KORE-TXN-20251021-004D-7E5F-1A6B-2C4D5E6F7A8B",
       "transaction_type": "swift_mt103",
-      "amount": 5000000.00,
+      "amount": 5000000.0,
       "currency": "EUR",
       "from_bank": "INVESTEC",
       "from_account": "50023258486",
@@ -89,7 +97,10 @@
       "settlement_rail": "SWIFT",
       "priority": "high",
       "compliance_status": "approved",
-      "signers": ["bryan-maiden", "general-benjii"],
+      "signers": [
+        "bryan-maiden",
+        "general-benjii"
+      ],
       "bank_msg_id": null,
       "uetr": null,
       "metadata": {
@@ -102,7 +113,7 @@
     {
       "koreid": "KORE-TXN-20251021-005E-8F6A-2B7C-3D5E6F7A8B9C",
       "transaction_type": "vault_to_vault",
-      "amount": 3000000.00,
+      "amount": 3000000.0,
       "currency": "GBP",
       "from_vault": "VAULT-HSBC-HK-INSTITUTIONAL",
       "to_vault": "VAULT-BARCLAYS-UK-CUSTODY",
@@ -111,7 +122,10 @@
       "settlement_rail": "FEDWIRE",
       "priority": "medium",
       "compliance_status": "approved",
-      "signers": ["bryan-maiden", "general-benjii"],
+      "signers": [
+        "bryan-maiden",
+        "general-benjii"
+      ],
       "bank_msg_id": null,
       "uetr": null,
       "metadata": {
@@ -123,7 +137,7 @@
     {
       "koreid": "KORE-TXN-20251021-006F-9A7B-3C8D-4E6F7A8B9C0D",
       "transaction_type": "bond_settlement",
-      "amount": 2000000.00,
+      "amount": 2000000.0,
       "currency": "GBP",
       "from_vault": "VAULT-TREASURY-SOVEREIGN",
       "to_account": "BLACKSTONE-SETTLEMENT-ACCOUNT",
@@ -132,7 +146,10 @@
       "settlement_rail": "RTP",
       "priority": "high",
       "compliance_status": "approved",
-      "signers": ["bryan-maiden", "general-benjii"],
+      "signers": [
+        "bryan-maiden",
+        "general-benjii"
+      ],
       "bank_msg_id": null,
       "uetr": null,
       "metadata": {
@@ -157,13 +174,60 @@
     "multi_signature_threshold": 2,
     "auto_reconciliation": true,
     "generate_proof_of_settlement": true,
-    "notification_channels": ["email", "webhook", "teams"]
+    "notification_channels": [
+      "email",
+      "webhook",
+      "teams"
+    ]
   },
   "audit": {
     "created_by": "bryan-maiden",
-    "approved_by": ["bryan-maiden", "general-benjii"],
+    "approved_by": [
+      "bryan-maiden",
+      "general-benjii"
+    ],
     "approval_timestamp": "2025-10-21T19:15:00Z",
     "idempotency_key": "SETTLEMENT-20251021-EXAMPLE-IDEMPOTENT",
     "trace_id": "TRACE-20251021-EXAMPLE"
-  }
+  },
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:34.580345+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:34.580354+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:34.580358+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:34.580361+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:34.580361+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:34.580361+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:34.580361+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:34.580361+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:34.580361+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:34.580361+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
 }
