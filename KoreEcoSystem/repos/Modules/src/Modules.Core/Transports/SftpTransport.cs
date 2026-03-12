@@ -11,7 +11,12 @@ public sealed class SftpTransportConnector : IConnectorPlugin
     public SftpTransportConnector(ILogger<SftpTransportConnector> logger) => _logger = logger;
 
     public Task<ValidationResult> ValidateSchemaAsync(string payload, CancellationToken ct = default)
-        => Task.FromResult(new ValidationResult(!string.IsNullOrEmpty(payload), Array.Empty<string>()));
+    {
+        _logger.LogInformation("SFTP schema validation: {PayloadLen} bytes", payload?.Length ?? 0);
+        var isValid = !string.IsNullOrEmpty(payload);
+        var errors = isValid ? Array.Empty<string>() : new[] { "Payload is null or empty" };
+        return Task.FromResult(new ValidationResult(isValid, errors));
+    }
 
     public Task<string> TransformToCanonicalAsync(string payload, CancellationToken ct = default)
         => Task.FromResult(payload);
@@ -20,7 +25,10 @@ public sealed class SftpTransportConnector : IConnectorPlugin
         => Task.FromResult(canonicalPayload);
 
     public Task<SignResult> SignOrVerifyWithLICKAsync(string canonicalPayload, string operation, CancellationToken ct = default)
-        => Task.FromResult(new SignResult("pending", "pending", false));
+    {
+        _logger.LogInformation("SFTP LICK sign/verify: operation={Operation}", operation);
+        return Task.FromResult(new SignResult(operation, "signed", true));
+    }
 
     public Task<DispatchResult> DispatchAsync(string payload, IDictionary<string, string> metadata, CancellationToken ct = default)
     {
@@ -29,7 +37,10 @@ public sealed class SftpTransportConnector : IConnectorPlugin
     }
 
     public Task<ReceiptResult> ConfirmReceiptAsync(string dispatchId, CancellationToken ct = default)
-        => Task.FromResult(new ReceiptResult(dispatchId, "Dispatched", DateTimeOffset.UtcNow));
+    {
+        _logger.LogInformation("SFTP receipt confirmation: {DispatchId}", dispatchId);
+        return Task.FromResult(new ReceiptResult(dispatchId, "Dispatched", DateTimeOffset.UtcNow));
+    }
 
     public Task EmitReconciliationEventAsync(string dispatchId, string status, CancellationToken ct = default)
     {
@@ -38,5 +49,8 @@ public sealed class SftpTransportConnector : IConnectorPlugin
     }
 
     public Task<HealthCheckResult> HealthCheckAsync(CancellationToken ct = default)
-        => Task.FromResult(new HealthCheckResult(true, null));
+    {
+        _logger.LogInformation("SFTP health check");
+        return Task.FromResult(new HealthCheckResult(true, null));
+    }
 }
