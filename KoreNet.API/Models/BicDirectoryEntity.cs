@@ -10,7 +10,7 @@ namespace KoreNet.API.Models;
 /// all toggles, validations, messaging, compliance, institutional registrations
 /// (AFRA, ACB, central banks, UAK, KoreNation, KoreNow, Life, Clearing House,
 /// World Bank, IMF, BIS, UN, Vatican, NATO, AFRA-AID, regulatory bodies, ISOs),
-/// mesh networks, sovereignty, ecosystem modules (Sahara, Sanda, RRR,
+/// mesh networks, sovereignty, ecosystem modules (Sahara, Sahara Sands, RRR,
 /// Afri Commodity Nexus, Satoshi, Telecommunications, Clusters, Sovereign Clouds),
 /// personas (LaVinci, Codex, Bryan, Lara), agents, ops, GBCC autonomous control.
 /// </summary>
@@ -261,7 +261,7 @@ public class BicDirectoryEntity
 
     // === ECOSYSTEM MODULES ===
     public bool SaharaActive { get; set; } = true;
-    public bool SandaActive { get; set; } = true;
+    public bool SaharaSandsActive { get; set; } = true;
     public bool RrrActive { get; set; } = true;
     public bool AfriCommodityNexusActive { get; set; }
     public bool SatoshiActive { get; set; }
