@@ -105,8 +105,8 @@ namespace MLG.AnomalyHunt.Module.Configuration
         public List<BankConfig> Banks { get; set; } = new()
         {
             new BankConfig { Code = "ABSA", Name = "ABSA Bank", SwiftCode = "ABSAZAJJ", Country = "ZA" },
-            new BankConfig { Code = "FNB", Name = "First National Bank", SwiftCode = "FIABORJX", Country = "ZA" },
-            new BankConfig { Code = "CAPITEC", Name = "Capitec Bank", SwiftCode = "CABORJJX", Country = "ZA" },
+            new BankConfig { Code = "FNB", Name = "First National Bank", SwiftCode = "FIRNZAJJ", Country = "ZA" },
+            new BankConfig { Code = "CAPITEC", Name = "Capitec Bank", SwiftCode = "CABLZAJJ", Country = "ZA" },
             new BankConfig { Code = "BOA", Name = "Bank of America", SwiftCode = "BOFAUS3N", Country = "US" },
             new BankConfig { Code = "CIRCLE_ONE", Name = "Circle One Credit Union", SwiftCode = "", Country = "US" }
         };
