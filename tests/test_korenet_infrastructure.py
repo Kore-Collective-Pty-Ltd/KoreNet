@@ -629,6 +629,7 @@ class TestCommonLedgerMerge:
         clm = CommonLedgerMerge()
         r = clm.merge_ledgers("KID-1", "U1", [])
         assert r["drift_score"] == -1.0
+        assert r["status"] == "NO_DATA"
 
 
 # ─── Reconciliation Engine ──────────────────────────────────────────────────
