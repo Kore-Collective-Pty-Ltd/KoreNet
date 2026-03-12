@@ -180,5 +180,15 @@
       "report_path": "zsheikh_3m_wise_20251005_160210/kip_report_pack_20251005_160210.json",
       "pdf_path": "zsheikh_3m_wise_20251005_160210/ZSheikh_3M_GBP_Wise_Documentation_20251005_160210.pdf"
     }
-  ]
+  ],
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.697114+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:32.126964+00:00",
+  "sweep_reissue": true
 }

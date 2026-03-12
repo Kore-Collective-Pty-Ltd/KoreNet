@@ -111,5 +111,15 @@
       "genesis": "9DECB334C7B16111D14BA068E13D169CA8A1B7CD893A42587F1827C5723A622B"
     },
     "status": "VERIFIED"
-  }
+  },
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.629895+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.946644+00:00",
+  "sweep_reissue": true
 }

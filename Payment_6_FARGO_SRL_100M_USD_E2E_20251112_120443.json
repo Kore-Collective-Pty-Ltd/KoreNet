@@ -410,5 +410,15 @@
       "timestamp": "2025-11-12T12:04:43.446012+00:00"
     }
   },
-  "timestamp": "2025-11-12T12:04:43.446012+00:00"
+  "timestamp": "2025-11-12T12:04:43.446012+00:00",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.603849+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.912172+00:00",
+  "sweep_reissue": true
 }

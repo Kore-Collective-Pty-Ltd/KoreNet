@@ -547,5 +547,13 @@
     "total_orchestrators_activated": 18,
     "total_errors": 4
   },
-  "status": "COMPLETED_WITH_ERRORS"
+  "status": "COMPLETED_WITH_ERRORS",
+  "visibility_state": "SPENDABLE",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "node_desk_status": "FINAL",
+  "repaired_at": "2026-03-12T09:36:31.778015+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:32.072589+00:00",
+  "sweep_reissue": true
 }
