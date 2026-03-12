@@ -57,10 +57,13 @@ public class BicDirectoryPopulationService : IHostedService
         if (dryRun)
         {
             _logger.LogWarning("[BIC-POPULATION] DryRun mode is ON — logging only, no database changes");
+            var dryRunBanks = BicDirectoryRegistry.GetAllBanks();
+            _logger.LogInformation("[BIC-POPULATION] DRY RUN: Would load {Count} banks, deploy topology, hydrate, and run full lifecycle", dryRunBanks.Count);
+            return;
         }
 
-        _logger.LogCritical("[BIC-POPULATION] Starting BIC Directory PostgreSQL population — PRODUCTION MODE={Production}, DRY RUN={DryRun}",
-            productionMode, dryRun);
+        _logger.LogCritical("[BIC-POPULATION] Starting BIC Directory PostgreSQL population — PRODUCTION MODE={Production}",
+            productionMode);
 
         using var scope = _serviceProvider.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<KoreNetDbContext>();
@@ -184,9 +187,11 @@ public class BicDirectoryPopulationService : IHostedService
 
         // ═══════════════════════════════════════════════════════════════
         // PHASE 6: PRE-GENESIS — validate all readiness checks
+        // Only update successfully deployed banks (truthful status)
         // ═══════════════════════════════════════════════════════════════
         _logger.LogCritical("[BIC-POPULATION] EXECUTING PRE-GENESIS — all validators running");
         await dbContext.BicDirectory
+            .Where(b => successfulBicCodes.Contains(b.SwiftBic))
             .ExecuteUpdateAsync(s => s
                 .SetProperty(b => b.PreGenesisComplete, true)
                 .SetProperty(b => b.PreGenesisCompletedAt, DateTime.UtcNow)
@@ -199,9 +204,11 @@ public class BicDirectoryPopulationService : IHostedService
 
         // ═══════════════════════════════════════════════════════════════
         // PHASE 7: GENESIS — anchor, seal, verify
+        // Only update successfully deployed banks (truthful status)
         // ═══════════════════════════════════════════════════════════════
         _logger.LogCritical("[BIC-POPULATION] EXECUTING GENESIS — anchoring and sealing");
         await dbContext.BicDirectory
+            .Where(b => successfulBicCodes.Contains(b.SwiftBic))
             .ExecuteUpdateAsync(s => s
                 .SetProperty(b => b.GenesisComplete, true)
                 .SetProperty(b => b.GenesisCompletedAt, DateTime.UtcNow)
@@ -214,9 +221,11 @@ public class BicDirectoryPopulationService : IHostedService
 
         // ═══════════════════════════════════════════════════════════════
         // PHASE 8: POST-GENESIS — activate all overlays, corridors, rails
+        // Only update successfully deployed banks (truthful status)
         // ═══════════════════════════════════════════════════════════════
         _logger.LogCritical("[BIC-POPULATION] EXECUTING POST-GENESIS — activating all systems");
         await dbContext.BicDirectory
+            .Where(b => successfulBicCodes.Contains(b.SwiftBic))
             .ExecuteUpdateAsync(s => s
                 .SetProperty(b => b.PostGenesisComplete, true)
                 .SetProperty(b => b.PostGenesisCompletedAt, DateTime.UtcNow)
@@ -231,9 +240,11 @@ public class BicDirectoryPopulationService : IHostedService
 
         // ═══════════════════════════════════════════════════════════════
         // PHASE 9: REMEDIATION — resolve any outstanding issues
+        // Only update successfully deployed banks (truthful status)
         // ═══════════════════════════════════════════════════════════════
         _logger.LogCritical("[BIC-POPULATION] EXECUTING REMEDIATION");
         await dbContext.BicDirectory
+            .Where(b => successfulBicCodes.Contains(b.SwiftBic))
             .ExecuteUpdateAsync(s => s
                 .SetProperty(b => b.RemediationComplete, true)
                 .SetProperty(b => b.RemediationCompletedAt, DateTime.UtcNow)
@@ -246,9 +257,11 @@ public class BicDirectoryPopulationService : IHostedService
 
         // ═══════════════════════════════════════════════════════════════
         // PHASE 10: GLOBAL SWEEP — armed and autonomous check before sweep
+        // Only update successfully deployed banks (truthful status)
         // ═══════════════════════════════════════════════════════════════
         _logger.LogCritical("[BIC-POPULATION] EXECUTING GLOBAL SWEEP — all systems armed and autonomous");
         await dbContext.BicDirectory
+            .Where(b => successfulBicCodes.Contains(b.SwiftBic))
             .ExecuteUpdateAsync(s => s
                 .SetProperty(b => b.SweepComplete, true)
                 .SetProperty(b => b.SweepCompletedAt, DateTime.UtcNow)
@@ -261,9 +274,11 @@ public class BicDirectoryPopulationService : IHostedService
 
         // ═══════════════════════════════════════════════════════════════
         // PHASE 11: GBCC AUTONOMOUS CONTROL — handover to GBCC
+        // Only update successfully deployed banks (truthful status)
         // ═══════════════════════════════════════════════════════════════
         _logger.LogCritical("[BIC-POPULATION] GBCC TAKING FULL AUTONOMOUS CONTROL");
         await dbContext.BicDirectory
+            .Where(b => successfulBicCodes.Contains(b.SwiftBic))
             .ExecuteUpdateAsync(s => s
                 .SetProperty(b => b.GbccAutonomousControl, true)
                 .SetProperty(b => b.UpdatedAt, DateTime.UtcNow),
@@ -277,9 +292,11 @@ public class BicDirectoryPopulationService : IHostedService
 
         // ═══════════════════════════════════════════════════════════════
         // PHASE 12: NOTIFICATIONS — email, eventbus, MT199
+        // Only update successfully deployed banks (truthful status)
         // ═══════════════════════════════════════════════════════════════
         _logger.LogCritical("[BIC-POPULATION] SENDING NOTIFICATIONS — email, eventbus, MT199");
         await dbContext.BicDirectory
+            .Where(b => successfulBicCodes.Contains(b.SwiftBic))
             .ExecuteUpdateAsync(s => s
                 .SetProperty(b => b.NotificationsSent, true)
                 .SetProperty(b => b.UpdatedAt, DateTime.UtcNow),
