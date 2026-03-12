@@ -729,7 +729,7 @@ class KoreOrchestrator:
             "summary": {
                 "total_operations": len(self.results),
                 "completed": len([r for r in self.results if r.status in ["COMPLETED", "DEPLOYED", "RELEASED"]]),
-                "simulated": len([r for r in self.results if r.status == "FAILED"]),
+                "failed": len([r for r in self.results if r.status == "FAILED"]),
                 "preserved": len([r for r in self.results if r.status == "PRESERVED"])
             },
             "production_configuration": {

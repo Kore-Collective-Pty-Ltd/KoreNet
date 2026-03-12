@@ -33,7 +33,7 @@ def execute_transfer_via_grpc():
     
     LICK_KEY = "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
     
-    JWT_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzdXBlcmFkbWluIiwibmFtZSI6IktvcmVOZXQgU3VwZXJhZG1pbiIsImVtYWlsIjoiYnJ5YW5Aa29yZWNoYWluLmNsb3VkIiwicm9sZSI6InN1cGVyYWRtaW4iLCJwZXJtaXNzaW9ucyI6WyIqIl0sInZhdWx0X2FjY2VzcyI6WyIqIl0sImJsb2NrY2hhaW5fbW9kZSI6IlBST0RVQ1RJT04iLCJpYXQiOjE3NjM3MDI1OTksImV4cCI6MTc2Mzk2MTc5OSwiaXNzIjoia29yZW5ldC5jbG91ZCIsImF1ZCI6ImFwaS5rb3JlbmV0LmNsb3VkIn0.nCq0XMocPSdFlfpvH9sF7bL68mZDqyrPEq6HnF_j-E4"
+    JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
     
     transfer_payload = {
         "sourceVaultId": "absa_sovereign",
