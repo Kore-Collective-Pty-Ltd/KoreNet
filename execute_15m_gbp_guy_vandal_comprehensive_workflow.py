@@ -93,6 +93,8 @@ def setup_lick_authentication():
             logger.info("✅ Fallback JWT authentication configured")
             return True
 
+    except RuntimeError:
+        raise
     except Exception as e:
         logger.error(f"❌ Failed to setup LICK authentication: {e}")
         return False
