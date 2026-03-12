@@ -612,6 +612,7 @@ namespace KoreNet.Artifacts.Generators
                 "SBZA" => "STANDARD",
                 "FIRN" => "FNB",
                 "NEDS" => "NEDBANK",
+                "CABL" => "CAPITEC",
                 "IVES" => "INVESTEC",
                 "CHAS" => "CHASE",
                 "CITI" => "CITI",
@@ -619,6 +620,8 @@ namespace KoreNet.Artifacts.Generators
                 "BARC" => "BARCLAYS",
                 "DEUT" => "DEUTSCHE",
                 "BNPA" => "BNP",
+                "BPMO" => "BPER",
+                "EMIR" => "ENBD",
                 _ => "DEFAULT"
             };
         }

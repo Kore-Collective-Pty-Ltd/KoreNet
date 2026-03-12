@@ -274,9 +274,8 @@ public class AutonomousExecutionService : IAutonomousExecutionService
         }
 
         var modeConfig = await _modeService.GetModeConfigAsync(ct);
-        if (modeConfig.HumanGateActor != approvedBy 
-            && !approvedBy.Equals("bryan@korecollective.co.za", StringComparison.OrdinalIgnoreCase)
-            && !approvedBy.Contains("Bryan Maiden", StringComparison.OrdinalIgnoreCase))
+        if (!approvedBy.Equals("bryan@korecollective.co.za", StringComparison.OrdinalIgnoreCase)
+            && !approvedBy.Equals("Bryan Maiden", StringComparison.OrdinalIgnoreCase))
         {
             _logger.LogWarning(
                 "SENTINEL_AUTONOMOUS: Human gate approval rejected - {ApprovedBy} is not authorized, required: {RequiredActor}",
