@@ -24,7 +24,7 @@ def check_ovex_balance():
         jwt_token = os.getenv("OVEX_JWT_TOKEN") or os.getenv("KORENET_PROD_TOKEN")
 
         if not jwt_token:
-            raise RuntimeError("OVEX_JWT_TOKEN environment variable is not set. Cannot proceed without a valid production token.")
+            raise RuntimeError("OVEX_JWT_TOKEN or KORENET_PROD_TOKEN environment variable is not set. Cannot proceed without a valid production token.")
 
         headers = {
             "Authorization": f"Bearer {jwt_token}",
@@ -91,7 +91,7 @@ def check_recent_transactions():
         jwt_token = os.getenv("OVEX_JWT_TOKEN") or os.getenv("KORENET_PROD_TOKEN")
 
         if not jwt_token:
-            raise RuntimeError("OVEX_JWT_TOKEN environment variable is not set. Cannot proceed without a valid production token.")
+            raise RuntimeError("OVEX_JWT_TOKEN or KORENET_PROD_TOKEN environment variable is not set. Cannot proceed without a valid production token.")
 
         headers = {
             "Authorization": f"Bearer {jwt_token}",
