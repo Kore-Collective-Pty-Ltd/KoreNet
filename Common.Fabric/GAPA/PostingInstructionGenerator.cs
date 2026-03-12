@@ -202,12 +202,12 @@ namespace Common.Fabric.GAPA
                 SupportedRails = new List<string> { "FEDWIRE", "ACH", "SWIFT" }
             },
             // UK Banks
-            ["BABORZA"] = new BankActionMatrixEntry
+            ["BARCGB22"] = new BankActionMatrixEntry
             {
                 BankCode = "BARCLAYS",
                 BankName = "Barclays Bank",
                 Country = "GB",
-                SwiftBic = "BABORZA",
+                SwiftBic = "BARCGB22",
                 DefaultExecutionPath = BankExecutionPath.TREASURY_TRANSFER,
                 DefaultExecutionFlag = ExecutionFlag.OPS_APPROVAL_REQUIRED,
                 SupportsAutoPosting = true,
