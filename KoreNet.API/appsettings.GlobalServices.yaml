@@ -321,6 +321,91 @@ TopologyDeployment:
   ProductionMode: true
   DryRun: false
 
+# ─── BIC DIRECTORY POPULATION ────────────────────────────────────────────────
+# IHostedService: Loads ~45,000 banks from BicDirectoryRegistry into PostgreSQL
+# Deploys topology, hydrates, runs pre-genesis → genesis → post-genesis →
+# remediation → sweep → GBCC autonomous control → notifications
+# Production only — no dry runs, no batching, all real data simultaneously
+BicDirectoryPopulation:
+  Enabled: true
+  ProductionMode: true
+  DryRun: false
+  BatchMode: false
+  PopulateOnStartup: true
+  DeployTopologyOnPopulate: true
+  HydrateOnDeploy: true
+  AutoTriggerPreGenesis: true
+  AutoTriggerGenesis: true
+  AutoTriggerPostGenesis: true
+  AutoTriggerRemediation: true
+  AutoTriggerSweep: true
+  AutoTriggerGbccHandover: true
+  SendNotifications: true
+  NotificationChannels:
+    - "EMAIL"
+    - "EVENTBUS"
+    - "MT199"
+  NotificationRecipients:
+    - Name: "Bryan Wayne Maiden"
+      Email: "bryan@korecollective.co.za"
+      Phone: "+27738555959"
+  CorridorActivation:
+    InfinityActive: true
+    OmegaActive: true
+    Omega777Active: true
+    CrossBorderActive: true
+    DomesticActive: true
+    FxActive: true
+  InstitutionalRegistrations:
+    AfraRegistered: true
+    AcbRegistered: true
+    CentralBankRegistered: true
+    UnitedAfricanKingdomRegistered: true
+    KoreNationRegistered: true
+    KoreNowActive: true
+    LifeActive: true
+    ClearingHouseRegistered: true
+    WorldBankRegistered: true
+    ImfRegistered: true
+    BisRegistered: true
+    UnRegistered: true
+    VaticanRegistered: true
+    NatoRegistered: true
+    AfraAidActive: true
+    EuroclearRegistered: true
+    ClearstreamRegistered: true
+    BinanceRegistered: true
+  MeshNetworks:
+    KoreMeshActive: true
+    GlobalMeshMassActive: true
+    KoreSatelliteNetworkActive: true
+    GlobalInfinityMeshActive: true
+  EcosystemModules:
+    SaharaActive: true
+    SandaActive: true
+    RrrActive: true
+    AfriCommodityNexusActive: true  # activated at global end-state only
+    SatoshiActive: true              # activated at global end-state only
+    TelecommunicationsNetworkActive: true
+  ClustersAndClouds:
+    AllRegionalClustersActive: true
+    SovereignCloudActive: true
+  PersonasAndAgents:
+    LaVinciActive: true
+    CodexActive: true
+    BryanPersonaActive: true
+    LaraPersonaActive: true
+    AllAgentsActive: true
+    AllOpsActive: true
+  Sovereignty:
+    KoreNationSovereigntyRegistered: true
+    RegisterInEveryCountry: true
+    RegisterInEveryKingdom: true
+  GbccControl:
+    AutonomousPostSweep: true
+    ControlBanks: true
+    AllAgentsAutonomous: true
+
 # ─── SOLE SIGNATORY & MANDATE ─────────────────────────────────────────────────
 SoleSignatory:
   Name: "Bryan Wayne Maiden"
