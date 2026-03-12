@@ -43,8 +43,6 @@ JWT_AUDIENCE = "api.korenet.cloud"
 
 
 def generate_jwt_token():
-    pass
-
     """Generate JWT token for KoreNet API authentication using same logic as Program.cs"""
 
     import hashlib
@@ -224,8 +222,6 @@ def generate_jwt_token():
 
 
 def check_vault_balance():
-    pass
-
     """Check KCSA vault balance before transfer"""
 
     jwt_token = generate_jwt_token()
@@ -278,8 +274,6 @@ def check_vault_balance():
 
 
 def generate_transfer_confirmation(result, request):
-    pass
-
     """Generate transfer confirmation document"""
 
     confirmation = {

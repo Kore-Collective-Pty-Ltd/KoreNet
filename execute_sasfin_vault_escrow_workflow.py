@@ -131,8 +131,6 @@ def process_jwt_secret_exactly_like_program_cs(jwt_secret: str) -> bytes:
 
 
 def get_auth_token():
-    pass
-
     """Get authentication token via JWT generation"""
 
     provided_token = os.getenv("KORENET_PROD_TOKEN")
@@ -149,8 +147,6 @@ def get_auth_token():
 
 
 def get_session():
-    pass
-
     """Get requests session with retry strategy and SSL bypass for production"""
 
     session = requests.Session()
@@ -169,8 +165,6 @@ def get_session():
 
 
 def create_sasfin_vault():
-    pass
-
     """Create Sasfin vault using existing endpoint"""
 
     logger.info("ðŸ¦ CREATING SASFIN BANK VAULT")
