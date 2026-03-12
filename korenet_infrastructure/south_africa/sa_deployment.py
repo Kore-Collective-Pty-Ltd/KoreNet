@@ -122,7 +122,7 @@ SA_TARGET_BANKS: List[SABankProfile] = [
     ),
     SABankProfile(
         name="Capitec",
-        bic="CABORNEDJXXX",
+        bic="CPFCZAJJ",
         branch_code="470010",
         rail_eft=True,
         rail_rtgs=False,

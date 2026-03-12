@@ -207,7 +207,7 @@ together or not at all, with cryptographic proof linking both entries.
 | FirstRand | FIRNZAJJ | Yes | Yes | Yes |
 | Absa | ABSAZAJJ | Yes | Yes | Yes |
 | Nedbank | NEDSZAJJ | Yes | Yes | Yes |
-| Capitec | CABORNEDJXXX | Yes | No | No |
+| Capitec | CPFCZAJJ | Yes | No | No |
 | Investec | INVZZAJJ | Yes | Yes | Yes |
 """
         path = self._write_doc("global_settlement_atlas.md", content)
@@ -335,7 +335,7 @@ banks to the KoreNet financial operations platform.
 | FirstRand | FIRNZAJJ | 250655 | Yes | Yes | Yes | INTEGRATION_READY |
 | Absa | ABSAZAJJ | 632005 | Yes | Yes | Yes | INTEGRATION_READY |
 | Nedbank | NEDSZAJJ | 198765 | Yes | Yes | Yes | INTEGRATION_READY |
-| Capitec | CABORNEDJXXX | 470010 | Yes | No | No | INTEGRATION_READY |
+| Capitec | CPFCZAJJ | 470010 | Yes | No | No | INTEGRATION_READY |
 | Investec | INVZZAJJ | 580105 | Yes | Yes | Yes | INTEGRATION_READY |
 
 ### 2. Deployed Components (per bank)
