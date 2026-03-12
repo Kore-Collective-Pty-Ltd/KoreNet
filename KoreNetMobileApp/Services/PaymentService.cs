@@ -71,7 +71,7 @@ public class PaymentService : IPaymentService
         if (payment == null) return false;
 
         payment.Status = "Approved";
-        var response = await _apiService.CreatePaymentAsync(payment);
+        var response = await _apiService.UpdatePaymentAsync(payment);
         return response.Success;
     }
 }
