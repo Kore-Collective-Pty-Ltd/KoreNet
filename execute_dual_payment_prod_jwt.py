@@ -16,7 +16,7 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(
 logger = logging.getLogger(__name__)
 
 API_BASE_URL = "https://api.korenet.cloud/api"
-JWT_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzdXBlcmFkbWluQGtvcmVuZXQuY2xvdWQiLCJlbWFpbCI6InN1cGVyYWRtaW5Aa29yZW5ldC5jbG91ZCIsIm5hbWUiOiJTdXBlcmFkbWluIiwicm9sZXMiOiJrb3JldmF1bHQud3JpdGUsdHJhbnNmZXJzLnJlYWQsdHJhbnNmZXJzLndyaXRlLGJsb2NrY2hhaW46cHJvZHVjdGlvbix2YXVsdF9hZG1pbjphY2Nlc3MsdmF1bHQ6Y3JlYXRlLHRyYW5zZmVyOmV4ZWN1dGUiLCJpc3MiOiJrb3JlbmV0LmNsb3VkIiwiYXVkIjoiYXBpLmtvcmVuZXQuY2xvdWQiLCJpYXQiOjE3NjE2NTY5MjksImV4cCI6MTc5MzE5MjkyOX0.eW4XjM2T7ZeW6kYvvbj046h-i7Dv-FgTeZvxYG22Kio"
+JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
 
 def make_api_call(endpoint: str, method: str = "POST", data: Optional[Dict] = None) -> Dict[str, Any]:
     try:

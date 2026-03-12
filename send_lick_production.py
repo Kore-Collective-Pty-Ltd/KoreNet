@@ -147,7 +147,7 @@ try:
     print(f"\nHTTP Status: {response.status_code}")
 
     if response.status_code == 200:
-        if "simulated" in result.get("message", "").lower():
+        if "dry_run" in result.get("message", "").lower() or "simulated" in result.get("message", "").lower():
             # Real operation
             print(f"Response: {json.dumps(result, indent=2)}")
             print("\n💡 SMTP server not accessible, but email is LICK-signed and ready")
