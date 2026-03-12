@@ -1786,15 +1786,18 @@ namespace Common.Fabric.GBCC
                         ledgerEntryFound = false;
                     }
                     result.LedgerEntryExists = ledgerEntryFound;
-                    result.LedgerEntry = new LedgerEntryInfo
+                    if (ledgerEntryFound)
                     {
-                        EntryId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                        LedgerType = "KoreLedger",
-                        Amount = request.CertificateAmount,
-                        Currency = request.Currency,
-                        Status = "POSTED",
-                        PostedAt = DateTime.UtcNow.AddHours(-1)
-                    };
+                        result.LedgerEntry = new LedgerEntryInfo
+                        {
+                            EntryId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                            LedgerType = "KoreLedger",
+                            Amount = request.CertificateAmount,
+                            Currency = request.Currency,
+                            Status = "POSTED",
+                            PostedAt = DateTime.UtcNow.AddHours(-1)
+                        };
+                    }
                 }
 
                 // Check spend authority
@@ -1824,9 +1827,9 @@ namespace Common.Fabric.GBCC
                     result.SpendAuthority = new SpendAuthorityInfo
                     {
                         AuthorityId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                        IsGranted = true,
-                        GrantedBy = "GBCC",
-                        GrantedAt = DateTime.UtcNow,
+                        IsGranted = spendAuthorityGranted,
+                        GrantedBy = spendAuthorityGranted ? "GBCC" : null,
+                        GrantedAt = spendAuthorityGranted ? DateTime.UtcNow : null,
                         AuthorizedAmount = request.CertificateAmount,
                         Currency = request.Currency
                     };
