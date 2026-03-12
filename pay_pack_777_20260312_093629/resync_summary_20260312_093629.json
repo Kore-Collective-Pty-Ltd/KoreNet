@@ -1,0 +1,32 @@
+{
+  "version": "7.7.7",
+  "timestamp": "2026-03-12T09:36:32.171139+00:00",
+  "sole_signatory": "Bryan Wayne Maiden",
+  "total_payments": 391,
+  "sa_payments": 155,
+  "international_payments": 158,
+  "unknown_payments": 78,
+  "pasa_crossed": 155,
+  "international_resynced": 158,
+  "concluded_reissued": 144,
+  "repaired": 78,
+  "swept": 391,
+  "royal_sikhomo_resync": {
+    "old_account": "101-866-707-35",
+    "old_account_status": "CLOSED",
+    "new_account": "10030352507",
+    "new_branch": "3669",
+    "new_name": "HIS MAJESTY THE KING DWAFIBA ONGAMA KOYANA",
+    "bank": "Standard Bank of South Africa Limited",
+    "swift": "SBZAZAJJ",
+    "pasa_crossed": true,
+    "visibility_state": "SPENDABLE"
+  },
+  "truthful_pipeline": {
+    "ledger_merge": "UseLowestStatus + RequireConsensus",
+    "sa_pasa_gate": "MANDATORY",
+    "intl_pasa_gate": "NOT_REQUIRED",
+    "governance_layers": "12 Banking + 3 Omega",
+    "sentinel_mode": "AUTONOMOUS"
+  }
+}

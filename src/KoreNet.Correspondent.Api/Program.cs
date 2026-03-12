@@ -1,7 +1,9 @@
+using KoreNet.PostGenesisVerification.Host;
 using KoreNet.Correspondent.Domain.Interfaces;
 using KoreNet.Correspondent.Infrastructure.Persistence;
 using KoreNet.Correspondent.Infrastructure.Services;
 using KoreNet.PreGenesisReadiness.Host;
+using KoreNet.GenesisFinalization.Host;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -44,6 +46,10 @@ builder.Services.AddScoped<EvidencePackService>(sp =>
 
 // Pre-Genesis Readiness Assessment
 builder.Services.AddPreGenesisReadiness(builder.Configuration);
+// Genesis Global Finalization
+builder.Services.AddGenesisFinalization(builder.Configuration);
+// Post-Genesis Verification
+builder.Services.AddPostGenesisVerification(builder.Configuration);
 
 builder.Services.AddControllers();
 
