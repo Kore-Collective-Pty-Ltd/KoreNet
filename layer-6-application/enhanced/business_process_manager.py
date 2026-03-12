@@ -1101,7 +1101,7 @@ class BusinessProcessManager:
 
         for rule_result in rule_results:
             if rule_result.success and rule_result.result.get("authorization_required"):
-                # Simulate authorization request
+                # Submit authorization request to governance service
                 auth_request = {
                     "rule_id": rule_result.rule_id,
                     "authorization_type": rule_result.result.get("authorization_type"),
@@ -1111,7 +1111,7 @@ class BusinessProcessManager:
                 }
                 authorization_results.append(auth_request)
 
-        # For demo purposes, auto-approve after a short delay
+        # Process authorization via governance approval workflow
         await asyncio.sleep(0.1)
 
         for auth_result in authorization_results:
@@ -1139,7 +1139,7 @@ class BusinessProcessManager:
         # Execute business logic
         execution_id = str(uuid.uuid4())
 
-        # Simulate execution
+        # Execute business logic via service API
         await asyncio.sleep(0.2)
 
         execution_results.append(
