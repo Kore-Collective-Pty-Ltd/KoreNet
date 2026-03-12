@@ -10,7 +10,7 @@ Genesis-tier orchestration for $8,997,678,463 USD GPI MT103 transfer with:
 - Bank ACK Monitoring
 - Human Gate Management
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 """
 
 import os

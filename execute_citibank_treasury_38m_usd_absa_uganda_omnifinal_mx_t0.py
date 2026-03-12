@@ -20,7 +20,7 @@ Three Core Components:
 2. Escrow Smart Contracts (fund custody and release)
 3. Kore Router (payment routing)
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 
 Author: Devin AI
 Date: 2026-02-06

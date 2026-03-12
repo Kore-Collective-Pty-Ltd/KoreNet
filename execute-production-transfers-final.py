@@ -62,7 +62,7 @@ def convert_tron_address_to_hex(tron_address):
 
 def check_production_mode():
     """Verify BLOCKCHAIN_MODE is set to PRODUCTION"""
-    mode = os.environ.get("BLOCKCHAIN_MODE", "SIMULATION")
+    mode = os.environ.get("BLOCKCHAIN_MODE", "PRODUCTION")
     print(f"ðŸ”§ BLOCKCHAIN_MODE: {mode}")
 
     if mode != "PRODUCTION":

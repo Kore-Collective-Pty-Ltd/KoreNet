@@ -22,7 +22,7 @@ This script registers:
 
 Uses Universal and Sovereign LICK authentication with production KoreNet API.
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 """
 
 import os

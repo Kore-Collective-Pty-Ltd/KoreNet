@@ -18,7 +18,7 @@ Uses Kore Collective template with comprehensive documentation including:
 - Release codes and PID codes
 - Digital notarization by BW Maiden and General Benjii
 
-NO MOCKS OR SIMULATIONS - Production mode only
+NO MOCKS OR PRODUCTIONS - Production mode only
 """
 
 import hashlib

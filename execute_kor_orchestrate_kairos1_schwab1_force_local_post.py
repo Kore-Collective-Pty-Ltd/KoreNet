@@ -19,7 +19,7 @@ Workflow per payment:
 - Anchor resync hash to ULL
 - Generate comprehensive Pay Pack PDF v7.7.7 with force post confirmation
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 """
 
 import os

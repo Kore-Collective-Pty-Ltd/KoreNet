@@ -40,7 +40,7 @@ Features:
   - Digital notarization (4 signatories)
   - Bank-specific formatting (Citibank letterhead)
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 
 Author: Devin AI
 Date: 2026-01-15

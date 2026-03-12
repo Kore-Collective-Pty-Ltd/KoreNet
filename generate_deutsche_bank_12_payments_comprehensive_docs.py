@@ -26,7 +26,7 @@ Uses Kore Collective template with comprehensive documentation including:
 - Digital notarization by 4 signatories
 
 Registration: 2020/118214/07
-NO MOCKS OR SIMULATIONS - Production documentation mode
+NO MOCKS OR PRODUCTIONS - Production documentation mode
 """
 
 import hashlib

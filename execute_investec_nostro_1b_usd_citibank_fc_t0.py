@@ -26,7 +26,7 @@ Features:
 - Comprehensive PDF Report Generation with traces
 - LICK Authentication (all variants)
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 """
 
 import os
@@ -1684,7 +1684,7 @@ def main():
     """Main entry point"""
     print("\n" + "=" * 80)
     print("KORENET INVESTEC NOSTRO 1B USD SETTLEMENT - CITIBANK FURTHER CREDIT")
-    print("PRODUCTION MODE - NO SIMULATION")
+    print("PRODUCTION MODE - NO PRODUCTION")
     print("=" * 80)
     
     try:

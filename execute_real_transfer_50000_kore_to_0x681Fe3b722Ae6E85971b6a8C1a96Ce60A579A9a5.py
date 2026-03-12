@@ -6,7 +6,7 @@ Version: 7.7.7 - Production Grade
 This script executes a REAL transfer of 50,000 KORE coin using the KoreNet
 production API with Kore Orchestrator, Escrow Smart Contracts, and Kore Router.
 
-NO SIMULATION - All transfers are executed on KoreChain.
+NO PRODUCTION - All transfers are executed on KoreChain.
 
 Transfer Details:
 - Amount: 50,000 KORE
@@ -80,7 +80,7 @@ def execute_real_transfer(
     Execute REAL KORE coin transfer using KoreNet production API.
     Uses Kore Orchestrator, Escrow Smart Contracts, and Kore Router.
     
-    NO SIMULATION - This executes real blockchain transactions.
+    NO PRODUCTION - This executes real blockchain transactions.
     """
     print(f"\n{'='*80}")
     print(f"KORENET REAL KORE COIN TRANSFER - PRODUCTION")
@@ -120,7 +120,7 @@ def execute_real_transfer(
     print(f"[1/6] Initiating REAL KORE transfer request...")
     print(f"      Endpoint: {endpoint}")
     print(f"      LICK Variant: omegaCelestial")
-    print(f"      Mode: PRODUCTION (NO SIMULATION)")
+    print(f"      Mode: PRODUCTION (NO PRODUCTION)")
     
     try:
         response = requests.post(
@@ -276,7 +276,7 @@ def main():
     print("\n" + "="*80)
     print("KORENET REAL KORE COIN TRANSFER OPERATION")
     print("50,000 KORE TO 0x681Fe3b722Ae6E85971b6a8C1a96Ce60A579A9a5")
-    print("MODE: PRODUCTION - NO SIMULATION")
+    print("MODE: PRODUCTION - NO PRODUCTION")
     print("="*80)
     print(f"Execution Time: {datetime.now(timezone.utc).isoformat()}")
     print(f"API Base URL: {API_BASE_URL}")

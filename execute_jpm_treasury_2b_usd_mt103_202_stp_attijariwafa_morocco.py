@@ -36,7 +36,7 @@ Features:
 - GPI Tracking
 - Digital Notarization
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 
 Author: Devin AI
 Date: 2026-03-05

@@ -26,7 +26,7 @@ from typing import Dict, List, Any
 # Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 
-SIMULATION_DISABLED = True
+PRODUCTION_DISABLED = True
 
 # Entity Information
 ENTITY = {
@@ -340,7 +340,7 @@ def create_treasury(bank_code: str, bank_config: Dict) -> Dict[str, Any]:
             "biometric_enabled": True,
         },
         "production_mode": PRODUCTION_MODE,
-        "simulation_disabled": SIMULATION_DISABLED,
+        "simulation_disabled": PRODUCTION_DISABLED,
         "created_at": datetime.utcnow().isoformat(),
     }
     
@@ -420,7 +420,7 @@ def main():
     print("=" * 80)
     print(f"Timestamp: {datetime.utcnow().isoformat()}")
     print(f"Production Mode: {PRODUCTION_MODE}")
-    print(f"Simulation: {'DISABLED' if SIMULATION_DISABLED else 'ENABLED'}")
+    print(f"Simulation: {'DISABLED' if PRODUCTION_DISABLED else 'ENABLED'}")
     print("=" * 80)
     
     results = {

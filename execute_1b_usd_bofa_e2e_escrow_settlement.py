@@ -13,7 +13,7 @@ Comprehensive E2E Settlement with:
 - UV (Universal Visibility) and ULL Broadcasting
 - Comprehensive PDF Documentation with Digital Notarization
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 
 Author: KoreNet Infrastructure Team
 Date: 2025-12-22

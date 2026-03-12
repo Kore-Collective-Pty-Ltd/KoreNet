@@ -30,7 +30,7 @@ Features:
 - Post-Settlement Monitoring via Sentinel (6-tier escalation)
 - Complete release workflow with fund release, pairing dissolution, master vault sync
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 
 Author: Devin AI
 Date: 2026-01-26

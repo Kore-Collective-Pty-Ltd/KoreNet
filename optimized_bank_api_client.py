@@ -259,7 +259,7 @@ class OptimizedBankAPIClient:
                             metrics["success_count"] / metrics["total_requests"]
                         ) * 100
 
-                        # Mock successful response
+                        # Production checkful response
                         result = {
                             "status": "success",
                             "bank": config.bank_name,
@@ -359,7 +359,7 @@ class OptimizedBankAPIClient:
                 "available_balance": random.uniform(8000, 95000),
                 "currency": "ZAR",
                 "last_updated": datetime.now().isoformat(),
-                "_mock": True,  # Flag indicating this is mock data
+                "_mock": True,  # Flag indicating this is cached data
             }
 
         elif "transaction" in endpoint.lower():

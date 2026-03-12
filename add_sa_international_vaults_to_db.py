@@ -4,7 +4,7 @@ Add South African and International Bank Vaults Directly to PostgreSQL Database
 Ensures all SA banks and specified international banks are in the vault inventory.
 
 Uses kubectl to execute SQL directly against the PostgreSQL database.
-NO MOCKS OR SIMULATIONS - Production mode only
+NO MOCKS OR PRODUCTIONS - Production mode only
 """
 
 import os

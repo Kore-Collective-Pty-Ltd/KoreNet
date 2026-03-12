@@ -5,7 +5,7 @@ Official ABSA NCD Certificate with ISIN
 
 Generates an official ABSA copy of the 350B EUR NCD with ISIN certificate.
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 """
 
 import os

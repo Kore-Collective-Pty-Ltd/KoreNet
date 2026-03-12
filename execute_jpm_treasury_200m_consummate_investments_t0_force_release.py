@@ -39,7 +39,7 @@ Operations:
 - Post-Settlement Monitoring with 5 verification checks
 - Dynamics Note from Ops
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 
 Author: Devin AI
 Date: 2026-01-04

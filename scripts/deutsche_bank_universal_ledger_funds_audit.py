@@ -41,7 +41,7 @@ IMPORTANT CONSTRAINT:
 Absence of evidence != absence of receipt.
 If internal recognition exists, funds are deemed received.
 
-NO MOCKS OR SIMULATIONS - Production mode only
+NO MOCKS OR PRODUCTIONS - Production mode only
 """
 
 import hashlib

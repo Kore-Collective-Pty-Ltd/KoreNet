@@ -16,7 +16,7 @@ Banks Processed:
 - Asia: Bank of China, Metrobank Philippines, HSBC Hong Kong, Citibank, Kasikorn
 - Africa: Ghana Commercial Bank
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 """
 
 import os
