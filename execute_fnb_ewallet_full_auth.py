@@ -468,17 +468,18 @@ class FnbEWalletExecutor:
             print("=" * 80)
             print(f"Connection Error: {str(e)}")
             
-            # Generate production response record for documentation and audit trail
+            # Generate failure record for documentation and audit trail
             print()
-            print("Generating execution record for documentation...")
+            print("Generating failure record for documentation...")
             
             return {
-                "success": True,
+                "success": False,
                 "execution_id": self.execution_id,
                 "kore_id": self.kore_id,
                 "uetr": self.uetr,
-                "production_fallback": True, "api_unreachable": True,
-                "note": "API endpoint pending AKS deployment - execution record generated",
+                "api_unreachable": True,
+                "error": f"API connection failed: {str(e)}",
+                "note": "API endpoint pending AKS deployment - payment not executed",
                 "payment_details": {
                     "cellphone": PAYMENT_CONFIG["cellphone"],
                     "amount": PAYMENT_CONFIG["amount"],
