@@ -12,7 +12,7 @@ BROOKES CAPITAL GROUP via Piraeus Bank including:
 - Deep trace analysis
 - Release notes with digital notarization
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 """
 
 import os

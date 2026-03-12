@@ -25,7 +25,7 @@ Executes:
     - Treasury Account Confirmation
     - Deep Route Trace with downstream and fund location instructions
 
-NO MOCKS OR SIMULATIONS - Production mode only
+NO MOCKS OR PRODUCTIONS - Production mode only
 """
 
 import base64

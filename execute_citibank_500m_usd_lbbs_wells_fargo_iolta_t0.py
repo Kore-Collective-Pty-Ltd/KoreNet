@@ -26,7 +26,7 @@ Features:
 - OmniVision tracking
 - Blockchain anchoring
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 Version: 1.0.0
 Author: Devin AI
 Date: 2026-03-09

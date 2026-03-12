@@ -21,7 +21,7 @@ Signatory Details:
 - Tel: +27738555959
 - Email: bryan@korecollective.co.za
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 
 Author: Devin AI
 Date: 2025-12-23

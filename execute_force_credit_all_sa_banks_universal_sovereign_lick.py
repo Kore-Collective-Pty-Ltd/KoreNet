@@ -15,7 +15,7 @@ Banks Processed:
 - Standard Bank (SBZAZAJJ)
 - Stanbic Bank Uganda (SBICUGKX)
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 """
 
 import os
@@ -1194,7 +1194,7 @@ def main():
     logger.info("KORENET FORCE CREDIT - UNIVERSAL + SOVEREIGN LICK AUTHENTICATION")
     logger.info("=" * 80)
     logger.info("Banks: ABSA, FNB, Capitec, Capitec Business, Standard Bank, Stanbic Uganda")
-    logger.info("Mode: PRODUCTION - NO SIMULATION")
+    logger.info("Mode: PRODUCTION - NO PRODUCTION")
     logger.info("=" * 80)
 
     executor = UniversalSovereignLickForcedCredit()

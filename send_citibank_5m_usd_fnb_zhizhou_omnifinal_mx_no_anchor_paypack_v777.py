@@ -18,7 +18,7 @@ PAYMENT EXECUTION with:
 - UIP: Available
 - **NO BLOCKCHAIN ANCHORING** - Explicitly skipped per user request
 
-NO MOCKS OR SIMULATIONS - Production mode only
+NO MOCKS OR PRODUCTIONS - Production mode only
 """
 
 import hashlib

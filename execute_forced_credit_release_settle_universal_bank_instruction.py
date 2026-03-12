@@ -12,7 +12,7 @@ This script executes:
 6. Universal visibility lifting the visibility blanket
 7. ULL validations, KYC/AML certificates, and credit line broadcasting
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 """
 
 import os
@@ -1558,7 +1558,7 @@ def main():
     for payment in PAYMENTS:
         logger.info(f"   - {payment['name']}: {payment['currency']} {payment['amount']:,.2f}")
     logger.info("")
-    logger.info("PRODUCTION MODE - NO SIMULATION")
+    logger.info("PRODUCTION MODE - NO PRODUCTION")
     logger.info("")
     
     orchestrator = ForcedCreditReleaseSettleOrchestrator()

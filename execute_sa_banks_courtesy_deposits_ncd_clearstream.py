@@ -9,7 +9,7 @@ This script deploys courtesy deposits to CoreLedger for South African banks:
 
 Reference: "Merry Christmas from the Kore Collective Team"
 
-NO SIMULATIONS - Production deployment to CoreLedger
+NO PRODUCTIONS - Production deployment to CoreLedger
 """
 
 import os

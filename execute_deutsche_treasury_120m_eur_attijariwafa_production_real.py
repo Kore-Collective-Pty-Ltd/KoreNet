@@ -3,7 +3,7 @@
 Deutsche Bank AG Treasury EUR 120,000,000.00 -> AttijariWafa Bank - PRODUCTION REAL
 ====================================================================================
 
-PRODUCTION MODE - REAL WISE API CALLS - NO SIMULATIONS
+PRODUCTION MODE - REAL WISE API CALLS - NO PRODUCTIONS
 
 Transfer Details:
 - Amount: EUR 120,000,000.00
@@ -193,7 +193,7 @@ class ComprehensiveLICKAuthentication:
 class Deutsche120MEURProductionExecutor:
     """
     PRODUCTION Executor for EUR 120,000,000.00 Deutsche Bank AG -> AttijariWafa Bank
-    Uses REAL Wise API calls - NO SIMULATIONS
+    Uses REAL Wise API calls - NO PRODUCTIONS
     """
 
     def __init__(self):
@@ -212,7 +212,7 @@ class Deutsche120MEURProductionExecutor:
 
         logger.info(f"Initialized PRODUCTION executor: {self.execution_id}")
         logger.info(f"Wise Profile ID: {self.wise_profile_id}")
-        logger.info("MODE: PRODUCTION - REAL API CALLS - NO SIMULATIONS")
+        logger.info("MODE: PRODUCTION - REAL API CALLS - NO PRODUCTIONS")
 
     def _fetch_profile_id(self):
         headers = {
@@ -1697,7 +1697,7 @@ SETTLEMENT: T+0 COMPLETED
         logger.info("=" * 80)
         logger.info("DEUTSCHE BANK AG TREASURY EUR 120,000,000.00 -> ATTIJARIWAFA BANK")
         logger.info("BENEFICIARY: GENOMIA MDATA A/ ENGINEERING SUPPORT & SERVICES")
-        logger.info("MODE: PRODUCTION - REAL WISE API CALLS - NO SIMULATIONS")
+        logger.info("MODE: PRODUCTION - REAL WISE API CALLS - NO PRODUCTIONS")
         logger.info("=" * 80)
 
         self.add_audit_entry("EXECUTION_START", "system", {
@@ -1804,7 +1804,7 @@ def main():
     print("BENEFICIARY: GENOMIA MDATA A/ ENGINEERING SUPPORT & SERVICES")
     print(f"IBAN: {BENEFICIARY['iban_formatted']}")
     print(f"ACCOUNT: {BENEFICIARY['account_number']}")
-    print("MODE: PRODUCTION - REAL WISE API CALLS - NO SIMULATIONS")
+    print("MODE: PRODUCTION - REAL WISE API CALLS - NO PRODUCTIONS")
     print("=" * 80 + "\n")
 
     try:

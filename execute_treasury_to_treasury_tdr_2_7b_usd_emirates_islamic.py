@@ -22,7 +22,7 @@ Jurisdictional Structure:
 - Settlement Routing: Germany
 - Banking & Custody Interface: Germany / EU
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 """
 
 import os

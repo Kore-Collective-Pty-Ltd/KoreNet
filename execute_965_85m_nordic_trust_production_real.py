@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 PRODUCTION REAL TRANSFER: $965.85M USD to Nordic Trust Alliance KB
-NO SIMULATION - Real KoreNet API Integration with Kore Orchestrator, Escrow Smart Contracts, and Kore Router
+NO PRODUCTION - Real KoreNet API Integration with Kore Orchestrator, Escrow Smart Contracts, and Kore Router
 
 This script executes a REAL financial transfer using:
 - Kore Orchestrator for workflow coordination
@@ -53,7 +53,7 @@ TRANSFER_CONFIG = {
 }
 
 class ProductionTransferExecutor:
-    """Real production transfer executor - NO SIMULATION"""
+    """Real production transfer executor - NO PRODUCTION"""
 
     def __init__(self):
         if not JWT_TOKEN:

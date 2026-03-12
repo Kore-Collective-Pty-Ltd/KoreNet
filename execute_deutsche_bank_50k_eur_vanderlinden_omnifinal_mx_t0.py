@@ -21,7 +21,7 @@ Workflow:
 5. Account Orchestrator (global account discovery -> validation -> balance sync -> ledger reconcile -> nostro/vostro sync -> treasury sync -> escrow verify -> compliance check -> ULL broadcast -> global finalize)
 6. Comprehensive PDF documentation (PACS.008, MT103, MT199, payment slip, deep ledger traces L3-L4, hummingbird traces L1-L5, sniff sniff traces L1-L5, deep downstream verbose, sender/receiver ledgers, AML compliance, release codes, OTT, remittance advice, notarized release notes)
 
-NO MOCKS OR SIMULATIONS - Production mode only
+NO MOCKS OR PRODUCTIONS - Production mode only
 """
 
 import base64

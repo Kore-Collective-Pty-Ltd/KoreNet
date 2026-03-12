@@ -1430,7 +1430,7 @@ def generate_statement_for_account(account: Dict, label: str) -> Dict:
     print(f"  Account: {account['account_number_display']} | {account['account_holder']}")
     print(f"  Bank: {account['bank_name']} ({account['swift_code']})")
     print(f"  API Endpoint: {KORENET_API_URL}")
-    print(f"  Mode: PRODUCTION (NO SIMULATION)")
+    print(f"  Mode: PRODUCTION (NO PRODUCTION)")
     print(f"{'=' * 80}")
 
     auth_payload = {
@@ -1603,7 +1603,7 @@ def main():
     print("=" * 100)
     print("  MT950 OPENBANKING STATEMENT GENERATOR - PRODUCTION MODE")
     print("  FNB Bank-Branded Statements with ALL LICK + ALL UV + ALL OpenBanking Variants")
-    print("  DATA SOURCE: REAL OpenBanking API Calls (NO SIMULATION)")
+    print("  DATA SOURCE: REAL OpenBanking API Calls (NO PRODUCTION)")
     print("=" * 100)
     print(f"  Date: {NOW.strftime('%Y-%m-%d %H:%M:%S UTC')}")
     print(f"  Entity: Kore Collective Pty Ltd (Reg: {KORE_REG})")

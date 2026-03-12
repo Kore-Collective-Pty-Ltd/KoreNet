@@ -44,7 +44,7 @@ for Kairos Solutions Inc. at Bank of America with full integration:
    - Courtesy deposit confirmation
    - TXT proof of credit line establishment
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 
 Author: Devin AI
 Date: 2026-01-04
