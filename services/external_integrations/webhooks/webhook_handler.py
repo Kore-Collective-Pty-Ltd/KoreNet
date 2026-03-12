@@ -263,39 +263,41 @@ class WebhookManager:
     def _verify_stripe_signature(
         self, webhook_data: Dict[str, Any], secret: str
     ) -> bool:
-        """Verify Stripe webhook signature using HMAC SHA256 (Stripe v1 scheme)"""
+        """Verify Stripe webhook signature using Stripe-Signature header format"""
 
         try:
-            stripe_signature = webhook_data.get("stripe_signature", "")
-            if not stripe_signature:
-                self.logger.error("Missing Stripe-Signature header - rejecting webhook")
+            provided_signature = webhook_data.get("stripe_signature", "")
+            if not provided_signature:
+                self.logger.warning("Missing Stripe-Signature header in webhook data")
                 return False
 
+            # Parse Stripe signature header (t=timestamp,v1=signature)
             sig_parts = {}
-            for part in stripe_signature.split(","):
-                key, _, value = part.partition("=")
-                sig_parts[key.strip()] = value.strip()
+            for part in provided_signature.split(","):
+                if "=" in part:
+                    key, value = part.split("=", 1)
+                    sig_parts[key.strip()] = value.strip()
 
             timestamp = sig_parts.get("t", "")
-            expected_sig = sig_parts.get("v1", "")
+            v1_signature = sig_parts.get("v1", "")
 
-            if not timestamp or not expected_sig:
-                self.logger.error("Invalid Stripe-Signature format - rejecting webhook")
+            if not timestamp or not v1_signature:
+                self.logger.warning("Invalid Stripe-Signature format")
                 return False
 
-            raw_payload = webhook_data.get("raw_body", "")
-            if not raw_payload:
-                raw_payload = json.dumps(webhook_data.get("payload", webhook_data), sort_keys=True)
-
-            signed_payload = f"{timestamp}.{raw_payload}"
-            computed_sig = hmac.new(
+            # Reconstruct the signed payload
+            payload = json.dumps(
+                webhook_data.get("payload", webhook_data), sort_keys=True
+            )
+            signed_payload = f"{timestamp}.{payload}"
+            expected_signature = hmac.new(
                 secret.encode(), signed_payload.encode(), hashlib.sha256
             ).hexdigest()
 
-            return hmac.compare_digest(computed_sig, expected_sig)
+            return hmac.compare_digest(v1_signature, expected_signature)
 
         except Exception as e:
-            self.logger.error(f"Stripe signature verification failed: {e}")
+            self.logger.error(f"Stripe signature verification error: {e}")
             return False
 
     def _verify_hmac_sha512_signature(
