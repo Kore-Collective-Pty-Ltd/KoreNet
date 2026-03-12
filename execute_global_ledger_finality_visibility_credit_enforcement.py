@@ -2518,7 +2518,7 @@ class GlobalConfig:
     
     # Execution Mode
     EXECUTION_MODE = ExecutionMode.LIVE
-    PRODUCTION_DISABLED = True
+    SIMULATION_DISABLED = True
     DRY_RUN_DISABLED = True
     TEST_MODE_DISABLED = True
     ROLLBACK_DISABLED = True
