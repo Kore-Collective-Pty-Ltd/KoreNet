@@ -1,8 +1,10 @@
+using KoreNet.PostGenesisVerification.Host;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using KoreNet.PreGenesisReadiness.Host;
+using KoreNet.GenesisFinalization.Host;
 using KoreNet.Sentinel.Enums;
 using KoreNet.Sentinel.Models;
 using KoreNet.Sentinel.Services;
@@ -28,6 +30,10 @@ builder.Services.AddHealthChecks();
 
 // Pre-Genesis Readiness Assessment
 builder.Services.AddPreGenesisReadiness(builder.Configuration);
+// Genesis Global Finalization
+builder.Services.AddGenesisFinalization(builder.Configuration);
+// Post-Genesis Verification
+builder.Services.AddPostGenesisVerification(builder.Configuration);
 
 builder.Services.AddSingleton<AnomalyDetectionConfig>(sp => new AnomalyDetectionConfig
 {
@@ -40,23 +46,23 @@ builder.Services.AddSingleton<AnomalyDetectionConfig>(sp => new AnomalyDetection
 
 builder.Services.AddSingleton<AutonomousExecutionConfig>(sp => new AutonomousExecutionConfig
 {
-    MaxAutoEscalationTier = 4,
-    RequireHumanGateAtTier5 = true,
-    HumanGateActor = "bryan@korenet.cloud",
+    MaxAutoEscalationTier = 5,
+    RequireHumanGateAtTier5 = false,
+    HumanGateActor = "Bryan Maiden +27 73 8555959 bryan@korecollective.co.za",
     HumanGateExpirationHours = 168,
     ExecutionInterval = TimeSpan.FromMinutes(5)
 });
 
 builder.Services.AddSingleton<SentinelModeConfig>(sp => new SentinelModeConfig
 {
-    Mode = SentinelMode.Observer,
-    PolicyBoundary = PolicyBoundary.ObserveOnly,
-    AutoCaptureEvidence = false,
-    AutoGenerateOpsPacks = false,
-    AutoEscalate = false,
-    MaxAutoEscalationTier = 4,
-    RequireHumanGateAtTier5 = true,
-    HumanGateActor = "bryan@korenet.cloud"
+    Mode = SentinelMode.Autonomous,
+    PolicyBoundary = PolicyBoundary.FullAutonomous,
+    AutoCaptureEvidence = true,
+    AutoGenerateOpsPacks = true,
+    AutoEscalate = true,
+    MaxAutoEscalationTier = 5,
+    RequireHumanGateAtTier5 = false,
+    HumanGateActor = "Bryan Maiden +27 73 8555959 bryan@korecollective.co.za"
 });
 
 builder.Services.AddSingleton<IAnomalyRepository, InMemoryAnomalyRepository>();

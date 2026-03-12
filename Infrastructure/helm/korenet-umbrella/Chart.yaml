@@ -514,6 +514,21 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/governance"
     condition: governance.enabled
+  # Governance Dashboard - Real-time governance monitoring
+  - name: governance-dashboard
+    version: 7.7.7
+    repository: "file://./charts/governance-dashboard"
+    condition: governance-dashboard.enabled
+  # Topology Discovery - PostgreSQL-backed topology graph
+  - name: topology
+    version: 7.7.7
+    repository: "file://./charts/topology"
+    condition: topology.enabled
+  # Transaction Gate - Governance enforcement middleware
+  - name: transaction-gate
+    version: 7.7.7
+    repository: "file://./charts/transaction-gate"
+    condition: transaction-gate.enabled
   # Compliance - Compliance Service
   - name: compliance
     version: 7.7.7
