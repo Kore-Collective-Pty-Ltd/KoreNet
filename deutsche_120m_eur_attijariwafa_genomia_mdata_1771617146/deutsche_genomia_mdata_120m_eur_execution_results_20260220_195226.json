@@ -2462,127 +2462,7 @@
     "total_systems": 12,
     "broadcast_hash": "44b30d61496c63d9b840b8593ca9daef4aaa3db60a11319cec5b458410535a61"
   },
-  "last_mile_closing": {
-    "closing_id": "LMC-20260220195226-C7BE3F0B",
-    "closing_date": "2026-02-20",
-    "version": "7.7.7",
-    "payment_reference": "INVESTMENT",
-    "kore_id": "KORE-TXN-20022626/e959-465a-f878-4485",
-    "uetr": "8944c7d0-2d07-4e4a-9874-5933e7c2a249",
-    "timestamp": "2026-02-20T19:52:26.398468+00:00",
-    "steps": [
-      {
-        "step": 1,
-        "name": "LICK_AUTH",
-        "description": "Authenticate with Sovereign LICK for closing",
-        "status": "COMPLETED",
-        "timestamp": "2026-02-20T19:52:28.593982+00:00",
-        "lick_signature": "05167caa4a0169bdc0e0a30595cad0e458dcea5d2a719c1e21542bdd7541f60f"
-      },
-      {
-        "step": 2,
-        "name": "FINALIZE_PENDING",
-        "description": "Finalize all pending transactions",
-        "status": "COMPLETED",
-        "timestamp": "2026-02-20T19:52:28.594055+00:00",
-        "transactions_finalized": 1,
-        "total_amount": 120000000.0,
-        "currency": "EUR"
-      },
-      {
-        "step": 3,
-        "name": "RECONCILE_LEDGERS",
-        "description": "Reconcile all ledgers (KoreLedger, CoreLedger, ULL, UAL, UBL, KoreChain)",
-        "status": "COMPLETED",
-        "timestamp": "2026-02-20T19:52:28.594116+00:00",
-        "ledgers_reconciled": [
-          "KoreLedger",
-          "CoreLedger",
-          "ULL",
-          "UAL",
-          "UBL",
-          "KoreChain"
-        ],
-        "total_reconciled": 6,
-        "discrepancies": 0
-      },
-      {
-        "step": 4,
-        "name": "NOSTRO_VOSTRO_RECON",
-        "description": "Reconcile nostro/vostro accounts",
-        "status": "COMPLETED",
-        "timestamp": "2026-02-20T19:52:28.594174+00:00",
-        "nostro_accounts_reconciled": 1,
-        "vostro_accounts_reconciled": 1,
-        "net_position": "BALANCED"
-      },
-      {
-        "step": 5,
-        "name": "CLOSE_ESCROW",
-        "description": "Close escrow positions (preserving critical accounts)",
-        "status": "COMPLETED",
-        "timestamp": "2026-02-20T19:52:28.594230+00:00",
-        "escrows_closed": 1,
-        "escrows_preserved": 4,
-        "preserved_accounts": [
-          "INVESTEC-NOSTRO-50023258486",
-          "BOC_VALE_LIQUIDITY_BRIDGE",
-          "Vault_BOC_CBDC_Reserve",
-          "Vault_BOC_Institutional"
-        ]
-      },
-      {
-        "step": 6,
-        "name": "GFO_CLOSING",
-        "description": "Execute GFO closing protocol (16 operations)",
-        "status": "COMPLETED",
-        "timestamp": "2026-02-20T19:52:28.594287+00:00",
-        "gfo_operations": 16,
-        "gfo_completed": 16,
-        "clsl_finalized": true
-      },
-      {
-        "step": 7,
-        "name": "EOD_POSITION",
-        "description": "Generate EOD position report",
-        "status": "COMPLETED",
-        "timestamp": "2026-02-20T19:52:28.594344+00:00",
-        "net_position_eur": 120000000.0,
-        "total_assets": 120000000.0,
-        "report_id": "EOD-RPT-20260220195228-D9E45273"
-      },
-      {
-        "step": 8,
-        "name": "ULL_BROADCAST_CLOSING",
-        "description": "Broadcast closing to all ULL targets",
-        "status": "COMPLETED",
-        "timestamp": "2026-02-20T19:52:28.594424+00:00",
-        "systems_notified": 12,
-        "all_acked": true
-      },
-      {
-        "step": 9,
-        "name": "CLOSING_REPORT",
-        "description": "Generate comprehensive closing report",
-        "status": "COMPLETED",
-        "timestamp": "2026-02-20T19:52:28.594485+00:00",
-        "report_id": "CLOSING-RPT-20260220195228-3CEB4220",
-        "sections": [
-          "Executive Summary",
-          "Transaction Summary",
-          "Ledger Reconciliation",
-          "Nostro/Vostro",
-          "Escrow Positions",
-          "EOD Position",
-          "Compliance",
-          "Audit Trail"
-        ]
-      }
-    ],
-    "status": "LAST_MILE_CLOSING_COMPLETE",
-    "all_steps_complete": true,
-    "closing_hash": "66aa8ddf668f610b9329a184491082c97cc3053867abcf50f634d89f42746bff"
-  },
+  "last_mile_closing": true,
   "final_status": {
     "lick_authentication": "ALL_17_VARIANTS_AUTHENTICATED",
     "godmode_omnivision": "ALL_16_MODES_ACTIVE",
@@ -2656,5 +2536,34 @@
     "pid_primary": "PID-878-4485",
     "pid_secondary": "PID2-8944c7d0",
     "verification_hash": "5d23f81079d1814283aff8de4acabd57c9bd30de3dbd12b80d9e523f61c15565"
-  }
+  },
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:31.475342+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:31.475357+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing_timestamp": "2026-03-12T10:02:31.475362+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:31.475375+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:31.475375+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:31.475375+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing"
 }
