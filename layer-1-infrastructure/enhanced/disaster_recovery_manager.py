@@ -1137,13 +1137,21 @@ class DisasterRecoveryManager:
                         if self.dr_plans else 0.0
                     ),
                     "rto_compliance": (
-                        (sum(1 for f in recent_failovers if f.actual_rto_minutes and f.actual_rto_minutes <= 60)
+                        (sum(1 for f in recent_failovers if f.actual_rto_minutes is not None and f.actual_rto_minutes <= 60)
                          / len(recent_failovers) * 100)
                         if recent_failovers else 100.0
                     ),
                     "rpo_compliance": (
-                        (sum(1 for b in recent_backups if b.success) / len(recent_backups) * 100)
-                        if recent_backups else 100.0
+                        (
+                            sum(
+                                1 for plan in self.dr_plans.values()
+                                if plan.rpo_target_minutes and any(
+                                    b for b in recent_backups
+                                    if b.success and b.started_at > datetime.utcnow() - timedelta(minutes=plan.rpo_target_minutes)
+                                )
+                            ) / len(self.dr_plans) * 100
+                        )
+                        if self.dr_plans else 100.0
                     ),
                 },
             }
