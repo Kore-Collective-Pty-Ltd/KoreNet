@@ -258,9 +258,8 @@ class KoreNetAPIClient:
             print("[INFO] Using JWT_BEARER from environment")
             return jwt_bearer
 
-        bryan_token = os.getenv("KORENET_PROD_TOKEN", "")
-        print("[INFO] Using Bryan Maiden super admin token")
-        return bryan_token
+        print("[ERROR] No production token found in KORENET_PROD_TOKEN or JWT_BEARER")
+        return None
 
     def _get_lick_hmac_key(self) -> Optional[str]:
         """Get LICK HMAC key for signature authentication"""
