@@ -23,5 +23,15 @@
   "uv_events_count": 6,
   "dlt_anchors_count": 5,
   "confirmation_timestamp": "2026-01-06T22:31:04.054546+00:00",
-  "blockchain_anchor": "b4053210b48dbf98f1a8328b938cd40939aefe342f0d9136f6c0eff72cd36107"
+  "blockchain_anchor": "b4053210b48dbf98f1a8328b938cd40939aefe342f0d9136f6c0eff72cd36107",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.620808+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.930820+00:00",
+  "sweep_reissue": true
 }

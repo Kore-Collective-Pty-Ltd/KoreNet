@@ -66,5 +66,15 @@
       "universal_lick": "f3a017ddf03ab961e1caeba10af5eaf2f30dc2c12d1c623219be889b840a5918",
       "sovereign_lick": "ea7bd65c37c892fe6f2e086025effd15db7f7a8cdfc7746f2f3a001617d87bf40a4b148b6ad2c70874b126ea2005ff00c4ddbb3dc80d7c21c2a9440d37456e88"
     }
-  }
+  },
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.627725+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.943785+00:00",
+  "sweep_reissue": true
 }

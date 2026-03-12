@@ -96,5 +96,15 @@
     "Notary Public"
   ],
   "blockchain_anchor": "beb65974ade11557986a3f702cbb01a04fa55db5710cf5c7c6c7712764bbb35a",
-  "status": "CERTIFICATE_ISSUED"
+  "status": "CERTIFICATE_ISSUED",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.615653+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.921809+00:00",
+  "sweep_reissue": true
 }

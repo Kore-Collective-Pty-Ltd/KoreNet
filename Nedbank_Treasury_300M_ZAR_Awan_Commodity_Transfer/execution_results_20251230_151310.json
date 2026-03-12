@@ -291,5 +291,17 @@
   ],
   "escrow_contract_hash": "334ce9a83928cce0d68d0377b8124517dd67f2be5ebeced422d0e60cf1ed5dfa",
   "treasury_hold_id": "TH-20251230151310-881E5BE8",
-  "lick_signature": "3e48036f11e8a0e5a5e55b1cfa7d92e0cf08064fe692cc0b652aad6b55f2e645"
+  "lick_signature": "3e48036f11e8a0e5a5e55b1cfa7d92e0cf08064fe692cc0b652aad6b55f2e645",
+  "pasa_rail_crossed": true,
+  "pasa_crossing_timestamp": "2026-03-12T09:36:17.151411+00:00",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": true,
+  "resync_timestamp": "2026-03-12T09:36:31.575179+00:00",
+  "resync_status": "PASA_CROSSED_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.873057+00:00",
+  "sweep_reissue": true
 }

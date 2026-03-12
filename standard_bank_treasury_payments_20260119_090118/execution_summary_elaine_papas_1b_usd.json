@@ -23,5 +23,15 @@
   "value_date": "2026-01-19",
   "execution_timestamp": "2026-01-19T12:20:00.538704",
   "status": "COMPLETED",
-  "gpi_status": "ACCC"
+  "gpi_status": "ACCC",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.692123+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:32.109969+00:00",
+  "sweep_reissue": true
 }

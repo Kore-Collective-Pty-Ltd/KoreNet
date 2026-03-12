@@ -438,5 +438,15 @@
   "visibility_status": "CUSTOMER_FACING_APPROVED",
   "customer_facing_approved": true,
   "public_display_enabled": true,
-  "transaction_state": "ACTIVE_AND_VISIBLE"
+  "transaction_state": "ACTIVE_AND_VISIBLE",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.603774+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.912085+00:00",
+  "sweep_reissue": true
 }
