@@ -69,9 +69,8 @@ class OmegaEngine:
 
         if all_passed:
             status = OmegaStatus.RELEASE_AUTHORIZED
-        elif any(c["passed"] for c in checks.values()):
-            status = OmegaStatus.READY
         else:
+            # FAIL CLOSED: any single check failure blocks the transaction
             status = OmegaStatus.BLOCKED
 
         result = {
