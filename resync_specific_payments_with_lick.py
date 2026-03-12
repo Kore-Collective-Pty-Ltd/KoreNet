@@ -55,9 +55,7 @@ def setup_lick_authentication():
     try:
         production_jwt = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_SECRET")
         if not production_jwt:
-            production_jwt = os.getenv("KORENET_PROD_TOKEN", "")
-            if not production_jwt:
-                raise RuntimeError("KORENET_PROD_TOKEN environment variable is not set. Cannot proceed without a valid production token.")
+            raise RuntimeError("KORENET_PROD_TOKEN or JWT_SECRET environment variable is not set. Cannot proceed without a valid production token.")
 
         os.environ["LICK_HMAC_SECRET"] = production_jwt
         os.environ["LICK_AUTH_MODE"] = "hmac"
