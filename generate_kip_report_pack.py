@@ -12,10 +12,9 @@ from payment_7step_tracker import Payment7StepTracker
 
 class KIPReportPackGenerator:
     def __init__(self, settlement_data):
-        pass
-        # self.settlement_data = settlement_data
-        # self.timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-        # self.report_pack_id = f"KIP-PACK-{self.timestamp}-{settlement_data.get('settlement_id', 'UNKNOWN')}"
+        self.settlement_data = settlement_data
+        self.timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+        self.report_pack_id = f"KIP-PACK-{self.timestamp}-{settlement_data.get('settlement_id', 'UNKNOWN')}"
         
     # def generate_comprehensive_report_pack(self):
         # """Generate complete KIP report pack with all components"""
