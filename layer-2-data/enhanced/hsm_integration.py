@@ -1208,15 +1208,22 @@ class HSMIntegrationService:
         """Setup HSM clusters for high availability"""
         online_devices = [d for d in self.hsm_devices.values() if d.status == HSMStatus.ONLINE]
         if len(online_devices) >= 2:
+            primary = online_devices[0]
+            secondaries = online_devices[1:]
             cluster = HSMCluster(
                 cluster_id=f"hsm-cluster-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
-                name="Settlement HSM Cluster",
-                hsm_ids=[d.hsm_id for d in online_devices],
-                quorum_size=max(1, len(online_devices) // 2 + 1),
+                cluster_name="Settlement HSM Cluster",
+                primary_hsm=primary.hsm_id,
+                secondary_hsms=[d.hsm_id for d in secondaries],
+                load_balancing_strategy="round_robin",
+                failover_enabled=True,
+                health_check_interval=self.health_check_interval,
+                operation_distribution={},
             )
             self.hsm_clusters[cluster.cluster_id] = cluster
+            quorum_size = max(1, len(online_devices) // 2 + 1)
             logging.info("Setup HSM cluster %s with %d devices, quorum=%d",
-                         cluster.cluster_id, len(online_devices), cluster.quorum_size)
+                         cluster.cluster_id, len(online_devices), quorum_size)
         else:
             logging.info("Not enough online HSM devices for clustering (need 2+, have %d)", len(online_devices))
 

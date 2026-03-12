@@ -726,7 +726,7 @@ public class ProductionKoreIdService : IKoreIdService
     
     public bool IsKoreIdExpired(string koreId, TimeSpan maxAge)
     {
-        var timestampStr = koreId?.Length >= 14 ? koreId.Substring(4, 8) : string.Empty;
+        var timestampStr = ExtractTimestampFromKoreId(koreId);
         if (string.IsNullOrEmpty(timestampStr) || timestampStr.Length < 8) return false;
         if (DateTime.TryParseExact(timestampStr, "yyyyMMdd", null, System.Globalization.DateTimeStyles.None, out var created))
             return (DateTime.UtcNow - created) > maxAge;
