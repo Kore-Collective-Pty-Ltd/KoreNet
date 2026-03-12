@@ -131,7 +131,12 @@ class BarclaysNCDPDF(FPDF):
         self.set_auto_page_break(auto=True, margin=25)
         
     def header(self):
-        pass
+        self.set_font("Helvetica", "B", 14)
+        self.set_text_color(0, 32, 96)  # Barclays blue
+        self.cell(0, 10, self.doc_title, align="C", ln=True)
+        self.set_draw_color(0, 32, 96)
+        self.line(10, self.get_y(), 200, self.get_y())
+        self.ln(5)
         
     def footer(self):
         self.set_y(-20)

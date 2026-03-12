@@ -153,30 +153,20 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 
 def check_port_availability(port):
-    pass
-    # """Check if a port is open and listening"""
-
-    # try:
-#         sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-
-#         sock.settimeout(1)
-
-#         result = sock.connect_ex(('localhost', port))
-
-#         sock.close()
-
-#         return result == 0
-
-    # except Exception:
-
-#         return False
-    # pass
+    """Check if a port is open and listening"""
+    try:
+        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        sock.settimeout(1)
+        result = sock.connect_ex(('localhost', port))
+        sock.close()
+        return result == 0
+    except Exception:
+        return False
 
 
 
 def check_service_health(service_name, service_config):
-    pass
-    # """Check health of a specific service"""
+    """Check health of a specific service"""
 
     
 

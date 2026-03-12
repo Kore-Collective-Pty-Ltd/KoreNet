@@ -947,10 +947,69 @@ namespace KMA.Module.Services
             };
         }
 
-        private Task<bool> InitializeModuleAsync(string module, int cycle, CancellationToken ct) => Task.FromResult(true);
-        private Task<bool> InitializeBlockchainAsync(string network, int cycle, CancellationToken ct) => Task.FromResult(true);
-        private Task<bool> InitializeRailAsync(string rail, int cycle, CancellationToken ct) => Task.FromResult(true);
-        private Task<bool> InitializeComplianceAsync(string framework, int cycle, CancellationToken ct) => Task.FromResult(true);
+        private async Task<bool> InitializeModuleAsync(string module, int cycle, CancellationToken ct)
+        {
+            ct.ThrowIfCancellationRequested();
+            _logger.LogInformation("Initializing module {Module} for cycle {Cycle}", module, cycle);
+            try
+            {
+                await _auditTrail.LogAsync($"Repeat10x.Module.Init.Cycle{cycle}", new { module, cycle, timestamp = DateTime.UtcNow });
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to initialize module {Module} for cycle {Cycle}", module, cycle);
+                return false;
+            }
+        }
+
+        private async Task<bool> InitializeBlockchainAsync(string network, int cycle, CancellationToken ct)
+        {
+            ct.ThrowIfCancellationRequested();
+            _logger.LogInformation("Initializing blockchain network {Network} for cycle {Cycle}", network, cycle);
+            try
+            {
+                await _auditTrail.LogAsync($"Repeat10x.Blockchain.Init.Cycle{cycle}", new { network, cycle, timestamp = DateTime.UtcNow });
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to initialize blockchain {Network} for cycle {Cycle}", network, cycle);
+                return false;
+            }
+        }
+
+        private async Task<bool> InitializeRailAsync(string rail, int cycle, CancellationToken ct)
+        {
+            ct.ThrowIfCancellationRequested();
+            _logger.LogInformation("Initializing settlement rail {Rail} for cycle {Cycle}", rail, cycle);
+            try
+            {
+                await _auditTrail.LogAsync($"Repeat10x.Rail.Init.Cycle{cycle}", new { rail, cycle, timestamp = DateTime.UtcNow });
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to initialize rail {Rail} for cycle {Cycle}", rail, cycle);
+                return false;
+            }
+        }
+
+        private async Task<bool> InitializeComplianceAsync(string framework, int cycle, CancellationToken ct)
+        {
+            ct.ThrowIfCancellationRequested();
+            _logger.LogInformation("Initializing compliance framework {Framework} for cycle {Cycle}", framework, cycle);
+            try
+            {
+                await _auditTrail.LogAsync($"Repeat10x.Compliance.Init.Cycle{cycle}", new { framework, cycle, timestamp = DateTime.UtcNow });
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to initialize compliance {Framework} for cycle {Cycle}", framework, cycle);
+                return false;
+            }
+        }
 
         private string GenerateRepeat10xTraceId(string prefix) => $"{prefix}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
         private string GenerateQuantumSignature(string traceId) => $"QS-{Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(traceId))}";
