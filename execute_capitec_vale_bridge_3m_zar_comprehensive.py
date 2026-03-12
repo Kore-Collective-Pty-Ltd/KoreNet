@@ -476,8 +476,6 @@ class CapitecValeBridgeComprehensive:
             self.log_operation("PAN_TOKENIZATION_AUTH", "ERROR", {"error": str(e)})
             return {"success": False, "error": str(e)}
 
-            return {"success": False, "error": str(e)}
-
     def verify_card_balance(self, card_info):
         """Verify card balance shows 3M ZAR"""
         print("\n🔍 VERIFYING CARD BALANCE")
