@@ -1,3 +1,4 @@
+import os
 #!/usr/bin/env python3
 """
 Execute $2B USD Transfer - CORRECTED Standard LICK Authentication
