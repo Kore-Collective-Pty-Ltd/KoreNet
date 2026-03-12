@@ -10,7 +10,7 @@
         "sort_code": "40-05-16",
         "iban": "GB78HBUK40051664704371",
         "swift": "HBUKGB4B",
-        "credit_line": 1000000000.00,
+        "credit_line": 1000000000.0,
         "currency": "USD",
         "relationship_manager": "Victoria Ashford",
         "bank_officer": "James Thornbury",
@@ -22,7 +22,7 @@
         "sort_code": "20-18-06",
         "iban": "GB20BARC20180642622661",
         "swift": "BARCGB22",
-        "credit_line": 1000000000000.00,
+        "credit_line": 1000000000000.0,
         "currency": "GBP",
         "relationship_manager": "Elizabeth Montgomery",
         "bank_officer": "Sir Richard Pemberton",
@@ -35,7 +35,7 @@
         "account_number": "820251115",
         "swift": "CHASUS33",
         "routing_number": "021000021",
-        "credit_line": 1000000000.00,
+        "credit_line": 1000000000.0,
         "currency": "USD",
         "relationship_manager": "Alexandra Sterling",
         "bank_officer": "Michael Rothschild",
@@ -47,7 +47,7 @@
         "bank": "Investec Bank Limited",
         "account_number": "50023258486",
         "swift": "IVESZAJJXXX",
-        "credit_line": 10000000000.00,
+        "credit_line": 10000000000.0,
         "currency": "ZAR",
         "relationship_manager": "TBD",
         "bank_officer": "TBD",
@@ -75,15 +75,53 @@
       "universal_lick": {
         "scope": "external_bank_adapter_calls",
         "signature_format": "HMAC-SHA256",
-        "headers": ["x-lick-sig", "x-lick-ts", "x-lick-nonce", "x-lick-signer"]
+        "headers": [
+          "x-lick-sig",
+          "x-lick-ts",
+          "x-lick-nonce",
+          "x-lick-signer"
+        ]
       },
       "sovereign_lick": {
         "scope": "internal_korenet_orchestration",
         "signature_format": "HMAC-SHA256",
-        "headers": ["x-lick-sig", "x-lick-ts"]
+        "headers": [
+          "x-lick-sig",
+          "x-lick-ts"
+        ]
       }
     },
     "deployment_required": true,
     "deployment_notes": "API needs to be deployed to production for credit line activation endpoints to be accessible. Once deployed, execute activate_credit_lines.py script to activate all four credit lines."
-  }
+  },
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:31.451363+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:31.451376+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:31.451381+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:31.451386+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:31.451386+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:31.451386+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing"
 }

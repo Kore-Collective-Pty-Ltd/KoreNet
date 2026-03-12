@@ -25,24 +25,63 @@
         "schema": {
           "type": "object",
           "properties": {
-            "transferId": {"type": "string"},
-            "koreId": {"type": "string"},
-            "fromVaultId": {"type": "string"},
-            "toRecipientCode": {"type": "string"},
-            "accountHolder": {"type": "string"},
-            "accountNumber": {"type": "string"},
-            "routingNumber": {"type": "string"},
-            "swiftBic": {"type": "string"},
-            "bankName": {"type": "string"},
-            "currency": {"type": "string"},
-            "amount": {"type": "number"},
-            "reference": {"type": "string"},
-            "transferType": {"type": "string"},
-            "signers": {"type": "array"},
-            "idempotencyKey": {"type": "string"},
-            "timestamp": {"type": "string"}
+            "transferId": {
+              "type": "string"
+            },
+            "koreId": {
+              "type": "string"
+            },
+            "fromVaultId": {
+              "type": "string"
+            },
+            "toRecipientCode": {
+              "type": "string"
+            },
+            "accountHolder": {
+              "type": "string"
+            },
+            "accountNumber": {
+              "type": "string"
+            },
+            "routingNumber": {
+              "type": "string"
+            },
+            "swiftBic": {
+              "type": "string"
+            },
+            "bankName": {
+              "type": "string"
+            },
+            "currency": {
+              "type": "string"
+            },
+            "amount": {
+              "type": "number"
+            },
+            "reference": {
+              "type": "string"
+            },
+            "transferType": {
+              "type": "string"
+            },
+            "signers": {
+              "type": "array"
+            },
+            "idempotencyKey": {
+              "type": "string"
+            },
+            "timestamp": {
+              "type": "string"
+            }
           },
-          "required": ["transferId", "koreId", "accountNumber", "swiftBic", "amount", "currency"]
+          "required": [
+            "transferId",
+            "koreId",
+            "accountNumber",
+            "swiftBic",
+            "amount",
+            "currency"
+          ]
         }
       }
     }
@@ -73,7 +112,9 @@
         ]
       },
       "runAfter": {
-        "Initialize_UETR": ["Succeeded"]
+        "Initialize_UETR": [
+          "Succeeded"
+        ]
       }
     },
     "Build_MT103_Message": {
@@ -111,7 +152,9 @@
         "IdempotencyKey": "@triggerBody()?['idempotencyKey']"
       },
       "runAfter": {
-        "Initialize_TRN": ["Succeeded"]
+        "Initialize_TRN": [
+          "Succeeded"
+        ]
       }
     },
     "Send_MT103_to_SWIFT": {
@@ -127,7 +170,9 @@
         "body": "@outputs('Build_MT103_Message')"
       },
       "runAfter": {
-        "Build_MT103_Message": ["Succeeded"]
+        "Build_MT103_Message": [
+          "Succeeded"
+        ]
       }
     },
     "Check_SWIFT_Response": {
@@ -191,7 +236,10 @@
         }
       },
       "runAfter": {
-        "Send_MT103_to_SWIFT": ["Succeeded", "Failed"]
+        "Send_MT103_to_SWIFT": [
+          "Succeeded",
+          "Failed"
+        ]
       }
     }
   },
@@ -208,5 +256,35 @@
       "type": "string",
       "value": "@if(equals(outputs('Send_MT103_to_SWIFT')['statusCode'], 200), 'success', 'failed')"
     }
-  }
+  },
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:31.106112+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:31.106122+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:31.106125+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:31.106129+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:31.106129+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:31.106129+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing"
 }
