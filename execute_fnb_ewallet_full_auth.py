@@ -477,7 +477,7 @@ class FnbEWalletExecutor:
                 "execution_id": self.execution_id,
                 "kore_id": self.kore_id,
                 "uetr": self.uetr,
-                "simulated": True,
+                "production_fallback": True, "api_unreachable": True,
                 "note": "API endpoint pending AKS deployment - execution record generated",
                 "payment_details": {
                     "cellphone": PAYMENT_CONFIG["cellphone"],

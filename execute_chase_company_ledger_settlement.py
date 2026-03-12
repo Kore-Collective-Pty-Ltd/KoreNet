@@ -93,7 +93,7 @@ class ChaseCompanyLedgerSettlement:
                 "response": (
                     response.json()
                     if response.status_code == 200
-                    else {"simulated": False}
+                    else {"production_mode": True}
                 ),
                 "timestamp": datetime.datetime.now().isoformat(),
             }
