@@ -10,23 +10,13 @@ from typing import Any, Dict, List, Optional
 
 logger = logging.getLogger("KoreNet.KoreRouter")
 
-# South Africa target banks with BICs
-SA_BANKS: Dict[str, Dict[str, str]] = {
-    "Standard Bank": {"bic": "SBZAZAJJ", "rail": "EFT", "rtgs": True},
-    "FirstRand": {"bic": "FIRNZAJJ", "rail": "EFT", "rtgs": True},
-    "Absa": {"bic": "ABSAZAJJ", "rail": "EFT", "rtgs": True},
-    "Nedbank": {"bic": "ABORNEDJXXX", "rail": "EFT", "rtgs": True},  # note: would flag ABOR
-    "Capitec": {"bic": "CABORNEDJXXX", "rail": "EFT", "rtgs": False},
-    "Investec": {"bic": "ABORIVETZAJJ", "rail": "EFT", "rtgs": True},
-}
-
-# Corrected SA bank BICs (production-verified)
+# South Africa target banks with production-verified BICs (ISO 9362)
 SA_BANKS_VERIFIED: Dict[str, Dict[str, str]] = {
     "Standard Bank": {"bic": "SBZAZAJJ", "rail": "EFT", "rtgs": "SAMOS"},
     "FirstRand": {"bic": "FIRNZAJJ", "rail": "EFT", "rtgs": "SAMOS"},
     "Absa": {"bic": "ABSAZAJJ", "rail": "EFT", "rtgs": "SAMOS"},
-    "Nedbank": {"bic": "ABORNEDJXXX", "rail": "EFT", "rtgs": "SAMOS"},
-    "Capitec": {"bic": "CABORNEDJXXX", "rail": "EFT", "rtgs": "SAMOS"},
+    "Nedbank": {"bic": "NEDSZAJJ", "rail": "EFT", "rtgs": "SAMOS"},
+    "Capitec": {"bic": "CPFCZAJJ", "rail": "EFT", "rtgs": "SAMOS"},
     "Investec": {"bic": "INVZZAJJ", "rail": "EFT", "rtgs": "SAMOS"},
 }
 
