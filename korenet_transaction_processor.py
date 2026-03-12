@@ -432,11 +432,15 @@ def process_transaction(tx: Dict[str, Any], max_attempts: int = 3, dry_run: bool
     if success:
         document_and_reconcile(tx)
         logging.info(f"✅ Transaction {tx['id']} processed successfully through all 6 layers with escrow protection")
-        logging.info(f"🔒 Final escrow status: {escrow_status.get('overall_status', 'UNKNOWN')}")
+        if use_escrow and escrow_orchestrator:
+            escrow_status = escrow_orchestrator.get_transaction_status(tx['id'])
+            logging.info(f"🔒 Final escrow status: {escrow_status.get('overall_status', 'UNKNOWN')}")
     else:
         tx['status'] = tx.get('status', 'failed')
         logging.error(f"❌ Transaction {tx['id']} failed after {max_attempts} attempts. Alerting Ops.")
-        logging.error(f"🔒 Escrow status: {escrow_status.get('overall_status', 'UNKNOWN')}")
+        if use_escrow and escrow_orchestrator:
+            escrow_status = escrow_orchestrator.get_transaction_status(tx['id'])
+            logging.error(f"🔒 Escrow status: {escrow_status.get('overall_status', 'UNKNOWN')}")
         document_and_reconcile(tx)
 
 def generate_settlement_report(book: Dict[str, Dict[str, Any]]) -> Dict[str, int]:
