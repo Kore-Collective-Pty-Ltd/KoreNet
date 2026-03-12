@@ -3,7 +3,6 @@
   "document_id": "AUDIT-MT910-FORCE-20260101181813",
   "generated_at": "2026-01-01T18:21:00Z",
   "classification": "FINANCIAL_OPERATIONS_AUDIT",
-  
   "transaction_summary": {
     "kore_id": "KORE-TXN-31122513/8141-38EC",
     "uetr": "73d2f1bb-8add-44c4-a68b-3185fb878ce8",
@@ -19,7 +18,6 @@
       "branch_code": "250655"
     }
   },
-  
   "audit_trail": [
     {
       "sequence": 1,
@@ -35,7 +33,11 @@
       "timestamp": "2025-12-31T08:51:13Z",
       "event": "LICK_OPERATIONS_COMPLETED",
       "details": "16/16 LICK operations completed including 3 tail operations",
-      "operations": ["FORCED_INDEX_RESET", "FORCED_NODE_RECALIBRATE", "FORCED_FINALIZE"],
+      "operations": [
+        "FORCED_INDEX_RESET",
+        "FORCED_NODE_RECALIBRATE",
+        "FORCED_FINALIZE"
+      ],
       "status": "COMPLETED"
     },
     {
@@ -116,38 +118,98 @@
       "status": "EXECUTED"
     }
   ],
-  
   "authentication_summary": {
     "lick_variants_total": 11,
     "lick_variants": [
-      "LICK_STANDARD", "LICK_ENHANCED", "LICK_SOVEREIGN", "LICK_UNIVERSAL",
-      "LICK_GENESIS", "LICK_PRIMEVAL", "LICK_GRANDMASTER", "LICK_OMNISCIENT",
-      "LICK_TRANSCENDENT", "LICK_ABSOLUTE", "LICK_INFINITE"
+      "LICK_STANDARD",
+      "LICK_ENHANCED",
+      "LICK_SOVEREIGN",
+      "LICK_UNIVERSAL",
+      "LICK_GENESIS",
+      "LICK_PRIMEVAL",
+      "LICK_GRANDMASTER",
+      "LICK_OMNISCIENT",
+      "LICK_TRANSCENDENT",
+      "LICK_ABSOLUTE",
+      "LICK_INFINITE"
     ],
     "uv_variants_total": 6,
     "uv_variants": [
-      "UV_STANDARD", "UV_ENHANCED", "UV_SOVEREIGN", "UV_UNIVERSAL", "UV_GENESIS", "UV_PRIMEVAL"
+      "UV_STANDARD",
+      "UV_ENHANCED",
+      "UV_SOVEREIGN",
+      "UV_UNIVERSAL",
+      "UV_GENESIS",
+      "UV_PRIMEVAL"
     ],
     "omnivision": "ACTIVE",
     "genesis": "AUTHORIZED",
     "primeval_grandmaster": "AUTHORIZED"
   },
-  
   "digital_signatures": {
     "signatories": [
-      {"name": "BW Maiden Governor", "status": "VERIFIED"},
-      {"name": "General Benjii", "status": "VERIFIED"},
-      {"name": "Kore Society Sovereign DAO Cooperative", "status": "VERIFIED"},
-      {"name": "Notary Public", "status": "VERIFIED"}
+      {
+        "name": "BW Maiden Governor",
+        "status": "VERIFIED"
+      },
+      {
+        "name": "General Benjii",
+        "status": "VERIFIED"
+      },
+      {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "status": "VERIFIED"
+      },
+      {
+        "name": "Notary Public",
+        "status": "VERIFIED"
+      }
     ],
     "total_verified": 4
   },
-  
   "final_status": {
     "settlement": "SETTLED",
     "posting": "BENEFICIARY_LEDGER_CREDITED",
     "visibility": "SPENDABLE",
     "recall_status": "NO_RECALL_POSSIBLE",
     "terminal_state": "IRREVOCABLY_COMPLETE"
-  }
+  },
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 3,
+  "resync_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "BW Maiden FNB 63143x visibility fix \u2014 full pipeline patch",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "ledger_merge": "CONSENSUS",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_state": "SPENDABLE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true,
+  "node_desk_status": "FINAL"
 }

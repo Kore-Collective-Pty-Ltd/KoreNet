@@ -35,6 +35,12 @@ public interface IGenesisAnchorRepository
     Task MarkEpochSupersededAsync(string epochId, CancellationToken ct = default);
 
     /// <summary>
+    /// Updates the state and seal fields of an epoch record.
+    /// Used for ANCHORED → VERIFIED and VERIFIED → SEALED transitions.
+    /// </summary>
+    Task UpdateEpochStateAsync(GenesisAnchorRecord anchor, CancellationToken ct = default);
+
+    /// <summary>
     /// Inserts an audit log entry.
     /// </summary>
     Task InsertAuditLogAsync(GenesisAuditLogEntry entry, CancellationToken ct = default);
