@@ -1,3 +1,4 @@
+import os
 #!/usr/bin/env python3
 """
 Decode the user-provided JWT token to understand its structure and use it with the exact working payload
