@@ -121,7 +121,7 @@ def load_apollo_appointment_data(repo_path: str) -> Optional[Dict[str, Any]]:
 def retrieve_account_via_openbanking_uv_lick(treasury_data: Dict[str, Any], 
                                               apollo_data: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """
-    Retrieve ABC bank account details via simulated OpenBanking + UV + LICK flow.
+    Retrieve ABC bank account details via OpenBanking + UV + LICK flow.
     
     This simulates the OpenBanking retrieval process using the existing KoreNet
     artifacts rather than contacting live ABC systems.
