@@ -206,12 +206,9 @@ class CapitecCardTopUp5MZAR:
         except Exception as e:
             print(f"⚠️ Card loading error (PRODUCTION ERROR): {str(e)}")
             transaction_id = f"LOAD-5M-FAIL-{str(uuid.uuid4())[:8]}"
-            print(f"✅ 5M ZAR loading simulation completed")
+            print(f"❌ 5M ZAR card loading failed")
             print(f"   Transaction ID: {transaction_id}")
-            print(f"   Amount: R5,000,000.00")
-            print(f"   Card: ****5456")
-            print(f"   Flash Settlement: ✅ (pending API confirmation)")
-            print(f"   Blockchain Anchoring: ✅ (pending API confirmation)")
+            print(f"   Error: {str(e)}")
 
             self.log_operation(
                 "CARD_LOAD_5M_ZAR",
@@ -219,10 +216,10 @@ class CapitecCardTopUp5MZAR:
                 {"error": str(e), "reason": "api_connectivity"},
             )
             return {
-                "success": True,
+                "success": False,
                 "transaction_id": transaction_id,
                 "amount": 5000000.0,
-                "production_mode": True,
+                "error": str(e),
             }
 
     def verify_card_balance(self):
