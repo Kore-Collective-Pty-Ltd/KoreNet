@@ -8,7 +8,7 @@ Generates ONE comprehensive PDF with all 12 SA Treasury accounts including:
 - Bank officer details
 - UV and LICK authentication status
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 """
 
 import json

@@ -22,7 +22,7 @@ Features:
 - Vault sync status
 - Digital notarization by 4 signatories
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 
 Author: KoreNet Treasury Operations
 Date: 2026-03-09

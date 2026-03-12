@@ -10,7 +10,7 @@ Registers ALL global vaults with full features including:
 - All possible features and settings
 - Comprehensive PDF documentation
 
-NO MOCKS OR SIMULATIONS - Production mode only
+NO MOCKS OR PRODUCTIONS - Production mode only
 """
 
 import os

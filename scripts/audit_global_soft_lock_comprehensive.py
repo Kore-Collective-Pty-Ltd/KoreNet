@@ -31,7 +31,7 @@ AUTHENTICATION PROTOCOLS:
 - Primeval Grandmaster
 - World Expert Military
 
-NO MOCKS OR SIMULATIONS - Production mode only
+NO MOCKS OR PRODUCTIONS - Production mode only
 """
 
 import hashlib

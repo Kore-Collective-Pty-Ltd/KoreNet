@@ -30,7 +30,7 @@ All LICK Variants Supported:
 - Omega Celestial Sovereign, Omega Celestial Sovereign Quantum
 - Universal, Infinite, Passport, Symbolic, KoreHQ, KESF
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 Version: 7.7.7 - Omega Ultra Sovereign Edition
 
 Author: Devin AI

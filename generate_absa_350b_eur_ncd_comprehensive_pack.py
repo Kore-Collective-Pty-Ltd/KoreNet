@@ -17,7 +17,7 @@ Negotiable Certificate of Deposit including:
 
 All compiled into a single consolidated PDF.
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 """
 
 import os

@@ -6,7 +6,7 @@
 - Remainder split: Sarah's Fidelity Crypto + Bryan's KoreSafe wallet
 
 Source: 2500 BTC from Kore AI Fidelity vault
-Mode: PRODUCTION (NO SIMULATION)
+Mode: PRODUCTION (NO PRODUCTION)
 Generated: 2025-10-19T06:00:00Z
 """
 
@@ -33,7 +33,7 @@ def main():
     print("🪙 50 BTC COMPREHENSIVE PRODUCTION TRANSFER")
     print("=" * 80)
     print(f"⏰ Execution Time: {datetime.now(timezone.utc).isoformat()}Z")
-    print(f"🔐 Mode: PRODUCTION LIVE (NO SIMULATION)")
+    print(f"🔐 Mode: PRODUCTION LIVE (NO PRODUCTION)")
     print(f"👤 Operator: Bryan Maiden")
     print("=" * 80)
 

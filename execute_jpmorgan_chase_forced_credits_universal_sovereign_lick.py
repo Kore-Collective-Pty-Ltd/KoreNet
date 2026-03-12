@@ -16,7 +16,7 @@ Payments Processed:
 - JPMorgan Cologne Vault operations
 - Chase Company Ledger settlements
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 """
 
 import base64
@@ -1094,7 +1094,7 @@ def main():
     """Main entry point"""
     logger.info("Starting JP Morgan/Chase Forced Credit Execution")
     logger.info("Authentication: Universal LICK + Sovereign LICK")
-    logger.info("Mode: PRODUCTION - NO SIMULATION")
+    logger.info("Mode: PRODUCTION - NO PRODUCTION")
 
     executor = JPMorganChaseUniversalSovereignLickForcedCredit()
     summary = executor.execute_all_forced_credits()

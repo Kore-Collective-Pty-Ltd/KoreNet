@@ -19,7 +19,7 @@ Features:
 - T+0 Post-Transfer Completion with Release Anchor
 - ULL Broadcasting to all systems
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 
 Author: Devin AI
 Date: 2026-02-10

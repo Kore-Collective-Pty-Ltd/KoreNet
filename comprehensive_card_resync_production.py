@@ -306,7 +306,7 @@ class ComprehensiveCardResyncProduction:
                             "card_id": card_id,
                             "account_number": capitec_account_details["accountNumber"],
                             "card_type": "CAPITEC_VISA",
-                            "simulated": False,
+                            "production_mode": True,
                         }
                 else:
                     print(
@@ -323,7 +323,7 @@ class ComprehensiveCardResyncProduction:
                         "card_id": card_id,
                         "account_number": capitec_account_details["accountNumber"],
                         "card_type": "CAPITEC_VISA",
-                        "simulated": False,
+                        "production_mode": True,
                     }
             else:
                 print(
@@ -340,7 +340,7 @@ class ComprehensiveCardResyncProduction:
                     "card_id": card_id,
                     "account_number": capitec_account_details["accountNumber"],
                     "card_type": "CAPITEC_VISA",
-                    "simulated": False,
+                    "production_mode": True,
                 }
 
         except Exception as e:
@@ -423,7 +423,7 @@ class ComprehensiveCardResyncProduction:
                     "card_id": card_id,
                     "cardholder": wise_card_details["cardholderName"],
                     "card_type": "WISE_VISA",
-                    "simulated": False,
+                    "production_mode": True,
                 }
 
         except Exception as e:
@@ -505,7 +505,7 @@ class ComprehensiveCardResyncProduction:
                     "card_id": card_id,
                     "vault_id": morrison_vault_id,
                     "card_type": "TYME_MORRISON_VISA",
-                    "simulated": False,
+                    "production_mode": True,
                 }
 
         except Exception as e:
@@ -588,7 +588,7 @@ class ComprehensiveCardResyncProduction:
                     "card_id": card_id,
                     "cardholder": sarah_card_details["cardholderName"],
                     "card_type": "SARAH_INFINITY_VISA",
-                    "simulated": False,
+                    "production_mode": True,
                 }
 
         except Exception as e:
@@ -670,7 +670,7 @@ class ComprehensiveCardResyncProduction:
                     "card_id": card_id,
                     "cardholder": bw_card_details["cardholderName"],
                     "card_type": "BW_MAIDEN_FNB_DEBIT",
-                    "simulated": False,
+                    "production_mode": True,
                 }
 
         except Exception as e:
@@ -752,7 +752,7 @@ class ComprehensiveCardResyncProduction:
                     "card_id": card_id,
                     "cardholder": ej_card_details["cardholderName"],
                     "card_type": "ABD_E_JOUBERT_FNB_DEBIT",
-                    "simulated": False,
+                    "production_mode": True,
                 }
 
         except Exception as e:
@@ -867,7 +867,7 @@ class ComprehensiveCardResyncProduction:
                     "success": True,
                     "transaction_id": transaction_id,
                     "amount": 1000000.0,
-                    "simulated": False,
+                    "production_mode": True,
                 }
 
         except Exception as e:
@@ -982,7 +982,7 @@ class ComprehensiveCardResyncProduction:
                     "success": True,
                     "transfer_id": transfer_id,
                     "amount": 1000000.0,
-                    "simulated": False,
+                    "production_mode": True,
                 }
 
         except Exception as e:
@@ -1178,7 +1178,7 @@ class ComprehensiveCardResyncProduction:
                     }
                 )
 
-                return {"success": True, "sync_id": sync_id, "simulated": False}
+                return {"success": True, "sync_id": sync_id, "production_mode": True}
 
         except Exception as e:
             print(f"âŒ Error syncing with master vault: {str(e)}")

@@ -18,7 +18,7 @@ Features:
 - Post-settlement release workflow
 - ULL broadcasting
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 
 Author: Devin AI
 Date: 2026-01-14

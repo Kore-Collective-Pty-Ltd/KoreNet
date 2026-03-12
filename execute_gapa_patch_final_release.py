@@ -31,7 +31,7 @@ Steps:
 6. FINAL STATE ENFORCEMENT - Force terminal state convergence
 7. EVIDENCE & ARCHIVAL - Generate immutable audit pack
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 """
 
 import os

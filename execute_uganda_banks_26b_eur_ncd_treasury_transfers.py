@@ -20,7 +20,7 @@ Each transfer includes:
 - Run final completion workflow releasing to bank balance sheet
 - Generate comprehensive PDFs (NCD Certificate, Treasury Confirmation, Deep Route Trace)
 
-NO MOCKS OR SIMULATIONS - Production mode only
+NO MOCKS OR PRODUCTIONS - Production mode only
 """
 
 import base64

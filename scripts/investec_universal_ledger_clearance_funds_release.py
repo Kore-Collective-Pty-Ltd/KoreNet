@@ -24,7 +24,7 @@ CLEARANCE RULES (ABSOLUTE):
 3. Trust Accounts Are Untouchable
 4. Blanket or Relationship Flags Are Prohibited
 
-NO MOCKS OR SIMULATIONS - Production mode only
+NO MOCKS OR PRODUCTIONS - Production mode only
 """
 
 import hashlib

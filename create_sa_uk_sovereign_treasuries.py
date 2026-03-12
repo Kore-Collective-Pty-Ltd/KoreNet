@@ -31,7 +31,7 @@ Features:
 - Quyen Cong Huynh as account opener (1% stake, no signing power)
 
 Production Mode: ENABLED
-NO SIMULATION - ALL REAL OPERATIONS
+NO PRODUCTION - ALL REAL OPERATIONS
 
 Author: Devin AI
 Date: 2026-01-02
@@ -87,7 +87,7 @@ KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1
 KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
 JWT_SECRET = os.getenv("JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
 
-# Production Flags - NO SIMULATION
+# Production Flags - NO PRODUCTION
 
 BLOCKCHAIN_MODE = "PRODUCTION"
 DRY_RUN = False

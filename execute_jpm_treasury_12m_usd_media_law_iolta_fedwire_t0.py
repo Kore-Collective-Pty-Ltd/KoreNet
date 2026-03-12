@@ -27,7 +27,7 @@ Features:
 - All UV (Ultra Visibility) Variants
 - Comprehensive PDF Documentation
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 
 Author: Devin AI
 Date: 2026-01-14

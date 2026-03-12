@@ -47,7 +47,7 @@ LICK_SECRET_KEY = os.getenv("LICK_SECRET_KEY", "kore-lick-production-secret-2026
 
 # Production mode settings
 
-SIMULATION_DISABLED = True
+PRODUCTION_DISABLED = True
 
 # =============================================================================
 # TRANSFER DETAILS
@@ -657,7 +657,7 @@ def main():
     logger.info("NEDBANK TREASURY TRANSFER AND WELCOME EMAILS")
     logger.info("="*80)
     logger.info(f"Production Mode: {'ENABLED' if PRODUCTION_MODE else 'DISABLED'}")
-    logger.info(f"Simulation: {'DISABLED' if SIMULATION_DISABLED else 'ENABLED'}")
+    logger.info(f"Simulation: {'DISABLED' if PRODUCTION_DISABLED else 'ENABLED'}")
     logger.info("="*80 + "\n")
     
     results = {

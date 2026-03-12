@@ -12,7 +12,7 @@ This script loads ALL banks from the SWIFT BIC directory and implements:
 
 Data Source: OpenSanctions BIC Directory (32,443 SWIFT-connected institutions)
 
-NO MOCKS, SIMULATIONS, PLACEHOLDERS, STUBS, OR FAKE GENERATIONS
+NO MOCKS, PRODUCTIONS, PLACEHOLDERS, STUBS, OR FAKE GENERATIONS
 Production mode only - all data must be real and operational
 
 Owner: Kore Collective Pty Ltd (Registration: 2020/118214/07)

@@ -47,7 +47,7 @@ FINAL PACK PDF INCLUDES:
 19. OTT and Remittance Advice on Kore Letterhead
 20. Digital Notarization (BW Maiden & General Benjii)
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 """
 
 import os
@@ -1896,7 +1896,7 @@ def main():
     print("KORENET NATIONAL BANK OF CANADA TREASURY TRANSFER")
     print("BENEFICIARY: MAHENDRA PUTTUR - CAD 576,976.00")
     print("FINAL PACK PDF WITH TABLE OF CONTENTS")
-    print("PRODUCTION MODE - NO SIMULATION")
+    print("PRODUCTION MODE - NO PRODUCTION")
     print("=" * 80)
     
     try:

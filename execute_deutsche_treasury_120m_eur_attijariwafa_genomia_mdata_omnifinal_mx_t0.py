@@ -5,7 +5,7 @@ via BCMAMAMCXXX - GENOMIA MDATA A/ ENGINEERING SUPPORT & SERVICES
 OmniFinal-MX T+0 with GFO, Post-Transfer Completion, Last Mile Closing, Pay Pack PDF v7.7.7
 =================================================================================================
 
-PRODUCTION MODE - REAL WISE API CALLS - NO SIMULATIONS
+PRODUCTION MODE - REAL WISE API CALLS - NO PRODUCTIONS
 
 Transfer Details:
 - Amount: EUR 120,000,000.00

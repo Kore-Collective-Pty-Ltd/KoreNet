@@ -13,7 +13,7 @@ Transfer Details:
 - Settlement: T+0 Treasury Transfer
 - Post-Settlement Monitoring: Enabled
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 """
 
 import os

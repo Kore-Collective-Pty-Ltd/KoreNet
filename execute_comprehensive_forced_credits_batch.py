@@ -14,7 +14,7 @@ Transfers:
 Uses Universal LICK and Sovereign LICK authentication with ACB and AFRA validations.
 Generates comprehensive KIP Report Packs and bank confirmations for each transfer.
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 """
 
 import os

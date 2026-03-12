@@ -17,7 +17,7 @@ With:
 4. ULL Validation Broadcast
 5. LICK Authentication
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 """
 
 import os

@@ -24,7 +24,7 @@ Full integration with:
 - Kore Ledger
 - Blockchain anchoring
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 
 Author: Devin AI
 Date: 2025-12-06

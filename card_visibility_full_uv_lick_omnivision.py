@@ -46,7 +46,7 @@ LICK_SECRET_KEY = os.getenv("LICK_SECRET_KEY", "kore-lick-production-secret-2026
 
 # Production mode settings
 
-SIMULATION_DISABLED = True
+PRODUCTION_DISABLED = True
 
 # KoreOne Black Series BIN
 KOREONE_BIN = "453245"
@@ -597,7 +597,7 @@ def main():
     logger.info("Full UV / LICK / OmniVision Authentication")
     logger.info("="*80)
     logger.info(f"Production Mode: {'ENABLED' if PRODUCTION_MODE else 'DISABLED'}")
-    logger.info(f"Simulation: {'DISABLED' if SIMULATION_DISABLED else 'ENABLED'}")
+    logger.info(f"Simulation: {'DISABLED' if PRODUCTION_DISABLED else 'ENABLED'}")
     logger.info(f"LICK Variants: {len(LICK_VARIANTS)}")
     logger.info(f"Extended Auth Variants: {len(EXTENDED_AUTH_VARIANTS)}")
     logger.info("="*80 + "\n")

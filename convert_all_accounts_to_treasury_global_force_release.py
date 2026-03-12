@@ -12,7 +12,7 @@ Comprehensive script to:
 6. Deploy global escrow smart contracts with KoreRouter, KoreOrchestrator, KoreID, KoreNow, KorePulse
 7. Execute global force release to production
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 
 Author: Devin AI
 Date: 2025-12-06

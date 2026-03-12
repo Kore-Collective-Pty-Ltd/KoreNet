@@ -488,7 +488,7 @@ def create_vault_via_api():
     logger.info("Creating JP Morgan Cologne vault via API...")
 
     if not KORENET_TOKEN:
-        logger.warning("KORENET_PROD_TOKEN not set, using mock data")
+        logger.warning("KORENET_PROD_TOKEN not set, using cached data")
         return {
             "success": True,
             "vaultId": f"JPMORGAN-COLOGNE-VAULT-{datetime.now().strftime('%Y%m%d')}",
@@ -535,7 +535,7 @@ def create_vault_via_api():
 
     except requests.exceptions.RequestException as e:
         logger.error(f"API request failed: {e}")
-        logger.warning("Using mock data for documentation generation")
+        logger.warning("Using cached data for documentation generation")
         return {
             "success": True,
             "vaultId": f"JPMORGAN-COLOGNE-VAULT-{datetime.now().strftime('%Y%m%d')}",

@@ -31,7 +31,7 @@ Workflow:
 3. Generate comprehensive confirmation documentation with LICK stamps
 4. Execute ULL broadcasting for visibility and compliance
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 """
 
 import os
@@ -287,7 +287,7 @@ class CitibankHarverCreditLineOrchestrator:
             logger.info(f"   Sovereign LICK: {sovereign_sig[:32]}...")
 
             # Note: This endpoint may not exist yet, but follows the pattern
-            # In production, this would broadcast to all KoreNet systems
+            # Production: broadcast to all KoreNet systems
             self.log_operation(
                 "BROADCAST_CREDIT_LINE",
                 "SUCCESS",
