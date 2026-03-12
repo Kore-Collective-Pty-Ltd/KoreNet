@@ -14,6 +14,11 @@ namespace KoreNet.API.Data
         public DbSet<TransactionErrorLog> TransactionErrorLogs { get; set; } = null!;
         public DbSet<BankConsent> BankConsents { get; set; } = null!;
         public DbSet<LinkedBankAccount> LinkedBankAccounts { get; set; } = null!;
+
+        // BIC Directory — Full global SWIFT BIC directory (~45,000 banks) persisted to PostgreSQL
+        public DbSet<BicDirectoryEntity> BicDirectory { get; set; } = null!;
+        public DbSet<BankDeploymentEntity> BankDeployments { get; set; } = null!;
+        public DbSet<GlobalDeploymentRunEntity> GlobalDeploymentRuns { get; set; } = null!;
         
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -56,6 +61,37 @@ namespace KoreNet.API.Data
                     .WithMany(c => c.Accounts)
                     .HasForeignKey(e => e.ConsentId)
                     .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // ─── BIC Directory tables ────────────────────────────────────────
+            modelBuilder.Entity<BicDirectoryEntity>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.InstitutionId).IsUnique();
+                entity.HasIndex(e => e.SwiftBic).IsUnique();
+                entity.HasIndex(e => e.Country);
+                entity.HasIndex(e => e.Region);
+                entity.HasIndex(e => e.PrimaryCurrency);
+                entity.HasIndex(e => new { e.Country, e.Region });
+                entity.HasIndex(e => e.DeploymentComplete);
+                entity.HasIndex(e => e.FullyActivated);
+            });
+
+            modelBuilder.Entity<BankDeploymentEntity>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.InstitutionId);
+                entity.HasIndex(e => e.SwiftBic);
+                entity.HasIndex(e => e.DeploymentId);
+                entity.HasIndex(e => e.Country);
+                entity.HasIndex(e => e.DeployedAt);
+            });
+
+            modelBuilder.Entity<GlobalDeploymentRunEntity>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.DeploymentId).IsUnique();
+                entity.HasIndex(e => e.DeployedAt);
             });
         }
     }
