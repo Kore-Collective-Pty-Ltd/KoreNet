@@ -1156,5 +1156,15 @@
     "lcr_status": "COMMITTED",
     "shade_tags": "CLEARED",
     "visibility_blanket": "LIFTED"
-  }
+  },
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.638571+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:32.003346+00:00",
+  "sweep_reissue": true
 }

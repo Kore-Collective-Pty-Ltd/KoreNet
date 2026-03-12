@@ -129,5 +129,13 @@
     }
   ],
   "request_timestamp": "2026-01-01T14:19:22.893723Z",
-  "status": "SUBMITTED"
+  "status": "SUBMITTED",
+  "visibility_state": "SPENDABLE",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "node_desk_status": "FINAL",
+  "repaired_at": "2026-03-12T09:36:31.715516+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.868728+00:00",
+  "sweep_reissue": true
 }

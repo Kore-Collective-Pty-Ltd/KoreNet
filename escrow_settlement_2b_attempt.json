@@ -4,7 +4,7 @@
   "settlement_id": "SETTLE-2B-USD-20251027-E51178AF",
   "kore_id": "KORE-TXN-68ffa034-BA002E96",
   "uetr": "0f0c9fa1-ae1e-40db-96ad-7a00346d36b1",
-  "amount": 2000000000.00,
+  "amount": 2000000000.0,
   "currency": "USD",
   "beneficiary": {
     "name": "Hire One Vet",
@@ -13,5 +13,15 @@
   },
   "timestamp": "2025-10-27T16:39:29Z",
   "execution_method": "server_side_kubectl_curl",
-  "note": "Transaction prepared and attempted via server-side execution"
+  "note": "Transaction prepared and attempted via server-side execution",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.634882+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.958244+00:00",
+  "sweep_reissue": true
 }

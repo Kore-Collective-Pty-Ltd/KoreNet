@@ -24,5 +24,15 @@
   "lick_timestamp": 1759929711,
   "lick_signature": "349f03a378893c069662de346eb4983cf923e6695536ab4ac9411d7b7d866526",
   "output_directory": "stanbic_uganda_sunex_100m_usd_20251008_132151",
-  "status": "COMPLETED"
+  "status": "COMPLETED",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.688957+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:32.105266+00:00",
+  "sweep_reissue": true
 }

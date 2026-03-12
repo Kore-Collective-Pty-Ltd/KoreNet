@@ -31,5 +31,15 @@
     "memo": "OKX Exchange Transfer - Production",
     "compliance": "APPROVED",
     "risk_level": "LOW"
-  }
+  },
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.591704+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.855208+00:00",
+  "sweep_reissue": true
 }

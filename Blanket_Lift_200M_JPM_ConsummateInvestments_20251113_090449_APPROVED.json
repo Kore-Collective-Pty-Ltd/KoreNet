@@ -118,5 +118,13 @@
   },
   "customer_facing_approved": true,
   "public_display_enabled": true,
-  "transaction_state": "ACTIVE_AND_VISIBLE"
+  "transaction_state": "ACTIVE_AND_VISIBLE",
+  "visibility_state": "SPENDABLE",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "node_desk_status": "FINAL",
+  "repaired_at": "2026-03-12T09:36:31.712696+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.859709+00:00",
+  "sweep_reissue": true
 }
