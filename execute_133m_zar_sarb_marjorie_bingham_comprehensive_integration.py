@@ -118,7 +118,7 @@ class SARBMarjorieBingham133MIntegration(ComprehensiveTransactionSettlement):
 
         return {
             "phase": "1_sarb_rtgs_withdrawal",
-            "status": "completed" if success else "simulated",
+            "status": "completed" if success else "failed",
             "withdrawal_amount": self.sarb_config["amount"],
             "source_account": self.sarb_config["sarb_settlement_account"],
             "transaction_reference": withdrawal_request["reference"],
@@ -159,7 +159,7 @@ class SARBMarjorieBingham133MIntegration(ComprehensiveTransactionSettlement):
 
         return {
             "phase": "2_named_ledger",
-            "status": "completed" if success else "simulated",
+            "status": "completed" if success else "failed",
             "ledger_name": self.named_ledger,
             "amount": self.sarb_config["amount"],
             "result": result,
@@ -197,7 +197,7 @@ class SARBMarjorieBingham133MIntegration(ComprehensiveTransactionSettlement):
 
         return {
             "phase": "3_universal_payment_gateway",
-            "status": "completed" if success else "simulated",
+            "status": "completed" if success else "failed",
             "gateway_processed": True,
             "result": result,
         }
@@ -231,7 +231,7 @@ class SARBMarjorieBingham133MIntegration(ComprehensiveTransactionSettlement):
 
         return {
             "phase": "4_universal_payment_reconciler",
-            "status": "completed" if success else "simulated",
+            "status": "completed" if success else "failed",
             "reconciliation_verified": True,
             "result": result,
         }
@@ -306,7 +306,7 @@ class SARBMarjorieBingham133MIntegration(ComprehensiveTransactionSettlement):
 
         return {
             "phase": "5_absa_pacs_integration",
-            "status": "completed" if success else "simulated",
+            "status": "completed" if success else "failed",
             "pacs_message_sent": True,
             "beneficiary_account": self.sarb_config["beneficiary_account"],
             "result": result,
@@ -342,7 +342,7 @@ class SARBMarjorieBingham133MIntegration(ComprehensiveTransactionSettlement):
 
         return {
             "phase": "6_core_banking_settlement",
-            "status": "completed" if success else "simulated",
+            "status": "completed" if success else "failed",
             "settlement_finalized": True,
             "result": result,
         }
@@ -375,7 +375,7 @@ class SARBMarjorieBingham133MIntegration(ComprehensiveTransactionSettlement):
 
         return {
             "phase": "7_ledger_merge_reconciliation",
-            "status": "completed" if success else "simulated",
+            "status": "completed" if success else "failed",
             "ledger_merged": True,
             "result": result,
         }
@@ -409,7 +409,7 @@ class SARBMarjorieBingham133MIntegration(ComprehensiveTransactionSettlement):
 
         return {
             "phase": "8_korenow_instant_settlement",
-            "status": "completed" if success else "simulated",
+            "status": "completed" if success else "failed",
             "korenow_processed": True,
             "result": result,
         }
@@ -441,7 +441,7 @@ class SARBMarjorieBingham133MIntegration(ComprehensiveTransactionSettlement):
 
         return {
             "phase": "9_korenation_integration",
-            "status": "completed" if success else "simulated",
+            "status": "completed" if success else "failed",
             "korenation_processed": True,
             "result": result,
         }
@@ -474,7 +474,7 @@ class SARBMarjorieBingham133MIntegration(ComprehensiveTransactionSettlement):
 
         return {
             "phase": "10_korerouter_integration",
-            "status": "completed" if success else "simulated",
+            "status": "completed" if success else "failed",
             "routing_completed": True,
             "result": result,
         }
@@ -506,7 +506,7 @@ class SARBMarjorieBingham133MIntegration(ComprehensiveTransactionSettlement):
 
         return {
             "phase": "11_koreid_integration",
-            "status": "completed" if success else "simulated",
+            "status": "completed" if success else "failed",
             "identity_verified": True,
             "result": result,
         }
@@ -538,7 +538,7 @@ class SARBMarjorieBingham133MIntegration(ComprehensiveTransactionSettlement):
 
         return {
             "phase": "12_koreoracle_integration",
-            "status": "completed" if success else "simulated",
+            "status": "completed" if success else "failed",
             "oracle_data_retrieved": True,
             "result": result,
         }
@@ -578,7 +578,7 @@ class SARBMarjorieBingham133MIntegration(ComprehensiveTransactionSettlement):
 
         return {
             "phase": "13_universal_settlement_gateway",
-            "status": "completed" if success else "simulated",
+            "status": "completed" if success else "failed",
             "universal_settlement_completed": True,
             "result": result,
         }
@@ -614,7 +614,7 @@ class SARBMarjorieBingham133MIntegration(ComprehensiveTransactionSettlement):
 
         return {
             "phase": "14_system_sync_initialize",
-            "status": "completed" if success else "simulated",
+            "status": "completed" if success else "failed",
             "systems_synced": True,
             "result": result,
         }
@@ -654,7 +654,7 @@ class SARBMarjorieBingham133MIntegration(ComprehensiveTransactionSettlement):
 
         return {
             "phase": "15_global_resync",
-            "status": "completed" if success else "simulated",
+            "status": "completed" if success else "failed",
             "global_resync_completed": True,
             "protocol": "KIP-GLOBAL-RESYNC-v4.0",
             "result": result,
@@ -1146,7 +1146,7 @@ Verification QR Code: QR-{uuid.uuid4().hex[:16].upper()}
                 "overall_status": (
                     "SUCCESS"
                     if all(
-                        r.get("status") in ["completed", "simulated"]
+                        r.get("status") in ["completed", "failed"]
                         for r in results.values()
                     )
                     else "PARTIAL"

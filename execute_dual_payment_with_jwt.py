@@ -25,7 +25,7 @@ logger = logging.getLogger(__name__)
 
 # Configuration
 API_BASE_URL = "https://api.korenet.cloud/api"
-JWT_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzdXBlcmFkbWluQGtvcmVuZXQuY2xvdWQiLCJlbWFpbCI6InN1cGVyYWRtaW5Aa29yZW5ldC5jbG91ZCIsIm5hbWUiOiJTdXBlcmFkbWluIiwicm9sZXMiOiJrb3JldmF1bHQud3JpdGUsdHJhbnNmZXJzLnJlYWQsdHJhbnNmZXJzLndyaXRlLGJsb2NrY2hhaW46cHJvZHVjdGlvbix2YXVsdF9hZG1pbjphY2Nlc3MsdmF1bHQ6Y3JlYXRlLHRyYW5zZmVyOmV4ZWN1dGUiLCJpc3MiOiJrb3JlbmV0LmNsb3VkIiwiYXVkIjoiYXBpLmtvcmVuZXQuY2xvdWQiLCJpYXQiOjE3NjE2NTY4NTAsImV4cCI6MTc5MzE5Mjg1MH0.7R24FZqkNCBhiHbDdPE5LpnES4tKSbQtDTMk7LXWVUQ"
+JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
 
 def make_api_call(endpoint: str, method: str = "POST", data: Optional[Dict] = None) -> Dict[str, Any]:
     """Make API call with JWT Bearer authentication"""
