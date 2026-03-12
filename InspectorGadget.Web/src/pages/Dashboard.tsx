@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Activity, Radio, MapPin, Search, Bitcoin, TrendingUp, Network, CheckCircle, XCircle, ArrowRight, Shield } from 'lucide-react'
+import { Activity, Radio, MapPin, Search, Bitcoin, TrendingUp, Network, CheckCircle, XCircle, ArrowRight, Shield, Award } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import axios from 'axios'
 
@@ -69,6 +69,15 @@ export default function Dashboard() {
     }
   }
 
+  const badges = [
+    { name: 'Forensic Master', subtitle: 'R98M Deep Trace', icon: Award, color: 'yellow', borderColor: 'border-yellow-600/60', iconColor: 'text-yellow-400', textColor: 'text-yellow-300' },
+    { name: 'PASA Guardian', subtitle: 'Rail Crossing Enforced', icon: Shield, color: 'blue', borderColor: 'border-blue-600/60', iconColor: 'text-blue-400', textColor: 'text-blue-300' },
+    { name: 'Global Sweep', subtitle: '391 Payments Resynced', icon: Network, color: 'purple', borderColor: 'border-purple-600/60', iconColor: 'text-purple-400', textColor: 'text-purple-300' },
+    { name: 'Sentinel Armed', subtitle: 'Autonomous Mode', icon: Activity, color: 'emerald', borderColor: 'border-emerald-600/60', iconColor: 'text-emerald-400', textColor: 'text-emerald-300' },
+    { name: 'Truthful Ledger', subtitle: 'Consensus Enforced', icon: TrendingUp, color: 'cyan', borderColor: 'border-cyan-600/60', iconColor: 'text-cyan-400', textColor: 'text-cyan-300' },
+    { name: 'Deep Root Trace', subtitle: 'L4 + L5 Downstream', icon: Search, color: 'red', borderColor: 'border-red-600/60', iconColor: 'text-red-400', textColor: 'text-red-300' },
+  ]
+
   const capabilities = [
     { name: 'SS7 Exploitation', icon: Radio, description: 'Telecommunications network exploitation and GT code towers', color: 'text-red-500', path: '/ss7' },
     { name: 'Cellular Geolocation', icon: MapPin, description: 'Real-time device tracking and triangulation', color: 'text-green-500', path: '/cellular' },
@@ -94,6 +103,26 @@ export default function Dashboard() {
             </div>
           </div>
         )}
+      </div>
+
+      {/* Badges & Achievements */}
+      <div className="bg-gradient-to-r from-yellow-900/40 to-amber-900/40 rounded-lg p-6 border border-yellow-700/50">
+        <h2 className="text-xl font-bold mb-4 flex items-center">
+          <Award className="h-6 w-6 mr-2 text-yellow-400" />
+          Badges & Achievements
+        </h2>
+        <div className="flex flex-wrap gap-4">
+          {badges.map((badge) => (
+            <div key={badge.name} className={`flex flex-col items-center bg-gray-800/80 rounded-lg p-4 border ${badge.borderColor} min-w-[140px]`}>
+              <div className="relative">
+                <badge.icon className={`h-12 w-12 ${badge.iconColor}`} />
+                <CheckCircle className="h-5 w-5 text-green-400 absolute -bottom-1 -right-1" />
+              </div>
+              <span className={`mt-2 text-sm font-bold ${badge.textColor}`}>{badge.name}</span>
+              <span className="text-xs text-gray-400">{badge.subtitle}</span>
+            </div>
+          ))}
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

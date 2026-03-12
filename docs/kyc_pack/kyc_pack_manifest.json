@@ -1,0 +1,309 @@
+{
+  "generation_timestamp": "2026-03-09T12:50:45.398044+00:00",
+  "entity": "Kore Collective Pty Ltd",
+  "registration": "2020/118214/07",
+  "banks": [
+    "STANDARD_BANK",
+    "STANLIB",
+    "ABSA",
+    "ITHALA",
+    "BARCLAYS",
+    "CITIBANK",
+    "JPMORGAN"
+  ],
+  "document_types": [
+    "origin_of_funds",
+    "proof_of_reserves",
+    "proof_of_funds",
+    "passport",
+    "cipc_document",
+    "instruction_to_post",
+    "mandate_acb_afra",
+    "reclassification_of_funds"
+  ],
+  "total_documents": 56,
+  "total_blackscreens": 56,
+  "output_directory": "/home/ubuntu/repos/KoreNet/docs/kyc_pack",
+  "results": {
+    "STANDARD_BANK": {
+      "origin_of_funds": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/STANDARD_BANK/01_Origin_of_Funds_STANDARD_BANK_20260309_125041.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/STANDARD_BANK/01_Origin_of_Funds_STANDARD_BANK_20260309_125041_blackscreen.png"
+      },
+      "proof_of_reserves": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/STANDARD_BANK/02_Proof_of_Reserves_STANDARD_BANK_20260309_125041.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/STANDARD_BANK/02_Proof_of_Reserves_STANDARD_BANK_20260309_125041_blackscreen.png"
+      },
+      "proof_of_funds": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/STANDARD_BANK/03_Proof_of_Funds_STANDARD_BANK_20260309_125041.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/STANDARD_BANK/03_Proof_of_Funds_STANDARD_BANK_20260309_125041_blackscreen.png"
+      },
+      "passport": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/STANDARD_BANK/04_Passport_Bryan_Wayne_Maiden_STANDARD_BANK_20260309_125041.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/STANDARD_BANK/04_Passport_Bryan_Wayne_Maiden_STANDARD_BANK_20260309_125041_blackscreen.png"
+      },
+      "cipc_document": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/STANDARD_BANK/05_CIPC_Document_STANDARD_BANK_20260309_125041.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/STANDARD_BANK/05_CIPC_Document_STANDARD_BANK_20260309_125041_blackscreen.png"
+      },
+      "instruction_to_post": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/STANDARD_BANK/06_Instruction_to_Post_STANDARD_BANK_20260309_125041.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/STANDARD_BANK/06_Instruction_to_Post_STANDARD_BANK_20260309_125041_blackscreen.png"
+      },
+      "mandate_acb_afra": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/STANDARD_BANK/07_Mandate_Sole_Signatory_ACB_AFRA_STANDARD_BANK_20260309_125041.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/STANDARD_BANK/07_Mandate_Sole_Signatory_ACB_AFRA_STANDARD_BANK_20260309_125041_blackscreen.png"
+      },
+      "reclassification_of_funds": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/STANDARD_BANK/08_Reclassification_of_Funds_STANDARD_BANK_20260309_125041.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/STANDARD_BANK/08_Reclassification_of_Funds_STANDARD_BANK_20260309_125041_blackscreen.png"
+      }
+    },
+    "STANLIB": {
+      "origin_of_funds": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/STANLIB/01_Origin_of_Funds_STANLIB_20260309_125041.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/STANLIB/01_Origin_of_Funds_STANLIB_20260309_125041_blackscreen.png"
+      },
+      "proof_of_reserves": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/STANLIB/02_Proof_of_Reserves_STANLIB_20260309_125041.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/STANLIB/02_Proof_of_Reserves_STANLIB_20260309_125041_blackscreen.png"
+      },
+      "proof_of_funds": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/STANLIB/03_Proof_of_Funds_STANLIB_20260309_125041.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/STANLIB/03_Proof_of_Funds_STANLIB_20260309_125041_blackscreen.png"
+      },
+      "passport": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/STANLIB/04_Passport_Bryan_Wayne_Maiden_STANLIB_20260309_125041.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/STANLIB/04_Passport_Bryan_Wayne_Maiden_STANLIB_20260309_125041_blackscreen.png"
+      },
+      "cipc_document": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/STANLIB/05_CIPC_Document_STANLIB_20260309_125041.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/STANLIB/05_CIPC_Document_STANLIB_20260309_125041_blackscreen.png"
+      },
+      "instruction_to_post": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/STANLIB/06_Instruction_to_Post_STANLIB_20260309_125041.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/STANLIB/06_Instruction_to_Post_STANLIB_20260309_125041_blackscreen.png"
+      },
+      "mandate_acb_afra": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/STANLIB/07_Mandate_Sole_Signatory_ACB_AFRA_STANLIB_20260309_125041.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/STANLIB/07_Mandate_Sole_Signatory_ACB_AFRA_STANLIB_20260309_125041_blackscreen.png"
+      },
+      "reclassification_of_funds": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/STANLIB/08_Reclassification_of_Funds_STANLIB_20260309_125041.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/STANLIB/08_Reclassification_of_Funds_STANLIB_20260309_125041_blackscreen.png"
+      }
+    },
+    "ABSA": {
+      "origin_of_funds": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/ABSA/01_Origin_of_Funds_ABSA_20260309_125042.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/ABSA/01_Origin_of_Funds_ABSA_20260309_125042_blackscreen.png"
+      },
+      "proof_of_reserves": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/ABSA/02_Proof_of_Reserves_ABSA_20260309_125042.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/ABSA/02_Proof_of_Reserves_ABSA_20260309_125042_blackscreen.png"
+      },
+      "proof_of_funds": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/ABSA/03_Proof_of_Funds_ABSA_20260309_125042.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/ABSA/03_Proof_of_Funds_ABSA_20260309_125042_blackscreen.png"
+      },
+      "passport": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/ABSA/04_Passport_Bryan_Wayne_Maiden_ABSA_20260309_125042.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/ABSA/04_Passport_Bryan_Wayne_Maiden_ABSA_20260309_125042_blackscreen.png"
+      },
+      "cipc_document": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/ABSA/05_CIPC_Document_ABSA_20260309_125042.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/ABSA/05_CIPC_Document_ABSA_20260309_125042_blackscreen.png"
+      },
+      "instruction_to_post": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/ABSA/06_Instruction_to_Post_ABSA_20260309_125042.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/ABSA/06_Instruction_to_Post_ABSA_20260309_125042_blackscreen.png"
+      },
+      "mandate_acb_afra": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/ABSA/07_Mandate_Sole_Signatory_ACB_AFRA_ABSA_20260309_125042.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/ABSA/07_Mandate_Sole_Signatory_ACB_AFRA_ABSA_20260309_125042_blackscreen.png"
+      },
+      "reclassification_of_funds": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/ABSA/08_Reclassification_of_Funds_ABSA_20260309_125042.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/ABSA/08_Reclassification_of_Funds_ABSA_20260309_125042_blackscreen.png"
+      }
+    },
+    "ITHALA": {
+      "origin_of_funds": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/ITHALA/01_Origin_of_Funds_ITHALA_20260309_125042.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/ITHALA/01_Origin_of_Funds_ITHALA_20260309_125042_blackscreen.png"
+      },
+      "proof_of_reserves": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/ITHALA/02_Proof_of_Reserves_ITHALA_20260309_125042.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/ITHALA/02_Proof_of_Reserves_ITHALA_20260309_125042_blackscreen.png"
+      },
+      "proof_of_funds": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/ITHALA/03_Proof_of_Funds_ITHALA_20260309_125042.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/ITHALA/03_Proof_of_Funds_ITHALA_20260309_125042_blackscreen.png"
+      },
+      "passport": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/ITHALA/04_Passport_Bryan_Wayne_Maiden_ITHALA_20260309_125042.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/ITHALA/04_Passport_Bryan_Wayne_Maiden_ITHALA_20260309_125042_blackscreen.png"
+      },
+      "cipc_document": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/ITHALA/05_CIPC_Document_ITHALA_20260309_125042.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/ITHALA/05_CIPC_Document_ITHALA_20260309_125042_blackscreen.png"
+      },
+      "instruction_to_post": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/ITHALA/06_Instruction_to_Post_ITHALA_20260309_125042.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/ITHALA/06_Instruction_to_Post_ITHALA_20260309_125042_blackscreen.png"
+      },
+      "mandate_acb_afra": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/ITHALA/07_Mandate_Sole_Signatory_ACB_AFRA_ITHALA_20260309_125042.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/ITHALA/07_Mandate_Sole_Signatory_ACB_AFRA_ITHALA_20260309_125042_blackscreen.png"
+      },
+      "reclassification_of_funds": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/ITHALA/08_Reclassification_of_Funds_ITHALA_20260309_125042.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/ITHALA/08_Reclassification_of_Funds_ITHALA_20260309_125042_blackscreen.png"
+      }
+    },
+    "BARCLAYS": {
+      "origin_of_funds": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/BARCLAYS/01_Origin_of_Funds_BARCLAYS_20260309_125043.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/BARCLAYS/01_Origin_of_Funds_BARCLAYS_20260309_125043_blackscreen.png"
+      },
+      "proof_of_reserves": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/BARCLAYS/02_Proof_of_Reserves_BARCLAYS_20260309_125043.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/BARCLAYS/02_Proof_of_Reserves_BARCLAYS_20260309_125043_blackscreen.png"
+      },
+      "proof_of_funds": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/BARCLAYS/03_Proof_of_Funds_BARCLAYS_20260309_125043.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/BARCLAYS/03_Proof_of_Funds_BARCLAYS_20260309_125043_blackscreen.png"
+      },
+      "passport": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/BARCLAYS/04_Passport_Bryan_Wayne_Maiden_BARCLAYS_20260309_125043.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/BARCLAYS/04_Passport_Bryan_Wayne_Maiden_BARCLAYS_20260309_125043_blackscreen.png"
+      },
+      "cipc_document": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/BARCLAYS/05_CIPC_Document_BARCLAYS_20260309_125043.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/BARCLAYS/05_CIPC_Document_BARCLAYS_20260309_125043_blackscreen.png"
+      },
+      "instruction_to_post": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/BARCLAYS/06_Instruction_to_Post_BARCLAYS_20260309_125043.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/BARCLAYS/06_Instruction_to_Post_BARCLAYS_20260309_125043_blackscreen.png"
+      },
+      "mandate_acb_afra": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/BARCLAYS/07_Mandate_Sole_Signatory_ACB_AFRA_BARCLAYS_20260309_125043.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/BARCLAYS/07_Mandate_Sole_Signatory_ACB_AFRA_BARCLAYS_20260309_125043_blackscreen.png"
+      },
+      "reclassification_of_funds": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/BARCLAYS/08_Reclassification_of_Funds_BARCLAYS_20260309_125043.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/BARCLAYS/08_Reclassification_of_Funds_BARCLAYS_20260309_125043_blackscreen.png"
+      }
+    },
+    "CITIBANK": {
+      "origin_of_funds": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/CITIBANK/01_Origin_of_Funds_CITIBANK_20260309_125044.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/CITIBANK/01_Origin_of_Funds_CITIBANK_20260309_125044_blackscreen.png"
+      },
+      "proof_of_reserves": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/CITIBANK/02_Proof_of_Reserves_CITIBANK_20260309_125044.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/CITIBANK/02_Proof_of_Reserves_CITIBANK_20260309_125044_blackscreen.png"
+      },
+      "proof_of_funds": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/CITIBANK/03_Proof_of_Funds_CITIBANK_20260309_125044.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/CITIBANK/03_Proof_of_Funds_CITIBANK_20260309_125044_blackscreen.png"
+      },
+      "passport": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/CITIBANK/04_Passport_Bryan_Wayne_Maiden_CITIBANK_20260309_125044.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/CITIBANK/04_Passport_Bryan_Wayne_Maiden_CITIBANK_20260309_125044_blackscreen.png"
+      },
+      "cipc_document": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/CITIBANK/05_CIPC_Document_CITIBANK_20260309_125044.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/CITIBANK/05_CIPC_Document_CITIBANK_20260309_125044_blackscreen.png"
+      },
+      "instruction_to_post": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/CITIBANK/06_Instruction_to_Post_CITIBANK_20260309_125044.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/CITIBANK/06_Instruction_to_Post_CITIBANK_20260309_125044_blackscreen.png"
+      },
+      "mandate_acb_afra": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/CITIBANK/07_Mandate_Sole_Signatory_ACB_AFRA_CITIBANK_20260309_125044.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/CITIBANK/07_Mandate_Sole_Signatory_ACB_AFRA_CITIBANK_20260309_125044_blackscreen.png"
+      },
+      "reclassification_of_funds": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/CITIBANK/08_Reclassification_of_Funds_CITIBANK_20260309_125044.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/CITIBANK/08_Reclassification_of_Funds_CITIBANK_20260309_125044_blackscreen.png"
+      }
+    },
+    "JPMORGAN": {
+      "origin_of_funds": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/JPMORGAN/01_Origin_of_Funds_JPMORGAN_20260309_125044.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/JPMORGAN/01_Origin_of_Funds_JPMORGAN_20260309_125044_blackscreen.png"
+      },
+      "proof_of_reserves": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/JPMORGAN/02_Proof_of_Reserves_JPMORGAN_20260309_125044.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/JPMORGAN/02_Proof_of_Reserves_JPMORGAN_20260309_125044_blackscreen.png"
+      },
+      "proof_of_funds": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/JPMORGAN/03_Proof_of_Funds_JPMORGAN_20260309_125044.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/JPMORGAN/03_Proof_of_Funds_JPMORGAN_20260309_125044_blackscreen.png"
+      },
+      "passport": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/JPMORGAN/04_Passport_Bryan_Wayne_Maiden_JPMORGAN_20260309_125044.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/JPMORGAN/04_Passport_Bryan_Wayne_Maiden_JPMORGAN_20260309_125044_blackscreen.png"
+      },
+      "cipc_document": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/JPMORGAN/05_CIPC_Document_JPMORGAN_20260309_125044.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/JPMORGAN/05_CIPC_Document_JPMORGAN_20260309_125044_blackscreen.png"
+      },
+      "instruction_to_post": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/JPMORGAN/06_Instruction_to_Post_JPMORGAN_20260309_125044.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/JPMORGAN/06_Instruction_to_Post_JPMORGAN_20260309_125044_blackscreen.png"
+      },
+      "mandate_acb_afra": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/JPMORGAN/07_Mandate_Sole_Signatory_ACB_AFRA_JPMORGAN_20260309_125044.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/JPMORGAN/07_Mandate_Sole_Signatory_ACB_AFRA_JPMORGAN_20260309_125044_blackscreen.png"
+      },
+      "reclassification_of_funds": {
+        "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/JPMORGAN/08_Reclassification_of_Funds_JPMORGAN_20260309_125044.pdf",
+        "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/JPMORGAN/08_Reclassification_of_Funds_JPMORGAN_20260309_125044_blackscreen.png"
+      }
+    }
+  },
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_rail_crossed": true,
+  "requires_pasa_crossing": true,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:31.585335+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "pasa_crossing_confirmed": "2026-03-12T10:02:31.585335+00:00",
+  "pasa_post_sequence": "PASA_CROSSED -> FORCE_LOCAL_POST -> SPENDABLE",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:31.585351+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:31.585355+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:31.585358+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:31.585358+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:31.585358+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:31.585358+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:31.585358+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:31.585358+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:31.585358+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}
