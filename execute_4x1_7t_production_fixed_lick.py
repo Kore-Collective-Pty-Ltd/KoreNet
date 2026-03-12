@@ -1,4 +1,3 @@
-import os
 #!/usr/bin/env python3
 """
 Execute 4 x 1.7 Trillion EUR S2S IBAN Transfers from Mahkota Vault to UBS Switzerland
@@ -11,6 +10,7 @@ Fixed to match LickHmac.cs implementation:
 4. Return lowercase hex string
 """
 
+import os
 import requests
 import json
 import hmac
