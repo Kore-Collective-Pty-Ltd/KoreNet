@@ -17,7 +17,10 @@ PRODUCTION_API_URL = "https://api.korenet.cloud"
 
 def get_auth_token():
     """Get production JWT token for Bryan"""
-    return os.getenv("KORENET_PROD_TOKEN", "")
+    token = os.getenv("KORENET_PROD_TOKEN", "")
+    if not token:
+        raise RuntimeError("KORENET_PROD_TOKEN environment variable is not set. Cannot proceed without a valid production token.")
+    return token
 
 
 def execute_real_tron_transfer():
