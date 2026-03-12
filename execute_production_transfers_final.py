@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-import os
 """
 Production Cryptocurrency Transfers - Final Execution
 30 BTC and 1B USDT transfers with proper authorization
 Real blockchain transactions in production mode
 """
 
+import os
 import requests
 import json
 import hashlib
