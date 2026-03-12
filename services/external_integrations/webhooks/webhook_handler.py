@@ -263,11 +263,42 @@ class WebhookManager:
     def _verify_stripe_signature(
         self, webhook_data: Dict[str, Any], secret: str
     ) -> bool:
-        """Verify Stripe webhook signature"""
+        """Verify Stripe webhook signature using Stripe-Signature header format"""
 
-        # Stripe uses a specific signature format
-        # Implementation would depend on receiving raw payload
-        return True  # Mock verification for now
+        try:
+            provided_signature = webhook_data.get("stripe_signature", "")
+            if not provided_signature:
+                self.logger.warning("Missing Stripe-Signature header in webhook data")
+                return False
+
+            # Parse Stripe signature header (t=timestamp,v1=signature)
+            sig_parts = {}
+            for part in provided_signature.split(","):
+                if "=" in part:
+                    key, value = part.split("=", 1)
+                    sig_parts[key.strip()] = value.strip()
+
+            timestamp = sig_parts.get("t", "")
+            v1_signature = sig_parts.get("v1", "")
+
+            if not timestamp or not v1_signature:
+                self.logger.warning("Invalid Stripe-Signature format")
+                return False
+
+            # Reconstruct the signed payload
+            payload = json.dumps(
+                webhook_data.get("payload", webhook_data), sort_keys=True
+            )
+            signed_payload = f"{timestamp}.{payload}"
+            expected_signature = hmac.new(
+                secret.encode(), signed_payload.encode(), hashlib.sha256
+            ).hexdigest()
+
+            return hmac.compare_digest(v1_signature, expected_signature)
+
+        except Exception as e:
+            self.logger.error(f"Stripe signature verification error: {e}")
+            return False
 
     def _verify_hmac_sha512_signature(
         self, webhook_data: Dict[str, Any], secret: str, provided_signature: str
