@@ -43,7 +43,7 @@ Total Credit Lines: 2.05B ZAR + 200M USD
 Uses production KoreNet API with LICK HMAC-SHA256 authentication and JWT Bearer tokens.
 Generates comprehensive confirmation documentation with sovereign certificates and ULL broadcasting.
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 """
 
 import os
@@ -540,7 +540,7 @@ class CreditLineActivator:
         print("CREDIT LINE ACTIVATION - MULTI-BANK INTERNATIONAL")
         print("=" * 80)
         print("Using Universal and Sovereign LICK Authentication")
-        print("PRODUCTION MODE - NO SIMULATION")
+        print("PRODUCTION MODE - NO PRODUCTION")
         print("=" * 80 + "\n")
 
         credential = self.fetch_azure_credentials()

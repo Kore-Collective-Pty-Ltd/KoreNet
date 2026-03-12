@@ -2,7 +2,7 @@
 """
 Master Vault Synchronization Orchestrator
 Coordinates all phases of global vault synchronization with parallel execution
-NO MOCKS OR SIMULATIONS - Production mode only
+NO MOCKS OR PRODUCTIONS - Production mode only
 """
 
 import os

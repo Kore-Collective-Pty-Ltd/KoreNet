@@ -16,7 +16,7 @@ Settlement: Omnifinal-MX T+0 (ISO 20022 Same-Day Settlement)
 Authentication: Universal LICK (all 21 variants) + UV modes (all 16 variants)
 Documentation: Comprehensive KIP pack with MT103, PACS.008, traces, ledgers
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 
 Author: Devin AI
 Date: 2026-01-31

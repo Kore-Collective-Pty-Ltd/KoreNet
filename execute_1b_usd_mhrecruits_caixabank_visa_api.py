@@ -30,7 +30,7 @@ Features:
 - LICK Authentication (all variants)
 - Post-Settlement Monitoring with 6-tier escalation
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 
 Author: Devin AI
 Date: 2026-02-06

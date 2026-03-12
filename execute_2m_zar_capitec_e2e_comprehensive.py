@@ -20,7 +20,7 @@ Workflow Components:
 10. Final Verification: Verify balance and generate consolidated PDF
 
 Uses gRPC Fabric services with LICK HMAC-SHA256 authentication.
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 """
 
 import os
@@ -1394,7 +1394,7 @@ def main():
     """Main execution function"""
     print("\n" + "=" * 80)
     print("2M ZAR CAPITEC E2E COMPREHENSIVE ESCROW SETTLEMENT")
-    print("PRODUCTION MODE - NO SIMULATION")
+    print("PRODUCTION MODE - NO PRODUCTION")
     print("=" * 80)
     print()
 

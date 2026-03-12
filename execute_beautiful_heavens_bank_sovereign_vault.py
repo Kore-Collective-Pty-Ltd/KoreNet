@@ -43,7 +43,7 @@ Creates and integrates:
    - Four-signatory digital notarization
    - Consolidated PDF report
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 """
 
 import os

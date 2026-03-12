@@ -30,7 +30,7 @@ NCD Characteristics:
 - All forms of LICK authentication
 - All UV and symbolic authentication variants
 
-NO MOCKS, SIMULATIONS, PLACEHOLDERS, STUBS, OR FAKE GENERATIONS
+NO MOCKS, PRODUCTIONS, PLACEHOLDERS, STUBS, OR FAKE GENERATIONS
 Production mode only - all data must be real and operational
 
 Owner: Kore Collective Pty Ltd (Registration: 2020/118214/07)

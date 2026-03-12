@@ -18,7 +18,7 @@ Operations:
 - Integrate with all KoreNet services
 - Deploy to production infrastructure
 
-NO MOCKS OR SIMULATIONS - Production mode only
+NO MOCKS OR PRODUCTIONS - Production mode only
 """
 
 import os

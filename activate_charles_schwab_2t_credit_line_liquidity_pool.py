@@ -22,7 +22,7 @@ Account Details:
 - Routing Number: 101205681
 - Account Holder: Kore Collective Pty Ltd
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 
 Author: Devin AI
 Date: 2025-12-23

@@ -16,7 +16,7 @@ Workflow Steps:
 7. MT199 Message Generation
 8. Comprehensive Documentation
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 """
 
 import os

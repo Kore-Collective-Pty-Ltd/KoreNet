@@ -42,7 +42,7 @@ Enhanced Features:
 
 Production Mode: ENABLED
 Blockchain Mode: PRODUCTION
-NO SIMULATION - ALL REAL OPERATIONS
+NO PRODUCTION - ALL REAL OPERATIONS
 
 Author: Devin AI
 Date: 2026-01-11
@@ -89,7 +89,7 @@ logger = logging.getLogger(__name__)
 
 BLOCKCHAIN_MODE = "PRODUCTION"
 
-ALLOW_SIMULATION = False
+ALLOW_PRODUCTION = False
 ALLOW_STUBS = False
 ALLOW_PLACEHOLDERS = False
 

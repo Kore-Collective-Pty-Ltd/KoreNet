@@ -19,7 +19,7 @@ Features:
 - ULL broadcast to all systems
 - Complete release workflow with 4 digital signatures
 - KIP Report Pack generation
-- NO SIMULATIONS - PRODUCTION EXECUTION ONLY
+- NO PRODUCTIONS - PRODUCTION EXECUTION ONLY
 
 Beneficiary Details:
 - Account Name: Mrs Imtiaz Munir

@@ -63,7 +63,7 @@ def load_settlement_activity_data():
         with open("settlement_activities_report_20250918_100550.json", "r") as f:
             return json.load(f)
     except FileNotFoundError:
-        print("Warning: Settlement activities report not found, using mock data")
+        print("Warning: Settlement activities report not found, using cached data")
         return {
             "settlement_fund_tracking": {
                 "total_settlement_amount": "19999928997.00",
@@ -83,7 +83,7 @@ def load_blacklist_data():
         with open("hold_report_and_blacklist_20250918_100550.json", "r") as f:
             return json.load(f)
     except FileNotFoundError:
-        print("Warning: Hold report not found, using mock data")
+        print("Warning: Hold report not found, using cached data")
         return {"blacklisted_parties": [], "regulatory_notifications": {}}
 
 

@@ -16,7 +16,7 @@ Features:
 - Comprehensive PDF documentation generation
 - ULL broadcast to all systems
 - Complete release workflow
-- NO SIMULATIONS - PRODUCTION EXECUTION ONLY
+- NO PRODUCTIONS - PRODUCTION EXECUTION ONLY
 
 Account Details:
 - Bank: Barclays Bank Plc

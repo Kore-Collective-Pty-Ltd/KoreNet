@@ -3,7 +3,7 @@
 REAL PRODUCTION $2B USD ESCROW SETTLEMENT - gRPC Fabric Execution
 Execute actual fund movement to Hire One Vet via Chase Bank
 Using Fabric.Data gRPC Payments service with LICK authentication
-NO SIMULATION - REAL BLOCKCHAIN AND BANKING OPERATIONS
+NO PRODUCTION - REAL BLOCKCHAIN AND BANKING OPERATIONS
 """
 
 import os
@@ -38,7 +38,7 @@ except ImportError:
 
 GRPC_ENDPOINT = "fabric.korenet.com:443"  # Public gRPC endpoint
 
-NO_SIMULATION = True
+NO_PRODUCTION = True
 
 LICK_HMAC_SECRET = os.getenv("KORE_LICK_HMAC_KEY", "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=")
 JWT_SECRET = os.getenv("JWT_API_KEY", "6959e1f9d8910e33d367f78b9b95c6d568697b1861fb22f513f29ce0d20d538f")

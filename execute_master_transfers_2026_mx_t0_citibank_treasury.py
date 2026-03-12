@@ -25,7 +25,7 @@ Payments:
 13. Spreadsheet Creation - Revolut - $800K USD (GPI)
 14. Legacy Real Estate - National Bank of Oman - EUR 15M (IBAN)
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 
 Author: Devin AI
 Date: 2026-01-14

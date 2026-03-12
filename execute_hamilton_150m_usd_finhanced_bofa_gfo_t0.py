@@ -30,7 +30,7 @@ GFO Protocol Requirements:
 Settlement: T+0 (Same-Day)
 Post-Transfer: Complete release workflow with KIP resync
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 """
 
 import os

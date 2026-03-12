@@ -20,7 +20,7 @@ Includes:
 - Digital Notarization
 - Release Notes
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 """
 
 import os

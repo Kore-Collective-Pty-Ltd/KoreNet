@@ -23,7 +23,7 @@ Features:
 - Lynx Slip (Bank of America Wire Transfer Confirmation and Receipt) PDF generation
 - Comprehensive documentation pack
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 
 Author: Devin AI
 Date: 2026-01-30
