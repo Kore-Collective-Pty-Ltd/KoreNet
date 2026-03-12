@@ -512,11 +512,8 @@ class EnhancedSettlementAPI:
             # Calculate weighted risk score
             base_score = sum(risk_factors) / len(risk_factors)
 
-            # Add randomness to simulate real-world variability
-            import random
-
-            variance = random.uniform(-0.1, 0.1)
-            final_score = max(0.0, min(1.0, base_score + variance))
+            # Production: Deterministic fraud scoring - no random variance
+            final_score = max(0.0, min(1.0, base_score))
 
             logger.info(
                 f"Fraud risk assessment for {request.settlement_id}: {final_score:.3f}"
