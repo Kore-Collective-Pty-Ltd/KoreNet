@@ -15,5 +15,13 @@
     "notifications": 0
   },
   "total_transactions": 498,
-  "status": "READY_FOR_SYNC"
+  "status": "READY_FOR_SYNC",
+  "visibility_state": "SPENDABLE",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "node_desk_status": "FINAL",
+  "repaired_at": "2026-03-12T09:36:31.785820+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:32.099291+00:00",
+  "sweep_reissue": true
 }

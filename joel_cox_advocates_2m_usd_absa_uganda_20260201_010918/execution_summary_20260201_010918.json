@@ -358,5 +358,15 @@
   "apo_state": "SPENDABLE",
   "funds_credited": true,
   "node_desk_crossed": true,
-  "timestamp": "2026-02-01T01:09:18.543442+00:00"
+  "timestamp": "2026-02-01T01:09:18.543442+00:00",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.642705+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:32.016569+00:00",
+  "sweep_reissue": true
 }

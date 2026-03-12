@@ -2314,5 +2314,13 @@
       "kesf": "LICK-KESF-8aef14829f6eb9a7749f906dbae5c92e"
     }
   },
-  "status": "COMPLETED"
+  "status": "COMPLETED",
+  "visibility_state": "SPENDABLE",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "node_desk_status": "FINAL",
+  "repaired_at": "2026-03-12T09:36:31.748327+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.986534+00:00",
+  "sweep_reissue": true
 }

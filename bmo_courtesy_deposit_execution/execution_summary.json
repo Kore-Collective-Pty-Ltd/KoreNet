@@ -84,5 +84,15 @@
     "executionStatus": "SUBMITTED",
     "timestamp": "2026-01-07T00:09:30.461295+00:00",
     "successfulEndpoint": "https://api.korenet.cloud/api/Transfer/wire"
-  }
+  },
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.620711+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.928898+00:00",
+  "sweep_reissue": true
 }

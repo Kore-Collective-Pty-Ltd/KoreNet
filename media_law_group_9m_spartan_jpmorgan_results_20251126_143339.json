@@ -178,5 +178,15 @@
     "value_date": "2025-11-26"
   },
   "pdf_filename": "Media_Law_Group_9M_USD_Spartan_JPMorgan_MT103_GPI_Pack_20251126_143339.pdf",
-  "completed_at": "2025-11-26T14:33:39.824087+00:00"
+  "completed_at": "2025-11-26T14:33:39.824087+00:00",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.682149+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:32.087519+00:00",
+  "sweep_reissue": true
 }

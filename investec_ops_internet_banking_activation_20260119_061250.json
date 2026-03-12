@@ -341,5 +341,17 @@
     }
   ],
   "status": "SUBMITTED",
-  "submittedAt": "2026-01-19T06:12:50.966837+00:00"
+  "submittedAt": "2026-01-19T06:12:50.966837+00:00",
+  "pasa_rail_crossed": true,
+  "pasa_crossing_timestamp": "2026-03-12T09:36:17.221395+00:00",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": true,
+  "resync_timestamp": "2026-03-12T09:36:31.585035+00:00",
+  "resync_status": "PASA_CROSSED_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:32.013968+00:00",
+  "sweep_reissue": true
 }

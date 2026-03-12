@@ -183,5 +183,13 @@
       "timestamp": "2025-10-31T01:02:09.973668Z",
       "details": "Portal access granted to korechain@korenet.vip"
     }
-  ]
+  ],
+  "visibility_state": "SPENDABLE",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "node_desk_status": "FINAL",
+  "repaired_at": "2026-03-12T09:36:31.777225+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:32.071500+00:00",
+  "sweep_reissue": true
 }
