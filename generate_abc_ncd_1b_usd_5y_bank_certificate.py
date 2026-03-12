@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Generate Bank-Issued NCD Certificate - African Banking Corporation
-===================================================================
+-------------------------------------------------------------------
 
 This script generates a formal bank-issued Negotiable Certificate of Deposit (NCD)
 after integrating and syncing with CoreLedger using UV, LICK, and Omnivision.
