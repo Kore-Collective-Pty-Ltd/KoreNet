@@ -1,4 +1,3 @@
-import os
 #!/usr/bin/env python3
 """
 Final Direct IP Transfer Execution
@@ -6,6 +5,7 @@ Using direct IP address 4.236.240.87 to bypass DNS issues
 Corrected Tron USDT transfer with proper hex formatting
 """
 
+import os
 import requests
 import json
 import hashlib

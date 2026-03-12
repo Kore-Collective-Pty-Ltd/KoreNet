@@ -1,10 +1,10 @@
-import os
 #!/usr/bin/env python3
 """
 FINAL EXECUTION: R500,000 FNB Transfer to BW Maiden
 Using generated superadmin JWT token
 """
 
+import os
 import datetime
 import json
 
