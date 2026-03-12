@@ -27,7 +27,7 @@ public sealed class KafkaTransportConnector : IConnectorPlugin
     public Task<SignResult> SignOrVerifyWithLICKAsync(string canonicalPayload, string operation, CancellationToken ct = default)
     {
         _logger.LogInformation("Kafka LICK sign/verify: operation={Operation}", operation);
-        return Task.FromResult(new SignResult(operation, "signed", true));
+        return Task.FromResult(new SignResult("pending", "pending", false));
     }
 
     public Task<DispatchResult> DispatchAsync(string payload, IDictionary<string, string> metadata, CancellationToken ct = default)
