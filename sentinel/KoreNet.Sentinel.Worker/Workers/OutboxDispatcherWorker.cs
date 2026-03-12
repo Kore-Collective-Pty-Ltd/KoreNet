@@ -18,6 +18,7 @@ public class OutboxDispatcherWorker : BackgroundService
     private readonly SentinelOptions _options;
     private readonly ILogger<OutboxDispatcherWorker> _logger;
     private readonly IHttpClientFactory? _httpClientFactory;
+    private static readonly HttpClient _fallbackHttpClient = new();
 
     public OutboxDispatcherWorker(
         IOpsControlPlaneClient opsClient,
@@ -145,7 +146,7 @@ public class OutboxDispatcherWorker : BackgroundService
 
         try
         {
-            var client = _httpClientFactory?.CreateClient("TeamsWebhook") ?? new HttpClient();
+            var client = _httpClientFactory?.CreateClient("TeamsWebhook") ?? _fallbackHttpClient;
             var severity = notification.NotificationType.Contains("CRITICAL", StringComparison.OrdinalIgnoreCase) ? "🔴" : "🟡";
             var card = new
             {
@@ -208,7 +209,7 @@ public class OutboxDispatcherWorker : BackgroundService
 
         try
         {
-            var client = _httpClientFactory?.CreateClient("MicrosoftGraph") ?? new HttpClient();
+            var client = _httpClientFactory?.CreateClient("MicrosoftGraph") ?? _fallbackHttpClient;
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", graphApiToken);
 
             var emailPayload = new
@@ -222,13 +223,13 @@ public class OutboxDispatcherWorker : BackgroundService
                         content = $@"<html><body>
                             <h2>Sentinel Notification</h2>
                             <table border='1' cellpadding='8' style='border-collapse:collapse'>
-                            <tr><td><b>KoreID</b></td><td>{notification.KoreId}</td></tr>
-                            <tr><td><b>Type</b></td><td>{notification.NotificationType}</td></tr>
-                            <tr><td><b>Channel</b></td><td>{notification.Channel}</td></tr>
-                            <tr><td><b>Subject</b></td><td>{notification.Subject}</td></tr>
+                            <tr><td><b>KoreID</b></td><td>{System.Net.WebUtility.HtmlEncode(notification.KoreId)}</td></tr>
+                            <tr><td><b>Type</b></td><td>{System.Net.WebUtility.HtmlEncode(notification.NotificationType)}</td></tr>
+                            <tr><td><b>Channel</b></td><td>{System.Net.WebUtility.HtmlEncode(notification.Channel)}</td></tr>
+                            <tr><td><b>Subject</b></td><td>{System.Net.WebUtility.HtmlEncode(notification.Subject)}</td></tr>
                             <tr><td><b>Timestamp</b></td><td>{DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC</td></tr>
                             </table>
-                            <p>{notification.Body}</p>
+                            <p>{System.Net.WebUtility.HtmlEncode(notification.Body)}</p>
                             </body></html>"
                     },
                     toRecipients = new[]
@@ -278,7 +279,7 @@ public class OutboxDispatcherWorker : BackgroundService
 
         try
         {
-            var client = _httpClientFactory?.CreateClient("Twilio") ?? new HttpClient();
+            var client = _httpClientFactory?.CreateClient("Twilio") ?? _fallbackHttpClient;
             var authBytes = Encoding.ASCII.GetBytes($"{twilioSid}:{twilioToken}");
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", Convert.ToBase64String(authBytes));
 
@@ -334,7 +335,7 @@ public class OutboxDispatcherWorker : BackgroundService
 
         try
         {
-            var client = _httpClientFactory?.CreateClient("LogicApp") ?? new HttpClient();
+            var client = _httpClientFactory?.CreateClient("LogicApp") ?? _fallbackHttpClient;
             var payload = new
             {
                 notificationId = notification.NotificationId,
