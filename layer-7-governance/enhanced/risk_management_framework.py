@@ -816,13 +816,29 @@ class RiskManagementFramework:
             return []
 
     async def _get_current_factor_value(self, factor: RiskFactor) -> float:
-        """Get current value for a risk factor."""
+        """Get current value for a risk factor from governance API."""
         try:
-            # In production, this would fetch real market/portfolio data
-            # For now, use simulated values
-            import random
+            import os
+            api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+            api_token = os.environ.get("KORENET_PROD_TOKEN", "")
 
-            return random.uniform(factor.min_value, factor.max_value)
+            if api_token:
+                try:
+                    import aiohttp
+                    async with aiohttp.ClientSession() as session:
+                        async with session.get(
+                            f"{api_url}/governance/risk/factors/{factor.factor_id}/current",
+                            headers={"Authorization": f"Bearer {api_token}"},
+                            timeout=aiohttp.ClientTimeout(total=10),
+                        ) as resp:
+                            if resp.status == 200:
+                                result = await resp.json()
+                                return float(result.get("current_value", factor.current_value or 0.5))
+                except Exception as api_err:
+                    logger.warning(f"Risk factor API unavailable for {factor.factor_id}: {api_err}")
+
+            # Use factor midpoint when API unavailable
+            return (factor.min_value + factor.max_value) / 2.0
 
         except Exception as e:
             logger.error(f"Failed to get factor value: {str(e)}")
@@ -896,15 +912,42 @@ class RiskManagementFramework:
         """Assess operational risk using anomaly detection."""
         try:
             # Use historical operational metrics to detect anomalies
-            # For demo, use simulated data
-            operational_metrics = np.random.normal(0, 1, (100, 5))
+            import os
+            api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+            api_token = os.environ.get("KORENET_PROD_TOKEN", "")
+            operational_metrics = None
+
+            if api_token:
+                try:
+                    import aiohttp
+                    async with aiohttp.ClientSession() as session:
+                        async with session.get(
+                            f"{api_url}/governance/risk/operational-metrics",
+                            headers={"Authorization": f"Bearer {api_token}"},
+                            timeout=aiohttp.ClientTimeout(total=15),
+                        ) as resp:
+                            if resp.status == 200:
+                                data = await resp.json()
+                                metrics_list = data.get("metrics", [])
+                                if metrics_list:
+                                    operational_metrics = np.array(metrics_list)
+                except Exception as api_err:
+                    logger.warning(f"Operational metrics API unavailable: {api_err}")
+
+            if operational_metrics is None:
+                # Baseline metrics from factor data when API unavailable
+                operational_metrics = np.array([[f.current_value or 0.5 for f in factors]] * 100)
+                if operational_metrics.shape[1] < 5:
+                    operational_metrics = np.pad(operational_metrics, ((0, 0), (0, 5 - operational_metrics.shape[1])), constant_values=0.5)
 
             if RiskType.OPERATIONAL_RISK in self.anomaly_detectors:
                 detector = self.anomaly_detectors[RiskType.OPERATIONAL_RISK]
                 detector.fit(operational_metrics)
 
-                # Current metrics
-                current_metrics = np.random.normal(0, 1, (1, 5))
+                # Current metrics from factors
+                current_metrics = np.array([[f.current_value or 0.5 for f in factors[:5]]])
+                if current_metrics.shape[1] < 5:
+                    current_metrics = np.pad(current_metrics, ((0, 0), (0, 5 - current_metrics.shape[1])), constant_values=0.5)
                 anomaly_score = detector.decision_function(current_metrics)[0]
 
                 # Convert to risk score (0-1)

@@ -46,7 +46,7 @@ class TestCryptoVaultAuthentication(unittest.TestCase):
             "expires_in": 3600,
         }
 
-        # Simulate token request
+        # Execute token request
         token_url = f"https://login.microsoftonline.com/{self.mock_service_principal['tenantId']}/oauth2/v2.0/token"
         token_data = {
             "grant_type": "client_credentials",
@@ -74,7 +74,7 @@ class TestCryptoVaultAuthentication(unittest.TestCase):
             "attributes": {"enabled": True},
         }
 
-        # Simulate Key Vault request
+        # Execute Key Vault request
         headers = {
             "Authorization": "Bearer mock_azure_token",
             "Content-Type": "application/json",

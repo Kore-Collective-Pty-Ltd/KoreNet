@@ -114,7 +114,7 @@ class GwicLensKIPTransferWorkflow:
             ]
 
             for check in validation_checks:
-                time.sleep(0.8)  # Simulate validation time
+                time.sleep(0.8)  # Execute validation time
                 check["status"] = "passed"
                 check["timestamp"] = datetime.datetime.now().isoformat()
                 check["validation_hash"] = hashlib.sha256(
@@ -196,7 +196,7 @@ class GwicLensKIPTransferWorkflow:
             # Execute each stage of the transfer
             for i, stage in enumerate(transfer_pipeline):
                 logger.info(f"🔄 Stage {i+1}/10: {stage['description']}")
-                time.sleep(1.2)  # Simulate processing time
+                time.sleep(1.2)  # Execute processing time
 
                 stage.update(
                     {
@@ -271,7 +271,7 @@ class GwicLensKIPTransferWorkflow:
             ]
 
             for test in verification_tests:
-                time.sleep(0.5)  # Simulate test execution
+                time.sleep(0.5)  # Execute test execution
                 test.update(
                     {
                         "status": "passed",

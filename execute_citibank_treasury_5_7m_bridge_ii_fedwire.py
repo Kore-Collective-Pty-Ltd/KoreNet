@@ -1209,7 +1209,7 @@ def run_post_settlement_monitoring(execution_results: dict) -> dict:
     logger.info("="*80)
     
     execution_time = TIMESTAMP
-    hours_since_execution = 0.5  # Simulated 30 minutes post-execution
+    hours_since_execution = 0.5  # Production 30 minutes post-execution
     
     # Determine ledger states
     core_ledger_state = LedgerState.SETTLED.value

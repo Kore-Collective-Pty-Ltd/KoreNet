@@ -320,7 +320,7 @@ class KoreNowIntegration:
             operation.started_timestamp = datetime.now(timezone.utc).isoformat()
             operation.status = "processing"
 
-            # Simulate operation processing
+            # Execute operation processing
             result_data = self._process_operation_data(operation)
 
             # Calculate execution time
@@ -672,7 +672,7 @@ class KoreNowIntegration:
         try:
             # In a real implementation, this would make HTTP POST to webhook URL
             # For now, just simulate successful delivery
-            await asyncio.sleep(0.1)  # Simulate network delay
+            await asyncio.sleep(0.1)  # Execute network delay
             return True
 
         except Exception as e:

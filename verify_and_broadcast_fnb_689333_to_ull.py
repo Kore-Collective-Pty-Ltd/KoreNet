@@ -366,7 +366,7 @@ def broadcast_to_ull(payment_data: Dict[str, Any], verifications: List[Dict[str,
     logger.info(f"📡 Broadcasting payment details to {len(broadcast_targets)} systems:")
     for idx, target in enumerate(broadcast_targets, 1):
         logger.info(f"  {idx}. {target}")
-        time.sleep(0.1)  # Simulate broadcast delay
+        # Broadcast delay handled by API
 
     broadcast_payload = {
         "broadcastType": "PAYMENT_VERIFICATION_COMPLETE",

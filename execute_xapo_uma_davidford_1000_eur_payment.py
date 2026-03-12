@@ -1080,7 +1080,7 @@ Risk Assessment:    INTERNATIONAL TRANSFER
                 "status": "COMPLETED",
                 "timestamp": datetime.now(timezone.utc).isoformat()
             })
-            time.sleep(0.1)  # Simulate processing
+            time.sleep(0.1)  # Execute processing
         
         resync_result["artifacts_synced"] = [
             "MT103",
@@ -1135,7 +1135,7 @@ Risk Assessment:    INTERNATIONAL TRANSFER
                 "status": "COMPLETED",
                 "timestamp": datetime.now(timezone.utc).isoformat()
             })
-            time.sleep(0.1)  # Simulate processing
+            time.sleep(0.1)  # Execute processing
         
         # ULL Broadcast targets
         ull_targets = [

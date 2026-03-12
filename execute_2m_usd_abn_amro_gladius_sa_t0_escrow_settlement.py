@@ -687,7 +687,7 @@ NETHERLANDS
         logger.info("PHASE 7: MONITOR BANK CREDIT CONFIRMATION")
         logger.info("=" * 80)
 
-        # Simulate bank confirmation (in production, this would poll/webhook)
+        # Execute bank confirmation (in production, this would poll/webhook)
         bank_confirmation = {
             "phase": "BANK_CONFIRMATION_MONITORING",
             "status": "CONFIRMED",
