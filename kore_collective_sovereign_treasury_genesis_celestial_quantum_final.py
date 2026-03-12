@@ -81,12 +81,12 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 # =============================================================================
-# PRODUCTION CONFIGURATION - NO PRODUCTION
+# PRODUCTION CONFIGURATION - NO SIMULATION
 # =============================================================================
 
 BLOCKCHAIN_MODE = "PRODUCTION"
 
-ALLOW_PRODUCTION = False
+ALLOW_SIMULATION = False
 ALLOW_STUBS = False
 ALLOW_PLACEHOLDERS = False
 
