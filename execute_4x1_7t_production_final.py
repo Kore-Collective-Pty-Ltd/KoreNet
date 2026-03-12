@@ -1,4 +1,3 @@
-import os
 #!/usr/bin/env python3
 """
 Execute 4 x 1.7 Trillion EUR S2S IBAN Transfers from Mahkota Vault to UBS Switzerland
@@ -7,6 +6,7 @@ PRODUCTION MODE - REAL TRANSFERS WITH COMPREHENSIVE DOCUMENTATION
 Uses the new /api/transfer/execute endpoint with proper S2SIbanTransferRequest model
 """
 
+import os
 import requests
 import json
 import hmac

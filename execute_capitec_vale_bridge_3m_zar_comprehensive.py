@@ -93,7 +93,10 @@ class CapitecValeBridgeComprehensive:
         """Get production authentication headers"""
         token = os.getenv("KORENET_PROD_TOKEN")
         if not token:
-            token = os.getenv("KORENET_PROD_TOKEN", "")
+            raise RuntimeError(
+                "KORENET_PROD_TOKEN environment variable is not set. "
+                "Cannot proceed without a valid production token."
+            )
 
         return {
             "Authorization": f"Bearer {token}",

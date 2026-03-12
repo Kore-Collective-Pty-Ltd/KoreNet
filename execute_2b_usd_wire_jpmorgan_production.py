@@ -1,4 +1,3 @@
-import os
 #!/usr/bin/env python3
 """Execute $2B USD Wire to JPMorgan Chase via Production Fabric gRPC + Logic Apps"""
 import grpc, json, sys, os, hmac, hashlib, time, uuid
