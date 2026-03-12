@@ -24,7 +24,9 @@ KORENET_API_BASE = "https://api.korenet.cloud/api"
 SETTLEMENT_ENDPOINT = f"{KORENET_API_BASE}/api/transfer/vault-to-bank"
 
 
-MOCK_JWT = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJjZm8uYXV0aG9yaXplZEBrb3JlbmV0LnZpcCIsImlzcyI6ImtvcmVuZXQuY2xvdWQiLCJhdWQiOiJhcGkua29yZW5ldC5jbG91ZCIsImV4cCI6MTc1MTQyNzM3NiwiaWF0IjoxNzUxNDIwMTc2LCJuYW1lIjoiY2ZvLmF1dGhvcml6ZWRAa29yZW5ldC52aXAiLCJyb2xlIjoidmF1bHRfYWRtaW4iLCJ2YXVsdF9hY2Nlc3MiOlsia2NzYSJdfQ.example"
+MOCK_JWT = os.getenv("KORENET_PROD_TOKEN", "")
+if not MOCK_JWT:
+    raise RuntimeError("KORENET_PROD_TOKEN environment variable is not set. Cannot proceed without a valid production token.")
 
 
 # SETTLEMENT_DATA = {
@@ -342,7 +344,7 @@ def test_api_connectivity():
 # SETTLEMENT_ENDPOINT = f"{KORENET_API_BASE}/transfer/vault-to-bank"
 
 
-# MOCK_JWT = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJjZm8uYXV0aG9yaXplZEBrb3JlbmV0LnZpcCIsImlzcyI6ImtvcmVuZXQuY2xvdWQiLCJhdWQiOiJhcGkua29yZW5ldC5jbG91ZCIsImV4cCI6MTc1MTQyNzM3NiwiaWF0IjoxNzUxNDIwMTc2LCJuYW1lIjoiY2ZvLmF1dGhvcml6ZWRAa29yZW5ldC52aXAiLCJyb2xlIjoidmF1bHRfYWRtaW4iLCJ2YXVsdF9hY2Nlc3MiOlsia2NzYSJdfQ.example'
+# MOCK_JWT = os.getenv("KORENET_PROD_TOKEN", "")
 
 
 # SETTLEMENT_DATA = {

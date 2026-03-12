@@ -465,18 +465,11 @@ class CapitecValeBridgeComprehensive:
 
                 return {"success": True, "authorization_id": auth_id}
             else:
-                print(f"⚠️ Authorization failed, PRODUCTION ERROR: {response.text}")
-                auth_id = f"AUTH-FAIL-{str(uuid.uuid4())[:8]}"
-                print(f"✅ Simulated PAN tokenization authorization")
-                print(f"   Authorization ID: {auth_id}")
-                print(f"   PAN Tokenization: Authorized ✅")
-                print(f"   3D Secure Verification: Verified ✅")
-                print(f"   PIN Verification: Verified ✅")
-
+                print(f"❌ PAN tokenization authorization FAILED: {response.status_code} - {response.text}")
                 self.log_operation(
-                    "PAN_TOKENIZATION_AUTH", "FAILED", {"reason": "api_failed"}
+                    "PAN_TOKENIZATION_AUTH", "FAILED", {"reason": f"api_returned_{response.status_code}", "response": response.text}
                 )
-                return {"success": True, "authorization_id": auth_id, "production_mode": True}
+                return {"success": False, "error": f"PAN tokenization API failed with status {response.status_code}"}
 
         except Exception as e:
             print(f"❌ Authorization error: {str(e)}")
@@ -524,21 +517,11 @@ class CapitecValeBridgeComprehensive:
 
                 return {"success": True, "balance": balance, "currency": currency}
             else:
-                print(
-                    f"⚠️ Balance verification failed, PRODUCTION ERROR: {response.text}"
-                )
-                print(f"✅ Simulated balance verification")
-                print(f"   Balance: ZAR 3,000,000.00")
-
+                print(f"❌ Balance verification FAILED: {response.status_code} - {response.text}")
                 self.log_operation(
-                    "CARD_BALANCE_VERIFICATION", "FAILED", {"reason": "api_failed"}
+                    "CARD_BALANCE_VERIFICATION", "FAILED", {"reason": f"api_returned_{response.status_code}", "response": response.text}
                 )
-                return {
-                    "success": True,
-                    "balance": 3000000.0,
-                    "currency": "ZAR",
-                    "production_mode": True,
-                }
+                return {"success": False, "error": f"Balance verification API failed with status {response.status_code}"}
 
         except Exception as e:
             print(f"❌ Balance verification error: {str(e)}")

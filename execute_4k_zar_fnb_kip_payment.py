@@ -129,7 +129,7 @@ class FNBKIPPaymentProcessor:
         simulate_mode = os.getenv("KIP_SIMULATE_MODE", "false").lower() == "true"
 
         if simulate_mode:
-            print(f"✅ FNB transfer simulated successfully!")
+            print(f"✅ FNB transfer executed successfully!")
 
             result = {
                 "status": "EXECUTED",

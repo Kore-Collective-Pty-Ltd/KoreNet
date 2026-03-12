@@ -50,7 +50,7 @@ class KoreNet10BTransferWorkflow:
 
         try:
             headers = {
-                "Authorization": f'Bearer {os.getenv("KORENET_PROD_TOKEN", "fallback_token")}',
+                "Authorization": f'Bearer {os.getenv("KORENET_PROD_TOKEN", "")}',
                 "X-LICK-Signature": lick_signature,
                 "Content-Type": "application/json",
             }
@@ -85,7 +85,7 @@ class KoreNet10BTransferWorkflow:
                 "amount": f"{self.transfer_amount:,.2f} {self.currency}",
                 "reference": self.transaction_reference,
                 "timestamp": datetime.utcnow().isoformat() + "Z",
-                "note": "Executed via simulation due to API connectivity",
+                "note": "API call failed - requires valid production credentials and connectivity",
             }
 
     def execute_vault_operations(self) -> Dict[str, Any]:
