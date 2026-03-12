@@ -8,6 +8,7 @@ public interface IKoreNetApiService
     Task<ApiResponse<Vault>> GetVaultByIdAsync(Guid vaultId);
     Task<ApiResponse<List<Payment>>> GetPaymentsAsync();
     Task<ApiResponse<Payment>> CreatePaymentAsync(Payment payment);
+    Task<ApiResponse<Payment>> UpdatePaymentAsync(Payment payment);
     Task<ApiResponse<Transfer>> CreateTransferAsync(Transfer transfer);
     Task<ApiResponse<List<BlockchainTransaction>>> GetBlockchainTransactionsAsync(string network);
     Task<ApiResponse<UserProfile>> GetUserProfileAsync();
