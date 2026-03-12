@@ -315,7 +315,7 @@ class KoreAIIntegrationService:
             }
         elif service_type == AIServiceType.FRAUD_DETECTION.value:
             return {
-                "fraud_detected": False,
+                "fraud_detected": True,
                 "fraud_score": 50,
                 "fraud_indicators": ["AI_SERVICE_UNAVAILABLE"],
                 "behavioral_anomalies": [],
