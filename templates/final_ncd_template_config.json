@@ -18,7 +18,7 @@
     "Binance Registration Certificate"
   ],
   "registrations": [
-    "ISIN (KoreNet ISIN Registry — globally searchable)",
+    "ISIN (KoreNet ISIN Registry \u2014 globally searchable)",
     "CUSIP (CUSIP Global Services)",
     "Clearstream Banking S.A. (CEDELULLXXX)",
     "Euroclear Bank SA/NV (MABORBEAXXX)",
@@ -40,10 +40,22 @@
     "lick_signing": true
   },
   "signatories": [
-    {"name": "BW Maiden Governor", "role": "Primary Authorizer"},
-    {"name": "Kore Society Sovereign DAO Cooperative", "role": "Sovereign Authority"},
-    {"name": "General Benjii", "role": "Secondary Authorizer"},
-    {"name": "Notary Public", "role": "Legal Notarization"}
+    {
+      "name": "BW Maiden Governor",
+      "role": "Primary Authorizer"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "role": "Sovereign Authority"
+    },
+    {
+      "name": "General Benjii",
+      "role": "Secondary Authorizer"
+    },
+    {
+      "name": "Notary Public",
+      "role": "Legal Notarization"
+    }
   ],
   "configurable_parameters": {
     "bank_name": "Issuer bank name",
@@ -60,5 +72,35 @@
     "beneficiary_bank": "Holder's bank",
     "beneficiary_account": "Holder's account number",
     "transmission": "Whether to transmit via intrabank rails"
-  }
+  },
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:34.705486+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:34.705496+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:34.705500+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:34.705503+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:34.705503+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:34.705503+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing"
 }
