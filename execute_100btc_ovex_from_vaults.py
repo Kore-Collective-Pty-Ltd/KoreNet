@@ -18,10 +18,7 @@ from typing import Dict, Any, Optional
 import uuid
 
 OVEX_BTC_ADDRESS = "1Mn5SnLLE1tDQEFDKdnLdeSULjBWxE2QwS"
-OVEX_JWT_TOKEN = os.getenv(
-    "OVEX_JWT_TOKEN",
-    os.getenv("OVEX_JWT_TOKEN", ""),
-)
+OVEX_JWT_TOKEN = os.getenv("OVEX_JWT_TOKEN", "")
 OVEX_API_URL = "https://www.ovex.io/api/v2"
 
 OPERATOR = "bryan@korechain.cloud"
