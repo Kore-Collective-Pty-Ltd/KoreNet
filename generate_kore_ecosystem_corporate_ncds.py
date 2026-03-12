@@ -134,6 +134,7 @@ HOLDER_CONFIG = {
     "kore_id": "KORE-KC-PTY-LTD-ZA-001",
     "address": "70 Kruger Street, President Park AH, Midrand, Gauteng, 1685, South Africa",
     "registration_ref": KORE_COLLECTIVE_REG,
+    "swift_code": "ABORZA01XXX",  # Holder's bank SWIFT/BIC (Absa Bank, South Africa)
 }
 
 # ---------------------------------------------------------------------------
@@ -947,7 +948,7 @@ def generate_pacs008(output_dir, ncd_cfg, isin_record):
     SubElement(cdtr, "Nm").text = HOLDER_CONFIG["entity_name"]
     cdtr_agt = SubElement(cdt_trf, "CdtrAgt")
     cdtr_fin = SubElement(cdtr_agt, "FinInstnId")
-    SubElement(cdtr_fin, "BICFI").text = issuer_cfg["swift_code"]
+    SubElement(cdtr_fin, "BICFI").text = HOLDER_CONFIG["swift_code"]
 
     # Remittance with KoreID
     rmt = SubElement(cdt_trf, "RmtInf")
@@ -1024,13 +1025,13 @@ def generate_mt103(output_dir, ncd_cfg, isin_record):
         "{4:",
         f":20:{ref}",
         ":23B:CRED",
-        f":32A:{NOW.strftime('%y%m%d')}USD{float(ncd_cfg['principal']):.2f}",
+        f":32A:{NOW.strftime('%y%m%d')}USD{float(ncd_cfg['principal']):,.2f}".replace(",", "").replace(".", ","),
         f":50K:/{issuer_cfg['treasury_account']}",
         f"  {issuer_cfg['legal_name']}",
         f"  {issuer_cfg['address']}",
         f":52A:{issuer_cfg['swift_code']}",
         f":53A:{issuer_cfg['swift_code']}",
-        f":57A:{issuer_cfg['swift_code']}",
+        f":57A:{HOLDER_CONFIG['swift_code']}",
         f":59:/{HOLDER_CONFIG['entity_name']}",
         f"  {HOLDER_CONFIG['address']}",
         f":70:NCD ISSUANCE {ncd_cfg['ncd_id']}",
