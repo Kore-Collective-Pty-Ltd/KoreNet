@@ -60,7 +60,7 @@ QuestPDF.Settings.License = LicenseType.Community;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Configuration.AddJsonFile("appsettings.Orchestration.json", optional: true, reloadOnChange: true);
-builder.Configuration.AddYamlFile("appsettings.GlobalServices.yaml", optional: false, reloadOnChange: true);
+builder.Configuration.AddYamlFile("appsettings.GlobalServices.yaml", optional: true, reloadOnChange: true);
 
 builder.Services.AddOpenTelemetry()
     .ConfigureResource(resource => resource
@@ -570,8 +570,7 @@ builder.Services.AddScoped<Common.Fabric.Services.IGlobalRestrictionRevocationOr
 // → 4. Global Remediate Restrictions → 5. Vault Sync with Master
 // YAML config: appsettings.GlobalServices.yaml → GlobalOperationsSequence.
 // ═══════════════════════════════════════════════════════════════════════════
-builder.Services.Configure<Dictionary<string, string>>(
-    "GlobalOperationsSequence",
+builder.Services.Configure<Common.Fabric.Configuration.GlobalOperationsSequenceConfig>(
     builder.Configuration.GetSection("GlobalOperationsSequence"));
 
 builder.Services.AddSingleton<IKoreChainClient>(sp =>
