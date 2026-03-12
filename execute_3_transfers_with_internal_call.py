@@ -3,6 +3,7 @@
 Execute 3 REAL production transfers with X-Internal-Call bypass
 """
 
+import os
 import json
 import time
 import uuid
@@ -10,7 +11,7 @@ import requests
 from datetime import datetime
 
 API_BASE_URL = "http://korenet-api.korenet-prod.svc.cluster.local:8080"
-JWT_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJrb3JlbmV0LmNsb3VkIiwiYXVkIjoiYXBpLmtvcmVuZXQuY2xvdWQiLCJzdWIiOiJzdXBlcmFkbWluIiwicm9sZXMiOiJrb3JldmF1bHQud3JpdGUsdHJhbnNmZXJzLnJlYWQsdHJhbnNmZXJzLndyaXRlLHZhdWx0X2FkbWluOmFjY2VzcyxibG9ja2NoYWluOnByb2R1Y3Rpb24iLCJpYXQiOjE3NjM2MTMzMDIsImV4cCI6MTc2NjIwNTMwMn0.RuvCpUi24odxLmjtDBY-GsLfqLylw57HBRhL5Wh9obo"
+JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
 
 def execute_transfer_with_internal_call(endpoint, payload, transfer_name):
     """Execute transfer with X-Internal-Call bypass"""

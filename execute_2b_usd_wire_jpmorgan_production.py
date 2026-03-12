@@ -30,7 +30,7 @@ def execute_treasury_transfer():
         response = stub.ExecuteTreasuryTransfer(request, metadata=metadata, timeout=30)
         print("="*80); print("TRANSFER RESPONSE"); print("="*80); print(f"Transfer ID: {response.transfer_id}"); print(f"KoreID: {response.kore_id}"); print(f"Status: {response.status}"); print(f"Provider Reference: {response.provider_reference}"); print()
         if response.status == "queued_for_dispatch": print("✓ Transfer successfully queued for SWIFT dispatch via Logic Apps"); print(); print("Monitor callback: /api/settlement/callback/logicapps"); return True
-        elif response.status == "simulated": print("⚠ Transfer executed in DRY RUN mode"); return False
+        elif response.status in ("dry_run", "simulated"): print("⚠ Transfer executed in DRY RUN mode"); return False
         else: print(f"✗ Transfer failed: {response.status}"); return False
     except grpc.RpcError as e: print(f"✗ gRPC Error: {e.code()} - {e.details()}"); return False
     except Exception as e: print(f"✗ Error: {str(e)}"); return False

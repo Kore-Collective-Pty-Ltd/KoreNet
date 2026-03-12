@@ -3,6 +3,7 @@
 Execute 3 REAL production transfers with LICK authentication (universal, sovereign, standard scopes)
 """
 
+import os
 import json
 import time
 import hmac
@@ -13,7 +14,7 @@ from datetime import datetime
 
 API_BASE_URL = "http://korenet-api.korenet-prod.svc.cluster.local:8080"
 LICK_HMAC_KEY = "69e9e1f9d8910e33d367f78b9b95c6d568697b1861fb22f513f29ce0d20d538f"
-JWT_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJrb3JlbmV0LmNsb3VkIiwiYXVkIjoiYXBpLmtvcmVuZXQuY2xvdWQiLCJzdWIiOiJzdXBlcmFkbWluIiwicm9sZXMiOiJrb3JldmF1bHQud3JpdGUsdHJhbnNmZXJzLnJlYWQsdHJhbnNmZXJzLndyaXRlLHZhdWx0X2FkbWluOmFjY2VzcyxibG9ja2NoYWluOnByb2R1Y3Rpb24iLCJpYXQiOjE3NjM2MDgzNDAsImV4cCI6MTc2NjIwMDM0MH0.8GbBOeTQ7PAXwqS0I6af_uO-ffr8sdf-RrAp1O9bi0k"
+JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
 
 def camel_case_keys(obj):
     """Convert dictionary keys to camelCase"""
