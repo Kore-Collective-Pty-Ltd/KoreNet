@@ -4,7 +4,7 @@ DEPRECATED - FABRICATED EVIDENCE SCRIPT
 ---------------------------------------
 This script was committed on Oct 8, 2025 02:00:05 +0200 using compromised credentials.
 It generates FABRICATED forensic reports containing false allegations.
-This script performs forensic analysis on production transaction data.
+All data in this script is SIMULATED and does NOT reflect real transactions.
 
 Preserved for legal evidence purposes. See evidence_archive/EVIDENCE_MANIFEST.md.
 DO NOT EXECUTE. DO NOT USE OUTPUT AS EVIDENCE.
