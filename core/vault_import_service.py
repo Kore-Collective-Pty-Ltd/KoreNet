@@ -100,17 +100,6 @@ class VaultImportService:
                 "vaults": [],
             }
 
-    async def _handle_paylockx_unavailable(self, error: str) -> Dict[str, Any]:
-        """Handle PayLockX API unavailability — no mock data, propagate error for upstream handling."""
-        logger.error(f"PayLockX API unavailable: {error}. No fallback data will be used.")
-        return {
-            "source": "PayLockX",
-            "status": "unavailable",
-            "error": error,
-            "vaults_imported": 0,
-            "vaults": [],
-        }
-
     async def import_from_korevault(self) -> Dict[str, Any]:
         """Import vaults from KoreVault API"""
         logger.info("🔄 Starting KoreVault import...")
