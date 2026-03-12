@@ -274,5 +274,15 @@
       "report_path": "barclays_suisse_5b_foundation_20251005_160125/comprehensive_report_20251005_160125.json",
       "pdf_path": "barclays_suisse_5b_foundation_20251005_160125/Barclays_Suisse_5B_GBP_Complete_Documentation_20251005_160125.pdf"
     }
-  ]
+  ],
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.619839+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.928839+00:00",
+  "sweep_reissue": true
 }

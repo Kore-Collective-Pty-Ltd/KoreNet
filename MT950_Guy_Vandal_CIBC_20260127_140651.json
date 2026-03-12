@@ -31,5 +31,13 @@
   "files": {
     "swift_message": "MT950_Guy_Vandal_CIBC_20260127_140651.txt",
     "pdf_statement": "MT950_Guy_Vandal_CIBC_20260127_140651.pdf"
-  }
+  },
+  "visibility_state": "SPENDABLE",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "node_desk_status": "FINAL",
+  "repaired_at": "2026-03-12T09:36:31.716122+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.869460+00:00",
+  "sweep_reissue": true
 }

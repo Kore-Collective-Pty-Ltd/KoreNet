@@ -7,5 +7,13 @@
   "total_credit_facility": "UNLIMITED_SOVEREIGN",
   "currency": "MULTI_CURRENCY",
   "status": "ACTIVE",
-  "blockchain_anchor": "a49c5966a924e4d8383ea3e69378b9bec43e271d3cd9a8abc800b1fbcb464b10"
+  "blockchain_anchor": "a49c5966a924e4d8383ea3e69378b9bec43e271d3cd9a8abc800b1fbcb464b10",
+  "visibility_state": "SPENDABLE",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "node_desk_status": "FINAL",
+  "repaired_at": "2026-03-12T09:36:31.749479+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.987678+00:00",
+  "sweep_reissue": true
 }

@@ -4026,5 +4026,15 @@
     }
   ],
   "completed_count": 4,
-  "success_rate": 100.0
+  "success_rate": 100.0,
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.638959+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:32.005593+00:00",
+  "sweep_reissue": true
 }

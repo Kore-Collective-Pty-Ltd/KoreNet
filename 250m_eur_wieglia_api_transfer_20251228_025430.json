@@ -1,1 +1,92 @@
-{"success":true,"method":"swift_correspondent_transfer","koreId":"KORE-TXN-012BEC93-1709","uetr":"3c226aa6-f09c-4fad-b407-dc6cedf79561","transactionReference":"PAY-20251228-KORE-TXN-012","correspondentBic":"DEUTDEFF","swiftNetworkAck":"SWIFT-PENDING-3c226aa6-f09c-4fad-b407-dc6cedf79561","status":"SUBMITTED_TO_SWIFT","amount":250000000,"currency":"EUR","beneficiaryBic":"ABNANL2A","beneficiaryAccount":"NL12ABNA0555670082","beneficiaryName":"Wieglia Beheer B.V.","lickAuthentication":{"level":"Omega Omega LICK","allVariantsAuthenticated":true,"variantCount":12,"variants":[{"variant":"any","success":true},{"variant":"uv","success":true},{"variant":"omni-view","success":true},{"variant":"omega-celestial","success":true},{"variant":"omega-ultra-sovereign-universal","success":true},{"variant":"omega-celestial-sovereign-quantum","success":true},{"variant":"omega-ultra-prime-infinity+++","success":true},{"variant":"primeval-grandmaster","success":true},{"variant":"totality-imax-global-audit-korenation-koreiso","success":true},{"variant":"novision","success":true},{"variant":"celestial-sovereign-quantum","success":true},{"variant":"prime-infinity+++","success":true}],"universalVisibility":true,"omniView":true,"primevalGrandmaster":true,"celestialSovereignQuantum":true,"totalityImaxGlobalAudit":true},"allianceSubmission":{"success":true,"submissionId":"0e3a48c1-a186-4857-a8ed-e5071ac414c0","networkAck":"SWIFT-PENDING-3c226aa6-f09c-4fad-b407-dc6cedf79561","status":"PENDING_CONFIRMATION"},"timestamp":"2025-12-28T02:54:30.7186505Z"}
+{
+  "success": true,
+  "method": "swift_correspondent_transfer",
+  "koreId": "KORE-TXN-012BEC93-1709",
+  "uetr": "3c226aa6-f09c-4fad-b407-dc6cedf79561",
+  "transactionReference": "PAY-20251228-KORE-TXN-012",
+  "correspondentBic": "DEUTDEFF",
+  "swiftNetworkAck": "SWIFT-PENDING-3c226aa6-f09c-4fad-b407-dc6cedf79561",
+  "status": "SUBMITTED_TO_SWIFT",
+  "amount": 250000000,
+  "currency": "EUR",
+  "beneficiaryBic": "ABNANL2A",
+  "beneficiaryAccount": "NL12ABNA0555670082",
+  "beneficiaryName": "Wieglia Beheer B.V.",
+  "lickAuthentication": {
+    "level": "Omega Omega LICK",
+    "allVariantsAuthenticated": true,
+    "variantCount": 12,
+    "variants": [
+      {
+        "variant": "any",
+        "success": true
+      },
+      {
+        "variant": "uv",
+        "success": true
+      },
+      {
+        "variant": "omni-view",
+        "success": true
+      },
+      {
+        "variant": "omega-celestial",
+        "success": true
+      },
+      {
+        "variant": "omega-ultra-sovereign-universal",
+        "success": true
+      },
+      {
+        "variant": "omega-celestial-sovereign-quantum",
+        "success": true
+      },
+      {
+        "variant": "omega-ultra-prime-infinity+++",
+        "success": true
+      },
+      {
+        "variant": "primeval-grandmaster",
+        "success": true
+      },
+      {
+        "variant": "totality-imax-global-audit-korenation-koreiso",
+        "success": true
+      },
+      {
+        "variant": "novision",
+        "success": true
+      },
+      {
+        "variant": "celestial-sovereign-quantum",
+        "success": true
+      },
+      {
+        "variant": "prime-infinity+++",
+        "success": true
+      }
+    ],
+    "universalVisibility": true,
+    "omniView": true,
+    "primevalGrandmaster": true,
+    "celestialSovereignQuantum": true,
+    "totalityImaxGlobalAudit": true
+  },
+  "allianceSubmission": {
+    "success": true,
+    "submissionId": "0e3a48c1-a186-4857-a8ed-e5071ac414c0",
+    "networkAck": "SWIFT-PENDING-3c226aa6-f09c-4fad-b407-dc6cedf79561",
+    "status": "PENDING_CONFIRMATION"
+  },
+  "timestamp": "2025-12-28T02:54:30.7186505Z",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.590412+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.854378+00:00",
+  "sweep_reissue": true
+}

@@ -472,5 +472,15 @@
     "ComplianceNotification",
     "DLTAnchorVerification"
   ],
-  "status": "ISSUED"
+  "status": "ISSUED",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.620990+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.931431+00:00",
+  "sweep_reissue": true
 }

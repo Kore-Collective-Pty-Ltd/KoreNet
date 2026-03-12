@@ -342,5 +342,13 @@
       },
       "timestamp": "2025-10-27T00:40:32.329770+00:00"
     }
-  }
+  },
+  "visibility_state": "SPENDABLE",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "node_desk_status": "FINAL",
+  "repaired_at": "2026-03-12T09:36:31.734892+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.959403+00:00",
+  "sweep_reissue": true
 }

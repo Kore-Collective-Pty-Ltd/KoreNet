@@ -406,6 +406,45 @@ BicDirectoryPopulation:
     ControlBanks: true
     AllAgentsAutonomous: true
 
+# ─── GLOBAL PAYMENT RESYNC ───────────────────────────────────────────────────
+# Resync ALL payments through truthful pipeline:
+# - SA payments: PASA rail crossing MANDATORY before SPENDABLE
+# - International payments: No PASA required, resync through truthful pipeline
+# - R98M Royal Sikhomo: Resync to new account (10030352507, branch 3669)
+# - Concluded/completed payments: Reissued through truthful pipeline
+# - All payments: Swept and reissued
+# Parallel 40 concurrency, no dry runs, all real data
+GlobalPaymentResync:
+  Enabled: true
+  ProductionMode: true
+  DryRun: false
+  ParallelBatchSize: 40
+  KoreNetBasePath: "/home/ubuntu/repos/KoreNet"
+  SaPayments:
+    PasaRequired: true
+    PasaGateEnforced: true
+    BlockSpendableWithoutPasa: true
+  InternationalPayments:
+    PasaRequired: false
+    ResyncThroughTruthfulPipeline: true
+  RoyalSikhomoResync:
+    Enabled: true
+    OldAccountNumber: "101-866-707-35"
+    OldAccountStatus: "CLOSED"
+    NewAccountNumber: "10030352507"
+    NewBranchCode: "3669"
+    NewAccountName: "HIS MAJESTY THE KING DWAFIBA ONGAMA KOYANA"
+    Bank: "Standard Bank of South Africa Limited"
+    SwiftCode: "SBZAZAJJ"
+  ConcludedPayments:
+    ReissueAll: true
+    SweepAll: true
+  TruthfulPipeline:
+    LedgerMerge: "UseLowestStatus_RequireConsensus"
+    GovernanceLayers: "12_Banking_3_Omega"
+    SentinelMode: "AUTONOMOUS"
+    ReleaseGate: true
+
 # ─── SOLE SIGNATORY & MANDATE ─────────────────────────────────────────────────
 SoleSignatory:
   Name: "Bryan Wayne Maiden"
