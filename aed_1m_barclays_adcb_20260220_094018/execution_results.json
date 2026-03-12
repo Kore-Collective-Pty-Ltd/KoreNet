@@ -95,5 +95,15 @@
   "status": "ready_to_send",
   "environment": "demo",
   "settlement": "T+0",
-  "format": "ISO 20022 MX (pacs.008.001.08)"
+  "format": "ISO 20022 MX (pacs.008.001.08)",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.616130+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.925320+00:00",
+  "sweep_reissue": true
 }

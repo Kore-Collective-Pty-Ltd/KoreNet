@@ -312,5 +312,17 @@
     },
     "timestamp": "2025-12-12T22:02:00.372300+00:00Z"
   },
-  "pdfDocumentation": "/home/ubuntu/repos/KoreNet/docs/transfers/fnb_treasury_ambient_morrison_10m/FNB_Treasury_10M_ZAR_Ambient_Morrison_Overdraft_Comprehensive_Pack_20251212_220200.pdf"
+  "pdfDocumentation": "/home/ubuntu/repos/KoreNet/docs/transfers/fnb_treasury_ambient_morrison_10m/FNB_Treasury_10M_ZAR_Ambient_Morrison_Overdraft_Comprehensive_Pack_20251212_220200.pdf",
+  "pasa_rail_crossed": true,
+  "pasa_crossing_timestamp": "2026-03-12T09:36:17.216805+00:00",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": true,
+  "resync_timestamp": "2026-03-12T09:36:31.584958+00:00",
+  "resync_status": "PASA_CROSSED_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.980153+00:00",
+  "sweep_reissue": true
 }

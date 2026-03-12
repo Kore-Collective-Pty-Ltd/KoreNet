@@ -496,5 +496,15 @@
     "broadcast_status": "COMPLETED"
   },
   "execution_timestamp": "2026-01-14T11:33:03.749039+00:00",
-  "status": "COMPLETED"
+  "status": "COMPLETED",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.675877+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:32.074566+00:00",
+  "sweep_reissue": true
 }

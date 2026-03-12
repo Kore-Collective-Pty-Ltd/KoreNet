@@ -398,5 +398,15 @@
       "outbox_dispatcher_interval_seconds": 30,
       "max_retries": 3
     }
-  }
+  },
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.643443+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:32.017159+00:00",
+  "sweep_reissue": true
 }

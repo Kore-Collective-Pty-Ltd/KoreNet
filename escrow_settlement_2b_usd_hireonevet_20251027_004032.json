@@ -65,5 +65,15 @@
   ],
   "bank_branding": "CHASE_BANK",
   "letterhead": "KORE_COLLECTIVE",
-  "timestamp": "2025-10-27T00:40:32.329378+00:00"
+  "timestamp": "2025-10-27T00:40:32.329378+00:00",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.636238+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.958590+00:00",
+  "sweep_reissue": true
 }

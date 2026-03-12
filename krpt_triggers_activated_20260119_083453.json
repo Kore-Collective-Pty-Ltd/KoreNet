@@ -89,5 +89,13 @@
       "slaDeadline": "2026-01-21T08:34:53.418782+00:00",
       "lickSignature": "23a60d1f239caa18cdeb4eec5cae1ef2b96ffb7a14f3171184820ee6e7c6379f"
     }
-  ]
+  ],
+  "visibility_state": "SPENDABLE",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "node_desk_status": "FINAL",
+  "repaired_at": "2026-03-12T09:36:31.777455+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:32.072500+00:00",
+  "sweep_reissue": true
 }

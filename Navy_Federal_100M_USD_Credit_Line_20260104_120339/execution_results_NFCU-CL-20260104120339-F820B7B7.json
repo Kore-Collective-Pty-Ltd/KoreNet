@@ -1073,5 +1073,15 @@
     "/home/ubuntu/repos/KoreNet/Navy_Federal_100M_USD_Credit_Line_20260104_120339/Credit_Line_Activation_Confirmation_NFCU-CL-20260104120339-F820B7B7.txt",
     "/home/ubuntu/repos/KoreNet/Navy_Federal_100M_USD_Credit_Line_20260104_120339/MT910_Credit_Confirmation_NFCU-20260104-5383D251.txt",
     "/home/ubuntu/repos/KoreNet/Navy_Federal_100M_USD_Credit_Line_20260104_120339/Navy_Federal_100M_USD_Credit_Line_Comprehensive_NFCU-CL-20260104120339-F820B7B7.pdf"
-  ]
+  ],
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.594391+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.872814+00:00",
+  "sweep_reissue": true
 }

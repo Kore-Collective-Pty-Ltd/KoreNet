@@ -105,5 +105,15 @@
   },
   "ack_message": "{1:F21CITIUS33XXXX0000000000}\n{4:{177:2511261332}{451:0}}\n\nSWIFT NETWORK ACKNOWLEDGMENT\n============================\nMessage Reference: PAY-20251126-A5EA\nUETR: 9BBAF64A-631C-4075-A7CF-4A0596CAFF69\nMessage Type: MT103\nStatus: ACCEPTED\nTimestamp: 2025-11-26 13:32:00 UTC\n\nOriginal Message Details:\n- Sender: CITIUS33XXX\n- Receiver: MEBLAEADXXX\n- Amount: USD 250,000,000.00\n- Value Date: 2025-11-26\n\nNetwork Response:\n- NAK Code: 0 (No Error)\n- Delivery Status: DELIVERED\n- GPI Tracking: ENABLED\n- Settlement Status: PROCESSING\n\nThis acknowledgment confirms that the message has been accepted\nby the SWIFT network and is being processed for delivery to the\nreceiving institution.\n\nACK Reference: ACK-4CEFD14E6980\n",
   "generated_at": "2025-11-26T13:32:00.997307+00:00",
-  "document_hash": "cb755fbdc1090041272f0613c963ea2d9798eec19ab61cf401e2f9a4f59a733d"
+  "document_hash": "cb755fbdc1090041272f0613c963ea2d9798eec19ab61cf401e2f9a4f59a733d",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.625813+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.940214+00:00",
+  "sweep_reissue": true
 }

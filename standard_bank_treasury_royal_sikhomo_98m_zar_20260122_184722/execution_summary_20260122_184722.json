@@ -25,12 +25,12 @@
       "country": "South Africa"
     },
     "beneficiaryAccount": {
-      "accountName": "Royal Sikhomo Group (PTY) Ltd",
-      "accountNumber": "101-866-707-35",
+      "accountName": "HIS MAJESTY THE KING DWAFIBA ONGAMA KOYANA",
+      "accountNumber": "10030352507",
       "bankName": "Standard Bank of South Africa Limited",
       "swiftCode": "SBZAZAJJ",
-      "branchCode": "025309",
-      "branchName": "Constantia",
+      "branchCode": "3669",
+      "branchName": "Standard Bank Corporate",
       "electronicCode": "051001",
       "bankAddress": "Constantia Branch, Cape Town, South Africa",
       "accountType": "Business Current Account",
@@ -71,8 +71,8 @@
       "uetr": "182C7F2FFB8E4CF88B3F1D6C1145429E",
       "transactionAmount": 98756766.0,
       "currency": "ZAR",
-      "beneficiaryAccount": "101-866-707-35",
-      "beneficiaryName": "Royal Sikhomo Group (PTY) Ltd",
+      "beneficiaryAccount": "10030352507",
+      "beneficiaryName": "HIS MAJESTY THE KING DWAFIBA ONGAMA KOYANA",
       "currentEscalationLevel": "T+0",
       "monitoringStatus": {
         "postingConfirmed": true,
@@ -239,8 +239,8 @@
       "adviceType": "CREDIT",
       "koreId": "22012601/B96AEAED-76A4-B201-FC17-D3A4",
       "uetr": "182C7F2FFB8E4CF88B3F1D6C1145429E",
-      "accountNumber": "101-866-707-35",
-      "accountName": "Royal Sikhomo Group (PTY) Ltd",
+      "accountNumber": "10030352507",
+      "accountName": "HIS MAJESTY THE KING DWAFIBA ONGAMA KOYANA",
       "bankName": "Standard Bank of South Africa Limited",
       "amount": 98756766.0,
       "currency": "ZAR",
@@ -404,5 +404,25 @@
       "ledgerBalance": 98756766.0,
       "currency": "ZAR"
     }
-  }
+  },
+  "original_beneficiary": {
+    "accountNumber": "10030352507",
+    "accountName": "HIS MAJESTY THE KING DWAFIBA ONGAMA KOYANA",
+    "branchCode": "3669",
+    "branchName": "Standard Bank Corporate",
+    "status": "CLOSED"
+  },
+  "pasa_rail_crossed": true,
+  "pasa_crossing_timestamp": "2026-03-12T09:36:31.569852+00:00",
+  "pasa_required": true,
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "resync_timestamp": "2026-03-12T09:36:31.585216+00:00",
+  "resync_status": "PASA_CROSSED_RESYNCED",
+  "resync_reason": "Beneficiary account 101-866-707-35 CLOSED. Resynced to 10030352507",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:32.114538+00:00",
+  "sweep_reissue": true
 }

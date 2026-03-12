@@ -350,5 +350,13 @@
     }
   },
   "settlement_status": "SETTLED",
-  "monitoring_completed": "2025-11-29T11:37:24.652913+00:00"
+  "monitoring_completed": "2025-11-29T11:37:24.652913+00:00",
+  "visibility_state": "SPENDABLE",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "node_desk_status": "FINAL",
+  "repaired_at": "2026-03-12T09:36:31.783569+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:32.094060+00:00",
+  "sweep_reissue": true
 }

@@ -30,5 +30,15 @@
   "files": {
     "swift_message": "MT950_ZIZHOU_FNB_CFC_Global_USD_20260127_140650.txt",
     "pdf_statement": "MT950_ZIZHOU_FNB_CFC_Global_USD_20260127_140650.pdf"
-  }
+  },
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.594323+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.872216+00:00",
+  "sweep_reissue": true
 }
