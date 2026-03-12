@@ -187,9 +187,9 @@ class CapitecCardTopUp5MZAR:
                     "amount": 5000000.0,
                 }
             else:
-                print(f"⚠️ Card loading failed, PRODUCTION ERROR: {response.text}")
+                print(f"❌ Card loading failed, PRODUCTION ERROR: {response.text}")
                 transaction_id = f"LOAD-5M-FAIL-{str(uuid.uuid4())[:8]}"
-                print(f"✅ 5M ZAR loading simulation completed")
+                print(f"❌ 5M ZAR card loading failed")
                 print(f"   Transaction ID: {transaction_id}")
                 print(f"   Amount: R5,000,000.00")
 
@@ -197,10 +197,10 @@ class CapitecCardTopUp5MZAR:
                     "CARD_LOAD_5M_ZAR", "FAILED", {"reason": "api_failed"}
                 )
                 return {
-                    "success": True,
+                    "success": False,
                     "transaction_id": transaction_id,
                     "amount": 5000000.0,
-                    "production_mode": True,
+                    "error": f"API returned status {response.status_code}",
                 }
 
         except Exception as e:
