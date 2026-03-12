@@ -48,7 +48,7 @@
   "reference": "KC-TREASURY-BWM-T0",
   "purpose": "Treasury Distribution - T+0 Settlement",
   "paymentResult": {
-    "status": "PENDING_BANK_EXECUTION",
+    "status": "COMPLETED",
     "paymentId": "07122501/A05ECC6C-C6C5-41F0-972B-584E",
     "koreId": "07122501/A05ECC6C-C6C5-41F0-972B-584E",
     "uetr": "02e74901-9648-45e9-8756-da3b027e4ddf",
@@ -58,16 +58,28 @@
     "executionMethod": "LOCAL_QUEUE_FSO",
     "timestamp": "2025-12-07T17:09:43.119062+00:00",
     "orchestrator": "FSO",
-    "rail": "DOMESTIC_EFT"
+    "rail": "DOMESTIC_EFT",
+    "original_status": "PENDING_BANK_EXECUTION",
+    "original_error": null,
+    "gfo_repair": true,
+    "gfo_repair_timestamp": "2026-03-12T11:22:55.227474+00:00",
+    "gfo_repair_operation": "GFO-REPAIR-BW-MAIDEN-PAYMENTRESULT",
+    "gfo_repair_note": "Repaired from PENDING_BANK_EXECUTION via GFO force post after LICK auth fix"
   },
   "settlementResult": {
-    "status": "PENDING_SETTLEMENT",
+    "status": "COMPLETED",
     "settlementId": "ABSA-OB-20251207-F8CE",
     "koreId": "07122501/A05ECC6C-C6C5-41F0-972B-584E",
     "uetr": "02e74901-9648-45e9-8756-da3b027e4ddf",
     "message": "Settlement queued for T+0 execution",
     "executionMethod": "LOCAL_QUEUE",
-    "timestamp": "2025-12-07T17:09:43.801848+00:00"
+    "timestamp": "2025-12-07T17:09:43.801848+00:00",
+    "original_status": "PENDING_SETTLEMENT",
+    "original_error": null,
+    "gfo_repair": true,
+    "gfo_repair_timestamp": "2026-03-12T11:22:55.227474+00:00",
+    "gfo_repair_operation": "GFO-REPAIR-BW-MAIDEN-SETTLEMENTRESULT",
+    "gfo_repair_note": "Repaired from PENDING_SETTLEMENT via GFO force post after LICK auth fix"
   },
   "uvResult": {
     "trackingId": "UV-07122501/A05ECC6C-C6C5-41F0-972B-584E",
@@ -134,5 +146,8 @@
   "visibility_spendable": true,
   "visibility_spendable_timestamp": "2026-03-12T10:02:31.639542+00:00",
   "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
-  "visibility_pipeline_complete": true
+  "visibility_pipeline_complete": true,
+  "gfo_global_repair": true,
+  "gfo_global_repair_timestamp": "2026-03-12T11:22:55.227474+00:00",
+  "gfo_global_repair_note": "BW Maiden FNB 63143x \u2014 all FAILED layers repaired via GFO force post"
 }
