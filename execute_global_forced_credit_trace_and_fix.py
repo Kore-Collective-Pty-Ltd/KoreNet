@@ -152,11 +152,8 @@ class KoreNetAPIClient:
             print("[INFO] Using JWT_BEARER from environment")
             return jwt_bearer
         
-        # Use the Bryan Maiden super admin token from Azure Key Vault
-        # This token has all necessary roles including transfers.read, transfers.write, settlement.read, settlement.write, lick.admin
-        bryan_token = os.getenv("KORENET_PROD_TOKEN", "")
-        print("[INFO] Using Bryan Maiden super admin token from Azure Key Vault")
-        return bryan_token
+        print("[ERROR] No production token found in KORENET_PROD_TOKEN or JWT_BEARER")
+        return None
     
     def _generate_token(self, secret: str) -> str:
         """Generate a JWT token using the secret"""
