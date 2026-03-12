@@ -1,3 +1,4 @@
+import os
 #!/usr/bin/env python3
 """
 Execute 4 x 1.7T EUR S2S IBAN transfers from Mahkota vault to UBS Switzerland

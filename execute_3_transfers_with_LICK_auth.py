@@ -1,3 +1,4 @@
+import os
 #!/usr/bin/env python3
 """
 Execute 3 REAL production transfers with LICK authentication (universal, sovereign, standard scopes)
