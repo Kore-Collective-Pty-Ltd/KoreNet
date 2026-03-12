@@ -340,7 +340,7 @@ USA_PAYMENTS = [
         "purpose": "Credit Line Courtesy Deposit",
         "beneficiary": {
             "name": "KAIROS SOLUTIONS LLC",
-            "account": "4830012847591",
+            "account": "325187123637",
             "routing": "026009593",
             "bank": "Bank of America, N.A.",
             "swift": "BOFAUS3N",
