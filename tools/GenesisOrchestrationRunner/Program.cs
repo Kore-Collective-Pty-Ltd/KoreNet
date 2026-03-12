@@ -372,7 +372,14 @@ public class MockKoreIdService : IKoreIdService
     public bool IsValidKoreIdFormat(string koreId) => ValidateKoreId(koreId);
     public string ExtractTimestampFromKoreId(string koreId) => koreId?.Length >= 14 ? koreId.Substring(4, 8) : string.Empty;
     public string GenerateKoreIdWithCustomPrefix(string prefix) => $"{prefix ?? "KORE"}{DateTime.UtcNow:yyyyMMdd}{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
-    public bool IsKoreIdExpired(string koreId, TimeSpan maxAge) => false;
+    public bool IsKoreIdExpired(string koreId, TimeSpan maxAge)
+    {
+        var timestampStr = ExtractTimestampFromKoreId(koreId);
+        if (string.IsNullOrEmpty(timestampStr) || timestampStr.Length < 8) return false;
+        if (DateTime.TryParseExact(timestampStr, "yyyyMMdd", null, System.Globalization.DateTimeStyles.None, out var created))
+            return (DateTime.UtcNow - created) > maxAge;
+        return false;
+    }
     public string GenerateCardKoreId() => $"KORE-CRD-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
     public string GeneratePairingKoreId() => $"KORE-PAR-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
     public string GenerateSettlementKoreId() => $"KORE-STL-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
@@ -717,7 +724,14 @@ public class ProductionKoreIdService : IKoreIdService
         return $"{prefix ?? "KORE"}{DateTime.UtcNow:yyyyMMdd}{randomHex}"[..32];
     }
     
-    public bool IsKoreIdExpired(string koreId, TimeSpan maxAge) => false;
+    public bool IsKoreIdExpired(string koreId, TimeSpan maxAge)
+    {
+        var timestampStr = koreId?.Length >= 14 ? koreId.Substring(4, 8) : string.Empty;
+        if (string.IsNullOrEmpty(timestampStr) || timestampStr.Length < 8) return false;
+        if (DateTime.TryParseExact(timestampStr, "yyyyMMdd", null, System.Globalization.DateTimeStyles.None, out var created))
+            return (DateTime.UtcNow - created) > maxAge;
+        return false;
+    }
     
     public string GenerateCardKoreId()
     {

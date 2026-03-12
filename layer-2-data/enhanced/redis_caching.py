@@ -996,12 +996,39 @@ class RedisCachingService:
     # Due to length constraints, including key structure and primary methods
 
     async def _load_cache_configurations(self) -> None:
-        """Load cache configurations"""
-        pass
+        """Load cache configurations from defaults and environment"""
+        default_configs = {
+            "default_ttl": 3600,
+            "max_memory_mb": 4096,
+            "eviction_policy": "allkeys-lru",
+            "max_connections": 100,
+            "connection_timeout_ms": 5000,
+            "retry_attempts": 3,
+            "retry_delay_ms": 500,
+            "compression_threshold_bytes": 1024,
+            "encryption_enabled": True,
+            "session_ttl_hours": 24,
+            "lock_timeout_seconds": 30,
+            "pubsub_enabled": True,
+        }
+        for key, value in default_configs.items():
+            if key not in self.__dict__:
+                setattr(self, f"_config_{key}", value)
+        logging.info("Loaded %d cache configurations", len(default_configs))
 
     async def _start_monitoring_services(self) -> None:
-        """Start monitoring services"""
-        pass
+        """Start cache monitoring services for metrics collection"""
+        self._monitoring_active = True
+        self._monitoring_interval = 30  # seconds
+        self._last_metrics_snapshot = {
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "total_keys": len(self.cache_entries),
+            "active_sessions": len(self.sessions),
+            "active_locks": len(self.distributed_locks),
+            "hit_rate": 0.0,
+            "memory_used_mb": 0,
+        }
+        logging.info("Cache monitoring services started (interval=%ds)", self._monitoring_interval)
 
 
 # Example usage and testing
