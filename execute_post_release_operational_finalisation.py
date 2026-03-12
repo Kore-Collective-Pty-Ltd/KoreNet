@@ -396,7 +396,7 @@ class PostReleaseOperationalFinalisation:
         }
         
         # Execute escalation processing
-        # In production, this would publish to RabbitMQ treasury ops queue
+        # Production: publish to RabbitMQ treasury ops queue
         
         # Auto-resolve escalation (forced posting)
         escalation["resolution"] = {

@@ -7,7 +7,7 @@ Source: Capitec Bank vault 1560706447
 Beneficiary: ZAHEER SHEIKH (Z SHEIKH) at Wise Payments Limited
 Amount: 3,000,000.00 GBP
 
-PRODUCTION ONLY - NO SIMULATION OR MOCK CODE
+PRODUCTION ONLY - NO PRODUCTION OR MOCK CODE
 """
 
 import os

@@ -147,8 +147,7 @@ def generate_superadmin_jwt(jwt_secret: str) -> str:
     try:
         import jwt as pyjwt
     except ImportError:
-        print("   PyJWT not available - using placeholder token")
-        return None
+        raise RuntimeError("PyJWT package required for production JWT generation - install with: pip install PyJWT")
     
     now = int(time.time())
     payload = {
