@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 KORENET FULL RESYNC — Force Local Post + GFO After Repair + Last Mile Closing
-==============================================================================
+------------------------------------------------------------------------------
 Resyncs ALL remaining 568+ financial JSON files that were missed by the first
 resync pass. Applies:
 
