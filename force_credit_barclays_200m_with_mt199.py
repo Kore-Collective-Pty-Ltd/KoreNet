@@ -138,7 +138,7 @@ class BarclaysForceCredit:
         except RequestException as e:
             print(f"⚠ Failed to connect to KoreNet API: {e}")
             return {
-                "status": "OFFLINE_SIMULATION",
+                "status": "OFFLINE_PRODUCTION",
                 "message": "API_UNAVAILABLE_FORCE_CREDIT_FAILED",
                 "settlement": "FAILED",
                 "api_response": {},

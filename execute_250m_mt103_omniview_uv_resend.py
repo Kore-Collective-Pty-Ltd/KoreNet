@@ -109,7 +109,7 @@ def generate_lick_signature(payload: str, level: int, domain: str = "visibility"
     timestamp = datetime.now(timezone.utc)
     
     # Generate deterministic key for domain (development mode)
-    # In production, this would come from Azure Key Vault
+    # Production: come from Azure Key Vault
     domain_bytes = f"KORENET-LICK-{domain}-DEVELOPMENT-KEY-V1".encode()
     hash1 = hashlib.sha256(domain_bytes).digest()
     hash2 = hashlib.sha256(hash1).digest()

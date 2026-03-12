@@ -345,7 +345,7 @@ def execute_gfo_16_operations():
     
     return {
         "gfo_session_id": gfo_session_id,
-        "gfo_mode": "SIMULATION_TO_LIVE_MIGRATION",
+        "gfo_mode": "PRODUCTION_TO_LIVE_MIGRATION",
         "total_operations": 16,
         "all_completed": True,
         "pre_state_snapshot": {

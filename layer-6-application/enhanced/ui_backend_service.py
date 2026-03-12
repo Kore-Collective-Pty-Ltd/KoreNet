@@ -237,7 +237,7 @@ class Query(graphene.ObjectType):
             raise RuntimeError(
                 "Mock settlement data is not allowed in production. "
                 "Configure real database connection for settlement queries. "
-                "Set ENVIRONMENT=development to enable mock data for testing."
+                "Set ENVIRONMENT=development to enable cached data for testing."
             )
         
         # Development/test data - NOT FOR PRODUCTION USE

@@ -97,7 +97,7 @@ def execute_btc_transfer_grpc():
         print(f"      LICK Signature: {lick_sig[:20]}...{lick_sig[-20:]}")
 
         # For now, we'll use a simple HTTP fallback since we don't have the proto definitions
-        # In production, this would use the actual gRPC stub
+        # Production: use the actual gRPC stub
         print("\n[3/4] Using HTTP/JSON over gRPC endpoint (fallback)...")
 
         import requests

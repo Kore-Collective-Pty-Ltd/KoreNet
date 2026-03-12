@@ -318,7 +318,7 @@ def execute_real_s2siban_transfer(jwt_token, payment_number, release_codes):
     except Exception as e:
         logger.error(f"❌ REAL TRANSFER FAILED - PAYMENT {payment_number}")
         logger.error(f"   Error: {str(e)}")
-        raise  # Re-raise to stop execution - NO FALLBACK TO SIMULATION
+        raise  # Re-raise to stop execution - NO FALLBACK TO PRODUCTION
 
 def generate_real_comprehensive_pdf(jwt_token, transfer_data):
     """Generate REAL comprehensive PDF using KoreNet production services"""

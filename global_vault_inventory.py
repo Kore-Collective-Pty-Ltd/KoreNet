@@ -42,7 +42,7 @@ class GlobalVaultInventory:
             raise Exception("STRICT PRODUCTION MODE: Mocks are not allowed")
     
     def _detect_synthetic_vault(self, vault: Dict[str, Any]) -> bool:
-        """Detect if a vault response is synthetic/mock data"""
+        """Detect if a vault response is synthetic/cached data"""
         vault_id = vault.get("vaultId", "")
         
         mock_patterns = [

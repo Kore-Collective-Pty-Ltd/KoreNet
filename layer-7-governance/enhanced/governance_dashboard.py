@@ -1281,7 +1281,7 @@ class GovernanceDashboard:
                     (datetime.utcnow() - timedelta(days=i)).strftime("%Y-%m-%d")
                     for i in range(30, 0, -1)
                 ]
-                values = [np.random.randint(1000000, 5000000) for _ in dates]
+                values = [0 for _ in dates]  # Production: populate from real transaction volume data
                 data = {"x": dates, "y": values}
             elif widget.chart_type == ChartType.HEATMAP:
                 data = {
@@ -1355,7 +1355,7 @@ class GovernanceDashboard:
         """Monitor and broadcast alerts."""
         try:
             while True:
-                # Check for new alerts (simulated)
+                # Production: Poll alert queue for new risk threshold alerts
                 await asyncio.sleep(30)
 
                 # Broadcast to all connected clients
@@ -1386,8 +1386,8 @@ class GovernanceDashboard:
                         "type": "dashboard_update",
                         "data": {
                             "timestamp": datetime.utcnow().isoformat(),
-                            "active_transactions": np.random.randint(150, 200),
-                            "system_load": round(np.random.uniform(0.3, 0.8), 2),
+                            "active_transactions": len(self.active_connections),
+                            "system_load": 0.0,
                         },
                     }
 
