@@ -23,10 +23,10 @@ public sealed class WebhookTransportConnector : IConnectorPlugin
     }
     public Task<ReceiptResult> ConfirmReceiptAsync(string id, CancellationToken ct = default)
         => Task.FromResult(new ReceiptResult(id, "Delivered", DateTimeOffset.UtcNow));
-    public async Task EmitReconciliationEventAsync(string id, string s, CancellationToken ct = default)
+    public Task EmitReconciliationEventAsync(string id, string s, CancellationToken ct = default)
     {
         _logger.LogInformation("Webhook reconciliation event emitted: {Id} status={Status}", id, s);
-        await Task.CompletedTask;
+        return Task.CompletedTask;
     }
     public Task<HealthCheckResult> HealthCheckAsync(CancellationToken ct = default)
         => Task.FromResult(new HealthCheckResult(true, null));
