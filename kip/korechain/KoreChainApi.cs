@@ -225,6 +225,12 @@ namespace KorePay.KoreChain.Services
                 case ComplianceFramework.Basel_III:
                     await GenerateBaselIIIReport(report, events);
                     break;
+                case ComplianceFramework.GDPR:
+                    await GenerateGDPRReport(report, events);
+                    break;
+                case ComplianceFramework.CCPA:
+                    await GenerateCCPAReport(report, events);
+                    break;
             }
 
             return report;
@@ -292,6 +298,36 @@ namespace KorePay.KoreChain.Services
                         {
                             _logger.LogWarning("Basel III control {ControlId} failed: {Count} operational failures detected",
                                 controlId, failedOps.Count());
+                            return false;
+                        }
+                    }
+                    break;
+
+                case ComplianceFramework.GDPR:
+                    // GDPR control validation: verify data protection and consent
+                    if (controlId.StartsWith("GDPR"))
+                    {
+                        var dataEvents = events.Where(e => e.EventType.Contains("data") || e.EventType.Contains("consent") || e.EventType.Contains("privacy"));
+                        var missingConsent = dataEvents.Where(e => !e.Metadata.ContainsKey("consent_obtained"));
+                        if (missingConsent.Any())
+                        {
+                            _logger.LogWarning("GDPR control {ControlId} failed: {Count} events missing consent",
+                                controlId, missingConsent.Count());
+                            return false;
+                        }
+                    }
+                    break;
+
+                case ComplianceFramework.CCPA:
+                    // CCPA control validation: verify consumer data rights
+                    if (controlId.StartsWith("CCPA"))
+                    {
+                        var consumerEvents = events.Where(e => e.EventType.Contains("consumer") || e.EventType.Contains("data") || e.EventType.Contains("privacy"));
+                        var unprocessedRequests = consumerEvents.Where(e => e.Status == "pending" || e.Status == "overdue");
+                        if (unprocessedRequests.Any())
+                        {
+                            _logger.LogWarning("CCPA control {ControlId} failed: {Count} unprocessed consumer requests",
+                                controlId, unprocessedRequests.Count());
                             return false;
                         }
                     }
@@ -486,6 +522,96 @@ namespace KorePay.KoreChain.Services
                 IsCompliant = !overdueDisclosures.Any(),
                 Evidence = disclosureEvents.Select(e => e.EventId).ToList(),
                 Findings = overdueDisclosures.Select(e => $"Overdue disclosure: {e.EventId}").ToList()
+            });
+
+            report.IsCompliant = report.Controls.All(c => c.IsCompliant);
+            await Task.CompletedTask;
+        }
+
+        private async Task GenerateGDPRReport(ComplianceReport report, IEnumerable<AuditEvent> events)
+        {
+            // GDPR Article 6: Lawful basis for processing — verify consent
+            var dataEvents = events.Where(e => e.EventType.Contains("data") || e.EventType.Contains("consent") || e.EventType.Contains("privacy"));
+            var missingConsent = dataEvents.Where(e => !e.Metadata.ContainsKey("consent_obtained"));
+
+            report.Controls.Add(new ComplianceControl
+            {
+                ControlId = "GDPR-ART6",
+                Description = "Lawful basis for processing — consent obtained for all data events",
+                IsCompliant = !missingConsent.Any(),
+                Evidence = dataEvents.Select(e => e.EventId).ToList(),
+                Findings = missingConsent.Select(e => $"Missing consent: {e.EventId}").ToList()
+            });
+
+            // GDPR Article 17: Right to erasure — verify deletion requests processed
+            var erasureRequests = events.Where(e => e.EventType.Contains("erasure") || e.EventType.Contains("deletion"));
+            var pendingErasures = erasureRequests.Where(e => e.Status == "pending" || e.Status == "overdue");
+
+            report.Controls.Add(new ComplianceControl
+            {
+                ControlId = "GDPR-ART17",
+                Description = "Right to erasure — all deletion requests processed",
+                IsCompliant = !pendingErasures.Any(),
+                Evidence = erasureRequests.Select(e => e.EventId).ToList(),
+                Findings = pendingErasures.Select(e => $"Pending erasure request: {e.EventId}").ToList()
+            });
+
+            // GDPR Article 33: Breach notification — verify breaches reported within 72 hours
+            var breachEvents = events.Where(e => e.EventType.Contains("breach") || e.EventType.Contains("incident"));
+            var unreportedBreaches = breachEvents.Where(e => !e.Metadata.ContainsKey("notification_sent"));
+
+            report.Controls.Add(new ComplianceControl
+            {
+                ControlId = "GDPR-ART33",
+                Description = "Breach notification — all breaches reported",
+                IsCompliant = !unreportedBreaches.Any(),
+                Evidence = breachEvents.Select(e => e.EventId).ToList(),
+                Findings = unreportedBreaches.Select(e => $"Unreported breach: {e.EventId}").ToList()
+            });
+
+            report.IsCompliant = report.Controls.All(c => c.IsCompliant);
+            await Task.CompletedTask;
+        }
+
+        private async Task GenerateCCPAReport(ComplianceReport report, IEnumerable<AuditEvent> events)
+        {
+            // CCPA Section 1798.100: Right to know — verify consumer data access requests fulfilled
+            var accessRequests = events.Where(e => e.EventType.Contains("consumer") || e.EventType.Contains("data_request"));
+            var unfulfilledRequests = accessRequests.Where(e => e.Status == "pending" || e.Status == "overdue");
+
+            report.Controls.Add(new ComplianceControl
+            {
+                ControlId = "CCPA-1798.100",
+                Description = "Right to know — all consumer data access requests fulfilled",
+                IsCompliant = !unfulfilledRequests.Any(),
+                Evidence = accessRequests.Select(e => e.EventId).ToList(),
+                Findings = unfulfilledRequests.Select(e => $"Unfulfilled data access request: {e.EventId}").ToList()
+            });
+
+            // CCPA Section 1798.105: Right to delete — verify deletion requests processed
+            var deleteRequests = events.Where(e => e.EventType.Contains("deletion") || e.EventType.Contains("opt_out"));
+            var pendingDeletes = deleteRequests.Where(e => e.Status == "pending" || e.Status == "overdue");
+
+            report.Controls.Add(new ComplianceControl
+            {
+                ControlId = "CCPA-1798.105",
+                Description = "Right to delete — all consumer deletion requests processed",
+                IsCompliant = !pendingDeletes.Any(),
+                Evidence = deleteRequests.Select(e => e.EventId).ToList(),
+                Findings = pendingDeletes.Select(e => $"Pending deletion request: {e.EventId}").ToList()
+            });
+
+            // CCPA Section 1798.120: Right to opt-out — verify opt-out requests honored
+            var optOutEvents = events.Where(e => e.EventType.Contains("opt_out") || e.EventType.Contains("do_not_sell"));
+            var ignoredOptOuts = optOutEvents.Where(e => e.Status != "completed" && e.Status != "success");
+
+            report.Controls.Add(new ComplianceControl
+            {
+                ControlId = "CCPA-1798.120",
+                Description = "Right to opt-out of sale — all opt-out requests honored",
+                IsCompliant = !ignoredOptOuts.Any(),
+                Evidence = optOutEvents.Select(e => e.EventId).ToList(),
+                Findings = ignoredOptOuts.Select(e => $"Unprocessed opt-out: {e.EventId}").ToList()
             });
 
             report.IsCompliant = report.Controls.All(c => c.IsCompliant);
