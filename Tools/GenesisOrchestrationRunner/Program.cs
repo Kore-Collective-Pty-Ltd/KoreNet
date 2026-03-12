@@ -375,10 +375,10 @@ public class MockKoreIdService : IKoreIdService
     public bool IsKoreIdExpired(string koreId, TimeSpan maxAge)
     {
         var timestampStr = ExtractTimestampFromKoreId(koreId);
-        if (string.IsNullOrEmpty(timestampStr) || timestampStr.Length < 8) return false;
+        if (string.IsNullOrEmpty(timestampStr) || timestampStr.Length < 8) return true;
         if (DateTime.TryParseExact(timestampStr, "yyyyMMdd", null, System.Globalization.DateTimeStyles.None, out var created))
             return (DateTime.UtcNow - created) > maxAge;
-        return false;
+        return true;
     }
     public string GenerateCardKoreId() => $"KORE-CRD-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
     public string GeneratePairingKoreId() => $"KORE-PAR-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
@@ -727,10 +727,10 @@ public class ProductionKoreIdService : IKoreIdService
     public bool IsKoreIdExpired(string koreId, TimeSpan maxAge)
     {
         var timestampStr = koreId?.Length >= 14 ? koreId.Substring(4, 8) : string.Empty;
-        if (string.IsNullOrEmpty(timestampStr) || timestampStr.Length < 8) return false;
+        if (string.IsNullOrEmpty(timestampStr) || timestampStr.Length < 8) return true;
         if (DateTime.TryParseExact(timestampStr, "yyyyMMdd", null, System.Globalization.DateTimeStyles.None, out var created))
             return (DateTime.UtcNow - created) > maxAge;
-        return false;
+        return true;
     }
     
     public string GenerateCardKoreId()
