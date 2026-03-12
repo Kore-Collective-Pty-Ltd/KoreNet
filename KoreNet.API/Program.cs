@@ -26,6 +26,7 @@ using Sentinel.Escalation.Module;
 using OmniView.Ingestion;
 using OmniView.Reporting;
 
+using NetEscapades.Configuration.Yaml;
 using global::Common.Fabric.Configuration;
 using global::Common.Fabric.HealthChecks;
 using Fabric.Data;
@@ -59,6 +60,7 @@ QuestPDF.Settings.License = LicenseType.Community;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Configuration.AddJsonFile("appsettings.Orchestration.json", optional: true, reloadOnChange: true);
+builder.Configuration.AddYamlFile("appsettings.GlobalServices.yaml", optional: true, reloadOnChange: true);
 
 builder.Services.AddOpenTelemetry()
     .ConfigureResource(resource => resource
@@ -495,6 +497,81 @@ builder.Services.AddScoped<Common.Fabric.SettlementTruth.IGlobalBankLedgerSyncOr
     sp.GetRequiredService<Common.Fabric.SettlementTruth.GlobalBankLedgerSyncOrchestrator>());
 builder.Services.Configure<Common.Fabric.SettlementTruth.GlobalBankConfig>(
     builder.Configuration.GetSection("GlobalBankLedgerSync"));
+
+// ═══════════════════════════════════════════════════════════════════════════
+// GLOBAL VAULT SYNC SERVICE — Syncs ALL vaults with master vault
+// KV-MASTER-EUR-500B (500B EUR capacity). Sub-Vaults: KV-INSTANT-75B (75B
+// liquidity), KV-CRYPTO-90B (90B crypto), KV-COMPLIANCE-15B (15B compliance).
+// Ledgers: KoreLedger, CoreLedger, ULL, MasterVault, BALKC, NostroLedger,
+// EscrowLedger, SettlementLedger (8 total). Permanent sync enabled.
+// All 21 LICK variants, all 16 UV variants, OmniVision enabled.
+// YAML config: appsettings.GlobalServices.yaml → GlobalVaultSync section.
+// ═══════════════════════════════════════════════════════════════════════════
+builder.Services.AddHttpClient<Common.Fabric.SettlementTruth.GlobalVaultSyncService>();
+builder.Services.AddScoped<Common.Fabric.SettlementTruth.IGlobalVaultSyncService>(sp =>
+    sp.GetRequiredService<Common.Fabric.SettlementTruth.GlobalVaultSyncService>());
+builder.Services.Configure<Common.Fabric.SettlementTruth.GlobalVaultSyncConfig>(
+    builder.Configuration.GetSection("GlobalVaultSync"));
+
+// ═══════════════════════════════════════════════════════════════════════════
+// GLOBAL FORCE RELEASE SERVICE (SettlementTruth) — Global force release with
+// override auth/ack, master vault sync, ULL broadcast. Handles:
+// 1. Global Release (force release all vaults and payments)
+// 2. Global Lift Blanket (lift all blanket holds and invisibility blocks)
+// 3. Master Vault Sync (sync with KV-MASTER-EUR-500B)
+// 4. ULL Broadcast to 12 targets
+// Vault Types: STANDARD, INSTITUTIONAL, SOVEREIGN, INFINITY, EXCHANGE,
+//              MIRROR, CRYPTO, FIAT
+// Preserved: Investec Nostro 50023258486, BOC_VALE_LIQUIDITY_BRIDGE
+// All 21 LICK variants, all 16 UV variants, OmniVision enabled.
+// YAML config: appsettings.GlobalServices.yaml → GlobalForceRelease section.
+// ═══════════════════════════════════════════════════════════════════════════
+builder.Services.AddHttpClient<Common.Fabric.SettlementTruth.GlobalForceReleaseService>();
+builder.Services.AddScoped<Common.Fabric.SettlementTruth.IGlobalForceReleaseService>(sp =>
+    sp.GetRequiredService<Common.Fabric.SettlementTruth.GlobalForceReleaseService>());
+builder.Services.Configure<Common.Fabric.SettlementTruth.GlobalForceReleaseConfig>(
+    builder.Configuration.GetSection("GlobalForceRelease"));
+
+// ═══════════════════════════════════════════════════════════════════════════
+// GLOBAL RESTRICTION REMOVAL ORCHESTRATOR — Removes ALL restriction types
+// across the entire ecosystem in a single operation. Types: SoftLock,
+// HardLock, BlanketHolds, AMLHolds, FraudHolds, SettlementBlocks,
+// TreasuryRestrictions, LedgerPremerge, InternalReview, RegulatoryHolds,
+// SanctionsHolds, SettlementOnly, ComplianceHolds, EscrowLocks,
+// VisibilityBlocks. ULL broadcast to 15 targets.
+// All 21 LICK variants enabled for authentication.
+// GBCC per-bank automation profiles enforced.
+// YAML config: appsettings.GlobalServices.yaml → GlobalRestrictionRemoval.
+// ═══════════════════════════════════════════════════════════════════════════
+builder.Services.AddHttpClient("GlobalRestrictionRemoval");
+builder.Services.AddScoped<Common.Fabric.Services.IGlobalRestrictionRemovalOrchestrator,
+    Common.Fabric.Services.GlobalRestrictionRemovalOrchestrator>();
+
+// ═══════════════════════════════════════════════════════════════════════════
+// GLOBAL RESTRICTION REVOCATION ORCHESTRATOR — Permanent, authoritative
+// invalidation of ALL types of restrictions with full authority.
+// DISTINCTION: REMOVAL = temporary/conditional; REVOCATION = permanent.
+// Four-signatory notarization: Bryan Maiden, Governor, Kore Society,
+// General Benjii. Master Prompt REV 7.7.7 authority enforcement.
+// Regulatory Sources: SARB, OFAC, ECB, Fed, BaFin, FCA, FSCA, OCC.
+// Blockchain anchor for immutable revocation records.
+// All 21 LICK variants, OmniVision enabled.
+// YAML config: appsettings.GlobalServices.yaml → GlobalRestrictionRevocation.
+// ═══════════════════════════════════════════════════════════════════════════
+builder.Services.AddHttpClient("GlobalRestrictionRevocation");
+builder.Services.AddScoped<Common.Fabric.Services.IGlobalRestrictionRevocationOrchestrator,
+    Common.Fabric.Services.GlobalRestrictionRevocationOrchestrator>();
+
+// ═══════════════════════════════════════════════════════════════════════════
+// GLOBAL OPERATIONS SEQUENCE ENFORCEMENT — Production only, no dry runs,
+// no batching. All real data and transactions simultaneously.
+// Mandatory execution order:
+// 1. Global Release → 2. Global Lift Blanket → 3. Global Restrictions Import
+// → 4. Global Remediate Restrictions → 5. Vault Sync with Master
+// YAML config: appsettings.GlobalServices.yaml → GlobalOperationsSequence.
+// ═══════════════════════════════════════════════════════════════════════════
+builder.Services.Configure<Common.Fabric.Configuration.GlobalOperationsSequenceConfig>(
+    builder.Configuration.GetSection("GlobalOperationsSequence"));
 
 builder.Services.AddSingleton<IKoreChainClient>(sp =>
 {
