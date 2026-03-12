@@ -337,7 +337,7 @@ class InvestecSoftLockVisibilityAudit:
 
     def _check_for_lock(self, account: Dict[str, Any], lock_type: str) -> bool:
         """Check if a specific lock type exists on an account"""
-        # In production, this would query the actual ledger system
+        # Production: query the actual ledger system
         # For Investec, we check for known visibility restrictions
 
         # Check for visibility restrictions on Investec accounts

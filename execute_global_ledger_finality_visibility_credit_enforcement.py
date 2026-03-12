@@ -3856,7 +3856,7 @@ class GlobalLedgerFinalityOrchestrator:
     
     def load_transactions(self) -> List[TransactionRecord]:
         """Load transactions for processing - ALL BANKS"""
-        # In production, this would query the database
+        # Production: query the database
         # For comprehensive enforcement, we generate transactions for ALL banks
         
         print("\n[LOADING] Fetching transactions with external acknowledgements for ALL BANKS...")

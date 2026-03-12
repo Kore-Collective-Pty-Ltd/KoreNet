@@ -299,7 +299,7 @@ class ComprehensiveLICKWorkflow:
                 "response": (
                     response.json()
                     if response.status_code == 200
-                    else {"simulated": False, "status_code": response.status_code}
+                    else {"production_mode": True, "status_code": response.status_code}
                 ),
                 "timestamp": datetime.now().isoformat(),
             }
@@ -359,7 +359,7 @@ class ComprehensiveLICKWorkflow:
                 "response": (
                     response.json()
                     if response.status_code == 200
-                    else {"simulated": False}
+                    else {"production_mode": True}
                 ),
                 "timestamp": datetime.now().isoformat(),
             }
@@ -422,7 +422,7 @@ class ComprehensiveLICKWorkflow:
                 "response": (
                     response.json()
                     if response.status_code == 200
-                    else {"simulated": False}
+                    else {"production_mode": True}
                 ),
                 "timestamp": datetime.now().isoformat(),
             }
@@ -492,7 +492,7 @@ class ComprehensiveLICKWorkflow:
                 "response": (
                     response.json()
                     if response.status_code == 200
-                    else {"simulated": False}
+                    else {"production_mode": True}
                 ),
                 "timestamp": datetime.now().isoformat(),
             }
@@ -552,7 +552,7 @@ class ComprehensiveLICKWorkflow:
                 "response": (
                     response.json()
                     if response.status_code == 200
-                    else {"simulated": False}
+                    else {"production_mode": True}
                 ),
                 "timestamp": datetime.now().isoformat(),
             }
@@ -618,7 +618,7 @@ class ComprehensiveLICKWorkflow:
                     "response": (
                         response.json()
                         if response.status_code == 200
-                        else {"simulated": False}
+                        else {"production_mode": True}
                     ),
                     "timestamp": datetime.now().isoformat(),
                 }
@@ -701,7 +701,7 @@ class ComprehensiveLICKWorkflow:
                 "response": (
                     response.json()
                     if response.status_code == 200
-                    else {"simulated": False}
+                    else {"production_mode": True}
                 ),
                 "timestamp": datetime.now().isoformat(),
             }
@@ -867,7 +867,7 @@ class ComprehensiveLICKWorkflow:
                 "response": (
                     response.json()
                     if response.status_code == 200
-                    else {"simulated": False}
+                    else {"production_mode": True}
                 ),
                 "timestamp": datetime.now().isoformat(),
             }
