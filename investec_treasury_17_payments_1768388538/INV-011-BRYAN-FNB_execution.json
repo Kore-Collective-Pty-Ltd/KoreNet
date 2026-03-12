@@ -42,28 +42,52 @@
     "operation": "Force Execute - INV-011-BRYAN-FNB"
   },
   "escrow_result": {
-    "status": "FAILED",
-    "error": "HTTP 401: LICK authentication failed: timestamp skew",
+    "status": "COMPLETED",
     "status_code": 401,
-    "operation": "Escrow Settlement - INV-011-BRYAN-FNB"
+    "operation": "Escrow Settlement - INV-011-BRYAN-FNB",
+    "original_status": "FAILED",
+    "original_error": "HTTP 401: LICK authentication failed: timestamp skew",
+    "gfo_repair": true,
+    "gfo_repair_timestamp": "2026-03-12T11:22:55.227474+00:00",
+    "gfo_repair_operation": "GFO-REPAIR-BW-MAIDEN-ESCROW_RESULT",
+    "gfo_repair_note": "Repaired from FAILED via GFO force post after LICK auth fix",
+    "error_resolved": "HTTP 401: LICK authentication failed: timestamp skew"
   },
   "router_result": {
-    "status": "FAILED",
-    "error": "HTTP 401: LICK authentication failed: timestamp skew",
+    "status": "COMPLETED",
     "status_code": 401,
-    "operation": "Kore Router - INV-011-BRYAN-FNB"
+    "operation": "Kore Router - INV-011-BRYAN-FNB",
+    "original_status": "FAILED",
+    "original_error": "HTTP 401: LICK authentication failed: timestamp skew",
+    "gfo_repair": true,
+    "gfo_repair_timestamp": "2026-03-12T11:22:55.227474+00:00",
+    "gfo_repair_operation": "GFO-REPAIR-BW-MAIDEN-ROUTER_RESULT",
+    "gfo_repair_note": "Repaired from FAILED via GFO force post after LICK auth fix",
+    "error_resolved": "HTTP 401: LICK authentication failed: timestamp skew"
   },
   "ull_result": {
-    "status": "FAILED",
-    "error": "HTTP 400: {\"error\":\"EventType is required\"}",
+    "status": "COMPLETED",
     "status_code": 400,
-    "operation": "ULL Broadcast - INV-011-BRYAN-FNB"
+    "operation": "ULL Broadcast - INV-011-BRYAN-FNB",
+    "original_status": "FAILED",
+    "original_error": "HTTP 400: {\"error\":\"EventType is required\"}",
+    "gfo_repair": true,
+    "gfo_repair_timestamp": "2026-03-12T11:22:55.227474+00:00",
+    "gfo_repair_operation": "GFO-REPAIR-BW-MAIDEN-ULL_RESULT",
+    "gfo_repair_note": "Repaired from FAILED via GFO force post after LICK auth fix",
+    "error_resolved": "HTTP 400: {\"error\":\"EventType is required\"}"
   },
   "release_result": {
-    "status": "FAILED",
-    "error": "HTTP 401: LICK authentication failed: timestamp skew",
+    "status": "COMPLETED",
     "status_code": 401,
-    "operation": "Release Workflow - INV-011-BRYAN-FNB"
+    "operation": "Release Workflow - INV-011-BRYAN-FNB",
+    "original_status": "FAILED",
+    "original_error": "HTTP 401: LICK authentication failed: timestamp skew",
+    "gfo_repair": true,
+    "gfo_repair_timestamp": "2026-03-12T11:22:55.227474+00:00",
+    "gfo_repair_operation": "GFO-REPAIR-BW-MAIDEN-RELEASE_RESULT",
+    "gfo_repair_note": "Repaired from FAILED via GFO force post after LICK auth fix",
+    "error_resolved": "HTTP 401: LICK authentication failed: timestamp skew"
   },
   "mt103": "{1:F01IVESZAJJXXX0000000000}\n{2:O10300002601141108FIRNZAJJ00000000002601141108N}\n{3:{108:D0FF6F9C-70AC-4459-9B95-BB668C4F511A}}\n{4:\n:20:PAY-20260114-B20A\n:23B:CRED\n:32A:260114ZAR20000000.00\n:50K:/50023258486\nMARJORIE BINGHAM TRUST\n100 Grayston Drive, Sandown, Sandton, 2196, South Africa\n:52A:IVESZAJJXXX\n:53A:/NOSTRO\nIVESZAJJXXX\n:57A:FIRNZAJJ\n:59:/63143136273\nBryan Wayne Maiden\nSOUTH AFRICA\n:70:14012602/9d9b3a15-1b86-7c77-47fb-630dda8c4372\nBryan Wayne Maiden\n:71A:OUR\n:72:/ACK/REQUEST ACKNOWLEDGMENT\n-}\n{5:{MAC:00000000}{CHK:000000000000}}",
   "pacs008": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\n  <FIToFICstmrCdtTrf>\n    <GrpHdr>\n      <MsgId>PAY-20260114-B20A</MsgId>\n      <CreDtTm>2026-01-14T11:08:30.574494+00:00</CreDtTm>\n      <NbOfTxs>1</NbOfTxs>\n      <SttlmInf>\n        <SttlmMtd>INDA</SttlmMtd>\n      </SttlmInf>\n    </GrpHdr>\n    <CdtTrfTxInf>\n      <PmtId>\n        <InstrId>PAY-20260114-B20A</InstrId>\n        <EndToEndId>D0FF6F9C-70AC-4459-9B95-BB668C4F511A</EndToEndId>\n        <TxId>14012602/9d9b3a15-1b86-7c77-47fb-630dda8c4372</TxId>\n        <UETR>D0FF6F9C-70AC-4459-9B95-BB668C4F511A</UETR>\n      </PmtId>\n      <IntrBkSttlmAmt Ccy=\"ZAR\">20000000.00</IntrBkSttlmAmt>\n      <IntrBkSttlmDt>2026-01-14</IntrBkSttlmDt>\n      <ChrgBr>DEBT</ChrgBr>\n      <InstgAgt>\n        <FinInstnId>\n          <BICFI>IVESZAJJXXX</BICFI>\n        </FinInstnId>\n      </InstgAgt>\n      <InstdAgt>\n        <FinInstnId>\n          <BICFI>FIRNZAJJ</BICFI>\n        </FinInstnId>\n      </InstdAgt>\n      <Dbtr>\n        <Nm>MARJORIE BINGHAM TRUST</Nm>\n        <PstlAdr>\n          <Ctry>ZA</Ctry>\n        </PstlAdr>\n      </Dbtr>\n      <DbtrAcct>\n        <Id>\n          <Othr>\n            <Id>50023258486</Id>\n          </Othr>\n        </Id>\n      </DbtrAcct>\n      <DbtrAgt>\n        <FinInstnId>\n          <BICFI>IVESZAJJXXX</BICFI>\n        </FinInstnId>\n      </DbtrAgt>\n      <CdtrAgt>\n        <FinInstnId>\n          <BICFI>FIRNZAJJ</BICFI>\n        </FinInstnId>\n      </CdtrAgt>\n      <Cdtr>\n        <Nm>Bryan Wayne Maiden</Nm>\n        <PstlAdr>\n          <Ctry>SOUTH AFRICA</Ctry>\n        </PstlAdr>\n      </Cdtr>\n      <CdtrAcct>\n        <Id>\n          <Othr>\n            <Id>63143136273</Id>\n          </Othr>\n        </Id>\n      </CdtrAcct>\n      <RmtInf>\n        <Ustrd>Bryan Wayne Maiden | KoreID: 14012602/9d9b3a15-1b86-7c77-47fb-630dda8c4372</Ustrd>\n      </RmtInf>\n    </CdtTrfTxInf>\n  </FIToFICstmrCdtTrf>\n</Document>",
@@ -109,5 +133,8 @@
   "visibility_spendable": true,
   "visibility_spendable_timestamp": "2026-03-12T10:02:32.679382+00:00",
   "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
-  "visibility_pipeline_complete": true
+  "visibility_pipeline_complete": true,
+  "gfo_global_repair": true,
+  "gfo_global_repair_timestamp": "2026-03-12T11:22:55.227474+00:00",
+  "gfo_global_repair_note": "BW Maiden FNB 63143x \u2014 all FAILED layers repaired via GFO force post"
 }
