@@ -4,5 +4,13 @@
   "settlement_id": "SETTLE-2B-USD-20251027-E51178AF",
   "status_code": 401,
   "error": "LICK authentication failed",
-  "timestamp": "2025-10-27T16:52:17.193967"
+  "timestamp": "2025-10-27T16:52:17.193967",
+  "visibility_state": "SPENDABLE",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "node_desk_status": "FINAL",
+  "repaired_at": "2026-03-12T09:36:31.729176+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.950311+00:00",
+  "sweep_reissue": true
 }

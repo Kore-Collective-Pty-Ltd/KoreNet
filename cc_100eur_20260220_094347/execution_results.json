@@ -85,5 +85,15 @@
     "invoice_number": null
   },
   "status": "ready_to_send",
-  "environment": "demo"
+  "environment": "demo",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.625673+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.937636+00:00",
+  "sweep_reissue": true
 }

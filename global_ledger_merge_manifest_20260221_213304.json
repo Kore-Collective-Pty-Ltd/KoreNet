@@ -32880,5 +32880,13 @@
     "ucc_filings": "VALIDATED"
   },
   "blockchain_anchor": "91faad0ca38258f60734a9538514403a4a5f953d180a8e786d4513e63347f1da",
-  "status": "LEDGER_MERGE_COMPLETED"
+  "status": "LEDGER_MERGE_COMPLETED",
+  "visibility_state": "SPENDABLE",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "node_desk_status": "FINAL",
+  "repaired_at": "2026-03-12T09:36:31.760123+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.994258+00:00",
+  "sweep_reissue": true
 }
