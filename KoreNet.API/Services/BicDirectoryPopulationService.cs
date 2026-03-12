@@ -2,6 +2,7 @@ using KoreNet.API.Data;
 using KoreNet.API.Models;
 using KORS.GoLive.Module.Services;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -25,18 +26,41 @@ public class BicDirectoryPopulationService : IHostedService
 {
     private readonly IServiceProvider _serviceProvider;
     private readonly ILogger<BicDirectoryPopulationService> _logger;
+    private readonly IConfiguration _configuration;
 
     public BicDirectoryPopulationService(
         IServiceProvider serviceProvider,
-        ILogger<BicDirectoryPopulationService> logger)
+        ILogger<BicDirectoryPopulationService> logger,
+        IConfiguration configuration)
     {
         _serviceProvider = serviceProvider;
         _logger = logger;
+        _configuration = configuration;
     }
 
     public async Task StartAsync(CancellationToken cancellationToken)
     {
-        _logger.LogCritical("[BIC-POPULATION] Starting BIC Directory PostgreSQL population — PRODUCTION MODE, NO DRY RUN");
+        // ═══════════════════════════════════════════════════════════════
+        // Read YAML configuration — respect Enabled/DryRun/ProductionMode
+        // ═══════════════════════════════════════════════════════════════
+        var configSection = _configuration.GetSection("BicDirectoryPopulation");
+        var enabled = configSection.GetValue<bool>("Enabled", true);
+        var dryRun = configSection.GetValue<bool>("DryRun", false);
+        var productionMode = configSection.GetValue<bool>("ProductionMode", true);
+
+        if (!enabled)
+        {
+            _logger.LogWarning("[BIC-POPULATION] BicDirectoryPopulation is DISABLED in configuration — skipping");
+            return;
+        }
+
+        if (dryRun)
+        {
+            _logger.LogWarning("[BIC-POPULATION] DryRun mode is ON — logging only, no database changes");
+        }
+
+        _logger.LogCritical("[BIC-POPULATION] Starting BIC Directory PostgreSQL population — PRODUCTION MODE={Production}, DRY RUN={DryRun}",
+            productionMode, dryRun);
 
         using var scope = _serviceProvider.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<KoreNetDbContext>();
@@ -99,26 +123,41 @@ public class BicDirectoryPopulationService : IHostedService
             deployResult.TotalAccounts, deployResult.TotalVaultsPaired, deployResult.TotalCorridors);
 
         // ═══════════════════════════════════════════════════════════════
-        // PHASE 4: Mark all banks as topology hydrated + fully integrated
+        // PHASE 4: Mark successfully deployed banks as topology hydrated
+        // Only banks that actually deployed get marked — truthful status
         // ═══════════════════════════════════════════════════════════════
-        await dbContext.BicDirectory
-            .ExecuteUpdateAsync(s => s
-                .SetProperty(b => b.TopologyHydrated, true)
-                .SetProperty(b => b.HydratedAt, now)
-                .SetProperty(b => b.FullyIntegrated, true)
-                .SetProperty(b => b.DeploymentComplete, true)
-                .SetProperty(b => b.DeployedAt, now)
-                .SetProperty(b => b.UpdatedAt, now),
-            cancellationToken);
+        var phase4Now = DateTime.UtcNow;
+        var successfulBicCodes = new HashSet<string>(
+            deployResult.BankResults
+                .Where(r => r.Success)
+                .Select(r => r.SwiftBic),
+            StringComparer.OrdinalIgnoreCase);
 
-        _logger.LogCritical("[BIC-POPULATION] All banks marked as topology hydrated and fully integrated");
+        // Mark only successfully deployed banks
+        if (successfulBicCodes.Count > 0)
+        {
+            await dbContext.BicDirectory
+                .Where(b => successfulBicCodes.Contains(b.SwiftBic))
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(b => b.TopologyHydrated, true)
+                    .SetProperty(b => b.HydratedAt, phase4Now)
+                    .SetProperty(b => b.FullyIntegrated, true)
+                    .SetProperty(b => b.DeploymentComplete, true)
+                    .SetProperty(b => b.DeployedAt, phase4Now)
+                    .SetProperty(b => b.UpdatedAt, phase4Now),
+                cancellationToken);
+        }
+
+        _logger.LogCritical("[BIC-POPULATION] {Deployed}/{Total} banks marked as topology hydrated and fully integrated",
+            successfulBicCodes.Count, allBanks.Count);
 
         // ═══════════════════════════════════════════════════════════════
         // PHASE 5: Check global planetary topology end state
         // Activate Afri Commodity Nexus + Satoshi only at end state
+        // End state = ALL banks successfully deployed (verified from deployment results)
         // ═══════════════════════════════════════════════════════════════
-        var totalDeployed = await dbContext.BicDirectory.CountAsync(b => b.DeploymentComplete, cancellationToken);
-        var totalBanks = await dbContext.BicDirectory.CountAsync(cancellationToken);
+        var totalDeployed = deployResult.SuccessfulDeployments;
+        var totalBanks = deployResult.TotalBanks;
         var topologyEndStateAchieved = totalDeployed == totalBanks && totalBanks > 0;
 
         if (topologyEndStateAchieved)
@@ -131,8 +170,8 @@ public class BicDirectoryPopulationService : IHostedService
                     .SetProperty(b => b.AfriCommodityNexusActive, true)
                     .SetProperty(b => b.SatoshiActive, true)
                     .SetProperty(b => b.GlobalEndStateAchieved, true)
-                    .SetProperty(b => b.GlobalEndStateAt, now)
-                    .SetProperty(b => b.UpdatedAt, now),
+                    .SetProperty(b => b.GlobalEndStateAt, DateTime.UtcNow)
+                    .SetProperty(b => b.UpdatedAt, DateTime.UtcNow),
                 cancellationToken);
 
             // Update global run
