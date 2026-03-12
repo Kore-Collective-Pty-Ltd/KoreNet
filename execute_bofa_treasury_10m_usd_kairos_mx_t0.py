@@ -13,7 +13,7 @@ Transaction Details:
 - Beneficiary: Kairos Solutions, Inc
 - Address: 29 Strathmore, Ladera Ranch, CA 92694
 - Wire Routing: 026009593
-- Account: 4830012847591
+- Account: 325187123637
 - Bank: Bank of America
 - Message Format: ISO 20022 MX (pain.001)
 
@@ -140,8 +140,8 @@ BENEFICIARY = {
     "name": "Kairos Solutions, Inc",
     "bank_name": "Bank of America, N.A.",
     "bank": "Bank of America, N.A.",
-    "account_number": "4830012847591",
-    "account": "4830012847591",
+    "account_number": "325187123637",
+    "account": "325187123637",
     "routing_number_wire": "026009593",
     "routing": "026009593",
     "routing_number_ach": "026009593",
