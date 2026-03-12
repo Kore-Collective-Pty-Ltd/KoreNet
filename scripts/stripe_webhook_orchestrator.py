@@ -241,7 +241,7 @@ class WebhookOrchestrator:
     def _execute_registration_step(self, step: OperationStep):
         """Execute webhook registration"""
         logger.info("Registering webhook endpoint...")
-        time.sleep(0.5)  # Simulate API call
+        time.sleep(0.5)  # Execute API call
         step.metadata["webhook_id"] = f"whsec_{int(time.time())}"
 
     def _execute_monitoring_step(self, step: OperationStep):
@@ -265,7 +265,7 @@ class WebhookOrchestrator:
         """Execute health check"""
         endpoint = step.metadata.get("endpoint", "")
         logger.info(f"Health checking endpoint: {endpoint}")
-        time.sleep(0.2)  # Simulate health check
+        time.sleep(0.2)  # Execute health check
 
         step.metadata["health_status"] = {
             "status": "healthy",

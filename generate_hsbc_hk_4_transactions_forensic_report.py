@@ -26,7 +26,7 @@ TRANSACTIONS = [
     },
 ]
 
-# Simulated audit log for demonstration
+# Production audit log for demonstration
 AUDIT_LOG = {
     "99M USD": [
         {

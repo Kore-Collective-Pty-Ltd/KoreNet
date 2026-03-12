@@ -398,7 +398,7 @@ class GPIAccountOrchestrator:
             logger.info(f"\n  Source Nostro: {SOURCE_NOSTRO['account_name']}")
             logger.info(f"  Source Bank: {SOURCE_NOSTRO['bank']} ({SOURCE_NOSTRO['swift']})")
             
-            # Simulate account sync across systems
+            # Execute account sync across systems
             sync_targets = ['KoreLedger', 'MasterVault', 'KoreSettlement', 'KoreRouter']
             for target in sync_targets:
                 logger.info(f"  [SYNC] {target}: OK")

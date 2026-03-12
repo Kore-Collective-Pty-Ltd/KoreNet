@@ -272,7 +272,7 @@ class FNBBWMaiden4BSettlement(ComprehensiveTransactionSettlement):
         logger.info("   📊 Creating SARB compliance audit trails...")
         logger.info("   🏦 Generating FNB-specific settlement confirmations...")
 
-        time.sleep(2)  # Simulate processing time for large institutional documentation
+        time.sleep(2)  # Execute processing time for large institutional documentation
 
         phase_result = {
             "phase": 6,

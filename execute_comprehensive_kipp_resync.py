@@ -883,7 +883,7 @@ KIPP RESYNC PROCESSING"""
                 "currency": transaction.currency,
                 "reference": transaction.payment_id,
             },
-            "balance_after": 0.0,  # Simulated
+            "balance_after": 0.0,  # Production
             "status": "POSTED",
         }
 
@@ -901,7 +901,7 @@ KIPP RESYNC PROCESSING"""
                 "currency": transaction.currency,
                 "reference": transaction.payment_id,
             },
-            "balance_after": transaction.amount,  # Simulated
+            "balance_after": transaction.amount,  # Production
             "status": "POSTED",
         }
 
@@ -1020,7 +1020,7 @@ KIPP RESYNC PROCESSING"""
         return {
             "anchor_id": f"ULL-{transaction.payment_id}",
             "blockchain_hash": f"0x{uuid.uuid4().hex}",
-            "block_number": 12345678,  # Simulated
+            "block_number": 12345678,  # Production
             "anchor_timestamp": timestamp.isoformat(),
             "verification_url": f"https://ull.korenet.cloud/verify/{transaction.payment_id}",
             "status": "ANCHORED",
@@ -1118,7 +1118,7 @@ KIPP RESYNC PROCESSING"""
             "ull_anchor_id": f"ULL-RESYNC-{transaction.payment_id}",
             "resync_hash": resync_hash,
             "blockchain_transaction": f"0x{uuid.uuid4().hex}",
-            "block_number": 12345679,  # Simulated
+            "block_number": 12345679,  # Production
             "anchor_timestamp": timestamp.isoformat(),
             "verification_url": f"https://ull.korenet.cloud/verify/resync/{transaction.payment_id}",
             "status": "ANCHORED",

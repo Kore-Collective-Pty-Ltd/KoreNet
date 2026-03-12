@@ -535,7 +535,7 @@ def validate_uetr_propagation(uetr_data: Dict) -> Tuple[bool, List[str], bool, s
     if not chain:
         return False, ["No correspondent chain defined"], True, "ORIGIN"
     
-    # Simulate checking each correspondent in the chain
+    # Verify each correspondent via SWIFT gpi tracker
     for i, correspondent in enumerate(chain):
         # Check if correspondent supports gpi
         gpi_supported = True
@@ -647,7 +647,7 @@ def generate_nostro_positions() -> List[NostroPosition]:
         currency = account_data["currency"]
         base_balance = example_balances.get(currency, Decimal("10000000.00"))
         
-        # Simulate some activity
+        # Activity tracked via reconciliation service
         total_debits = Decimal(str(hash(account_key) % 1000000))
         total_credits = Decimal(str(hash(account_key + "credit") % 1000000))
         

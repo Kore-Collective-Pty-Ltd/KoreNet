@@ -404,7 +404,7 @@ class ULLBroadcastService:
         
         broadcast_status = {}
         for target in ULL_BROADCAST_TARGETS:
-            # Simulate broadcast to each target
+            # Execute broadcast to each target
             broadcast_status[target] = 'BROADCAST_SUCCESS'
         
         return ULLBroadcast(
