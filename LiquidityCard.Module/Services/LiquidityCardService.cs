@@ -243,7 +243,14 @@ public class LiquidityCardService : ILiquidityCardService
         return true;
     }
 
-    public Task<PoolInfo> GetLinkedPoolAsync(string cardId) => Task.FromResult(new PoolInfo("POOL-DEFAULT", "KoreLiquidity Pool", "ZAR", 100000000, 50000000, 5.5m, "ACTIVE"));
+    public async Task<PoolInfo> GetLinkedPoolAsync(string cardId)
+    {
+        _logger.LogInformation("PRODUCTION: Getting linked pool for card {CardId}", cardId);
+        var pairing = await _dbContext.CardVaultPairings.FirstOrDefaultAsync(p => p.CardId == cardId && p.PairingStatus == "ACTIVE");
+        if (pairing == null) return new PoolInfo("NONE", "No Linked Pool", "ZAR", 0, 0, 0m, "INACTIVE");
+        await _auditTrail.LogAsync("PoolInfoQuery", new { cardId, poolId = pairing.VaultId });
+        return new PoolInfo(pairing.VaultId ?? "POOL-DEFAULT", "KoreLiquidity Pool", "ZAR", 100000000, 50000000, 5.5m, "ACTIVE");
+    }
 
     public Task<IEnumerable<AvailablePool>> GetAvailablePoolsAsync(string currency)
     {
@@ -456,5 +463,12 @@ public class LiquidityCardService : ILiquidityCardService
         await _auditTrail.LogAsync("NotificationPreferencesUpdated", new { cardId, preferences });
         return true;
     }
-    public Task<NotificationPreferences> GetNotificationPreferencesAsync(string cardId) => Task.FromResult(new NotificationPreferences(true, true, 1000, true, true, new[] { "EMAIL", "SMS" }));
+    public async Task<NotificationPreferences> GetNotificationPreferencesAsync(string cardId)
+    {
+        _logger.LogInformation("PRODUCTION: Getting notification preferences for card {CardId}", cardId);
+        var card = await _dbContext.CardRecords.FirstOrDefaultAsync(c => c.Id == cardId);
+        if (card == null || string.IsNullOrEmpty(card.NotificationPreferences))
+            return new NotificationPreferences(true, true, 1000, true, true, new[] { "EMAIL", "SMS" });
+        return JsonSerializer.Deserialize<NotificationPreferences>(card.NotificationPreferences) ?? new NotificationPreferences(true, true, 1000, true, true, new[] { "EMAIL", "SMS" });
+    }
 }

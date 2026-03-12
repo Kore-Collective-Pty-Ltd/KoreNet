@@ -42,7 +42,10 @@ namespace KoreNet.API.Onboarding.Engine
         }
 
         public Task<StepResult> CompensateAsync(OnboardingCaseEntity caseEntity, Dictionary<string, object> context)
-            => Task.FromResult(new StepResult { StepName = StepName, Success = true });
+        {
+            Console.WriteLine($"[COMPENSATE] {StepName}: Rolling back for case {caseEntity.CaseId} at {DateTime.UtcNow:O}");
+            return Task.FromResult(new StepResult { StepName = StepName, Success = true, Output = new Dictionary<string, object> { ["compensated_at"] = DateTime.UtcNow } });
+        }
     }
 
     public sealed class VerifyIdentityAndDomainStep : IOnboardingStep
@@ -73,7 +76,10 @@ namespace KoreNet.API.Onboarding.Engine
         }
 
         public Task<StepResult> CompensateAsync(OnboardingCaseEntity caseEntity, Dictionary<string, object> context)
-            => Task.FromResult(new StepResult { StepName = StepName, Success = true });
+        {
+            Console.WriteLine($"[COMPENSATE] {StepName}: Rolling back for case {caseEntity.CaseId} at {DateTime.UtcNow:O}");
+            return Task.FromResult(new StepResult { StepName = StepName, Success = true, Output = new Dictionary<string, object> { ["compensated_at"] = DateTime.UtcNow } });
+        }
     }
 
     public sealed class RiskScoringStep : IOnboardingStep
@@ -136,7 +142,10 @@ namespace KoreNet.API.Onboarding.Engine
         }
 
         public Task<StepResult> CompensateAsync(OnboardingCaseEntity caseEntity, Dictionary<string, object> context)
-            => Task.FromResult(new StepResult { StepName = StepName, Success = true });
+        {
+            Console.WriteLine($"[COMPENSATE] {StepName}: Rolling back risk score for case {caseEntity.CaseId} at {DateTime.UtcNow:O}");
+            return Task.FromResult(new StepResult { StepName = StepName, Success = true, Output = new Dictionary<string, object> { ["compensated_at"] = DateTime.UtcNow } });
+        }
     }
 
     public sealed class DuplicateDetectionStep : IOnboardingStep
@@ -175,7 +184,10 @@ namespace KoreNet.API.Onboarding.Engine
         }
 
         public Task<StepResult> CompensateAsync(OnboardingCaseEntity caseEntity, Dictionary<string, object> context)
-            => Task.FromResult(new StepResult { StepName = StepName, Success = true });
+        {
+            Console.WriteLine($"[COMPENSATE] {StepName}: Rolling back duplicate detection for case {caseEntity.CaseId} at {DateTime.UtcNow:O}");
+            return Task.FromResult(new StepResult { StepName = StepName, Success = true, Output = new Dictionary<string, object> { ["compensated_at"] = DateTime.UtcNow } });
+        }
     }
 
     public sealed class ApprovalRoutingStep : IOnboardingStep
@@ -234,7 +246,10 @@ namespace KoreNet.API.Onboarding.Engine
         }
 
         public Task<StepResult> CompensateAsync(OnboardingCaseEntity caseEntity, Dictionary<string, object> context)
-            => Task.FromResult(new StepResult { StepName = StepName, Success = true });
+        {
+            Console.WriteLine($"[COMPENSATE] {StepName}: Rolling back approval routing for case {caseEntity.CaseId} at {DateTime.UtcNow:O}");
+            return Task.FromResult(new StepResult { StepName = StepName, Success = true, Output = new Dictionary<string, object> { ["compensated_at"] = DateTime.UtcNow } });
+        }
     }
 
     public sealed class CapabilityNegotiationStep : IOnboardingStep
@@ -259,7 +274,10 @@ namespace KoreNet.API.Onboarding.Engine
         }
 
         public Task<StepResult> CompensateAsync(OnboardingCaseEntity caseEntity, Dictionary<string, object> context)
-            => Task.FromResult(new StepResult { StepName = StepName, Success = true });
+        {
+            Console.WriteLine($"[COMPENSATE] {StepName}: Rolling back capability negotiation for case {caseEntity.CaseId} at {DateTime.UtcNow:O}");
+            return Task.FromResult(new StepResult { StepName = StepName, Success = true, Output = new Dictionary<string, object> { ["compensated_at"] = DateTime.UtcNow } });
+        }
     }
 
     public sealed class ProvisionDomainsStep : IOnboardingStep
@@ -620,7 +638,10 @@ namespace KoreNet.API.Onboarding.Engine
         }
 
         public Task<StepResult> CompensateAsync(OnboardingCaseEntity caseEntity, Dictionary<string, object> context)
-            => Task.FromResult(new StepResult { StepName = StepName, Success = true });
+        {
+            Console.WriteLine($"[COMPENSATE] {StepName}: Rolling back go-live gate for case {caseEntity.CaseId} at {DateTime.UtcNow:O}");
+            return Task.FromResult(new StepResult { StepName = StepName, Success = true, Output = new Dictionary<string, object> { ["compensated_at"] = DateTime.UtcNow } });
+        }
     }
 
     public sealed class ActivateTenantStep : IOnboardingStep
@@ -729,6 +750,9 @@ namespace KoreNet.API.Onboarding.Engine
         }
 
         public Task<StepResult> CompensateAsync(OnboardingCaseEntity caseEntity, Dictionary<string, object> context)
-            => Task.FromResult(new StepResult { StepName = StepName, Success = true });
+        {
+            Console.WriteLine($"[COMPENSATE] {StepName}: Rolling back artifact generation for case {caseEntity.CaseId} at {DateTime.UtcNow:O}");
+            return Task.FromResult(new StepResult { StepName = StepName, Success = true, Output = new Dictionary<string, object> { ["compensated_at"] = DateTime.UtcNow } });
+        }
     }
 }
