@@ -93,6 +93,7 @@
     <ProjectReference Include="../src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Core/KoreNet.PreGenesisReadiness.Core.csproj" />
     <ProjectReference Include="../src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Application/KoreNet.PreGenesisReadiness.Application.csproj" />
     <ProjectReference Include="../src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Infrastructure/KoreNet.PreGenesisReadiness.Infrastructure.csproj" />
+    <ProjectReference Include="../src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Host/KoreNet.PreGenesisReadiness.Host.csproj" />
     <ProjectReference Include="../KORS.GoLive.Module/KORS.GoLive.Module.csproj" />
     <ProjectReference Include="../KoreNet.Topology/KoreNet.Topology.csproj" />
     <ProjectReference Include="../KoreNet.Ledger.Core/KoreNet.Ledger.Core.csproj" />
