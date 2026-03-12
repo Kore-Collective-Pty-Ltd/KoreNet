@@ -137,7 +137,7 @@ _TRANSITIONS: Dict[PaymentState, Set[PaymentState]] = {
     PaymentState.FUNDS_SPENDABLE: {PaymentState.VISIBILITY_BROADCAST, PaymentState.FAILED},
     PaymentState.VISIBILITY_BROADCAST: {PaymentState.PAYPACK_GENERATED, PaymentState.FAILED},
     PaymentState.PAYPACK_GENERATED: {PaymentState.POST_SETTLEMENT_MONITORING, PaymentState.FAILED},
-    PaymentState.POST_SETTLEMENT_MONITORING: {PaymentState.FINAL_SETTLED, PaymentState.REPAIR_REQUIRED},
+    PaymentState.POST_SETTLEMENT_MONITORING: {PaymentState.FINAL_SETTLED, PaymentState.REPAIR_REQUIRED, PaymentState.FAILED},
     # Exception state transitions
     PaymentState.AML_REVIEW: {PaymentState.PEP_SCREEN, PaymentState.BLOCKED, PaymentState.FAILED},
     PaymentState.SANCTIONS_REVIEW: {
