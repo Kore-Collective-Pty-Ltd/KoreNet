@@ -110,7 +110,7 @@ class JPMTreasuryMXSettlementWorkflow:
             "beneficiary_name": "Kairos Solutions, Inc",
             "entity_name": "Kairos Solutions, Inc",
             "bank_name": "Bank of America, N.A.",
-            "account_number": "4830012847591",
+            "account_number": "325187123637",
             "routing_number": "026009593",
             "swift_code": "BOFAUS3N",
             "amount": 99000000.00,
