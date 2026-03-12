@@ -1341,6 +1341,18 @@ builder.Services.AddScoped<KoreNet.API.Messaging.TransactionEventHandler>();
 // Migrated from RabbitMQ to Azure Service Bus for transaction event listening
 builder.Services.AddHostedService<KoreNet.API.Services.ServiceBusTransactionEventListenerService>();
 
+// ═══════════════════════════════════════════════════════════════════════════════
+// BIC Directory Population — IHostedService that on startup:
+// 1. Loads all ~45,000 banks from BicDirectoryRegistry into PostgreSQL
+// 2. Deploys topology (accounts, nostros, vostros, vaults, corridors, toggles) to every bank
+// 3. Hydrates all banks, activates Afri Commodity Nexus + Satoshi at global end-state
+// 4. Executes full lifecycle: pre-genesis → genesis → post-genesis → remediation → sweep
+// 5. GBCC takes autonomous control post-sweep
+// 6. Sends notifications via email, eventbus, MT199
+// Production only — no dry runs, no batching, all real data simultaneously
+// ═══════════════════════════════════════════════════════════════════════════════
+builder.Services.AddHostedService<KoreNet.API.Services.BicDirectoryPopulationService>();
+
 AppContext.SetSwitch("System.Net.Http.SocketsHttpHandler.Http2UnencryptedSupport", true);
 
 // PRODUCTION ENFORCEMENT: FabricData gRPC endpoint must be explicitly configured
