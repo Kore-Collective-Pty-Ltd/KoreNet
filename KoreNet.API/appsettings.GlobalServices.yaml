@@ -382,7 +382,7 @@ BicDirectoryPopulation:
     GlobalInfinityMeshActive: true
   EcosystemModules:
     SaharaActive: true
-    SandaActive: true
+    SaharaSandsActive: true
     RrrActive: true
     AfriCommodityNexusActive: true  # activated at global end-state only
     SatoshiActive: true              # activated at global end-state only
