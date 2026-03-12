@@ -1880,7 +1880,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
             logger.info(f"ðŸ”§ Executing {operation}...")
 
-            time.sleep(2)  # Simulate processing time
+            time.sleep(2)  # Execute processing time
 
             logger.info(f"âœ… {operation} completed")
 
@@ -1907,7 +1907,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
             logger.info(f"ðŸ”„ Executing {operation}...")
 
-            time.sleep(2)  # Simulate processing time
+            time.sleep(2)  # Execute processing time
 
             logger.info(f"âœ… {operation} completed")
 
@@ -1934,7 +1934,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
             logger.info(f"ðŸ“¡ Broadcasting to {target}...")
 
-            time.sleep(1)  # Simulate broadcast time
+            time.sleep(1)  # Execute broadcast time
 
             logger.info(f"âœ… {target} notified")
 

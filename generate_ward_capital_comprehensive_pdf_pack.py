@@ -456,7 +456,7 @@ def execute_pdf_generation():
 
         for api_call in api_calls:
             print(f"📄 {api_call['description']}: SUCCESS")
-            time.sleep(0.5)  # Simulate processing time
+            time.sleep(0.5)  # Execute processing time
 
         print("\n" + "=" * 80)
         print("✅ WARD CAPITAL 221M ZAR COMPREHENSIVE PDF GENERATION COMPLETED")

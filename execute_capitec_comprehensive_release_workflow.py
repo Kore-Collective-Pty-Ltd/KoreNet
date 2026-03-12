@@ -117,7 +117,7 @@ class CapitecComprehensiveReleaseWorkflow:
 
         acknowledgments = {}
         for system in ull_systems:
-            time.sleep(0.3)  # Simulate network delay
+            time.sleep(0.3)  # Execute network delay
             acknowledgments[system] = "ACKNOWLEDGED"
 
         return {

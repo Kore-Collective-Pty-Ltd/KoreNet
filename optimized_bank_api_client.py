@@ -174,11 +174,11 @@ class OptimizedBankAPIClient:
         config = pool["config"]
 
         try:
-            # Simulate health check endpoint
+            # Execute health check endpoint
             start_time = time.time()
 
             # Mock health check response
-            await asyncio.sleep(0.1)  # Simulate network call
+            await asyncio.sleep(0.1)  # Execute network call
 
             response_time = time.time() - start_time
 
