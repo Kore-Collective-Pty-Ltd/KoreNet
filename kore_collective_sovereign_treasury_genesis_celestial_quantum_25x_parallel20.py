@@ -89,7 +89,7 @@ logger = logging.getLogger(__name__)
 
 BLOCKCHAIN_MODE = "PRODUCTION"
 
-ALLOW_PRODUCTION = False
+ALLOW_SIMULATION = False
 ALLOW_STUBS = False
 ALLOW_PLACEHOLDERS = False
 

@@ -153,7 +153,7 @@ def main():
     print("🚀 ITT COMPREHENSIVE PRODUCTION EXECUTION")
     print("=" * 80)
     print(f"⏰ Execution Time: {datetime.now(timezone.utc).isoformat()}Z")
-    print(f"🔐 Mode: PRODUCTION LIVE (NO PRODUCTION)")
+    print(f"🔐 Mode: PRODUCTION LIVE (NO SIMULATION)")
     print(f"👥 Signers: Bryan Maiden & General Benjii")
     print("=" * 80)
 
