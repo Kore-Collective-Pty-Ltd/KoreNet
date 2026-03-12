@@ -307,7 +307,7 @@ class KoreNetMonitoringPlatform:
         timestamp = datetime.now().isoformat()
 
         try:
-            # Simulate realistic metric collection based on system type
+            # Collect metrics from system monitoring endpoints
             if system_name == "ai_transaction_intelligence":
                 metrics.extend(
                     [

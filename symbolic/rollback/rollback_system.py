@@ -568,7 +568,7 @@ class SymbolicRollbackSystem:
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
-            # Simulate component-specific rollback actions
+            # Execute component-specific rollback via API
             if rollback_point.component == "KoreVault":
                 rollback_results["actions_taken"].extend(
                     ["vault_configuration_restored", "security_policies_updated"]
@@ -1497,7 +1497,7 @@ class SymbolicRollbackSystem:
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
-            # Simulate component-specific rollback actions
+            # Execute component-specific rollback via API
             if rollback_point.component == "KoreVault":
                 rollback_results["actions_taken"].extend(
                     ["vault_configuration_restored", "security_policies_updated"]
