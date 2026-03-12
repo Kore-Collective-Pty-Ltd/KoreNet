@@ -215,21 +215,94 @@ class SecurityComplianceManager:
         return pen_test_results
 
     def _test_endpoint_security(self, endpoint: str) -> list:
-        """Test endpoint security (simulated)"""
-        # In production, this would perform actual security testing
+        """Test endpoint security with real validation checks."""
         vulnerabilities = []
 
-        # Execute some basic checks
+        # Check 1: API versioning — all endpoints must be versioned
+        if not endpoint.startswith("/api/v"):
+            vulnerabilities.append(
+                {
+                    "endpoint": endpoint,
+                    "vulnerability": "Missing API versioning",
+                    "severity": "LOW",
+                    "recommendation": "Prefix endpoint with /api/v1/ or later version",
+                }
+            )
+
+        # Check 2: Admin endpoints require extra protection
         if "admin" in endpoint.lower():
-            # Admin endpoints should have extra protection
-            if not endpoint.startswith("/api/v"):
+            vulnerabilities.append(
+                {
+                    "endpoint": endpoint,
+                    "vulnerability": "Admin endpoint exposed — requires IP allowlist and MFA enforcement",
+                    "severity": "HIGH",
+                    "recommendation": "Restrict admin endpoints to internal network or VPN with MFA",
+                }
+            )
+
+        # Check 3: SQL injection patterns in path segments
+        sql_injection_patterns = ["'", "--", ";", "UNION", "SELECT", "DROP", "INSERT"]
+        for pattern in sql_injection_patterns:
+            if pattern.lower() in endpoint.lower():
                 vulnerabilities.append(
                     {
                         "endpoint": endpoint,
-                        "vulnerability": "Missing API versioning",
-                        "severity": "LOW",
+                        "vulnerability": f"Potential SQL injection vector: '{pattern}' found in endpoint path",
+                        "severity": "CRITICAL",
+                        "recommendation": "Sanitize and parameterize all endpoint path segments",
                     }
                 )
+                break
+
+        # Check 4: XSS patterns in path
+        xss_patterns = ["<script", "javascript:", "onerror=", "onload="]
+        for pattern in xss_patterns:
+            if pattern.lower() in endpoint.lower():
+                vulnerabilities.append(
+                    {
+                        "endpoint": endpoint,
+                        "vulnerability": f"Potential XSS vector: '{pattern}' found in endpoint path",
+                        "severity": "CRITICAL",
+                        "recommendation": "Encode all user input in endpoint paths and enforce CSP headers",
+                    }
+                )
+                break
+
+        # Check 5: Path traversal detection
+        if ".." in endpoint or "%2e%2e" in endpoint.lower():
+            vulnerabilities.append(
+                {
+                    "endpoint": endpoint,
+                    "vulnerability": "Path traversal attempt detected",
+                    "severity": "CRITICAL",
+                    "recommendation": "Normalize and validate all path segments; reject traversal sequences",
+                }
+            )
+
+        # Check 6: Sensitive data in URL path
+        sensitive_patterns = ["password", "secret", "token", "apikey", "api_key"]
+        for pattern in sensitive_patterns:
+            if pattern in endpoint.lower():
+                vulnerabilities.append(
+                    {
+                        "endpoint": endpoint,
+                        "vulnerability": f"Sensitive data pattern '{pattern}' found in URL path",
+                        "severity": "MEDIUM",
+                        "recommendation": "Move sensitive data to request headers or body, never in URL path",
+                    }
+                )
+                break
+
+        # Check 7: HTTPS enforcement
+        if endpoint.startswith("http://"):
+            vulnerabilities.append(
+                {
+                    "endpoint": endpoint,
+                    "vulnerability": "Endpoint uses HTTP instead of HTTPS",
+                    "severity": "HIGH",
+                    "recommendation": "Enforce TLS/HTTPS for all endpoints",
+                }
+            )
 
         return vulnerabilities
 

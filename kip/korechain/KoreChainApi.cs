@@ -232,8 +232,79 @@ namespace KorePay.KoreChain.Services
 
         public async Task<bool> ValidateControlAsync(ComplianceFramework framework, string controlId, IEnumerable<AuditEvent> events)
         {
-            // Implementation for specific control validation
-            return await Task.FromResult(true);
+            _logger.LogInformation("Validating control {ControlId} for framework {Framework} across {EventCount} events",
+                controlId, framework, events.Count());
+
+            // Route to framework-specific control validation
+            switch (framework)
+            {
+                case ComplianceFramework.SOX:
+                    // SOX control validation: require approver and change ticket for change controls
+                    if (controlId.StartsWith("SOX-404"))
+                    {
+                        var changeEvents = events.Where(e => e.EventType.Contains("change") || e.EventType.Contains("deployment"));
+                        var allAuthorized = changeEvents.All(e => e.Metadata.ContainsKey("approver") && e.Metadata.ContainsKey("change_ticket"));
+                        if (!allAuthorized)
+                        {
+                            _logger.LogWarning("SOX control {ControlId} failed: unauthorized changes detected", controlId);
+                            return false;
+                        }
+                    }
+                    break;
+
+                case ComplianceFramework.PCI_DSS:
+                    // PCI DSS control validation: verify access controls and MFA
+                    if (controlId.StartsWith("PCI-8"))
+                    {
+                        var accessEvents = events.Where(e => e.EventType.Contains("access") || e.EventType.Contains("auth"));
+                        var failedAccess = accessEvents.Where(e => e.Status == "failed");
+                        if (failedAccess.Count() > accessEvents.Count() * 0.1)
+                        {
+                            _logger.LogWarning("PCI DSS control {ControlId} failed: excessive failed access attempts ({FailedCount}/{TotalCount})",
+                                controlId, failedAccess.Count(), accessEvents.Count());
+                            return false;
+                        }
+                    }
+                    break;
+
+                case ComplianceFramework.ISO27001:
+                    // ISO 27001 control validation: verify information security controls
+                    if (controlId.StartsWith("ISO-A"))
+                    {
+                        var securityEvents = events.Where(e => e.EventType.Contains("security") || e.EventType.Contains("incident"));
+                        var unresolvedIncidents = securityEvents.Where(e => e.Status != "resolved" && e.Status != "closed");
+                        if (unresolvedIncidents.Any())
+                        {
+                            _logger.LogWarning("ISO 27001 control {ControlId} failed: {Count} unresolved security incidents",
+                                controlId, unresolvedIncidents.Count());
+                            return false;
+                        }
+                    }
+                    break;
+
+                case ComplianceFramework.Basel_III:
+                    // Basel III control validation: verify operational resilience
+                    if (controlId.StartsWith("BASEL-OR"))
+                    {
+                        var operationalEvents = events.Where(e => e.EventType.Contains("operational") || e.EventType.Contains("resilience"));
+                        var failedOps = operationalEvents.Where(e => e.Status == "failed");
+                        if (failedOps.Count() > 0)
+                        {
+                            _logger.LogWarning("Basel III control {ControlId} failed: {Count} operational failures detected",
+                                controlId, failedOps.Count());
+                            return false;
+                        }
+                    }
+                    break;
+
+                default:
+                    _logger.LogWarning("Unknown compliance framework {Framework} for control {ControlId}", framework, controlId);
+                    return false;
+            }
+
+            _logger.LogInformation("Control {ControlId} validation passed for framework {Framework}", controlId, framework);
+            await Task.CompletedTask;
+            return true;
         }
 
         private void ValidateSOXRequirements(AuditEvent auditEvent)
@@ -285,12 +356,46 @@ namespace KorePay.KoreChain.Services
             var accessEvents = events.Where(e => e.EventType.Contains("access") || e.EventType.Contains("auth"));
             var failedAccess = accessEvents.Where(e => e.Status == "failed");
 
+            // PCI 8.3: MFA validation - check that all access events have MFA metadata
+            var mfaEvents = accessEvents.Where(e => e.Metadata.ContainsKey("mfa_verified"));
+            var mfaCompliant = accessEvents.All(e => e.Metadata.ContainsKey("mfa_verified") && e.Metadata["mfa_verified"] == "true");
+
             report.Controls.Add(new ComplianceControl
             {
                 ControlId = "PCI-8.3",
                 Description = "Multi-factor authentication",
-                IsCompliant = true, // Would validate MFA requirements
-                Evidence = accessEvents.Select(e => e.EventId).ToList()
+                IsCompliant = mfaCompliant,
+                Evidence = accessEvents.Select(e => e.EventId).ToList(),
+                Findings = mfaCompliant
+                    ? new List<string>()
+                    : accessEvents.Where(e => !e.Metadata.ContainsKey("mfa_verified") || e.Metadata["mfa_verified"] != "true")
+                        .Select(e => $"Missing or failed MFA: {e.EventId}").ToList()
+            });
+
+            // PCI 10.1: Audit trail - verify all access events are logged with timestamp
+            var auditCompliant = accessEvents.All(e => e.Timestamp != default);
+            report.Controls.Add(new ComplianceControl
+            {
+                ControlId = "PCI-10.1",
+                Description = "Audit trail for access to cardholder data",
+                IsCompliant = auditCompliant,
+                Evidence = accessEvents.Select(e => e.EventId).ToList(),
+                Findings = auditCompliant
+                    ? new List<string>()
+                    : new List<string> { "Some access events missing timestamps" }
+            });
+
+            // PCI 6.5: Secure development - check failed access rate
+            var failureRate = accessEvents.Any() ? (double)failedAccess.Count() / accessEvents.Count() : 0;
+            report.Controls.Add(new ComplianceControl
+            {
+                ControlId = "PCI-6.5",
+                Description = "Secure access failure rate within threshold",
+                IsCompliant = failureRate <= 0.05,
+                Evidence = failedAccess.Select(e => e.EventId).ToList(),
+                Findings = failureRate > 0.05
+                    ? new List<string> { $"Access failure rate {failureRate:P1} exceeds 5% threshold" }
+                    : new List<string>()
             });
 
             report.IsCompliant = report.Controls.All(c => c.IsCompliant);
@@ -299,14 +404,92 @@ namespace KorePay.KoreChain.Services
 
         private async Task GenerateISO27001Report(ComplianceReport report, IEnumerable<AuditEvent> events)
         {
-            // ISO 27001 compliance validation
-            await Task.CompletedTask; // Production: async operation completed
+            // ISO 27001 A.12: Operations security - verify operational events
+            var operationalEvents = events.Where(e => e.EventType.Contains("operational") || e.EventType.Contains("system"));
+            var unresolvedOps = operationalEvents.Where(e => e.Status != "resolved" && e.Status != "closed" && e.Status != "success");
+
+            report.Controls.Add(new ComplianceControl
+            {
+                ControlId = "ISO-A.12",
+                Description = "Operations security — all operational events resolved",
+                IsCompliant = !unresolvedOps.Any(),
+                Evidence = operationalEvents.Select(e => e.EventId).ToList(),
+                Findings = unresolvedOps.Select(e => $"Unresolved operational event: {e.EventId} (status: {e.Status})").ToList()
+            });
+
+            // ISO 27001 A.9: Access control - verify access events have proper authorization
+            var accessEvents = events.Where(e => e.EventType.Contains("access") || e.EventType.Contains("auth"));
+            var unauthorizedAccess = accessEvents.Where(e => !e.Metadata.ContainsKey("access_level"));
+
+            report.Controls.Add(new ComplianceControl
+            {
+                ControlId = "ISO-A.9",
+                Description = "Access control — all access events authorized",
+                IsCompliant = !unauthorizedAccess.Any(),
+                Evidence = accessEvents.Select(e => e.EventId).ToList(),
+                Findings = unauthorizedAccess.Select(e => $"Unauthorized access event: {e.EventId}").ToList()
+            });
+
+            // ISO 27001 A.16: Information security incident management
+            var securityIncidents = events.Where(e => e.EventType.Contains("incident") || e.EventType.Contains("security"));
+            var openIncidents = securityIncidents.Where(e => e.Status != "resolved" && e.Status != "closed");
+
+            report.Controls.Add(new ComplianceControl
+            {
+                ControlId = "ISO-A.16",
+                Description = "Security incident management — all incidents resolved",
+                IsCompliant = !openIncidents.Any(),
+                Evidence = securityIncidents.Select(e => e.EventId).ToList(),
+                Findings = openIncidents.Select(e => $"Open security incident: {e.EventId}").ToList()
+            });
+
+            report.IsCompliant = report.Controls.All(c => c.IsCompliant);
+            await Task.CompletedTask;
         }
 
         private async Task GenerateBaselIIIReport(ComplianceReport report, IEnumerable<AuditEvent> events)
         {
-            // Basel III operational resilience validation
-            await Task.CompletedTask; // Production: async operation completed
+            // Basel III Pillar 1: Minimum capital requirements — verify capital-related events
+            var capitalEvents = events.Where(e => e.EventType.Contains("capital") || e.EventType.Contains("reserve"));
+            var capitalBreaches = capitalEvents.Where(e => e.Status == "breach" || e.Status == "failed");
+
+            report.Controls.Add(new ComplianceControl
+            {
+                ControlId = "BASEL-PILLAR1",
+                Description = "Minimum capital requirements — no capital adequacy breaches",
+                IsCompliant = !capitalBreaches.Any(),
+                Evidence = capitalEvents.Select(e => e.EventId).ToList(),
+                Findings = capitalBreaches.Select(e => $"Capital adequacy breach: {e.EventId}").ToList()
+            });
+
+            // Basel III Operational Resilience: verify operational continuity
+            var operationalEvents = events.Where(e => e.EventType.Contains("operational") || e.EventType.Contains("resilience"));
+            var operationalFailures = operationalEvents.Where(e => e.Status == "failed" || e.Status == "degraded");
+
+            report.Controls.Add(new ComplianceControl
+            {
+                ControlId = "BASEL-OR",
+                Description = "Operational resilience — service continuity maintained",
+                IsCompliant = !operationalFailures.Any(),
+                Evidence = operationalEvents.Select(e => e.EventId).ToList(),
+                Findings = operationalFailures.Select(e => $"Operational failure: {e.EventId} (status: {e.Status})").ToList()
+            });
+
+            // Basel III Pillar 3: Market discipline — verify disclosure events
+            var disclosureEvents = events.Where(e => e.EventType.Contains("disclosure") || e.EventType.Contains("reporting"));
+            var overdueDisclosures = disclosureEvents.Where(e => e.Status == "overdue" || e.Status == "pending");
+
+            report.Controls.Add(new ComplianceControl
+            {
+                ControlId = "BASEL-PILLAR3",
+                Description = "Market discipline — all disclosures current",
+                IsCompliant = !overdueDisclosures.Any(),
+                Evidence = disclosureEvents.Select(e => e.EventId).ToList(),
+                Findings = overdueDisclosures.Select(e => $"Overdue disclosure: {e.EventId}").ToList()
+            });
+
+            report.IsCompliant = report.Controls.All(c => c.IsCompliant);
+            await Task.CompletedTask;
         }
     }
 
