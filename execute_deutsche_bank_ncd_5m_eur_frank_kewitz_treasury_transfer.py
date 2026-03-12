@@ -20,7 +20,7 @@ Transfer Details:
 - Source: Deutsche Bank NCD Balance Sheet
 - Authorization: GBCC Emergency Treasury (up to 5M USD equivalent)
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 """
 
 import os

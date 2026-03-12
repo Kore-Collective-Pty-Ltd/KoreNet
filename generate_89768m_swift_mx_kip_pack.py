@@ -17,7 +17,7 @@ Generates comprehensive PDF documentation pack including:
 - Remittance advice
 - Digital notarization
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 """
 
 import json

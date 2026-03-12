@@ -21,7 +21,7 @@ Output:
 Signatures: LICK SovereignPrime+++ tier
 Full KoreLedger anchoring
 KoreID universal correlation
-NO PRODUCTIONS, NO PLACEHOLDERS
+NO SIMULATIONS, NO PLACEHOLDERS
 """
 
 import os

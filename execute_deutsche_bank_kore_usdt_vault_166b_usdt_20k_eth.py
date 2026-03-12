@@ -29,7 +29,7 @@ Creates:
 10. Integrates with all KoreNet services, security, authentication, visibility
 11. Deploys into production
 
-NO MOCKS OR PRODUCTIONS - Production mode only
+NO MOCKS OR SIMULATIONS - Production mode only
 """
 
 import base64

@@ -27,7 +27,7 @@ Features:
 - LICK Authentication (all variants)
 - Auto-approval for internal operations
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 """
 
 import os
@@ -1667,7 +1667,7 @@ def main():
     """Main entry point"""
     print("\n" + "=" * 80)
     print("KORENET VOOC EDUCATIONAL SERVICES - CITIBANK SINGAPORE COMMON ACCOUNT")
-    print("1 BILLION USD PAYMENT - PRODUCTION MODE - NO PRODUCTION")
+    print("1 BILLION USD PAYMENT - PRODUCTION MODE - NO SIMULATION")
     print("=" * 80)
     
     try:

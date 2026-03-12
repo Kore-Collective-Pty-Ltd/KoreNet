@@ -18,7 +18,7 @@ Operations:
 5. T+0 E2E escrow settlement with Kore Orchestrator, Kore Router, and ULL
 6. Lift visibility blankets globally
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 """
 
 import os

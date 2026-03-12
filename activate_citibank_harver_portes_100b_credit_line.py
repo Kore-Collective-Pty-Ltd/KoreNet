@@ -31,7 +31,7 @@ Workflow:
 3. Generate comprehensive confirmation documentation with LICK stamps
 4. Execute ULL broadcasting for visibility and compliance
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 """
 
 import os

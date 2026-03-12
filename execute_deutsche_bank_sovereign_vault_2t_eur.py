@@ -14,7 +14,7 @@ Creates:
    - Omniversal Military Global Sovereign World Expert capabilities
    - Enhanced integration across all KoreNet systems
 
-NO MOCKS OR PRODUCTIONS - Production mode only
+NO MOCKS OR SIMULATIONS - Production mode only
 """
 
 import base64

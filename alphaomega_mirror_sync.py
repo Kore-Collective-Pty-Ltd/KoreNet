@@ -4,7 +4,7 @@ Omega Ultra Mirror Sync Integration Script
 Initialize AlphaOmega sync for all vaults globally - v7.7.7
 Military Sovereign Omniversal Universal Passport Symbolic KoreOrchestrator
 GLOBALLY ACTIVATED - Production mode only
-NO MOCKS OR PRODUCTIONS
+NO MOCKS OR SIMULATIONS
 """
 
 import os

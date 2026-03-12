@@ -13,7 +13,7 @@ Settlement: T+0
 With comprehensive KIP documentation, SWIFT MT103, PACS.008, post-settlement monitoring,
 and full release workflow using Kore Orchestrator, Escrow Smart Contracts, and Kore Router
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 """
 
 import json

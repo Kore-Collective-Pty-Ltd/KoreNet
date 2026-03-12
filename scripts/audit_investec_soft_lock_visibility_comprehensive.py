@@ -18,7 +18,7 @@ TARGET BANK: Investec Bank Limited
 SWIFT: IVESZAJJXXX / INVLZAJJ
 JURISDICTION: South Africa (SARB)
 
-NO MOCKS OR PRODUCTIONS - Production mode only
+NO MOCKS OR SIMULATIONS - Production mode only
 """
 
 import hashlib

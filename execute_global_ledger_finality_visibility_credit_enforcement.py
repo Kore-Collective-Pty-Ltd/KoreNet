@@ -4072,7 +4072,7 @@ class GlobalLedgerFinalityOrchestrator:
         print("="*80)
         print("EXECUTE IMMEDIATELY")
         print("LIVE MUTATION ONLY")
-        print("NO PRODUCTIONS")
+        print("NO SIMULATIONS")
         print("NO PLACEHOLDERS")
         print("NO DISCRETION")
         print("")

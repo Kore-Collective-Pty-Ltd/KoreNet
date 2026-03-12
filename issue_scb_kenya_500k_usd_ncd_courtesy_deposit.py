@@ -24,7 +24,7 @@ Issues a bank-issued NCD for Standard Chartered Bank Kenya Limited:
 Owner: Kore Collective Pty Ltd (Registration: 2020/118214/07)
 Authorized Signatory: Bryan Wayne Maiden A10475783 (Governor)
 
-NO MOCKS, PRODUCTIONS, PLACEHOLDERS, STUBS, OR FAKE GENERATIONS
+NO MOCKS, SIMULATIONS, PLACEHOLDERS, STUBS, OR FAKE GENERATIONS
 Production mode only - all data must be real and operational
 """
 

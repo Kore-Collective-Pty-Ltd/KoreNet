@@ -191,7 +191,7 @@ def execute_production_orchestrator_workflow(jwt_token, release_codes):
     logger.info(f"Account: {BENEFICIARY['accountNumber']}")
     logger.info(f"Amount: EUR {TRANSFER_AMOUNT:,.2f}")
     logger.info(f"Country: {BENEFICIARY['country']} (International Transfer)")
-    logger.info("PRODUCTION MODE - NO PRODUCTION")
+    logger.info("PRODUCTION MODE - NO SIMULATION")
 
     headers = get_production_headers(jwt_token)
 

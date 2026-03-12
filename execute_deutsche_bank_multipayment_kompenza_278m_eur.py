@@ -35,7 +35,7 @@ Uses:
 - T+0 Flash Settlement
 - Comprehensive PDF documentation with 4-signatory release notes
 
-NO MOCKS OR PRODUCTIONS - Production mode only
+NO MOCKS OR SIMULATIONS - Production mode only
 """
 
 import base64

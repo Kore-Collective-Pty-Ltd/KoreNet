@@ -11,7 +11,7 @@ import time
 import httpx
 
 API_URL = os.environ.get("API_GATEWAY_URL", "http://localhost:8000")
-SIM_URL = os.environ.get("PRODUCTION_SERVICE_URL", "http://localhost:8003")
+SIM_URL = os.environ.get("SIMULATION_SERVICE_URL", "http://localhost:8003")
 SCORE_URL = os.environ.get("SCORING_SERVICE_URL", "http://localhost:8004")
 
 

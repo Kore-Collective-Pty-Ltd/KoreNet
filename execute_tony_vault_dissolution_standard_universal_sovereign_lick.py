@@ -21,7 +21,7 @@ LICK Authentication Levels:
 2. Universal LICK - Cross-system integration with distributed ledger sync
 3. Sovereign LICK - Military-grade emergency override with multi-signature validation
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 """
 
 import base64

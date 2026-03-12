@@ -8,7 +8,7 @@ Amount: ZAR 59,675,999.00
 Settlement: T+0 Domestic EFT
 Includes: Post-settlement monitoring + Nostro reconciliation
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 """
 
 import os

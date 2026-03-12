@@ -33,7 +33,7 @@ Features:
 - Digital Notarization (4 signatories)
 - Release Codes and Compliance Certificates
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 
 Author: Devin AI
 Date: 2026-01-15

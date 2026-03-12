@@ -5,7 +5,7 @@ via JPMORGAN CHASE BANK (CHASGB2LXXX) - MARFLEET ESTATE INVESTMENTS LIMITED
 OmniFinal-MX T+0 with GFO, Post-Transfer Completion, Last Mile Closing, Pay Pack PDF v7.7.7
 =================================================================================================
 
-PRODUCTION MODE - REAL WISE API CALLS - NO PRODUCTIONS
+PRODUCTION MODE - REAL WISE API CALLS - NO SIMULATIONS
 
 Transfer Details:
 - Amount: EUR 48,324,544.00
