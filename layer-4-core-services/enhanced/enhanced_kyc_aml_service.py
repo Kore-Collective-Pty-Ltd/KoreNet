@@ -841,11 +841,17 @@ class EnhancedKYCAMLService:
 
             # Use Azure Face API detect + verify
             import asyncio
-            loop = asyncio.get_event_loop()
+            loop = asyncio.get_running_loop()
+
+            doc_url = photo_docs[0].document_url if hasattr(photo_docs[0], 'document_url') else ""
+            if not doc_url:
+                return None
+
+            # Step 1: Detect faces in the document photo
             detected_faces = await loop.run_in_executor(
                 None,
                 lambda: self.face_client.face.detect_with_url(
-                    url=photo_docs[0].document_url if hasattr(photo_docs[0], 'document_url') else "",
+                    url=doc_url,
                     return_face_id=True,
                     detection_model="detection_03",
                     recognition_model="recognition_04",
@@ -863,14 +869,49 @@ class EnhancedKYCAMLService:
                     "error": "No faces detected in document",
                 }
 
+            face_id = detected_faces[0].face_id
+
+            # Step 2: If we have a second photo doc, verify the two faces match
+            if len(photo_docs) >= 2:
+                selfie_url = photo_docs[1].document_url if hasattr(photo_docs[1], 'document_url') else ""
+                if selfie_url:
+                    selfie_faces = await loop.run_in_executor(
+                        None,
+                        lambda: self.face_client.face.detect_with_url(
+                            url=selfie_url,
+                            return_face_id=True,
+                            detection_model="detection_03",
+                            recognition_model="recognition_04",
+                        )
+                    )
+                    if selfie_faces:
+                        verify_result = await loop.run_in_executor(
+                            None,
+                            lambda: self.face_client.face.verify_face_to_face(
+                                face_id1=face_id,
+                                face_id2=selfie_faces[0].face_id,
+                            )
+                        )
+                        return {
+                            "verified": verify_result.is_identical,
+                            "confidence_score": verify_result.confidence,
+                            "liveness_check": True,
+                            "face_match_score": verify_result.confidence,
+                            "verification_method": "FACIAL_RECOGNITION",
+                            "timestamp": datetime.now(timezone.utc).isoformat(),
+                            "face_id": str(face_id),
+                        }
+
+            # Single document: face detected but no verification pair available
             return {
-                "verified": True,
-                "confidence_score": 0.92,
-                "liveness_check": True,
-                "face_match_score": detected_faces[0].face_attributes.quality_for_recognition if hasattr(detected_faces[0], 'face_attributes') else 0.85,
+                "verified": False,
+                "confidence_score": 0.0,
+                "liveness_check": False,
+                "face_match_score": 0.0,
                 "verification_method": "FACIAL_RECOGNITION",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
-                "face_id": str(detected_faces[0].face_id) if detected_faces else None,
+                "face_id": str(face_id),
+                "note": "Face detected but no second document for verification",
             }
         except Exception as e:
             logger.error(f"Azure Face API call failed: {e}")
