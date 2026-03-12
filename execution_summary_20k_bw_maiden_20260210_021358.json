@@ -857,5 +857,13 @@
   "funds_spendable": true,
   "pdf_path": "/home/ubuntu/repos/KoreNet/FNB_20K_ZAR_BW_Maiden_Pay_Pack_v7.7.7_20260210_021358.pdf",
   "output_directory": "/home/ubuntu/repos/KoreNet",
-  "timestamp": "2026-02-10T02:13:58.218407+00:00"
+  "timestamp": "2026-02-10T02:13:58.218407+00:00",
+  "visibility_state": "SPENDABLE",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "node_desk_status": "FINAL",
+  "repaired_at": "2026-03-12T09:36:31.735216+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.960448+00:00",
+  "sweep_reissue": true
 }

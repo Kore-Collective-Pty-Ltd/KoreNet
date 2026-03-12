@@ -253,5 +253,15 @@
     "route": "BKCHHKHH -> DEUTDEFF -> ABNANL2A",
     "settlement_date": "2025-12-28",
     "settlement_type": "T+0"
-  }
+  },
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.591622+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.854858+00:00",
+  "sweep_reissue": true
 }

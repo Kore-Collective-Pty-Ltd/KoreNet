@@ -121,5 +121,13 @@
     "redis": "korenet-redis.redis.cache.windows.net:6380",
     "servicebus": "korenet-servicebus.servicebus.windows.net"
   },
-  "status": "COMPLETED"
+  "status": "COMPLETED",
+  "visibility_state": "SPENDABLE",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "node_desk_status": "FINAL",
+  "repaired_at": "2026-03-12T09:36:31.738325+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.981704+00:00",
+  "sweep_reissue": true
 }

@@ -43,5 +43,13 @@
   },
   "pacs008_file": "wells_fargo_25m_pacs008_1762981102.xml",
   "status": "PREPARED",
-  "timestamp": "2025-11-12T20:58:22.011821Z"
+  "timestamp": "2025-11-12T20:58:22.011821Z",
+  "visibility_state": "SPENDABLE",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "node_desk_status": "FINAL",
+  "repaired_at": "2026-03-12T09:36:31.790202+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:32.125644+00:00",
+  "sweep_reissue": true
 }

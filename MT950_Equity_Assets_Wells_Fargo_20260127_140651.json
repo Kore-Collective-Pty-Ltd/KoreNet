@@ -32,5 +32,15 @@
   "files": {
     "swift_message": "MT950_Equity_Assets_Wells_Fargo_20260127_140651.txt",
     "pdf_statement": "MT950_Equity_Assets_Wells_Fargo_20260127_140651.pdf"
-  }
+  },
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.594253+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.869038+00:00",
+  "sweep_reissue": true
 }

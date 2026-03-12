@@ -130,5 +130,15 @@
     "https://api.korenet.cloud/api/BankRegistration/get-statement",
     "https://api.korenet.cloud/api/treasury/84686694244/statement"
   ],
-  "retrieved_at": "2026-01-05T12:43:10.802071+00:00"
+  "retrieved_at": "2026-01-05T12:43:10.802071+00:00",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.628244+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.944714+00:00",
+  "sweep_reissue": true
 }
