@@ -1,3 +1,4 @@
+using KoreNet.PostGenesisVerification.Host;
 using KoreNet.Payments.SA.Application;
 using KoreNet.Payments.SA.Infrastructure.Extensions;
 using KoreNet.Bankserv.SA.Application;
@@ -13,6 +14,8 @@ using KoreNet.VisibilityEngine.SA.Infrastructure;
 using KoreNet.Cases.Application;
 using KoreNet.Cases.Infrastructure;
 using KoreNet.Approvals.Infrastructure;
+using KoreNet.PreGenesisReadiness.Host;
+using KoreNet.GenesisFinalization.Host;
 using Common.Fabric.Auth;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using OpenTelemetry.Trace;
@@ -34,6 +37,13 @@ builder.Services.AddVisibilityEngineSaInfrastructure(builder.Configuration);
 builder.Services.AddCasesApplication();
 builder.Services.AddCasesInfrastructure(builder.Configuration);
 builder.Services.AddApprovalsInfrastructure(builder.Configuration);
+
+// Pre-Genesis Readiness Assessment
+builder.Services.AddPreGenesisReadiness(builder.Configuration);
+// Genesis Global Finalization
+builder.Services.AddGenesisFinalization(builder.Configuration);
+// Post-Genesis Verification
+builder.Services.AddPostGenesisVerification(builder.Configuration);
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();

@@ -1,10 +1,10 @@
-FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
 LABEL version="7.7.7"
 WORKDIR /app
 EXPOSE 8080
 EXPOSE 8443
 
-FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY ["OmegaPortal.Module/OmegaPortal.Module.csproj", "OmegaPortal.Module/"]
 RUN dotnet restore "OmegaPortal.Module/OmegaPortal.Module.csproj"

@@ -1,0 +1,48 @@
+<?xml version="1.0" ?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.09">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>PACS008-KOREAI-NCD-1BUSD-5Y-20260312-E88E0D07-20260312_061633</MsgId>
+      <CreDtTm>2026-03-12T06:16:33</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>CLRG</SttlmMtd>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>KOREAI-NCD-1BUSD-5Y-20260312-E88E0D07</InstrId>
+        <EndToEndId>158180c4-ff16-4fb8-bea6-fa4f6e95813b</EndToEndId>
+        <UETR>158180c4-ff16-4fb8-bea6-fa4f6e95813b</UETR>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="USD">1000000000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-03-12</IntrBkSttlmDt>
+      <Dbtr>
+        <Nm>Kore Artificial Intelligence Corporation</Nm>
+      </Dbtr>
+      <DbtrAcct>
+        <Id>
+          <Othr>
+            <Id>KOREAI-TREASURY-USD-001</Id>
+          </Othr>
+        </Id>
+      </DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>KOREAIXX</BICFI>
+        </FinInstnId>
+      </DbtrAgt>
+      <Cdtr>
+        <Nm>Kore Collective Pty Ltd</Nm>
+      </Cdtr>
+      <CdtrAgt>
+        <FinInstnId>
+          <BICFI>KOREAIXX</BICFI>
+        </FinInstnId>
+      </CdtrAgt>
+      <RmtInf>
+        <Ustrd>NCD Issuance KOREAI-NCD-1BUSD-5Y-20260312-E88E0D07 ISIN ZA5400554982 KORE-TXN-KOREAI-20260312061633-6FA3830E</Ustrd>
+      </RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>
