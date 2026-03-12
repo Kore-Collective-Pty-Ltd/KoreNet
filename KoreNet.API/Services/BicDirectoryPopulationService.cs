@@ -44,9 +44,9 @@ public class BicDirectoryPopulationService : IHostedService
         // Read YAML configuration — respect Enabled/DryRun/ProductionMode
         // ═══════════════════════════════════════════════════════════════
         var configSection = _configuration.GetSection("BicDirectoryPopulation");
-        var enabled = configSection.GetValue<bool>("Enabled", true);
-        var dryRun = configSection.GetValue<bool>("DryRun", false);
-        var productionMode = configSection.GetValue<bool>("ProductionMode", true);
+        var enabled = configSection.GetValue<bool>("Enabled", false);
+        var dryRun = configSection.GetValue<bool>("DryRun", true);
+        var productionMode = configSection.GetValue<bool>("ProductionMode", false);
 
         if (!enabled)
         {
@@ -62,8 +62,10 @@ public class BicDirectoryPopulationService : IHostedService
             return;
         }
 
-        _logger.LogCritical("[BIC-POPULATION] Starting BIC Directory PostgreSQL population — PRODUCTION MODE={Production}",
-            productionMode);
+        try
+        {
+            _logger.LogCritical("[BIC-POPULATION] Starting BIC Directory PostgreSQL population — PRODUCTION MODE={Production}",
+                productionMode);
 
         using var scope = _serviceProvider.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<KoreNetDbContext>();
