@@ -177,7 +177,7 @@ CREATE TABLE bic_directory (
     ""KoreSatelliteNetworkActive"" boolean NOT NULL DEFAULT true,
     ""GlobalInfinityMeshActive"" boolean NOT NULL DEFAULT true,
     ""SaharaActive"" boolean NOT NULL DEFAULT true,
-    ""SandaActive"" boolean NOT NULL DEFAULT true,
+    ""SaharaSandsActive"" boolean NOT NULL DEFAULT true,
     ""RrrActive"" boolean NOT NULL DEFAULT true,
     ""AfriCommodityNexusActive"" boolean NOT NULL DEFAULT false,
     ""SatoshiActive"" boolean NOT NULL DEFAULT false,
