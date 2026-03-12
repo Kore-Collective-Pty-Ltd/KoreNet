@@ -76,7 +76,7 @@ class KoreRouter:
         if urgency == "urgent" and rail == "EFT":
             rail = "SAMOS"
 
-        corridor = f"{sender_bic[:2] if len(sender_bic) >= 2 else 'XX'}-{beneficiary_country.upper()}"
+        corridor = f"{sender_bic[4:6] if len(sender_bic) >= 6 else 'XX'}-{beneficiary_country.upper()}"
 
         route = {
             "route_id": route_id,
