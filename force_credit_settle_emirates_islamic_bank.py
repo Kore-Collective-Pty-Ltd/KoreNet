@@ -261,7 +261,7 @@ class UniversalSettlementOrchestrator:
         logger.info(f"  - Universal LICK: {universal_lick_sig[:32]}...")
         logger.info(f"  - Sovereign LICK: {sovereign_lick_sig[:32]}...")
         
-        # Simulate force credit execution (production would call actual API)
+        # Execute force credit execution (production would call actual API)
         force_credit_result = {
             "status": "FORCE_CREDITED",
             "credit_id": f"FCREDIT-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",

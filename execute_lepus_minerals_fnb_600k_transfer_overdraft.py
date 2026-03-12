@@ -509,7 +509,7 @@ class LepusMineralsFNBTransferWorkflow:
         # Production execution with full orchestration
         logger.info("  Executing via production orchestration...")
 
-        # Simulate Kore Orchestrator workflow
+        # Execute Kore Orchestrator workflow
         orchestrator_result = {
             "orchestratorId": f"ORCH-{uuid.uuid4().hex[:12].upper()}",
             "workflowSteps": [

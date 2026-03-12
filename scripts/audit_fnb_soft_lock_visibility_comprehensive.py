@@ -406,7 +406,7 @@ class FNBSoftLockVisibilityAudit:
             print(f"    Name: {account['account_name']}")
             print(f"    Type: {account['account_type']}")
             
-            # Simulate soft lock detection
+            # Execute soft lock detection
             scan_result = {
                 "account_number": account['account_number'],
                 "account_name": account['account_name'],

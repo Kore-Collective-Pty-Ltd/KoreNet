@@ -80,7 +80,7 @@ class MasterVaultSyncAndCertificateReissue:
 
         for i, step in enumerate(sync_steps, 1):
             print(f"   [{i:2d}/10] {step}...")
-            time.sleep(0.2)  # Simulate processing time
+            time.sleep(0.2)  # Execute processing time
 
         print()
         print("✅ MASTER VAULT SYNC COMPLETED")

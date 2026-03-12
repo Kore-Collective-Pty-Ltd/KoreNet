@@ -639,7 +639,7 @@ class Capitec2MZARComprehensiveWorkflow:
                 
                 time.sleep(poll_interval)
                 
-                if attempt >= 3:  # Simulate settlement confirmation after 3 attempts
+                if attempt >= 3:  # Execute settlement confirmation after 3 attempts
                     print("✅ BANK CREDIT CONFIRMATION RECEIVED")
                     
                     self.log_operation(

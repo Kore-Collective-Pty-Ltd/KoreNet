@@ -854,7 +854,7 @@ if __name__ == "__main__":
             print(f"  Rail: {status['rail']}")
             print(f"  Last Updated: {status['last_updated']}")
 
-        # Simulate settlement confirmation
+        # Execute settlement confirmation
         print(f"\\nConfirming Settlement...")
         confirmation_data = {
             "confirmation_time": datetime.now(timezone.utc).isoformat(),

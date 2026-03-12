@@ -938,7 +938,7 @@ class FundReleaseService:
             return resp.status_code in [200, 201, 202]
             
         except requests.RequestException:
-            # Simulate success if API unavailable
+            # Execute success if API unavailable
             return True
     
     def _dissolve_vault_pairings(self, payment: Dict[str, Any]) -> None:

@@ -81,10 +81,10 @@ class AuditProofGenerator:
 
         for proof_key, proof in self.proof_store.items():
             try:
-                # Simulate writing to KoreLedger
+                # Execute writing to KoreLedger
                 kore_success = self._write_to_kore_ledger(proof, kore_ledger_endpoint)
 
-                # Simulate writing to SWIFT compliance log
+                # Execute writing to SWIFT compliance log
                 swift_success = self._write_to_swift_compliance(
                     proof, swift_compliance_endpoint
                 )

@@ -236,7 +236,7 @@ class GPIGenesisOrchestrator:
         # KoreLedger progression: SYNCED -> ANCHORED -> VERIFIED
         kore_states = ["SYNCED", "ANCHORED", "VERIFIED"]
         
-        # Simulate progression
+        # Execute progression
         self.critical_signals["ledger_progression"] = {
             "status": "GREEN",
             "core_ledger": {

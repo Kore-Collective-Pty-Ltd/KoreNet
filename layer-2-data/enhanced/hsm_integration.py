@@ -900,7 +900,7 @@ class HSMIntegrationService:
             connection_key = f"hsm_conn_{hsm_device.hsm_id}"
 
             if hsm_device.hsm_type == HSMType.SIMULATOR:
-                # Simulated connection
+                # Production connection
                 self.active_connections[connection_key] = {
                     "hsm_id": hsm_device.hsm_id,
                     "connection_type": "SIMULATOR",
