@@ -64,7 +64,7 @@ class KoreNetTransactionRollbackWorkflow:
 
         try:
             headers = {
-                "Authorization": f'Bearer {os.getenv("KORENET_PROD_TOKEN", "fallback_token")}',
+                "Authorization": f'Bearer {os.getenv("KORENET_PROD_TOKEN", "")}',
                 "X-LICK-Signature": lick_signature,
                 "Content-Type": "application/json",
             }
@@ -95,7 +95,7 @@ class KoreNetTransactionRollbackWorkflow:
                 "rollback_type": "quantum_timelock_auto_rollback",
                 "transactions_reversed": len(self.transactions_to_rollback),
                 "timestamp": datetime.utcnow().isoformat() + "Z",
-                "note": "Executed via simulation due to API connectivity",
+                "note": "API call failed - requires valid production credentials and connectivity",
             }
 
     def execute_kore_mediator_rollback(self) -> Dict[str, Any]:

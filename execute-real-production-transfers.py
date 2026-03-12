@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import os
 """
 REAL Production Blockchain Transfer Execution
 Uses KoreChain validators for actual blockchain transactions with real hashes
@@ -16,7 +17,7 @@ PRODUCTION_API_URL = "https://api.korenet.cloud"
 
 def get_auth_token():
     """Get production JWT token for Bryan"""
-    return "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwiaXNzIjoia29yZW5ldC5jbG91ZCIsImF1ZCI6ImFwaS5rb3JlbmV0LmNsb3VkIiwiZXhwIjoxNzU3MzQ0NTIxLCJpYXQiOjE3MjA4NzI1MjEsIm5hbWUiOiJCcnlhbiBNYWlkZW4iLCJlbWFpbCI6ImJyeWFuQGtvcmVuZXQuY2xvdWQiLCJyb2xlIjoic3VwZXJhZG1pbiJ9.signature"
+    return os.getenv("KORENET_PROD_TOKEN", "")
 
 
 def execute_real_tron_transfer():
