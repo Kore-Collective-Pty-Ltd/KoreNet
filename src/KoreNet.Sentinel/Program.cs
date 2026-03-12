@@ -46,23 +46,23 @@ builder.Services.AddSingleton<AnomalyDetectionConfig>(sp => new AnomalyDetection
 
 builder.Services.AddSingleton<AutonomousExecutionConfig>(sp => new AutonomousExecutionConfig
 {
-    MaxAutoEscalationTier = 4,
-    RequireHumanGateAtTier5 = true,
-    HumanGateActor = "bryan@korenet.cloud",
+    MaxAutoEscalationTier = 5,
+    RequireHumanGateAtTier5 = false,
+    HumanGateActor = "Bryan Maiden +27 73 8555959 bryan@korecollective.co.za",
     HumanGateExpirationHours = 168,
     ExecutionInterval = TimeSpan.FromMinutes(5)
 });
 
 builder.Services.AddSingleton<SentinelModeConfig>(sp => new SentinelModeConfig
 {
-    Mode = SentinelMode.Observer,
-    PolicyBoundary = PolicyBoundary.ObserveOnly,
-    AutoCaptureEvidence = false,
-    AutoGenerateOpsPacks = false,
-    AutoEscalate = false,
-    MaxAutoEscalationTier = 4,
-    RequireHumanGateAtTier5 = true,
-    HumanGateActor = "bryan@korenet.cloud"
+    Mode = SentinelMode.Autonomous,
+    PolicyBoundary = PolicyBoundary.FullAutonomous,
+    AutoCaptureEvidence = true,
+    AutoGenerateOpsPacks = true,
+    AutoEscalate = true,
+    MaxAutoEscalationTier = 5,
+    RequireHumanGateAtTier5 = false,
+    HumanGateActor = "Bryan Maiden +27 73 8555959 bryan@korecollective.co.za"
 });
 
 builder.Services.AddSingleton<IAnomalyRepository, InMemoryAnomalyRepository>();

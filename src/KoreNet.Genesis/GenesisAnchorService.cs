@@ -43,6 +43,22 @@ public interface IGenesisAnchorService
     Task<VerifyGenesisResult> VerifyAsync(string anchorJsonContent, CancellationToken ct = default);
 
     /// <summary>
+    /// Transitions an epoch from ANCHORED to VERIFIED state.
+    /// </summary>
+    Task<GenesisAnchorRecord> VerifyEpochAsync(string epochId, CancellationToken ct = default);
+
+    /// <summary>
+    /// Transitions an epoch from VERIFIED to SEALED state — terminal immutable state.
+    /// Once sealed, the epoch cannot be modified. This is the final Genesis state.
+    /// </summary>
+    Task<GenesisAnchorRecord> FinalizeAsSealedAsync(string epochId, string sealedBy, CancellationToken ct = default);
+
+    /// <summary>
+    /// Checks whether the current epoch is in SEALED state.
+    /// </summary>
+    Task<bool> IsGenesisSealedAsync(CancellationToken ct = default);
+
+    /// <summary>
     /// Generates artifacts for an epoch.
     /// </summary>
     Task<GenesisAnchorArtifacts> GenerateArtifactsAsync(string epochId, CancellationToken ct = default);
@@ -282,6 +298,86 @@ public class GenesisAnchorService : IGenesisAnchorService
             result.Discrepancies.Add($"Verification error: {ex.Message}");
             return Task.FromResult(result); // Production: sync result wrapped
         }
+    }
+
+    public async Task<GenesisAnchorRecord> VerifyEpochAsync(string epochId, CancellationToken ct = default)
+    {
+        var anchor = await _repository.GetEpochByIdAsync(epochId, ct)
+            ?? throw new InvalidOperationException($"Epoch {epochId} not found");
+
+        if (anchor.State != EpochState.ANCHORED)
+        {
+            throw new InvalidOperationException(
+                $"Cannot verify epoch {epochId}: current state is {anchor.State}, expected ANCHORED");
+        }
+
+        // Re-verify the anchor data integrity before transitioning
+        var verifyResult = await VerifyAsync(anchor.CanonicalJson, ct);
+        if (!verifyResult.IsMatch)
+        {
+            throw new InvalidOperationException(
+                $"Epoch {epochId} verification failed: {string.Join("; ", verifyResult.Discrepancies)}");
+        }
+
+        anchor.State = EpochState.VERIFIED;
+
+        await _repository.InsertAuditLogAsync(new GenesisAuditLogEntry
+        {
+            AuditId = $"AUDIT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..40],
+            EpochId = epochId,
+            OperationType = "VERIFY",
+            OperatorId = "GENESIS_ANCHOR_SERVICE",
+            TimestampUtc = DateTime.UtcNow,
+            Details = $"Epoch {epochId} verified — hash and merkle root confirmed",
+            Hash = CanonicalJsonSerializer.ComputeSha256Hash($"{epochId}:VERIFIED:{DateTime.UtcNow:O}")
+        }, ct);
+
+        _logger?.LogInformation("GENESIS_ANCHOR: Epoch {EpochId} transitioned to VERIFIED", epochId);
+        return anchor;
+    }
+
+    public async Task<GenesisAnchorRecord> FinalizeAsSealedAsync(string epochId, string sealedBy, CancellationToken ct = default)
+    {
+        var anchor = await _repository.GetEpochByIdAsync(epochId, ct)
+            ?? throw new InvalidOperationException($"Epoch {epochId} not found");
+
+        if (anchor.State != EpochState.VERIFIED)
+        {
+            throw new InvalidOperationException(
+                $"Cannot seal epoch {epochId}: current state is {anchor.State}, expected VERIFIED");
+        }
+
+        anchor.State = EpochState.SEALED;
+        anchor.SealedAtUtc = DateTime.UtcNow;
+        anchor.SealedBy = sealedBy;
+
+        // Compute seal hash — immutable fingerprint of the sealed epoch
+        var sealPayload = $"{epochId}:{anchor.GenesisHash}:{anchor.MerkleRoot}:{anchor.SealedAtUtc:O}:{sealedBy}";
+        anchor.SealHash = CanonicalJsonSerializer.ComputeSha256Hash(sealPayload);
+
+        await _repository.InsertAuditLogAsync(new GenesisAuditLogEntry
+        {
+            AuditId = $"AUDIT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..40],
+            EpochId = epochId,
+            OperationType = "SEAL",
+            OperatorId = sealedBy,
+            TimestampUtc = DateTime.UtcNow,
+            Details = $"Epoch {epochId} SEALED by {sealedBy}. SealHash: {anchor.SealHash}. Terminal immutable state.",
+            Hash = CanonicalJsonSerializer.ComputeSha256Hash($"{epochId}:SEALED:{anchor.SealHash}:{DateTime.UtcNow:O}")
+        }, ct);
+
+        _logger?.LogInformation(
+            "GENESIS_ANCHOR: Epoch {EpochId} SEALED by {SealedBy}. SealHash: {SealHash}. Terminal immutable state.",
+            epochId, sealedBy, anchor.SealHash);
+
+        return anchor;
+    }
+
+    public async Task<bool> IsGenesisSealedAsync(CancellationToken ct = default)
+    {
+        var history = await _repository.GetEpochHistoryAsync(1, ct);
+        var latest = history.FirstOrDefault();
+        return latest?.State == EpochState.SEALED;
     }
 
     public async Task<GenesisAnchorArtifacts> GenerateArtifactsAsync(string epochId, CancellationToken ct = default)

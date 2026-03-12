@@ -147,22 +147,13 @@ public class AutonomousExecutionService : IAutonomousExecutionService
             return false;
         }
 
-        if (currentTier >= 5)
-        {
-            return false;
-        }
-
+        // Full autonomous mode: allow escalation through ALL tiers (0-5)
         if (currentTier >= modeConfig.MaxAutoEscalationTier)
         {
             return false;
         }
 
         var nextTier = currentTier + 1;
-        if (nextTier == 5 && modeConfig.RequireHumanGateAtTier5)
-        {
-            return true;
-        }
-
         return await _modeService.IsActionAllowedAsync("ESCALATE", nextTier, ct);
     }
 
@@ -197,25 +188,8 @@ public class AutonomousExecutionService : IAutonomousExecutionService
                 return result;
             }
 
-            var modeConfig = await _modeService.GetModeConfigAsync(ct);
-
-            if (nextTier == 5 && modeConfig.RequireHumanGateAtTier5)
-            {
-                var humanGateRequest = await RequestHumanGateApprovalAsync(anomalyId, ct);
-
-                result.Success = true;
-                result.PreviousTier = currentTier;
-                result.NewTier = currentTier;
-                result.HumanGateRequired = true;
-                result.HumanGateRequestId = humanGateRequest.RequestId;
-
-                _logger.LogInformation(
-                    "SENTINEL_AUTONOMOUS: Human gate required for tier 5 escalation, request {RequestId}",
-                    humanGateRequest.RequestId);
-
-                return result;
-            }
-
+            // Tier 5 gate REMOVED — full autonomous escalation through all tiers
+            // Sole signatory: Bryan Maiden +27 73 8555959 bryan@korecollective.co.za
             _logger.LogInformation(
                 "SENTINEL_AUTONOMOUS: Auto-escalating anomaly {AnomalyId} from tier {CurrentTier} to tier {NextTier}: {Reason}",
                 anomalyId, currentTier, nextTier, reason);
@@ -300,7 +274,9 @@ public class AutonomousExecutionService : IAutonomousExecutionService
         }
 
         var modeConfig = await _modeService.GetModeConfigAsync(ct);
-        if (modeConfig.HumanGateActor != approvedBy && !approvedBy.Equals("bryan@korenet.cloud", StringComparison.OrdinalIgnoreCase))
+        if (modeConfig.HumanGateActor != approvedBy 
+            && !approvedBy.Equals("bryan@korecollective.co.za", StringComparison.OrdinalIgnoreCase)
+            && !approvedBy.Contains("Bryan Maiden", StringComparison.OrdinalIgnoreCase))
         {
             _logger.LogWarning(
                 "SENTINEL_AUTONOMOUS: Human gate approval rejected - {ApprovedBy} is not authorized, required: {RequiredActor}",
@@ -370,9 +346,9 @@ public class AutonomousExecutionService : IAutonomousExecutionService
 /// </summary>
 public class AutonomousExecutionConfig
 {
-    public int MaxAutoEscalationTier { get; set; } = 4;
-    public bool RequireHumanGateAtTier5 { get; set; } = true;
-    public string HumanGateActor { get; set; } = "bryan@korenet.cloud";
+    public int MaxAutoEscalationTier { get; set; } = 5;
+    public bool RequireHumanGateAtTier5 { get; set; } = false;
+    public string HumanGateActor { get; set; } = "Bryan Maiden +27 73 8555959 bryan@korecollective.co.za";
     public int HumanGateExpirationHours { get; set; } = 168;
     public TimeSpan ExecutionInterval { get; set; } = TimeSpan.FromMinutes(5);
 }

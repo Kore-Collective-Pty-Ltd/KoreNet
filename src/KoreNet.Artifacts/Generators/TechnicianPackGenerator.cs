@@ -608,7 +608,7 @@ namespace KoreNet.Artifacts.Generators
 
             return prefix switch
             {
-                "ABSA" or "ABOR" => "ABSA",
+                "ABSA" => "ABSA",
                 "SBZA" => "STANDARD",
                 "FIRN" => "FNB",
                 "NEDS" => "NEDBANK",
