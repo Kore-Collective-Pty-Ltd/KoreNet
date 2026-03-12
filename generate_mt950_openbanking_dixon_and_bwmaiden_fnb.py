@@ -1603,7 +1603,7 @@ def main():
     print("=" * 100)
     print("  MT950 OPENBANKING STATEMENT GENERATOR - PRODUCTION MODE")
     print("  FNB Bank-Branded Statements with ALL LICK + ALL UV + ALL OpenBanking Variants")
-    print("  DATA SOURCE: REAL OpenBanking API Calls (NO PRODUCTION)")
+    print("  DATA SOURCE: REAL OpenBanking API Calls (NO SIMULATION)")
     print("=" * 100)
     print(f"  Date: {NOW.strftime('%Y-%m-%d %H:%M:%S UTC')}")
     print(f"  Entity: Kore Collective Pty Ltd (Reg: {KORE_REG})")
