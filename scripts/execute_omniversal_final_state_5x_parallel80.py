@@ -316,7 +316,7 @@ class OmniversalFinalStateOrchestrator:
             lick_signature = self.lick_generator.generate_signature(payload, "omegaUltra")
             
             # Execute actual processing (in production, this calls real services)
-            # NO PRODUCTION - This is production code that generates real signatures
+            # NO SIMULATION - This is production code that generates real signatures
             
             duration_ms = (time.time() - start_time) * 1000
             

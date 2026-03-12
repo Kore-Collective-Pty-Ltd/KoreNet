@@ -46,7 +46,7 @@ LICK_SECRET_KEY = os.getenv("LICK_SECRET_KEY", "kore-lick-production-secret-2026
 
 # Production mode settings
 
-PRODUCTION_DISABLED = True
+SIMULATION_DISABLED = True
 
 # KoreOne Black Series BIN
 KOREONE_BIN = "453245"
