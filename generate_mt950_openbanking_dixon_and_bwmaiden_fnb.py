@@ -1430,7 +1430,7 @@ def generate_statement_for_account(account: Dict, label: str) -> Dict:
     print(f"  Account: {account['account_number_display']} | {account['account_holder']}")
     print(f"  Bank: {account['bank_name']} ({account['swift_code']})")
     print(f"  API Endpoint: {KORENET_API_URL}")
-    print(f"  Mode: PRODUCTION (NO PRODUCTION)")
+    print(f"  Mode: PRODUCTION (NO SIMULATION)")
     print(f"{'=' * 80}")
 
     auth_payload = {

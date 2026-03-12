@@ -27,7 +27,7 @@ Features:
 - ULL Broadcasting
 - Master Vault Sync
 
-NO MOCKS OR PRODUCTIONS - Production mode only
+NO MOCKS OR SIMULATIONS - Production mode only
 
 Author: KoreNet Treasury Operations
 Date: 2026-03-07

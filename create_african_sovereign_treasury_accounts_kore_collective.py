@@ -22,7 +22,7 @@ Creates Sovereign Treasury accounts for 10 African countries with:
 
 Countries: South Africa, Namibia, Mozambique, Botswana, Angola, Zambia, Uganda, Rwanda, Kenya, Malawi
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 
 Author: Devin AI
 Date: 2025-12-12

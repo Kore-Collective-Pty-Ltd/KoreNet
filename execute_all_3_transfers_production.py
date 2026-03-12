@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Execute All 3 Production Transfers with Corrected LICK Authentication
-NO PRODUCTION CODE - Production Only
+NO SIMULATION CODE - Production Only
 
 Transfers:
 1. 5M EUR Sohar Bank → Kings Queens TV Ltd (s2siban, remittance: Payroll)
@@ -246,7 +246,7 @@ def main():
     """Main execution function"""
     logger.info("=" * 80)
     logger.info("EXECUTING ALL 3 PRODUCTION TRANSFERS")
-    logger.info("CORRECTED LICK AUTHENTICATION - NO PRODUCTION CODE")
+    logger.info("CORRECTED LICK AUTHENTICATION - NO SIMULATION CODE")
     logger.info("=" * 80)
     
     if not JWT_BEARER:

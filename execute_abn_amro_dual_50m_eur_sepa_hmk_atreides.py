@@ -18,7 +18,7 @@ Features:
 - 4-signatory digital notarization
 - Supporting documents integration
 
-NO MOCKS OR PRODUCTIONS - Production mode only
+NO MOCKS OR SIMULATIONS - Production mode only
 """
 
 import base64

@@ -16,7 +16,7 @@ Features:
 - Comprehensive KIP documentation with SWIFT MT103, PACS.008
 - Full release workflow with ULL broadcasting
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 """
 
 import os

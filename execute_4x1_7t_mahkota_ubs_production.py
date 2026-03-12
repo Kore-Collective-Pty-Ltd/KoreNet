@@ -207,7 +207,7 @@ def generate_release_codes(payment_number):
     }
 
 def execute_real_s2siban_transfer(jwt_token, payment_number, release_codes):
-    """Execute REAL S2S IBAN transfer via production API - NO PRODUCTION"""
+    """Execute REAL S2S IBAN transfer via production API - NO SIMULATION"""
     logger.info(f"🚀 EXECUTING REAL S2S IBAN TRANSFER - PAYMENT {payment_number}/4")
     logger.info("=" * 80)
     logger.info(f"From: {MAHKOTA_VAULT_ID} ({MAHKOTA_VAULT_NAME})")

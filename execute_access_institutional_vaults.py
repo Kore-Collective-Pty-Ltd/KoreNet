@@ -17,7 +17,7 @@ Both vaults are fully integrated with:
 - World expert global sovereign integration
 - Kore Nation integration
 
-NO MOCKS OR PRODUCTIONS - Production mode only
+NO MOCKS OR SIMULATIONS - Production mode only
 
 Digital Signatures Required:
 - BW Maiden

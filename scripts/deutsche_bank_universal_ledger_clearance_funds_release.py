@@ -34,7 +34,7 @@ EXECUTION TASKS:
 - Restore spendability
 - Generate normal balance feeds (MT940/950 equivalent)
 
-NO MOCKS OR PRODUCTIONS - Production mode only
+NO MOCKS OR SIMULATIONS - Production mode only
 """
 
 import hashlib

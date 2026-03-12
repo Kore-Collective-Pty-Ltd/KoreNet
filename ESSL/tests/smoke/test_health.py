@@ -14,7 +14,7 @@ SERVICES = {
     "api-gateway": os.environ.get("API_GATEWAY_URL", "http://localhost:8000"),
     "graph-service": os.environ.get("GRAPH_SERVICE_URL", "http://localhost:8001"),
     "ingestion-service": os.environ.get("INGESTION_SERVICE_URL", "http://localhost:8002"),
-    "simulation-service": os.environ.get("PRODUCTION_SERVICE_URL", "http://localhost:8003"),
+    "simulation-service": os.environ.get("SIMULATION_SERVICE_URL", "http://localhost:8003"),
     "scoring-service": os.environ.get("SCORING_SERVICE_URL", "http://localhost:8004"),
 }
 

@@ -13,7 +13,7 @@ Executes complete workflow via production APIs:
 8. Global KIP resync with UCC deed broadcasting for all historical transactions
 9. Integration with ledger monitor and UPR for payment routing
 
-All operations executed in production mode with real API calls - NO PRODUCTIONS.
+All operations executed in production mode with real API calls - NO SIMULATIONS.
 """
 
 import os

@@ -17,7 +17,7 @@ Features:
 - Comprehensive production final pack PDF generation
 - ULL broadcast to all systems
 - Complete release workflow
-- NO PRODUCTIONS - PRODUCTION EXECUTION ONLY
+- NO SIMULATIONS - PRODUCTION EXECUTION ONLY
 
 Beneficiary Details:
 - Account Name: FITZGERALD-REA SC

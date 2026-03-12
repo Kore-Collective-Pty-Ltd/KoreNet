@@ -15,7 +15,7 @@ Payments Processed:
 - Media Law Group 100M USD Sovereign Surety Bond
 - Lara Lavi Emergency 150K USD
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 """
 
 import os

@@ -2,7 +2,7 @@
 """
 ITT Comprehensive Production Execution - Dual Signed
 Signers: Bryan Maiden & General Benjii
-Mode: PRODUCTION (NO PRODUCTION)
+Mode: PRODUCTION (NO SIMULATION)
 Generated: 2025-10-19T05:47:00Z
 """
 

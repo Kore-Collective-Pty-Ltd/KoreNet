@@ -15,7 +15,7 @@ Features:
 - Joint escrow for farm purchase (200M USD)
 - Production deployment ready
 
-NO MOCKS OR PRODUCTIONS - Production mode only
+NO MOCKS OR SIMULATIONS - Production mode only
 """
 
 import os

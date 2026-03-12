@@ -14,7 +14,7 @@ Features:
 - Full release workflow with ULL broadcasting
 - International transfer classification
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 """
 
 import os

@@ -13,7 +13,7 @@ to Kore Collective Pty Ltd with:
 - Valid ISIN registered with Clearstream
 - Deposit reference: "Merry Christmas from the Kore Collective team"
 
-NO MOCKS, PRODUCTIONS, PLACEHOLDERS, STUBS, OR FAKE GENERATIONS
+NO MOCKS, SIMULATIONS, PLACEHOLDERS, STUBS, OR FAKE GENERATIONS
 Production mode only - all data must be real and operational
 
 Owner: Kore Collective Pty Ltd (Registration: 2020/118214/07)

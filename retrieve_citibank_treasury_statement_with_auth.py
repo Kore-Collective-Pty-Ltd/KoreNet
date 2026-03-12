@@ -20,7 +20,7 @@ Authentication Methods:
 - UV (Universal Visibility)
 - OmniVision Integration
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 
 Author: Devin AI
 Date: 2026-01-05

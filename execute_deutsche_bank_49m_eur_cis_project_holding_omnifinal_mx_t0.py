@@ -33,7 +33,7 @@ Workflow:
 8. KIP Resync (detect-and-complete strategy)
 9. Pay Pack PDF v7.7.7 Sender Branded (Deutsche Bank AG) generation
 
-NO MOCKS OR PRODUCTIONS - Production mode only
+NO MOCKS OR SIMULATIONS - Production mode only
 """
 
 import base64

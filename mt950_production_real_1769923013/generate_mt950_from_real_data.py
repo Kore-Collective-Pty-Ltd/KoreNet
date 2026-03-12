@@ -2,7 +2,7 @@
 """
 Generate MT950 Statement from REAL Production Transfer Data
 Uses actual transfer results from Fabric gRPC execution
-NO PRODUCTIONS - Real data from production transfers
+NO SIMULATIONS - Real data from production transfers
 """
 import os
 import sys

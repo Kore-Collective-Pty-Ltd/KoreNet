@@ -24,7 +24,7 @@ Operations:
 6. Generate comprehensive audit trail with LICK + UV + Sentinel signatures
 7. Produce consolidated PDF documentation per transaction
 
-NO PRODUCTION - PRODUCTION MODE ONLY
+NO SIMULATION - PRODUCTION MODE ONLY
 """
 
 import os
