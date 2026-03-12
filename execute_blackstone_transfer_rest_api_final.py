@@ -16,10 +16,7 @@ import requests
 def execute_blackstone_transfer_rest():
     """Execute 250k GBP transfer using REST API"""
 
-    KORENET_PROD_TOKEN = os.getenv(
-        "KORENET_PROD_TOKEN",
-        os.getenv("KORENET_PROD_TOKEN", ""),
-    )
+    KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
 
     API_BASE_URL = "https://api.korenet.cloud"
 

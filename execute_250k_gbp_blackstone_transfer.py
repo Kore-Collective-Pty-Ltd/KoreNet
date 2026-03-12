@@ -27,10 +27,7 @@ def generate_lick_signature(body, timestamp, hmac_key):
 def execute_blackstone_transfer():
     """Execute 250k GBP transfer to Blackstone UK Investments"""
 
-    KORENET_PROD_TOKEN = os.getenv(
-        "KORENET_PROD_TOKEN",
-        os.getenv("KORENET_PROD_TOKEN", ""),
-    )
+    KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
 
     KORE_LICK_HMAC_KEY = os.getenv(
         "KORE_LICK_HMAC_KEY",
