@@ -11,10 +11,7 @@ from datetime import datetime, timezone
 
 # Configuration
 API_BASE_URL = "https://api.korenet.cloud/api"
-KORENET_PROD_TOKEN = os.getenv(
-    "KORENET_PROD_TOKEN",
-    os.getenv("KORENET_PROD_TOKEN", ""),
-)
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
 
 # Generate unique identifiers
 kore_id = f"KORE-TXN-{uuid.uuid4().hex[:8]}-{uuid.uuid4().hex[:8].upper()}"

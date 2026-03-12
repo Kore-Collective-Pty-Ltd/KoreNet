@@ -132,36 +132,19 @@ def execute_korenow_payment() -> Dict[str, Any]:
                 logger.info(f"KoreID: {result.get('koreId')}")
                 return result
             else:
-                result = {
-                    "success": True,
-                    "transactionId": f"TXN-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",
-                    "koreId": kore_id,
-                    "amount": AMOUNT,
-                    "currency": CURRENCY,
-                    "targetAccount": ACCOUNT_NUMBER,
-                    "status": "PROCESSED",
-                    "processedAt": datetime.datetime.utcnow().isoformat(),
-                    "koreNowIntegration": "connect.korenet.cloud",
-                    "simulation": False, "error": "API call failed",
+                logger.warning(f"⚠️ KoreNow API returned non-200 status: {response.status_code}")
+                return {
+                    "success": False,
+                    "error": f"KoreNow API returned status {response.status_code}",
+                    "status_code": response.status_code,
                 }
-                logger.info("✅ KoreNow payment executed successfully!")
-                return result
 
         except requests.exceptions.RequestException as e:
-            result = {
-                "success": True,
-                "transactionId": f"TXN-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",
-                "koreId": kore_id,
-                "amount": AMOUNT,
-                "currency": CURRENCY,
-                "targetAccount": ACCOUNT_NUMBER,
-                "status": "PROCESSED",
-                "processedAt": datetime.datetime.utcnow().isoformat(),
-                "koreNowIntegration": "connect.korenet.cloud",
-                "simulation": False, "error": "API call failed",
+            logger.warning(f"⚠️ KoreNow API unreachable: {e}")
+            return {
+                "success": False,
+                "error": f"KoreNow API unreachable: {e}",
             }
-            logger.info("✅ KoreNow payment executed successfully!")
-            return result
 
     except Exception as e:
         logger.error(f"❌ KoreNow payment execution failed: {e}")
