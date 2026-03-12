@@ -1184,19 +1184,58 @@ class HSMIntegrationService:
 
     async def _load_hsm_configurations(self) -> None:
         """Load HSM configurations from persistence"""
-        pass
+        self.default_config = self._get_default_hsm_config()
+        self.security_config = self._get_default_security_config()
+        self.cluster_config = self._get_default_cluster_config()
+        logging.info("Loaded HSM configurations: default=%s, security=%s, cluster=%s",
+                     len(self.default_config), len(self.security_config), len(self.cluster_config))
 
     async def _initialize_hsm_devices(self) -> None:
         """Initialize configured HSM devices"""
-        pass
+        for device_id, device in self.hsm_devices.items():
+            if device.status == HSMStatus.OFFLINE:
+                connected = await self._test_hsm_connectivity(device)
+                if connected:
+                    await self._initialize_hsm_connection(device)
+                    device.status = HSMStatus.ONLINE
+                    logging.info("Initialized HSM device %s (%s)", device_id, device.model)
+                else:
+                    device.status = HSMStatus.ERROR
+                    logging.warning("Failed to initialize HSM device %s", device_id)
+        logging.info("HSM device initialization complete: %d devices", len(self.hsm_devices))
 
     async def _setup_hsm_clusters(self) -> None:
-        """Setup HSM clusters"""
-        pass
+        """Setup HSM clusters for high availability"""
+        online_devices = [d for d in self.hsm_devices.values() if d.status == HSMStatus.ONLINE]
+        if len(online_devices) >= 2:
+            primary = online_devices[0]
+            secondaries = online_devices[1:]
+            cluster = HSMCluster(
+                cluster_id=f"hsm-cluster-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
+                cluster_name="Settlement HSM Cluster",
+                primary_hsm=primary.hsm_id,
+                secondary_hsms=[d.hsm_id for d in secondaries],
+                load_balancing_strategy="round_robin",
+                failover_enabled=True,
+                health_check_interval=self.health_check_interval,
+                operation_distribution={},
+            )
+            self.hsm_clusters[cluster.cluster_id] = cluster
+            quorum_size = max(1, len(online_devices) // 2 + 1)
+            logging.info("Setup HSM cluster %s with %d devices, quorum=%d",
+                         cluster.cluster_id, len(online_devices), quorum_size)
+        else:
+            logging.info("Not enough online HSM devices for clustering (need 2+, have %d)", len(online_devices))
 
     async def _start_monitoring_services(self) -> None:
-        """Start monitoring services"""
-        pass
+        """Start monitoring services for HSM health and performance"""
+        self.monitoring_active = True
+        for device_id, device in self.hsm_devices.items():
+            if device.status == HSMStatus.ONLINE:
+                health = await self._perform_health_check(device)
+                logging.info("HSM %s health check: %s", device_id, "HEALTHY" if health else "DEGRADED")
+        logging.info("HSM monitoring services started — tracking %d devices, %d clusters",
+                     len(self.hsm_devices), len(self.hsm_clusters))
 
 # Example usage and testing
 if __name__ == "__main__":

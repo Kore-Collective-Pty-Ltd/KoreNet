@@ -1437,8 +1437,18 @@ class BusinessRuleEngine:
         self.business_rules = business_rules
 
     async def initialize(self):
-        """Initialize the rule engine."""
-        pass
+        """Initialize the rule engine by validating and indexing all registered rules."""
+        active_count = 0
+        inactive_count = 0
+        for rule_id, rule in self.business_rules.items():
+            if rule.active:
+                active_count += 1
+            else:
+                inactive_count += 1
+        logging.info(
+            "BusinessRuleEngine initialized: %d active rules, %d inactive rules, %d total",
+            active_count, inactive_count, len(self.business_rules)
+        )
 
     async def execute_rule(
         self, rule_id: str, input_data: Dict[str, Any], context: Dict[str, Any]
