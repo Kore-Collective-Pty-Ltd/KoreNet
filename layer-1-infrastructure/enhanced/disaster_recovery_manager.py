@@ -33,6 +33,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 import hashlib
 import os
+import statistics
 import uuid
 
 # Azure SDK imports
@@ -978,7 +979,7 @@ class DisasterRecoveryManager:
                 for service in dr_plan.affected_services:
                     config_key = f"{dr_plan.plan_id}-{service}"
                     config = self.backup_configs.get(config_key)
-                    if config and config.backup_type == BackupType.DATABASE:
+                    if config and config.backup_type == BackupType.FULL:
                         db_services.append(service)
 
             # Verify replication lag is within RPO
