@@ -45,8 +45,8 @@ def get_auth_token():
                 "Set ENVIRONMENT=development to enable test mode."
             )
         
-        print("⚠️  Warning: KORENET_PROD_TOKEN not found, using test mode (dev only)")
-        return "test-token-placeholder"
+        print("⚠️  Warning: KORENET_PROD_TOKEN not found - set env var or use ENVIRONMENT=production")
+        raise RuntimeError("KORENET_PROD_TOKEN must be set. No placeholder tokens in production.")
     return token
 
 

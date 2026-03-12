@@ -194,10 +194,12 @@ class JPMGrothIOLTATransfer:
             }
             if self.jwt_secret:
                 return jwt.encode(payload, self.jwt_secret, algorithm="HS256")
-            return "placeholder-jwt-token"
+            raise RuntimeError("JWT_SECRET must be configured - no placeholder tokens allowed in production")
+        except ImportError:
+            raise RuntimeError("PyJWT package required for production JWT generation")
         except Exception as e:
-            logger.warning(f"JWT generation failed: {e}")
-            return "placeholder-jwt-token"
+            logger.error(f"JWT generation failed: {e}")
+            raise RuntimeError(f"JWT generation failed - production requires valid tokens: {e}")
     
     def phase0_ssi_request(self) -> Dict:
         """Phase 0: Request Standard Settlement Instructions"""
