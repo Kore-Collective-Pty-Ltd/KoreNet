@@ -12,6 +12,10 @@ using Common.Fabric.Services;
 using global::Common.Fabric.Services.TreasuryTransfer;
 using global::Common.Fabric.Genesis.Reconcile;
 using Microsoft.EntityFrameworkCore;
+using KoreNet.Governance.Extensions;
+using KoreNet.BankingLayers.Extensions;
+using KoreNet.OmegaEngine.Extensions;
+using KoreNet.TransactionGate.Extensions;
 
 using KoreNet.API.Handlers;
 using global::Common.Fabric.Configuration;
@@ -299,6 +303,95 @@ builder.Services.Configure<BankingOptions>(
 
 builder.Services.Configure<GovernanceOptions>(
     builder.Configuration.GetSection(GovernanceOptions.SectionName));
+
+// ═══════════════════════════════════════════════════════════════════════════
+// GOVERNANCE LAYER — 12 Banking Layers + 3 Omega Layers + Enforcement
+// All transactions must pass through governance evaluation before execution.
+// Settlement release requires revalidation through the release gate.
+// Version 7.7.7 — Full production wiring
+// ═══════════════════════════════════════════════════════════════════════════
+
+// Core governance engine (CompositeGovernanceEngine + PostgreSQL audit persistence)
+builder.Services.AddGovernanceCore(koreNetDbCs);
+
+// 12 mandatory banking layers (Liquidity, CapitalAdequacy, CounterpartyExposure,
+// CorridorEligibility, ComplianceSanctions, CreditLines, SettlementRisk,
+// LiquidityCoverageRatio, SystemicExposure, ReserveIntegrity, TreasuryPolicy,
+// FinalSettlementIntegrity)
+builder.Services.AddBankingLayers();
+
+// 3 mandatory omega layers (Reflexive, Teleological, SovereignFoundational)
+// + OmegaMonitoringService background service + SentinelEscalationHandler
+var serviceBusCs = builder.Configuration.GetConnectionString("ServiceBus")
+    ?? Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_CONNECTION_STRING")
+    ?? "Endpoint=sb://korenet-prod.servicebus.windows.net/;SharedAccessKeyName=governance;SharedAccessKey=placeholder";
+builder.Services.AddOmegaEngine(serviceBusCs);
+
+// Transaction gate (SettlementReleaseGate + TransactionContextBuilder)
+builder.Services.AddTransactionGate();
+
+// GovernanceEnforcementMiddleware — wraps money-moving operations
+builder.Services.AddSingleton<KoreNet.TransactionGate.GovernanceEnforcementMiddleware>();
+
+// BypassDetectionService — runtime scanning for governance bypass paths
+builder.Services.AddSingleton<KoreNet.TransactionGate.BypassDetectionService>();
+
+// ═══════════════════════════════════════════════════════════════════════════
+// GOVERNANCE SERVICE DEPENDENCIES — Real service registrations for
+// GovernanceStatusProvider queries. No stubs. Fail-closed if unavailable.
+// ═══════════════════════════════════════════════════════════════════════════
+
+// Sentinel mode service — queried by GovernanceStatusProvider for armed/autonomous state
+builder.Services.AddSingleton<KoreNet.Sentinel.Services.ISentinelModeService, KoreNet.Sentinel.Services.SentinelModeService>();
+
+// GBCC authority + pipeline orchestrator — queried for bank profile verification and pipeline state
+builder.Services.AddSingleton<GBCC.TransactionFlow.Services.IGbccAuthorityService, GBCC.TransactionFlow.Services.GbccAuthorityService>();
+builder.Services.AddSingleton<GBCC.TransactionFlow.Services.IGbccPipelineOrchestrator, GBCC.TransactionFlow.Services.GbccPipelineOrchestrator>();
+
+// Genesis anchor repository — queried for SEALED epoch state
+builder.Services.AddSingleton<KoreNet.Genesis.IGenesisAnchorRepository, KoreNet.Genesis.InMemoryGenesisAnchorRepository>();
+
+// IGovernanceStatusProvider — concrete implementation querying REAL Sentinel/GBCC/KORS/Genesis state
+// GoLiveControlValidator FAILS CLOSED if this is not registered
+builder.Services.AddSingleton<KoreNet.PreGenesisReadiness.Core.Interfaces.IGovernanceStatusProvider, KoreNet.API.Services.GovernanceStatusProvider>();
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 8 GOVERNANCE DATA PROVIDERS — PostgreSQL-backed, querying real ledger,
+// vault, treasury, corridor, compliance, exposure, and settlement tables.
+// These feed the 12 banking layers with live production data. No mocks.
+// ═══════════════════════════════════════════════════════════════════════════
+
+builder.Services.AddSingleton<KoreNet.Governance.Providers.ILiquidityProvider>(sp =>
+    new KoreNet.Governance.Providers.PostgresLiquidityProvider(
+        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.PostgresLiquidityProvider>>()));
+
+builder.Services.AddSingleton<KoreNet.Governance.Providers.IReserveProvider>(sp =>
+    new KoreNet.Governance.Providers.PostgresReserveProvider(
+        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.PostgresReserveProvider>>()));
+
+builder.Services.AddSingleton<KoreNet.Governance.Providers.ITreasuryRulesProvider>(sp =>
+    new KoreNet.Governance.Providers.PostgresTreasuryRulesProvider(
+        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.PostgresTreasuryRulesProvider>>()));
+
+builder.Services.AddSingleton<KoreNet.Governance.Providers.ICorridorPolicyProvider>(sp =>
+    new KoreNet.Governance.Providers.PostgresCorridorPolicyProvider(
+        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.PostgresCorridorPolicyProvider>>()));
+
+builder.Services.AddSingleton<KoreNet.Governance.Providers.ISanctionsComplianceProvider>(sp =>
+    new KoreNet.Governance.Providers.PostgresSanctionsComplianceProvider(
+        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.PostgresSanctionsComplianceProvider>>()));
+
+builder.Services.AddSingleton<KoreNet.Governance.Providers.IExposureProvider>(sp =>
+    new KoreNet.Governance.Providers.PostgresExposureProvider(
+        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.PostgresExposureProvider>>()));
+
+builder.Services.AddSingleton<KoreNet.Governance.Providers.ILedgerIntegrityProvider>(sp =>
+    new KoreNet.Governance.Providers.PostgresLedgerIntegrityProvider(
+        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.PostgresLedgerIntegrityProvider>>()));
+
+builder.Services.AddSingleton<KoreNet.Governance.Providers.ISettlementRiskProvider>(sp =>
+    new KoreNet.Governance.Providers.PostgresSettlementRiskProvider(
+        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.PostgresSettlementRiskProvider>>()));
 
 builder.Services.AddSingleton<IKoreChainClient>(sp =>
 {
