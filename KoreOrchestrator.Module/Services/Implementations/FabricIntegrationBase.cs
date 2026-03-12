@@ -155,8 +155,38 @@ public abstract class FabricIntegrationBase
 
     private async Task<bool> PublishViaGrpcAsync<T>(string eventType, T payload, string correlationId, CancellationToken ct)
     {
-        _logger.LogInformation("Published event via gRPC: {EventType} from {ServiceName}", eventType, _serviceName);
-        return true;
+        try
+        {
+            var message = JsonSerializer.Serialize(new
+            {
+                correlationId,
+                eventType,
+                serviceName = _serviceName,
+                timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+                payload
+            });
+
+            var invoker = _grpcChannel.CreateCallInvoker();
+            // Use unary call to Fabric gRPC event ingestion endpoint
+            var method = new Grpc.Core.Method<byte[], byte[]>(
+                Grpc.Core.MethodType.Unary,
+                "korenet.fabric.EventIngestion",
+                "PublishEvent",
+                Grpc.Core.Marshallers.Create(b => b, b => b),
+                Grpc.Core.Marshallers.Create(b => b, b => b));
+
+            var requestBytes = Encoding.UTF8.GetBytes(message);
+            await invoker.AsyncUnaryCall(method, null, new Grpc.Core.CallOptions(cancellationToken: ct), requestBytes);
+
+            _logger.LogInformation("Published event via gRPC: {EventType} from {ServiceName} correlationId={CorrelationId}",
+                eventType, _serviceName, correlationId);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "gRPC publish failed for {EventType} from {ServiceName}", eventType, _serviceName);
+            return false;
+        }
     }
 
     /// <summary>
@@ -255,7 +285,42 @@ public abstract class FabricIntegrationBase
 
     private async Task<T?> SubscribeViaGrpcAsync<T>(string eventType, TimeSpan timeout, CancellationToken ct)
     {
-        return default;
+        try
+        {
+            var invoker = _grpcChannel.CreateCallInvoker();
+            var method = new Grpc.Core.Method<byte[], byte[]>(
+                Grpc.Core.MethodType.Unary,
+                "korenet.fabric.EventIngestion",
+                "SubscribeEvent",
+                Grpc.Core.Marshallers.Create(b => b, b => b),
+                Grpc.Core.Marshallers.Create(b => b, b => b));
+
+            var request = JsonSerializer.Serialize(new
+            {
+                eventType,
+                serviceName = _serviceName,
+                timeoutMs = (long)timeout.TotalMilliseconds
+            });
+
+            var requestBytes = Encoding.UTF8.GetBytes(request);
+            var deadline = DateTime.UtcNow.Add(timeout);
+            var responseBytes = await invoker.AsyncUnaryCall(method, null,
+                new Grpc.Core.CallOptions(deadline: deadline, cancellationToken: ct), requestBytes);
+
+            if (responseBytes != null && responseBytes.Length > 0)
+            {
+                var envelope = JsonSerializer.Deserialize<EventEnvelope<T>>(Encoding.UTF8.GetString(responseBytes));
+                _logger.LogInformation("Received event via gRPC: {EventType} for {ServiceName}", eventType, _serviceName);
+                return envelope != null ? envelope.Payload : default;
+            }
+
+            return default;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "gRPC subscribe failed for {EventType} from {ServiceName}", eventType, _serviceName);
+            throw;
+        }
     }
 
     protected virtual void Dispose(bool disposing)
