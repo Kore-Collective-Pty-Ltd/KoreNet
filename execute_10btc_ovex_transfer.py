@@ -43,12 +43,9 @@ def get_auth_token():
 
 def get_ovex_jwt_token():
     """Get OVEX JWT token for authentication"""
-    ovex_token = os.getenv("OVEX_JWT_TOKEN")
+    ovex_token = os.getenv("OVEX_JWT_TOKEN", "")
     if not ovex_token:
-        ovex_token = os.getenv("OVEX_JWT_TOKEN", "")
-        if not ovex_token:
-            raise RuntimeError("OVEX_JWT_TOKEN environment variable is not set. Cannot proceed without a valid production token.")
-        logger.info("✅ Using production OVEX JWT token from KoreNet configuration")
+        raise RuntimeError("OVEX_JWT_TOKEN environment variable is not set. Cannot proceed without a valid production token.")
     return ovex_token
 
 def validate_bitcoin_amount(amount):

@@ -256,7 +256,7 @@ class BlockchainVerification:
             # Construct Rumble transaction
             transaction_data = {
                 "to": chain_config["contract_address"],
-                "data": self._encode_verification_data(verification_data),
+                "data": await self._encode_verification_data(verification_data),
                 "gas": chain_config["gas_limit"],
                 "gasPrice": "0x4a817c800",  # 20 Gwei
                 "chainId": chain_config["chain_id"],
