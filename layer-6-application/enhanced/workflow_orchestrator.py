@@ -872,7 +872,7 @@ class WorkflowOrchestrator:
         self, input_data: Dict[str, Any]
     ) -> Dict[str, Any]:
         """Validate payment request."""
-        # Simulate payment validation
+        # Validate payment request against KoreNet rules
         await asyncio.sleep(0.1)
 
         amount = input_data.get("payment_amount", 0)

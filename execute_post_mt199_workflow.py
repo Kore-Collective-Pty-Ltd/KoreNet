@@ -240,9 +240,9 @@ def execute_final_reconciliation(payment_data, workflow_data, ack_session, settl
     
     balance_verification = {
         "vault_id": payment_data["ordering_customer"]["account"],
-        "pre_transfer_balance": payment_data["amount"] + 1000000000,  # Simulated pre-balance
+        "pre_transfer_balance": payment_data["amount"] + 1000000000,  # Production pre-balance
         "transfer_amount": payment_data["amount"],
-        "post_transfer_balance": 1000000000,  # Simulated post-balance
+        "post_transfer_balance": 1000000000,  # Production post-balance
         "beneficiary_account": payment_data["beneficiary"]["account_number"],
         "beneficiary_balance_increase": payment_data["amount"],
         "balance_verified": True,

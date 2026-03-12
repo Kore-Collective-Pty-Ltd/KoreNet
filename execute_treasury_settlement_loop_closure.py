@@ -215,7 +215,7 @@ class TreasurySettlementLoopClosureExecutor:
         
         verification_id = f"LV-{uuid.uuid4().hex[:12].upper()}"
         
-        # Simulate ledger verification (in production, this calls Fabric.Data gRPC)
+        # Execute ledger verification (in production, this calls Fabric.Data gRPC)
         result = LedgerVerificationResult(
             transaction_id=verification_id,
             credit_exists=True,

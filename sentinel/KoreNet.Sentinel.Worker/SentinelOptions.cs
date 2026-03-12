@@ -44,6 +44,68 @@ public class SentinelOptions
     /// Instance identifier for this Sentinel worker.
     /// </summary>
     public string InstanceId { get; set; } = Environment.MachineName;
+
+    // --- Notification Dispatch Configuration ---
+
+    /// <summary>
+    /// Microsoft Teams incoming webhook URL for Adaptive Card notifications.
+    /// </summary>
+    public string? TeamsWebhookUrl { get; set; }
+
+    /// <summary>
+    /// Microsoft Graph API bearer token for sending email via M365.
+    /// </summary>
+    public string? MicrosoftGraphToken { get; set; }
+
+    /// <summary>
+    /// Sender email address for Microsoft Graph email dispatch.
+    /// </summary>
+    public string? NotificationEmailFrom { get; set; } = "sentinel@korenet.cloud";
+
+    /// <summary>
+    /// Recipient email address for notifications.
+    /// </summary>
+    public string? NotificationEmailTo { get; set; } = "ops@korenet.cloud";
+
+    /// <summary>
+    /// Twilio Account SID for SMS dispatch.
+    /// </summary>
+    public string? TwilioAccountSid { get; set; }
+
+    /// <summary>
+    /// Twilio Auth Token for SMS dispatch.
+    /// </summary>
+    public string? TwilioAuthToken { get; set; }
+
+    /// <summary>
+    /// Twilio sender phone number.
+    /// </summary>
+    public string? TwilioFromNumber { get; set; }
+
+    /// <summary>
+    /// SMS notification recipient phone number.
+    /// </summary>
+    public string? SmsNotificationTo { get; set; }
+
+    /// <summary>
+    /// Azure Logic App URL for CRM automation channel.
+    /// </summary>
+    public string? LogicAppCrmUrl { get; set; }
+
+    /// <summary>
+    /// Azure Logic App URL for evidence builder channel.
+    /// </summary>
+    public string? LogicAppEvidenceUrl { get; set; }
+
+    /// <summary>
+    /// Azure Logic App URL for approval orchestrator channel.
+    /// </summary>
+    public string? LogicAppApprovalUrl { get; set; }
+
+    /// <summary>
+    /// Azure Logic App URL for default/fallback channel.
+    /// </summary>
+    public string? LogicAppDefaultUrl { get; set; }
 }
 
 /// <summary>

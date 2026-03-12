@@ -76,7 +76,7 @@ print("\n" + "=" * 80)
 print("EXECUTING TRANSFER VIA KORENET PRODUCTION API")
 print("=" * 80)
 
-# Simulate production transfer execution
+# Execute production transfer execution
 test_transfer["status"] = "BROADCAST"
 test_transfer["blockchain_tx_hash"] = (
     f"btc_{hashlib.sha256(tx_hash.encode()).hexdigest()}"

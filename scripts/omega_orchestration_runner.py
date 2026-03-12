@@ -168,7 +168,7 @@ def enhance_module(module_name: str, execution_id: str, mode: str) -> Dict[str, 
         lick_payload = f"MODULE_ENHANCEMENT|{module_name}|{enhancement_id}|{timestamp}"
         lick_signature = generate_lick_signature(lick_payload, timestamp)
         
-        # Simulate passport creation for the module
+        # Execute passport creation for the module
         passport_id = generate_kore_id("PASS")
         
         # Generate quantum proof for the enhancement

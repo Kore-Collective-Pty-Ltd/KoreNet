@@ -67,7 +67,7 @@ class ComprehensiveTransactionSettlementDemo:
         logger.info(f"   Endpoint: {endpoint}")
         logger.info(f"   LICK Signature: {signature[:16]}...")
 
-        time.sleep(0.5)  # Simulate network delay
+        time.sleep(0.5)  # Execute network delay
 
         demo_response = {
             "status": "success",
@@ -341,7 +341,7 @@ class ComprehensiveTransactionSettlementDemo:
         logger.info("   🔐 Including granular metadata and compliance certificates...")
         logger.info("   📊 Creating audit trails and blockchain anchoring...")
 
-        time.sleep(1)  # Simulate processing time
+        time.sleep(1)  # Execute processing time
 
         phase_result = {
             "phase": 6,

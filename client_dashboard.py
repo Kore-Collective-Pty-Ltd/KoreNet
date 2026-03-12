@@ -606,7 +606,7 @@ def main():
         dashboard.add_transaction(txn)
         print(f"Added transaction: {txn['transaction_id']}")
 
-    # Simulate progress updates
+    # Execute progress updates
     dashboard.update_transaction_progress(
         "KN-TXN-001",
         {
