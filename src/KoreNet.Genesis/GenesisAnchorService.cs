@@ -321,6 +321,8 @@ public class GenesisAnchorService : IGenesisAnchorService
 
         anchor.State = EpochState.VERIFIED;
 
+        await _repository.UpdateEpochStateAsync(anchor, ct);
+
         await _repository.InsertAuditLogAsync(new GenesisAuditLogEntry
         {
             AuditId = $"AUDIT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..40],
@@ -354,6 +356,8 @@ public class GenesisAnchorService : IGenesisAnchorService
         // Compute seal hash — immutable fingerprint of the sealed epoch
         var sealPayload = $"{epochId}:{anchor.GenesisHash}:{anchor.MerkleRoot}:{anchor.SealedAtUtc:O}:{sealedBy}";
         anchor.SealHash = CanonicalJsonSerializer.ComputeSha256Hash(sealPayload);
+
+        await _repository.UpdateEpochStateAsync(anchor, ct);
 
         await _repository.InsertAuditLogAsync(new GenesisAuditLogEntry
         {
