@@ -19,5 +19,15 @@
   "lick_timestamp": 1759405728,
   "lick_signature": "bb012b041ca994f960a6b55306cb3cc059759c5052b6ecc4ad9d455ecba50548",
   "pdfs_generated": 11,
-  "status": "COMPLETED"
+  "status": "COMPLETED",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.684350+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:32.088197+00:00",
+  "sweep_reissue": true
 }

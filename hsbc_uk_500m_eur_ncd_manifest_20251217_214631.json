@@ -223,5 +223,15 @@
     }
   ],
   "status": "COMPLETED",
-  "completed_at": "2025-12-17T21:46:31.321696+00:00"
+  "completed_at": "2025-12-17T21:46:31.321696+00:00",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.639453+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:32.011791+00:00",
+  "sweep_reissue": true
 }

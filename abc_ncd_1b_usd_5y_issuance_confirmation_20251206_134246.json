@@ -22,5 +22,15 @@
   "lick_signatures_count": 5,
   "uv_events_count": 5,
   "confirmation_timestamp": "2025-12-06T13:42:46.674821+00:00",
-  "blockchain_anchor": "01f44826e873a6ede6e7e52a5f70cb358543e321c6346a1f55d264daf075da8a"
+  "blockchain_anchor": "01f44826e873a6ede6e7e52a5f70cb358543e321c6346a1f55d264daf075da8a",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.616015+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.924015+00:00",
+  "sweep_reissue": true
 }

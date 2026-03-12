@@ -1353,6 +1353,19 @@ builder.Services.AddHostedService<KoreNet.API.Services.ServiceBusTransactionEven
 // ═══════════════════════════════════════════════════════════════════════════════
 builder.Services.AddHostedService<KoreNet.API.Services.BicDirectoryPopulationService>();
 
+// ═══════════════════════════════════════════════════════════════════════════════
+// Global Payment Resync — IHostedService that on startup:
+// 1. Scans ALL payment execution files (390+ payments across KoreNet)
+// 2. SA payments: Enforces PASA rail crossing before SPENDABLE
+// 3. International payments: Resyncs through truthful pipeline (no PASA required)
+// 4. R98M Royal Sikhomo: Resyncs to new account (10030352507, branch 3669)
+// 5. Reissues all concluded/completed payments
+// 6. Repairs payments with missing/broken fields
+// 7. Global sweep — reissues everything through truthful pipeline
+// Parallel 40, consensus-based ledger merge, production only
+// ═══════════════════════════════════════════════════════════════════════════════
+builder.Services.AddHostedService<KoreNet.API.Services.GlobalPaymentResyncService>();
+
 AppContext.SetSwitch("System.Net.Http.SocketsHttpHandler.Http2UnencryptedSupport", true);
 
 // PRODUCTION ENFORCEMENT: FabricData gRPC endpoint must be explicitly configured

@@ -179,5 +179,13 @@
     "template": "Pay Pack v7.7.7 ECOSYSTEM STANDARD - SENDER BRANDED (Deutsche Bank AG)",
     "pages_per_pdf": 29,
     "total_pdfs": 3
-  }
+  },
+  "visibility_state": "SPENDABLE",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "node_desk_status": "FINAL",
+  "repaired_at": "2026-03-12T09:36:31.727927+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.946564+00:00",
+  "sweep_reissue": true
 }

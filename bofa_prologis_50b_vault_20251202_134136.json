@@ -84,5 +84,15 @@
     "beneficiary_customer": "Prologis CA LLC",
     "beneficiary_account": "898142523411",
     "beneficiary_bank": "Bank of America (BOFAUS3N)"
-  }
+  },
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.623941+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.931679+00:00",
+  "sweep_reissue": true
 }

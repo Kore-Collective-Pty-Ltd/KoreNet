@@ -32,5 +32,15 @@
     "Option 4: Use external Bitcoin API (BlockCypher, BitGo, Fireblocks) with wallet private keys",
     "Option 5: Provide Bitcoin wallet private key for manual transaction creation/signing/broadcast"
   ],
-  "next_steps": "User must choose which approach to unblock the transfer"
+  "next_steps": "User must choose which approach to unblock the transfer",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.589038+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.853613+00:00",
+  "sweep_reissue": true
 }
