@@ -168,7 +168,9 @@ public class BicDirectoryPopulationService : IHostedService
             _logger.LogCritical("[BIC-POPULATION] GLOBAL PLANETARY TOPOLOGY END STATE ACHIEVED — {Count} banks fully deployed", totalBanks);
 
             // Activate end-state-only modules: Afri Commodity Nexus + Satoshi
+            // Only update successfully deployed banks (truthful status)
             await dbContext.BicDirectory
+                .Where(b => successfulBicCodes.Contains(b.SwiftBic))
                 .ExecuteUpdateAsync(s => s
                     .SetProperty(b => b.AfriCommodityNexusActive, true)
                     .SetProperty(b => b.SatoshiActive, true)
