@@ -69,7 +69,7 @@ class CommonLedgerMerge:
         )
         canonical_hash = hashlib.sha256(canonical_payload.encode()).hexdigest()
 
-        merge_status = "MERGED" if drift_score <= 0.01 else "DRIFT_DETECTED"
+        merge_status = "MERGED" if 0 <= drift_score <= 0.01 else "DRIFT_DETECTED" if drift_score > 0.01 else "NO_DATA"
 
         result = {
             "kore_id": kore_id,
