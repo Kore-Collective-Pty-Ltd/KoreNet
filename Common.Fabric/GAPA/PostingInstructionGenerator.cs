@@ -54,7 +54,7 @@ namespace Common.Fabric.GAPA
         private static readonly Dictionary<string, BankActionMatrixEntry> _bankActionMatrix = new()
         {
             // South African Banks
-            ["ABORZA"] = new BankActionMatrixEntry
+            ["ABSAZAJJ"] = new BankActionMatrixEntry
             {
                 BankCode = "ABSA",
                 BankName = "ABSA Bank",
@@ -102,12 +102,12 @@ namespace Common.Fabric.GAPA
                 RequiresDualControl = false,
                 SupportedRails = new List<string> { "RTGS", "EFT", "SWIFT" }
             },
-            ["CABORZA"] = new BankActionMatrixEntry
+            ["CABLZAJJ"] = new BankActionMatrixEntry
             {
                 BankCode = "CAPITEC",
                 BankName = "Capitec Bank",
                 Country = "ZA",
-                SwiftBic = "CABORZA",
+                SwiftBic = "CABLZAJJ",
                 DefaultExecutionPath = BankExecutionPath.INTERNAL_JOURNAL,
                 DefaultExecutionFlag = ExecutionFlag.AUTO_EXECUTABLE,
                 SupportsAutoPosting = true,
@@ -151,7 +151,7 @@ namespace Common.Fabric.GAPA
                 RequiresDualControl = true,
                 SupportedRails = new List<string> { "SEPA", "TARGET2", "SWIFT" }
             },
-            ["BABORZA"] = new BankActionMatrixEntry
+            ["BPMOIT22"] = new BankActionMatrixEntry
             {
                 BankCode = "BPER",
                 BankName = "BPER Banca",
@@ -164,12 +164,12 @@ namespace Common.Fabric.GAPA
                 SupportedRails = new List<string> { "SEPA", "TARGET2", "SWIFT" }
             },
             // UAE Banks
-            ["ABORZA"] = new BankActionMatrixEntry
+            ["EMIRAEADXXX"] = new BankActionMatrixEntry
             {
                 BankCode = "ENBD",
                 BankName = "Emirates NBD",
                 Country = "AE",
-                SwiftBic = "EABORZA",
+                SwiftBic = "EMIRAEADXXX",
                 DefaultExecutionPath = BankExecutionPath.TREASURY_TRANSFER,
                 DefaultExecutionFlag = ExecutionFlag.OPS_APPROVAL_REQUIRED,
                 SupportsAutoPosting = true,
