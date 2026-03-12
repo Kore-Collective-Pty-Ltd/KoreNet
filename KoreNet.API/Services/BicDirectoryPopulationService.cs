@@ -514,7 +514,7 @@ public class BicDirectoryPopulationService : IHostedService
             GlobalInfinityMeshActive = true,
             // Ecosystem Modules
             SaharaActive = true,
-            SandaActive = true,
+            SaharaSandsActive = true,
             RrrActive = true,
             AfriCommodityNexusActive = false, // activated at end-state only
             SatoshiActive = false, // activated at end-state only
