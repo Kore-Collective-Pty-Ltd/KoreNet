@@ -20,7 +20,10 @@ KCSA_VAULT_ID = "12345678-1234-5678-9abc-123456789012"
 
 def get_auth_token():
     """Get authentication token for Bryan - simplified for production"""
-    return os.getenv("KORENET_PROD_TOKEN", "")
+    token = os.getenv("KORENET_PROD_TOKEN", "")
+    if not token:
+        raise RuntimeError("KORENET_PROD_TOKEN environment variable is not set. Cannot proceed without a valid production token.")
+    return token
 
 
 def create_uba_ghana_vault():
