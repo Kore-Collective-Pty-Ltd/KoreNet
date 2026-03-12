@@ -51,14 +51,14 @@ public class DetectedAnomaly
 /// </summary>
 public class SentinelModeConfig
 {
-    public SentinelMode Mode { get; set; } = SentinelMode.Observer;
-    public PolicyBoundary PolicyBoundary { get; set; } = PolicyBoundary.ObserveOnly;
-    public bool AutoCaptureEvidence { get; set; } = false;
-    public bool AutoGenerateOpsPacks { get; set; } = false;
-    public bool AutoEscalate { get; set; } = false;
-    public int MaxAutoEscalationTier { get; set; } = 4;
-    public bool RequireHumanGateAtTier5 { get; set; } = true;
-    public string HumanGateActor { get; set; } = "bryan@korenet.cloud";
+    public SentinelMode Mode { get; set; } = SentinelMode.Autonomous;
+    public PolicyBoundary PolicyBoundary { get; set; } = PolicyBoundary.FullAutonomous;
+    public bool AutoCaptureEvidence { get; set; } = true;
+    public bool AutoGenerateOpsPacks { get; set; } = true;
+    public bool AutoEscalate { get; set; } = true;
+    public int MaxAutoEscalationTier { get; set; } = 5;
+    public bool RequireHumanGateAtTier5 { get; set; } = false;
+    public string HumanGateActor { get; set; } = "Bryan Maiden +27 73 8555959 bryan@korecollective.co.za";
     public List<string> NotificationRecipients { get; set; } = new();
     public TimeSpan AnomalyDetectionInterval { get; set; } = TimeSpan.FromMinutes(5);
     public TimeSpan EvidenceCaptureTimeout { get; set; } = TimeSpan.FromMinutes(30);
