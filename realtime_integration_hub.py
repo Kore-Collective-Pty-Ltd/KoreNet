@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
 🚀 KoreNet Real-Time Integration Hub with WebSocket Architecture
-======================================================================
+----------------------------------------------------------------------
 ENH-002: Real-Time Integration Hub with WebSocket Architecture
-Priority: 🔴 CRITICAL | ROI Score: 10/10 | Effort: 60-80 hours
+Priority: CRITICAL | ROI Score: 10/10 | Effort: 60-80 hours
 
 - Create unified WebSocket-based real-time integration hub
 - Real-time trading signal propagation
@@ -11,7 +11,7 @@ Priority: 🔴 CRITICAL | ROI Score: 10/10 | Effort: 60-80 hours
 - Live bank transaction monitoring
 - Immediate risk alert notifications
 - Enhanced client dashboard responsiveness
-======================================================================
+----------------------------------------------------------------------
 """
 
 import asyncio
