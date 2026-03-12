@@ -1103,7 +1103,7 @@ class IPFSDistributedStorage:
         """Cache content metadata"""
         self.stored_contents[content.content_id] = content
         logging.info("Cached metadata for content %s (type=%s, size=%d)",
-                     content.content_id, content.content_type, content.size_bytes)
+                     content.content_id, content.content_type, content.file_size)
 
     async def _select_replication_nodes(self, content: StoredContent) -> List[str]:
         """Select optimal nodes for replication"""
