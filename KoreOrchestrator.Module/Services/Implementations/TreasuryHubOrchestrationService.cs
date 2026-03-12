@@ -1400,12 +1400,25 @@ public class TreasuryHubOrchestrationService : FabricIntegrationBase, ITreasuryH
     {
         foreach (var accountId in request.PreservedAccountIds)
         {
+            if (string.IsNullOrWhiteSpace(accountId))
+            {
+                _logger.LogWarning("Empty account ID in escrow preservation list");
+                return false;
+            }
+
             if (accountId.Contains("INVESTEC") || accountId.Contains("BOC"))
             {
                 _logger.LogInformation("Escrow preservation validated for account {AccountId}", accountId);
             }
+
+            await PublishEventAsync("ESCROW_PRESERVATION_VALIDATED", new
+            {
+                accountId,
+                requestId = request.RequestId,
+                timestamp = DateTime.UtcNow
+            }, ct);
         }
-        return await Task.FromResult(true);
+        return true;
     }
 
     private async Task<bool> ValidateReserveThresholdsAsync(ReserveOperationRequest request, CancellationToken ct)
@@ -1419,7 +1432,30 @@ public class TreasuryHubOrchestrationService : FabricIntegrationBase, ITreasuryH
             _ => (min: 0m, max: decimal.MaxValue)
         };
 
-        return await Task.FromResult(true);
+        if (request.Amount < thresholds.min)
+        {
+            _logger.LogWarning("Reserve amount {Amount} below minimum threshold {Min} for type {Type}",
+                request.Amount, thresholds.min, request.ReserveType);
+            return false;
+        }
+
+        if (request.Amount > thresholds.max)
+        {
+            _logger.LogWarning("Reserve amount {Amount} exceeds maximum threshold {Max} for type {Type}",
+                request.Amount, thresholds.max, request.ReserveType);
+            return false;
+        }
+
+        await PublishEventAsync("RESERVE_THRESHOLD_VALIDATED", new
+        {
+            request.ReserveType,
+            request.Amount,
+            thresholds.min,
+            thresholds.max,
+            timestamp = DateTime.UtcNow
+        }, ct);
+
+        return true;
     }
 
     private async Task<TreasuryOperationAuditTrail> CreateAuditTrailAsync(
@@ -1470,11 +1506,10 @@ public class TreasuryHubOrchestrationService : FabricIntegrationBase, ITreasuryH
 
     private async Task<ULLBroadcastResult> BroadcastToULLAsync(ULLBroadcastRequest request, CancellationToken ct)
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        // PRODUCTION: Generate broadcast ID via cryptographic random
+        var idBytes = new byte[16];
+        System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+        var broadcastId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
         var successfulTargets = new List<string>();
         var failedTargets = new List<string>();
 
