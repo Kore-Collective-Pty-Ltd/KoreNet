@@ -4,5 +4,13 @@
   "settlement_id": "SETTLE-2B-USD-20251027-E51178AF",
   "status_code": 401,
   "error": "",
-  "timestamp": "2025-10-28T00:03:59.344190"
+  "timestamp": "2025-10-28T00:03:59.344190",
+  "visibility_state": "SPENDABLE",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "node_desk_status": "FINAL",
+  "repaired_at": "2026-03-12T09:36:31.731427+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.951414+00:00",
+  "sweep_reissue": true
 }

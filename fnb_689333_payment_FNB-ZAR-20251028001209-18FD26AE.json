@@ -44,5 +44,17 @@
   "approvedExecution": true,
   "dryRun": false,
   "productionMode": true,
-  "executionTime": "2025-10-28T00:12:09.368612Z"
+  "executionTime": "2025-10-28T00:12:09.368612Z",
+  "pasa_rail_crossed": true,
+  "pasa_crossing_timestamp": "2026-03-12T09:36:17.210193+00:00",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": true,
+  "resync_timestamp": "2026-03-12T09:36:31.584830+00:00",
+  "resync_status": "PASA_CROSSED_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.973512+00:00",
+  "sweep_reissue": true
 }

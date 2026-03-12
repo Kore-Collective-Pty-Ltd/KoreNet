@@ -14,5 +14,13 @@
     "reviewKrptActions": true
   },
   "status": "PENDING_DEPLOYMENT",
-  "notes": "Pruning protocol implemented and merged. Execute via SentinelWebApi when deployed."
+  "notes": "Pruning protocol implemented and merged. Execute via SentinelWebApi when deployed.",
+  "visibility_state": "SPENDABLE",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "node_desk_status": "FINAL",
+  "repaired_at": "2026-03-12T09:36:31.785144+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:32.098879+00:00",
+  "sweep_reissue": true
 }

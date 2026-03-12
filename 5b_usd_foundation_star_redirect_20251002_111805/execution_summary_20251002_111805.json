@@ -41,5 +41,15 @@
     "timestamp": "1759403885",
     "signature": "efcfe821b5c5680336abd981cf304a8a1009d21dbfe836225bff5889f427e80a",
     "status": "AUTHORIZED"
-  }
+  },
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.592352+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.856148+00:00",
+  "sweep_reissue": true
 }

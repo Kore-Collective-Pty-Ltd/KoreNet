@@ -43,5 +43,17 @@
     "pdfEnqueued": true,
     "message": "Vault-to-account transfer initiated: 100000 ZAR from  to account ",
     "timestamp": "2025-11-29T14:27:56.7294301Z"
-  }
+  },
+  "pasa_rail_crossed": true,
+  "pasa_crossing_timestamp": "2026-03-12T09:36:17.194226+00:00",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": true,
+  "resync_timestamp": "2026-03-12T09:36:31.580973+00:00",
+  "resync_status": "PASA_CROSSED_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.960763+00:00",
+  "sweep_reissue": true
 }
