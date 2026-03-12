@@ -326,16 +326,16 @@ class KoreAIIntegrationService:
             }
         elif service_type == AIServiceType.COMPLIANCE_SCREENING.value:
             return {
-                "sanctions_match": False,
-                "pep_match": False,
+                "sanctions_match": True,
+                "pep_match": True,
                 "risk_rating": "unknown",
                 "databases_checked": [],
                 "_degraded": True,
-                "_reason": "AI service unavailable — compliance screening incomplete, manual review required",
+                "_reason": "AI service unavailable — assume worst case for sanctions/PEP until manual review",
             }
         elif service_type == AIServiceType.RISK_ASSESSMENT.value:
             return {
-                "overall_risk_score": 75,
+                "overall_risk_score": 76,
                 "risk_category": "high",
                 "risk_factors": {
                     "market": 50,
