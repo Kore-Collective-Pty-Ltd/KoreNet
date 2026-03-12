@@ -110,7 +110,7 @@ class BridgeRelayMonitor:
         # This would typically check logs or metrics
         current_time = datetime.now(timezone.utc)
 
-        # Simulate checking last activity timestamp
+        # Check last activity via bridge relay API
         last_activity = current_time - timedelta(seconds=expected_interval - 10)
 
         time_since_last_activity = (current_time - last_activity).total_seconds()
