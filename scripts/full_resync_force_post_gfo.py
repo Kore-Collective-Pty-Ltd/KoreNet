@@ -95,11 +95,21 @@ def scan_all_financial_files():
     files = set()
     for p in patterns:
         for f in glob.glob(os.path.join(KORENET_BASE, p), recursive=True):
-            if any(skip in f for skip in ['.venv/', 'node_modules/', '/bin/Debug/', '/bin/Release/', '/obj/']):
+            if any(skip in f for skip in [
+                '.venv/', 'node_modules/', '/bin/Debug/', '/bin/Release/', '/obj/',
+                'TeamsAppManifest/', 'TeamsAgentManifests/',
+                'frontend/public/', 'Infrastructure/logicapps/', 'infra/logicapp/',
+                'alie-spec/events/payloads/', 'alie-spec/events/examples/',
+                'settlement_package/config/', 'Sentinel.Module/Samples/',
+                'KoreNet.JPM.Genesis.Module/Assets/',
+            ]):
                 continue
             if f.endswith('package.json') or f.endswith('package-lock.json') or f.endswith('tsconfig.json'):
                 continue
             if '/appsettings' in f:
+                continue
+            # Skip schema files and non-financial config files
+            if '.schema.json' in f:
                 continue
             files.add(f)
 
