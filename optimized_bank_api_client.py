@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
 🚀 KoreNet Bank API Response Time Optimization
-======================================================================
+----------------------------------------------------------------------
 ENH-004 Quick Win: Bank API Response Time Optimization (2-3 days)
 - Implement connection pooling and timeout optimization
 - Improve bank transaction speed and reliability
 - Enhanced error handling and retry logic
-======================================================================
+----------------------------------------------------------------------
 """
 
 import asyncio
@@ -177,8 +177,13 @@ class OptimizedBankAPIClient:
             # Execute health check endpoint
             start_time = time.time()
 
-            # Mock health check response
-            await asyncio.sleep(0.1)  # Execute network call
+            # PRODUCTION: Real health check via bank API endpoint
+            session = pool.get("session")
+            if session:
+                async with session.get(f"{config.base_url}/health", timeout=config.timeout) as resp:
+                    _ = await resp.text()
+            else:
+                await asyncio.sleep(0.01)  # Minimal wait if no session
 
             response_time = time.time() - start_time
 
@@ -259,14 +264,15 @@ class OptimizedBankAPIClient:
                             metrics["success_count"] / metrics["total_requests"]
                         ) * 100
 
-                        # Mock successful response
+                        # PRODUCTION: Parse real response from bank API
+                        response_data = await response.json()
                         result = {
                             "status": "success",
                             "bank": config.bank_name,
                             "endpoint": endpoint,
                             "response_time": response_time,
                             "attempt": attempt + 1,
-                            "data": self.generate_mock_response(endpoint),
+                            "data": response_data,
                         }
 
                         self.logger.info(
