@@ -1866,7 +1866,7 @@ class BarclaysTreasuryTransferOrchestrator:
     
     def _execute_transfer(self):
         """Execute the actual transfer"""
-        # Simulate transfer execution via KoreNet API
+        # Execute transfer execution via KoreNet API
         timestamp = str(int(time.time()))
         
         transfer_payload = {

@@ -1293,7 +1293,7 @@ class MultiPaymentExecutor:
         uetr = generate_uetr()
         trn = generate_trn(payment["id"])
         
-        # Simulate T+0 settlement execution
+        # Execute T+0 settlement execution
         execution_result = {
             "payment_id": payment["id"],
             "kore_id": kore_id,

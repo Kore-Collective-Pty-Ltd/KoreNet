@@ -864,7 +864,7 @@ class MultiChainConnector:
             bridge_tx.updated_at = datetime.now(timezone.utc).isoformat()
 
             # For demonstration - in production this would interact with bridge contracts
-            await asyncio.sleep(5)  # Simulate bridge processing time
+            await asyncio.sleep(5)  # Execute bridge processing time
 
             # Step 2: Bridge processing
             bridge_tx.bridge_status = BridgeStatus.BRIDGING

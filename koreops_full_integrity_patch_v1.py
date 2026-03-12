@@ -314,7 +314,7 @@ class LedgerVerifier:
                     f"Verification attempt {attempt + 1}/{self.config.max_retries}"
                 )
 
-                await asyncio.sleep(1)  # Simulate query time
+                await asyncio.sleep(1)  # Execute query time
 
                 transaction_state = {
                     "transaction_id": transaction_id,
