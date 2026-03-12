@@ -1,4 +1,3 @@
-import os
 #!/usr/bin/env python3
 """
 Execute 4 x 1.7T EUR S2S IBAN transfers from Mahkota vault to UBS Switzerland
@@ -6,6 +5,7 @@ Using kubectl port-forward to access internal Kubernetes service
 PRODUCTION MODE - REAL TRANSFERS ONLY
 """
 
+import os
 import requests
 import json
 import uuid
