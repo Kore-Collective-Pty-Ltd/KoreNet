@@ -1,9 +1,9 @@
 namespace KoreNet.PreGenesisReadiness.Core.Interfaces;
 
 /// <summary>
-/// Provides real-time armed/autonomous status for governance systems.
-/// Implementations must verify actual service state — never return hardcoded values.
-/// Go-Live pipeline FAILS CLOSED if any governance system is not armed and autonomous.
+/// Provides actual armed/autonomous state of governance systems.
+/// Implementations must query real service state — no hardcoded stubs.
+/// Go-Live FAILS CLOSED if provider is not registered or any check throws.
 /// </summary>
 public interface IGovernanceStatusProvider
 {
@@ -15,42 +15,52 @@ public interface IGovernanceStatusProvider
     Task<GovernanceSystemState> GetSentinelStateAsync(CancellationToken ct = default);
 
     /// <summary>
-    /// Checks whether GBCC is armed with per-bank SLA enforcement active.
-    /// Must verify: service is reachable, bank profiles loaded, SLA enforcement enabled.
+    /// Gets the current armed/autonomous state of GBCC.
     /// </summary>
     Task<GovernanceSystemState> GetGbccStateAsync(CancellationToken ct = default);
 
     /// <summary>
-    /// Checks whether KORS Go-Live orchestrator is armed and ready.
-    /// Must verify: service is reachable, all 16 Go-Live sections available.
+    /// Gets the current armed/autonomous state of KORS.
     /// </summary>
     Task<GovernanceSystemState> GetKorsStateAsync(CancellationToken ct = default);
 
     /// <summary>
-    /// Checks whether GlobalAutonomyState is ACTIVE.
-    /// Returns ACTIVE only when all three governance systems (Sentinel, GBCC, KORS)
-    /// are independently verified as armed and autonomous.
+    /// Gets the global autonomy state — derived from all governance systems.
     /// </summary>
     Task<GlobalAutonomyState> GetGlobalAutonomyStateAsync(CancellationToken ct = default);
+
+    /// <summary>
+    /// Gets the current Genesis sealed state.
+    /// </summary>
+    Task<GenesisSealedState> GetGenesisSealedStateAsync(CancellationToken ct = default);
 }
 
 /// <summary>
-/// State of an individual governance system (Sentinel, GBCC, or KORS).
+/// State of a single governance system (Sentinel, GBCC, or KORS).
 /// </summary>
 public sealed record GovernanceSystemState(
     string SystemName,
+    string Mode,
     bool IsArmed,
     bool IsAutonomous,
-    string Mode,
-    string? Detail = null);
+    string Detail);
 
 /// <summary>
-/// Aggregate autonomy state derived from all governance systems.
-/// ACTIVE only when Sentinel, GBCC, and KORS are all armed and autonomous.
+/// Global autonomy state — all governance systems must be armed and autonomous.
 /// </summary>
 public sealed record GlobalAutonomyState(
     bool IsActive,
-    GovernanceSystemState Sentinel,
-    GovernanceSystemState Gbcc,
-    GovernanceSystemState Kors,
-    string? Detail = null);
+    bool SentinelArmed,
+    bool GbccArmed,
+    bool KorsArmed,
+    string Detail);
+
+/// <summary>
+/// Genesis sealed state — epoch must be in SEALED terminal state.
+/// </summary>
+public sealed record GenesisSealedState(
+    bool IsSealed,
+    string? EpochId,
+    string? SealHash,
+    DateTime? SealedAtUtc,
+    string Detail);
