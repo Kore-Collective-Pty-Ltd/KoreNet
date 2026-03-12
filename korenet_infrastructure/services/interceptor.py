@@ -240,11 +240,13 @@ class KorePaymentInterceptor:
             sm.transition(PaymentState.ESCROW_LOCK, reason="Escrow locked")
 
             # ── Step 8: Run Omega release validation ────────────────
+            # Derive validation inputs from actual system state
+            escrow_state = self.escrow_manager.get_escrow(escrow["escrow_id"])
             omega_result = self.omega_engine.validate_release(
                 transaction=txn.to_dict(),
-                escrow_locked=True,
-                compliance_cleared=True,
-                route_stable=True,
+                escrow_locked=escrow_state["status"] == "LOCKED",
+                compliance_cleared=compliance["all_passed"],
+                route_stable=route["status"] == "ROUTE_CONFIRMED",
             )
 
             if omega_result["status"] == OmegaStatus.BLOCKED.value:
