@@ -38,11 +38,12 @@ public class KoreNetApiService : IKoreNetApiService
         return Convert.ToBase64String(hash);
     }
 
-    // PRODUCTION: ID generation requires real KoreID service integration
-    // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+    private string GenerateTraceId()
+    {
+        var idBytes = new byte[16];
+        System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+        return $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+    }
 
     private async Task<HttpClient> GetAuthenticatedClientAsync()
     {
@@ -174,6 +175,39 @@ public class KoreNetApiService : IKoreNetApiService
             {
                 Success = false,
                 Message = $"Failed to create payment: {response.StatusCode}"
+            };
+        }
+        catch (Exception ex)
+        {
+            return new ApiResponse<Payment>
+            {
+                Success = false,
+                Message = $"Error: {ex.Message}"
+            };
+        }
+    }
+
+    public async Task<ApiResponse<Payment>> UpdatePaymentAsync(Payment payment)
+    {
+        try
+        {
+            var client = await GetAuthenticatedClientAsync();
+            var response = await client.PutAsJsonAsync($"{_baseUrl}/payments/{payment.Id}", payment, _jsonOptions);
+            
+            if (response.IsSuccessStatusCode)
+            {
+                var updatedPayment = await response.Content.ReadFromJsonAsync<Payment>(_jsonOptions);
+                return new ApiResponse<Payment>
+                {
+                    Success = true,
+                    Data = updatedPayment
+                };
+            }
+            
+            return new ApiResponse<Payment>
+            {
+                Success = false,
+                Message = $"Failed to update payment: {response.StatusCode}"
             };
         }
         catch (Exception ex)
