@@ -453,10 +453,8 @@ class EscrowOrchestrator:
                     self._update_escrow_status(escrow)
 
                     # Execute rollback state transition via KoreLedger
-                    escrow.state_hash = self._generate_state_hash(escrow)
-                    self._update_escrow_status(escrow)
-
                     escrow.status = EscrowStatus.ROLLED_BACK
+                    escrow.state_hash = self._generate_state_hash(escrow)
                     self._update_escrow_status(escrow)
 
         logger.info(f"✅ Rollback completed for transaction {transaction_id}")
