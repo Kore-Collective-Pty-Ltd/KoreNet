@@ -358,7 +358,7 @@ namespace KorePay.KoreChain.Services
 
             // PCI 8.3: MFA validation - check that all access events have MFA metadata
             var mfaEvents = accessEvents.Where(e => e.Metadata.ContainsKey("mfa_verified"));
-            var mfaCompliant = accessEvents.All(e => e.Metadata.ContainsKey("mfa_verified") && e.Metadata["mfa_verified"] == "true");
+            var mfaCompliant = accessEvents.All(e => e.Metadata.ContainsKey("mfa_verified") && "true".Equals(e.Metadata["mfa_verified"]?.ToString(), StringComparison.OrdinalIgnoreCase));
 
             report.Controls.Add(new ComplianceControl
             {
@@ -368,7 +368,7 @@ namespace KorePay.KoreChain.Services
                 Evidence = accessEvents.Select(e => e.EventId).ToList(),
                 Findings = mfaCompliant
                     ? new List<string>()
-                    : accessEvents.Where(e => !e.Metadata.ContainsKey("mfa_verified") || e.Metadata["mfa_verified"] != "true")
+                    : accessEvents.Where(e => !e.Metadata.ContainsKey("mfa_verified") || !"true".Equals(e.Metadata["mfa_verified"]?.ToString(), StringComparison.OrdinalIgnoreCase))
                         .Select(e => $"Missing or failed MFA: {e.EventId}").ToList()
             });
 
