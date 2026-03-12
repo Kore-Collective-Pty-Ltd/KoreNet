@@ -273,10 +273,18 @@ namespace Common.Fabric.Services
 
         public string ExtractTimestampFromKoreId(string koreId)
         {
-            if (string.IsNullOrWhiteSpace(koreId) || koreId.Length < 14)
+            if (string.IsNullOrWhiteSpace(koreId) || koreId.Length < 12)
                 return string.Empty; // Production: empty string return
 
-            return koreId.Substring(4, 8);
+            // Typed format: KORE-XXX-YYYYMMDD-... (date at index 9)
+            if (koreId.Length >= 17 && koreId[4] == '-' && koreId[8] == '-')
+                return koreId.Substring(9, 8);
+
+            // Standard format: KOREYYYYMMDDrandom (date at index 4)
+            if (koreId.Length >= 12)
+                return koreId.Substring(4, 8);
+
+            return string.Empty;
         }
 
         public string GenerateKoreIdWithCustomPrefix(string prefix)
