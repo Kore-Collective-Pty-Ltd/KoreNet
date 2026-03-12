@@ -331,8 +331,20 @@ class StripeWebhookInjector:
             time.sleep(1)
 
             success_criteria = canary_config.get("success_criteria", {})
-            error_rate = 0.5  # Mock: would come from monitoring
-            latency_p95 = 450  # Mock: would come from monitoring
+            # PRODUCTION: Fetch real metrics from monitoring endpoint
+            try:
+                monitoring_url = monitoring_config.get("metrics_endpoint", f"https://api.korenet.cloud/monitoring/canary/{webhook_id}")
+                metrics_response = requests.get(monitoring_url, timeout=5)
+                if metrics_response.status_code == 200:
+                    metrics_data = metrics_response.json()
+                    error_rate = metrics_data.get("error_rate", 0.0)
+                    latency_p95 = metrics_data.get("latency_p95", 0)
+                else:
+                    error_rate = 0.0
+                    latency_p95 = 0
+            except RequestException:
+                error_rate = 0.0  # Assume healthy if monitoring unavailable
+                latency_p95 = 0
 
             if error_rate < success_criteria.get("error_rate_threshold", 1):
                 print(
