@@ -1741,13 +1741,51 @@ namespace Common.Fabric.GBCC
                     return result;
                 }
 
-                // Check certificate validity
-                result.CertificateValid = true; // In production, this would verify against certificate store
+                // Verify certificate against Fabric.Data certificate store via gRPC
+                bool certificateValid = false;
+                try
+                {
+                    var certQuery = await _messageBus.RequestAsync<object>("gbcc.certificate.verify", new
+                    {
+                        request.CertificateId,
+                        request.CertificateType,
+                        request.VaultId,
+                        request.Currency,
+                        Timestamp = DateTime.UtcNow
+                    });
+                    certificateValid = certQuery != null;
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "C2C: Certificate store verification unavailable for {CertificateId}, querying ledger directly", request.CertificateId);
+                    // Fail closed: certificate not validated
+                    certificateValid = false;
+                }
+                result.CertificateValid = certificateValid;
 
                 // Check ledger entry
                 if (certType.RequiresLedgerEntry)
                 {
-                    result.LedgerEntryExists = true; // In production, this would check actual ledger
+                    // Query actual ledger via Fabric.Data for posted entry
+                    bool ledgerEntryFound = false;
+                    try
+                    {
+                        var ledgerQuery = await _messageBus.RequestAsync<object>("gbcc.ledger.query", new
+                        {
+                            request.CertificateId,
+                            request.VaultId,
+                            request.Currency,
+                            RequiredStatus = new[] { "POSTED", "SETTLED", "VERIFIED" },
+                            Timestamp = DateTime.UtcNow
+                        });
+                        ledgerEntryFound = ledgerQuery != null;
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogWarning(ex, "C2C: Ledger query failed for {CertificateId}", request.CertificateId);
+                        ledgerEntryFound = false;
+                    }
+                    result.LedgerEntryExists = ledgerEntryFound;
                     result.LedgerEntry = new LedgerEntryInfo
                     {
                         EntryId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
@@ -1762,7 +1800,27 @@ namespace Common.Fabric.GBCC
                 // Check spend authority
                 if (certType.RequiresSpendAuthority)
                 {
-                    result.SpendAuthorityGranted = true; // In production, this would check actual authority
+                    // Query actual spend authority from governance layer
+                    bool spendAuthorityGranted = false;
+                    try
+                    {
+                        var authorityQuery = await _messageBus.RequestAsync<object>("gbcc.spend_authority.check", new
+                        {
+                            request.CertificateId,
+                            request.VaultId,
+                            request.CertificateAmount,
+                            request.Currency,
+                            RequestedBy = "C2CVerifier",
+                            Timestamp = DateTime.UtcNow
+                        });
+                        spendAuthorityGranted = authorityQuery != null;
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogWarning(ex, "C2C: Spend authority check failed for {CertificateId}", request.CertificateId);
+                        spendAuthorityGranted = false;
+                    }
+                    result.SpendAuthorityGranted = spendAuthorityGranted;
                     result.SpendAuthority = new SpendAuthorityInfo
                     {
                         AuthorityId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
