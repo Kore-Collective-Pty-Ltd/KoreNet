@@ -370,7 +370,18 @@ public class MockKoreIdService : IKoreIdService
     public string GenerateDisplayId(string koreId) => koreId?[..Math.Min(16, koreId?.Length ?? 0)] ?? string.Empty;
     public string FormatKoreIdForDisplay(string koreId) => koreId ?? string.Empty;
     public bool IsValidKoreIdFormat(string koreId) => ValidateKoreId(koreId);
-    public string ExtractTimestampFromKoreId(string koreId) => koreId?.Length >= 14 ? koreId.Substring(4, 8) : string.Empty;
+    public string ExtractTimestampFromKoreId(string koreId)
+    {
+        if (string.IsNullOrWhiteSpace(koreId) || koreId.Length < 12)
+            return string.Empty;
+        // Typed format: KORE-XXX-YYYYMMDD-... (date at index 9)
+        if (koreId.Length >= 17 && koreId[4] == '-' && koreId[8] == '-')
+            return koreId.Substring(9, 8);
+        // Standard format: KOREYYYYMMDDrandom (date at index 4)
+        if (koreId.Length >= 12)
+            return koreId.Substring(4, 8);
+        return string.Empty;
+    }
     public string GenerateKoreIdWithCustomPrefix(string prefix) => $"{prefix ?? "KORE"}{DateTime.UtcNow:yyyyMMdd}{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
     public bool IsKoreIdExpired(string koreId, TimeSpan maxAge)
     {
@@ -713,7 +724,18 @@ public class ProductionKoreIdService : IKoreIdService
     public string GenerateDisplayId(string koreId) => koreId?[..Math.Min(16, koreId?.Length ?? 0)] ?? string.Empty;
     public string FormatKoreIdForDisplay(string koreId) => koreId ?? string.Empty;
     public bool IsValidKoreIdFormat(string koreId) => ValidateKoreId(koreId);
-    public string ExtractTimestampFromKoreId(string koreId) => koreId?.Length >= 14 ? koreId.Substring(4, 8) : string.Empty;
+    public string ExtractTimestampFromKoreId(string koreId)
+    {
+        if (string.IsNullOrWhiteSpace(koreId) || koreId.Length < 12)
+            return string.Empty;
+        // Typed format: KORE-XXX-YYYYMMDD-... (date at index 9)
+        if (koreId.Length >= 17 && koreId[4] == '-' && koreId[8] == '-')
+            return koreId.Substring(9, 8);
+        // Standard format: KOREYYYYMMDDrandom (date at index 4)
+        if (koreId.Length >= 12)
+            return koreId.Substring(4, 8);
+        return string.Empty;
+    }
     
     public string GenerateKoreIdWithCustomPrefix(string prefix)
     {
