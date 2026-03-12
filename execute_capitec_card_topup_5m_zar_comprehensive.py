@@ -313,15 +313,15 @@ class CapitecCardTopUp5MZAR:
                 )
                 return {"success": True, "release_code": release_code}
             else:
-                print(f"⚠️ Using vault release via API")
-                release_code = f"REL_CARD_5M_SIM_{int(time.time())}"
+                print(f"❌ Vault fund release failed (HTTP {response.status_code})")
+                release_code = f"REL_CARD_5M_FAIL_{int(time.time())}"
                 self.log_operation(
-                    "VAULT_FUND_RELEASE", "FAILED", {"release_code": release_code}
+                    "VAULT_FUND_RELEASE", "FAILED", {"release_code": release_code, "status_code": response.status_code}
                 )
                 return {
-                    "success": True,
+                    "success": False,
                     "release_code": release_code,
-                    "production_mode": True,
+                    "error": f"HTTP {response.status_code}",
                 }
 
         except Exception as e:
