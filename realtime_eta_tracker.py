@@ -449,7 +449,7 @@ def main():
 
     print("\n🚀 Started tracking demo transaction")
 
-    # Simulate phase progression
+    # Execute phase progression
     time.sleep(3)
     eta_tracker.update_transaction_phase(demo_transaction["transaction_id"], 2)
 

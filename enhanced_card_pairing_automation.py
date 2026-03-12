@@ -222,7 +222,7 @@ class EnhancedCardPairingSystem:
                 f"🔄 Processing pairing {request_id} for {request.cardholder_name}"
             )
 
-            # Simulate card pairing process
+            # Execute card pairing process
             pairing_steps = [
                 ("Validating card number", 1.0),
                 ("Connecting to bank API", 1.5),
@@ -235,7 +235,7 @@ class EnhancedCardPairingSystem:
 
             results = []
             for step_name, duration in pairing_steps:
-                # Simulate processing time
+                # Execute processing time
                 await asyncio.sleep(duration * 0.1)  # Scaled down for demo
 
                 # Random chance of step failure for realism

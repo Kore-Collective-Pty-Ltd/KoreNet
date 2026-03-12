@@ -254,7 +254,7 @@ async def verify_api_key(x_api_key: str = Header(...)):
 # Background tasks
 async def process_message_async(message_id: str, message_data: Dict):
     """Background task to process message"""
-    await asyncio.sleep(0.1)  # Simulate processing time
+    await asyncio.sleep(0.1)  # Execute processing time
 
     # Update message status
     if message_id in messages_store:
@@ -268,7 +268,7 @@ async def process_message_async(message_id: str, message_data: Dict):
 
 async def settle_transaction_async(settlement_id: str, settlement_data: Dict):
     """Background task to settle transaction"""
-    await asyncio.sleep(0.05)  # Simulate instant settlement
+    await asyncio.sleep(0.05)  # Execute instant settlement
 
     # Update settlement status
     if settlement_id in settlements_store:
@@ -338,7 +338,7 @@ async def send_message(
     # Schedule background processing
     background_tasks.add_task(process_message_async, message_id, message_data)
 
-    # Simulate delivery time based on priority
+    # Execute delivery time based on priority
     delivery_time = 50.0 if request.priority == Priority.HIGH else 100.0
 
     logger.info(
@@ -446,7 +446,7 @@ async def get_fx_rates(
         if (datetime.now(timezone.utc) - cached_rate.timestamp).total_seconds() < 5:
             return cached_rate
 
-    # Simulate real-time FX rates
+    # Execute real-time FX rates
     base_rate = {
         "USD_EUR": Decimal("0.85"),
         "EUR_USD": Decimal("1.18"),

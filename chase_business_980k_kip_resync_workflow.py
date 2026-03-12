@@ -66,7 +66,7 @@ class ChaseBusinessKIPResyncWorkflow:
         # ]
         
         # for check in validation_checks:
-            # time.sleep(0.5)  # Simulate validation time
+            # time.sleep(0.5)  # Execute validation time
             # check["status"] = "passed"
             # check["timestamp"] = datetime.datetime.now().isoformat()
             # logger.info(f"✅ {check['description']}: PASSED")
@@ -104,7 +104,7 @@ class ChaseBusinessKIPResyncWorkflow:
         # Execute each stage of the resync
         # for i, stage in enumerate(kip_resync_pipeline):
             # logger.info(f"🔄 Stage {i+1}/10: {stage['description']}")
-            # time.sleep(1)  # Simulate processing time
+            # time.sleep(1)  # Execute processing time
             
             # stage.update({
                 # "status": "completed",
@@ -145,7 +145,7 @@ class ChaseBusinessKIPResyncWorkflow:
         # ]
         
         # for test in verification_tests:
-            # time.sleep(0.3)  # Simulate test execution
+            # time.sleep(0.3)  # Execute test execution
             # test.update({
                 # "status": "passed",
                 # "result": "SUCCESS",

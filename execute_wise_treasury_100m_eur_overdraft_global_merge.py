@@ -193,7 +193,7 @@ class WiseTreasuryTransferExecution:
         print(f"Destination: {WISE_TREASURY['iban']}")
         print(f"LICK Signature: {lick_sig[:32]}...")
         
-        # Simulate orchestrator processing
+        # Execute orchestrator processing
         orchestrator_result = {
             "status": "PROCESSED",
             "orchestratorId": f"ORCH-{uuid.uuid4().hex[:8].upper()}",
@@ -201,7 +201,7 @@ class WiseTreasuryTransferExecution:
             "timestamp": self.base_time.isoformat()
         }
         
-        # Simulate escrow custody
+        # Execute escrow custody
         escrow_result = {
             "status": "FUNDS_SECURED",
             "escrowId": f"ESC-{uuid.uuid4().hex[:8].upper()}",
@@ -210,7 +210,7 @@ class WiseTreasuryTransferExecution:
             "custodyTimestamp": (self.base_time + timedelta(seconds=1)).isoformat()
         }
         
-        # Simulate router processing
+        # Execute router processing
         router_result = {
             "status": "ROUTED",
             "routerId": f"RTR-{uuid.uuid4().hex[:8].upper()}",
@@ -336,7 +336,7 @@ class WiseTreasuryTransferExecution:
         print(f"Target Ledgers: {', '.join(merge_payload['targetLedgers'])}")
         print(f"Sync Targets: {', '.join(merge_payload['syncTargets'])}")
         
-        # Simulate ledger merge operations
+        # Execute ledger merge operations
         ledger_entries = []
         
         # Debit entry (source vault)

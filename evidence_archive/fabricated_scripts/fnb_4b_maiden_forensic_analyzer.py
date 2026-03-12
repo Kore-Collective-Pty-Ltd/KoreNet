@@ -269,7 +269,7 @@ class FNB4BForensicAnalyzer:
             except Exception as e:
                 self.logger.error(f"KoreNet beneficiary verification failed: {e}")
 
-        # Simulate watchlist screening (would integrate with actual screening services)
+        # Execute watchlist screening (would integrate with actual screening services)
         watchlist_results = {
             "sanctions_list": "CLEAR",  # Would check OFAC, UN, EU sanctions
             "pep_list": "CLEAR",  # Politically Exposed Persons

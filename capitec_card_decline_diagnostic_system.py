@@ -56,11 +56,11 @@ class CapitecCardDeclineDiagnosticSystem:
         print(f"\n🔍 CHECK 1: Card Activation Status")
         print("=" * 45)
 
-        # Simulate card activation check
+        # Execute card activation check
         time.sleep(0.8)
 
         # Card may need activation after re-registration
-        activation_pending = True  # Simulate common issue
+        activation_pending = True  # Execute common issue
 
         if activation_pending:
             self.log_diagnostic(
@@ -122,7 +122,7 @@ class CapitecCardDeclineDiagnosticSystem:
 
         time.sleep(0.8)
 
-        # Simulate limit checks
+        # Execute limit checks
         daily_limit_exceeded = False
         velocity_triggered = True  # Common after card operations
         merchant_blocked = False

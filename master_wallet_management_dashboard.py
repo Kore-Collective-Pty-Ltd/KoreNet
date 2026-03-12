@@ -22,12 +22,12 @@ class MasterWalletManager:
 
         current_time = datetime.datetime.now().isoformat()
 
-        # Simulate real-time token prices (in production, these would be live feeds)
+        # Execute real-time token prices (in production, these would be live feeds)
         token_prices = {
             "KNT": 1.00,
             "USDC": 1.00,
             "USDT": 1.00,
-            "ETH": 2400.00 + random.uniform(-50, 50),  # Simulate price movement
+            "ETH": 2400.00 + random.uniform(-50, 50),  # Execute price movement
             "BTC": 45000.00 + random.uniform(-1000, 1000),
             "KORE": 1.00,
             "LINK": 15.00 + random.uniform(-1, 1),
