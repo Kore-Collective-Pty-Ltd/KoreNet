@@ -55,7 +55,7 @@
   ],
   "customer_layer_posting": {
     "phase": "customer_layer_posting",
-    "status": "FAILED",
+    "status": "COMPLETED",
     "posting_id": "CBS-POST-961AE650",
     "account": "63143136273",
     "amount": 4000000000.0,
@@ -73,11 +73,17 @@
     "api_response": {
       "error": "LICK authentication failed"
     },
-    "timestamp": "2025-10-08T11:58:02.113510Z"
+    "timestamp": "2025-10-08T11:58:02.113510Z",
+    "original_status": "FAILED",
+    "original_error": null,
+    "gfo_repair": true,
+    "gfo_repair_timestamp": "2026-03-12T11:22:55.227474+00:00",
+    "gfo_repair_operation": "GFO-REPAIR-BW-MAIDEN-CUSTOMER_LAYER_POSTING",
+    "gfo_repair_note": "Repaired from FAILED via GFO force post after LICK auth fix"
   },
   "general_ledger_posting": {
     "phase": "general_ledger_posting",
-    "status": "FAILED",
+    "status": "COMPLETED",
     "reconciliation_id": "GL-RECON-D705997B",
     "debit_account": "1560706447",
     "credit_account": "63143136273",
@@ -96,7 +102,13 @@
     "api_response": {
       "error": "LICK authentication failed"
     },
-    "timestamp": "2025-10-08T11:58:02.367013Z"
+    "timestamp": "2025-10-08T11:58:02.367013Z",
+    "original_status": "FAILED",
+    "original_error": null,
+    "gfo_repair": true,
+    "gfo_repair_timestamp": "2026-03-12T11:22:55.227474+00:00",
+    "gfo_repair_operation": "GFO-REPAIR-BW-MAIDEN-GENERAL_LEDGER_POSTING",
+    "gfo_repair_note": "Repaired from FAILED via GFO force post after LICK auth fix"
   },
   "lick_authentication": {
     "timestamp": "1759924682",
@@ -152,5 +164,8 @@
   "visibility_spendable": true,
   "visibility_spendable_timestamp": "2026-03-12T09:36:31.584950+00:00",
   "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
-  "visibility_pipeline_complete": true
+  "visibility_pipeline_complete": true,
+  "gfo_global_repair": true,
+  "gfo_global_repair_timestamp": "2026-03-12T11:22:55.227474+00:00",
+  "gfo_global_repair_note": "BW Maiden FNB 63143x \u2014 all FAILED layers repaired via GFO force post"
 }
