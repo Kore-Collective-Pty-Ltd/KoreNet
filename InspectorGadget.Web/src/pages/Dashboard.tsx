@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Activity, Radio, MapPin, Search, Bitcoin, TrendingUp, Network, CheckCircle, XCircle, ArrowRight, Shield } from 'lucide-react'
+import { Activity, Radio, MapPin, Search, Bitcoin, TrendingUp, Network, CheckCircle, XCircle, ArrowRight, Shield, Award } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import axios from 'axios'
 
@@ -94,6 +94,64 @@ export default function Dashboard() {
             </div>
           </div>
         )}
+      </div>
+
+      {/* Badges & Achievements */}
+      <div className="bg-gradient-to-r from-yellow-900/40 to-amber-900/40 rounded-lg p-6 border border-yellow-700/50">
+        <h2 className="text-xl font-bold mb-4 flex items-center">
+          <Award className="h-6 w-6 mr-2 text-yellow-400" />
+          Badges & Achievements
+        </h2>
+        <div className="flex flex-wrap gap-4">
+          <div className="flex flex-col items-center bg-gray-800/80 rounded-lg p-4 border border-yellow-600/60 min-w-[140px]">
+            <div className="relative">
+              <Award className="h-12 w-12 text-yellow-400" />
+              <CheckCircle className="h-5 w-5 text-green-400 absolute -bottom-1 -right-1" />
+            </div>
+            <span className="mt-2 text-sm font-bold text-yellow-300">Forensic Master</span>
+            <span className="text-xs text-gray-400">R98M Deep Trace</span>
+          </div>
+          <div className="flex flex-col items-center bg-gray-800/80 rounded-lg p-4 border border-blue-600/60 min-w-[140px]">
+            <div className="relative">
+              <Shield className="h-12 w-12 text-blue-400" />
+              <CheckCircle className="h-5 w-5 text-green-400 absolute -bottom-1 -right-1" />
+            </div>
+            <span className="mt-2 text-sm font-bold text-blue-300">PASA Guardian</span>
+            <span className="text-xs text-gray-400">Rail Crossing Enforced</span>
+          </div>
+          <div className="flex flex-col items-center bg-gray-800/80 rounded-lg p-4 border border-purple-600/60 min-w-[140px]">
+            <div className="relative">
+              <Network className="h-12 w-12 text-purple-400" />
+              <CheckCircle className="h-5 w-5 text-green-400 absolute -bottom-1 -right-1" />
+            </div>
+            <span className="mt-2 text-sm font-bold text-purple-300">Global Sweep</span>
+            <span className="text-xs text-gray-400">391 Payments Resynced</span>
+          </div>
+          <div className="flex flex-col items-center bg-gray-800/80 rounded-lg p-4 border border-emerald-600/60 min-w-[140px]">
+            <div className="relative">
+              <Activity className="h-12 w-12 text-emerald-400" />
+              <CheckCircle className="h-5 w-5 text-green-400 absolute -bottom-1 -right-1" />
+            </div>
+            <span className="mt-2 text-sm font-bold text-emerald-300">Sentinel Armed</span>
+            <span className="text-xs text-gray-400">Autonomous Mode</span>
+          </div>
+          <div className="flex flex-col items-center bg-gray-800/80 rounded-lg p-4 border border-cyan-600/60 min-w-[140px]">
+            <div className="relative">
+              <TrendingUp className="h-12 w-12 text-cyan-400" />
+              <CheckCircle className="h-5 w-5 text-green-400 absolute -bottom-1 -right-1" />
+            </div>
+            <span className="mt-2 text-sm font-bold text-cyan-300">Truthful Ledger</span>
+            <span className="text-xs text-gray-400">Consensus Enforced</span>
+          </div>
+          <div className="flex flex-col items-center bg-gray-800/80 rounded-lg p-4 border border-red-600/60 min-w-[140px]">
+            <div className="relative">
+              <Search className="h-12 w-12 text-red-400" />
+              <CheckCircle className="h-5 w-5 text-green-400 absolute -bottom-1 -right-1" />
+            </div>
+            <span className="mt-2 text-sm font-bold text-red-300">Deep Root Trace</span>
+            <span className="text-xs text-gray-400">L4 + L5 Downstream</span>
+          </div>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
