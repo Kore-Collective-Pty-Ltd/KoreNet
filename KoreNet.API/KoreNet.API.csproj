@@ -83,6 +83,17 @@
     <ProjectReference Include="../src/modules/KoreNet.Channel.SA/KoreNet.Channel.SA.Application/KoreNet.Channel.SA.Application.csproj" />
     <ProjectReference Include="../src/modules/KoreNet.Compliance.SA/KoreNet.Compliance.SA.Application/KoreNet.Compliance.SA.Application.csproj" />
     <ProjectReference Include="../src/modules/KoreNet.Compliance.SA/KoreNet.Compliance.SA.Core/KoreNet.Compliance.SA.Core.csproj" />
+    <ProjectReference Include="../KoreNet.Governance/KoreNet.Governance.csproj" />
+    <ProjectReference Include="../KoreNet.BankingLayers/KoreNet.BankingLayers.csproj" />
+    <ProjectReference Include="../KoreNet.OmegaEngine/KoreNet.OmegaEngine.csproj" />
+    <ProjectReference Include="../KoreNet.TransactionGate/KoreNet.TransactionGate.csproj" />
+    <ProjectReference Include="../GBCC.TransactionFlow/GBCC.TransactionFlow.csproj" />
+    <ProjectReference Include="../src/KoreNet.Sentinel/KoreNet.Sentinel.csproj" />
+    <ProjectReference Include="../src/KoreNet.Genesis/KoreNet.Genesis.csproj" />
+    <ProjectReference Include="../src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Core/KoreNet.PreGenesisReadiness.Core.csproj" />
+    <ProjectReference Include="../src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Application/KoreNet.PreGenesisReadiness.Application.csproj" />
+    <ProjectReference Include="../src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Infrastructure/KoreNet.PreGenesisReadiness.Infrastructure.csproj" />
+    <ProjectReference Include="../KORS.GoLive.Module/KORS.GoLive.Module.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.3">
