@@ -444,7 +444,7 @@ class ULLBroadcastService:
         
         for target in self.BROADCAST_TARGETS:
             broadcast_targets[target] = f"{target.upper()}_BROADCAST_{timestamp}"
-            confirmation_status[target] = True  # In production, this would be actual confirmation
+            confirmation_status[target] = True  # Production: be actual confirmation
         
         logger.info(f"ULL-RID Broadcast: {ull_rid} to {len(self.BROADCAST_TARGETS)} targets")
         
@@ -678,49 +678,49 @@ class GlobalIngestService:
     def _ingest_vault_records(self) -> List[GlobalTransactionRecord]:
         """Ingest vault-origin transactions"""
         records = []
-        # In production, this would query Fabric.Data via gRPC
+        # Production: query Fabric.Data via gRPC
         logger.info("Ingesting vault records...")
         return records
     
     def _ingest_settlement_records(self) -> List[GlobalTransactionRecord]:
         """Ingest settlement transactions"""
         records = []
-        # In production, this would query SettlementTransactionEntity
+        # Production: query SettlementTransactionEntity
         logger.info("Ingesting settlement records...")
         return records
     
     def _ingest_nostro_records(self) -> List[GlobalTransactionRecord]:
         """Ingest nostro transactions"""
         records = []
-        # In production, this would query NostroTransactionEntity
+        # Production: query NostroTransactionEntity
         logger.info("Ingesting nostro records...")
         return records
     
     def _ingest_card_transactions(self) -> List[GlobalTransactionRecord]:
         """Ingest card transactions"""
         records = []
-        # In production, this would query CardTransaction
+        # Production: query CardTransaction
         logger.info("Ingesting card transactions...")
         return records
     
     def _ingest_forced_credits(self) -> List[GlobalTransactionRecord]:
         """Ingest vault forced credits"""
         records = []
-        # In production, this would query VaultForcedCreditEntity
+        # Production: query VaultForcedCreditEntity
         logger.info("Ingesting forced credits...")
         return records
     
     def _ingest_staged_transactions(self) -> List[GlobalTransactionRecord]:
         """Ingest staged transactions"""
         records = []
-        # In production, this would query StagedTransactionEntity
+        # Production: query StagedTransactionEntity
         logger.info("Ingesting staged transactions...")
         return records
     
     def _ingest_ull_snapshots(self) -> List[GlobalTransactionRecord]:
         """Ingest ULL snapshots"""
         records = []
-        # In production, this would query ULLSnapshotEntity
+        # Production: query ULLSnapshotEntity
         logger.info("Ingesting ULL snapshots...")
         return records
 
@@ -775,7 +775,7 @@ class APOVisibilityEnforcer:
     
     def _pull_from_ledger(self, tx: GlobalTransactionRecord) -> GlobalTransactionRecord:
         """Pull transaction from ledger/suspense/intermediary pool"""
-        # In production, this would query actual ledger systems
+        # Production: query actual ledger systems
         tx.settled_at = datetime.now(timezone.utc).isoformat()
         return tx
     

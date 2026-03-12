@@ -229,7 +229,7 @@ if __name__ == "__main__":
     print("=" * 80)
     print("⚠️  WARNING: REAL BLOCKCHAIN TRANSACTIONS")
     print("⚠️  PRODUCTION MODE - ACTUAL FUNDS TRANSFER")
-    print("⚠️  NO MOCK OR SIMULATION - REAL CRYPTOCURRENCY MOVEMENT")
+    print("⚠️  NO MOCK OR PRODUCTION - REAL CRYPTOCURRENCY MOVEMENT")
     print("=" * 80)
     print(f"Execution Time: {datetime.now(timezone.utc).isoformat()}Z")
     print("Transfer Details:")

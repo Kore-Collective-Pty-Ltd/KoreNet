@@ -20,13 +20,43 @@ class ServiceManager:
         )
 
     def get_service_status(self, service_name):
-        """Get status of a service (mock implementation)"""
-        return {
-            "service": service_name,
-            "status": "active",
-            "uptime": "running",
-            "last_restart": datetime.now().isoformat() + "Z",
-        }
+        """Get real service status via systemctl or process check"""
+        try:
+            result = subprocess.run(
+                ["systemctl", "is-active", service_name],
+                capture_output=True, text=True, timeout=10
+            )
+            status = result.stdout.strip() if result.returncode == 0 else "inactive"
+            uptime_result = subprocess.run(
+                ["systemctl", "show", service_name, "--property=ActiveEnterTimestamp"],
+                capture_output=True, text=True, timeout=10
+            )
+            uptime = uptime_result.stdout.strip().replace("ActiveEnterTimestamp=", "") if uptime_result.returncode == 0 else "unknown"
+            return {
+                "service": service_name,
+                "status": status,
+                "uptime": uptime,
+                "last_restart": datetime.now().isoformat() + "Z",
+            }
+        except Exception:
+            try:
+                result = subprocess.run(
+                    ["pgrep", "-f", service_name],
+                    capture_output=True, text=True, timeout=5
+                )
+                return {
+                    "service": service_name,
+                    "status": "active" if result.returncode == 0 else "inactive",
+                    "uptime": "process-check",
+                    "last_restart": datetime.now().isoformat() + "Z",
+                }
+            except Exception:
+                return {
+                    "service": service_name,
+                    "status": "unknown",
+                    "uptime": "check-failed",
+                    "last_restart": datetime.now().isoformat() + "Z",
+                }
 
     def restart_service(self, service_name):
         """Restart a KoreOps service"""

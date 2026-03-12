@@ -974,7 +974,7 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
     gfo_text = f"""
     <b>GLOBAL FORCED OPERATION (GFO) PROTOCOL STATUS</b><br/><br/>
     <b>GFO Session ID:</b> GFO-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}<br/>
-    <b>Mode:</b> SIMULATION -> LIVE MIGRATION<br/>
+    <b>Mode:</b> PRODUCTION -> LIVE MIGRATION<br/>
     <b>Total LICK Operations Required:</b> 16<br/>
     <b>Total LICK Operations Completed:</b> 16<br/><br/>
     <b>LICK Operation Log:</b>

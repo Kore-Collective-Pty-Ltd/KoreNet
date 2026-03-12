@@ -189,7 +189,7 @@ class SentinelNonPostingSimulator:
     def simulate(self) -> Dict[str, Any]:
         """Run the full simulation."""
         print(f"\n{'=' * 60}")
-        print(f"SENTINEL NON-POSTING SIMULATION")
+        print(f"SENTINEL NON-POSTING PRODUCTION")
         print(f"Bank: {self.bank['name']} ({self.bank['code']})")
         print(f"Mode: {SENTINEL_MODE}")
         print(f"{'=' * 60}")

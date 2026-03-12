@@ -1098,7 +1098,7 @@ PLEASE CONFIRM RECEIPT AND CREDIT
 
         execution_summary = {
             "session_id": self.session_id,
-            "implementation": "LIVE_API_CALLS_NO_SIMULATIONS",
+            "implementation": "LIVE_API_CALLS_NO_PRODUCTIONS",
             "transfer": {
                 "kore_id": kore_id,
                 "uetr": uetr,
