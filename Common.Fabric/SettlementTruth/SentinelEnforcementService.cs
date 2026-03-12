@@ -404,7 +404,7 @@ namespace Common.Fabric.SettlementTruth
                 var key = $"settlement:{koreId}";
 
                 // Check cached ledger states first
-                if (_koreLedgerStates.TryGetValue(koreId, out var koreState))
+                if (_truthLedgerStates.TryGetValue(koreId, out var koreState))
                 {
                     return koreState switch
                     {
