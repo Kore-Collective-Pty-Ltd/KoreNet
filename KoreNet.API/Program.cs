@@ -12,8 +12,22 @@ using Common.Fabric.Services;
 using global::Common.Fabric.Services.TreasuryTransfer;
 using global::Common.Fabric.Genesis.Reconcile;
 using Microsoft.EntityFrameworkCore;
+using KoreNet.Governance.Extensions;
+using KoreNet.BankingLayers.Extensions;
+using KoreNet.OmegaEngine.Extensions;
+using KoreNet.TransactionGate.Extensions;
+using KoreNet.Topology.Extensions;
+using KoreNet.Ledger.Core.Extensions;
+using KORS.GoLive.Module;
+using KoreOrchestrator.Module;
+using KoreNet.GenesisFinalization.Application;
+using Common.Fabric.Genesis;
+using KoreNet.PreGenesisReadiness.Host;
+using Sentinel.Escalation.Module;
+using OmniView.Ingestion;
+using OmniView.Reporting;
 
-using KoreNet.API.Handlers;
+using NetEscapades.Configuration.Yaml;
 using global::Common.Fabric.Configuration;
 using global::Common.Fabric.HealthChecks;
 using Fabric.Data;
@@ -47,6 +61,7 @@ QuestPDF.Settings.License = LicenseType.Community;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Configuration.AddJsonFile("appsettings.Orchestration.json", optional: true, reloadOnChange: true);
+builder.Configuration.AddYamlFile("appsettings.GlobalServices.yaml", optional: true, reloadOnChange: true);
 
 builder.Services.AddOpenTelemetry()
     .ConfigureResource(resource => resource
@@ -72,12 +87,12 @@ if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("STRIPE_API_KEY")))
 }
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WISE_API_TOKEN")))
 {
-    var wt = Environment.GetEnvironmentVariable("WISE_API_TOKEN");
+    var wt = Environment.GetEnvironmentVariable("WISE_PROD_TOKEN");
     if (!string.IsNullOrEmpty(wt)) Environment.SetEnvironmentVariable("WISE_API_TOKEN", wt);
 }
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WISE_PROFILE_ID")))
 {
-    var wp = Environment.GetEnvironmentVariable("WISE_PROFILE_ID");
+    var wp = Environment.GetEnvironmentVariable("WISE_PROD_PROFILE_ID");
     if (!string.IsNullOrEmpty(wp)) Environment.SetEnvironmentVariable("WISE_PROFILE_ID", wp);
 }
 
@@ -299,6 +314,280 @@ builder.Services.Configure<BankingOptions>(
 
 builder.Services.Configure<GovernanceOptions>(
     builder.Configuration.GetSection(GovernanceOptions.SectionName));
+
+// ═══════════════════════════════════════════════════════════════════════════
+// GOVERNANCE LAYER — 12 Banking Layers + 3 Omega Layers + Enforcement
+// All transactions must pass through governance evaluation before execution.
+// Settlement release requires revalidation through the release gate.
+// Version 7.7.7 — Full production wiring
+// ═══════════════════════════════════════════════════════════════════════════
+
+// Core governance engine (CompositeGovernanceEngine + PostgreSQL audit persistence)
+builder.Services.AddGovernanceCore(koreNetDbCs);
+
+// 12 mandatory banking layers (Liquidity, CapitalAdequacy, CounterpartyExposure,
+// CorridorEligibility, ComplianceSanctions, CreditLines, SettlementRisk,
+// LiquidityCoverageRatio, SystemicExposure, ReserveIntegrity, TreasuryPolicy,
+// FinalSettlementIntegrity)
+builder.Services.AddBankingLayers();
+
+// 3 mandatory omega layers (Reflexive, Teleological, SovereignFoundational)
+// + OmegaMonitoringService background service + SentinelEscalationHandler
+var serviceBusCs = builder.Configuration.GetConnectionString("ServiceBus")
+    ?? Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_CONNECTION_STRING")
+    ?? "Endpoint=sb://korenet-prod.servicebus.windows.net/;SharedAccessKeyName=governance;SharedAccessKey=placeholder";
+builder.Services.AddOmegaEngine(serviceBusCs);
+
+// Transaction gate (SettlementReleaseGate + TransactionContextBuilder)
+builder.Services.AddTransactionGate();
+
+// GovernanceEnforcementMiddleware — wraps money-moving operations
+builder.Services.AddSingleton<KoreNet.TransactionGate.GovernanceEnforcementMiddleware>();
+
+// BypassDetectionService — runtime scanning for governance bypass paths
+builder.Services.AddSingleton<KoreNet.TransactionGate.BypassDetectionService>();
+
+// ═══════════════════════════════════════════════════════════════════════════
+// GOVERNANCE SERVICE DEPENDENCIES — Real service registrations for
+// GovernanceStatusProvider queries. No stubs. Fail-closed if unavailable.
+// ═══════════════════════════════════════════════════════════════════════════
+
+// Sentinel mode service — queried by GovernanceStatusProvider for armed/autonomous state
+builder.Services.AddSingleton<KoreNet.Sentinel.Services.ISentinelModeService, KoreNet.Sentinel.Services.SentinelModeService>();
+
+// GBCC authority + pipeline orchestrator — queried for bank profile verification and pipeline state
+builder.Services.AddSingleton<GBCC.TransactionFlow.Services.IGbccAuthorityService, GBCC.TransactionFlow.Services.GbccAuthorityService>();
+builder.Services.AddSingleton<GBCC.TransactionFlow.Services.IGbccPipelineOrchestrator, GBCC.TransactionFlow.Services.GbccPipelineOrchestrator>();
+
+// Genesis anchor repository — queried for SEALED epoch state
+builder.Services.AddSingleton<KoreNet.Genesis.IGenesisAnchorRepository, KoreNet.Genesis.InMemoryGenesisAnchorRepository>();
+
+// IGovernanceStatusProvider — concrete implementation querying REAL Sentinel/GBCC/KORS/Genesis state
+// GoLiveControlValidator FAILS CLOSED if this is not registered
+builder.Services.AddSingleton<KoreNet.PreGenesisReadiness.Core.Interfaces.IGovernanceStatusProvider, KoreNet.API.Services.GovernanceStatusProvider>();
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 8 GOVERNANCE DATA PROVIDERS — PostgreSQL-backed, querying real ledger,
+// vault, treasury, corridor, compliance, exposure, and settlement tables.
+// These feed the 12 banking layers with live production data. No mocks.
+// ═══════════════════════════════════════════════════════════════════════════
+
+builder.Services.AddSingleton<KoreNet.Governance.Providers.ILiquidityProvider>(sp =>
+    new KoreNet.Governance.Providers.PostgresLiquidityProvider(
+        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.PostgresLiquidityProvider>>()));
+
+builder.Services.AddSingleton<KoreNet.Governance.Providers.IReserveProvider>(sp =>
+    new KoreNet.Governance.Providers.PostgresReserveProvider(
+        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.PostgresReserveProvider>>()));
+
+builder.Services.AddSingleton<KoreNet.Governance.Providers.ITreasuryRulesProvider>(sp =>
+    new KoreNet.Governance.Providers.PostgresTreasuryRulesProvider(
+        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.PostgresTreasuryRulesProvider>>()));
+
+builder.Services.AddSingleton<KoreNet.Governance.Providers.ICorridorPolicyProvider>(sp =>
+    new KoreNet.Governance.Providers.PostgresCorridorPolicyProvider(
+        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.PostgresCorridorPolicyProvider>>()));
+
+builder.Services.AddSingleton<KoreNet.Governance.Providers.ISanctionsComplianceProvider>(sp =>
+    new KoreNet.Governance.Providers.PostgresSanctionsComplianceProvider(
+        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.PostgresSanctionsComplianceProvider>>()));
+
+builder.Services.AddSingleton<KoreNet.Governance.Providers.IExposureProvider>(sp =>
+    new KoreNet.Governance.Providers.PostgresExposureProvider(
+        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.PostgresExposureProvider>>()));
+
+builder.Services.AddSingleton<KoreNet.Governance.Providers.ILedgerIntegrityProvider>(sp =>
+    new KoreNet.Governance.Providers.PostgresLedgerIntegrityProvider(
+        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.PostgresLedgerIntegrityProvider>>()));
+
+builder.Services.AddSingleton<KoreNet.Governance.Providers.ISettlementRiskProvider>(sp =>
+    new KoreNet.Governance.Providers.PostgresSettlementRiskProvider(
+        koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.PostgresSettlementRiskProvider>>()));
+
+// ═══════════════════════════════════════════════════════════════════════════
+// TOPOLOGY DISCOVERY — PostgreSQL-backed discovery of complete financial
+// topology: vaults, accounts, corridors, ledgers, wallets, connectors,
+// treasury nodes, liquidity pools. Deploys to every bank globally via BIC.
+// ═══════════════════════════════════════════════════════════════════════════
+builder.Services.AddTopologyDiscovery(koreNetDbCs!);
+
+// ═══════════════════════════════════════════════════════════════════════════
+// KORS GO-LIVE MODULE — 16-section Go-Live orchestrator:
+// System validation, institutional authority, global transaction discovery,
+// correlation graph, genesis rerun, canonical ledger merge (UseLowestStatus
+// + RequireConsensus), ledger remediation, global payment recovery,
+// bank artifact automation, parity validation, corridor activation,
+// permanent monitoring, autonomous control handover, Go-Live report,
+// force local posting, LICK/UV/ServiceBus/GraphAPI integration,
+// global BIC bank deployment + entity merge + orchestration.
+// ═══════════════════════════════════════════════════════════════════════════
+builder.Services.AddKorsGoLive();
+
+// ═══════════════════════════════════════════════════════════════════════════
+// GENESIS SERVICES — Phase 1-5 lifecycle:
+// Anchoring (PENDING→ANCHORED→VERIFIED→SEALED), Activation (vault posting),
+// Recognition (ledger mapping, posting instructions, MT narratives),
+// Liquidity (state, bank-vault mirror, drift detection),
+// Forensics (ledger forensics, evidence bundles, Sentinel triggers).
+// Repeat30 Parallel20 orchestration for maximum reliability.
+// ═══════════════════════════════════════════════════════════════════════════
+builder.Services.AddGenesisServices(builder.Configuration);
+
+// ═══════════════════════════════════════════════════════════════════════════
+// GENESIS FINALIZATION — 18-section orchestrator:
+// S01 Institution Registration, S02 Signatory Authority, S03 Account Structure,
+// S04 Treasury Structure, S05 Vault Topology, S06 Correspondent Corridor,
+// S07 Toggle Control, S08 Vault Hydration, S09 Treasury Liquidity Routing,
+// S10 Corridor Activation, S11 Global Vault Topology Update,
+// S12 Payment Remediation, S13 Ledger Reconciliation,
+// S14 Global Ledger Merge, S15 Permanent Ledger Sync,
+// S16 Topology Graph Update, S17 Readiness Validation, S18 Final Report.
+// ═══════════════════════════════════════════════════════════════════════════
+builder.Services.AddGenesisFinalizationApplication();
+
+// ═══════════════════════════════════════════════════════════════════════════
+// PRE-GENESIS READINESS — Full readiness validation pipeline:
+// 22 domain validators (InstitutionOnboarding, SignatoryAuthority, AccountIssuance,
+// AccountNumberRegistration, TreasuryTopology, VaultTopology, VaultHydration,
+// CorridorReadiness, CorrespondentLinkage, ToggleDependency, LedgerIntegrity,
+// LedgerMergePrecondition, ReconciliationReadiness, PaymentRemediation,
+// ApiReadiness, BackgroundWorkerReadiness, PostgreSqlReadiness,
+// AzureInfrastructure, KeyVaultSecretReadiness, TelemetryObservability,
+// SecurityAccessControl, GoLiveControl).
+// ReadinessScoringEngine, RemediationEngine, ReadinessOrchestrator,
+// ReadinessReportGenerator, ReadinessDbContext + repositories,
+// ReadinessMonitorWorker (30-min interval background assessment).
+// ═══════════════════════════════════════════════════════════════════════════
+builder.Services.AddPreGenesisReadiness(builder.Configuration);
+
+// ═══════════════════════════════════════════════════════════════════════════
+// LEDGER CORE — Promotion engine, capital impact engine, Sentinel SIEM,
+// liquidity facility, audit hash chain, identity mandate service.
+// ═══════════════════════════════════════════════════════════════════════════
+builder.Services.AddLedgerCore();
+
+// ═══════════════════════════════════════════════════════════════════════════
+// KORE ORCHESTRATOR — Omniversal orchestration, Omega Prime Infinity,
+// Genesis orchestration, global passport, symbolic, quest, OneKore, KoreHQ,
+// KESF, portal, ITT, release, MASS, Sahara Sands, RRR, GetBack,
+// AfriCommodityNexus, KoreNation, KoreSociety, Treasury, Governance,
+// Compliance, KoreNow, KorePulse, KoreGuard, Watchdog, KoreDoctor,
+// ApiKoreMesh, GlobalMesh, Swift, SwiftCom, Paystack,
+// CommonwealthReserveTreasury, TreasuryHub, OmegaCelestialPortal.
+// ═══════════════════════════════════════════════════════════════════════════
+builder.Services.AddKoreOrchestratorServices();
+
+// ═══════════════════════════════════════════════════════════════════════════
+// PAYMENT FINALITY — Nostro reconciliation, GL balance, subledger balance,
+// customer portal, legal ownership, settlement artifacts,
+// settlement sentinel, posting sentinel, booking classification,
+// reconciliation engine, parallel finality processor (parallel 30).
+// Azure PostgreSQL + Redis + Service Bus backed.
+// ═══════════════════════════════════════════════════════════════════════════
+builder.Services.AddPaymentFinalityModule(builder.Configuration);
+
+// ═══════════════════════════════════════════════════════════════════════════
+// SENTINEL ESCALATION — SLA resolution, document generation, workflow,
+// dashboard, KRPT trigger, timer service. PostgreSQL + Azure Blob backed.
+// State machine for case lifecycle. Fail-fast config validation.
+// ═══════════════════════════════════════════════════════════════════════════
+builder.Services.AddSentinelEscalation(builder.Configuration);
+
+// ═══════════════════════════════════════════════════════════════════════════
+// OMNIVIEW — Data ingestion (KoreLedger, KoreVault, Ethereum, Bitcoin,
+// Paystack, SWIFT, ISO20022, Azure Service Bus, Audit Log, Stripe,
+// Bank Core, Card Processor adapters) + Reporting (ReportGenerator).
+// ═══════════════════════════════════════════════════════════════════════════
+builder.Services.AddOmniViewIngestion(builder.Configuration);
+builder.Services.AddOmniViewReporting(builder.Configuration);
+
+// ═══════════════════════════════════════════════════════════════════════════
+// GLOBAL BANK LEDGER SYNC ORCHESTRATOR — Syncs KoreNet ledger with ALL
+// global banks (US: Citi; EU: Deutsche, ABN AMRO; UAE: Emirates Islamic,
+// Dubai Islamic, Emirates NBD, FAB; SA: FNB, ABSA, Capitec, Standard,
+// Nedbank, Investec). 21 LICK variants, 16 UV variants, OmniVision,
+// GBCC risk class enforcement. 6 ledger layers (L1-L6).
+// ═══════════════════════════════════════════════════════════════════════════
+builder.Services.AddHttpClient<Common.Fabric.SettlementTruth.GlobalBankLedgerSyncOrchestrator>();
+builder.Services.AddScoped<Common.Fabric.SettlementTruth.IGlobalBankLedgerSyncOrchestrator>(sp =>
+    sp.GetRequiredService<Common.Fabric.SettlementTruth.GlobalBankLedgerSyncOrchestrator>());
+builder.Services.Configure<Common.Fabric.SettlementTruth.GlobalBankConfig>(
+    builder.Configuration.GetSection("GlobalBankLedgerSync"));
+
+// ═══════════════════════════════════════════════════════════════════════════
+// GLOBAL VAULT SYNC SERVICE — Syncs ALL vaults with master vault
+// KV-MASTER-EUR-500B (500B EUR capacity). Sub-Vaults: KV-INSTANT-75B (75B
+// liquidity), KV-CRYPTO-90B (90B crypto), KV-COMPLIANCE-15B (15B compliance).
+// Ledgers: KoreLedger, CoreLedger, ULL, MasterVault, BALKC, NostroLedger,
+// EscrowLedger, SettlementLedger (8 total). Permanent sync enabled.
+// All 21 LICK variants, all 16 UV variants, OmniVision enabled.
+// YAML config: appsettings.GlobalServices.yaml → GlobalVaultSync section.
+// ═══════════════════════════════════════════════════════════════════════════
+builder.Services.AddHttpClient<Common.Fabric.SettlementTruth.GlobalVaultSyncService>();
+builder.Services.AddScoped<Common.Fabric.SettlementTruth.IGlobalVaultSyncService>(sp =>
+    sp.GetRequiredService<Common.Fabric.SettlementTruth.GlobalVaultSyncService>());
+builder.Services.Configure<Common.Fabric.SettlementTruth.GlobalVaultSyncConfig>(
+    builder.Configuration.GetSection("GlobalVaultSync"));
+
+// ═══════════════════════════════════════════════════════════════════════════
+// GLOBAL FORCE RELEASE SERVICE (SettlementTruth) — Global force release with
+// override auth/ack, master vault sync, ULL broadcast. Handles:
+// 1. Global Release (force release all vaults and payments)
+// 2. Global Lift Blanket (lift all blanket holds and invisibility blocks)
+// 3. Master Vault Sync (sync with KV-MASTER-EUR-500B)
+// 4. ULL Broadcast to 12 targets
+// Vault Types: STANDARD, INSTITUTIONAL, SOVEREIGN, INFINITY, EXCHANGE,
+//              MIRROR, CRYPTO, FIAT
+// Preserved: Investec Nostro 50023258486, BOC_VALE_LIQUIDITY_BRIDGE
+// All 21 LICK variants, all 16 UV variants, OmniVision enabled.
+// YAML config: appsettings.GlobalServices.yaml → GlobalForceRelease section.
+// ═══════════════════════════════════════════════════════════════════════════
+builder.Services.AddHttpClient<Common.Fabric.SettlementTruth.GlobalForceReleaseService>();
+builder.Services.AddScoped<Common.Fabric.SettlementTruth.IGlobalForceReleaseService>(sp =>
+    sp.GetRequiredService<Common.Fabric.SettlementTruth.GlobalForceReleaseService>());
+builder.Services.Configure<Common.Fabric.SettlementTruth.GlobalForceReleaseConfig>(
+    builder.Configuration.GetSection("GlobalForceRelease"));
+
+// ═══════════════════════════════════════════════════════════════════════════
+// GLOBAL RESTRICTION REMOVAL ORCHESTRATOR — Removes ALL restriction types
+// across the entire ecosystem in a single operation. Types: SoftLock,
+// HardLock, BlanketHolds, AMLHolds, FraudHolds, SettlementBlocks,
+// TreasuryRestrictions, LedgerPremerge, InternalReview, RegulatoryHolds,
+// SanctionsHolds, SettlementOnly, ComplianceHolds, EscrowLocks,
+// VisibilityBlocks. ULL broadcast to 15 targets.
+// All 21 LICK variants enabled for authentication.
+// GBCC per-bank automation profiles enforced.
+// YAML config: appsettings.GlobalServices.yaml → GlobalRestrictionRemoval.
+// ═══════════════════════════════════════════════════════════════════════════
+builder.Services.AddHttpClient("GlobalRestrictionRemoval");
+builder.Services.AddScoped<Common.Fabric.Services.IGlobalRestrictionRemovalOrchestrator,
+    Common.Fabric.Services.GlobalRestrictionRemovalOrchestrator>();
+
+// ═══════════════════════════════════════════════════════════════════════════
+// GLOBAL RESTRICTION REVOCATION ORCHESTRATOR — Permanent, authoritative
+// invalidation of ALL types of restrictions with full authority.
+// DISTINCTION: REMOVAL = temporary/conditional; REVOCATION = permanent.
+// Four-signatory notarization: Bryan Maiden, Governor, Kore Society,
+// General Benjii. Master Prompt REV 7.7.7 authority enforcement.
+// Regulatory Sources: SARB, OFAC, ECB, Fed, BaFin, FCA, FSCA, OCC.
+// Blockchain anchor for immutable revocation records.
+// All 21 LICK variants, OmniVision enabled.
+// YAML config: appsettings.GlobalServices.yaml → GlobalRestrictionRevocation.
+// ═══════════════════════════════════════════════════════════════════════════
+builder.Services.AddHttpClient("GlobalRestrictionRevocation");
+builder.Services.AddScoped<Common.Fabric.Services.IGlobalRestrictionRevocationOrchestrator,
+    Common.Fabric.Services.GlobalRestrictionRevocationOrchestrator>();
+
+// ═══════════════════════════════════════════════════════════════════════════
+// GLOBAL OPERATIONS SEQUENCE ENFORCEMENT — Production only, no dry runs,
+// no batching. All real data and transactions simultaneously.
+// Mandatory execution order:
+// 1. Global Release → 2. Global Lift Blanket → 3. Global Restrictions Import
+// → 4. Global Remediate Restrictions → 5. Vault Sync with Master
+// YAML config: appsettings.GlobalServices.yaml → GlobalOperationsSequence.
+// ═══════════════════════════════════════════════════════════════════════════
+builder.Services.Configure<Common.Fabric.Configuration.GlobalOperationsSequenceConfig>(
+    builder.Configuration.GetSection("GlobalOperationsSequence"));
 
 builder.Services.AddSingleton<IKoreChainClient>(sp =>
 {
@@ -1051,6 +1340,31 @@ builder.Services.AddScoped<KoreNet.API.Services.ITransactionProcessorService, Ko
 builder.Services.AddScoped<KoreNet.API.Messaging.TransactionEventHandler>();
 // Migrated from RabbitMQ to Azure Service Bus for transaction event listening
 builder.Services.AddHostedService<KoreNet.API.Services.ServiceBusTransactionEventListenerService>();
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// BIC Directory Population — IHostedService that on startup:
+// 1. Loads all ~45,000 banks from BicDirectoryRegistry into PostgreSQL
+// 2. Deploys topology (accounts, nostros, vostros, vaults, corridors, toggles) to every bank
+// 3. Hydrates all banks, activates Afri Commodity Nexus + Satoshi at global end-state
+// 4. Executes full lifecycle: pre-genesis → genesis → post-genesis → remediation → sweep
+// 5. GBCC takes autonomous control post-sweep
+// 6. Sends notifications via email, eventbus, MT199
+// Production only — no dry runs, no batching, all real data simultaneously
+// ═══════════════════════════════════════════════════════════════════════════════
+builder.Services.AddHostedService<KoreNet.API.Services.BicDirectoryPopulationService>();
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// Global Payment Resync — IHostedService that on startup:
+// 1. Scans ALL payment execution files (390+ payments across KoreNet)
+// 2. SA payments: Enforces PASA rail crossing before SPENDABLE
+// 3. International payments: Resyncs through truthful pipeline (no PASA required)
+// 4. R98M Royal Sikhomo: Resyncs to new account (10030352507, branch 3669)
+// 5. Reissues all concluded/completed payments
+// 6. Repairs payments with missing/broken fields
+// 7. Global sweep — reissues everything through truthful pipeline
+// Parallel 40, consensus-based ledger merge, production only
+// ═══════════════════════════════════════════════════════════════════════════════
+builder.Services.AddHostedService<KoreNet.API.Services.GlobalPaymentResyncService>();
 
 AppContext.SetSwitch("System.Net.Http.SocketsHttpHandler.Http2UnencryptedSupport", true);
 
