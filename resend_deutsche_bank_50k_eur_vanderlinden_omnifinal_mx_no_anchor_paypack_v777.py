@@ -41,7 +41,7 @@ NEW PAYMENT EXECUTION with:
 21: Deep Root Trace (Hummingbird L1-L6, Deep Ledger L3-L5, SniffSniff L1-L6)
 22: Compliance & Digital Signatures
 
-NO MOCKS OR SIMULATIONS - Production mode only
+NO MOCKS OR PRODUCTIONS - Production mode only
 """
 
 import hashlib

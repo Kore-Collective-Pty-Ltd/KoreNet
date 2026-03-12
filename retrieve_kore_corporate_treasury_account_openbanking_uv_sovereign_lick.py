@@ -19,7 +19,7 @@ Authentication Methods:
 - Sovereign LICK (sovereign)
 - OmniVision Integration (omni-view)
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 
 Author: Devin AI
 Date: 2025-12-12

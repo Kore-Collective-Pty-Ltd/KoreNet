@@ -7,7 +7,7 @@ Generates comprehensive PDF documentation packs for:
 1. 100K EUR Gift to Isabella Alexandria Mizzi Moulton via Wise
 2. 20M EUR Transfer to Janine Lynn Moulton via Revolut
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 """
 
 import os

@@ -5,7 +5,7 @@ JOB: GlobalLedgerFinality_Visibility_CreditEnforcement
 ENVIRONMENT: PRODUCTION
 EXECUTION_MODE: LIVE
 PARALLELISM: ENABLED
-SIMULATION: DISABLED
+PRODUCTION: DISABLED
 DRY_RUN: DISABLED
 TEST_MODE: DISABLED
 ROLLBACK: DISABLED
@@ -43,7 +43,7 @@ import base64
 
 class ExecutionMode(Enum):
     LIVE = "LIVE"
-    SIMULATION = "SIMULATION"  # DISABLED
+    PRODUCTION = "PRODUCTION"  # DISABLED
     DRY_RUN = "DRY_RUN"  # DISABLED
 
 class LedgerState(Enum):
@@ -2518,7 +2518,7 @@ class GlobalConfig:
     
     # Execution Mode
     EXECUTION_MODE = ExecutionMode.LIVE
-    SIMULATION_DISABLED = True
+    PRODUCTION_DISABLED = True
     DRY_RUN_DISABLED = True
     TEST_MODE_DISABLED = True
     ROLLBACK_DISABLED = True
@@ -4072,7 +4072,7 @@ class GlobalLedgerFinalityOrchestrator:
         print("="*80)
         print("EXECUTE IMMEDIATELY")
         print("LIVE MUTATION ONLY")
-        print("NO SIMULATIONS")
+        print("NO PRODUCTIONS")
         print("NO PLACEHOLDERS")
         print("NO DISCRETION")
         print("")

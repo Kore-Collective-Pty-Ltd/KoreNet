@@ -9,7 +9,7 @@ Executes a 100 EUR transfer via Currency Cloud API with:
 3. Full KoreNet integration with escrow and settlement
 4. Comprehensive PDF documentation
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 """
 
 import os

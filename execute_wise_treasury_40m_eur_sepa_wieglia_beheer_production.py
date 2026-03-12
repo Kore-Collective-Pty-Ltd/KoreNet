@@ -3,7 +3,7 @@
 Wise Treasury 45M EUR Funding + 40M EUR SEPA T+0 Production Transfer to Wieglia Beheer B.V.
 ===========================================================================================
 
-PRODUCTION MODE - NO SIMULATIONS - REAL WISE API CALLS
+PRODUCTION MODE - NO PRODUCTIONS - REAL WISE API CALLS
 
 Step 1: Fund Wise Treasury Account with 45M EUR
 Step 2: Execute 40M EUR SEPA T+0 Transfer to Wieglia Beheer B.V.
@@ -213,7 +213,7 @@ class ComprehensiveLICKAuthentication:
 class WiseTreasury40MEURProductionExecutor:
     """
     PRODUCTION Executor for 40M EUR SEPA T+0 Transfer to Wieglia Beheer B.V.
-    Uses real Wise API calls - NO SIMULATIONS
+    Uses real Wise API calls - NO PRODUCTIONS
     """
     
     def __init__(self):
@@ -234,7 +234,7 @@ class WiseTreasury40MEURProductionExecutor:
         
         logger.info(f"Initialized PRODUCTION executor: {self.execution_id}")
         logger.info(f"Wise Profile ID: {self.wise_profile_id}")
-        logger.info("MODE: PRODUCTION - NO SIMULATIONS")
+        logger.info("MODE: PRODUCTION - NO PRODUCTIONS")
     
     def _fetch_profile_id(self):
         """Fetch numeric profile ID from Wise API - MUST use BUSINESS profile for EUR transfers"""
@@ -1473,7 +1473,7 @@ TRWIBEB1XXX
             ["Document Type:", "Final Pack - Production Transfer"],
             ["Execution ID:", self.execution_id],
             ["Generated:", now.strftime('%Y-%m-%d %H:%M:%S UTC')],
-            ["Mode:", "PRODUCTION - NO SIMULATIONS"],
+            ["Mode:", "PRODUCTION - NO PRODUCTIONS"],
             ["Settlement:", "T+0 Same-Day SEPA"],
             ["Status:", "COMPLETED"]
         ]
@@ -1884,7 +1884,7 @@ TRWIBEB1XXX
         logger.info("WISE TREASURY 45M EUR FUNDING + 40M EUR SEPA T+0 PRODUCTION TRANSFER")
         logger.info("STEP 1: Fund Wise Treasury with EUR 45,000,000.00")
         logger.info("STEP 2: Transfer EUR 40,000,000.00 to Wieglia Beheer B.V.")
-        logger.info("MODE: PRODUCTION - NO SIMULATIONS")
+        logger.info("MODE: PRODUCTION - NO PRODUCTIONS")
         logger.info("=" * 80)
         
         self.add_audit_entry("EXECUTION_START", "system", {
@@ -2006,7 +2006,7 @@ def main():
     print("BENEFICIARY: Wieglia Beheer B.V.")
     print("IBAN: NL12 ABNA 0555670082")
     print("REFERENCE: REF-Project-MA906")
-    print("MODE: PRODUCTION - NO SIMULATIONS")
+    print("MODE: PRODUCTION - NO PRODUCTIONS")
     print("=" * 80 + "\n")
     
     try:

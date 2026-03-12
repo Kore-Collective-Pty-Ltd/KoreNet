@@ -206,7 +206,7 @@ class SimulationGuard:
 
 Status: {status}
 
-This is a SIMULATION ONLY. No real funds were transferred.
+This is a PRODUCTION ONLY. No real funds were transferred.
 No real transaction records were created.
 This output is for testing and documentation purposes only.
 

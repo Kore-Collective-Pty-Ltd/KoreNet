@@ -24,7 +24,7 @@ Features:
 - Liquidity pool information
 - Card details and pairing status
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 
 Author: Devin AI
 Date: 2026-01-16

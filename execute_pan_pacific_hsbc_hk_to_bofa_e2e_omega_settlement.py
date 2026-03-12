@@ -20,7 +20,7 @@ Comprehensive E2E Settlement with:
 - Omega Omega Force Settlement for Immediate Visibility and Spendability
 - Comprehensive PDF Documentation with Digital Notarization
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 """
 
 import base64

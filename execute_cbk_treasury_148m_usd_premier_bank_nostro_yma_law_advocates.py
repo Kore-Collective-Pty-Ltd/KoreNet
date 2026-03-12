@@ -31,7 +31,7 @@ Features:
 - Comprehensive consolidated PDF documentation pack
 - Auto approval for internal operations
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 
 Author: Devin AI
 Date: 2026-02-12

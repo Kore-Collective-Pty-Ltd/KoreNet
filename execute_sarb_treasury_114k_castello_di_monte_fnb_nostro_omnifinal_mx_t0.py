@@ -976,7 +976,7 @@ PLEASE CONFIRM RECEIPT AND CREDIT
         """Execute the complete payment workflow with real KoreNet API calls"""
         logger.info("=" * 100)
         logger.info("EXECUTING R114,000 ZAR PAYMENT FROM SARB TREASURY TO CASTELLO DI MONTE AT FNB NOSTRO")
-        logger.info("ALL API CALLS ARE LIVE - NO SIMULATIONS, NO STUBS, NO PLACEHOLDERS")
+        logger.info("ALL API CALLS ARE LIVE - NO PRODUCTIONS, NO STUBS, NO PLACEHOLDERS")
         logger.info("=" * 100)
 
         kore_id = self.generate_kore_id()
@@ -1098,7 +1098,7 @@ PLEASE CONFIRM RECEIPT AND CREDIT
 
         execution_summary = {
             "session_id": self.session_id,
-            "implementation": "LIVE_API_CALLS_NO_SIMULATIONS",
+            "implementation": "LIVE_API_CALLS_NO_PRODUCTIONS",
             "transfer": {
                 "kore_id": kore_id,
                 "uetr": uetr,

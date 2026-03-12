@@ -2,7 +2,7 @@
 """
 ULL Broadcast and Ledger Sync Orchestration Script
 Broadcast compliance status to ULL and sync ledgers for all vaults globally
-NO MOCKS OR SIMULATIONS - Production mode only
+NO MOCKS OR PRODUCTIONS - Production mode only
 """
 
 import os

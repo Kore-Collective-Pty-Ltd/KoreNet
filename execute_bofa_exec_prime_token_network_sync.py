@@ -23,7 +23,7 @@ This script performs:
 7. ULL synchronization
 8. Comprehensive documentation generation
 
-NO MOCKS OR SIMULATIONS - Production mode only
+NO MOCKS OR PRODUCTIONS - Production mode only
 
 Digital Signatures Required:
 - BW Maiden

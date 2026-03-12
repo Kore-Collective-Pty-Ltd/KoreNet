@@ -2,7 +2,7 @@
 """
 GLOBAL FORCED CREDIT TRACE AND FIX - PRODUCTION SCRIPT
 =======================================================
-STRICT MODE - NO SIMULATIONS
+STRICT MODE - NO PRODUCTIONS
 
 This script:
 1. Queries KoreData.Entities.VaultForcedCredits for the last N hours
@@ -831,7 +831,7 @@ def main():
     """Main execution function"""
     print("=" * 80)
     print("GLOBAL FORCED CREDIT TRACE AND FIX - PRODUCTION EXECUTION")
-    print("STRICT MODE - NO SIMULATIONS")
+    print("STRICT MODE - NO PRODUCTIONS")
     print("=" * 80)
     print(f"Execution Time: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}")
     print(f"Lookback Hours: {LOOKBACK_HOURS}")

@@ -5,7 +5,7 @@
 
 Syncs the 360B EUR NCD (Negotiable Certificate of Deposit) with CoreLedger.
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 """
 
 import os

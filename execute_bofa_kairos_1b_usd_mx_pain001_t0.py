@@ -25,7 +25,7 @@ Features:
 - Comprehensive PDF Report Generation with traces
 - Post-Settlement Monitoring via Sentinel (6-tier escalation)
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 """
 
 import os

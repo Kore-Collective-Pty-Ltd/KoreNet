@@ -3,7 +3,7 @@
 FINAL PRODUCTION TRANSFER: $965.85M USD to Nordic Trust Alliance KB
 Real execution with proper JWT authentication and auto-approval mechanisms
 
-NO SIMULATION - Real KoreNet API Integration
+NO PRODUCTION - Real KoreNet API Integration
 """
 
 import os

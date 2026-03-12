@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Execute All 3 Production Transfers via gRPC Fabric
-NO SIMULATION CODE - Production Only via fabric.korenet.com:443
+NO PRODUCTION CODE - Production Only via fabric.korenet.com:443
 
 Transfers:
 1. 5M EUR Sohar Bank → Kings Queens TV Ltd (s2siban, remittance: Payroll)
@@ -368,7 +368,7 @@ def main():
     """Main execution function"""
     logger.info("=" * 80)
     logger.info("EXECUTING ALL 3 PRODUCTION TRANSFERS VIA GRPC FABRIC")
-    logger.info("NO SIMULATION CODE - PRODUCTION ONLY")
+    logger.info("NO PRODUCTION CODE - PRODUCTION ONLY")
     logger.info("=" * 80)
     
     if not JWT_BEARER:

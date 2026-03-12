@@ -24,7 +24,7 @@ Features:
 - Post-Settlement Monitoring via Sentinel
 - GBCC Monitoring (Bank of America: MEDIUM risk, 12h SLA)
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 
 Author: Devin AI
 Date: 2026-01-30

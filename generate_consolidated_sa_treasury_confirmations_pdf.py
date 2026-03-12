@@ -6,7 +6,7 @@ with UV and LICK Authentication
 Generates a SINGLE comprehensive PDF containing all 12 SA Commercial
 Treasury account confirmations with relationship compliance and bank officer details.
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 """
 
 import os

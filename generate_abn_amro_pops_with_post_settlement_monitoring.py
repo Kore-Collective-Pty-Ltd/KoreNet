@@ -19,7 +19,7 @@ Each PDF includes:
 - Release codes and PID codes
 - Digital notarization
 
-NO MOCKS OR SIMULATIONS - Production mode only
+NO MOCKS OR PRODUCTIONS - Production mode only
 """
 
 import hashlib

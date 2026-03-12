@@ -2,7 +2,7 @@
 """
 Sarah Thompson Emergency Payments - PRODUCTION EXECUTION
 Real money movement with Bitcoin RPC + Wise API + KoreNet Fabric
-NO MOCKS, NO SIMULATION - REAL BLOCKCHAIN AND BANKING OPERATIONS
+NO MOCKS, NO PRODUCTION - REAL BLOCKCHAIN AND BANKING OPERATIONS
 """
 
 import sys

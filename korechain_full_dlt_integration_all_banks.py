@@ -17,7 +17,7 @@ SWIFT-connected banks from the BIC directory with:
 6. Omega Celestial Sovereign Quantum Global Integration
 7. Direct KoreChain blockchain connectivity and anchoring
 
-NO MOCKS, SIMULATIONS, PLACEHOLDERS, STUBS, OR FAKE GENERATIONS
+NO MOCKS, PRODUCTIONS, PLACEHOLDERS, STUBS, OR FAKE GENERATIONS
 Production mode only - all data must be real and operational
 
 Owner: Kore Collective Pty Ltd (Registration: 2020/118214/07)

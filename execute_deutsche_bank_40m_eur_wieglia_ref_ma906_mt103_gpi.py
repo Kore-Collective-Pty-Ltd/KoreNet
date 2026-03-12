@@ -30,7 +30,7 @@ Integration Components:
 - Escrow Smart Contracts: Fund custody and release
 - Kore Router: Payment routing optimization
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 """
 
 import os

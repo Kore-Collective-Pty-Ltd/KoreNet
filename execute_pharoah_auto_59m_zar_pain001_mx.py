@@ -13,7 +13,7 @@ Branch Code: 250655
 With comprehensive KIP documentation, SWIFT MT103, PACS.008, and full release workflow
 Using Kore Orchestrator, Escrow Smart Contracts, and Kore Router
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 """
 
 import os

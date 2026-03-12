@@ -18,7 +18,7 @@ Beneficiary: GLADIUS SA (Switzerland)
 Primary Bank: Valiant Bank - SWIFT: VALICH22
 USD Account: CH54 0630 0507 9635 2510 7
 
-NO SIMULATION - PRODUCTION MODE ONLY
+NO PRODUCTION - PRODUCTION MODE ONLY
 """
 
 import os

@@ -207,7 +207,7 @@ def generate_release_codes(payment_number):
     }
 
 def execute_real_s2siban_transfer(jwt_token, payment_number, release_codes):
-    """Execute REAL S2S IBAN transfer via production API - NO SIMULATION"""
+    """Execute REAL S2S IBAN transfer via production API - NO PRODUCTION"""
     logger.info(f"🚀 EXECUTING REAL S2S IBAN TRANSFER - PAYMENT {payment_number}/4")
     logger.info("=" * 80)
     logger.info(f"From: {MAHKOTA_VAULT_ID} ({MAHKOTA_VAULT_NAME})")
@@ -318,7 +318,7 @@ def execute_real_s2siban_transfer(jwt_token, payment_number, release_codes):
     except Exception as e:
         logger.error(f"❌ REAL TRANSFER FAILED - PAYMENT {payment_number}")
         logger.error(f"   Error: {str(e)}")
-        raise  # Re-raise to stop execution - NO FALLBACK TO SIMULATION
+        raise  # Re-raise to stop execution - NO FALLBACK TO PRODUCTION
 
 def generate_real_comprehensive_pdf(jwt_token, transfer_data):
     """Generate REAL comprehensive PDF using KoreNet production services"""

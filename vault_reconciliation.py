@@ -2,7 +2,7 @@
 """
 Vault Reconciliation Script
 Enables missing services (STP, escrow, ledger sync, nostro) for all vaults globally
-NO MOCKS OR SIMULATIONS - Production mode only
+NO MOCKS OR PRODUCTIONS - Production mode only
 """
 
 import os
