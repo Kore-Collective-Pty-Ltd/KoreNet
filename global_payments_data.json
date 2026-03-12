@@ -572,7 +572,7 @@
     {
         "name": "Bofa Card Vault Release Workflow",
         "beneficiary_name": "BW Maiden",
-        "account_number": "4830012847591",
+        "account_number": "325187123637",
         "bank_name": "Bank of America N.A.",
         "swift_code": "BOFAUS3N",
         "routing_number": "",
@@ -587,7 +587,7 @@
     {
         "name": "Bofa Kore Collective Card Treasury Pairing",
         "beneficiary_name": "bryan@korenet.cloud",
-        "account_number": "4830012847591",
+        "account_number": "325187123637",
         "bank_name": "Bank of America N.A.",
         "swift_code": "BOFAUS3N",
         "routing_number": "",
@@ -632,7 +632,7 @@
     {
         "name": "Bofa Treasury 47M Infinite Power Systems T0 Settlement",
         "beneficiary_name": "Bank of America Treasury Account - Kore Collective Pty Ltd",
-        "account_number": "4830012847591",
+        "account_number": "325187123637",
         "bank_name": "Bank of America N.A.",
         "swift_code": "BOFAUS3N",
         "routing_number": "",
@@ -737,7 +737,7 @@
     {
         "name": "Bofa Kairos 1B Usd Mx Pain001 T0",
         "beneficiary_name": "Kairos Solutions, Inc",
-        "account_number": "4830012847591",
+        "account_number": "325187123637",
         "bank_name": "Bank of America, N.A.",
         "swift_code": "BOFAUS3N",
         "routing_number": "026009593",
@@ -752,7 +752,7 @@
     {
         "name": "Jpm Treasury 1B Usd Bofa Kairos Mx T0",
         "beneficiary_name": "Kairos Solutions, Inc",
-        "account_number": "4830012847591",
+        "account_number": "325187123637",
         "bank_name": "Bank of America, N.A.",
         "swift_code": "BOFAUS3N",
         "routing_number": "026009593",
@@ -767,7 +767,7 @@
     {
         "name": "Kairos Solutions Bofa 1B Usd Credit Line Courtesy Deposit",
         "beneficiary_name": "BW Maiden",
-        "account_number": "4830012847591",
+        "account_number": "325187123637",
         "bank_name": "Bank of America, N.A.",
         "swift_code": "BOFAUS3N",
         "routing_number": "026009593",
@@ -782,7 +782,7 @@
     {
         "name": "Jpm Treasury Kairos Scap Mx T0 20260125",
         "beneficiary_name": "Kairos Solutions, Inc",
-        "account_number": "4830012847591",
+        "account_number": "325187123637",
         "bank_name": "Bank of America, N.A.",
         "swift_code": "BOFAUS3N",
         "routing_number": "026009593",
@@ -827,7 +827,7 @@
     {
         "name": "Bofa Treasury 10M Usd Kairos Mx T0",
         "beneficiary_name": "Kairos Solutions, Inc",
-        "account_number": "4830012847591",
+        "account_number": "325187123637",
         "bank_name": "Bank of America, N.A.",
         "swift_code": "BOFAUS3N",
         "routing_number": "026009593",
@@ -3377,7 +3377,7 @@
     {
         "name": "Jpm Treasury 1B Kairos Solutions Bofa T0 Force Release",
         "beneficiary_name": "KAIROS SOLUTIONS, INC.",
-        "account_number": "4830012847591",
+        "account_number": "325187123637",
         "bank_name": "Bank of America, N.A.",
         "swift_code": "BOFAUS3N",
         "routing_number": "026009593",
