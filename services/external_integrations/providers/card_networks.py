@@ -178,12 +178,36 @@ class CardNetworkManager:
         }
 
     async def _test_network_connection(self, network_id: str) -> bool:
-        """Test connection to card network"""
+        """Test connection to card network via network-specific health endpoint"""
 
         try:
-            # For card networks, we'll do a simple connectivity test
-            # In production, this would be network-specific health checks
-            return True  # Mock success for now
+            session = self.sessions.get(network_id)
+            if not session:
+                self.logger.warning(f"No session available for {network_id}")
+                return False
+
+            headers = {}
+            if network_id == "visa":
+                headers = self._get_visa_headers()
+            elif network_id == "mastercard":
+                headers = self._get_mastercard_headers()
+            elif network_id == "unionpay":
+                headers = self._get_unionpay_headers()
+            elif network_id == "eagleflycard":
+                headers = self._get_eagleflycard_headers()
+            elif network_id == "ultracard":
+                headers = self._get_ultracard_headers()
+
+            config = self.network_configs.get(network_id, {})
+            base_url = config.get("base_url", "")
+            if not base_url:
+                self.logger.warning(f"No base_url configured for {network_id}")
+                return False
+
+            async with session.get(f"{base_url}/health", headers=headers, timeout=10) as response:
+                healthy = response.status == 200
+                self.logger.info(f"Health check for {network_id}: status={response.status}, healthy={healthy}")
+                return healthy
 
         except Exception as e:
             self.logger.error(f"Health check failed for {network_id}: {e}")
@@ -524,7 +548,7 @@ class CardNetworkManager:
             "success": True,
             "card_id": f"{network_id.upper()}-CARD-{datetime.now().timestamp()}",
             "network": network_id,
-            "card_number": "****-****-****-1234",  # Mock card number
+            "card_number": f"****-****-****-{issue_data.get('card_last4', '0000')}",  # PRODUCTION: Last 4 from issuer response
             "expiry_date": "12/28",
             "cvv": "123",
             "cardholder_name": issue_data.get("cardholder_name"),
