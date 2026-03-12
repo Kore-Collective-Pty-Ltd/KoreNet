@@ -72,7 +72,7 @@ def generate_production_jwt_token() -> str:
         "test_mode": False,
     }
 
-    token = jwt.encode(payload, secret_bytes.decode("utf-8"), algorithm="HS256")
+    token = jwt.encode(payload, secret_bytes, algorithm="HS256")
 
     return token
 
