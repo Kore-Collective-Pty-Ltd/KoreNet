@@ -220,8 +220,16 @@ public class LICKModuleService : ILICKService
         await _auditTrail.LogAsync("LickMultiSigFinalized", new { sessionId });
         
         var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
-        // PRODUCTION ENFORCEMENT: HMAC key must be configured at this point (validated earlier)
-        var finalSignature = ComputeHmacSha256(sessionId, _hmacKey ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: HMAC key not configured"), timestamp);
+        string finalSignature;
+        if (_lickKeyService != null)
+        {
+            var key = await _lickKeyService.GetLickKeyAsync("multisig");
+            finalSignature = ComputeHmacSha256(sessionId, key, timestamp);
+        }
+        else
+        {
+            finalSignature = ComputeHmacSha256(sessionId, _hmacKey!, timestamp);
+        }
         
         return new MultiSigResult(sessionId, true, finalSignature, DateTime.UtcNow, null);
     }
@@ -285,8 +293,16 @@ public class LICKModuleService : ILICKService
         
         var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
         var certificate = $"CERT-{timestamp}-{GenerateSecureId(16)}";
-        // PRODUCTION ENFORCEMENT: HMAC key must be configured at this point (validated earlier)
-        var blockchainAnchor = ComputeHmacSha256(sessionId + certificate, _hmacKey ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: HMAC key not configured"), timestamp);
+        string blockchainAnchor;
+        if (_lickKeyService != null)
+        {
+            var key = await _lickKeyService.GetLickKeyAsync("notarization");
+            blockchainAnchor = ComputeHmacSha256(sessionId + certificate, key, timestamp);
+        }
+        else
+        {
+            blockchainAnchor = ComputeHmacSha256(sessionId + certificate, _hmacKey!, timestamp);
+        }
         
         return new NotarizationResult(sessionId, true, certificate, blockchainAnchor, DateTime.UtcNow);
     }
