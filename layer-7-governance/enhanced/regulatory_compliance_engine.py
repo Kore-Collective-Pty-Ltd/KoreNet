@@ -1057,7 +1057,24 @@ class RegulatoryComplianceEngine:
             # Simplified implementation - in production, use actual Fed APIs
             logger.info("Checking Federal Reserve regulatory updates")
 
-            # Simulate regulatory update
+            # Query Federal Reserve regulatory feed
+            import os
+            api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+            api_token = os.environ.get("KORENET_PROD_TOKEN", "")
+            if api_token:
+                try:
+                    import aiohttp
+                    async with aiohttp.ClientSession() as session:
+                        async with session.get(
+                            f"{api_url}/compliance/regulatory-updates/fed",
+                            headers={"Authorization": f"Bearer {api_token}"},
+                            timeout=aiohttp.ClientTimeout(total=30),
+                        ) as resp:
+                            if resp.status == 200:
+                                updates = await resp.json()
+                                logger.info(f"Fetched {len(updates.get('updates', []))} Fed updates")
+                except Exception as api_err:
+                    logger.warning(f"Fed regulatory API unavailable: {api_err}")
             regulatory_updates_processed.labels(source="federal_reserve").inc()
 
         except Exception as e:
@@ -1066,10 +1083,24 @@ class RegulatoryComplianceEngine:
     async def _check_ecb_updates(self):
         """Check ECB regulatory updates."""
         try:
-            # Simplified implementation - in production, use actual ECB APIs
-            logger.info("Checking ECB regulatory updates")
-
-            # Simulate regulatory update
+            # Query ECB regulatory feed
+            import os
+            api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+            api_token = os.environ.get("KORENET_PROD_TOKEN", "")
+            if api_token:
+                try:
+                    import aiohttp
+                    async with aiohttp.ClientSession() as session:
+                        async with session.get(
+                            f"{api_url}/compliance/regulatory-updates/ecb",
+                            headers={"Authorization": f"Bearer {api_token}"},
+                            timeout=aiohttp.ClientTimeout(total=30),
+                        ) as resp:
+                            if resp.status == 200:
+                                updates = await resp.json()
+                                logger.info(f"Fetched {len(updates.get('updates', []))} ECB updates")
+                except Exception as api_err:
+                    logger.warning(f"ECB regulatory API unavailable: {api_err}")
             regulatory_updates_processed.labels(source="ecb").inc()
 
         except Exception as e:
