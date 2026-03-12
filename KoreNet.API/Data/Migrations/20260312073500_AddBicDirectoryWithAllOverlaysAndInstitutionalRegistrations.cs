@@ -33,7 +33,7 @@ CREATE TABLE bic_directory (
     ""PepScreening"" varchar(50) NOT NULL DEFAULT 'PASSED',
     ""RiskRating"" varchar(20) NOT NULL DEFAULT 'LOW',
     ""PrincipalSignatoryName"" varchar(256) NOT NULL DEFAULT 'Bryan Wayne Maiden',
-    ""PrincipalSignatoryRole"" varchar(256) NOT NULL,
+    ""PrincipalSignatoryRole"" varchar(256) NOT NULL DEFAULT 'Contact, Beneficiary, Signatory, Principal, Sole Signatory',
     ""PrincipalSignatoryPhone"" varchar(50) NOT NULL DEFAULT '+27738555959',
     ""PrincipalSignatoryEmail"" varchar(256) NOT NULL DEFAULT 'bryan@korecollective.co.za',
     ""IsSoleSignatory"" boolean NOT NULL DEFAULT true,
