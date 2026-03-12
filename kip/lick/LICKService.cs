@@ -271,8 +271,14 @@ namespace KorePay.LICK.Core
         {
             try
             {
-                // Verify KoreChain audit log is reachable
-                await Task.Delay(1); // Lightweight connectivity check
+                // Verify KoreChain audit log is reachable by attempting a lightweight log operation
+                await _koreChainClient.LogEventAsync(new AuditEvent
+                {
+                    EventType = "health_check",
+                    Module = "lick",
+                    Description = "KoreChain connectivity probe",
+                    Metadata = new Dictionary<string, object>()
+                });
                 return true;
             }
             catch
