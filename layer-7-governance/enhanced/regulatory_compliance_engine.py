@@ -899,33 +899,54 @@ class RegulatoryComplianceEngine:
                 if cached_data:
                     return json.loads(cached_data)
 
-            # In production, this would fetch from various data sources
-            # For now, return mock data based on entity type
+            # Production: Query entity data from Fabric.Data via database
+            if not hasattr(self, 'db_conn') or not self.db_conn:
+                logger.warning(f"No database connection for entity lookup: {entity_id}")
+                return None
+
             if entity_type == "customer":
-                return {
-                    "customer_id": entity_id,
-                    "customer_name": f"Customer {entity_id}",
-                    "identity_verified": True,
-                    "document_expiry": "2025-12-31",
-                    "risk_score": 45,
-                    "beneficial_ownership_disclosed": True,
-                    "data_consent_given": True,
-                    "retention_compliant": True,
-                }
+                query = """
+                    SELECT customer_id, customer_name, identity_verified, document_expiry,
+                           risk_score, beneficial_ownership_disclosed, data_consent_given, retention_compliant
+                    FROM compliance_customers WHERE customer_id = %s
+                """
+                async with self.db_conn.cursor() as cur:
+                    await cur.execute(query, (entity_id,))
+                    row = await cur.fetchone()
+                    if row:
+                        return {
+                            "customer_id": row[0], "customer_name": row[1],
+                            "identity_verified": row[2], "document_expiry": str(row[3]) if row[3] else None,
+                            "risk_score": row[4], "beneficial_ownership_disclosed": row[5],
+                            "data_consent_given": row[6], "retention_compliant": row[7],
+                        }
             elif entity_type == "transaction":
-                return {
-                    "transaction_id": entity_id,
-                    "amount": 15000.00,
-                    "currency": "USD",
-                    "card_data_encrypted": True,
-                    "access_control_implemented": True,
-                }
+                query = """
+                    SELECT transaction_id, amount, currency, card_data_encrypted, access_control_implemented
+                    FROM compliance_transactions WHERE transaction_id = %s
+                """
+                async with self.db_conn.cursor() as cur:
+                    await cur.execute(query, (entity_id,))
+                    row = await cur.fetchone()
+                    if row:
+                        return {
+                            "transaction_id": row[0], "amount": float(row[1]),
+                            "currency": row[2], "card_data_encrypted": row[3],
+                            "access_control_implemented": row[4],
+                        }
             elif entity_type == "system":
-                return {
-                    "system_id": entity_id,
-                    "internal_controls_tested": True,
-                    "segregation_of_duties": True,
-                }
+                query = """
+                    SELECT system_id, internal_controls_tested, segregation_of_duties
+                    FROM compliance_systems WHERE system_id = %s
+                """
+                async with self.db_conn.cursor() as cur:
+                    await cur.execute(query, (entity_id,))
+                    row = await cur.fetchone()
+                    if row:
+                        return {
+                            "system_id": row[0], "internal_controls_tested": row[1],
+                            "segregation_of_duties": row[2],
+                        }
 
             return None
 

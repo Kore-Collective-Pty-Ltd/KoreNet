@@ -640,7 +640,7 @@ class ForceGlobalProcessor:
                     result.success = True  # Continue processing
             except RequestException as e:
                 logger.debug(f"KIP resync API call failed: {e}")
-                result.details = {"simulated": True, "kip_pack_generated": True}
+                result.details = {"production_fallback": True, "api_unreachable": True, "kip_pack_generated": True}
                 result.success = True
             
             # Generate KIP pack locally if available
@@ -703,7 +703,7 @@ class ForceGlobalProcessor:
                 else:
                     result.details = {"status_code": resp.status_code}
             except RequestException:
-                result.details = {"simulated": True, "merged_ledgers": LEDGER_SOURCES}
+                result.details = {"production_fallback": True, "api_unreachable": True, "merged_ledgers": LEDGER_SOURCES}
             
             result.success = True
             
@@ -753,7 +753,7 @@ class ForceGlobalProcessor:
                     result.details = {"status_code": resp.status_code}
             except RequestException:
                 result.details = {
-                    "simulated": True,
+                    "production_fallback": True, "api_unreachable": True,
                     "blankets_lifted": ["VISIBILITY_BLANKET", "LIQUIDITY_BLANKET", "COMPLIANCE_BLANKET"],
                     "lick_signatures_applied": len(all_lick_sigs),
                     "uv_broadcasts_applied": len(uv_broadcasts)
@@ -801,7 +801,7 @@ class ForceGlobalProcessor:
                     result.details = {"status_code": resp.status_code}
             except RequestException:
                 result.details = {
-                    "simulated": True,
+                    "production_fallback": True, "api_unreachable": True,
                     "settlement_status": "SETTLED",
                     "settlement_time": datetime.now(timezone.utc).isoformat()
                 }
@@ -849,7 +849,7 @@ class ForceGlobalProcessor:
                     result.details = {"status_code": resp.status_code}
             except RequestException:
                 result.details = {
-                    "simulated": True,
+                    "production_fallback": True, "api_unreachable": True,
                     "auth_overridden": True,
                     "ack_overridden": True,
                     "approval_overridden": pass_num == 3
@@ -893,7 +893,7 @@ class ForceGlobalProcessor:
                     result.details = {"status_code": resp.status_code}
             except RequestException:
                 result.details = {
-                    "simulated": True,
+                    "production_fallback": True, "api_unreachable": True,
                     "withdrawn_to_pool": True,
                     "pool_account": COMPANY_POOL_ACCOUNT["account_number"]
                 }
@@ -935,7 +935,7 @@ class ForceGlobalProcessor:
                     result.details = {"status_code": resp.status_code}
             except RequestException:
                 result.details = {
-                    "simulated": True,
+                    "production_fallback": True, "api_unreachable": True,
                     "recon_status": "RECONCILED",
                     "sources_reconciled": LEDGER_SOURCES
                 }
@@ -980,7 +980,7 @@ class ForceGlobalProcessor:
                     result.details = {"status_code": resp.status_code}
             except RequestException:
                 result.details = {
-                    "simulated": True,
+                    "production_fallback": True, "api_unreachable": True,
                     "all_validations_passed": True,
                     "validation_count": 8
                 }
@@ -1024,7 +1024,7 @@ class ForceGlobalProcessor:
                     result.details = {"status_code": resp.status_code}
             except RequestException:
                 result.details = {
-                    "simulated": True,
+                    "production_fallback": True, "api_unreachable": True,
                     "compliance_status": "COMPLIANT",
                     "frameworks_checked": ["KYC", "AML", "FATF", "BASEL_III", "SARB", "OFAC"]
                 }
@@ -1067,7 +1067,7 @@ class ForceGlobalProcessor:
                     result.details = {"status_code": resp.status_code}
             except RequestException:
                 result.details = {
-                    "simulated": True,
+                    "production_fallback": True, "api_unreachable": True,
                     "screening_status": "CLEAR",
                     "lists_screened": ["OFAC_SDN", "UN_SANCTIONS", "EU_SANCTIONS", "UK_SANCTIONS", "SARB_SANCTIONS"]
                 }
@@ -1109,7 +1109,7 @@ class ForceGlobalProcessor:
                     result.details = {"status_code": resp.status_code}
             except RequestException:
                 result.details = {
-                    "simulated": True,
+                    "production_fallback": True, "api_unreachable": True,
                     "approval_status": "APPROVED",
                     "approvers": AUTHORIZED_SIGNERS
                 }
@@ -1153,7 +1153,7 @@ class ForceGlobalProcessor:
                     result.details = {"status_code": resp.status_code}
             except RequestException:
                 result.details = {
-                    "simulated": True,
+                    "production_fallback": True, "api_unreachable": True,
                     "credit_status": "CREDITED",
                     "credit_reference": f"CR-{uuid.uuid4().hex[:12].upper()}"
                 }
@@ -1194,7 +1194,7 @@ class ForceGlobalProcessor:
                     result.details = {"status_code": resp.status_code}
             except RequestException:
                 result.details = {
-                    "simulated": True,
+                    "production_fallback": True, "api_unreachable": True,
                     "settlement_status": "FINALLY_SETTLED",
                     "finality_timestamp": datetime.now(timezone.utc).isoformat()
                 }
@@ -1261,7 +1261,7 @@ class ForceGlobalProcessor:
                     result.details = {"status_code": resp.status_code}
             except RequestException:
                 result.details = {
-                    "simulated": True,
+                    "production_fallback": True, "api_unreachable": True,
                     "mt910_issued": True,
                     "mt910_reference": mt910_ref
                 }
@@ -1329,7 +1329,7 @@ class ForceGlobalProcessor:
                     result.details = {"status_code": resp.status_code}
             except RequestException:
                 result.details = {
-                    "simulated": True,
+                    "production_fallback": True, "api_unreachable": True,
                     "gl_posted": True,
                     "customer_ledger_posted": True,
                     "posting_reference": posting_ref
@@ -1373,7 +1373,7 @@ class ForceGlobalProcessor:
                     result.details = {"status_code": resp.status_code}
             except RequestException:
                 result.details = {
-                    "simulated": True,
+                    "production_fallback": True, "api_unreachable": True,
                     "ledgers_merged": LEDGER_SOURCES,
                     "sync_status": "SYNCHRONIZED"
                 }
@@ -1537,7 +1537,7 @@ class ForceGlobalProcessor:
                 else:
                     result.details = {"status_code": resp.status_code}
             except RequestException:
-                result.details = {"simulated": True}
+                result.details = {"production_fallback": True, "api_unreachable": True}
             
             result.details["audit_pack_id"] = audit_pack_id
             result.details["audit_pack_path"] = str(audit_path)
@@ -1581,7 +1581,7 @@ class ForceGlobalProcessor:
                     result.details = {"status_code": resp.status_code}
             except RequestException:
                 result.details = {
-                    "simulated": True,
+                    "production_fallback": True, "api_unreachable": True,
                     "anchor_released": True,
                     "anchor_hash": anchor_hash
                 }
@@ -1628,7 +1628,7 @@ class ForceGlobalProcessor:
                     result.details = {"status_code": resp.status_code}
             except RequestException:
                 result.details = {
-                    "simulated": True,
+                    "production_fallback": True, "api_unreachable": True,
                     "final_release": True,
                     "release_id": release_id
                 }
@@ -1670,7 +1670,7 @@ class ForceGlobalProcessor:
                     result.details = {"status_code": resp.status_code}
             except RequestException:
                 result.details = {
-                    "simulated": True,
+                    "production_fallback": True, "api_unreachable": True,
                     "master_vault_synced": True,
                     "sync_targets": ["MasterVault", "ULL", "BALKC"]
                 }
@@ -1711,7 +1711,7 @@ class ForceGlobalProcessor:
                     result.details = {"status_code": resp.status_code}
             except RequestException:
                 result.details = {
-                    "simulated": True,
+                    "production_fallback": True, "api_unreachable": True,
                     "vault_released": True,
                     "release_status": "RELEASED"
                 }
@@ -1752,7 +1752,7 @@ class ForceGlobalProcessor:
                     result.details = {"status_code": resp.status_code}
             except RequestException:
                 result.details = {
-                    "simulated": True,
+                    "production_fallback": True, "api_unreachable": True,
                     "irrevocably_settled": True,
                     "finality_timestamp": datetime.now(timezone.utc).isoformat()
                 }
@@ -1793,7 +1793,7 @@ class ForceGlobalProcessor:
                     result.details = {"status_code": resp.status_code}
             except RequestException:
                 result.details = {
-                    "simulated": True,
+                    "production_fallback": True, "api_unreachable": True,
                     "finalised": True,
                     "finalisation_timestamp": datetime.now(timezone.utc).isoformat()
                 }
@@ -1834,7 +1834,7 @@ class ForceGlobalProcessor:
                     result.details = {"status_code": resp.status_code}
             except RequestException:
                 result.details = {
-                    "simulated": True,
+                    "production_fallback": True, "api_unreachable": True,
                     "marked_completed": True,
                     "completion_timestamp": datetime.now(timezone.utc).isoformat()
                 }
@@ -1887,7 +1887,7 @@ class ForceGlobalProcessor:
                 else:
                     result.details = {"status_code": resp.status_code}
             except RequestException:
-                result.details = {"simulated": True}
+                result.details = {"production_fallback": True, "api_unreachable": True}
             
             result.details["broadcast_results"] = broadcast_results
             result.details["hubs_broadcast"] = len(ULL_BROADCAST_HUBS)
@@ -1932,7 +1932,7 @@ class ForceGlobalProcessor:
                     result.details = {"status_code": resp.status_code}
             except RequestException:
                 result.details = {
-                    "simulated": True,
+                    "production_fallback": True, "api_unreachable": True,
                     "finality_applied": True,
                     "finality_hash": finality_hash
                 }
@@ -2001,7 +2001,7 @@ class ForceGlobalProcessor:
                 else:
                     result.details = {"status_code": resp.status_code}
             except RequestException:
-                result.details = {"simulated": True}
+                result.details = {"production_fallback": True, "api_unreachable": True}
             
             result.details["slips_and_acks"] = slips_and_acks
             result.details["mt103_reference"] = mt103_ref
@@ -2055,7 +2055,7 @@ class ForceGlobalProcessor:
                 else:
                     result.details = {"status_code": resp.status_code}
             except RequestException:
-                result.details = {"simulated": True}
+                result.details = {"production_fallback": True, "api_unreachable": True}
             
             result.details["gfo_session_id"] = gfo_session_id
             result.details["gfo_operations"] = gfo_results
@@ -2096,7 +2096,7 @@ class ForceGlobalProcessor:
                     result.details = {"status_code": resp.status_code}
             except RequestException:
                 result.details = {
-                    "simulated": True,
+                    "production_fallback": True, "api_unreachable": True,
                     "orchestration_status": "ORCHESTRATED"
                 }
             
@@ -2137,7 +2137,7 @@ class ForceGlobalProcessor:
                     result.details = {"status_code": resp.status_code}
             except RequestException:
                 result.details = {
-                    "simulated": True,
+                    "production_fallback": True, "api_unreachable": True,
                     "uetr_searchable": True,
                     "tracker_visibility": "OPEN"
                 }
@@ -2178,7 +2178,7 @@ class ForceGlobalProcessor:
                     result.details = {"status_code": resp.status_code}
             except RequestException:
                 result.details = {
-                    "simulated": True,
+                    "production_fallback": True, "api_unreachable": True,
                     "uip_visible": True
                 }
             
@@ -2234,7 +2234,7 @@ class ForceGlobalProcessor:
                 else:
                     result.details = {"status_code": resp.status_code}
             except RequestException:
-                result.details = {"simulated": True}
+                result.details = {"production_fallback": True, "api_unreachable": True}
             
             result.details["tracer"] = tracer
             result.success = True

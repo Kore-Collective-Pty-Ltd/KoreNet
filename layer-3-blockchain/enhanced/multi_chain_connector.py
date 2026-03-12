@@ -803,11 +803,38 @@ class MultiChainConnector:
     async def _send_bitcoin_transaction(
         self, wallet: WalletConfig, to_address: str, amount: Decimal
     ) -> str:
-        """Send Bitcoin transaction"""
+        """Send Bitcoin transaction via Bitcoin Core RPC"""
         try:
-            # Bitcoin transaction implementation
-            # This would use Bitcoin libraries
-            return "bitcoin_tx_hash_placeholder"
+            import aiohttp
+            import json as json_mod
+
+            btc_config = self.chain_configs.get("bitcoin")
+            rpc_url = btc_config.rpc_url if btc_config else os.getenv("BITCOIN_RPC_URL", "http://localhost:8332")
+            rpc_user = os.getenv("BITCOIN_RPC_USER", "")
+            rpc_pass = os.getenv("BITCOIN_RPC_PASSWORD", "")
+
+            if not rpc_user or not rpc_pass:
+                raise RuntimeError("BITCOIN_RPC_USER and BITCOIN_RPC_PASSWORD must be configured")
+
+            btc_amount = float(amount)
+            payload = {
+                "jsonrpc": "2.0",
+                "id": "korenet-btc-tx",
+                "method": "sendtoaddress",
+                "params": [to_address, btc_amount],
+            }
+
+            auth = aiohttp.BasicAuth(rpc_user, rpc_pass)
+            async with aiohttp.ClientSession() as session:
+                async with session.post(rpc_url, json=payload, auth=auth) as resp:
+                    result = await resp.json()
+                    if "error" in result and result["error"]:
+                        raise RuntimeError(f"Bitcoin RPC error: {result['error']}")
+                    tx_hash = result.get("result", "")
+                    if not tx_hash or len(tx_hash) != 64:
+                        raise RuntimeError("Bitcoin RPC did not return valid transaction hash")
+                    return tx_hash
+
         except Exception as e:
             logger.error(f"Failed to send Bitcoin transaction: {e}")
             raise
