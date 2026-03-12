@@ -11,6 +11,7 @@ public enum EpochState
     PENDING,
     ANCHORED,
     VERIFIED,
+    SEALED,
     SUPERSEDED
 }
 
@@ -28,7 +29,10 @@ public class GenesisAnchorRecord
     public EpochState State { get; set; } = EpochState.PENDING;
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
     public DateTime? AnchoredAtUtc { get; set; }
+    public DateTime? SealedAtUtc { get; set; }
     public string CreatedBy { get; set; } = string.Empty;
+    public string? SealedBy { get; set; }
+    public string? SealHash { get; set; }
     public string CanonicalJson { get; set; } = string.Empty;
     public int KoreIdCount { get; set; }
     public int VaultCount { get; set; }
