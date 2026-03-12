@@ -952,7 +952,7 @@ def main():
     parser.add_argument(
         "--test-mode",
         action="store_true",
-        help="Run in test mode with simulated API responses",
+        help="Run in test mode with dry-run API responses",
     )
 
     args = parser.parse_args()

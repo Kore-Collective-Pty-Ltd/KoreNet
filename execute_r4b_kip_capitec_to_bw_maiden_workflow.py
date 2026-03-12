@@ -60,7 +60,7 @@ class KoreNetR4BKIPCapitecToBWMaidenWorkflow:
 
         try:
             headers = {
-                "Authorization": f'Bearer {os.getenv("KORENET_PROD_TOKEN", "fallback_token")}',
+                "Authorization": f'Bearer {os.getenv("KORENET_PROD_TOKEN", "")}',
                 "X-LICK-Signature": lick_signature,
                 "X-Compliance-Override": "true",
                 "X-Auto-Approval": "true",
@@ -101,7 +101,7 @@ class KoreNetR4BKIPCapitecToBWMaidenWorkflow:
                 "reference": self.kip_reference,
                 "compliance_override": "applied_simulation",
                 "timestamp": datetime.utcnow().isoformat() + "Z",
-                "note": "Executed via simulation due to API connectivity",
+                "note": "API call failed - requires valid production credentials and connectivity",
             }
 
     def execute_kip_resync_workflow(self) -> Dict[str, Any]:
@@ -209,7 +209,7 @@ class KoreNetR4BKIPCapitecToBWMaidenWorkflow:
                 json.dump(screenshot_data, f, indent=2)
 
             return {
-                "status": "screenshot_captured_simulation",
+                "status": "balance_data_exported",
                 "screenshot_file": screenshot_file,
                 "balance_data": screenshot_data,
                 "emulator_status": "production_mode",

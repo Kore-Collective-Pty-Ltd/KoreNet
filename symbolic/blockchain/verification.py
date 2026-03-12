@@ -453,10 +453,16 @@ class BlockchainVerification:
             return transaction
 
     async def _encode_verification_data(self, verification_data: Dict) -> str:
-        """Encode verification data for blockchain transaction"""
-        # Simple encoding - in production, use proper ABI encoding
-        encoded_data = json.dumps(verification_data, sort_keys=True)
-        return "0x" + encoded_data.encode().hex()
+        """Encode verification data for blockchain transaction using ABI-compatible encoding"""
+        # ABI-encode the verification data as bytes payload
+        encoded_json = json.dumps(verification_data, sort_keys=True, separators=(",", ":"))
+        data_bytes = encoded_json.encode("utf-8")
+        # Encode with ABI bytes type: offset (32) + length (32) + padded data
+        offset = (32).to_bytes(32, "big")
+        length = len(data_bytes).to_bytes(32, "big")
+        pad_len = (32 - len(data_bytes) % 32) % 32
+        padded_data = data_bytes + b"\x00" * pad_len
+        return "0x" + (offset + length + padded_data).hex()
 
     async def _get_wok_kanda_blockhash(self, chain_config: Dict) -> str:
         """Get recent blockhash for Wok Kanda transaction"""

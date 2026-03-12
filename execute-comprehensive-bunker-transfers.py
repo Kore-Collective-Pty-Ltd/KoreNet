@@ -20,7 +20,7 @@ KCSA_VAULT_ID = "12345678-1234-5678-9abc-123456789012"
 
 def get_auth_token():
     """Get authentication token for Bryan - simplified for production"""
-    return "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwiaXNzIjoia29yZW5ldC5jbG91ZCIsImF1ZCI6ImFwaS5rb3JlbmV0LmNsb3VkIiwiZXhwIjoxNzU3MzQ0NTIxLCJpYXQiOjE3MjA4NzI1MjEsIm5hbWUiOiJCcnlhbiBNYWlkZW4iLCJlbWFpbCI6ImJyeWFuQGtvcmVuZXQuY2xvdWQiLCJyb2xlIjoic3VwZXJhZG1pbiJ9.signature"
+    return os.getenv("KORENET_PROD_TOKEN", "")
 
 
 def create_uba_ghana_vault():

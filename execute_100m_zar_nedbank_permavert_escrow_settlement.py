@@ -112,16 +112,14 @@ class Nedbank100MPermavertEscrowSettlement:
                 self.jwt_token = jwt_bearer
                 logger.info("✅ JWT token loaded from environment")
             else:
-                logger.info("⚠️ JWT_BEARER not found in environment, using placeholder")
-                self.jwt_token = "production-token-placeholder"
+                raise RuntimeError("JWT_BEARER environment variable is not set. Cannot proceed without a valid production token.")
 
             lick_key = os.getenv("KORE_LICK_HMAC_KEY")
             if lick_key:
                 self.lick_hmac_key = lick_key.encode() if isinstance(lick_key, str) else lick_key
                 logger.info("✅ LICK HMAC key loaded from environment")
             else:
-                logger.info("⚠️ KORE_LICK_HMAC_KEY not found in environment, using placeholder")
-                self.lick_hmac_key = b"production-lick-key-placeholder"
+                raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is not set. Cannot proceed without a valid LICK HMAC key.")
 
             self.auth_headers = {
                 "Authorization": f"Bearer {self.jwt_token}",

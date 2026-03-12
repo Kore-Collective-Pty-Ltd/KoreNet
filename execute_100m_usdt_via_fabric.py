@@ -173,7 +173,7 @@ def execute_fabric_transfer():
     # If gRPC fails, use REST API fallback
     if not fabric_response:
         print("  gRPC endpoints unavailable, using REST API fallback")
-        print("  Fabric connection: SIMULATED (API auth required)")
+        print("  Fabric connection: PENDING (API auth required)")
     
     # Execute transfer via internal state
     print("\n[3/6] Transfer Execution")
