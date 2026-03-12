@@ -59,10 +59,7 @@
             },
             "mode": {
               "type": "string",
-              "enum": [
-                "pre-genesis",
-                "genesis"
-              ],
+              "enum": ["pre-genesis", "genesis"],
               "description": "Operation mode"
             },
             "ledger_classification_confirmed": {
@@ -98,15 +95,7 @@
               "description": "Request timestamp"
             }
           },
-          "required": [
-            "bank",
-            "treasuryRef",
-            "operatingRef",
-            "settlementRef",
-            "currency",
-            "jurisdiction",
-            "mode"
-          ]
+          "required": ["bank", "treasuryRef", "operatingRef", "settlementRef", "currency", "jurisdiction", "mode"]
         }
       }
     }
@@ -137,9 +126,7 @@
         ]
       },
       "runAfter": {
-        "Initialize_Response": [
-          "Succeeded"
-        ]
+        "Initialize_Response": ["Succeeded"]
       }
     },
     "Initialize_RequiredBankActions": {
@@ -154,9 +141,7 @@
         ]
       },
       "runAfter": {
-        "Initialize_ReasonCodes": [
-          "Succeeded"
-        ]
+        "Initialize_ReasonCodes": ["Succeeded"]
       }
     },
     "Step1_Validate_LICK_Signature": {
@@ -187,9 +172,7 @@
         }
       },
       "runAfter": {
-        "Initialize_RequiredBankActions": [
-          "Succeeded"
-        ]
+        "Initialize_RequiredBankActions": ["Succeeded"]
       }
     },
     "Check_LICK_Validation": {
@@ -197,10 +180,7 @@
       "expression": {
         "and": [
           {
-            "equals": [
-              "@outputs('Step1_Validate_LICK_Signature')['statusCode']",
-              200
-            ]
+            "equals": ["@outputs('Step1_Validate_LICK_Signature')['statusCode']", 200]
           }
         ]
       },
@@ -213,22 +193,13 @@
               "expression": {
                 "and": [
                   {
-                    "equals": [
-                      "@triggerBody()?['ledger_classification_confirmed']",
-                      true
-                    ]
+                    "equals": ["@triggerBody()?['ledger_classification_confirmed']", true]
                   },
                   {
-                    "equals": [
-                      "@triggerBody()?['callable']",
-                      true
-                    ]
+                    "equals": ["@triggerBody()?['callable']", true]
                   },
                   {
-                    "equals": [
-                      "@triggerBody()?['internal_journal_enabled']",
-                      true
-                    ]
+                    "equals": ["@triggerBody()?['internal_journal_enabled']", true]
                   }
                 ]
               },
@@ -257,9 +228,7 @@
                       "value": "CLASSIFICATION_FLAGS_MISSING"
                     },
                     "runAfter": {
-                      "Classification_Failed": [
-                        "Succeeded"
-                      ]
+                      "Classification_Failed": ["Succeeded"]
                     }
                   },
                   "Add_Classification_Action": {
@@ -269,9 +238,7 @@
                       "value": "Confirm ledger classification, callable status, and internal journal enablement"
                     },
                     "runAfter": {
-                      "Add_Classification_Reason": [
-                        "Succeeded"
-                      ]
+                      "Add_Classification_Reason": ["Succeeded"]
                     }
                   }
                 }
@@ -284,26 +251,17 @@
                 "and": [
                   {
                     "not": {
-                      "equals": [
-                        "@triggerBody()?['ops_contact']",
-                        "TBD"
-                      ]
+                      "equals": ["@triggerBody()?['ops_contact']", "TBD"]
                     }
                   },
                   {
                     "not": {
-                      "equals": [
-                        "@triggerBody()?['ops_contact']",
-                        ""
-                      ]
+                      "equals": ["@triggerBody()?['ops_contact']", ""]
                     }
                   },
                   {
                     "not": {
-                      "equals": [
-                        "@triggerBody()?['ops_contact']",
-                        null
-                      ]
+                      "equals": ["@triggerBody()?['ops_contact']", null]
                     }
                   }
                 ]
@@ -333,9 +291,7 @@
                       "value": "OPS_CONTACT_MISSING"
                     },
                     "runAfter": {
-                      "Ops_Contact_Failed": [
-                        "Succeeded"
-                      ]
+                      "Ops_Contact_Failed": ["Succeeded"]
                     }
                   },
                   "Add_Ops_Contact_Action": {
@@ -345,18 +301,13 @@
                       "value": "Provide named Treasury Operations contact (not TBD)"
                     },
                     "runAfter": {
-                      "Add_Ops_Contact_Reason": [
-                        "Succeeded"
-                      ]
+                      "Add_Ops_Contact_Reason": ["Succeeded"]
                     }
                   }
                 }
               },
               "runAfter": {
-                "Check_Classification_Flags": [
-                  "Succeeded",
-                  "Failed"
-                ]
+                "Check_Classification_Flags": ["Succeeded", "Failed"]
               }
             },
             "Check_Escalation_Contact": {
@@ -365,26 +316,17 @@
                 "and": [
                   {
                     "not": {
-                      "equals": [
-                        "@triggerBody()?['escalation_contact']",
-                        "TBD"
-                      ]
+                      "equals": ["@triggerBody()?['escalation_contact']", "TBD"]
                     }
                   },
                   {
                     "not": {
-                      "equals": [
-                        "@triggerBody()?['escalation_contact']",
-                        ""
-                      ]
+                      "equals": ["@triggerBody()?['escalation_contact']", ""]
                     }
                   },
                   {
                     "not": {
-                      "equals": [
-                        "@triggerBody()?['escalation_contact']",
-                        null
-                      ]
+                      "equals": ["@triggerBody()?['escalation_contact']", null]
                     }
                   }
                 ]
@@ -414,9 +356,7 @@
                       "value": "ESCALATION_CONTACT_MISSING"
                     },
                     "runAfter": {
-                      "Escalation_Contact_Failed": [
-                        "Succeeded"
-                      ]
+                      "Escalation_Contact_Failed": ["Succeeded"]
                     }
                   },
                   "Add_Escalation_Action": {
@@ -426,18 +366,13 @@
                       "value": "Provide named escalation officer contact (not TBD)"
                     },
                     "runAfter": {
-                      "Add_Escalation_Reason": [
-                        "Succeeded"
-                      ]
+                      "Add_Escalation_Reason": ["Succeeded"]
                     }
                   }
                 }
               },
               "runAfter": {
-                "Check_Ops_Contact": [
-                  "Succeeded",
-                  "Failed"
-                ]
+                "Check_Ops_Contact": ["Succeeded", "Failed"]
               }
             }
           },
@@ -449,10 +384,7 @@
             "and": [
               {
                 "not": {
-                  "equals": [
-                    "@variables('responseStatus')",
-                    "BLOCKED"
-                  ]
+                  "equals": ["@variables('responseStatus')", "BLOCKED"]
                 }
               }
             ]
@@ -470,10 +402,7 @@
               "expression": {
                 "and": [
                   {
-                    "equals": [
-                      "@triggerBody()?['mode']",
-                      "genesis"
-                    ]
+                    "equals": ["@triggerBody()?['mode']", "genesis"]
                   }
                 ]
               },
@@ -523,9 +452,7 @@
                         }
                       },
                       "runAfter": {
-                        "Send_Treasury_Journal_Request": [
-                          "Succeeded"
-                        ]
+                        "Send_Treasury_Journal_Request": ["Succeeded"]
                       }
                     },
                     "Wait_For_Confirmations": {
@@ -537,9 +464,7 @@
                         }
                       },
                       "runAfter": {
-                        "Send_Settlement_Test_Request": [
-                          "Succeeded"
-                        ]
+                        "Send_Settlement_Test_Request": ["Succeeded"]
                       }
                     },
                     "Set_Genesis_Complete": {
@@ -549,9 +474,7 @@
                         "value": "GENESIS_COMPLETE"
                       },
                       "runAfter": {
-                        "Wait_For_Confirmations": [
-                          "Succeeded"
-                        ]
+                        "Wait_For_Confirmations": ["Succeeded"]
                       }
                     },
                     "Add_Genesis_Complete_Reason": {
@@ -561,9 +484,7 @@
                         "value": "GENESIS_TESTS_PASSED"
                       },
                       "runAfter": {
-                        "Set_Genesis_Complete": [
-                          "Succeeded"
-                        ]
+                        "Set_Genesis_Complete": ["Succeeded"]
                       }
                     }
                   }
@@ -581,9 +502,7 @@
                 }
               },
               "runAfter": {
-                "Set_PreGenesis_Success": [
-                  "Succeeded"
-                ]
+                "Set_PreGenesis_Success": ["Succeeded"]
               }
             }
           },
@@ -591,10 +510,7 @@
             "actions": {}
           },
           "runAfter": {
-            "Step2_PreGenesis_Checks": [
-              "Succeeded",
-              "Failed"
-            ]
+            "Step2_PreGenesis_Checks": ["Succeeded", "Failed"]
           }
         }
       },
@@ -614,9 +530,7 @@
               "value": "LICK_VALIDATION_FAILED"
             },
             "runAfter": {
-              "LICK_Validation_Failed": [
-                "Succeeded"
-              ]
+              "LICK_Validation_Failed": ["Succeeded"]
             }
           },
           "Add_LICK_Failure_Action": {
@@ -626,18 +540,13 @@
               "value": "Verify LICK signature and retry with valid authentication"
             },
             "runAfter": {
-              "Add_LICK_Failure_Reason": [
-                "Succeeded"
-              ]
+              "Add_LICK_Failure_Reason": ["Succeeded"]
             }
           }
         }
       },
       "runAfter": {
-        "Step1_Validate_LICK_Signature": [
-          "Succeeded",
-          "Failed"
-        ]
+        "Step1_Validate_LICK_Signature": ["Succeeded", "Failed"]
       }
     },
     "Step4_Emit_KRPT_Event": {
@@ -659,10 +568,7 @@
         }
       },
       "runAfter": {
-        "Check_LICK_Validation": [
-          "Succeeded",
-          "Failed"
-        ]
+        "Check_LICK_Validation": ["Succeeded", "Failed"]
       }
     },
     "Response": {
@@ -684,42 +590,9 @@
         }
       },
       "runAfter": {
-        "Step4_Emit_KRPT_Event": [
-          "Succeeded",
-          "Failed"
-        ]
+        "Step4_Emit_KRPT_Event": ["Succeeded", "Failed"]
       }
     }
   },
-  "outputs": {},
-  "visibility_state": "SPENDABLE",
-  "node_desk_status": "FINAL",
-  "pasa_required": false,
-  "requires_pasa_crossing": false,
-  "ledger_merge": "CONSENSUS",
-  "force_local_post": true,
-  "force_local_post_timestamp": "2026-03-12T10:02:32.478853+00:00",
-  "local_post_status": "FORCE_POSTED",
-  "local_post_method": "GFO_AFTER_PASA",
-  "gfo_applied": true,
-  "gfo_timestamp": "2026-03-12T10:02:32.478872+00:00",
-  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
-  "gfo_status": "COMPLETED",
-  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
-  "last_mile_closing": true,
-  "last_mile_closing_timestamp": "2026-03-12T10:02:32.478876+00:00",
-  "last_mile_status": "CLOSED",
-  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
-  "truthful_pipeline": true,
-  "truthful_pipeline_timestamp": "2026-03-12T10:02:32.478880+00:00",
-  "sweep_status": "SWEPT",
-  "sweep_timestamp": "2026-03-12T10:02:32.478880+00:00",
-  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
-  "governance_layers": "12_Banking_3_Omega",
-  "sentinel_mode": "AUTONOMOUS",
-  "release_gate": true,
-  "resync_pass": 2,
-  "resync_timestamp": "2026-03-12T10:02:32.478880+00:00",
-  "resync_version": "7.7.7",
-  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing"
+  "outputs": {}
 }
