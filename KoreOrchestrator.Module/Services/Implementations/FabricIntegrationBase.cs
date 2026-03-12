@@ -155,38 +155,30 @@ public abstract class FabricIntegrationBase
 
     private async Task<bool> PublishViaGrpcAsync<T>(string eventType, T payload, string correlationId, CancellationToken ct)
     {
-        try
+        var message = JsonSerializer.Serialize(new
         {
-            var message = JsonSerializer.Serialize(new
-            {
-                correlationId,
-                eventType,
-                serviceName = _serviceName,
-                timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
-                payload
-            });
+            correlationId,
+            eventType,
+            serviceName = _serviceName,
+            timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+            payload
+        });
 
-            var invoker = _grpcChannel.CreateCallInvoker();
-            // Use unary call to Fabric gRPC event ingestion endpoint
-            var method = new Grpc.Core.Method<byte[], byte[]>(
-                Grpc.Core.MethodType.Unary,
-                "korenet.fabric.EventIngestion",
-                "PublishEvent",
-                Grpc.Core.Marshallers.Create(b => b, b => b),
-                Grpc.Core.Marshallers.Create(b => b, b => b));
+        var invoker = _grpcChannel.CreateCallInvoker();
+        // Use unary call to Fabric gRPC event ingestion endpoint
+        var method = new Grpc.Core.Method<byte[], byte[]>(
+            Grpc.Core.MethodType.Unary,
+            "korenet.fabric.EventIngestion",
+            "PublishEvent",
+            Grpc.Core.Marshallers.Create(b => b, b => b),
+            Grpc.Core.Marshallers.Create(b => b, b => b));
 
-            var requestBytes = Encoding.UTF8.GetBytes(message);
-            await invoker.AsyncUnaryCall(method, null, new Grpc.Core.CallOptions(cancellationToken: ct), requestBytes);
+        var requestBytes = Encoding.UTF8.GetBytes(message);
+        await invoker.AsyncUnaryCall(method, null, new Grpc.Core.CallOptions(cancellationToken: ct), requestBytes);
 
-            _logger.LogInformation("Published event via gRPC: {EventType} from {ServiceName} correlationId={CorrelationId}",
-                eventType, _serviceName, correlationId);
-            return true;
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "gRPC publish failed for {EventType} from {ServiceName}", eventType, _serviceName);
-            return false;
-        }
+        _logger.LogInformation("Published event via gRPC: {EventType} from {ServiceName} correlationId={CorrelationId}",
+            eventType, _serviceName, correlationId);
+        return true;
     }
 
     /// <summary>
