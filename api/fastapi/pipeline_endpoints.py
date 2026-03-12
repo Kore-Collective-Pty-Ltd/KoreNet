@@ -176,33 +176,60 @@ async def redis_get_card_balance(card_last4: str) -> Optional[Dict[str, Any]]:
         return None
 
 
+_REDIS_BALANCE_LUA = """
+local key = KEYS[1]
+local amount = tonumber(ARGV[1])
+local currency = ARGV[2]
+local tx_json = ARGV[3]
+local ts = ARGV[4]
+
+local existing = redis.call('GET', key)
+local card_data
+if existing then
+    card_data = cjson.decode(existing)
+else
+    card_data = {balance = 0, currency = currency, transactions = {}}
+end
+
+card_data.balance = card_data.balance + amount
+card_data.currency = currency
+table.insert(card_data.transactions, cjson.decode(tx_json))
+-- Cap transaction history to last 100 entries
+if #card_data.transactions > 100 then
+    local trimmed = {}
+    for i = #card_data.transactions - 99, #card_data.transactions do
+        table.insert(trimmed, card_data.transactions[i])
+    end
+    card_data.transactions = trimmed
+end
+card_data.last_updated = ts
+card_data.persistence = 'REDIS_PRODUCTION'
+
+redis.call('SET', key, cjson.encode(card_data))
+return cjson.encode(card_data)
+"""
+
+
 async def redis_update_card_balance(
     card_last4: str, amount: float, currency: str, transaction: Dict[str, Any],
 ) -> Dict[str, Any]:
-    """Update card balance in persistent Redis store. Creates entry if not exists."""
+    """Update card balance in persistent Redis store atomically via Lua script.
+    Creates entry if not exists. Uses a Lua script to avoid read-modify-write races."""
     try:
         r = await _get_redis()
         key = f"{REDIS_KEY_PREFIX}{card_last4}"
-        existing = await r.get(key)
-        if existing:
-            card_data = json.loads(existing)
-        else:
-            card_data = {"balance": 0.0, "currency": currency, "transactions": []}
+        tx_json = json.dumps(transaction, default=str)
+        ts = _ts()
 
-        card_data["balance"] += amount
-        card_data["currency"] = currency
-        card_data["transactions"].append(transaction)
-        # Cap transaction history to last 100 entries to prevent unbounded growth
-        if len(card_data["transactions"]) > 100:
-            card_data["transactions"] = card_data["transactions"][-100:]
-        card_data["last_updated"] = _ts()
-        card_data["persistence"] = "REDIS_PRODUCTION"
-
-        await r.set(key, json.dumps(card_data, default=str))
+        result = await r.eval(
+            _REDIS_BALANCE_LUA, 1, key,
+            str(amount), currency, tx_json, ts,
+        )
+        card_data = json.loads(result)
         logger.info(
             "[REDIS] Card ****%s balance updated: %s %s (total: %s %s, txns: %d)",
             card_last4, amount, currency, card_data["balance"], currency,
-            len(card_data["transactions"]),
+            len(card_data.get("transactions", [])),
         )
         return card_data
     except Exception as exc:
@@ -2697,6 +2724,9 @@ async def register_funding_source(
     ).hexdigest()
 
     # Build funding source record
+    # Store the full account/card number so that payment API calls receive a valid
+    # sender account (not just the last 4 digits).  The number is kept server-side
+    # only and never returned in API responses — the token is returned instead.
     funding_record = {
         "funding_source_id": funding_source_id,
         "user_id": user_id,
@@ -2705,6 +2735,7 @@ async def register_funding_source(
         "swift_bic": bank_info["swift_bic"],
         "account_type": account_type,
         "card_last4": card_last4,
+        "full_account_number": card_number or account_number,
         "account_holder_name": account_holder_name,
         "branch_code": branch_code or bank_info["branch_code"],
         "nickname": nickname or f"{bank_info['name']} ****{card_last4}",
@@ -2838,6 +2869,10 @@ async def load_from_funding_source(
     transfer_id = _id("FUND-TXN")
     uetr = str(uuid4())
 
+    # Use the full account/card number for the sender account so payment
+    # networks receive a valid PAN/account (not just the last 4 digits).
+    sender_account_number = source.get("full_account_number", source.get("card_last4", ""))
+
     # Execute via the appropriate rail
     if rail == "MASTERCARD_SEND":
         exec_result = await with_repeat5_resilience(
@@ -2845,7 +2880,7 @@ async def load_from_funding_source(
             amount=amount, currency=currency, currency_code=request.get("currencyCode", "710"),
             recipient_pan=destination_card, recipient_name=request.get("recipientName", ""),
             sender_name=source["account_holder_name"],
-            sender_account=source.get("card_last4", ""),
+            sender_account=sender_account_number,
             transfer_id=transfer_id, uetr=uetr,
         )
     else:
@@ -2854,7 +2889,7 @@ async def load_from_funding_source(
             amount=amount, currency=currency, currency_code=request.get("currencyCode", "710"),
             recipient_pan=destination_card, recipient_expiry=request.get("recipientExpiry", ""),
             sender_name=source["account_holder_name"],
-            sender_account=source.get("card_last4", ""),
+            sender_account=sender_account_number,
             sender_bic=source.get("swift_bic", ""),
             transfer_id=transfer_id, uetr=uetr,
         )
