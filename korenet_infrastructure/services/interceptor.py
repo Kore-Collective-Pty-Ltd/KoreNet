@@ -119,6 +119,7 @@ class KorePaymentInterceptor:
         sm = txn.state_machine
         logger.info("=== PAYMENT INTERCEPTOR START: %s ===", kore_id)
 
+        escrow_id_to_cleanup: Optional[str] = None
         try:
             # CREATED -> INGESTED
             sm.transition(PaymentState.INGESTED, reason="Payment ingested by interceptor")
@@ -236,6 +237,7 @@ class KorePaymentInterceptor:
             sm.transition(PaymentState.ESCROW_OPEN, reason=f"Escrow opened: {escrow['escrow_id']}")
 
             self.escrow_manager.lock_escrow(escrow["escrow_id"])
+            escrow_id_to_cleanup = escrow["escrow_id"]
             txn.escrow = escrow
             sm.transition(PaymentState.ESCROW_LOCK, reason="Escrow locked")
 
@@ -377,6 +379,7 @@ class KorePaymentInterceptor:
 
             # Release escrow
             self.escrow_manager.release_escrow(escrow["escrow_id"])
+            escrow_id_to_cleanup = None  # released successfully
             sm.transition(PaymentState.FINAL_RELEASE, reason="Escrow released, funds final")
 
             # ── Funds visibility ────────────────────────────────────
@@ -441,8 +444,14 @@ class KorePaymentInterceptor:
 
             logger.info("=== PAYMENT INTERCEPTOR COMPLETE: %s -> FINAL_SETTLED ===", kore_id)
 
-        except ValueError as exc:
+        except Exception as exc:
             logger.error("Payment processing failed for %s: %s", kore_id, exc)
+            if escrow_id_to_cleanup:
+                try:
+                    self.escrow_manager.cancel_escrow(escrow_id_to_cleanup, reason=str(exc))
+                    logger.info("Escrow %s cancelled during error cleanup", escrow_id_to_cleanup)
+                except Exception:
+                    logger.error("Failed to cancel escrow %s during error cleanup", escrow_id_to_cleanup)
             if sm.can_transition(PaymentState.FAILED):
                 sm.transition(PaymentState.FAILED, reason=str(exc))
             txn.metadata["error"] = str(exc)
