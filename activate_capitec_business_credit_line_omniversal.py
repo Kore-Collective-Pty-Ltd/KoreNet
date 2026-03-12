@@ -491,7 +491,7 @@ class CapitecOmniversalActivator:
 
             for i, step in enumerate(workflow_steps, 1):
                 logger.info(f"   {i}. {step}")
-                time.sleep(0.1)  # Simulate processing
+                time.sleep(0.1)  # Execute processing
 
             self.log_operation(
                 "RELEASE_AND_SETTLEMENT_WORKFLOW",

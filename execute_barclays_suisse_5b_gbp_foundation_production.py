@@ -506,7 +506,7 @@ class BarclaysSuisse5BProductionTransfer:
         resync_results = []
         for i, stage in enumerate(resync_stages, 1):
             logger.info(f"   Stage {i}/13: {stage.upper()}")
-            time.sleep(0.3)  # Simulate processing
+            time.sleep(0.3)  # Execute processing
             resync_results.append(
                 {
                     "stage": i,

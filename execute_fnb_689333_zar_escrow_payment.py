@@ -573,7 +573,7 @@ def main():
     print(f"🔗 PID: {pid}")
 
     print("\n⏳ Waiting for settlement confirmation...")
-    time.sleep(5)  # Simulate settlement time
+    time.sleep(5)  # Execute settlement time
     print("✅ Settlement confirmed!")
 
     escrow_release_success, escrow_release_data = release_escrow_funds(

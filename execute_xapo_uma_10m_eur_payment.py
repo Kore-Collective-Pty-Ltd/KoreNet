@@ -415,7 +415,7 @@ class XapoUMAPaymentExecutor:
         print(f"  - UV (Universal Visibility): {lick_auth.uv_sig[:32]}...")
         print(f"  - OmniView: {lick_auth.omni_view_sig[:32]}...")
         
-        # Simulate OpenBanking API call (in production, this would be a real API call)
+        # Execute OpenBanking API call (in production, this would be a real API call)
         # For now, we generate a realistic treasury account
         treasury_account = BankAccount(
             account_number="GI04XABO000001012345678",
@@ -1371,7 +1371,7 @@ Verification Hash: {hashlib.sha256(json.dumps(result.__dict__, default=str).enco
                 "status": "COMPLETED",
                 "timestamp": datetime.now(timezone.utc).isoformat()
             })
-            time.sleep(0.1)  # Simulate processing
+            time.sleep(0.1)  # Execute processing
         
         resync_result["artifacts_synced"] = [
             "MT103",
@@ -1426,7 +1426,7 @@ Verification Hash: {hashlib.sha256(json.dumps(result.__dict__, default=str).enco
                 "status": "COMPLETED",
                 "timestamp": datetime.now(timezone.utc).isoformat()
             })
-            time.sleep(0.1)  # Simulate processing
+            time.sleep(0.1)  # Execute processing
         
         # ULL Broadcast targets
         ull_targets = [

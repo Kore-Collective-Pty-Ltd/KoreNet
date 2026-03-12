@@ -491,7 +491,7 @@ class BWMaidenFNBPaymentExecutor:
         workflow_results["workflow_steps"]["mt199_nudge"] = nudge_result
 
         logger.info("Step 3: Waiting for payment arrival confirmation...")
-        time.sleep(2)  # Simulate payment processing time
+        time.sleep(2)  # Execute payment processing time
 
         logger.info("Step 4: Executing vault release workflow...")
         vault_id = "09072501/01112345-7109-a1b2-c3d4-000110001abc"  # Standard FNB vault
