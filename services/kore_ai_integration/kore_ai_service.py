@@ -351,9 +351,9 @@ class KoreAIIntegrationService:
             }
         elif service_type == AIServiceType.ROUTE_OPTIMIZATION.value:
             return {
-                "optimal_route": None,
+                "optimal_route": {},
                 "alternative_routes": [],
-                "cost_estimate": None,
+                "cost_estimate": 0,
                 "estimated_duration": "unknown",
                 "reliability_score": 0,
                 "route_efficiency": 0,

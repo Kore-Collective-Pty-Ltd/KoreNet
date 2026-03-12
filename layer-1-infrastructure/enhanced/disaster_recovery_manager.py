@@ -1106,11 +1106,11 @@ class DisasterRecoveryManager:
                         1 for f in recent_failovers if f.success
                     ),
                     "average_rto_minutes": (
-                        statistics.mean(
+                        (lambda rto_list: statistics.mean(rto_list) if rto_list else 0)(
                             [
                                 f.actual_rto_minutes
                                 for f in recent_failovers
-                                if f.actual_rto_minutes
+                                if f.actual_rto_minutes is not None
                             ]
                         )
                         if recent_failovers
