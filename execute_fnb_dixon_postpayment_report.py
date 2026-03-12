@@ -27,10 +27,7 @@ class FNBDixonPostPaymentReporter:
         self.postpayment_endpoint = (
             f"{self.api_base_url}/api/payments/postpaymentreport"
         )
-        self.jwt_token = os.getenv(
-            "KORENET_PROD_TOKEN",
-            os.getenv("KORENET_PROD_TOKEN", ""),
-        )
+        self.jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
         self.lick_hmac_key = os.getenv(
             "KORE_LICK_HMAC_KEY",
             "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade",
