@@ -16,6 +16,15 @@ using KoreNet.Governance.Extensions;
 using KoreNet.BankingLayers.Extensions;
 using KoreNet.OmegaEngine.Extensions;
 using KoreNet.TransactionGate.Extensions;
+using KoreNet.Topology.Extensions;
+using KoreNet.Ledger.Core.Extensions;
+using KORS.GoLive.Module;
+using KoreOrchestrator.Module;
+using KoreNet.GenesisFinalization.Application;
+using Common.Fabric.Genesis;
+using Sentinel.Escalation.Module;
+using OmniView.Ingestion;
+using OmniView.Reporting;
 
 using KoreNet.API.Handlers;
 using global::Common.Fabric.Configuration;
@@ -392,6 +401,101 @@ builder.Services.AddSingleton<KoreNet.Governance.Providers.ILedgerIntegrityProvi
 builder.Services.AddSingleton<KoreNet.Governance.Providers.ISettlementRiskProvider>(sp =>
     new KoreNet.Governance.Providers.PostgresSettlementRiskProvider(
         koreNetDbCs!, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.Governance.Providers.PostgresSettlementRiskProvider>>()));
+
+// ═══════════════════════════════════════════════════════════════════════════
+// TOPOLOGY DISCOVERY — PostgreSQL-backed discovery of complete financial
+// topology: vaults, accounts, corridors, ledgers, wallets, connectors,
+// treasury nodes, liquidity pools. Deploys to every bank globally via BIC.
+// ═══════════════════════════════════════════════════════════════════════════
+builder.Services.AddTopologyDiscovery(koreNetDbCs!);
+
+// ═══════════════════════════════════════════════════════════════════════════
+// KORS GO-LIVE MODULE — 16-section Go-Live orchestrator:
+// System validation, institutional authority, global transaction discovery,
+// correlation graph, genesis rerun, canonical ledger merge (UseLowestStatus
+// + RequireConsensus), ledger remediation, global payment recovery,
+// bank artifact automation, parity validation, corridor activation,
+// permanent monitoring, autonomous control handover, Go-Live report,
+// force local posting, LICK/UV/ServiceBus/GraphAPI integration,
+// global BIC bank deployment + entity merge + orchestration.
+// ═══════════════════════════════════════════════════════════════════════════
+builder.Services.AddKorsGoLive();
+
+// ═══════════════════════════════════════════════════════════════════════════
+// GENESIS SERVICES — Phase 1-5 lifecycle:
+// Anchoring (PENDING→ANCHORED→VERIFIED→SEALED), Activation (vault posting),
+// Recognition (ledger mapping, posting instructions, MT narratives),
+// Liquidity (state, bank-vault mirror, drift detection),
+// Forensics (ledger forensics, evidence bundles, Sentinel triggers).
+// Repeat30 Parallel20 orchestration for maximum reliability.
+// ═══════════════════════════════════════════════════════════════════════════
+builder.Services.AddGenesisServices(builder.Configuration);
+
+// ═══════════════════════════════════════════════════════════════════════════
+// GENESIS FINALIZATION — 18-section orchestrator:
+// S01 Institution Registration, S02 Signatory Authority, S03 Account Structure,
+// S04 Treasury Structure, S05 Vault Topology, S06 Correspondent Corridor,
+// S07 Toggle Control, S08 Vault Hydration, S09 Treasury Liquidity Routing,
+// S10 Corridor Activation, S11 Global Vault Topology Update,
+// S12 Payment Remediation, S13 Ledger Reconciliation,
+// S14 Global Ledger Merge, S15 Permanent Ledger Sync,
+// S16 Topology Graph Update, S17 Readiness Validation, S18 Final Report.
+// ═══════════════════════════════════════════════════════════════════════════
+builder.Services.AddGenesisFinalizationApplication();
+
+// ═══════════════════════════════════════════════════════════════════════════
+// LEDGER CORE — Promotion engine, capital impact engine, Sentinel SIEM,
+// liquidity facility, audit hash chain, identity mandate service.
+// ═══════════════════════════════════════════════════════════════════════════
+builder.Services.AddLedgerCore();
+
+// ═══════════════════════════════════════════════════════════════════════════
+// KORE ORCHESTRATOR — Omniversal orchestration, Omega Prime Infinity,
+// Genesis orchestration, global passport, symbolic, quest, OneKore, KoreHQ,
+// KESF, portal, ITT, release, MASS, Sahara Sands, RRR, GetBack,
+// AfriCommodityNexus, KoreNation, KoreSociety, Treasury, Governance,
+// Compliance, KoreNow, KorePulse, KoreGuard, Watchdog, KoreDoctor,
+// ApiKoreMesh, GlobalMesh, Swift, SwiftCom, Paystack,
+// CommonwealthReserveTreasury, TreasuryHub, OmegaCelestialPortal.
+// ═══════════════════════════════════════════════════════════════════════════
+builder.Services.AddKoreOrchestratorServices();
+
+// ═══════════════════════════════════════════════════════════════════════════
+// PAYMENT FINALITY — Nostro reconciliation, GL balance, subledger balance,
+// customer portal, legal ownership, settlement artifacts,
+// settlement sentinel, posting sentinel, booking classification,
+// reconciliation engine, parallel finality processor (parallel 30).
+// Azure PostgreSQL + Redis + Service Bus backed.
+// ═══════════════════════════════════════════════════════════════════════════
+builder.Services.AddPaymentFinalityModule(builder.Configuration);
+
+// ═══════════════════════════════════════════════════════════════════════════
+// SENTINEL ESCALATION — SLA resolution, document generation, workflow,
+// dashboard, KRPT trigger, timer service. PostgreSQL + Azure Blob backed.
+// State machine for case lifecycle. Fail-fast config validation.
+// ═══════════════════════════════════════════════════════════════════════════
+builder.Services.AddSentinelEscalation(builder.Configuration);
+
+// ═══════════════════════════════════════════════════════════════════════════
+// OMNIVIEW — Data ingestion (KoreLedger, KoreVault, Ethereum, Bitcoin,
+// Paystack, SWIFT, ISO20022, Azure Service Bus, Audit Log, Stripe,
+// Bank Core, Card Processor adapters) + Reporting (ReportGenerator).
+// ═══════════════════════════════════════════════════════════════════════════
+builder.Services.AddOmniViewIngestion(builder.Configuration);
+builder.Services.AddOmniViewReporting(builder.Configuration);
+
+// ═══════════════════════════════════════════════════════════════════════════
+// GLOBAL BANK LEDGER SYNC ORCHESTRATOR — Syncs KoreNet ledger with ALL
+// global banks (US: Citi; EU: Deutsche, ABN AMRO; UAE: Emirates Islamic,
+// Dubai Islamic, Emirates NBD, FAB; SA: FNB, ABSA, Capitec, Standard,
+// Nedbank, Investec). 21 LICK variants, 16 UV variants, OmniVision,
+// GBCC risk class enforcement. 6 ledger layers (L1-L6).
+// ═══════════════════════════════════════════════════════════════════════════
+builder.Services.AddHttpClient<Common.Fabric.SettlementTruth.GlobalBankLedgerSyncOrchestrator>();
+builder.Services.AddScoped<Common.Fabric.SettlementTruth.IGlobalBankLedgerSyncOrchestrator>(sp =>
+    sp.GetRequiredService<Common.Fabric.SettlementTruth.GlobalBankLedgerSyncOrchestrator>());
+builder.Services.Configure<Common.Fabric.SettlementTruth.GlobalBankConfig>(
+    builder.Configuration.GetSection("GlobalBankLedgerSync"));
 
 builder.Services.AddSingleton<IKoreChainClient>(sp =>
 {
