@@ -1,10 +1,10 @@
 # Umbrella API - Approval queue + evidence index
-FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
 WORKDIR /app
 EXPOSE 8080
 EXPOSE 50051
 
-FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
 # Create a minimal ASP.NET Core application for umbrella-api
@@ -14,7 +14,7 @@ WORKDIR /src/UmbrellaApi
 # Create project file
 RUN echo '<Project Sdk="Microsoft.NET.Sdk.Web">' > UmbrellaApi.csproj && \
     echo '  <PropertyGroup>' >> UmbrellaApi.csproj && \
-    echo '    <TargetFramework>net9.0</TargetFramework>' >> UmbrellaApi.csproj && \
+    echo '    <TargetFramework>net10.0</TargetFramework>' >> UmbrellaApi.csproj && \
     echo '    <Nullable>enable</Nullable>' >> UmbrellaApi.csproj && \
     echo '    <ImplicitUsings>enable</ImplicitUsings>' >> UmbrellaApi.csproj && \
     echo '  </PropertyGroup>' >> UmbrellaApi.csproj && \

@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+
 namespace KoreNet.Shared.Contracts.Tracing;
 
 /// <summary>

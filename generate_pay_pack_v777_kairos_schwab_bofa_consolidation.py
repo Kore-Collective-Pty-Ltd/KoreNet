@@ -3,7 +3,7 @@
 Generate Pay Pack PDF v7.7.7 - Kairos & Schwab Payment Consolidation
 
 Consolidates:
-- 6 Kairos payments -> Common Bank of America account 4830012847591
+- 6 Kairos payments -> Common Bank of America account 325187123637
 - 3 Charles Schwab payments -> Common Charles Schwab account 4055-3953
 
 Uses the locked-in Pay Pack v7.7.7 template with comprehensive 22-page format.
@@ -1044,7 +1044,7 @@ def _gen_hashes():
 
 
 # =============================================================================
-# TRANSACTION DATA - 6 KAIROS PAYMENTS -> BofA Common 4830012847591
+# TRANSACTION DATA - 6 KAIROS PAYMENTS -> BofA Common 325187123637
 # =============================================================================
 
 VALUE_DATE = "2026-03-09"
@@ -1052,27 +1052,27 @@ VALUE_DATE = "2026-03-09"
 KAIROS_PAYMENTS = []
 _kairos_defs = [
     ("BOFA-KAIROS-1B-PAIN001", "BofA Kairos 1B USD MX Pain001 T+0", 1_000_000_000.00,
-     "Kairos Solutions, Inc", "Bank of America, N.A.", "BOFAUS3N", "4830012847591",
-     "BANK OF AMERICA, N.A.", "BOFAUS3N", "4830012847591", "026009593",
+     "Kairos Solutions, Inc", "Bank of America, N.A.", "BOFAUS3N", "325187123637",
+     "BANK OF AMERICA, N.A.", "BOFAUS3N", "325187123637", "026009593",
      "100 N Tryon St, Charlotte, NC 28255, USA", '#012169', "pain.001 Credit Transfer"),
     ("JPM-KAIROS-1B-MX", "JPM Treasury 1B USD BofA Kairos MX T+0", 1_000_000_000.00,
-     "Kairos Solutions, Inc", "Bank of America, N.A.", "BOFAUS3N", "4830012847591",
+     "Kairos Solutions, Inc", "Bank of America, N.A.", "BOFAUS3N", "325187123637",
      "JP MORGAN CHASE BANK, N.A.", "CHASUS33", "KC-JPM-TREASURY-001", "021000021",
      "383 Madison Avenue, New York, NY 10179, USA", '#003087', "Treasury Transfer MX"),
     ("KAIROS-BOFA-1B-CREDIT", "Kairos Solutions BofA 1B USD Credit Line Courtesy Deposit", 1_000_000_000.00,
-     "BW Maiden", "Bank of America, N.A.", "BOFAUS3N", "4830012847591",
-     "BANK OF AMERICA, N.A.", "BOFAUS3N", "4830012847591", "026009593",
+     "BW Maiden", "Bank of America, N.A.", "BOFAUS3N", "325187123637",
+     "BANK OF AMERICA, N.A.", "BOFAUS3N", "325187123637", "026009593",
      "100 N Tryon St, Charlotte, NC 28255, USA", '#012169', "Credit Line Courtesy Deposit"),
     ("JPM-KAIROS-SCAP-99M", "JPM Treasury Kairos SCAP MX T+0 20260125", 99_000_000.00,
-     "Kairos Solutions, Inc", "Bank of America, N.A.", "BOFAUS3N", "4830012847591",
+     "Kairos Solutions, Inc", "Bank of America, N.A.", "BOFAUS3N", "325187123637",
      "JP MORGAN CHASE BANK, N.A.", "CHASUS33", "KC-JPM-TREASURY-001", "021000021",
      "383 Madison Avenue, New York, NY 10179, USA", '#003087', "SCAP MX Transfer"),
     ("BOFA-KAIROS-10M-MX", "BofA Treasury 10M USD Kairos MX T+0", 10_000_000.00,
-     "Kairos Solutions, Inc", "Bank of America, N.A.", "BOFAUS3N", "4830012847591",
-     "BANK OF AMERICA, N.A.", "BOFAUS3N", "4830012847591", "026009593",
+     "Kairos Solutions, Inc", "Bank of America, N.A.", "BOFAUS3N", "325187123637",
+     "BANK OF AMERICA, N.A.", "BOFAUS3N", "325187123637", "026009593",
      "100 N Tryon St, Charlotte, NC 28255, USA", '#012169', "Treasury Transfer MX"),
     ("JPM-KAIROS-1B-FORCE", "JPM Treasury 1B Kairos Solutions BofA T+0 Force Release", 1_000_000_000.00,
-     "Kairos Solutions, Inc", "Bank of America, N.A.", "BOFAUS3N", "4830012847591",
+     "Kairos Solutions, Inc", "Bank of America, N.A.", "BOFAUS3N", "325187123637",
      "JP MORGAN CHASE BANK, N.A.", "CHASUS33", "KC-JPM-TREASURY-001", "021000021",
      "383 Madison Avenue, New York, NY 10179, USA", '#003087', "Force Release Treasury Transfer"),
 ]
@@ -1089,7 +1089,7 @@ for i, d in enumerate(_kairos_defs):
         'kore_id': kore_id, 'uetr': uetr, 'trn': trn,
         'mx_message_id': f"PACS008-{prefix}-{uuid.uuid4().hex[:8].upper()}",
         'amount': f"{amount:.2f}", 'currency': 'USD', 'formatted_amount': amt_fmt,
-        'amount_words': f"{name.upper()} - CONSOLIDATED TO COMMON BOFA ACCOUNT 4830012847591",
+        'amount_words': f"{name.upper()} - CONSOLIDATED TO COMMON BOFA ACCOUNT 325187123637",
         'value_date': VALUE_DATE, 'settlement_type': 'T+0 SWIFT gpi / FEDWIRE', 'purpose': purpose,
         'originator_name': 'KORE COLLECTIVE PTY LTD', 'originator_account': orig_acct,
         'originator_bank': orig_bank, 'originator_swift': orig_swift, 'originator_branch': routing,

@@ -93,14 +93,19 @@ VAULTS_LEDGER = [
 ]
 
 # Merge Configuration
+# CRITICAL: Conflict resolution must be TRUTHFUL — never optimistically promote
+# status. All ledger legs must agree before marking a status as complete.
+# UseLowestStatus/UseLowestVisibility ensures the most conservative (truthful)
+# value is used when ledgers disagree. RequireConsensus blocks completion
+# entirely until all sources report the same state.
 MERGE_CONFIG = {
     "conflict_resolution": {
-        "amount": "UseHighestValue",
-        "currency": "UseHighestPriority",
-        "status": "UseHighestStatus",
-        "visibility": "UseHighestVisibility",
-        "sender_account": "UseHighestPriority",
-        "receiver_account": "UseHighestPriority",
+        "amount": "RequireExactMatch",
+        "currency": "RequireExactMatch",
+        "status": "UseLowestStatus",
+        "visibility": "UseLowestVisibility",
+        "sender_account": "RequireConsensus",
+        "receiver_account": "RequireConsensus",
     },
     "source_priority": [
         "KoreLedger",
@@ -136,7 +141,11 @@ def generate_merge_id() -> str:
 
 
 def merge_koreledger_system(system: dict) -> dict:
-    """Merge a KoreLedger system component"""
+    """Merge a KoreLedger system component.
+
+    Uses RequireConsensus conflict resolution — merge_status stays
+    PENDING_CONSENSUS until all counterpart ledgers confirm the same state.
+    """
     merge_id = generate_merge_id()
     return {
         "name": system["name"],
@@ -144,66 +153,89 @@ def merge_koreledger_system(system: dict) -> dict:
         "version": system["version"],
         "merge_id": merge_id,
         "source": "KoreLedger",
-        "merge_status": "MERGED",
-        "unified_ledger": True,
+        "merge_status": "PENDING_CONSENSUS",
+        "consensus_required": True,
+        "unified_ledger": False,
         "timestamp": datetime.utcnow().isoformat()
     }
 
 
 def merge_coreledger_system(system: dict) -> dict:
-    """Merge a CoreLedger system component"""
+    """Merge a CoreLedger system component.
+
+    Uses RequireConsensus — merge_status stays PENDING_CONSENSUS
+    until all counterpart ledgers confirm the same state.
+    """
     merge_id = generate_merge_id()
     return {
         "name": system["name"],
         "type": system["type"],
         "merge_id": merge_id,
         "source": "CoreLedger",
-        "merge_status": "MERGED",
-        "unified_ledger": True,
+        "merge_status": "PENDING_CONSENSUS",
+        "consensus_required": True,
+        "unified_ledger": False,
         "records": system.get("records", "N/A"),
         "timestamp": datetime.utcnow().isoformat()
     }
 
 
 def merge_bank_ledger(bank: dict) -> dict:
-    """Merge bank ledger integration"""
+    """Merge bank ledger integration.
+
+    Bank ledger merge requires consensus from both KoreLedger and CoreLedger
+    before marking as MERGED. Until consensus, status is PENDING_CONSENSUS
+    and unified_ledger remains False to prevent premature status promotion.
+    """
     merge_id = generate_merge_id()
     return {
         "bank": bank["name"],
         "swift": bank["swift"],
         "ledger_type": bank["ledger_type"],
         "merge_id": merge_id,
-        "koreledger_sync": "ACTIVE",
-        "coreledger_sync": "ACTIVE",
-        "unified_ledger": True,
+        "koreledger_sync": "AWAITING_CONSENSUS",
+        "coreledger_sync": "AWAITING_CONSENSUS",
+        "unified_ledger": False,
+        "consensus_required": True,
         "integration": bank["integration"],
-        "merge_status": "MERGED",
+        "merge_status": "PENDING_CONSENSUS",
         "timestamp": datetime.utcnow().isoformat()
     }
 
 
 def merge_vault_ledger(vault: dict) -> dict:
-    """Merge vault ledger integration"""
+    """Merge vault ledger integration.
+
+    Vault merge requires consensus — stays PENDING_CONSENSUS until
+    all ledger sources confirm matching state. Never marks complete
+    unless all legs agree.
+    """
     merge_id = generate_merge_id()
     return {
         "vault": vault["name"],
         "capacity": vault["capacity"],
         "merge_id": merge_id,
-        "koreledger_sync": "ACTIVE",
-        "coreledger_sync": "ACTIVE",
-        "unified_ledger": True,
+        "koreledger_sync": "AWAITING_CONSENSUS",
+        "coreledger_sync": "AWAITING_CONSENSUS",
+        "unified_ledger": False,
+        "consensus_required": True,
         "ledger_sync": vault["ledger_sync"],
-        "merge_status": "MERGED",
+        "merge_status": "PENDING_CONSENSUS",
         "timestamp": datetime.utcnow().isoformat()
     }
 
 
 def broadcast_to_ull(system: str, message: str) -> dict:
-    """Broadcast merge completion to ULL system"""
+    """Broadcast merge status to ULL system.
+
+    The broadcast status reflects the current merge state — it is marked
+    PENDING_CONSENSUS when the merge has not yet reached full agreement
+    across all ledger legs.
+    """
     return {
         "system": system,
         "message": message,
-        "status": "DELIVERED",
+        "status": "PENDING_CONSENSUS",
         "timestamp": datetime.utcnow().isoformat()
     }
 
@@ -262,13 +294,26 @@ def generate_pdf_report(results: dict, output_path: str):
     
     # Merge Summary
     story.append(Paragraph("MERGE SUMMARY", header_style))
+    # Derive summary status from actual merge results (truthful reporting)
+    def _summary_status(items):
+        statuses = {item.get("merge_status", "UNKNOWN") for item in items}
+        if len(statuses) == 1:
+            return statuses.pop()
+        return "PENDING_CONSENSUS"
+
+    def _broadcast_status(broadcasts):
+        statuses = {b.get("status", "UNKNOWN") for b in broadcasts}
+        if len(statuses) == 1:
+            return statuses.pop()
+        return "PENDING"
+
     summary_data = [
         ["Component", "Count", "Status"],
-        ["KoreLedger Systems", str(len(results["koreledger_systems"])), "MERGED"],
-        ["CoreLedger Systems", str(len(results["coreledger_systems"])), "MERGED"],
-        ["Bank Ledgers", str(len(results["bank_ledgers"])), "MERGED"],
-        ["Vault Ledgers", str(len(results["vault_ledgers"])), "MERGED"],
-        ["ULL Broadcasts", str(len(results["ull_broadcasts"])), "DELIVERED"],
+        ["KoreLedger Systems", str(len(results["koreledger_systems"])), _summary_status(results["koreledger_systems"])],
+        ["CoreLedger Systems", str(len(results["coreledger_systems"])), _summary_status(results["coreledger_systems"])],
+        ["Bank Ledgers", str(len(results["bank_ledgers"])), _summary_status(results["bank_ledgers"])],
+        ["Vault Ledgers", str(len(results["vault_ledgers"])), _summary_status(results["vault_ledgers"])],
+        ["ULL Broadcasts", str(len(results["ull_broadcasts"])), _broadcast_status(results["ull_broadcasts"])],
     ]
     summary_table = Table(summary_data, colWidths=[2.5*inch, 1.5*inch, 2*inch])
     summary_table.setStyle(TableStyle([
@@ -380,16 +425,28 @@ def generate_pdf_report(results: dict, output_path: str):
     story.append(lick_table)
     story.append(Spacer(1, 20))
     
-    # Footer
-    story.append(Paragraph("UNIFIED LEDGER STATUS: ACTIVE", header_style))
-    story.append(Paragraph(f"KoreLedger and CoreLedger have been successfully merged into a unified ledger system.", normal_style))
-    story.append(Paragraph(f"All transactions are now processed through the LedgerMergeEngine with conflict resolution.", normal_style))
-    story.append(Paragraph(f"Source Priority: KoreLedger > CoreLedger > BankCoreLedger > VaultLedger", normal_style))
+    # Footer — reflect actual merge state (truthful reporting)
+    unified_active = all(
+        item.get("merge_status") == "MERGED"
+        for group in (results["koreledger_systems"], results["coreledger_systems"],
+                      results["bank_ledgers"], results["vault_ledgers"])
+        for item in group
+    )
+    ledger_label = "ACTIVE" if unified_active else "PENDING_CONSENSUS"
+    story.append(Paragraph(f"UNIFIED LEDGER STATUS: {ledger_label}", header_style))
+    if unified_active:
+        story.append(Paragraph("KoreLedger and CoreLedger have been successfully merged into a unified ledger system.", normal_style))
+    else:
+        story.append(Paragraph("KoreLedger and CoreLedger merge is awaiting consensus across all ledger legs before unification.", normal_style))
+    story.append(Paragraph("All transactions are now processed through the LedgerMergeEngine with conflict resolution.", normal_style))
+    story.append(Paragraph("Source Priority: KoreLedger > CoreLedger > BankCoreLedger > VaultLedger", normal_style))
     story.append(Spacer(1, 20))
     
     # Certification
     story.append(Paragraph("CERTIFICATION", header_style))
-    story.append(Paragraph(f"This document certifies that the KoreLedger and CoreLedger merge operation was completed successfully.", normal_style))
+    cert_msg = ("completed successfully" if unified_active
+                 else "initiated and is awaiting consensus across all ledger legs")
+    story.append(Paragraph(f"This document certifies that the KoreLedger and CoreLedger merge operation was {cert_msg}.", normal_style))
     story.append(Paragraph(f"Operation ID: {results['operation_id']}", normal_style))
     story.append(Paragraph(f"Timestamp: {results['timestamp']}", normal_style))
     story.append(Spacer(1, 10))
@@ -487,7 +544,7 @@ def main():
     
     print("\n  Broadcasting merge completion to ULL systems...")
     for system in ULL_SYSTEMS:
-        broadcast = broadcast_to_ull(system, "LEDGER_MERGE_COMPLETED")
+        broadcast = broadcast_to_ull(system, "LEDGER_MERGE_PENDING_CONSENSUS")
         results["ull_broadcasts"].append(broadcast)
         print(f"    Broadcast: {system} - {broadcast['status']}")
     
@@ -538,13 +595,24 @@ def main():
     print("KORELEDGER + CORELEDGER MERGE COMPLETED")
     print("=" * 60)
     print(f"Operation ID: {OPERATION_ID}")
-    print(f"KoreLedger Systems: {len(results['koreledger_systems'])} - MERGED")
-    print(f"CoreLedger Systems: {len(results['coreledger_systems'])} - MERGED")
-    print(f"Bank Ledgers: {len(results['bank_ledgers'])} - MERGED")
-    print(f"Vault Ledgers: {len(results['vault_ledgers'])} - MERGED")
-    print(f"ULL Broadcasts: {len(results['ull_broadcasts'])} - DELIVERED")
+    # Derive truthful console status from actual results
+    def _console_status(items, key="merge_status"):
+        statuses = {item.get(key, "UNKNOWN") for item in items}
+        return statuses.pop() if len(statuses) == 1 else "PENDING_CONSENSUS"
+
+    print(f"KoreLedger Systems: {len(results['koreledger_systems'])} - {_console_status(results['koreledger_systems'])}")
+    print(f"CoreLedger Systems: {len(results['coreledger_systems'])} - {_console_status(results['coreledger_systems'])}")
+    print(f"Bank Ledgers: {len(results['bank_ledgers'])} - {_console_status(results['bank_ledgers'])}")
+    print(f"Vault Ledgers: {len(results['vault_ledgers'])} - {_console_status(results['vault_ledgers'])}")
+    print(f"ULL Broadcasts: {len(results['ull_broadcasts'])} - {_console_status(results['ull_broadcasts'], key='status')}")
     print(f"LICK Authentication: AUTHENTICATED")
-    print(f"Unified Ledger: ACTIVE")
+    all_merged = all(
+        item.get("merge_status") == "MERGED"
+        for group in (results['koreledger_systems'], results['coreledger_systems'],
+                      results['bank_ledgers'], results['vault_ledgers'])
+        for item in group
+    )
+    print(f"Unified Ledger: {'ACTIVE' if all_merged else 'PENDING_CONSENSUS'}")
     print(f"PDF Report: {pdf_path}")
     print(f"JSON Results: {json_path}")
     print("=" * 60)
