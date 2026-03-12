@@ -4,8 +4,7 @@ using KoreNet.Payments.SA.Integration.Bankserv;
 using KoreNet.Payments.SA.Integration.ServiceBus;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Polly;
-using Polly.Extensions.Http;
+using Microsoft.Extensions.Http.Resilience;
 
 namespace KoreNet.Payments.SA.Integration.Extensions;
 
@@ -19,10 +18,9 @@ public static class ServiceCollectionExtensions
         {
             var baseUrl = configuration["Bankserv:BaseUrl"] ?? "https://api.bankserv.co.za";
             client.BaseAddress = new Uri(baseUrl);
-            client.Timeout = TimeSpan.FromSeconds(30);
+            client.Timeout = Timeout.InfiniteTimeSpan;
         })
-        .AddPolicyHandler(GetRetryPolicy())
-        .AddPolicyHandler(GetCircuitBreakerPolicy());
+        .AddStandardResilienceHandler();
 
         services.AddSingleton<IOutboxMessagePublisher, PaymentsServiceBusPublisher>();
 
@@ -36,20 +34,5 @@ public static class ServiceCollectionExtensions
         }
 
         return services;
-    }
-
-    private static IAsyncPolicy<HttpResponseMessage> GetRetryPolicy()
-    {
-        return HttpPolicyExtensions
-            .HandleTransientHttpError()
-            .WaitAndRetryAsync(3, retryAttempt =>
-                TimeSpan.FromSeconds(Math.Pow(2, retryAttempt)));
-    }
-
-    private static IAsyncPolicy<HttpResponseMessage> GetCircuitBreakerPolicy()
-    {
-        return HttpPolicyExtensions
-            .HandleTransientHttpError()
-            .CircuitBreakerAsync(5, TimeSpan.FromSeconds(30));
     }
 }
