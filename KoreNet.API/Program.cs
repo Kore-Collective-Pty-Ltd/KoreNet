@@ -22,6 +22,7 @@ using KORS.GoLive.Module;
 using KoreOrchestrator.Module;
 using KoreNet.GenesisFinalization.Application;
 using Common.Fabric.Genesis;
+using KoreNet.PreGenesisReadiness.Host;
 using Sentinel.Escalation.Module;
 using OmniView.Ingestion;
 using OmniView.Reporting;
@@ -443,6 +444,21 @@ builder.Services.AddGenesisServices(builder.Configuration);
 // S16 Topology Graph Update, S17 Readiness Validation, S18 Final Report.
 // ═══════════════════════════════════════════════════════════════════════════
 builder.Services.AddGenesisFinalizationApplication();
+
+// ═══════════════════════════════════════════════════════════════════════════
+// PRE-GENESIS READINESS — Full readiness validation pipeline:
+// 22 domain validators (InstitutionOnboarding, SignatoryAuthority, AccountIssuance,
+// AccountNumberRegistration, TreasuryTopology, VaultTopology, VaultHydration,
+// CorridorReadiness, CorrespondentLinkage, ToggleDependency, LedgerIntegrity,
+// LedgerMergePrecondition, ReconciliationReadiness, PaymentRemediation,
+// ApiReadiness, BackgroundWorkerReadiness, PostgreSqlReadiness,
+// AzureInfrastructure, KeyVaultSecretReadiness, TelemetryObservability,
+// SecurityAccessControl, GoLiveControl).
+// ReadinessScoringEngine, RemediationEngine, ReadinessOrchestrator,
+// ReadinessReportGenerator, ReadinessDbContext + repositories,
+// ReadinessMonitorWorker (30-min interval background assessment).
+// ═══════════════════════════════════════════════════════════════════════════
+builder.Services.AddPreGenesisReadiness(builder.Configuration);
 
 // ═══════════════════════════════════════════════════════════════════════════
 // LEDGER CORE — Promotion engine, capital impact engine, Sentinel SIEM,
