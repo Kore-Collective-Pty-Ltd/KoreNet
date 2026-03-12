@@ -9,6 +9,7 @@ namespace KoreNet.PreGenesisReadiness.Application.Validators;
 /// Validates graph/topology registration and go-live control readiness.
 /// Governance checks verify ACTUAL service state via IGovernanceStatusProvider.
 /// Go-Live FAILS CLOSED if any governance system is not armed and autonomous.
+/// Genesis must be SEALED before Go-Live is allowed.
 /// </summary>
 public sealed class GoLiveControlValidator : IReadinessValidator
 {
@@ -101,6 +102,8 @@ public sealed class GoLiveControlValidator : IReadinessValidator
                 CheckStatus.Failed, "FAIL_CLOSED: IGovernanceStatusProvider not registered — cannot verify KORS state", true));
             results.Add(new CheckResult("global_autonomy_state_ready", "GoLive/Autonomy",
                 CheckStatus.Failed, "FAIL_CLOSED: IGovernanceStatusProvider not registered — cannot verify GlobalAutonomyState", true));
+            results.Add(new CheckResult("genesis_sealed", "GoLive/Genesis",
+                CheckStatus.Failed, "FAIL_CLOSED: IGovernanceStatusProvider not registered — cannot verify Genesis sealed state", true));
             return results;
         }
 
@@ -215,6 +218,35 @@ public sealed class GoLiveControlValidator : IReadinessValidator
             _logger.LogError(ex, "FAIL_CLOSED: GlobalAutonomyState check threw exception");
             results.Add(new CheckResult("global_autonomy_state_ready", "GoLive/Autonomy",
                 CheckStatus.Failed, $"FAIL_CLOSED: GlobalAutonomyState verification failed: {ex.Message}", true));
+        }
+
+        // Genesis SEALED verification — epoch must be in terminal SEALED state
+        try
+        {
+            var genesis = await _governanceProvider.GetGenesisSealedStateAsync(ct);
+            if (genesis.IsSealed)
+            {
+                results.Add(new CheckResult("genesis_sealed", "GoLive/Genesis",
+                    CheckStatus.Passed,
+                    $"Genesis SEALED: Epoch={genesis.EpochId}, SealHash={genesis.SealHash}, SealedAt={genesis.SealedAtUtc:O}", true,
+                    System.Text.Json.JsonSerializer.Serialize(genesis)));
+                _logger.LogInformation("Genesis sealed check PASSED: Epoch={EpochId}, SealHash={SealHash}",
+                    genesis.EpochId, genesis.SealHash);
+            }
+            else
+            {
+                results.Add(new CheckResult("genesis_sealed", "GoLive/Genesis",
+                    CheckStatus.Failed,
+                    $"Genesis NOT SEALED — {genesis.Detail}", true,
+                    System.Text.Json.JsonSerializer.Serialize(genesis)));
+                _logger.LogError("Genesis sealed check FAILED: {Detail}", genesis.Detail);
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "FAIL_CLOSED: Genesis sealed check threw exception");
+            results.Add(new CheckResult("genesis_sealed", "GoLive/Genesis",
+                CheckStatus.Failed, $"FAIL_CLOSED: Genesis sealed verification failed: {ex.Message}", true));
         }
 
         return results;
