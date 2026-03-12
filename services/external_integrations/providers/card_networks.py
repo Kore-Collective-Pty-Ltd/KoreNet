@@ -178,12 +178,41 @@ class CardNetworkManager:
         }
 
     async def _test_network_connection(self, network_id: str) -> bool:
-        """Test connection to card network"""
+        """Test connection to card network via health endpoint"""
 
         try:
-            # For card networks, we'll do a simple connectivity test
-            # In production, this would be network-specific health checks
-            return True  # Mock success for now
+            import aiohttp
+
+            network_config = self.networks.get(network_id)
+            if not network_config:
+                self.logger.error(f"Unknown network: {network_id}")
+                return False
+
+            health_url = network_config.get("health_url") or network_config.get("base_url")
+            if not health_url:
+                self.logger.error(f"No health URL configured for {network_id}")
+                return False
+
+            headers = {}
+            if network_id == "visa":
+                headers = self._get_visa_headers()
+            elif network_id == "mastercard":
+                headers = self._get_mastercard_headers()
+            elif network_id == "unionpay":
+                headers = self._get_unionpay_headers()
+            elif network_id == "eagleflycard":
+                headers = self._get_eagleflycard_headers()
+            elif network_id == "ultracard":
+                headers = self._get_ultracard_headers()
+
+            async with aiohttp.ClientSession() as session:
+                async with session.get(
+                    f"{health_url}/health",
+                    headers=headers,
+                    timeout=aiohttp.ClientTimeout(total=10),
+                    ssl=True,
+                ) as resp:
+                    return resp.status in [200, 204]
 
         except Exception as e:
             self.logger.error(f"Health check failed for {network_id}: {e}")
