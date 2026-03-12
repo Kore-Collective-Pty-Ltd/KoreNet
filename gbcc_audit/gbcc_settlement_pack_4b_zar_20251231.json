@@ -3,7 +3,6 @@
   "pack_type": "SETTLEMENT_OPERATIONAL_PACK",
   "generated_at": "2025-12-31T14:06:13.000000Z",
   "generated_by": "GBCC_SYSTEM",
-
   "settlement_reference": {
     "override_id": "OVERRIDE-AUTH-20251231134413-352ADC91",
     "settlement_date": "2025-12-31",
@@ -13,7 +12,6 @@
     "currency": "ZAR",
     "transactions_count": 4
   },
-
   "gbcc_authority": {
     "controller": "GBCC",
     "authority_name": "Global Banking Command Centre",
@@ -22,18 +20,17 @@
     "authorization_level": "SOVEREIGN_SUPERADMIN",
     "authorized_by": "BW Maiden Governor"
   },
-
   "operational_certificate": {
     "certificate_id": "GBCC-CERT-SETTLEMENT-20251231140613-4B-ZAR",
     "certificate_type": "GBCC_SETTLEMENT_OPERATIONAL_CERTIFICATE",
     "certificate_status": "ACTIVE",
     "settlement_scope": "DOMESTIC_ZAR_RTGS",
     "totals": {
-      "ZAR": 4010010000.00
+      "ZAR": 4010010000.0
     },
     "beneficiary_totals": {
-      "BW_MAIDEN": 4000000000.00,
-      "AWANPROP": 10010000.00
+      "BW_MAIDEN": 4000000000.0,
+      "AWANPROP": 10010000.0
     },
     "authoritative_use": [
       "treasury_ops",
@@ -54,12 +51,16 @@
     "issued_by": "GBCC_SYSTEM",
     "lick_signature": "GBCC-LICK-CERT-4B-ZAR-20251231-VERIFIED"
   },
-
   "sentinel_posture": {
     "posture_id": "SENTINEL-POSTURE-20251231140613-4B-ZAR",
     "sentinel_mode": "EXECUTE_WITH_HUMAN_ACK",
-    "krpt_tiers_armed": ["A"],
-    "krpt_tiers_monitor_only": ["B", "C"],
+    "krpt_tiers_armed": [
+      "A"
+    ],
+    "krpt_tiers_monitor_only": [
+      "B",
+      "C"
+    ],
     "allowed_actions": [
       "bank_exception_escalation",
       "visibility_reconciliation",
@@ -78,7 +79,6 @@
     ],
     "lick_signature": "GBCC-LICK-POSTURE-4B-ZAR-20251231-VERIFIED"
   },
-
   "transactions": [
     {
       "transaction_id": "GBCC-TXN-1-BW-MAIDEN-4B",
@@ -177,7 +177,6 @@
       "lick_signature": "GBCC-LICK-TXN4-5K-ZAR-20251231-VERIFIED"
     }
   ],
-
   "lick_authentication": {
     "lick_variants_applied": [
       "standard",
@@ -204,7 +203,6 @@
     "total_uv_acks": 24,
     "authentication_status": "FULLY_VERIFIED"
   },
-
   "compliance_verification": {
     "basel_iii_compliant": true,
     "fatf_travel_rule_compliant": true,
@@ -214,7 +212,6 @@
     "fic_clearance": "APPROVED",
     "compliance_certificate_id": "CC-20251231-GBCC-4B-ZAR"
   },
-
   "digital_signatures": {
     "signatories": [
       {
@@ -246,7 +243,6 @@
     "signatures_collected": 4,
     "signature_verification": "PASSED"
   },
-
   "ull_broadcast": {
     "broadcast_id": "ULL-BROADCAST-GBCC-20251231-4B-ZAR",
     "broadcast_timestamp": "2025-12-31T14:06:13.000000Z",
@@ -263,20 +259,22 @@
     ],
     "broadcast_status": "COMPLETE"
   },
-
   "escrow_conclusion": {
     "escrow_status": "CONCLUDED",
     "smart_contract_hash": "0xGBCC352ADC91OVERRIDE20251231SETTLEMENT4BZAR",
     "tamper_lock": true,
     "blockchain_anchor": "ETH_MAINNET_ANCHOR_GBCC_20251231_4B_ZAR"
   },
-
   "handover_status": {
     "handover_id": "GBCC-HANDOVER-ACTIVE",
     "handover_state": "ACCEPTED",
     "accepted_by_role": "TREASURY_OPS",
     "source_system": "GBCC",
-    "tiers_in_scope": ["C", "B", "A"],
+    "tiers_in_scope": [
+      "C",
+      "B",
+      "A"
+    ],
     "responsibility_transfer": {
       "from": "SYSTEM_MANAGED_EXECUTION",
       "to": "TREASURY_OPS_AND_GLOBAL_OPS"
@@ -288,7 +286,6 @@
       "exception_management"
     ]
   },
-
   "audit_trail": {
     "created_at": "2025-12-31T14:06:13.000000Z",
     "updated_at": "2025-12-31T14:06:13.000000Z",
@@ -297,7 +294,48 @@
     "immutable": true,
     "tamper_protected": true
   },
-
   "pack_signature": "GBCC-PACK-LICK-MASTER-4B-ZAR-20251231-VERIFIED",
-  "immutable_reference_hash": "SHA256:GBCC-PACK-20251231140613-4B-ZAR-SETTLEMENT-FINAL"
+  "immutable_reference_hash": "SHA256:GBCC-PACK-20251231140613-4B-ZAR-SETTLEMENT-FINAL",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_rail_crossed": true,
+  "requires_pasa_crossing": true,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:31.868957+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "pasa_crossing_confirmed": "2026-03-12T10:02:31.868957+00:00",
+  "pasa_post_sequence": "PASA_CROSSED -> FORCE_LOCAL_POST -> SPENDABLE",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:31.868967+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:31.868970+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:31.868973+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:31.868973+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:31.868973+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:31.868973+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:31.868973+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:31.868973+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:31.868973+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
 }

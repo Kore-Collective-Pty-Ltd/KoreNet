@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-STANDARD BANK TREASURY TO JUNGJURUTI LOGISTICS ABSA - ZAR 4,100,000,000 (4.1B)
+STANDARD BANK TREASURY TO JUKRUTI LOGISTICS ABSA - ZAR 4,100,000,000 (4.1B)
 ================================================================================
 
 Production script to execute consolidated transfer of ZAR 4,100,000,000 (4.1 Billion)
-from Standard Bank Treasury to Jungjuruti Logistics ABSA account 4110362532.
+from Standard Bank Treasury to Jukruti Logistics ABSA account 4110362532.
 
 CONSOLIDATED TRANSACTION: 4B ZAR + 100M ZAR = 4.1B ZAR SINGLE TRANSFER
 
@@ -125,11 +125,11 @@ SOURCE_ACCOUNT = {
 }
 
 # =============================================================================
-# BENEFICIARY - JUNGJURUTI LOGISTICS ABSA 4110362532
+# BENEFICIARY - JUKRUTI LOGISTICS ABSA 4110362532
 # =============================================================================
 
 BENEFICIARY_ACCOUNT = {
-    "accountName": "JUNGJURUTI LOGISTICS PTY LTD",
+    "accountName": "JUKRUTI LOGISTICS PTY LTD",
     "accountNumber": "4110362532",
     "bankName": "ABSA Bank",
     "swiftCode": "ABSAZAJJ",
@@ -148,8 +148,8 @@ BENEFICIARY_ACCOUNT = {
 
 TRANSFER_AMOUNT = 4_100_000_000.00  # ZAR 4.1 Billion (4B + 100M consolidated)
 TRANSFER_CURRENCY = "ZAR"
-TRANSFER_REFERENCE = "SBZA-ABSA-JUNGJURUTI-4.1B-ZAR-CONSOLIDATED-T0"
-TRANSFER_PURPOSE = "Treasury Allocation - ZAR 4,100,000,000 - Jungjuruti Logistics - Consolidated Transfer (4B+100M) T+0"
+TRANSFER_REFERENCE = "SBZA-ABSA-JUKRUTI-4.1B-ZAR-CONSOLIDATED-T0"
+TRANSFER_PURPOSE = "Treasury Allocation - ZAR 4,100,000,000 - Jukruti Logistics - Consolidated Transfer (4B+100M) T+0"
 SETTLEMENT_TYPE = "T+0"
 
 # Inter-Bank Configuration (Standard Bank -> ABSA)
@@ -254,7 +254,7 @@ PRESERVED_ACCOUNTS = {
 TIMESTAMP_NOW = datetime.now().strftime("%Y%m%d_%H%M%S")
 OUTPUT_DIR = os.path.join(
     os.path.dirname(__file__), 
-    f"standard_bank_treasury_jungjuruti_4_1b_zar_consolidated_{TIMESTAMP_NOW}"
+    f"standard_bank_treasury_jukruti_4_1b_zar_consolidated_{TIMESTAMP_NOW}"
 )
 
 
@@ -471,10 +471,10 @@ def get_lick_auth_headers_all_variants(body_str: str) -> Dict[str, str]:
         "x-uv-variant": ",".join(ALL_UV_MODES),
         # Tracing and routing
         "x-sentinel-trace": trace_id,
-        "x-krpt-route": "sbza-absa-jungjuruti-4.1b-zar-consolidated-t0",
+        "x-krpt-route": "sbza-absa-jukruti-4.1b-zar-consolidated-t0",
         "idempotency_key": idempotency_key,
-        "audit_tags": "production,t0-settlement,standard-bank-treasury,4.1b-zar,absa,jungjuruti-logistics,consolidated",
-        "X-KoreNet-Client": "sbza-absa-jungjuruti-4.1b-consolidated/v1.0",
+        "audit_tags": "production,t0-settlement,standard-bank-treasury,4.1b-zar,absa,jukruti-logistics,consolidated",
+        "X-KoreNet-Client": "sbza-absa-jukruti-4.1b-consolidated/v1.0",
         "X-SuperAdmin-Override": "true",
         "X-Auto-Approval": "true",
     }
@@ -494,11 +494,11 @@ def get_lick_auth_headers_all_variants(body_str: str) -> Dict[str, str]:
 
 
 # =============================================================================
-# STANDARD BANK TREASURY TO JUNGJURUTI LOGISTICS ABSA EXECUTOR
+# STANDARD BANK TREASURY TO JUKRUTI LOGISTICS ABSA EXECUTOR
 # =============================================================================
 
-class StandardBankTreasuryToJungjurutiABSA:
-    """Standard Bank Treasury to Jungjuruti Logistics ABSA 4.1B ZAR Transfer Executor"""
+class StandardBankTreasuryToJukrutiABSA:
+    """Standard Bank Treasury to Jukruti Logistics ABSA 4.1B ZAR Transfer Executor"""
     
     def __init__(self):
         os.makedirs(OUTPUT_DIR, exist_ok=True)
@@ -521,7 +521,7 @@ class StandardBankTreasuryToJungjurutiABSA:
         self.blackscreens = []
         
         print("=" * 100)
-        print("STANDARD BANK TREASURY TO JUNGJURUTI LOGISTICS ABSA - ZAR 4,100,000,000 (4.1B)")
+        print("STANDARD BANK TREASURY TO JUKRUTI LOGISTICS ABSA - ZAR 4,100,000,000 (4.1B)")
         print("CONSOLIDATED TRANSACTION: 4B + 100M = 4.1B ZAR SINGLE TRANSFER")
         print("=" * 100)
         print(f"KoreID: {self.kore_id}")
@@ -813,7 +813,7 @@ class StandardBankTreasuryToJungjurutiABSA:
                 {"hop": 1, "entity": "Standard Bank Treasury", "type": "ORIGINATOR"},
                 {"hop": 2, "entity": "SARB SAMOS", "type": "CLEARING_HOUSE"},
                 {"hop": 3, "entity": "ABSA Bank", "type": "BENEFICIARY_BANK"},
-                {"hop": 4, "entity": "Jungjuruti Logistics", "type": "BENEFICIARY"},
+                {"hop": 4, "entity": "Jukruti Logistics", "type": "BENEFICIARY"},
             ],
             "comprehensiveRelease": {
                 "forceLocalPost": True,
@@ -1142,7 +1142,7 @@ class StandardBankTreasuryToJungjurutiABSA:
                         {"hop": 1, "entity": "Standard Bank Treasury", "status": "DEBITED", "timestamp": datetime.now(timezone.utc).isoformat()},
                         {"hop": 2, "entity": "SARB SAMOS", "status": "CLEARED", "timestamp": datetime.now(timezone.utc).isoformat()},
                         {"hop": 3, "entity": "ABSA Bank", "status": "CREDITED", "timestamp": datetime.now(timezone.utc).isoformat()},
-                        {"hop": 4, "entity": "Jungjuruti Logistics", "status": "CREDITED", "timestamp": datetime.now(timezone.utc).isoformat()},
+                        {"hop": 4, "entity": "Jukruti Logistics", "status": "CREDITED", "timestamp": datetime.now(timezone.utc).isoformat()},
                     ],
                 },
                 "hummingbirdTrace": {
@@ -1442,7 +1442,7 @@ class StandardBankTreasuryToJungjurutiABSA:
             'originator_country': 'South Africa',
             'originator_color': SOURCE_ACCOUNT["color"],
             
-            # Beneficiary (Jungjuruti Logistics ABSA)
+            # Beneficiary (Jukruti Logistics ABSA)
             'beneficiary_name': BENEFICIARY_ACCOUNT["accountName"],
             'beneficiary_account': BENEFICIARY_ACCOUNT["accountNumber"],
             'beneficiary_bank': BENEFICIARY_ACCOUNT["bankName"],
@@ -1466,7 +1466,7 @@ class StandardBankTreasuryToJungjurutiABSA:
         if PAY_PACK_TEMPLATE_AVAILABLE:
             try:
                 output_path = generate_final_pack_for_transaction(tx_data, OUTPUT_DIR)
-                new_name = f"PAY_PACK_V777_4_1B_ZAR_Jungjuruti_Logistics_Consolidated_{TIMESTAMP_NOW}.pdf"
+                new_name = f"PAY_PACK_V777_4_1B_ZAR_Jukruti_Logistics_Consolidated_{TIMESTAMP_NOW}.pdf"
                 new_path = os.path.join(OUTPUT_DIR, new_name)
                 os.rename(output_path, new_path)
                 
@@ -1633,7 +1633,7 @@ class StandardBankTreasuryToJungjurutiABSA:
 def main():
     """Main entry point"""
     print("\n" + "=" * 100)
-    print("STANDARD BANK TREASURY TO JUNGJURUTI LOGISTICS ABSA - ZAR 4,100,000,000")
+    print("STANDARD BANK TREASURY TO JUKRUTI LOGISTICS ABSA - ZAR 4,100,000,000")
     print("CONSOLIDATED TRANSACTION: 4B + 100M = 4.1B ZAR SINGLE TRANSFER")
     print("T+0 UNIVERSAL SETTLEMENT WITH COMPREHENSIVE RELEASE")
     print("=" * 100)
@@ -1641,7 +1641,7 @@ def main():
     print(f"Output Directory: {OUTPUT_DIR}")
     print("=" * 100)
     
-    executor = StandardBankTreasuryToJungjurutiABSA()
+    executor = StandardBankTreasuryToJukrutiABSA()
     result = executor.execute_complete_workflow()
     
     if result["status"] == "SUCCESS":
