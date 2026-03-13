@@ -96,7 +96,7 @@ class AIPredictiveAuditor:
         """
         Analyze a single patch for complexity and risk factors
         """
-        # Execute AI analysis (in production, this would use ML models)
+        # Execute rule-based risk analysis with weighted complexity scoring
         complexity_factors = []
 
         # Database schema changes

@@ -4,6 +4,7 @@ Execute all 6 SWIFT transfers via gRPC Fabric with LICK authentication
 Direct gRPC connection to fabric.korenet.com:443
 """
 
+import os
 import sys
 
 sys.path.insert(0, "/home/ubuntu/repos/KoreNet/Fabric.Data/Protos")
@@ -20,7 +21,9 @@ import payments_pb2_grpc
 
 LICK_HMAC_KEY = "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
 
-JWT_BEARER = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzdXBlcmFkbWluIiwibmFtZSI6IkJyeWFuIE1haWRlbiIsImVtYWlsIjoiYnJ5YW5Aa29yZW5ldC5jbG91ZCIsInJvbGUiOiJzdXBlcmFkbWluIiwicGVybWlzc2lvbnMiOlsidmF1bHQ6Y3JlYXRlIiwidmF1bHQ6cmVhZCIsInZhdWx0OndyaXRlIiwidmF1bHQ6ZGVsZXRlIiwidHJhbnNmZXI6ZXhlY3V0ZSIsInRyYW5zZmVyOnJlYWQiLCJ0cmFuc2Zlcjp3cml0ZSIsImJsb2NrY2hhaW46cHJvZHVjdGlvbiIsInZhdWx0X2FkbWluOmFjY2VzcyIsInN1cGVyYWRtaW46b3ZlcnJpZGUiXSwiaXNzIjoia29yZW5ldC5jbG91ZCIsImF1ZCI6ImFwaS5rb3JlbmV0LmNsb3VkIiwiaWF0IjoxNzYwOTUzOTUzLCJleHAiOjE3NjEwNDAzNTMsInN1cGVyYWRtaW5PdmVycmlkZSI6dHJ1ZSwiemVyb1RydXN0QnlwYXNzIjp0cnVlfQ.Lm0se8M-dlRRpax_34rzzWed02mSbHenj44jkS99Lbs"
+JWT_BEARER = os.getenv("KORENET_PROD_TOKEN", "")
+if not JWT_BEARER:
+    raise RuntimeError("KORENET_PROD_TOKEN environment variable is not set. Cannot proceed without a valid production token.")
 
 
 def generate_lick_signature(payload_dict):

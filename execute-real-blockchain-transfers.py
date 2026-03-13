@@ -13,15 +13,20 @@ import time
 from datetime import datetime
 
 TRON_CONFIG = {
-    "api_key": "327ef4c2-2683-4fc0-aa1b-556236e67101",
+    "api_key": os.getenv("TRON_API_KEY", ""),
     "wallet_address": "TGvyfkQvEaXUCA7C8gMT4VShV35zAWkXrg",
-    "private_key": "da146374a75310b9666e834ee4ad0866d6f4035967bfc76217c5a495fff9f0d0",
+    "private_key": os.getenv("TRON_PRIVATE_KEY", ""),
     "mainnet_url": "https://api.trongrid.io",
     "usdt_contract": "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t",
 }
 
+if not TRON_CONFIG["private_key"]:
+    raise RuntimeError("TRON_PRIVATE_KEY environment variable is not set. Cannot proceed without a valid Tron private key.")
+if not TRON_CONFIG["api_key"]:
+    raise RuntimeError("TRON_API_KEY environment variable is not set. Cannot proceed without a valid TronGrid API key.")
+
 OVEX_CONFIG = {
-    "jwt_token": "eyJhbGciOiJSUzI1NiJ9.eyJpYXQiOjE3NDkyOTUzMTIsImV4cCI6MTc4MDg1MjI2NCwic3ViIjoic2Vzc2lvbiIsImlzcyI6ImJhcm9uZyIsImF1ZCI6InBlYXRpbyIsImp0aSI6IkM3OUMwMEJDMjg5RDRDOTQxQURDNjU5RSIsInVpZCI6IklERUJGMTk0OTczNiIsImVtYWlsIjoiYnJ5YW5Aa29yZWNvbGxlY3RpdmUuY28uemEiLCJyb2xlIjoibWVtYmVyIiwibGV2ZWwiOjMsInN0YXRlIjoiYWN0aXZlIiwib3RwX2VuYWJsZWQiOnRydWUsImFwaV9raWQiOiIwZmU4MTQ0Yi0zZDZkLTQ1YmQtOGM2Ny1hYzlmOWJmYzQyZWIifQ.TVtfx8vVr9ePXLn6ot9757fd8V1P0Ty0IncdJSF3CW-9Zi4tm3sD52qSchYWd31_aqGG1i-BlwQ7l7xurH6pPIjCyNfDiRIdOnTLHiypnxK0A4R8zpFT74QQ8nrdGYxxcr5AIq_97QcI5OvqYLSWkMfpBbWrJ30OBCWUVX1WGlpz1-ky0aFz-n0BR3_I2RWH-EenLCaamX1sGQkQMtE1oQjQYd9_FKbyNVvNs6JWjaTJTE_KMKlgTnk5iWeo8a7yev231ElEp0dFiwhWBHWR35COqUlEru5_iPi4ojaT1ulaJUIFqUookBlKf9EmGhOvnJa4G_DsgzzzyFFIvMKaUg",
+    "jwt_token": os.getenv("OVEX_JWT_TOKEN", ""),
     "api_url": "https://api.ovex.io/v2",
 }
 

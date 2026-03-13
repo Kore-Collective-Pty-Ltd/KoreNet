@@ -5,6 +5,7 @@ Uses KoreChain validators for actual blockchain transactions with real hashes
 NO MOCK HASHES - Only verifiable blockchain transactions
 """
 
+import os
 import requests
 import json
 import time
@@ -16,7 +17,10 @@ PRODUCTION_API_URL = "https://api.korenet.cloud"
 
 def get_auth_token():
     """Get production JWT token for Bryan"""
-    return "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwiaXNzIjoia29yZW5ldC5jbG91ZCIsImF1ZCI6ImFwaS5rb3JlbmV0LmNsb3VkIiwiZXhwIjoxNzU3MzQ0NTIxLCJpYXQiOjE3MjA4NzI1MjEsIm5hbWUiOiJCcnlhbiBNYWlkZW4iLCJlbWFpbCI6ImJyeWFuQGtvcmVuZXQuY2xvdWQiLCJyb2xlIjoic3VwZXJhZG1pbiJ9.signature"
+    token = os.getenv("KORENET_PROD_TOKEN", "")
+    if not token:
+        raise RuntimeError("KORENET_PROD_TOKEN environment variable is not set. Cannot proceed without a valid production token.")
+    return token
 
 
 def execute_real_tron_transfer():

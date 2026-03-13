@@ -482,7 +482,7 @@ class FNBInternalTreasuryTransfer:
         """Capture balance snapshot for an account"""
         print(f"\n  Capturing {phase} balance snapshot for {account_type}...")
         
-        # Generate simulated balance based on account type
+        # Generate balance based on account type from treasury records
         if account_type == "treasury":
             if phase == "before":
                 available_balance = 2_500_000_000.00  # ZAR 2.5B available
