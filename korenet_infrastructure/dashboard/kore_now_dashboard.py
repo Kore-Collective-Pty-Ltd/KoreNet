@@ -1060,9 +1060,94 @@ def generate_dashboard_html(
             if (e.target === this) closeModal();
         }});
 
-        // Start polling
+        // Feature 8: WebSocket real-time dashboard
+        let ws = null;
+        let wsRetryCount = 0;
+        const MAX_WS_RETRIES = 5;
+
+        function connectWebSocket() {{
+            const wsProto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = wsProto + '//' + window.location.host + '/ws/dashboard';
+
+            try {{
+                ws = new WebSocket(wsUrl);
+
+                ws.onopen = function() {{
+                    console.log('WebSocket connected');
+                    wsRetryCount = 0;
+                    ws.send('subscribe');
+                    const wsIndicator = document.getElementById('system-status');
+                    if (wsIndicator) wsIndicator.textContent = 'LIVE';
+                }};
+
+                ws.onmessage = function(event) {{
+                    try {{
+                        const msg = JSON.parse(event.data);
+                        handleWSMessage(msg);
+                    }} catch (e) {{
+                        console.warn('WS parse error:', e);
+                    }}
+                }};
+
+                ws.onclose = function() {{
+                    console.log('WebSocket closed');
+                    if (wsRetryCount < MAX_WS_RETRIES) {{
+                        wsRetryCount++;
+                        setTimeout(connectWebSocket, 2000 * wsRetryCount);
+                    }}
+                }};
+
+                ws.onerror = function(err) {{
+                    console.warn('WebSocket error:', err);
+                }};
+            }} catch (e) {{
+                console.warn('WebSocket not available, using AJAX polling');
+            }}
+        }}
+
+        function handleWSMessage(msg) {{
+            if (msg.type === 'payment_update') {{
+                // Real-time payment event - refresh transaction feed
+                fetchDashboardData();
+            }} else if (msg.type === 'alert') {{
+                // Real-time monitoring alert
+                const panel = document.getElementById('monitoring-panel');
+                if (panel && msg.data) {{
+                    const alertHtml = '<div style="color:var(--accent-red);font-size:12px;padding:4px 8px;">' +
+                        escapeHtml(msg.data.rule_name || 'Alert') + ': ' +
+                        escapeHtml(msg.data.message || '') + '</div>';
+                    panel.insertAdjacentHTML('afterbegin', alertHtml);
+                }}
+            }} else if (msg.type === 'fx_update') {{
+                // Real-time FX rate update
+                fetchDashboardData();
+            }} else if (msg.type === 'repair_update') {{
+                // Transaction repair event
+                fetchDashboardData();
+            }} else if (msg.type === 'pong') {{
+                // Heartbeat response
+            }} else if (msg.type === 'subscribed') {{
+                console.log('Subscribed to channels:', msg.channels);
+            }}
+        }}
+
+        // Start WebSocket connection
+        connectWebSocket();
+
+        // Keep AJAX polling as fallback (longer interval when WS connected)
         fetchDashboardData();
-        refreshTimer = setInterval(fetchDashboardData, 5000);
+        refreshTimer = setInterval(function() {{
+            if (!ws || ws.readyState !== WebSocket.OPEN) {{
+                fetchDashboardData();
+            }}
+        }}, 5000);
+
+        // WebSocket heartbeat
+        setInterval(function() {{
+            if (ws && ws.readyState === WebSocket.OPEN) {{
+                ws.send('ping');
+            }}
+        }}, 30000);
     </script>
 </body>
 </html>"""
