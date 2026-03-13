@@ -223,6 +223,7 @@ class SWIFTConnector(BankingRailConnector):
         self._api_key: str = ""
         self._certificate_path: str = ""
         self._gpi_trackers: Dict[str, SWIFTGPITracker] = {}
+        self._rail_id_to_uetr: Dict[str, str] = {}
         self._messages: List[SWIFTMessage] = []
         self._supported_message_types = [
             SWIFTMessageType.MT103,
@@ -318,6 +319,7 @@ class SWIFTConnector(BankingRailConnector):
         self._gpi_trackers[request.uetr] = tracker
 
         rail_payment_id = f"SWIFT-{message.message_id[:12]}"
+        self._rail_id_to_uetr[rail_payment_id] = request.uetr
 
         # Simulate SWIFT acknowledgment
         tracker.update_status(SWIFTGPIStatus.ACSC, "Settlement completed at debtor account")
@@ -353,9 +355,10 @@ class SWIFTConnector(BankingRailConnector):
 
     def get_payment_status(self, rail_payment_id: str) -> PaymentResponse:
         """Get payment status via gpi tracker."""
-        # Find tracker by rail_payment_id or UETR
+        # Resolve rail_payment_id to UETR via reverse mapping
+        resolved_uetr = self._rail_id_to_uetr.get(rail_payment_id, rail_payment_id)
         for uetr, tracker in self._gpi_trackers.items():
-            if rail_payment_id.endswith(uetr[:12]) or uetr == rail_payment_id:
+            if uetr == resolved_uetr:
                 mapped_status = GPI_TO_PAYMENT_STATUS.get(
                     tracker.status, PaymentStatus.PROCESSING
                 )
