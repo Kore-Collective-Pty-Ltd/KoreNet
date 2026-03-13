@@ -117,6 +117,9 @@ class StandardBankConnector(SARailConnector):
         if "api_base_url" in credentials:
             self._api_base_url = credentials["api_base_url"]
 
+        # Ensure parent connect() preserves Standard Bank API URL
+        if "api_base_url" not in credentials:
+            credentials = {**credentials, "api_base_url": self._api_base_url}
         return super().connect(credentials)
 
     def _authenticate(self, token_url: str) -> str:
