@@ -346,7 +346,7 @@ class SettlementPackGenerator:
 
         # ── 15. Escrow Smart Contract (6-Layer) ──────────────────────
         escrow_id = f"ESC-SAMOS-{date_str}-{uuid.uuid4().hex[:8].upper()}"
-        escrow_address = f"0x{uuid.uuid4().hex[:40]}"
+        escrow_address = f"0x{uuid.uuid4().hex}{uuid.uuid4().hex[:8]}"
         escrow_smart_contract = {
             "escrow_id": escrow_id,
             "escrow_address": escrow_address,
@@ -726,8 +726,9 @@ class SettlementPackGenerator:
         curr_name = currency_names.get(currency, currency)
 
         # Simple conversion for common amounts
-        whole = int(amount)
-        cents = int(round((amount - whole) * 100))
+        total_cents = round(amount * 100)
+        whole = int(total_cents // 100)
+        cents = int(total_cents % 100)
         if cents >= 100:
             whole += cents // 100
             cents = cents % 100
