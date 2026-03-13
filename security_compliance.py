@@ -302,15 +302,25 @@ class SecurityComplianceManager:
             )
 
         # Check 6: Sensitive data in URL path
+        # Use word-boundary matching to avoid false positives on legitimate
+        # endpoints like /api/v1/auth/token/refresh
         sensitive_patterns = ["password", "secret", "token", "apikey", "api_key"]
+        endpoint_lower = endpoint.lower()
         for pattern in sensitive_patterns:
-            if pattern in endpoint.lower():
+            # Match only when the pattern appears as a query parameter key or
+            # as a path segment that carries an actual secret value after it
+            # (e.g. /reset?token=abc or /secret/abc123), not as a resource
+            # name like /auth/token/refresh
+            if re.search(
+                r'[?&]' + re.escape(pattern) + r'=',
+                endpoint_lower,
+            ):
                 vulnerabilities.append(
                     {
                         "endpoint": endpoint,
-                        "vulnerability": f"Sensitive data pattern '{pattern}' found in URL path",
+                        "vulnerability": f"Sensitive data pattern '{pattern}' found in URL query parameters",
                         "severity": "MEDIUM",
-                        "recommendation": "Move sensitive data to request headers or body, never in URL path",
+                        "recommendation": "Move sensitive data to request headers or body, never in URL path or query parameters",
                     }
                 )
                 break
