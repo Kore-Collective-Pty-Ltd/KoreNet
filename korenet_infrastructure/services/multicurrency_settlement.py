@@ -19,6 +19,7 @@ Currencies supported:
 """
 
 import logging
+import time
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -26,6 +27,9 @@ from enum import Enum
 from typing import Any, Dict, List, Optional, Tuple
 
 logger = logging.getLogger("KoreNet.MultiCurrency")
+
+# Live FX rate cache TTL (seconds)
+_FX_CACHE_TTL = 3600  # 1 hour
 
 
 class SettlementCurrency(Enum):
@@ -160,6 +164,9 @@ class MultiCurrencySettlementEngine:
         self._custom_rates: Dict[str, float] = {}
         self._settlements: List[SettlementResult] = []
         self._quotes: List[FXQuote] = []
+        self._live_rates: Dict[str, float] = {}
+        self._live_rates_fetched_at: float = 0.0
+        self._live_rates_source: str = "INTERNAL"
         logger.info("MultiCurrencySettlementEngine initialized (source=%s)", rate_source.value)
 
     def set_rate(self, pair: str, rate: float) -> None:
@@ -167,10 +174,91 @@ class MultiCurrencySettlementEngine:
         self._custom_rates[pair] = rate
         logger.info("Custom rate set: %s = %.6f", pair, rate)
 
+    def fetch_live_rates(self) -> Dict[str, Any]:
+        """
+        Fetch live FX rates from external API.
+
+        Uses Open Exchange Rates or similar service.
+        Falls back to hardcoded reference rates if API unavailable.
+        Returns metadata about the fetch operation.
+        """
+        import os
+        import urllib.request
+        import json as _json
+
+        api_key = os.environ.get("KORENET_FX_API_KEY", "")
+        base_url = os.environ.get(
+            "KORENET_FX_API_URL",
+            "https://openexchangerates.org/api/latest.json",
+        )
+
+        result: Dict[str, Any] = {
+            "source": "INTERNAL",
+            "fetched_at": datetime.now(timezone.utc).isoformat(),
+            "rates_updated": 0,
+            "status": "FALLBACK",
+        }
+
+        if api_key:
+            try:
+                url = f"{base_url}?app_id={api_key}&base=USD"
+                req = urllib.request.Request(url, headers={"Accept": "application/json"})
+                with urllib.request.urlopen(req, timeout=10) as resp:
+                    data = _json.loads(resp.read().decode())
+
+                usd_rates = data.get("rates", {})
+                zar_per_usd = usd_rates.get("ZAR", 19.0)
+
+                updated = 0
+                for currency in ["USD", "EUR", "GBP", "BWP", "MZN", "ZMW",
+                                 "MWK", "TZS", "KES"]:
+                    if currency in usd_rates and currency != "ZAR":
+                        # Convert USD-based rate to ZAR-based
+                        usd_to_currency = usd_rates[currency]
+                        zar_to_currency = usd_to_currency / zar_per_usd
+                        pair = f"ZAR/{currency}"
+                        self._live_rates[pair] = round(zar_to_currency, 6)
+                        updated += 1
+
+                self._live_rates_fetched_at = time.time()
+                self._live_rates_source = "OPEN_EXCHANGE_RATES"
+                self._rate_source = FXRateSource.REUTERS
+                result["source"] = "OPEN_EXCHANGE_RATES"
+                result["rates_updated"] = updated
+                result["status"] = "LIVE"
+                logger.info("Live FX rates fetched: %d rates updated", updated)
+
+            except Exception as exc:
+                logger.warning("Failed to fetch live FX rates: %s -- using fallback", exc)
+                result["error"] = str(exc)
+        else:
+            logger.info("No FX API key configured (KORENET_FX_API_KEY) -- using reference rates")
+            result["message"] = "No API key configured. Set KORENET_FX_API_KEY for live rates."
+
+        return result
+
+    def get_live_rate_status(self) -> Dict[str, Any]:
+        """Get status of live FX rate feed."""
+        age = time.time() - self._live_rates_fetched_at if self._live_rates_fetched_at > 0 else -1
+        return {
+            "source": self._live_rates_source,
+            "rates_cached": len(self._live_rates),
+            "cache_age_seconds": round(age, 1) if age >= 0 else None,
+            "cache_ttl_seconds": _FX_CACHE_TTL,
+            "cache_expired": age > _FX_CACHE_TTL if age >= 0 else True,
+            "reference_rates": len(_REFERENCE_RATES),
+            "custom_rates": len(self._custom_rates),
+            "last_fetched_at": (
+                datetime.fromtimestamp(self._live_rates_fetched_at, tz=timezone.utc).isoformat()
+                if self._live_rates_fetched_at > 0 else None
+            ),
+        }
+
     def get_rate(self, source: str, target: str) -> float:
         """
         Get FX rate from source to target currency.
 
+        Priority: custom rates > live rates (if fresh) > reference rates > cross-rate via ZAR
         Returns the rate such that: target_amount = source_amount * rate
         """
         if source == target:
@@ -188,6 +276,17 @@ class MultiCurrencySettlementEngine:
             return self._custom_rates[pair]
         if inverse_pair in self._custom_rates:
             return 1.0 / self._custom_rates[inverse_pair]
+
+        # Check live rates (if cache is fresh)
+        cache_fresh = (
+            self._live_rates_fetched_at > 0
+            and (time.time() - self._live_rates_fetched_at) < _FX_CACHE_TTL
+        )
+        if cache_fresh:
+            if pair in self._live_rates:
+                return self._live_rates[pair]
+            if inverse_pair in self._live_rates:
+                return 1.0 / self._live_rates[inverse_pair]
 
         # Check reference rates
         if pair in _REFERENCE_RATES:
@@ -331,6 +430,7 @@ class MultiCurrencySettlementEngine:
             "supported_currencies": len(SettlementCurrency),
             "rate_source": self._rate_source.value,
             "corridor_fees_bps": dict(_CORRIDOR_FEES),
+            "live_rate_status": self.get_live_rate_status(),
         }
 
     def to_dict(self) -> Dict[str, Any]:
