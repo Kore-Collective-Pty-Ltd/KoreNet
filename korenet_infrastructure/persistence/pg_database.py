@@ -61,6 +61,12 @@ def _pg_available() -> bool:
         return False
 
 
+# Per-module database names for new features
+DB_MONITORING = os.environ.get("KORENET_DB_MONITORING", "korenet_monitoring")
+DB_FX = os.environ.get("KORENET_DB_FX", "korenet_fx")
+DB_AUTH = os.environ.get("KORENET_DB_AUTH", "korenet_auth")
+
+
 class _InMemoryStore:
     """In-memory data store that mirrors PostgreSQL tables."""
 
@@ -76,6 +82,16 @@ class _InMemoryStore:
         self.corridors: Dict[str, Dict[str, Any]] = {}
         self.swift_messages: Dict[str, Dict[str, Any]] = {}
         self.gpi_trackers: Dict[str, Dict[str, Any]] = {}
+        # Feature 2: New tables for monitoring, FX, auth
+        self.monitoring_alerts: Dict[str, Dict[str, Any]] = {}
+        self.monitoring_metrics: List[Dict[str, Any]] = []
+        self.fx_settlements: Dict[str, Dict[str, Any]] = {}
+        self.fx_rate_cache: Dict[str, Dict[str, Any]] = {}
+        self.auth_users: Dict[str, Dict[str, Any]] = {}
+        self.auth_tokens: Dict[str, Dict[str, Any]] = {}
+        self.auth_events: List[Dict[str, Any]] = []
+        self.repair_scans: List[Dict[str, Any]] = []
+        self.repair_results: Dict[str, Dict[str, Any]] = {}
 
 
 _mem_stores: Dict[str, _InMemoryStore] = {}
@@ -162,6 +178,12 @@ class KoreNetPGDatabase:
             return _TOPOLOGY_SCHEMA
         elif db == DB_SWIFT:
             return _SWIFT_SCHEMA
+        elif db == DB_MONITORING:
+            return _MONITORING_SCHEMA
+        elif db == DB_FX:
+            return _FX_SCHEMA
+        elif db == DB_AUTH:
+            return _AUTH_SCHEMA
         return _FABRIC_SCHEMA
 
     def save_audit(self, action: str, entity_id: str, details: str, module: str = "") -> str:
@@ -495,6 +517,191 @@ class KoreNetPGDatabase:
     def list_trackers(self) -> List[Dict[str, Any]]:
         return self.get_gpi_trackers()
 
+    # Feature 2: Monitoring persistence
+    def save_monitoring_alert(self, alert_id: str, alert_data: Dict[str, Any]) -> str:
+        ts = datetime.now(timezone.utc).isoformat()
+        if self._pg_available:
+            with self._connect() as conn:
+                cur = conn.cursor()
+                cur.execute(
+                    "INSERT INTO monitoring_alerts (alert_id, rule_name, severity, status, metric_value, threshold, triggered_at, data) "
+                    "VALUES (%s, %s, %s, %s, %s, %s, %s, %s) "
+                    "ON CONFLICT (alert_id) DO UPDATE SET status=EXCLUDED.status, data=EXCLUDED.data",
+                    (alert_id, alert_data.get("rule_name", ""), alert_data.get("severity", "WARNING"),
+                     alert_data.get("status", "OPEN"), float(alert_data.get("metric_value", 0)),
+                     float(alert_data.get("threshold", 0)), ts, json.dumps(alert_data, default=str)))
+        else:
+            self._mem.monitoring_alerts[alert_id] = {"alert_id": alert_id, "triggered_at": ts, **alert_data}
+        return alert_id
+
+    def get_monitoring_alerts(self, status: Optional[str] = None, limit: int = 100) -> List[Dict[str, Any]]:
+        if self._pg_available:
+            with self._connect() as conn:
+                cur = conn.cursor()
+                if status:
+                    cur.execute("SELECT * FROM monitoring_alerts WHERE status = %s ORDER BY triggered_at DESC LIMIT %s", (status, limit))
+                else:
+                    cur.execute("SELECT * FROM monitoring_alerts ORDER BY triggered_at DESC LIMIT %s", (limit,))
+                columns = [desc[0] for desc in cur.description]
+                return [dict(zip(columns, row)) for row in cur.fetchall()]
+        alerts = list(self._mem.monitoring_alerts.values())
+        if status:
+            alerts = [a for a in alerts if a.get("status") == status]
+        alerts.sort(key=lambda x: x.get("triggered_at", ""), reverse=True)
+        return alerts[:limit]
+
+    def save_monitoring_metric(self, metric_data: Dict[str, Any]) -> str:
+        metric_id = str(uuid.uuid4())
+        ts = datetime.now(timezone.utc).isoformat()
+        if self._pg_available:
+            with self._connect() as conn:
+                cur = conn.cursor()
+                cur.execute(
+                    "INSERT INTO monitoring_metrics (metric_id, metric_type, value, recorded_at, data) VALUES (%s, %s, %s, %s, %s)",
+                    (metric_id, metric_data.get("metric_type", ""), float(metric_data.get("value", 0)),
+                     ts, json.dumps(metric_data, default=str)))
+        else:
+            self._mem.monitoring_metrics.append({"metric_id": metric_id, "recorded_at": ts, **metric_data})
+        return metric_id
+
+    # Feature 2: FX settlement persistence
+    def save_fx_settlement(self, settlement_id: str, settlement_data: Dict[str, Any]) -> str:
+        ts = datetime.now(timezone.utc).isoformat()
+        if self._pg_available:
+            with self._connect() as conn:
+                cur = conn.cursor()
+                cur.execute(
+                    "INSERT INTO fx_settlements (settlement_id, source_currency, target_currency, source_amount, target_amount, "
+                    "fx_rate, corridor_type, fee_bps, settled_at, data) "
+                    "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s) ON CONFLICT (settlement_id) DO NOTHING",
+                    (settlement_id, settlement_data.get("source_currency", ""),
+                     settlement_data.get("target_currency", ""),
+                     float(settlement_data.get("source_amount", 0)),
+                     float(settlement_data.get("target_amount", 0)),
+                     float(settlement_data.get("fx_rate", 0)),
+                     settlement_data.get("corridor_type", ""),
+                     int(settlement_data.get("fee_bps", 0)),
+                     ts, json.dumps(settlement_data, default=str)))
+        else:
+            if settlement_id not in self._mem.fx_settlements:
+                self._mem.fx_settlements[settlement_id] = {"settlement_id": settlement_id, "settled_at": ts, **settlement_data}
+        return settlement_id
+
+    def get_fx_settlements(self, limit: int = 100) -> List[Dict[str, Any]]:
+        if self._pg_available:
+            with self._connect() as conn:
+                cur = conn.cursor()
+                cur.execute("SELECT * FROM fx_settlements ORDER BY settled_at DESC LIMIT %s", (limit,))
+                columns = [desc[0] for desc in cur.description]
+                return [dict(zip(columns, row)) for row in cur.fetchall()]
+        settlements = list(self._mem.fx_settlements.values())
+        settlements.sort(key=lambda x: x.get("settled_at", ""), reverse=True)
+        return settlements[:limit]
+
+    def save_fx_rate(self, pair: str, rate_data: Dict[str, Any]) -> str:
+        ts = datetime.now(timezone.utc).isoformat()
+        if self._pg_available:
+            with self._connect() as conn:
+                cur = conn.cursor()
+                cur.execute(
+                    "INSERT INTO fx_rate_cache (pair, rate, source, cached_at, expires_at) "
+                    "VALUES (%s, %s, %s, %s, %s) ON CONFLICT (pair) DO UPDATE SET rate=EXCLUDED.rate, source=EXCLUDED.source, cached_at=EXCLUDED.cached_at, expires_at=EXCLUDED.expires_at",
+                    (pair, float(rate_data.get("rate", 0)), rate_data.get("source", "INTERNAL"),
+                     ts, rate_data.get("expires_at", "")))
+        else:
+            self._mem.fx_rate_cache[pair] = {"pair": pair, "cached_at": ts, **rate_data}
+        return pair
+
+    def get_fx_rates(self) -> Dict[str, Dict[str, Any]]:
+        if self._pg_available:
+            with self._connect() as conn:
+                cur = conn.cursor()
+                cur.execute("SELECT * FROM fx_rate_cache ORDER BY pair")
+                columns = [desc[0] for desc in cur.description]
+                return {row[0]: dict(zip(columns, row)) for row in cur.fetchall()}
+        return dict(self._mem.fx_rate_cache)
+
+    # Feature 2: Auth persistence
+    def save_auth_user(self, user_id: str, user_data: Dict[str, Any]) -> str:
+        ts = datetime.now(timezone.utc).isoformat()
+        if self._pg_available:
+            with self._connect() as conn:
+                cur = conn.cursor()
+                cur.execute(
+                    "INSERT INTO auth_users (user_id, username, role, is_active, created_at, data) "
+                    "VALUES (%s, %s, %s, %s, %s, %s) "
+                    "ON CONFLICT (user_id) DO UPDATE SET role=EXCLUDED.role, is_active=EXCLUDED.is_active, data=EXCLUDED.data",
+                    (user_id, user_data.get("username", ""), user_data.get("role", "VIEWER"),
+                     user_data.get("is_active", True), ts, json.dumps(user_data, default=str)))
+        else:
+            self._mem.auth_users[user_id] = {"user_id": user_id, "created_at": ts, **user_data}
+        return user_id
+
+    def get_auth_users(self, limit: int = 100) -> List[Dict[str, Any]]:
+        if self._pg_available:
+            with self._connect() as conn:
+                cur = conn.cursor()
+                cur.execute("SELECT * FROM auth_users ORDER BY created_at DESC LIMIT %s", (limit,))
+                columns = [desc[0] for desc in cur.description]
+                return [dict(zip(columns, row)) for row in cur.fetchall()]
+        return list(self._mem.auth_users.values())[:limit]
+
+    def save_auth_event(self, event_data: Dict[str, Any]) -> str:
+        event_id = str(uuid.uuid4())
+        ts = datetime.now(timezone.utc).isoformat()
+        if self._pg_available:
+            with self._connect() as conn:
+                cur = conn.cursor()
+                cur.execute(
+                    "INSERT INTO auth_events (event_id, event_type, user_id, username, timestamp, data) VALUES (%s, %s, %s, %s, %s, %s)",
+                    (event_id, event_data.get("event_type", ""), event_data.get("user_id", ""),
+                     event_data.get("username", ""), ts, json.dumps(event_data, default=str)))
+        else:
+            self._mem.auth_events.append({"event_id": event_id, "timestamp": ts, **event_data})
+        return event_id
+
+    # Feature 9: Transaction repair persistence
+    def save_repair_scan(self, scan_data: Dict[str, Any]) -> str:
+        scan_id = str(uuid.uuid4())
+        ts = datetime.now(timezone.utc).isoformat()
+        if self._pg_available:
+            with self._connect() as conn:
+                cur = conn.cursor()
+                cur.execute(
+                    "INSERT INTO repair_scans (scan_id, total_scanned, needs_repair, clean, scanned_at) VALUES (%s, %s, %s, %s, %s)",
+                    (scan_id, int(scan_data.get("total_scanned", 0)), int(scan_data.get("needs_repair", 0)),
+                     int(scan_data.get("clean", 0)), ts))
+        else:
+            self._mem.repair_scans.append({"scan_id": scan_id, "scanned_at": ts, **scan_data})
+        return scan_id
+
+    def save_repair_result(self, kore_id: str, result_data: Dict[str, Any]) -> str:
+        ts = datetime.now(timezone.utc).isoformat()
+        if self._pg_available:
+            with self._connect() as conn:
+                cur = conn.cursor()
+                cur.execute(
+                    "INSERT INTO repair_results (kore_id, status, repaired_issues, remaining_issues, repaired_at, data) "
+                    "VALUES (%s, %s, %s, %s, %s, %s) ON CONFLICT (kore_id) DO UPDATE SET status=EXCLUDED.status, data=EXCLUDED.data",
+                    (kore_id, result_data.get("status", ""),
+                     json.dumps(result_data.get("repaired_issues", []), default=str),
+                     json.dumps(result_data.get("remaining_issues", []), default=str),
+                     ts, json.dumps(result_data, default=str)))
+        else:
+            self._mem.repair_results[kore_id] = {"kore_id": kore_id, "repaired_at": ts, **result_data}
+        return kore_id
+
+    def get_repair_results(self, limit: int = 100) -> List[Dict[str, Any]]:
+        if self._pg_available:
+            with self._connect() as conn:
+                cur = conn.cursor()
+                cur.execute("SELECT * FROM repair_results ORDER BY repaired_at DESC LIMIT %s", (limit,))
+                columns = [desc[0] for desc in cur.description]
+                return [dict(zip(columns, row)) for row in cur.fetchall()]
+        results = list(self._mem.repair_results.values())
+        results.sort(key=lambda x: x.get("repaired_at", ""), reverse=True)
+        return results[:limit]
+
     def get_statistics(self) -> Dict[str, Any]:
         if self._pg_available:
             with self._connect() as conn:
@@ -524,6 +731,10 @@ class KoreNetPGDatabase:
             "total_dispatches": len(self._mem.dispatch_history),
             "total_bic_validations": len(self._mem.bic_validations),
             "total_audit_entries": len(self._mem.audit_trail),
+            "total_monitoring_alerts": len(self._mem.monitoring_alerts),
+            "total_fx_settlements": len(self._mem.fx_settlements),
+            "total_auth_users": len(self._mem.auth_users),
+            "total_repair_results": len(self._mem.repair_results),
             "backend": self.backend,
         }
 
@@ -675,6 +886,96 @@ CREATE INDEX IF NOT EXISTS idx_swift_uetr ON swift_messages(uetr);
 CREATE INDEX IF NOT EXISTS idx_gpi_uetr ON gpi_trackers(uetr);
 """
 
+_MONITORING_SCHEMA = _METADATA_TABLE + """
+CREATE TABLE IF NOT EXISTS monitoring_alerts (
+    alert_id TEXT PRIMARY KEY,
+    rule_name TEXT,
+    severity TEXT DEFAULT 'WARNING',
+    status TEXT DEFAULT 'OPEN',
+    metric_value REAL,
+    threshold REAL,
+    triggered_at TEXT NOT NULL,
+    data TEXT
+);
+CREATE TABLE IF NOT EXISTS monitoring_metrics (
+    metric_id TEXT PRIMARY KEY,
+    metric_type TEXT,
+    value REAL,
+    recorded_at TEXT NOT NULL,
+    data TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_alert_status ON monitoring_alerts(status);
+CREATE INDEX IF NOT EXISTS idx_alert_severity ON monitoring_alerts(severity);
+"""
+
+_FX_SCHEMA = _METADATA_TABLE + """
+CREATE TABLE IF NOT EXISTS fx_settlements (
+    settlement_id TEXT PRIMARY KEY,
+    source_currency TEXT,
+    target_currency TEXT,
+    source_amount REAL,
+    target_amount REAL,
+    fx_rate REAL,
+    corridor_type TEXT,
+    fee_bps INTEGER DEFAULT 0,
+    settled_at TEXT NOT NULL,
+    data TEXT
+);
+CREATE TABLE IF NOT EXISTS fx_rate_cache (
+    pair TEXT PRIMARY KEY,
+    rate REAL,
+    source TEXT DEFAULT 'INTERNAL',
+    cached_at TEXT NOT NULL,
+    expires_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_fx_corridor ON fx_settlements(corridor_type);
+"""
+
+_AUTH_SCHEMA = _METADATA_TABLE + """
+CREATE TABLE IF NOT EXISTS auth_users (
+    user_id TEXT PRIMARY KEY,
+    username TEXT UNIQUE,
+    role TEXT DEFAULT 'VIEWER',
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TEXT NOT NULL,
+    data TEXT
+);
+CREATE TABLE IF NOT EXISTS auth_tokens (
+    token_id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    token_type TEXT DEFAULT 'access',
+    issued_at TEXT NOT NULL,
+    expires_at TEXT,
+    revoked BOOLEAN DEFAULT FALSE
+);
+CREATE TABLE IF NOT EXISTS auth_events (
+    event_id TEXT PRIMARY KEY,
+    event_type TEXT,
+    user_id TEXT,
+    username TEXT,
+    timestamp TEXT NOT NULL,
+    data TEXT
+);
+CREATE TABLE IF NOT EXISTS repair_scans (
+    scan_id TEXT PRIMARY KEY,
+    total_scanned INTEGER DEFAULT 0,
+    needs_repair INTEGER DEFAULT 0,
+    clean INTEGER DEFAULT 0,
+    scanned_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS repair_results (
+    kore_id TEXT PRIMARY KEY,
+    status TEXT,
+    repaired_issues TEXT,
+    remaining_issues TEXT,
+    repaired_at TEXT NOT NULL,
+    data TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_auth_username ON auth_users(username);
+CREATE INDEX IF NOT EXISTS idx_auth_events_user ON auth_events(user_id);
+CREATE INDEX IF NOT EXISTS idx_repair_status ON repair_results(status);
+"""
+
 
 # ---------------------------------------------------------------------------
 # Factory
@@ -703,6 +1004,9 @@ def get_database(module: str = "") -> "KoreNetPGDatabase":
         "onboarding": DB_ONBOARDING,
         "topology": DB_TOPOLOGY,
         "swift": DB_SWIFT,
+        "monitoring": DB_MONITORING,
+        "fx": DB_FX,
+        "auth": DB_AUTH,
         "": DB_FABRIC,
     }
     db_name = db_map.get(module, module or DB_FABRIC)
