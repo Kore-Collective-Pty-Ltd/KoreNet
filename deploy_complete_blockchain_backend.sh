@@ -18,7 +18,11 @@ VERSION="7.7.7"
 
 echo "🔐 Fetching production secrets..."
 JWT_SECRET=$(az keyvault secret show --vault-name koreconfigsa --name jwt-secret --query value -o tsv 2>/dev/null || echo "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
-LICK_HMAC_KEY=$(az keyvault secret show --vault-name koreconfigsa --name KORE-LICK-HMAC-KEY --query value -o tsv 2>/dev/null || echo "ERROR: KORE-LICK-HMAC-KEY not found in Azure Key Vault and KORE_LICK_HMAC_KEY env var not set" >&2)
+LICK_HMAC_KEY=$(az keyvault secret show --vault-name koreconfigsa --name KORE-LICK-HMAC-KEY --query value -o tsv 2>/dev/null || true)
+if [ -z "$LICK_HMAC_KEY" ]; then
+  echo "ERROR: KORE-LICK-HMAC-KEY not found in Azure Key Vault. Set KORE_LICK_HMAC_KEY env var or ensure Key Vault access." >&2
+  exit 1
+fi
 
 echo "  ✅ Secrets fetched"
 echo ""
