@@ -9,7 +9,9 @@ import os
 from datetime import datetime
 
 API_BASE_URL = "https://korecard.korenet.cloud"
-JWT_TOKEN = os.getenv("JWT_TOKEN", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzdXBlcmFkbWluIiwiZW1haWwiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwicm9sZXMiOiJrb3JldmF1bHQud3JpdGUsdHJhbnNmZXJzLnJlYWQsdHJhbnNmZXJzLndyaXRlLHZhdWx0X2FkbWluOmFjY2VzcyIsImlzcyI6ImtvcmVuZXQuY2xvdWQiLCJhdWQiOiJhcGkua29yZW5ldC5jbG91ZCIsImV4cCI6MTc2MzQ2NTEzOSwiaWF0IjoxNzYzMzc4NzM5fQ.5KexTcaFv_fjt9cnXgPrLkDDtiwfiTkCl9596UyAMOQ")
+JWT_TOKEN = os.getenv("JWT_TOKEN") or os.getenv("KORENET_PROD_TOKEN", "")
+if not JWT_TOKEN:
+    raise RuntimeError("JWT_TOKEN or KORENET_PROD_TOKEN environment variable is not set. Cannot proceed without a valid production token.")
 
 # All 14 card IDs from both batches
 CARD_IDS = [
