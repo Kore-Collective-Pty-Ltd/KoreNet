@@ -90,3 +90,41 @@ services:
       - "compliance.korenet.cloud"
     duration: "8760h"
     renewBefore: "720h"
+
+# Client certificates for mTLS authentication
+clientCertificates:
+  - name: "bryan-korenet-superadmin-mtls"
+    secretName: "bryan-korenet-superadmin-mtls-cert"
+    commonName: "bryan@korenet.cloud"
+    emailAddresses:
+      - "bryan@korenet.cloud"
+    dnsNames:
+      - "korenet.cloud"
+      - "*.korenet.cloud"
+      - "*.korenet.vip"
+    duration: "87600h"
+    renewBefore: "720h"
+    usages:
+      - client auth
+      - digital signature
+      - key encipherment
+    role: "superadmin"
+    accessLevel: "SUPER_ADMIN_ELEVATED"
+
+  - name: "devin-agent-mtls"
+    secretName: "devin-agent-mtls-cert"
+    commonName: "devin-agent@korenet.cloud"
+    emailAddresses:
+      - "devin-agent@korenet.cloud"
+    dnsNames:
+      - "korenet.cloud"
+      - "*.korenet.cloud"
+    duration: "8760h"
+    renewBefore: "720h"
+    usages:
+      - client auth
+      - digital signature
+    role: "service-agent"
+    accessLevel: "SERVICE_AGENT"
+    ipAddresses:
+      - "52.183.72.253"
