@@ -6,7 +6,7 @@ OVEX_ADDRESS="1Mn5SnLLE1tDQEFDKdnLdeSULjBWxE2QwS"
 TIMESTAMP=$(date +%Y%m%d_%H%M%S)
 IDEMPOTENCY_KEY="KORE-BTC-OVEX-KUBECTL-${TIMESTAMP}"
 LICK_TS=$(date +%s%3N)
-LICK_KEY="jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
+LICK_KEY="${KORE_LICK_HMAC_KEY:?ERROR: KORE_LICK_HMAC_KEY environment variable must be set.}"
 
 echo "================================================================================"
 echo "💰 100 BTC OVEX TRANSFER - KUBECTL PRODUCTION EXECUTION 💰"
