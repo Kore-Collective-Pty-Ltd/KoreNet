@@ -241,18 +241,39 @@ class SecurityComplianceManager:
             )
 
         # Check 3: SQL injection patterns in path segments
-        sql_injection_patterns = ["'", "--", ";", "UNION", "SELECT", "DROP", "INSERT"]
-        for pattern in sql_injection_patterns:
-            if pattern.lower() in endpoint.lower():
+        # Only flag unambiguous injection markers (quotes, comment sequences, statement terminators)
+        # and multi-keyword patterns that are unlikely in legitimate paths
+        sql_injection_indicators = ["'", "\"", "--", ";", "/*", "*/", "%27", "%22", "%3B"]
+        sql_keyword_pairs = [
+            ("union", "select"), ("drop", "table"), ("insert", "into"),
+            ("delete", "from"), ("update", "set"),
+        ]
+        endpoint_lower = endpoint.lower()
+        sql_flagged = False
+        for indicator in sql_injection_indicators:
+            if indicator in endpoint_lower:
                 vulnerabilities.append(
                     {
                         "endpoint": endpoint,
-                        "vulnerability": f"Potential SQL injection vector: '{pattern}' found in endpoint path",
+                        "vulnerability": f"Potential SQL injection vector: '{indicator}' found in endpoint path",
                         "severity": "CRITICAL",
                         "recommendation": "Sanitize and parameterize all endpoint path segments",
                     }
                 )
+                sql_flagged = True
                 break
+        if not sql_flagged:
+            for kw1, kw2 in sql_keyword_pairs:
+                if kw1 in endpoint_lower and kw2 in endpoint_lower:
+                    vulnerabilities.append(
+                        {
+                            "endpoint": endpoint,
+                            "vulnerability": f"Potential SQL injection vector: '{kw1}' + '{kw2}' found in endpoint path",
+                            "severity": "CRITICAL",
+                            "recommendation": "Sanitize and parameterize all endpoint path segments",
+                        }
+                    )
+                    break
 
         # Check 4: XSS patterns in path
         xss_patterns = ["<script", "javascript:", "onerror=", "onload="]
