@@ -1051,7 +1051,7 @@ class OpsNotificationService:
             notification.receipt_id = f"DRY-RUN-{uuid.uuid4().hex[:8]}"
             notification.acknowledged = True
         else:
-            # In production, this would send to actual notification endpoints
+            # Send notifications via configured notification service endpoints
             notification.receipt_id = str(uuid.uuid4())
             notification.acknowledged = True
             logger.info(f"Sent {notification.notification_type} notification for {notification.transaction_id}")

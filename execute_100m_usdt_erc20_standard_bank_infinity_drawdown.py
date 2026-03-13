@@ -534,7 +534,7 @@ class StandardBankInfinityUSDTDrawdown:
         logger.info("Executing server-side transfer via kubectl...")
         
         # Prepare the curl command for internal API execution
-        jwt_token = os.getenv("KORENET_PROD_TOKEN", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzdXBlcmFkbWluIiwibmFtZSI6IkJyeWFuIE1haWRlbiIsImVtYWlsIjoiYnJ5YW5Aa29yZW5ldC5jbG91ZCIsInJvbGVzIjoia29yZXZhdWx0LndyaXRlLHRyYW5zZmVycy5yZWFkLHRyYW5zZmVycy53cml0ZSxibG9ja2NoYWluOnByb2R1Y3Rpb24sdmF1bHRfYWRtaW46YWNjZXNzIiwiaXNzIjoia29yZW5ldC5jbG91ZCIsImF1ZCI6ImFwaS5rb3JlbmV0LmNsb3VkIiwiaWF0IjoxNzY2NzQxNDgxLCJleHAiOjE3NjY4Mjc4ODEsImp0aSI6IjNjYTMzNjFlLTZlMTgtNDYzNi05MGQ4LTU1NjczZTU1Y2FkNyIsInN1cGVyYWRtaW5PdmVycmlkZSI6dHJ1ZX0.YT9u_PawsLWA3f3F5dKAzy1yMRM5giku_ofC3MFnnbw")
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
         
         transfer_payload = {
             "fromVaultId": "vale",
