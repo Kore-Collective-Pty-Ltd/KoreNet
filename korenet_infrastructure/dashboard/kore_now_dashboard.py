@@ -1,0 +1,726 @@
+"""
+Kore Now Real-Time Monitoring Dashboard
+HTML/CSS/JS single-page dashboard served via FastAPI.
+
+Features:
+- Live transaction feed with state indicators
+- System health status panel
+- Banking rail connector status grid
+- Payment state distribution chart
+- Transaction details drill-down
+- Auto-refresh via AJAX polling (5s interval)
+"""
+
+import logging
+from datetime import datetime, timezone
+
+logger = logging.getLogger("KoreNet.Dashboard")
+
+
+def generate_dashboard_html() -> str:
+    """Generate the complete Kore Now dashboard as a single HTML page."""
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kore Now - KoreNet Real-Time Dashboard v7.7.7</title>
+    <style>
+        :root {{
+            --bg-primary: #0a0e17;
+            --bg-secondary: #111827;
+            --bg-card: #1f2937;
+            --bg-card-hover: #374151;
+            --text-primary: #f9fafb;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            --accent-blue: #3b82f6;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-yellow: #f59e0b;
+            --accent-purple: #8b5cf6;
+            --accent-cyan: #06b6d4;
+            --border-color: #374151;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        }}
+
+        * {{ margin: 0; padding: 0; box-sizing: border-box; }}
+
+        body {{
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }}
+
+        .header {{
+            background: linear-gradient(135deg, #1e3a5f 0%, #0a0e17 100%);
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }}
+
+        .header-left {{
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }}
+
+        .logo {{
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }}
+
+        .version-badge {{
+            background: var(--accent-blue);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }}
+
+        .header-right {{
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }}
+
+        .status-indicator {{
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+        }}
+
+        .status-dot {{
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }}
+
+        .status-dot.green {{ background: var(--accent-green); box-shadow: 0 0 8px var(--accent-green); }}
+        .status-dot.red {{ background: var(--accent-red); box-shadow: 0 0 8px var(--accent-red); }}
+        .status-dot.yellow {{ background: var(--accent-yellow); box-shadow: 0 0 8px var(--accent-yellow); }}
+
+        @keyframes pulse {{
+            0%, 100% {{ opacity: 1; }}
+            50% {{ opacity: 0.5; }}
+        }}
+
+        .main {{
+            padding: 20px 24px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }}
+
+        /* Stats row */
+        .stats-row {{
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }}
+
+        .stat-card {{
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            transition: transform 0.2s, border-color 0.2s;
+        }}
+
+        .stat-card:hover {{
+            transform: translateY(-2px);
+            border-color: var(--accent-blue);
+        }}
+
+        .stat-label {{
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }}
+
+        .stat-value {{
+            font-size: 32px;
+            font-weight: 700;
+        }}
+
+        .stat-value.blue {{ color: var(--accent-blue); }}
+        .stat-value.green {{ color: var(--accent-green); }}
+        .stat-value.red {{ color: var(--accent-red); }}
+        .stat-value.yellow {{ color: var(--accent-yellow); }}
+        .stat-value.purple {{ color: var(--accent-purple); }}
+
+        .stat-change {{
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }}
+
+        /* Grid layout */
+        .grid {{
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }}
+
+        .grid-full {{
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }}
+
+        .card {{
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+        }}
+
+        .card-header {{
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }}
+
+        .card-title {{
+            font-size: 15px;
+            font-weight: 600;
+        }}
+
+        .card-badge {{
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 8px;
+            background: rgba(59, 130, 246, 0.15);
+            color: var(--accent-blue);
+        }}
+
+        .card-body {{
+            padding: 16px 20px;
+        }}
+
+        /* Transaction table */
+        .txn-table {{
+            width: 100%;
+            border-collapse: collapse;
+        }}
+
+        .txn-table th {{
+            text-align: left;
+            padding: 10px 12px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border-color);
+        }}
+
+        .txn-table td {{
+            padding: 10px 12px;
+            font-size: 13px;
+            border-bottom: 1px solid rgba(55, 65, 81, 0.5);
+        }}
+
+        .txn-table tr:hover {{ background: rgba(59, 130, 246, 0.05); }}
+
+        .state-badge {{
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+        }}
+
+        .state-badge.settled {{
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--accent-green);
+        }}
+
+        .state-badge.failed {{
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--accent-red);
+        }}
+
+        .state-badge.processing {{
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--accent-yellow);
+        }}
+
+        /* Connector grid */
+        .connector-grid {{
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }}
+
+        .connector-item {{
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px;
+        }}
+
+        .connector-name {{
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }}
+
+        .connector-bic {{
+            font-size: 11px;
+            color: var(--text-muted);
+            font-family: monospace;
+        }}
+
+        .connector-status {{
+            font-size: 11px;
+            margin-top: 6px;
+        }}
+
+        .connected {{ color: var(--accent-green); }}
+        .disconnected {{ color: var(--accent-red); }}
+
+        /* State distribution */
+        .state-bar {{
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }}
+
+        .state-bar-label {{
+            font-size: 11px;
+            width: 140px;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }}
+
+        .state-bar-track {{
+            flex: 1;
+            height: 6px;
+            background: var(--bg-secondary);
+            border-radius: 3px;
+            overflow: hidden;
+        }}
+
+        .state-bar-fill {{
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }}
+
+        .state-bar-count {{
+            font-size: 11px;
+            color: var(--text-muted);
+            width: 30px;
+            text-align: right;
+        }}
+
+        /* Footer */
+        .footer {{
+            text-align: center;
+            padding: 16px;
+            color: var(--text-muted);
+            font-size: 11px;
+            border-top: 1px solid var(--border-color);
+            margin-top: 20px;
+        }}
+
+        .kore-id {{
+            font-family: monospace;
+            font-size: 12px;
+            color: var(--accent-cyan);
+        }}
+
+        .amount {{
+            font-weight: 600;
+        }}
+
+        .refresh-indicator {{
+            font-size: 11px;
+            color: var(--text-muted);
+        }}
+
+        /* Transaction detail modal */
+        .modal-overlay {{
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }}
+
+        .modal-overlay.active {{ display: flex; }}
+
+        .modal {{
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            width: 90%;
+            max-width: 700px;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 24px;
+        }}
+
+        .modal-header {{
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }}
+
+        .modal-close {{
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 20px;
+        }}
+
+        .detail-row {{
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(55, 65, 81, 0.3);
+        }}
+
+        .detail-label {{
+            color: var(--text-muted);
+            font-size: 13px;
+        }}
+
+        .detail-value {{
+            font-size: 13px;
+            font-weight: 500;
+        }}
+
+        @media (max-width: 768px) {{
+            .grid {{ grid-template-columns: 1fr; }}
+            .grid-full {{ grid-template-columns: 1fr; }}
+            .connector-grid {{ grid-template-columns: 1fr; }}
+            .stats-row {{ grid-template-columns: repeat(2, 1fr); }}
+        }}
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-left">
+            <div class="logo">KORE NOW</div>
+            <span class="version-badge">v7.7.7</span>
+            <span style="color: var(--text-muted); font-size: 13px;">Real-Time Monitoring Dashboard</span>
+        </div>
+        <div class="header-right">
+            <span class="status-indicator">
+                <span class="status-dot green" id="system-dot"></span>
+                <span id="system-status">OPERATIONAL</span>
+            </span>
+            <span class="refresh-indicator" id="last-refresh">Connecting...</span>
+        </div>
+    </div>
+
+    <div class="main">
+        <!-- Stats Row -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-label">Total Transactions</div>
+                <div class="stat-value blue" id="total-txns">0</div>
+                <div class="stat-change">All time</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Settled</div>
+                <div class="stat-value green" id="settled-count">0</div>
+                <div class="stat-change">FINAL_SETTLED</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Failed</div>
+                <div class="stat-value red" id="failed-count">0</div>
+                <div class="stat-change">FAILED state</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Success Rate</div>
+                <div class="stat-value purple" id="success-rate">-</div>
+                <div class="stat-change">Settled / Total</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Rail Connectors</div>
+                <div class="stat-value yellow" id="connector-count">0</div>
+                <div class="stat-change">Connected</div>
+            </div>
+        </div>
+
+        <!-- Main Grid -->
+        <div class="grid">
+            <!-- Transaction Feed -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Recent Transactions</span>
+                    <span class="card-badge" id="txn-feed-count">0 transactions</span>
+                </div>
+                <div class="card-body" style="padding: 0; overflow-x: auto;">
+                    <table class="txn-table">
+                        <thead>
+                            <tr>
+                                <th>Kore ID</th>
+                                <th>State</th>
+                                <th>Amount</th>
+                                <th>Sender</th>
+                                <th>Beneficiary</th>
+                                <th>Type</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="txn-table-body">
+                            <tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 40px;">
+                                No transactions yet. Process a payment via the API.
+                            </td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Right column -->
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+                <!-- Rail Connectors -->
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Banking Rail Connectors</span>
+                        <span class="card-badge">SA Banks</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="connector-grid" id="connector-grid">
+                            <div class="connector-item">
+                                <div class="connector-name">Loading...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- State Distribution -->
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">State Distribution</span>
+                    </div>
+                    <div class="card-body" id="state-distribution">
+                        <div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px;">
+                            No data yet
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        KoreNet Financial Operations Platform &middot; Kore Collective Pty Ltd &middot; v7.7.7
+        &middot; Generated {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}
+    </div>
+
+    <!-- Transaction Detail Modal -->
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <span class="card-title" id="modal-title">Transaction Details</span>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = window.location.origin;
+        let refreshTimer = null;
+
+        async function fetchDashboardData() {{
+            try {{
+                const resp = await fetch(API_BASE + '/dashboard/data');
+                if (!resp.ok) throw new Error('API error');
+                const data = await resp.json();
+                updateDashboard(data);
+                document.getElementById('last-refresh').textContent =
+                    'Updated ' + new Date().toLocaleTimeString();
+            }} catch (err) {{
+                document.getElementById('last-refresh').textContent = 'Error: ' + err.message;
+            }}
+        }}
+
+        function updateDashboard(data) {{
+            // Stats
+            document.getElementById('total-txns').textContent = data.total_transactions;
+            document.getElementById('settled-count').textContent = data.settled_count;
+            document.getElementById('failed-count').textContent = data.failed_count;
+
+            const rate = data.total_transactions > 0
+                ? ((data.settled_count / data.total_transactions) * 100).toFixed(1) + '%'
+                : '-';
+            document.getElementById('success-rate').textContent = rate;
+
+            // Connector count
+            const rh = data.rail_health || {{}};
+            document.getElementById('connector-count').textContent =
+                rh.connected_connectors || 0;
+
+            // System status
+            const dot = document.getElementById('system-dot');
+            const statusEl = document.getElementById('system-status');
+            statusEl.textContent = data.system_status || 'UNKNOWN';
+            dot.className = 'status-dot ' +
+                (data.system_status === 'OPERATIONAL' ? 'green' : 'yellow');
+
+            // Transaction feed
+            updateTransactionTable(data.recent_transactions || []);
+            document.getElementById('txn-feed-count').textContent =
+                data.total_transactions + ' transactions';
+
+            // Connector grid
+            updateConnectorGrid(rh.connectors || {{}});
+
+            // State distribution
+            updateStateDistribution(data.state_distribution || {{}}, data.total_transactions);
+        }}
+
+        function updateTransactionTable(txns) {{
+            const tbody = document.getElementById('txn-table-body');
+            if (txns.length === 0) {{
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:40px;">No transactions yet</td></tr>';
+                return;
+            }}
+
+            tbody.innerHTML = txns.map(t => {{
+                const stateClass = t.state === 'FINAL_SETTLED' ? 'settled'
+                    : t.state === 'FAILED' ? 'failed' : 'processing';
+                const shortId = t.kore_id.substring(0, 20) + '...';
+                const time = new Date(t.created_at).toLocaleTimeString();
+                return `<tr onclick="showDetail('${{t.kore_id}}')" style="cursor:pointer">
+                    <td class="kore-id">${{shortId}}</td>
+                    <td><span class="state-badge ${{stateClass}}">${{t.state}}</span></td>
+                    <td class="amount">R${{t.amount.toFixed(2)}} ${{t.currency}}</td>
+                    <td>${{t.sender_name}}</td>
+                    <td>${{t.beneficiary_name}}</td>
+                    <td>${{t.payment_type}}</td>
+                    <td>${{time}}</td>
+                </tr>`;
+            }}).join('');
+        }}
+
+        function updateConnectorGrid(connectors) {{
+            const grid = document.getElementById('connector-grid');
+            const entries = Object.entries(connectors);
+            if (entries.length === 0) {{
+                grid.innerHTML = '<div class="connector-item"><div class="connector-name" style="color:var(--text-muted)">No connectors</div></div>';
+                return;
+            }}
+
+            grid.innerHTML = entries.map(([bic, info]) => {{
+                const connected = info.connected;
+                const bankName = info.bank_name || bic;
+                return `<div class="connector-item">
+                    <div class="connector-name">${{bankName}}</div>
+                    <div class="connector-bic">${{bic}}</div>
+                    <div class="connector-status ${{connected ? 'connected' : 'disconnected'}}">
+                        ${{connected ? 'CONNECTED' : 'DISCONNECTED'}}
+                    </div>
+                </div>`;
+            }}).join('');
+        }}
+
+        function updateStateDistribution(dist, total) {{
+            const container = document.getElementById('state-distribution');
+            const entries = Object.entries(dist).sort((a, b) => b[1] - a[1]);
+
+            if (entries.length === 0) {{
+                container.innerHTML = '<div style="color:var(--text-muted);font-size:13px;text-align:center;padding:20px;">No data yet</div>';
+                return;
+            }}
+
+            const colors = {{
+                'FINAL_SETTLED': 'var(--accent-green)',
+                'FAILED': 'var(--accent-red)',
+                'BLOCKED': 'var(--accent-yellow)',
+            }};
+
+            container.innerHTML = entries.map(([state, count]) => {{
+                const pct = total > 0 ? (count / total * 100) : 0;
+                const color = colors[state] || 'var(--accent-blue)';
+                return `<div class="state-bar">
+                    <span class="state-bar-label">${{state}}</span>
+                    <div class="state-bar-track">
+                        <div class="state-bar-fill" style="width:${{pct}}%;background:${{color}}"></div>
+                    </div>
+                    <span class="state-bar-count">${{count}}</span>
+                </div>`;
+            }}).join('');
+        }}
+
+        async function showDetail(koreId) {{
+            try {{
+                const resp = await fetch(API_BASE + '/api/v1/payments/' + encodeURIComponent(koreId));
+                if (!resp.ok) throw new Error('Not found');
+                const data = await resp.json();
+
+                const modal = document.getElementById('modal-overlay');
+                const body = document.getElementById('modal-body');
+                const title = document.getElementById('modal-title');
+                title.textContent = 'Transaction: ' + koreId.substring(0, 30) + '...';
+
+                const rows = [
+                    ['Kore ID', data.kore_id],
+                    ['UETR', data.uetr],
+                    ['State', data.current_state],
+                    ['Amount', 'R' + data.amount.toFixed(2) + ' ' + data.currency],
+                    ['Sender', data.sender_name + ' (' + data.sender_bic + ')'],
+                    ['Beneficiary', data.beneficiary_name + ' (' + data.beneficiary_account + ')'],
+                    ['Payment Type', data.payment_type],
+                    ['Created', data.created_at],
+                    ['State Transitions', data.state_history ? data.state_history.length : 0],
+                    ['Bank Slip', data.bank_slip ? data.bank_slip.slip_type : 'None'],
+                    ['PayPack', data.paypack_path || 'N/A'],
+                    ['Escrow Status', data.escrow ? data.escrow.status : 'N/A'],
+                    ['Ledger Records', data.ledger_records ? data.ledger_records.length : 0],
+                ];
+
+                body.innerHTML = rows.map(([label, value]) =>
+                    `<div class="detail-row">
+                        <span class="detail-label">${{label}}</span>
+                        <span class="detail-value">${{value}}</span>
+                    </div>`
+                ).join('');
+
+                modal.classList.add('active');
+            }} catch (err) {{
+                console.error('Detail fetch error:', err);
+            }}
+        }}
+
+        function closeModal() {{
+            document.getElementById('modal-overlay').classList.remove('active');
+        }}
+
+        document.getElementById('modal-overlay').addEventListener('click', function(e) {{
+            if (e.target === this) closeModal();
+        }});
+
+        // Start polling
+        fetchDashboardData();
+        refreshTimer = setInterval(fetchDashboardData, 5000);
+    </script>
+</body>
+</html>"""
