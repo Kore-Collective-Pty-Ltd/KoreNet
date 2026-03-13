@@ -19,6 +19,7 @@ BIC: SBZAZAJJ
 Universal Branch Code: 051001
 """
 
+import copy
 import hashlib
 import json
 import logging
@@ -174,6 +175,10 @@ class StandardBankConnector(SARailConnector):
         - x-jws-signature: {signed_payload}
         """
         self._ensure_token_valid()
+
+        # Copy request to avoid mutating the caller's object
+        request = copy.copy(request)
+        request.metadata = dict(request.metadata)
 
         # Standard Bank-specific request enrichment
         request.metadata["sb_channel"] = self._channel
