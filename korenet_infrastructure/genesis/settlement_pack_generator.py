@@ -12,7 +12,7 @@ import json
 import logging
 import os
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
 logger = logging.getLogger("KoreNet.SettlementPackGenerator")
@@ -128,7 +128,7 @@ class SettlementPackGenerator:
         """Generate a complete settlement pack."""
         now = datetime.now(timezone.utc)
         now_iso = now.isoformat()
-        now_sast = now.strftime("%Y-%m-%d %H:%M:%S") + " SAST"
+        now_sast = now.astimezone(timezone(timedelta(hours=2))).strftime("%Y-%m-%d %H:%M:%S") + " SAST"
         date_str = now.strftime("%Y-%m-%d")
         ts_compact = now.strftime("%Y%m%d%H%M%S")
 
@@ -728,6 +728,9 @@ class SettlementPackGenerator:
         # Simple conversion for common amounts
         whole = int(amount)
         cents = int(round((amount - whole) * 100))
+        if cents >= 100:
+            whole += cents // 100
+            cents = cents % 100
 
         ones = ["", "ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT", "NINE"]
         teens = ["TEN", "ELEVEN", "TWELVE", "THIRTEEN", "FOURTEEN", "FIFTEEN",
