@@ -67,7 +67,7 @@ class CapitecConnector(SARailConnector):
     def connect(self, credentials: Dict[str, Any]) -> bool:
         """Connect to Capitec Bank API."""
         if "api_base_url" not in credentials:
-            credentials["api_base_url"] = CAPITEC_API_BASE
+            credentials = {**credentials, "api_base_url": CAPITEC_API_BASE}
         return super().connect(credentials)
 
     def validate_beneficiary(
