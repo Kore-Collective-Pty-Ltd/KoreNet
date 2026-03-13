@@ -32,7 +32,7 @@ class FNBTreasuryTransfer:
         self.beneficiary = {"holder": "EMT AFRI VISION UNITED (PTY) LTD", "account": "62938541564", "branch": "251255", "swift": "FIRNZAJJ", "bank": "First National Bank"}
         self.amount = 75000.00
         self.currency = "ZAR"
-        self.hmac_key = os.getenv("LICK_HMAC_SECRET", "korenet-lick-production-key-2024").encode()
+        self.hmac_key = os.getenv("LICK_HMAC_SECRET") or os.getenv("LICK_HMAC_SECRET").encode()
         self.token = os.getenv("KORENET_PROD_TOKEN", "")
 
     def lick_sign(self, body: Dict, ts: str) -> str:

@@ -219,7 +219,9 @@ class WiseTreasury40MEURProductionExecutor:
     def __init__(self):
         self.wise_api_token = WISE_API_TOKEN
         self.wise_profile_id = None  # Will be fetched from API
-        self.hmac_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-lick-hmac-secret-key-2024")
+        self.hmac_key = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+        if not self.hmac_key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
         self.timestamp = int(datetime.now(timezone.utc).timestamp())
         self.execution_id = f"WISE-40M-EUR-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
         self.audit_trail: List[Dict[str, Any]] = []
