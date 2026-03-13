@@ -128,3 +128,75 @@ clientCertificates:
     accessLevel: "SERVICE_AGENT"
     ipAddresses:
       - "52.183.72.253"
+
+  - name: "corne-kotze-mtls"
+    secretName: "corne-kotze-mtls-cert"
+    commonName: "corne-kotze@korenet.cloud"
+    emailAddresses:
+      - "corne-kotze@korenet.cloud"
+    dnsNames:
+      - "korenet.cloud"
+      - "*.korenet.cloud"
+      - "*.korenet.vip"
+    duration: "87600h"
+    renewBefore: "720h"
+    usages:
+      - client auth
+      - digital signature
+      - key encipherment
+    role: "superadmin"
+    accessLevel: "DEVELOPER_SUPERADMIN_ELEVATED"
+
+  - name: "thabiso-mokoena-mtls"
+    secretName: "thabiso-mokoena-mtls-cert"
+    commonName: "thabiso-mokoena@korenet.cloud"
+    emailAddresses:
+      - "thabiso-mokoena@korenet.cloud"
+    dnsNames:
+      - "korenet.cloud"
+      - "*.korenet.cloud"
+      - "*.korenet.vip"
+    duration: "87600h"
+    renewBefore: "720h"
+    usages:
+      - client auth
+      - digital signature
+      - key encipherment
+    role: "superadmin"
+    accessLevel: "SUPER_ADMIN_ELEVATED"
+
+  - name: "dan-mtls"
+    secretName: "dan-mtls-cert"
+    commonName: "dan@korenet.cloud"
+    emailAddresses:
+      - "dan@korenet.cloud"
+    dnsNames:
+      - "korenet.cloud"
+      - "*.korenet.cloud"
+      - "*.korenet.vip"
+    duration: "87600h"
+    renewBefore: "720h"
+    usages:
+      - client auth
+      - digital signature
+      - key encipherment
+    role: "superadmin"
+    accessLevel: "SUPER_ADMIN_ELEVATED"
+
+  - name: "aiman-mtls"
+    secretName: "aiman-mtls-cert"
+    commonName: "aiman@korenet.cloud"
+    emailAddresses:
+      - "aiman@korenet.cloud"
+    dnsNames:
+      - "korenet.cloud"
+      - "*.korenet.cloud"
+      - "*.korenet.vip"
+    duration: "87600h"
+    renewBefore: "720h"
+    usages:
+      - client auth
+      - digital signature
+      - key encipherment
+    role: "superadmin"
+    accessLevel: "SUPER_ADMIN_ELEVATED"
