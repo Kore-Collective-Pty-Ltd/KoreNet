@@ -996,6 +996,7 @@ def generate_pacs008(output_dir, ncd_cfg, isin_record):
         ("Debtor Account", ISSUER_CONFIG["treasury_account"]),
         ("Debtor SWIFT/BIC", ISSUER_CONFIG["swift_code"]),
         ("Creditor (Beneficiary)", HOLDER_CONFIG["entity_name"]),
+        ("Creditor SWIFT/BIC", "IRVTUS3N"),
         ("Creditor RFC", HOLDER_CONFIG.get("rfc_number", "")),
         ("Remittance Info", f"NCD Issuance {ncd_cfg['ncd_id']} ISIN {isin_record['isin']} {ncd_cfg['kore_id_ref']}"),
     ]
@@ -1052,9 +1053,11 @@ def generate_mt103(output_dir, ncd_cfg, isin_record):
 
     ref = f"MT103-{ncd_cfg['ncd_id'][:10]}"
     # Build MT103 FIN message
+    # SWIFT FIN Block 1/2 require 12-char logical terminal address (8-char BIC + branch)
+    _sender_lt = ISSUER_CONFIG["swift_code"][:8] + "AXXX"
     mt103_lines = [
-        "{1:F01" + ISSUER_CONFIG["swift_code"] + "AXXX0000000000}",
-        "{2:O1030900" + NOW.strftime("%y%m%d") + ISSUER_CONFIG["swift_code"] + "AXXX00000000000000N}",
+        "{1:F01" + _sender_lt + "0000000000}",
+        "{2:O1030900" + NOW.strftime("%y%m%d") + _sender_lt + "00000000000000N}",
         "{3:{121:" + ncd_cfg["uetr"] + "}}",
         "{4:",
         f":20:{ref}",
@@ -2213,8 +2216,9 @@ def generate_gfo_paypack(output_dir, ncd_cfg, isin_record):
 
     # Barcode
     ref = f"GFO-{ncd_cfg['ncd_id']}-{ncd_cfg['kore_id_ref']}"[:40]
-    barcode_png = os.path.join(output_dir, f"barcode_gfo_{ncd_cfg['label']}_{TIMESTAMP_STR}.png")
-    generate_barcode_image(ref, barcode_png)
+    barcode_path = os.path.join(output_dir, f"barcode_gfo_{ncd_cfg['label']}_{TIMESTAMP_STR}")
+    generate_barcode_image(ref, barcode_path)
+    barcode_png = barcode_path + ".png"
 
     add_section_header(doc, "TRANSACTION BARCODE (Code 128)")
     if os.path.exists(barcode_png):
@@ -2355,8 +2359,9 @@ def generate_dtc_customer_copy(output_dir, ncd_cfg, isin_record):
 
     # Barcode
     ref = f"DTC-{ncd_cfg.get('cusip', 'N/A')}-{ncd_cfg['kore_id_ref']}"[:40]
-    barcode_png = os.path.join(output_dir, f"barcode_dtc_{ncd_cfg['label']}_{TIMESTAMP_STR}.png")
-    generate_barcode_image(ref, barcode_png)
+    barcode_path = os.path.join(output_dir, f"barcode_dtc_{ncd_cfg['label']}_{TIMESTAMP_STR}")
+    generate_barcode_image(ref, barcode_path)
+    barcode_png = barcode_path + ".png"
 
     add_section_header(doc, "TRANSACTION BARCODE (Code 128)")
     if os.path.exists(barcode_png):
