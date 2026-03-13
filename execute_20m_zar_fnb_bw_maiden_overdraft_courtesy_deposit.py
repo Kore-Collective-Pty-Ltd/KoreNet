@@ -1182,12 +1182,12 @@ class BWMaidenOverdraftWorkflow:
                 timeout=30,
             )
             pairing_results["orchestrator_init"] = {
-                "status": "SUCCESS" if response.status_code == 200 else "SIMULATED",
+                "status": "SUCCESS" if response.status_code == 200 else "FAILED",
                 "status_code": response.status_code,
             }
         except Exception as e:
             logger.warning(f"Card pairing orchestrator init failed: {e}")
-            pairing_results["orchestrator_init"] = {"status": "SIMULATED", "error": str(e)}
+            pairing_results["orchestrator_init"] = {"status": "FAILED", "error": str(e)}
 
         # Step 2: Register card with UV (Universal Visibility)
         logger.info("  Step 2: Registering card with Universal Visibility (UV)...")
@@ -1207,12 +1207,12 @@ class BWMaidenOverdraftWorkflow:
                 timeout=30,
             )
             pairing_results["uv_registration"] = {
-                "status": "SUCCESS" if response.status_code == 200 else "SIMULATED",
+                "status": "SUCCESS" if response.status_code == 200 else "FAILED",
                 "status_code": response.status_code,
             }
         except Exception as e:
             logger.warning(f"UV card registration failed: {e}")
-            pairing_results["uv_registration"] = {"status": "SIMULATED", "error": str(e)}
+            pairing_results["uv_registration"] = {"status": "FAILED", "error": str(e)}
 
         # Step 3: Register card with OmniVision
         logger.info("  Step 3: Registering card with OmniVision...")
@@ -1232,12 +1232,12 @@ class BWMaidenOverdraftWorkflow:
                 timeout=30,
             )
             pairing_results["omnivision_registration"] = {
-                "status": "SUCCESS" if response.status_code == 200 else "SIMULATED",
+                "status": "SUCCESS" if response.status_code == 200 else "FAILED",
                 "status_code": response.status_code,
             }
         except Exception as e:
             logger.warning(f"OmniVision card registration failed: {e}")
-            pairing_results["omnivision_registration"] = {"status": "SIMULATED", "error": str(e)}
+            pairing_results["omnivision_registration"] = {"status": "FAILED", "error": str(e)}
 
         # Step 4: Link card to vault
         logger.info("  Step 4: Linking card to vault...")
@@ -1256,12 +1256,12 @@ class BWMaidenOverdraftWorkflow:
                 timeout=30,
             )
             pairing_results["vault_link"] = {
-                "status": "SUCCESS" if response.status_code == 200 else "SIMULATED",
+                "status": "SUCCESS" if response.status_code == 200 else "FAILED",
                 "status_code": response.status_code,
             }
         except Exception as e:
             logger.warning(f"Vault card link failed: {e}")
-            pairing_results["vault_link"] = {"status": "SIMULATED", "error": str(e)}
+            pairing_results["vault_link"] = {"status": "FAILED", "error": str(e)}
 
         # Step 5: Sync card pairing with CoreLedger
         logger.info("  Step 5: Syncing card pairing with CoreLedger...")
@@ -1280,12 +1280,12 @@ class BWMaidenOverdraftWorkflow:
                 timeout=30,
             )
             pairing_results["coreledger_sync"] = {
-                "status": "SUCCESS" if response.status_code == 200 else "SIMULATED",
+                "status": "SUCCESS" if response.status_code == 200 else "FAILED",
                 "status_code": response.status_code,
             }
         except Exception as e:
             logger.warning(f"CoreLedger card sync failed: {e}")
-            pairing_results["coreledger_sync"] = {"status": "SIMULATED", "error": str(e)}
+            pairing_results["coreledger_sync"] = {"status": "FAILED", "error": str(e)}
 
         # Step 6: Broadcast card pairing to ULL
         logger.info("  Step 6: Broadcasting card pairing to ULL...")
@@ -1304,12 +1304,12 @@ class BWMaidenOverdraftWorkflow:
                 timeout=30,
             )
             pairing_results["ull_broadcast"] = {
-                "status": "SUCCESS" if response.status_code == 200 else "SIMULATED",
+                "status": "SUCCESS" if response.status_code == 200 else "FAILED",
                 "status_code": response.status_code,
             }
         except Exception as e:
             logger.warning(f"ULL card pairing broadcast failed: {e}")
-            pairing_results["ull_broadcast"] = {"status": "SIMULATED", "error": str(e)}
+            pairing_results["ull_broadcast"] = {"status": "FAILED", "error": str(e)}
 
         # Step 7: Activate card for spending
         logger.info("  Step 7: Activating card for spending...")
@@ -1328,12 +1328,12 @@ class BWMaidenOverdraftWorkflow:
                 timeout=30,
             )
             pairing_results["card_activation"] = {
-                "status": "SUCCESS" if response.status_code == 200 else "SIMULATED",
+                "status": "SUCCESS" if response.status_code == 200 else "FAILED",
                 "status_code": response.status_code,
             }
         except Exception as e:
             logger.warning(f"Card activation failed: {e}")
-            pairing_results["card_activation"] = {"status": "SIMULATED", "error": str(e)}
+            pairing_results["card_activation"] = {"status": "FAILED", "error": str(e)}
 
         logger.info(f"  Card pairing completed for card ending {BW_MAIDEN_CARD_1695['cardLastFour']}")
 
