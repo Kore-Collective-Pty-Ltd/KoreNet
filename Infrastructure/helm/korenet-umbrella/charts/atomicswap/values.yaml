@@ -245,7 +245,7 @@ livenessProbe:
     port: http
     httpHeaders:
     - name: X-LICK-HMAC
-      value: jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=
+      value: "$(KORE_LICK_HMAC_KEY)"
   initialDelaySeconds: 15
   periodSeconds: 20
 readinessProbe:
@@ -254,7 +254,7 @@ readinessProbe:
     port: http
     httpHeaders:
     - name: X-LICK-HMAC
-      value: jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=
+      value: "$(KORE_LICK_HMAC_KEY)"
   initialDelaySeconds: 5
   periodSeconds: 10
 resources:
