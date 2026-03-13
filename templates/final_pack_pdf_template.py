@@ -451,6 +451,64 @@ class FinalPackPdfTemplate:
         table.setStyle(create_table_style())
         return table
     
+    def _create_swift_field_57a_table(self):
+        """Create the SWIFT Field 57A receiving bank table with further credit details."""
+        receiving_bank = self.beneficiary.get('receiving_bank', 'N/A')
+        receiving_bank_swift = self.beneficiary.get('receiving_bank_swift', 'N/A')
+        receiving_bank_address = self.beneficiary.get('receiving_bank_address', 'N/A')
+        line_57a = self.beneficiary.get('line_57a', 'N/A')
+        bank_name = self.beneficiary.get('bank_name', 'N/A')
+        bank_address = self.beneficiary.get('bank_address', 'N/A')
+        swift_code = self.beneficiary.get('swift_bic', 'N/A')
+        account_name = self.beneficiary.get('account_name', 'N/A')
+        account_number = self.beneficiary.get('account_number', 'N/A')
+        account_signatory = self.beneficiary.get('account_signatory', 'N/A')
+        
+        data = [
+            ["RECEIVING BANK (SWIFT FIELD 57)", ""],
+            ["Receiving Bank", f"{receiving_bank} ({receiving_bank_swift})"],
+            ["Receiving Bank Address", receiving_bank_address],
+            ["Receiving Bank SWIFT", receiving_bank_swift],
+            ["", ""],
+            ["LINE 57A - FURTHER CREDIT", line_57a],
+            ["Bank Name", bank_name],
+            ["Bank Address", bank_address],
+            ["SWIFT CODE", swift_code],
+            ["ACCOUNT NAME", account_name],
+            ["ACCOUNT NUMBER", account_number],
+            ["ACCOUNT SIGNATORY", account_signatory],
+        ]
+        table = Table(data, colWidths=[2.5*inch, 4*inch])
+        table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1a365d')),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, 0), 9),
+            ('BOTTOMPADDING', (0, 0), (-1, 0), 8),
+            ('TOPPADDING', (0, 0), (-1, 0), 8),
+            ('BACKGROUND', (0, 1), (0, 3), colors.HexColor('#edf2f7')),
+            ('BACKGROUND', (1, 1), (1, 3), colors.HexColor('#f7fafc')),
+            ('BACKGROUND', (0, 4), (-1, 4), colors.HexColor('#ffffff')),
+            ('BACKGROUND', (0, 5), (-1, 5), colors.HexColor('#2c5282')),
+            ('TEXTCOLOR', (0, 5), (-1, 5), colors.whitesmoke),
+            ('FONTNAME', (0, 5), (-1, 5), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 5), (-1, 5), 9),
+            ('BOTTOMPADDING', (0, 5), (-1, 5), 8),
+            ('TOPPADDING', (0, 5), (-1, 5), 8),
+            ('BACKGROUND', (0, 6), (-1, -1), colors.HexColor('#f7fafc')),
+            ('TEXTCOLOR', (0, 1), (-1, -1), colors.black),
+            ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
+            ('FONTNAME', (0, 6), (0, -1), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 1), (-1, -1), 8),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#cbd5e0')),
+            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+            ('WORDWRAP', (0, 0), (-1, -1), True),
+            ('LEFTPADDING', (0, 0), (-1, -1), 6),
+            ('RIGHTPADDING', (0, 0), (-1, -1), 6),
+        ]))
+        return table
+    
     def _create_transaction_details_table(self):
         """Create the transaction details table."""
         amount = self.transaction.get('amount', Decimal('0'))
@@ -627,6 +685,11 @@ class FinalPackPdfTemplate:
         
         # Beneficiary Table
         story.append(self._create_beneficiary_table())
+        story.append(Spacer(1, 0.2*inch))
+        
+        # SWIFT Field 57A - Receiving Bank + Further Credit
+        if self.beneficiary.get('receiving_bank'):
+            story.append(self._create_swift_field_57a_table())
         story.append(PageBreak())
         
         # ==================== PAGE 4: AUDIT LOG ====================
