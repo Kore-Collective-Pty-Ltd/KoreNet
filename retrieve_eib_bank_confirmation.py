@@ -39,8 +39,11 @@ def get_lick_hmac_key():
         return secret.value
     except Exception as e:
         print(f"Warning: Could not retrieve LICK key from Azure Key Vault: {e}")
-        # Fallback to appsettings.json key for development
-        return "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
+        # Fallback to environment variable
+        env_key = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+        if not env_key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set (Azure Key Vault also unavailable).")
+        return env_key
 
 def generate_universal_lick_signature(body_json, timestamp, hmac_key):
     """Generate Universal LICK signature (HMAC-SHA256)"""

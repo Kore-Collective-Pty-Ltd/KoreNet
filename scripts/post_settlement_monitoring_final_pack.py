@@ -56,7 +56,9 @@ SENTINEL_GRPC_ENDPOINT = os.getenv("SENTINEL_GRPC_URL", "sentinel.korenet.cloud:
 
 # LICK Authentication Configuration
 JWT_SECRET = os.getenv("JWT_SECRET", "Notmycircus_NotmyMonkeys")
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("KORE_LICK_HMAC_KEY")
+if not LICK_HMAC_KEY:
+    raise RuntimeError("KORE_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY environment variable must be set.")
 
 # All 85 LICK Variants
 LICK_VARIANTS = [

@@ -89,7 +89,9 @@ MULTI_SIG_THRESHOLD = 2
 
 # LICK Authentication Configuration
 JWT_SECRET = os.getenv("JWT_SECRET", "Notmycircus_NotmyMonkeys")
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("KORE_LICK_HMAC_KEY")
+if not LICK_HMAC_KEY:
+    raise RuntimeError("KORE_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY environment variable must be set.")
 
 # Production Transaction Reference Numbers (locked values)
 PRODUCTION_TRN = "NVG001M01126001"  # 16 characters - SWIFT standard TRN format (padded)

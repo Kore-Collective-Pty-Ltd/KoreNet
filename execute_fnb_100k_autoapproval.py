@@ -3,6 +3,7 @@
 Execute 100K ZAR FNB Payment via AutoApproval with SuperadminOverride
 """
 
+import os
 import requests
 import json
 import uuid
@@ -24,7 +25,9 @@ SWIFT_CODE = "FIRNZAJJ"
 SOURCE_VAULT = "OMEGA-OMEGA-PRIME-INFINITY-UV"
 
 # LICK HMAC Key
-LICK_HMAC_KEY = "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+if not LICK_HMAC_KEY:
+    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
 
 # Generate identifiers
 timestamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")

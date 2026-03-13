@@ -28,9 +28,9 @@ except ImportError as e:
 FABRIC_GRPC_ENDPOINT = "fabric.korenet.com:443"
 
 JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
-LICK_HMAC_SECRET = os.getenv(
-    "KORE_LICK_HMAC_KEY", "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
-)
+LICK_HMAC_SECRET = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("KORE_LICK_HMAC_KEY")
+if not LICK_HMAC_SECRET:
+    raise RuntimeError("KORE_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY environment variable must be set.")
 
 MAHKOTA_VAULT_ID = "MAHKOTA-VAULT-20251018225553"
 INVESTEC_NOSTRO = "INVESTEC-NOSTRO-MARJORIE-20B"  # Per user notes

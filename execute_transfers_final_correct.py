@@ -15,8 +15,12 @@ import jwt
 from datetime import datetime, timezone, timedelta
 
 # Production credentials
-LICK_HMAC_KEY = "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
-JWT_SECRET = "4CIMo+zIZ2ASi2o+b7dipEZyUgss3fo3Gwy4SNT62Wg"
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+if not LICK_HMAC_KEY:
+    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET")
+if not JWT_SECRET:
+    raise RuntimeError("KORENET_JWT_SECRET environment variable must be set.")
 
 # Internal API endpoint
 API_ENDPOINT = "http://10.224.1.179:80/api/v1/transfer/execute"
