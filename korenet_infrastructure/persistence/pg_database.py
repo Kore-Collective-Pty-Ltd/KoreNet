@@ -125,7 +125,8 @@ class KoreNetPGDatabase:
             params["dbname"] = self._database
 
         if "dsn" in params:
-            conn = psycopg2.connect(params["dsn"])
+            dsn = params.pop("dsn")
+            conn = psycopg2.connect(dsn, **params)
         else:
             conn = psycopg2.connect(**params)
 

@@ -162,10 +162,11 @@ def create_app(
         rail_dispatcher=rail_dispatcher,
     )
 
-    # Module managers with optional DB persistence
-    db = get_database(module="persistence")
-    onboarding_mgr = BankOnboardingManager(database=db)
-    topology_mgr = TopologyManager(database=db)
+    # Module managers with optional DB persistence (separate DB per module)
+    onboarding_db = get_database(module="onboarding")
+    topology_db = get_database(module="topology")
+    onboarding_mgr = BankOnboardingManager(database=onboarding_db)
+    topology_mgr = TopologyManager(database=topology_db)
     swift_connector = SWIFTConnector()
 
     os.makedirs(paypack_output_dir, exist_ok=True)
