@@ -1120,7 +1120,7 @@ class StandardBankPayShapPayment:
             sender_branch=SOURCE_ACCOUNT["branchCode"],
             sender_bank=SOURCE_ACCOUNT["bankName"],
             beneficiary_name=BENEFICIARY_ACCOUNT["accountName"],
-            beneficiary_account=BENEFICIARY_ACCOUNT["payshapId"],
+            beneficiary_account=BENEFICIARY_ACCOUNT["accountNumber"],
             beneficiary_bic=BENEFICIARY_ACCOUNT["swiftCode"],
             beneficiary_branch=BENEFICIARY_ACCOUNT["branchCode"],
             beneficiary_bank=BENEFICIARY_ACCOUNT["bankName"],
