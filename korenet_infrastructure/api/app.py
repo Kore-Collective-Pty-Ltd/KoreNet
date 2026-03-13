@@ -31,7 +31,7 @@ import tempfile
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field
@@ -48,6 +48,7 @@ from ..services.multicurrency_settlement import MultiCurrencySettlementEngine
 from ..services.auth import KoreNetAuth, Role, Permission, AuthenticationError, AuthorizationError
 from ..swift import SWIFTConnector
 from ..topology import TopologyManager
+from ..middleware.auth_middleware import AuthMiddleware, PUBLIC_PATHS
 
 logger = logging.getLogger("KoreNet.API")
 
@@ -203,9 +204,17 @@ def create_app(
     os.makedirs(paypack_output_dir, exist_ok=True)
     os.makedirs(docs_output_dir, exist_ok=True)
 
+    # Feature 1: Auth middleware enforcement
+    auth_mw = AuthMiddleware(auth_engine=auth_engine)
+
+    # Feature 9: Transaction repair engine
+    from ..services.transaction_repair import TransactionRepairEngine
+    repair_engine = TransactionRepairEngine()
+
     # ── Payment endpoints ────────────────────────────────────────
 
-    @app.post("/api/v1/payments", response_model=PaymentResponse, tags=["Payments"])
+    @app.post("/api/v1/payments", response_model=PaymentResponse, tags=["Payments"],
+             dependencies=[Depends(auth_mw.require_permission("payment:create"))])
     def process_payment(request: PaymentRequest) -> PaymentResponse:
         """
         Process a payment through the full KoreNet pipeline.
@@ -304,7 +313,8 @@ def create_app(
             paypack_path=txn.paypack_path,
         )
 
-    @app.get("/api/v1/payments", tags=["Payments"])
+    @app.get("/api/v1/payments", tags=["Payments"],
+            dependencies=[Depends(auth_mw.require_permission("payment:read"))])
     def list_payments(
         limit: int = Query(default=50, ge=1, le=500),
         offset: int = Query(default=0, ge=0),
@@ -333,7 +343,8 @@ def create_app(
             ],
         }
 
-    @app.get("/api/v1/payments/{kore_id}", tags=["Payments"])
+    @app.get("/api/v1/payments/{kore_id}", tags=["Payments"],
+            dependencies=[Depends(auth_mw.require_permission("payment:read"))])
     def get_payment(kore_id: str) -> Dict[str, Any]:
         """Get full payment details by Kore ID."""
         for txn in interceptor.processed_transactions:
@@ -343,7 +354,8 @@ def create_app(
 
     # ── BIC validation endpoints ─────────────────────────────────
 
-    @app.post("/api/v1/bic/validate", tags=["BIC Validation"])
+    @app.post("/api/v1/bic/validate", tags=["BIC Validation"],
+             dependencies=[Depends(auth_mw.require_auth)])
     def validate_bic(request: BICValidateRequest) -> Dict[str, Any]:
         """
         Validate a BIC code against ISO 9362 standard.
@@ -356,7 +368,8 @@ def create_app(
         result = bic_validator.validate(request.bic)
         return result.to_dict()
 
-    @app.post("/api/v1/bic/validate-batch", tags=["BIC Validation"])
+    @app.post("/api/v1/bic/validate-batch", tags=["BIC Validation"],
+             dependencies=[Depends(auth_mw.require_auth)])
     def validate_bic_batch(request: BICBatchRequest) -> Dict[str, Any]:
         """Validate multiple BIC codes in a single request."""
         results = bic_validator.validate_batch(request.bics)
@@ -377,21 +390,24 @@ def create_app(
 
     # ── Rail dispatcher endpoints ────────────────────────────────
 
-    @app.get("/api/v1/rails/health", tags=["Banking Rails"])
+    @app.get("/api/v1/rails/health", tags=["Banking Rails"],
+            dependencies=[Depends(auth_mw.require_auth)])
     def rails_health() -> Dict[str, Any]:
         """Get health status of all banking rail connectors."""
         if not rail_dispatcher:
             return {"status": "DISABLED", "message": "Rail dispatcher not enabled"}
         return rail_dispatcher.health_check()
 
-    @app.get("/api/v1/rails/connectors", tags=["Banking Rails"])
+    @app.get("/api/v1/rails/connectors", tags=["Banking Rails"],
+            dependencies=[Depends(auth_mw.require_auth)])
     def rails_connectors() -> Dict[str, Any]:
         """List all registered banking rail connectors."""
         if not rail_dispatcher:
             return {"connectors": {}}
         return {"connectors": rail_dispatcher.list_connectors()}
 
-    @app.get("/api/v1/rails/history", tags=["Banking Rails"])
+    @app.get("/api/v1/rails/history", tags=["Banking Rails"],
+            dependencies=[Depends(auth_mw.require_auth)])
     def rails_dispatch_history() -> Dict[str, Any]:
         """Get payment dispatch history."""
         if not rail_dispatcher:
@@ -514,7 +530,8 @@ def create_app(
         rail_types: Optional[List[str]] = Field(default=None, description="Supported rail types")
         tier: str = Field(default="TIER_1", description="Bank tier")
 
-    @app.post("/api/v1/onboarding", tags=["Onboarding"])
+    @app.post("/api/v1/onboarding", tags=["Onboarding"],
+             dependencies=[Depends(auth_mw.require_permission("onboard:create"))])
     def initiate_onboarding(request: OnboardingRequest) -> Dict[str, Any]:
         """Initiate bank onboarding for a new institution."""
         record = onboarding_mgr.initiate_onboarding(
@@ -528,7 +545,8 @@ def create_app(
         )
         return record.to_dict()
 
-    @app.get("/api/v1/onboarding", tags=["Onboarding"])
+    @app.get("/api/v1/onboarding", tags=["Onboarding"],
+            dependencies=[Depends(auth_mw.require_auth)])
     def list_onboarding(
         status: Optional[str] = Query(default=None),
         country_code: Optional[str] = Query(default=None),
@@ -551,7 +569,8 @@ def create_app(
             )
         return record.to_dict()
 
-    @app.post("/api/v1/onboarding/sa-banks", tags=["Onboarding"])
+    @app.post("/api/v1/onboarding/sa-banks", tags=["Onboarding"],
+             dependencies=[Depends(auth_mw.require_permission("onboard:create"))])
     def initiate_sa_banks() -> Dict[str, Any]:
         """Initiate onboarding for all 6 SA target banks."""
         records = onboarding_mgr.initiate_sa_banks()
@@ -560,7 +579,8 @@ def create_app(
             "records": [r.to_dict() for r in records],
         }
 
-    @app.post("/api/v1/onboarding/{bic}/fast-track", tags=["Onboarding"])
+    @app.post("/api/v1/onboarding/{bic}/fast-track", tags=["Onboarding"],
+             dependencies=[Depends(auth_mw.require_permission("onboard:create"))])
     def fast_track_onboarding(bic: str) -> Dict[str, Any]:
         """Fast-track assessment for a known SA bank."""
         result = onboarding_mgr.fast_track_sa_assessment(bic)
@@ -578,7 +598,8 @@ def create_app(
         supported_rails: Optional[List[str]] = Field(default=None, description="Supported rails")
         settlement_currencies: Optional[List[str]] = Field(default=None, description="Settlement currencies")
 
-    @app.post("/api/v1/topology/corridors", tags=["Topology"])
+    @app.post("/api/v1/topology/corridors", tags=["Topology"],
+             dependencies=[Depends(auth_mw.require_permission("topology:manage"))])
     def create_corridor(request: CorridorRequest) -> Dict[str, Any]:
         """Create a new payment corridor."""
         corridor = topology_mgr.create_corridor(
@@ -590,7 +611,8 @@ def create_app(
         )
         return corridor.to_dict()
 
-    @app.get("/api/v1/topology/corridors", tags=["Topology"])
+    @app.get("/api/v1/topology/corridors", tags=["Topology"],
+            dependencies=[Depends(auth_mw.require_auth)])
     def list_corridors(
         status: Optional[str] = Query(default=None),
         region: Optional[str] = Query(default=None),
@@ -606,7 +628,8 @@ def create_app(
             "dashboard": dashboard_data_tp,
         }
 
-    @app.post("/api/v1/topology/sadc", tags=["Topology"])
+    @app.post("/api/v1/topology/sadc", tags=["Topology"],
+             dependencies=[Depends(auth_mw.require_permission("topology:manage"))])
     def create_sadc_corridors() -> Dict[str, Any]:
         """Create corridors from South Africa to all SADC member states."""
         corridors = topology_mgr.create_sadc_corridors()
@@ -615,7 +638,8 @@ def create_app(
             "corridors": [c.to_dict() for c in corridors],
         }
 
-    @app.post("/api/v1/topology/international", tags=["Topology"])
+    @app.post("/api/v1/topology/international", tags=["Topology"],
+             dependencies=[Depends(auth_mw.require_permission("topology:manage"))])
     def create_international_corridors() -> Dict[str, Any]:
         """Create corridors from South Africa to international targets."""
         corridors = topology_mgr.create_international_corridors()
@@ -685,14 +709,16 @@ def create_app(
             "alerts": [a.to_dict() for a in alerts],
         }
 
-    @app.post("/api/v1/monitoring/alerts/{alert_id}/acknowledge", tags=["Monitoring"])
+    @app.post("/api/v1/monitoring/alerts/{alert_id}/acknowledge", tags=["Monitoring"],
+             dependencies=[Depends(auth_mw.require_permission("alert:acknowledge"))])
     def acknowledge_alert(alert_id: str) -> Dict[str, Any]:
         """Acknowledge a monitoring alert."""
         if payment_monitor.acknowledge_alert(alert_id):
             return {"status": "acknowledged", "alert_id": alert_id}
         raise HTTPException(status_code=404, detail=f"Alert not found: {alert_id}")
 
-    @app.post("/api/v1/monitoring/alerts/{alert_id}/resolve", tags=["Monitoring"])
+    @app.post("/api/v1/monitoring/alerts/{alert_id}/resolve", tags=["Monitoring"],
+             dependencies=[Depends(auth_mw.require_permission("alert:resolve"))])
     def resolve_alert(alert_id: str) -> Dict[str, Any]:
         """Resolve a monitoring alert."""
         if payment_monitor.resolve_alert(alert_id):
@@ -758,7 +784,8 @@ def create_app(
             "quote": quote.to_dict(),
         }
 
-    @app.post("/api/v1/fx/settle", tags=["FX & Settlement"])
+    @app.post("/api/v1/fx/settle", tags=["FX & Settlement"],
+             dependencies=[Depends(auth_mw.require_permission("settlement:execute"))])
     def fx_settle(request: SettlementRequest) -> Dict[str, Any]:
         """Execute a multi-currency settlement with FX conversion and fees."""
         result = fx_engine.settle(
@@ -826,7 +853,8 @@ def create_app(
         except AuthenticationError as e:
             raise HTTPException(status_code=401, detail=str(e))
 
-    @app.post("/api/v1/auth/users", tags=["Authentication"])
+    @app.post("/api/v1/auth/users", tags=["Authentication"],
+             dependencies=[Depends(auth_mw.require_permission("user:manage"))])
     def create_user(request: CreateUserRequest) -> Dict[str, Any]:
         """Create a new user."""
         try:
@@ -847,7 +875,8 @@ def create_app(
         except AuthenticationError as e:
             raise HTTPException(status_code=400, detail=str(e))
 
-    @app.get("/api/v1/auth/users", tags=["Authentication"])
+    @app.get("/api/v1/auth/users", tags=["Authentication"],
+             dependencies=[Depends(auth_mw.require_auth)])
     def list_users() -> Dict[str, Any]:
         """List all users."""
         users = auth_engine.list_users()
@@ -856,7 +885,8 @@ def create_app(
             "users": [u.to_dict() for u in users],
         }
 
-    @app.get("/api/v1/auth/events", tags=["Authentication"])
+    @app.get("/api/v1/auth/events", tags=["Authentication"],
+             dependencies=[Depends(auth_mw.require_auth)])
     def auth_events(limit: int = Query(default=50, ge=1, le=500)) -> Dict[str, Any]:
         """Get authentication audit events."""
         events = auth_engine.get_events(limit=limit)
@@ -870,6 +900,67 @@ def create_app(
         """Get auth dashboard data."""
         return auth_engine.get_dashboard()
 
+    # ── Live FX Rate Feed endpoints (Feature 3) ────────────────
+
+    @app.post("/api/v1/fx/rates/refresh", tags=["FX & Settlement"],
+              dependencies=[Depends(auth_mw.require_permission("settlement:execute"))])
+    def fx_refresh_rates() -> Dict[str, Any]:
+        """Refresh FX rates from live market data feed."""
+        result = fx_engine.fetch_live_rates()
+        return result
+
+    @app.get("/api/v1/fx/rates/status", tags=["FX & Settlement"])
+    def fx_rate_status() -> Dict[str, Any]:
+        """Get status of live FX rate feed (cache age, source, etc.)."""
+        return fx_engine.get_live_rate_status()
+
+    # ── Transaction Repair endpoints (Feature 9) ─────────────
+
+    @app.post("/api/v1/repair/scan", tags=["Transaction Repair"],
+              dependencies=[Depends(auth_mw.require_permission("payment:read"))])
+    def repair_scan_transactions(
+        limit: int = Query(default=100, ge=1, le=1000),
+    ) -> Dict[str, Any]:
+        """Scan recent transactions for missing artifacts and repair needs."""
+        txns = interceptor.processed_transactions[-limit:]
+        txn_dicts = []
+        for t in txns:
+            d = t.to_dict()
+            d["settlement"] = t.metadata.get("settlement")
+            d["reconciliation"] = t.metadata.get("reconciliation")
+            d["compliance_result"] = t.metadata.get("compliance_result")
+            d["visibility_broadcast"] = t.metadata.get("visibility_broadcast")
+            txn_dicts.append(d)
+        batch_result = repair_engine.scan_batch(txn_dicts)
+        return batch_result
+
+    @app.post("/api/v1/repair/fix/{kore_id}", tags=["Transaction Repair"],
+              dependencies=[Depends(auth_mw.require_permission("payment:create"))])
+    def repair_fix_transaction(kore_id: str) -> Dict[str, Any]:
+        """Attempt to repair a specific transaction by Kore ID."""
+        txn = None
+        for t in interceptor.processed_transactions:
+            if t.kore_id == kore_id:
+                txn = t
+                break
+        if not txn:
+            raise HTTPException(status_code=404, detail=f"Transaction not found: {kore_id}")
+        txn_dict = txn.to_dict()
+        txn_dict["settlement"] = txn.metadata.get("settlement")
+        txn_dict["reconciliation"] = txn.metadata.get("reconciliation")
+        txn_dict["compliance_result"] = txn.metadata.get("compliance_result")
+        txn_dict["visibility_broadcast"] = txn.metadata.get("visibility_broadcast")
+        scan_result = repair_engine.scan_transaction(txn_dict)
+        if scan_result["needs_repair"]:
+            repair_result = repair_engine.attempt_repair(txn_dict, scan_result)
+            return {"scan": scan_result, "repair": repair_result}
+        return {"scan": scan_result, "repair": None, "message": "Transaction is clean, no repair needed"}
+
+    @app.get("/api/v1/repair/status", tags=["Transaction Repair"])
+    def repair_status() -> Dict[str, Any]:
+        """Get transaction repair engine status and statistics."""
+        return repair_engine.to_dict()
+
     # ── Database endpoints ───────────────────────────────────────
 
     @app.get("/api/v1/database/statistics", tags=["Database"])
@@ -879,6 +970,51 @@ def create_app(
         stats["onboarding_dashboard"] = onboarding_mgr.get_dashboard()
         stats["topology_dashboard"] = topology_mgr.get_dashboard()
         return stats
+
+    # ── WebSocket real-time dashboard (Feature 8) ────────────
+
+    _ws_clients: List[Any] = []
+
+    @app.websocket("/ws/dashboard")
+    async def websocket_dashboard(websocket: Any) -> None:
+        """WebSocket endpoint for real-time dashboard updates."""
+        from starlette.websockets import WebSocket, WebSocketDisconnect
+        ws: WebSocket = websocket
+        await ws.accept()
+        _ws_clients.append(ws)
+        try:
+            while True:
+                # Keep connection alive, handle incoming messages
+                data = await ws.receive_text()
+                if data == "ping":
+                    await ws.send_json({"type": "pong", "timestamp": datetime.now(timezone.utc).isoformat()})
+                elif data == "subscribe":
+                    await ws.send_json({"type": "subscribed", "channels": ["payments", "alerts", "fx", "repair"]})
+        except Exception:
+            pass
+        finally:
+            if ws in _ws_clients:
+                _ws_clients.remove(ws)
+
+    async def _broadcast_ws_event(event_type: str, data: Dict[str, Any]) -> None:
+        """Broadcast an event to all connected WebSocket clients."""
+        message = {
+            "type": event_type,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "data": data,
+        }
+        disconnected = []
+        for ws in _ws_clients:
+            try:
+                await ws.send_json(message)
+            except Exception:
+                disconnected.append(ws)
+        for ws in disconnected:
+            if ws in _ws_clients:
+                _ws_clients.remove(ws)
+
+    # Store broadcast function for use in payment processing
+    app.state.broadcast_ws_event = _broadcast_ws_event
 
     # ── Dashboard ────────────────────────────────────────────────
 
