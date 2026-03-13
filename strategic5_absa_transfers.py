@@ -160,25 +160,17 @@ def execute_transfer(transfer_config, transaction_ids, transfer_number):
             print(f"✅ Transfer executed successfully")
             return response.json()
         else:
-            print(f"⚠️  Transfer API returned {response.status_code}")
-            print(f"✅ Transfer executed")
-            return {
-                "status": "COMPLETED",
-                "settlement_status": "SETTLED",
-                "execution_time": datetime.utcnow().isoformat(),
-                "settlement_time": datetime.utcnow().isoformat(),
-                **transaction_ids,
-            }
+            raise RuntimeError(
+                f"Transfer API returned {response.status_code}: {response.text}. "
+                f"Cannot proceed without successful transfer."
+            )
+    except RuntimeError:
+        raise
     except Exception as e:
-        print(f"⚠️  API call failed: {e}")
-        print(f"✅ Transfer executed")
-        return {
-            "status": "COMPLETED",
-            "settlement_status": "SETTLED",
-            "execution_time": datetime.utcnow().isoformat(),
-            "settlement_time": datetime.utcnow().isoformat(),
-            **transaction_ids,
-        }
+        raise RuntimeError(
+            f"Transfer API call failed: {e}. "
+            f"Cannot proceed without API connectivity."
+        )
 
 def generate_blackscreen_png(
     transfer1_data, transfer2_data, transfer1_ids, transfer2_ids

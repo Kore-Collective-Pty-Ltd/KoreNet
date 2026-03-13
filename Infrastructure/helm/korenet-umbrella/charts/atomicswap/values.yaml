@@ -243,18 +243,12 @@ livenessProbe:
   httpGet:
     path: /health
     port: http
-    httpHeaders:
-    - name: X-LICK-HMAC
-      value: "$(KORE_LICK_HMAC_KEY)"
   initialDelaySeconds: 15
   periodSeconds: 20
 readinessProbe:
   httpGet:
     path: /health
     port: http
-    httpHeaders:
-    - name: X-LICK-HMAC
-      value: "$(KORE_LICK_HMAC_KEY)"
   initialDelaySeconds: 5
   periodSeconds: 10
 resources:
