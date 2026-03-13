@@ -105,7 +105,7 @@ def execute_fnb_transfer():
     # LICK key from environment or default
     lick_key = os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("KORE_LICK_HMAC_KEY")
     if not lick_key:
-        raise RuntimeError("KORE_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY environment variable must be set.")
+        raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
     
     # Try multiple endpoints with different LICK configurations
     endpoints_to_try = [

@@ -46,9 +46,9 @@ def execute_fnb_payment():
     print("=" * 80)
 
     # Get LICK HMAC secret from environment (plain string, not base64 decoded)
-    lick_hmac_secret = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("KORE_LICK_HMAC_KEY")
+    lick_hmac_secret = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
     if not lick_hmac_secret:
-        raise RuntimeError("KORE_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY environment variable must be set.")
+        raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
 
     # Get JWT token from environment or file
     jwt_token = os.getenv("JWT_BEARER")
@@ -133,9 +133,9 @@ def execute_chase_payment():
     print("=" * 80)
 
     # Get LICK HMAC secret from environment (plain string, not base64 decoded)
-    lick_hmac_secret = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("KORE_LICK_HMAC_KEY")
+    lick_hmac_secret = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
     if not lick_hmac_secret:
-        raise RuntimeError("KORE_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY environment variable must be set.")
+        raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
 
     # Get JWT token from environment or file
     jwt_token = os.getenv("JWT_BEARER")

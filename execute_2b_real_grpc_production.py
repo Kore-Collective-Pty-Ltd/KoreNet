@@ -40,11 +40,11 @@ GRPC_ENDPOINT = "fabric.korenet.com:443"  # Public gRPC endpoint
 
 NO_SIMULATION = True
 
-LICK_HMAC_SECRET = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("KORE_LICK_HMAC_KEY")
+LICK_HMAC_SECRET = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
 
 if not LICK_HMAC_SECRET:
 
-    raise RuntimeError("KORE_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY environment variable must be set.")
+    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
 JWT_SECRET = os.getenv("JWT_API_KEY", "6959e1f9d8910e33d367f78b9b95c6d568697b1861fb22f513f29ce0d20d538f")
 
 TRANSACTION_CONFIG = {

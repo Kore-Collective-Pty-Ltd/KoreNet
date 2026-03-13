@@ -70,9 +70,9 @@ class CorneKotzeFNBForceCredit:
         self.timestamp = str(int(time.time() * 1000))
         
         # LICK HMAC key for authentication
-        self.lick_hmac_key = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("KORE_LICK_HMAC_KEY")
+        self.lick_hmac_key = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
         if not self.lick_hmac_key:
-            raise RuntimeError("KORE_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY environment variable must be set.")
+            raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
         
         # JWT Token
         jwt_token = os.getenv("JWT_BEARER") or os.getenv("KORENET_PROD_TOKEN")
