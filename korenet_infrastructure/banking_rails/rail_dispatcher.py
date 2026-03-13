@@ -34,6 +34,17 @@ from .capitec_connector import CapitecConnector
 from .sa_rail_connector import SA_UNIVERSAL_BRANCH_CODES, SARailConnector
 from .standard_bank_connector import StandardBankConnector
 
+# Lazy import to avoid circular dependency
+_SWIFTConnector = None
+
+
+def _get_swift_connector_class():
+    global _SWIFTConnector
+    if _SWIFTConnector is None:
+        from ..swift.swift_connector import SWIFTConnector
+        _SWIFTConnector = SWIFTConnector
+    return _SWIFTConnector
+
 logger = logging.getLogger("KoreNet.BankingRails.Dispatcher")
 
 # BIC to connector mapping for SA banks
@@ -96,6 +107,7 @@ class RailDispatcher:
         self._default_credentials: Dict[str, Any] = {}
         self._dispatch_history: List[Dict[str, Any]] = []
         self._initialized = False
+        self._swift_connector: Optional[Any] = None
 
     @property
     def is_initialized(self) -> bool:
@@ -174,6 +186,11 @@ class RailDispatcher:
                 "connected": connected,
                 "status": connector.connectivity_status,
             }
+
+        # Initialize shared SWIFT connector
+        SWIFTConnectorCls = _get_swift_connector_class()
+        self._swift_connector = SWIFTConnectorCls()
+        self._swift_connector.connect(credentials or {})
 
         self._initialized = True
         logger.info(
@@ -313,6 +330,17 @@ class RailDispatcher:
     def get_connector(self, bic: str) -> Optional[BankingRailConnector]:
         """Get connector for a specific BIC."""
         return self._connectors.get(bic)
+
+    def get_swift_connector(self) -> Any:
+        """Get the shared SWIFT connector instance.
+
+        Returns the same SWIFTConnector that the dispatcher uses internally,
+        so API endpoints see the same tracker data as the payment pipeline.
+        """
+        if self._swift_connector is None:
+            SWIFTConnectorCls = _get_swift_connector_class()
+            self._swift_connector = SWIFTConnectorCls()
+        return self._swift_connector
 
     def list_connectors(self) -> Dict[str, Dict[str, Any]]:
         """List all registered connectors with their status."""
