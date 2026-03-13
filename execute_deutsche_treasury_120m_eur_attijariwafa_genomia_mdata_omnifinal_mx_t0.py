@@ -78,9 +78,9 @@ WISE_PROFILE_ID = os.environ.get("WISE_PROFILEID", "")
 
 LICK_HMAC_KEY = (
     os.environ.get("KORE_LICK_HMAC_KEY")
-    or os.environ.get("JWT_SECRET", "")
+    or os.environ.get("JWT_SECRET") or ""
 )
-JWT_SECRET = os.environ.get("JWT_SECRET", "")
+JWT_SECRET = os.environ.get("JWT_SECRET") or os.environ.get("KORE_LICK_HMAC_KEY") or ""
 
 if not WISE_API_TOKEN:
     logger.error("WISE_API environment variable is not set")
