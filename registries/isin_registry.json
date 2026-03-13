@@ -1,8 +1,8 @@
 {
   "metadata": {
     "created_at": "2025-12-16T22:50:11+00:00",
-    "last_updated": "2026-03-12T06:18:48.174845+00:00",
-    "total_isins": 202
+    "last_updated": "2026-03-13T08:41:11.055386+00:00",
+    "total_isins": 203
   },
   "isins": {
     "GB9BAFA78579": {
@@ -7121,6 +7121,49 @@
         "immediately_puttable": true,
         "coupon_rate": "5.00%",
         "issuer_entity": "Kore.ai"
+      }
+    },
+    "US1101730323": {
+      "isin": "US1101730323",
+      "coreledger_isin": "CLBK202603133B6CFA",
+      "registration_id": "ISIN-REG-5FED00F3ABFF",
+      "instrument_type": "NCD",
+      "issuer": "JPMorgan Chase Bank, N.A.",
+      "holder": "AMERICAN METALLURGY DE M\u00c9XICO, S.A. DE C.V.",
+      "principal": 26000000000.0,
+      "currency": "USD",
+      "issue_date": "2026-03-13",
+      "maturity_date": "2031-03-13",
+      "ncd_id": "JPM-NCD-26BUSD-5Y-20260313-DEF81EDD",
+      "coreledger_ref": "CLBK20260313DBBA29",
+      "deposit_reference": "CLEARSTREAM-JPM-NCD-26BUSD-5Y-20260313-DEF81EDD",
+      "registration_timestamp": "2026-03-13T08:41:11.055324+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "3",
+        "country_code": "US"
+      },
+      "blockchain_anchor": "e2b051e6313e183566d3dc29802198dc6e1662cbb5488dfe02744a10264e4f40",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "euroclear_listing": "Euroclear Bank SA/NV",
+        "binance_listing": "Binance Exchange",
+        "depository_code": "CEDELULLXXX",
+        "euroclear_code": "MGTCBEBEECL",
+        "term_years": 5,
+        "interest_rate": 5.0,
+        "day_count": "ACT/360",
+        "payment_frequency": "SEMI_ANNUAL",
+        "instrument_kore_id": "KORE-NCD-79768F5A-D382",
+        "uetr": "96c36fe1-ff67-4f8a-b243-de79057aa206",
+        "escrow_id": "KESF-JPM-20260313-daf1b81e",
+        "immediately_callable": true,
+        "immediately_puttable": true,
+        "coupon_rate": "5.00%"
       }
     }
   }
