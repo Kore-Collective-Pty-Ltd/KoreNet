@@ -53,6 +53,20 @@
         "azureKeyVault": "koreconfigsa",
         "k8sSecret": "bryan-maiden-superadmin-cert"
       },
+      "mtlsCertificate": {
+        "pfx": "bryan-korenet-superadmin-mtls.pfx",
+        "crt": "bryan-korenet-superadmin-mtls.crt",
+        "key": "bryan-korenet-superadmin-mtls.key",
+        "pem": "bryan-korenet-superadmin-mtls.pem",
+        "csr": "bryan-korenet-superadmin-mtls.csr",
+        "metadata": "bryan-korenet-superadmin-mtls-metadata.json",
+        "fingerprint": "2E:8A:6A:15:2E:D1:D9:1E:EA:80:82:BD:56:CF:30:56:AC:58:41:93",
+        "azureKeyVault": "korenet-kv",
+        "azureSecretName": "bryan-korenet-superadmin-mtls-pfx",
+        "k8sSecret": "bryan-korenet-superadmin-mtls-cert",
+        "validFrom": "2026-03-13T16:26:16Z",
+        "validTo": "2036-03-10T16:26:16Z"
+      },
       "authentication": {
         "jwtTokens": "bryan-maiden-jwt-tokens.json",
         "lickKey": "stored-in-metadata",
