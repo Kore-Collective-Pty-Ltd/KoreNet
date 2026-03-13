@@ -16,6 +16,9 @@ from .monitoring_fabric import MonitoringFabric
 from .paypack_generator import PayPackGenerator
 from .kore_now import KoreNowService
 from .interceptor import KorePaymentInterceptor
+from .payment_monitor import PaymentMonitor, AlertRule, AlertSeverity, AlertStatus, MetricType
+from .multicurrency_settlement import MultiCurrencySettlementEngine, SettlementCurrency, FXRateSource
+from .auth import KoreNetAuth, Role, Permission, AuthenticationError, AuthorizationError
 
 __all__ = [
     "BICValidator",
@@ -32,4 +35,17 @@ __all__ = [
     "PayPackGenerator",
     "KoreNowService",
     "KorePaymentInterceptor",
+    "PaymentMonitor",
+    "AlertRule",
+    "AlertSeverity",
+    "AlertStatus",
+    "MetricType",
+    "MultiCurrencySettlementEngine",
+    "SettlementCurrency",
+    "FXRateSource",
+    "KoreNetAuth",
+    "Role",
+    "Permission",
+    "AuthenticationError",
+    "AuthorizationError",
 ]
