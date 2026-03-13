@@ -1110,6 +1110,7 @@ def create_app(
             return
         retry_delay = 1.0
         while True:
+            pubsub = None
             try:
                 pubsub = _redis_client.pubsub()
                 await pubsub.subscribe(_redis_channel)
@@ -1125,6 +1126,12 @@ def create_app(
                 logger.warning("Redis subscriber error (retrying in %.1fs): %s", retry_delay, _sub_err)
                 await asyncio.sleep(retry_delay)
                 retry_delay = min(retry_delay * 2, 30.0)  # cap at 30s
+            finally:
+                if pubsub:
+                    try:
+                        await pubsub.close()
+                    except Exception:
+                        pass
 
     @app.on_event("startup")
     async def _start_redis_subscriber() -> None:
