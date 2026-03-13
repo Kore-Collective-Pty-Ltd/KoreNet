@@ -516,7 +516,7 @@ class BankOnboardingManager:
         if not self._database:
             return
         try:
-            self._database.save_onboarding(record.to_dict())
+            self._database.save_onboarding(record.bic, record.to_dict())
         except Exception as exc:
             logger.warning("Failed to persist onboarding record %s: %s",
                           record.onboarding_id, exc)

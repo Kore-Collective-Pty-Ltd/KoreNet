@@ -284,7 +284,7 @@ def create_app(
 
         # Feature 5: Persist transaction to database
         try:
-            db.save_transaction(txn.to_dict())
+            db.save_transaction(txn.kore_id, txn.to_dict())
         except Exception as _db_err:
             logger.warning("DB persistence failed (non-fatal): %s", _db_err)
 
