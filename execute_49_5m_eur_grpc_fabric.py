@@ -5,6 +5,7 @@ Execution via gRPC Fabric with LICK Authentication
 Using KoreOrchestrator + KoreRouter + Escrow Smart Contracts
 """
 
+import os
 import sys
 sys.path.insert(0, '/tmp')
 

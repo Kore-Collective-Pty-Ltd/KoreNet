@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Execute 100K ZAR FNB payment immediately after PR merge"""
+import os
 import requests
 import json
 import uuid
