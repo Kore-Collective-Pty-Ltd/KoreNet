@@ -194,7 +194,9 @@ PRESERVED_ACCOUNTS = [
 
 
 def generate_hmac_signature(data: str, variant: str) -> str:
-    secret = os.environ.get("JWT_SECRET", os.environ.get("LICK_HMAC_SECRET", "kore-lick-production-secret"))
+    secret = os.environ.get("JWT_SECRET") or os.environ.get("LICK_HMAC_SECRET")
+    if not secret:
+        raise RuntimeError("JWT_SECRET or LICK_HMAC_SECRET environment variable must be set.")
     message = f"{variant}:{data}".encode()
     return hmac.new(secret.encode(), message, hashlib.sha256).hexdigest()[:32]
 

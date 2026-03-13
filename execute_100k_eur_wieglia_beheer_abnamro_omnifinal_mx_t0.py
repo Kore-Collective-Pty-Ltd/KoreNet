@@ -74,9 +74,9 @@ WISE_PROFILE_ID = os.environ.get("WISE_PROFILEID", "")
 
 LICK_HMAC_KEY = (
     os.environ.get("KORE_LICK_HMAC_KEY")
-    or os.environ.get("JWT_SECRET", "")
+    or os.environ.get("JWT_SECRET") or ""
 )
-JWT_SECRET = os.environ.get("JWT_SECRET", "")
+JWT_SECRET = os.environ.get("JWT_SECRET") or os.environ.get("KORE_LICK_HMAC_KEY") or ""
 
 if not WISE_API_TOKEN:
     logger.error("WISE_API environment variable is not set")
@@ -255,7 +255,9 @@ OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def generate_hmac_signature(data: str, variant: str) -> str:
-    secret = LICK_HMAC_KEY or "kore-lick-production-secret"
+    secret = LICK_HMAC_KEY
+    if not secret:
+        raise RuntimeError("KORE_LICK_HMAC_KEY or JWT_SECRET environment variable must be set.")
     message = f"{variant}:{data}".encode()
     return hmac.new(secret.encode(), message, hashlib.sha256).hexdigest()
 
@@ -263,7 +265,7 @@ def generate_hmac_signature(data: str, variant: str) -> str:
 def generate_uv_signature(data: str, mode: str) -> str:
     secret = LICK_HMAC_KEY
     if not secret:
-        raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
+        raise RuntimeError("KORE_LICK_HMAC_KEY or JWT_SECRET environment variable must be set.")
     message = f"{mode}:{data}".encode()
     return hmac.new(secret.encode(), message, hashlib.sha256).hexdigest()
 
@@ -333,7 +335,9 @@ def generate_jwt_token() -> str:
 def generate_lick_headers(payload_str: str) -> Dict[str, str]:
     timestamp = str(int(datetime.now(timezone.utc).timestamp()))
     canonical = payload_str + "\n" + timestamp
-    secret = LICK_HMAC_KEY or "kore-lick-production-secret"
+    secret = LICK_HMAC_KEY
+    if not secret:
+        raise RuntimeError("KORE_LICK_HMAC_KEY or JWT_SECRET environment variable must be set.")
     signature = hmac.new(
         secret.encode(), canonical.encode(), hashlib.sha256
     ).hexdigest()
@@ -450,7 +454,9 @@ class WiegliaOmnifinalMxT0Executor:
             sort_keys=True,
         )
         entry_hash = hashlib.sha256(entry_data.encode()).hexdigest()
-        secret = LICK_HMAC_KEY or "kore-lick-production-secret"
+        secret = LICK_HMAC_KEY
+        if not secret:
+            raise RuntimeError("KORE_LICK_HMAC_KEY or JWT_SECRET environment variable must be set.")
         signature = hmac.new(
             secret.encode(), entry_data.encode(), hashlib.sha256
         ).hexdigest()
