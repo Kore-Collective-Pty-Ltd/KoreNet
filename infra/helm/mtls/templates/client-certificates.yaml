@@ -18,19 +18,19 @@ spec:
   {{- if .emailAddresses }}
   emailAddresses:
     {{- range .emailAddresses }}
-    - {{ . }}
+    - {{ . | quote }}
     {{- end }}
   {{- end }}
   {{- if .dnsNames }}
   dnsNames:
     {{- range .dnsNames }}
-    - {{ . }}
+    - {{ . | quote }}
     {{- end }}
   {{- end }}
   {{- if .ipAddresses }}
   ipAddresses:
     {{- range .ipAddresses }}
-    - {{ . }}
+    - {{ . | quote }}
     {{- end }}
   {{- end }}
   privateKey:
