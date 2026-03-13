@@ -912,14 +912,26 @@ class FinalPackPdfTemplate:
             ["Remittance Reference", self.kore_id],
             ["Payment Date", self.transaction.get('value_date', self.timestamp.strftime('%Y-%m-%d'))],
             ["Amount Remitted", self.transaction.get('formatted_amount', 'N/A')],
-            ["Beneficiary", self.beneficiary.get('account_name', 'N/A')],
-            ["Beneficiary Account", self.beneficiary.get('account_number', 'N/A')],
-            ["Beneficiary Bank", f"{self.beneficiary.get('bank_name', 'N/A')} ({self.beneficiary.get('swift_bic', 'N/A')})"],
+        ]
+        if self.beneficiary.get('receiving_bank'):
+            remittance_data.extend([
+                ["Receiving Bank (Field 57)", f"{self.beneficiary.get('receiving_bank', 'N/A')} ({self.beneficiary.get('receiving_bank_swift', 'N/A')})"],
+                ["Further Credit (Line 57A)", f"{self.beneficiary.get('bank_name', 'N/A')} ({self.beneficiary.get('swift_bic', 'N/A')})"],
+                ["Account Name", self.beneficiary.get('account_name', 'N/A')],
+                ["Account Number", self.beneficiary.get('account_number', 'N/A')],
+            ])
+        else:
+            remittance_data.extend([
+                ["Beneficiary", self.beneficiary.get('account_name', 'N/A')],
+                ["Beneficiary Account", self.beneficiary.get('account_number', 'N/A')],
+                ["Beneficiary Bank", f"{self.beneficiary.get('bank_name', 'N/A')} ({self.beneficiary.get('swift_bic', 'N/A')})"],
+            ])
+        remittance_data.extend([
             ["Remitter", self.originator.get('account_name', 'N/A')],
             ["Remitter Bank", f"{self.sender_bank_name} ({self.sender_bank_swift})"],
             ["UETR", self.uetr],
             ["Settlement Type", self.transaction.get('settlement_type', 'T+0 IMMEDIATE SETTLEMENT')],
-        ]
+        ])
         table = Table(remittance_data, colWidths=[2.5*inch, 4*inch])
         table.setStyle(create_table_style())
         story.append(table)
@@ -982,8 +994,12 @@ class FinalPackPdfTemplate:
             ["Escrow Created", self.timestamp.isoformat()],
             ["Escrow Released", self.timestamp.isoformat()],
             ["Release Condition", "Settlement Confirmation Received"],
-            ["Beneficiary", self.beneficiary.get('account_name', 'N/A')],
         ]
+        if self.beneficiary.get('receiving_bank'):
+            escrow_data.append(["Receiving Bank (Field 57)", f"{self.beneficiary.get('receiving_bank', 'N/A')} ({self.beneficiary.get('receiving_bank_swift', 'N/A')})"])
+            escrow_data.append(["Further Credit (Line 57A)", self.beneficiary.get('account_name', 'N/A')])
+        else:
+            escrow_data.append(["Beneficiary", self.beneficiary.get('account_name', 'N/A')])
         table = Table(escrow_data, colWidths=[2.5*inch, 4*inch])
         table.setStyle(create_table_style())
         story.append(table)
@@ -1008,20 +1024,33 @@ class FinalPackPdfTemplate:
             [f":32A: {self.transaction.get('value_date', self.timestamp.strftime('%Y-%m-%d')).replace('-', '')}{self.transaction.get('currency', 'USD')}{self.transaction.get('amount', '0')}"],
             [f":50K: {self.originator.get('account_name', 'N/A')}"],
             [f":52A: {self.sender_bank_swift}"],
-            [f":57A: {self.beneficiary.get('swift_bic', 'N/A')}"],
-            [f":59: /{self.beneficiary.get('account_number', 'N/A')}"],
-            [f"    {self.beneficiary.get('account_name', 'N/A')}"],
+        ]
+        if self.beneficiary.get('receiving_bank'):
+            black_screen_content.extend([
+                [f":57A: {self.beneficiary.get('receiving_bank_swift', 'N/A')}"],
+                [f"    {self.beneficiary.get('receiving_bank', 'N/A')}"],
+                [f":72: /REC/FURTHER CREDIT TO"],
+                [f"    /{self.beneficiary.get('swift_bic', 'N/A')}"],
+                [f"    {self.beneficiary.get('bank_name', 'N/A')}"],
+                [f"    /ACC/{self.beneficiary.get('account_name', 'N/A')}"],
+                [f"    /{self.beneficiary.get('account_number', 'N/A')}"],
+            ])
+        else:
+            black_screen_content.extend([
+                [f":57A: {self.beneficiary.get('swift_bic', 'N/A')}"],
+                [f":59: /{self.beneficiary.get('account_number', 'N/A')}"],
+                [f"    {self.beneficiary.get('account_name', 'N/A')}"],
+            ])
+        black_screen_content.extend([
             [f":70: /ROC/{self.kore_id}"],
             [":71A: OUR"],
-            [f":72: /ACC/{self.kore_id}"],
-            ["    /ACK/REQUEST ACKNOWLEDGMENT"],
             [f":121: {self.uetr}"],
             ["=" * 50],
             ["DELIVERY STATUS: DELIVERED"],
             [f"ACK TIMESTAMP: {self.timestamp.isoformat()}"],
             ["SETTLEMENT: CONFIRMED"],
             ["=" * 50],
-        ]
+        ])
         
         # Black screen style table
         black_table = Table([[line[0]] for line in black_screen_content], colWidths=[6.5*inch])
@@ -1043,6 +1072,16 @@ class FinalPackPdfTemplate:
         story.append(Paragraph("PACS.008 RAW COPY (ISO 20022)", self.styles['SectionTitle']))
         story.append(Spacer(1, 0.2*inch))
         
+        if self.beneficiary.get('receiving_bank'):
+            intrmy_agt_xml = f"""
+      <IntrmyAgt1>
+        <FinInstnId>
+          <BICFI>{self.beneficiary.get('receiving_bank_swift', 'N/A')}</BICFI>
+          <Nm>{self.beneficiary.get('receiving_bank', 'N/A')}</Nm>
+        </FinInstnId>
+      </IntrmyAgt1>"""
+        else:
+            intrmy_agt_xml = ""
         pacs_xml = f'''<?xml version="1.0" encoding="UTF-8"?>
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
   <FIToFICstmrCdtTrf>
@@ -1070,7 +1109,7 @@ class FinalPackPdfTemplate:
         <FinInstnId>
           <BICFI>{self.sender_bank_swift}</BICFI>
         </FinInstnId>
-      </DbtrAgt>
+      </DbtrAgt>{intrmy_agt_xml}
       <CdtrAgt>
         <FinInstnId>
           <BICFI>{self.beneficiary.get('swift_bic', 'N/A')}</BICFI>
@@ -1193,9 +1232,17 @@ class FinalPackPdfTemplate:
             ["Event 1", f"{base_time}:12Z - Message Sent by {self.sender_bank_swift}"],
             ["Event 2", f"{base_time}:13Z - Message Received by Intermediary"],
             ["Event 3", f"{base_time}:14Z - Settlement Confirmed"],
-            ["Event 4", f"{base_time}:15Z - Credit Applied to {self.beneficiary.get('account_number', 'N/A')}"],
-            ["Event 5", f"{base_time}:16Z - Funds Available to Beneficiary"],
         ]
+        if self.beneficiary.get('receiving_bank'):
+            tracking_data.extend([
+                ["Event 4", f"{base_time}:15Z - Credit Applied to {self.beneficiary.get('account_number', 'N/A')} via {self.beneficiary.get('receiving_bank', 'N/A')} (Field 57)"],
+                ["Event 5", f"{base_time}:16Z - Funds Available (Further Credit Line 57A)"],
+            ])
+        else:
+            tracking_data.extend([
+                ["Event 4", f"{base_time}:15Z - Credit Applied to {self.beneficiary.get('account_number', 'N/A')}"],
+                ["Event 5", f"{base_time}:16Z - Funds Available to Beneficiary"],
+            ])
         table = Table(tracking_data, colWidths=[1.5*inch, 5*inch])
         table.setStyle(create_table_style())
         story.append(table)
