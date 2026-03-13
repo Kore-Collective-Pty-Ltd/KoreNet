@@ -477,7 +477,7 @@ class KoreNetDatabase:
                     record.get("source_region", "SADC"),
                     record.get("destination_region", "SADC"),
                     record.get("status", "PLANNED"),
-                    json.dumps(record.get("rail_types", [])),
+                    json.dumps(record.get("supported_rails", record.get("rail_types", []))),
                     json.dumps(record.get("metadata", {})),
                     record.get("created_at", datetime.now(timezone.utc).isoformat()),
                     record.get("activated_at"),
