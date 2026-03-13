@@ -287,7 +287,7 @@ class KorePaymentInterceptor:
 
             # ── Rail dispatch ───────────────────────────────────────
             rail_response = None
-            if self.rail_dispatcher and self.rail_dispatcher._initialized:
+            if self.rail_dispatcher and self.rail_dispatcher.is_initialized:
                 # Real banking rail dispatch
                 rail_request = RailPaymentRequest(
                     kore_id=kore_id,
@@ -315,10 +315,15 @@ class KorePaymentInterceptor:
                 )
                 txn.metadata["rail_dispatch"] = rail_response.to_dict()
 
-                if rail_response.status == RailPaymentStatus.REJECTED:
+                if rail_response.status in (RailPaymentStatus.REJECTED, RailPaymentStatus.FAILED):
+                    self.escrow_manager.cancel_escrow(
+                        escrow["escrow_id"],
+                        f"Rail dispatch {rail_response.status.value}: {rail_response.error_message}",
+                    )
+                    escrow_id_to_cleanup = None
                     sm.transition(
                         PaymentState.FAILED,
-                        reason=f"Rail dispatch rejected: {rail_response.error_message}",
+                        reason=f"Rail dispatch {rail_response.status.value}: {rail_response.error_message}",
                     )
                     self._processed.append(txn)
                     return txn
@@ -425,6 +430,11 @@ class KorePaymentInterceptor:
             txn.reconciliation = recon
 
             if recon["status"] != "RECONCILIATION_CONFIRMED":
+                self.escrow_manager.cancel_escrow(
+                    escrow["escrow_id"],
+                    f"Reconciliation failed: {recon['status']}",
+                )
+                escrow_id_to_cleanup = None
                 sm.transition(PaymentState.FAILED, reason=f"Reconciliation failed: {recon['status']}")
                 self._processed.append(txn)
                 return txn
