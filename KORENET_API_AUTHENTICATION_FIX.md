@@ -75,7 +75,7 @@ SIGNER_ID = "bryan-maiden"
 ```bash
 # Set environment variables
 export JWT_BEARER="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-export LICK_HMAC_SECRET="jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
+export LICK_HMAC_SECRET="${KORE_LICK_HMAC_KEY}"  # Set from Azure Key Vault or env
 
 # Run the script
 python3 pair_wallet_0x549_infinity_master_vault.py
@@ -343,7 +343,7 @@ export JWT_BEARER=$(kubectl get secret korenet-jwt-secrets -n default -o jsonpat
    ```bash
    # Linux/macOS
    export JWT_BEARER=$(kubectl get secret korenet-jwt-secrets -n default -o jsonpath='{.data.korenet-prod-token}' | base64 -d)
-   export LICK_HMAC_SECRET="jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
+   export LICK_HMAC_SECRET="${KORE_LICK_HMAC_KEY}"  # Set from Azure Key Vault or env
    python3 pair_wallet_0x549_infinity_master_vault.py
    ```
 
