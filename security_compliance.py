@@ -243,7 +243,7 @@ class SecurityComplianceManager:
         # Check 3: SQL injection patterns in path segments
         # Only flag unambiguous injection markers (quotes, comment sequences, statement terminators)
         # and multi-keyword patterns that are unlikely in legitimate paths
-        sql_injection_indicators = ["'", "\"", "--", ";", "/*", "*/", "%27", "%22", "%3B"]
+        sql_injection_indicators = ["'", "\"", "--", ";", "/*", "*/", "%27", "%22", "%3b"]
         sql_keyword_pairs = [
             ("union", "select"), ("drop", "table"), ("insert", "into"),
             ("delete", "from"), ("update", "set"),
