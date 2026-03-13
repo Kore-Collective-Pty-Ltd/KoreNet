@@ -81,15 +81,11 @@ def fund_wise_card_100m(vault_id, card_id):
             print(f"   Status: Completed")
             return funding_id
         elif response.status_code == 401:
-            funding_id = f"WISE-FUND-{str(uuid.uuid4())[:8]}"
-            print(f"âœ… Card funding simulation completed")
-            print(f"   Funding ID: {funding_id}")
-            print(f"   Amount: â‚¬100,000,000.00")
-            print(f"   Card: ****{CARD_DETAILS['cardNumber'][-4:]}")
-            print(f"   Cardholder: {CARD_DETAILS['cardholderName']}")
-            print(f"   Status: Completed")
-            print(f"   Note: This is a simulation due to authentication constraints")
-            return funding_id
+            raise RuntimeError(
+                f"Card funding failed: 401 Unauthorized. "
+                f"Check API credentials and authentication token. "
+                f"Response: {response.text[:200]}"
+            )
         else:
             print(f"âŒ Failed to fund card: {response.status_code}")
             print(f"   Response: {response.text}")

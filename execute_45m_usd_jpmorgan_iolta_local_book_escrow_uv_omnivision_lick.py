@@ -199,7 +199,9 @@ class TransferResult:
 # =============================================================================
 
 # Default LICK HMAC Key (from working scripts - can be overridden by env var)
-DEFAULT_LICK_HMAC_KEY = "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
+DEFAULT_LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+if not DEFAULT_LICK_HMAC_KEY:
+    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
 
 def get_lick_key_bytes(secret: str = None) -> bytes:
     """Get LICK key bytes - try base64 decode first, fallback to UTF-8

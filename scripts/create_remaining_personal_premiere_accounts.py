@@ -28,7 +28,9 @@ from datetime import datetime, timezone, timedelta
 
 VAULT_ID = "VAULT-HSBC-UK-C20071E1051C"
 SORT_CODE = "400516"
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("KORE_LICK_HMAC_KEY")
+if not LICK_HMAC_KEY:
+    raise RuntimeError("KORE_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY environment variable must be set.")
 SWIFT_CODE = "HBUKGB4B"
 BANK_NAME = "HSBC UK Bank plc"
 

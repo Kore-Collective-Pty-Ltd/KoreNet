@@ -33,9 +33,11 @@ if not JWT_TOKEN:
 logger.info(f"Using JWT_BEARER from Devin secrets (length: {len(JWT_TOKEN)})")
 logger.info(f"JWT_SECRET available: {bool(JWT_SECRET)} (length: {len(JWT_SECRET)})")
 
-LICK_HMAC_SECRET = os.getenv(
-    "LICK_HMAC_SECRET", "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
-)
+LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET") or os.getenv("KORE_LICK_HMAC_KEY")
+
+if not LICK_HMAC_SECRET:
+
+    raise RuntimeError("LICK_HMAC_SECRET or KORE_LICK_HMAC_KEY environment variable must be set.")
 
 MAHKOTA_VAULT_ID = "MAHKOTA-VAULT-20251018225553"
 INVESTEC_NOSTRO = "INVESTEC-NOSTRO-MARJORIE-20B"

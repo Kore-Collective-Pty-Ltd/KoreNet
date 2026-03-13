@@ -76,7 +76,7 @@ class GFOMultiTransfer:
             }
         ]
         
-        self.hmac_key = os.getenv("LICK_HMAC_SECRET", "korenet-lick-production-key-2024").encode()
+        self.hmac_key = os.getenv("LICK_HMAC_SECRET") or os.getenv("LICK_HMAC_SECRET").encode()
         self.token = os.getenv("KORENET_PROD_TOKEN", "")
         
         self.results = []

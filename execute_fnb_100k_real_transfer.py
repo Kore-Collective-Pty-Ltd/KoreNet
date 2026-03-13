@@ -103,7 +103,9 @@ def execute_fnb_transfer():
     idempotency_key = str(uuid.uuid4())
     
     # LICK key from environment or default
-    lick_key = os.environ.get('KORE_LICK_HMAC_KEY', 'jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=')
+    lick_key = os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("KORE_LICK_HMAC_KEY")
+    if not lick_key:
+        raise RuntimeError("KORE_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY environment variable must be set.")
     
     # Try multiple endpoints with different LICK configurations
     endpoints_to_try = [
