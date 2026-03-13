@@ -520,14 +520,22 @@ class FinalPackPdfTemplate:
             ["TRANSACTION DETAILS", ""],
             ["Amount", formatted_amount],
             ["Amount in Words", amount_words],
-            ["Beneficiary", f"{self.beneficiary.get('account_name', 'N/A')} (Acct: {self.beneficiary.get('account_number', 'N/A')})"],
-            ["Beneficiary Bank", f"{self.beneficiary.get('bank_name', 'N/A')} ({self.beneficiary.get('swift_bic', 'N/A')})"],
+        ]
+        # Use Field 57A references when receiving_bank is present
+        if self.beneficiary.get('receiving_bank'):
+            data.append(["Receiving Bank (Field 57)", f"{self.beneficiary.get('receiving_bank', 'N/A')} ({self.beneficiary.get('receiving_bank_swift', 'N/A')})"])
+            data.append(["Further Credit (Line 57A)", f"{self.beneficiary.get('account_name', 'N/A')} (Acct: {self.beneficiary.get('account_number', 'N/A')})"])
+            data.append(["Credit To Bank", f"{self.beneficiary.get('bank_name', 'N/A')} ({self.beneficiary.get('swift_bic', 'N/A')})"])
+        else:
+            data.append(["Beneficiary", f"{self.beneficiary.get('account_name', 'N/A')} (Acct: {self.beneficiary.get('account_number', 'N/A')})"])
+            data.append(["Beneficiary Bank", f"{self.beneficiary.get('bank_name', 'N/A')} ({self.beneficiary.get('swift_bic', 'N/A')})"])
+        data.extend([
             ["Settlement Date", self.transaction.get('value_date', self.timestamp.strftime('%Y-%m-%d'))],
             ["Settlement Type", self.transaction.get('settlement_type', 'T+0 IMMEDIATE SETTLEMENT')],
             ["UETR", self.uetr],
             ["KoreID", self.kore_id],
             ["TRN", self.trn],
-        ]
+        ])
         table = Table(data, colWidths=[2.5*inch, 4*inch])
         table.setStyle(create_table_style())
         return table
@@ -675,21 +683,23 @@ class FinalPackPdfTemplate:
             story.append(Paragraph(inst, self.styles['InstructionText']))
         story.append(PageBreak())
         
-        # ==================== PAGE 3: ORIGINATOR & BENEFICIARY TABLES ====================
-        story.append(Paragraph("ORIGINATOR & BENEFICIARY DETAILS", self.styles['SectionTitle']))
+        # ==================== PAGE 3: ORIGINATOR & RECEIVING BANK (FIELD 57) ====================
+        if self.beneficiary.get('receiving_bank'):
+            story.append(Paragraph("ORIGINATOR & RECEIVING BANK (SWIFT FIELD 57/57A)", self.styles['SectionTitle']))
+        else:
+            story.append(Paragraph("ORIGINATOR & BENEFICIARY DETAILS", self.styles['SectionTitle']))
         story.append(Spacer(1, 0.2*inch))
         
         # Originator Table
         story.append(self._create_originator_table())
         story.append(Spacer(1, 0.2*inch))
         
-        # Beneficiary Table
-        story.append(self._create_beneficiary_table())
-        story.append(Spacer(1, 0.2*inch))
-        
-        # SWIFT Field 57A - Receiving Bank + Further Credit
+        # SWIFT Field 57A table replaces beneficiary table when receiving_bank is present
         if self.beneficiary.get('receiving_bank'):
             story.append(self._create_swift_field_57a_table())
+        else:
+            # Fallback to standard beneficiary table (Field 59) for other callers
+            story.append(self._create_beneficiary_table())
         story.append(PageBreak())
         
         # ==================== PAGE 4: AUDIT LOG ====================
@@ -778,14 +788,28 @@ class FinalPackPdfTemplate:
         story.append(table)
         story.append(Spacer(1, 0.15*inch))
         
-        story.append(Paragraph("TO", self.styles['SubsectionTitle']))
-        to_data = [
-            ["Field", "Value"],
-            ["Beneficiary", self.beneficiary.get('account_name', 'N/A')],
-            ["Account", self.beneficiary.get('account_number', 'N/A')],
-            ["Bank", self.beneficiary.get('bank_name', 'N/A')],
-            ["SWIFT", self.beneficiary.get('swift_bic', 'N/A')],
-        ]
+        if self.beneficiary.get('receiving_bank'):
+            story.append(Paragraph("TO (SWIFT FIELD 57/57A)", self.styles['SubsectionTitle']))
+            to_data = [
+                ["Field", "Value"],
+                ["Receiving Bank (Field 57)", self.beneficiary.get('receiving_bank', 'N/A')],
+                ["Receiving Bank SWIFT", self.beneficiary.get('receiving_bank_swift', 'N/A')],
+                ["Further Credit (Line 57A)", self.beneficiary.get('line_57a', 'N/A')],
+                ["Bank Name", self.beneficiary.get('bank_name', 'N/A')],
+                ["SWIFT CODE", self.beneficiary.get('swift_bic', 'N/A')],
+                ["ACCOUNT NAME", self.beneficiary.get('account_name', 'N/A')],
+                ["ACCOUNT NUMBER", self.beneficiary.get('account_number', 'N/A')],
+                ["ACCOUNT SIGNATORY", self.beneficiary.get('account_signatory', 'N/A')],
+            ]
+        else:
+            story.append(Paragraph("TO", self.styles['SubsectionTitle']))
+            to_data = [
+                ["Field", "Value"],
+                ["Beneficiary", self.beneficiary.get('account_name', 'N/A')],
+                ["Account", self.beneficiary.get('account_number', 'N/A')],
+                ["Bank", self.beneficiary.get('bank_name', 'N/A')],
+                ["SWIFT", self.beneficiary.get('swift_bic', 'N/A')],
+            ]
         table = Table(to_data, colWidths=[2.5*inch, 4*inch])
         table.setStyle(create_table_style())
         story.append(table)
@@ -811,11 +835,23 @@ class FinalPackPdfTemplate:
         deposit_data = [
             ["Field", "Value"],
             ["Deposit Reference", f"DEP-{self.trn}"],
-            ["Account Number", self.beneficiary.get('account_number', 'N/A')],
-            ["Account Holder", self.beneficiary.get('account_name', 'N/A')],
-            ["Bank", self.beneficiary.get('bank_name', 'N/A')],
-            ["SWIFT", self.beneficiary.get('swift_bic', 'N/A')],
         ]
+        if self.beneficiary.get('receiving_bank'):
+            deposit_data.extend([
+                ["Receiving Bank (Field 57)", f"{self.beneficiary.get('receiving_bank', 'N/A')} ({self.beneficiary.get('receiving_bank_swift', 'N/A')})"],
+                ["Further Credit (Line 57A)", self.beneficiary.get('line_57a', 'N/A')],
+                ["ACCOUNT NAME", self.beneficiary.get('account_name', 'N/A')],
+                ["ACCOUNT NUMBER", self.beneficiary.get('account_number', 'N/A')],
+                ["Bank", self.beneficiary.get('bank_name', 'N/A')],
+                ["SWIFT CODE", self.beneficiary.get('swift_bic', 'N/A')],
+            ])
+        else:
+            deposit_data.extend([
+                ["Account Number", self.beneficiary.get('account_number', 'N/A')],
+                ["Account Holder", self.beneficiary.get('account_name', 'N/A')],
+                ["Bank", self.beneficiary.get('bank_name', 'N/A')],
+                ["SWIFT", self.beneficiary.get('swift_bic', 'N/A')],
+            ])
         table = Table(deposit_data, colWidths=[2.5*inch, 4*inch])
         table.setStyle(create_table_style())
         story.append(table)
