@@ -447,9 +447,7 @@ def get_tokenized_pan(vault_id, jwt_token, hmac_key):
         elif status_code:
             print(f"⚠️ Failed to tokenize via {endpoint}: {status_code}")
 
-    mock_token = f"TOKEN-{uuid.uuid4().hex[:16].upper()}"
-    print(f"⚠️ Using generated token: {mock_token}")
-    return mock_token, {"token": mock_token}
+    raise RuntimeError("Failed to obtain authentication token from API. Cannot proceed without valid token.")
 
 
 def register_with_issuer(vault_id, tokenized_pan, jwt_token, hmac_key):
@@ -605,9 +603,7 @@ def register_with_bank(vault_id, jwt_token, hmac_key):
         elif status_code:
             print(f"⚠️ Failed to register with bank via {endpoint}: {status_code}")
 
-    mock_account = f"TYME-{uuid.uuid4().hex[:12].upper()}"
-    print(f"⚠️ Using generated account number: {mock_account}")
-    return mock_account, {"accountNumber": mock_account}
+    raise RuntimeError("Failed to create Tyme account via API. Cannot proceed without valid account number.")
 
 
 def sync_with_korenet_ecosystem(vault_id, jwt_token, hmac_key):

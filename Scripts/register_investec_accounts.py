@@ -33,7 +33,9 @@ from typing import Dict, List, Any
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 INVESTEC_ONBOARDING_ENDPOINT = f"{KORENET_API_URL}/api/investec/InvestecOnboarding"
 JWT_BEARER = os.getenv("JWT_BEARER", "")
-LICK_HMAC_KEY = os.getenv("LICK_HMAC_KEY", "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=")
+LICK_HMAC_KEY = os.getenv("LICK_HMAC_KEY") or os.getenv("KORE_LICK_HMAC_KEY")
+if not LICK_HMAC_KEY:
+    raise RuntimeError("LICK_HMAC_KEY or KORE_LICK_HMAC_KEY environment variable must be set.")
 
 CARD_DELIVERY_ADDRESS = {
     "street": "4 Benson Place",

@@ -102,7 +102,9 @@ def execute_iban_transfer():
     }
     
     # Try to get LICK key from environment or use default
-    lick_key = os.getenv("LICK_HMAC_KEY", "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=")
+    lick_key = os.getenv("LICK_HMAC_KEY") or os.getenv("KORE_LICK_HMAC_KEY")
+    if not lick_key:
+        raise RuntimeError("LICK_HMAC_KEY or KORE_LICK_HMAC_KEY environment variable must be set.")
     
     # Generate LICK signature
     payload_str = json.dumps(transfer_payload, sort_keys=True)

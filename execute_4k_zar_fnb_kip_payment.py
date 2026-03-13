@@ -126,26 +126,6 @@ class FNBKIPPaymentProcessor:
         }
 
         
-        simulate_mode = os.getenv("KIP_SIMULATE_MODE", "false").lower() == "true"
-
-        if simulate_mode:
-            print(f"✅ FNB transfer simulated successfully!")
-
-            result = {
-                "status": "SIMULATED",
-                "payment_id": self.payment_id,
-                "amount": payment_data["Amount"],
-                "currency": payment_data["Currency"],
-                "beneficiary_account": payment_data["BeneficiaryAccount"],
-                "bank": payment_data["BankName"],
-                "swift_code": payment_data["SwiftCode"],
-                "execution_time": datetime.now(timezone.utc).isoformat(),
-                "simulation": True,
-            }
-
-            self.generate_kip_documentation(payment_data, result)
-            return True
-
         # Try FNB-specific endpoint first
         endpoint = f"{self.api_base}/institutionalvault/fnb/bank-transfer"
 

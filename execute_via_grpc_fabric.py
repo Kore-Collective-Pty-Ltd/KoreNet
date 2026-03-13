@@ -50,7 +50,9 @@ print(f"Bank: FNB ({PAYMENT['swift_bic']})")
 LICK_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
 if not LICK_KEY:
     # Try to get from Devin secrets
-    LICK_KEY = os.getenv("LICK_HMAC_KEY", "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=")
+    LICK_KEY = os.getenv("LICK_HMAC_KEY") or os.getenv("KORE_LICK_HMAC_KEY")
+    if not LICK_KEY:
+        raise RuntimeError("LICK_HMAC_KEY or KORE_LICK_HMAC_KEY environment variable must be set.")
 
 # Get JWT token
 JWT_TOKEN = os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))

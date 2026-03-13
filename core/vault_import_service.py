@@ -79,26 +79,16 @@ class VaultImportService:
                             "vaults": self.imported_vaults,
                         }
                     else:
-                        logger.warning(
-                            f"⚠ PayLockX API returned status {response.status}"
+                        raise RuntimeError(
+                            f"PayLockX API returned status {response.status}. "
+                            f"Cannot import vaults without a successful API response."
                         )
-                        return {
-                            "source": "PayLockX",
-                            "status": "api_error",
-                            "error": f"PayLockX API returned HTTP {response.status}",
-                            "vaults_imported": 0,
-                            "vaults": [],
-                        }
 
-        except Exception as e:
-            logger.error(f"❌ PayLockX import failed: {e}")
-            return {
-                "source": "PayLockX",
-                "status": "connection_error",
-                "error": str(e),
-                "vaults_imported": 0,
-                "vaults": [],
-            }
+        except aiohttp.ClientError as e:
+            raise RuntimeError(
+                f"PayLockX vault import failed: {e}. "
+                f"Cannot proceed without PayLockX API connectivity."
+            )
 
     async def import_from_korevault(self) -> Dict[str, Any]:
         """Import vaults from KoreVault API"""

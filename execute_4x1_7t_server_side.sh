@@ -14,8 +14,8 @@ VAULT_ENDPOINT="${KORENET_API_SERVICE}/api/vault"
 SETTLEMENT_ENDPOINT="${KORENET_API_SERVICE}/api/settlement"
 DOCUMENTATION_ENDPOINT="${KORENET_API_SERVICE}/api/documentation"
 
-JWT_SECRET="A8FspHKr4RYzXv4lTOKJzzMPVzhlT8iIuh0q9ydfhX0="
-LICK_HMAC_SECRET="jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
+JWT_SECRET="${KORENET_JWT_SECRET:?ERROR: KORENET_JWT_SECRET environment variable must be set.}"
+LICK_HMAC_SECRET="${KORE_LICK_HMAC_KEY:?ERROR: KORE_LICK_HMAC_KEY environment variable must be set.}"
 
 generate_jwt() {
     python3 -c "

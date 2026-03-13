@@ -36,7 +36,9 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 FABRIC_GRPC_URL = "fabric.korenet.cloud:443"
 
 # LICK Authentication
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "korenet-lick-hmac-secret-key-2024")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+if not LICK_HMAC_KEY:
+    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
 
 # Source Account (per user notes - Investec Marjorie Nostro)
 SOURCE_ACCOUNT = {

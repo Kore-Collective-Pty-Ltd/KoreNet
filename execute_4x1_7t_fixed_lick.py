@@ -32,7 +32,9 @@ HEALTH_ENDPOINT = f"{API_BASE_URL}/health"
 
 JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
 
-LICK_HMAC_SECRET = "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
+LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET") or os.getenv("KORE_LICK_HMAC_KEY")
+if not LICK_HMAC_SECRET:
+    raise RuntimeError("LICK_HMAC_SECRET or KORE_LICK_HMAC_KEY environment variable must be set.")
 
 MAHKOTA_VAULT_ID = "MAHKOTA-VAULT-20251018225553"
 TRANSFER_AMOUNT = 1700000000000.00  # 1.7 Trillion EUR

@@ -4,6 +4,7 @@ Execute R500,000 emergency FNB transfer via gRPC Fabric payments service
 Using LICK authentication and production payment infrastructure
 """
 
+import os
 import grpc
 import json
 import hmac
@@ -13,7 +14,11 @@ import uuid
 import sys
 from datetime import datetime
 
-LICK_HMAC_KEY = "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+
+if not LICK_HMAC_KEY:
+
+    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
 JWT_TOKEN = "FqZ4zNkaQ4eWOGNWsJsKHf2cdzYd7Dioa9Mf+/vAwlg="
 
 FABRIC_ENDPOINT = "fabric.korenet.cloud:443"
