@@ -172,7 +172,12 @@ class KorePaymentInterceptor:
             txn.compliance_result = compliance
 
             if not compliance["all_passed"]:
-                target = PaymentState.SANCTIONS_REVIEW if compliance["status"] == "SANCTIONS_REVIEW" else PaymentState.BLOCKED
+                if compliance["status"] == "SANCTIONS_REVIEW":
+                    target = PaymentState.SANCTIONS_REVIEW
+                elif compliance["status"] == "PEP_REVIEW":
+                    target = PaymentState.AML_REVIEW
+                else:
+                    target = PaymentState.BLOCKED
                 sm.transition(target, reason=f"Compliance failed: {compliance['status']}")
                 sm.transition(PaymentState.FAILED, reason="Compliance block - transaction terminated")
                 self._processed.append(txn)
@@ -217,8 +222,8 @@ class KorePaymentInterceptor:
                 transaction=txn.to_dict(),
             )
 
-            if infinity_result["status"] == InfinityStatus.BLOCKED.value:
-                sm.transition(PaymentState.BLOCKED, reason="Infinity readiness BLOCKED")
+            if infinity_result["status"] != InfinityStatus.READY.value:
+                sm.transition(PaymentState.BLOCKED, reason=f"Infinity readiness {infinity_result['status']}")
                 sm.transition(PaymentState.FAILED, reason="Pre-settlement readiness failed")
                 self._processed.append(txn)
                 return txn
@@ -253,6 +258,7 @@ class KorePaymentInterceptor:
 
             if omega_result["status"] == OmegaStatus.BLOCKED.value:
                 self.escrow_manager.cancel_escrow(escrow["escrow_id"], "Omega blocked")
+                escrow_id_to_cleanup = None  # cancelled explicitly
                 sm.transition(PaymentState.BLOCKED, reason="Omega release BLOCKED")
                 sm.transition(PaymentState.FAILED, reason="Final commit authorization failed")
                 self._processed.append(txn)
@@ -276,6 +282,7 @@ class KorePaymentInterceptor:
                 amount=amount,
                 currency=currency,
             )
+            txn.settlement = settlement
             sm.transition(PaymentState.ATOMIC_SETTLEMENT, reason=f"Settlement: {settlement['settlement_id']}")
 
             # ── Ledger posting ──────────────────────────────────────
@@ -346,6 +353,13 @@ class KorePaymentInterceptor:
                 ledger_entries=all_entries,
                 settlement=settlement,
             )
+            txn.reconciliation = recon
+
+            if recon["status"] != "RECONCILIATION_CONFIRMED":
+                sm.transition(PaymentState.FAILED, reason=f"Reconciliation failed: {recon['status']}")
+                self._processed.append(txn)
+                return txn
+
             sm.transition(PaymentState.RECONCILIATION_CONFIRMED, reason=f"Reconciliation: {recon['status']}")
 
             # ── Step 12: Capture bank slip ──────────────────────────
