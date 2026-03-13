@@ -163,6 +163,7 @@ def create_app(
     )
 
     # Module managers with optional DB persistence (separate DB per module)
+    db = get_database(module="persistence")
     onboarding_db = get_database(module="onboarding")
     topology_db = get_database(module="topology")
     onboarding_mgr = BankOnboardingManager(database=onboarding_db)
@@ -557,10 +558,13 @@ def create_app(
     def list_swift_trackers() -> Dict[str, Any]:
         """List all SWIFT gpi payment trackers."""
         trackers = swift_connector.list_trackers()
-        active = sum(1 for t in trackers if not t.get("is_complete", False))
         completed = sum(1 for t in trackers if t.get("is_complete", False))
         rejected = sum(
             1 for t in trackers if t.get("status") == "RJCT"
+        )
+        active = sum(
+            1 for t in trackers
+            if not t.get("is_complete", False) and t.get("status") != "RJCT"
         )
         return {
             "total": len(trackers),
