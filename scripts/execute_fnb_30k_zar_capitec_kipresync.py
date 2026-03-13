@@ -80,9 +80,9 @@ MULTI_SIG_THRESHOLD = 2
 
 # LICK Authentication Configuration
 JWT_SECRET = os.getenv("JWT_SECRET", "Notmycircus_NotmyMonkeys")
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("KORE_LICK_HMAC_KEY")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
 if not LICK_HMAC_KEY:
-    raise RuntimeError("KORE_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY environment variable must be set.")
+    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
 
 # Production Transaction Reference Numbers
 PRODUCTION_TRN = f"FNB30K{datetime.now(timezone.utc).strftime('%m%d%y')}002"

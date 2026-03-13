@@ -20,9 +20,9 @@ FABRIC_GRPC_ENDPOINT = "fabric.korenet.com:443"
 FABRIC_INTERNAL_ENDPOINT = "fabric-grpc.korenet-prod.svc.cluster.local:50051"
 
 JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
-LICK_HMAC_SECRET = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("KORE_LICK_HMAC_KEY")
+LICK_HMAC_SECRET = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
 if not LICK_HMAC_SECRET:
-    raise RuntimeError("KORE_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY environment variable must be set.")
+    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
 
 MAHKOTA_VAULT_ID = "MAHKOTA-VAULT-20251018225553"
 UBS_BENEFICIARY = {

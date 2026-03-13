@@ -41,11 +41,11 @@ def execute_fnb_payment():
     print("EXECUTING: 50K ZAR to BW Maiden at FNB")
     print("=" * 80)
 
-    lick_hmac_secret = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("KORE_LICK_HMAC_KEY")
+    lick_hmac_secret = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
 
     if not lick_hmac_secret:
 
-        raise RuntimeError("KORE_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY environment variable must be set.")
+        raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
     jwt_token = open("/tmp/test_jwt_token.txt", "r").read().strip()
 
     payment_request = {
@@ -115,11 +115,11 @@ def execute_chase_payment():
     print("EXECUTING: $2B USD to Hire One Vet at Chase Bank")
     print("=" * 80)
 
-    lick_hmac_secret = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("KORE_LICK_HMAC_KEY")
+    lick_hmac_secret = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
 
     if not lick_hmac_secret:
 
-        raise RuntimeError("KORE_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY environment variable must be set.")
+        raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
     jwt_token = open("/tmp/test_jwt_token.txt", "r").read().strip()
 
     payment_request = {
