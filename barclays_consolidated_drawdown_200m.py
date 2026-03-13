@@ -587,22 +587,16 @@ Invoice XI-KC2025-00120
                 print(f"Invoice: {self.invoice_ref}")
                 return result
             else:
-                print(
-                    f"âŒ Barclays drawdown failed: {response.status_code} - {response.text}"
+                raise RuntimeError(
+                    f"Barclays 200M USD drawdown failed: HTTP {response.status_code} - {response.text}. "
+                    f"Cannot generate documentation without a successful drawdown."
                 )
-                print(f"ðŸ“„ Generating PDF documentation despite API failure...")
-                return {
-                    "transactionId": f"MOCK-{int(datetime.datetime.now().timestamp())}",
-                    "status": "MOCK_SUCCESS",
-                }
 
         except requests.exceptions.RequestException as e:
-            print(f"âŒ Network error: {str(e)}")
-            print(f"ðŸ“„ Generating PDF documentation despite API failure...")
-            return {
-                "transactionId": f"MOCK-{int(datetime.datetime.now().timestamp())}",
-                "status": "MOCK_SUCCESS",
-            }
+            raise RuntimeError(
+                f"Network error during Barclays 200M USD drawdown: {str(e)}. "
+                f"Cannot proceed without API connectivity."
+            )
 
     def generate_consolidated_pdf(self) -> str:
         """Generate comprehensive consolidated PDF for Barclays drawdown"""

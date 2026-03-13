@@ -61,7 +61,11 @@ async def cmd_import_paylockx(args):
     print("🔄 Importing vaults from PayLockX...\n")
     
     service = VaultImportService()
-    result = await service.import_from_paylockx()
+    try:
+        result = await service.import_from_paylockx()
+    except RuntimeError as e:
+        print(f"\n❌ PayLockX import failed: {e}")
+        result = {"source": "PayLockX", "status": "error", "vaults_imported": 0, "error": str(e)}
     
     print(f"\n✅ Import complete: {result['vaults_imported']} vaults imported")
     

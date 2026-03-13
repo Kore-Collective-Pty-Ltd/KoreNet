@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Execute 100K ZAR FNB payment via Kore Orchestrator with auto-approval"""
+import os
 import requests
 import json
 import uuid
@@ -10,7 +11,10 @@ import base64
 from datetime import datetime
 
 API_BASE = "https://api.korenet.cloud"
-LICK_KEY = base64.b64decode("jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=")
+_lick_key_b64 = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+if not _lick_key_b64:
+    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
+LICK_KEY = base64.b64decode(_lick_key_b64)
 
 def generate_lick_signature(body_json, timestamp):
     canonical = body_json + "\n" + str(timestamp)
