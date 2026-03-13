@@ -108,6 +108,8 @@ class Transaction:
     compliance_result: Optional[Dict[str, Any]] = None
     route: Optional[Dict[str, Any]] = None
     escrow: Optional[Dict[str, Any]] = None
+    settlement: Optional[Dict[str, Any]] = None
+    reconciliation: Optional[Dict[str, Any]] = None
     paypack_path: Optional[str] = None
     visibility_broadcast: Optional[Dict[str, Any]] = None
     monitoring_events: List[Dict[str, Any]] = field(default_factory=list)
@@ -151,6 +153,8 @@ class Transaction:
             "compliance_result": self.compliance_result,
             "route": self.route,
             "escrow": self.escrow,
+            "settlement": self.settlement,
+            "reconciliation": self.reconciliation,
             "paypack_path": self.paypack_path,
             "visibility_broadcast": self.visibility_broadcast,
             "monitoring_events": self.monitoring_events,
