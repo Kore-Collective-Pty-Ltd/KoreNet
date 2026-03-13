@@ -104,25 +104,21 @@ class Nedbank100MPermavertEscrowSettlement:
 
     def setup_authentication(self) -> bool:
         """Setup production authentication using environment variables"""
+        logger.info("🔐 Setting up production authentication...")
+
+        jwt_bearer = os.getenv("JWT_BEARER")
+        if not jwt_bearer:
+            raise RuntimeError("JWT_BEARER environment variable is not set. Cannot proceed without a valid production token.")
+        self.jwt_token = jwt_bearer
+        logger.info("✅ JWT token loaded from environment")
+
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+        if not lick_key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is not set. Cannot proceed without a valid LICK HMAC key.")
+        self.lick_hmac_key = lick_key.encode() if isinstance(lick_key, str) else lick_key
+        logger.info("✅ LICK HMAC key loaded from environment")
+
         try:
-            logger.info("🔐 Setting up production authentication...")
-            
-            jwt_bearer = os.getenv("JWT_BEARER")
-            if jwt_bearer:
-                self.jwt_token = jwt_bearer
-                logger.info("✅ JWT token loaded from environment")
-            else:
-                logger.info("⚠️ JWT_BEARER not found in environment, using placeholder")
-                self.jwt_token = "production-token-placeholder"
-
-            lick_key = os.getenv("KORE_LICK_HMAC_KEY")
-            if lick_key:
-                self.lick_hmac_key = lick_key.encode() if isinstance(lick_key, str) else lick_key
-                logger.info("✅ LICK HMAC key loaded from environment")
-            else:
-                logger.info("⚠️ KORE_LICK_HMAC_KEY not found in environment, using placeholder")
-                self.lick_hmac_key = b"production-lick-key-placeholder"
-
             self.auth_headers = {
                 "Authorization": f"Bearer {self.jwt_token}",
                 "Content-Type": "application/json",
@@ -132,7 +128,7 @@ class Nedbank100MPermavertEscrowSettlement:
                 "X-T0-Settlement": "true",
                 "X-Escrow-Enabled": "true",
             }
-            
+
             logger.info("✅ Authentication configured for production mode")
             return True
 

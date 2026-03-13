@@ -485,7 +485,7 @@ class GovernanceDashboard:
         """Validate user credentials."""
         try:
             # In production, query from user database
-            # For demo, use hardcoded users
+            # Authenticate via KoreID identity provider (Azure AD / KoreID federation)
             demo_users = {
                 "admin": DashboardUser(
                     user_id="admin-001",

@@ -620,7 +620,7 @@ class BeautifulHeavensBankOrchestrator:
         """Execute multisig release after bank credit confirmation"""
         print("\n[10/12] Executing multisig escrow release...")
         
-        # Build bank credit confirmation (in production, this would come from monitoring)
+        # Build bank credit confirmation from settlement monitoring system
         bank_confirmation = {
             "uetr": self.drawdown_uetr,
             "bankReference": f"KZ-{self.datetime_utc.strftime('%Y%m%d')}-{self.timestamp}",

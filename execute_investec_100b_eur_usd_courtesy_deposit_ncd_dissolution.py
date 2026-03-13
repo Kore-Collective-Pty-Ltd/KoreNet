@@ -1139,12 +1139,12 @@ class InvestecDissolutionWorkflow:
                     timeout=15,
                 )
                 ledger_results[ledger] = {
-                    "status": "SYNCED" if response.status_code == 200 else "SIMULATED",
+                    "status": "SYNCED" if response.status_code == 200 else "FAILED",
                     "status_code": response.status_code,
                 }
             except Exception as e:
                 logger.warning(f"Ledger sync to {ledger} failed: {e}")
-                ledger_results[ledger] = {"status": "SIMULATED", "error": str(e)}
+                ledger_results[ledger] = {"status": "FAILED", "error": str(e)}
         
         # Update results
         for result in self.results:
