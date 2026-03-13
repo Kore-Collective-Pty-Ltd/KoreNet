@@ -237,8 +237,31 @@ class KoreAIIntegrationService:
         self, analysis: Dict, fraud: Dict, compliance: Dict, risk: Dict
     ) -> Dict[str, Any]:
         """
-        Make final AI-powered decision
+        Make final AI-powered decision.
+        Propagates degraded mode: if any upstream service returned _degraded=True,
+        the final decision reflects AI service unavailability rather than
+        recording false fraud/sanctions findings.
         """
+        # Check if any upstream AI response was degraded
+        is_degraded = any(
+            source.get("_degraded", False)
+            for source in [
+                analysis.get("ai_analysis", {}),
+                fraud,
+                compliance.get("compliance_result", {}),
+                risk,
+            ]
+        )
+
+        if is_degraded:
+            return {
+                "decision": "MANUAL_REVIEW",
+                "confidence": 0,
+                "reasons": ["AI service unavailable — all checks deferred to manual review"],
+                "requires_manual_review": True,
+                "_degraded": True,
+            }
+
         approve = True
         reasons = []
 
