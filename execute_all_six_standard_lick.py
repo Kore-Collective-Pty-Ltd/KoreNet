@@ -4,6 +4,7 @@ Execute all 6 SWIFT transfers with Universal LICK authentication
 Format: payload|timestamp|nonce|signerId (Base64 HMAC-SHA256)
 """
 
+import os
 import json
 import time
 import hmac
