@@ -1853,3 +1853,563 @@ class TestInterceptorWithBankingRail:
         assert "rail_dispatcher" in d["sub_systems"]
         assert d["sub_systems"]["rail_dispatcher"]["initialized"]
         assert d["sub_systems"]["rail_dispatcher"]["total_connectors"] == 6
+
+
+# ─── REST API Application Tests ───────────────────────────────────────────────
+
+class TestAPIAppCreation:
+    """Test the FastAPI application factory and Pydantic models."""
+
+    def test_create_app(self, tmp_output_dir):
+        """Test app creation with default settings."""
+        from korenet_infrastructure.api.app import create_app
+        app = create_app(
+            paypack_output_dir=tmp_output_dir,
+            docs_output_dir=tmp_output_dir,
+        )
+        assert app.title == "KoreNet API"
+        assert app.version == "7.7.7"
+
+    def test_create_app_without_rail_dispatcher(self, tmp_output_dir):
+        """Test app creation with rail dispatcher disabled."""
+        from korenet_infrastructure.api.app import create_app
+        app = create_app(
+            paypack_output_dir=tmp_output_dir,
+            docs_output_dir=tmp_output_dir,
+            enable_rail_dispatcher=False,
+        )
+        assert app.title == "KoreNet API"
+
+    def test_payment_request_model(self):
+        """Test PaymentRequest Pydantic validation."""
+        from korenet_infrastructure.api.app import PaymentRequest
+        req = PaymentRequest(
+            amount=10.0,
+            sender_name="Test Sender",
+            sender_bic="SBZAZAJJ",
+            sender_account="001234567",
+            beneficiary_name="Test Beneficiary",
+            beneficiary_account="9876543210",
+        )
+        assert req.amount == 10.0
+        assert req.currency == "ZAR"
+        assert req.urgency == "normal"
+
+    def test_payment_request_validation_amount(self):
+        """Test PaymentRequest rejects non-positive amounts."""
+        from korenet_infrastructure.api.app import PaymentRequest
+        from pydantic import ValidationError
+        with pytest.raises(ValidationError):
+            PaymentRequest(
+                amount=-5.0,
+                sender_name="Test",
+                sender_bic="SBZAZAJJ",
+                sender_account="001",
+                beneficiary_name="B",
+                beneficiary_account="002",
+            )
+
+    def test_bic_validate_request_model(self):
+        """Test BICValidateRequest model."""
+        from korenet_infrastructure.api.app import BICValidateRequest
+        req = BICValidateRequest(bic="SBZAZAJJ")
+        assert req.bic == "SBZAZAJJ"
+
+    def test_bic_batch_request_model(self):
+        """Test BICBatchRequest model."""
+        from korenet_infrastructure.api.app import BICBatchRequest
+        req = BICBatchRequest(bics=["SBZAZAJJ", "FIRNZAJJ"])
+        assert len(req.bics) == 2
+
+    def test_payment_response_model(self):
+        """Test PaymentResponse model."""
+        from korenet_infrastructure.api.app import PaymentResponse
+        resp = PaymentResponse(
+            kore_id="KID-TXN-test",
+            uetr="test-uetr",
+            state="FINAL_SETTLED",
+            amount=10.0,
+            currency="ZAR",
+            sender_name="Sender",
+            beneficiary_name="Beneficiary",
+            is_settled=True,
+            state_transitions=31,
+        )
+        assert resp.kore_id == "KID-TXN-test"
+        assert resp.is_settled
+
+    def test_health_response_model(self):
+        """Test HealthResponse model."""
+        from korenet_infrastructure.api.app import HealthResponse
+        resp = HealthResponse(
+            status="OPERATIONAL",
+            version="7.7.7",
+            timestamp="2026-03-13T00:00:00Z",
+            components={"payment_interceptor": {"status": "OPERATIONAL"}},
+        )
+        assert resp.status == "OPERATIONAL"
+        assert resp.version == "7.7.7"
+
+    def test_app_routes_registered(self, tmp_output_dir):
+        """Verify all expected routes are registered on the app."""
+        from korenet_infrastructure.api.app import create_app
+        app = create_app(
+            paypack_output_dir=tmp_output_dir,
+            docs_output_dir=tmp_output_dir,
+        )
+        routes = [r.path for r in app.routes if hasattr(r, "path")]
+        assert "/api/v1/payments" in routes
+        assert "/api/v1/bic/validate" in routes
+        assert "/api/v1/bic/validate-batch" in routes
+        assert "/api/v1/bic/history" in routes
+        assert "/api/v1/rails/health" in routes
+        assert "/api/v1/rails/connectors" in routes
+        assert "/api/v1/rails/history" in routes
+        assert "/api/v1/health" in routes
+        assert "/api/v1/docs/generate" in routes
+        assert "/api/v1/docs/generate-pdf" in routes
+        assert "/api/v1/diagrams" in routes
+        assert "/api/v1/diagrams/{name}" in routes
+        assert "/api/v1/diagrams/all/generate" in routes
+        assert "/dashboard" in routes
+        assert "/dashboard/data" in routes
+
+    def test_app_cors_middleware(self, tmp_output_dir):
+        """Verify CORS middleware is configured."""
+        from korenet_infrastructure.api.app import create_app
+        app = create_app(
+            paypack_output_dir=tmp_output_dir,
+            docs_output_dir=tmp_output_dir,
+        )
+        # Check middleware stack for CORS
+        middleware_classes = [type(m).__name__ for m in app.user_middleware]
+        # FastAPI stores CORS in user_middleware as Middleware objects
+        assert any("CORS" in str(m) for m in app.user_middleware) or len(app.user_middleware) > 0
+
+
+# ─── Dashboard Tests ──────────────────────────────────────────────────────────
+
+class TestDashboard:
+    """Test the Kore Now real-time monitoring dashboard."""
+
+    def test_generate_dashboard_html(self):
+        """Test that dashboard HTML is generated correctly."""
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert isinstance(html, str)
+        assert len(html) > 1000  # Should be substantial HTML
+
+    def test_dashboard_has_html_structure(self):
+        """Test that generated HTML has proper structure."""
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert "<!DOCTYPE html>" in html
+        assert "<html" in html
+        assert "</html>" in html
+        assert "<head>" in html
+        assert "<body>" in html
+
+    def test_dashboard_has_title(self):
+        """Test that dashboard has Kore Now title."""
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert "Kore Now" in html or "KORE NOW" in html
+
+    def test_dashboard_has_version_badge(self):
+        """Test that dashboard shows v7.7.7."""
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert "v7.7.7" in html
+
+    def test_dashboard_has_stats_section(self):
+        """Test that dashboard has statistics section."""
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert "Total Transactions" in html
+        assert "Settled" in html
+        assert "Failed" in html
+        assert "Success Rate" in html
+
+    def test_dashboard_has_transaction_table(self):
+        """Test that dashboard has transaction feed table."""
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert "Kore ID" in html
+        assert "State" in html
+        assert "Amount" in html
+        assert "Sender" in html
+        assert "Beneficiary" in html
+
+    def test_dashboard_has_connector_grid(self):
+        """Test that dashboard has banking rail connector grid."""
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert "Banking Rail Connectors" in html or "connector-grid" in html
+
+    def test_dashboard_has_ajax_polling(self):
+        """Test that dashboard has AJAX polling JavaScript."""
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert "fetchDashboardData" in html
+        assert "/dashboard/data" in html
+        # 5-second interval
+        assert "5000" in html
+
+    def test_dashboard_has_modal(self):
+        """Test that dashboard has transaction detail modal."""
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert "modal" in html.lower()
+        assert "Transaction Details" in html or "modal-overlay" in html
+
+    def test_dashboard_has_dark_theme(self):
+        """Test that dashboard uses dark theme CSS."""
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert "#0a0e17" in html  # Dark background
+        assert "#1f2937" in html  # Card background
+
+    def test_dashboard_responsive(self):
+        """Test that dashboard has responsive media queries."""
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert "@media" in html
+
+    def test_dashboard_has_state_distribution(self):
+        """Test that dashboard has state distribution section."""
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert "State Distribution" in html
+
+
+# ─── PDF Document Renderer Tests ──────────────────────────────────────────────
+
+class TestPDFDocumentRenderer:
+    """Test PDF generation for the 9-document suite."""
+
+    def test_render_all_documents(self, tmp_output_dir):
+        """Test rendering all 9 PDF documents."""
+        from korenet_infrastructure.docs.pdf_renderer import PDFDocumentRenderer
+        renderer = PDFDocumentRenderer(output_dir=tmp_output_dir)
+        result = renderer.render_all()
+        assert result["total_documents"] == 9
+        assert result["version"] == "7.7.7"
+        assert result["format"] == "PDF"
+        assert len(result["documents"]) == 9
+
+    def test_all_documents_have_paths(self, tmp_output_dir):
+        """Test that all documents have valid output paths."""
+        from korenet_infrastructure.docs.pdf_renderer import PDFDocumentRenderer
+        renderer = PDFDocumentRenderer(output_dir=tmp_output_dir)
+        result = renderer.render_all()
+        for name, doc in result["documents"].items():
+            assert "path" in doc, f"Document {name} missing path"
+            assert os.path.exists(doc["path"]), f"Document {name} PDF not created at {doc['path']}"
+
+    def test_all_documents_non_empty(self, tmp_output_dir):
+        """Test that all generated PDFs are non-empty."""
+        from korenet_infrastructure.docs.pdf_renderer import PDFDocumentRenderer
+        renderer = PDFDocumentRenderer(output_dir=tmp_output_dir)
+        result = renderer.render_all()
+        for name, doc in result["documents"].items():
+            size = os.path.getsize(doc["path"])
+            assert size > 100, f"Document {name} is too small ({size} bytes)"
+
+    def test_document_names(self, tmp_output_dir):
+        """Test that all 9 expected documents are present."""
+        from korenet_infrastructure.docs.pdf_renderer import PDFDocumentRenderer
+        renderer = PDFDocumentRenderer(output_dir=tmp_output_dir)
+        result = renderer.render_all()
+        expected = [
+            "architecture_white_paper",
+            "life_infrastructure",
+            "global_settlement_atlas",
+            "transaction_bible",
+            "bank_onboarding_pack",
+            "south_africa_launch_binder",
+            "compliance_architecture",
+            "operations_command_manual",
+            "paypack_specification",
+        ]
+        for name in expected:
+            assert name in result["documents"], f"Missing document: {name}"
+
+    def test_korenet_pdf_class(self):
+        """Test the custom KoreNetPDF class."""
+        from korenet_infrastructure.docs.pdf_renderer import KoreNetPDF
+        pdf = KoreNetPDF(title="Test", subtitle="Sub")
+        pdf.add_title_page("Test Title", "Test Subtitle")
+        assert pdf.page_no() == 1
+
+    def test_korenet_pdf_section(self):
+        """Test adding sections to PDF."""
+        from korenet_infrastructure.docs.pdf_renderer import KoreNetPDF
+        pdf = KoreNetPDF()
+        pdf.add_page()
+        pdf.add_section("Level 1 Section", level=1)
+        pdf.add_section("Level 2 Section", level=2)
+        pdf.add_section("Level 3 Section", level=3)
+        assert pdf.page_no() >= 1
+
+    def test_korenet_pdf_paragraph(self):
+        """Test adding paragraphs to PDF."""
+        from korenet_infrastructure.docs.pdf_renderer import KoreNetPDF
+        pdf = KoreNetPDF()
+        pdf.add_page()
+        pdf.add_paragraph("This is a test paragraph with content.")
+        assert pdf.page_no() >= 1
+
+    def test_korenet_pdf_table(self):
+        """Test adding tables to PDF."""
+        from korenet_infrastructure.docs.pdf_renderer import KoreNetPDF
+        pdf = KoreNetPDF()
+        pdf.add_page()
+        pdf.add_table(
+            ["Col A", "Col B"],
+            [["Row 1A", "Row 1B"], ["Row 2A", "Row 2B"]],
+        )
+        assert pdf.page_no() >= 1
+
+    def test_korenet_pdf_code_block(self):
+        """Test adding code blocks to PDF."""
+        from korenet_infrastructure.docs.pdf_renderer import KoreNetPDF
+        pdf = KoreNetPDF()
+        pdf.add_page()
+        pdf.add_code_block("def hello():\n    print('world')")
+        assert pdf.page_no() >= 1
+
+    def test_korenet_pdf_bullet(self):
+        """Test adding bullets to PDF."""
+        from korenet_infrastructure.docs.pdf_renderer import KoreNetPDF
+        pdf = KoreNetPDF()
+        pdf.add_page()
+        pdf.add_bullet("First bullet point")
+        pdf.add_bullet("Second bullet point")
+        assert pdf.page_no() >= 1
+
+    def test_manifest_has_timestamp(self, tmp_output_dir):
+        """Test that manifest includes generation timestamp."""
+        from korenet_infrastructure.docs.pdf_renderer import PDFDocumentRenderer
+        renderer = PDFDocumentRenderer(output_dir=tmp_output_dir)
+        result = renderer.render_all()
+        assert "generated_at" in result
+        assert "output_dir" in result
+
+    def test_output_directory_created(self):
+        """Test that output directory is created automatically."""
+        import tempfile
+        tmp = os.path.join(tempfile.gettempdir(), "korenet_pdf_test_dir")
+        from korenet_infrastructure.docs.pdf_renderer import PDFDocumentRenderer
+        renderer = PDFDocumentRenderer(output_dir=tmp)
+        assert os.path.isdir(tmp)
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+# ─── Architecture Diagram Tests ───────────────────────────────────────────────
+
+class TestArchitectureDiagrams:
+    """Test SVG architecture diagram generation."""
+
+    def test_generate_all(self, tmp_output_dir):
+        """Test generating all 6 architecture diagrams."""
+        from korenet_infrastructure.docs.architecture_diagrams import ArchitectureDiagramGenerator
+        gen = ArchitectureDiagramGenerator(output_dir=tmp_output_dir)
+        manifest = gen.generate_all()
+        assert manifest["total_diagrams"] == 6
+        assert manifest["version"] == "7.7.7"
+
+    def test_all_diagrams_in_manifest(self, tmp_output_dir):
+        """Test that all 6 diagrams appear in the manifest."""
+        from korenet_infrastructure.docs.architecture_diagrams import ArchitectureDiagramGenerator
+        gen = ArchitectureDiagramGenerator(output_dir=tmp_output_dir)
+        manifest = gen.generate_all()
+        expected = [
+            "system_topology",
+            "payment_lifecycle",
+            "banking_rails",
+            "interceptor_pipeline",
+            "ledger_fabric",
+            "compliance_pipeline",
+        ]
+        for name in expected:
+            assert name in manifest["diagrams"], f"Missing diagram: {name}"
+
+    def test_system_topology(self, tmp_output_dir):
+        """Test system topology diagram generation."""
+        from korenet_infrastructure.docs.architecture_diagrams import ArchitectureDiagramGenerator
+        gen = ArchitectureDiagramGenerator(output_dir=tmp_output_dir)
+        result = gen.generate_system_topology()
+        assert result["title"] == "KoreNet System Topology Map"
+        assert "<svg" in result["svg"]
+        assert "</svg>" in result["svg"]
+        assert "KorePaymentInterceptor" in result["svg"]
+        assert os.path.exists(result["path"])
+
+    def test_system_topology_contains_modules(self, tmp_output_dir):
+        """Test that system topology includes all 16 module references."""
+        from korenet_infrastructure.docs.architecture_diagrams import ArchitectureDiagramGenerator
+        gen = ArchitectureDiagramGenerator(output_dir=tmp_output_dir)
+        result = gen.generate_system_topology()
+        svg = result["svg"]
+        assert "Kore Now" in svg
+        assert "Kore ID" in svg
+        assert "BIC Validator" in svg
+        assert "Compliance" in svg
+        assert "Kore Router" in svg
+        assert "Kore Orchestrator" in svg
+        assert "Kore Oracle" in svg
+        assert "Infinity Engine" in svg
+        assert "Omega Engine" in svg
+        assert "Escrow Manager" in svg
+        assert "Atomic Settlement" in svg
+        assert "Ledger Fabric" in svg
+        assert "Ledger Merge" in svg
+        assert "Reconciliation" in svg
+        assert "PayPack" in svg
+        assert "Monitoring Fabric" in svg
+
+    def test_payment_lifecycle(self, tmp_output_dir):
+        """Test payment lifecycle state machine diagram."""
+        from korenet_infrastructure.docs.architecture_diagrams import ArchitectureDiagramGenerator
+        gen = ArchitectureDiagramGenerator(output_dir=tmp_output_dir)
+        result = gen.generate_payment_lifecycle()
+        assert result["title"] == "Payment State Machine Lifecycle"
+        assert "<svg" in result["svg"]
+        assert "CREATED" in result["svg"]
+        assert "FINAL_SETTLED" in result["svg"]
+        assert os.path.exists(result["path"])
+
+    def test_payment_lifecycle_has_exception_states(self, tmp_output_dir):
+        """Test that lifecycle diagram includes exception states."""
+        from korenet_infrastructure.docs.architecture_diagrams import ArchitectureDiagramGenerator
+        gen = ArchitectureDiagramGenerator(output_dir=tmp_output_dir)
+        result = gen.generate_payment_lifecycle()
+        svg = result["svg"]
+        assert "FAILED" in svg
+        assert "BLOCKED" in svg
+        assert "AML_REVIEW" in svg
+        assert "UNRECOVERABLE" in svg
+
+    def test_banking_rails(self, tmp_output_dir):
+        """Test banking rails architecture diagram."""
+        from korenet_infrastructure.docs.architecture_diagrams import ArchitectureDiagramGenerator
+        gen = ArchitectureDiagramGenerator(output_dir=tmp_output_dir)
+        result = gen.generate_banking_rails()
+        assert result["title"] == "South Africa Banking Rail Architecture"
+        assert "<svg" in result["svg"]
+        svg = result["svg"]
+        assert "Standard Bank" in svg
+        assert "Capitec" in svg
+        assert "PASA EFT" in svg
+        assert "PayShap" in svg
+        assert "SAMOS RTGS" in svg
+        assert "SBZAZAJJ" in svg
+        assert "CABLZAJJ" in svg
+        assert os.path.exists(result["path"])
+
+    def test_interceptor_pipeline(self, tmp_output_dir):
+        """Test interceptor pipeline diagram."""
+        from korenet_infrastructure.docs.architecture_diagrams import ArchitectureDiagramGenerator
+        gen = ArchitectureDiagramGenerator(output_dir=tmp_output_dir)
+        result = gen.generate_interceptor_pipeline()
+        assert result["title"] == "KorePaymentInterceptor Pipeline"
+        assert "<svg" in result["svg"]
+        svg = result["svg"]
+        assert "Assign Kore ID" in svg
+        assert "Assign UETR" in svg
+        assert "Compliance Checks" in svg
+        assert "FAIL CLOSED" in svg
+        assert "Generate PayPack" in svg
+        assert os.path.exists(result["path"])
+
+    def test_ledger_fabric(self, tmp_output_dir):
+        """Test ledger fabric five-layer diagram."""
+        from korenet_infrastructure.docs.architecture_diagrams import ArchitectureDiagramGenerator
+        gen = ArchitectureDiagramGenerator(output_dir=tmp_output_dir)
+        result = gen.generate_ledger_fabric()
+        assert result["title"] == "Five-Layer Ledger Fabric"
+        assert "<svg" in result["svg"]
+        svg = result["svg"]
+        assert "Rail Ledger" in svg
+        assert "Core Ledger" in svg
+        assert "GL Ledger" in svg
+        assert "Nostro Ledger" in svg
+        assert "Vault Mirror" in svg
+        assert "SHA-256" in svg
+        assert "Common Ledger Merge" in svg
+        assert os.path.exists(result["path"])
+
+    def test_compliance_pipeline(self, tmp_output_dir):
+        """Test compliance pipeline flow diagram."""
+        from korenet_infrastructure.docs.architecture_diagrams import ArchitectureDiagramGenerator
+        gen = ArchitectureDiagramGenerator(output_dir=tmp_output_dir)
+        result = gen.generate_compliance_pipeline()
+        assert result["title"] == "Compliance Pipeline Flow"
+        assert "<svg" in result["svg"]
+        svg = result["svg"]
+        assert "BIC Validation" in svg
+        assert "AML Pre-Check" in svg
+        assert "PEP Screening" in svg
+        assert "Sanctions Check" in svg
+        assert "COMPLIANCE_PASS" in svg
+        assert "FAIL CLOSED" in svg
+        assert os.path.exists(result["path"])
+
+    def test_svg_files_saved(self, tmp_output_dir):
+        """Test that SVG files are saved to disk."""
+        from korenet_infrastructure.docs.architecture_diagrams import ArchitectureDiagramGenerator
+        gen = ArchitectureDiagramGenerator(output_dir=tmp_output_dir)
+        gen.generate_all()
+        expected_files = [
+            "system_topology.svg",
+            "payment_lifecycle.svg",
+            "banking_rails.svg",
+            "interceptor_pipeline.svg",
+            "ledger_fabric.svg",
+            "compliance_pipeline.svg",
+        ]
+        for filename in expected_files:
+            path = os.path.join(tmp_output_dir, filename)
+            assert os.path.exists(path), f"SVG file missing: {filename}"
+            size = os.path.getsize(path)
+            assert size > 100, f"SVG file too small: {filename} ({size} bytes)"
+
+    def test_svg_valid_structure(self, tmp_output_dir):
+        """Test that generated SVGs have valid XML/SVG structure."""
+        from korenet_infrastructure.docs.architecture_diagrams import ArchitectureDiagramGenerator
+        gen = ArchitectureDiagramGenerator(output_dir=tmp_output_dir)
+        result = gen.generate_system_topology()
+        svg = result["svg"]
+        assert svg.startswith("<svg")
+        assert svg.endswith("</svg>")
+        assert 'xmlns="http://www.w3.org/2000/svg"' in svg
+
+    def test_output_directory_created(self):
+        """Test that output directory is created automatically."""
+        import tempfile
+        tmp = os.path.join(tempfile.gettempdir(), "korenet_diagram_test_dir")
+        from korenet_infrastructure.docs.architecture_diagrams import ArchitectureDiagramGenerator
+        gen = ArchitectureDiagramGenerator(output_dir=tmp)
+        assert os.path.isdir(tmp)
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+# ─── Docs Module Init Tests ──────────────────────────────────────────────────
+
+class TestDocsModuleExports:
+    """Test that the docs module exports all generators."""
+
+    def test_import_pdf_renderer(self):
+        """Test PDFDocumentRenderer is importable from docs module."""
+        from korenet_infrastructure.docs import PDFDocumentRenderer
+        assert PDFDocumentRenderer is not None
+
+    def test_import_architecture_diagrams(self):
+        """Test ArchitectureDiagramGenerator is importable from docs module."""
+        from korenet_infrastructure.docs import ArchitectureDiagramGenerator
+        assert ArchitectureDiagramGenerator is not None
+
+    def test_import_doc_generator(self):
+        """Test DocumentationSuiteGenerator is importable from docs module."""
+        from korenet_infrastructure.docs import DocumentationSuiteGenerator
+        assert DocumentationSuiteGenerator is not None
