@@ -416,7 +416,9 @@ def generate_uetr() -> str:
 
 def generate_lick_signature(payload: str, timestamp: str) -> str:
     """Generate LICK HMAC signature."""
-    secret = os.getenv("KORE_LICK_HMAC_KEY", "KoreNet-LICK-HMAC-Secret-Key-Production")
+    secret = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+    if not secret:
+        raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
     message = f"{payload}{timestamp}"
     signature = hmac.new(secret.encode(), message.encode(), hashlib.sha256).hexdigest()
     return signature

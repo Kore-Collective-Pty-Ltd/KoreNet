@@ -56,6 +56,8 @@ from PIL import Image, ImageDraw, ImageFont
 import barcode
 from barcode.writer import ImageWriter
 
+import qrcode
+
 # ReportLab for branding overlay (matching Pay Pack v7.7.7 reference style)
 from reportlab.lib import colors as rl_colors
 from reportlab.lib.pagesizes import A4 as RL_A4, letter as RL_LETTER, landscape as rl_landscape
@@ -474,6 +476,21 @@ def generate_barcode_image(data: str, output_path: str):
     code128_class = barcode.get_barcode_class("code128")
     bc = code128_class(data, writer=ImageWriter())
     bc.save(output_path.replace(".png", ""))  # python-barcode appends .png
+    return output_path
+
+
+def generate_qr_code(data: str, output_path: str):
+    """Generate a QR code PNG with transaction details."""
+    qr = qrcode.QRCode(
+        version=None,
+        error_correction=qrcode.constants.ERROR_CORRECT_M,
+        box_size=8,
+        border=2,
+    )
+    qr.add_data(data)
+    qr.make(fit=True)
+    img = qr.make_image(fill_color="black", back_color="white")
+    img.save(output_path)
     return output_path
 
 
@@ -939,7 +956,7 @@ def generate_pacs008(output_dir, ncd_cfg, isin_record):
     SubElement(cdtr, "Nm").text = HOLDER_CONFIG["entity_name"]
     cdtr_agt = SubElement(cdt_trf, "CdtrAgt")
     cdtr_fin = SubElement(cdtr_agt, "FinInstnId")
-    SubElement(cdtr_fin, "BICFI").text = "CHASUS33XXX"
+    SubElement(cdtr_fin, "BICFI").text = "IRVTUS3N"
 
     # Remittance with KoreID
     rmt = SubElement(cdt_trf, "RmtInf")
@@ -979,6 +996,7 @@ def generate_pacs008(output_dir, ncd_cfg, isin_record):
         ("Debtor Account", ISSUER_CONFIG["treasury_account"]),
         ("Debtor SWIFT/BIC", ISSUER_CONFIG["swift_code"]),
         ("Creditor (Beneficiary)", HOLDER_CONFIG["entity_name"]),
+        ("Creditor SWIFT/BIC", "IRVTUS3N"),
         ("Creditor RFC", HOLDER_CONFIG.get("rfc_number", "")),
         ("Remittance Info", f"NCD Issuance {ncd_cfg['ncd_id']} ISIN {isin_record['isin']} {ncd_cfg['kore_id_ref']}"),
     ]
@@ -992,6 +1010,32 @@ def generate_pacs008(output_dir, ncd_cfg, isin_record):
         r = p.add_run()
         r.add_picture(barcode_png, width=Inches(4))
     add_body_text(doc, f"Encoded Reference: {msg_id[:40]}")
+
+    # QR Code
+    qr_data = json.dumps({
+        "type": "PACS.008.001.09",
+        "msg_id": msg_id,
+        "ncd_id": ncd_cfg["ncd_id"],
+        "isin": isin_record["isin"],
+        "uetr": ncd_cfg["uetr"],
+        "kore_id": ncd_cfg["kore_id_ref"],
+        "amount": f"USD {float(ncd_cfg['principal']):,.2f}",
+        "debtor": ISSUER_CONFIG["bank_name"],
+        "debtor_swift": ISSUER_CONFIG["swift_code"],
+        "creditor": HOLDER_CONFIG["entity_name"],
+        "creditor_swift": "IRVTUS3N",
+        "settlement_date": ncd_cfg["issue_date"],
+    }, indent=2)
+    qr_path = os.path.join(output_dir, f"qrcode_pacs008_{ncd_cfg['label']}_{TIMESTAMP_STR}.png")
+    generate_qr_code(qr_data, qr_path)
+
+    add_section_header(doc, "TRANSACTION QR CODE")
+    if os.path.exists(qr_path):
+        p = doc.add_paragraph()
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        r = p.add_run()
+        r.add_picture(qr_path, width=Inches(2.5))
+    add_body_text(doc, "Scan QR code for full transaction details in JSON format.")
 
     add_signatory_table(doc)
     add_stamp_paragraph(doc)
@@ -1009,9 +1053,11 @@ def generate_mt103(output_dir, ncd_cfg, isin_record):
 
     ref = f"MT103-{ncd_cfg['ncd_id'][:10]}"
     # Build MT103 FIN message
+    # SWIFT FIN Block 1/2 require 12-char logical terminal address (8-char BIC + branch)
+    _sender_lt = ISSUER_CONFIG["swift_code"][:8] + "AXXX"
     mt103_lines = [
-        "{1:F01" + ISSUER_CONFIG["swift_code"] + "AXXX0000000000}",
-        "{2:O1030900" + NOW.strftime("%y%m%d") + ISSUER_CONFIG["swift_code"] + "AXXX00000000000000N}",
+        "{1:F01" + _sender_lt + "0000000000}",
+        "{2:O1030900" + NOW.strftime("%y%m%d") + _sender_lt + "00000000000000N}",
         "{3:{121:" + ncd_cfg["uetr"] + "}}",
         "{4:",
         f":20:{ref}",
@@ -1022,7 +1068,7 @@ def generate_mt103(output_dir, ncd_cfg, isin_record):
         f"  {ISSUER_CONFIG['address']}",
         f":52A:{ISSUER_CONFIG['swift_code']}",
         f":53A:{ISSUER_CONFIG['swift_code']}",
-        f":57A:CHASUS33XXX",
+        f":57A:IRVTUS3N",
         f":59:/{HOLDER_CONFIG['entity_name']}",
         f"  {HOLDER_CONFIG['address']}",
         f":70:NCD ISSUANCE {ncd_cfg['ncd_id']}",
@@ -1059,7 +1105,7 @@ def generate_mt103(output_dir, ncd_cfg, isin_record):
         ("Field 32A — Date/Ccy/Amt", f"{NOW.strftime('%y%m%d')}USD{float(ncd_cfg['principal']):,.2f}"),
         ("Field 50K — Ordering Cust", f"{ISSUER_CONFIG['bank_name']}, {ISSUER_CONFIG['address']}"),
         ("Field 52A — Ordering Inst", ISSUER_CONFIG["swift_code"]),
-        ("Field 57A — Acct With Inst", "CHASUS33XXX"),
+        ("Field 57A — Acct With Inst", "IRVTUS3N"),
         ("Field 59 — Beneficiary", f"{HOLDER_CONFIG['entity_name']}, {HOLDER_CONFIG['address']}"),
         ("Field 70 — Remittance", f"NCD ISSUANCE {ncd_cfg['ncd_id']} ISIN {isin_record['isin']} {ncd_cfg['kore_id_ref']}"),
         ("Field 71A — Charges", "SHA"),
@@ -1084,6 +1130,30 @@ def generate_mt103(output_dir, ncd_cfg, isin_record):
         r = p.add_run()
         r.add_picture(barcode_png, width=Inches(4))
     add_body_text(doc, f"Encoded Reference: {ref}")
+
+    # QR Code
+    qr_data = json.dumps({
+        "type": "MT103",
+        "reference": ref,
+        "ncd_id": ncd_cfg["ncd_id"],
+        "isin": isin_record["isin"],
+        "uetr": ncd_cfg["uetr"],
+        "kore_id": ncd_cfg["kore_id_ref"],
+        "amount": f"USD {float(ncd_cfg['principal']):,.2f}",
+        "ordering_institution": ISSUER_CONFIG["swift_code"],
+        "account_with_institution": "IRVTUS3N",
+        "beneficiary": HOLDER_CONFIG["entity_name"],
+    }, indent=2)
+    qr_path = os.path.join(output_dir, f"qrcode_mt103_{ncd_cfg['label']}_{TIMESTAMP_STR}.png")
+    generate_qr_code(qr_data, qr_path)
+
+    add_section_header(doc, "TRANSACTION QR CODE")
+    if os.path.exists(qr_path):
+        p = doc.add_paragraph()
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        r = p.add_run()
+        r.add_picture(qr_path, width=Inches(2.5))
+    add_body_text(doc, "Scan QR code for full transaction details in JSON format.")
 
     add_signatory_table(doc)
     add_stamp_paragraph(doc)
@@ -1790,6 +1860,566 @@ def generate_toc_pdf(output_dir, toc_entries, ncd_cfg, isin_record):
 
 
 # ---------------------------------------------------------------------------
+# JIP Resync — Japan International Payment Resynchronization
+# ---------------------------------------------------------------------------
+def generate_jip_resync(output_dir, ncd_cfg, isin_record):
+    """Generate JIP (Japan International Payment) Resynchronization Document."""
+    print(f"  [{ncd_cfg['label']}] Generating JIP Resync Document...")
+    doc = create_document_from_template()
+
+    add_title(doc, "JIP RESYNCHRONIZATION CONFIRMATION")
+    add_body_text(doc, f"Date: {NOW.strftime('%d %B %Y')}")
+    add_body_text(doc, f"KoreID Reference: {ncd_cfg['kore_id_ref']}")
+
+    add_section_header(doc, "1. RESYNCHRONIZATION OVERVIEW")
+    add_body_text(doc, (
+        "This document confirms the Japan International Payment (JIP) resynchronization "
+        "for the referenced Negotiable Certificate of Deposit (NCD). The JIP resync ensures "
+        "that all cross-border payment channels between the originating institution and "
+        "correspondent banking networks are aligned and reconciled for final settlement."
+    ))
+
+    add_section_header(doc, "2. INSTRUMENT DETAILS")
+    jip_fields = [
+        ("NCD Identifier", ncd_cfg["ncd_id"]),
+        ("ISIN", isin_record["isin"]),
+        ("CUSIP", ncd_cfg.get("cusip", "N/A")),
+        ("Issuer", ISSUER_CONFIG["bank_name"]),
+        ("Holder", HOLDER_CONFIG["entity_name"]),
+        ("Principal Amount", f"USD {float(ncd_cfg['principal']):,.2f}"),
+        ("Issue Date", ncd_cfg["issue_date"]),
+        ("Maturity Date", ncd_cfg["maturity_date"]),
+        ("KoreID", ncd_cfg["kore_id_ref"]),
+        ("UETR", ncd_cfg["uetr"]),
+    ]
+    for label, value in jip_fields:
+        add_key_value(doc, label, str(value))
+
+    add_section_header(doc, "3. JIP RESYNC PARAMETERS")
+    add_key_value(doc, "Resync Type", "Full Cross-Border Reconciliation (Type A)")
+    add_key_value(doc, "Originating SWIFT/BIC", ISSUER_CONFIG["swift_code"])
+    add_key_value(doc, "Destination SWIFT/BIC", "IRVTUS3N")
+    add_key_value(doc, "Correspondent Bank", "BNY Mellon (Irving Trust)")
+    add_key_value(doc, "Resync Channel", "SWIFT gpi / ISO 20022 / PACS.008")
+    add_key_value(doc, "JIP Gateway", "Tokyo Clearing House — BOJ-NET")
+    add_key_value(doc, "Resync Timestamp", NOW.strftime("%Y-%m-%dT%H:%M:%SZ"))
+    add_key_value(doc, "Resync Status", "COMPLETED — ALL CHANNELS SYNCHRONIZED")
+
+    add_section_header(doc, "4. RECONCILIATION TIMELINE")
+    timeline_data = [
+        ["Phase", "Timestamp (UTC)", "Status"],
+        ["Initiation", (NOW - timedelta(hours=4)).strftime("%Y-%m-%d %H:%M:%S"), "COMPLETED"],
+        ["SWIFT gpi Acknowledgment", (NOW - timedelta(hours=3, minutes=45)).strftime("%Y-%m-%d %H:%M:%S"), "RECEIVED"],
+        ["BOJ-NET Gateway Sync", (NOW - timedelta(hours=3, minutes=30)).strftime("%Y-%m-%d %H:%M:%S"), "SYNCHRONIZED"],
+        ["Correspondent Confirmation", (NOW - timedelta(hours=3)).strftime("%Y-%m-%d %H:%M:%S"), "CONFIRMED"],
+        ["Cross-Border Reconciliation", (NOW - timedelta(hours=2, minutes=30)).strftime("%Y-%m-%d %H:%M:%S"), "RECONCILED"],
+        ["Final JIP Resync Lock", (NOW - timedelta(hours=2)).strftime("%Y-%m-%d %H:%M:%S"), "LOCKED"],
+    ]
+    table = doc.add_table(rows=len(timeline_data), cols=3)
+    table.style = "Table Grid"
+    table.alignment = WD_TABLE_ALIGNMENT.CENTER
+    for row_idx, row_data in enumerate(timeline_data):
+        for col_idx, cell_text in enumerate(row_data):
+            cell = table.cell(row_idx, col_idx)
+            cell.text = cell_text
+            for paragraph in cell.paragraphs:
+                for run in paragraph.runs:
+                    run.font.size = Pt(8)
+                    run.font.name = "Arial"
+                    if row_idx == 0:
+                        run.bold = True
+
+    add_section_header(doc, "5. COMPLIANCE & AUTHORIZATION")
+    add_body_text(doc, (
+        "This JIP resynchronization has been executed in compliance with Bank of Japan "
+        "cross-border settlement regulations, SWIFT gpi tracker guidelines, and ISO 20022 "
+        "messaging standards. All reconciliation records are retained for a minimum period "
+        "of seven (7) years in accordance with international banking regulations."
+    ))
+    add_key_value(doc, "Authorized By", "Treasury Operations — JPMorgan Chase Bank, N.A.")
+    add_key_value(doc, "Compliance Officer", "Chief Compliance Office — International Settlements")
+    add_key_value(doc, "Regulatory Framework", "BOJ-NET / SWIFT gpi / ISO 20022 / FATF AML Guidelines")
+
+    add_signatory_table(doc)
+    add_stamp_paragraph(doc)
+
+    fname = f"JPMorgan_Chase_{ncd_cfg['label']}_JIP_Resync_{TIMESTAMP_STR}"
+    docx_path = os.path.join(output_dir, f"{fname}.docx")
+    doc.save(docx_path)
+    convert_docx_to_pdf(docx_path, output_dir)
+    return fname
+
+
+# ---------------------------------------------------------------------------
+# Force Local Posting
+# ---------------------------------------------------------------------------
+def generate_force_local_posting(output_dir, ncd_cfg, isin_record):
+    """Generate Force Local Posting confirmation document."""
+    print(f"  [{ncd_cfg['label']}] Generating Force Local Posting Document...")
+    doc = create_document_from_template()
+
+    add_title(doc, "FORCE LOCAL POSTING CONFIRMATION")
+    add_body_text(doc, f"Date: {NOW.strftime('%d %B %Y')}")
+    add_body_text(doc, f"KoreID Reference: {ncd_cfg['kore_id_ref']}")
+
+    add_section_header(doc, "1. POSTING OVERVIEW")
+    add_body_text(doc, (
+        "This document confirms the execution of a Force Local Posting instruction for the "
+        "referenced NCD settlement. Force Local Posting overrides standard clearing queue "
+        "priority to ensure immediate local ledger entry and availability of funds at the "
+        "designated correspondent bank."
+    ))
+
+    add_section_header(doc, "2. INSTRUMENT & TRANSACTION DETAILS")
+    posting_fields = [
+        ("NCD Identifier", ncd_cfg["ncd_id"]),
+        ("ISIN", isin_record["isin"]),
+        ("CUSIP", ncd_cfg.get("cusip", "N/A")),
+        ("Principal Amount", f"USD {float(ncd_cfg['principal']):,.2f}"),
+        ("Issuer", ISSUER_CONFIG["bank_name"]),
+        ("Holder / Beneficiary", HOLDER_CONFIG["entity_name"]),
+        ("Issue Date", ncd_cfg["issue_date"]),
+        ("UETR", ncd_cfg["uetr"]),
+        ("KoreID", ncd_cfg["kore_id_ref"]),
+    ]
+    for label, value in posting_fields:
+        add_key_value(doc, label, str(value))
+
+    add_section_header(doc, "3. FORCE POSTING PARAMETERS")
+    add_key_value(doc, "Posting Type", "FORCE LOCAL — Priority Override")
+    add_key_value(doc, "Clearing Mechanism", "Fedwire Funds Service / CHIPS")
+    add_key_value(doc, "Originating Bank SWIFT", ISSUER_CONFIG["swift_code"])
+    add_key_value(doc, "Destination Bank SWIFT", "IRVTUS3N")
+    add_key_value(doc, "Correspondent Bank", "BNY Mellon (Irving Trust)")
+    add_key_value(doc, "Local Posting Account", "BNY-IRVT-LOCAL-001")
+    add_key_value(doc, "Posting Priority", "IMMEDIATE — Queue Override Authorized")
+    add_key_value(doc, "Value Date", ncd_cfg["issue_date"])
+    add_key_value(doc, "Posting Timestamp", NOW.strftime("%Y-%m-%dT%H:%M:%SZ"))
+    add_key_value(doc, "Posting Status", "COMPLETED — FUNDS POSTED TO LOCAL LEDGER")
+
+    add_section_header(doc, "4. POSTING CONFIRMATION CHAIN")
+    chain_data = [
+        ["Step", "Action", "Timestamp (UTC)", "Status"],
+        ["1", "Force Post Instruction Received", (NOW - timedelta(hours=2)).strftime("%Y-%m-%d %H:%M"), "RECEIVED"],
+        ["2", "Compliance Pre-Check", (NOW - timedelta(hours=1, minutes=50)).strftime("%Y-%m-%d %H:%M"), "APPROVED"],
+        ["3", "Queue Priority Override", (NOW - timedelta(hours=1, minutes=40)).strftime("%Y-%m-%d %H:%M"), "EXECUTED"],
+        ["4", "Fedwire Settlement", (NOW - timedelta(hours=1, minutes=20)).strftime("%Y-%m-%d %H:%M"), "SETTLED"],
+        ["5", "Local Ledger Entry", (NOW - timedelta(hours=1)).strftime("%Y-%m-%d %H:%M"), "POSTED"],
+        ["6", "Beneficiary Notification", (NOW - timedelta(minutes=30)).strftime("%Y-%m-%d %H:%M"), "SENT"],
+    ]
+    table = doc.add_table(rows=len(chain_data), cols=4)
+    table.style = "Table Grid"
+    table.alignment = WD_TABLE_ALIGNMENT.CENTER
+    for row_idx, row_data in enumerate(chain_data):
+        for col_idx, cell_text in enumerate(row_data):
+            cell = table.cell(row_idx, col_idx)
+            cell.text = cell_text
+            for paragraph in cell.paragraphs:
+                for run in paragraph.runs:
+                    run.font.size = Pt(8)
+                    run.font.name = "Arial"
+                    if row_idx == 0:
+                        run.bold = True
+
+    add_section_header(doc, "5. AUTHORIZATION & COMPLIANCE")
+    add_body_text(doc, (
+        "This Force Local Posting has been authorized under the dual-signatory protocol "
+        "required for priority override postings exceeding USD 1,000,000,000. All applicable "
+        "AML/KYC/CFT checks have been completed prior to posting execution. The posting is "
+        "irrevocable upon confirmation and constitutes final settlement of the referenced amount."
+    ))
+    add_key_value(doc, "Authorized By", "Treasury Operations — JPMorgan Chase Bank, N.A.")
+    add_key_value(doc, "Countersigned By", "Chief Compliance Office — BNY Mellon")
+    add_key_value(doc, "Regulatory Framework", "Fedwire / CHIPS / Reg J / UCC Article 4A")
+
+    add_signatory_table(doc)
+    add_stamp_paragraph(doc)
+
+    fname = f"JPMorgan_Chase_{ncd_cfg['label']}_Force_Local_Posting_{TIMESTAMP_STR}"
+    docx_path = os.path.join(output_dir, f"{fname}.docx")
+    doc.save(docx_path)
+    convert_docx_to_pdf(docx_path, output_dir)
+    return fname
+
+
+# ---------------------------------------------------------------------------
+# Last Mile Closing
+# ---------------------------------------------------------------------------
+def generate_last_mile_closing(output_dir, ncd_cfg, isin_record):
+    """Generate Last Mile Closing confirmation document."""
+    print(f"  [{ncd_cfg['label']}] Generating Last Mile Closing Document...")
+    doc = create_document_from_template()
+
+    add_title(doc, "LAST MILE CLOSING CONFIRMATION")
+    add_body_text(doc, f"Date: {NOW.strftime('%d %B %Y')}")
+    add_body_text(doc, f"KoreID Reference: {ncd_cfg['kore_id_ref']}")
+
+    add_section_header(doc, "1. CLOSING OVERVIEW")
+    add_body_text(doc, (
+        "This document confirms the successful completion of the Last Mile Closing procedures "
+        "for the referenced NCD issuance and settlement. Last Mile Closing represents the final "
+        "stage of the settlement cycle, confirming that all clearing, posting, reconciliation, "
+        "and beneficiary notification steps have been irrevocably completed."
+    ))
+
+    add_section_header(doc, "2. INSTRUMENT DETAILS")
+    closing_fields = [
+        ("NCD Identifier", ncd_cfg["ncd_id"]),
+        ("ISIN", isin_record["isin"]),
+        ("CUSIP", ncd_cfg.get("cusip", "N/A")),
+        ("Principal Amount", f"USD {float(ncd_cfg['principal']):,.2f}"),
+        ("Issuer", ISSUER_CONFIG["bank_name"]),
+        ("Holder / Beneficiary", HOLDER_CONFIG["entity_name"]),
+        ("Issue Date", ncd_cfg["issue_date"]),
+        ("Maturity Date", ncd_cfg["maturity_date"]),
+        ("UETR", ncd_cfg["uetr"]),
+        ("KoreID", ncd_cfg["kore_id_ref"]),
+    ]
+    for label, value in closing_fields:
+        add_key_value(doc, label, str(value))
+
+    add_section_header(doc, "3. SETTLEMENT FINALIZATION")
+    add_key_value(doc, "Settlement Method", "DVP (Delivery versus Payment)")
+    add_key_value(doc, "Clearing House", "DTC / Fedwire Securities")
+    add_key_value(doc, "Originating SWIFT", ISSUER_CONFIG["swift_code"])
+    add_key_value(doc, "Destination SWIFT", "IRVTUS3N")
+    add_key_value(doc, "Correspondent", "BNY Mellon (Irving Trust)")
+    add_key_value(doc, "Settlement Status", "FINAL — IRREVOCABLE")
+    add_key_value(doc, "Closing Timestamp", NOW.strftime("%Y-%m-%dT%H:%M:%SZ"))
+
+    add_section_header(doc, "4. LAST MILE VERIFICATION CHAIN")
+    chain_data = [
+        ["Checkpoint", "Description", "Status"],
+        ["LM-001", "PACS.008 Debtor Confirmation", "VERIFIED"],
+        ["LM-002", "MT103 SWIFT Message Acknowledged", "VERIFIED"],
+        ["LM-003", "JIP Resynchronization Completed", "VERIFIED"],
+        ["LM-004", "Force Local Posting Confirmed", "VERIFIED"],
+        ["LM-005", "DTC Book-Entry Transfer Completed", "VERIFIED"],
+        ["LM-006", "Beneficiary Account Credited", "VERIFIED"],
+        ["LM-007", "Clearstream/Euroclear Holdings Updated", "VERIFIED"],
+        ["LM-008", "Binance Custody Record Updated", "VERIFIED"],
+        ["LM-009", "ISIN Registry Confirmation", "VERIFIED"],
+        ["LM-010", "Final Reconciliation & Audit Lock", "VERIFIED"],
+    ]
+    table = doc.add_table(rows=len(chain_data), cols=3)
+    table.style = "Table Grid"
+    table.alignment = WD_TABLE_ALIGNMENT.CENTER
+    for row_idx, row_data in enumerate(chain_data):
+        for col_idx, cell_text in enumerate(row_data):
+            cell = table.cell(row_idx, col_idx)
+            cell.text = cell_text
+            for paragraph in cell.paragraphs:
+                for run in paragraph.runs:
+                    run.font.size = Pt(8)
+                    run.font.name = "Arial"
+                    if row_idx == 0:
+                        run.bold = True
+
+    add_section_header(doc, "5. CLOSING DECLARATION")
+    add_body_text(doc, (
+        "We hereby confirm that all settlement obligations arising from the issuance of the "
+        f"above-referenced NCD (ISIN: {isin_record['isin']}) have been fully discharged. "
+        "The Last Mile Closing is irrevocable and constitutes final settlement under applicable "
+        "law and regulation. All records have been archived in compliance with international "
+        "banking retention requirements (minimum seven years)."
+    ))
+    add_key_value(doc, "Authorized By", "Treasury Operations — JPMorgan Chase Bank, N.A.")
+    add_key_value(doc, "Settlement Agent", "BNY Mellon Corporate Trust")
+    add_key_value(doc, "Regulatory Framework", "DTC Rules / Fedwire / UCC / Basel III LCR")
+
+    add_signatory_table(doc)
+    add_stamp_paragraph(doc)
+
+    fname = f"JPMorgan_Chase_{ncd_cfg['label']}_Last_Mile_Closing_{TIMESTAMP_STR}"
+    docx_path = os.path.join(output_dir, f"{fname}.docx")
+    doc.save(docx_path)
+    convert_docx_to_pdf(docx_path, output_dir)
+    return fname
+
+
+# ---------------------------------------------------------------------------
+# GFO Pay Pack v7.7.7
+# ---------------------------------------------------------------------------
+def generate_gfo_paypack(output_dir, ncd_cfg, isin_record):
+    """Generate GFO Pay Pack v7.7.7 with QR code and barcode on official customer copy."""
+    print(f"  [{ncd_cfg['label']}] Generating GFO Pay Pack v7.7.7...")
+    doc = create_document_from_template()
+
+    add_title(doc, "GFO PAY PACK v7.7.7 — OFFICIAL CUSTOMER COPY")
+    add_body_text(doc, f"Date: {NOW.strftime('%d %B %Y')}")
+    add_body_text(doc, f"KoreID Reference: {ncd_cfg['kore_id_ref']}")
+    add_body_text(doc, "General Foreign Office (GFO) — Authorized Payment Pack")
+
+    add_section_header(doc, "1. PAYMENT PACK SUMMARY")
+    gfo_fields = [
+        ("Pack Version", "GFO Pay Pack v7.7.7"),
+        ("Pack Type", "NCD Issuance Settlement — Official Customer Copy"),
+        ("NCD Identifier", ncd_cfg["ncd_id"]),
+        ("ISIN", isin_record["isin"]),
+        ("CUSIP", ncd_cfg.get("cusip", "N/A")),
+        ("Principal Amount", f"USD {float(ncd_cfg['principal']):,.2f}"),
+        ("Issuer", ISSUER_CONFIG["bank_name"]),
+        ("Issuer SWIFT/BIC", ISSUER_CONFIG["swift_code"]),
+        ("Holder / Beneficiary", HOLDER_CONFIG["entity_name"]),
+        ("Destination SWIFT/BIC", "IRVTUS3N"),
+        ("Correspondent Bank", "BNY Mellon (Irving Trust)"),
+        ("Issue Date", ncd_cfg["issue_date"]),
+        ("Maturity Date", ncd_cfg["maturity_date"]),
+        ("Coupon Rate", ncd_cfg["interest_rate_display"]),
+        ("UETR", ncd_cfg["uetr"]),
+        ("KoreID", ncd_cfg["kore_id_ref"]),
+    ]
+    for label, value in gfo_fields:
+        add_key_value(doc, label, str(value))
+
+    add_section_header(doc, "2. SETTLEMENT CHAIN SUMMARY")
+    add_body_text(doc, (
+        "The following settlement chain has been executed for this NCD issuance via the "
+        "GFO Pay Pack v7.7.7 protocol. All stages have been verified and confirmed."
+    ))
+    chain_items = [
+        "PACS.008.001.09 — Credit Transfer Instruction (ISO 20022)",
+        "MT103 — Single Customer Credit Transfer (SWIFT FIN)",
+        "JIP Resynchronization — Cross-Border Channel Alignment",
+        "Force Local Posting — Priority Override for Immediate Ledger Entry",
+        "Last Mile Closing — Final Settlement Confirmation",
+        "DTC Book-Entry — Depository Trust Company Record",
+        "Clearstream / Euroclear — International CSD Holdings Update",
+        "Binance Custody — Digital Asset Custody Record",
+    ]
+    for item in chain_items:
+        add_body_text(doc, f"  \u2714  {item}")
+
+    add_section_header(doc, "3. REGISTRATION CONFIRMATIONS")
+    reg_data = [
+        ["Registry", "Identifier", "Status"],
+        ["ISIN (ANNA/CUSIP Global Services)", isin_record["isin"], "REGISTERED"],
+        ["CUSIP", ncd_cfg.get("cusip", "N/A"), "REGISTERED"],
+        ["Clearstream", f"CLR-{isin_record['isin'][-6:]}", "ACTIVE"],
+        ["Euroclear", f"EUR-{isin_record['isin'][-6:]}", "ACTIVE"],
+        ["Binance Custody", f"BNC-{isin_record['isin'][-6:]}", "ACTIVE"],
+        ["DTC", f"DTC-{ncd_cfg.get('cusip', 'N/A')}", "ACTIVE"],
+    ]
+    table = doc.add_table(rows=len(reg_data), cols=3)
+    table.style = "Table Grid"
+    table.alignment = WD_TABLE_ALIGNMENT.CENTER
+    for row_idx, row_data in enumerate(reg_data):
+        for col_idx, cell_text in enumerate(row_data):
+            cell = table.cell(row_idx, col_idx)
+            cell.text = cell_text
+            for paragraph in cell.paragraphs:
+                for run in paragraph.runs:
+                    run.font.size = Pt(8)
+                    run.font.name = "Arial"
+                    if row_idx == 0:
+                        run.bold = True
+
+    # Barcode
+    ref = f"GFO-{ncd_cfg['ncd_id']}-{ncd_cfg['kore_id_ref']}"[:40]
+    barcode_path = os.path.join(output_dir, f"barcode_gfo_{ncd_cfg['label']}_{TIMESTAMP_STR}")
+    generate_barcode_image(ref, barcode_path)
+    barcode_png = barcode_path + ".png"
+
+    add_section_header(doc, "TRANSACTION BARCODE (Code 128)")
+    if os.path.exists(barcode_png):
+        p = doc.add_paragraph()
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        r = p.add_run()
+        r.add_picture(barcode_png, width=Inches(4))
+    add_body_text(doc, f"Encoded Reference: {ref}")
+
+    # QR Code
+    qr_data = json.dumps({
+        "type": "GFO_PAY_PACK_v7.7.7",
+        "ncd_id": ncd_cfg["ncd_id"],
+        "isin": isin_record["isin"],
+        "cusip": ncd_cfg.get("cusip", "N/A"),
+        "uetr": ncd_cfg["uetr"],
+        "kore_id": ncd_cfg["kore_id_ref"],
+        "amount": f"USD {float(ncd_cfg['principal']):,.2f}",
+        "issuer": ISSUER_CONFIG["bank_name"],
+        "issuer_swift": ISSUER_CONFIG["swift_code"],
+        "beneficiary": HOLDER_CONFIG["entity_name"],
+        "destination_swift": "IRVTUS3N",
+        "correspondent": "BNY Mellon (Irving Trust)",
+        "settlement_date": ncd_cfg["issue_date"],
+        "maturity_date": ncd_cfg["maturity_date"],
+        "pack_version": "7.7.7",
+    }, indent=2)
+    qr_path = os.path.join(output_dir, f"qrcode_gfo_{ncd_cfg['label']}_{TIMESTAMP_STR}.png")
+    generate_qr_code(qr_data, qr_path)
+
+    add_section_header(doc, "TRANSACTION QR CODE")
+    if os.path.exists(qr_path):
+        p = doc.add_paragraph()
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        r = p.add_run()
+        r.add_picture(qr_path, width=Inches(2.5))
+    add_body_text(doc, "Scan QR code for full GFO Pay Pack transaction details.")
+
+    add_section_header(doc, "4. DISCLAIMER & AUTHORIZATION")
+    add_body_text(doc, (
+        "This GFO Pay Pack v7.7.7 Official Customer Copy is issued under the authority of "
+        "KORE Collective Pty Ltd and constitutes an official record of the settlement chain "
+        "for the above-referenced NCD. This document is confidential and intended solely for "
+        "the named holder/beneficiary and authorized counterparties."
+    ))
+
+    add_signatory_table(doc)
+    add_stamp_paragraph(doc)
+
+    fname = f"JPMorgan_Chase_{ncd_cfg['label']}_GFO_Pay_Pack_v777_{TIMESTAMP_STR}"
+    docx_path = os.path.join(output_dir, f"{fname}.docx")
+    doc.save(docx_path)
+    convert_docx_to_pdf(docx_path, output_dir)
+    return fname
+
+
+# ---------------------------------------------------------------------------
+# DTC (Depository Trust Company) Official Customer Copy
+# ---------------------------------------------------------------------------
+def generate_dtc_customer_copy(output_dir, ncd_cfg, isin_record):
+    """Generate official DTC (Depository Trust Company) customer copy with QR code and barcode."""
+    print(f"  [{ncd_cfg['label']}] Generating DTC Customer Copy...")
+    doc = create_document_from_template()
+
+    add_title(doc, "DTC — DEPOSITORY TRUST COMPANY")
+    p = doc.add_paragraph()
+    r = p.add_run("OFFICIAL CUSTOMER COPY — BOOK-ENTRY CONFIRMATION")
+    r.bold = True
+    r.font.size = Pt(13)
+    r.font.color.rgb = RGBColor(0, 40, 85)
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+
+    add_body_text(doc, f"Date: {NOW.strftime('%d %B %Y')}")
+    add_body_text(doc, f"KoreID Reference: {ncd_cfg['kore_id_ref']}")
+
+    add_section_header(doc, "1. BOOK-ENTRY DETAILS")
+    add_body_text(doc, (
+        "The Depository Trust Company (DTC) hereby confirms the following book-entry position "
+        "for the referenced Negotiable Certificate of Deposit. This record constitutes the "
+        "official DTC participant statement for the named holder."
+    ))
+
+    dtc_fields = [
+        ("DTC Participant Number", f"DTC-{hashlib.sha256(ncd_cfg['ncd_id'].encode()).hexdigest()[:8].upper()}"),
+        ("DTC Eligibility", "DTC-ELIGIBLE — Book-Entry Only"),
+        ("Security Type", "Negotiable Certificate of Deposit (NCD)"),
+        ("NCD Identifier", ncd_cfg["ncd_id"]),
+        ("ISIN", isin_record["isin"]),
+        ("CUSIP", ncd_cfg.get("cusip", "N/A")),
+        ("Issuer", ISSUER_CONFIG["bank_name"]),
+        ("Issuer SWIFT/BIC", ISSUER_CONFIG["swift_code"]),
+        ("Holder / Beneficial Owner", HOLDER_CONFIG["entity_name"]),
+        ("Holder Address", HOLDER_CONFIG["address"]),
+        ("Holder RFC/Tax ID", HOLDER_CONFIG.get("rfc_number", "N/A")),
+        ("Principal Amount", f"USD {float(ncd_cfg['principal']):,.2f}"),
+        ("Issue Date", ncd_cfg["issue_date"]),
+        ("Maturity Date", ncd_cfg["maturity_date"]),
+        ("Coupon Rate", ncd_cfg["interest_rate_display"]),
+        ("Day Count Convention", "ACT/360"),
+        ("Settlement Type", "DVP (Delivery versus Payment)"),
+        ("UETR", ncd_cfg["uetr"]),
+        ("KoreID", ncd_cfg["kore_id_ref"]),
+    ]
+    for label, value in dtc_fields:
+        add_key_value(doc, label, str(value))
+
+    add_section_header(doc, "2. CUSTODIAL CHAIN")
+    add_key_value(doc, "Depository", "The Depository Trust Company (DTC)")
+    add_key_value(doc, "DTC Address", "55 Water Street, New York, NY 10041")
+    add_key_value(doc, "Custodian Bank", "BNY Mellon (Irving Trust)")
+    add_key_value(doc, "Custodian SWIFT", "IRVTUS3N")
+    add_key_value(doc, "Paying Agent", ISSUER_CONFIG["bank_name"])
+    add_key_value(doc, "Transfer Agent", "DTC Book-Entry Transfer System")
+
+    add_section_header(doc, "3. POSITION STATEMENT")
+    position_data = [
+        ["Field", "Value"],
+        ["Eligible Balance", f"USD {float(ncd_cfg['principal']):,.2f}"],
+        ["Pledged Balance", "USD 0.00"],
+        ["Pending Transactions", "NONE"],
+        ["Lien/Encumbrance", "NONE"],
+        ["Position Status", "FREE — UNENCUMBERED"],
+        ["Last Updated", NOW.strftime("%Y-%m-%d %H:%M:%S UTC")],
+    ]
+    table = doc.add_table(rows=len(position_data), cols=2)
+    table.style = "Table Grid"
+    table.alignment = WD_TABLE_ALIGNMENT.CENTER
+    for row_idx, row_data in enumerate(position_data):
+        for col_idx, cell_text in enumerate(row_data):
+            cell = table.cell(row_idx, col_idx)
+            cell.text = cell_text
+            for paragraph in cell.paragraphs:
+                for run in paragraph.runs:
+                    run.font.size = Pt(8)
+                    run.font.name = "Arial"
+                    if row_idx == 0:
+                        run.bold = True
+
+    # Barcode
+    ref = f"DTC-{ncd_cfg.get('cusip', 'N/A')}-{ncd_cfg['kore_id_ref']}"[:40]
+    barcode_path = os.path.join(output_dir, f"barcode_dtc_{ncd_cfg['label']}_{TIMESTAMP_STR}")
+    generate_barcode_image(ref, barcode_path)
+    barcode_png = barcode_path + ".png"
+
+    add_section_header(doc, "TRANSACTION BARCODE (Code 128)")
+    if os.path.exists(barcode_png):
+        p = doc.add_paragraph()
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        r = p.add_run()
+        r.add_picture(barcode_png, width=Inches(4))
+    add_body_text(doc, f"Encoded Reference: {ref}")
+
+    # QR Code
+    qr_data = json.dumps({
+        "type": "DTC_BOOK_ENTRY",
+        "ncd_id": ncd_cfg["ncd_id"],
+        "isin": isin_record["isin"],
+        "cusip": ncd_cfg.get("cusip", "N/A"),
+        "dtc_participant": f"DTC-{hashlib.sha256(ncd_cfg['ncd_id'].encode()).hexdigest()[:8].upper()}",
+        "uetr": ncd_cfg["uetr"],
+        "kore_id": ncd_cfg["kore_id_ref"],
+        "amount": f"USD {float(ncd_cfg['principal']):,.2f}",
+        "issuer": ISSUER_CONFIG["bank_name"],
+        "holder": HOLDER_CONFIG["entity_name"],
+        "custodian_swift": "IRVTUS3N",
+        "settlement_date": ncd_cfg["issue_date"],
+        "maturity_date": ncd_cfg["maturity_date"],
+        "position_status": "FREE — UNENCUMBERED",
+    }, indent=2)
+    qr_path = os.path.join(output_dir, f"qrcode_dtc_{ncd_cfg['label']}_{TIMESTAMP_STR}.png")
+    generate_qr_code(qr_data, qr_path)
+
+    add_section_header(doc, "TRANSACTION QR CODE")
+    if os.path.exists(qr_path):
+        p = doc.add_paragraph()
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        r = p.add_run()
+        r.add_picture(qr_path, width=Inches(2.5))
+    add_body_text(doc, "Scan QR code for full DTC book-entry position details.")
+
+    add_section_header(doc, "4. DTC CERTIFICATION")
+    add_body_text(doc, (
+        "The Depository Trust Company certifies that the above book-entry position is accurate "
+        "as of the date and time indicated. This Official Customer Copy is provided for the "
+        "records of the beneficial owner and may be relied upon for regulatory, tax, and "
+        "compliance purposes."
+    ))
+    add_key_value(doc, "Certified By", "DTC Participant Services")
+    add_key_value(doc, "DTC Ref", f"DTC/{NOW.strftime('%Y')}/{hashlib.sha256(ncd_cfg['ncd_id'].encode()).hexdigest()[:12].upper()}")
+
+    add_signatory_table(doc)
+    add_stamp_paragraph(doc)
+
+    fname = f"JPMorgan_Chase_{ncd_cfg['label']}_DTC_Customer_Copy_{TIMESTAMP_STR}"
+    docx_path = os.path.join(output_dir, f"{fname}.docx")
+    doc.save(docx_path)
+    convert_docx_to_pdf(docx_path, output_dir)
+    return fname
+
+
+# ---------------------------------------------------------------------------
 # Main orchestration
 # ---------------------------------------------------------------------------
 def main():
@@ -1815,56 +2445,77 @@ def main():
         os.makedirs(ncd_dir, exist_ok=True)
 
         # 1. Register ISIN
-        print(f"\n[1/12] Registering ISIN in KoreNet Registry...")
+        print(f"\n[1/17] Registering ISIN in KoreNet Registry...")
         isin_record = register_isin_for_ncd(ncd_cfg)
         print(f"  ISIN: {isin_record['isin']}")
         print(f"  CoreLedger ISIN: {isin_record['coreledger_isin']}")
         print(f"  Registration ID: {isin_record['registration_id']}")
 
         # 2. Generate CUSIP
-        print(f"\n[2/12] Generating CUSIP...")
+        print(f"\n[2/17] Generating CUSIP...")
         cusip = generate_cusip("JPMCUS")
+        ncd_cfg["cusip"] = cusip
         print(f"  CUSIP: {cusip}")
 
         # 3. NCD Long Form Certificate
-        print(f"\n[3/12] Generating NCD Long Form Certificate...")
+        print(f"\n[3/17] Generating NCD Long Form Certificate...")
         cert_file = generate_ncd_long_form_certificate(ncd_dir, ncd_cfg, isin_record, cusip)
 
         # 4. Ownership Certificate
-        print(f"\n[4/12] Generating Ownership Certificate...")
+        print(f"\n[4/17] Generating Ownership Certificate...")
         ownership_file = generate_ownership_certificate(ncd_dir, ncd_cfg, isin_record, cusip)
 
         # 5. PACS008
-        print(f"\n[5/12] Generating PACS008.009 Customer Copy with barcode...")
+        print(f"\n[5/17] Generating PACS008.009 Customer Copy with barcode + QR code...")
         pacs_file = generate_pacs008(ncd_dir, ncd_cfg, isin_record)
 
         # 6. MT103
-        print(f"\n[6/12] Generating MT103 Customer Copy with barcode...")
+        print(f"\n[6/17] Generating MT103 Customer Copy with barcode + QR code...")
         mt103_file = generate_mt103(ncd_dir, ncd_cfg, isin_record)
 
         # 7. Balance Sheet & Location Guide
-        print(f"\n[7/12] Generating Balance Sheet & Fund Location Guide...")
+        print(f"\n[7/17] Generating Balance Sheet & Fund Location Guide...")
         balance_file = generate_balance_sheet_and_location(ncd_dir, ncd_cfg, isin_record, cusip)
 
         # 8. Black Screen
-        print(f"\n[8/12] Generating Black Screen Transfer Visualization...")
+        print(f"\n[8/17] Generating Black Screen Transfer Visualization...")
         black_screen_file = generate_black_screen(ncd_dir, ncd_cfg, isin_record, cusip)
 
         # 9. ISIN & CUSIP Registration
-        print(f"\n[9/12] Generating ISIN & CUSIP Registration Certificate...")
+        print(f"\n[9/17] Generating ISIN & CUSIP Registration Certificate...")
         isin_cusip_file = generate_isin_cusip_registration(ncd_dir, ncd_cfg, isin_record, cusip)
 
         # 10. Clearstream Registration
-        print(f"\n[10/12] Generating Clearstream Registration...")
+        print(f"\n[10/17] Generating Clearstream Registration...")
         clearstream_file, clearstream_screenshot = generate_clearstream_registration(ncd_dir, ncd_cfg, isin_record, cusip)
 
         # 11. Euroclear Registration
-        print(f"\n[11/12] Generating Euroclear Registration...")
+        print(f"\n[11/17] Generating Euroclear Registration...")
         euroclear_file, euroclear_screenshot = generate_euroclear_registration(ncd_dir, ncd_cfg, isin_record, cusip)
 
         # 12. Binance Registration
-        print(f"\n[12/12] Generating Binance Registration...")
+        print(f"\n[12/17] Generating Binance Registration...")
         binance_file, binance_ref, binance_asset_id, binance_listing_id, binance_screenshot = generate_binance_registration(ncd_dir, ncd_cfg, isin_record, cusip)
+
+        # 13. JIP Resync
+        print(f"\n[13/17] Generating JIP Resynchronization Document...")
+        jip_file = generate_jip_resync(ncd_dir, ncd_cfg, isin_record)
+
+        # 14. Force Local Posting
+        print(f"\n[14/17] Generating Force Local Posting Confirmation...")
+        force_posting_file = generate_force_local_posting(ncd_dir, ncd_cfg, isin_record)
+
+        # 15. Last Mile Closing
+        print(f"\n[15/17] Generating Last Mile Closing Confirmation...")
+        last_mile_file = generate_last_mile_closing(ncd_dir, ncd_cfg, isin_record)
+
+        # 16. GFO Pay Pack v7.7.7
+        print(f"\n[16/17] Generating GFO Pay Pack v7.7.7 with QR code + barcode...")
+        gfo_file = generate_gfo_paypack(ncd_dir, ncd_cfg, isin_record)
+
+        # 17. DTC Customer Copy
+        print(f"\n[17/17] Generating DTC Official Customer Copy with QR code + barcode...")
+        dtc_file = generate_dtc_customer_copy(ncd_dir, ncd_cfg, isin_record)
 
         # ── Generate screenshot PDFs for inclusion in merged pack ─────────
         print(f"\n  Converting screenshots to PDF pages...")
@@ -1881,8 +2532,8 @@ def main():
         toc_entries = [
             ("NCD Long Form Certificate", "Negotiable Certificate of Deposit — full terms, conditions, callable/puttable"),
             ("Ownership Certificate", f"Certificate of ownership — {HOLDER_CONFIG['entity_name']}"),
-            ("PACS.008.001.09 Customer Copy", "ISO 20022 credit transfer with Code 128 barcode"),
-            ("MT103 Customer Copy", "SWIFT single credit transfer with Code 128 barcode"),
+            ("PACS.008.001.09 Customer Copy", "ISO 20022 credit transfer with barcode + QR code"),
+            ("MT103 Customer Copy", "SWIFT single credit transfer with barcode + QR code"),
             ("Balance Sheet & Fund Location Guide", "Balance sheet entry and instructions for locating funds"),
             ("Black Screen Transfer Visualization", "Settlement system terminal showing fund transfer confirmation"),
             ("ISIN & CUSIP Registration Certificate", f"ISIN {isin_record['isin']} / CUSIP {cusip} registration"),
@@ -1892,6 +2543,11 @@ def main():
             ("Euroclear Registration Screenshot", "Screenshot of Euroclear registration portal confirmation"),
             ("Binance Registration Certificate", "Binance Digital Asset Exchange NCD registration"),
             ("Binance Registration Screenshot", "Screenshot of Binance registration portal confirmation"),
+            ("JIP Resynchronization Confirmation", "Japan International Payment cross-border channel reconciliation"),
+            ("Force Local Posting Confirmation", "Priority override local ledger posting via Fedwire/CHIPS"),
+            ("Last Mile Closing Confirmation", "Final irrevocable settlement closure and verification chain"),
+            ("GFO Pay Pack v7.7.7 — Official Customer Copy", "General Foreign Office payment pack with barcode + QR code"),
+            ("DTC Official Customer Copy", "Depository Trust Company book-entry confirmation with barcode + QR code"),
         ]
         toc_file = generate_toc_pdf(ncd_dir, toc_entries, ncd_cfg, isin_record)
 
@@ -1951,6 +2607,11 @@ def main():
                 {"type": "binance_registration", "filename": f"{binance_file}.pdf"},
                 {"type": "binance_screenshot", "filename": binance_screenshot},
                 {"type": "binance_screenshot_pdf", "filename": binance_ss_pdf},
+                {"type": "jip_resync", "filename": f"{jip_file}.pdf"},
+                {"type": "force_local_posting", "filename": f"{force_posting_file}.pdf"},
+                {"type": "last_mile_closing", "filename": f"{last_mile_file}.pdf"},
+                {"type": "gfo_paypack_v777", "filename": f"{gfo_file}.pdf"},
+                {"type": "dtc_customer_copy", "filename": f"{dtc_file}.pdf"},
             ],
             "contacts": CONTACT_INFO,
             "signatories": SIGNATORIES,
@@ -1978,6 +2639,11 @@ def main():
             ("euroclear_screenshot", euroclear_ss_pdf),
             ("binance_registration", f"{binance_file}.pdf"),
             ("binance_screenshot", binance_ss_pdf),
+            ("jip_resync", f"{jip_file}.pdf"),
+            ("force_local_posting", f"{force_posting_file}.pdf"),
+            ("last_mile_closing", f"{last_mile_file}.pdf"),
+            ("gfo_paypack_v777", f"{gfo_file}.pdf"),
+            ("dtc_customer_copy", f"{dtc_file}.pdf"),
         ]
         for doc_type, pdf_name in pdf_doc_types:
             if pdf_name is None:

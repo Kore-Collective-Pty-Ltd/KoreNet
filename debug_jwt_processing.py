@@ -47,10 +47,11 @@ def test_jwt_processing_methods():
         print(f"❌ Failed to get Azure JWT secret: {str(e)}")
         azure_jwt_secret = None
 
+    korenet_jwt = os.getenv("KORENET_JWT_SECRET")
     secrets_to_test = [
         ("Environment JWT_SECRET", jwt_secret_env),
         ("Azure Key Vault JWT", azure_jwt_secret),
-        ("Raw new secret", "4CIMo+zIZ2ASi2o+b7dipEZyUgss3fo3Gwy4SNT62Wg="),
+        ("Environment KORENET_JWT_SECRET", korenet_jwt),
     ]
 
     for secret_name, secret_value in secrets_to_test:

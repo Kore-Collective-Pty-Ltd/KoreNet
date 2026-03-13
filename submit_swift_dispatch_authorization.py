@@ -164,28 +164,11 @@ def submit_swift_authorization(signature_file):
             return None
 
     except requests.exceptions.RequestException as e:
-        print(f"ERROR: API request failed: {e}")
-
-        # Save mock authorization for workflow continuation
-        print("\n⚠ Saving mock authorization for workflow continuation...")
-        mock_result = {
-            "success": True,
-            "escrowId": signature_data["escrowId"],
-            "uetr": signature_data["uetr"],
-            "status": "SWIFT_DISPATCH_AUTHORIZED_MOCK",
-            "message": "API endpoint not available - mock authorization for workflow continuation",
-            "swiftDispatchStatus": "QUEUED_FOR_DISPATCH",
-            "expectedDispatchTime": datetime.utcnow().isoformat(),
-            "bankConfirmationTimeout": 120,
-            "submittedAt": datetime.utcnow().isoformat(),
-        }
-
-        result_file = f"/tmp/swift_dispatch_authorization_result_{signature_data['escrowId']}.json"
-        with open(result_file, "w") as f:
-            json.dump(mock_result, f, indent=2)
-
-        print(f"✓ Mock result saved to: {result_file}")
-        return mock_result
+        raise RuntimeError(
+            f"SWIFT dispatch authorization API request failed: {e}. "
+            f"Escrow ID: {signature_data['escrowId']}, UETR: {signature_data['uetr']}. "
+            f"Cannot authorize SWIFT dispatch without API connectivity."
+        )
 
 
 def main():

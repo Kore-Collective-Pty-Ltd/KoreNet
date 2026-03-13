@@ -457,7 +457,10 @@ class LICKAuthenticator:
                 logger.warning(f"Failed to fetch LICK secret from Azure Key Vault: {e}")
         
         logger.warning("LICK_HMAC_SECRET not available - using fallback")
-        return b"korenet-lick-hmac-secret-key"
+        _lick_key = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+        if not _lick_key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
+        return _lick_key.encode("utf-8")
     
     def generate_signature(self, version: str, payload: str, timestamp: int) -> str:
         """Generate LICK signature based on version."""

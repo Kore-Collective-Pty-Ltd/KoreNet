@@ -2404,12 +2404,12 @@
     {
       "file": "execute_50k_eur_fedaykin_currency_cloud_omnifinal_mx_t0.py",
       "keyword": "production",
-      "snippet": "et = os.environ.get(\"JWT_SECRET\", os.environ.get(\"LICK_HMAC_SECRET\", \"kore-lick-production-secret\"))     message = f\"{variant}:{data}\".encode()     return hmac.new(secret"
+      "snippet": "et = os.environ.get(\"JWT_SECRET\", os.environ.get(\"LICK_HMAC_SECRET\", \"[REDACTED-LICK_SECRET]\"))     message = f\"{variant}:{data}\".encode()     return hmac.new(secret"
     },
     {
       "file": "execute_50k_eur_fedaykin_currency_cloud_omnifinal_mx_t0.py",
       "keyword": "production",
-      "snippet": "     secret = os.environ.get(\"JWT_SECRET\", os.environ.get(\"UV_SECRET\", \"kore-uv-production-secret\"))     message = f\"{mode}:{data}\".encode()     return hmac.new(secret.en"
+      "snippet": "     secret = os.environ.get(\"JWT_SECRET\", os.environ.get(\"UV_SECRET\", \"[REDACTED-UV_SECRET]\"))     message = f\"{mode}:{data}\".encode()     return hmac.new(secret.en"
     },
     {
       "file": "execute_50k_eur_fedaykin_currency_cloud_omnifinal_mx_t0.py",
@@ -4534,7 +4534,7 @@
     {
       "file": "issue_jpm_bofa_5b_usd_ncd_coreledger.py",
       "keyword": "production",
-      "snippet": "ret from Key Vault: {e}\")             return os.getenv(\"JWT_SECRET\", \"kore-lick-production-secret\")          def _sync_server_time(self):         \"\"\"Sync with server time"
+      "snippet": "ret from Key Vault: {e}\")             return os.getenv(\"JWT_SECRET\", \"[REDACTED-LICK_SECRET]\")          def _sync_server_time(self):         \"\"\"Sync with server time"
     },
     {
       "file": "execute_comprehensive_forced_credits_batch.py",
@@ -6174,7 +6174,7 @@
     {
       "file": "execute_ncba_190k_kes_wyclife_kimutai_treasury_transfer.py",
       "keyword": "production",
-      "snippet": "    lick_secret = os.getenv(\"KORE_LICK_HMAC_KEY\", \"korenet-lick-hmac-secret-key-production\")     signature_data = (body_compact + timestamp).encode('utf-8')     signature"
+      "snippet": "    lick_secret = os.getenv(\"KORE_LICK_HMAC_KEY\", \"[REDACTED-LICK-HMAC-SECRET]\")     signature_data = (body_compact + timestamp).encode('utf-8')     signature"
     },
     {
       "file": "create_kore_collective_sovereign_treasury_comprehensive_all_features.py",
@@ -6919,7 +6919,7 @@
     {
       "file": "execute_transfers_corrected_lick.py",
       "keyword": "production",
-      "snippet": "ib import time import jwt from datetime import datetime, timezone, timedelta  # Production credentials LICK_HMAC_KEY = (     \"jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
+      "snippet": "ib import time import jwt from datetime import datetime, timezone, timedelta  # Production credentials LICK_HMAC_KEY = (     \"[REDACTED-KORE_LICK_HMAC_KEY]"
     },
     {
       "file": "execute_transfers_corrected_lick.py",
@@ -10584,7 +10584,7 @@
     {
       "file": "execute_ncba_190k_usd_wyclife_kimutai_treasury_transfer.py",
       "keyword": "production",
-      "snippet": "    lick_secret = os.getenv(\"KORE_LICK_HMAC_KEY\", \"korenet-lick-hmac-secret-key-production\")     signature_data = (body_compact + timestamp).encode('utf-8')     signature"
+      "snippet": "    lick_secret = os.getenv(\"KORE_LICK_HMAC_KEY\", \"[REDACTED-LICK-HMAC-SECRET]\")     signature_data = (body_compact + timestamp).encode('utf-8')     signature"
     },
     {
       "file": "generate_release_workflow_for_3_payments.py",
@@ -12279,7 +12279,7 @@
     {
       "file": "execute_4x1_7t_mahkota_ubs_production.py",
       "keyword": "production",
-      "snippet": "ecret = \"jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=\"     logger.info(\"\u2705 Using production LICK HMAC secret from Azure Key Vault\")     return production_lick_secret.encod"
+      "snippet": "ecret = \"[REDACTED-KORE_LICK_HMAC_KEY]\"     logger.info(\"\u2705 Using production LICK HMAC secret from Azure Key Vault\")     return production_lick_secret.encod"
     },
     {
       "file": "execute_4x1_7t_mahkota_ubs_production.py",
@@ -12959,7 +12959,7 @@
     {
       "file": "openbanking_account_sync_all_treasuries.py",
       "keyword": "production",
-      "snippet": "ENET_PROD_TOKEN\", \"\") LICK_SECRET_KEY = os.getenv(\"LICK_SECRET_KEY\", \"kore-lick-production-secret-2026\") AZURE_KEY_VAULT_URL = os.getenv(\"AZURE_KEY_VAULT_URL\", \"https://k"
+      "snippet": "ENET_PROD_TOKEN\", \"\") LICK_SECRET_KEY = os.getenv(\"LICK_SECRET_KEY\", \"[REDACTED-LICK_SECRET]\") AZURE_KEY_VAULT_URL = os.getenv(\"AZURE_KEY_VAULT_URL\", \"https://k"
     },
     {
       "file": "openbanking_account_sync_all_treasuries.py",
@@ -14039,12 +14039,12 @@
     {
       "file": "nedbank_treasury_transfer_and_welcome_emails.py",
       "keyword": "production",
-      "snippet": "ENET_PROD_TOKEN\", \"\") LICK_SECRET_KEY = os.getenv(\"LICK_SECRET_KEY\", \"kore-lick-production-secret-2026\")  # Production mode settings  SIMULATION_DISABLED = True  # ======"
+      "snippet": "ENET_PROD_TOKEN\", \"\") LICK_SECRET_KEY = os.getenv(\"LICK_SECRET_KEY\", \"[REDACTED-LICK_SECRET]\")  # Production mode settings  SIMULATION_DISABLED = True  # ======"
     },
     {
       "file": "nedbank_treasury_transfer_and_welcome_emails.py",
       "keyword": "production",
-      "snippet": "ECRET_KEY = os.getenv(\"LICK_SECRET_KEY\", \"kore-lick-production-secret-2026\")  # Production mode settings  SIMULATION_DISABLED = True  # =================================="
+      "snippet": "ECRET_KEY = os.getenv(\"LICK_SECRET_KEY\", \"[REDACTED-LICK_SECRET]\")  # Production mode settings  SIMULATION_DISABLED = True  # =================================="
     },
     {
       "file": "nedbank_treasury_transfer_and_welcome_emails.py",
@@ -14474,7 +14474,7 @@
     {
       "file": "execute_all_six_via_grpc_fabric.py",
       "keyword": "production",
-      "snippet": "ure Key Vault LICK_HMAC_KEY = \"jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=\"  # Production JWT secret JWT_SECRET = \"KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grad"
+      "snippet": "ure Key Vault LICK_HMAC_KEY = \"[REDACTED-KORE_LICK_HMAC_KEY]\"  # Production JWT secret JWT_SECRET = \"KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grad"
     },
     {
       "file": "execute_all_six_via_grpc_fabric.py",
@@ -15354,7 +15354,7 @@
     {
       "file": "send_hsbc_ncd_intrabank_manila.py",
       "keyword": "production",
-      "snippet": "ret from Key Vault: {e}\")             return os.getenv(\"JWT_SECRET\", \"kore-lick-production-secret\")          def _sync_server_time(self):         \"\"\"Sync with server time"
+      "snippet": "ret from Key Vault: {e}\")             return os.getenv(\"JWT_SECRET\", \"[REDACTED-LICK_SECRET]\")          def _sync_server_time(self):         \"\"\"Sync with server time"
     },
     {
       "file": "execute_btc_direct_vale_bridge.sh",
@@ -18974,7 +18974,7 @@
     {
       "file": "execute_sa_banks_courtesy_deposits_ncd_clearstream.py",
       "keyword": "production",
-      "snippet": "ction will use Key Vault             return os.getenv(\"LICK_SECRET\", \"kore-lick-production-secret\")          def generate_signature(self, body: str, timestamp: str) -> st"
+      "snippet": "ction will use Key Vault             return os.getenv(\"LICK_SECRET\", \"[REDACTED-LICK_SECRET]\")          def generate_signature(self, body: str, timestamp: str) -> st"
     },
     {
       "file": "execute_sa_banks_courtesy_deposits_ncd_clearstream.py",
@@ -19289,12 +19289,12 @@
     {
       "file": "execute_hamilton_150m_kip_resync_gfo_post_transfer_completion.py",
       "keyword": "production",
-      "snippet": "nviron.get(         \"JWT_SECRET\", os.environ.get(\"LICK_HMAC_SECRET\", \"kore-lick-production-secret\")     )     message = f\"{variant}:{data}\".encode()     return hmac.new(s"
+      "snippet": "nviron.get(         \"JWT_SECRET\", os.environ.get(\"LICK_HMAC_SECRET\", \"[REDACTED-LICK_SECRET]\")     )     message = f\"{variant}:{data}\".encode()     return hmac.new(s"
     },
     {
       "file": "execute_hamilton_150m_kip_resync_gfo_post_transfer_completion.py",
       "keyword": "production",
-      "snippet": "et = os.environ.get(         \"JWT_SECRET\", os.environ.get(\"UV_SECRET\", \"kore-uv-production-secret\")     )     message = f\"{mode}:{data}\".encode()     return hmac.new(secr"
+      "snippet": "et = os.environ.get(         \"JWT_SECRET\", os.environ.get(\"UV_SECRET\", \"[REDACTED-UV_SECRET]\")     )     message = f\"{mode}:{data}\".encode()     return hmac.new(secr"
     },
     {
       "file": "FORENSIC_EVIDENCE_REPORT_FABRICATED_TRANSACTIONS_20251010.md",
@@ -19619,7 +19619,7 @@
     {
       "file": "execute_emirates_nbd_450k_aed_al_khaleej_treasury_transfer.py",
       "keyword": "production",
-      "snippet": "    lick_secret = os.getenv(\"KORE_LICK_HMAC_KEY\", \"korenet-lick-hmac-secret-key-production\")     signature_data = (body_compact + timestamp).encode('utf-8')     signature"
+      "snippet": "    lick_secret = os.getenv(\"KORE_LICK_HMAC_KEY\", \"[REDACTED-LICK-HMAC-SECRET]\")     signature_data = (body_compact + timestamp).encode('utf-8')     signature"
     },
     {
       "file": "COMPREHENSIVE_DEPLOYMENT_PLAYBOOK.md",
@@ -20114,7 +20114,7 @@
     {
       "file": "execute_all_six_universal_lick.py",
       "keyword": "production",
-      "snippet": "ure Key Vault LICK_HMAC_KEY = \"jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=\"  # Production JWT secret JWT_SECRET = \"KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grad"
+      "snippet": "ure Key Vault LICK_HMAC_KEY = \"[REDACTED-KORE_LICK_HMAC_KEY]\"  # Production JWT secret JWT_SECRET = \"KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grad"
     },
     {
       "file": "execute_all_six_universal_lick.py",
@@ -20439,7 +20439,7 @@
     {
       "file": "deploy_crypto_infrastructure.sh",
       "keyword": "production",
-      "snippet": "lt, using fallback values\"   JWT_SECRET=\"KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade\"   LICK_HMAC_KEY=\"jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=\" fi  echo "
+      "snippet": "lt, using fallback values\"   JWT_SECRET=\"KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade\"   LICK_HMAC_KEY=\"[REDACTED-KORE_LICK_HMAC_KEY]\" fi  echo "
     },
     {
       "file": "deploy_crypto_infrastructure.sh",
@@ -23969,7 +23969,7 @@
     {
       "file": "execute_with_production_jwt.py",
       "keyword": "production",
-      "snippet": "od-values-akskoreneet.yaml JWT_SECRET = \"KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade\" LICK_HMAC_KEY = \"jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=\"  # Intern"
+      "snippet": "od-values-akskoreneet.yaml JWT_SECRET = \"KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade\" LICK_HMAC_KEY = \"[REDACTED-KORE_LICK_HMAC_KEY]\"  # Intern"
     },
     {
       "file": "execute_with_production_jwt.py",
@@ -24879,7 +24879,7 @@
     {
       "file": "send_lick_production.py",
       "keyword": "production",
-      "snippet": "AC_KEY = \"jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=\"  print(\"=\" * 80) print(\"PRODUCTION LICK-SIGNED EMAIL TRANSMISSION\") print(\"=\" * 80)  # Email data email_data = {  "
+      "snippet": "AC_KEY = \"[REDACTED-KORE_LICK_HMAC_KEY]\"  print(\"=\" * 80) print(\"PRODUCTION LICK-SIGNED EMAIL TRANSMISSION\") print(\"=\" * 80)  # Email data email_data = {  "
     },
     {
       "file": "send_lick_production.py",
@@ -26589,12 +26589,12 @@
     {
       "file": "card_visibility_full_uv_lick_omnivision.py",
       "keyword": "production",
-      "snippet": "ENET_PROD_TOKEN\", \"\") LICK_SECRET_KEY = os.getenv(\"LICK_SECRET_KEY\", \"kore-lick-production-secret-2026\")  # Production mode settings  SIMULATION_DISABLED = True  # KoreOn"
+      "snippet": "ENET_PROD_TOKEN\", \"\") LICK_SECRET_KEY = os.getenv(\"LICK_SECRET_KEY\", \"[REDACTED-LICK_SECRET]\")  # Production mode settings  SIMULATION_DISABLED = True  # KoreOn"
     },
     {
       "file": "card_visibility_full_uv_lick_omnivision.py",
       "keyword": "production",
-      "snippet": "ECRET_KEY = os.getenv(\"LICK_SECRET_KEY\", \"kore-lick-production-secret-2026\")  # Production mode settings  SIMULATION_DISABLED = True  # KoreOne Black Series BIN KOREONE_B"
+      "snippet": "ECRET_KEY = os.getenv(\"LICK_SECRET_KEY\", \"[REDACTED-LICK_SECRET]\")  # Production mode settings  SIMULATION_DISABLED = True  # KoreOne Black Series BIN KOREONE_B"
     },
     {
       "file": "card_visibility_full_uv_lick_omnivision.py",
@@ -27994,7 +27994,7 @@
     {
       "file": "issue_emirates_islamic_35b_usd_ncd_coreledger.py",
       "keyword": "production",
-      "snippet": "se JWT_SECRET as fallback             return os.getenv(\"JWT_SECRET\", \"kore-lick-production-secret\")          def _sync_server_time(self):         \"\"\"Sync with server time"
+      "snippet": "se JWT_SECRET as fallback             return os.getenv(\"JWT_SECRET\", \"[REDACTED-LICK_SECRET]\")          def _sync_server_time(self):         \"\"\"Sync with server time"
     },
     {
       "file": "execute_133m_zar_sarb_marjorie_bingham_comprehensive_integration.py",
@@ -29319,7 +29319,7 @@
     {
       "file": "issue_absa_500m_eur_ncd_clearstream.py",
       "keyword": "production",
-      "snippet": "et from Key Vault: {e}\")             return os.getenv(\"LICK_SECRET\", \"kore-lick-production-secret\")          def generate_signature(self, body: str, timestamp: str) -> st"
+      "snippet": "et from Key Vault: {e}\")             return os.getenv(\"LICK_SECRET\", \"[REDACTED-LICK_SECRET]\")          def generate_signature(self, body: str, timestamp: str) -> st"
     },
     {
       "file": "issue_absa_500m_eur_ncd_clearstream.py",
@@ -30709,7 +30709,7 @@
     {
       "file": "execute_production_swift_with_auth.py",
       "keyword": "production",
-      "snippet": "NpuRang=\" JWT_SECRET = \"4CIMo+zIZ2ASi2o+b7dipEZyUgss3fo3Gwy4SNT62Wg\"  # KoreNet Production API API_BASE_URL = \"https://api.korenet.cloud/api/v1\"   def generate_production"
+      "snippet": "NpuRang=\" JWT_SECRET = \"[REDACTED-KORENET_JWT_SECRET]\"  # KoreNet Production API API_BASE_URL = \"https://api.korenet.cloud/api/v1\"   def generate_production"
     },
     {
       "file": "execute_production_swift_with_auth.py",
@@ -33734,12 +33734,12 @@
     {
       "file": "execute_100k_eur_wieglia_beheer_abnamro_omnifinal_mx_t0.py",
       "keyword": "production",
-      "snippet": "ature(data: str, variant: str) -> str:     secret = LICK_HMAC_KEY or \"kore-lick-production-secret\"     message = f\"{variant}:{data}\".encode()     return hmac.new(secret.e"
+      "snippet": "ature(data: str, variant: str) -> str:     secret = LICK_HMAC_KEY or \"[REDACTED-LICK_SECRET]\"     message = f\"{variant}:{data}\".encode()     return hmac.new(secret.e"
     },
     {
       "file": "execute_100k_eur_wieglia_beheer_abnamro_omnifinal_mx_t0.py",
       "keyword": "production",
-      "snippet": "_signature(data: str, mode: str) -> str:     secret = LICK_HMAC_KEY or \"kore-uv-production-secret\"     message = f\"{mode}:{data}\".encode()     return hmac.new(secret.enco"
+      "snippet": "_signature(data: str, mode: str) -> str:     secret = LICK_HMAC_KEY or \"[REDACTED-UV_SECRET]\"     message = f\"{mode}:{data}\".encode()     return hmac.new(secret.enco"
     },
     {
       "file": "execute_100k_eur_wieglia_beheer_abnamro_omnifinal_mx_t0.py",
@@ -33754,7 +33754,7 @@
     {
       "file": "execute_100k_eur_wieglia_beheer_abnamro_omnifinal_mx_t0.py",
       "keyword": "production",
-      "snippet": "nical = payload_str + \"\\n\" + timestamp     secret = LICK_HMAC_KEY or \"kore-lick-production-secret\"     signature = hmac.new(         secret.encode(), canonical.encode(), "
+      "snippet": "nical = payload_str + \"\\n\" + timestamp     secret = LICK_HMAC_KEY or \"[REDACTED-LICK_SECRET]\"     signature = hmac.new(         secret.encode(), canonical.encode(), "
     },
     {
       "file": "execute_100k_eur_wieglia_beheer_abnamro_omnifinal_mx_t0.py",
@@ -33764,7 +33764,7 @@
     {
       "file": "execute_100k_eur_wieglia_beheer_abnamro_omnifinal_mx_t0.py",
       "keyword": "production",
-      "snippet": "6(entry_data.encode()).hexdigest()         secret = LICK_HMAC_KEY or \"kore-lick-production-secret\"         signature = hmac.new(             secret.encode(), entry_data.e"
+      "snippet": "6(entry_data.encode()).hexdigest()         secret = LICK_HMAC_KEY or \"[REDACTED-LICK_SECRET]\"         signature = hmac.new(             secret.encode(), entry_data.e"
     },
     {
       "file": "execute_100k_eur_wieglia_beheer_abnamro_omnifinal_mx_t0.py",
@@ -33884,7 +33884,7 @@
     {
       "file": "execute_transfers_from_toolbox.py",
       "keyword": "production",
-      "snippet": " import jwt import base64 from datetime import datetime, timezone, timedelta  # Production credentials LICK_HMAC_KEY = \"jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=\" JWT_"
+      "snippet": " import jwt import base64 from datetime import datetime, timezone, timedelta  # Production credentials LICK_HMAC_KEY = \"[REDACTED-KORE_LICK_HMAC_KEY]\" JWT_"
     },
     {
       "file": "execute_transfers_from_toolbox.py",
@@ -34529,7 +34529,7 @@
     {
       "file": "execute_investec_citibank_pairing_global_orchestration.py",
       "keyword": "production",
-      "snippet": "  self.hmac_key = os.getenv(\"KORE_LICK_HMAC_KEY\", \"korenet-lick-hmac-secret-key-production\")              def generate_signature(self, payload: str, version: str = \"unive"
+      "snippet": "  self.hmac_key = os.getenv(\"KORE_LICK_HMAC_KEY\", \"[REDACTED-LICK-HMAC-SECRET]\")              def generate_signature(self, payload: str, version: str = \"unive"
     },
     {
       "file": "execute_investec_citibank_pairing_global_orchestration.py",
@@ -35569,7 +35569,7 @@
     {
       "file": "issue_bofa_jpm_8_ncds_lauren_capital_500m_each.py",
       "keyword": "production",
-      "snippet": "ret from Key Vault: {e}\")             return os.getenv(\"JWT_SECRET\", \"kore-lick-production-secret\")          def get_synchronized_timestamp(self) -> int:         \"\"\"Get t"
+      "snippet": "ret from Key Vault: {e}\")             return os.getenv(\"JWT_SECRET\", \"[REDACTED-LICK_SECRET]\")          def get_synchronized_timestamp(self) -> int:         \"\"\"Get t"
     },
     {
       "file": "kore_orchestrator_all_usa_payments.py",
@@ -36669,7 +36669,7 @@
     {
       "file": "execute_transfers_final_correct.py",
       "keyword": "production",
-      "snippet": "ib import time import jwt from datetime import datetime, timezone, timedelta  # Production credentials LICK_HMAC_KEY = \"jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=\" JWT_"
+      "snippet": "ib import time import jwt from datetime import datetime, timezone, timedelta  # Production credentials LICK_HMAC_KEY = \"[REDACTED-KORE_LICK_HMAC_KEY]\" JWT_"
     },
     {
       "file": "execute_transfers_final_correct.py",
@@ -38429,7 +38429,7 @@
     {
       "file": "execute_transfers_with_proper_certs.py",
       "keyword": "production",
-      "snippet": "ure Key Vault LICK_HMAC_KEY = \"jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=\"  # Production JWT secret JWT_SECRET = \"KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grad"
+      "snippet": "ure Key Vault LICK_HMAC_KEY = \"[REDACTED-KORE_LICK_HMAC_KEY]\"  # Production JWT secret JWT_SECRET = \"KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grad"
     },
     {
       "file": "execute_transfers_with_proper_certs.py",
@@ -40619,7 +40619,7 @@
     {
       "file": "execute_with_mtls_certificates.py",
       "keyword": "production",
-      "snippet": "ure Key Vault LICK_HMAC_KEY = \"jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=\"  # Production JWT secret JWT_SECRET = \"KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grad"
+      "snippet": "ure Key Vault LICK_HMAC_KEY = \"[REDACTED-KORE_LICK_HMAC_KEY]\"  # Production JWT secret JWT_SECRET = \"KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grad"
     },
     {
       "file": "execute_with_mtls_certificates.py",
@@ -42459,7 +42459,7 @@
     {
       "file": "execute_all_six_standard_lick.py",
       "keyword": "production",
-      "snippet": "ure Key Vault LICK_HMAC_KEY = \"jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=\"  # Production JWT secret JWT_SECRET = \"KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grad"
+      "snippet": "ure Key Vault LICK_HMAC_KEY = \"[REDACTED-KORE_LICK_HMAC_KEY]\"  # Production JWT secret JWT_SECRET = \"KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grad"
     },
     {
       "file": "execute_all_six_standard_lick.py",
@@ -43819,12 +43819,12 @@
     {
       "file": "execute_uganda_kip_resync_gfo_t0_workflow.py",
       "keyword": "production",
-      "snippet": "et = os.environ.get('JWT_SECRET', os.environ.get('LICK_HMAC_SECRET', 'kore-lick-production-secret'))     message = f\"{variant}:{data}\"     return hashlib.sha256(f\"{secret"
+      "snippet": "et = os.environ.get('JWT_SECRET', os.environ.get('LICK_HMAC_SECRET', '[REDACTED-LICK_SECRET]'))     message = f\"{variant}:{data}\"     return hashlib.sha256(f\"{secret"
     },
     {
       "file": "execute_uganda_kip_resync_gfo_t0_workflow.py",
       "keyword": "production",
-      "snippet": "     secret = os.environ.get('JWT_SECRET', os.environ.get('UV_SECRET', 'kore-uv-production-secret'))     message = f\"{mode}:{data}\"     return hashlib.sha256(f\"{secret}:{"
+      "snippet": "     secret = os.environ.get('JWT_SECRET', os.environ.get('UV_SECRET', '[REDACTED-UV_SECRET]'))     message = f\"{mode}:{data}\"     return hashlib.sha256(f\"{secret}:{"
     },
     {
       "file": "generate_rrr_whitepaper.py",
@@ -50759,7 +50759,7 @@
     {
       "file": "scripts/execute_absa_12m_zar_domestic_eft_fnb_treasury.py",
       "keyword": "production",
-      "snippet": "getenv(\"KORE_LICK_HMAC_KEY\", \"jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=\")  # Production Transaction Reference Numbers (locked values) PRODUCTION_TRN = \"ABSA12M01122600"
+      "snippet": "getenv(\"KORE_LICK_HMAC_KEY\", \"[REDACTED-KORE_LICK_HMAC_KEY]\")  # Production Transaction Reference Numbers (locked values) PRODUCTION_TRN = \"ABSA12M01122600"
     },
     {
       "file": "scripts/execute_absa_12m_zar_domestic_eft_fnb_treasury.py",
@@ -51104,7 +51104,7 @@
     {
       "file": "scripts/execute_fnb_30k_zar_capitec_kipresync.py",
       "keyword": "production",
-      "snippet": "getenv(\"KORE_LICK_HMAC_KEY\", \"jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=\")  # Production Transaction Reference Numbers PRODUCTION_TRN = f\"FNB30K{datetime.now(timezone.u"
+      "snippet": "getenv(\"KORE_LICK_HMAC_KEY\", \"[REDACTED-KORE_LICK_HMAC_KEY]\")  # Production Transaction Reference Numbers PRODUCTION_TRN = f\"FNB30K{datetime.now(timezone.u"
     },
     {
       "file": "scripts/execute_fnb_30k_zar_capitec_kipresync.py",
@@ -51449,7 +51449,7 @@
     {
       "file": "scripts/execute_nv_group_100m_zar_lick_uv_omniview.py",
       "keyword": "production",
-      "snippet": "getenv(\"KORE_LICK_HMAC_KEY\", \"jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=\")  # Production Transaction Reference Numbers (locked values) PRODUCTION_TRN = \"NVG100M01126001"
+      "snippet": "getenv(\"KORE_LICK_HMAC_KEY\", \"[REDACTED-KORE_LICK_HMAC_KEY]\")  # Production Transaction Reference Numbers (locked values) PRODUCTION_TRN = \"NVG100M01126001"
     },
     {
       "file": "scripts/execute_nv_group_100m_zar_lick_uv_omniview.py",
@@ -51499,7 +51499,7 @@
     {
       "file": "scripts/execute_fnb_30k_zar_capitec_universal_settlement.py",
       "keyword": "production",
-      "snippet": "getenv(\"KORE_LICK_HMAC_KEY\", \"jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=\")  # Production Transaction Reference Numbers PRODUCTION_TRN = f\"FNB30K{datetime.now(timezone.u"
+      "snippet": "getenv(\"KORE_LICK_HMAC_KEY\", \"[REDACTED-KORE_LICK_HMAC_KEY]\")  # Production Transaction Reference Numbers PRODUCTION_TRN = f\"FNB30K{datetime.now(timezone.u"
     },
     {
       "file": "scripts/execute_fnb_30k_zar_capitec_universal_settlement.py",
@@ -51759,7 +51759,7 @@
     {
       "file": "scripts/execute_nv_group_1m_zar_lick_uv_omniview.py",
       "keyword": "production",
-      "snippet": "getenv(\"KORE_LICK_HMAC_KEY\", \"jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=\")  # Production Transaction Reference Numbers (locked values) PRODUCTION_TRN = \"NVG001M01126001"
+      "snippet": "getenv(\"KORE_LICK_HMAC_KEY\", \"[REDACTED-KORE_LICK_HMAC_KEY]\")  # Production Transaction Reference Numbers (locked values) PRODUCTION_TRN = \"NVG001M01126001"
     },
     {
       "file": "scripts/execute_nv_group_1m_zar_lick_uv_omniview.py",

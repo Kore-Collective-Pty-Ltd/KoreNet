@@ -4,6 +4,7 @@ Execute all 6 SWIFT transfers via gRPC Fabric payments service
 Bypasses REST API authentication issues by using internal Fabric gRPC
 """
 
+import os
 import json
 import time
 import hmac
@@ -12,7 +13,9 @@ import uuid
 from datetime import datetime
 
 # LICK HMAC KEY from Azure Key Vault
-LICK_HMAC_KEY = "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+if not LICK_HMAC_KEY:
+    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
 
 # Production JWT secret
 JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"

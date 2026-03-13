@@ -60,7 +60,9 @@ def generate_lick_headers(body_dict):
     """Generate LICK authentication headers with HMAC-SHA256"""
     timestamp_unix = str(int(time.time()))
     body_json = json.dumps(body_dict, separators=(',', ':'))
-    secret = os.getenv("KORE_LICK_HMAC_KEY", "korenet-lick-hmac-secret-key-2024")
+    secret = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+    if not secret:
+        raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
     message = (body_json + timestamp_unix).encode('utf-8')
     signature = hmac.new(secret.encode('utf-8'), message, hashlib.sha256).hexdigest()
     
