@@ -11,6 +11,17 @@ metadata:
     app.kubernetes.io/part-of: korenet-financial-platform
 ---
 # Secret with production credentials
+# NOTE: Create this secret separately using:
+#   kubectl create secret generic korenet-ledger-secrets \
+#     --namespace=korenet-ledger-watcher \
+#     --from-literal=KORENET_API_KEY="$KORENET_API_KEY" \
+#     --from-literal=BRYAN_SIGNATURE_KEY="$KORE_LICK_HMAC_KEY" \
+#     --from-literal=BENJII_SIGNATURE_KEY="$BENJII_SIGNATURE_KEY" \
+#     --from-literal=TRON_PRIVATE_KEY="$TRON_PRIVATE_KEY" \
+#     --from-literal=OKX_API_KEY="$OKX_API_KEY" \
+#     --from-literal=OKX_SECRET_KEY="$OKX_SECRET_KEY" \
+#     --from-literal=OKX_PASSPHRASE="$OKX_PASSPHRASE"
+# Or use envsubst: envsubst < k8s-ledger-watcher-simple.yaml | kubectl apply -f -
 apiVersion: v1
 kind: Secret
 metadata:
@@ -21,7 +32,7 @@ metadata:
     app.kubernetes.io/component: settlement
 type: Opaque
 stringData:
-  KORENET_API_KEY: "S29yZU5ldC1FbnRlcnByaXNlLUpXVC1TZWNyZXQtS2V5LTIwMjQtUHJvZHVjdGlvbi1HcmFkZQ"
+  KORENET_API_KEY: "${KORENET_API_KEY}"
   BRYAN_SIGNATURE_KEY: "${KORE_LICK_HMAC_KEY}"
   BENJII_SIGNATURE_KEY: "ckYoEGKKoXMKKdztNdk_d0YoKp8R3p9d-uz38W36OhU"
   TRON_PRIVATE_KEY: "ae91f1d773f9e3cb7825b482d7a52e7880f5b848f04208d37f3c8c92a6ce32e6"
