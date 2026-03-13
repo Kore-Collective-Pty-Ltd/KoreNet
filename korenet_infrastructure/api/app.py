@@ -11,7 +11,13 @@ Endpoints:
 - GET  /api/v1/rails/health           - Rail dispatcher health
 - GET  /api/v1/rails/connectors       - List connectors
 - GET  /api/v1/rails/history          - Dispatch history
-- GET  /api/v1/transactions/{kore_id} - Transaction details
+- POST /api/v1/onboarding             - Initiate bank onboarding
+- GET  /api/v1/onboarding             - List onboarding records
+- GET  /api/v1/onboarding/{bic}       - Get onboarding by BIC
+- POST /api/v1/topology/corridors     - Create corridor
+- GET  /api/v1/topology/corridors     - List corridors
+- GET  /api/v1/swift/trackers         - List SWIFT gpi trackers
+- GET  /api/v1/database/statistics    - Database statistics
 - GET  /api/v1/health                 - System health
 - GET  /api/v1/docs/generate          - Generate documentation suite
 - GET  /api/v1/docs/generate-pdf      - Generate PDF documentation
@@ -31,8 +37,17 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field
 
 from ..banking_rails import BankingRailType, RailDispatcher
+from ..banking_rails.rail_dispatcher import SA_BANK_REGISTRY
+from ..banking_rails.sa_rail_connector import SA_UNIVERSAL_BRANCH_CODES
+from ..onboarding import BankOnboardingManager
+from ..persistence import get_database
 from ..services.bic_validator import BICValidator
 from ..services.interceptor import KorePaymentInterceptor
+from ..services.payment_monitor import PaymentMonitor, AlertSeverity, AlertStatus
+from ..services.multicurrency_settlement import MultiCurrencySettlementEngine
+from ..services.auth import KoreNetAuth, Role, Permission, AuthenticationError, AuthorizationError
+from ..swift import SWIFTConnector
+from ..topology import TopologyManager
 
 logger = logging.getLogger("KoreNet.API")
 
@@ -49,7 +64,8 @@ class PaymentRequest(BaseModel):
     beneficiary_name: str = Field(..., description="Beneficiary name")
     beneficiary_account: str = Field(..., description="Beneficiary account number")
     beneficiary_country: str = Field(default="ZA", description="Beneficiary country (ISO 3166)")
-    receiver_bic: str = Field(default="", description="Receiver BIC")
+    receiver_bic: str = Field(default="", description="Receiver/beneficiary BIC (ISO 9362)")
+    beneficiary_bic: str = Field(default="", description="Alias for receiver_bic")
     beneficiary_branch: str = Field(default="", description="Beneficiary branch code")
     beneficiary_bank: str = Field(default="", description="Beneficiary bank name")
     beneficiary_account_type: str = Field(default="Current Account", description="Account type")
@@ -152,6 +168,38 @@ def create_app(
         rail_dispatcher=rail_dispatcher,
     )
 
+    # Module managers with optional DB persistence (separate DB per module)
+    db = get_database(module="persistence")
+    onboarding_db = get_database(module="onboarding")
+    topology_db = get_database(module="topology")
+    onboarding_mgr = BankOnboardingManager(database=onboarding_db)
+    topology_mgr = TopologyManager(database=topology_db)
+    # Use RailDispatcher's SWIFT connector so API endpoints see the same
+    # tracker data that the payment pipeline produces.
+    if rail_dispatcher:
+        swift_connector = rail_dispatcher.get_swift_connector()
+    else:
+        swift_connector = SWIFTConnector()
+
+    # Feature 6: Monitoring & Alerting
+    payment_monitor = PaymentMonitor()
+
+    # Feature 7: Multi-currency settlement
+    fx_engine = MultiCurrencySettlementEngine()
+
+    # Feature 8: Authentication & Authorization
+    auth_engine = KoreNetAuth(
+        secret_key=os.environ.get("KORENET_JWT_SECRET", ""),
+    )
+    # Create default admin user if none exists
+    if not auth_engine.list_users():
+        auth_engine.create_user(
+            username="admin",
+            password=os.environ.get("KORENET_ADMIN_PASSWORD", "korenet-admin"),
+            email="admin@korenet.cloud",
+            role=Role.ADMIN,
+        )
+
     os.makedirs(paypack_output_dir, exist_ok=True)
     os.makedirs(docs_output_dir, exist_ok=True)
 
@@ -179,24 +227,66 @@ def create_app(
                     f"Valid options: {[r.value for r in BankingRailType]}",
                 )
 
+        # Auto-resolve: accept beneficiary_bic as alias for receiver_bic
+        resolved_receiver_bic = request.receiver_bic or request.beneficiary_bic
+
+        # Auto-resolve sender branch from BIC registry
+        resolved_sender_branch = request.sender_branch
+        if not resolved_sender_branch and request.sender_bic in SA_UNIVERSAL_BRANCH_CODES:
+            resolved_sender_branch = SA_UNIVERSAL_BRANCH_CODES[request.sender_bic]
+
+        # Auto-resolve beneficiary branch from BIC registry
+        resolved_beneficiary_branch = request.beneficiary_branch
+        if not resolved_beneficiary_branch and resolved_receiver_bic in SA_UNIVERSAL_BRANCH_CODES:
+            resolved_beneficiary_branch = SA_UNIVERSAL_BRANCH_CODES[resolved_receiver_bic]
+
+        # Auto-resolve beneficiary bank name from BIC registry
+        resolved_beneficiary_bank = request.beneficiary_bank
+        if not resolved_beneficiary_bank and resolved_receiver_bic in SA_BANK_REGISTRY:
+            resolved_beneficiary_bank = SA_BANK_REGISTRY[resolved_receiver_bic]["name"]
+
+        import time as _time
+        _t0 = _time.monotonic()
+
         txn = interceptor.process_payment(
             amount=request.amount,
             currency=request.currency,
             sender_name=request.sender_name,
             sender_bic=request.sender_bic,
             sender_account=request.sender_account,
-            sender_branch=request.sender_branch,
+            sender_branch=resolved_sender_branch,
             beneficiary_name=request.beneficiary_name,
             beneficiary_account=request.beneficiary_account,
             beneficiary_country=request.beneficiary_country,
-            receiver_bic=request.receiver_bic,
-            beneficiary_branch=request.beneficiary_branch,
-            beneficiary_bank=request.beneficiary_bank,
+            receiver_bic=resolved_receiver_bic,
+            beneficiary_branch=resolved_beneficiary_branch,
+            beneficiary_bank=resolved_beneficiary_bank,
             beneficiary_account_type=request.beneficiary_account_type,
             payment_type=request.payment_type,
             urgency=request.urgency,
             banking_rail=rail_enum,
         )
+
+        # Feature 5: Record payment event for monitoring
+        _latency_ms = (_time.monotonic() - _t0) * 1000
+        _sender_country = request.sender_bic[4:6] if len(request.sender_bic) >= 6 else "ZA"
+        _receiver_country = resolved_receiver_bic[4:6] if len(resolved_receiver_bic) >= 6 else "ZA"
+        payment_monitor.record_payment_event({
+            "kore_id": txn.kore_id,
+            "status": txn.state.value,
+            "amount": txn.amount,
+            "currency": txn.currency,
+            "latency_ms": _latency_ms,
+            "corridor": f"{_sender_country}-{_receiver_country}",
+            "rail_type": txn.metadata.get("rail_dispatch", {}).get("rail_type", "NONE"),
+            "timestamp": txn.created_at,
+        })
+
+        # Feature 5: Persist transaction to database
+        try:
+            db.save_transaction(txn.kore_id, txn.to_dict())
+        except Exception as _db_err:
+            logger.warning("DB persistence failed (non-fatal): %s", _db_err)
 
         return PaymentResponse(
             kore_id=txn.kore_id,
@@ -412,13 +502,396 @@ def create_app(
         gen = ArchitectureDiagramGenerator(output_dir=docs_output_dir)
         return gen.generate_all()
 
+    # ── Onboarding endpoints ─────────────────────────────────────
+
+    class OnboardingRequest(BaseModel):
+        """Bank onboarding request."""
+        bic: str = Field(..., description="Bank BIC code (ISO 9362)")
+        bank_name: str = Field(default="", description="Bank name")
+        country_code: str = Field(default="ZA", description="Country code")
+        contact_name: str = Field(default="", description="Contact person")
+        contact_email: str = Field(default="", description="Contact email")
+        rail_types: Optional[List[str]] = Field(default=None, description="Supported rail types")
+        tier: str = Field(default="TIER_1", description="Bank tier")
+
+    @app.post("/api/v1/onboarding", tags=["Onboarding"])
+    def initiate_onboarding(request: OnboardingRequest) -> Dict[str, Any]:
+        """Initiate bank onboarding for a new institution."""
+        record = onboarding_mgr.initiate_onboarding(
+            bic=request.bic,
+            bank_name=request.bank_name,
+            country_code=request.country_code,
+            contact_name=request.contact_name,
+            contact_email=request.contact_email,
+            rail_types=request.rail_types,
+            tier=request.tier,
+        )
+        return record.to_dict()
+
+    @app.get("/api/v1/onboarding", tags=["Onboarding"])
+    def list_onboarding(
+        status: Optional[str] = Query(default=None),
+        country_code: Optional[str] = Query(default=None),
+    ) -> Dict[str, Any]:
+        """List all bank onboarding records."""
+        records = onboarding_mgr.list_records(
+            status=status, country_code=country_code
+        )
+        dashboard_data_ob = onboarding_mgr.get_dashboard()
+        return {"records": records, "dashboard": dashboard_data_ob}
+
+    @app.get("/api/v1/onboarding/{bic}", tags=["Onboarding"])
+    def get_onboarding_by_bic(bic: str) -> Dict[str, Any]:
+        """Get the active onboarding record for a bank by BIC."""
+        record = onboarding_mgr.get_record_by_bic(bic)
+        if not record:
+            raise HTTPException(
+                status_code=404,
+                detail=f"No active onboarding for BIC: {bic}",
+            )
+        return record.to_dict()
+
+    @app.post("/api/v1/onboarding/sa-banks", tags=["Onboarding"])
+    def initiate_sa_banks() -> Dict[str, Any]:
+        """Initiate onboarding for all 6 SA target banks."""
+        records = onboarding_mgr.initiate_sa_banks()
+        return {
+            "initiated": len(records),
+            "records": [r.to_dict() for r in records],
+        }
+
+    @app.post("/api/v1/onboarding/{bic}/fast-track", tags=["Onboarding"])
+    def fast_track_onboarding(bic: str) -> Dict[str, Any]:
+        """Fast-track assessment for a known SA bank."""
+        result = onboarding_mgr.fast_track_sa_assessment(bic)
+        if "error" in result:
+            raise HTTPException(status_code=400, detail=result["error"])
+        return result
+
+    # ── Topology endpoints ───────────────────────────────────────
+
+    class CorridorRequest(BaseModel):
+        """Corridor creation request."""
+        source_country: str = Field(default="ZA", description="Source country code")
+        destination_country: str = Field(..., description="Destination country code")
+        name: str = Field(default="", description="Corridor name")
+        supported_rails: Optional[List[str]] = Field(default=None, description="Supported rails")
+        settlement_currencies: Optional[List[str]] = Field(default=None, description="Settlement currencies")
+
+    @app.post("/api/v1/topology/corridors", tags=["Topology"])
+    def create_corridor(request: CorridorRequest) -> Dict[str, Any]:
+        """Create a new payment corridor."""
+        corridor = topology_mgr.create_corridor(
+            source_country=request.source_country,
+            destination_country=request.destination_country,
+            name=request.name,
+            supported_rails=request.supported_rails,
+            settlement_currencies=request.settlement_currencies,
+        )
+        return corridor.to_dict()
+
+    @app.get("/api/v1/topology/corridors", tags=["Topology"])
+    def list_corridors(
+        status: Optional[str] = Query(default=None),
+        region: Optional[str] = Query(default=None),
+        source_country: Optional[str] = Query(default=None),
+    ) -> Dict[str, Any]:
+        """List all payment corridors with optional filters."""
+        corridors = topology_mgr.find_corridors(
+            source_country=source_country, status=status, region=region
+        )
+        dashboard_data_tp = topology_mgr.get_dashboard()
+        return {
+            "corridors": [c.to_dict() for c in corridors],
+            "dashboard": dashboard_data_tp,
+        }
+
+    @app.post("/api/v1/topology/sadc", tags=["Topology"])
+    def create_sadc_corridors() -> Dict[str, Any]:
+        """Create corridors from South Africa to all SADC member states."""
+        corridors = topology_mgr.create_sadc_corridors()
+        return {
+            "created": len(corridors),
+            "corridors": [c.to_dict() for c in corridors],
+        }
+
+    @app.post("/api/v1/topology/international", tags=["Topology"])
+    def create_international_corridors() -> Dict[str, Any]:
+        """Create corridors from South Africa to international targets."""
+        corridors = topology_mgr.create_international_corridors()
+        return {
+            "created": len(corridors),
+            "corridors": [c.to_dict() for c in corridors],
+        }
+
+    # ── SWIFT endpoints ──────────────────────────────────────────
+
+    @app.get("/api/v1/swift/trackers", tags=["SWIFT"])
+    def list_swift_trackers() -> Dict[str, Any]:
+        """List all SWIFT gpi payment trackers."""
+        trackers = swift_connector.list_trackers()
+        completed = sum(1 for t in trackers if t.get("is_complete", False))
+        rejected = sum(
+            1 for t in trackers if t.get("status") == "RJCT"
+        )
+        active = sum(
+            1 for t in trackers
+            if not t.get("is_complete", False) and t.get("status") != "RJCT"
+        )
+        return {
+            "total": len(trackers),
+            "active": active,
+            "completed": completed,
+            "rejected": rejected,
+            "trackers": trackers,
+        }
+
+    @app.get("/api/v1/swift/trackers/{uetr}", tags=["SWIFT"])
+    def get_swift_tracker(uetr: str) -> Dict[str, Any]:
+        """Get a SWIFT gpi tracker by UETR."""
+        tracker = swift_connector.get_gpi_tracker(uetr)
+        if not tracker:
+            raise HTTPException(
+                status_code=404, detail=f"Tracker not found: {uetr}"
+            )
+        return tracker.to_dict()
+
+    @app.get("/api/v1/swift/health", tags=["SWIFT"])
+    def swift_health() -> Dict[str, Any]:
+        """Get SWIFT connector health status."""
+        return swift_connector.health_check()
+
+    # ── Monitoring & Alerting endpoints ────────────────────────
+
+    @app.get("/api/v1/monitoring/metrics", tags=["Monitoring"])
+    def monitoring_metrics() -> Dict[str, Any]:
+        """Get real-time payment monitoring metrics."""
+        return payment_monitor.get_metrics()
+
+    @app.get("/api/v1/monitoring/alerts", tags=["Monitoring"])
+    def monitoring_alerts(
+        status: Optional[str] = Query(default=None),
+        severity: Optional[str] = Query(default=None),
+        limit: int = Query(default=100, ge=1, le=1000),
+    ) -> Dict[str, Any]:
+        """Get monitoring alerts with optional filtering."""
+        filter_status = AlertStatus(status) if status else None
+        filter_severity = AlertSeverity(severity) if severity else None
+        alerts = payment_monitor.get_alerts(
+            status=filter_status, severity=filter_severity, limit=limit
+        )
+        return {
+            "total": len(alerts),
+            "alerts": [a.to_dict() for a in alerts],
+        }
+
+    @app.post("/api/v1/monitoring/alerts/{alert_id}/acknowledge", tags=["Monitoring"])
+    def acknowledge_alert(alert_id: str) -> Dict[str, Any]:
+        """Acknowledge a monitoring alert."""
+        if payment_monitor.acknowledge_alert(alert_id):
+            return {"status": "acknowledged", "alert_id": alert_id}
+        raise HTTPException(status_code=404, detail=f"Alert not found: {alert_id}")
+
+    @app.post("/api/v1/monitoring/alerts/{alert_id}/resolve", tags=["Monitoring"])
+    def resolve_alert(alert_id: str) -> Dict[str, Any]:
+        """Resolve a monitoring alert."""
+        if payment_monitor.resolve_alert(alert_id):
+            return {"status": "resolved", "alert_id": alert_id}
+        raise HTTPException(status_code=404, detail=f"Alert not found: {alert_id}")
+
+    @app.get("/api/v1/monitoring/rules", tags=["Monitoring"])
+    def monitoring_rules() -> Dict[str, Any]:
+        """Get all configured alerting rules."""
+        rules = payment_monitor.get_rules()
+        return {
+            "total": len(rules),
+            "rules": [r.to_dict() for r in rules],
+        }
+
+    @app.get("/api/v1/monitoring/dashboard", tags=["Monitoring"])
+    def monitoring_dashboard() -> Dict[str, Any]:
+        """Get monitoring dashboard data."""
+        return payment_monitor.get_dashboard()
+
+    # ── Multi-currency settlement endpoints ───────────────────
+
+    class FXConvertRequest(BaseModel):
+        """FX conversion request."""
+        amount: float = Field(..., gt=0, description="Amount to convert")
+        source_currency: str = Field(default="ZAR", description="Source currency")
+        target_currency: str = Field(..., description="Target currency")
+
+    class SettlementRequest(BaseModel):
+        """Multi-currency settlement request."""
+        amount: float = Field(..., gt=0, description="Settlement amount")
+        source_currency: str = Field(default="ZAR", description="Source currency")
+        target_currency: str = Field(..., description="Target currency")
+        corridor: str = Field(default="", description="Corridor code")
+
+    @app.get("/api/v1/fx/rates/{source}/{target}", tags=["FX & Settlement"])
+    def get_fx_rate(source: str, target: str) -> Dict[str, Any]:
+        """Get the FX rate between two currencies."""
+        rate = fx_engine.get_rate(source.upper(), target.upper())
+        if rate == 0.0:
+            raise HTTPException(
+                status_code=404,
+                detail=f"No FX rate available for {source}/{target}",
+            )
+        return {
+            "source": source.upper(),
+            "target": target.upper(),
+            "rate": rate,
+            "inverse": 1.0 / rate if rate > 0 else 0,
+        }
+
+    @app.post("/api/v1/fx/convert", tags=["FX & Settlement"])
+    def fx_convert(request: FXConvertRequest) -> Dict[str, Any]:
+        """Convert an amount between currencies."""
+        converted, quote = fx_engine.convert(
+            request.amount, request.source_currency.upper(), request.target_currency.upper()
+        )
+        return {
+            "source_amount": request.amount,
+            "source_currency": request.source_currency.upper(),
+            "target_amount": converted,
+            "target_currency": request.target_currency.upper(),
+            "quote": quote.to_dict(),
+        }
+
+    @app.post("/api/v1/fx/settle", tags=["FX & Settlement"])
+    def fx_settle(request: SettlementRequest) -> Dict[str, Any]:
+        """Execute a multi-currency settlement with FX conversion and fees."""
+        result = fx_engine.settle(
+            request.amount,
+            request.source_currency.upper(),
+            request.target_currency.upper(),
+            request.corridor,
+        )
+        return result.to_dict()
+
+    @app.get("/api/v1/fx/currencies", tags=["FX & Settlement"])
+    def fx_currencies() -> Dict[str, Any]:
+        """Get supported currencies and corridor fee schedule."""
+        return {
+            "currencies": fx_engine.get_supported_currencies(),
+            "corridor_fees_bps": fx_engine.get_corridor_fees(),
+        }
+
+    @app.get("/api/v1/fx/settlements", tags=["FX & Settlement"])
+    def fx_settlements(limit: int = Query(default=50, ge=1, le=500)) -> Dict[str, Any]:
+        """Get recent multi-currency settlements."""
+        settlements = fx_engine.get_settlements(limit=limit)
+        return {
+            "total": len(settlements),
+            "settlements": [s.to_dict() for s in settlements],
+        }
+
+    @app.get("/api/v1/fx/dashboard", tags=["FX & Settlement"])
+    def fx_dashboard() -> Dict[str, Any]:
+        """Get FX settlement dashboard data."""
+        return fx_engine.get_dashboard()
+
+    # ── Authentication & Authorization endpoints ──────────────
+
+    class LoginRequest(BaseModel):
+        """Login request."""
+        username: str = Field(..., description="Username")
+        password: str = Field(..., description="Password")
+
+    class CreateUserRequest(BaseModel):
+        """User creation request."""
+        username: str = Field(..., description="Username")
+        password: str = Field(..., description="Password")
+        email: str = Field(default="", description="Email")
+        role: str = Field(default="VIEWER", description="Role (ADMIN, OPERATOR, VIEWER, API_CLIENT, AUDITOR)")
+
+    @app.post("/api/v1/auth/login", tags=["Authentication"])
+    def auth_login(request: LoginRequest) -> Dict[str, Any]:
+        """Authenticate and get JWT token pair."""
+        try:
+            user = auth_engine.authenticate(request.username, request.password)
+            tokens = auth_engine.generate_token_pair(user)
+            return {
+                "user": user.to_dict(),
+                **tokens,
+            }
+        except AuthenticationError as e:
+            raise HTTPException(status_code=401, detail=str(e))
+
+    @app.post("/api/v1/auth/refresh", tags=["Authentication"])
+    def auth_refresh(refresh_token: str = Query(..., description="Refresh token")) -> Dict[str, Any]:
+        """Refresh an access token."""
+        try:
+            return auth_engine.refresh_access_token(refresh_token)
+        except AuthenticationError as e:
+            raise HTTPException(status_code=401, detail=str(e))
+
+    @app.post("/api/v1/auth/users", tags=["Authentication"])
+    def create_user(request: CreateUserRequest) -> Dict[str, Any]:
+        """Create a new user."""
+        try:
+            role = Role(request.role)
+        except ValueError:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Invalid role: {request.role}. Valid: {[r.value for r in Role]}",
+            )
+        try:
+            user = auth_engine.create_user(
+                username=request.username,
+                password=request.password,
+                email=request.email,
+                role=role,
+            )
+            return user.to_dict()
+        except AuthenticationError as e:
+            raise HTTPException(status_code=400, detail=str(e))
+
+    @app.get("/api/v1/auth/users", tags=["Authentication"])
+    def list_users() -> Dict[str, Any]:
+        """List all users."""
+        users = auth_engine.list_users()
+        return {
+            "total": len(users),
+            "users": [u.to_dict() for u in users],
+        }
+
+    @app.get("/api/v1/auth/events", tags=["Authentication"])
+    def auth_events(limit: int = Query(default=50, ge=1, le=500)) -> Dict[str, Any]:
+        """Get authentication audit events."""
+        events = auth_engine.get_events(limit=limit)
+        return {
+            "total": len(events),
+            "events": [e.to_dict() for e in events],
+        }
+
+    @app.get("/api/v1/auth/dashboard", tags=["Authentication"])
+    def auth_dashboard() -> Dict[str, Any]:
+        """Get auth dashboard data."""
+        return auth_engine.get_dashboard()
+
+    # ── Database endpoints ───────────────────────────────────────
+
+    @app.get("/api/v1/database/statistics", tags=["Database"])
+    def database_statistics() -> Dict[str, Any]:
+        """Get database statistics (transaction counts, ledger records, etc.)."""
+        stats = db.get_statistics()
+        stats["onboarding_dashboard"] = onboarding_mgr.get_dashboard()
+        stats["topology_dashboard"] = topology_mgr.get_dashboard()
+        return stats
+
     # ── Dashboard ────────────────────────────────────────────────
 
     @app.get("/dashboard", response_class=HTMLResponse, tags=["Dashboard"])
     async def dashboard() -> HTMLResponse:
         """Kore Now real-time monitoring dashboard."""
         from ..dashboard.kore_now_dashboard import generate_dashboard_html
-        html = generate_dashboard_html()
+        html = generate_dashboard_html(
+            onboarding_mgr=onboarding_mgr,
+            topology_mgr=topology_mgr,
+            swift_connector=swift_connector,
+            database=db,
+        )
         return HTMLResponse(content=html)
 
     @app.get("/dashboard/data", tags=["Dashboard"])
@@ -464,6 +937,27 @@ def create_app(
             "rail_health": (
                 rail_dispatcher.health_check() if rail_dispatcher else {"status": "DISABLED"}
             ),
+            "onboarding": onboarding_mgr.get_dashboard(),
+            "topology": topology_mgr.get_dashboard(),
+            "swift_trackers": (lambda _trackers=swift_connector.list_trackers(): {
+                "total": len(_trackers),
+                "active": sum(
+                    1 for t in _trackers
+                    if not t.get("is_complete", False) and t.get("status") != "RJCT"
+                ),
+                "completed": sum(
+                    1 for t in _trackers
+                    if t.get("is_complete", False)
+                ),
+                "rejected": sum(
+                    1 for t in _trackers
+                    if t.get("status") == "RJCT"
+                ),
+            })(),
+            "database": db.get_statistics(),
+            "monitoring": payment_monitor.get_dashboard(),
+            "fx_settlement": fx_engine.get_dashboard(),
+            "auth": auth_engine.get_dashboard(),
             "system_status": "OPERATIONAL",
         }
 
