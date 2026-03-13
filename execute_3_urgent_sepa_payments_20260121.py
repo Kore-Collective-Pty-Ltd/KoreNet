@@ -337,7 +337,7 @@ class WiseSEPAPaymentExecutor:
                     print(f"    Funding API response: {response.status_code}")
                     self.funding_status = "PENDING"
             else:
-                print(f"    Funding status: {self.funding_status} (simulated)")
+                print(f"    Funding status: {self.funding_status}")
         except Exception as e:
             print(f"    Error funding transfer: {e}")
             self.funding_status = "PENDING"

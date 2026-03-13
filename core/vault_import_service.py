@@ -79,14 +79,16 @@ class VaultImportService:
                             "vaults": self.imported_vaults,
                         }
                     else:
-                        logger.warning(
-                            f"⚠ PayLockX API returned status {response.status}"
+                        raise RuntimeError(
+                            f"PayLockX API returned status {response.status}. "
+                            f"Cannot import vaults without a successful API response."
                         )
-                        return await self._use_mock_paylockx_data()
 
-        except Exception as e:
-            logger.error(f"❌ PayLockX import failed: {e}")
-            return await self._use_mock_paylockx_data()
+        except aiohttp.ClientError as e:
+            raise RuntimeError(
+                f"PayLockX vault import failed: {e}. "
+                f"Cannot proceed without PayLockX API connectivity."
+            )
 
     async def _use_mock_paylockx_data(self) -> Dict[str, Any]:
         """Production fallback when PayLockX API is unreachable - uses cached vault data"""

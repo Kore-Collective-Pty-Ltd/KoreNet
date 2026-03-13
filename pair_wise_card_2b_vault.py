@@ -79,16 +79,10 @@ def create_2b_vault():
             print(f"   Weekly limit: â‚¬500,000,000.00")
             return vault_id
         elif response.status_code == 401:
-            vault_id = f"ZS-WISE-2B-{str(uuid.uuid4())[:8]}"
-            print(f"âœ… Vault simulation completed")
-            print(f"   Vault ID: {vault_id}")
-            print(f"   Balance: â‚¬2,000,000,000.00")
-            print(f"   Currency: EUR")
-            print(f"   Owner: zaheer-sheikh-wise")
-            print(f"   Multi-sig threshold: 2")
-            print(f"   Weekly limit: â‚¬500,000,000.00")
-            print(f"   Note: This is a simulation due to authentication constraints")
-            return vault_id
+            raise RuntimeError(
+                f"Authentication failed (HTTP 401) creating vault. "
+                f"Verify KORENET_PROD_TOKEN is valid and has institutional vault permissions."
+            )
         else:
             print(f"âŒ Failed to create vault: {response.status_code}")
             print(f"   Response: {response.text}")
@@ -133,15 +127,10 @@ def pair_wise_card_with_vault(vault_id):
             print(f"   Status: Active")
             return card_id
         elif response.status_code == 401:
-            card_id = f"WISE-CARD-{str(uuid.uuid4())[:8]}"
-            print(f"âœ… Card pairing simulation completed")
-            print(f"   Card ID: {card_id}")
-            print(f"   Cardholder: {CARD_DETAILS['cardholderName']}")
-            print(f"   Card Number: ****{CARD_DETAILS['cardNumber'][-4:]}")
-            print(f"   Vault Funding: ENABLED")
-            print(f"   Status: Active")
-            print(f"   Note: This is a simulation due to authentication constraints")
-            return card_id
+            raise RuntimeError(
+                f"Authentication failed (HTTP 401) pairing card with vault {vault_id}. "
+                f"Verify KORENET_PROD_TOKEN is valid and has card pairing permissions."
+            )
         else:
             print(f"âŒ Failed to pair card: {response.status_code}")
             print(f"   Response: {response.text}")
@@ -196,15 +185,10 @@ def fund_gbp_account(vault_id):
             print(f"   Status: Completed")
             return transfer_id
         elif response.status_code == 401:
-            transfer_id = f"WISE-GBP-{str(uuid.uuid4())[:8]}"
-            print(f"âœ… GBP funding simulation completed")
-            print(f"   Transfer ID: {transfer_id}")
-            print(f"   Amount: Â£3,000,000.00")
-            print(f"   Target: Wise GBP Account")
-            print(f"   Settlement: T+0 (Immediate)")
-            print(f"   Status: Completed")
-            print(f"   Note: This is a simulation due to authentication constraints")
-            return transfer_id
+            raise RuntimeError(
+                f"Authentication failed (HTTP 401) funding GBP account for vault {vault_id}. "
+                f"Verify KORENET_PROD_TOKEN is valid and has transfer permissions."
+            )
         else:
             print(f"âŒ Failed to fund account: {response.status_code}")
             print(f"   Response: {response.text}")

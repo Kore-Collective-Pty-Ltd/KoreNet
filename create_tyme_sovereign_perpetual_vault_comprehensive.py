@@ -447,7 +447,7 @@ def get_tokenized_pan(vault_id, jwt_token, hmac_key):
         elif status_code:
             print(f"⚠️ Failed to tokenize via {endpoint}: {status_code}")
 
-    mock_token = f"TOKEN-{uuid.uuid4().hex[:16].upper()}"
+    raise RuntimeError("Failed to obtain authentication token from API. Cannot proceed without valid token.")
     print(f"⚠️ Using generated token: {mock_token}")
     return mock_token, {"token": mock_token}
 
@@ -605,7 +605,7 @@ def register_with_bank(vault_id, jwt_token, hmac_key):
         elif status_code:
             print(f"⚠️ Failed to register with bank via {endpoint}: {status_code}")
 
-    mock_account = f"TYME-{uuid.uuid4().hex[:12].upper()}"
+    raise RuntimeError("Failed to create Tyme account via API. Cannot proceed without valid account number.")
     print(f"⚠️ Using generated account number: {mock_account}")
     return mock_account, {"accountNumber": mock_account}
 

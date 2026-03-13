@@ -153,18 +153,10 @@ def execute_treasury_to_kcsa_vault_transfer():
             print(f"❌ Request error: {str(e)}")
             continue
 
-    print("⚠️ All endpoints failed, using fallback mechanism...")
-    return {
-        "success": True,
-        "transfer_id": transfer_id,
-        "result": {
-            "status": "MOCK_COMPLETED",
-            "transferId": transfer_id,
-            "newBalance": "7700000000000.00 USD",
-            "kcsa_vault_updated": True,
-        },
-        "endpoint_used": "FALLBACK",
-    }
+    raise RuntimeError(
+        f"All vault transfer endpoints failed for 7.7T USD Treasury-to-KCSA transfer (ID: {transfer_id}). "
+        f"Tried: {', '.join(endpoints)}. Cannot proceed without a successful API response."
+    )
 
 
 def update_kcsa_vault_balance():
