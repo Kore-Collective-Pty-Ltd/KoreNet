@@ -334,15 +334,37 @@ namespace KorePay.KoreChain.Services
                     break;
 
                 case ComplianceFramework.GDPR:
-                    // GDPR control validation: verify data protection and consent
-                    if (controlId.StartsWith("GDPR"))
+                    // GDPR control validation: per-article routing matching GenerateGDPRReport
+                    if (controlId.StartsWith("GDPR-ART6"))
                     {
-                        var dataEvents = events.Where(e => e.EventType.Contains("data") || e.EventType.Contains("consent") || e.EventType.Contains("privacy"));
-                        var missingConsent = dataEvents.Where(e => !e.Metadata.ContainsKey("consent_obtained"));
+                        var consentEvents = events.Where(e => e.EventType.Contains("data") || e.EventType.Contains("consent") || e.EventType.Contains("privacy"));
+                        var missingConsent = consentEvents.Where(e => !e.Metadata.ContainsKey("consent_obtained"));
                         if (missingConsent.Any())
                         {
                             _logger.LogWarning("GDPR control {ControlId} failed: {Count} events missing consent",
                                 controlId, missingConsent.Count());
+                            return false;
+                        }
+                    }
+                    else if (controlId.StartsWith("GDPR-ART17"))
+                    {
+                        var erasureRequests = events.Where(e => e.EventType.Contains("erasure") || e.EventType.Contains("deletion"));
+                        var pendingErasures = erasureRequests.Where(e => e.Status == "pending" || e.Status == "overdue");
+                        if (pendingErasures.Any())
+                        {
+                            _logger.LogWarning("GDPR control {ControlId} failed: {Count} pending erasure requests",
+                                controlId, pendingErasures.Count());
+                            return false;
+                        }
+                    }
+                    else if (controlId.StartsWith("GDPR-ART33"))
+                    {
+                        var breachEvents = events.Where(e => e.EventType.Contains("breach") || e.EventType.Contains("incident"));
+                        var unreportedBreaches = breachEvents.Where(e => !e.Metadata.ContainsKey("notification_sent"));
+                        if (unreportedBreaches.Any())
+                        {
+                            _logger.LogWarning("GDPR control {ControlId} failed: {Count} unreported breaches",
+                                controlId, unreportedBreaches.Count());
                             return false;
                         }
                     }
@@ -354,15 +376,37 @@ namespace KorePay.KoreChain.Services
                     break;
 
                 case ComplianceFramework.CCPA:
-                    // CCPA control validation: verify consumer data rights
-                    if (controlId.StartsWith("CCPA"))
+                    // CCPA control validation: per-section routing matching GenerateCCPAReport
+                    if (controlId.StartsWith("CCPA-1798.100"))
                     {
-                        var consumerEvents = events.Where(e => e.EventType.Contains("consumer") || e.EventType.Contains("data") || e.EventType.Contains("privacy"));
-                        var unprocessedRequests = consumerEvents.Where(e => e.Status == "pending" || e.Status == "overdue");
-                        if (unprocessedRequests.Any())
+                        var accessRequests = events.Where(e => e.EventType.Contains("consumer") || e.EventType.Contains("data_request"));
+                        var unfulfilledRequests = accessRequests.Where(e => e.Status == "pending" || e.Status == "overdue");
+                        if (unfulfilledRequests.Any())
                         {
-                            _logger.LogWarning("CCPA control {ControlId} failed: {Count} unprocessed consumer requests",
-                                controlId, unprocessedRequests.Count());
+                            _logger.LogWarning("CCPA control {ControlId} failed: {Count} unfulfilled data access requests",
+                                controlId, unfulfilledRequests.Count());
+                            return false;
+                        }
+                    }
+                    else if (controlId.StartsWith("CCPA-1798.105"))
+                    {
+                        var deleteRequests = events.Where(e => e.EventType.Contains("deletion") || e.EventType.Contains("opt_out"));
+                        var pendingDeletes = deleteRequests.Where(e => e.Status == "pending" || e.Status == "overdue");
+                        if (pendingDeletes.Any())
+                        {
+                            _logger.LogWarning("CCPA control {ControlId} failed: {Count} pending deletion requests",
+                                controlId, pendingDeletes.Count());
+                            return false;
+                        }
+                    }
+                    else if (controlId.StartsWith("CCPA-1798.120"))
+                    {
+                        var optOutEvents = events.Where(e => e.EventType.Contains("opt_out") || e.EventType.Contains("do_not_sell"));
+                        var ignoredOptOuts = optOutEvents.Where(e => e.Status != "completed" && e.Status != "success");
+                        if (ignoredOptOuts.Any())
+                        {
+                            _logger.LogWarning("CCPA control {ControlId} failed: {Count} unprocessed opt-out requests",
+                                controlId, ignoredOptOuts.Count());
                             return false;
                         }
                     }
@@ -417,7 +461,7 @@ namespace KorePay.KoreChain.Services
             {
                 ControlId = "SOX-404-CHANGE",
                 Description = "Change control and authorization",
-                IsCompliant = changeEvents.Any() && !unauthorizedChanges.Any(),
+                IsCompliant = !unauthorizedChanges.Any(),
                 Evidence = changeEvents.Select(e => e.EventId).ToList(),
                 Findings = unauthorizedChanges.Select(e => $"Unauthorized change: {e.EventId}").ToList()
             });
