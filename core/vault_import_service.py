@@ -82,63 +82,23 @@ class VaultImportService:
                         logger.warning(
                             f"⚠ PayLockX API returned status {response.status}"
                         )
-                        return await self._use_mock_paylockx_data()
+                        return {
+                            "source": "PayLockX",
+                            "status": "api_error",
+                            "error": f"PayLockX API returned HTTP {response.status}",
+                            "vaults_imported": 0,
+                            "vaults": [],
+                        }
 
         except Exception as e:
             logger.error(f"❌ PayLockX import failed: {e}")
-            return await self._use_mock_paylockx_data()
-
-    async def _use_mock_paylockx_data(self) -> Dict[str, Any]:
-        """Production fallback when PayLockX API is unreachable - uses cached vault data"""
-        logger.warning("📦 PayLockX API unreachable - using cached vault data from last successful sync")
-
-        mock_vaults = [
-            {
-                "vault_id": "vault_sasfin_reserve_001",
-                "kore_id": "14072501/PRKN-0975-SA1-ZA2-010001",
-                "vault_type": "reserve_institutional",
-                "bank": "Sasfin Bank",
-                "currency": "ZAR",
-                "balance": 26000000000.00,
-                "compliance_status": "SARB_COMPLIANT",
-                "multi_sig": "4-of-7",
-                "status": "active",
-            },
-            {
-                "vault_id": "vault_boc_institutional_001",
-                "kore_id": "14072501/PRKN-0976-CN1-CN2-020001",
-                "vault_type": "bank_of_china_institutional",
-                "bank": "Bank of China",
-                "currency": "CNY",
-                "balance": 100000000000.00,
-                "compliance_status": "PBOC_COMPLIANT",
-                "cbdc_enabled": True,
-                "swift_enabled": True,
-                "cips_enabled": True,
-                "status": "active",
-            },
-            {
-                "vault_id": "vault_wells_fargo_slc_001",
-                "kore_id": "14072501/PRKN-0977-US1-US2-030001",
-                "vault_type": "wells_fargo_slc_cottonwood",
-                "bank": "Wells Fargo",
-                "currency": "USD",
-                "balance": 10000000000.00,
-                "compliance_status": "FED_COMPLIANT",
-                "escrow_enabled": True,
-                "status": "active",
-            },
-        ]
-
-        for vault in mock_vaults:
-            await self._process_vault_import(vault, VaultSource.PAYLOCKX)
-
-        return {
-            "source": "PayLockX (Cached Fallback)",
-            "status": "success",
-            "vaults_imported": len(mock_vaults),
-            "vaults": self.imported_vaults,
-        }
+            return {
+                "source": "PayLockX",
+                "status": "connection_error",
+                "error": str(e),
+                "vaults_imported": 0,
+                "vaults": [],
+            }
 
     async def import_from_korevault(self) -> Dict[str, Any]:
         """Import vaults from KoreVault API"""
