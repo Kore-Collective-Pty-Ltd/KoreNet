@@ -75,9 +75,9 @@ GRPC_ENDPOINT = os.getenv("KORENET_GRPC_ENDPOINT", "fabric.korenet.cloud:443")
 JWT_SECRET = os.getenv("JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
 
 # LICK Configuration
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("KORE_LICK_HMAC_KEY")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
 if not LICK_HMAC_KEY:
-    raise RuntimeError("KORE_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY environment variable must be set.")
+    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
 
 # Kore Collective Account Configuration
 KORE_COLLECTIVE_CONFIG = {
