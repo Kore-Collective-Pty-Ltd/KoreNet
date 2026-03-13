@@ -269,20 +269,46 @@ namespace KorePay.KoreChain.Services
                     break;
 
                 case ComplianceFramework.PCI_DSS:
-                    // PCI DSS control validation: verify access controls and MFA
+                    // PCI DSS control validation: per-control routing matching GeneratePCIDSSReport
                     if (controlId.StartsWith("PCI-8"))
                     {
-                        var accessEvents = events.Where(e => e.EventType.Contains("access") || e.EventType.Contains("auth"));
-                        if (!accessEvents.Any())
+                        var pciAccessEvents = events.Where(e => e.EventType.Contains("access") || e.EventType.Contains("auth"));
+                        if (!pciAccessEvents.Any())
                         {
                             _logger.LogWarning("PCI DSS control {ControlId} failed: no access/auth events found to validate", controlId);
                             return false;
                         }
-                        var failedAccess = accessEvents.Where(e => e.Status == "failed");
-                        if (failedAccess.Count() > accessEvents.Count() * 0.1)
+                        var mfaCompliant = pciAccessEvents.All(e => e.Metadata.ContainsKey("mfa_verified") && "true".Equals(e.Metadata["mfa_verified"]?.ToString(), StringComparison.OrdinalIgnoreCase));
+                        if (!mfaCompliant)
                         {
-                            _logger.LogWarning("PCI DSS control {ControlId} failed: excessive failed access attempts ({FailedCount}/{TotalCount})",
-                                controlId, failedAccess.Count(), accessEvents.Count());
+                            _logger.LogWarning("PCI DSS control {ControlId} failed: MFA not verified for all access events", controlId);
+                            return false;
+                        }
+                    }
+                    else if (controlId.StartsWith("PCI-10"))
+                    {
+                        var auditEvents = events.Where(e => e.EventType.Contains("access") || e.EventType.Contains("auth"));
+                        if (!auditEvents.Any())
+                        {
+                            _logger.LogWarning("PCI DSS control {ControlId} failed: no access/auth events found to validate audit trail", controlId);
+                            return false;
+                        }
+                        var allTimestamped = auditEvents.All(e => e.Timestamp != default);
+                        if (!allTimestamped)
+                        {
+                            _logger.LogWarning("PCI DSS control {ControlId} failed: some access events missing timestamps", controlId);
+                            return false;
+                        }
+                    }
+                    else if (controlId.StartsWith("PCI-6"))
+                    {
+                        var secAccessEvents = events.Where(e => e.EventType.Contains("access") || e.EventType.Contains("auth"));
+                        var secFailedAccess = secAccessEvents.Where(e => e.Status == "failed");
+                        var failureRate = secAccessEvents.Any() ? (double)secFailedAccess.Count() / secAccessEvents.Count() : 0;
+                        if (failureRate > 0.05)
+                        {
+                            _logger.LogWarning("PCI DSS control {ControlId} failed: access failure rate {FailureRate:P1} exceeds 5% threshold",
+                                controlId, failureRate);
                             return false;
                         }
                     }
@@ -314,15 +340,37 @@ namespace KorePay.KoreChain.Services
                     break;
 
                 case ComplianceFramework.Basel_III:
-                    // Basel III control validation: verify operational resilience
-                    if (controlId.StartsWith("BASEL-OR"))
+                    // Basel III control validation: per-control routing matching GenerateBaselIIIReport
+                    if (controlId.StartsWith("BASEL-PILLAR1"))
+                    {
+                        var capitalEvents = events.Where(e => e.EventType.Contains("capital") || e.EventType.Contains("reserve"));
+                        var capitalBreaches = capitalEvents.Where(e => e.Status == "breach" || e.Status == "failed");
+                        if (capitalBreaches.Any())
+                        {
+                            _logger.LogWarning("Basel III control {ControlId} failed: {Count} capital adequacy breaches detected",
+                                controlId, capitalBreaches.Count());
+                            return false;
+                        }
+                    }
+                    else if (controlId.StartsWith("BASEL-OR"))
                     {
                         var operationalEvents = events.Where(e => e.EventType.Contains("operational") || e.EventType.Contains("resilience"));
-                        var failedOps = operationalEvents.Where(e => e.Status == "failed");
-                        if (failedOps.Count() > 0)
+                        var failedOps = operationalEvents.Where(e => e.Status == "failed" || e.Status == "degraded");
+                        if (failedOps.Any())
                         {
                             _logger.LogWarning("Basel III control {ControlId} failed: {Count} operational failures detected",
                                 controlId, failedOps.Count());
+                            return false;
+                        }
+                    }
+                    else if (controlId.StartsWith("BASEL-PILLAR3"))
+                    {
+                        var disclosureEvents = events.Where(e => e.EventType.Contains("disclosure") || e.EventType.Contains("reporting"));
+                        var overdueDisclosures = disclosureEvents.Where(e => e.Status == "overdue" || e.Status == "pending");
+                        if (overdueDisclosures.Any())
+                        {
+                            _logger.LogWarning("Basel III control {ControlId} failed: {Count} overdue disclosures",
+                                controlId, overdueDisclosures.Count());
                             return false;
                         }
                     }
