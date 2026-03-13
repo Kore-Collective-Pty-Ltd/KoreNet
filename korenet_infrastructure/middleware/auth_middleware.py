@@ -152,7 +152,10 @@ class AuthMiddleware:
                                 detail=f"Permission denied: {permission}",
                             )
                     except ValueError:
-                        pass  # Unknown permission, allow through
+                        raise HTTPException(
+                            status_code=403,
+                            detail=f"Unknown permission: {permission}",
+                        )
                 return auth_result
 
             # JWT users: check permission from token
@@ -169,7 +172,10 @@ class AuthMiddleware:
                                 detail=f"Permission denied: {permission}",
                             )
                     except ValueError:
-                        pass
+                        raise HTTPException(
+                            status_code=403,
+                            detail=f"Unknown permission: {permission}",
+                        )
                 else:
                     raise HTTPException(
                         status_code=403,

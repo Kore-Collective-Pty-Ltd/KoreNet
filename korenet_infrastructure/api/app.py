@@ -531,7 +531,7 @@ def create_app(
         tier: str = Field(default="TIER_1", description="Bank tier")
 
     @app.post("/api/v1/onboarding", tags=["Onboarding"],
-             dependencies=[Depends(auth_mw.require_permission("onboarding:create"))])
+             dependencies=[Depends(auth_mw.require_permission("onboard:create"))])
     def initiate_onboarding(request: OnboardingRequest) -> Dict[str, Any]:
         """Initiate bank onboarding for a new institution."""
         record = onboarding_mgr.initiate_onboarding(
@@ -570,7 +570,7 @@ def create_app(
         return record.to_dict()
 
     @app.post("/api/v1/onboarding/sa-banks", tags=["Onboarding"],
-             dependencies=[Depends(auth_mw.require_permission("onboarding:create"))])
+             dependencies=[Depends(auth_mw.require_permission("onboard:create"))])
     def initiate_sa_banks() -> Dict[str, Any]:
         """Initiate onboarding for all 6 SA target banks."""
         records = onboarding_mgr.initiate_sa_banks()
@@ -598,7 +598,7 @@ def create_app(
         settlement_currencies: Optional[List[str]] = Field(default=None, description="Settlement currencies")
 
     @app.post("/api/v1/topology/corridors", tags=["Topology"],
-             dependencies=[Depends(auth_mw.require_permission("topology:create"))])
+             dependencies=[Depends(auth_mw.require_permission("topology:manage"))])
     def create_corridor(request: CorridorRequest) -> Dict[str, Any]:
         """Create a new payment corridor."""
         corridor = topology_mgr.create_corridor(
@@ -628,7 +628,7 @@ def create_app(
         }
 
     @app.post("/api/v1/topology/sadc", tags=["Topology"],
-             dependencies=[Depends(auth_mw.require_permission("topology:create"))])
+             dependencies=[Depends(auth_mw.require_permission("topology:manage"))])
     def create_sadc_corridors() -> Dict[str, Any]:
         """Create corridors from South Africa to all SADC member states."""
         corridors = topology_mgr.create_sadc_corridors()
@@ -638,7 +638,7 @@ def create_app(
         }
 
     @app.post("/api/v1/topology/international", tags=["Topology"],
-             dependencies=[Depends(auth_mw.require_permission("topology:create"))])
+             dependencies=[Depends(auth_mw.require_permission("topology:manage"))])
     def create_international_corridors() -> Dict[str, Any]:
         """Create corridors from South Africa to international targets."""
         corridors = topology_mgr.create_international_corridors()
@@ -709,7 +709,7 @@ def create_app(
         }
 
     @app.post("/api/v1/monitoring/alerts/{alert_id}/acknowledge", tags=["Monitoring"],
-             dependencies=[Depends(auth_mw.require_permission("monitoring:manage"))])
+             dependencies=[Depends(auth_mw.require_permission("alert:acknowledge"))])
     def acknowledge_alert(alert_id: str) -> Dict[str, Any]:
         """Acknowledge a monitoring alert."""
         if payment_monitor.acknowledge_alert(alert_id):
@@ -717,7 +717,7 @@ def create_app(
         raise HTTPException(status_code=404, detail=f"Alert not found: {alert_id}")
 
     @app.post("/api/v1/monitoring/alerts/{alert_id}/resolve", tags=["Monitoring"],
-             dependencies=[Depends(auth_mw.require_permission("monitoring:manage"))])
+             dependencies=[Depends(auth_mw.require_permission("alert:resolve"))])
     def resolve_alert(alert_id: str) -> Dict[str, Any]:
         """Resolve a monitoring alert."""
         if payment_monitor.resolve_alert(alert_id):
@@ -784,7 +784,7 @@ def create_app(
         }
 
     @app.post("/api/v1/fx/settle", tags=["FX & Settlement"],
-             dependencies=[Depends(auth_mw.require_permission("settlement:create"))])
+             dependencies=[Depends(auth_mw.require_permission("settlement:execute"))])
     def fx_settle(request: SettlementRequest) -> Dict[str, Any]:
         """Execute a multi-currency settlement with FX conversion and fees."""
         result = fx_engine.settle(
@@ -900,7 +900,7 @@ def create_app(
     # ── Live FX Rate Feed endpoints (Feature 3) ────────────────
 
     @app.post("/api/v1/fx/rates/refresh", tags=["FX & Settlement"],
-              dependencies=[Depends(auth_mw.require_permission("settlement:create"))])
+              dependencies=[Depends(auth_mw.require_permission("settlement:execute"))])
     def fx_refresh_rates() -> Dict[str, Any]:
         """Refresh FX rates from live market data feed."""
         result = fx_engine.fetch_live_rates()
