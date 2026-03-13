@@ -20,6 +20,18 @@ services:
       timeout: 3s
       retries: 10
 
+  # ── Redis (WebSocket pub/sub for multi-worker broadcast) ─────
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
   # ── KoreNet API ───────────────────────────────────────────────
   korenet-api:
     build:
@@ -29,6 +41,7 @@ services:
       - "8000:8000"
     environment:
       - KORENET_PG_CONNECTION_STRING=postgresql://korenet:korenet-dev@postgres:5432/korenet_fabric
+      - KORENET_REDIS_URL=redis://redis:6379/0
       - KORENET_JWT_SECRET=dev-jwt-secret-change-in-production
       - KORENET_ADMIN_PASSWORD=admin
       - KORENET_CORS_ORIGINS=http://localhost:3000,http://localhost:8000
@@ -37,6 +50,8 @@ services:
       - LOG_LEVEL=info
     depends_on:
       postgres:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/health"]
