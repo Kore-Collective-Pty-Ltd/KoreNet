@@ -72,7 +72,7 @@ class ComplianceEngine:
         elif not sanctions_result["passed"]:
             status = "SANCTIONS_REVIEW"
         elif not pep_result["passed"]:
-            status = "AML_REVIEW"
+            status = "PEP_REVIEW"
         else:
             status = "AML_REVIEW"
 
