@@ -2709,6 +2709,7 @@ class FiveBillionDTCComprehensiveRelease:
                 "swift_bic": TRANSFER_CONFIG["destination"]["swift"],
                 "receiving_bank": field_57["receiving_bank"],
                 "receiving_bank_swift": field_57["receiving_bank_swift"],
+                "receiving_bank_address": field_57["receiving_bank_address"],
                 "bank_name": fc["bank_name"],
                 "bank_address": fc["bank_address"],
                 "swift_field_57": field_57["field"],
