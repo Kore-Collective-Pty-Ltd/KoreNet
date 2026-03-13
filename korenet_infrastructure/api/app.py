@@ -1010,7 +1010,8 @@ def create_app(
             except Exception:
                 disconnected.append(ws)
         for ws in disconnected:
-            _ws_clients.remove(ws)
+            if ws in _ws_clients:
+                _ws_clients.remove(ws)
 
     # Store broadcast function for use in payment processing
     app.state.broadcast_ws_event = _broadcast_ws_event
