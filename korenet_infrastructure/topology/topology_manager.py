@@ -405,7 +405,7 @@ class TopologyManager:
         if not self._database:
             return
         try:
-            self._database.save_corridor(corridor.to_dict())
+            self._database.save_corridor(corridor.corridor_id, corridor.to_dict())
         except Exception as exc:
             logger.warning("Failed to persist corridor %s: %s",
                           corridor.corridor_id, exc)
