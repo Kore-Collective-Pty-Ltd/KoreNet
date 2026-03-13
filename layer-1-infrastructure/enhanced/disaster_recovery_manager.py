@@ -609,6 +609,7 @@ class DisasterRecoveryManager:
 
         except Exception as e:
             logger.error(f"Failed to create availability test for {service}: {str(e)}")
+            raise
 
     async def _create_failover_alert(self, service: str, dr_plan: DisasterRecoveryPlan):
         """Create alert rule that triggers failover."""
@@ -647,6 +648,7 @@ class DisasterRecoveryManager:
 
         except Exception as e:
             logger.error(f"Failed to create failover alert for {service}: {str(e)}")
+            raise
 
     async def execute_backup(self, backup_config: BackupConfiguration) -> BackupResult:
         """Execute backup operation."""
