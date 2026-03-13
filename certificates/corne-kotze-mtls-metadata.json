@@ -17,7 +17,7 @@
   "extendedKeyUsage": ["clientAuth"],
   "certificateType": "mTLS_Admin",
   "purpose": "Mutual TLS client authentication for KoreNet Admin access",
-  "roles": ["superadmin"],
+  "roles": ["developer", "superadmin"],
   "accessLevel": "DEVELOPER_SUPERADMIN_ELEVATED",
   "files": {
     "key": "corne-kotze-mtls.key",
