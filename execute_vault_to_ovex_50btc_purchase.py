@@ -26,10 +26,7 @@ class VaultToOvexBitcoinPurchase:
         )
         self.ovex_api_url = "https://api.ovex.io/api/v2"
         self.korenet_token = os.getenv("KORENET_PROD_TOKEN")
-        self.ovex_jwt_token = os.getenv(
-            "OVEX_JWT_TOKEN",
-            "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c",
-        )
+        self.ovex_jwt_token = os.getenv("OVEX_JWT_TOKEN", "")
         self.purchase_amount = 50.0
         self.operation_report = {
             "operation_id": self.operation_id,
