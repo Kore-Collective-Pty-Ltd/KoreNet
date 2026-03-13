@@ -14,7 +14,9 @@ from pathlib import Path
 
 API_BASE_URL = "https://api.korenet.cloud"
 LICK_HMAC_KEY = "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
-JWT_BEARER = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJhcGkua29yZW5ldC5jbG91ZCIsImVtYWlsIjoiYnJ5YW5Aa29yZW5ldC5jbG91ZCIsImV4cCI6MTc2MzM3NzQxMywiaWF0IjoxNzYzMzczODEzLCJpc3MiOiJrb3JlbmV0LmNsb3VkIiwibmFtZSI6ImJyeWFuQGtvcmVuZXQuY2xvdWQiLCJuYmYiOjE3NjMzNzM4MTMsInBlcm1pc3Npb25zIjpbInRyYW5zZmVyOmV4ZWN1dGUiLCJ0cmFuc2ZlcjphcHByb3ZlIiwidmF1bHQ6cmVhZCIsInZhdWx0OnVwZGF0ZSIsImJsb2NrY2hhaW46bWFpbm5ldCJdLCJyb2xlIjoic3VwZXJhZG1pbiIsInJvbGVzIjpbInRyYW5zZmVycy53cml0ZSIsInRyYW5zZmVycy5yZWFkIiwicGRmLnZpZXciLCJrb3JldmF1bHQucmVhZCIsImtvcmV2YXVsdC53cml0ZSJdLCJzdWIiOiJicnlhbkBrb3JlbmV0LmNsb3VkIn0.ZM1lGI7xnfKU6bZC-S8NHYvPT85nI0cvBIBK9ualmrY"
+JWT_BEARER = os.getenv("KORENET_PROD_TOKEN", "")
+if not JWT_BEARER:
+    raise RuntimeError("KORENET_PROD_TOKEN environment variable is not set. Cannot proceed without a valid production token.")
 
 # Real Investec Relationship Managers and Bank Officers data
 INVESTEC_SA_RMS = [

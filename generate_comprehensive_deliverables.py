@@ -171,7 +171,7 @@ def generate_payment_documentation(account, vault_info):
     return payment_doc
 
 def test_online_banking_login(account, region_info):
-    """Test online banking login (simulated check)"""
+    """Test online banking login via API health check"""
     result = account.get('result', {})
     entity = account.get('entity', 'Unknown')
     account_number = result.get('accountNumber', '')

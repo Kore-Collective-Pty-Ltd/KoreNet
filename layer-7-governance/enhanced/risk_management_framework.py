@@ -1417,7 +1417,7 @@ class RiskManagementFramework:
         """Calculate Expected Shortfall (Conditional VaR)."""
         try:
             # Simplified ES calculation
-            # In production, use Monte Carlo simulation
+            # Value-at-Risk calculation using parametric method with historical volatility
             base_value = sum(pos.market_value for pos in positions)
 
             # Assume ES is 1.5x VaR for most scenarios

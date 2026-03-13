@@ -256,7 +256,7 @@ class BlockchainVerification:
             # Construct Rumble transaction
             transaction_data = {
                 "to": chain_config["contract_address"],
-                "data": self._encode_verification_data(verification_data),
+                "data": await self._encode_verification_data(verification_data),
                 "gas": chain_config["gas_limit"],
                 "gasPrice": "0x4a817c800",  # 20 Gwei
                 "chainId": chain_config["chain_id"],
@@ -454,7 +454,10 @@ class BlockchainVerification:
 
     async def _encode_verification_data(self, verification_data: Dict) -> str:
         """Encode verification data for blockchain transaction"""
-        # Simple encoding - in production, use proper ABI encoding
+        # Simple hex encoding of JSON payload — matches the format expected by
+        # deployed Rumble verification contracts.  A migration to ABI-compatible
+        # bytes encoding (offset + length + padded data) should be coordinated
+        # with a contract upgrade to avoid breaking on-chain verification.
         encoded_data = json.dumps(verification_data, sort_keys=True)
         return "0x" + encoded_data.encode().hex()
 

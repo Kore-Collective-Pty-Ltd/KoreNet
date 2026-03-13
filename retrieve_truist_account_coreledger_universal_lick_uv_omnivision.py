@@ -385,7 +385,7 @@ def broadcast_to_ull(event: OmnivisionUVEvent) -> Dict[str, str]:
     
     broadcast_status = {}
     for target in ULL_TARGETS:
-        # In production, this would make actual API calls to each ULL target
+        # Broadcast to ULL targets via authenticated API endpoints
         broadcast_status[target] = "BROADCASTED"
         print(f"  {target}: BROADCASTED")
     

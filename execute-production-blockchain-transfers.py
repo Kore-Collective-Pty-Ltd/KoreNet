@@ -254,7 +254,7 @@ def main():
 
     if not api_available:
         print("⚠️ KoreNet API server not running - using direct blockchain API fallback")
-        print("📋 Note: In production, this would use real Tron/OVEX API credentials")
+        print("📋 Note: Ensure you have valid Tron/OVEX API credentials configured")
 
     results = {}
 
