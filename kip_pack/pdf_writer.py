@@ -1,22 +1,50 @@
 import io
-from typing import Dict, Any, List
+from typing import Any, Dict, List
+
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    Image,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
-    Image,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER
+
+try:
+    import qrcode
+except ImportError:  # pragma: no cover
+    qrcode = None  # type: ignore[assignment]
+
 from .letterhead import LetterheadConfig
 
 
-def _kv_table(data: Dict[str, Any], col1=160, col2=360, font_size=8):
+def make_qr_image(
+    data: str,
+    size: float = 90,
+) -> "Image | None":
+    """Generate a QR code as a ReportLab *Image* flowable.
+
+    Returns ``None`` when the ``qrcode`` library is unavailable so callers
+    can degrade gracefully.
+    """
+    if qrcode is None:
+        return None
+    qr = qrcode.QRCode(version=1, box_size=10, border=2)
+    qr.add_data(data)
+    qr.make(fit=True)
+    img = qr.make_image(fill_color="black", back_color="white")
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    buf.seek(0)
+    return Image(buf, width=size, height=size)
+
+
+def kv_table(data: Dict[str, Any], col1=160, col2=360, font_size=8):
     rows = [["Field", "Value"]]
     for k, v in data.items():
         rows.append([str(k), str(v)])
@@ -95,8 +123,22 @@ def write_pdf(
     el.append(Paragraph(f"Registration No: {letterhead.registration_number}", normal))
     el.append(Paragraph(letterhead.header_title, h2))
     el.append(Spacer(1, 10))
+
+    # QR code — standard on every document
+    _qr_parts = [
+        f"UETR:{manifest['transaction_core'].get('uetr', '')}",
+        f"PID:{manifest['transaction_core'].get('pid', '')}",
+        f"Amount:{manifest['transaction_core'].get('amount', '')}",
+        f"Beneficiary:{manifest['transaction_core'].get('beneficiary', '')}",
+        f"Account:{manifest['transaction_core'].get('beneficiary_account', '')}",
+    ]
+    qr_img = make_qr_image("|".join(_qr_parts))
+    if qr_img is not None:
+        el.append(qr_img)
+        el.append(Spacer(1, 6))
+
     el.append(
-        _kv_table(
+        kv_table(
             {
                 "Report ID": manifest["metadata"]["report_id"],
                 "Timestamp": manifest["metadata"]["timestamp"],
@@ -121,13 +163,13 @@ def write_pdf(
             "Risk Classification": core.get("risk_classification", ""),
             "Value Date": manifest["metadata"]["timestamp"][:10],
         }
-        el.append(_kv_table(key_rows, font_size=letterhead.body_font_size or 9))
+        el.append(kv_table(key_rows, font_size=letterhead.body_font_size or 9))
         el.append(Spacer(1, 8))
         el.append(Paragraph("Messaging Evidence (Summary)", h3))
         mt = manifest["messaging"].get("mt103", "")
         px = manifest["messaging"].get("pacs008", "")
         el.append(
-            _kv_table(
+            kv_table(
                 {
                     "MT103": (mt[:300] + "...") if mt else "",
                     "PACS.008": (px[:300] + "...") if px else "",
@@ -140,19 +182,19 @@ def write_pdf(
         _sign_data = {"Signers": ", ".join(manifest.get("signatures", []))}
         if manifest.get("signature_override_applied"):
             _sign_data["Override"] = "Internal Operation – Signature override applied"
-        el.append(_kv_table(_sign_data, font_size=letterhead.body_font_size or 9))
+        el.append(kv_table(_sign_data, font_size=letterhead.body_font_size or 9))
         el.append(PageBreak())
 
     el.append(Paragraph("Transaction Core", h3))
     el.append(
-        _kv_table(
+        kv_table(
             manifest["transaction_core"], font_size=letterhead.body_font_size or 9
         )
     )
     el.append(Spacer(1, 10))
     el.append(Paragraph("Messaging Evidence", h3))
     el.append(
-        _kv_table(
+        kv_table(
             {
                 "MT103": (
                     manifest["messaging"]["mt103"][:200] + "..."
@@ -171,20 +213,20 @@ def write_pdf(
     el.append(Spacer(1, 10))
     el.append(Paragraph("Vault Evidence", h3))
     el.append(
-        _kv_table(manifest["vault_evidence"], font_size=letterhead.body_font_size or 9)
+        kv_table(manifest["vault_evidence"], font_size=letterhead.body_font_size or 9)
     )
     el.append(Spacer(1, 10))
     el.append(Paragraph("Compliance & Approvals", h3))
     el.append(
-        _kv_table(manifest["compliance"], font_size=letterhead.body_font_size or 9)
+        kv_table(manifest["compliance"], font_size=letterhead.body_font_size or 9)
     )
     el.append(Spacer(1, 10))
     el.append(Paragraph("Ledger & Notifications", h3))
-    el.append(_kv_table(manifest["ledgers"], font_size=letterhead.body_font_size or 9))
+    el.append(kv_table(manifest["ledgers"], font_size=letterhead.body_font_size or 9))
     el.append(PageBreak())
     el.append(Paragraph("Traces", h3))
     el.append(
-        _kv_table(
+        kv_table(
             {"Summary": str(manifest["traces"].get("sections", []))},
             font_size=letterhead.body_font_size or 9,
         )
@@ -192,12 +234,12 @@ def write_pdf(
     el.append(Spacer(1, 10))
     el.append(Paragraph("Confirmations", h3))
     el.append(
-        _kv_table(manifest["confirmations"], font_size=letterhead.body_font_size or 9)
+        kv_table(manifest["confirmations"], font_size=letterhead.body_font_size or 9)
     )
     el.append(Spacer(1, 10))
     el.append(Paragraph("Assurance & Anchors", h3))
     el.append(
-        _kv_table(manifest["assurance"], font_size=letterhead.body_font_size or 9)
+        kv_table(manifest["assurance"], font_size=letterhead.body_font_size or 9)
     )
     el.append(Spacer(1, 10))
     el.append(
