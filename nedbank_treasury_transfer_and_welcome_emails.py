@@ -43,7 +43,9 @@ logger = logging.getLogger(__name__)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
-LICK_SECRET_KEY = os.getenv("LICK_SECRET_KEY", "kore-lick-production-secret-2026")
+LICK_SECRET_KEY = os.getenv("LICK_SECRET_KEY") or os.getenv("KORE_LICK_HMAC_KEY")
+if not LICK_SECRET_KEY:
+    raise RuntimeError("LICK_SECRET_KEY or KORE_LICK_HMAC_KEY environment variable must be set.")
 
 # Production mode settings
 

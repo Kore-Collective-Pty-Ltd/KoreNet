@@ -66,6 +66,11 @@ async def cmd_import_paylockx(args):
     except RuntimeError as e:
         print(f"\n❌ PayLockX import failed: {e}")
         result = {"source": "PayLockX", "status": "error", "vaults_imported": 0, "error": str(e)}
+        if args.output:
+            with open(args.output, 'w') as f:
+                json.dump(result, f, indent=2)
+            print(f"💾 Results saved to: {args.output}")
+        return result
     
     print(f"\n✅ Import complete: {result['vaults_imported']} vaults imported")
     
