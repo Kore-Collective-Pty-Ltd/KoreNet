@@ -151,6 +151,8 @@ class TestPaymentStateMachine:
         assert PaymentState.FINAL_SETTLED in TERMINAL_STATES
         assert PaymentState.FAILED in TERMINAL_STATES
         assert PaymentState.UNRECOVERABLE in TERMINAL_STATES
+        # REPAIR_REQUIRED has outgoing transitions, so it is NOT terminal
+        assert PaymentState.REPAIR_REQUIRED not in TERMINAL_STATES
 
     def test_can_transition(self):
         sm = PaymentStateMachine()
@@ -356,6 +358,7 @@ class TestComplianceEngine:
             currency="ZAR",
         )
         assert not r["all_passed"]
+        assert r["status"] == "PEP_REVIEW"
 
 
 # ─── Kore Router ─────────────────────────────────────────────────────────────
