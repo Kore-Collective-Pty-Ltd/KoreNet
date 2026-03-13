@@ -304,7 +304,6 @@ class SecurityComplianceManager:
         # Check 6: Sensitive data in URL path
         # Use word-boundary matching to avoid false positives on legitimate
         # endpoints like /api/v1/auth/token/refresh
-        import re
         sensitive_patterns = ["password", "secret", "token", "apikey", "api_key"]
         endpoint_lower = endpoint.lower()
         for pattern in sensitive_patterns:
