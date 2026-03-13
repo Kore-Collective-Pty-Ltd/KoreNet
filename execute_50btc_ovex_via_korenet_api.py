@@ -23,7 +23,11 @@ SOURCE_VAULT_ID = "kore-ai-fidelity-vault"  # Kore AI Fidelity Vault
 OPERATOR = "bryan@korechain.cloud"
 IDEMPOTENCY_KEY = f"KORE-BTC-OVEX-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
 
-LICK_HMAC_KEY = "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+
+if not LICK_HMAC_KEY:
+
+    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
 
 
 def generate_lick_signature(payload: str, timestamp: str) -> str:

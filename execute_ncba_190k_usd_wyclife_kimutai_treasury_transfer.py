@@ -114,7 +114,9 @@ def generate_lick_authentication(transfer_data):
         "timestamp": transfer_data["timestamp"]
     }, separators=(',', ':'))
     
-    lick_secret = os.getenv("KORE_LICK_HMAC_KEY", "korenet-lick-hmac-secret-key-production")
+    lick_secret = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+    if not lick_secret:
+        raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
     signature_data = (body_compact + timestamp).encode('utf-8')
     signature = hmac.new(lick_secret.encode('utf-8'), signature_data, hashlib.sha256).hexdigest()
     

@@ -276,9 +276,11 @@ class JPMAccountSynchronizer:
                         self.hmac_key_bytes = hmac_key_env.encode("utf-8")
                     logger.info("Using LICK HMAC key from environment")
                 else:
-                    # Use a default LICK key for OpenBanking (from appsettings.json pattern)
-                    self.hmac_key_bytes = b"jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
-                    logger.info("Using default LICK HMAC key")
+                    lick_env = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+                    if not lick_env:
+                        raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
+                    self.hmac_key_bytes = lick_env.encode("utf-8")
+                    logger.info("Using LICK HMAC key from KORE_LICK_HMAC_KEY environment variable")
                 return True
             
             credential = self.fetch_azure_credentials()

@@ -20,7 +20,9 @@ import payments_pb2
 import payments_pb2_grpc
 
 # Production credentials from Azure Key Vault
-LICK_HMAC_KEY = os.getenv("LICK_HMAC_KEY", "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=")
+LICK_HMAC_KEY = os.getenv("LICK_HMAC_KEY") or os.getenv("KORE_LICK_HMAC_KEY")
+if not LICK_HMAC_KEY:
+    raise RuntimeError("LICK_HMAC_KEY or KORE_LICK_HMAC_KEY environment variable must be set.")
 JWT_BEARER = os.getenv("JWT_BEARER", "")
 
 # Fabric gRPC endpoint
