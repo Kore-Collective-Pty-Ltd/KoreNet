@@ -20,7 +20,11 @@ EOF
 )
 
 export KORENET_PROD_TOKEN
-export KORE_LICK_HMAC_KEY="jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
+if [ -z "$KORE_LICK_HMAC_KEY" ]; then
+  echo "ERROR: KORE_LICK_HMAC_KEY environment variable must be set." >&2
+  exit 1
+fi
+export KORE_LICK_HMAC_KEY
 
 echo "Token generated: ${KORENET_PROD_TOKEN:0:50}..."
 echo "LICK key set: ${KORE_LICK_HMAC_KEY:0:20}..."
