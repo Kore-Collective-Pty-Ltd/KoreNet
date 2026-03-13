@@ -1139,11 +1139,8 @@ def generate_dashboard_html(
         refreshTimer = setInterval(function() {{
             if (!ws || ws.readyState !== WebSocket.OPEN) {{
                 fetchDashboardData();
-            }} else {{
-                // Slower polling when WS is active (just for stale data catch-up)
-                fetchDashboardData();
             }}
-        }}, ws && ws.readyState === WebSocket.OPEN ? 15000 : 5000);
+        }}, 5000);
 
         // WebSocket heartbeat
         setInterval(function() {{
