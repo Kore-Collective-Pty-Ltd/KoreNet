@@ -2433,7 +2433,7 @@ class TestKoreNetPGDatabaseInMemory:
         assert db.is_pg is False
         assert db.backend == "in_memory"
         stats = db.get_statistics()
-        assert stats["transactions"] == 0
+        assert stats["total_transactions"] == 0
 
     def test_save_and_get_transaction(self):
         """Test saving and retrieving a transaction."""

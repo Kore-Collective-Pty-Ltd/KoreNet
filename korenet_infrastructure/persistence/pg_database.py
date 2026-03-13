@@ -499,23 +499,32 @@ class KoreNetPGDatabase:
         if self._pg_available:
             with self._connect() as conn:
                 cur = conn.cursor()
-                stats: Dict[str, Any] = {}
-                for table in ["transactions", "ledger_records", "bank_slips", "dispatch_history", "bic_validations", "audit_trail"]:
+                stats: Dict[str, Any] = {"backend": self.backend}
+                table_key_map = [
+                    ("transactions", "total_transactions"),
+                    ("ledger_records", "total_ledger_records"),
+                    ("bank_slips", "total_bank_slips"),
+                    ("dispatch_history", "total_dispatches"),
+                    ("bic_validations", "total_bic_validations"),
+                    ("audit_trail", "total_audit_entries"),
+                ]
+                for table, key in table_key_map:
                     try:
                         cur.execute(f"SELECT COUNT(*) FROM {table}")
                         row = cur.fetchone()
-                        stats[table] = row[0] if row else 0
+                        stats[key] = row[0] if row else 0
                     except Exception:
-                        stats[table] = 0
+                        stats[key] = 0
                         conn.rollback()
                 return stats
         return {
-            "transactions": len(self._mem.transactions),
-            "ledger_records": len(self._mem.ledger_records),
-            "bank_slips": len(self._mem.bank_slips),
-            "dispatch_history": len(self._mem.dispatch_history),
-            "bic_validations": len(self._mem.bic_validations),
-            "audit_trail": len(self._mem.audit_trail),
+            "total_transactions": len(self._mem.transactions),
+            "total_ledger_records": len(self._mem.ledger_records),
+            "total_bank_slips": len(self._mem.bank_slips),
+            "total_dispatches": len(self._mem.dispatch_history),
+            "total_bic_validations": len(self._mem.bic_validations),
+            "total_audit_entries": len(self._mem.audit_trail),
+            "backend": self.backend,
         }
 
 
