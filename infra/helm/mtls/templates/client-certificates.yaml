@@ -27,6 +27,12 @@ spec:
     - {{ . }}
     {{- end }}
   {{- end }}
+  {{- if .ipAddresses }}
+  ipAddresses:
+    {{- range .ipAddresses }}
+    - {{ . }}
+    {{- end }}
+  {{- end }}
   privateKey:
     algorithm: RSA
     size: 4096
