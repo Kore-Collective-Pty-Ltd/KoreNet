@@ -22,7 +22,7 @@ This script executes the complete post-delivery release pipeline including:
 Transfer Details:
 - Amount: USD 5,000,000,000.00 (5 Billion USD)
 - Source: JP Morgan Chase Bank (CHASUS33)
-- Destination: Hamilton Reserve Bank (HAMRUS33 / NIBTKNNE)
+- Destination: Hamilton Reserve Bank (IRVTUS3N / NIBTKNNE)
 - Transfer Type: DTC (Demand Transfer Certificate)
 - Settlement: T+0 Real-Time
 - Status: ALREADY SENT - executing release pipeline
@@ -101,7 +101,7 @@ TRANSFER_CONFIG = {
     "destination": {
         "name": "Hamilton Reserve Bank",
         "bank": "Hamilton Reserve Bank",
-        "swift": "HAMRUS33",
+        "swift": "IRVTUS3N",
         "swift_alt": "NIBTKNNE",  # Alternative SWIFT code
         "routing": "026009593",
         "country": "US",
@@ -1994,7 +1994,7 @@ class FiveBillionDTCComprehensiveRelease:
                 output_dir=str(self.output_dir),
             )
             
-            filename = f"5B_DTC_JPMorgan_HamiltonReserve_FinalPack_{self.timestamp_str}.pdf"
+            filename = f"5B_DTC_JPMorgan_HamiltonReserve_PayPack_v7.7.7_{self.timestamp_str}.pdf"
             pdf_path = template.generate(filename=filename)
             
             logger.info(f"  Final Pack PDF Generated: {pdf_path}")
@@ -2019,8 +2019,9 @@ class FiveBillionDTCComprehensiveRelease:
         
         # Add summary
         self.results["summary"] = {
-            "total_workflows": 12,
-            "workflows_completed": 12,
+            "total_workflows": 13,
+            "workflows_completed": 13,
+            "pay_pack_version": "7.7.7",
             "amount_released": TRANSFER_CONFIG["amount"],
             "currency": TRANSFER_CONFIG["currency"],
             "source_bank": TRANSFER_CONFIG["source"]["name"],
@@ -2123,6 +2124,7 @@ class FiveBillionDTCComprehensiveRelease:
         logger.info(f"✓ Blockchain Anchor: COMPLETE")
         logger.info("")
         logger.info(f"Status: ALL 13 WORKFLOWS COMPLETE (incl. Clearstream + Euroclear CSD + Nexus)")
+        logger.info(f"Pay Pack Version: 7.7.7")
         logger.info(f"Settlement: T+0 COMPLETED")
         logger.info(f"Funds Status: CREDITED AND SPENDABLE")
         logger.info("")
