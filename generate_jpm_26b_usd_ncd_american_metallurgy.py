@@ -136,7 +136,7 @@ HOLDER_CONFIG = {
 
 ISSUER_CONFIG = {
     "bank_name": "JPMorgan Chase Bank, N.A.",
-    "swift_code": "IRVTUS3N",
+    "swift_code": "CHASUS33XXX",
     "jurisdiction": "United States of America",
     "regulator": "Office of the Comptroller of the Currency (OCC) / Federal Reserve System",
     "address": "383 Madison Avenue, New York, NY 10179, United States",
@@ -149,8 +149,8 @@ CONTACT_INFO = {
         "contact_name": "Treasury Operations Desk",
         "phone": "+1 212-270-6000",
         "email": "treasury.operations@jpmorgan.com",
-        "swift": "IRVTUS3N",
-        "address": "240 Greenwich Street, New York, NY 10286, United States",
+        "swift": "CHASUS33XXX",
+        "address": "383 Madison Avenue, New York, NY 10179, United States",
     },
     "clearstream": {
         "department": "Clearstream Banking S.A.",
