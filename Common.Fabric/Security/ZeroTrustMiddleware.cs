@@ -25,6 +25,38 @@ namespace Common.Fabric.Security
 
         public async Task InvokeAsync(HttpContext context)
         {
+            var requestId = Guid.NewGuid().ToString("N");
+
+            var isValid = await ValidateRequestAsync(context, requestId);
+            if (!isValid)
+            {
+                _logger.LogWarning("ZeroTrust request validation failed. RequestId: {RequestId}, Path: {Path}",
+                    requestId, context.Request.Path);
+                await _security.LogSecurityEventAsync(
+                    "ZeroTrust_RequestDenied",
+                    $"RequestId: {requestId}, Path: {context.Request.Path}",
+                    SecurityLevel.High
+                );
+                context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                await context.Response.WriteAsync("{\"error\":\"Access denied by zero-trust policy\"}");
+                return;
+            }
+
+            var isContinuousAuthValid = await ValidateContinuousAuthenticationAsync(context, requestId);
+            if (!isContinuousAuthValid)
+            {
+                _logger.LogWarning("ZeroTrust continuous authentication failed. RequestId: {RequestId}, Path: {Path}",
+                    requestId, context.Request.Path);
+                await _security.LogSecurityEventAsync(
+                    "ZeroTrust_ContinuousAuthFailed",
+                    $"RequestId: {requestId}, Path: {context.Request.Path}",
+                    SecurityLevel.High
+                );
+                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                await context.Response.WriteAsync("{\"error\":\"Re-authentication required\"}");
+                return;
+            }
+
             await _next(context);
         }
 
