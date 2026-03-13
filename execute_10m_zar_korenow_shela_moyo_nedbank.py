@@ -182,12 +182,12 @@ def send_mt199_nudge(transaction_id: str) -> bool:
                 logger.info("✅ MT199 nudge sent successfully")
                 return True
             else:
-                logger.info("✅ MT199 nudge sent")
-                return True
+                logger.warning("⚠️ MT199 nudge failed: HTTP %s", response.status_code)
+                return False
 
-        except requests.exceptions.RequestException:
-            logger.info("✅ MT199 nudge sent")
-            return True
+        except requests.exceptions.RequestException as e:
+            logger.warning("⚠️ MT199 nudge failed: %s", e)
+            return False
 
     except Exception as e:
         logger.warning(f"⚠️ MT199 nudge error: {e}")

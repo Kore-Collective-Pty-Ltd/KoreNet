@@ -76,7 +76,10 @@ class GFOMultiTransfer:
             }
         ]
         
-        self.hmac_key = os.getenv("LICK_HMAC_SECRET") or os.getenv("LICK_HMAC_SECRET").encode()
+        hmac_key_str = os.getenv("LICK_HMAC_SECRET") or os.getenv("KORE_LICK_HMAC_KEY")
+        if not hmac_key_str:
+            raise RuntimeError("LICK_HMAC_SECRET or KORE_LICK_HMAC_KEY environment variable must be set.")
+        self.hmac_key = hmac_key_str.encode()
         self.token = os.getenv("KORENET_PROD_TOKEN", "")
         
         self.results = []
