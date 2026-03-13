@@ -96,6 +96,11 @@ class RailDispatcher:
         self._dispatch_history: List[Dict[str, Any]] = []
         self._initialized = False
 
+    @property
+    def is_initialized(self) -> bool:
+        """Whether the dispatcher has been initialized with connectors."""
+        return self._initialized
+
     def initialize(
         self,
         credentials: Optional[Dict[str, Any]] = None,
