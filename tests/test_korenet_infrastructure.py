@@ -1,0 +1,934 @@
+"""
+Comprehensive tests for the KoreNet Infrastructure Ecosystem.
+
+Tests cover:
+- Payment State Machine (30+ states, transitions, exception states)
+- Kore ID Generator (format, types, validation)
+- Transaction model
+- BIC Validator (ISO 9362, ABOR detection)
+- Compliance Engine (AML, PEP, Sanctions)
+- Kore Router (rail selection, corridor detection)
+- Kore Orchestrator
+- Kore Oracle (rates, fees)
+- Infinity Engine (readiness validation)
+- Omega Engine (release authorization)
+- Escrow Manager (open/lock/release/cancel)
+- Atomic Settlement Engine
+- Ledger Fabric (multi-layer posting)
+- Common Ledger Merge (drift scoring)
+- Reconciliation Engine
+- Transaction Repair Engine
+- Monitoring Fabric (events, alerts, visibility)
+- PayPack Generator (v7.7.7)
+- Kore Now Service
+- KorePaymentInterceptor (full pipeline)
+- South Africa Deployment
+- Genesis Transaction Executor
+- Documentation Suite Generator
+"""
+
+import json
+import os
+import shutil
+import tempfile
+import uuid
+
+import pytest
+
+from korenet_infrastructure.models.payment_state import (
+    EXCEPTION_STATES,
+    TERMINAL_STATES,
+    PaymentState,
+    PaymentStateMachine,
+)
+from korenet_infrastructure.models.kore_id import KoreIdGenerator, KoreIdType
+from korenet_infrastructure.models.transaction import (
+    BankSlip,
+    Transaction,
+    TransactionLedgerRecord,
+)
+from korenet_infrastructure.engines.infinity_engine import InfinityEngine, InfinityStatus
+from korenet_infrastructure.engines.omega_engine import OmegaEngine, OmegaStatus
+from korenet_infrastructure.engines.escrow_manager import EscrowManager
+from korenet_infrastructure.engines.atomic_settlement import AtomicSettlementEngine
+from korenet_infrastructure.services.bic_validator import BICValidator, BICValidationResult
+from korenet_infrastructure.services.compliance_engine import ComplianceEngine
+from korenet_infrastructure.services.kore_router import KoreRouter
+from korenet_infrastructure.services.kore_orchestrator import KoreOrchestrator
+from korenet_infrastructure.services.kore_oracle import KoreOracle
+from korenet_infrastructure.services.ledger_fabric import LedgerFabric
+from korenet_infrastructure.services.common_ledger_merge import CommonLedgerMerge
+from korenet_infrastructure.services.reconciliation_engine import ReconciliationEngine
+from korenet_infrastructure.services.transaction_repair import TransactionRepairEngine
+from korenet_infrastructure.services.monitoring_fabric import MonitoringFabric
+from korenet_infrastructure.services.paypack_generator import PayPackGenerator
+from korenet_infrastructure.services.kore_now import KoreNowService
+from korenet_infrastructure.services.interceptor import KorePaymentInterceptor
+from korenet_infrastructure.south_africa.sa_deployment import (
+    SouthAfricaDeployment,
+    SABankProfile,
+    SA_TARGET_BANKS,
+)
+from korenet_infrastructure.genesis.genesis_executor import GenesisTransactionExecutor
+from korenet_infrastructure.docs.doc_generator import DocumentationSuiteGenerator
+
+
+# ─── Fixtures ────────────────────────────────────────────────────────────────
+
+@pytest.fixture
+def tmp_output_dir():
+    """Temporary directory for test outputs."""
+    d = tempfile.mkdtemp(prefix="korenet_test_")
+    yield d
+    shutil.rmtree(d, ignore_errors=True)
+
+
+# ─── Payment State Machine ───────────────────────────────────────────────────
+
+class TestPaymentStateMachine:
+    def test_initial_state(self):
+        sm = PaymentStateMachine()
+        assert sm.state == PaymentState.CREATED
+        assert not sm.is_terminal
+        assert not sm.is_exception
+
+    def test_full_lifecycle_transitions(self):
+        sm = PaymentStateMachine()
+        lifecycle = [
+            PaymentState.INGESTED,
+            PaymentState.UETR_ASSIGNED,
+            PaymentState.KORE_NOW_INTERCEPTED,
+            PaymentState.AML_PRECHECK,
+            PaymentState.PEP_SCREEN,
+            PaymentState.SANCTIONS_CHECK,
+            PaymentState.COMPLIANCE_PASS,
+            PaymentState.ROUTER_SELECTION,
+            PaymentState.ROUTE_CONFIRMED,
+            PaymentState.INFINITY_READY,
+            PaymentState.ESCROW_OPEN,
+            PaymentState.ESCROW_LOCK,
+            PaymentState.OMEGA_RELEASE_AUTHORIZED,
+            PaymentState.RAIL_DISPATCH,
+            PaymentState.RAIL_ACKNOWLEDGED,
+            PaymentState.ATOMIC_SETTLEMENT,
+            PaymentState.LEDGER_DEBIT_POSTED,
+            PaymentState.LEDGER_CREDIT_POSTED,
+            PaymentState.LEDGER_MERGED,
+            PaymentState.COMMON_LEDGER_SYNC,
+            PaymentState.RECONCILIATION_CONFIRMED,
+            PaymentState.BANK_SLIP_REQUESTED,
+            PaymentState.BANK_SLIP_CAPTURED,
+            PaymentState.FINAL_RELEASE,
+            PaymentState.FUNDS_VISIBLE,
+            PaymentState.FUNDS_AVAILABLE,
+            PaymentState.FUNDS_SPENDABLE,
+            PaymentState.VISIBILITY_BROADCAST,
+            PaymentState.PAYPACK_GENERATED,
+            PaymentState.POST_SETTLEMENT_MONITORING,
+            PaymentState.FINAL_SETTLED,
+        ]
+        for target in lifecycle:
+            sm.transition(target)
+        assert sm.state == PaymentState.FINAL_SETTLED
+        assert sm.is_terminal
+        assert len(sm.history) == len(lifecycle)
+
+    def test_invalid_transition_raises(self):
+        sm = PaymentStateMachine()
+        with pytest.raises(ValueError, match="Invalid transition"):
+            sm.transition(PaymentState.FINAL_SETTLED)
+
+    def test_exception_states(self):
+        assert PaymentState.FAILED in EXCEPTION_STATES
+        assert PaymentState.BLOCKED in EXCEPTION_STATES
+        assert PaymentState.AML_REVIEW in EXCEPTION_STATES
+        assert PaymentState.SANCTIONS_REVIEW in EXCEPTION_STATES
+        assert PaymentState.REPAIR_REQUIRED in EXCEPTION_STATES
+        assert PaymentState.UNRECOVERABLE in EXCEPTION_STATES
+        assert PaymentState.SLIP_MISSING in EXCEPTION_STATES
+
+    def test_terminal_states(self):
+        assert PaymentState.FINAL_SETTLED in TERMINAL_STATES
+        assert PaymentState.FAILED in TERMINAL_STATES
+        assert PaymentState.UNRECOVERABLE in TERMINAL_STATES
+        # REPAIR_REQUIRED has outgoing transitions, so it is NOT terminal
+        assert PaymentState.REPAIR_REQUIRED not in TERMINAL_STATES
+
+    def test_can_transition(self):
+        sm = PaymentStateMachine()
+        assert sm.can_transition(PaymentState.INGESTED)
+        assert sm.can_transition(PaymentState.FAILED)
+        assert not sm.can_transition(PaymentState.FINAL_SETTLED)
+
+    def test_to_dict(self):
+        sm = PaymentStateMachine()
+        d = sm.to_dict()
+        assert d["current_state"] == "CREATED"
+        assert isinstance(d["allowed_transitions"], list)
+
+    def test_get_full_lifecycle(self):
+        sm = PaymentStateMachine()
+        lifecycle = sm.get_full_lifecycle()
+        assert "CREATED" in lifecycle
+        assert "FINAL_SETTLED" in lifecycle
+        assert "FAILED" not in lifecycle  # exception states excluded
+
+    def test_failure_path(self):
+        sm = PaymentStateMachine()
+        sm.transition(PaymentState.INGESTED)
+        sm.transition(PaymentState.FAILED, reason="Test failure")
+        assert sm.state == PaymentState.FAILED
+        assert sm.is_terminal
+
+
+# ─── Kore ID Generator ──────────────────────────────────────────────────────
+
+class TestKoreIdGenerator:
+    def test_generate_format(self):
+        gen = KoreIdGenerator()
+        kid = gen.generate(KoreIdType.TXN)
+        assert kid.startswith("KID-TXN-")
+        parts = kid.split("-", 2)
+        assert parts[0] == "KID"
+        assert parts[1] == "TXN"
+        # The UUID portion
+        uuid_str = kid[len("KID-TXN-"):]
+        uuid.UUID(uuid_str)  # should not raise
+
+    def test_all_types(self):
+        gen = KoreIdGenerator()
+        for t in KoreIdType:
+            kid = gen.generate(t)
+            assert kid.startswith(f"KID-{t.value}-")
+
+    def test_validate_valid(self):
+        gen = KoreIdGenerator()
+        kid = gen.generate(KoreIdType.BNK)
+        assert gen.validate(kid)
+
+    def test_validate_invalid(self):
+        gen = KoreIdGenerator()
+        assert not gen.validate("INVALID-ID")
+        assert not gen.validate("KID-ZZZZZ-bad")
+        assert not gen.validate("")
+
+    def test_lookup(self):
+        gen = KoreIdGenerator()
+        kid = gen.generate(KoreIdType.DOC, metadata={"test": True})
+        info = gen.lookup(kid)
+        assert info is not None
+        assert info["type"] == "DOC"
+        assert info["metadata"]["test"] is True
+
+    def test_counter(self):
+        gen = KoreIdGenerator()
+        gen.generate(KoreIdType.TXN)
+        gen.generate(KoreIdType.BNK)
+        assert gen.total_generated == 2
+
+    def test_uniqueness(self):
+        gen = KoreIdGenerator()
+        ids = [gen.generate(KoreIdType.TXN) for _ in range(100)]
+        assert len(set(ids)) == 100
+
+
+# ─── Transaction Model ──────────────────────────────────────────────────────
+
+class TestTransaction:
+    def test_creation(self):
+        txn = Transaction(kore_id="KID-TXN-test", amount=1000.0, currency="ZAR")
+        assert txn.state == PaymentState.CREATED
+        assert txn.kore_id == "KID-TXN-test"
+        assert txn.uetr  # auto-generated
+        uuid.UUID(txn.uetr)  # valid UUID
+
+    def test_risk_classification_domestic(self):
+        txn = Transaction(kore_id="KID-TXN-test", beneficiary_country="ZA")
+        assert txn.risk_classification == "domestic"
+
+    def test_risk_classification_international(self):
+        txn = Transaction(kore_id="KID-TXN-test", beneficiary_country="US")
+        assert txn.risk_classification == "international"
+
+    def test_to_dict(self):
+        txn = Transaction(kore_id="KID-TXN-test", amount=500)
+        d = txn.to_dict()
+        assert d["kore_id"] == "KID-TXN-test"
+        assert d["amount"] == 500
+        assert "current_state" in d
+        assert "uetr" in d
+
+
+# ─── BIC Validator ───────────────────────────────────────────────────────────
+
+class TestBICValidator:
+    def test_valid_bic_8(self):
+        v = BICValidator()
+        r = v.validate("SBZAZAJJ")
+        assert r.valid
+        assert r.iso_9362_format
+        assert r.abor_check_passed
+        assert r.bank_code == "SBZA"
+        assert r.country_code == "ZA"
+        assert r.location_code == "JJ"
+
+    def test_valid_bic_11(self):
+        v = BICValidator()
+        r = v.validate("SBZAZAJJXXX")
+        assert r.valid
+        assert r.branch_code == "XXX"
+
+    def test_invalid_format(self):
+        v = BICValidator()
+        r = v.validate("INVALID")
+        assert not r.valid
+        assert not r.iso_9362_format
+        assert r.error_code == "INVALID_ISO_9362"
+
+    def test_abor_detection(self):
+        v = BICValidator()
+        r = v.validate("ABORZAJJ")
+        assert not r.valid
+        assert r.iso_9362_format  # format is valid
+        assert not r.abor_check_passed
+        assert r.error_code == "INVALID_BIC_PATTERN"
+
+    def test_batch_validation(self):
+        v = BICValidator()
+        results = v.validate_batch(["SBZAZAJJ", "FIRNZAJJ", "INVALID"])
+        assert len(results) == 3
+        assert results[0].valid
+        assert results[1].valid
+        assert not results[2].valid
+
+    def test_case_insensitive(self):
+        v = BICValidator()
+        r = v.validate("sbzazajj")
+        assert r.valid
+        assert r.bic == "SBZAZAJJ"
+
+    def test_to_dict(self):
+        v = BICValidator()
+        v.validate("SBZAZAJJ")
+        d = v.to_dict()
+        assert d["total_validations"] == 1
+        assert d["valid_count"] == 1
+
+
+# ─── Compliance Engine ───────────────────────────────────────────────────────
+
+class TestComplianceEngine:
+    def test_pass(self):
+        ce = ComplianceEngine()
+        r = ce.run_full_compliance(
+            kore_id="KID-TXN-test",
+            uetr="test-uetr",
+            sender_name="Test Sender",
+            beneficiary_name="Test Beneficiary",
+            amount=1000.0,
+            currency="ZAR",
+        )
+        assert r["all_passed"]
+        assert r["status"] == "COMPLIANCE_PASS"
+        assert r["certificate_hash"]
+
+    def test_sanctions_block(self):
+        ce = ComplianceEngine()
+        ce.add_sanctions_entity("Bad Actor")
+        r = ce.run_full_compliance(
+            kore_id="KID-TXN-test",
+            uetr="test-uetr",
+            sender_name="Test Sender",
+            beneficiary_name="Bad Actor LLC",
+            amount=1000.0,
+            currency="ZAR",
+        )
+        assert not r["all_passed"]
+        assert r["status"] == "SANCTIONS_REVIEW"
+
+    def test_pep_block(self):
+        ce = ComplianceEngine()
+        ce.add_pep_entity("Political Figure")
+        r = ce.run_full_compliance(
+            kore_id="KID-TXN-test",
+            uetr="test-uetr",
+            sender_name="Political Figure",
+            beneficiary_name="Normal Person",
+            amount=500.0,
+            currency="ZAR",
+        )
+        assert not r["all_passed"]
+        assert r["status"] == "PEP_REVIEW"
+
+
+# ─── Kore Router ─────────────────────────────────────────────────────────────
+
+class TestKoreRouter:
+    def test_domestic_eft(self):
+        router = KoreRouter()
+        route = router.select_route(
+            kore_id="KID-TXN-test", uetr="test",
+            sender_bic="FIRNZAJJ", receiver_bic="SBZAZAJJ",
+            amount=10000, currency="ZAR", beneficiary_country="ZA",
+        )
+        assert route["rail"] == "EFT"
+        assert route["is_domestic"]
+
+    def test_high_value_samos(self):
+        router = KoreRouter()
+        route = router.select_route(
+            kore_id="KID-TXN-test", uetr="test",
+            sender_bic="FIRNZAJJ", receiver_bic="SBZAZAJJ",
+            amount=10_000_000, currency="ZAR", beneficiary_country="ZA",
+        )
+        assert route["rail"] == "SAMOS"
+
+    def test_international_swift(self):
+        router = KoreRouter()
+        route = router.select_route(
+            kore_id="KID-TXN-test", uetr="test",
+            sender_bic="FIRNZAJJ", receiver_bic="CHASUS33",
+            amount=50000, currency="USD", beneficiary_country="US",
+        )
+        assert route["rail"] in ("SWIFT", "FEDWIRE")
+
+    def test_urgent_override(self):
+        router = KoreRouter()
+        route = router.select_route(
+            kore_id="KID-TXN-test", uetr="test",
+            sender_bic="FIRNZAJJ", receiver_bic="SBZAZAJJ",
+            amount=10000, currency="ZAR", beneficiary_country="ZA",
+            urgency="urgent",
+        )
+        assert route["rail"] == "SAMOS"
+
+
+# ─── Kore Orchestrator ──────────────────────────────────────────────────────
+
+class TestKoreOrchestrator:
+    def test_successful_orchestration(self):
+        orch = KoreOrchestrator()
+        result = orch.orchestrate_payment(
+            kore_id="KID-TXN-test", uetr="test",
+            route={"route_id": "RTE-1", "status": "ROUTE_CONFIRMED", "rail": "EFT", "corridor": "ZA-ZA"},
+            compliance={"compliance_id": "CMP-1", "all_passed": True},
+        )
+        assert result["status"] == "ORCHESTRATED"
+
+    def test_blocked_compliance(self):
+        orch = KoreOrchestrator()
+        result = orch.orchestrate_payment(
+            kore_id="KID-TXN-test", uetr="test",
+            route={"status": "ROUTE_CONFIRMED"},
+            compliance={"all_passed": False},
+        )
+        assert result["status"] == "BLOCKED"
+
+
+# ─── Kore Oracle ─────────────────────────────────────────────────────────────
+
+class TestKoreOracle:
+    def test_exchange_rate(self):
+        oracle = KoreOracle()
+        r = oracle.get_exchange_rate("USD", "ZAR")
+        assert r["available"]
+        assert r["rate"] > 0
+
+    def test_exchange_rate_inverse(self):
+        oracle = KoreOracle()
+        r = oracle.get_exchange_rate("ZAR", "USD")
+        assert r["available"]
+
+    def test_fees(self):
+        oracle = KoreOracle()
+        r = oracle.calculate_fees(100000, "ZAR", "EFT", True)
+        assert "total_fee" in r
+        assert r["total_fee"] >= 0
+
+    def test_corridor_info(self):
+        oracle = KoreOracle()
+        r = oracle.get_corridor_info("ZA", "ZA")
+        assert r["is_domestic"]
+
+
+# ─── Infinity Engine ─────────────────────────────────────────────────────────
+
+class TestInfinityEngine:
+    def test_all_ready(self):
+        eng = InfinityEngine()
+        r = eng.validate_readiness({"kore_id": "test", "uetr": "test"})
+        assert r["status"] == InfinityStatus.READY.value
+
+    def test_blocked(self):
+        eng = InfinityEngine()
+        r = eng.validate_readiness(
+            {"kore_id": "test", "uetr": "test"},
+            liquidity_available=False,
+            corridor_ready=False,
+            rail_available=False,
+            nostro_sufficient=False,
+            prefunding_ok=False,
+        )
+        assert r["status"] == InfinityStatus.BLOCKED.value
+
+    def test_degraded(self):
+        eng = InfinityEngine()
+        r = eng.validate_readiness(
+            {"kore_id": "test", "uetr": "test"},
+            liquidity_available=True,
+            corridor_ready=False,
+            rail_available=True,
+            nostro_sufficient=False,
+            prefunding_ok=False,
+        )
+        assert r["status"] == InfinityStatus.DEGRADED.value
+
+
+# ─── Omega Engine FAIL CLOSED ────────────────────────────────────────────────
+
+class TestOmegaFailClosed:
+    def test_partial_failure_blocked(self):
+        """FAIL CLOSED: partial check failure must return BLOCKED, not READY."""
+        eng = OmegaEngine()
+        r = eng.validate_release(
+            {"kore_id": "test", "uetr": "test"},
+            escrow_locked=True,
+            compliance_cleared=False,
+            route_stable=True,
+        )
+        assert r["status"] == OmegaStatus.BLOCKED.value
+        assert not r["all_passed"]
+
+    def test_single_failure_blocked(self):
+        eng = OmegaEngine()
+        r = eng.validate_release(
+            {"kore_id": "test", "uetr": "test"},
+            escrow_locked=False,
+            compliance_cleared=True,
+            route_stable=True,
+        )
+        assert r["status"] == OmegaStatus.BLOCKED.value
+
+
+# ─── Omega Engine ────────────────────────────────────────────────────────────
+
+class TestOmegaEngine:
+    def test_release_authorized(self):
+        eng = OmegaEngine()
+        r = eng.validate_release({"kore_id": "test", "uetr": "test"})
+        assert r["status"] == OmegaStatus.RELEASE_AUTHORIZED.value
+        assert r["all_passed"]
+
+    def test_blocked(self):
+        eng = OmegaEngine()
+        r = eng.validate_release(
+            {"kore_id": "test", "uetr": "test"},
+            escrow_locked=False,
+            compliance_cleared=False,
+            route_stable=False,
+        )
+        assert r["status"] == OmegaStatus.BLOCKED.value
+
+
+# ─── Escrow Manager ─────────────────────────────────────────────────────────
+
+class TestEscrowManager:
+    def test_lifecycle(self):
+        em = EscrowManager()
+        esc = em.open_escrow("KID-1", "UETR-1", 1000, "ZAR", "ACC-A", "ACC-B")
+        assert esc["status"] == "OPEN"
+        em.lock_escrow(esc["escrow_id"])
+        assert em.get_escrow(esc["escrow_id"])["status"] == "LOCKED"
+        em.release_escrow(esc["escrow_id"])
+        assert em.get_escrow(esc["escrow_id"])["status"] == "RELEASED"
+
+    def test_cancel(self):
+        em = EscrowManager()
+        esc = em.open_escrow("KID-1", "UETR-1", 500, "ZAR", "A", "B")
+        em.cancel_escrow(esc["escrow_id"], "test cancel")
+        assert em.get_escrow(esc["escrow_id"])["status"] == "CANCELLED"
+
+    def test_invalid_lock(self):
+        em = EscrowManager()
+        with pytest.raises(ValueError):
+            em.lock_escrow("nonexistent")
+
+    def test_find_by_kore_id(self):
+        em = EscrowManager()
+        em.open_escrow("KID-1", "UETR-1", 500, "ZAR", "A", "B")
+        found = em.find_by_kore_id("KID-1")
+        assert found is not None
+        assert found["kore_id"] == "KID-1"
+
+
+# ─── Atomic Settlement Engine ───────────────────────────────────────────────
+
+class TestAtomicSettlement:
+    def test_settlement(self):
+        eng = AtomicSettlementEngine()
+        stl = eng.execute_settlement("KID-1", "UETR-1", "ACC-A", "ACC-B", 1000, "ZAR")
+        assert stl["status"] == "SETTLED"
+        assert stl["debit"]["entry_type"] == "DEBIT"
+        assert stl["credit"]["entry_type"] == "CREDIT"
+        assert stl["proof_hash"]
+
+    def test_find_by_kore_id(self):
+        eng = AtomicSettlementEngine()
+        eng.execute_settlement("KID-1", "UETR-1", "A", "B", 500, "ZAR")
+        found = eng.find_by_kore_id("KID-1")
+        assert found is not None
+
+    def test_find_by_uetr(self):
+        eng = AtomicSettlementEngine()
+        eng.execute_settlement("KID-1", "UETR-1", "A", "B", 500, "ZAR")
+        found = eng.find_by_uetr("UETR-1")
+        assert found is not None
+
+
+# ─── Ledger Fabric ───────────────────────────────────────────────────────────
+
+class TestLedgerFabric:
+    def test_post_debit_credit(self):
+        lf = LedgerFabric()
+        d = lf.post_debit("KID-1", "UETR-1", 1000, "ZAR", "ACC-A")
+        c = lf.post_credit("KID-1", "UETR-1", 1000, "ZAR", "ACC-B")
+        assert d["entry_type"] == "DEBIT"
+        assert c["entry_type"] == "CREDIT"
+        assert lf.total_entries == 2
+
+    def test_multiple_layers(self):
+        lf = LedgerFabric()
+        lf.post_debit("KID-1", "UETR-1", 1000, "ZAR", "ACC-A", layer="core-ledger")
+        lf.post_debit("KID-1", "UETR-1", 1000, "ZAR", "ACC-A", layer="GL")
+        entries = lf.get_entries_by_kore_id("KID-1")
+        assert len(entries) == 2
+
+    def test_invalid_layer(self):
+        lf = LedgerFabric()
+        with pytest.raises(ValueError, match="Unknown ledger layer"):
+            lf.post_debit("KID-1", "UETR-1", 100, "ZAR", "ACC", layer="invalid")
+
+    def test_entry_hash(self):
+        lf = LedgerFabric()
+        entry = lf.post_debit("KID-1", "UETR-1", 100, "ZAR", "ACC")
+        assert "entry_hash" in entry
+        assert len(entry["entry_hash"]) == 64  # SHA-256 hex
+
+
+# ─── Common Ledger Merge ────────────────────────────────────────────────────
+
+class TestCommonLedgerMerge:
+    def test_merge_balanced(self):
+        clm = CommonLedgerMerge()
+        entries = [
+            {"kore_id": "KID-1", "uetr": "U1", "layer": "core-ledger", "entry_type": "DEBIT", "amount": 100},
+            {"kore_id": "KID-1", "uetr": "U1", "layer": "core-ledger", "entry_type": "CREDIT", "amount": 100},
+        ]
+        r = clm.merge_ledgers("KID-1", "U1", entries)
+        assert r["status"] == "MERGED"
+        assert r["drift_score"] <= 0.01
+
+    def test_merge_no_entries(self):
+        clm = CommonLedgerMerge()
+        r = clm.merge_ledgers("KID-1", "U1", [])
+        assert r["drift_score"] == -1.0
+        assert r["status"] == "NO_DATA"
+
+
+# ─── Reconciliation Engine ──────────────────────────────────────────────────
+
+class TestReconciliationEngine:
+    def test_confirmed(self):
+        re = ReconciliationEngine()
+        entries = [
+            {"entry_type": "DEBIT", "amount": 500},
+            {"entry_type": "CREDIT", "amount": 500},
+        ]
+        r = re.reconcile_transaction("KID-1", "U1", entries, {"amount": 500})
+        assert r["status"] == "RECONCILIATION_CONFIRMED"
+        assert r["balanced"]
+
+    def test_failed(self):
+        re = ReconciliationEngine()
+        entries = [
+            {"entry_type": "DEBIT", "amount": 500},
+            {"entry_type": "CREDIT", "amount": 400},
+        ]
+        r = re.reconcile_transaction("KID-1", "U1", entries, {"amount": 500})
+        assert r["status"] == "RECONCILIATION_FAILED"
+
+
+# ─── Transaction Repair Engine ───────────────────────────────────────────────
+
+class TestTransactionRepair:
+    def test_clean_scan(self):
+        tre = TransactionRepairEngine()
+        txn = {
+            "kore_id": "KID-1",
+            "uetr": "U1",
+            "current_state": "FINAL_SETTLED",
+            "settlement": {"id": "STL-1"},
+            "reconciliation": {"id": "REC-1"},
+            "paypack_path": "/path/to/paypack",
+            "bank_slip": {"id": "SLP-1"},
+            "visibility_broadcast": {"id": "VIS-1"},
+            "compliance_result": {"id": "CMP-1"},
+            "ledger_records": [
+                {"entry_type": "DEBIT"},
+                {"entry_type": "CREDIT"},
+            ],
+        }
+        r = tre.scan_transaction(txn)
+        assert not r["needs_repair"]
+
+    def test_missing_artifacts(self):
+        tre = TransactionRepairEngine()
+        txn = {
+            "kore_id": "KID-1",
+            "uetr": "U1",
+            "current_state": "CREATED",
+            "ledger_records": [],
+        }
+        r = tre.scan_transaction(txn)
+        assert r["needs_repair"]
+        assert r["repairable"]
+        assert len(r["issues"]) > 0
+
+    def test_repair_attempt(self):
+        tre = TransactionRepairEngine()
+        txn = {"kore_id": "KID-1", "current_state": "CREATED", "ledger_records": []}
+        scan = tre.scan_transaction(txn)
+        repair = tre.attempt_repair(txn, scan)
+        assert repair["status"] in ("REPAIRED", "REPAIR_REQUIRED")
+
+
+# ─── Monitoring Fabric ───────────────────────────────────────────────────────
+
+class TestMonitoringFabric:
+    def test_emit_event(self):
+        mf = MonitoringFabric()
+        evt = mf.emit_event("TEST", "KID-1", "U1", data={"key": "val"})
+        assert evt["event_type"] == "TEST"
+        assert mf.total_events == 1
+
+    def test_alert_on_high_severity(self):
+        mf = MonitoringFabric()
+        mf.emit_event("ERROR_EVT", "KID-1", "U1", severity="ERROR")
+        assert mf.total_alerts == 1
+
+    def test_broadcast_visibility(self):
+        mf = MonitoringFabric()
+        b = mf.broadcast_visibility("KID-1", "U1", "FUNDS_SPENDABLE", "Beneficiary", 1000, "ZAR")
+        assert b["hub_count"] == 6
+        assert "KoreNetwork" in b["hubs_notified"]
+
+    def test_subscribe(self):
+        mf = MonitoringFabric()
+        received = []
+        mf.subscribe("TEST", lambda e: received.append(e))
+        mf.emit_event("TEST", "KID-1", "U1")
+        assert len(received) == 1
+
+
+# ─── PayPack Generator ──────────────────────────────────────────────────────
+
+class TestPayPackGenerator:
+    def test_generate(self, tmp_output_dir):
+        ppg = PayPackGenerator(output_dir=tmp_output_dir)
+        r = ppg.generate(
+            kore_id="KID-TXN-test",
+            uetr="test-uetr",
+            transaction={"amount": 1000, "currency": "ZAR"},
+            settlement={"settlement_id": "STL-1", "proof_hash": "abc"},
+            compliance={"compliance_id": "CMP-1", "status": "COMPLIANCE_PASS",
+                        "aml_precheck": {"passed": True}, "pep_screen": {"passed": True},
+                        "sanctions_check": {"passed": True}},
+            ledger_entries=[],
+        )
+        assert r["version"] == "7.7.7"
+        assert os.path.exists(r["filepath"])
+
+        # Verify JSON content
+        with open(r["filepath"]) as f:
+            data = json.load(f)
+        assert data["kore_id"] == "KID-TXN-test"
+        assert data["version"] == "7.7.7"
+        assert len(data["signatures"]) == 4
+
+
+# ─── Kore Now Service ───────────────────────────────────────────────────────
+
+class TestKoreNowService:
+    def test_intercept(self):
+        kn = KoreNowService()
+        r = kn.intercept_transaction("KID-1", "U1", {"amount": 100})
+        assert r["status"] == "KORE_NOW_INTERCEPTED"
+
+    def test_dashboard_update(self):
+        kn = KoreNowService()
+        r = kn.update_dashboard("KID-1", "U1", "SETTLED")
+        assert r["status"] == "SETTLED"
+
+    def test_beneficiary_status(self):
+        kn = KoreNowService()
+        r = kn.propagate_beneficiary_status("KID-1", "U1", "John", "SPENDABLE")
+        assert r["data"]["funds_status"] == "SPENDABLE"
+
+
+# ─── KorePaymentInterceptor ─────────────────────────────────────────────────
+
+class TestKorePaymentInterceptor:
+    def test_full_pipeline(self, tmp_output_dir):
+        interceptor = KorePaymentInterceptor(
+            paypack_output_dir=tmp_output_dir,
+        )
+        txn = interceptor.process_payment(
+            amount=1000.00,
+            currency="ZAR",
+            sender_name="Kore Collective",
+            sender_bic="FIRNZAJJ",
+            sender_account="62792281311",
+            beneficiary_name="Test Beneficiary",
+            beneficiary_account="1234567890",
+            beneficiary_country="ZA",
+            receiver_bic="SBZAZAJJ",
+            payment_type="EFT",
+            bank_slip_data={"type": "EFT", "reference": "TEST-001"},
+        )
+        assert txn.is_settled
+        assert txn.state == PaymentState.FINAL_SETTLED
+        assert txn.kore_id.startswith("KID-TXN-")
+        assert txn.uetr
+        assert txn.bank_slip is not None
+        assert txn.paypack_path is not None
+        assert txn.visibility_broadcast is not None
+        assert len(txn.ledger_records) >= 2
+
+    def test_invalid_bic_fails(self, tmp_output_dir):
+        interceptor = KorePaymentInterceptor(paypack_output_dir=tmp_output_dir)
+        txn = interceptor.process_payment(
+            amount=500,
+            currency="ZAR",
+            sender_name="Test",
+            sender_bic="INVALID",
+            sender_account="ACC-1",
+            beneficiary_name="Ben",
+            beneficiary_account="ACC-2",
+        )
+        assert txn.state == PaymentState.FAILED
+
+    def test_abor_bic_fails(self, tmp_output_dir):
+        interceptor = KorePaymentInterceptor(paypack_output_dir=tmp_output_dir)
+        txn = interceptor.process_payment(
+            amount=500,
+            currency="ZAR",
+            sender_name="Test",
+            sender_bic="ABORZAJJ",
+            sender_account="ACC-1",
+            beneficiary_name="Ben",
+            beneficiary_account="ACC-2",
+        )
+        assert txn.state == PaymentState.FAILED
+
+    def test_to_dict(self, tmp_output_dir):
+        interceptor = KorePaymentInterceptor(paypack_output_dir=tmp_output_dir)
+        interceptor.process_payment(
+            amount=100, currency="ZAR",
+            sender_name="A", sender_bic="FIRNZAJJ", sender_account="X",
+            beneficiary_name="B", beneficiary_account="Y",
+        )
+        d = interceptor.to_dict()
+        assert d["total_processed"] == 1
+        assert "sub_systems" in d
+
+
+# ─── South Africa Deployment ────────────────────────────────────────────────
+
+class TestSouthAfricaDeployment:
+    def test_deploy_all(self):
+        sa = SouthAfricaDeployment()
+        result = sa.deploy_all_banks()
+        assert result["banks_deployed"] == 6
+        status = sa.get_deployment_status()
+        assert status["fully_deployed"] == 6
+
+    def test_target_banks(self):
+        assert len(SA_TARGET_BANKS) == 6
+        names = {b.name for b in SA_TARGET_BANKS}
+        assert "Standard Bank" in names
+        assert "FirstRand" in names
+        assert "Absa" in names
+        assert "Nedbank" in names
+        assert "Capitec" in names
+        assert "Investec" in names
+
+    def test_get_bank(self):
+        sa = SouthAfricaDeployment()
+        bank = sa.get_bank("Standard Bank")
+        assert bank.bic == "SBZAZAJJ"
+
+    def test_connectivity_truthful(self):
+        sa = SouthAfricaDeployment()
+        for bank_profile in SA_TARGET_BANKS:
+            assert bank_profile.connectivity_status == "INTEGRATION_READY"
+
+    def test_bics_pass_validation(self):
+        """All SA target bank BICs must pass ISO 9362 validation."""
+        v = BICValidator()
+        for bank in SA_TARGET_BANKS:
+            r = v.validate(bank.bic)
+            assert r.valid, f"{bank.name} BIC {bank.bic} failed validation: {r.error_message}"
+
+
+# ─── Genesis Transaction Executor ───────────────────────────────────────────
+
+class TestGenesisTransaction:
+    def test_execute(self, tmp_output_dir):
+        executor = GenesisTransactionExecutor(output_dir=tmp_output_dir)
+        result = executor.execute()
+
+        assert result["genesis_transaction"]["status"] == "GENESIS_COMPLETE"
+        criteria = result["success_criteria"]
+        assert criteria["all_criteria_met"]
+        assert criteria["real_bank_payment"]["met"]
+        assert criteria["payment_confirmation_slip"]["met"]
+        assert criteria["kore_id"]["met"]
+        assert criteria["uetr"]["met"]
+        assert criteria["paypack_7_7_7"]["met"]
+        assert criteria["ledger_record"]["met"]
+        assert criteria["visibility_broadcast"]["met"]
+
+        # Verify output file exists
+        genesis_path = os.path.join(tmp_output_dir, "genesis_transaction.json")
+        assert os.path.exists(genesis_path)
+
+    def test_sa_deployment_included(self, tmp_output_dir):
+        executor = GenesisTransactionExecutor(output_dir=tmp_output_dir)
+        result = executor.execute()
+        assert result["south_africa_deployment"]["banks_deployed"] == 6
+
+
+# ─── Documentation Suite Generator ──────────────────────────────────────────
+
+class TestDocumentationSuite:
+    def test_generate_all(self, tmp_output_dir):
+        dsg = DocumentationSuiteGenerator(output_dir=tmp_output_dir)
+        manifest = dsg.generate_all()
+        assert manifest["total_documents"] == 9
+        for doc_key, doc_path in manifest["documents"].items():
+            assert os.path.exists(doc_path), f"Missing doc: {doc_key}"
+
+    def test_with_genesis_result(self, tmp_output_dir):
+        dsg = DocumentationSuiteGenerator(output_dir=tmp_output_dir)
+        genesis = {
+            "transaction": {
+                "kore_id": "KID-TXN-test",
+                "uetr": "test-uetr",
+                "amount": 1000,
+                "currency": "ZAR",
+                "current_state": "FINAL_SETTLED",
+                "state_history": [{"from": "A", "to": "B"}] * 31,
+            }
+        }
+        manifest = dsg.generate_all(genesis_result=genesis)
+        assert manifest["total_documents"] == 9
