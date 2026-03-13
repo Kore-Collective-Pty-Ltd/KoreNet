@@ -27,7 +27,7 @@ from typing import Any, Dict, List, Optional
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field
 
 from ..banking_rails import BankingRailType, RailDispatcher
@@ -120,10 +120,13 @@ def create_app(
         redoc_url="/api/redoc",
     )
 
-    # CORS
+    # CORS — origins configurable via KORENET_CORS_ORIGINS env var
+    cors_origins = os.environ.get(
+        "KORENET_CORS_ORIGINS", "http://localhost:3000,http://localhost:8000"
+    ).split(",")
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
+        allow_origins=cors_origins,
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
