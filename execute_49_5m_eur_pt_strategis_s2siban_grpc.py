@@ -28,7 +28,9 @@ KOREORCHESTRATOR_ENDPOINT = "koreorchestrator.default.svc.cluster.local:50051"
 KOREORCHESTRATOR_EXTERNAL = "koreorchestrator.korenet.cloud:443"
 
 JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
-LICK_HMAC_KEY = "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+if not LICK_HMAC_KEY:
+    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
 
 TRANSFER_AMOUNT = 49514000.00
 CURRENCY = "EUR"

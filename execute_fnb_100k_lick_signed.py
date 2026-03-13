@@ -3,6 +3,7 @@
 Execute 100K ZAR FNB Payment via fnb-from-vault endpoint with LICK authentication
 """
 
+import os
 import requests
 import json
 import uuid
@@ -24,7 +25,9 @@ SWIFT_CODE = "FIRNZAJJ"
 SOURCE_VAULT = "OMEGA-OMEGA-PRIME-INFINITY-UV"
 
 # LICK HMAC Key from Azure Key Vault
-LICK_HMAC_KEY = "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+if not LICK_HMAC_KEY:
+    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
 LICK_SIGNER = "bryan-maiden"
 LICK_AUTHORIZATION = "General Benjii"
 

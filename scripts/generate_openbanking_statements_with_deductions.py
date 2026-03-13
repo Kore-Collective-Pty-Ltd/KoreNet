@@ -52,7 +52,9 @@ except ImportError:
     print("WARNING: PIL not available, black screen generation will be limited")
 
 # Configuration
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("KORE_LICK_HMAC_KEY")
+if not LICK_HMAC_KEY:
+    raise RuntimeError("KORE_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY environment variable must be set.")
 JWT_SECRET = os.getenv("JWT_SECRET", "Notmycircus_NotmyMonkeys")
 
 # ============================================================================

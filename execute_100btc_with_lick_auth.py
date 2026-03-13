@@ -15,7 +15,11 @@ import time
 from datetime import datetime
 import uuid
 
-KORE_LICK_HMAC_KEY = "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
+KORE_LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+
+if not KORE_LICK_HMAC_KEY:
+
+    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
 OVEX_BTC_ADDRESS = "1Mn5SnLLE1tDQEFDKdnLdeSULjBWxE2QwS"
 FABRIC_API_URL = "https://fabric.korenet.cloud/api/v1"
 KORENET_API_URL = "https://api.korenet.cloud/api/v1"

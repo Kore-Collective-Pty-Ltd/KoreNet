@@ -306,7 +306,9 @@ ACCOUNT_TYPES = ["OPERATING", "TREASURY", "SETTLEMENT", "ESCROW", "PERSONAL", "O
 
 def generate_lick_signature(payload: str, timestamp: str) -> str:
     """Generate LICK HMAC signature."""
-    secret = os.getenv("KORE_LICK_HMAC_KEY", "korenet-lick-hmac-secret-key")
+    secret = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+    if not secret:
+        raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
     message = f"{payload}{timestamp}"
     signature = hmac.new(
         secret.encode(),

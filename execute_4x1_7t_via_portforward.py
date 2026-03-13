@@ -31,7 +31,9 @@ TRANSFER_ENDPOINT = f"{API_BASE_URL}/api/transfer/execute"
 VAULT_ENDPOINT = f"{API_BASE_URL}/api/vault"
 
 JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
-LICK_HMAC_SECRET = "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
+LICK_HMAC_SECRET = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+if not LICK_HMAC_SECRET:
+    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
 
 MAHKOTA_VAULT_ID = "MAHKOTA-VAULT-20251018225553"
 TRANSFER_AMOUNT = 1700000000000.00  # 1.7 Trillion EUR
