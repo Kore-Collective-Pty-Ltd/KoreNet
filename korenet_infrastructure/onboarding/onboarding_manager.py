@@ -296,11 +296,14 @@ class BankOnboardingManager:
     - Auto-advance phases when requirements are met
     - SA bank pre-loaded profiles
     - International bank onboarding support
+    - Database persistence (PostgreSQL or SQLite fallback)
     """
 
-    def __init__(self) -> None:
+    def __init__(self, database: Any = None) -> None:
         self._records: Dict[str, BankOnboardingRecord] = {}
-        logger.info("BankOnboardingManager initialized")
+        self._database = database
+        logger.info("BankOnboardingManager initialized (db=%s)",
+                    "attached" if database else "in-memory")
 
     def initiate_onboarding(
         self,
@@ -347,6 +350,7 @@ class BankOnboardingManager:
         record._add_history("INITIATED", f"Onboarding initiated for {bank_name} ({bic})")
 
         self._records[record.onboarding_id] = record
+        self._persist_record(record)
         logger.info(
             "Onboarding initiated for %s (%s) - ID: %s",
             bank_name, bic, record.onboarding_id,
@@ -414,6 +418,7 @@ class BankOnboardingManager:
                 result["new_phase"] = record.phase.value
                 result["new_status"] = record.status.value
 
+        self._persist_record(record)
         return result
 
     def initiate_sa_banks(self) -> List[BankOnboardingRecord]:
@@ -458,6 +463,7 @@ class BankOnboardingManager:
 
             # Auto-advance
             record.advance_phase()
+            self._persist_record(record)
 
             return {
                 "bic": bic,
@@ -504,6 +510,16 @@ class BankOnboardingManager:
             "sa_banks_registered": len(SA_ONBOARDING_PROFILES),
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
+
+    def _persist_record(self, record: BankOnboardingRecord) -> None:
+        """Persist an onboarding record to the database (if attached)."""
+        if not self._database:
+            return
+        try:
+            self._database.save_onboarding(record.bic, record.to_dict())
+        except Exception as exc:
+            logger.warning("Failed to persist onboarding record %s: %s",
+                          record.onboarding_id, exc)
 
     def to_dict(self) -> Dict[str, Any]:
         return {
