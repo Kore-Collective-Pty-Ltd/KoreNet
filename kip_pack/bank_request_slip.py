@@ -26,7 +26,7 @@ from reportlab.platypus import (
 )
 
 from .letterhead import LetterheadConfig
-from .pdf_writer import _kv_table, make_qr_image
+from .pdf_writer import kv_table, make_qr_image
 
 
 def write_bank_request_slip(
@@ -112,7 +112,7 @@ def write_bank_request_slip(
         "Risk Classification": core.get("risk_classification", ""),
         "Value Date": manifest["metadata"]["timestamp"][:10],
     }
-    el.append(_kv_table(slip_rows, font_size=fs))
+    el.append(kv_table(slip_rows, font_size=fs))
     el.append(PageBreak())
 
     # --- Page 2: Instructions to the bank ---
