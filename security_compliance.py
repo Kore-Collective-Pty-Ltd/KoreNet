@@ -1,6 +1,7 @@
 import hmac
 import hashlib
 import os
+import re
 from datetime import datetime
 from typing import Dict, Optional
 import ssl
@@ -264,7 +265,7 @@ class SecurityComplianceManager:
                 break
         if not sql_flagged:
             for kw1, kw2 in sql_keyword_pairs:
-                if kw1 in endpoint_lower and kw2 in endpoint_lower:
+                if re.search(r'\b' + re.escape(kw1) + r'\b', endpoint_lower) and re.search(r'\b' + re.escape(kw2) + r'\b', endpoint_lower):
                     vulnerabilities.append(
                         {
                             "endpoint": endpoint,
