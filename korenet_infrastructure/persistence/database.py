@@ -199,11 +199,16 @@ class KoreNetDatabase:
                     ),
                 )
 
-            # Save state history
+            # Save state history — delete existing entries first to avoid
+            # duplicates on upsert (INSERT OR IGNORE with random UUIDs
+            # would never deduplicate).
+            conn.execute(
+                "DELETE FROM state_history WHERE kore_id = ?", (kore_id,)
+            )
             for sh in txn_data.get("state_history", []):
                 conn.execute(
                     """
-                    INSERT OR IGNORE INTO state_history (
+                    INSERT INTO state_history (
                         id, kore_id, from_state, to_state,
                         reason, transitioned_at
                     ) VALUES (?, ?, ?, ?, ?, ?)
