@@ -175,7 +175,9 @@ def get_hmac_key() -> bytes:
     """Get LICK HMAC key from environment"""
     key = os.getenv("KORE_LICK_HMAC_KEY", "")
     if not key:
-        key = "korenet-lick-hmac-secret-2024"
+        key = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+        if not key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
     return key.encode('utf-8')
 
 

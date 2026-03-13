@@ -98,7 +98,9 @@ AUTHORIZED_SIGNERS = [
 
 def get_lick_hmac_secret():
     """Fetch LICK HMAC secret - use production secret from Azure Key Vault"""
-    production_lick_secret = "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
+    production_lick_secret = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+    if not production_lick_secret:
+        raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
     logger.info("✅ Using production LICK HMAC secret from Azure Key Vault")
     return production_lick_secret.encode()
 

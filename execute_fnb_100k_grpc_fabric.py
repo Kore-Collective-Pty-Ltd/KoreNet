@@ -23,7 +23,9 @@ AMOUNT = 100000
 CURRENCY = "ZAR"
 
 # LICK credentials
-LICK_HMAC_KEY = "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+if not LICK_HMAC_KEY:
+    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
 BEARER_TOKEN = "3e6b641e5bfeb5e3383778d3767071a7526c4ef8efba7377af"
 
 def generate_lick_signature(data: str, timestamp: int) -> str:

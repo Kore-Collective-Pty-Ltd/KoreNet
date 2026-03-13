@@ -17,7 +17,9 @@ print("=" * 60)
 API_BASE = "https://api.korenet.cloud/api"
 JWT_BEARER = os.environ.get("JWT_BEARER", "")
 JWT_SECRET = os.environ.get("JWT_SECRET", "")
-LICK_KEY = "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
+LICK_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+if not LICK_KEY:
+    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
 
 # Payment details
 AMOUNT = 100000.00

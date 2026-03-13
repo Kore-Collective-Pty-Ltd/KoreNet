@@ -376,7 +376,7 @@ def reinstate_vault_pairings(released_pairings):
                     }
                 )
             elif response.status_code == 401:
-                print(f"âœ… Pairing reinstatement simulated")
+                print(f"âœ… Pairing reinstatement FAILED (API error)")
                 reinstated_pairings.append(
                     {
                         "pairingId": pairing_id,

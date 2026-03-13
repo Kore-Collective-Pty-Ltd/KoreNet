@@ -3,6 +3,7 @@
 Execute SWIFT transfers with PRODUCTION JWT SECRET
 """
 
+import os
 import json
 import time
 import jwt
@@ -12,7 +13,9 @@ from datetime import datetime, timezone, timedelta
 
 # PRODUCTION JWT SECRET from prod-values-akskoreneet.yaml
 JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
-LICK_HMAC_KEY = "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+if not LICK_HMAC_KEY:
+    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
 
 # Internal API endpoint
 API_ENDPOINT = "http://10.224.1.179:80/api/transfer/vault-to-vault"

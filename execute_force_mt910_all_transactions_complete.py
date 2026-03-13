@@ -61,7 +61,9 @@ except ImportError:
 # =============================================================================
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-LICK_HMAC_KEY = os.getenv("LICK_HMAC_SECRET", "KoreNet-LICK-Production-HMAC-Key-2024-Secure")
+LICK_HMAC_KEY = os.getenv("LICK_HMAC_SECRET") or os.getenv("KORE_LICK_HMAC_KEY")
+if not LICK_HMAC_KEY:
+    raise RuntimeError("LICK_HMAC_SECRET or KORE_LICK_HMAC_KEY environment variable must be set.")
 JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
 GENESIS_API_KEY = os.getenv("GENESIS_API_KEY", "KoreNet-Genesis-Auth-Key-2024")
 
