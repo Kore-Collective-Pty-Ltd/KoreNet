@@ -302,14 +302,16 @@ def create_app(
         # Broadcast payment event to WebSocket clients
         try:
             broadcast = app.state.broadcast_ws_event
-            asyncio.get_event_loop().create_task(broadcast("payment_update", {
-                "kore_id": txn.kore_id,
-                "uetr": txn.uetr,
-                "state": txn.state.value,
-                "amount": txn.amount,
-                "currency": txn.currency,
-                "is_settled": txn.is_settled,
-            }))
+            loop = getattr(app.state, "_main_loop", None)
+            if loop and loop.is_running():
+                asyncio.run_coroutine_threadsafe(broadcast("payment_update", {
+                    "kore_id": txn.kore_id,
+                    "uetr": txn.uetr,
+                    "state": txn.state.value,
+                    "amount": txn.amount,
+                    "currency": txn.currency,
+                    "is_settled": txn.is_settled,
+                }), loop)
         except Exception:
             pass  # Non-fatal: WS broadcast failure should not block payment
 
@@ -1019,7 +1021,9 @@ def create_app(
             import redis.asyncio as aioredis
             _redis_client = aioredis.from_url(redis_url, decode_responses=True)
             _redis_pubsub_enabled = True
-            logger.info("Redis pub/sub enabled for WebSocket broadcast: %s", redis_url)
+            parsed_redis = urlparse(redis_url)
+            safe_redis_url = f"{parsed_redis.scheme}://{parsed_redis.hostname}:{parsed_redis.port}/{parsed_redis.path.lstrip('/')}" if parsed_redis.hostname else "<configured>"
+            logger.info("Redis pub/sub enabled for WebSocket broadcast: %s", safe_redis_url)
         except Exception as _redis_err:
             logger.warning("Redis not available, falling back to in-process broadcast: %s", _redis_err)
 
@@ -1097,25 +1101,35 @@ def create_app(
 
     # Background task: subscribe to Redis channel and relay to local WS clients
     async def _redis_subscriber() -> None:
-        """Listen for messages on the Redis broadcast channel."""
+        """Listen for messages on the Redis broadcast channel.
+
+        Reconnects with exponential backoff on transient errors.
+        """
         import json as _json
         if not _redis_pubsub_enabled or not _redis_client:
             return
-        try:
-            pubsub = _redis_client.pubsub()
-            await pubsub.subscribe(_redis_channel)
-            async for raw_message in pubsub.listen():
-                if raw_message["type"] == "message":
-                    try:
-                        message = _json.loads(raw_message["data"])
-                        await _broadcast_ws_local(message)
-                    except Exception:
-                        pass
-        except Exception as _sub_err:
-            logger.warning("Redis subscriber error: %s", _sub_err)
+        retry_delay = 1.0
+        while True:
+            try:
+                pubsub = _redis_client.pubsub()
+                await pubsub.subscribe(_redis_channel)
+                retry_delay = 1.0  # reset on successful connection
+                async for raw_message in pubsub.listen():
+                    if raw_message["type"] == "message":
+                        try:
+                            message = _json.loads(raw_message["data"])
+                            await _broadcast_ws_local(message)
+                        except Exception:
+                            pass
+            except Exception as _sub_err:
+                logger.warning("Redis subscriber error (retrying in %.1fs): %s", retry_delay, _sub_err)
+                await asyncio.sleep(retry_delay)
+                retry_delay = min(retry_delay * 2, 30.0)  # cap at 30s
 
     @app.on_event("startup")
     async def _start_redis_subscriber() -> None:
+        # Capture the main event loop for sync endpoint broadcast
+        app.state._main_loop = asyncio.get_running_loop()
         if _redis_pubsub_enabled:
             asyncio.create_task(_redis_subscriber())
 
