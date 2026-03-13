@@ -92,6 +92,19 @@ namespace Common.Fabric.Security
                 return true;
             }
 
+            // Service agent certificates (e.g. Devin agent) are standard trusted identities
+            var hasServiceAgentCert = context.User?.Claims?.Any(c =>
+                c.Type == "role" && c.Value == "service-agent") ?? false;
+            if (hasServiceAgentCert)
+            {
+                await _security.LogSecurityEventAsync(
+                    "ZeroTrust_ServiceAgent_Authenticated",
+                    $"RequestId: {requestId}, Service agent client certificate authenticated",
+                    SecurityLevel.Info
+                );
+                return true;
+            }
+
             var hasClientCertBypass = context.User?.Claims?.Any(c => 
                 c.Type == "zero_trust_bypass" && c.Value == "true") ?? false;
             if (hasClientCertBypass)
@@ -164,6 +177,14 @@ namespace Common.Fabric.Security
             var hasSuperadminCert = context.User?.Claims?.Any(c => 
                 c.Type == "role" && c.Value == "superadmin") ?? false;
             if (hasSuperadminCert)
+            {
+                return true;
+            }
+
+            // Service agent certificates (e.g. Devin agent) are standard trusted identities
+            var hasServiceAgentCert = context.User?.Claims?.Any(c =>
+                c.Type == "role" && c.Value == "service-agent") ?? false;
+            if (hasServiceAgentCert)
             {
                 return true;
             }

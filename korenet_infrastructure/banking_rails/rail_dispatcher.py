@@ -1,0 +1,371 @@
+"""
+KoreNet Banking Rail Dispatcher
+
+Central dispatcher that routes payments to the appropriate banking rail connector
+based on payment characteristics (BIC, amount, urgency, rail preference).
+
+Integrates with KorePaymentInterceptor to replace placeholder rail dispatch
+with real banking rail connectivity.
+
+Supported banks (South Africa):
+- Standard Bank (SBZAZAJJ) - Sovereign treasury
+- Capitec Bank (CABLZAJJ)
+- FirstRand / FNB (FIRNZAJJ)
+- Absa (ABSAZAJJ)
+- Nedbank (NEDSZAJJ)
+- Investec (IVESZAJJ)
+"""
+
+import copy
+import logging
+import uuid
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional
+
+from .base import (
+    BankingRailConnector,
+    BankingRailType,
+    PaymentRequest,
+    PaymentResponse,
+    PaymentStatus,
+    SlipCapture,
+)
+from .capitec_connector import CapitecConnector
+from .sa_rail_connector import SA_UNIVERSAL_BRANCH_CODES, SARailConnector
+from .standard_bank_connector import StandardBankConnector
+
+# Lazy import to avoid circular dependency
+_SWIFTConnector = None
+
+
+def _get_swift_connector_class():
+    global _SWIFTConnector
+    if _SWIFTConnector is None:
+        from ..swift.swift_connector import SWIFTConnector
+        _SWIFTConnector = SWIFTConnector
+    return _SWIFTConnector
+
+logger = logging.getLogger("KoreNet.BankingRails.Dispatcher")
+
+# BIC to connector mapping for SA banks
+SA_BANK_REGISTRY: Dict[str, Dict[str, str]] = {
+    "SBZAZAJJ": {
+        "name": "Standard Bank of South Africa",
+        "branch": "051001",
+        "connector": "StandardBankConnector",
+        "status": "SOVEREIGN_CONNECTED",
+    },
+    "CABLZAJJ": {
+        "name": "Capitec Bank",
+        "branch": "470010",
+        "connector": "CapitecConnector",
+        "status": "INTEGRATION_READY",
+    },
+    "FIRNZAJJ": {
+        "name": "FirstRand Bank / FNB",
+        "branch": "250655",
+        "connector": "SARailConnector",
+        "status": "INTEGRATION_READY",
+    },
+    "ABSAZAJJ": {
+        "name": "Absa Bank",
+        "branch": "632005",
+        "connector": "SARailConnector",
+        "status": "INTEGRATION_READY",
+    },
+    "NEDSZAJJ": {
+        "name": "Nedbank",
+        "branch": "198765",
+        "connector": "SARailConnector",
+        "status": "INTEGRATION_READY",
+    },
+    "IVESZAJJ": {
+        "name": "Investec Bank",
+        "branch": "580105",
+        "connector": "SARailConnector",
+        "status": "INTEGRATION_READY",
+    },
+}
+
+
+class RailDispatcher:
+    """
+    Central banking rail dispatcher.
+
+    Responsibilities:
+    1. Maintain registry of bank connectors
+    2. Route payments to appropriate connector based on BIC
+    3. Select optimal rail (EFT, PayShap, RTGS) based on payment characteristics
+    4. Coordinate payment lifecycle (initiate, poll status, capture slip)
+    5. Provide unified health check across all connectors
+
+    FAIL CLOSED: If no connector is found for a BIC, the payment is rejected.
+    """
+
+    def __init__(self) -> None:
+        self._connectors: Dict[str, BankingRailConnector] = {}
+        self._default_credentials: Dict[str, Any] = {}
+        self._dispatch_history: List[Dict[str, Any]] = []
+        self._initialized = False
+        self._swift_connector: Optional[Any] = None
+
+    @property
+    def is_initialized(self) -> bool:
+        """Whether the dispatcher has been initialized with connectors."""
+        return self._initialized
+
+    def initialize(
+        self,
+        credentials: Optional[Dict[str, Any]] = None,
+        lick_variants: Optional[List[str]] = None,
+        uv_variants: Optional[List[str]] = None,
+    ) -> Dict[str, Any]:
+        """
+        Initialize all SA bank connectors.
+
+        Creates and connects connectors for all registered SA banks.
+        Standard Bank connector is initialized as sovereign treasury.
+
+        Args:
+            credentials: OAuth2 credentials (client_id, client_secret, etc.)
+            lick_variants: LICK authentication variants for sovereign auth
+            uv_variants: UV authentication variants for sovereign auth
+
+        Returns:
+            Initialization report with connector statuses.
+        """
+        if credentials is None:
+            credentials = {}
+        if lick_variants is None:
+            lick_variants = []
+        if uv_variants is None:
+            uv_variants = []
+
+        self._default_credentials = credentials
+        results: Dict[str, Any] = {}
+
+        # Initialize Standard Bank (sovereign treasury)
+        sb_connector = StandardBankConnector(rail_type=BankingRailType.SAMOS_RTGS)
+        sb_creds = {**credentials}
+        sb_creds["lick_variants"] = lick_variants
+        sb_creds["uv_variants"] = uv_variants
+        sb_creds["channel"] = credentials.get("channel", "API_GATEWAY")
+        sb_connected = sb_connector.connect(sb_creds)
+        self._connectors["SBZAZAJJ"] = sb_connector
+        results["SBZAZAJJ"] = {
+            "bank": "Standard Bank of South Africa",
+            "connected": sb_connected,
+            "status": sb_connector.connectivity_status,
+            "sovereign": True,
+        }
+
+        # Initialize Capitec
+        capitec_connector = CapitecConnector(rail_type=BankingRailType.SAMOS_RTGS)
+        capitec_connected = capitec_connector.connect(credentials)
+        self._connectors["CABLZAJJ"] = capitec_connector
+        results["CABLZAJJ"] = {
+            "bank": "Capitec Bank",
+            "connected": capitec_connected,
+            "status": capitec_connector.connectivity_status,
+        }
+
+        # Initialize other SA banks with generic SA rail connector
+        for bic, info in SA_BANK_REGISTRY.items():
+            if bic in ("SBZAZAJJ", "CABLZAJJ"):
+                continue  # Already initialized above
+
+            connector = SARailConnector(
+                bank_name=info["name"],
+                bic=bic,
+                rail_type=BankingRailType.SAMOS_RTGS,
+            )
+            connected = connector.connect(credentials)
+            self._connectors[bic] = connector
+            results[bic] = {
+                "bank": info["name"],
+                "connected": connected,
+                "status": connector.connectivity_status,
+            }
+
+        # Initialize shared SWIFT connector
+        SWIFTConnectorCls = _get_swift_connector_class()
+        self._swift_connector = SWIFTConnectorCls()
+        self._swift_connector.connect(credentials or {})
+
+        self._initialized = True
+        logger.info(
+            "Rail dispatcher initialized: %d connectors (%d connected)",
+            len(self._connectors),
+            sum(1 for c in self._connectors.values() if c.connected),
+        )
+        return results
+
+    def dispatch_payment(
+        self,
+        request: PaymentRequest,
+        rail_override: Optional[BankingRailType] = None,
+    ) -> PaymentResponse:
+        """
+        Dispatch a payment to the appropriate banking rail.
+
+        Routing logic:
+        1. Look up sender BIC connector
+        2. Validate beneficiary with destination bank connector
+        3. Select optimal rail (or use override)
+        4. Initiate payment via sender's connector
+        5. Record dispatch in history
+
+        FAIL CLOSED: Unknown BIC or validation failure = REJECTED.
+        """
+        if not self._initialized:
+            return PaymentResponse(
+                kore_id=request.kore_id,
+                uetr=request.uetr,
+                status=PaymentStatus.FAILED,
+                rail_status="DISPATCHER_NOT_INITIALIZED",
+                status_message="Rail dispatcher not initialized",
+                error_code="NOT_INITIALIZED",
+                error_message="Call initialize() before dispatching payments",
+            )
+
+        # Find sender connector
+        sender_bic = request.sender_bic
+        if sender_bic not in self._connectors:
+            return PaymentResponse(
+                kore_id=request.kore_id,
+                uetr=request.uetr,
+                status=PaymentStatus.REJECTED,
+                rail_status="UNKNOWN_SENDER_BIC",
+                status_message=f"No connector for sender BIC: {sender_bic}",
+                error_code="UNKNOWN_BIC",
+                error_message=f"Sender BIC {sender_bic} not in connector registry",
+            )
+
+        sender_connector = self._connectors[sender_bic]
+
+        if not sender_connector.connected:
+            return PaymentResponse(
+                kore_id=request.kore_id,
+                uetr=request.uetr,
+                status=PaymentStatus.FAILED,
+                rail_status="SENDER_NOT_CONNECTED",
+                status_message=f"Sender connector {sender_bic} not connected",
+                error_code="NOT_CONNECTED",
+                error_message=f"Connector for {sender_bic} is not connected",
+            )
+
+        # Validate beneficiary if destination connector exists
+        beneficiary_bic = request.beneficiary_bic
+        if beneficiary_bic in self._connectors:
+            dest_connector = self._connectors[beneficiary_bic]
+            validation = dest_connector.validate_beneficiary(
+                request.beneficiary_account,
+                request.beneficiary_branch,
+                request.beneficiary_account_type,
+            )
+            if not validation.get("valid", False):
+                return PaymentResponse(
+                    kore_id=request.kore_id,
+                    uetr=request.uetr,
+                    status=PaymentStatus.REJECTED,
+                    rail_status="BENEFICIARY_VALIDATION_FAILED",
+                    status_message=f"Beneficiary validation failed: {validation.get('errors', [])}",
+                    error_code="BENEFICIARY_INVALID",
+                    error_message="; ".join(validation.get("errors", [])),
+                )
+
+        # Apply rail override if specified (copy to avoid mutating caller's object)
+        if rail_override:
+            request = copy.copy(request)
+            request.rail_type = rail_override
+
+        # Initiate payment
+        response = sender_connector.initiate_payment(request)
+
+        # Record dispatch
+        dispatch_record = {
+            "dispatch_id": str(uuid.uuid4()),
+            "kore_id": request.kore_id,
+            "uetr": request.uetr,
+            "sender_bic": sender_bic,
+            "beneficiary_bic": beneficiary_bic,
+            "amount": request.amount,
+            "currency": request.currency,
+            "rail_type": response.rail_type.value,
+            "rail_payment_id": response.rail_payment_id,
+            "status": response.status.value,
+            "dispatched_at": datetime.now(timezone.utc).isoformat(),
+        }
+        self._dispatch_history.append(dispatch_record)
+
+        logger.info(
+            "Payment dispatched: %s -> %s, R%.2f via %s (status: %s)",
+            sender_bic, beneficiary_bic, request.amount,
+            response.rail_type.value, response.status.value,
+        )
+
+        return response
+
+    def get_payment_status(
+        self, sender_bic: str, rail_payment_id: str
+    ) -> PaymentResponse:
+        """Get payment status from the sender's connector."""
+        if sender_bic not in self._connectors:
+            return PaymentResponse(
+                status=PaymentStatus.FAILED,
+                error_code="UNKNOWN_BIC",
+                error_message=f"No connector for BIC: {sender_bic}",
+            )
+        return self._connectors[sender_bic].get_payment_status(rail_payment_id)
+
+    def capture_slip(self, sender_bic: str, rail_payment_id: str) -> SlipCapture:
+        """Capture bank slip from the sender's connector."""
+        if sender_bic not in self._connectors:
+            return SlipCapture(
+                slip_type="ERROR",
+                raw_data={"error": f"No connector for BIC: {sender_bic}"},
+            )
+        return self._connectors[sender_bic].capture_slip(rail_payment_id)
+
+    def get_connector(self, bic: str) -> Optional[BankingRailConnector]:
+        """Get connector for a specific BIC."""
+        return self._connectors.get(bic)
+
+    def get_swift_connector(self) -> Any:
+        """Get the shared SWIFT connector instance.
+
+        Returns the same SWIFTConnector that the dispatcher uses internally,
+        so API endpoints see the same tracker data as the payment pipeline.
+        """
+        if self._swift_connector is None:
+            SWIFTConnectorCls = _get_swift_connector_class()
+            self._swift_connector = SWIFTConnectorCls()
+        return self._swift_connector
+
+    def list_connectors(self) -> Dict[str, Dict[str, Any]]:
+        """List all registered connectors with their status."""
+        return {
+            bic: connector.health_check()
+            for bic, connector in self._connectors.items()
+        }
+
+    def get_dispatch_history(self) -> List[Dict[str, Any]]:
+        """Get dispatch history."""
+        return list(self._dispatch_history)
+
+    def health_check(self) -> Dict[str, Any]:
+        """Full health check across all connectors."""
+        connectors_health = self.list_connectors()
+        total = len(connectors_health)
+        connected = sum(
+            1 for h in connectors_health.values() if h.get("connected", False)
+        )
+
+        return {
+            "dispatcher": "RailDispatcher",
+            "initialized": self._initialized,
+            "total_connectors": total,
+            "connected_connectors": connected,
+            "dispatch_count": len(self._dispatch_history),
+            "connectors": connectors_health,
+        }
