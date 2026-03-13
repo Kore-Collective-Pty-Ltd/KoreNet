@@ -155,7 +155,7 @@ class DisasterRecoveryPlan:
     tertiary_region: Optional[str]
     rto_target_minutes: int
     rpo_target_minutes: int
-    last_tested: Optional[datetime]
+    last_tested: Optional[datetime] = None
     test_results: List[Dict[str, Any]] = field(default_factory=list)
 
 
@@ -171,7 +171,7 @@ class FailoverEvent:
     target_region: str
     affected_services: List[str]
     success: bool
-    actual_rto_minutes: Optional[int]
+    actual_rto_minutes: Optional[int] = None
     issues_encountered: List[str] = field(default_factory=list)
 
 
@@ -1137,8 +1137,15 @@ class DisasterRecoveryManager:
                         if self.dr_plans else 0.0
                     ),
                     "rto_compliance": (
-                        (sum(1 for f in recent_failovers if f.actual_rto_minutes is not None and f.actual_rto_minutes <= 60)
-                         / len(recent_failovers) * 100)
+                        (sum(
+                            1 for f in recent_failovers
+                            if f.actual_rto_minutes is not None
+                            and any(
+                                f.actual_rto_minutes <= plan.rto_target_minutes
+                                for plan in self.dr_plans.values()
+                                if plan.primary_region == f.primary_region
+                            )
+                        ) / len(recent_failovers) * 100)
                         if recent_failovers else 100.0
                     ),
                     "rpo_compliance": (
