@@ -488,8 +488,8 @@ metadata:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/client-certificate-authentication: "true"
-    nginx.ingress.kubernetes.io/auth-tls-secret: korenet-superadmin/bryan-korenet-superadmin-mtls-cert
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "optional"
+    nginx.ingress.kubernetes.io/auth-tls-secret: korenet/korenet-mtls-root-ca-secret
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
     nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
     nginx.ingress.kubernetes.io/whitelist-source-range: "52.183.72.253/32,197.184.78.168/32"
 spec:
