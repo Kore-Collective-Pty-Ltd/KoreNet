@@ -679,21 +679,21 @@ def create_app(
             ),
             "onboarding": onboarding_mgr.get_dashboard(),
             "topology": topology_mgr.get_dashboard(),
-            "swift_trackers": {
-                "total": len(swift_connector.list_trackers()),
+            "swift_trackers": (lambda _trackers=swift_connector.list_trackers(): {
+                "total": len(_trackers),
                 "active": sum(
-                    1 for t in swift_connector.list_trackers()
+                    1 for t in _trackers
                     if not t.get("is_complete", False) and t.get("status") != "RJCT"
                 ),
                 "completed": sum(
-                    1 for t in swift_connector.list_trackers()
+                    1 for t in _trackers
                     if t.get("is_complete", False)
                 ),
                 "rejected": sum(
-                    1 for t in swift_connector.list_trackers()
+                    1 for t in _trackers
                     if t.get("status") == "RJCT"
                 ),
-            },
+            })(),
             "database": db.get_statistics(),
             "system_status": "OPERATIONAL",
         }
