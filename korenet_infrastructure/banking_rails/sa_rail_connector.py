@@ -19,6 +19,7 @@ ISO 20022 message types:
 - camt.053: Bank to Customer Statement
 """
 
+import copy
 import hashlib
 import json
 import logging
@@ -276,7 +277,9 @@ class SARailConnector(BankingRailConnector):
 
         return BankingRailType.PASA_EFT
 
-    def _validate_payment_request(self, request: PaymentRequest) -> List[str]:
+    def _validate_payment_request(
+        self, request: PaymentRequest, selected_rail: BankingRailType
+    ) -> List[str]:
         """
         Validate payment request before submission.
         FAIL CLOSED: any validation failure blocks the payment.
@@ -297,14 +300,13 @@ class SARailConnector(BankingRailConnector):
             errors.append("Missing beneficiary account number")
 
         # PayShap amount limit
-        rail = self._select_rail(request)
-        if rail == BankingRailType.PAYSHAP and request.amount > PAYSHAP_MAX_AMOUNT:
+        if selected_rail == BankingRailType.PAYSHAP and request.amount > PAYSHAP_MAX_AMOUNT:
             errors.append(
                 f"PayShap amount R{request.amount:.2f} exceeds limit R{PAYSHAP_MAX_AMOUNT:.2f}"
             )
 
         # SAMOS operating hours check
-        if rail == BankingRailType.SAMOS_RTGS:
+        if selected_rail == BankingRailType.SAMOS_RTGS:
             now_sast = datetime.now(SAST)
             samos_open = now_sast.replace(hour=7, minute=0, second=0, microsecond=0)
             samos_close = now_sast.replace(hour=16, minute=0, second=0, microsecond=0)
@@ -331,8 +333,11 @@ class SARailConnector(BankingRailConnector):
         """
         self._ensure_token_valid()
 
+        # Select optimal rail once (used for both validation and dispatch)
+        selected_rail = self._select_rail(request)
+
         # Validate
-        errors = self._validate_payment_request(request)
+        errors = self._validate_payment_request(request, selected_rail)
         if errors:
             logger.error("Payment validation failed: %s", errors)
             return PaymentResponse(
@@ -345,9 +350,6 @@ class SARailConnector(BankingRailConnector):
                 error_message="; ".join(errors),
                 rail_type=request.rail_type,
             )
-
-        # Select optimal rail
-        selected_rail = self._select_rail(request)
         now = datetime.now(timezone.utc)
         now_sast = now.astimezone(SAST)
 
@@ -458,7 +460,7 @@ class SARailConnector(BankingRailConnector):
                 error_message=f"No record of payment {rail_payment_id}",
             )
 
-        response = self._payment_history[rail_payment_id]
+        response = copy.deepcopy(self._payment_history[rail_payment_id])
         now = datetime.now(timezone.utc)
 
         # Progress the payment to settled state
