@@ -249,12 +249,22 @@ namespace KorePay.KoreChain.Services
                     if (controlId.StartsWith("SOX-404"))
                     {
                         var changeEvents = events.Where(e => e.EventType.Contains("change") || e.EventType.Contains("deployment"));
+                        if (!changeEvents.Any())
+                        {
+                            _logger.LogWarning("SOX control {ControlId} failed: no change/deployment events found to validate", controlId);
+                            return false;
+                        }
                         var allAuthorized = changeEvents.All(e => e.Metadata.ContainsKey("approver") && e.Metadata.ContainsKey("change_ticket"));
                         if (!allAuthorized)
                         {
                             _logger.LogWarning("SOX control {ControlId} failed: unauthorized changes detected", controlId);
                             return false;
                         }
+                    }
+                    else
+                    {
+                        _logger.LogWarning("SOX control {ControlId} not recognized — no validation rule defined", controlId);
+                        return false;
                     }
                     break;
 
@@ -263,6 +273,11 @@ namespace KorePay.KoreChain.Services
                     if (controlId.StartsWith("PCI-8"))
                     {
                         var accessEvents = events.Where(e => e.EventType.Contains("access") || e.EventType.Contains("auth"));
+                        if (!accessEvents.Any())
+                        {
+                            _logger.LogWarning("PCI DSS control {ControlId} failed: no access/auth events found to validate", controlId);
+                            return false;
+                        }
                         var failedAccess = accessEvents.Where(e => e.Status == "failed");
                         if (failedAccess.Count() > accessEvents.Count() * 0.1)
                         {
@@ -270,6 +285,11 @@ namespace KorePay.KoreChain.Services
                                 controlId, failedAccess.Count(), accessEvents.Count());
                             return false;
                         }
+                    }
+                    else
+                    {
+                        _logger.LogWarning("PCI DSS control {ControlId} not recognized — no validation rule defined", controlId);
+                        return false;
                     }
                     break;
 
@@ -286,6 +306,11 @@ namespace KorePay.KoreChain.Services
                             return false;
                         }
                     }
+                    else
+                    {
+                        _logger.LogWarning("ISO 27001 control {ControlId} not recognized — no validation rule defined", controlId);
+                        return false;
+                    }
                     break;
 
                 case ComplianceFramework.Basel_III:
@@ -300,6 +325,11 @@ namespace KorePay.KoreChain.Services
                                 controlId, failedOps.Count());
                             return false;
                         }
+                    }
+                    else
+                    {
+                        _logger.LogWarning("Basel III control {ControlId} not recognized — no validation rule defined", controlId);
+                        return false;
                     }
                     break;
 
@@ -316,6 +346,11 @@ namespace KorePay.KoreChain.Services
                             return false;
                         }
                     }
+                    else
+                    {
+                        _logger.LogWarning("GDPR control {ControlId} not recognized — no validation rule defined", controlId);
+                        return false;
+                    }
                     break;
 
                 case ComplianceFramework.CCPA:
@@ -330,6 +365,11 @@ namespace KorePay.KoreChain.Services
                                 controlId, unprocessedRequests.Count());
                             return false;
                         }
+                    }
+                    else
+                    {
+                        _logger.LogWarning("CCPA control {ControlId} not recognized — no validation rule defined", controlId);
+                        return false;
                     }
                     break;
 
@@ -377,7 +417,7 @@ namespace KorePay.KoreChain.Services
             {
                 ControlId = "SOX-404-CHANGE",
                 Description = "Change control and authorization",
-                IsCompliant = !unauthorizedChanges.Any(),
+                IsCompliant = changeEvents.Any() && !unauthorizedChanges.Any(),
                 Evidence = changeEvents.Select(e => e.EventId).ToList(),
                 Findings = unauthorizedChanges.Select(e => $"Unauthorized change: {e.EventId}").ToList()
             });
@@ -394,7 +434,7 @@ namespace KorePay.KoreChain.Services
 
             // PCI 8.3: MFA validation - check that all access events have MFA metadata
             var mfaEvents = accessEvents.Where(e => e.Metadata.ContainsKey("mfa_verified"));
-            var mfaCompliant = accessEvents.All(e => e.Metadata.ContainsKey("mfa_verified") && "true".Equals(e.Metadata["mfa_verified"]?.ToString(), StringComparison.OrdinalIgnoreCase));
+            var mfaCompliant = accessEvents.Any() && accessEvents.All(e => e.Metadata.ContainsKey("mfa_verified") && "true".Equals(e.Metadata["mfa_verified"]?.ToString(), StringComparison.OrdinalIgnoreCase));
 
             report.Controls.Add(new ComplianceControl
             {
@@ -409,7 +449,7 @@ namespace KorePay.KoreChain.Services
             });
 
             // PCI 10.1: Audit trail - verify all access events are logged with timestamp
-            var auditCompliant = accessEvents.All(e => e.Timestamp != default);
+            var auditCompliant = accessEvents.Any() && accessEvents.All(e => e.Timestamp != default);
             report.Controls.Add(new ComplianceControl
             {
                 ControlId = "PCI-10.1",
