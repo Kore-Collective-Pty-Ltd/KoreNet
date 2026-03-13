@@ -68,8 +68,10 @@ VAULT_URL = f"{API_BASE_URL}/api/vault"
 TRANSFER_URL = f"{API_BASE_URL}/api/transfer"
 
 KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
-JWT_SECRET = os.getenv("JWT_SECRET", "kore-jwt-production-secret")
-LICK_HMAC_SECRET = os.getenv("KORE_LICK_HMAC_KEY", "kore-lick-production-secret")
+JWT_SECRET = os.getenv("JWT_SECRET", "")
+LICK_HMAC_SECRET = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("JWT_SECRET")
+if not LICK_HMAC_SECRET:
+    raise RuntimeError("KORE_LICK_HMAC_KEY or JWT_SECRET environment variable must be set.")
 
 # =============================================================================
 # TRANSFER CONFIGURATION - 5B DTC JP MORGAN → HAMILTON RESERVE
