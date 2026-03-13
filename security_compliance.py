@@ -1,6 +1,7 @@
 import hmac
 import hashlib
 import os
+import re
 from datetime import datetime
 from typing import Dict, Optional
 import ssl
@@ -215,21 +216,115 @@ class SecurityComplianceManager:
         return pen_test_results
 
     def _test_endpoint_security(self, endpoint: str) -> list:
-        """Test endpoint security via policy validation"""
-        # Execute security compliance validation against policy rules
+        """Test endpoint security via policy validation."""
         vulnerabilities = []
 
-        # Execute some basic checks
+        # Check 1: API versioning — all endpoints must be versioned
+        if not endpoint.startswith("/api/v"):
+            vulnerabilities.append(
+                {
+                    "endpoint": endpoint,
+                    "vulnerability": "Missing API versioning",
+                    "severity": "LOW",
+                    "recommendation": "Prefix endpoint with /api/v1/ or later version",
+                }
+            )
+
+        # Check 2: Admin endpoints require extra protection
         if "admin" in endpoint.lower():
-            # Admin endpoints should have extra protection
-            if not endpoint.startswith("/api/v"):
+            vulnerabilities.append(
+                {
+                    "endpoint": endpoint,
+                    "vulnerability": "Admin endpoint exposed — requires IP allowlist and MFA enforcement",
+                    "severity": "HIGH",
+                    "recommendation": "Restrict admin endpoints to internal network or VPN with MFA",
+                }
+            )
+
+        # Check 3: SQL injection patterns in path segments
+        # Only flag unambiguous injection markers (quotes, comment sequences, statement terminators)
+        # and multi-keyword patterns that are unlikely in legitimate paths
+        sql_injection_indicators = ["'", "\"", "--", ";", "/*", "*/", "%27", "%22", "%3b"]
+        sql_keyword_pairs = [
+            ("union", "select"), ("drop", "table"), ("insert", "into"),
+            ("delete", "from"), ("update", "set"),
+        ]
+        endpoint_lower = endpoint.lower()
+        sql_flagged = False
+        for indicator in sql_injection_indicators:
+            if indicator in endpoint_lower:
                 vulnerabilities.append(
                     {
                         "endpoint": endpoint,
-                        "vulnerability": "Missing API versioning",
-                        "severity": "LOW",
+                        "vulnerability": f"Potential SQL injection vector: '{indicator}' found in endpoint path",
+                        "severity": "CRITICAL",
+                        "recommendation": "Sanitize and parameterize all endpoint path segments",
                     }
                 )
+                sql_flagged = True
+                break
+        if not sql_flagged:
+            for kw1, kw2 in sql_keyword_pairs:
+                if re.search(r'\b' + re.escape(kw1) + r'\b', endpoint_lower) and re.search(r'\b' + re.escape(kw2) + r'\b', endpoint_lower):
+                    vulnerabilities.append(
+                        {
+                            "endpoint": endpoint,
+                            "vulnerability": f"Potential SQL injection vector: '{kw1}' + '{kw2}' found in endpoint path",
+                            "severity": "CRITICAL",
+                            "recommendation": "Sanitize and parameterize all endpoint path segments",
+                        }
+                    )
+                    break
+
+        # Check 4: XSS patterns in path
+        xss_patterns = ["<script", "javascript:", "onerror=", "onload="]
+        for pattern in xss_patterns:
+            if pattern.lower() in endpoint.lower():
+                vulnerabilities.append(
+                    {
+                        "endpoint": endpoint,
+                        "vulnerability": f"Potential XSS vector: '{pattern}' found in endpoint path",
+                        "severity": "CRITICAL",
+                        "recommendation": "Encode all user input in endpoint paths and enforce CSP headers",
+                    }
+                )
+                break
+
+        # Check 5: Path traversal detection
+        if ".." in endpoint or "%2e%2e" in endpoint.lower():
+            vulnerabilities.append(
+                {
+                    "endpoint": endpoint,
+                    "vulnerability": "Path traversal attempt detected",
+                    "severity": "CRITICAL",
+                    "recommendation": "Normalize and validate all path segments; reject traversal sequences",
+                }
+            )
+
+        # Check 6: Sensitive data in URL path
+        sensitive_patterns = ["password", "secret", "token", "apikey", "api_key"]
+        for pattern in sensitive_patterns:
+            if pattern in endpoint.lower():
+                vulnerabilities.append(
+                    {
+                        "endpoint": endpoint,
+                        "vulnerability": f"Sensitive data pattern '{pattern}' found in URL path",
+                        "severity": "MEDIUM",
+                        "recommendation": "Move sensitive data to request headers or body, never in URL path",
+                    }
+                )
+                break
+
+        # Check 7: HTTPS enforcement
+        if endpoint.startswith("http://"):
+            vulnerabilities.append(
+                {
+                    "endpoint": endpoint,
+                    "vulnerability": "Endpoint uses HTTP instead of HTTPS",
+                    "severity": "HIGH",
+                    "recommendation": "Enforce TLS/HTTPS for all endpoints",
+                }
+            )
 
         return vulnerabilities
 
