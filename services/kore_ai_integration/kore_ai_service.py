@@ -110,6 +110,7 @@ class KoreAIIntegrationService:
             "behavioral_anomalies": result.get("behavioral_anomalies", []),
             "recommended_action": result.get("recommended_action", "proceed"),
             "confidence_level": result.get("confidence_level", 0),
+            "_degraded": result.get("_degraded", False),
         }
 
     async def assess_risk(self, assessment_data: Dict[str, Any]) -> Dict[str, Any]:
@@ -138,6 +139,7 @@ class KoreAIIntegrationService:
             "mitigation_recommendations": result.get("mitigation_recommendations", []),
             "predicted_risk_trend": result.get("predicted_risk_trend", "stable"),
             "assessment_timestamp": datetime.now(timezone.utc).isoformat(),
+            "_degraded": result.get("_degraded", False),
         }
 
     async def optimize_route(self, routing_data: Dict[str, Any]) -> Dict[str, Any]:
