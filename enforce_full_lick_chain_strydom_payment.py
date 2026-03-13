@@ -48,11 +48,10 @@ class FullLickChainEnforcement:
         self.execution_id = f"LICK-CHAIN-{datetime.now().strftime('%Y%m%d_%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         self.timestamp = datetime.now(timezone.utc)
         
-        # Get LICK HMAC key from environment or use fallback
-        self.lick_hmac_key = os.environ.get(
-            "KORE_LICK_HMAC_KEY",
-            os.environ.get("LICK_HMAC_KEY", "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=")
-        )
+        # Get LICK HMAC key from environment
+        self.lick_hmac_key = os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("LICK_HMAC_SECRET")
+        if not self.lick_hmac_key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
         
         self.api_base = "https://api.korenet.cloud"
         self.grpc_endpoint = "fabric.korenet.cloud:443"

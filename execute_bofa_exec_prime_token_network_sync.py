@@ -255,7 +255,9 @@ class TokenNetworkSyncExecutor:
     
     def _get_lick_hmac_key(self) -> str:
         """Get LICK HMAC key from environment"""
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "KORE-LICK-SOVEREIGN-KEY-4096")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+        if not lick_key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
         print("[LICK] Using LICK HMAC key for UV-LICK authentication")
         return lick_key
     

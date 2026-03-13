@@ -57,7 +57,7 @@ def get_auth_token():
         except RequestException as e:
             print(f"âš  Failed to connect to {url}: {e}")
 
-    print("ðŸ”„ Using mock token for testing")
+    print("ðŸ”„ WARNING: No valid authentication token available")
     raise RuntimeError("Production token required")
 
 def create_marjorie_bingham_nostro_vault(auth_token):

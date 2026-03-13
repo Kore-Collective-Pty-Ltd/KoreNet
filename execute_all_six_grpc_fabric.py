@@ -4,6 +4,7 @@ Execute all 6 SWIFT transfers via gRPC Fabric with LICK authentication
 Direct gRPC connection to fabric.korenet.com:443
 """
 
+import os
 import sys
 
 sys.path.insert(0, "/home/ubuntu/repos/KoreNet/Fabric.Data/Protos")
@@ -18,7 +19,11 @@ from datetime import datetime, timezone
 import payments_pb2
 import payments_pb2_grpc
 
-LICK_HMAC_KEY = "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+
+if not LICK_HMAC_KEY:
+
+    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
 
 JWT_BEARER = "${JWT_BEARER}"
 

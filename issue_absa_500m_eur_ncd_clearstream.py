@@ -134,7 +134,10 @@ class LICKAuthenticator:
             return secret.value
         except Exception as e:
             logger.warning(f"Could not retrieve LICK secret from Key Vault: {e}")
-            return os.getenv("LICK_SECRET", "kore-lick-production-secret")
+            secret = os.getenv("LICK_SECRET") or os.getenv("JWT_SECRET")
+            if not secret:
+                raise RuntimeError("KORE_LICK_HMAC_KEY, LICK_SECRET, or JWT_SECRET environment variable must be set.")
+            return secret
     
     def generate_signature(self, body: str, timestamp: str) -> str:
         """Generate LICK signature for API request"""

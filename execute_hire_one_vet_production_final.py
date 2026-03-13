@@ -3,6 +3,7 @@
 Production execution of $2B USD escrow settlement for Hire One Vet
 Using production JWT secret from Helm values
 """
+import os
 import base64
 import hashlib
 import hmac
@@ -17,7 +18,9 @@ import requests
 JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
 
 # LICK HMAC secret from Azure Key Vault
-LICK_HMAC_SECRET = "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
+LICK_HMAC_SECRET = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+if not LICK_HMAC_SECRET:
+    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
 
 API_BASE_URL = "https://api.korenet.cloud"
 

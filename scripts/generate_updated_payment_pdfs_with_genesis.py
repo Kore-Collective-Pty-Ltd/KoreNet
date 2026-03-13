@@ -288,8 +288,10 @@ PAYMENTS = [
 
 def generate_lick_signature(payload: str, context: str) -> Dict[str, Any]:
     """Generate LICK signature using HMAC-SHA256"""
-    key = os.getenv("LICK_HMAC_SECRET", "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=").encode()
-    signature = hmac.new(key, payload.encode(), hashlib.sha256).hexdigest()
+    key_str = os.getenv("LICK_HMAC_SECRET") or os.getenv("KORE_LICK_HMAC_KEY")
+    if not key_str:
+        raise RuntimeError("LICK_HMAC_SECRET or KORE_LICK_HMAC_KEY environment variable must be set.")
+    signature = hmac.new(key_str.encode(), payload.encode(), hashlib.sha256).hexdigest()
     return {
         "signature": signature,
         "timestamp": datetime.now(timezone.utc).isoformat(),

@@ -2,7 +2,7 @@
 # Execute all 6 transfers via internal API with Standard LICK
 
 API_URL="http://korenet-api.korenet-prod.svc.cluster.local:8080/api"
-LICK_KEY="jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
+LICK_KEY="${KORE_LICK_HMAC_KEY:?ERROR: KORE_LICK_HMAC_KEY environment variable must be set.}"
 
 echo "=== Executing 6 Transfers via KoreNet API ==="
 echo ""
