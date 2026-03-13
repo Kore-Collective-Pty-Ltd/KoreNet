@@ -236,6 +236,8 @@ class TopologyManager:
         settlement_currencies: Optional[List[str]] = None,
         regulatory_requirements: Optional[List[str]] = None,
         status: CorridorStatus = CorridorStatus.PLANNED,
+        source_region: Optional[TopologyRegion] = None,
+        destination_region: Optional[TopologyRegion] = None,
     ) -> Corridor:
         """Create a new payment corridor."""
         if not name:
@@ -250,8 +252,8 @@ class TopologyManager:
             name=name,
             source_country=source_country,
             destination_country=destination_country,
-            source_region=src_info.get("region", TopologyRegion.SOUTH_AFRICA),
-            destination_region=dst_info.get("region", TopologyRegion.SADC),
+            source_region=source_region or src_info.get("region", TopologyRegion.SOUTH_AFRICA),
+            destination_region=destination_region or dst_info.get("region", TopologyRegion.SADC),
             status=status,
             supported_rails=supported_rails or [],
             settlement_currencies=settlement_currencies or [],
@@ -320,6 +322,7 @@ class TopologyManager:
                 settlement_currencies=["ZAR", intl["currency"]],
                 regulatory_requirements=["SARB", "FSCA", "FIC"] + intl["regulatory"],
                 status=CorridorStatus.PLANNED,
+                destination_region=intl["region"],
             )
             corridors.append(corridor)
 
