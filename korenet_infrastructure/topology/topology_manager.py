@@ -221,11 +221,14 @@ class TopologyManager:
     - International corridor planning
     - Corridor status tracking
     - Regional summary and dashboards
+    - Database persistence (PostgreSQL or SQLite fallback)
     """
 
-    def __init__(self) -> None:
+    def __init__(self, database: Any = None) -> None:
         self._corridors: Dict[str, Corridor] = {}
-        logger.info("TopologyManager initialized")
+        self._database = database
+        logger.info("TopologyManager initialized (db=%s)",
+                    "attached" if database else "in-memory")
 
     def create_corridor(
         self,
@@ -261,6 +264,7 @@ class TopologyManager:
         )
 
         self._corridors[corridor.corridor_id] = corridor
+        self._persist_corridor(corridor)
         logger.info(
             "Corridor created: %s (%s -> %s) [%s]",
             name, source_country, destination_country, status.value,
@@ -336,6 +340,7 @@ class TopologyManager:
             return {"error": f"Corridor not found: {corridor_id}"}
 
         corridor.activate()
+        self._persist_corridor(corridor)
         logger.info("Corridor activated: %s", corridor.name)
         return {"corridor_id": corridor_id, "status": corridor.status.value}
 
@@ -394,6 +399,16 @@ class TopologyManager:
     def list_corridors(self) -> List[Dict[str, Any]]:
         """List all corridors."""
         return [c.to_dict() for c in self._corridors.values()]
+
+    def _persist_corridor(self, corridor: Corridor) -> None:
+        """Persist a corridor to the database (if attached)."""
+        if not self._database:
+            return
+        try:
+            self._database.save_corridor(corridor.to_dict())
+        except Exception as exc:
+            logger.warning("Failed to persist corridor %s: %s",
+                          corridor.corridor_id, exc)
 
     def to_dict(self) -> Dict[str, Any]:
         return {
