@@ -463,6 +463,7 @@ class BankOnboardingManager:
 
             # Auto-advance
             record.advance_phase()
+            self._persist_record(record)
 
             return {
                 "bic": bic,
