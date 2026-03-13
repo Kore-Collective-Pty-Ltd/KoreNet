@@ -1,0 +1,38 @@
+{
+  "subject": "thabiso-mokoena@korenet.cloud",
+  "commonName": "thabiso-mokoena@korenet.cloud",
+  "organization": "Kore Collective Pty Ltd",
+  "organizationalUnit": "KoreNet Admin",
+  "country": "ZA",
+  "state": "Gauteng",
+  "locality": "Johannesburg",
+  "validityDays": 3650,
+  "notBefore": "2026-03-13T16:53:42Z",
+  "notAfter": "2036-03-10T16:53:42Z",
+  "sha1Fingerprint": "1A:09:2D:F0:E6:81:D0:27:66:D8:3D:A1:5C:04:6B:58:4F:ED:91:89",
+  "keyAlgorithm": "RSA",
+  "keySize": 4096,
+  "signatureAlgorithm": "SHA256withRSA",
+  "keyUsage": ["digitalSignature", "keyEncipherment", "keyAgreement"],
+  "extendedKeyUsage": ["clientAuth"],
+  "certificateType": "mTLS_Admin",
+  "purpose": "Mutual TLS client authentication for KoreNet Admin access",
+  "roles": ["superadmin"],
+  "accessLevel": "SUPER_ADMIN_ELEVATED",
+  "files": {
+    "key": "thabiso-mokoena-mtls.key",
+    "csr": "thabiso-mokoena-mtls.csr",
+    "crt": "thabiso-mokoena-mtls.crt",
+    "pem": "thabiso-mokoena-mtls.pem",
+    "pfx": "thabiso-mokoena-mtls.pfx"
+  },
+  "pfxPassword": "stored-in-azure-keyvault:korenet-kv/thabiso-mokoena-mtls-pfx-password",
+  "azureKeyVault": {
+    "vaultName": "korenet-kv",
+    "secretName": "thabiso-mokoena-mtls-pfx"
+  },
+  "kubernetes": {
+    "secretName": "thabiso-mokoena-mtls-cert",
+    "namespace": "korenet"
+  }
+}
