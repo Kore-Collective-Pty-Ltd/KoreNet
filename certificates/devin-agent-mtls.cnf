@@ -1,0 +1,27 @@
+[req]
+default_bits = 4096
+prompt = no
+default_md = sha256
+distinguished_name = dn
+req_extensions = v3_req
+
+[dn]
+C=ZA
+ST=Gauteng
+L=Johannesburg
+O=Kore Collective Pty Ltd
+OU=KoreNet Service Agents
+CN=devin-agent@korenet.cloud
+emailAddress=devin-agent@korenet.cloud
+
+[v3_req]
+basicConstraints = CA:FALSE
+keyUsage = critical, digitalSignature, keyEncipherment
+extendedKeyUsage = clientAuth
+subjectAltName = @alt_names
+
+[alt_names]
+email.1 = devin-agent@korenet.cloud
+DNS.1 = korenet.cloud
+DNS.2 = *.korenet.cloud
+IP.1 = 52.183.72.253
