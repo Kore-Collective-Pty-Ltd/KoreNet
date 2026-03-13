@@ -40,9 +40,9 @@ VAULT_ID = "VAULT-HSBC-UK-C20071E1051C"
 CORPORATE_ACCOUNT_NUMBER = "40-05-16-64704371"
 CORPORATE_IBAN = "GB78HBUK40051664704371"
 SORT_CODE = "400516"
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("KORE_LICK_HMAC_KEY")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
 if not LICK_HMAC_KEY:
-    raise RuntimeError("KORE_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY environment variable must be set.")
+    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
 SWIFT_CODE = "HBUKGB4B"
 BANK_NAME = "HSBC UK Bank plc"
 KORECARD_API_URL = os.getenv("KORECARD_API_URL", "https://api.korenet.cloud/v1/cards")
