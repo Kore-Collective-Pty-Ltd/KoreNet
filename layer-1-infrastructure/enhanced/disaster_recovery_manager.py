@@ -1372,9 +1372,11 @@ async def main():
 
         # Get DR metrics
         metrics = await manager.get_dr_metrics()
-        print(
-            f"📊 Backup success rate: {metrics['backup_status']['success_rate']:.1f}%"
-        )
+        success_rate = metrics['backup_status']['success_rate']
+        if success_rate is not None:
+            print(f"📊 Backup success rate: {success_rate:.1f}%")
+        else:
+            print("📊 Backup success rate: No backup data available")
 
     except Exception as e:
         logger.error(f"Example execution failed: {str(e)}")
