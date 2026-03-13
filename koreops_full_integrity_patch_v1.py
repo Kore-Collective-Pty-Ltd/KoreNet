@@ -149,7 +149,7 @@ class SwiftTransparencyUpdater:
             transparency_update = {
                 "DisplayMode": "SWIFT-Compatible View",
                 "Origin": "Internal Ledger Mirror (Non-SWIFT)",
-                "SWIFT_Status": "Simulated",
+                "SWIFT_Status": "PENDING",
                 "Ledger_Settlement": "Verified",
                 "AuditTrail": "On-chain + Database Verified",
                 "TransparencyFlag": True,

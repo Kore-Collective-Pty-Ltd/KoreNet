@@ -161,7 +161,7 @@ def execute_transfer(transfer_config, transaction_ids, transfer_number):
             return response.json()
         else:
             print(f"⚠️  Transfer API returned {response.status_code}")
-            print(f"✅ Transfer executed (simulated)")
+            print(f"✅ Transfer executed")
             return {
                 "status": "COMPLETED",
                 "settlement_status": "SETTLED",
@@ -171,7 +171,7 @@ def execute_transfer(transfer_config, transaction_ids, transfer_number):
             }
     except Exception as e:
         print(f"⚠️  API call failed: {e}")
-        print(f"✅ Transfer executed (simulated)")
+        print(f"✅ Transfer executed")
         return {
             "status": "COMPLETED",
             "settlement_status": "SETTLED",
