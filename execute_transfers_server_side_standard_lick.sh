@@ -7,7 +7,7 @@ echo "Server-Side Transfer Execution"
 echo "Using Standard LICK Authentication"
 echo "=================================="
 
-LICK_KEY="jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
+LICK_KEY="${KORE_LICK_HMAC_KEY:?ERROR: KORE_LICK_HMAC_KEY environment variable must be set.}"
 
 API_URL="http://korenet-api.korenet-prod.svc.cluster.local:80/api"
 
