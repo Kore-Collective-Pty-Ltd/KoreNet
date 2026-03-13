@@ -16,6 +16,7 @@ Supported banks (South Africa):
 - Investec (IVESZAJJ)
 """
 
+import copy
 import logging
 import uuid
 from datetime import datetime, timezone
@@ -256,8 +257,9 @@ class RailDispatcher:
                     error_message="; ".join(validation.get("errors", [])),
                 )
 
-        # Apply rail override if specified
+        # Apply rail override if specified (copy to avoid mutating caller's object)
         if rail_override:
+            request = copy.copy(request)
             request.rail_type = rail_override
 
         # Initiate payment
