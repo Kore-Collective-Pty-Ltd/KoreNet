@@ -1,11 +1,12 @@
 # Testing KoreNet Infrastructure Ecosystem
 
 ## Overview
-The `korenet_infrastructure/` package is a Python library (no UI). Testing is done via pytest and programmatic execution of the Genesis Transaction.
+The `korenet_infrastructure/` package includes a Python library, REST API (FastAPI), and real-time dashboard. Testing covers pytest unit tests, API endpoint verification, and dashboard UI validation.
 
 ## Prerequisites
 - Python 3.10+ with virtual environment at `.venv/`
-- No external services, databases, or credentials required (all in-memory)
+- No external services required for SQLite mode (default)
+- For PostgreSQL mode: `KORENET_PG_CONNECTION_STRING` env var from Azure Key Vault
 
 ## Running Tests
 
@@ -13,11 +14,84 @@ The `korenet_infrastructure/` package is a Python library (no UI). Testing is do
 cd ~/repos/KoreNet && source .venv/bin/activate && python -m pytest tests/test_korenet_infrastructure.py -v
 ```
 
-Expected: 86 infrastructure tests pass. The full repo suite (including other tests) runs with `python -m pytest -q`.
+Expected: 387+ infrastructure tests pass. The full repo suite runs with `python -m pytest -q`.
+
+## Starting the API Server
+
+```bash
+cd ~/repos/KoreNet && source .venv/bin/activate && uvicorn korenet_infrastructure.api.app:app --port 8000 --host 0.0.0.0
+```
+
+- Swagger UI: http://localhost:8000/api/docs
+- Dashboard: http://localhost:8000/dashboard
+- Health check: GET http://localhost:8000/api/v1/health
+
+## API Endpoint Testing Order
+
+Endpoints should be tested in this order (later endpoints depend on data from earlier ones):
+
+1. **Health**: `GET /api/v1/health` → expect `{"status": "OPERATIONAL"}`
+2. **Onboarding**: `POST /api/v1/onboarding/sa-banks` → creates 6 SA bank records
+3. **Onboarding list**: `GET /api/v1/onboarding` → returns `{records: [...], dashboard: {...}}`
+4. **Onboarding by BIC**: `GET /api/v1/onboarding/SBZAZAJJ` → Standard Bank record
+5. **SADC corridors**: `POST /api/v1/topology/sadc` → creates 15 SADC corridors
+6. **International corridors**: `POST /api/v1/topology/international` → creates 8 international corridors
+7. **Corridor list**: `GET /api/v1/topology/corridors` → returns `{corridors: [...], dashboard: {...}}`
+8. **SWIFT health**: `GET /api/v1/swift/health` → connectivity_status: INTEGRATION_READY
+9. **SWIFT trackers**: `GET /api/v1/swift/trackers` → empty until SWIFT payment processed
+10. **Database stats**: `GET /api/v1/database/statistics` → includes onboarding_dashboard, topology_dashboard
+11. **Payment**: `POST /api/v1/payments` → processes payment through interceptor pipeline
+12. **Dashboard data**: `GET /dashboard/data` → JSON feed for dashboard polling
+
+## Payment Request Requirements
+
+The payment endpoint requires specific fields. Common validation failures:
+
+- **Missing `sender_account`**: Required field, not optional
+- **Missing `receiver_bic`**: Field is `receiver_bic` NOT `beneficiary_bic`
+- **Missing branch codes**: `sender_branch` and `beneficiary_branch` are validated by rail connectors
+- **Wrong Capitec branch**: Capitec universal branch code is `[REDACTED SECRET]` (not `450105`)
+- **Standard Bank branch**: Use `051001`
+
+Working payment example:
+```bash
+curl -X POST http://localhost:8000/api/v1/payments \
+  -H "Content-Type: application/json" \
+  -d '{
+    "amount": 10.00,
+    "currency": "ZAR",
+    "sender_name": "Kore Collective Treasury",
+    "sender_bic": "SBZAZAJJ",
+    "sender_account": "000123456789",
+    "sender_branch": "051001",
+    "beneficiary_name": "Capiteus Pty Ltd",
+    "beneficiary_account": "1051305969",
+    "beneficiary_branch": "[REDACTED SECRET]",
+    "beneficiary_bank": "Capitec Bank",
+    "receiver_bic": "[REDACTED SECRET]",
+    "beneficiary_country": "ZA",
+    "payment_type": "RTGS",
+    "banking_rail": "SAMOS_RTGS"
+  }'
+```
+
+## Dashboard UI Verification
+
+The dashboard at `/dashboard` should show these panels:
+1. **Top stats bar**: Total Transactions, Settled, Failed, Success Rate, Rail Connectors
+2. **Recent Transactions**: Table with Kore ID, State, Amount, Sender, Beneficiary, Type, Time
+3. **Banking Rail Connectors**: Grid of 6 SA banks with BIC and CONNECTED status
+4. **State Distribution**: Bar chart of transaction states
+5. **Bank Onboarding**: Phase/status breakdown (requires POST /api/v1/onboarding/sa-banks first)
+6. **Payment Corridors**: Status/region breakdown (requires POST topology endpoints first)
+7. **SWIFT gpi Trackers**: Tracker counts and list
+8. **Database Statistics**: Transaction/ledger/audit counts from SQLite persistence layer
+
+Note: Database Statistics panel shows counts from the SQLite persistence layer, not the in-memory interceptor. Transaction data appears in the "Recent Transactions" section and top-level stats.
 
 ## End-to-End: Genesis Transaction
 
-The Genesis Transaction executor validates all 7 minimum success criteria in one call:
+The Genesis Transaction executor validates all 7 minimum success criteria:
 
 ```python
 from korenet_infrastructure.genesis.genesis_executor import GenesisTransactionExecutor
@@ -25,44 +99,34 @@ import tempfile
 
 executor = GenesisTransactionExecutor(output_dir=tempfile.mkdtemp())
 result = executor.execute()
-
-# Check success
 assert result['success_criteria']['all_criteria_met'] == True
 assert result['genesis_transaction']['status'] == 'GENESIS_COMPLETE'
 ```
 
-The 7 criteria verified:
-1. `real_bank_payment` - transaction reaches FINAL_SETTLED
-2. `payment_confirmation_slip` - bank slip captured (KID-SLP-...)
-3. `kore_id` - assigned in KID-TXN-UUID format
-4. `uetr` - UUID v4 assigned
-5. `paypack_7_7_7` - PayPack JSON file written to disk
-6. `ledger_record` - at least 1 ledger entry (typically 2: debit + credit)
-7. `visibility_broadcast` - broadcast event emitted
-
 ## Key Verification Points
 
 ### Corridor Extraction
-For domestic ZA transactions, verify `route['corridor'] == 'ZA-ZA'`. The BIC country code is extracted from positions 4-5 per ISO 9362 (not positions 0-1).
+For domestic ZA transactions, verify `route['corridor'] == 'ZA-ZA'`. BIC country code from positions 4-5 per ISO 9362.
 
 ### FAIL CLOSED Policy
 - Invalid BICs (including ABOR pattern) -> transaction FAILED immediately
 - Any single Omega check failure -> BLOCKED (not OMEGA_READY)
 - Empty ledger merge -> status NO_DATA (not MERGED)
+- Rail dispatch rejection -> escrow CANCELLED with reason
 
-### State Machine
-The full lifecycle has 31 transitions from CREATED to FINAL_SETTLED. Access via `result['transaction']['state_history']`.
+### SWIFT Tracker Counts
+- Active count excludes rejected trackers (status != RJCT AND is_complete == False)
+- Total = active + completed + rejected
 
-### Transaction Dict Keys
-When accessing the transaction dict from `result['transaction']`, use:
-- `current_state` (not `state`) for the final state
-- `state_history` (not `state_machine.history`) for transition records
-- `route` for routing info including `corridor`
+### Dashboard Data Endpoint
+`GET /dashboard/data` returns JSON with keys: `timestamp`, `total_transactions`, `settled_count`, `failed_count`, `state_distribution`, `rail_distribution`, `recent_transactions`, `rail_health`, `onboarding`, `topology`, `swift_trackers`, `database`, `system_status`
 
 ## Common Issues
-- PayPack output directory must exist or be auto-created. The Genesis executor handles this via `os.makedirs(output_dir, exist_ok=True)`.
-- All services are in-memory. No database or external connectivity needed.
-- The `uuid` module's `UUID.version` property can verify UETR is UUID v4.
+- PayPack output directory must exist or be auto-created
+- The API server runs on port 8000 by default
+- Dashboard polls `/dashboard/data` every 5 seconds via AJAX
+- Branch code validation is strict per bank connector (Capitec: [REDACTED SECRET], Standard Bank: 051001)
+- The `receiver_bic` field (not `beneficiary_bic`) is used in the PaymentRequest model
 
 ## Devin Secrets Needed
-None - this is a fully self-contained Python library with no external dependencies.
+- `KORENET_PG_CONNECTION_STRING` - Only needed for PostgreSQL mode (from Azure Key Vault). SQLite mode works without any secrets.
