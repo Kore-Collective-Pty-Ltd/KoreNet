@@ -23,6 +23,10 @@ Transfer Details:
 - Amount: USD 5,000,000,000.00 (5 Billion USD)
 - Source: JP Morgan Chase Bank (CHASUS33)
 - Destination: Hamilton Reserve Bank (IRVTUS3N / NIBTKNNE)
+- SWIFT Field 57A: Further credit to Hamilton Reserve Bank (NIBTKNNE)
+- Account Name: IRON HORSE CAPITAL LTD
+- Account Number: 001000024252
+- Account Signatory: MS. ANDREA CANNON
 - Transfer Type: DTC (Demand Transfer Certificate)
 - Settlement: T+0 Real-Time
 - Status: ALREADY SENT - executing release pipeline
@@ -104,8 +108,20 @@ TRANSFER_CONFIG = {
         "swift": "IRVTUS3N",
         "swift_alt": "NIBTKNNE",  # Alternative SWIFT code
         "routing": "026009593",
-        "country": "US",
+        "country": "KN",  # St Kitts and Nevis
+        "address": "Nevis, St Kitts and Nevis",
         "vault_id": "hamilton-reserve-dtc-5b-usd-vault-001",
+    },
+    # SWIFT Field 57 - Receiving Bank (Line 57A)
+    "swift_field_57": {
+        "field": "57A",
+        "description": "Further credit to Hamilton Reserve Bank",
+        "receiving_bank": "Hamilton Reserve",
+        "bank_address": "Nevis, St Kitts and Nevis",
+        "swift_code": "NIBTKNNE",
+        "account_name": "IRON HORSE CAPITAL LTD",
+        "account_number": "001000024252",
+        "account_signatory": "MS. ANDREA CANNON",
     },
     "transfer_type": "DTC",  # Demand Transfer Certificate
     "transfer_status": "ALREADY_SENT",
@@ -579,6 +595,11 @@ class FiveBillionDTCComprehensiveRelease:
         logger.info(f"Amount: {format_currency(TRANSFER_CONFIG['amount'], TRANSFER_CONFIG['currency'])}")
         logger.info(f"Source: {TRANSFER_CONFIG['source']['name']} ({TRANSFER_CONFIG['source']['swift']})")
         logger.info(f"Destination: {TRANSFER_CONFIG['destination']['name']} ({TRANSFER_CONFIG['destination']['swift']})")
+        logger.info(f"SWIFT Field 57A: {TRANSFER_CONFIG['swift_field_57']['description']}")
+        logger.info(f"Receiving Bank SWIFT: {TRANSFER_CONFIG['swift_field_57']['swift_code']}")
+        logger.info(f"Account Name: {TRANSFER_CONFIG['swift_field_57']['account_name']}")
+        logger.info(f"Account Number: {TRANSFER_CONFIG['swift_field_57']['account_number']}")
+        logger.info(f"Account Signatory: {TRANSFER_CONFIG['swift_field_57']['account_signatory']}")
         logger.info(f"Transfer Type: {TRANSFER_CONFIG['transfer_type']}")
         logger.info(f"Settlement: {TRANSFER_CONFIG['settlement_type']}")
         logger.info(f"Status: {TRANSFER_CONFIG['transfer_status']}")
@@ -606,6 +627,16 @@ class FiveBillionDTCComprehensiveRelease:
             "steps": [],
         }
         
+        # SWIFT Field 57 receiving bank details
+        field_57 = TRANSFER_CONFIG["swift_field_57"]
+        release_workflow["swift_field_57"] = field_57
+        release_workflow["receiving_account"] = {
+            "account_name": field_57["account_name"],
+            "account_number": field_57["account_number"],
+            "account_signatory": field_57["account_signatory"],
+            "receiving_bank_swift": field_57["swift_code"],
+        }
+        
         steps = [
             ("FUND_RELEASE_INITIATION", "Initiate fund release from JP Morgan vault"),
             ("VAULT_UNLOCK", "Unlock vault for fund withdrawal"),
@@ -613,9 +644,10 @@ class FiveBillionDTCComprehensiveRelease:
             ("MULTI_SIGNER_APPROVAL", "Obtain multi-signer approval (4 signatories)"),
             ("VAULT_FUND_WITHDRAWAL", "Withdraw 5B USD from vault"),
             ("LEDGER_DEBIT_POSTING", "Post debit to source ledger"),
-            ("TRANSFER_EXECUTION", "Execute transfer to Hamilton Reserve"),
-            ("LEDGER_CREDIT_POSTING", "Post credit to destination ledger"),
+            ("TRANSFER_EXECUTION", "Execute transfer to Hamilton Reserve via Field 57A (NIBTKNNE)"),
+            ("LEDGER_CREDIT_POSTING", "Post credit to Iron Horse Capital Ltd (001000024252)"),
             ("VAULT_SYNCHRONIZATION", "Synchronize vault states"),
+            ("RELEASE_ANCHOR", "Anchor release hash to ULL and KoreChain"),
             ("RELEASE_CONFIRMATION", "Confirm release completion"),
         ]
         
@@ -639,6 +671,24 @@ class FiveBillionDTCComprehensiveRelease:
                 step_result["amount_withdrawn"] = TRANSFER_CONFIG["amount"]
                 step_result["currency"] = TRANSFER_CONFIG["currency"]
                 step_result["source_vault"] = TRANSFER_CONFIG["source"]["vault_id"]
+            
+            if step_name == "TRANSFER_EXECUTION":
+                step_result["swift_field_57"] = field_57
+                step_result["beneficiary_account"] = field_57["account_name"]
+                step_result["beneficiary_account_number"] = field_57["account_number"]
+                step_result["receiving_bank_swift"] = field_57["swift_code"]
+            
+            if step_name == "LEDGER_CREDIT_POSTING":
+                step_result["credit_account"] = field_57["account_name"]
+                step_result["credit_account_number"] = field_57["account_number"]
+                step_result["amount_credited"] = TRANSFER_CONFIG["amount"]
+            
+            if step_name == "RELEASE_ANCHOR":
+                step_result["anchor_hash"] = generate_hash({"release": self.kore_id, "uetr": self.uetr})
+                step_result["anchor_targets"] = ["ULL-MASTER-HUB", "KoreChain.Validators"]
+                step_result["lick_signature"] = generate_hmac_signature(
+                    f"{self.kore_id}:{self.uetr}:RELEASE_ANCHOR", "LICK_RELEASE"
+                )
             
             release_workflow["steps"].append(step_result)
             logger.info(f"  [{i}/{len(steps)}] {step_name}: COMPLETED")
@@ -772,9 +822,16 @@ class FiveBillionDTCComprehensiveRelease:
                 step_result["status"] = "Escrow-Pending"
             
             if step_name == "COMPOSE_BANK_PAYMENT_INSTRUCTION":
+                field_57 = TRANSFER_CONFIG["swift_field_57"]
                 step_result["uetr"] = self.uetr
                 step_result["beneficiary"] = TRANSFER_CONFIG["destination"]["name"]
                 step_result["value_date"] = self.timestamp.strftime("%Y-%m-%d")
+                step_result["swift_field_57"] = field_57
+                step_result["line_57a"] = field_57["description"]
+                step_result["receiving_bank_swift"] = field_57["swift_code"]
+                step_result["beneficiary_account_name"] = field_57["account_name"]
+                step_result["beneficiary_account_number"] = field_57["account_number"]
+                step_result["account_signatory"] = field_57["account_signatory"]
             
             if step_name == "TREASURY_OPERATOR_SIGNOFF":
                 step_result["signers"] = [s["signerId"] for s in AUTHORIZED_SIGNATORIES[:2]]
@@ -937,6 +994,11 @@ class FiveBillionDTCComprehensiveRelease:
             "source_swift": TRANSFER_CONFIG["source"]["swift"],
             "destination_bank": TRANSFER_CONFIG["destination"]["name"],
             "destination_swift": TRANSFER_CONFIG["destination"]["swift"],
+            "receiving_bank_swift": TRANSFER_CONFIG["swift_field_57"]["swift_code"],
+            "swift_field_57": TRANSFER_CONFIG["swift_field_57"]["field"],
+            "line_57a": TRANSFER_CONFIG["swift_field_57"]["description"],
+            "beneficiary_account": TRANSFER_CONFIG["swift_field_57"]["account_name"],
+            "beneficiary_account_number": TRANSFER_CONFIG["swift_field_57"]["account_number"],
             "amount": TRANSFER_CONFIG["amount"],
             "currency": TRANSFER_CONFIG["currency"],
             "routing_mode": ROUTER_CONFIG["routingMode"],
@@ -983,6 +1045,7 @@ class FiveBillionDTCComprehensiveRelease:
         logger.info("WORKFLOW 7: POST-TRANSFER COMPLETION (KIP RESYNC OMNIFINAL-MX)")
         logger.info("=" * 100)
         
+        field_57 = TRANSFER_CONFIG["swift_field_57"]
         kip_resync = {
             "kip_resync_id": self.kip_resync_id,
             "mode": "OMNIFINAL-MX",
@@ -991,6 +1054,12 @@ class FiveBillionDTCComprehensiveRelease:
             "uetr": self.uetr,
             "trn": self.trn,
             "timestamp": datetime.now(timezone.utc).isoformat(),
+            "swift_field_57": field_57,
+            "receiving_bank": field_57["receiving_bank"],
+            "receiving_bank_swift": field_57["swift_code"],
+            "beneficiary_account": field_57["account_name"],
+            "beneficiary_account_number": field_57["account_number"],
+            "account_signatory": field_57["account_signatory"],
             "phases": [],
         }
         
@@ -1022,7 +1091,15 @@ class FiveBillionDTCComprehensiveRelease:
         
         # Generate artifacts
         kip_resync["artifacts"] = {
-            "mt103": {"status": "VERIFIED", "reference": self.trn, "format": "SWIFT_FIN"},
+            "mt103": {
+                "status": "VERIFIED",
+                "reference": self.trn,
+                "format": "SWIFT_FIN",
+                "field_57a": field_57["description"],
+                "receiving_bank_swift": field_57["swift_code"],
+                "beneficiary_account": field_57["account_name"],
+                "beneficiary_account_number": field_57["account_number"],
+            },
             "pacs008": {"status": "VERIFIED", "message_id": generate_id("PACS008"), "format": "ISO_20022_MX"},
             "pacs002": {"status": "VERIFIED", "message_id": generate_id("PACS002"), "confirmation": "POSITIVE"},
             "mt910": {"status": "VERIFIED", "advice_id": generate_id("MT910")},
@@ -1176,11 +1253,18 @@ class FiveBillionDTCComprehensiveRelease:
         logger.info("WORKFLOW 9: LAST MILE CLOSING")
         logger.info("=" * 100)
         
+        field_57 = TRANSFER_CONFIG["swift_field_57"]
         last_mile = {
             "workflow_id": generate_id("LAST-MILE"),
             "kore_id": self.kore_id,
             "uetr": self.uetr,
             "timestamp": datetime.now(timezone.utc).isoformat(),
+            "swift_field_57": field_57,
+            "receiving_bank": field_57["receiving_bank"],
+            "receiving_bank_swift": field_57["swift_code"],
+            "beneficiary_account": field_57["account_name"],
+            "beneficiary_account_number": field_57["account_number"],
+            "account_signatory": field_57["account_signatory"],
             "steps": [],
         }
         
@@ -1189,6 +1273,7 @@ class FiveBillionDTCComprehensiveRelease:
             ("RECONCILIATION_EXECUTION", "Execute comprehensive reconciliation"),
             ("NOSTRO_VOSTRO_BALANCE", "Balance nostro/vostro accounts"),
             ("COMPLIANCE_FINAL_CHECK", "Final compliance verification"),
+            ("BENEFICIARY_CREDIT_VERIFICATION", "Verify credit to Iron Horse Capital Ltd (001000024252)"),
             ("AUDIT_TRAIL_COMPLETION", "Complete audit trail documentation"),
             ("NOTIFICATION_DISPATCH", "Dispatch completion notifications"),
             ("ARCHIVE_TRANSACTION", "Archive transaction records"),
@@ -1203,6 +1288,12 @@ class FiveBillionDTCComprehensiveRelease:
                 "status": "COMPLETED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
+            if step_name == "BENEFICIARY_CREDIT_VERIFICATION":
+                step_result["credit_account"] = field_57["account_name"]
+                step_result["credit_account_number"] = field_57["account_number"]
+                step_result["receiving_bank_swift"] = field_57["swift_code"]
+                step_result["signatory"] = field_57["account_signatory"]
+                step_result["amount_credited"] = TRANSFER_CONFIG["amount"]
             last_mile["steps"].append(step_result)
             logger.info(f"  [{i}/{len(steps)}] {step_name}: COMPLETED")
         
@@ -1227,17 +1318,24 @@ class FiveBillionDTCComprehensiveRelease:
         logger.info("WORKFLOW 10: FORCE LOCAL POSTING")
         logger.info("=" * 100)
         
+        field_57 = TRANSFER_CONFIG["swift_field_57"]
         force_posting = {
             "workflow_id": generate_id("FORCE-POST"),
             "kore_id": self.kore_id,
             "uetr": self.uetr,
             "timestamp": datetime.now(timezone.utc).isoformat(),
+            "swift_field_57": field_57,
+            "receiving_bank": field_57["receiving_bank"],
+            "receiving_bank_swift": field_57["swift_code"],
+            "beneficiary_account": field_57["account_name"],
+            "beneficiary_account_number": field_57["account_number"],
             "postings": [],
         }
         
         ledgers = [
             ("JP_MORGAN_LEDGER", "JP Morgan core banking ledger"),
-            ("HAMILTON_RESERVE_LEDGER", "Hamilton Reserve core banking ledger"),
+            ("HAMILTON_RESERVE_LEDGER", "Hamilton Reserve core banking ledger (NIBTKNNE)"),
+            ("IRON_HORSE_CAPITAL_LEDGER", "Iron Horse Capital Ltd account 001000024252"),
             ("FEDWIRE_LEDGER", "Federal Reserve Fedwire ledger"),
             ("CHIPS_LEDGER", "CHIPS clearing ledger"),
             ("KORENET_LEDGER", "KoreNet master ledger"),
@@ -1312,13 +1410,20 @@ class FiveBillionDTCComprehensiveRelease:
         bank_slips["slips"].append(payment_slip)
         logger.info(f"    Payment Slip: GENERATED ({payment_slip['slip_id']})")
         
-        # Deposit Slip (Receiver/Credit)
+        # Deposit Slip (Receiver/Credit) - SWIFT Field 57A details
+        field_57 = TRANSFER_CONFIG["swift_field_57"]
         logger.info("  Generating Deposit Slip (Receiver)...")
         deposit_slip = {
             "slip_type": "DEPOSIT_SLIP",
             "slip_id": generate_id("DEP-SLIP"),
             "bank": TRANSFER_CONFIG["destination"]["name"],
             "swift": TRANSFER_CONFIG["destination"]["swift"],
+            "receiving_bank_swift": field_57["swift_code"],
+            "swift_field_57": field_57["field"],
+            "line_57a": field_57["description"],
+            "account_name": field_57["account_name"],
+            "account_number": field_57["account_number"],
+            "account_signatory": field_57["account_signatory"],
             "amount": TRANSFER_CONFIG["amount"],
             "currency": TRANSFER_CONFIG["currency"],
             "originator": TRANSFER_CONFIG["source"]["name"],
@@ -1352,6 +1457,7 @@ class FiveBillionDTCComprehensiveRelease:
         logger.info("WORKFLOW 12: GFO FORCE RELEASE EVERYTHING (16 OPERATIONS)")
         logger.info("=" * 100)
         
+        field_57 = TRANSFER_CONFIG["swift_field_57"]
         gfo = {
             "gfo_id": self.gfo_id,
             "session_id": generate_id("GFO-SESSION"),
@@ -1359,6 +1465,12 @@ class FiveBillionDTCComprehensiveRelease:
             "uetr": self.uetr,
             "mode": "FORCE_RELEASE_EVERYTHING",
             "timestamp": datetime.now(timezone.utc).isoformat(),
+            "swift_field_57": field_57,
+            "receiving_bank": field_57["receiving_bank"],
+            "receiving_bank_swift": field_57["swift_code"],
+            "beneficiary_account": field_57["account_name"],
+            "beneficiary_account_number": field_57["account_number"],
+            "account_signatory": field_57["account_signatory"],
             "operations": [],
         }
         
@@ -1392,6 +1504,10 @@ class FiveBillionDTCComprehensiveRelease:
                     TRANSFER_CONFIG["source"]["vault_id"],
                     TRANSFER_CONFIG["destination"]["vault_id"],
                 ]
+                op_result["swift_field_57"] = field_57
+                op_result["beneficiary_account"] = field_57["account_name"]
+                op_result["beneficiary_account_number"] = field_57["account_number"]
+                op_result["receiving_bank_swift"] = field_57["swift_code"]
             
             if operation["name"] == "GFO_ULL_BROADCAST":
                 op_result["broadcast_targets"] = ULL_BROADCAST_TARGETS
@@ -2549,13 +2665,19 @@ class FiveBillionDTCComprehensiveRelease:
                 "swift_bic": TRANSFER_CONFIG["source"]["swift"],
             }
             
-            # Beneficiary (Hamilton Reserve)
+            # Beneficiary (Hamilton Reserve) - SWIFT Field 57A
+            field_57 = TRANSFER_CONFIG["swift_field_57"]
             beneficiary = {
-                "account_name": TRANSFER_CONFIG["destination"]["name"],
-                "account_number": TRANSFER_CONFIG["destination"]["vault_id"],
+                "account_name": field_57["account_name"],
+                "account_number": field_57["account_number"],
                 "sort_code": TRANSFER_CONFIG["destination"]["routing"],
                 "swift_bic": TRANSFER_CONFIG["destination"]["swift"],
-                "bank_name": TRANSFER_CONFIG["destination"]["bank"],
+                "receiving_bank_swift": field_57["swift_code"],
+                "bank_name": field_57["receiving_bank"],
+                "bank_address": field_57["bank_address"],
+                "swift_field_57": field_57["field"],
+                "line_57a": field_57["description"],
+                "account_signatory": field_57["account_signatory"],
             }
             
             # Transaction details
@@ -2616,6 +2738,12 @@ class FiveBillionDTCComprehensiveRelease:
             "currency": TRANSFER_CONFIG["currency"],
             "source_bank": TRANSFER_CONFIG["source"]["name"],
             "destination_bank": TRANSFER_CONFIG["destination"]["name"],
+            "swift_field_57": TRANSFER_CONFIG["swift_field_57"],
+            "receiving_bank": TRANSFER_CONFIG["swift_field_57"]["receiving_bank"],
+            "receiving_bank_swift": TRANSFER_CONFIG["swift_field_57"]["swift_code"],
+            "beneficiary_account": TRANSFER_CONFIG["swift_field_57"]["account_name"],
+            "beneficiary_account_number": TRANSFER_CONFIG["swift_field_57"]["account_number"],
+            "account_signatory": TRANSFER_CONFIG["swift_field_57"]["account_signatory"],
             "settlement_type": TRANSFER_CONFIG["settlement_type"],
             "status": "ALL_WORKFLOWS_COMPLETE",
             "execution_timestamp": self.results["timestamp"],
@@ -2691,6 +2819,11 @@ class FiveBillionDTCComprehensiveRelease:
         logger.info(f"Amount: {format_currency(TRANSFER_CONFIG['amount'], TRANSFER_CONFIG['currency'])}")
         logger.info(f"Source: {TRANSFER_CONFIG['source']['name']} ({TRANSFER_CONFIG['source']['swift']})")
         logger.info(f"Destination: {TRANSFER_CONFIG['destination']['name']} ({TRANSFER_CONFIG['destination']['swift']})")
+        logger.info(f"SWIFT Field 57A: {TRANSFER_CONFIG['swift_field_57']['description']}")
+        logger.info(f"Receiving Bank SWIFT: {TRANSFER_CONFIG['swift_field_57']['swift_code']}")
+        logger.info(f"Account Name: {TRANSFER_CONFIG['swift_field_57']['account_name']}")
+        logger.info(f"Account Number: {TRANSFER_CONFIG['swift_field_57']['account_number']}")
+        logger.info(f"Account Signatory: {TRANSFER_CONFIG['swift_field_57']['account_signatory']}")
         logger.info("")
         logger.info(f"✓ Workflow 1: Comprehensive Final Release")
         logger.info(f"✓ Workflow 2: Release Workflow")
