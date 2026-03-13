@@ -43,6 +43,12 @@ from .common_ledger_merge import CommonLedgerMerge
 from .reconciliation_engine import ReconciliationEngine
 from .monitoring_fabric import MonitoringFabric
 from .paypack_generator import PayPackGenerator
+from ..banking_rails.base import (
+    BankingRailType,
+    PaymentRequest as RailPaymentRequest,
+    PaymentStatus as RailPaymentStatus,
+)
+from ..banking_rails.rail_dispatcher import RailDispatcher
 
 logger = logging.getLogger("KoreNet.PaymentInterceptor")
 
@@ -55,7 +61,11 @@ class KorePaymentInterceptor:
     FAIL CLOSED on any validation failure.
     """
 
-    def __init__(self, paypack_output_dir: str = "paypack_output") -> None:
+    def __init__(
+        self,
+        paypack_output_dir: str = "paypack_output",
+        rail_dispatcher: Optional[RailDispatcher] = None,
+    ) -> None:
         # Initialize all sub-systems
         self.kore_id_gen = KoreIdGenerator()
         self.bic_validator = BICValidator()
@@ -73,6 +83,7 @@ class KorePaymentInterceptor:
         self.reconciliation_engine = ReconciliationEngine()
         self.monitoring_fabric = MonitoringFabric()
         self.paypack_generator = PayPackGenerator(output_dir=paypack_output_dir)
+        self.rail_dispatcher = rail_dispatcher
 
         self._processed: List[Transaction] = []
         logger.info("KorePaymentInterceptor initialized with all sub-systems")
@@ -88,8 +99,13 @@ class KorePaymentInterceptor:
         beneficiary_account: str,
         beneficiary_country: str = "ZA",
         receiver_bic: str = "",
+        sender_branch: str = "",
+        beneficiary_branch: str = "",
+        beneficiary_bank: str = "",
+        beneficiary_account_type: str = "Current Account",
         payment_type: str = "EFT",
         urgency: str = "normal",
+        banking_rail: Optional[BankingRailType] = None,
         bank_slip_data: Optional[Dict[str, Any]] = None,
     ) -> Transaction:
         """
@@ -270,8 +286,61 @@ class KorePaymentInterceptor:
             )
 
             # ── Rail dispatch ───────────────────────────────────────
-            sm.transition(PaymentState.RAIL_DISPATCH, reason=f"Dispatched via {route['rail']}")
-            sm.transition(PaymentState.RAIL_ACKNOWLEDGED, reason="Rail acknowledged")
+            rail_response = None
+            if self.rail_dispatcher and self.rail_dispatcher._initialized:
+                # Real banking rail dispatch
+                rail_request = RailPaymentRequest(
+                    kore_id=kore_id,
+                    uetr=txn.uetr,
+                    sender_name=sender_name,
+                    sender_account=sender_account,
+                    sender_bic=sender_bic,
+                    sender_branch=sender_branch,
+                    sender_bank=self._resolve_bank_name(sender_bic),
+                    beneficiary_name=beneficiary_name,
+                    beneficiary_account=beneficiary_account,
+                    beneficiary_bic=receiver_bic,
+                    beneficiary_branch=beneficiary_branch,
+                    beneficiary_bank=beneficiary_bank,
+                    beneficiary_account_type=beneficiary_account_type,
+                    amount=amount,
+                    currency=currency,
+                    payment_reference=f"KoreNet-{kore_id}",
+                    remittance_info=f"KoreNet payment {kore_id} UETR {txn.uetr}",
+                    rail_type=banking_rail or BankingRailType.PASA_EFT,
+                    urgency=urgency,
+                )
+                rail_response = self.rail_dispatcher.dispatch_payment(
+                    rail_request, rail_override=banking_rail
+                )
+                txn.metadata["rail_dispatch"] = rail_response.to_dict()
+
+                if rail_response.status == RailPaymentStatus.REJECTED:
+                    sm.transition(
+                        PaymentState.FAILED,
+                        reason=f"Rail dispatch rejected: {rail_response.error_message}",
+                    )
+                    self._processed.append(txn)
+                    return txn
+
+                sm.transition(
+                    PaymentState.RAIL_DISPATCH,
+                    reason=(
+                        f"Dispatched via {rail_response.rail_type.value} "
+                        f"(rail_id: {rail_response.rail_payment_id})"
+                    ),
+                )
+                sm.transition(
+                    PaymentState.RAIL_ACKNOWLEDGED,
+                    reason=(
+                        f"Rail acknowledged: {rail_response.rail_status} "
+                        f"(ref: {rail_response.settlement_reference})"
+                    ),
+                )
+            else:
+                # Fallback: no rail dispatcher configured
+                sm.transition(PaymentState.RAIL_DISPATCH, reason=f"Dispatched via {route['rail']}")
+                sm.transition(PaymentState.RAIL_ACKNOWLEDGED, reason="Rail acknowledged")
 
             # ── Step 10: Record settlement ──────────────────────────
             settlement = self.atomic_settlement.execute_settlement(
@@ -366,7 +435,35 @@ class KorePaymentInterceptor:
             sm.transition(PaymentState.BANK_SLIP_REQUESTED, reason="Bank slip requested")
 
             slip_id = self.kore_id_gen.generate(KoreIdType.SLP)
-            if bank_slip_data:
+
+            # Try to capture slip from real banking rail first
+            if (
+                rail_response
+                and rail_response.bank_slip_available
+                and self.rail_dispatcher
+            ):
+                rail_slip = self.rail_dispatcher.capture_slip(
+                    sender_bic, rail_response.rail_payment_id
+                )
+                slip = BankSlip(
+                    slip_id=slip_id,
+                    slip_type=rail_slip.slip_type,
+                    kore_id=kore_id,
+                    uetr=txn.uetr,
+                    captured_at=rail_slip.captured_at,
+                    artifact_path=rail_slip.artifact_path,
+                    raw_data=rail_slip.raw_data,
+                )
+                txn.bank_slip = slip
+                txn.metadata["rail_slip"] = rail_slip.to_dict()
+                sm.transition(
+                    PaymentState.BANK_SLIP_CAPTURED,
+                    reason=(
+                        f"Bank slip captured from {rail_slip.bank_name}: "
+                        f"{rail_slip.confirmation_number}"
+                    ),
+                )
+            elif bank_slip_data:
                 slip = BankSlip(
                     slip_id=slip_id,
                     slip_type=bank_slip_data.get("type", "EFT"),
@@ -481,9 +578,21 @@ class KorePaymentInterceptor:
     def processed_transactions(self) -> List[Transaction]:
         return list(self._processed)
 
+    def _resolve_bank_name(self, bic: str) -> str:
+        """Resolve BIC to bank name."""
+        bic_to_bank = {
+            "SBZAZAJJ": "Standard Bank of South Africa",
+            "CABLZAJJ": "Capitec Bank",
+            "FIRNZAJJ": "FirstRand Bank / FNB",
+            "ABSAZAJJ": "Absa Bank",
+            "NEDSZAJJ": "Nedbank",
+            "IVESZAJJ": "Investec Bank",
+        }
+        return bic_to_bank.get(bic, f"Unknown ({bic})")
+
     def to_dict(self) -> Dict[str, Any]:
         settled = sum(1 for t in self._processed if t.is_settled)
-        return {
+        result: Dict[str, Any] = {
             "interceptor": "KorePaymentInterceptor",
             "total_processed": self.total_processed,
             "settled": settled,
@@ -507,3 +616,6 @@ class KorePaymentInterceptor:
                 "kore_now": self.kore_now.to_dict(),
             },
         }
+        if self.rail_dispatcher:
+            result["sub_systems"]["rail_dispatcher"] = self.rail_dispatcher.health_check()
+        return result
