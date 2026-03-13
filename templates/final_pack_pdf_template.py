@@ -1027,12 +1027,9 @@ class FinalPackPdfTemplate:
         ]
         if self.beneficiary.get('receiving_bank'):
             black_screen_content.extend([
+                [f":57: {self.beneficiary.get('receiving_bank_swift', 'N/A')}"],
                 [""],
-                [f"Line 57A for further credit to {self.beneficiary.get('bank_name', 'N/A')}"],
-                [""],
-                ["RECIVEING BANK (SWIFT FIELD 57)"],
-                [""],
-                [f"Bank name : {self.beneficiary.get('bank_name', 'N/A')}"],
+                [f":57A: Bank name : {self.beneficiary.get('bank_name', 'N/A')}"],
                 [""],
                 [f"Bank Address {self.beneficiary.get('bank_address', 'N/A')}"],
                 [""],
