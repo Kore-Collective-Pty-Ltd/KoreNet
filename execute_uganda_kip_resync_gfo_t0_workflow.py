@@ -225,7 +225,9 @@ ABSA_UGANDA_PAYMENTS = [
 
 def generate_hmac_signature(data: str, variant: str) -> str:
     """Generate HMAC-SHA256 signature for LICK authentication"""
-    secret = os.environ.get('JWT_SECRET', os.environ.get('LICK_HMAC_SECRET', 'kore-lick-production-secret'))
+    secret = os.environ.get('KORE_LICK_HMAC_KEY') or os.environ.get('LICK_HMAC_SECRET') or os.environ.get('JWT_SECRET')
+    if not secret:
+        raise RuntimeError('KORE_LICK_HMAC_KEY, LICK_HMAC_SECRET, or JWT_SECRET environment variable must be set.')
     message = f"{variant}:{data}"
     return hashlib.sha256(f"{secret}:{message}".encode()).hexdigest()[:32]
 

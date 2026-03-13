@@ -130,7 +130,7 @@ def verify_transfers(tron_tx_id, ovex_tx_id):
 
     print("\n⚠️ Note: Production API keys required for actual blockchain transactions")
     print(
-        "🔐 Current implementation uses fallback mock transactions when credentials missing"
+        "🔐 PRODUCTION MODE: Credentials required for all transfers - no fallback mock transactions"
     )
 
 

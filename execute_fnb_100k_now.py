@@ -10,7 +10,10 @@ import base64
 from datetime import datetime
 
 API_BASE = "https://api.korenet.cloud"
-LICK_KEY = base64.b64decode("jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=")
+LICK_KEY_B64 = os.getenv("LICK_HMAC_SECRET") or os.getenv("KORE_LICK_HMAC_KEY")
+if not LICK_KEY_B64:
+    raise RuntimeError("LICK_HMAC_SECRET or KORE_LICK_HMAC_KEY environment variable must be set.")
+LICK_KEY = base64.b64decode(LICK_KEY_B64)
 
 def generate_lick_signature(body_json, timestamp):
     """Generate LICK HMAC-SHA256 signature"""

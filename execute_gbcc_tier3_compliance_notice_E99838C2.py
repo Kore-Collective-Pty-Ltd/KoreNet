@@ -106,7 +106,10 @@ BREACHED_TRIGGERS = [
 
 def generate_lick_signature(payload: str, context: str) -> Dict[str, Any]:
     """Generate LICK signature using HMAC-SHA256"""
-    key = os.getenv("LICK_HMAC_SECRET", "development-key-replace-in-production").encode()
+    key_str = os.getenv("LICK_HMAC_SECRET") or os.getenv("KORE_LICK_HMAC_KEY")
+    if not key_str:
+        raise RuntimeError("LICK_HMAC_SECRET or KORE_LICK_HMAC_KEY environment variable must be set.")
+    key = key_str.encode()
     signature = hmac.new(key, payload.encode(), hashlib.sha256).hexdigest()
     return {
         "signature": signature,

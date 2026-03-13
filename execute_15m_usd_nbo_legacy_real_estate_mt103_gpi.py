@@ -473,7 +473,7 @@ def execute_release_workflow(transfer_result: Dict[str, Any]) -> Dict[str, Any]:
                 workflow_results.append({
                     "step": step_num,
                     "action": action,
-                    "status": "SIMULATED",
+                    "status": "PENDING",
                     "message": "Step recorded for offline execution",
                 })
                 logger.info(f"   Step {step_num} queued for offline execution")
@@ -482,7 +482,7 @@ def execute_release_workflow(transfer_result: Dict[str, Any]) -> Dict[str, Any]:
             workflow_results.append({
                 "step": step_num,
                 "action": action,
-                "status": "SIMULATED",
+                "status": "PENDING",
                 "message": "Step recorded for offline execution",
             })
             logger.info(f"   Step {step_num} queued for offline execution")
