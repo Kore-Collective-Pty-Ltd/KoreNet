@@ -1,0 +1,138 @@
+"""
+KoreNet Capitec Bank Connector
+
+Implements connectivity to Capitec Bank South Africa:
+- Payment receipt (as beneficiary bank)
+- Account validation (CDV check)
+- PayShap support (Capitec was early PayShap adopter)
+- Balance notification
+
+Capitec Bank:
+- BIC: CABLZAJJ
+- Universal Branch Code: 470010
+- API: Capitec Business API / Open Banking
+"""
+
+import hashlib
+import logging
+import uuid
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, List
+
+from .base import (
+    BankingRailConnector,
+    BankingRailType,
+    PaymentRequest,
+    PaymentResponse,
+    PaymentStatus,
+    SlipCapture,
+)
+from .sa_rail_connector import SAST, SARailConnector
+
+logger = logging.getLogger("KoreNet.BankingRails.Capitec")
+
+# Capitec Bank configuration
+CAPITEC_BIC = "CABLZAJJ"
+CAPITEC_BRANCH = "470010"
+CAPITEC_API_BASE = "https://api.capitecbank.co.za/open-banking/v1"
+
+# Capitec account number format: 10 digits
+CAPITEC_ACCOUNT_LENGTH = 10
+
+
+class CapitecConnector(SARailConnector):
+    """
+    Capitec Bank connector.
+
+    Extends SARailConnector with Capitec-specific:
+    - Account number validation (10-digit format)
+    - PayShap early adopter support
+    - Savings/transaction account differentiation
+    - Business API connectivity
+
+    Capitec is the beneficiary bank for the KoreNet Genesis Transaction.
+    """
+
+    def __init__(
+        self,
+        rail_type: BankingRailType = BankingRailType.SAMOS_RTGS,
+    ) -> None:
+        super().__init__(
+            bank_name="Capitec Bank",
+            bic=CAPITEC_BIC,
+            rail_type=rail_type,
+        )
+        self._api_base_url = CAPITEC_API_BASE
+
+    def connect(self, credentials: Dict[str, Any]) -> bool:
+        """Connect to Capitec Bank API."""
+        if "api_base_url" not in credentials:
+            credentials["api_base_url"] = CAPITEC_API_BASE
+        return super().connect(credentials)
+
+    def validate_beneficiary(
+        self, account: str, branch: str, account_type: str
+    ) -> Dict[str, Any]:
+        """
+        Validate Capitec beneficiary account.
+
+        Capitec-specific checks:
+        - Account number must be 10 digits
+        - Branch code must be 470010 (universal)
+        - CDV (Check Digit Verification) for Capitec format
+        """
+        result = super().validate_beneficiary(account, branch, account_type)
+
+        # Capitec-specific validation
+        capitec_errors: List[str] = []
+
+        if account and len(account) != CAPITEC_ACCOUNT_LENGTH:
+            capitec_errors.append(
+                f"Capitec account must be {CAPITEC_ACCOUNT_LENGTH} digits, "
+                f"got {len(account)}"
+            )
+
+        if branch and branch != CAPITEC_BRANCH:
+            capitec_errors.append(
+                f"Capitec universal branch code is {CAPITEC_BRANCH}, got {branch}"
+            )
+
+        if capitec_errors:
+            result["valid"] = False
+            result["errors"].extend(capitec_errors)
+
+        result["bank"] = "Capitec Bank"
+        result["bic"] = CAPITEC_BIC
+        result["universal_branch"] = CAPITEC_BRANCH
+
+        return result
+
+    def capture_slip(self, rail_payment_id: str) -> SlipCapture:
+        """
+        Capture Capitec Bank confirmation slip.
+
+        Enriches base slip with Capitec-specific details.
+        """
+        slip = super().capture_slip(rail_payment_id)
+
+        if rail_payment_id in self._payment_history:
+            slip.raw_data["capitec_bank"] = {
+                "bank_name": "Capitec Bank",
+                "bic": CAPITEC_BIC,
+                "branch": CAPITEC_BRANCH,
+                "api_version": "v1",
+                "payshap_enabled": True,
+                "beneficiary_notification": "SMS + Push",
+            }
+            slip.compute_hash()
+
+        return slip
+
+    def health_check(self) -> Dict[str, Any]:
+        base = super().health_check()
+        base.update({
+            "capitec_api": self._api_base_url,
+            "payshap_enabled": True,
+            "account_format": f"{CAPITEC_ACCOUNT_LENGTH} digits",
+        })
+        return base
