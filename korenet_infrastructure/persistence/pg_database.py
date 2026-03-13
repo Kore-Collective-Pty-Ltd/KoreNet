@@ -714,6 +714,10 @@ class KoreNetPGDatabase:
                     ("dispatch_history", "total_dispatches"),
                     ("bic_validations", "total_bic_validations"),
                     ("audit_trail", "total_audit_entries"),
+                    ("monitoring_alerts", "total_monitoring_alerts"),
+                    ("fx_settlements", "total_fx_settlements"),
+                    ("auth_users", "total_auth_users"),
+                    ("repair_results", "total_repair_results"),
                 ]
                 for table, key in table_key_map:
                     try:
