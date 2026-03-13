@@ -49,9 +49,12 @@ def _parse_connection_string(conn_str: str) -> Dict[str, str]:
         params["dsn"] = conn_str
         return params
 
-    for part in conn_str.replace(";", " ").split():
-        if "=" in part:
-            key, _, value = part.partition("=")
+    for pair in conn_str.split(";"):
+        pair = pair.strip()
+        if not pair:
+            continue
+        if "=" in pair:
+            key, _, value = pair.partition("=")
             params[key.strip().lower()] = value.strip()
     return params
 
