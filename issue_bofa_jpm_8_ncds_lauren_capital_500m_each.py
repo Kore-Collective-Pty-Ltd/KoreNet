@@ -289,7 +289,10 @@ class MultiTierLICKAuthenticator:
             return secret.value
         except Exception as e:
             logger.warning(f"Could not retrieve LICK secret from Key Vault: {e}")
-            return os.getenv("JWT_SECRET", "kore-lick-production-secret")
+            secret = os.getenv("JWT_SECRET")
+            if not secret:
+                raise RuntimeError("KORE_LICK_HMAC_KEY or JWT_SECRET environment variable must be set.")
+            return secret
     
     def get_synchronized_timestamp(self) -> int:
         """Get timestamp synchronized with server"""
