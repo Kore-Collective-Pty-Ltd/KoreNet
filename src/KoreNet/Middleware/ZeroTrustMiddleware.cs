@@ -77,24 +77,18 @@ namespace KoreNet.Middleware
             await _next(context);
         }
 
+        /// <summary>
+        /// Returns the client IP address using the connection's RemoteIpAddress.
+        ///
+        /// This deliberately does NOT read X-Forwarded-For or X-Real-IP headers
+        /// because those are client-spoofable and would allow an attacker to bypass
+        /// the IP allowlist. If the service runs behind a reverse proxy, configure
+        /// ASP.NET Core's ForwardedHeadersMiddleware with KnownProxies/KnownNetworks
+        /// so that RemoteIpAddress is rewritten to the real client IP by a trusted
+        /// middleware layer before this one runs.
+        /// </summary>
         private IPAddress? GetClientIpAddress(HttpContext context)
         {
-            var forwardedFor = context.Request.Headers["X-Forwarded-For"].FirstOrDefault();
-            if (!string.IsNullOrEmpty(forwardedFor))
-            {
-                var ips = forwardedFor.Split(',', StringSplitOptions.RemoveEmptyEntries);
-                if (ips.Length > 0 && IPAddress.TryParse(ips[0].Trim(), out var forwardedIp))
-                {
-                    return forwardedIp;
-                }
-            }
-
-            var realIp = context.Request.Headers["X-Real-IP"].FirstOrDefault();
-            if (!string.IsNullOrEmpty(realIp) && IPAddress.TryParse(realIp, out var parsedRealIp))
-            {
-                return parsedRealIp;
-            }
-
             return context.Connection.RemoteIpAddress;
         }
     }
