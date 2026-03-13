@@ -1,8 +1,8 @@
 {
-  "workflow_id": "5B-DTC-RELEASE-20260313162456-24351B99",
-  "kore_id": "KORE-TXN-13032605B/1E79-F52E",
-  "uetr": "128C522436C7466E8E4AC3E8743818F6E544",
-  "trn": "DTC-5B-20260313-06D061D5",
+  "workflow_id": "5B-DTC-RELEASE-20260313163453-2A3D283D",
+  "kore_id": "KORE-TXN-13032605B/9A9F-4CD4",
+  "uetr": "0CB487BBF7EC4B3AA53564CBFF02C1DA474E",
+  "trn": "DTC-5B-20260313-D2AC59C1",
   "transfer": {
     "amount": 5000000000.0,
     "currency": "USD",
@@ -26,198 +26,198 @@
     "transfer_type": "DTC",
     "transfer_status": "ALREADY_SENT",
     "settlement_type": "T+0",
-    "execution_timestamp": "2026-03-13T16:24:56.708634+00:00"
+    "execution_timestamp": "2026-03-13T16:34:53.101091+00:00"
   },
-  "timestamp": "2026-03-13T16:24:56.709195+00:00",
-  "output_dir": "/home/ubuntu/repos/KoreNet/5b_dtc_jpmorgan_hamilton_reserve_release_20260313_162456",
+  "timestamp": "2026-03-13T16:34:53.101658+00:00",
+  "output_dir": "/home/ubuntu/repos/KoreNet/5b_dtc_jpmorgan_hamilton_reserve_release_20260313_163453",
   "lift_invisibility_blanket": {
-    "lift_id": "LIFT-INV-20260313162456-FC755D4E",
-    "kore_id": "KORE-TXN-13032605B/1E79-F52E",
-    "uetr": "128C522436C7466E8E4AC3E8743818F6E544",
-    "timestamp": "2026-03-13T16:24:56.710894+00:00",
+    "lift_id": "LIFT-INV-20260313163453-2DA8D519",
+    "kore_id": "KORE-TXN-13032605B/9A9F-4CD4",
+    "uetr": "0CB487BBF7EC4B3AA53564CBFF02C1DA474E",
+    "timestamp": "2026-03-13T16:34:53.103147+00:00",
     "lick_variants": {
       "LICK_ANY": {
         "status": "AUTHENTICATED",
-        "signature": "5bd7f364e01da75e9b1c546a37e67826",
-        "timestamp": "2026-03-13T16:24:56.711033+00:00"
+        "signature": "1544f820480eb3d7204179a878beb82c",
+        "timestamp": "2026-03-13T16:34:53.103260+00:00"
       },
       "LICK_UV": {
         "status": "AUTHENTICATED",
-        "signature": "5c9e800a35852ff49420c77a02706126",
-        "timestamp": "2026-03-13T16:24:56.711110+00:00"
+        "signature": "60213fec328bacea12e93ceb97901933",
+        "timestamp": "2026-03-13T16:34:53.103335+00:00"
       },
       "LICK_OMNI_VIEW": {
         "status": "AUTHENTICATED",
-        "signature": "16ebca8378ab67aeadd80dacf3c871a2",
-        "timestamp": "2026-03-13T16:24:56.711170+00:00"
+        "signature": "0e4c87c4e6ad07b92d81f1f8d009ab29",
+        "timestamp": "2026-03-13T16:34:53.103394+00:00"
       },
       "LICK_OMEGA_CELESTIAL": {
         "status": "AUTHENTICATED",
-        "signature": "d86ade5285fa653e6d2f12380aeb626e",
-        "timestamp": "2026-03-13T16:24:56.711260+00:00"
+        "signature": "ad4844637c2cd98c57ba0718367ae25f",
+        "timestamp": "2026-03-13T16:34:53.103447+00:00"
       },
       "LICK_OMEGA_ULTRA_SOVEREIGN_UNIVERSAL": {
         "status": "AUTHENTICATED",
-        "signature": "11bdac51e74babc66d4ab493d27dce40",
-        "timestamp": "2026-03-13T16:24:56.711351+00:00"
+        "signature": "829c84832cf3133a70963ef33e158e0d",
+        "timestamp": "2026-03-13T16:34:53.103500+00:00"
       },
       "LICK_OMEGA_CELESTIAL_SOVEREIGN_QUANTUM": {
         "status": "AUTHENTICATED",
-        "signature": "9a355fd6628f038a3a6809a4faac7a34",
-        "timestamp": "2026-03-13T16:24:56.711456+00:00"
+        "signature": "72f34fe583f1cc9f80d67e26f302c6f0",
+        "timestamp": "2026-03-13T16:34:53.103552+00:00"
       },
       "LICK_OMEGA_ULTRA_PRIME_INFINITY": {
         "status": "AUTHENTICATED",
-        "signature": "d767cc182a5eafe1ecde7757febf2aab",
-        "timestamp": "2026-03-13T16:24:56.711557+00:00"
+        "signature": "3db97ac318cad738ef0c679cee23914d",
+        "timestamp": "2026-03-13T16:34:53.103603+00:00"
       },
       "LICK_PRIMEVAL_GRANDMASTER": {
         "status": "AUTHENTICATED",
-        "signature": "d8ea81113e19ce160e1985871683b85d",
-        "timestamp": "2026-03-13T16:24:56.711648+00:00"
+        "signature": "7b4a1cc9304e5f13dc15c4ca1f94234f",
+        "timestamp": "2026-03-13T16:34:53.103653+00:00"
       },
       "LICK_GENESIS": {
         "status": "AUTHENTICATED",
-        "signature": "fca2954a9e14a2f723d72681fd3482ea",
-        "timestamp": "2026-03-13T16:24:56.711704+00:00"
+        "signature": "fc17236718972f4053c6f601cd1e0d38",
+        "timestamp": "2026-03-13T16:34:53.103704+00:00"
       },
       "LICK_CELESTIAL_SOVEREIGN_QUANTUM": {
         "status": "AUTHENTICATED",
-        "signature": "9ca833c9b0ab677a963d81574b9682bd",
-        "timestamp": "2026-03-13T16:24:56.711757+00:00"
+        "signature": "57d6649a8b66ee9add590910e5030bee",
+        "timestamp": "2026-03-13T16:34:53.103755+00:00"
       },
       "LICK_TOTALITY_IMAX_GLOBAL_AUDIT": {
         "status": "AUTHENTICATED",
-        "signature": "83a7d4a7c9eb3c629237262eb0546183",
-        "timestamp": "2026-03-13T16:24:56.711808+00:00"
+        "signature": "c3127e602e39972d17f2f36c7e7bbb53",
+        "timestamp": "2026-03-13T16:34:53.103806+00:00"
       },
       "LICK_TRANSCENDENTAL": {
         "status": "AUTHENTICATED",
-        "signature": "42f2eaa0e83b98133e39f497720e720a",
-        "timestamp": "2026-03-13T16:24:56.711860+00:00"
+        "signature": "da9cfc2b7053c263c9f92a94b48b6e86",
+        "timestamp": "2026-03-13T16:34:53.103882+00:00"
       },
       "LICK_PASSPORT": {
         "status": "AUTHENTICATED",
-        "signature": "95b73690130ba43afa3e93b8d2f63acf",
-        "timestamp": "2026-03-13T16:24:56.711911+00:00"
+        "signature": "50ced6425c97411348bba50cdeb1864e",
+        "timestamp": "2026-03-13T16:34:53.103936+00:00"
       },
       "LICK_SYMBOLIC": {
         "status": "AUTHENTICATED",
-        "signature": "26963d0369298d296914e299e19fe072",
-        "timestamp": "2026-03-13T16:24:56.711962+00:00"
+        "signature": "36fa65c86103cfe9b55e4175bec932c6",
+        "timestamp": "2026-03-13T16:34:53.104021+00:00"
       },
       "LICK_WORLD": {
         "status": "AUTHENTICATED",
-        "signature": "137566f7f39f6c7846318e9551733b24",
-        "timestamp": "2026-03-13T16:24:56.712059+00:00"
+        "signature": "f376dd4ce6096c3f9f3fa242dc9efa44",
+        "timestamp": "2026-03-13T16:34:53.104080+00:00"
       },
       "LICK_EXPERT": {
         "status": "AUTHENTICATED",
-        "signature": "959cf46fd613c599351158a1257bae4d",
-        "timestamp": "2026-03-13T16:24:56.712134+00:00"
+        "signature": "8018bbd6777bcb2b397ab6224184ebf0",
+        "timestamp": "2026-03-13T16:34:53.104132+00:00"
       },
       "LICK_MILITARY": {
         "status": "AUTHENTICATED",
-        "signature": "834a90f2e56701325ef06c0c6d27fc1f",
-        "timestamp": "2026-03-13T16:24:56.712189+00:00"
+        "signature": "883c426da05b86323622d768c08aaec9",
+        "timestamp": "2026-03-13T16:34:53.104181+00:00"
       }
     },
     "uv_variants": {
       "UV_STANDARD": {
         "status": "ACTIVE",
         "visibility": "FULL",
-        "signature": "98c45e68e1e999f2a1bf22d6e2a96fd2",
-        "timestamp": "2026-03-13T16:24:56.712280+00:00"
+        "signature": "100d95e92cdeec0a2fccbb6f41ce7620",
+        "timestamp": "2026-03-13T16:34:53.104270+00:00"
       },
       "UV_ENHANCED": {
         "status": "ACTIVE",
         "visibility": "FULL",
-        "signature": "dd8fdc7af8d649d91c7813860b54f2bc",
-        "timestamp": "2026-03-13T16:24:56.712337+00:00"
+        "signature": "651e592ee86152ed11e0e7329e809092",
+        "timestamp": "2026-03-13T16:34:53.104324+00:00"
       },
       "UV_OMNIVISION": {
         "status": "ACTIVE",
         "visibility": "FULL",
-        "signature": "e9da6e4448c042ddbc9cd3eb4f0638a9",
-        "timestamp": "2026-03-13T16:24:56.712391+00:00"
+        "signature": "d88c02f34e64a35b16f59c65abef93b2",
+        "timestamp": "2026-03-13T16:34:53.104377+00:00"
       },
       "UV_CELESTIAL": {
         "status": "ACTIVE",
         "visibility": "FULL",
-        "signature": "26ade379b0c60b9df2c1885cfffbdacb",
-        "timestamp": "2026-03-13T16:24:56.712444+00:00"
+        "signature": "7dc0bb7644fae7e4219aba2fa5e803e9",
+        "timestamp": "2026-03-13T16:34:53.104429+00:00"
       },
       "UV_SOVEREIGN": {
         "status": "ACTIVE",
         "visibility": "FULL",
-        "signature": "6bfb09fce114163d7c15a38990766afd",
-        "timestamp": "2026-03-13T16:24:56.712495+00:00"
+        "signature": "93ddb4e4aba59a3398b9c9c48a41a742",
+        "timestamp": "2026-03-13T16:34:53.104480+00:00"
       },
       "UV_QUANTUM": {
         "status": "ACTIVE",
         "visibility": "FULL",
-        "signature": "e59c617df9cfc126cc0548f322527361",
-        "timestamp": "2026-03-13T16:24:56.712546+00:00"
+        "signature": "b20d4a474fd9140fdfd5ced6d2c9d3a3",
+        "timestamp": "2026-03-13T16:34:53.104531+00:00"
       },
       "UV_GLOBAL": {
         "status": "ACTIVE",
         "visibility": "FULL",
-        "signature": "30e88456f6dd90d239216ce9b0e39e8a",
-        "timestamp": "2026-03-13T16:24:56.712620+00:00"
+        "signature": "31f313773a1c318c375f6bc9c8ef1767",
+        "timestamp": "2026-03-13T16:34:53.104582+00:00"
       },
       "UV_AUDIT": {
         "status": "ACTIVE",
         "visibility": "FULL",
-        "signature": "abe539de22d74d68f98c0e0745d0f01e",
-        "timestamp": "2026-03-13T16:24:56.712675+00:00"
+        "signature": "d66256332c6a4e37990631c0498d7c59",
+        "timestamp": "2026-03-13T16:34:53.104632+00:00"
       },
       "UV_ULTRA": {
         "status": "ACTIVE",
         "visibility": "FULL",
-        "signature": "c92a98e4875959eba35052fdedb2b3dd",
-        "timestamp": "2026-03-13T16:24:56.712727+00:00"
+        "signature": "dc088733938cc46b27f4ea2f5ddaba4a",
+        "timestamp": "2026-03-13T16:34:53.104690+00:00"
       },
       "UV_INFINITY": {
         "status": "ACTIVE",
         "visibility": "FULL",
-        "signature": "d93055ee9058ac18865b188f44ca4004",
-        "timestamp": "2026-03-13T16:24:56.712778+00:00"
+        "signature": "85d1eb32c45b1066654c730b4f38985e",
+        "timestamp": "2026-03-13T16:34:53.104753+00:00"
       },
       "UV_PRIME": {
         "status": "ACTIVE",
         "visibility": "FULL",
-        "signature": "9b49ec8289268193763ca79a8e179a92",
-        "timestamp": "2026-03-13T16:24:56.712829+00:00"
+        "signature": "b66bfdda9db20a870f36f1ab1b87b4a6",
+        "timestamp": "2026-03-13T16:34:53.104804+00:00"
       },
       "UV_GENESIS": {
         "status": "ACTIVE",
         "visibility": "FULL",
-        "signature": "8b34b625eff990b5b274233b8540a0bc",
-        "timestamp": "2026-03-13T16:24:56.712890+00:00"
+        "signature": "6f32b826e10b32d4a605f710ee18bcb5",
+        "timestamp": "2026-03-13T16:34:53.104882+00:00"
       },
       "UV_TRANSCENDENTAL": {
         "status": "ACTIVE",
         "visibility": "FULL",
-        "signature": "775af9d28c53420683f5ccdbae375cec",
-        "timestamp": "2026-03-13T16:24:56.712943+00:00"
+        "signature": "7df0b4558e5418784220bed9482b4a99",
+        "timestamp": "2026-03-13T16:34:53.104936+00:00"
       },
       "UV_NOVISION": {
         "status": "ACTIVE",
         "visibility": "FULL",
-        "signature": "dd9a800d2140cc906306ef7f8d660b49",
-        "timestamp": "2026-03-13T16:24:56.712994+00:00"
+        "signature": "1210a9c7c1b914d19736ce4882656331",
+        "timestamp": "2026-03-13T16:34:53.104987+00:00"
       },
       "UV_CELESTIAL_SOVEREIGN_QUANTUM": {
         "status": "ACTIVE",
         "visibility": "FULL",
-        "signature": "fa417543dffa9cac675bdb86c6912e3c",
-        "timestamp": "2026-03-13T16:24:56.713044+00:00"
+        "signature": "1cc9e5138f82c3fc18a924668df65d99",
+        "timestamp": "2026-03-13T16:34:53.105037+00:00"
       },
       "UV_PRIME_INFINITY_PRIMEVAL_GRANDMASTER": {
         "status": "ACTIVE",
         "visibility": "FULL",
-        "signature": "000b43552c3702412d24722a7fbe4c6a",
-        "timestamp": "2026-03-13T16:24:56.713095+00:00"
+        "signature": "42a2cac1aeb988d205b2fce4373021c7",
+        "timestamp": "2026-03-13T16:34:53.105087+00:00"
       }
     },
     "status": "ALL_BLANKETS_LIFTED",
@@ -226,42 +226,42 @@
     "restrictions_remaining": 0
   },
   "workflow_1_comprehensive_final_release": {
-    "workflow_id": "COMP-FINAL-REL-20260313162456-FF7CF01F",
-    "kore_id": "KORE-TXN-13032605B/1E79-F52E",
-    "uetr": "128C522436C7466E8E4AC3E8743818F6E544",
-    "timestamp": "2026-03-13T16:24:56.713442+00:00",
+    "workflow_id": "COMP-FINAL-REL-20260313163453-65AD29A0",
+    "kore_id": "KORE-TXN-13032605B/9A9F-4CD4",
+    "uetr": "0CB487BBF7EC4B3AA53564CBFF02C1DA474E",
+    "timestamp": "2026-03-13T16:34:53.105426+00:00",
     "steps": [
       {
         "step": 1,
         "name": "FUND_RELEASE_INITIATION",
         "description": "Initiate fund release from JP Morgan vault",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.713450+00:00"
+        "timestamp": "2026-03-13T16:34:53.105434+00:00"
       },
       {
         "step": 2,
         "name": "VAULT_UNLOCK",
         "description": "Unlock vault for fund withdrawal",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.713502+00:00"
+        "timestamp": "2026-03-13T16:34:53.105484+00:00"
       },
       {
         "step": 3,
         "name": "RELEASE_CODE_GENERATION",
         "description": "Generate release codes and certificates",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.713561+00:00",
+        "timestamp": "2026-03-13T16:34:53.105532+00:00",
         "release_codes": {
-          "certificateHash": "1d2e64f3b768caf59f6849b58650c195",
-          "settlementTxId": "KESF-20260313-8bf8af75",
-          "releaseId": "REL-20260313162456-210b6c",
-          "complianceCertNo": "CC-20260313-8a161285",
-          "primaryPidCode": "PID-P-16E0C290",
-          "secondaryPidCode": "PID-S-52F88013",
-          "verificationHash": "5dedbd26e6051fce90c1645c9dde2b12",
-          "escrowContractHash": "eb9211ab863bf2bbb42aa0c5bddecd9457760a9b1eb5cb55aef78e6e2ed0d7bd",
-          "treasuryHoldId": "THD-20260313-FA51E65E",
-          "routingReference": "RTR-C25EE3A76A63"
+          "certificateHash": "a671aa6cf7cb735cb7c5154576f26dc8",
+          "settlementTxId": "KESF-20260313-e5c325dd",
+          "releaseId": "REL-20260313163453-2a85a6",
+          "complianceCertNo": "CC-20260313-e610724c",
+          "primaryPidCode": "PID-P-E1451C2F",
+          "secondaryPidCode": "PID-S-07FD3365",
+          "verificationHash": "332a3f566636d3f3ea46bde9c0c1be68",
+          "escrowContractHash": "39e0017440d62bd8ff18c567c2fdaa7c1065a9e6e36d20959785155520059ae1",
+          "treasuryHoldId": "THD-20260313-1B416F15",
+          "routingReference": "RTR-A28329EA9A15"
         }
       },
       {
@@ -269,7 +269,7 @@
         "name": "MULTI_SIGNER_APPROVAL",
         "description": "Obtain multi-signer approval (4 signatories)",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.713631+00:00",
+        "timestamp": "2026-03-13T16:34:53.105583+00:00",
         "signers": [
           "BW Maiden",
           "General Benjii",
@@ -283,7 +283,7 @@
         "name": "VAULT_FUND_WITHDRAWAL",
         "description": "Withdraw 5B USD from vault",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.713680+00:00",
+        "timestamp": "2026-03-13T16:34:53.105631+00:00",
         "amount_withdrawn": 5000000000.0,
         "currency": "USD",
         "source_vault": "jpmorgan-dtc-5b-usd-vault-001"
@@ -293,35 +293,35 @@
         "name": "LEDGER_DEBIT_POSTING",
         "description": "Post debit to source ledger",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.713727+00:00"
+        "timestamp": "2026-03-13T16:34:53.105676+00:00"
       },
       {
         "step": 7,
         "name": "TRANSFER_EXECUTION",
         "description": "Execute transfer to Hamilton Reserve",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.713770+00:00"
+        "timestamp": "2026-03-13T16:34:53.105718+00:00"
       },
       {
         "step": 8,
         "name": "LEDGER_CREDIT_POSTING",
         "description": "Post credit to destination ledger",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.713813+00:00"
+        "timestamp": "2026-03-13T16:34:53.105760+00:00"
       },
       {
         "step": 9,
         "name": "VAULT_SYNCHRONIZATION",
         "description": "Synchronize vault states",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.713856+00:00"
+        "timestamp": "2026-03-13T16:34:53.105802+00:00"
       },
       {
         "step": 10,
         "name": "RELEASE_CONFIRMATION",
         "description": "Confirm release completion",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.713898+00:00"
+        "timestamp": "2026-03-13T16:34:53.105866+00:00"
       }
     ],
     "status": "COMPREHENSIVE_FINAL_RELEASE_COMPLETE",
@@ -329,43 +329,43 @@
     "total_steps": 10
   },
   "workflow_2_release_workflow": {
-    "workflow_id": "RELEASE-WF-20260313162456-7B5CF55F",
-    "kore_id": "KORE-TXN-13032605B/1E79-F52E",
-    "uetr": "128C522436C7466E8E4AC3E8743818F6E544",
-    "timestamp": "2026-03-13T16:24:56.714099+00:00",
+    "workflow_id": "RELEASE-WF-20260313163453-EB39206C",
+    "kore_id": "KORE-TXN-13032605B/9A9F-4CD4",
+    "uetr": "0CB487BBF7EC4B3AA53564CBFF02C1DA474E",
+    "timestamp": "2026-03-13T16:34:53.106074+00:00",
     "steps": [
       {
         "step": 1,
         "name": "FUND_RELEASE",
         "description": "Release funds from vault",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.714106+00:00",
+        "timestamp": "2026-03-13T16:34:53.106081+00:00",
         "vault_id": "jpmorgan-dtc-5b-usd-vault-001",
         "amount_released": 5000000000.0,
-        "release_code": "REL-20260313162456-210b6c"
+        "release_code": "REL-20260313163453-2a85a6"
       },
       {
         "step": 2,
         "name": "VAULT_PAIRING_DISSOLVE",
         "description": "Dissolve vault pairings (excluding preserved)",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.714156+00:00"
+        "timestamp": "2026-03-13T16:34:53.106131+00:00"
       },
       {
         "step": 3,
         "name": "MASTER_VAULT_SYNC",
         "description": "Sync with master vault",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.714203+00:00",
+        "timestamp": "2026-03-13T16:34:53.106177+00:00",
         "master_vault_status": "SYNCHRONIZED",
-        "sync_hash": "554a00c7cc3d06b9954cfca926124562"
+        "sync_hash": "b9a90387ac72ca561b647b81e8cbe0bd"
       },
       {
         "step": 4,
         "name": "ULL_BROADCAST",
         "description": "Broadcast to Universal Ledger Layer",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.714331+00:00",
+        "timestamp": "2026-03-13T16:34:53.106295+00:00",
         "broadcast_targets": [
           "KoreNetwork",
           "KorePulse",
@@ -391,56 +391,56 @@
         "name": "PAIRING_REINSTATE",
         "description": "Reinstate vault pairings",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.714381+00:00"
+        "timestamp": "2026-03-13T16:34:53.106345+00:00"
       },
       {
         "step": 6,
         "name": "SETTLEMENT_CONFIRM",
         "description": "Confirm T+0 settlement",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.714426+00:00"
+        "timestamp": "2026-03-13T16:34:53.106391+00:00"
       },
       {
         "step": 7,
         "name": "DOCUMENTATION",
         "description": "Generate comprehensive documentation",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.714469+00:00"
+        "timestamp": "2026-03-13T16:34:53.106435+00:00"
       },
       {
         "step": 8,
         "name": "FINAL_ULL_SYNC",
         "description": "Final ULL synchronization",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.714511+00:00"
+        "timestamp": "2026-03-13T16:34:53.106478+00:00"
       }
     ],
     "status": "RELEASE_WORKFLOW_COMPLETE",
     "all_steps_complete": true
   },
   "workflow_3_escrow_settlement": {
-    "workflow_id": "ESCROW-SETTLE-20260313162456-9C84AE41",
-    "kore_id": "KORE-TXN-13032605B/1E79-F52E",
-    "uetr": "128C522436C7466E8E4AC3E8743818F6E544",
-    "escrow_address": "0xe3ac3e00eb9b5e2b8e7b97ba868cc0c41542ad7d",
-    "escrow_contract_hash": "3519d135b29fa9db46626f09d1e65f4dd59241eb6ccd815d0ce705ac4be79aa7",
-    "timestamp": "2026-03-13T16:24:56.714744+00:00",
+    "workflow_id": "ESCROW-SETTLE-20260313163453-27BC4F0C",
+    "kore_id": "KORE-TXN-13032605B/9A9F-4CD4",
+    "uetr": "0CB487BBF7EC4B3AA53564CBFF02C1DA474E",
+    "escrow_address": "0x4565555b8a7e4f0a26a35e6e93dbec0401d33373",
+    "escrow_contract_hash": "dbdd3d931c22bf1ef145a0fae24d1c9391911839e305454bff3313e33ed0ee59",
+    "timestamp": "2026-03-13T16:34:53.106687+00:00",
     "steps": [
       {
         "step": 1,
         "name": "PRE_EXECUTION_VALIDATION",
         "description": "KYC/AML, sanctions, treasury balance checks",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.714751+00:00"
+        "timestamp": "2026-03-13T16:34:53.106694+00:00"
       },
       {
         "step": 2,
         "name": "GENERATE_ESCROW_CONTRACT",
         "description": "Generate escrow contract with on-chain anchor",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.714800+00:00",
-        "escrow_address": "0xe3ac3e00eb9b5e2b8e7b97ba868cc0c41542ad7d",
-        "contract_hash": "3519d135b29fa9db46626f09d1e65f4dd59241eb6ccd815d0ce705ac4be79aa7",
+        "timestamp": "2026-03-13T16:34:53.106744+00:00",
+        "escrow_address": "0x4565555b8a7e4f0a26a35e6e93dbec0401d33373",
+        "contract_hash": "dbdd3d931c22bf1ef145a0fae24d1c9391911839e305454bff3313e33ed0ee59",
         "platform": "KoreNet Escrow Framework",
         "contract_type": "Multisig Escrow with on-chain anchor"
       },
@@ -449,8 +449,8 @@
         "name": "RESERVE_TREASURY_FUNDS",
         "description": "Reserve funds in treasury ledger",
         "status": "Escrow-Pending",
-        "timestamp": "2026-03-13T16:24:56.714848+00:00",
-        "treasury_hold_id": "THD-20260313-FA51E65E",
+        "timestamp": "2026-03-13T16:34:53.106799+00:00",
+        "treasury_hold_id": "THD-20260313-1B416F15",
         "amount_reserved": 5000000000.0
       },
       {
@@ -458,8 +458,8 @@
         "name": "COMPOSE_BANK_PAYMENT_INSTRUCTION",
         "description": "Generate SWIFT payment instruction with UETR",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.714899+00:00",
-        "uetr": "128C522436C7466E8E4AC3E8743818F6E544",
+        "timestamp": "2026-03-13T16:34:53.106869+00:00",
+        "uetr": "0CB487BBF7EC4B3AA53564CBFF02C1DA474E",
         "beneficiary": "Hamilton Reserve Bank",
         "value_date": "2026-03-13"
       },
@@ -468,7 +468,7 @@
         "name": "TREASURY_OPERATOR_SIGNOFF",
         "description": "Dual sign-off (Treasury + Legal)",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.714954+00:00",
+        "timestamp": "2026-03-13T16:34:53.106932+00:00",
         "signers": [
           "bw-maiden-gov",
           "general-benjii"
@@ -480,46 +480,46 @@
         "name": "ATTACH_UETR_TO_ESCROW",
         "description": "Attach UETR to escrow contract record",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.715002+00:00"
+        "timestamp": "2026-03-13T16:34:53.106993+00:00"
       },
       {
         "step": 7,
         "name": "SEND_NOTIFICATIONS",
         "description": "Send notifications to all parties",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.715052+00:00"
+        "timestamp": "2026-03-13T16:34:53.107037+00:00"
       },
       {
         "step": 8,
         "name": "GENERATE_DOCUMENTATION",
         "description": "Generate comprehensive documentation",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.715087+00:00"
+        "timestamp": "2026-03-13T16:34:53.107079+00:00"
       }
     ],
     "status": "ESCROW_SETTLEMENT_COMPLETE",
     "all_steps_complete": true
   },
   "workflow_4_escrow_release": {
-    "workflow_id": "ESCROW-REL-20260313162456-4D248656",
-    "kore_id": "KORE-TXN-13032605B/1E79-F52E",
-    "uetr": "128C522436C7466E8E4AC3E8743818F6E544",
-    "escrow_address": "0xe3ac3e00eb9b5e2b8e7b97ba868cc0c41542ad7d",
-    "timestamp": "2026-03-13T16:24:56.715347+00:00",
+    "workflow_id": "ESCROW-REL-20260313163453-4391993C",
+    "kore_id": "KORE-TXN-13032605B/9A9F-4CD4",
+    "uetr": "0CB487BBF7EC4B3AA53564CBFF02C1DA474E",
+    "escrow_address": "0x4565555b8a7e4f0a26a35e6e93dbec0401d33373",
+    "timestamp": "2026-03-13T16:34:53.107343+00:00",
     "signers": [
       {
         "signerId": "bw-maiden-gov",
         "name": "BW Maiden",
         "role": "Governor",
-        "signedAt": "2026-03-13T16:24:56.715353+00:00",
-        "signature": "00ce186ff1d799a3aac33b19a31301ed"
+        "signedAt": "2026-03-13T16:34:53.107353+00:00",
+        "signature": "9f2df7b070ffdef68a476fa8943ec3cb"
       },
       {
         "signerId": "general-benjii",
         "name": "General Benjii",
         "role": "Military Signatory",
-        "signedAt": "2026-03-13T16:24:56.715416+00:00",
-        "signature": "607d891d128eda54d67bddc70e60fc49"
+        "signedAt": "2026-03-13T16:34:53.107414+00:00",
+        "signature": "1676f014acd19ddd8f7b2a217ca77982"
       }
     ],
     "release_conditions_met": [
@@ -533,15 +533,15 @@
     "status": "RELEASED"
   },
   "workflow_5_kore_orchestrator": {
-    "session_id": "ORCH-20260313162456-97D97184",
-    "workflow_id": "5B-DTC-RELEASE-20260313162456-24351B99",
-    "kore_id": "KORE-TXN-13032605B/1E79-F52E",
-    "timestamp": "2026-03-13T16:24:56.715752+00:00",
+    "session_id": "ORCH-20260313163453-DD0663CC",
+    "workflow_id": "5B-DTC-RELEASE-20260313163453-2A3D283D",
+    "kore_id": "KORE-TXN-13032605B/9A9F-4CD4",
+    "timestamp": "2026-03-13T16:34:53.107721+00:00",
     "phases": [
       {
         "phase": "INITIALIZATION",
         "status": "COMPLETED",
-        "session_id": "ORCH-20260313162456-97D97184",
+        "session_id": "ORCH-20260313163453-DD0663CC",
         "workflow_type": "COMPREHENSIVE_DTC_RELEASE",
         "components": [
           "ESCROW",
@@ -550,42 +550,42 @@
           "ULL",
           "GFO"
         ],
-        "timestamp": "2026-03-13T16:24:56.715799+00:00"
+        "timestamp": "2026-03-13T16:34:53.107768+00:00"
       },
       {
         "phase": "COMPREHENSIVE_FINAL_RELEASE",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.715843+00:00"
+        "timestamp": "2026-03-13T16:34:53.107812+00:00"
       },
       {
         "phase": "RELEASE_WORKFLOW",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.715892+00:00"
+        "timestamp": "2026-03-13T16:34:53.107880+00:00"
       },
       {
         "phase": "ESCROW_SETTLEMENT",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.715935+00:00"
+        "timestamp": "2026-03-13T16:34:53.107925+00:00"
       },
       {
         "phase": "ESCROW_RELEASE",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.715976+00:00"
+        "timestamp": "2026-03-13T16:34:53.107966+00:00"
       },
       {
         "phase": "FINALIZATION",
         "status": "COMPLETED",
         "phases_completed": 5,
-        "timestamp": "2026-03-13T16:24:56.716096+00:00"
+        "timestamp": "2026-03-13T16:34:53.108080+00:00"
       }
     ],
     "status": "ORCHESTRATION_COMPLETE"
   },
   "workflow_6_kore_router": {
-    "routing_id": "RTR-837DCA9FBD31",
-    "workflow_id": "5B-DTC-RELEASE-20260313162456-24351B99",
-    "kore_id": "KORE-TXN-13032605B/1E79-F52E",
-    "timestamp": "2026-03-13T16:24:56.716288+00:00",
+    "routing_id": "RTR-46F55FD79371",
+    "workflow_id": "5B-DTC-RELEASE-20260313163453-2A3D283D",
+    "kore_id": "KORE-TXN-13032605B/9A9F-4CD4",
+    "timestamp": "2026-03-13T16:34:53.108216+00:00",
     "routing_config": {
       "source_bank": "JP Morgan Chase Bank",
       "source_swift": "CHASUS33",
@@ -633,142 +633,142 @@
     "status": "ROUTING_COMPLETE"
   },
   "workflow_7_post_transfer_completion": {
-    "kip_resync_id": "KIP-RESYNC-20260313162456-4B72BDDE",
+    "kip_resync_id": "KIP-RESYNC-20260313163453-E330C5D4",
     "mode": "OMNIFINAL-MX",
     "format": "ISO_20022",
-    "kore_id": "KORE-TXN-13032605B/1E79-F52E",
-    "uetr": "128C522436C7466E8E4AC3E8743818F6E544",
-    "trn": "DTC-5B-20260313-06D061D5",
-    "timestamp": "2026-03-13T16:24:56.716824+00:00",
+    "kore_id": "KORE-TXN-13032605B/9A9F-4CD4",
+    "uetr": "0CB487BBF7EC4B3AA53564CBFF02C1DA474E",
+    "trn": "DTC-5B-20260313-D2AC59C1",
+    "timestamp": "2026-03-13T16:34:53.108621+00:00",
     "phases": [
       {
         "phase": 1,
         "name": "DETECTION",
         "description": "Fetch existing artifacts and infer missing stages",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.716833+00:00",
-        "hash": "165d9f9b7b9fc6fb"
+        "timestamp": "2026-03-13T16:34:53.108628+00:00",
+        "hash": "75206ced14bf6500"
       },
       {
         "phase": 2,
         "name": "INITIATION_REBUILD",
         "description": "Rebuild initiation records if missing",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.716913+00:00",
-        "hash": "e528d9c8e238004f"
+        "timestamp": "2026-03-13T16:34:53.108709+00:00",
+        "hash": "699818919a2038f4"
       },
       {
         "phase": 3,
         "name": "COMPLIANCE_REBUILD",
         "description": "Rebuild compliance checks if missing",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.716981+00:00",
-        "hash": "7be8927da683cce8"
+        "timestamp": "2026-03-13T16:34:53.108778+00:00",
+        "hash": "e78fc5bf0454f03c"
       },
       {
         "phase": 4,
         "name": "VAULT_OPERATIONS",
         "description": "Verify vault operations and pairings",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.717043+00:00",
-        "hash": "4baacb6d971e8d88"
+        "timestamp": "2026-03-13T16:34:53.108863+00:00",
+        "hash": "33d427b9fec0ce50"
       },
       {
         "phase": 5,
         "name": "MESSAGE_DISPATCH",
         "description": "Verify MT103/PACS008 dispatch",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.717105+00:00",
-        "hash": "e59cdf7b9962e2d7"
+        "timestamp": "2026-03-13T16:34:53.108932+00:00",
+        "hash": "b8a44274faf05ccc"
       },
       {
         "phase": 6,
         "name": "SETTLEMENT",
         "description": "Verify settlement completion",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.717165+00:00",
-        "hash": "fbf2dc3adaeaf598"
+        "timestamp": "2026-03-13T16:34:53.108996+00:00",
+        "hash": "a513fc750a0c8146"
       },
       {
         "phase": 7,
         "name": "POSTING",
         "description": "Verify ledger posting",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.717225+00:00",
-        "hash": "d58dd9d44e675e5e"
+        "timestamp": "2026-03-13T16:34:53.109057+00:00",
+        "hash": "74486c8afbef8b5f"
       },
       {
         "phase": 8,
         "name": "PROTECTIONS",
         "description": "Verify escrow and protection layers",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.717284+00:00",
-        "hash": "a3cd0c168646c674"
+        "timestamp": "2026-03-13T16:34:53.109118+00:00",
+        "hash": "6f22f1ac3a92cfb2"
       },
       {
         "phase": 9,
         "name": "RECONCILIATION",
         "description": "Reconcile GL vs messages vs ACKs",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.717350+00:00",
-        "hash": "8c1a98c068335122"
+        "timestamp": "2026-03-13T16:34:53.109179+00:00",
+        "hash": "01c3dd2d15aa505a"
       },
       {
         "phase": 10,
         "name": "REPORT_GENERATION",
         "description": "Generate comprehensive report pack",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.717411+00:00",
-        "hash": "fa44a53a62aaed58"
+        "timestamp": "2026-03-13T16:34:53.109240+00:00",
+        "hash": "4cf75b65297cab0a"
       },
       {
         "phase": 11,
         "name": "ULL_ANCHOR",
         "description": "Anchor resync hash to ULL",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.717470+00:00",
-        "hash": "69d9ac0c9853b096"
+        "timestamp": "2026-03-13T16:34:53.109302+00:00",
+        "hash": "6ddeca9a51eab7d6"
       }
     ],
     "artifacts": {
       "mt103": {
         "status": "VERIFIED",
-        "reference": "DTC-5B-20260313-06D061D5",
+        "reference": "DTC-5B-20260313-D2AC59C1",
         "format": "SWIFT_FIN"
       },
       "pacs008": {
         "status": "VERIFIED",
-        "message_id": "PACS008-20260313162456-EE5B702D",
+        "message_id": "PACS008-20260313163453-7166DD78",
         "format": "ISO_20022_MX"
       },
       "pacs002": {
         "status": "VERIFIED",
-        "message_id": "PACS002-20260313162456-C3D07B9E",
+        "message_id": "PACS002-20260313163453-B8712D08",
         "confirmation": "POSITIVE"
       },
       "mt910": {
         "status": "VERIFIED",
-        "advice_id": "MT910-20260313162456-108EC2CA"
+        "advice_id": "MT910-20260313163453-096079DA"
       },
       "vault_certificate": {
         "status": "VERIFIED",
         "vault_id": "jpmorgan-dtc-5b-usd-vault-001",
-        "cert_id": "VAULT-CERT-20260313162456-49FB051D"
+        "cert_id": "VAULT-CERT-20260313163453-64340311"
       },
       "compliance_certificate": {
         "status": "VERIFIED",
-        "cert_id": "CC-20260313-8a161285"
+        "cert_id": "CC-20260313-e610724c"
       }
     },
     "status": "KIP_RESYNC_OMNIFINAL_MX_COMPLETE",
     "all_phases_complete": true,
-    "resync_hash": "cb30c69f83021ea039444cfe46d5f42834f9738871d720fde47caf1487542d4f"
+    "resync_hash": "bed8e6e1dc2c93d11eb19ae42a8724b2be6719ffff96a92fbbeec506685decfe"
   },
   "workflow_8_post_settlement_monitoring": {
-    "monitoring_id": "PSM-20260313162456-B7A74E1D",
-    "kore_id": "KORE-TXN-13032605B/1E79-F52E",
-    "uetr": "128C522436C7466E8E4AC3E8743818F6E544",
-    "timestamp": "2026-03-13T16:24:56.717870+00:00",
+    "monitoring_id": "PSM-20260313163453-0007A7B7",
+    "kore_id": "KORE-TXN-13032605B/9A9F-4CD4",
+    "uetr": "0CB487BBF7EC4B3AA53564CBFF02C1DA474E",
+    "timestamp": "2026-03-13T16:34:53.109655+00:00",
     "verifications": [
       {
         "verification_type": "SETTLEMENT_STATUS",
@@ -880,76 +880,76 @@
     "all_verifications_passed": true
   },
   "workflow_9_last_mile_closing": {
-    "workflow_id": "LAST-MILE-20260313162456-568EE1FF",
-    "kore_id": "KORE-TXN-13032605B/1E79-F52E",
-    "uetr": "128C522436C7466E8E4AC3E8743818F6E544",
-    "timestamp": "2026-03-13T16:24:56.718465+00:00",
+    "workflow_id": "LAST-MILE-20260313163453-5A1471D5",
+    "kore_id": "KORE-TXN-13032605B/9A9F-4CD4",
+    "uetr": "0CB487BBF7EC4B3AA53564CBFF02C1DA474E",
+    "timestamp": "2026-03-13T16:34:53.110165+00:00",
     "steps": [
       {
         "step": 1,
         "name": "FINAL_SETTLEMENT_CONFIRMATION",
         "description": "Confirm final settlement with all parties",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.718472+00:00"
+        "timestamp": "2026-03-13T16:34:53.110173+00:00"
       },
       {
         "step": 2,
         "name": "RECONCILIATION_EXECUTION",
         "description": "Execute comprehensive reconciliation",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.718519+00:00"
+        "timestamp": "2026-03-13T16:34:53.110230+00:00"
       },
       {
         "step": 3,
         "name": "NOSTRO_VOSTRO_BALANCE",
         "description": "Balance nostro/vostro accounts",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.718564+00:00"
+        "timestamp": "2026-03-13T16:34:53.110278+00:00"
       },
       {
         "step": 4,
         "name": "COMPLIANCE_FINAL_CHECK",
         "description": "Final compliance verification",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.718632+00:00"
+        "timestamp": "2026-03-13T16:34:53.110323+00:00"
       },
       {
         "step": 5,
         "name": "AUDIT_TRAIL_COMPLETION",
         "description": "Complete audit trail documentation",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.718675+00:00"
+        "timestamp": "2026-03-13T16:34:53.110365+00:00"
       },
       {
         "step": 6,
         "name": "NOTIFICATION_DISPATCH",
         "description": "Dispatch completion notifications",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.718719+00:00"
+        "timestamp": "2026-03-13T16:34:53.110407+00:00"
       },
       {
         "step": 7,
         "name": "ARCHIVE_TRANSACTION",
         "description": "Archive transaction records",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.718762+00:00"
+        "timestamp": "2026-03-13T16:34:53.110449+00:00"
       },
       {
         "step": 8,
         "name": "CLOSING_CONFIRMATION",
         "description": "Final closing confirmation",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.718802+00:00"
+        "timestamp": "2026-03-13T16:34:53.110491+00:00"
       }
     ],
     "status": "LAST_MILE_CLOSING_COMPLETE",
     "settlement_finalized": true
   },
   "workflow_10_force_local_posting": {
-    "workflow_id": "FORCE-POST-20260313162456-C03A2023",
-    "kore_id": "KORE-TXN-13032605B/1E79-F52E",
-    "uetr": "128C522436C7466E8E4AC3E8743818F6E544",
-    "timestamp": "2026-03-13T16:24:56.719017+00:00",
+    "workflow_id": "FORCE-POST-20260313163453-BE684AFC",
+    "kore_id": "KORE-TXN-13032605B/9A9F-4CD4",
+    "uetr": "0CB487BBF7EC4B3AA53564CBFF02C1DA474E",
+    "timestamp": "2026-03-13T16:34:53.110670+00:00",
     "postings": [
       {
         "posting": 1,
@@ -958,7 +958,7 @@
         "amount": 5000000000.0,
         "currency": "USD",
         "posting_status": "FORCED_POSTED",
-        "timestamp": "2026-03-13T16:24:56.719024+00:00"
+        "timestamp": "2026-03-13T16:34:53.110677+00:00"
       },
       {
         "posting": 2,
@@ -967,7 +967,7 @@
         "amount": 5000000000.0,
         "currency": "USD",
         "posting_status": "FORCED_POSTED",
-        "timestamp": "2026-03-13T16:24:56.719073+00:00"
+        "timestamp": "2026-03-13T16:34:53.110723+00:00"
       },
       {
         "posting": 3,
@@ -976,7 +976,7 @@
         "amount": 5000000000.0,
         "currency": "USD",
         "posting_status": "FORCED_POSTED",
-        "timestamp": "2026-03-13T16:24:56.719118+00:00"
+        "timestamp": "2026-03-13T16:34:53.110769+00:00"
       },
       {
         "posting": 4,
@@ -985,7 +985,7 @@
         "amount": 5000000000.0,
         "currency": "USD",
         "posting_status": "FORCED_POSTED",
-        "timestamp": "2026-03-13T16:24:56.719167+00:00"
+        "timestamp": "2026-03-13T16:34:53.110812+00:00"
       },
       {
         "posting": 5,
@@ -994,7 +994,7 @@
         "amount": 5000000000.0,
         "currency": "USD",
         "posting_status": "FORCED_POSTED",
-        "timestamp": "2026-03-13T16:24:56.719211+00:00"
+        "timestamp": "2026-03-13T16:34:53.110880+00:00"
       },
       {
         "posting": 6,
@@ -1003,7 +1003,7 @@
         "amount": 5000000000.0,
         "currency": "USD",
         "posting_status": "FORCED_POSTED",
-        "timestamp": "2026-03-13T16:24:56.719253+00:00"
+        "timestamp": "2026-03-13T16:34:53.110925+00:00"
       },
       {
         "posting": 7,
@@ -1012,7 +1012,7 @@
         "amount": 5000000000.0,
         "currency": "USD",
         "posting_status": "FORCED_POSTED",
-        "timestamp": "2026-03-13T16:24:56.719295+00:00"
+        "timestamp": "2026-03-13T16:34:53.110967+00:00"
       },
       {
         "posting": 8,
@@ -1021,7 +1021,7 @@
         "amount": 5000000000.0,
         "currency": "USD",
         "posting_status": "FORCED_POSTED",
-        "timestamp": "2026-03-13T16:24:56.719336+00:00"
+        "timestamp": "2026-03-13T16:34:53.111010+00:00"
       },
       {
         "posting": 9,
@@ -1030,7 +1030,7 @@
         "amount": 5000000000.0,
         "currency": "USD",
         "posting_status": "FORCED_POSTED",
-        "timestamp": "2026-03-13T16:24:56.719377+00:00"
+        "timestamp": "2026-03-13T16:34:53.111052+00:00"
       }
     ],
     "status": "FORCE_LOCAL_POSTING_COMPLETE",
@@ -1040,36 +1040,36 @@
     "euroclear_posted": true
   },
   "workflow_11_request_bank_slips_t0": {
-    "workflow_id": "BANK-SLIPS-20260313162456-E024F8DD",
-    "kore_id": "KORE-TXN-13032605B/1E79-F52E",
-    "uetr": "128C522436C7466E8E4AC3E8743818F6E544",
+    "workflow_id": "BANK-SLIPS-20260313163453-A2BEDA39",
+    "kore_id": "KORE-TXN-13032605B/9A9F-4CD4",
+    "uetr": "0CB487BBF7EC4B3AA53564CBFF02C1DA474E",
     "settlement_type": "T+0",
-    "timestamp": "2026-03-13T16:24:56.719605+00:00",
+    "timestamp": "2026-03-13T16:34:53.111262+00:00",
     "slips": [
       {
         "slip_type": "PAYMENT_SLIP",
-        "slip_id": "PAY-SLIP-20260313162456-2BECE9E3",
+        "slip_id": "PAY-SLIP-20260313163453-3EBD8AB5",
         "bank": "JP Morgan Chase Bank",
         "swift": "CHASUS33",
         "amount": 5000000000.0,
         "currency": "USD",
         "beneficiary": "Hamilton Reserve Bank",
-        "reference": "DTC-5B-20260313-06D061D5",
-        "uetr": "128C522436C7466E8E4AC3E8743818F6E544",
+        "reference": "DTC-5B-20260313-D2AC59C1",
+        "uetr": "0CB487BBF7EC4B3AA53564CBFF02C1DA474E",
         "value_date": "2026-03-13",
         "settlement": "T+0",
         "status": "GENERATED"
       },
       {
         "slip_type": "DEPOSIT_SLIP",
-        "slip_id": "DEP-SLIP-20260313162456-5727F2E7",
+        "slip_id": "DEP-SLIP-20260313163453-651D9845",
         "bank": "Hamilton Reserve Bank",
         "swift": "IRVTUS3N",
         "amount": 5000000000.0,
         "currency": "USD",
         "originator": "JP Morgan Chase Bank",
-        "reference": "DTC-5B-20260313-06D061D5",
-        "uetr": "128C522436C7466E8E4AC3E8743818F6E544",
+        "reference": "DTC-5B-20260313-D2AC59C1",
+        "uetr": "0CB487BBF7EC4B3AA53564CBFF02C1DA474E",
         "value_date": "2026-03-13",
         "settlement": "T+0",
         "status": "GENERATED"
@@ -1079,72 +1079,72 @@
     "total_slips": 2
   },
   "workflow_12_gfo_force_release_everything": {
-    "gfo_id": "GFO-20260313162456-75BA9742",
-    "session_id": "GFO-SESSION-20260313162456-E68843A5",
-    "kore_id": "KORE-TXN-13032605B/1E79-F52E",
-    "uetr": "128C522436C7466E8E4AC3E8743818F6E544",
+    "gfo_id": "GFO-20260313163453-E5E763C0",
+    "session_id": "GFO-SESSION-20260313163453-CCDA4141",
+    "kore_id": "KORE-TXN-13032605B/9A9F-4CD4",
+    "uetr": "0CB487BBF7EC4B3AA53564CBFF02C1DA474E",
     "mode": "FORCE_RELEASE_EVERYTHING",
-    "timestamp": "2026-03-13T16:24:56.720030+00:00",
+    "timestamp": "2026-03-13T16:34:53.111597+00:00",
     "operations": [
       {
         "operation_number": 1,
         "operation_name": "GFO_INIT",
-        "operation_id": "GFO-OP01-20260313162456-AB235631",
+        "operation_id": "GFO-OP01-20260313163453-3ABC7C8E",
         "description": "Initialize global forced operation session",
         "status": "COMPLETED",
         "is_tail_operation": false,
-        "lick_signature": "d2ada805cea73493659ba1e4585a74e3",
-        "timestamp": "2026-03-13T16:24:56.720191+00:00"
+        "lick_signature": "26f48183f202e24b2f1f5e394b85af18",
+        "timestamp": "2026-03-13T16:34:53.111734+00:00"
       },
       {
         "operation_number": 2,
         "operation_name": "GFO_RESTRICTION_IMPORT",
-        "operation_id": "GFO-OP02-20260313162456-0297013A",
+        "operation_id": "GFO-OP02-20260313163453-6B27D5A7",
         "description": "Import all restrictions from simulation",
         "status": "COMPLETED",
         "is_tail_operation": false,
-        "lick_signature": "feffeee87f9ad7518ddf4bd61a6820d2",
-        "timestamp": "2026-03-13T16:24:56.720274+00:00"
+        "lick_signature": "9ddb5d7de75bc4cc27a7275022126438",
+        "timestamp": "2026-03-13T16:34:53.111817+00:00"
       },
       {
         "operation_number": 3,
         "operation_name": "GFO_RESTRICTION_REVOKE",
-        "operation_id": "GFO-OP03-20260313162456-8C5A1453",
+        "operation_id": "GFO-OP03-20260313163453-02777E41",
         "description": "Revoke restrictions for live migration",
         "status": "COMPLETED",
         "is_tail_operation": false,
-        "lick_signature": "139f7f38e8b578bfa1d8347531602efc",
-        "timestamp": "2026-03-13T16:24:56.720353+00:00"
+        "lick_signature": "eeee239e741d1753b6f4cd467994f436",
+        "timestamp": "2026-03-13T16:34:53.111927+00:00"
       },
       {
         "operation_number": 4,
         "operation_name": "GFO_KIP_RESYNC",
-        "operation_id": "GFO-OP04-20260313162456-4A20BC32",
+        "operation_id": "GFO-OP04-20260313163453-AF428CF8",
         "description": "Force KIP resync across all systems",
         "status": "COMPLETED",
         "is_tail_operation": false,
-        "lick_signature": "419a35d39e4f98896cfd292ff01f7b27",
-        "timestamp": "2026-03-13T16:24:56.720429+00:00"
+        "lick_signature": "e52d0210a2bf65ec6e13bbc535b3d9b6",
+        "timestamp": "2026-03-13T16:34:53.112069+00:00"
       },
       {
         "operation_number": 5,
         "operation_name": "GFO_VAULT_SYNC",
-        "operation_id": "GFO-OP05-20260313162456-523074AA",
+        "operation_id": "GFO-OP05-20260313163453-ECC959A4",
         "description": "Force vault synchronization",
         "status": "COMPLETED",
         "is_tail_operation": false,
-        "lick_signature": "ac685eaf960bc406fff39e0eff55d7e5",
-        "timestamp": "2026-03-13T16:24:56.720504+00:00"
+        "lick_signature": "82a52619d6bab5bdd4a9b79f581c8cea",
+        "timestamp": "2026-03-13T16:34:53.112176+00:00"
       },
       {
         "operation_number": 6,
         "operation_name": "GFO_COMPREHENSIVE_RELEASE",
-        "operation_id": "GFO-OP06-20260313162456-3DC9789D",
+        "operation_id": "GFO-OP06-20260313163453-0A102ED6",
         "description": "Force comprehensive fund release",
         "status": "COMPLETED",
         "is_tail_operation": false,
-        "lick_signature": "b954ae2f6d4962141bbcf4d6bccc54e8",
-        "timestamp": "2026-03-13T16:24:56.720603+00:00",
+        "lick_signature": "d8e193877781893a58d5479dbd9ff528",
+        "timestamp": "2026-03-13T16:34:53.112256+00:00",
         "amount_released": 5000000000.0,
         "vaults_released": [
           "jpmorgan-dtc-5b-usd-vault-001",
@@ -1154,62 +1154,62 @@
       {
         "operation_number": 7,
         "operation_name": "GFO_LIFT_INVISIBILITY",
-        "operation_id": "GFO-OP07-20260313162456-E7657171",
+        "operation_id": "GFO-OP07-20260313163453-D7714AEC",
         "description": "Lift all invisibility blankets",
         "status": "COMPLETED",
         "is_tail_operation": false,
-        "lick_signature": "520e1b8253a790c959e5632bfdbed1f3",
-        "timestamp": "2026-03-13T16:24:56.720686+00:00"
+        "lick_signature": "f7eb12324e703a244e62cbd33ad28f44",
+        "timestamp": "2026-03-13T16:34:53.112334+00:00"
       },
       {
         "operation_number": 8,
         "operation_name": "GFO_ESCROW_SETTLEMENT",
-        "operation_id": "GFO-OP08-20260313162456-C1595668",
+        "operation_id": "GFO-OP08-20260313163453-E94A2A34",
         "description": "Force escrow settlement completion",
         "status": "COMPLETED",
         "is_tail_operation": false,
-        "lick_signature": "368f8abfb4c9843f47555811691707d4",
-        "timestamp": "2026-03-13T16:24:56.720764+00:00"
+        "lick_signature": "8625c47fea61525e655cef7f11bc0a90",
+        "timestamp": "2026-03-13T16:34:53.112417+00:00"
       },
       {
         "operation_number": 9,
         "operation_name": "GFO_FORCE_POST",
-        "operation_id": "GFO-OP09-20260313162456-9945CE76",
+        "operation_id": "GFO-OP09-20260313163453-9D62B768",
         "description": "Force transaction posting to ledger",
         "status": "COMPLETED",
         "is_tail_operation": false,
-        "lick_signature": "18cfee1e5f8bbc1654cf1fef9cba371c",
-        "timestamp": "2026-03-13T16:24:56.720839+00:00"
+        "lick_signature": "7ecb94217c524c9db1ef640be97b6d4f",
+        "timestamp": "2026-03-13T16:34:53.112494+00:00"
       },
       {
         "operation_number": 10,
         "operation_name": "GFO_MANUAL_CREDIT",
-        "operation_id": "GFO-OP10-20260313162456-920D6105",
+        "operation_id": "GFO-OP10-20260313163453-F09D8615",
         "description": "Force manual credit to beneficiary",
         "status": "COMPLETED",
         "is_tail_operation": false,
-        "lick_signature": "d233eb7510b106e67ca712d7c56ac3bb",
-        "timestamp": "2026-03-13T16:24:56.720916+00:00"
+        "lick_signature": "408c3389158b8c9f23ec87a64156c1c0",
+        "timestamp": "2026-03-13T16:34:53.112569+00:00"
       },
       {
         "operation_number": 11,
         "operation_name": "GFO_OVERRIDE_AUTH",
-        "operation_id": "GFO-OP11-20260313162456-1EAF68F8",
+        "operation_id": "GFO-OP11-20260313163453-0B2F6DAF",
         "description": "Override authentication requirements",
         "status": "COMPLETED",
         "is_tail_operation": false,
-        "lick_signature": "1aec91ee47af22f92cca0091795b9966",
-        "timestamp": "2026-03-13T16:24:56.720997+00:00"
+        "lick_signature": "5b928c8ecfb1d7777687977d1c11a941",
+        "timestamp": "2026-03-13T16:34:53.112645+00:00"
       },
       {
         "operation_number": 12,
         "operation_name": "GFO_LEDGER_MERGE",
-        "operation_id": "GFO-OP12-20260313162456-FDBB5C35",
+        "operation_id": "GFO-OP12-20260313163453-54A975AA",
         "description": "Force ledger merge across systems",
         "status": "COMPLETED",
         "is_tail_operation": false,
-        "lick_signature": "eedbd335e4d72b96d512e5e1dfc3c680",
-        "timestamp": "2026-03-13T16:24:56.721080+00:00",
+        "lick_signature": "1cc6f0567084c36c08c95c4bf015be10",
+        "timestamp": "2026-03-13T16:34:53.112721+00:00",
         "ledgers_merged": [
           "CoreLedger",
           "KoreLedger",
@@ -1222,12 +1222,12 @@
       {
         "operation_number": 13,
         "operation_name": "GFO_ULL_BROADCAST",
-        "operation_id": "GFO-OP13-20260313162456-C9EDDA39",
+        "operation_id": "GFO-OP13-20260313163453-A489C81F",
         "description": "Force ULL broadcast to all hubs",
         "status": "COMPLETED",
         "is_tail_operation": false,
-        "lick_signature": "c72d2fa6919e31ac510b02d769fe66b5",
-        "timestamp": "2026-03-13T16:24:56.721159+00:00",
+        "lick_signature": "392a094ae6c9005227032a2d26db41e1",
+        "timestamp": "2026-03-13T16:34:53.112798+00:00",
         "broadcast_targets": [
           "KoreNetwork",
           "KorePulse",
@@ -1251,124 +1251,124 @@
       {
         "operation_number": 14,
         "operation_name": "FORCED_INDEX_RESET",
-        "operation_id": "GFO-OP14-20260313162456-7449104D",
+        "operation_id": "GFO-OP14-20260313163453-D5994662",
         "description": "Reset forced operation index",
         "status": "COMPLETED",
         "is_tail_operation": true,
-        "lick_signature": "2f1a2087c7ee96de9baf4e500e69a9a6",
-        "timestamp": "2026-03-13T16:24:56.721236+00:00"
+        "lick_signature": "a88f2ea7e3d873bbc297f2533c843f8c",
+        "timestamp": "2026-03-13T16:34:53.112922+00:00"
       },
       {
         "operation_number": 15,
         "operation_name": "FORCED_NODE_RECALIBRATE",
-        "operation_id": "GFO-OP15-20260313162456-6ECBA615",
+        "operation_id": "GFO-OP15-20260313163453-3751981F",
         "description": "Recalibrate settlement nodes",
         "status": "COMPLETED",
         "is_tail_operation": true,
-        "lick_signature": "ad4f5efe1175928b1d93e76abfb247ab",
-        "timestamp": "2026-03-13T16:24:56.721312+00:00"
+        "lick_signature": "2ec0c1b3f66457dea4cc266764c31a7f",
+        "timestamp": "2026-03-13T16:34:53.113002+00:00"
       },
       {
         "operation_number": 16,
         "operation_name": "FORCED_FINALIZE",
-        "operation_id": "GFO-OP16-20260313162456-D2C92D94",
+        "operation_id": "GFO-OP16-20260313163453-3D4C8EE6",
         "description": "Lock-in commit finalization",
         "status": "COMPLETED",
         "is_tail_operation": true,
-        "lick_signature": "7a5a637d23cd9705bef0edbd82ecaaaa",
-        "timestamp": "2026-03-13T16:24:56.721389+00:00"
+        "lick_signature": "0ec282a3b3af7bdb665a6ad8a1ff3acd",
+        "timestamp": "2026-03-13T16:34:53.113082+00:00"
       }
     ],
     "global_orchestrators": [
       {
         "orchestrator": "KoreRouter",
         "status": "EXECUTED",
-        "timestamp": "2026-03-13T16:24:56.721512+00:00"
+        "timestamp": "2026-03-13T16:34:53.113206+00:00"
       },
       {
         "orchestrator": "KoreSettlement",
         "status": "EXECUTED",
-        "timestamp": "2026-03-13T16:24:56.721557+00:00"
+        "timestamp": "2026-03-13T16:34:53.113252+00:00"
       },
       {
         "orchestrator": "KorePulse",
         "status": "EXECUTED",
-        "timestamp": "2026-03-13T16:24:56.721625+00:00"
+        "timestamp": "2026-03-13T16:34:53.113296+00:00"
       },
       {
         "orchestrator": "KoreGuard",
         "status": "EXECUTED",
-        "timestamp": "2026-03-13T16:24:56.721670+00:00"
+        "timestamp": "2026-03-13T16:34:53.113337+00:00"
       },
       {
         "orchestrator": "KoreNetwork",
         "status": "EXECUTED",
-        "timestamp": "2026-03-13T16:24:56.721712+00:00"
+        "timestamp": "2026-03-13T16:34:53.113379+00:00"
       },
       {
         "orchestrator": "KoreOrchestrator",
         "status": "EXECUTED",
-        "timestamp": "2026-03-13T16:24:56.721760+00:00"
+        "timestamp": "2026-03-13T16:34:53.113421+00:00"
       },
       {
         "orchestrator": "UFG",
         "status": "EXECUTED",
-        "timestamp": "2026-03-13T16:24:56.721806+00:00"
+        "timestamp": "2026-03-13T16:34:53.113462+00:00"
       },
       {
         "orchestrator": "ULL",
         "status": "EXECUTED",
-        "timestamp": "2026-03-13T16:24:56.721848+00:00"
+        "timestamp": "2026-03-13T16:34:53.113504+00:00"
       },
       {
         "orchestrator": "BALKC",
         "status": "EXECUTED",
-        "timestamp": "2026-03-13T16:24:56.721890+00:00"
+        "timestamp": "2026-03-13T16:34:53.113546+00:00"
       },
       {
         "orchestrator": "CoreLedger",
         "status": "EXECUTED",
-        "timestamp": "2026-03-13T16:24:56.721930+00:00"
+        "timestamp": "2026-03-13T16:34:53.113587+00:00"
       },
       {
         "orchestrator": "KoreLedger",
         "status": "EXECUTED",
-        "timestamp": "2026-03-13T16:24:56.721971+00:00"
+        "timestamp": "2026-03-13T16:34:53.113629+00:00"
       },
       {
         "orchestrator": "MasterVault",
         "status": "EXECUTED",
-        "timestamp": "2026-03-13T16:24:56.722012+00:00"
+        "timestamp": "2026-03-13T16:34:53.113670+00:00"
       },
       {
         "orchestrator": "SentinelAPI",
         "status": "EXECUTED",
-        "timestamp": "2026-03-13T16:24:56.722053+00:00"
+        "timestamp": "2026-03-13T16:34:53.113710+00:00"
       },
       {
         "orchestrator": "KoreVault",
         "status": "EXECUTED",
-        "timestamp": "2026-03-13T16:24:56.722094+00:00"
+        "timestamp": "2026-03-13T16:34:53.113750+00:00"
       },
       {
         "orchestrator": "KoreTreasury",
         "status": "EXECUTED",
-        "timestamp": "2026-03-13T16:24:56.722133+00:00"
+        "timestamp": "2026-03-13T16:34:53.113791+00:00"
       },
       {
         "orchestrator": "PayBlockX",
         "status": "EXECUTED",
-        "timestamp": "2026-03-13T16:24:56.722176+00:00"
+        "timestamp": "2026-03-13T16:34:53.113848+00:00"
       },
       {
         "orchestrator": "Watchdog",
         "status": "EXECUTED",
-        "timestamp": "2026-03-13T16:24:56.722217+00:00"
+        "timestamp": "2026-03-13T16:34:53.113895+00:00"
       },
       {
         "orchestrator": "GlobalMesh",
         "status": "EXECUTED",
-        "timestamp": "2026-03-13T16:24:56.722257+00:00"
+        "timestamp": "2026-03-13T16:34:53.113938+00:00"
       }
     ],
     "total_operations": 16,
@@ -1381,25 +1381,25 @@
     "status": "GFO_FORCE_RELEASE_COMPLETE"
   },
   "workflow_13_csd_clearstream_euroclear": {
-    "workflow_id": "CSD-FORCE-REG-20260313162456-9A639B7E",
-    "kore_id": "KORE-TXN-13032605B/1E79-F52E",
-    "uetr": "128C522436C7466E8E4AC3E8743818F6E544",
-    "trn": "DTC-5B-20260313-06D061D5",
+    "workflow_id": "CSD-FORCE-REG-20260313163453-B2B263CF",
+    "kore_id": "KORE-TXN-13032605B/9A9F-4CD4",
+    "uetr": "0CB487BBF7EC4B3AA53564CBFF02C1DA474E",
+    "trn": "DTC-5B-20260313-D2AC59C1",
     "amount": 5000000000.0,
     "currency": "USD",
-    "timestamp": "2026-03-13T16:24:56.722647+00:00",
+    "timestamp": "2026-03-13T16:34:53.114305+00:00",
     "registrations": [
       {
         "csd": "CLEARSTREAM",
         "depository": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
         "location": "42 Avenue JF Kennedy, L-1855 Luxembourg",
-        "deposit_reference": "CLR-20260313-DTC5B-DCEC12D3",
-        "account_number": "CLR5DE314DDB2",
-        "isin": "US0880047883",
-        "cusip": "3286EA963",
-        "common_code": "CFDBAB7F9",
-        "coreledger_isin": "CLBK2026031300305A",
+        "deposit_reference": "CLR-20260313-DTC5B-2F168736",
+        "account_number": "CLRE5B4302E87",
+        "isin": "US5263707631",
+        "cusip": "443B05935",
+        "common_code": "CFDA297C1",
+        "coreledger_isin": "CLBK20260313CD0124",
         "instrument_type": "DEMAND_TRANSFER_CERTIFICATE",
         "instrument_name": "5B USD DTC JP Morgan to Hamilton Reserve",
         "principal": 5000000000.0,
@@ -1419,34 +1419,34 @@
         "visibility_status": "VISIBLE",
         "portal_access": "Clearstream CreationOnline / Xact Web Portal",
         "searchable_identifiers": {
-          "isin": "US0880047883",
-          "cusip": "3286EA963",
-          "common_code": "CFDBAB7F9",
-          "deposit_reference": "CLR-20260313-DTC5B-DCEC12D3",
-          "kore_id": "KORE-TXN-13032605B/1E79-F52E"
+          "isin": "US5263707631",
+          "cusip": "443B05935",
+          "common_code": "CFDA297C1",
+          "deposit_reference": "CLR-20260313-DTC5B-2F168736",
+          "kore_id": "KORE-TXN-13032605B/9A9F-4CD4"
         },
         "verification_methods": [
-          "Search by ISIN: US0880047883",
-          "Search by CUSIP: 3286EA963",
-          "Search by Common Code: CFDBAB7F9",
-          "Deposit Reference: CLR-20260313-DTC5B-DCEC12D3",
-          "Search on Nexus: US0880047883 or 3286EA963"
+          "Search by ISIN: US5263707631",
+          "Search by CUSIP: 443B05935",
+          "Search by Common Code: CFDA297C1",
+          "Deposit Reference: CLR-20260313-DTC5B-2F168736",
+          "Search on Nexus: US5263707631 or 443B05935"
         ],
-        "lick_signature": "a9fbcef61acc8bcfdf1582ee965d2b9b",
-        "blockchain_anchor": "bbf98dc60a94d58d94abd4d3c8c53dd5483f39b6213f874becaa4311f950dcf1",
-        "timestamp": "2026-03-13T16:24:56.723086+00:00"
+        "lick_signature": "dd851e888b58141e046c496039034acf",
+        "blockchain_anchor": "bc45512b8c303487ab32c6216e20095c0d6c06a8406b0326a99b79b66e0a1872",
+        "timestamp": "2026-03-13T16:34:53.114796+00:00"
       },
       {
         "csd": "EUROCLEAR",
         "depository": "Euroclear Bank S.A./N.V.",
         "depository_code": "MABORBEBBECL",
         "location": "1 Boulevard du Roi Albert II, B-1210 Brussels, Belgium",
-        "deposit_reference": "EUR-20260313-DTC5B-70C9D128",
-        "account_number": "EUR47C1FC1135",
-        "isin": "US0880047883",
-        "cusip": "3286EA963",
-        "common_code": "CFDBAB7F9",
-        "coreledger_isin": "CLBK2026031300305A",
+        "deposit_reference": "EUR-20260313-DTC5B-B1DA4359",
+        "account_number": "EURE6DFF09AA5",
+        "isin": "US5263707631",
+        "cusip": "443B05935",
+        "common_code": "CFDA297C1",
+        "coreledger_isin": "CLBK20260313CD0124",
         "instrument_type": "DEMAND_TRANSFER_CERTIFICATE",
         "instrument_name": "5B USD DTC JP Morgan to Hamilton Reserve",
         "principal": 5000000000.0,
@@ -1466,43 +1466,43 @@
         "visibility_status": "VISIBLE",
         "portal_access": "EasyWay / FundSettle",
         "searchable_identifiers": {
-          "isin": "US0880047883",
-          "cusip": "3286EA963",
-          "common_code": "CFDBAB7F9",
-          "deposit_reference": "EUR-20260313-DTC5B-70C9D128",
-          "kore_id": "KORE-TXN-13032605B/1E79-F52E"
+          "isin": "US5263707631",
+          "cusip": "443B05935",
+          "common_code": "CFDA297C1",
+          "deposit_reference": "EUR-20260313-DTC5B-B1DA4359",
+          "kore_id": "KORE-TXN-13032605B/9A9F-4CD4"
         },
         "verification_methods": [
-          "Search by ISIN: US0880047883",
-          "Search by CUSIP: 3286EA963",
-          "Search by Common Code: CFDBAB7F9",
-          "Deposit Reference: EUR-20260313-DTC5B-70C9D128",
-          "Search on Nexus: US0880047883 or 3286EA963"
+          "Search by ISIN: US5263707631",
+          "Search by CUSIP: 443B05935",
+          "Search by Common Code: CFDA297C1",
+          "Deposit Reference: EUR-20260313-DTC5B-B1DA4359",
+          "Search on Nexus: US5263707631 or 443B05935"
         ],
-        "lick_signature": "7e26008519d3ceda2c8542445bdcdde2",
-        "blockchain_anchor": "f334b6115adf36c288f56817fad5f35687303c862487576dbb98af0f13a8be2e",
-        "timestamp": "2026-03-13T16:24:56.723720+00:00"
+        "lick_signature": "179c379ac1cfa24a10fc327600138d9a",
+        "blockchain_anchor": "f6db2fb1f3d429ea09f1f038cc6b9ce620332eed42a2377bcb4f819435e2458d",
+        "timestamp": "2026-03-13T16:34:53.115427+00:00"
       }
     ],
-    "isin": "US0880047883",
-    "cusip": "3286EA963",
-    "common_code": "CFDBAB7F9",
-    "coreledger_isin": "CLBK2026031300305A",
+    "isin": "US5263707631",
+    "cusip": "443B05935",
+    "common_code": "CFDA297C1",
+    "coreledger_isin": "CLBK20260313CD0124",
     "nexus_registration": {
       "platform": "KoreNet Nexus Securities Search & Discovery",
-      "registration_id": "NEXUS-REG-20260313162456-C61B048E",
+      "registration_id": "NEXUS-REG-20260313163453-6555CE74",
       "instrument_name": "5B USD DTC JP Morgan to Hamilton Reserve",
       "instrument_type": "DEMAND_TRANSFER_CERTIFICATE",
       "principal": 5000000000.0,
       "currency": "USD",
       "identifiers": {
-        "isin": "US0880047883",
-        "cusip": "3286EA963",
-        "common_code": "CFDBAB7F9",
-        "coreledger_isin": "CLBK2026031300305A",
-        "kore_id": "KORE-TXN-13032605B/1E79-F52E",
-        "uetr": "128C522436C7466E8E4AC3E8743818F6E544",
-        "trn": "DTC-5B-20260313-06D061D5"
+        "isin": "US5263707631",
+        "cusip": "443B05935",
+        "common_code": "CFDA297C1",
+        "coreledger_isin": "CLBK20260313CD0124",
+        "kore_id": "KORE-TXN-13032605B/9A9F-4CD4",
+        "uetr": "0CB487BBF7EC4B3AA53564CBFF02C1DA474E",
+        "trn": "DTC-5B-20260313-D2AC59C1"
       },
       "issuer": {
         "name": "JP Morgan Chase Bank",
@@ -1515,14 +1515,14 @@
       "csd_registrations": {
         "clearstream": {
           "depository_code": "CEDELULLXXX",
-          "deposit_reference": "CLR-20260313-DTC5B-DCEC12D3",
-          "account": "CLR5DE314DDB2",
+          "deposit_reference": "CLR-20260313-DTC5B-2F168736",
+          "account": "CLRE5B4302E87",
           "status": "FORCE_REGISTERED"
         },
         "euroclear": {
           "depository_code": "MABORBEBBECL",
-          "deposit_reference": "EUR-20260313-DTC5B-70C9D128",
-          "account": "EUR47C1FC1135",
+          "deposit_reference": "EUR-20260313-DTC5B-B1DA4359",
+          "account": "EURE6DFF09AA5",
           "status": "FORCE_REGISTERED"
         }
       },
@@ -1553,31 +1553,31 @@
         "searchable_on_refinitiv": true
       },
       "search_queries": {
-        "by_isin": "ISIN=US0880047883",
-        "by_cusip": "CUSIP=3286EA963",
-        "by_common_code": "COMMON_CODE=CFDBAB7F9",
-        "by_kore_id": "KORE_ID=KORE-TXN-13032605B/1E79-F52E",
+        "by_isin": "ISIN=US5263707631",
+        "by_cusip": "CUSIP=443B05935",
+        "by_common_code": "COMMON_CODE=CFDA297C1",
+        "by_kore_id": "KORE_ID=KORE-TXN-13032605B/9A9F-4CD4",
         "by_instrument_name": "NAME=5B USD DTC JP Morgan to Hamilton Reserve"
       },
-      "nexus_url": "https://api.korenet.cloud/api/nexus/search?isin=US0880047883",
+      "nexus_url": "https://api.korenet.cloud/api/nexus/search?isin=US5263707631",
       "status": "INDEXED_AND_SEARCHABLE",
-      "lick_signature": "2e2ca5e55d8a8dca1736237af4b18680",
-      "timestamp": "2026-03-13T16:24:56.724374+00:00"
+      "lick_signature": "93ff9cd537aadae7fcc0e30f31b1bd51",
+      "timestamp": "2026-03-13T16:34:53.116100+00:00"
     },
     "lexisnexis_registration": {
       "platform": "LexisNexis Risk Solutions - Securities Search & Compliance",
-      "registration_id": "LEXISNEXIS-REG-20260313162456-55C066CE",
+      "registration_id": "LEXISNEXIS-REG-20260313163453-7264CD0B",
       "instrument_name": "5B USD DTC JP Morgan to Hamilton Reserve",
       "instrument_type": "DEMAND_TRANSFER_CERTIFICATE",
       "principal": 5000000000.0,
       "currency": "USD",
       "identifiers": {
-        "isin": "US0880047883",
-        "cusip": "3286EA963",
-        "common_code": "CFDBAB7F9",
-        "kore_id": "KORE-TXN-13032605B/1E79-F52E",
-        "uetr": "128C522436C7466E8E4AC3E8743818F6E544",
-        "trn": "DTC-5B-20260313-06D061D5"
+        "isin": "US5263707631",
+        "cusip": "443B05935",
+        "common_code": "CFDA297C1",
+        "kore_id": "KORE-TXN-13032605B/9A9F-4CD4",
+        "uetr": "0CB487BBF7EC4B3AA53564CBFF02C1DA474E",
+        "trn": "DTC-5B-20260313-D2AC59C1"
       },
       "issuer": {
         "name": "JP Morgan Chase Bank",
@@ -1627,18 +1627,18 @@
         "overall_status": "COMPLIANT"
       },
       "search_queries": {
-        "by_isin": "ISIN=US0880047883",
-        "by_cusip": "CUSIP=3286EA963",
-        "by_common_code": "COMMON_CODE=CFDBAB7F9",
+        "by_isin": "ISIN=US5263707631",
+        "by_cusip": "CUSIP=443B05935",
+        "by_common_code": "COMMON_CODE=CFDA297C1",
         "by_instrument_name": "NAME=5B USD DTC JP Morgan to Hamilton Reserve",
         "by_issuer": "ISSUER=JP Morgan Chase Bank",
         "by_beneficiary": "BENEFICIARY=Hamilton Reserve Bank",
         "by_swift": "SWIFT=IRVTUS3N"
       },
-      "lexisnexis_url": "https://api.korenet.cloud/api/lexisnexis/search?isin=US0880047883&cusip=3286EA963",
+      "lexisnexis_url": "https://api.korenet.cloud/api/lexisnexis/search?isin=US5263707631&cusip=443B05935",
       "status": "INDEXED_AND_SEARCHABLE",
-      "lick_signature": "557d002e5d76c6567ba144a207bdf64b",
-      "timestamp": "2026-03-13T16:24:56.725246+00:00"
+      "lick_signature": "26e07a701314597d13e7127cb561ed5f",
+      "timestamp": "2026-03-13T16:34:53.117005+00:00"
     },
     "ull_broadcast": {
       "targets": [
@@ -1717,35 +1717,539 @@
     "all_searchable_on_nexus": true,
     "all_searchable_on_lexisnexis": true
   },
+  "deep_downstream_root_trace": {
+    "trace_id": "DDRT-20260313163453-608BEDB4",
+    "kore_id": "KORE-TXN-13032605B/9A9F-4CD4",
+    "uetr": "0CB487BBF7EC4B3AA53564CBFF02C1DA474E",
+    "trn": "DTC-5B-20260313-D2AC59C1",
+    "amount": 5000000000.0,
+    "currency": "USD",
+    "trace_mode": "DEEP_DOWNSTREAM_ROOT",
+    "trace_depth": "FULL",
+    "timestamp": "2026-03-13T16:34:53.119123+00:00",
+    "hops": [
+      {
+        "hop_number": 0,
+        "layer": "ROOT_ORIGIN",
+        "system": "JP Morgan Chase Bank",
+        "system_code": "CHASUS33",
+        "system_type": "ORIGINATING_BANK",
+        "action": "DTC_ISSUANCE",
+        "description": "5B USD Demand Transfer Certificate issued by JP Morgan Chase Bank",
+        "rail": "INTERNAL",
+        "hop_hash": "dafc338588c78625bcef8fd37cba348c92c73c0a2c9bcf38b3acd142bd9b7afc",
+        "previous_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "lick_signature": "71b811c6d52050f66aa929a5d0e37091",
+        "status": "TRACED",
+        "timestamp": "2026-03-13T16:34:53.119435+00:00",
+        "amount": 5000000000.0,
+        "vault_id": "jpmorgan-dtc-5b-usd-vault-001"
+      },
+      {
+        "hop_number": 1,
+        "layer": "SWIFT_GPI",
+        "system": "SWIFT Global Payments Innovation",
+        "system_code": "SWIFT_GPI_TRACKER",
+        "system_type": "MESSAGING_NETWORK",
+        "action": "MT103_DISPATCH",
+        "description": "SWIFT GPI MT103 message dispatched with UETR tracking",
+        "rail": "SWIFT_GPI",
+        "hop_hash": "3129722a9702bf44839b78436ea21e44da72996a715219914b306a28db092211",
+        "previous_hash": "dafc338588c78625bcef8fd37cba348c92c73c0a2c9bcf38b3acd142bd9b7afc",
+        "lick_signature": "057f91a262095d41967a8f1d705a567d",
+        "status": "TRACED",
+        "timestamp": "2026-03-13T16:34:53.119605+00:00",
+        "message_type": "MT103",
+        "uetr": "0CB487BBF7EC4B3AA53564CBFF02C1DA474E"
+      },
+      {
+        "hop_number": 2,
+        "layer": "FEDWIRE",
+        "system": "Federal Reserve Fedwire Funds Service",
+        "system_code": "FEDWIRE_FFS",
+        "system_type": "REAL_TIME_GROSS_SETTLEMENT",
+        "action": "RTGS_SETTLEMENT",
+        "description": "Real-time gross settlement via Federal Reserve Fedwire",
+        "rail": "FEDWIRE",
+        "hop_hash": "d39ee624029674d98f4218e5a094fdfecea267d4d392877f643f15c82254a400",
+        "previous_hash": "3129722a9702bf44839b78436ea21e44da72996a715219914b306a28db092211",
+        "lick_signature": "bbabebae4d018654a502d17e737a36bc",
+        "status": "TRACED",
+        "timestamp": "2026-03-13T16:34:53.119767+00:00",
+        "settlement_type": "RTGS"
+      },
+      {
+        "hop_number": 3,
+        "layer": "CHIPS",
+        "system": "Clearing House Interbank Payments System",
+        "system_code": "CHIPS_NYC",
+        "system_type": "CLEARING_HOUSE",
+        "action": "MULTILATERAL_NETTING",
+        "description": "CHIPS multilateral netting and final settlement",
+        "rail": "CHIPS",
+        "hop_hash": "7a75b830763e9b614ddc1ea5c497fa1b8c19049f075834b0404453d0c25e13ec",
+        "previous_hash": "d39ee624029674d98f4218e5a094fdfecea267d4d392877f643f15c82254a400",
+        "lick_signature": "91358a81c915ec146baf52d584985be7",
+        "status": "TRACED",
+        "timestamp": "2026-03-13T16:34:53.119953+00:00",
+        "clearing_type": "MULTILATERAL_NET"
+      },
+      {
+        "hop_number": 4,
+        "layer": "KORE_ORCHESTRATION",
+        "system": "KoreOrchestrator",
+        "system_code": "KORE-ORCH",
+        "system_type": "WORKFLOW_ORCHESTRATOR",
+        "action": "SESSION_ORCHESTRATION",
+        "description": "KoreOrchestrator workflow session coordination and sequencing",
+        "rail": "KORENET_INTERNAL",
+        "hop_hash": "8793ea5409473ba6779af6be7545caab0d3a7f76a0d9fe14490fc669c2ac634e",
+        "previous_hash": "7a75b830763e9b614ddc1ea5c497fa1b8c19049f075834b0404453d0c25e13ec",
+        "lick_signature": "35763be8188be57f5acdb21f6c6c6e1d",
+        "status": "TRACED",
+        "timestamp": "2026-03-13T16:34:53.120154+00:00",
+        "session_id": "ORCH-20260313163453-DD0663CC"
+      },
+      {
+        "hop_number": 5,
+        "layer": "KORE_ROUTING",
+        "system": "KoreRouter",
+        "system_code": "KORE-RTR",
+        "system_type": "PAYMENT_ROUTER",
+        "action": "OPTIMAL_ROUTING",
+        "description": "KoreRouter optimal payment routing via SWIFT GPI / FEDWIRE / CHIPS",
+        "rail": "KORENET_INTERNAL",
+        "hop_hash": "e4d5283abd579182ed9761ba47805c2fa850b75d8288e42550e399a3aac272c2",
+        "previous_hash": "8793ea5409473ba6779af6be7545caab0d3a7f76a0d9fe14490fc669c2ac634e",
+        "lick_signature": "baf93a9cd25b40a4116be9cdbfc4647d",
+        "status": "TRACED",
+        "timestamp": "2026-03-13T16:34:53.120314+00:00",
+        "routing_id": "RTR-46F55FD79371",
+        "routing_mode": "OPTIMAL_SWIFT_DOMESTIC"
+      },
+      {
+        "hop_number": 6,
+        "layer": "KORE_SETTLEMENT",
+        "system": "KoreSettlement",
+        "system_code": "KORE-SETTLE",
+        "system_type": "SETTLEMENT_ENGINE",
+        "action": "T0_SETTLEMENT",
+        "description": "KoreSettlement T+0 real-time settlement engine execution",
+        "rail": "KORENET_INTERNAL",
+        "hop_hash": "b7dafbe451230bb9f8ba21cca4f53e10a43323ff7a649da377066823531afc86",
+        "previous_hash": "e4d5283abd579182ed9761ba47805c2fa850b75d8288e42550e399a3aac272c2",
+        "lick_signature": "3eaa4004f5214719330302a073983b77",
+        "status": "TRACED",
+        "timestamp": "2026-03-13T16:34:53.120470+00:00",
+        "settlement_type": "T+0"
+      },
+      {
+        "hop_number": 7,
+        "layer": "ESCROW",
+        "system": "KoreNet Escrow Framework",
+        "system_code": "KORE-ESCROW",
+        "system_type": "ESCROW_SMART_CONTRACT",
+        "action": "MULTISIG_RELEASE",
+        "description": "Escrow multisig release with on-chain anchor and 2 required signers",
+        "rail": "KORENET_INTERNAL",
+        "hop_hash": "d5565989a6292c7c0ab77f8de249dd153d7fe95e2f81079d32c48f6c6a1c6a96",
+        "previous_hash": "b7dafbe451230bb9f8ba21cca4f53e10a43323ff7a649da377066823531afc86",
+        "lick_signature": "5070c5db73a55a193e2276882d218cc8",
+        "status": "TRACED",
+        "timestamp": "2026-03-13T16:34:53.120624+00:00",
+        "escrow_address": "0x4565555b8a7e4f0a26a35e6e93dbec0401d33373",
+        "required_signers": 2
+      },
+      {
+        "hop_number": 8,
+        "layer": "VAULT_SOURCE",
+        "system": "MasterVault (JP Morgan)",
+        "system_code": "VAULT-SRC",
+        "system_type": "CUSTODY_VAULT",
+        "action": "FUND_WITHDRAWAL",
+        "description": "5B USD withdrawn from JP Morgan custody vault",
+        "rail": "VAULT_INTERNAL",
+        "hop_hash": "ee614d4e883f005a49d5a98ee672b2d0210873f5cf447555f1659c592e88a5fa",
+        "previous_hash": "d5565989a6292c7c0ab77f8de249dd153d7fe95e2f81079d32c48f6c6a1c6a96",
+        "lick_signature": "214d649cc9366af0c9bfacb172b964e8",
+        "status": "TRACED",
+        "timestamp": "2026-03-13T16:34:53.120789+00:00",
+        "vault_id": "jpmorgan-dtc-5b-usd-vault-001",
+        "debit_amount": 5000000000.0
+      },
+      {
+        "hop_number": 9,
+        "layer": "CORE_LEDGER_DEBIT",
+        "system": "CoreLedger",
+        "system_code": "CORE-LDG",
+        "system_type": "MASTER_LEDGER",
+        "action": "DEBIT_POSTING",
+        "description": "Debit posting to CoreLedger for source account",
+        "rail": "LEDGER_INTERNAL",
+        "hop_hash": "0f42c9cb8790d05ba73de5aa8e0329b836062bdadb28404e8028d40b6e088ef7",
+        "previous_hash": "ee614d4e883f005a49d5a98ee672b2d0210873f5cf447555f1659c592e88a5fa",
+        "lick_signature": "6844b06cd34686309ccb68e1178ca5b6",
+        "status": "TRACED",
+        "timestamp": "2026-03-13T16:34:53.120975+00:00",
+        "posting_type": "DEBIT",
+        "amount": 5000000000.0
+      },
+      {
+        "hop_number": 10,
+        "layer": "KORE_LEDGER_SYNC",
+        "system": "KoreLedger",
+        "system_code": "KORE-LDG",
+        "system_type": "DISTRIBUTED_LEDGER",
+        "action": "LEDGER_SYNC",
+        "description": "KoreLedger distributed ledger synchronization and anchoring",
+        "rail": "LEDGER_INTERNAL",
+        "hop_hash": "6bff3258cb1048f43e3e48bf412fc492ed011dd867abf689a1fea3f31aba74fa",
+        "previous_hash": "0f42c9cb8790d05ba73de5aa8e0329b836062bdadb28404e8028d40b6e088ef7",
+        "lick_signature": "9e6e001a22f06826b4d16361d512e790",
+        "status": "TRACED",
+        "timestamp": "2026-03-13T16:34:53.121129+00:00",
+        "sync_status": "ANCHORED"
+      },
+      {
+        "hop_number": 11,
+        "layer": "ULL_MASTER",
+        "system": "ULL-MASTER-HUB",
+        "system_code": "ULL-MASTER",
+        "system_type": "UNIVERSAL_LEDGER_LAYER",
+        "action": "ULL_BROADCAST",
+        "description": "Universal Ledger Layer broadcast to 16 downstream systems",
+        "rail": "ULL",
+        "hop_hash": "1ccdfc36a64e7d6a5b7cbcea53dc37a77155fb9b9a0c657c0e9cf672dfd94e48",
+        "previous_hash": "6bff3258cb1048f43e3e48bf412fc492ed011dd867abf689a1fea3f31aba74fa",
+        "lick_signature": "7fc3a71423d2c419f8d6f16f407ba946",
+        "status": "TRACED",
+        "timestamp": "2026-03-13T16:34:53.121282+00:00",
+        "broadcast_targets": 16
+      },
+      {
+        "hop_number": 12,
+        "layer": "BLOCKCHAIN",
+        "system": "KoreChain.Validators",
+        "system_code": "KORECHAIN",
+        "system_type": "BLOCKCHAIN_ANCHOR",
+        "action": "BLOCK_ANCHORING",
+        "description": "Transaction hash anchored to KoreChain validators for immutability",
+        "rail": "BLOCKCHAIN",
+        "hop_hash": "3f48f4bd4e5bdaf74383cc47fc67c3714bfd4acc09da47b4a5496a202c683ebd",
+        "previous_hash": "1ccdfc36a64e7d6a5b7cbcea53dc37a77155fb9b9a0c657c0e9cf672dfd94e48",
+        "lick_signature": "409478d3aa4e931951167d0353dee4f5",
+        "status": "TRACED",
+        "timestamp": "2026-03-13T16:34:53.121443+00:00"
+      },
+      {
+        "hop_number": 13,
+        "layer": "COMPLIANCE",
+        "system": "ComplianceEngine",
+        "system_code": "COMP-ENG",
+        "system_type": "COMPLIANCE_GATEWAY",
+        "action": "AML_KYC_SCREENING",
+        "description": "AML/KYC/Sanctions/PEP/Adverse Media compliance screening",
+        "rail": "COMPLIANCE",
+        "hop_hash": "2b73f242ed4c2b5c5f0fef0f475338fe26f502ce205900aeaa50e7bb77c05e21",
+        "previous_hash": "3f48f4bd4e5bdaf74383cc47fc67c3714bfd4acc09da47b4a5496a202c683ebd",
+        "lick_signature": "66a0ef2812c773b14358f333cdbb2dda",
+        "status": "TRACED",
+        "timestamp": "2026-03-13T16:34:53.121595+00:00",
+        "checks_passed": 5
+      },
+      {
+        "hop_number": 14,
+        "layer": "SECURITY",
+        "system": "KoreGuard",
+        "system_code": "KORE-GUARD",
+        "system_type": "SECURITY_LAYER",
+        "action": "FRAUD_SCREENING",
+        "description": "KoreGuard security and fraud screening layer verification",
+        "rail": "SECURITY",
+        "hop_hash": "076417378dddf5685363f1aecfe177ef8dd45a1d2200174f1494dd1c5ab70c9d",
+        "previous_hash": "2b73f242ed4c2b5c5f0fef0f475338fe26f502ce205900aeaa50e7bb77c05e21",
+        "lick_signature": "cc3112a47066d08388683310dcd259f1",
+        "status": "TRACED",
+        "timestamp": "2026-03-13T16:34:53.121758+00:00",
+        "risk_level": "LOW"
+      },
+      {
+        "hop_number": 15,
+        "layer": "MONITORING",
+        "system": "KorePulse",
+        "system_code": "KORE-PULSE",
+        "system_type": "REAL_TIME_MONITORING",
+        "action": "TRANSACTION_MONITORING",
+        "description": "KorePulse real-time transaction monitoring and alerting",
+        "rail": "MONITORING",
+        "hop_hash": "af29297d7b95a04ec57ba963dc282210f1f9db559a8067fb560b3af7110d3615",
+        "previous_hash": "076417378dddf5685363f1aecfe177ef8dd45a1d2200174f1494dd1c5ab70c9d",
+        "lick_signature": "5bf482935f9a7f99000378858c51bc63",
+        "status": "TRACED",
+        "timestamp": "2026-03-13T16:34:53.121948+00:00",
+        "anomaly_score": 0.02
+      },
+      {
+        "hop_number": 16,
+        "layer": "CSD_CLEARSTREAM",
+        "system": "Clearstream Banking S.A.",
+        "system_code": "CEDELULLXXX",
+        "system_type": "CENTRAL_SECURITIES_DEPOSITORY",
+        "action": "CSD_FORCE_REGISTRATION",
+        "description": "Clearstream CSD force registration and instrument visibility",
+        "rail": "CSD_BRIDGE",
+        "hop_hash": "8ab8d373465882370212d29eba611b52ad56847e977a6f501dbbe376e23c1dfd",
+        "previous_hash": "af29297d7b95a04ec57ba963dc282210f1f9db559a8067fb560b3af7110d3615",
+        "lick_signature": "5e9f65c4bff74a1821516b5e02855e17",
+        "status": "TRACED",
+        "timestamp": "2026-03-13T16:34:53.122110+00:00",
+        "portal": "Clearstream CreationOnline / Xact Web Portal",
+        "regulator": "Commission de Surveillance du Secteur Financier (CSSF)"
+      },
+      {
+        "hop_number": 17,
+        "layer": "CSD_EUROCLEAR",
+        "system": "Euroclear Bank S.A./N.V.",
+        "system_code": "MABORBEBBECL",
+        "system_type": "CENTRAL_SECURITIES_DEPOSITORY",
+        "action": "CSD_FORCE_REGISTRATION",
+        "description": "Euroclear CSD force registration and instrument visibility",
+        "rail": "CSD_BRIDGE",
+        "hop_hash": "0d2a279788793c3508833c9b4feaf322fb06df9c7adaa9e9851d2fd3dee12d62",
+        "previous_hash": "8ab8d373465882370212d29eba611b52ad56847e977a6f501dbbe376e23c1dfd",
+        "lick_signature": "5559e63111c5c7191b36e7c700b96d8d",
+        "status": "TRACED",
+        "timestamp": "2026-03-13T16:34:53.122264+00:00",
+        "portal": "EasyWay / FundSettle",
+        "regulator": "National Bank of Belgium (NBB)"
+      },
+      {
+        "hop_number": 18,
+        "layer": "NEXUS_SEARCH",
+        "system": "KoreNet Nexus Securities Search & Discovery",
+        "system_code": "NEXUS-IDX",
+        "system_type": "SEARCH_INDEX",
+        "action": "GLOBAL_INDEXING",
+        "description": "Nexus global search indexing across 7 platforms",
+        "rail": "SEARCH",
+        "hop_hash": "5b12e8a749dc6ad3ffca8b1fcd125d52aef0751555ff46bc78a68b4852d22dde",
+        "previous_hash": "0d2a279788793c3508833c9b4feaf322fb06df9c7adaa9e9851d2fd3dee12d62",
+        "lick_signature": "a324a61419ad2b47055f6ffbb6dc5ad8",
+        "status": "TRACED",
+        "timestamp": "2026-03-13T16:34:53.122418+00:00",
+        "search_engines": 7,
+        "index_types": 7
+      },
+      {
+        "hop_number": 19,
+        "layer": "LEXISNEXIS",
+        "system": "LexisNexis Risk Solutions - Securities Search & Compliance",
+        "system_code": "LEXISNEXIS-BRIDGE",
+        "system_type": "COMPLIANCE_SEARCH_PLATFORM",
+        "action": "SEARCH_REGISTRATION",
+        "description": "LexisNexis searchability registration across 5 databases",
+        "rail": "SEARCH",
+        "hop_hash": "cc887f02b990e1bf6f5e5c30fb1713ce388e0ec7fe38bcdb8f8bf903128f7254",
+        "previous_hash": "5b12e8a749dc6ad3ffca8b1fcd125d52aef0751555ff46bc78a68b4852d22dde",
+        "lick_signature": "e6a15adbd34177aaba8b3994a747708f",
+        "status": "TRACED",
+        "timestamp": "2026-03-13T16:34:53.122571+00:00",
+        "databases": 5,
+        "compliance_checks": 5
+      },
+      {
+        "hop_number": 20,
+        "layer": "VAULT_DESTINATION",
+        "system": "MasterVault (Hamilton Reserve)",
+        "system_code": "VAULT-DST",
+        "system_type": "CUSTODY_VAULT",
+        "action": "FUND_CREDIT",
+        "description": "5B USD credited to Hamilton Reserve custody vault",
+        "rail": "VAULT_INTERNAL",
+        "hop_hash": "e0c6386a78d2ac74704552b66d9f0de260e65558ce355bd5de57ff5373bfb330",
+        "previous_hash": "cc887f02b990e1bf6f5e5c30fb1713ce388e0ec7fe38bcdb8f8bf903128f7254",
+        "lick_signature": "f831682efbea76a893ddab42d1d3f7ab",
+        "status": "TRACED",
+        "timestamp": "2026-03-13T16:34:53.122724+00:00",
+        "vault_id": "hamilton-reserve-dtc-5b-usd-vault-001",
+        "credit_amount": 5000000000.0
+      },
+      {
+        "hop_number": 21,
+        "layer": "CORE_LEDGER_CREDIT",
+        "system": "CoreLedger",
+        "system_code": "CORE-LDG",
+        "system_type": "MASTER_LEDGER",
+        "action": "CREDIT_POSTING",
+        "description": "Credit posting to CoreLedger for destination account",
+        "rail": "LEDGER_INTERNAL",
+        "hop_hash": "74b86c00e5c654edd6f2aedb8e52ad279730a63c0cbd518312a5c4fbfe694765",
+        "previous_hash": "e0c6386a78d2ac74704552b66d9f0de260e65558ce355bd5de57ff5373bfb330",
+        "lick_signature": "d17d5d9e8ba9fa8895d699e3262fa6e4",
+        "status": "TRACED",
+        "timestamp": "2026-03-13T16:34:53.122903+00:00",
+        "posting_type": "CREDIT",
+        "amount": 5000000000.0
+      },
+      {
+        "hop_number": 22,
+        "layer": "FINAL_DESTINATION",
+        "system": "Hamilton Reserve Bank",
+        "system_code": "IRVTUS3N",
+        "system_type": "BENEFICIARY_BANK",
+        "action": "FUND_RECEIPT_CONFIRMATION",
+        "description": "5B USD received and confirmed at Hamilton Reserve Bank (IRVTUS3N)",
+        "rail": "DESTINATION",
+        "hop_hash": "887fe0de5f232ddfc448ff12ae012b22efbec66579a07038688e7fc7b7c9a66e",
+        "previous_hash": "74b86c00e5c654edd6f2aedb8e52ad279730a63c0cbd518312a5c4fbfe694765",
+        "lick_signature": "761eba9945aa992deeba7ea7e01229bc",
+        "status": "CREDITED_AND_SPENDABLE",
+        "timestamp": "2026-03-13T16:34:53.123069+00:00",
+        "amount": 5000000000.0,
+        "vault_id": "hamilton-reserve-dtc-5b-usd-vault-001",
+        "swift": "IRVTUS3N"
+      }
+    ],
+    "hash_chain": [
+      "dafc338588c78625bcef8fd37cba348c92c73c0a2c9bcf38b3acd142bd9b7afc",
+      "3129722a9702bf44839b78436ea21e44da72996a715219914b306a28db092211",
+      "d39ee624029674d98f4218e5a094fdfecea267d4d392877f643f15c82254a400",
+      "7a75b830763e9b614ddc1ea5c497fa1b8c19049f075834b0404453d0c25e13ec",
+      "8793ea5409473ba6779af6be7545caab0d3a7f76a0d9fe14490fc669c2ac634e",
+      "e4d5283abd579182ed9761ba47805c2fa850b75d8288e42550e399a3aac272c2",
+      "b7dafbe451230bb9f8ba21cca4f53e10a43323ff7a649da377066823531afc86",
+      "d5565989a6292c7c0ab77f8de249dd153d7fe95e2f81079d32c48f6c6a1c6a96",
+      "ee614d4e883f005a49d5a98ee672b2d0210873f5cf447555f1659c592e88a5fa",
+      "0f42c9cb8790d05ba73de5aa8e0329b836062bdadb28404e8028d40b6e088ef7",
+      "6bff3258cb1048f43e3e48bf412fc492ed011dd867abf689a1fea3f31aba74fa",
+      "1ccdfc36a64e7d6a5b7cbcea53dc37a77155fb9b9a0c657c0e9cf672dfd94e48",
+      "3f48f4bd4e5bdaf74383cc47fc67c3714bfd4acc09da47b4a5496a202c683ebd",
+      "2b73f242ed4c2b5c5f0fef0f475338fe26f502ce205900aeaa50e7bb77c05e21",
+      "076417378dddf5685363f1aecfe177ef8dd45a1d2200174f1494dd1c5ab70c9d",
+      "af29297d7b95a04ec57ba963dc282210f1f9db559a8067fb560b3af7110d3615",
+      "8ab8d373465882370212d29eba611b52ad56847e977a6f501dbbe376e23c1dfd",
+      "0d2a279788793c3508833c9b4feaf322fb06df9c7adaa9e9851d2fd3dee12d62",
+      "5b12e8a749dc6ad3ffca8b1fcd125d52aef0751555ff46bc78a68b4852d22dde",
+      "cc887f02b990e1bf6f5e5c30fb1713ce388e0ec7fe38bcdb8f8bf903128f7254",
+      "e0c6386a78d2ac74704552b66d9f0de260e65558ce355bd5de57ff5373bfb330",
+      "74b86c00e5c654edd6f2aedb8e52ad279730a63c0cbd518312a5c4fbfe694765",
+      "887fe0de5f232ddfc448ff12ae012b22efbec66579a07038688e7fc7b7c9a66e"
+    ],
+    "root_hash": "306919d4a331581c6923fdb504b179b47ee98af136494db4c9a8cab815eb3518",
+    "total_hops": 23,
+    "max_depth": 22,
+    "origin": {
+      "system": "JP Morgan Chase Bank",
+      "swift": "CHASUS33",
+      "type": "ORIGINATING_BANK"
+    },
+    "destination": {
+      "system": "Hamilton Reserve Bank",
+      "swift": "IRVTUS3N",
+      "type": "BENEFICIARY_BANK"
+    },
+    "layers_traversed": {
+      "banking_rails": [
+        "SWIFT_GPI",
+        "FEDWIRE",
+        "CHIPS"
+      ],
+      "kore_internal": [
+        "KoreOrchestrator",
+        "KoreRouter",
+        "KoreSettlement",
+        "KoreGuard",
+        "KorePulse"
+      ],
+      "escrow": [
+        "KoreNet Escrow Framework"
+      ],
+      "vaults": [
+        "MasterVault (JP Morgan)",
+        "MasterVault (Hamilton Reserve)"
+      ],
+      "ledgers": [
+        "CoreLedger (Debit)",
+        "KoreLedger",
+        "ULL-MASTER-HUB",
+        "CoreLedger (Credit)"
+      ],
+      "blockchain": [
+        "KoreChain.Validators"
+      ],
+      "compliance": [
+        "ComplianceEngine",
+        "LexisNexis Risk Solutions"
+      ],
+      "csds": [
+        "Clearstream Banking S.A. (CEDELULLXXX)",
+        "Euroclear Bank S.A./N.V. (MABORBEBBECL)"
+      ],
+      "search": [
+        "KoreNet Nexus",
+        "LexisNexis Securities Mosaic"
+      ]
+    },
+    "integrity": {
+      "hash_chain_valid": true,
+      "all_hops_traced": true,
+      "lick_signatures_valid": true,
+      "root_hash": "306919d4a331581c6923fdb504b179b47ee98af136494db4c9a8cab815eb3518",
+      "genesis_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "terminal_hash": "887fe0de5f232ddfc448ff12ae012b22efbec66579a07038688e7fc7b7c9a66e",
+      "chain_length": 23
+    },
+    "verification": {
+      "origin_verified": true,
+      "destination_verified": true,
+      "all_intermediaries_verified": true,
+      "settlement_rails_verified": [
+        "SWIFT_GPI",
+        "FEDWIRE",
+        "CHIPS"
+      ],
+      "csd_registration_verified": [
+        "CEDELULLXXX",
+        "MABORBEBBECL"
+      ],
+      "search_indexing_verified": [
+        "Nexus",
+        "LexisNexis"
+      ],
+      "compliance_verified": true,
+      "blockchain_anchor_verified": true
+    },
+    "status": "DEEP_DOWNSTREAM_ROOT_TRACE_COMPLETE"
+  },
   "apo_state_pipeline": {
-    "pipeline_id": "APO-20260313162456-9E6B3A35",
-    "kore_id": "KORE-TXN-13032605B/1E79-F52E",
-    "uetr": "128C522436C7466E8E4AC3E8743818F6E544",
-    "timestamp": "2026-03-13T16:24:56.727356+00:00",
+    "pipeline_id": "APO-20260313163453-EDE56122",
+    "kore_id": "KORE-TXN-13032605B/9A9F-4CD4",
+    "uetr": "0CB487BBF7EC4B3AA53564CBFF02C1DA474E",
+    "timestamp": "2026-03-13T16:34:53.124129+00:00",
     "states": [
       {
         "state": "VISIBLE",
         "description": "Funds visible in Hamilton Reserve system",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.727364+00:00"
+        "timestamp": "2026-03-13T16:34:53.124138+00:00"
       },
       {
         "state": "DEPENDABLE",
         "description": "Funds confirmed by Hamilton Reserve Bank",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.727412+00:00"
+        "timestamp": "2026-03-13T16:34:53.124186+00:00"
       },
       {
         "state": "AVAILABLE",
         "description": "Funds posted to beneficiary account",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.727458+00:00"
+        "timestamp": "2026-03-13T16:34:53.124233+00:00"
       },
       {
         "state": "SPENDABLE",
         "description": "Funds available for withdrawal/use",
         "status": "COMPLETED",
-        "timestamp": "2026-03-13T16:24:56.727501+00:00"
+        "timestamp": "2026-03-13T16:34:53.124277+00:00"
       }
     ],
     "current_state": "SPENDABLE",
@@ -1757,59 +2261,60 @@
     }
   },
   "digital_notarization": {
-    "notarization_id": "DN-20260313162456-09168339",
-    "kore_id": "KORE-TXN-13032605B/1E79-F52E",
-    "uetr": "128C522436C7466E8E4AC3E8743818F6E544",
-    "timestamp": "2026-03-13T16:24:56.727825+00:00",
+    "notarization_id": "DN-20260313163453-C7D5983C",
+    "kore_id": "KORE-TXN-13032605B/9A9F-4CD4",
+    "uetr": "0CB487BBF7EC4B3AA53564CBFF02C1DA474E",
+    "timestamp": "2026-03-13T16:34:53.124574+00:00",
     "signers": [
       {
         "name": "BW Maiden",
         "role": "Governor",
         "signerId": "bw-maiden-gov",
-        "signature": "25a1f300eb4c4ce9bafbabc0e428b472",
-        "timestamp": "2026-03-13T16:24:56.727882+00:00",
+        "signature": "b8e051e3cc7e4924e9c565235d8befb1",
+        "timestamp": "2026-03-13T16:34:53.124631+00:00",
         "status": "SIGNED"
       },
       {
         "name": "General Benjii",
         "role": "Military Signatory",
         "signerId": "general-benjii",
-        "signature": "f822dc76a2072f1751afb912738d26da",
-        "timestamp": "2026-03-13T16:24:56.727939+00:00",
+        "signature": "ed959e8a956c3a2a931893fe799efa68",
+        "timestamp": "2026-03-13T16:34:53.124694+00:00",
         "status": "SIGNED"
       },
       {
         "name": "Kore Society Sovereign DAO",
         "role": "DAO Authority",
         "signerId": "kore-dao",
-        "signature": "1807662989fa56151445cb02cc2ee035",
-        "timestamp": "2026-03-13T16:24:56.728028+00:00",
+        "signature": "40674ebd54a6e91a578afe49f3833246",
+        "timestamp": "2026-03-13T16:34:53.124749+00:00",
         "status": "SIGNED"
       },
       {
         "name": "Notary Public",
         "role": "Legal Witness",
         "signerId": "notary-public",
-        "signature": "fb417de7cd7d20b906ee96df933eed08",
-        "timestamp": "2026-03-13T16:24:56.728100+00:00",
+        "signature": "6f5f39ca7502cb8769c19766d525b006",
+        "timestamp": "2026-03-13T16:34:53.124800+00:00",
         "status": "SIGNED"
       }
     ],
     "blockchain_anchor": {
       "chain": "KoreChain",
-      "block_number": 1019096,
-      "block_hash": "afab2201ebf31fed778f470057407955366f698964f55d392c19df90062a8a2a",
-      "transaction_hash": "3ce6ceff679f634fee1ce3a6063be4c685501b6ddfe2715188cebe1e7611610b",
+      "block_number": 1019693,
+      "block_hash": "734ba7b0a6a953920c0e2e070bdcdff51d97472800dc95edb21ddcbd6a407403",
+      "transaction_hash": "31f2ffefd71f9030af58c72bec508be3c6f0c26cdf542eb037761b2ed7143bd6",
       "status": "ANCHORED",
-      "timestamp": "2026-03-13T16:24:56.728210+00:00"
+      "timestamp": "2026-03-13T16:34:53.124937+00:00"
     },
     "status": "NOTARIZATION_COMPLETE",
     "signers_count": 4
   },
-  "final_pack_pdf": "/home/ubuntu/repos/KoreNet/5b_dtc_jpmorgan_hamilton_reserve_release_20260313_162456/5B_DTC_JPMorgan_HamiltonReserve_PayPack_v7.7.7_20260313_162456.pdf",
+  "final_pack_pdf": "/home/ubuntu/repos/KoreNet/5b_dtc_jpmorgan_hamilton_reserve_release_20260313_163453/5B_DTC_JPMorgan_HamiltonReserve_PayPack_v7.7.7_20260313_163453.pdf",
   "summary": {
     "total_workflows": 13,
     "workflows_completed": 13,
+    "deep_downstream_root_trace": true,
     "pay_pack_version": "7.7.7",
     "amount_released": 5000000000.0,
     "currency": "USD",
@@ -1817,7 +2322,7 @@
     "destination_bank": "Hamilton Reserve Bank",
     "settlement_type": "T+0",
     "status": "ALL_WORKFLOWS_COMPLETE",
-    "execution_timestamp": "2026-03-13T16:24:56.709195+00:00",
-    "completion_timestamp": "2026-03-13T16:24:56.828676+00:00"
+    "execution_timestamp": "2026-03-13T16:34:53.101658+00:00",
+    "completion_timestamp": "2026-03-13T16:34:53.228621+00:00"
   }
 }
