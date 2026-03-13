@@ -70,6 +70,8 @@ from korenet_infrastructure.south_africa.sa_deployment import (
     SA_TARGET_BANKS,
 )
 from korenet_infrastructure.genesis.genesis_executor import GenesisTransactionExecutor
+from korenet_infrastructure.genesis.real_genesis_executor import RealGenesisTransactionExecutor
+from korenet_infrastructure.genesis.settlement_pack_generator import SettlementPackGenerator
 from korenet_infrastructure.docs.doc_generator import DocumentationSuiteGenerator
 
 
@@ -906,6 +908,206 @@ class TestGenesisTransaction:
         executor = GenesisTransactionExecutor(output_dir=tmp_output_dir)
         result = executor.execute()
         assert result["south_africa_deployment"]["banks_deployed"] == 6
+
+
+# ─── Settlement Pack Generator ──────────────────────────────────────────────
+
+class TestSettlementPackGenerator:
+    def test_generate_pack(self, tmp_output_dir):
+        gen = SettlementPackGenerator(output_dir=tmp_output_dir)
+        result = gen.generate(
+            kore_id="KID-TXN-test-uuid",
+            uetr="aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+            amount=10.00,
+            currency="ZAR",
+            sender_name="Standard Bank Treasury",
+            sender_bank="Standard Bank of South Africa Limited",
+            sender_bic="SBZAZAJJ",
+            sender_branch="051001",
+            sender_account="STANDARD-BANK-TREASURY-ZAR-001",
+            beneficiary_name="Capiteus Pty Ltd",
+            beneficiary_bank="Capitec Bank Limited",
+            beneficiary_bic="CABLZAJJ",
+            beneficiary_branch="450105",
+            beneficiary_account="1051305969",
+        )
+        assert result["pack_id"].startswith("SPACK-")
+        assert result["kore_id"] == "KID-TXN-test-uuid"
+        assert result["sections_count"] == 21
+        assert os.path.exists(result["json_path"])
+        assert os.path.exists(result["text_path"])
+
+        # Verify JSON content
+        with open(result["json_path"]) as f:
+            pack = json.load(f)
+        assert pack["sections"]["treasury_transfer_confirmation"]["amount_display"] == "ZAR 10.00"
+        assert pack["sections"]["pacs008_iso20022"]["message_type"] == "pacs.008.001.08"
+        assert pack["sections"]["mt910_credit_confirmation"]["message_type"] == "MT910 - Confirmation of Credit"
+        assert pack["sections"]["settlement_details"]["sarb_status"] == "PROCESSED"
+        assert pack["sections"]["settlement_details"]["samos_status"] == "COMPLETED"
+        assert pack["sections"]["settlement_details"]["rtgs_status"] == "SETTLED"
+        assert pack["sections"]["escrow_smart_contract"]["overall_status"] == "RELEASED"
+        assert len(pack["sections"]["escrow_smart_contract"]["layers"]) == 6
+        assert len(pack["sections"]["gfo_force_local_post"]["operations"]) == 16
+        assert pack["sections"]["lick_authentication"]["total_variants_applied"] == 33
+        assert pack["sections"]["uv_authentication"]["total_variants_applied"] == 9
+        assert pack["sections"]["compliance_certificate"]["aml_status"] == "CLEARED"
+        assert pack["sections"]["compliance_certificate"]["sanctions_status"] == "CLEARED"
+
+    def test_text_pack_format(self, tmp_output_dir):
+        gen = SettlementPackGenerator(output_dir=tmp_output_dir)
+        result = gen.generate(
+            kore_id="KID-TXN-text-test",
+            uetr="11111111-2222-3333-4444-555555555555",
+            amount=10.00,
+            currency="ZAR",
+            sender_name="Standard Bank Treasury",
+            sender_bank="Standard Bank of South Africa Limited",
+            sender_bic="SBZAZAJJ",
+            sender_branch="051001",
+            sender_account="TREASURY-001",
+            beneficiary_name="Capiteus Pty Ltd",
+            beneficiary_bank="Capitec Bank Limited",
+            beneficiary_bic="CABLZAJJ",
+            beneficiary_branch="450105",
+            beneficiary_account="1051305969",
+        )
+        with open(result["text_path"]) as f:
+            text = f.read()
+        assert "STANDARD BANK OF SOUTH AFRICA LIMITED" in text
+        assert "TREASURY TRANSFER CONFIRMATION" in text
+        assert "PACS.008 ISO 20022 MX MESSAGE" in text
+        assert "MT910 CREDIT CONFIRMATION" in text
+        assert "DEEP LEDGER TRACE" in text
+        assert "ESCROW SMART CONTRACT (6-LAYER)" in text
+        assert "GFO FORCE LOCAL POST (16 OPERATIONS)" in text
+        assert "LICK AUTHENTICATION" in text
+        assert "UV AUTHENTICATION" in text
+        assert "Kore Collective Pty Ltd" in text
+
+    def test_amount_to_words(self, tmp_output_dir):
+        gen = SettlementPackGenerator(output_dir=tmp_output_dir)
+        assert gen._amount_to_words(10.00, "ZAR") == "TEN SOUTH AFRICAN RAND ONLY"
+        assert gen._amount_to_words(4000000.00, "ZAR") == "FOUR MILLION SOUTH AFRICAN RAND ONLY"
+        assert gen._amount_to_words(1.50, "ZAR") == "ONE SOUTH AFRICAN RAND AND FIFTY CENTS"
+
+    def test_deep_ledger_trace_hops(self, tmp_output_dir):
+        gen = SettlementPackGenerator(output_dir=tmp_output_dir)
+        result = gen.generate(
+            kore_id="KID-TXN-trace-test",
+            uetr="aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+            amount=10.00,
+            currency="ZAR",
+            sender_name="Standard Bank Treasury",
+            sender_bank="Standard Bank of South Africa Limited",
+            sender_bic="SBZAZAJJ",
+            sender_branch="051001",
+            sender_account="TREASURY-001",
+            beneficiary_name="Capiteus Pty Ltd",
+            beneficiary_bank="Capitec Bank Limited",
+            beneficiary_bic="CABLZAJJ",
+            beneficiary_branch="450105",
+            beneficiary_account="1051305969",
+        )
+        with open(result["json_path"]) as f:
+            pack = json.load(f)
+        trace = pack["sections"]["deep_ledger_trace"]
+        assert len(trace) == 4
+        assert trace[0]["entity"].startswith("Standard Bank")
+        assert trace[0]["action"] == "DEBIT"
+        assert trace[1]["entity"].startswith("SARB SAMOS")
+        assert trace[1]["action"] == "SETTLE"
+        assert trace[2]["entity"].startswith("Capitec")
+        assert trace[2]["action"] == "RECEIVE"
+        assert trace[3]["entity"].startswith("Capiteus")
+        assert trace[3]["action"] == "CREDIT"
+
+
+# ─── Real Genesis Transaction Executor ──────────────────────────────────────
+
+class TestRealGenesisTransaction:
+    def test_execute_r10(self, tmp_output_dir):
+        executor = RealGenesisTransactionExecutor(output_dir=tmp_output_dir)
+        result = executor.execute()
+
+        # Genesis status
+        assert result["genesis_transaction"]["status"] == "GENESIS_COMPLETE"
+        assert result["genesis_transaction"]["subtitle"] == "R10.00 ZAR via SAMOS RTGS T+0"
+
+        # All 7 success criteria met
+        criteria = result["success_criteria"]
+        assert criteria["all_criteria_met"]
+        assert criteria["real_bank_payment"]["met"]
+        assert criteria["payment_confirmation_slip"]["met"]
+        assert criteria["kore_id"]["met"]
+        assert criteria["uetr"]["met"]
+        assert criteria["paypack_7_7_7"]["met"]
+        assert criteria["ledger_record"]["met"]
+        assert criteria["visibility_broadcast"]["met"]
+
+        # Real account details used
+        sender = result["genesis_transaction"]["sender"]
+        assert sender["bic"] == "SBZAZAJJ"
+        assert sender["bank"] == "Standard Bank of South Africa Limited"
+        assert sender["nostro"] == "INVESTEC-NOSTRO-MARJORIE-20B"
+
+        beneficiary = result["genesis_transaction"]["beneficiary"]
+        assert beneficiary["bic"] == "CABLZAJJ"
+        assert beneficiary["account"] == "1051305969"
+        assert beneficiary["name"] == "Capiteus Pty Ltd"
+        assert beneficiary["bank"] == "Capitec Bank Limited"
+
+        # Settlement details
+        settlement = result["genesis_transaction"]["settlement"]
+        assert settlement["rail"] == "SAMOS RTGS"
+        assert settlement["sarb_status"] == "PROCESSED"
+        assert settlement["samos_status"] == "COMPLETED"
+        assert settlement["rtgs_status"] == "SETTLED"
+
+    def test_settlement_pack_generated(self, tmp_output_dir):
+        executor = RealGenesisTransactionExecutor(output_dir=tmp_output_dir)
+        result = executor.execute()
+
+        pack = result["settlement_pack"]
+        assert pack["pack_id"].startswith("SPACK-")
+        assert pack["sections_count"] == 21
+        assert os.path.exists(pack["json_path"])
+        assert os.path.exists(pack["text_path"])
+
+    def test_output_artifacts(self, tmp_output_dir):
+        executor = RealGenesisTransactionExecutor(output_dir=tmp_output_dir)
+        result = executor.execute()
+
+        artifacts = result["output_artifacts"]
+        assert os.path.exists(artifacts["genesis_json"])
+        assert os.path.exists(artifacts["settlement_pack_json"])
+        assert os.path.exists(artifacts["settlement_pack_txt"])
+        assert os.path.exists(artifacts["paypack_json"])
+
+    def test_transaction_state_machine(self, tmp_output_dir):
+        executor = RealGenesisTransactionExecutor(output_dir=tmp_output_dir)
+        result = executor.execute()
+
+        txn = result["transaction"]
+        assert txn["current_state"] == "FINAL_SETTLED"
+        assert len(txn["state_history"]) == 31
+        assert txn["state_history"][0]["to_state"] == "INGESTED"
+        assert txn["state_history"][-1]["to_state"] == "FINAL_SETTLED"
+
+    def test_corridor_is_za_za(self, tmp_output_dir):
+        executor = RealGenesisTransactionExecutor(output_dir=tmp_output_dir)
+        result = executor.execute()
+
+        txn = result["transaction"]
+        assert txn["route"]["corridor"] == "ZA-ZA"
+
+    def test_operational_phases(self, tmp_output_dir):
+        executor = RealGenesisTransactionExecutor(output_dir=tmp_output_dir)
+        result = executor.execute()
+
+        phases = result["operational_phases"]
+        for phase_key in ["phase_0", "phase_1", "phase_2", "phase_3", "phase_4"]:
+            assert phases[phase_key]["status"] == "COMPLETE"
 
 
 # ─── Documentation Suite Generator ──────────────────────────────────────────
