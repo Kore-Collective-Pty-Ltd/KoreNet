@@ -41,10 +41,16 @@
       "type": "string",
       "defaultValue": "https://korenet.cloud,https://dashboard.korenet.cloud",
       "metadata": { "description": "Comma-separated CORS allowed origins" }
+    },
+    "enableRedis": {
+      "type": "bool",
+      "defaultValue": true,
+      "metadata": { "description": "Enable Azure Cache for Redis (required for multi-worker WebSocket broadcast)" }
     }
   },
   "variables": {
     "pgServerName": "[concat('korenet-pg-', uniqueString(resourceGroup().id))]",
+    "redisName": "[concat('korenet-redis-', uniqueString(resourceGroup().id))]",
     "containerAppName": "korenet-api",
     "logAnalyticsName": "[concat('korenet-logs-', uniqueString(resourceGroup().id))]",
     "managedEnvironmentName": "[parameters('environmentName')]"
@@ -166,6 +172,31 @@
       "properties": { "charset": "UTF8", "collation": "en_US.utf8" }
     },
     {
+      "type": "Microsoft.DBforPostgreSQL/flexibleServers/databases",
+      "apiVersion": "2023-03-01-preview",
+      "name": "[concat(variables('pgServerName'), '/korenet_repair')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.DBforPostgreSQL/flexibleServers', variables('pgServerName'))]"
+      ],
+      "properties": { "charset": "UTF8", "collation": "en_US.utf8" }
+    },
+    {
+      "condition": "[parameters('enableRedis')]",
+      "type": "Microsoft.Cache/redis",
+      "apiVersion": "2023-08-01",
+      "name": "[variables('redisName')]",
+      "location": "[parameters('location')]",
+      "properties": {
+        "sku": {
+          "name": "Basic",
+          "family": "C",
+          "capacity": 0
+        },
+        "enableNonSslPort": false,
+        "minimumTlsVersion": "1.2"
+      }
+    },
+    {
       "type": "Microsoft.App/managedEnvironments",
       "apiVersion": "2023-05-01",
       "name": "[variables('managedEnvironmentName')]",
@@ -206,6 +237,10 @@
               "name": "pg-connection-string",
               "value": "[concat('postgresql://korenet:', parameters('pgAdminPassword'), '@', variables('pgServerName'), '.postgres.database.azure.com:5432/korenet_fabric?sslmode=require')]"
             },
+            {
+              "name": "redis-url",
+              "value": "[if(parameters('enableRedis'), concat('rediss://:', listKeys(resourceId('Microsoft.Cache/redis', variables('redisName')), '2023-08-01').primaryKey, '@', variables('redisName'), '.redis.cache.windows.net:6380/0'), '')]"
+            },
             { "name": "jwt-secret", "value": "[parameters('jwtSecret')]" },
             { "name": "admin-password", "value": "[parameters('adminPassword')]" },
             { "name": "fx-api-key", "value": "[parameters('fxApiKey')]" }
@@ -225,6 +260,7 @@
                 { "name": "KORENET_JWT_SECRET", "secretRef": "jwt-secret" },
                 { "name": "KORENET_ADMIN_PASSWORD", "secretRef": "admin-password" },
                 { "name": "KORENET_FX_API_KEY", "secretRef": "fx-api-key" },
+                { "name": "KORENET_REDIS_URL", "secretRef": "redis-url" },
                 { "name": "KORENET_CORS_ORIGINS", "value": "[parameters('corsOrigins')]" },
                 { "name": "LOG_LEVEL", "value": "info" }
               ],
