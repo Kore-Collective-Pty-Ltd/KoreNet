@@ -37,6 +37,8 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field
 
 from ..banking_rails import BankingRailType, RailDispatcher
+from ..banking_rails.rail_dispatcher import SA_BANK_REGISTRY
+from ..banking_rails.sa_rail_connector import SA_UNIVERSAL_BRANCH_CODES
 from ..onboarding import BankOnboardingManager
 from ..persistence import KoreNetDatabase, get_database
 from ..services.bic_validator import BICValidator
@@ -59,7 +61,8 @@ class PaymentRequest(BaseModel):
     beneficiary_name: str = Field(..., description="Beneficiary name")
     beneficiary_account: str = Field(..., description="Beneficiary account number")
     beneficiary_country: str = Field(default="ZA", description="Beneficiary country (ISO 3166)")
-    receiver_bic: str = Field(default="", description="Receiver BIC")
+    receiver_bic: str = Field(default="", description="Receiver/beneficiary BIC (ISO 9362)")
+    beneficiary_bic: str = Field(default="", description="Alias for receiver_bic")
     beneficiary_branch: str = Field(default="", description="Beneficiary branch code")
     beneficiary_bank: str = Field(default="", description="Beneficiary bank name")
     beneficiary_account_type: str = Field(default="Current Account", description="Account type")
@@ -197,19 +200,37 @@ def create_app(
                     f"Valid options: {[r.value for r in BankingRailType]}",
                 )
 
+        # Auto-resolve: accept beneficiary_bic as alias for receiver_bic
+        resolved_receiver_bic = request.receiver_bic or request.beneficiary_bic
+
+        # Auto-resolve sender branch from BIC registry
+        resolved_sender_branch = request.sender_branch
+        if not resolved_sender_branch and request.sender_bic in SA_UNIVERSAL_BRANCH_CODES:
+            resolved_sender_branch = SA_UNIVERSAL_BRANCH_CODES[request.sender_bic]
+
+        # Auto-resolve beneficiary branch from BIC registry
+        resolved_beneficiary_branch = request.beneficiary_branch
+        if not resolved_beneficiary_branch and resolved_receiver_bic in SA_UNIVERSAL_BRANCH_CODES:
+            resolved_beneficiary_branch = SA_UNIVERSAL_BRANCH_CODES[resolved_receiver_bic]
+
+        # Auto-resolve beneficiary bank name from BIC registry
+        resolved_beneficiary_bank = request.beneficiary_bank
+        if not resolved_beneficiary_bank and resolved_receiver_bic in SA_BANK_REGISTRY:
+            resolved_beneficiary_bank = SA_BANK_REGISTRY[resolved_receiver_bic]["name"]
+
         txn = interceptor.process_payment(
             amount=request.amount,
             currency=request.currency,
             sender_name=request.sender_name,
             sender_bic=request.sender_bic,
             sender_account=request.sender_account,
-            sender_branch=request.sender_branch,
+            sender_branch=resolved_sender_branch,
             beneficiary_name=request.beneficiary_name,
             beneficiary_account=request.beneficiary_account,
             beneficiary_country=request.beneficiary_country,
-            receiver_bic=request.receiver_bic,
-            beneficiary_branch=request.beneficiary_branch,
-            beneficiary_bank=request.beneficiary_bank,
+            receiver_bic=resolved_receiver_bic,
+            beneficiary_branch=resolved_beneficiary_branch,
+            beneficiary_bank=resolved_beneficiary_bank,
             beneficiary_account_type=request.beneficiary_account_type,
             payment_type=request.payment_type,
             urgency=request.urgency,
