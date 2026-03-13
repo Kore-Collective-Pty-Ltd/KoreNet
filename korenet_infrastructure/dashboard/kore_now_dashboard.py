@@ -549,6 +549,16 @@ def generate_dashboard_html() -> str:
         const API_BASE = window.location.origin;
         let refreshTimer = null;
 
+        function escapeHtml(str) {{
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }}
+
         async function fetchDashboardData() {{
             try {{
                 const resp = await fetch(API_BASE + '/dashboard/data');
@@ -607,15 +617,16 @@ def generate_dashboard_html() -> str:
             tbody.innerHTML = txns.map(t => {{
                 const stateClass = t.state === 'FINAL_SETTLED' ? 'settled'
                     : t.state === 'FAILED' ? 'failed' : 'processing';
-                const shortId = t.kore_id.substring(0, 20) + '...';
+                const shortId = escapeHtml(t.kore_id.substring(0, 20)) + '...';
                 const time = new Date(t.created_at).toLocaleTimeString();
-                return `<tr onclick="showDetail('${{t.kore_id}}')" style="cursor:pointer">
+                const safeKoreId = escapeHtml(t.kore_id).replace(/'/g, "\\'");
+                return `<tr onclick="showDetail('${{safeKoreId}}')" style="cursor:pointer">
                     <td class="kore-id">${{shortId}}</td>
-                    <td><span class="state-badge ${{stateClass}}">${{t.state}}</span></td>
-                    <td class="amount">R${{t.amount.toFixed(2)}} ${{t.currency}}</td>
-                    <td>${{t.sender_name}}</td>
-                    <td>${{t.beneficiary_name}}</td>
-                    <td>${{t.payment_type}}</td>
+                    <td><span class="state-badge ${{stateClass}}">${{escapeHtml(t.state)}}</span></td>
+                    <td class="amount">R${{t.amount.toFixed(2)}} ${{escapeHtml(t.currency)}}</td>
+                    <td>${{escapeHtml(t.sender_name)}}</td>
+                    <td>${{escapeHtml(t.beneficiary_name)}}</td>
+                    <td>${{escapeHtml(t.payment_type)}}</td>
                     <td>${{time}}</td>
                 </tr>`;
             }}).join('');
@@ -633,8 +644,8 @@ def generate_dashboard_html() -> str:
                 const connected = info.connected;
                 const bankName = info.bank_name || bic;
                 return `<div class="connector-item">
-                    <div class="connector-name">${{bankName}}</div>
-                    <div class="connector-bic">${{bic}}</div>
+                    <div class="connector-name">${{escapeHtml(bankName)}}</div>
+                    <div class="connector-bic">${{escapeHtml(bic)}}</div>
                     <div class="connector-status ${{connected ? 'connected' : 'disconnected'}}">
                         ${{connected ? 'CONNECTED' : 'DISCONNECTED'}}
                     </div>
@@ -661,7 +672,7 @@ def generate_dashboard_html() -> str:
                 const pct = total > 0 ? (count / total * 100) : 0;
                 const color = colors[state] || 'var(--accent-blue)';
                 return `<div class="state-bar">
-                    <span class="state-bar-label">${{state}}</span>
+                    <span class="state-bar-label">${{escapeHtml(state)}}</span>
                     <div class="state-bar-track">
                         <div class="state-bar-fill" style="width:${{pct}}%;background:${{color}}"></div>
                     </div>
@@ -699,8 +710,8 @@ def generate_dashboard_html() -> str:
 
                 body.innerHTML = rows.map(([label, value]) =>
                     `<div class="detail-row">
-                        <span class="detail-label">${{label}}</span>
-                        <span class="detail-value">${{value}}</span>
+                        <span class="detail-label">${{escapeHtml(label)}}</span>
+                        <span class="detail-value">${{escapeHtml(value)}}</span>
                     </div>`
                 ).join('');
 

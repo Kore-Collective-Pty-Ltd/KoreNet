@@ -158,7 +158,7 @@ def create_app(
     # ── Payment endpoints ────────────────────────────────────────
 
     @app.post("/api/v1/payments", response_model=PaymentResponse, tags=["Payments"])
-    async def process_payment(request: PaymentRequest) -> PaymentResponse:
+    def process_payment(request: PaymentRequest) -> PaymentResponse:
         """
         Process a payment through the full KoreNet pipeline.
 
@@ -215,7 +215,7 @@ def create_app(
         )
 
     @app.get("/api/v1/payments", tags=["Payments"])
-    async def list_payments(
+    def list_payments(
         limit: int = Query(default=50, ge=1, le=500),
         offset: int = Query(default=0, ge=0),
     ) -> Dict[str, Any]:
@@ -244,7 +244,7 @@ def create_app(
         }
 
     @app.get("/api/v1/payments/{kore_id}", tags=["Payments"])
-    async def get_payment(kore_id: str) -> Dict[str, Any]:
+    def get_payment(kore_id: str) -> Dict[str, Any]:
         """Get full payment details by Kore ID."""
         for txn in interceptor.processed_transactions:
             if txn.kore_id == kore_id:
@@ -254,7 +254,7 @@ def create_app(
     # ── BIC validation endpoints ─────────────────────────────────
 
     @app.post("/api/v1/bic/validate", tags=["BIC Validation"])
-    async def validate_bic(request: BICValidateRequest) -> Dict[str, Any]:
+    def validate_bic(request: BICValidateRequest) -> Dict[str, Any]:
         """
         Validate a BIC code against ISO 9362 standard.
 
@@ -267,7 +267,7 @@ def create_app(
         return result.to_dict()
 
     @app.post("/api/v1/bic/validate-batch", tags=["BIC Validation"])
-    async def validate_bic_batch(request: BICBatchRequest) -> Dict[str, Any]:
+    def validate_bic_batch(request: BICBatchRequest) -> Dict[str, Any]:
         """Validate multiple BIC codes in a single request."""
         results = bic_validator.validate_batch(request.bics)
         return {
@@ -278,7 +278,7 @@ def create_app(
         }
 
     @app.get("/api/v1/bic/history", tags=["BIC Validation"])
-    async def bic_validation_history() -> Dict[str, Any]:
+    def bic_validation_history() -> Dict[str, Any]:
         """Get BIC validation history."""
         return {
             "stats": bic_validator.to_dict(),
@@ -288,21 +288,21 @@ def create_app(
     # ── Rail dispatcher endpoints ────────────────────────────────
 
     @app.get("/api/v1/rails/health", tags=["Banking Rails"])
-    async def rails_health() -> Dict[str, Any]:
+    def rails_health() -> Dict[str, Any]:
         """Get health status of all banking rail connectors."""
         if not rail_dispatcher:
             return {"status": "DISABLED", "message": "Rail dispatcher not enabled"}
         return rail_dispatcher.health_check()
 
     @app.get("/api/v1/rails/connectors", tags=["Banking Rails"])
-    async def rails_connectors() -> Dict[str, Any]:
+    def rails_connectors() -> Dict[str, Any]:
         """List all registered banking rail connectors."""
         if not rail_dispatcher:
             return {"connectors": {}}
         return {"connectors": rail_dispatcher.list_connectors()}
 
     @app.get("/api/v1/rails/history", tags=["Banking Rails"])
-    async def rails_dispatch_history() -> Dict[str, Any]:
+    def rails_dispatch_history() -> Dict[str, Any]:
         """Get payment dispatch history."""
         if not rail_dispatcher:
             return {"history": []}
