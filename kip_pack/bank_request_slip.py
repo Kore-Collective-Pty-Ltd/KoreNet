@@ -10,7 +10,6 @@ Pages
 3. Compliance checklist and 4-signatory authorization block.
 """
 
-import os
 from typing import Any, Dict, List
 
 from reportlab.lib import colors
