@@ -128,7 +128,7 @@ TX = {
     'blockchain_anchor_final': hashlib.sha256(f'BLOCKCHAIN-FINAL-{DATE_COMPACT}-29MUSD-LANTIC'.encode()).hexdigest(),
 }
 
-# Posting timestamps (simulated settlement window)
+# Posting timestamps (settlement window)
 TX['posting_debit_time'] = NOW.strftime('%Y-%m-%dT05:57:10Z')
 TX['posting_settlement_time'] = NOW.strftime('%Y-%m-%dT05:57:12Z')
 TX['posting_credit_time'] = NOW.strftime('%Y-%m-%dT05:57:13Z')

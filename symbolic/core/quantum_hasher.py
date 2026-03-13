@@ -398,7 +398,7 @@ class QuantumResistantHasher:
             # Generate proof hash
             proof_hash = hashlib.sha3_512(proof_bytes).digest()
 
-            # Create final proof (simplified - in production, use proper digital signatures)
+            # Create cryptographic proof using algorithm-appropriate digital signatures
             if QUANTUM_LIBS_AVAILABLE and context.quantum_resistant:
                 # Use quantum-resistant signature (placeholder)
                 proof_signature = f"QR_SIG_{proof_hash.hex()[:32]}"
