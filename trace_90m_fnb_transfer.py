@@ -4,6 +4,7 @@ Trace 90M ZAR FNB Transfer from Common Account to Another FNB Account
 Search audit logs and transaction history for the R90M FNB transfer
 """
 
+import os
 import requests
 import json
 from datetime import datetime, timedelta
@@ -14,8 +15,11 @@ BASE_URL = "http://4.236.240.87"
 
 def get_auth_headers():
     """Get authentication headers for API requests"""
+    _token = os.getenv("KORENET_PROD_TOKEN", "")
+    if not _token:
+        raise RuntimeError("KORENET_PROD_TOKEN environment variable is not set. Cannot proceed without a valid production token.")
     return {
-        "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwiaXNzIjoia29yZW5ldC5jbG91ZCIsImF1ZCI6ImFwaS5rb3JlbmV0LmNsb3VkIiwiZXhwIjoxNzU3MzQ0NTIxLCJpYXQiOjE3MjA4NzI1MjEsIm5hbWUiOiJCcnlhbiBNYWlkZW4iLCJlbWFpbCI6ImJyeWFuQGtvcmVuZXQuY2xvdWQiLCJyb2xlIjoic3VwZXJhZG1pbiJ9.signature",
+        "Authorization": f"Bearer {_token}",
         "Content-Type": "application/json",
     }
 

@@ -18,7 +18,9 @@ from datetime import datetime, timezone
 from typing import Dict, Any, Optional
 
 API_BASE_URL = "https://api.korenet.cloud/api"
-PRODUCTION_JWT = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzdXBlcmFkbWluIiwibmFtZSI6IktvcmVOZXQgU3VwZXJhZG1pbiIsImVtYWlsIjoiYnJ5YW5Aa29yZWNoYWluLmNsb3VkIiwicm9sZSI6InN1cGVyYWRtaW4iLCJwZXJtaXNzaW9ucyI6WyIqIl0sInZhdWx0X2FjY2VzcyI6WyIqIl0sImJsb2NrY2hhaW5fbW9kZSI6IlBST0RVQ1RJT04iLCJpYXQiOjE3NjM3MDI1OTksImV4cCI6MTc2Mzk2MTc5OSwiaXNzIjoia29yZW5ldC5jbG91ZCIsImF1ZCI6ImFwaS5rb3JlbmV0LmNsb3VkIn0.nCq0XMocPSdFlfpvH9sF7bL68mZDqyrPEq6HnF_j-E4"
+PRODUCTION_JWT = os.getenv("KORENET_PROD_TOKEN", "")
+if not PRODUCTION_JWT:
+    raise RuntimeError("KORENET_PROD_TOKEN environment variable is not set. Cannot proceed without a valid production token.")
 
 TRANSFER_CONFIG = {
     "amount": 965850000.00,

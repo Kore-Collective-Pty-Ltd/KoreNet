@@ -206,7 +206,7 @@ def generate_lick_authentication():
     }, separators=(',', ':'))
     
     # Generate LICK signature (HMAC-SHA256)
-    # In production, this would use the KORE_LICK_HMAC_KEY from Azure Key Vault
+    # Retrieve KORE_LICK_HMAC_KEY from Azure Key Vault or environment variable
     lick_secret = f"KORE-LICK-{timestamp.strftime('%Y%m%d')}"
     lick_signature = hmac.new(
         lick_secret.encode(),

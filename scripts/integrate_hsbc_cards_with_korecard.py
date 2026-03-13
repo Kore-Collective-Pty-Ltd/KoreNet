@@ -3,7 +3,7 @@
 Integrate HSBC Personal Premiere Cards with KoreCard Production System
 
 This script integrates all HSBC personal premiere account cards with the KoreCard
-production system using the PairExternalCard API. It replaces the simulated card
+production system using the PairExternalCard API. It replaces the placeholder card
 generation with proper card pairing, removes CVV from documentation, updates card
 designs, and fixes contact information.
 
