@@ -1,0 +1,45 @@
+{
+  "subject": "devin-agent@korenet.cloud",
+  "commonName": "devin-agent@korenet.cloud",
+  "organization": "Kore Collective Pty Ltd",
+  "organizationalUnit": "KoreNet Service Agents",
+  "country": "ZA",
+  "state": "Gauteng",
+  "locality": "Johannesburg",
+  "validityDays": 365,
+  "notBefore": "2026-03-13T16:28:04Z",
+  "notAfter": "2027-03-13T16:28:04Z",
+  "sha1Fingerprint": "B4:2C:8A:62:9D:1D:89:E4:0F:04:0C:58:D0:76:24:50:E4:B9:E0:97",
+  "keyAlgorithm": "RSA",
+  "keySize": 4096,
+  "signatureAlgorithm": "SHA256withRSA",
+  "keyUsage": ["digitalSignature", "keyEncipherment"],
+  "extendedKeyUsage": ["clientAuth"],
+  "certificateType": "mTLS_ServiceAgent",
+  "purpose": "Mutual TLS client authentication for Devin AI agent access to KoreNet",
+  "roles": [
+    "service-agent"
+  ],
+  "accessLevel": "SERVICE_AGENT",
+  "ipAddress": "52.183.72.253",
+  "files": {
+    "cnf": "devin-agent-mtls.cnf",
+    "key": "devin-agent-mtls.key",
+    "csr": "devin-agent-mtls.csr",
+    "crt": "devin-agent-mtls.crt",
+    "pem": "devin-agent-mtls.pem",
+    "pfx": "devin-agent-mtls.pfx"
+  },
+  "pfxPassword": "stored-in-azure-keyvault:korenet-kv/devin-agent-mtls-pfx-password",
+  "azureKeyVault": {
+    "vaultName": "korenet-kv",
+    "secretName": "devin-agent-mtls-pfx"
+  },
+  "kubernetes": {
+    "cluster": "akskoreneet",
+    "namespace": "korenet",
+    "secretName": "devin-agent-mtls-cert"
+  },
+  "generatedAt": "2026-03-13T16:28:04Z",
+  "generatedBy": "Devin AI (session 6bda9301cbbc4b0bafe9252e925e7156)"
+}

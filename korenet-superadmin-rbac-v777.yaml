@@ -488,10 +488,10 @@ metadata:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/client-certificate-authentication: "true"
-    nginx.ingress.kubernetes.io/auth-tls-secret: korenet-superadmin/korenet-superadmin-certs
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "true"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "1"
-    nginx.ingress.kubernetes.io/whitelist-source-range: "0.0.0.0/0"  # SuperAdmin can access from anywhere
+    nginx.ingress.kubernetes.io/auth-tls-secret: korenet-superadmin/bryan-korenet-superadmin-mtls-cert
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "optional"
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
+    nginx.ingress.kubernetes.io/whitelist-source-range: "52.183.72.253/32,69.164.244.186/32"
 spec:
   tls:
   - hosts:
