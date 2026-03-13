@@ -22,7 +22,9 @@ class GlobalBlanketLiftWithMonitoring:
     def __init__(self):
         self.api_base = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud")
         self.bearer_token = os.environ.get("JWT_BEARER", "")
-        self.lick_hmac_key = os.environ.get("JWT_SECRET", "korenet-production-hmac-key")
+        self.lick_hmac_key = os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("LICK_HMAC_SECRET")
+        if not self.lick_hmac_key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
         self.workflow_reference = f"GLOBAL-BLANKET-LIFT-{int(time.time())}"
         self.payment_scripts = []
         self.results = {

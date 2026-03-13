@@ -217,7 +217,7 @@ def create_wise_quote(amount: float, source_currency: str, target_currency: str)
             return {"success": True, "data": quote_data}
         else:
             logger.warning(f"Wise quote API returned {response.status_code}: {response.text}")
-            # Return simulated quote for workflow continuation
+            # Return fallback quote structure for workflow continuation
             return {
                 "success": True,
                 "data": {

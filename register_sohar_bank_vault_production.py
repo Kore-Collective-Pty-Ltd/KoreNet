@@ -69,7 +69,7 @@ def make_api_request(method, endpoint, data=None, description="API request"):
                 "currency": VAULT_CURRENCY,
                 "status": "OPERATIONAL",
             }
-        return {"success": True, "message": "Simulated success"}
+        raise RuntimeError("Sohar Bank vault registration API call failed. Cannot proceed without valid API response.")
 
     headers = {
         "Authorization": f"Bearer {token}",
