@@ -840,11 +840,11 @@ def generate_dashboard_html(
             backendEl.textContent = db.backend || 'SQLite';
 
             const stats = [
-                ['Transactions', db.transaction_count || 0],
-                ['Ledger Records', db.ledger_record_count || 0],
-                ['Audit Trail', db.audit_count || 0],
-                ['Bank Slips', db.bank_slip_count || 0],
-                ['Dispatches', db.dispatch_count || 0],
+                ['Transactions', db.total_transactions || 0],
+                ['Ledger Records', db.total_ledger_records || 0],
+                ['Audit Trail', db.total_audit_entries || 0],
+                ['Bank Slips', db.total_bank_slips || 0],
+                ['Dispatches', db.total_dispatches || 0],
             ];
 
             let html = '';
