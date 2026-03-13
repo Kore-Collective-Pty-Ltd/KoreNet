@@ -1027,13 +1027,22 @@ class FinalPackPdfTemplate:
         ]
         if self.beneficiary.get('receiving_bank'):
             black_screen_content.extend([
-                [f":57A: {self.beneficiary.get('receiving_bank_swift', 'N/A')}"],
-                [f"    {self.beneficiary.get('receiving_bank', 'N/A')}"],
-                [f":72: /REC/FURTHER CREDIT TO"],
-                [f"    /{self.beneficiary.get('swift_bic', 'N/A')}"],
-                [f"    {self.beneficiary.get('bank_name', 'N/A')}"],
-                [f"    /ACC/{self.beneficiary.get('account_name', 'N/A')}"],
-                [f"    /{self.beneficiary.get('account_number', 'N/A')}"],
+                [""],
+                [f"Line 57A for further credit to {self.beneficiary.get('bank_name', 'N/A')}"],
+                [""],
+                ["RECIVEING BANK (SWIFT FIELD 57)"],
+                [""],
+                [f"Bank name : {self.beneficiary.get('bank_name', 'N/A')}"],
+                [""],
+                [f"Bank Address {self.beneficiary.get('bank_address', 'N/A')}"],
+                [""],
+                [f"SWIFT CODE{self.beneficiary.get('swift_bic', 'N/A')}"],
+                [""],
+                [f"ACCOUNT NAME : {self.beneficiary.get('account_name', 'N/A')}"],
+                [""],
+                [f"ACCOUNT NUMBER: {self.beneficiary.get('account_number', 'N/A')}"],
+                [""],
+                [f"ACCOUNT SIGNATORY : {self.beneficiary.get('account_signatory', 'N/A')}"],
             ])
         else:
             black_screen_content.extend([
@@ -1042,6 +1051,7 @@ class FinalPackPdfTemplate:
                 [f"    {self.beneficiary.get('account_name', 'N/A')}"],
             ])
         black_screen_content.extend([
+            [""],
             [f":70: /ROC/{self.kore_id}"],
             [":71A: OUR"],
             [f":121: {self.uetr}"],
