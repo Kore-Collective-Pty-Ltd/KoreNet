@@ -81,7 +81,9 @@ class LICKAuthenticator:
     ]
     
     def __init__(self):
-        self.hmac_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-lick-hmac-secret-key-production")
+        self.hmac_key = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+        if not self.hmac_key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
         
     def generate_signature(self, payload: str, version: str = "universal") -> Dict[str, str]:
         """Generate LICK signature for the specified version"""
