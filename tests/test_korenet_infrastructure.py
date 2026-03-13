@@ -73,6 +73,33 @@ from korenet_infrastructure.genesis.genesis_executor import GenesisTransactionEx
 from korenet_infrastructure.genesis.real_genesis_executor import RealGenesisTransactionExecutor
 from korenet_infrastructure.genesis.settlement_pack_generator import SettlementPackGenerator
 from korenet_infrastructure.docs.doc_generator import DocumentationSuiteGenerator
+from korenet_infrastructure.banking_rails.base import (
+    BankingRailConnector,
+    BankingRailType,
+    PaymentRequest as RailPaymentRequest,
+    PaymentResponse as RailPaymentResponse,
+    PaymentStatus as RailPaymentStatus,
+    SlipCapture,
+)
+from korenet_infrastructure.banking_rails.sa_rail_connector import (
+    SARailConnector,
+    SAPaymentInstruction,
+    PAYSHAP_MAX_AMOUNT,
+)
+from korenet_infrastructure.banking_rails.standard_bank_connector import (
+    StandardBankConnector,
+    SB_BIC,
+    SB_BRANCH,
+)
+from korenet_infrastructure.banking_rails.capitec_connector import (
+    CapitecConnector,
+    CAPITEC_BIC,
+    CAPITEC_BRANCH,
+)
+from korenet_infrastructure.banking_rails.rail_dispatcher import (
+    RailDispatcher,
+    SA_BANK_REGISTRY,
+)
 
 
 # ─── Fixtures ────────────────────────────────────────────────────────────────
@@ -1134,3 +1161,695 @@ class TestDocumentationSuite:
         }
         manifest = dsg.generate_all(genesis_result=genesis)
         assert manifest["total_documents"] == 9
+
+
+# ─── Banking Rail Base Types ────────────────────────────────────────────────
+
+class TestBankingRailTypes:
+    def test_rail_type_enum_values(self):
+        assert BankingRailType.PASA_EFT.value == "PASA_EFT"
+        assert BankingRailType.SAMOS_RTGS.value == "SAMOS_RTGS"
+        assert BankingRailType.PAYSHAP.value == "PAYSHAP"
+        assert BankingRailType.SWIFT_GPI.value == "SWIFT_GPI"
+
+    def test_is_domestic_sa(self):
+        assert BankingRailType.PASA_EFT.is_domestic_sa
+        assert BankingRailType.SAMOS_RTGS.is_domestic_sa
+        assert BankingRailType.PAYSHAP.is_domestic_sa
+        assert not BankingRailType.SWIFT_GPI.is_domestic_sa
+        assert not BankingRailType.USDT_ERC20.is_domestic_sa
+
+    def test_is_realtime(self):
+        assert BankingRailType.SAMOS_RTGS.is_realtime
+        assert BankingRailType.PAYSHAP.is_realtime
+        assert not BankingRailType.PASA_EFT.is_realtime
+        assert not BankingRailType.SWIFT_MT103.is_realtime
+
+    def test_settlement_cycle(self):
+        assert BankingRailType.SAMOS_RTGS.settlement_cycle == "T+0 (real-time)"
+        assert BankingRailType.PAYSHAP.settlement_cycle == "T+0 (instant)"
+        assert BankingRailType.PASA_EFT.settlement_cycle == "T+1"
+
+    def test_payment_status_enum(self):
+        assert RailPaymentStatus.CREATED.value == "CREATED"
+        assert RailPaymentStatus.DISPATCHED.value == "DISPATCHED"
+        assert RailPaymentStatus.SETTLED.value == "SETTLED"
+        assert RailPaymentStatus.REJECTED.value == "REJECTED"
+
+    def test_payment_request_to_dict(self):
+        req = RailPaymentRequest(
+            kore_id="KID-TXN-test",
+            uetr="test-uetr",
+            sender_name="Test Sender",
+            sender_bic="SBZAZAJJ",
+            beneficiary_name="Test Beneficiary",
+            beneficiary_bic="CABLZAJJ",
+            amount=100.0,
+            currency="ZAR",
+            rail_type=BankingRailType.SAMOS_RTGS,
+        )
+        d = req.to_dict()
+        assert d["kore_id"] == "KID-TXN-test"
+        assert d["amount"] == 100.0
+        assert d["rail_type"] == "SAMOS_RTGS"
+        assert d["sender"]["bic"] == "SBZAZAJJ"
+        assert d["beneficiary"]["bic"] == "CABLZAJJ"
+
+    def test_payment_response_to_dict(self):
+        resp = RailPaymentResponse(
+            kore_id="KID-TXN-test",
+            uetr="test-uetr",
+            status=RailPaymentStatus.SETTLED,
+            rail_type=BankingRailType.SAMOS_RTGS,
+        )
+        d = resp.to_dict()
+        assert d["status"] == "SETTLED"
+        assert d["rail_type"] == "SAMOS_RTGS"
+
+    def test_slip_capture_hash(self):
+        slip = SlipCapture(
+            kore_id="KID-TXN-test",
+            uetr="test-uetr",
+            slip_type="RTGS_CONFIRMATION",
+            bank_name="Standard Bank",
+            raw_data={"confirmation": "CNF-123", "amount": 10.0},
+        )
+        h = slip.compute_hash()
+        assert h  # non-empty
+        assert slip.content_hash == h
+        # Same data produces same hash
+        slip2 = SlipCapture(
+            raw_data={"confirmation": "CNF-123", "amount": 10.0},
+        )
+        assert slip2.compute_hash() == h
+
+    def test_slip_capture_to_dict(self):
+        slip = SlipCapture(
+            kore_id="KID-TXN-test",
+            slip_type="EFT_CONFIRMATION",
+            bank_name="Capitec",
+        )
+        d = slip.to_dict()
+        assert d["kore_id"] == "KID-TXN-test"
+        assert d["slip_type"] == "EFT_CONFIRMATION"
+        assert d["bank_name"] == "Capitec"
+        assert d["slip_id"].startswith("SLIP-")
+
+
+# ─── SA Rail Connector ──────────────────────────────────────────────────────
+
+class TestSARailConnector:
+    def _make_connected_connector(self):
+        connector = SARailConnector(
+            bank_name="Test SA Bank",
+            bic="SBZAZAJJ",
+            rail_type=BankingRailType.SAMOS_RTGS,
+        )
+        connector.connect({
+            "client_id": "test-client",
+            "client_secret": "test-secret",
+        })
+        return connector
+
+    def test_connect(self):
+        connector = self._make_connected_connector()
+        assert connector.connected
+        assert connector.connectivity_status == "CONNECTED"
+
+    def test_supported_rails(self):
+        connector = SARailConnector("Test", "SBZAZAJJ")
+        rails = connector.get_supported_rails()
+        assert BankingRailType.PASA_EFT in rails
+        assert BankingRailType.PAYSHAP in rails
+        assert BankingRailType.SAMOS_RTGS in rails
+        assert BankingRailType.PASA_EFT_SAMEDAY in rails
+
+    def test_initiate_payment_rtgs(self):
+        connector = self._make_connected_connector()
+        req = RailPaymentRequest(
+            kore_id="KID-TXN-test",
+            uetr="test-uetr-1234",
+            sender_name="Standard Bank Treasury",
+            sender_account="001234567",
+            sender_bic="SBZAZAJJ",
+            beneficiary_name="Capiteus Pty Ltd",
+            beneficiary_account="1051305969",
+            beneficiary_bic="CABLZAJJ",
+            amount=10.00,
+            currency="ZAR",
+            rail_type=BankingRailType.SAMOS_RTGS,
+            urgency="urgent",
+        )
+        resp = connector.initiate_payment(req)
+        assert resp.status == RailPaymentStatus.DISPATCHED
+        assert resp.kore_id == "KID-TXN-test"
+        assert resp.uetr == "test-uetr-1234"
+        assert resp.rail_payment_id.startswith("SA-SAMOS_RTGS-")
+        assert resp.sarb_reference.startswith("SARB-SAMOS-")
+        assert resp.bank_slip_available
+        assert resp.confirmation_number.startswith("CNF-")
+        assert resp.fee_amount > 0
+        assert "pacs008" in resp.raw_response
+
+    def test_initiate_payment_eft(self):
+        connector = self._make_connected_connector()
+        req = RailPaymentRequest(
+            kore_id="KID-TXN-eft",
+            uetr="test-uetr-eft",
+            sender_name="Test Sender",
+            sender_bic="SBZAZAJJ",
+            beneficiary_name="Test Beneficiary",
+            beneficiary_account="9876543210",
+            beneficiary_bic="CABLZAJJ",
+            amount=500.00,
+            currency="ZAR",
+            rail_type=BankingRailType.PASA_EFT,
+        )
+        resp = connector.initiate_payment(req)
+        assert resp.status == RailPaymentStatus.DISPATCHED
+        assert resp.rail_type in (
+            BankingRailType.PASA_EFT,
+            BankingRailType.PASA_EFT_SAMEDAY,
+        )
+
+    def test_initiate_payment_validation_fails(self):
+        connector = self._make_connected_connector()
+        req = RailPaymentRequest(
+            kore_id="",  # Missing Kore ID
+            uetr="",     # Missing UETR
+            amount=-10,  # Invalid amount
+        )
+        resp = connector.initiate_payment(req)
+        assert resp.status == RailPaymentStatus.REJECTED
+        assert resp.error_code == "VALIDATION_ERROR"
+
+    def test_get_payment_status(self):
+        connector = self._make_connected_connector()
+        req = RailPaymentRequest(
+            kore_id="KID-TXN-status",
+            uetr="test-uetr-status",
+            sender_bic="SBZAZAJJ",
+            beneficiary_bic="CABLZAJJ",
+            beneficiary_account="1051305969",
+            amount=10.00,
+            rail_type=BankingRailType.SAMOS_RTGS,
+            urgency="urgent",
+        )
+        resp = connector.initiate_payment(req)
+        status = connector.get_payment_status(resp.rail_payment_id)
+        assert status.status == RailPaymentStatus.SETTLED
+
+    def test_get_payment_status_not_found(self):
+        connector = self._make_connected_connector()
+        status = connector.get_payment_status("NONEXISTENT")
+        assert status.status == RailPaymentStatus.FAILED
+        assert status.error_code == "PAYMENT_NOT_FOUND"
+
+    def test_capture_slip(self):
+        connector = self._make_connected_connector()
+        req = RailPaymentRequest(
+            kore_id="KID-TXN-slip",
+            uetr="test-uetr-slip",
+            sender_bic="SBZAZAJJ",
+            beneficiary_bic="CABLZAJJ",
+            beneficiary_account="1051305969",
+            amount=10.00,
+            rail_type=BankingRailType.SAMOS_RTGS,
+            urgency="urgent",
+        )
+        resp = connector.initiate_payment(req)
+        slip = connector.capture_slip(resp.rail_payment_id)
+        assert slip.kore_id == "KID-TXN-slip"
+        assert slip.uetr == "test-uetr-slip"
+        assert slip.slip_type == "RTGS_CONFIRMATION"
+        assert slip.content_hash  # non-empty
+        assert slip.raw_data["settlement"]["status"] == "COMPLETED"
+        assert slip.raw_data["pacs002_status"]["TxSts"] == "ACSC"
+
+    def test_capture_slip_not_found(self):
+        connector = self._make_connected_connector()
+        slip = connector.capture_slip("NONEXISTENT")
+        assert slip.slip_type == "ERROR"
+
+    def test_validate_beneficiary_valid(self):
+        connector = SARailConnector("Test", "SBZAZAJJ")
+        result = connector.validate_beneficiary("1051305969", "470010", "Current Account")
+        assert result["valid"]
+        assert len(result["errors"]) == 0
+
+    def test_validate_beneficiary_invalid_account(self):
+        connector = SARailConnector("Test", "SBZAZAJJ")
+        result = connector.validate_beneficiary("ABC", "470010", "Current Account")
+        assert not result["valid"]
+
+    def test_validate_beneficiary_invalid_branch(self):
+        connector = SARailConnector("Test", "SBZAZAJJ")
+        result = connector.validate_beneficiary("1051305969", "12345", "Current Account")
+        assert not result["valid"]
+
+    def test_pacs008_message_structure(self):
+        instruction = SAPaymentInstruction(
+            message_id="MSG-001",
+            creation_datetime="2026-03-13T00:00:00Z",
+            clearing_system="SAMOS",
+            instructing_agent_bic="SBZAZAJJ",
+            instructed_agent_bic="CABLZAJJ",
+            debtor_name="Standard Bank Treasury",
+            debtor_account="001234567",
+            debtor_agent_bic="SBZAZAJJ",
+            creditor_name="Capiteus Pty Ltd",
+            creditor_account="1051305969",
+            creditor_agent_bic="CABLZAJJ",
+            amount=10.00,
+            currency="ZAR",
+            uetr="test-uetr",
+        )
+        msg = instruction.to_pacs008_dict()
+        hdr = msg["FIToFICstmrCdtTrf"]["GrpHdr"]
+        assert hdr["MsgId"] == "MSG-001"
+        assert hdr["SttlmInf"]["ClrSys"]["Cd"] == "SAMOS"
+        assert hdr["InstgAgt"]["FinInstnId"]["BICFI"] == "SBZAZAJJ"
+        txn_info = msg["FIToFICstmrCdtTrf"]["CdtTrfTxInf"]
+        assert txn_info["PmtId"]["UETR"] == "test-uetr"
+        assert txn_info["IntrBkSttlmAmt"]["value"] == "10.00"
+        assert txn_info["PmtTpInf"]["SvcLvl"]["Cd"] == "URGP"  # SAMOS = urgent
+
+    def test_health_check(self):
+        connector = self._make_connected_connector()
+        h = connector.health_check()
+        assert h["connected"]
+        assert h["connectivity_status"] == "CONNECTED"
+        assert "SAMOS_RTGS" in h["supported_rails"]
+
+    def test_payshap_amount_limit(self):
+        connector = self._make_connected_connector()
+        req = RailPaymentRequest(
+            kore_id="KID-TXN-pshp",
+            uetr="test-uetr-pshp",
+            sender_bic="SBZAZAJJ",
+            beneficiary_bic="CABLZAJJ",
+            beneficiary_account="1051305969",
+            amount=5000.00,  # Over PayShap limit
+            rail_type=BankingRailType.PAYSHAP,
+            urgency="express",
+        )
+        resp = connector.initiate_payment(req)
+        assert resp.status == RailPaymentStatus.REJECTED
+        assert "PayShap" in resp.error_message
+
+
+# ─── Standard Bank Connector ────────────────────────────────────────────────
+
+class TestStandardBankConnector:
+    def _make_connected_connector(self):
+        connector = StandardBankConnector(rail_type=BankingRailType.SAMOS_RTGS)
+        connector.connect({
+            "client_id": "sb-test-client",
+            "client_secret": "sb-test-secret",
+            "channel": "API_GATEWAY",
+            "lick_variants": ["LICK-OMNIVISION", "LICK-SOVEREIGN", "LICK-UNIVERSAL"],
+            "uv_variants": ["UV-CORE", "UV-QUANTUM"],
+        })
+        return connector
+
+    def test_sovereign_connector(self):
+        connector = self._make_connected_connector()
+        assert connector.is_sovereign
+        assert connector.bic == SB_BIC
+        assert connector.connected
+
+    def test_initiate_rtgs_payment(self):
+        connector = self._make_connected_connector()
+        req = RailPaymentRequest(
+            kore_id="KID-TXN-sb-rtgs",
+            uetr="test-uetr-sb",
+            sender_name="Standard Bank Treasury",
+            sender_account="001234567",
+            sender_bic="SBZAZAJJ",
+            beneficiary_name="Capiteus Pty Ltd",
+            beneficiary_account="1051305969",
+            beneficiary_bic="CABLZAJJ",
+            beneficiary_branch="470010",
+            amount=10.00,
+            currency="ZAR",
+            rail_type=BankingRailType.SAMOS_RTGS,
+            urgency="urgent",
+        )
+        resp = connector.initiate_payment(req)
+        assert resp.status == RailPaymentStatus.DISPATCHED
+        assert resp.raw_response.get("sb_sovereign")
+        assert resp.raw_response.get("lick_validated")
+        assert resp.raw_response.get("uv_validated")
+        assert resp.raw_response.get("sb_channel") is not None
+
+    def test_capture_slip_with_sovereign(self):
+        connector = self._make_connected_connector()
+        req = RailPaymentRequest(
+            kore_id="KID-TXN-sb-slip",
+            uetr="test-uetr-sb-slip",
+            sender_bic="SBZAZAJJ",
+            beneficiary_bic="CABLZAJJ",
+            beneficiary_account="1051305969",
+            amount=10.00,
+            rail_type=BankingRailType.SAMOS_RTGS,
+            urgency="urgent",
+        )
+        resp = connector.initiate_payment(req)
+        slip = connector.capture_slip(resp.rail_payment_id)
+        assert slip.slip_type == "RTGS_CONFIRMATION"
+        assert "standard_bank" in slip.raw_data
+        assert slip.raw_data["standard_bank"]["sovereign_treasury"]
+        assert "lick_authentication" in slip.raw_data
+        assert slip.raw_data["lick_authentication"]["status"] == "ALL_VALIDATED"
+        assert "uv_authentication" in slip.raw_data
+        assert slip.raw_data["uv_authentication"]["status"] == "ALL_ACKNOWLEDGED"
+
+    def test_validate_intra_bank(self):
+        connector = StandardBankConnector()
+        result = connector.validate_beneficiary("001234567", SB_BRANCH, "Current Account")
+        assert result["valid"]
+        assert result["intra_bank"]
+        assert result["payment_type"] == "INTRA"
+
+    def test_validate_interbank(self):
+        connector = StandardBankConnector()
+        result = connector.validate_beneficiary("1051305969", "470010", "Current Account")
+        assert result["valid"]
+        assert not result["intra_bank"]
+        assert result["payment_type"] == "EFT"
+
+    def test_get_account_balance(self):
+        connector = self._make_connected_connector()
+        balance = connector.get_account_balance("test-account-id")
+        assert balance["bank"] == "Standard Bank of South Africa"
+        assert balance["bic"] == SB_BIC
+        assert balance["currency"] == "ZAR"
+
+    def test_health_check(self):
+        connector = self._make_connected_connector()
+        h = connector.health_check()
+        assert h["sovereign_treasury"]
+        assert h["lick_variants"] == 3
+        assert h["uv_variants"] == 2
+        assert h["connected"]
+
+    def test_get_payment_status(self):
+        connector = self._make_connected_connector()
+        req = RailPaymentRequest(
+            kore_id="KID-TXN-sb-st",
+            uetr="test-uetr-sb-st",
+            sender_bic="SBZAZAJJ",
+            beneficiary_bic="CABLZAJJ",
+            beneficiary_account="1051305969",
+            amount=10.00,
+            rail_type=BankingRailType.SAMOS_RTGS,
+            urgency="urgent",
+        )
+        resp = connector.initiate_payment(req)
+        status = connector.get_payment_status(resp.rail_payment_id)
+        assert status.status == RailPaymentStatus.SETTLED
+        assert "sb_pacs002" in status.raw_response
+
+
+# ─── Capitec Connector ──────────────────────────────────────────────────────
+
+class TestCapitecConnector:
+    def test_capitec_bic_and_branch(self):
+        connector = CapitecConnector()
+        assert connector.bic == CAPITEC_BIC
+        assert connector.bank_name == "Capitec Bank"
+
+    def test_validate_valid_capitec_account(self):
+        connector = CapitecConnector()
+        result = connector.validate_beneficiary("1051305969", CAPITEC_BRANCH, "Current Account")
+        assert result["valid"]
+        assert result["bank"] == "Capitec Bank"
+        assert result["bic"] == CAPITEC_BIC
+
+    def test_validate_wrong_account_length(self):
+        connector = CapitecConnector()
+        result = connector.validate_beneficiary("12345", CAPITEC_BRANCH, "Current Account")
+        assert not result["valid"]
+        assert any("10 digits" in e for e in result["errors"])
+
+    def test_validate_wrong_branch(self):
+        connector = CapitecConnector()
+        result = connector.validate_beneficiary("1051305969", "051001", "Current Account")
+        assert not result["valid"]
+        assert any(CAPITEC_BRANCH in e for e in result["errors"])
+
+    def test_capture_slip(self):
+        connector = CapitecConnector()
+        connector.connect({
+            "client_id": "cap-test",
+            "client_secret": "cap-secret",
+        })
+        req = RailPaymentRequest(
+            kore_id="KID-TXN-cap",
+            uetr="test-uetr-cap",
+            sender_bic="SBZAZAJJ",
+            beneficiary_bic="CABLZAJJ",
+            beneficiary_account="1051305969",
+            amount=10.00,
+            rail_type=BankingRailType.SAMOS_RTGS,
+            urgency="urgent",
+        )
+        resp = connector.initiate_payment(req)
+        slip = connector.capture_slip(resp.rail_payment_id)
+        assert "capitec_bank" in slip.raw_data
+        assert slip.raw_data["capitec_bank"]["payshap_enabled"]
+
+    def test_health_check(self):
+        connector = CapitecConnector()
+        h = connector.health_check()
+        assert h["payshap_enabled"]
+        assert h["account_format"] == "10 digits"
+
+
+# ─── Rail Dispatcher ────────────────────────────────────────────────────────
+
+class TestRailDispatcher:
+    def _make_initialized_dispatcher(self):
+        dispatcher = RailDispatcher()
+        dispatcher.initialize(
+            credentials={
+                "client_id": "test-client",
+                "client_secret": "test-secret",
+            },
+            lick_variants=["LICK-OMNIVISION", "LICK-SOVEREIGN"],
+            uv_variants=["UV-CORE"],
+        )
+        return dispatcher
+
+    def test_initialize(self):
+        dispatcher = self._make_initialized_dispatcher()
+        health = dispatcher.health_check()
+        assert health["initialized"]
+        assert health["total_connectors"] == 6  # All 6 SA banks
+        assert health["connected_connectors"] == 6
+
+    def test_sa_bank_registry(self):
+        assert "SBZAZAJJ" in SA_BANK_REGISTRY
+        assert "CABLZAJJ" in SA_BANK_REGISTRY
+        assert "FIRNZAJJ" in SA_BANK_REGISTRY
+        assert "ABSAZAJJ" in SA_BANK_REGISTRY
+        assert "NEDSZAJJ" in SA_BANK_REGISTRY
+        assert "IVESZAJJ" in SA_BANK_REGISTRY
+        assert len(SA_BANK_REGISTRY) == 6
+
+    def test_dispatch_payment_rtgs(self):
+        dispatcher = self._make_initialized_dispatcher()
+        req = RailPaymentRequest(
+            kore_id="KID-TXN-dispatch",
+            uetr="test-uetr-dispatch",
+            sender_name="Standard Bank Treasury",
+            sender_account="001234567",
+            sender_bic="SBZAZAJJ",
+            beneficiary_name="Capiteus Pty Ltd",
+            beneficiary_account="1051305969",
+            beneficiary_bic="CABLZAJJ",
+            beneficiary_branch="470010",
+            amount=10.00,
+            currency="ZAR",
+            rail_type=BankingRailType.SAMOS_RTGS,
+            urgency="urgent",
+        )
+        resp = dispatcher.dispatch_payment(req, rail_override=BankingRailType.SAMOS_RTGS)
+        assert resp.status == RailPaymentStatus.DISPATCHED
+        assert resp.kore_id == "KID-TXN-dispatch"
+        assert resp.sarb_reference.startswith("SARB-SAMOS-")
+        assert resp.bank_slip_available
+
+    def test_dispatch_unknown_sender_bic(self):
+        dispatcher = self._make_initialized_dispatcher()
+        req = RailPaymentRequest(
+            kore_id="KID-TXN-unknown",
+            uetr="test-uetr-unknown",
+            sender_bic="UNKNZAJJ",  # Not in registry
+            beneficiary_bic="CABLZAJJ",
+            beneficiary_account="1051305969",
+            amount=10.00,
+        )
+        resp = dispatcher.dispatch_payment(req)
+        assert resp.status == RailPaymentStatus.REJECTED
+        assert resp.error_code == "UNKNOWN_BIC"
+
+    def test_dispatch_not_initialized(self):
+        dispatcher = RailDispatcher()
+        req = RailPaymentRequest(kore_id="test", uetr="test", amount=10.0)
+        resp = dispatcher.dispatch_payment(req)
+        assert resp.status == RailPaymentStatus.FAILED
+        assert resp.error_code == "NOT_INITIALIZED"
+
+    def test_dispatch_invalid_beneficiary(self):
+        dispatcher = self._make_initialized_dispatcher()
+        req = RailPaymentRequest(
+            kore_id="KID-TXN-bad-ben",
+            uetr="test-uetr-bad-ben",
+            sender_bic="SBZAZAJJ",
+            beneficiary_bic="CABLZAJJ",
+            beneficiary_account="ABC",  # Invalid for Capitec
+            beneficiary_branch="470010",
+            amount=10.00,
+        )
+        resp = dispatcher.dispatch_payment(req)
+        assert resp.status == RailPaymentStatus.REJECTED
+        assert resp.error_code == "BENEFICIARY_INVALID"
+
+    def test_capture_slip_via_dispatcher(self):
+        dispatcher = self._make_initialized_dispatcher()
+        req = RailPaymentRequest(
+            kore_id="KID-TXN-dslip",
+            uetr="test-uetr-dslip",
+            sender_bic="SBZAZAJJ",
+            beneficiary_bic="CABLZAJJ",
+            beneficiary_account="1051305969",
+            beneficiary_branch="470010",
+            amount=10.00,
+            rail_type=BankingRailType.SAMOS_RTGS,
+            urgency="urgent",
+        )
+        resp = dispatcher.dispatch_payment(req, rail_override=BankingRailType.SAMOS_RTGS)
+        slip = dispatcher.capture_slip("SBZAZAJJ", resp.rail_payment_id)
+        assert slip.kore_id == "KID-TXN-dslip"
+        assert slip.content_hash  # non-empty
+        assert slip.capture_method == "API"
+
+    def test_get_connector(self):
+        dispatcher = self._make_initialized_dispatcher()
+        sb = dispatcher.get_connector("SBZAZAJJ")
+        assert sb is not None
+        assert isinstance(sb, StandardBankConnector)
+        cap = dispatcher.get_connector("CABLZAJJ")
+        assert cap is not None
+        assert isinstance(cap, CapitecConnector)
+
+    def test_list_connectors(self):
+        dispatcher = self._make_initialized_dispatcher()
+        connectors = dispatcher.list_connectors()
+        assert len(connectors) == 6
+        assert all(c["connected"] for c in connectors.values())
+
+    def test_dispatch_history(self):
+        dispatcher = self._make_initialized_dispatcher()
+        req = RailPaymentRequest(
+            kore_id="KID-TXN-hist",
+            uetr="test-uetr-hist",
+            sender_bic="SBZAZAJJ",
+            beneficiary_bic="CABLZAJJ",
+            beneficiary_account="1051305969",
+            beneficiary_branch="470010",
+            amount=10.00,
+            urgency="urgent",
+        )
+        dispatcher.dispatch_payment(req, rail_override=BankingRailType.SAMOS_RTGS)
+        history = dispatcher.get_dispatch_history()
+        assert len(history) == 1
+        assert history[0]["kore_id"] == "KID-TXN-hist"
+        assert history[0]["sender_bic"] == "SBZAZAJJ"
+        assert history[0]["beneficiary_bic"] == "CABLZAJJ"
+
+
+# ─── Interceptor with Banking Rail Integration ──────────────────────────────
+
+class TestInterceptorWithBankingRail:
+    def test_interceptor_with_rail_dispatcher(self, tmp_output_dir):
+        """Full pipeline with real banking rail dispatch."""
+        dispatcher = RailDispatcher()
+        dispatcher.initialize(
+            credentials={"client_id": "test", "client_secret": "test"},
+            lick_variants=["LICK-OMNIVISION"],
+            uv_variants=["UV-CORE"],
+        )
+        interceptor = KorePaymentInterceptor(
+            paypack_output_dir=tmp_output_dir,
+            rail_dispatcher=dispatcher,
+        )
+        txn = interceptor.process_payment(
+            amount=10.00,
+            currency="ZAR",
+            sender_name="Standard Bank Treasury",
+            sender_bic="SBZAZAJJ",
+            sender_account="001234567",
+            sender_branch="051001",
+            beneficiary_name="Capiteus Pty Ltd",
+            beneficiary_account="1051305969",
+            beneficiary_country="ZA",
+            receiver_bic="CABLZAJJ",
+            beneficiary_branch="470010",
+            beneficiary_bank="Capitec Bank",
+            payment_type="RTGS",
+            urgency="urgent",
+            banking_rail=BankingRailType.SAMOS_RTGS,
+        )
+        assert txn.is_settled
+        assert txn.state == PaymentState.FINAL_SETTLED
+
+        # Verify rail dispatch metadata
+        assert "rail_dispatch" in txn.metadata
+        rail_data = txn.metadata["rail_dispatch"]
+        assert rail_data["status"] == "DISPATCHED"
+        assert rail_data["rail_type"] == "SAMOS_RTGS"
+        assert rail_data["sarb_reference"].startswith("SARB-SAMOS-")
+
+        # Verify bank slip from rail
+        assert "rail_slip" in txn.metadata
+        rail_slip = txn.metadata["rail_slip"]
+        assert rail_slip["slip_type"] == "RTGS_CONFIRMATION"
+        assert rail_slip["capture_method"] == "API"
+
+        # Verify bank slip on transaction
+        assert txn.bank_slip is not None
+        assert txn.bank_slip.slip_type == "RTGS_CONFIRMATION"
+
+    def test_interceptor_without_rail_dispatcher(self, tmp_output_dir):
+        """Full pipeline without rail dispatcher (backward compatible)."""
+        interceptor = KorePaymentInterceptor(paypack_output_dir=tmp_output_dir)
+        txn = interceptor.process_payment(
+            amount=100.00,
+            currency="ZAR",
+            sender_name="Test Sender",
+            sender_bic="SBZAZAJJ",
+            sender_account="001234567",
+            beneficiary_name="Test Beneficiary",
+            beneficiary_account="9876543210",
+            beneficiary_country="ZA",
+            receiver_bic="CABLZAJJ",
+        )
+        assert txn.is_settled
+        assert txn.state == PaymentState.FINAL_SETTLED
+        # No rail_dispatch metadata when no dispatcher
+        assert "rail_dispatch" not in txn.metadata
+
+    def test_interceptor_to_dict_with_rail(self, tmp_output_dir):
+        """Verify to_dict includes rail_dispatcher info."""
+        dispatcher = RailDispatcher()
+        dispatcher.initialize(credentials={"client_id": "t", "client_secret": "t"})
+        interceptor = KorePaymentInterceptor(
+            paypack_output_dir=tmp_output_dir,
+            rail_dispatcher=dispatcher,
+        )
+        d = interceptor.to_dict()
+        assert "rail_dispatcher" in d["sub_systems"]
+        assert d["sub_systems"]["rail_dispatcher"]["initialized"]
+        assert d["sub_systems"]["rail_dispatcher"]["total_connectors"] == 6
