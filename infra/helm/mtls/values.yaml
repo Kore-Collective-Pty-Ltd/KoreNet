@@ -126,4 +126,5 @@ clientCertificates:
       - digital signature
     role: "service-agent"
     accessLevel: "SERVICE_AGENT"
-    ipAddress: "52.183.72.253"
+    ipAddresses:
+      - "52.183.72.253"
