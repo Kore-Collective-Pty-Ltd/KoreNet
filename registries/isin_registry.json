@@ -7123,50 +7123,6 @@
         "issuer_entity": "Kore.ai"
       }
     },
-    "US2486474032": {
-      "isin": "US2486474032",
-      "coreledger_isin": "CLBK202603131441F3",
-      "registration_id": "ISIN-REG-80FDCE9EBFF2",
-      "instrument_type": "NCD",
-      "issuer": "JPMorgan Chase Bank, N.A.",
-      "holder": "AMERICAN METALLURGY DE M\u00c9XICO, S.A. DE C.V.",
-      "principal": 26000000000.0,
-      "currency": "USD",
-      "issue_date": "2026-03-13",
-      "maturity_date": "2031-03-13",
-      "ncd_id": "JPM-NCD-26BUSD-5Y-20260313-0FF289E7",
-      "coreledger_ref": "CLBK20260313A8B4BF",
-      "deposit_reference": "CLEARSTREAM-JPM-NCD-26BUSD-5Y-20260313-0FF289E7",
-      "registration_timestamp": "2026-03-13T08:13:34.365422+00:00",
-      "status": "REGISTERED",
-      "registry": "KoreNet ISIN Registry",
-      "registry_bank": "CoreLedger Bank AG",
-      "registry_swift": "CLBKCHZZ",
-      "validation": {
-        "isin_valid": true,
-        "check_digit": "2",
-        "country_code": "US"
-      },
-      "blockchain_anchor": "e31fba2c08368b0d1284a1a49c84c2ba89f0c4ccdf445664ce30889d5a200eb8",
-      "additional_data": {
-        "listing": "Clearstream Banking S.A.",
-        "euroclear_listing": "Euroclear Bank SA/NV",
-        "binance_listing": "Binance Exchange",
-        "depository_code": "CEDELULLXXX",
-        "euroclear_code": "MGTCBEBEECL",
-        "term_years": 5,
-        "interest_rate": 5.0,
-        "day_count": "ACT/360",
-        "payment_frequency": "SEMI_ANNUAL",
-        "instrument_kore_id": "KORE-NCD-C55BE3F0-4308",
-        "uetr": "516f89fd-7c19-4348-b4dc-c328fb09fbef",
-        "escrow_id": "KESF-JPM-20260313-2cf68a53",
-        "immediately_callable": true,
-        "immediately_puttable": true,
-        "coupon_rate": "5.00%",
-        "issuer_entity": "JPMorgan Chase"
-      }
-    },
     "US46625H4E71": {
       "isin": "US46625H4E71",
       "coreledger_isin": "CLBK20260313C684B2",
