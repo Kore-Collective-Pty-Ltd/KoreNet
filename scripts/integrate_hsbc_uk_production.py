@@ -18,7 +18,9 @@ from typing import Dict, Any, List
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 JWT_SECRET = os.getenv("JWT_SECRET", "Notmycircus_NotmyMonkeys")
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+if not LICK_HMAC_KEY:
+    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
 
 VAULT_ID = "VAULT-HSBC-UK-C20071E1051C"
 PREMIERE_ACCOUNT = {

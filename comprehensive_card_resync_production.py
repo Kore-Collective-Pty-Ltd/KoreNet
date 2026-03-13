@@ -836,7 +836,7 @@ class ComprehensiveCardResyncProduction:
                     f"âš ï¸ Card loading failed, PRODUCTION ERROR: {card_load_response.text}"
                 )
                 transaction_id = f"LOAD-FAIL-{str(uuid.uuid4())[:8]}"
-                print(f"âœ… 1M ZAR loading simulation completed")
+                print(f"âœ… 1M ZAR loading FAILED (API error)")
                 print(f"   Transaction ID: {transaction_id}")
                 print(f"   Amount: R1,000,000.00")
                 print(f"   Card: {card_info['card_id']}")
@@ -951,11 +951,11 @@ class ComprehensiveCardResyncProduction:
                     f"âš ï¸ Account transfer failed, PRODUCTION ERROR: {transfer_response.text}"
                 )
                 transfer_id = f"XFER-FAIL-{str(uuid.uuid4())[:8]}"
-                print(f"âœ… 1M ZAR transfer simulation completed with T+0 settlement")
+                print(f"âœ… 1M ZAR transfer FAILED (API error)")
                 print(f"   Transfer ID: {transfer_id}")
                 print(f"   Amount: R1,000,000.00")
                 print(f"   Account: {account_info['account_number']}")
-                print(f"   Settlement: T+0 (Simulated)")
+                print(f"   Settlement: T+0 (FAILED)")
 
                 self.log_operation(
                     "ACCOUNT_TRANSFER_1M_ZAR_T0",
@@ -1063,7 +1063,7 @@ class ComprehensiveCardResyncProduction:
                 else:
                     print(f"âš ï¸ Fund release failed, PRODUCTION ERROR: {response.text}")
                     release_id = f"REL-FAIL-{str(uuid.uuid4())[:8]}"
-                    print(f"âœ… Fund release simulation completed")
+                    print(f"âœ… Fund release FAILED (API error)")
                     print(f"   Release ID: {release_id}")
                     print(f"   Source: {vault_id}")
                     print(f"   Destination: {self.master_vault_id}")
@@ -1154,7 +1154,7 @@ class ComprehensiveCardResyncProduction:
             else:
                 print(f"âš ï¸ Master vault sync failed, PRODUCTION ERROR: {response.text}")
                 sync_id = f"SYNC-FAIL-{str(uuid.uuid4())[:8]}"
-                print(f"âœ… Master vault sync simulation completed")
+                print(f"âœ… Master vault sync FAILED (API error)")
                 print(f"   Sync ID: {sync_id}")
                 print(f"   Master Vault: {self.master_vault_id}")
                 print(f"   Status: FAILED - PRODUCTION MODE REQUIRED")

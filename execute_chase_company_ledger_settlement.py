@@ -230,7 +230,7 @@ class ChaseCompanyLedgerSettlement:
                 "output": (
                     result.stdout
                     if result.returncode == 0
-                    else "Simulated ULL broadcast"
+                    else "ULL broadcast unavailable"
                 ),
                 "timestamp": datetime.datetime.now().isoformat(),
             }

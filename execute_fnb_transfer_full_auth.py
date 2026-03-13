@@ -33,7 +33,9 @@ from typing import Dict, Any, Optional
 # =============================================================================
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-LICK_SECRET = os.getenv("LICK_SECRET", "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=")
+LICK_SECRET = os.getenv("LICK_SECRET") or os.getenv("KORE_LICK_HMAC_KEY")
+if not LICK_SECRET:
+    raise RuntimeError("LICK_SECRET or KORE_LICK_HMAC_KEY environment variable must be set.")
 
 # Payment Details
 PAYMENT_CONFIG = {

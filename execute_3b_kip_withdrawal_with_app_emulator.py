@@ -151,7 +151,7 @@ class KoreNet3BKIPWithdrawalWorkflow:
         except Exception as e:
             return {
                 "status": "emulator_simulation",
-                "message": f"Emulator setup simulated: {e}",
+                "message": f"Emulator setup failed: {e}",
                 "fallback": True,
             }
 

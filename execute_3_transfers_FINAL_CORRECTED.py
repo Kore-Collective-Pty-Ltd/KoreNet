@@ -4,7 +4,7 @@ Execute All 3 Production Transfers - FINAL CORRECTED VERSION
 Uses Azure Key Vault LICK key + x-lick-signer header
 
 Key fixes:
-1. Azure KV LICK key: jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=
+1. Azure KV LICK key: loaded from KORE_LICK_HMAC_KEY environment variable
 2. Added x-lick-signer: bryan-maiden header
 3. Base64-decode the key (LickKeyService tries base64 first)
 4. CamelCase canonicalization (LickHmac.Canonicalize uses JsonNamingPolicy.CamelCase)
@@ -36,7 +36,9 @@ logger = logging.getLogger(__name__)
 
 API_BASE_URL = "https://api.korenet.cloud/api/v1"
 JWT_BEARER = os.getenv("JWT_BEARER", "")
-KORE_LICK_HMAC_KEY = "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
+KORE_LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+if not KORE_LICK_HMAC_KEY:
+    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
 
 TRANSFERS = [
     {

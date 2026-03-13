@@ -1,8 +1,8 @@
 #!/bin/bash
 
 # Generate JWT token
-JWT_SECRET="4CIMo+zIZ2ASi2o+b7dipEZyUgss3fo3Gwy4SNT62Wg"
-LICK_KEY="jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
+JWT_SECRET="${KORENET_JWT_SECRET:?ERROR: KORENET_JWT_SECRET environment variable must be set.}"
+LICK_KEY="${KORE_LICK_HMAC_KEY:?ERROR: KORE_LICK_HMAC_KEY environment variable must be set.}"
 
 # Test payload
 PAYLOAD='{"amount":5000000000,"currency":"GBP","beneficiary":{"accountHolder":"FOUNDATION THE ONE AND ONLY STAR","swift":"BARCCHGG","bankName":"Barclays Bank (Suisse) SA"},"reference":"Test Transfer"}'

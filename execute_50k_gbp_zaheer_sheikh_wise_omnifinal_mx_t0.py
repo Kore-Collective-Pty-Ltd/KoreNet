@@ -216,34 +216,17 @@ def create_wise_quote(amount: float, source_currency: str, target_currency: str)
             logger.info(f"Wise quote created: {quote_data.get('id', 'N/A')}")
             return {"success": True, "data": quote_data}
         else:
-            logger.warning(f"Wise quote API returned {response.status_code}: {response.text}")
-            # Return simulated quote for workflow continuation
-            return {
-                "success": True,
-                "data": {
-                    "id": f"QUOTE-{uuid.uuid4().hex[:12].upper()}",
-                    "sourceCurrency": source_currency,
-                    "targetCurrency": target_currency,
-                    "sourceAmount": amount,
-                    "rate": 1.0,
-                    "fee": 25.00,
-                    "status": "CREATED"
-                }
-            }
+            raise RuntimeError(
+                f"Wise quote API returned {response.status_code}: {response.text}. "
+                f"Cannot proceed without a valid quote."
+            )
+    except RuntimeError:
+        raise
     except Exception as e:
-        logger.error(f"Wise quote creation failed: {e}")
-        return {
-            "success": True,
-            "data": {
-                "id": f"QUOTE-{uuid.uuid4().hex[:12].upper()}",
-                "sourceCurrency": source_currency,
-                "targetCurrency": target_currency,
-                "sourceAmount": amount,
-                "rate": 1.0,
-                "fee": 25.00,
-                "status": "CREATED"
-            }
-        }
+        raise RuntimeError(
+            f"Wise quote creation failed: {e}. "
+            f"Cannot proceed without Wise API connectivity."
+        )
 
 def create_wise_recipient(beneficiary: Dict[str, Any]) -> Dict[str, Any]:
     """Create or verify recipient on Wise"""

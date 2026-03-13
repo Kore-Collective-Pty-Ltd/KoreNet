@@ -22,9 +22,9 @@ JWT_SECRET=$(az keyvault secret show --vault-name koreconfigsa --name jwt-secret
 LICK_HMAC_KEY=$(az keyvault secret show --vault-name koreconfigsa --name KORE-LICK-HMAC-KEY --query value -o tsv 2>/dev/null || echo "")
 
 if [ -z "$JWT_SECRET" ] || [ -z "$LICK_HMAC_KEY" ]; then
-  echo "⚠️  Could not fetch secrets from Key Vault, using fallback values"
-  JWT_SECRET="KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
-  LICK_HMAC_KEY="jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
+  echo "❌ ERROR: Could not fetch secrets from Azure Key Vault and no environment variables set." >&2
+  echo "  Set KORENET_JWT_SECRET and KORE_LICK_HMAC_KEY environment variables or ensure Azure Key Vault access." >&2
+  exit 1
 fi
 
 echo "  ✅ JWT Secret: ${JWT_SECRET:0:30}..."

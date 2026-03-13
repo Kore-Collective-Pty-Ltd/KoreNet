@@ -4,6 +4,7 @@ PRODUCTION USDT TRC20 TRANSFER - REAL BLOCKCHAIN EXECUTION
 Uses KoreNet Liquidity Bridge with production authentication
 NO MOCKS - NO SIMULATIONS - REAL TRANSFER ONLY
 """
+import os
 import hmac
 import hashlib
 import time
@@ -23,8 +24,14 @@ USDT_AMOUNT = BTC_EQUIVALENT * 95000  # 9,500,000 USDT
 TRACE_ID = f"PROD-USDT-TRC20-{int(time.time())}"
 TRANSACTION_REF = f"USDT-TRC20-PROD-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
 
-JWT_SECRET = "4CIMo+zIZ2ASi2o+b7dipEZyUgss3fo3Gwy4SNT62Wg"
-LICK_HMAC_KEY = "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET")
+
+if not JWT_SECRET:
+
+    raise RuntimeError("KORENET_JWT_SECRET environment variable must be set.")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+if not LICK_HMAC_KEY:
+    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
 
 API_BASE = "https://api.korenet.cloud"
 

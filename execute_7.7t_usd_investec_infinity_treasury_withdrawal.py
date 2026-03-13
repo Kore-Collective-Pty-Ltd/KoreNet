@@ -248,15 +248,10 @@ def execute_7_7t_infinity_treasury_withdrawal(auth_token):
             print(f"❌ Request error: {str(e)}")
             continue
 
-    print("⚠️ All endpoints failed, continuing with workflow using mock execution...")
-    return {
-        "success": True,
-        "transaction": withdrawal_payload["transaction"],
-        "result": {"status": "MOCK_EXECUTED", "koreID": identifiers["koreID"]},
-        "endpoint_used": "MOCK",
-        "certificates": certificates,
-        "identifiers": identifiers,
-    }
+    raise RuntimeError(
+        f"All transfer endpoints failed for 7.7T USD withdrawal (KoreID: {identifiers['koreID']}). "
+        f"Tried: {', '.join(endpoints)}. Cannot proceed without a successful API response."
+    )
 
 
 def lift_invisibility_blanket():
@@ -270,8 +265,10 @@ def lift_invisibility_blanket():
         print("✅ Invisibility blanket lifted - funds now visible")
         return visibility_results
     except ImportError:
-        print("⚠️ Using mock visibility management")
-        return {"visibility_status": "MOCK_LIFTED", "funds_visible": True}
+        raise RuntimeError(
+            "Required module 'complete_comprehensive_workflow' not found. "
+            "Cannot lift invisibility blanket without execute_fund_visibility_management."
+        )
 
 
 def execute_comprehensive_release_workflow(transfer_data):
@@ -301,11 +298,10 @@ def execute_comprehensive_release_workflow(transfer_data):
         return {"resync_results": resync_results, "release_results": release_results}
 
     except ImportError:
-        print("⚠️ Using mock release workflow")
-        return {
-            "resync_results": {"status": "MOCK_RESYNC_COMPLETE"},
-            "release_results": {"status": "MOCK_RELEASE_COMPLETE"},
-        }
+        raise RuntimeError(
+            "Required module 'execute_comprehensive_kip_resync_with_release_workflow' not found. "
+            "Cannot execute release workflow without KIP resync and release modules."
+        )
 
 
 def generate_comprehensive_documentation(transfer_data, workflow_results):
@@ -365,8 +361,10 @@ def broadcast_to_all_interfaces():
         print("✅ Broadcast completed to all KoreNet systems")
         return broadcast_results
     except ImportError:
-        print("⚠️ Using mock broadcasting")
-        return {"broadcast_status": "MOCK_BROADCAST_COMPLETE"}
+        raise RuntimeError(
+            "Required module 'complete_comprehensive_workflow' not found. "
+            "Cannot broadcast to interfaces without execute_ull_broadcasting."
+        )
 
 
 def verify_treasury_module():
@@ -412,10 +410,11 @@ def main():
 
         auth_token = get_auth_token()
         if not auth_token:
-            print("⚠️ Authentication failed - proceeding with mock execution")
-            auth_token = "MOCK_TOKEN"
-        else:
-            print("✅ Authentication successful")
+            raise RuntimeError(
+                "Authentication failed. Cannot proceed with 7.7T USD withdrawal "
+                "without a valid production token. Set KORENET_USERNAME and KORENET_PASSWORD."
+            )
+        print("✅ Authentication successful")
 
         transfer_results = execute_7_7t_infinity_treasury_withdrawal(auth_token)
 

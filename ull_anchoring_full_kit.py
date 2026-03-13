@@ -189,7 +189,9 @@ def generate_lick_signature(body_json: str, timestamp: str, lick_key: Optional[s
     - Return hex-encoded signature
     """
     if lick_key is None:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "KORE-LICK-SOVEREIGN-KEY-4096")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+        if not lick_key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
     
     message = f"{body_json}{timestamp}"
     signature = hmac.new(
