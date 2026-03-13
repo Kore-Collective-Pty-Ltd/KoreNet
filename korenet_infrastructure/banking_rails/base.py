@@ -1,0 +1,385 @@
+"""
+KoreNet Banking Rail - Base Classes and Interfaces
+
+Defines the core abstractions for all banking rail connectors:
+- BankingRailConnector: Abstract base for all rail implementations
+- PaymentRequest/PaymentResponse: Standard payment message types
+- PaymentStatus: Canonical payment status tracking
+- SlipCapture: Bank confirmation slip artifact
+"""
+
+import hashlib
+import logging
+import uuid
+from abc import ABC, abstractmethod
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from enum import Enum
+from typing import Any, Dict, List, Optional
+
+logger = logging.getLogger("KoreNet.BankingRails")
+
+
+class BankingRailType(Enum):
+    """Supported banking rail types for South Africa and international."""
+
+    # South Africa domestic
+    PASA_EFT = "PASA_EFT"                    # PASA Electronic Funds Transfer (T+1/T+2)
+    PASA_EFT_SAMEDAY = "PASA_EFT_SAMEDAY"    # PASA Same-Day EFT
+    PAYSHAP = "PAYSHAP"                        # PayShap real-time (low-value, R3000 limit)
+    SAMOS_RTGS = "SAMOS_RTGS"                  # SARB SAMOS RTGS (real-time, high-value)
+    DEBICHECK = "DEBICHECK"                    # Authenticated debit orders
+
+    # Open Banking
+    OPEN_BANKING_SA = "OPEN_BANKING_SA"        # SA Open Banking (Stitch, TymeBank API)
+    OPEN_BANKING_PSD2 = "OPEN_BANKING_PSD2"    # PSD2 Open Banking (EU/UK)
+
+    # International
+    SWIFT_GPI = "SWIFT_GPI"                    # SWIFT gpi (cross-border)
+    SWIFT_MT103 = "SWIFT_MT103"                # SWIFT MT103 single customer credit
+    SWIFT_PACS008 = "SWIFT_PACS008"            # ISO 20022 pacs.008
+
+    # Crypto
+    USDT_TRC20 = "USDT_TRC20"                 # USDT on Tron
+    USDT_ERC20 = "USDT_ERC20"                 # USDT on Ethereum
+
+    @property
+    def is_domestic_sa(self) -> bool:
+        return self in (
+            BankingRailType.PASA_EFT,
+            BankingRailType.PASA_EFT_SAMEDAY,
+            BankingRailType.PAYSHAP,
+            BankingRailType.SAMOS_RTGS,
+            BankingRailType.DEBICHECK,
+            BankingRailType.OPEN_BANKING_SA,
+        )
+
+    @property
+    def is_realtime(self) -> bool:
+        return self in (
+            BankingRailType.PAYSHAP,
+            BankingRailType.SAMOS_RTGS,
+        )
+
+    @property
+    def settlement_cycle(self) -> str:
+        cycles = {
+            BankingRailType.PASA_EFT: "T+1",
+            BankingRailType.PASA_EFT_SAMEDAY: "T+0",
+            BankingRailType.PAYSHAP: "T+0 (instant)",
+            BankingRailType.SAMOS_RTGS: "T+0 (real-time)",
+            BankingRailType.DEBICHECK: "T+1",
+            BankingRailType.OPEN_BANKING_SA: "T+0",
+            BankingRailType.OPEN_BANKING_PSD2: "T+0",
+            BankingRailType.SWIFT_GPI: "T+0 to T+2",
+            BankingRailType.SWIFT_MT103: "T+1 to T+3",
+            BankingRailType.SWIFT_PACS008: "T+0 to T+1",
+            BankingRailType.USDT_TRC20: "T+0 (blockchain)",
+            BankingRailType.USDT_ERC20: "T+0 (blockchain)",
+        }
+        return cycles.get(self, "UNKNOWN")
+
+
+class PaymentStatus(Enum):
+    """Canonical payment status across all rails."""
+
+    CREATED = "CREATED"
+    VALIDATING = "VALIDATING"
+    AUTHORIZED = "AUTHORIZED"
+    SUBMITTED = "SUBMITTED"
+    DISPATCHED = "DISPATCHED"
+    ACKNOWLEDGED = "ACKNOWLEDGED"
+    PROCESSING = "PROCESSING"
+    SETTLING = "SETTLING"
+    SETTLED = "SETTLED"
+    CONFIRMED = "CONFIRMED"
+    COMPLETED = "COMPLETED"
+    FAILED = "FAILED"
+    REJECTED = "REJECTED"
+    CANCELLED = "CANCELLED"
+    TIMEOUT = "TIMEOUT"
+
+
+@dataclass
+class PaymentRequest:
+    """Standard payment request for any banking rail."""
+
+    # Transaction identifiers
+    kore_id: str
+    uetr: str
+    idempotency_key: str = field(default_factory=lambda: str(uuid.uuid4()))
+
+    # Sender details
+    sender_name: str = ""
+    sender_account: str = ""
+    sender_bic: str = ""
+    sender_branch: str = ""
+    sender_bank: str = ""
+
+    # Beneficiary details
+    beneficiary_name: str = ""
+    beneficiary_account: str = ""
+    beneficiary_bic: str = ""
+    beneficiary_branch: str = ""
+    beneficiary_bank: str = ""
+    beneficiary_account_type: str = "Current Account"
+
+    # Payment details
+    amount: float = 0.0
+    currency: str = "ZAR"
+    payment_reference: str = ""
+    remittance_info: str = ""
+
+    # Rail selection
+    rail_type: BankingRailType = BankingRailType.PASA_EFT
+    urgency: str = "normal"  # normal, urgent, express
+
+    # Auth
+    auth_token: str = ""
+    certificate_path: str = ""
+
+    # Metadata
+    metadata: Dict[str, Any] = field(default_factory=dict)
+    created_at: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "kore_id": self.kore_id,
+            "uetr": self.uetr,
+            "idempotency_key": self.idempotency_key,
+            "sender": {
+                "name": self.sender_name,
+                "account": self.sender_account,
+                "bic": self.sender_bic,
+                "branch": self.sender_branch,
+                "bank": self.sender_bank,
+            },
+            "beneficiary": {
+                "name": self.beneficiary_name,
+                "account": self.beneficiary_account,
+                "bic": self.beneficiary_bic,
+                "branch": self.beneficiary_branch,
+                "bank": self.beneficiary_bank,
+                "account_type": self.beneficiary_account_type,
+            },
+            "amount": self.amount,
+            "currency": self.currency,
+            "payment_reference": self.payment_reference,
+            "remittance_info": self.remittance_info,
+            "rail_type": self.rail_type.value,
+            "urgency": self.urgency,
+            "created_at": self.created_at,
+        }
+
+
+@dataclass
+class PaymentResponse:
+    """Standard payment response from any banking rail."""
+
+    # Identifiers
+    kore_id: str = ""
+    uetr: str = ""
+    rail_payment_id: str = ""  # Bank-specific payment ID
+    rail_reference: str = ""   # Bank-specific reference number
+
+    # Status
+    status: PaymentStatus = PaymentStatus.CREATED
+    rail_status: str = ""      # Raw status from the rail
+    status_message: str = ""
+
+    # Settlement
+    rail_type: BankingRailType = BankingRailType.PASA_EFT
+    settlement_date: str = ""
+    settlement_reference: str = ""
+    sarb_reference: str = ""   # SARB/SAMOS reference for RTGS
+
+    # Confirmation
+    confirmation_number: str = ""
+    bank_slip_available: bool = False
+
+    # Timestamps
+    submitted_at: str = ""
+    acknowledged_at: str = ""
+    settled_at: str = ""
+
+    # Fees
+    fee_amount: float = 0.0
+    fee_currency: str = "ZAR"
+
+    # Raw response
+    raw_response: Dict[str, Any] = field(default_factory=dict)
+
+    # Errors
+    error_code: str = ""
+    error_message: str = ""
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "kore_id": self.kore_id,
+            "uetr": self.uetr,
+            "rail_payment_id": self.rail_payment_id,
+            "rail_reference": self.rail_reference,
+            "status": self.status.value,
+            "rail_status": self.rail_status,
+            "status_message": self.status_message,
+            "rail_type": self.rail_type.value,
+            "settlement_date": self.settlement_date,
+            "settlement_reference": self.settlement_reference,
+            "sarb_reference": self.sarb_reference,
+            "confirmation_number": self.confirmation_number,
+            "bank_slip_available": self.bank_slip_available,
+            "submitted_at": self.submitted_at,
+            "acknowledged_at": self.acknowledged_at,
+            "settled_at": self.settled_at,
+            "fee_amount": self.fee_amount,
+            "fee_currency": self.fee_currency,
+            "error_code": self.error_code,
+            "error_message": self.error_message,
+        }
+
+
+@dataclass
+class SlipCapture:
+    """Bank confirmation slip artifact."""
+
+    slip_id: str = field(default_factory=lambda: f"SLIP-{uuid.uuid4().hex[:12].upper()}")
+    kore_id: str = ""
+    uetr: str = ""
+
+    # Slip details
+    slip_type: str = ""  # EFT_CONFIRMATION, RTGS_CONFIRMATION, PAYSHAP_RECEIPT, etc.
+    bank_name: str = ""
+    confirmation_number: str = ""
+    reference_number: str = ""
+
+    # Content
+    content_type: str = "application/json"  # application/json, application/pdf, text/plain
+    content_hash: str = ""
+    artifact_path: str = ""
+    raw_data: Dict[str, Any] = field(default_factory=dict)
+
+    # Metadata
+    captured_at: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
+    capture_method: str = ""  # API, SCREEN_CAPTURE, WEBHOOK, MANUAL
+
+    def compute_hash(self) -> str:
+        """Compute SHA-256 hash of slip content for immutability."""
+        import json as json_mod
+        content = json_mod.dumps(self.raw_data, sort_keys=True, default=str)
+        self.content_hash = hashlib.sha256(content.encode()).hexdigest()
+        return self.content_hash
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "slip_id": self.slip_id,
+            "kore_id": self.kore_id,
+            "uetr": self.uetr,
+            "slip_type": self.slip_type,
+            "bank_name": self.bank_name,
+            "confirmation_number": self.confirmation_number,
+            "reference_number": self.reference_number,
+            "content_type": self.content_type,
+            "content_hash": self.content_hash,
+            "artifact_path": self.artifact_path,
+            "captured_at": self.captured_at,
+            "capture_method": self.capture_method,
+        }
+
+
+class BankingRailConnector(ABC):
+    """
+    Abstract base class for all banking rail connectors.
+
+    All implementations MUST:
+    - Implement initiate_payment() to submit payments to the rail
+    - Implement get_payment_status() to poll for updates
+    - Implement capture_slip() to retrieve confirmation artifacts
+    - Return truthful status labels (INTEGRATION_READY if not yet verified)
+    - Enforce FAIL CLOSED on any validation failure
+    """
+
+    def __init__(self, bank_name: str, bic: str, rail_type: BankingRailType) -> None:
+        self._bank_name = bank_name
+        self._bic = bic
+        self._rail_type = rail_type
+        self._connected = False
+        self._connectivity_status = "INTEGRATION_READY"
+        logger.info(
+            "%s connector initialized (BIC: %s, rail: %s)",
+            bank_name, bic, rail_type.value,
+        )
+
+    @property
+    def bank_name(self) -> str:
+        return self._bank_name
+
+    @property
+    def bic(self) -> str:
+        return self._bic
+
+    @property
+    def rail_type(self) -> BankingRailType:
+        return self._rail_type
+
+    @property
+    def connected(self) -> bool:
+        return self._connected
+
+    @property
+    def connectivity_status(self) -> str:
+        return self._connectivity_status
+
+    @abstractmethod
+    def connect(self, credentials: Dict[str, Any]) -> bool:
+        """
+        Establish connection to the banking rail.
+        Returns True if connection succeeds, False otherwise.
+        """
+
+    @abstractmethod
+    def initiate_payment(self, request: PaymentRequest) -> PaymentResponse:
+        """
+        Initiate a payment on this banking rail.
+        Returns PaymentResponse with status and rail-specific identifiers.
+        """
+
+    @abstractmethod
+    def get_payment_status(self, rail_payment_id: str) -> PaymentResponse:
+        """
+        Poll for payment status update from the rail.
+        """
+
+    @abstractmethod
+    def capture_slip(self, rail_payment_id: str) -> SlipCapture:
+        """
+        Capture the bank confirmation slip for a completed payment.
+        """
+
+    @abstractmethod
+    def validate_beneficiary(
+        self, account: str, branch: str, account_type: str
+    ) -> Dict[str, Any]:
+        """
+        Validate beneficiary account details before payment initiation.
+        """
+
+    def get_supported_rails(self) -> List[BankingRailType]:
+        """Return list of rails supported by this connector."""
+        return [self._rail_type]
+
+    def health_check(self) -> Dict[str, Any]:
+        """Check health/connectivity of this connector."""
+        return {
+            "bank_name": self._bank_name,
+            "bic": self._bic,
+            "rail_type": self._rail_type.value,
+            "connected": self._connected,
+            "connectivity_status": self._connectivity_status,
+        }
+
+    def to_dict(self) -> Dict[str, Any]:
+        return self.health_check()

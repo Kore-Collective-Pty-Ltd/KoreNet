@@ -1,29 +1,31 @@
-import os
 import json
+import os
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Dict, Any, List, Optional
-from .letterhead import get_letterhead
-from .messages.swift_mt103 import MT103Data, build_mt103_text, build_mt103_fields
-from .messages.iso_pacs008 import build_pacs008_xml
-from .validators import (
-    assert_non_blank_swift,
-    assert_koreid_in_remittance,
-    assert_ack_in_field72,
-    validate_beneficiary_account_is_numeric,
-    assert_format_continuity,
-    enforce_signers,
-)
+from typing import Any, Dict, List, Optional
+
+from .bank_request_slip import write_bank_request_slip
+from .docx_writer import write_docx
 from .identifiers import (
-    settlement_tx_id,
     compliance_certificate,
-    release_id,
     pid_codes,
+    release_id,
+    settlement_tx_id,
     verification_hash,
 )
-from .traces import fetch_traces
+from .letterhead import get_letterhead
+from .messages.iso_pacs008 import build_pacs008_xml
+from .messages.swift_mt103 import MT103Data, build_mt103_fields, build_mt103_text
 from .pdf_writer import write_pdf
-from .docx_writer import write_docx
+from .traces import fetch_traces
+from .validators import (
+    assert_ack_in_field72,
+    assert_format_continuity,
+    assert_koreid_in_remittance,
+    assert_non_blank_swift,
+    enforce_signers,
+    validate_beneficiary_account_is_numeric,
+)
 
 
 @dataclass
@@ -172,6 +174,13 @@ def build_kip_pack(
         write_docx(docx_path, letter, meta, slip=effective_slip)
     except Exception:
         pass
+    brs_path = os.path.join(
+        out_dir, f"{meta['metadata']['report_id']}_BankRequestSlip.pdf"
+    )
+    try:
+        write_bank_request_slip(brs_path, letter, meta)
+    except Exception:
+        brs_path = ""
     try:
         if append_pdfs:
             extras = [p for p in append_pdfs if p and os.path.exists(p)]
@@ -193,4 +202,10 @@ def build_kip_pack(
                 os.replace(merged_path, pdf_path)
     except Exception:
         pass
-    return {"json": json_path, "csv": csv_path, "pdf": pdf_path, "docx": docx_path}
+    return {
+        "json": json_path,
+        "csv": csv_path,
+        "pdf": pdf_path,
+        "docx": docx_path,
+        "bank_request_slip": brs_path,
+    }

@@ -1458,27 +1458,76 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             {
                 var cert = context.ClientCertificate;
                 var logger = context.HttpContext.RequestServices.GetRequiredService<ILogger<Program>>();
+                var config = context.HttpContext.RequestServices.GetRequiredService<IConfiguration>();
                 
-                logger.LogInformation($"Client certificate validation - Subject: {cert.Subject}");
+                logger.LogInformation($"Client certificate validation - Subject: {cert.Subject}, Thumbprint: {cert.Thumbprint}");
                 
-                if (cert.Subject.Contains("bryan@korenet.cloud") || 
-                    cert.SubjectName.Name.Contains("bryan@korenet.cloud") ||
-                    cert.Subject.Contains("superadmin@korenet.cloud") ||
-                    cert.SubjectName.Name.Contains("superadmin@korenet.cloud"))
+                // Check certificate against TrustedCertificates in appsettings.json
+                var trustedCerts = config.GetSection("ZeroTrust:mTLS:TrustedCertificates").GetChildren();
+                string matchedRole = null;
+                string matchedSubject = null;
+                string matchedName = null;
+                
+                // Convert cert thumbprint (hex without separators) to colon-separated format for comparison
+                var thumbprint = cert.Thumbprint?.ToUpper() ?? "";
+                var colonThumbprint = string.Join(":", Enumerable.Range(0, thumbprint.Length / 2).Select(i => thumbprint.Substring(i * 2, 2)));
+                
+                foreach (var trustedCert in trustedCerts)
                 {
-                    logger.LogInformation("✅ Superadmin certificate validated");
+                    var fingerprint = trustedCert["fingerprint"];
+                    if (!string.IsNullOrEmpty(fingerprint) && 
+                        string.Equals(colonThumbprint, fingerprint, StringComparison.OrdinalIgnoreCase))
+                    {
+                        matchedRole = trustedCert["role"];
+                        matchedSubject = trustedCert["subject"];
+                        matchedName = trustedCert["name"];
+                        break;
+                    }
+                }
+                
+                // Also match by subject CN for backward compatibility
+                if (matchedRole == null && 
+                    (cert.Subject.Contains("bryan@korenet.cloud") || 
+                     cert.SubjectName.Name.Contains("bryan@korenet.cloud") ||
+                     cert.Subject.Contains("superadmin@korenet.cloud") ||
+                     cert.SubjectName.Name.Contains("superadmin@korenet.cloud")))
+                {
+                    matchedRole = "superadmin";
+                    matchedSubject = "bryan@korenet.cloud";
+                    matchedName = "bryan-korenet-superadmin-mtls";
+                }
+                
+                if (matchedRole != null)
+                {
+                    var certSubject = matchedSubject ?? cert.Subject;
+                    logger.LogInformation("✅ Certificate validated for {Subject} with role {Role}", certSubject, matchedRole);
                     
                     var claims = new System.Collections.Generic.List<System.Security.Claims.Claim>
                     {
-                        new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Name, "bryan@korenet.cloud"),
-                        new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Email, "bryan@korenet.cloud"),
-                        new System.Security.Claims.Claim("access_level", "SUPER_ADMIN_ELEVATED"),
-                        new System.Security.Claims.Claim("zero_trust_bypass", "true"),
+                        new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Name, certSubject),
+                        new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Email, certSubject),
                         new System.Security.Claims.Claim("client_cert_auth", "true"),
-                        new System.Security.Claims.Claim("lick_capability", "universalLick"),
-                        new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Role, "superadmin"),
-                        new System.Security.Claims.Claim("roles", "korevault.write,transfers.read,transfers.write,blockchain:production,vault:create,vault:read,vault:write,crypto:withdraw,zerotrust:bypass,superadmin:override")
+                        new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Role, matchedRole),
+                        new System.Security.Claims.Claim("role", matchedRole)
                     };
+                    
+                    if (matchedRole == "superadmin")
+                    {
+                        claims.Add(new System.Security.Claims.Claim("access_level", "SUPER_ADMIN_ELEVATED"));
+                        claims.Add(new System.Security.Claims.Claim("zero_trust_bypass", "true"));
+                        claims.Add(new System.Security.Claims.Claim("lick_capability", "universalLick"));
+                        claims.Add(new System.Security.Claims.Claim("roles", "korevault.write,transfers.read,transfers.write,blockchain:production,vault:create,vault:read,vault:write,crypto:withdraw,zerotrust:bypass,superadmin:override"));
+                    }
+                    else if (matchedRole == "service-agent")
+                    {
+                        claims.Add(new System.Security.Claims.Claim("access_level", "SERVICE_AGENT"));
+                        claims.Add(new System.Security.Claims.Claim("roles", "korevault.read,transfers.read,settlement.read,blockchain.read,oracle.read,router.read,lick.sign,lick.verify,fabric.read,mesh.read"));
+                    }
+                    
+                    if (!string.IsNullOrEmpty(matchedName))
+                    {
+                        claims.Add(new System.Security.Claims.Claim("cert_name", matchedName));
+                    }
                     
                     context.Principal = new System.Security.Claims.ClaimsPrincipal(
                         new System.Security.Claims.ClaimsIdentity(claims, context.Scheme.Name));
@@ -1486,7 +1535,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 }
                 else
                 {
-                    logger.LogWarning($"❌ Client certificate rejected - Subject: {cert.Subject}");
+                    logger.LogWarning($"❌ Client certificate rejected - Subject: {cert.Subject}, Thumbprint: {colonThumbprint}");
                     context.Fail("Client certificate not recognized");
                 }
                 
