@@ -16,7 +16,7 @@ SA_BANKS_VERIFIED: Dict[str, Dict[str, str]] = {
     "FirstRand": {"bic": "FIRNZAJJ", "rail": "EFT", "rtgs": "SAMOS"},
     "Absa": {"bic": "ABSAZAJJ", "rail": "EFT", "rtgs": "SAMOS"},
     "Nedbank": {"bic": "NEDSZAJJ", "rail": "EFT", "rtgs": "SAMOS"},
-    "Capitec": {"bic": "CPFCZAJJ", "rail": "EFT", "rtgs": "SAMOS"},
+    "Capitec": {"bic": "CPFCZAJJ", "rail": "EFT", "rtgs": ""},
     "Investec": {"bic": "INVZZAJJ", "rail": "EFT", "rtgs": "SAMOS"},
 }
 

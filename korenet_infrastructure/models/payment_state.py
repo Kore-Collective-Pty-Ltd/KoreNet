@@ -73,7 +73,6 @@ TERMINAL_STATES: Set[PaymentState] = {
     PaymentState.FINAL_SETTLED,
     PaymentState.FAILED,
     PaymentState.UNRECOVERABLE,
-    PaymentState.REPAIR_REQUIRED,
 }
 
 # Valid state transitions: source -> set of allowed targets
