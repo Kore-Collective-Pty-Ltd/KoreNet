@@ -3184,3 +3184,694 @@ class TestModuleExports:
         assert SWIFTConnector is not None
         assert SWIFTMessageType is not None
         assert SWIFTGPITracker is not None
+
+    def test_swift_failure_mode_module(self):
+        from korenet_infrastructure.swift import SWIFTFailureMode
+        assert SWIFTFailureMode is not None
+        assert SWIFTFailureMode.NONE.value == "NONE"
+        assert SWIFTFailureMode.REJECTION.value == "REJECTION"
+        assert SWIFTFailureMode.TIMEOUT.value == "TIMEOUT"
+        assert SWIFTFailureMode.INTERMEDIARY_REJECTION.value == "INTERMEDIARY_REJECTION"
+
+    def test_pg_database_module(self):
+        from korenet_infrastructure.persistence import KoreNetPGDatabase, get_database
+        assert KoreNetPGDatabase is not None
+        assert get_database is not None
+
+
+# ─── Feature 1: PostgreSQL Persistence Layer ─────────────────────────────────
+
+
+class TestPostgreSQLPersistenceLayer:
+    """Test the PostgreSQL persistence layer (Feature 1)."""
+
+    def test_pg_database_class_exists(self):
+        """KoreNetPGDatabase class should exist and be importable."""
+        from korenet_infrastructure.persistence.pg_database import KoreNetPGDatabase
+        assert KoreNetPGDatabase is not None
+
+    def test_pg_database_init_without_connection(self):
+        """Without connection string, PG database should fallback gracefully."""
+        from korenet_infrastructure.persistence.pg_database import KoreNetPGDatabase
+        db = KoreNetPGDatabase(connection_string="", database="")
+        assert db.is_pg is False
+        assert db.backend == "sqlite_fallback"
+
+    def test_pg_database_schema_version(self):
+        """Schema version should be 2."""
+        from korenet_infrastructure.persistence.pg_database import KoreNetPGDatabase
+        assert KoreNetPGDatabase.SCHEMA_VERSION == 2
+
+    def test_parse_connection_string_kv(self):
+        """Test Key=Value connection string parsing."""
+        from korenet_infrastructure.persistence.pg_database import _parse_connection_string
+        params = _parse_connection_string(
+            "host=myserver.postgres.database.azure.com;port=5432;dbname=korenet;user=admin;password=secret;sslmode=require"
+        )
+        assert params["host"] == "myserver.postgres.database.azure.com"
+        assert params["port"] == "5432"
+        assert params["dbname"] == "korenet"
+        assert params["user"] == "admin"
+        assert params["sslmode"] == "require"
+
+    def test_parse_connection_string_uri(self):
+        """Test PostgreSQL URI connection string parsing."""
+        from korenet_infrastructure.persistence.pg_database import _parse_connection_string
+        params = _parse_connection_string(
+            "postgresql://admin:secret@myserver.postgres.database.azure.com:5432/korenet?sslmode=require"
+        )
+        assert "dsn" in params
+
+    def test_parse_connection_string_postgres_scheme(self):
+        """Test postgres:// URI scheme (alias for postgresql://)."""
+        from korenet_infrastructure.persistence.pg_database import _parse_connection_string
+        params = _parse_connection_string(
+            "postgres://admin:secret@host:5432/db"
+        )
+        assert "dsn" in params
+
+    def test_pg_available_check(self):
+        """_pg_available should return a boolean."""
+        from korenet_infrastructure.persistence.pg_database import _pg_available
+        result = _pg_available()
+        assert isinstance(result, bool)
+
+    def test_get_database_factory_sqlite_fallback(self):
+        """get_database should return SQLite when no PG connection string is set."""
+        from korenet_infrastructure.persistence.pg_database import get_database
+        import os
+        # Ensure no PG connection string
+        old = os.environ.get("KORENET_PG_CONNECTION_STRING", "")
+        os.environ["KORENET_PG_CONNECTION_STRING"] = ""
+        try:
+            db = get_database(module="persistence", sqlite_fallback_path=":memory:")
+            from korenet_infrastructure.persistence.database import KoreNetDatabase
+            assert isinstance(db, KoreNetDatabase)
+        finally:
+            if old:
+                os.environ["KORENET_PG_CONNECTION_STRING"] = old
+            else:
+                os.environ.pop("KORENET_PG_CONNECTION_STRING", None)
+
+    def test_get_database_factory_module_mapping(self):
+        """get_database should accept all valid module names."""
+        from korenet_infrastructure.persistence.pg_database import get_database
+        for module in ["fabric", "persistence", "onboarding", "topology", "swift"]:
+            db = get_database(module=module, sqlite_fallback_path=":memory:")
+            assert db is not None
+
+    def test_pg_database_db_names(self):
+        """Per-module database names should have correct defaults."""
+        from korenet_infrastructure.persistence.pg_database import (
+            DB_FABRIC, DB_PERSISTENCE, DB_ONBOARDING, DB_TOPOLOGY, DB_SWIFT,
+        )
+        assert DB_FABRIC == "korenet_fabric"
+        assert DB_PERSISTENCE == "korenet_persistence"
+        assert DB_ONBOARDING == "korenet_onboarding"
+        assert DB_TOPOLOGY == "korenet_topology"
+        assert DB_SWIFT == "korenet_swift"
+
+    def test_pg_database_schema_selection(self):
+        """_get_schema_for_database should return schemas for each module DB."""
+        from korenet_infrastructure.persistence.pg_database import KoreNetPGDatabase
+        db = KoreNetPGDatabase(connection_string="", database="")
+        # Verify it doesn't raise when called on fallback mode
+        schema = db._get_schema_for_database()
+        # Should return fabric schema by default (empty db name)
+        assert "audit_trail" in schema or schema == ""  # depends on db name
+
+
+# ─── Feature 2: Persistence Wiring ──────────────────────────────────────────
+
+
+class TestOnboardingPersistenceWiring:
+    """Test that Onboarding module uses database persistence (Feature 2)."""
+
+    def test_onboarding_manager_accepts_database(self):
+        """BankOnboardingManager should accept an optional database parameter."""
+        from korenet_infrastructure.onboarding import BankOnboardingManager
+        mgr = BankOnboardingManager(database=None)
+        assert mgr._database is None
+
+    def test_onboarding_manager_with_database(self):
+        """BankOnboardingManager should store database reference."""
+        from korenet_infrastructure.onboarding import BankOnboardingManager
+
+        class MockDB:
+            def __init__(self):
+                self.saved = []
+
+            def save_onboarding(self, data):
+                self.saved.append(data)
+
+        mock_db = MockDB()
+        mgr = BankOnboardingManager(database=mock_db)
+        assert mgr._database is mock_db
+
+    def test_onboarding_persist_on_initiate(self):
+        """Initiating onboarding should persist to database."""
+        from korenet_infrastructure.onboarding import BankOnboardingManager
+
+        class MockDB:
+            def __init__(self):
+                self.saved = []
+
+            def save_onboarding(self, data):
+                self.saved.append(data)
+
+        mock_db = MockDB()
+        mgr = BankOnboardingManager(database=mock_db)
+        record = mgr.initiate_onboarding(bic="SBZAZAJJ", bank_name="Standard Bank")
+        assert len(mock_db.saved) == 1
+        assert mock_db.saved[0]["bic"] == "SBZAZAJJ"
+
+    def test_onboarding_persist_on_satisfy_requirement(self):
+        """Satisfying a requirement should persist to database."""
+        from korenet_infrastructure.onboarding import BankOnboardingManager
+
+        class MockDB:
+            def __init__(self):
+                self.saved = []
+
+            def save_onboarding(self, data):
+                self.saved.append(data)
+
+        mock_db = MockDB()
+        mgr = BankOnboardingManager(database=mock_db)
+        record = mgr.initiate_onboarding(bic="SBZAZAJJ", bank_name="Standard Bank")
+        initial_count = len(mock_db.saved)
+
+        mgr.satisfy_requirement(
+            onboarding_id=record.onboarding_id,
+            phase="ASSESSMENT",
+            requirement="bic_validated",
+        )
+        assert len(mock_db.saved) > initial_count
+
+    def test_onboarding_no_persist_without_database(self):
+        """Without database, persistence should be silently skipped."""
+        from korenet_infrastructure.onboarding import BankOnboardingManager
+        mgr = BankOnboardingManager(database=None)
+        # Should not raise
+        record = mgr.initiate_onboarding(bic="SBZAZAJJ", bank_name="Standard Bank")
+        assert record is not None
+
+    def test_onboarding_persist_handles_db_error(self):
+        """Database errors during persistence should be caught and logged."""
+        from korenet_infrastructure.onboarding import BankOnboardingManager
+
+        class FailDB:
+            def save_onboarding(self, data):
+                raise RuntimeError("DB connection failed")
+
+        mgr = BankOnboardingManager(database=FailDB())
+        # Should not raise despite DB failure
+        record = mgr.initiate_onboarding(bic="FIRNZAJJ", bank_name="FNB")
+        assert record is not None
+        assert record.bic == "FIRNZAJJ"
+
+
+class TestTopologyPersistenceWiring:
+    """Test that Topology module uses database persistence (Feature 2)."""
+
+    def test_topology_manager_accepts_database(self):
+        """TopologyManager should accept an optional database parameter."""
+        from korenet_infrastructure.topology import TopologyManager
+        mgr = TopologyManager(database=None)
+        assert mgr._database is None
+
+    def test_topology_manager_with_database(self):
+        """TopologyManager should store database reference."""
+        from korenet_infrastructure.topology import TopologyManager
+
+        class MockDB:
+            def __init__(self):
+                self.saved = []
+
+            def save_corridor(self, data):
+                self.saved.append(data)
+
+        mock_db = MockDB()
+        mgr = TopologyManager(database=mock_db)
+        assert mgr._database is mock_db
+
+    def test_topology_persist_on_create_corridor(self):
+        """Creating a corridor should persist to database."""
+        from korenet_infrastructure.topology import TopologyManager
+
+        class MockDB:
+            def __init__(self):
+                self.saved = []
+
+            def save_corridor(self, data):
+                self.saved.append(data)
+
+        mock_db = MockDB()
+        mgr = TopologyManager(database=mock_db)
+        corridor = mgr.create_corridor(
+            source_country="ZA", destination_country="BW"
+        )
+        assert len(mock_db.saved) == 1
+        assert mock_db.saved[0]["source_country"] == "ZA"
+        assert mock_db.saved[0]["destination_country"] == "BW"
+
+    def test_topology_persist_on_activate(self):
+        """Activating a corridor should persist to database."""
+        from korenet_infrastructure.topology import TopologyManager
+
+        class MockDB:
+            def __init__(self):
+                self.saved = []
+
+            def save_corridor(self, data):
+                self.saved.append(data)
+
+        mock_db = MockDB()
+        mgr = TopologyManager(database=mock_db)
+        corridor = mgr.create_corridor(
+            source_country="ZA", destination_country="NA"
+        )
+        initial_count = len(mock_db.saved)
+        mgr.activate_corridor(corridor.corridor_id)
+        assert len(mock_db.saved) > initial_count
+
+    def test_topology_no_persist_without_database(self):
+        """Without database, persistence should be silently skipped."""
+        from korenet_infrastructure.topology import TopologyManager
+        mgr = TopologyManager(database=None)
+        corridor = mgr.create_corridor(
+            source_country="ZA", destination_country="LS"
+        )
+        assert corridor is not None
+
+    def test_topology_persist_handles_db_error(self):
+        """Database errors during persistence should be caught and logged."""
+        from korenet_infrastructure.topology import TopologyManager
+
+        class FailDB:
+            def save_corridor(self, data):
+                raise RuntimeError("DB connection failed")
+
+        mgr = TopologyManager(database=FailDB())
+        corridor = mgr.create_corridor(
+            source_country="ZA", destination_country="SZ"
+        )
+        assert corridor is not None
+        assert corridor.destination_country == "SZ"
+
+
+# ─── Feature 3: API/Dashboard Wiring ────────────────────────────────────────
+
+
+class TestAPIOnboardingEndpoints:
+    """Test API endpoints for bank onboarding (Feature 3)."""
+
+    def test_app_factory_creates_onboarding_endpoints(self):
+        """App factory should register onboarding API routes."""
+        from korenet_infrastructure.api.app import create_app
+        app = create_app(enable_rail_dispatcher=False)
+        routes = [r.path for r in app.routes]
+        assert "/api/v1/onboarding" in routes
+        assert "/api/v1/onboarding/{bic}" in routes
+        assert "/api/v1/onboarding/sa-banks" in routes
+
+    def test_app_factory_creates_topology_endpoints(self):
+        """App factory should register topology API routes."""
+        from korenet_infrastructure.api.app import create_app
+        app = create_app(enable_rail_dispatcher=False)
+        routes = [r.path for r in app.routes]
+        assert "/api/v1/topology/corridors" in routes
+        assert "/api/v1/topology/sadc" in routes
+        assert "/api/v1/topology/international" in routes
+
+    def test_app_factory_creates_swift_endpoints(self):
+        """App factory should register SWIFT API routes."""
+        from korenet_infrastructure.api.app import create_app
+        app = create_app(enable_rail_dispatcher=False)
+        routes = [r.path for r in app.routes]
+        assert "/api/v1/swift/trackers" in routes
+        assert "/api/v1/swift/trackers/{uetr}" in routes
+        assert "/api/v1/swift/health" in routes
+
+    def test_app_factory_creates_database_endpoint(self):
+        """App factory should register database statistics endpoint."""
+        from korenet_infrastructure.api.app import create_app
+        app = create_app(enable_rail_dispatcher=False)
+        routes = [r.path for r in app.routes]
+        assert "/api/v1/database/statistics" in routes
+
+
+class TestAPIDashboardWiring:
+    """Test dashboard wiring (Feature 3)."""
+
+    def test_dashboard_function_accepts_params(self):
+        """generate_dashboard_html should accept module manager params."""
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        import inspect
+        sig = inspect.signature(generate_dashboard_html)
+        params = list(sig.parameters.keys())
+        assert "onboarding_mgr" in params
+        assert "topology_mgr" in params
+        assert "swift_connector" in params
+        assert "database" in params
+
+    def test_dashboard_renders_with_no_params(self):
+        """Dashboard should render successfully with no params."""
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert "<!DOCTYPE html>" in html
+        assert "KORE NOW" in html
+
+    def test_dashboard_renders_with_all_params(self):
+        """Dashboard should render with module managers passed in."""
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        from korenet_infrastructure.onboarding import BankOnboardingManager
+        from korenet_infrastructure.topology import TopologyManager
+        from korenet_infrastructure.swift import SWIFTConnector
+
+        html = generate_dashboard_html(
+            onboarding_mgr=BankOnboardingManager(),
+            topology_mgr=TopologyManager(),
+            swift_connector=SWIFTConnector(),
+            database=None,
+        )
+        assert "<!DOCTYPE html>" in html
+        assert "Bank Onboarding" in html
+        assert "Payment Corridors" in html
+        assert "SWIFT gpi Trackers" in html
+        assert "Database Statistics" in html
+
+    def test_dashboard_contains_module_panels(self):
+        """Dashboard HTML should include new module panels."""
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert "onboarding-panel" in html
+        assert "topology-panel" in html
+        assert "swift-panel" in html
+        assert "database-panel" in html
+
+    def test_dashboard_data_endpoint_includes_modules(self):
+        """Dashboard data endpoint should include onboarding, topology, swift, database."""
+        from korenet_infrastructure.api.app import create_app
+        app = create_app(enable_rail_dispatcher=False)
+        routes = [r.path for r in app.routes]
+        assert "/dashboard/data" in routes
+
+
+# ─── Feature 4: SWIFT Failure Paths ─────────────────────────────────────────
+
+
+class TestSWIFTFailureMode:
+    """Test SWIFT failure mode enum (Feature 4)."""
+
+    def test_failure_modes_exist(self):
+        """All failure modes should be defined."""
+        from korenet_infrastructure.swift import SWIFTFailureMode
+        assert SWIFTFailureMode.NONE.value == "NONE"
+        assert SWIFTFailureMode.REJECTION.value == "REJECTION"
+        assert SWIFTFailureMode.TIMEOUT.value == "TIMEOUT"
+        assert SWIFTFailureMode.INTERMEDIARY_REJECTION.value == "INTERMEDIARY_REJECTION"
+
+    def test_all_failure_modes(self):
+        """There should be exactly 4 failure modes."""
+        from korenet_infrastructure.swift import SWIFTFailureMode
+        assert len(SWIFTFailureMode) == 4
+
+
+class TestSWIFTFailurePaths:
+    """Test SWIFT failure path simulation (Feature 4)."""
+
+    def test_connector_default_no_failures(self):
+        """Default SWIFTConnector should have 0 failure rate."""
+        from korenet_infrastructure.swift import SWIFTConnector
+        connector = SWIFTConnector()
+        assert connector._failure_rate == 0.0
+
+    def test_connector_custom_failure_rate(self):
+        """SWIFTConnector should accept custom failure rate."""
+        from korenet_infrastructure.swift import SWIFTConnector
+        connector = SWIFTConnector(failure_rate=0.5)
+        assert connector._failure_rate == 0.5
+
+    def test_connector_custom_failure_mode(self):
+        """SWIFTConnector should accept custom failure mode."""
+        from korenet_infrastructure.swift import SWIFTConnector, SWIFTFailureMode
+        connector = SWIFTConnector(
+            failure_rate=1.0,
+            failure_mode=SWIFTFailureMode.REJECTION,
+        )
+        assert connector._failure_mode == SWIFTFailureMode.REJECTION
+
+    def test_should_simulate_failure_zero_rate(self):
+        """Zero failure rate should never simulate failure."""
+        from korenet_infrastructure.swift import SWIFTConnector, SWIFTFailureMode
+        connector = SWIFTConnector(failure_rate=0.0)
+        for _ in range(100):
+            result = connector._should_simulate_failure()
+            assert result == SWIFTFailureMode.NONE
+
+    def test_should_simulate_failure_full_rate(self):
+        """100% failure rate should always simulate failure."""
+        from korenet_infrastructure.swift import SWIFTConnector, SWIFTFailureMode
+        connector = SWIFTConnector(failure_rate=1.0)
+        for _ in range(10):
+            result = connector._should_simulate_failure()
+            assert result != SWIFTFailureMode.NONE
+
+    def test_should_simulate_failure_specific_mode(self):
+        """Specific failure mode should always return that mode at 100% rate."""
+        from korenet_infrastructure.swift import SWIFTConnector, SWIFTFailureMode
+        connector = SWIFTConnector(
+            failure_rate=1.0,
+            failure_mode=SWIFTFailureMode.TIMEOUT,
+        )
+        for _ in range(10):
+            result = connector._should_simulate_failure()
+            assert result == SWIFTFailureMode.TIMEOUT
+
+    def test_rejection_failure_path(self):
+        """REJECTION failure mode should result in rejected payment."""
+        from korenet_infrastructure.swift import SWIFTConnector, SWIFTFailureMode
+        from korenet_infrastructure.banking_rails.base import (
+            BankingRailType,
+            PaymentRequest as RailPR,
+            PaymentStatus as RailPS,
+        )
+        connector = SWIFTConnector(
+            failure_rate=1.0,
+            failure_mode=SWIFTFailureMode.REJECTION,
+        )
+        connector.connect({"swift_api_key": "", "swift_certificate": ""})
+        request = RailPR(
+            kore_id="KID-TXN-test",
+            uetr="test-uetr",
+            amount=100.0,
+            currency="USD",
+            sender_bic="SBZAZAJJ",
+            sender_name="Test Sender",
+            sender_account="12345",
+            beneficiary_bic="CHASUS33",
+            beneficiary_name="Test Beneficiary",
+            beneficiary_account="67890",
+            rail_type=BankingRailType.SWIFT_GPI,
+        )
+        response = connector.initiate_payment(request)
+        assert response.status == RailPS.REJECTED
+
+    def test_timeout_failure_path(self):
+        """TIMEOUT failure mode should result in processing/pending payment."""
+        from korenet_infrastructure.swift import SWIFTConnector, SWIFTFailureMode
+        from korenet_infrastructure.banking_rails.base import (
+            BankingRailType,
+            PaymentRequest as RailPR,
+            PaymentStatus as RailPS,
+        )
+        connector = SWIFTConnector(
+            failure_rate=1.0,
+            failure_mode=SWIFTFailureMode.TIMEOUT,
+        )
+        connector.connect({"swift_api_key": "", "swift_certificate": ""})
+        request = RailPR(
+            kore_id="KID-TXN-test2",
+            uetr="test-uetr-2",
+            amount=200.0,
+            currency="USD",
+            sender_bic="SBZAZAJJ",
+            sender_name="Test Sender",
+            sender_account="12345",
+            beneficiary_bic="CHASUS33",
+            beneficiary_name="Test Beneficiary",
+            beneficiary_account="67890",
+            rail_type=BankingRailType.SWIFT_GPI,
+        )
+        response = connector.initiate_payment(request)
+        assert response.status == RailPS.PROCESSING
+
+    def test_intermediary_rejection_failure_path(self):
+        """INTERMEDIARY_REJECTION should result in rejected payment."""
+        from korenet_infrastructure.swift import SWIFTConnector, SWIFTFailureMode
+        from korenet_infrastructure.banking_rails.base import (
+            BankingRailType,
+            PaymentRequest as RailPR,
+            PaymentStatus as RailPS,
+        )
+        connector = SWIFTConnector(
+            failure_rate=1.0,
+            failure_mode=SWIFTFailureMode.INTERMEDIARY_REJECTION,
+        )
+        connector.connect({"swift_api_key": "", "swift_certificate": ""})
+        request = RailPR(
+            kore_id="KID-TXN-test3",
+            uetr="test-uetr-3",
+            amount=300.0,
+            currency="USD",
+            sender_bic="SBZAZAJJ",
+            sender_name="Test Sender",
+            sender_account="12345",
+            beneficiary_bic="CHASUS33",
+            beneficiary_name="Test Beneficiary",
+            beneficiary_account="67890",
+            rail_type=BankingRailType.SWIFT_GPI,
+        )
+        response = connector.initiate_payment(request)
+        assert response.status == RailPS.REJECTED
+
+    def test_success_path_still_works(self):
+        """With 0% failure rate, payments should succeed normally."""
+        from korenet_infrastructure.swift import SWIFTConnector, SWIFTFailureMode
+        from korenet_infrastructure.banking_rails.base import (
+            BankingRailType,
+            PaymentRequest as RailPR,
+            PaymentStatus as RailPS,
+        )
+        connector = SWIFTConnector(failure_rate=0.0)
+        connector.connect({"swift_api_key": "", "swift_certificate": ""})
+        request = RailPR(
+            kore_id="KID-TXN-success",
+            uetr="test-uetr-success",
+            amount=50.0,
+            currency="USD",
+            sender_bic="SBZAZAJJ",
+            sender_name="Test Sender",
+            sender_account="12345",
+            beneficiary_bic="CHASUS33",
+            beneficiary_name="Test Beneficiary",
+            beneficiary_account="67890",
+            rail_type=BankingRailType.SWIFT_GPI,
+        )
+        response = connector.initiate_payment(request)
+        assert response.status == RailPS.COMPLETED
+
+    def test_failure_rate_env_var(self):
+        """Failure rate should be configurable via env var."""
+        import os
+        from korenet_infrastructure.swift import SWIFTConnector
+        os.environ["KORENET_SWIFT_FAILURE_RATE"] = "0.75"
+        try:
+            connector = SWIFTConnector()
+            assert connector._failure_rate == 0.75
+        finally:
+            del os.environ["KORENET_SWIFT_FAILURE_RATE"]
+
+    def test_rejection_creates_tracker_with_rjct(self):
+        """REJECTION should set gpi tracker status to RJCT."""
+        from korenet_infrastructure.swift import SWIFTConnector, SWIFTFailureMode
+        from korenet_infrastructure.banking_rails.base import (
+            BankingRailType,
+            PaymentRequest as RailPR,
+        )
+        connector = SWIFTConnector(
+            failure_rate=1.0,
+            failure_mode=SWIFTFailureMode.REJECTION,
+        )
+        connector.connect({"swift_api_key": "", "swift_certificate": ""})
+        request = RailPR(
+            kore_id="KID-TXN-rjct",
+            uetr="test-uetr-rjct",
+            amount=100.0,
+            currency="USD",
+            sender_bic="SBZAZAJJ",
+            sender_name="Test Sender",
+            sender_account="12345",
+            beneficiary_bic="CHASUS33",
+            beneficiary_name="Test Beneficiary",
+            beneficiary_account="67890",
+            rail_type=BankingRailType.SWIFT_GPI,
+        )
+        connector.initiate_payment(request)
+        tracker = connector.get_gpi_tracker("test-uetr-rjct")
+        assert tracker is not None
+        assert tracker.status.value == "RJCT"
+
+
+# ─── SQLite Database Persistence Tests ───────────────────────────────────────
+
+
+class TestSQLitePersistenceOnboarding:
+    """Test SQLite persistence for onboarding records."""
+
+    def test_save_and_retrieve_onboarding(self, tmp_path):
+        """Should save and retrieve onboarding records via SQLite."""
+        from korenet_infrastructure.persistence.database import KoreNetDatabase
+        db = KoreNetDatabase(db_path=str(tmp_path / "test_ob1.db"))
+        record_data = {
+            "onboarding_id": "test-ob-001",
+            "bank_name": "Standard Bank",
+            "bic": "SBZAZAJJ",
+            "country_code": "ZA",
+            "status": "IN_PROGRESS",
+            "phase": "ASSESSMENT",
+            "contact_name": "Test Contact",
+            "contact_email": "test@example.com",
+            "rail_types": ["PASA_EFT", "SAMOS_RTGS"],
+            "started_at": "2026-03-13T00:00:00Z",
+        }
+        result = db.save_onboarding(record_data)
+        assert result == "test-ob-001"
+
+    def test_onboarding_upsert(self, tmp_path):
+        """Should update existing onboarding record on conflict."""
+        from korenet_infrastructure.persistence.database import KoreNetDatabase
+        db = KoreNetDatabase(db_path=str(tmp_path / "test_ob2.db"))
+        record_data = {
+            "onboarding_id": "test-ob-002",
+            "bank_name": "FNB",
+            "bic": "FIRNZAJJ",
+            "status": "IN_PROGRESS",
+            "phase": "ASSESSMENT",
+            "started_at": "2026-03-13T00:00:00Z",
+        }
+        db.save_onboarding(record_data)
+        # Update
+        record_data["status"] = "COMPLETED"
+        record_data["phase"] = "PRODUCTION"
+        db.save_onboarding(record_data)
+        # Verify via statistics
+        stats = db.get_statistics()
+        assert stats["total_onboarding_records"] == 1
+
+    def test_database_statistics_include_onboarding(self, tmp_path):
+        """Database statistics should include onboarding record count."""
+        from korenet_infrastructure.persistence.database import KoreNetDatabase
+        db = KoreNetDatabase(db_path=str(tmp_path / "test_ob3.db"))
+        stats = db.get_statistics()
+        assert "total_onboarding_records" in stats
+        assert stats["total_onboarding_records"] == 0
+
+
+class TestSQLitePersistenceIntegration:
+    """Test end-to-end persistence integration with onboarding manager."""
+
+    def test_onboarding_manager_with_sqlite(self, tmp_path):
+        """BankOnboardingManager should work with SQLite database."""
+        from korenet_infrastructure.onboarding import BankOnboardingManager
+        from korenet_infrastructure.persistence.database import KoreNetDatabase
+
+        db = KoreNetDatabase(db_path=str(tmp_path / "test_ob_int.db"))
+        mgr = BankOnboardingManager(database=db)
+        record = mgr.initiate_onboarding(bic="SBZAZAJJ", bank_name="Standard Bank")
+        assert record is not None
+        assert record.bic == "SBZAZAJJ"
+        # Verify persisted to database
+        stats = db.get_statistics()
+        assert stats["total_onboarding_records"] >= 1

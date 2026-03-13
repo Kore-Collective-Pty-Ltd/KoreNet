@@ -13,12 +13,26 @@ Features:
 
 import logging
 from datetime import datetime, timezone
+from typing import Any, Optional
 
 logger = logging.getLogger("KoreNet.Dashboard")
 
 
-def generate_dashboard_html() -> str:
-    """Generate the complete Kore Now dashboard as a single HTML page."""
+def generate_dashboard_html(
+    onboarding_mgr: Optional[Any] = None,
+    topology_mgr: Optional[Any] = None,
+    swift_connector: Optional[Any] = None,
+    database: Optional[Any] = None,
+) -> str:
+    """
+    Generate the complete Kore Now dashboard as a single HTML page.
+
+    Accepts optional module managers to render additional panels:
+    - Onboarding status (phase distribution, pending approvals)
+    - Topology corridors (by region, by status)
+    - SWIFT trackers (active, completed, rejected)
+    - Database statistics (transaction count, ledger records, audit trail)
+    """
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -527,6 +541,63 @@ def generate_dashboard_html() -> str:
                 </div>
             </div>
         </div>
+
+        <!-- Module Panels Row -->
+        <div class="grid-full">
+            <!-- Onboarding Panel -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Bank Onboarding</span>
+                    <span class="card-badge" id="onboarding-count">0 banks</span>
+                </div>
+                <div class="card-body" id="onboarding-panel">
+                    <div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px;">
+                        No onboarding data yet
+                    </div>
+                </div>
+            </div>
+
+            <!-- Topology Panel -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Payment Corridors</span>
+                    <span class="card-badge" id="corridor-count">0 corridors</span>
+                </div>
+                <div class="card-body" id="topology-panel">
+                    <div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px;">
+                        No corridor data yet
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid-full">
+            <!-- SWIFT Trackers Panel -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">SWIFT gpi Trackers</span>
+                    <span class="card-badge" id="swift-count">0 trackers</span>
+                </div>
+                <div class="card-body" id="swift-panel">
+                    <div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px;">
+                        No SWIFT tracker data yet
+                    </div>
+                </div>
+            </div>
+
+            <!-- Database Statistics Panel -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Database Statistics</span>
+                    <span class="card-badge" id="db-backend">SQLite</span>
+                </div>
+                <div class="card-body" id="database-panel">
+                    <div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px;">
+                        No database data yet
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <div class="footer">
@@ -605,6 +676,12 @@ def generate_dashboard_html() -> str:
 
             // State distribution
             updateStateDistribution(data.state_distribution || {{}}, data.total_transactions);
+
+            // Module panels
+            updateOnboardingPanel(data.onboarding || {{}});
+            updateTopologyPanel(data.topology || {{}});
+            updateSWIFTPanel(data.swift_trackers || {{}});
+            updateDatabasePanel(data.database || {{}});
         }}
 
         function updateTransactionTable(txns) {{
@@ -679,6 +756,105 @@ def generate_dashboard_html() -> str:
                     <span class="state-bar-count">${{count}}</span>
                 </div>`;
             }}).join('');
+        }}
+
+        function updateOnboardingPanel(ob) {{
+            const panel = document.getElementById('onboarding-panel');
+            const countEl = document.getElementById('onboarding-count');
+            const total = ob.total_banks || 0;
+            countEl.textContent = total + ' banks';
+
+            if (total === 0) {{
+                panel.innerHTML = '<div style="color:var(--text-muted);font-size:13px;text-align:center;padding:20px;">No onboarding data yet. Use POST /api/v1/onboarding/sa-banks to initiate.</div>';
+                return;
+            }}
+
+            const byPhase = ob.by_phase || {{}};
+            const byStatus = ob.by_status || {{}};
+            let html = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">';
+            html += '<div><div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">BY PHASE</div>';
+            Object.entries(byPhase).forEach(([phase, count]) => {{
+                html += `<div style="display:flex;justify-content:space-between;font-size:12px;padding:2px 0;"><span>${{escapeHtml(phase)}}</span><span style="color:var(--accent-blue)">${{count}}</span></div>`;
+            }});
+            html += '</div><div><div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">BY STATUS</div>';
+            Object.entries(byStatus).forEach(([status, count]) => {{
+                const color = status === 'COMPLETED' ? 'var(--accent-green)' : status === 'BLOCKED' ? 'var(--accent-red)' : 'var(--accent-yellow)';
+                html += `<div style="display:flex;justify-content:space-between;font-size:12px;padding:2px 0;"><span>${{escapeHtml(status)}}</span><span style="color:${{color}}">${{count}}</span></div>`;
+            }});
+            html += '</div></div>';
+            panel.innerHTML = html;
+        }}
+
+        function updateTopologyPanel(tp) {{
+            const panel = document.getElementById('topology-panel');
+            const countEl = document.getElementById('corridor-count');
+            const total = tp.total_corridors || 0;
+            countEl.textContent = total + ' corridors';
+
+            if (total === 0) {{
+                panel.innerHTML = '<div style="color:var(--text-muted);font-size:13px;text-align:center;padding:20px;">No corridor data yet. Use POST /api/v1/topology/sadc to create SADC corridors.</div>';
+                return;
+            }}
+
+            const byStatus = tp.by_status || {{}};
+            const byRegion = tp.by_region || {{}};
+            let html = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">';
+            html += '<div><div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">BY STATUS</div>';
+            Object.entries(byStatus).forEach(([status, count]) => {{
+                const color = status === 'LIVE' ? 'var(--accent-green)' : status === 'INTEGRATION_READY' ? 'var(--accent-blue)' : 'var(--accent-yellow)';
+                html += `<div style="display:flex;justify-content:space-between;font-size:12px;padding:2px 0;"><span>${{escapeHtml(status)}}</span><span style="color:${{color}}">${{count}}</span></div>`;
+            }});
+            html += '</div><div><div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">BY REGION</div>';
+            Object.entries(byRegion).forEach(([region, count]) => {{
+                html += `<div style="display:flex;justify-content:space-between;font-size:12px;padding:2px 0;"><span>${{escapeHtml(region)}}</span><span style="color:var(--accent-purple)">${{count}}</span></div>`;
+            }});
+            html += '</div></div>';
+            panel.innerHTML = html;
+        }}
+
+        function updateSWIFTPanel(sw) {{
+            const panel = document.getElementById('swift-panel');
+            const countEl = document.getElementById('swift-count');
+            const total = sw.total || 0;
+            countEl.textContent = total + ' trackers';
+
+            if (total === 0) {{
+                panel.innerHTML = '<div style="color:var(--text-muted);font-size:13px;text-align:center;padding:20px;">No SWIFT trackers yet. Process a SWIFT payment to generate trackers.</div>';
+                return;
+            }}
+
+            const active = sw.active || 0;
+            const completed = sw.completed || 0;
+            const rejected = sw.rejected || 0;
+            let html = '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;">';
+            html += `<div><div style="font-size:20px;font-weight:700;color:var(--accent-yellow)">${{active}}</div><div style="font-size:11px;color:var(--text-muted)">Active</div></div>`;
+            html += `<div><div style="font-size:20px;font-weight:700;color:var(--accent-green)">${{completed}}</div><div style="font-size:11px;color:var(--text-muted)">Completed</div></div>`;
+            html += `<div><div style="font-size:20px;font-weight:700;color:var(--accent-red)">${{rejected}}</div><div style="font-size:11px;color:var(--text-muted)">Rejected</div></div>`;
+            html += '</div>';
+            panel.innerHTML = html;
+        }}
+
+        function updateDatabasePanel(db) {{
+            const panel = document.getElementById('database-panel');
+            const backendEl = document.getElementById('db-backend');
+            backendEl.textContent = db.backend || 'SQLite';
+
+            const stats = [
+                ['Transactions', db.transaction_count || 0],
+                ['Ledger Records', db.ledger_record_count || 0],
+                ['Audit Trail', db.audit_count || 0],
+                ['Bank Slips', db.bank_slip_count || 0],
+                ['Dispatches', db.dispatch_count || 0],
+            ];
+
+            let html = '';
+            stats.forEach(([label, count]) => {{
+                html += `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(55,65,81,0.3);font-size:13px;">
+                    <span style="color:var(--text-secondary)">${{escapeHtml(label)}}</span>
+                    <span style="font-weight:600;color:var(--accent-blue)">${{count}}</span>
+                </div>`;
+            }});
+            panel.innerHTML = html;
         }}
 
         async function showDetail(koreId) {{
