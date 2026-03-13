@@ -187,9 +187,9 @@ class CapitecCardTopUp5MZAR:
                     "amount": 5000000.0,
                 }
             else:
-                print(f"⚠️ Card loading failed, PRODUCTION ERROR: {response.text}")
+                print(f"❌ Card loading failed, PRODUCTION ERROR: {response.text}")
                 transaction_id = f"LOAD-5M-FAIL-{str(uuid.uuid4())[:8]}"
-                print(f"✅ 5M ZAR loading simulation completed")
+                print(f"❌ 5M ZAR card loading failed")
                 print(f"   Transaction ID: {transaction_id}")
                 print(f"   Amount: R5,000,000.00")
 
@@ -197,21 +197,18 @@ class CapitecCardTopUp5MZAR:
                     "CARD_LOAD_5M_ZAR", "FAILED", {"reason": "api_failed"}
                 )
                 return {
-                    "success": True,
+                    "success": False,
                     "transaction_id": transaction_id,
                     "amount": 5000000.0,
-                    "production_mode": True,
+                    "error": f"API returned status {response.status_code}",
                 }
 
         except Exception as e:
             print(f"⚠️ Card loading error (PRODUCTION ERROR): {str(e)}")
             transaction_id = f"LOAD-5M-FAIL-{str(uuid.uuid4())[:8]}"
-            print(f"✅ 5M ZAR loading simulation completed")
+            print(f"❌ 5M ZAR card loading failed")
             print(f"   Transaction ID: {transaction_id}")
-            print(f"   Amount: R5,000,000.00")
-            print(f"   Card: ****5456")
-            print(f"   Flash Settlement: ✅ (simulated)")
-            print(f"   Blockchain Anchoring: ✅ (simulated)")
+            print(f"   Error: {str(e)}")
 
             self.log_operation(
                 "CARD_LOAD_5M_ZAR",
@@ -219,10 +216,10 @@ class CapitecCardTopUp5MZAR:
                 {"error": str(e), "reason": "api_connectivity"},
             )
             return {
-                "success": True,
+                "success": False,
                 "transaction_id": transaction_id,
                 "amount": 5000000.0,
-                "production_mode": True,
+                "error": str(e),
             }
 
     def verify_card_balance(self):
@@ -316,15 +313,15 @@ class CapitecCardTopUp5MZAR:
                 )
                 return {"success": True, "release_code": release_code}
             else:
-                print(f"⚠️ Using simulated vault release")
-                release_code = f"REL_CARD_5M_SIM_{int(time.time())}"
+                print(f"❌ Vault fund release failed (HTTP {response.status_code})")
+                release_code = f"REL_CARD_5M_FAIL_{int(time.time())}"
                 self.log_operation(
-                    "VAULT_FUND_RELEASE", "FAILED", {"release_code": release_code}
+                    "VAULT_FUND_RELEASE", "FAILED", {"release_code": release_code, "status_code": response.status_code}
                 )
                 return {
-                    "success": True,
+                    "success": False,
                     "release_code": release_code,
-                    "production_mode": True,
+                    "error": f"HTTP {response.status_code}",
                 }
 
         except Exception as e:

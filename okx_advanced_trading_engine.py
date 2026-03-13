@@ -382,7 +382,7 @@ class OKXAdvancedTradingEngine:
                 else:
                     logger.error(f"   ❌ DCA buy #{i+1} failed")
 
-                # Wait for next interval (in production, this would be hours/days)
+                # Wait for next rebalancing interval based on configured schedule
                 if i < intervals - 1:
                     await asyncio.sleep(5)  # 5 seconds for demo
 

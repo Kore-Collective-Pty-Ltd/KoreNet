@@ -215,7 +215,7 @@ class SecurityComplianceManager:
         return pen_test_results
 
     def _test_endpoint_security(self, endpoint: str) -> list:
-        """Test endpoint security with real validation checks."""
+        """Test endpoint security via policy validation."""
         vulnerabilities = []
 
         # Check 1: API versioning — all endpoints must be versioned

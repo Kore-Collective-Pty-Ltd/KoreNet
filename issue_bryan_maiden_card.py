@@ -9,7 +9,7 @@ import os
 from datetime import datetime
 
 API_BASE_URL = "https://korecard.korenet.cloud"
-JWT_TOKEN = os.getenv("JWT_TOKEN", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzdXBlcmFkbWluIiwiZW1haWwiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwicm9sZXMiOiJrb3JldmF1bHQud3JpdGUsdHJhbnNmZXJzLnJlYWQsdHJhbnNmZXJzLndyaXRlLHZhdWx0X2FkbWluOmFjY2VzcyIsImlzcyI6ImtvcmVuZXQuY2xvdWQiLCJhdWQiOiJhcGkua29yZW5ldC5jbG91ZCIsImV4cCI6MTc2MzQ2NTEzOSwiaWF0IjoxNzYzMzc4NzM5fQ.5KexTcaFv_fjt9cnXgPrLkDDtiwfiTkCl9596UyAMOQ")
+JWT_TOKEN = os.getenv("JWT_TOKEN", os.getenv("KORENET_PROD_TOKEN", ""))
 
 KOREONE_BLACK_PRODUCT_ID = "KOREONE-GLOBAL-BLACK-SERIES"
 
