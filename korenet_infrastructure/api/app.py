@@ -579,7 +579,8 @@ def create_app(
             "records": [r.to_dict() for r in records],
         }
 
-    @app.post("/api/v1/onboarding/{bic}/fast-track", tags=["Onboarding"])
+    @app.post("/api/v1/onboarding/{bic}/fast-track", tags=["Onboarding"],
+             dependencies=[Depends(auth_mw.require_permission("onboard:create"))])
     def fast_track_onboarding(bic: str) -> Dict[str, Any]:
         """Fast-track assessment for a known SA bank."""
         result = onboarding_mgr.fast_track_sa_assessment(bic)
@@ -874,7 +875,8 @@ def create_app(
         except AuthenticationError as e:
             raise HTTPException(status_code=400, detail=str(e))
 
-    @app.get("/api/v1/auth/users", tags=["Authentication"])
+    @app.get("/api/v1/auth/users", tags=["Authentication"],
+             dependencies=[Depends(auth_mw.require_auth)])
     def list_users() -> Dict[str, Any]:
         """List all users."""
         users = auth_engine.list_users()
@@ -883,7 +885,8 @@ def create_app(
             "users": [u.to_dict() for u in users],
         }
 
-    @app.get("/api/v1/auth/events", tags=["Authentication"])
+    @app.get("/api/v1/auth/events", tags=["Authentication"],
+             dependencies=[Depends(auth_mw.require_auth)])
     def auth_events(limit: int = Query(default=50, ge=1, le=500)) -> Dict[str, Any]:
         """Get authentication audit events."""
         events = auth_engine.get_events(limit=limit)
