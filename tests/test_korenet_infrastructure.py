@@ -2413,3 +2413,774 @@ class TestDocsModuleExports:
         """Test DocumentationSuiteGenerator is importable from docs module."""
         from korenet_infrastructure.docs import DocumentationSuiteGenerator
         assert DocumentationSuiteGenerator is not None
+
+
+# ═══════════════════════════════════════════════════════════════════════
+#  FEATURE 5: Database Persistence (SQLite)
+# ═══════════════════════════════════════════════════════════════════════
+
+class TestKoreNetDatabase:
+    """Test SQLite persistence layer."""
+
+    def _make_db(self, tmp_path):
+        from korenet_infrastructure.persistence.database import KoreNetDatabase
+        db_path = os.path.join(str(tmp_path), "test.db")
+        return KoreNetDatabase(db_path=db_path)
+
+    def test_initialize(self, tmp_path):
+        """Test database initialization creates tables."""
+        db = self._make_db(tmp_path)
+        assert os.path.exists(db.db_path)
+        stats = db.get_statistics()
+        assert stats["total_transactions"] == 0
+        assert stats["schema_version"] == 1
+
+    def test_save_and_get_transaction(self, tmp_path):
+        """Test saving and retrieving a transaction."""
+        db = self._make_db(tmp_path)
+        txn_data = {
+            "kore_id": "KID-TXN-test-001",
+            "uetr": "uetr-test-001",
+            "amount": 100.0,
+            "currency": "ZAR",
+            "sender_bic": "SBZAZAJJ",
+            "receiver_bic": "CABLZAJJ",
+            "sender_name": "Test Sender",
+            "beneficiary_name": "Test Beneficiary",
+            "beneficiary_account": "1234567890",
+            "beneficiary_country": "ZA",
+            "payment_type": "EFT",
+            "current_state": "FINAL_SETTLED",
+            "risk_classification": "domestic",
+            "created_at": "2026-03-13T00:00:00Z",
+            "ledger_records": [
+                {
+                    "record_id": "LR-001",
+                    "kore_id": "KID-TXN-test-001",
+                    "uetr": "uetr-test-001",
+                    "entry_type": "DEBIT",
+                    "amount": 100.0,
+                    "currency": "ZAR",
+                    "account": "1111111",
+                    "posted_at": "2026-03-13T00:00:00Z",
+                    "ledger_name": "sender_gl",
+                    "status": "POSTED",
+                }
+            ],
+            "bank_slip": {
+                "slip_id": "SLIP-001",
+                "slip_type": "EFT_CONFIRMATION",
+                "kore_id": "KID-TXN-test-001",
+                "uetr": "uetr-test-001",
+                "captured_at": "2026-03-13T00:00:00Z",
+            },
+            "state_history": [
+                {
+                    "from_state": "CREATED",
+                    "to_state": "INGESTED",
+                    "reason": "Test",
+                    "transitioned_at": "2026-03-13T00:00:00Z",
+                }
+            ],
+            "compliance_result": {"all_passed": True},
+            "route": {"rail": "PASA_EFT"},
+            "escrow": None,
+            "settlement": None,
+            "reconciliation": None,
+            "paypack_path": None,
+            "visibility_broadcast": None,
+            "metadata": {},
+        }
+        kore_id = db.save_transaction(txn_data)
+        assert kore_id == "KID-TXN-test-001"
+
+        retrieved = db.get_transaction("KID-TXN-test-001")
+        assert retrieved is not None
+        assert retrieved["amount"] == 100.0
+        assert retrieved["sender_bic"] == "SBZAZAJJ"
+
+    def test_get_transaction_by_uetr(self, tmp_path):
+        """Test retrieving transaction by UETR."""
+        db = self._make_db(tmp_path)
+        txn_data = {
+            "kore_id": "KID-TXN-uetr-test",
+            "uetr": "unique-uetr-123",
+            "amount": 50.0,
+            "currency": "ZAR",
+            "current_state": "CREATED",
+            "created_at": "2026-03-13T00:00:00Z",
+            "ledger_records": [],
+            "state_history": [],
+        }
+        db.save_transaction(txn_data)
+        result = db.get_transaction_by_uetr("unique-uetr-123")
+        assert result is not None
+        assert result["kore_id"] == "KID-TXN-uetr-test"
+
+    def test_list_transactions(self, tmp_path):
+        """Test listing transactions with pagination."""
+        db = self._make_db(tmp_path)
+        for i in range(5):
+            db.save_transaction({
+                "kore_id": f"KID-TXN-list-{i}",
+                "uetr": f"uetr-list-{i}",
+                "amount": float(i * 10),
+                "currency": "ZAR",
+                "current_state": "FINAL_SETTLED" if i % 2 == 0 else "FAILED",
+                "created_at": f"2026-03-13T0{i}:00:00Z",
+                "ledger_records": [],
+                "state_history": [],
+            })
+        result = db.list_transactions(limit=3)
+        assert result["total"] == 5
+        assert len(result["transactions"]) == 3
+
+        # Filter by state
+        settled = db.list_transactions(state="FINAL_SETTLED")
+        assert settled["total"] == 3
+
+    def test_search_transactions(self, tmp_path):
+        """Test searching transactions."""
+        db = self._make_db(tmp_path)
+        db.save_transaction({
+            "kore_id": "KID-TXN-search-abc",
+            "uetr": "uetr-search-abc",
+            "amount": 10.0,
+            "currency": "ZAR",
+            "sender_name": "Alice Sender",
+            "beneficiary_name": "Bob Receiver",
+            "current_state": "CREATED",
+            "created_at": "2026-03-13T00:00:00Z",
+            "ledger_records": [],
+            "state_history": [],
+        })
+        results = db.search_transactions("Alice")
+        assert len(results) == 1
+        assert results[0]["sender_name"] == "Alice Sender"
+
+    def test_save_dispatch(self, tmp_path):
+        """Test saving dispatch history."""
+        db = self._make_db(tmp_path)
+        # Need a transaction first for FK
+        db.save_transaction({
+            "kore_id": "KID-TXN-dispatch",
+            "uetr": "uetr-dispatch",
+            "amount": 10.0,
+            "currency": "ZAR",
+            "current_state": "CREATED",
+            "created_at": "2026-03-13T00:00:00Z",
+            "ledger_records": [],
+            "state_history": [],
+        })
+        dispatch_id = db.save_dispatch({
+            "dispatch_id": "DISP-001",
+            "kore_id": "KID-TXN-dispatch",
+            "uetr": "uetr-dispatch",
+            "sender_bic": "SBZAZAJJ",
+            "beneficiary_bic": "CABLZAJJ",
+            "amount": 10.0,
+            "currency": "ZAR",
+            "rail_type": "SAMOS_RTGS",
+            "rail_payment_id": "RP-001",
+            "status": "COMPLETED",
+        })
+        assert dispatch_id == "DISP-001"
+
+    def test_save_bic_validation(self, tmp_path):
+        """Test saving BIC validation results."""
+        db = self._make_db(tmp_path)
+        db.save_bic_validation({
+            "bic": "SBZAZAJJ",
+            "valid": True,
+            "bank_code": "SBZA",
+            "country_code": "ZA",
+        })
+        stats = db.get_statistics()
+        # bic_validations are not counted in stats directly
+        # but we can verify it didn't error
+        assert stats["total_transactions"] == 0
+
+    def test_save_onboarding(self, tmp_path):
+        """Test saving onboarding records."""
+        db = self._make_db(tmp_path)
+        onboarding_id = db.save_onboarding({
+            "onboarding_id": "ONB-001",
+            "bank_name": "Test Bank",
+            "bic": "TSTTZAJJ",
+            "country_code": "ZA",
+            "status": "INITIATED",
+            "phase": "ASSESSMENT",
+        })
+        assert onboarding_id == "ONB-001"
+        stats = db.get_statistics()
+        assert stats["total_onboarding_records"] == 1
+
+    def test_audit_trail(self, tmp_path):
+        """Test audit trail logging."""
+        db = self._make_db(tmp_path)
+        db.save_transaction({
+            "kore_id": "KID-TXN-audit",
+            "uetr": "uetr-audit",
+            "amount": 10.0,
+            "currency": "ZAR",
+            "current_state": "CREATED",
+            "created_at": "2026-03-13T00:00:00Z",
+            "ledger_records": [],
+            "state_history": [],
+        })
+        trail = db.get_audit_trail(entity_id="KID-TXN-audit")
+        assert len(trail) >= 1
+        assert trail[0]["action"] == "TRANSACTION_SAVED"
+
+    def test_statistics(self, tmp_path):
+        """Test database statistics."""
+        db = self._make_db(tmp_path)
+        db.save_transaction({
+            "kore_id": "KID-TXN-stats",
+            "uetr": "uetr-stats",
+            "amount": 100.0,
+            "currency": "ZAR",
+            "current_state": "FINAL_SETTLED",
+            "created_at": "2026-03-13T00:00:00Z",
+            "ledger_records": [],
+            "state_history": [],
+        })
+        stats = db.get_statistics()
+        assert stats["total_transactions"] == 1
+        assert stats["settled_transactions"] == 1
+        assert "ZAR" in stats["currency_distribution"]
+
+    def test_transaction_not_found(self, tmp_path):
+        """Test getting nonexistent transaction returns None."""
+        db = self._make_db(tmp_path)
+        assert db.get_transaction("NONEXISTENT") is None
+        assert db.get_transaction_by_uetr("NONEXISTENT") is None
+
+    def test_update_transaction(self, tmp_path):
+        """Test updating a transaction (upsert)."""
+        db = self._make_db(tmp_path)
+        txn_data = {
+            "kore_id": "KID-TXN-update",
+            "uetr": "uetr-update",
+            "amount": 10.0,
+            "currency": "ZAR",
+            "current_state": "CREATED",
+            "created_at": "2026-03-13T00:00:00Z",
+            "ledger_records": [],
+            "state_history": [],
+        }
+        db.save_transaction(txn_data)
+        txn_data["current_state"] = "FINAL_SETTLED"
+        db.save_transaction(txn_data)
+        result = db.get_transaction("KID-TXN-update")
+        assert result["current_state"] == "FINAL_SETTLED"
+
+
+# ═══════════════════════════════════════════════════════════════════════
+#  FEATURE 6: Bank Onboarding Flows
+# ═══════════════════════════════════════════════════════════════════════
+
+class TestBankOnboardingManager:
+    """Test bank onboarding lifecycle."""
+
+    def test_initiate_sa_bank(self):
+        """Test initiating onboarding for a known SA bank."""
+        from korenet_infrastructure.onboarding import BankOnboardingManager
+        mgr = BankOnboardingManager()
+        record = mgr.initiate_onboarding(bic="SBZAZAJJ")
+        assert record.bank_name == "Standard Bank of South Africa"
+        assert record.bic == "SBZAZAJJ"
+        assert record.country_code == "ZA"
+        assert record.tier == "SOVEREIGN"
+        assert record.status.value == "IN_PROGRESS"
+        assert record.phase.value == "ASSESSMENT"
+
+    def test_initiate_all_sa_banks(self):
+        """Test initiating onboarding for all 6 SA banks."""
+        from korenet_infrastructure.onboarding import BankOnboardingManager
+        mgr = BankOnboardingManager()
+        records = mgr.initiate_sa_banks()
+        assert len(records) == 6
+        bics = {r.bic for r in records}
+        assert "SBZAZAJJ" in bics
+        assert "CABLZAJJ" in bics
+        assert "FIRNZAJJ" in bics
+        assert "ABSAZAJJ" in bics
+        assert "NEDSZAJJ" in bics
+        assert "IVESZAJJ" in bics
+
+    def test_duplicate_onboarding_returns_existing(self):
+        """Test that duplicate initiation returns existing record."""
+        from korenet_infrastructure.onboarding import BankOnboardingManager
+        mgr = BankOnboardingManager()
+        r1 = mgr.initiate_onboarding(bic="SBZAZAJJ")
+        r2 = mgr.initiate_onboarding(bic="SBZAZAJJ")
+        assert r1.onboarding_id == r2.onboarding_id
+
+    def test_satisfy_requirement(self):
+        """Test satisfying a requirement in a checklist."""
+        from korenet_infrastructure.onboarding import BankOnboardingManager
+        mgr = BankOnboardingManager()
+        record = mgr.initiate_onboarding(bic="SBZAZAJJ")
+        result = mgr.satisfy_requirement(
+            record.onboarding_id,
+            "ASSESSMENT",
+            "bic_validated",
+            verified_by="TEST",
+        )
+        assert result["satisfied"] is True
+        assert result["phase_complete"] is False  # Not all reqs met yet
+
+    def test_fast_track_sa_assessment(self):
+        """Test fast-tracking ASSESSMENT phase for SA banks."""
+        from korenet_infrastructure.onboarding import BankOnboardingManager
+        mgr = BankOnboardingManager()
+        mgr.initiate_onboarding(bic="SBZAZAJJ")
+        result = mgr.fast_track_sa_assessment("SBZAZAJJ")
+        assert result["fast_tracked"] is True
+        assert result["new_phase"] == "TECHNICAL_INTEGRATION"
+
+    def test_phase_progression(self):
+        """Test advancing through onboarding phases."""
+        from korenet_infrastructure.onboarding import (
+            BankOnboardingManager,
+            OnboardingPhase,
+        )
+        from korenet_infrastructure.onboarding.onboarding_manager import PHASE_REQUIREMENTS
+        mgr = BankOnboardingManager()
+        record = mgr.initiate_onboarding(bic="SBZAZAJJ")
+
+        # Satisfy all ASSESSMENT requirements
+        for req in PHASE_REQUIREMENTS[OnboardingPhase.ASSESSMENT.value]:
+            record.satisfy_requirement(OnboardingPhase.ASSESSMENT, req)
+
+        advanced = record.advance_phase()
+        assert advanced is True
+        assert record.phase == OnboardingPhase.TECHNICAL_INTEGRATION
+
+    def test_onboarding_dashboard(self):
+        """Test onboarding dashboard summary."""
+        from korenet_infrastructure.onboarding import BankOnboardingManager
+        mgr = BankOnboardingManager()
+        mgr.initiate_sa_banks()
+        dashboard = mgr.get_dashboard()
+        assert dashboard["total_banks"] == 6
+        assert dashboard["sa_banks_registered"] == 6
+
+    def test_onboarding_to_dict(self):
+        """Test onboarding record serialization."""
+        from korenet_infrastructure.onboarding import BankOnboardingManager
+        mgr = BankOnboardingManager()
+        record = mgr.initiate_onboarding(bic="CABLZAJJ")
+        d = record.to_dict()
+        assert d["bic"] == "CABLZAJJ"
+        assert "checklists" in d
+        assert "phase_progress" in d
+        assert "ASSESSMENT" in d["checklists"]
+
+    def test_list_records_with_filter(self):
+        """Test listing onboarding records with filters."""
+        from korenet_infrastructure.onboarding import BankOnboardingManager
+        mgr = BankOnboardingManager()
+        mgr.initiate_sa_banks()
+        records = mgr.list_records(country_code="ZA")
+        assert len(records) == 6
+
+    def test_international_onboarding(self):
+        """Test onboarding for an international bank."""
+        from korenet_infrastructure.onboarding import BankOnboardingManager
+        mgr = BankOnboardingManager()
+        record = mgr.initiate_onboarding(
+            bic="BARCGB22",
+            bank_name="Barclays UK",
+            country_code="GB",
+            rail_types=["SWIFT_GPI", "SWIFT_PACS008"],
+            tier="INTERNATIONAL",
+        )
+        assert record.bank_name == "Barclays UK"
+        assert record.country_code == "GB"
+        assert "SWIFT_GPI" in record.rail_types
+
+
+# ═══════════════════════════════════════════════════════════════════════
+#  FEATURE 7: Topology Expansion
+# ═══════════════════════════════════════════════════════════════════════
+
+class TestTopologyManager:
+    """Test topology expansion — corridors and regions."""
+
+    def test_create_corridor(self):
+        """Test creating a single corridor."""
+        from korenet_infrastructure.topology import TopologyManager
+        mgr = TopologyManager()
+        corridor = mgr.create_corridor(
+            source_country="ZA",
+            destination_country="BW",
+            supported_rails=["SWIFT_GPI"],
+            settlement_currencies=["ZAR", "BWP"],
+        )
+        assert corridor.source_country == "ZA"
+        assert corridor.destination_country == "BW"
+        assert corridor.status.value == "PLANNED"
+
+    def test_create_sadc_corridors(self):
+        """Test creating all SADC corridors from South Africa."""
+        from korenet_infrastructure.topology import TopologyManager
+        mgr = TopologyManager()
+        corridors = mgr.create_sadc_corridors()
+        assert len(corridors) == 15  # 16 SADC countries minus ZA
+
+    def test_cma_corridors_integration_ready(self):
+        """Test CMA countries (NA, SZ, LS) get INTEGRATION_READY status."""
+        from korenet_infrastructure.topology import TopologyManager, CorridorStatus
+        mgr = TopologyManager()
+        mgr.create_sadc_corridors()
+        cma_corridors = mgr.find_corridors(destination_country="NA")
+        assert len(cma_corridors) == 1
+        assert cma_corridors[0].status == CorridorStatus.INTEGRATION_READY
+
+    def test_non_cma_corridors_planned(self):
+        """Test non-CMA SADC countries get PLANNED status."""
+        from korenet_infrastructure.topology import TopologyManager, CorridorStatus
+        mgr = TopologyManager()
+        mgr.create_sadc_corridors()
+        mz_corridors = mgr.find_corridors(destination_country="MZ")
+        assert len(mz_corridors) == 1
+        assert mz_corridors[0].status == CorridorStatus.PLANNED
+
+    def test_create_international_corridors(self):
+        """Test creating international corridors."""
+        from korenet_infrastructure.topology import TopologyManager
+        mgr = TopologyManager()
+        corridors = mgr.create_international_corridors()
+        assert len(corridors) == 8  # GB, US, AE, SG, HK, KE, NG, EG
+        countries = {c.destination_country for c in corridors}
+        assert "GB" in countries
+        assert "US" in countries
+        assert "KE" in countries
+
+    def test_activate_corridor(self):
+        """Test activating a corridor."""
+        from korenet_infrastructure.topology import TopologyManager, CorridorStatus
+        mgr = TopologyManager()
+        corridor = mgr.create_corridor("ZA", "NA")
+        result = mgr.activate_corridor(corridor.corridor_id)
+        assert result["status"] == "LIVE"
+        assert corridor.status == CorridorStatus.LIVE
+
+    def test_find_corridors_by_status(self):
+        """Test finding corridors by status."""
+        from korenet_infrastructure.topology import TopologyManager
+        mgr = TopologyManager()
+        mgr.create_sadc_corridors()
+        ready = mgr.find_corridors(status="INTEGRATION_READY")
+        planned = mgr.find_corridors(status="PLANNED")
+        assert len(ready) == 3  # NA, SZ, LS
+        assert len(planned) == 12
+
+    def test_topology_dashboard(self):
+        """Test topology dashboard summary."""
+        from korenet_infrastructure.topology import TopologyManager
+        mgr = TopologyManager()
+        mgr.create_sadc_corridors()
+        mgr.create_international_corridors()
+        dashboard = mgr.get_dashboard()
+        assert dashboard["total_corridors"] == 23  # 15 SADC + 8 international
+        assert dashboard["sadc_countries"] == 15
+        assert dashboard["international_targets"] == 8
+
+    def test_corridor_to_dict(self):
+        """Test corridor serialization."""
+        from korenet_infrastructure.topology import TopologyManager
+        mgr = TopologyManager()
+        corridor = mgr.create_corridor("ZA", "BW")
+        d = corridor.to_dict()
+        assert d["source_country"] == "ZA"
+        assert d["destination_country"] == "BW"
+        assert "supported_rails" in d
+        assert "settlement_currencies" in d
+
+    def test_activate_nonexistent_corridor(self):
+        """Test activating a nonexistent corridor."""
+        from korenet_infrastructure.topology import TopologyManager
+        mgr = TopologyManager()
+        result = mgr.activate_corridor("NONEXISTENT")
+        assert "error" in result
+
+
+# ═══════════════════════════════════════════════════════════════════════
+#  FEATURE 8: SWIFT Integration
+# ═══════════════════════════════════════════════════════════════════════
+
+class TestSWIFTConnector:
+    """Test SWIFT gpi, MT103, and pacs.008 connectors."""
+
+    def test_connect_integration_ready(self):
+        """Test SWIFT connector initializes as INTEGRATION_READY."""
+        from korenet_infrastructure.swift import SWIFTConnector
+        connector = SWIFTConnector()
+        connector.connect({})
+        assert connector.connected is True
+        assert connector.connectivity_status == "INTEGRATION_READY"
+
+    def test_connect_with_credentials(self):
+        """Test SWIFT connector with API key and certificate."""
+        from korenet_infrastructure.swift import SWIFTConnector
+        connector = SWIFTConnector()
+        connector.connect({
+            "swift_api_key": "test-key",
+            "swift_certificate": "/path/to/cert.pem",
+        })
+        assert connector.connectivity_status == "SWIFT_CONNECTED"
+
+    def test_initiate_mt103_payment(self):
+        """Test initiating a payment via MT103."""
+        from korenet_infrastructure.swift import SWIFTConnector
+        from korenet_infrastructure.banking_rails.base import (
+            BankingRailType,
+            PaymentRequest,
+            PaymentStatus,
+        )
+        connector = SWIFTConnector()
+        connector.connect({})
+
+        request = PaymentRequest(
+            kore_id="KID-TXN-swift-001",
+            uetr="uetr-swift-001",
+            sender_name="KoreNet Treasury",
+            sender_account="0012345678",
+            sender_bic="SBZAZAJJ",
+            beneficiary_name="Test UK Beneficiary",
+            beneficiary_account="GB29NWBK60161331926819",
+            beneficiary_bic="BARCGB22",
+            amount=1000.00,
+            currency="GBP",
+            rail_type=BankingRailType.SWIFT_MT103,
+        )
+        response = connector.initiate_payment(request)
+        assert response.status == PaymentStatus.COMPLETED
+        assert response.rail_status == "ACCC"
+        assert response.bank_slip_available is True
+        assert response.fee_amount >= 0
+
+    def test_initiate_pacs008_payment(self):
+        """Test initiating a payment via pacs.008."""
+        from korenet_infrastructure.swift import SWIFTConnector
+        from korenet_infrastructure.banking_rails.base import (
+            BankingRailType,
+            PaymentRequest,
+            PaymentStatus,
+        )
+        connector = SWIFTConnector()
+        connector.connect({})
+
+        request = PaymentRequest(
+            kore_id="KID-TXN-pacs-001",
+            uetr="uetr-pacs-001",
+            sender_name="KoreNet Treasury",
+            sender_account="0012345678",
+            sender_bic="SBZAZAJJ",
+            beneficiary_name="Test US Beneficiary",
+            beneficiary_account="US1234567890",
+            beneficiary_bic="CHASUS33",
+            amount=5000.00,
+            currency="USD",
+            rail_type=BankingRailType.SWIFT_PACS008,
+        )
+        response = connector.initiate_payment(request)
+        assert response.status == PaymentStatus.COMPLETED
+        assert "SWIFT" in response.rail_payment_id
+
+    def test_gpi_tracker(self):
+        """Test SWIFT gpi tracker creation and status updates."""
+        from korenet_infrastructure.swift import SWIFTGPITracker, SWIFTConnector
+        from korenet_infrastructure.swift.swift_connector import SWIFTGPIStatus
+        from korenet_infrastructure.banking_rails.base import (
+            BankingRailType,
+            PaymentRequest,
+        )
+        connector = SWIFTConnector()
+        connector.connect({})
+
+        request = PaymentRequest(
+            kore_id="KID-TXN-gpi",
+            uetr="uetr-gpi-test",
+            sender_bic="SBZAZAJJ",
+            beneficiary_bic="BARCGB22",
+            amount=100.0,
+            currency="GBP",
+            rail_type=BankingRailType.SWIFT_GPI,
+        )
+        connector.initiate_payment(request)
+
+        tracker = connector.get_gpi_tracker("uetr-gpi-test")
+        assert tracker is not None
+        assert tracker.is_complete is True
+        assert tracker.uetr == "uetr-gpi-test"
+        assert len(tracker.correspondent_chain) >= 2
+
+    def test_gpi_tracker_to_dict(self):
+        """Test gpi tracker serialization."""
+        from korenet_infrastructure.swift import SWIFTGPITracker
+        tracker = SWIFTGPITracker(
+            uetr="test-uetr",
+            amount=100.0,
+            currency="USD",
+        )
+        d = tracker.to_dict()
+        assert d["uetr"] == "test-uetr"
+        assert d["amount"] == 100.0
+        assert "correspondent_chain" in d
+
+    def test_capture_slip(self):
+        """Test capturing SWIFT confirmation slip."""
+        from korenet_infrastructure.swift import SWIFTConnector
+        from korenet_infrastructure.banking_rails.base import (
+            BankingRailType,
+            PaymentRequest,
+        )
+        connector = SWIFTConnector()
+        connector.connect({})
+
+        request = PaymentRequest(
+            kore_id="KID-TXN-slip",
+            uetr="uetr-slip-test",
+            sender_bic="SBZAZAJJ",
+            beneficiary_bic="BARCGB22",
+            amount=50.0,
+            currency="GBP",
+            rail_type=BankingRailType.SWIFT_GPI,
+        )
+        response = connector.initiate_payment(request)
+        slip = connector.capture_slip(response.rail_payment_id)
+        assert slip.slip_type == "SWIFT_CONFIRMATION"
+        assert slip.bank_name == "KoreNet SWIFT Gateway"
+
+    def test_validate_beneficiary(self):
+        """Test SWIFT beneficiary validation."""
+        from korenet_infrastructure.swift import SWIFTConnector
+        connector = SWIFTConnector()
+        result = connector.validate_beneficiary("GB29NWBK60161331926819", "", "")
+        assert result["valid"] is True
+
+    def test_validate_beneficiary_empty_account(self):
+        """Test SWIFT beneficiary validation with empty account."""
+        from korenet_infrastructure.swift import SWIFTConnector
+        connector = SWIFTConnector()
+        result = connector.validate_beneficiary("", "", "")
+        assert result["valid"] is False
+
+    def test_supported_rails(self):
+        """Test SWIFT connector supports multiple rail types."""
+        from korenet_infrastructure.swift import SWIFTConnector
+        from korenet_infrastructure.banking_rails.base import BankingRailType
+        connector = SWIFTConnector()
+        rails = connector.get_supported_rails()
+        assert BankingRailType.SWIFT_GPI in rails
+        assert BankingRailType.SWIFT_MT103 in rails
+        assert BankingRailType.SWIFT_PACS008 in rails
+
+    def test_health_check(self):
+        """Test SWIFT connector health check."""
+        from korenet_infrastructure.swift import SWIFTConnector
+        connector = SWIFTConnector()
+        connector.connect({})
+        health = connector.health_check()
+        assert "supported_message_types" in health
+        assert "active_trackers" in health
+        assert health["connectivity_status"] == "INTEGRATION_READY"
+
+    def test_list_trackers(self):
+        """Test listing all gpi trackers."""
+        from korenet_infrastructure.swift import SWIFTConnector
+        from korenet_infrastructure.banking_rails.base import (
+            BankingRailType,
+            PaymentRequest,
+        )
+        connector = SWIFTConnector()
+        connector.connect({})
+
+        for i in range(3):
+            request = PaymentRequest(
+                kore_id=f"KID-TXN-list-{i}",
+                uetr=f"uetr-list-{i}",
+                sender_bic="SBZAZAJJ",
+                beneficiary_bic="BARCGB22",
+                amount=100.0,
+                currency="GBP",
+                rail_type=BankingRailType.SWIFT_GPI,
+            )
+            connector.initiate_payment(request)
+
+        trackers = connector.list_trackers()
+        assert len(trackers) == 3
+
+    def test_correspondent_chain_cross_country(self):
+        """Test correspondent chain includes intermediary for cross-country."""
+        from korenet_infrastructure.swift import SWIFTConnector
+        from korenet_infrastructure.banking_rails.base import (
+            BankingRailType,
+            PaymentRequest,
+        )
+        connector = SWIFTConnector()
+        connector.connect({})
+
+        request = PaymentRequest(
+            kore_id="KID-TXN-chain",
+            uetr="uetr-chain",
+            sender_bic="SBZAZAJJ",
+            beneficiary_bic="CHASUS33",
+            amount=1000.0,
+            currency="USD",
+            rail_type=BankingRailType.SWIFT_GPI,
+        )
+        connector.initiate_payment(request)
+        tracker = connector.get_gpi_tracker("uetr-chain")
+        roles = [b.role for b in tracker.correspondent_chain]
+        assert "ORDERING" in roles
+        assert "INTERMEDIARY" in roles
+        assert "BENEFICIARY" in roles
+
+
+# ═══════════════════════════════════════════════════════════════════════
+#  Module Export Tests
+# ═══════════════════════════════════════════════════════════════════════
+
+class TestModuleExports:
+    """Test that all new modules export correctly."""
+
+    def test_persistence_module(self):
+        from korenet_infrastructure.persistence import KoreNetDatabase
+        assert KoreNetDatabase is not None
+
+    def test_onboarding_module(self):
+        from korenet_infrastructure.onboarding import (
+            BankOnboardingManager,
+            OnboardingPhase,
+            OnboardingStatus,
+        )
+        assert BankOnboardingManager is not None
+        assert OnboardingPhase is not None
+        assert OnboardingStatus is not None
+
+    def test_topology_module(self):
+        from korenet_infrastructure.topology import (
+            Corridor,
+            CorridorStatus,
+            TopologyManager,
+            TopologyRegion,
+        )
+        assert TopologyManager is not None
+        assert Corridor is not None
+        assert CorridorStatus is not None
+        assert TopologyRegion is not None
+
+    def test_swift_module(self):
+        from korenet_infrastructure.swift import (
+            SWIFTConnector,
+            SWIFTMessageType,
+            SWIFTGPITracker,
+        )
+        assert SWIFTConnector is not None
+        assert SWIFTMessageType is not None
+        assert SWIFTGPITracker is not None
