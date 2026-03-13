@@ -57,6 +57,9 @@ grpcio>=1.59.0
 grpcio-tools>=1.59.0
 protobuf>=4.24.0
 
+# Redis (WebSocket pub/sub for multi-worker broadcast)
+redis>=5.0.0
+
 # HTTP utilities
 aiohttp>=3.9.0
 pyyaml>=6.0.0
