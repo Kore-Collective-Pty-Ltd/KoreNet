@@ -192,9 +192,11 @@ class T0UniversalSettlementWorkflow:
             except Exception as vault_error:
                 logger.warning(f"Azure Key Vault access failed: {vault_error}")
                 # Fallback to environment variable
-                hmac_key = os.getenv("LICK_HMAC_SECRET", "korenet-lick-production-key")
+                hmac_key = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+                if not hmac_key:
+                    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set (Azure Key Vault also unavailable).")
                 self.hmac_key_bytes = hmac_key.encode("utf-8")
-                logger.info("Using fallback HMAC key from environment")
+                logger.info("Using LICK HMAC key from environment variable")
 
             if not self.hmac_key_bytes:
                 logger.error("Failed to obtain HMAC key")

@@ -58,11 +58,12 @@ def test_jwt_with_server_processing():
     print("🚨 TESTING JWT WITH SERVER-SIDE PROCESSING LOGIC")
     print("=" * 70)
 
+    korenet_jwt = os.getenv("KORENET_JWT_SECRET")
     secrets_to_test = [
         ("Environment JWT_SECRET", os.environ.get("JWT_SECRET", "")),
         ("Server default fallback", "korenet-JWT-Secret-Key-2024-Production-Grade"),
         ("Azure Key Vault JWT", None),  # Will fetch from Azure
-        ("New generated secret", "4CIMo+zIZ2ASi2o+b7dipEZyUgss3fo3Gwy4SNT62Wg="),
+        ("Environment KORENET_JWT_SECRET", korenet_jwt),
     ]
 
     try:

@@ -3,6 +3,7 @@
 Execute 100K ZAR FNB Payment - Final Attempt After PR #1521 Merge
 """
 
+import os
 import requests
 import json
 import uuid
@@ -25,7 +26,9 @@ SOURCE_VAULT = "OMEGA-OMEGA-PRIME-INFINITY-UV"
 NOSTRO_VAULT = "INVESTEC-NOSTRO-MARJORIE-20B"
 
 # LICK HMAC Key from Azure Key Vault
-LICK_HMAC_KEY = "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+if not LICK_HMAC_KEY:
+    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
 
 # Generate identifiers
 timestamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")

@@ -27,9 +27,9 @@ SARAH_KORESAFE_ADDRESS = "bc1qmftcg9svzhrrewc4zhfva244hxyvn0q0ggryav"
 KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
 
-UNIVERSAL_LICK_SECRET = (
-    "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="  # From Azure Key Vault koreconfigsa
-)
+UNIVERSAL_LICK_SECRET = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+if not UNIVERSAL_LICK_SECRET:
+    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
 
 BTC_SERVICE_BASE = f"{KORENET_API_BASE}/btc"
 VAULT_API_BASE = f"{KORENET_API_BASE}/vault"

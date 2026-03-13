@@ -230,8 +230,10 @@ class MultiTierLICKAuthenticator:
             return secret.value
         except Exception as e:
             logger.warning(f"Could not retrieve LICK secret from Key Vault: {e}")
-            # Use JWT_SECRET as fallback
-            return os.getenv("JWT_SECRET", "kore-lick-production-secret")
+            secret = os.getenv("JWT_SECRET")
+            if not secret:
+                raise RuntimeError("KORE_LICK_HMAC_KEY or JWT_SECRET environment variable must be set.")
+            return secret
     
     def _sync_server_time(self):
         """Sync with server time for consistent LICK signatures"""

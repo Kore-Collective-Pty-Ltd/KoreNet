@@ -32,7 +32,9 @@ BRYAN_PERSONAL_ACCOUNT = {
 }
 
 VAULT_ID = "VAULT-HSBC-UK-C20071E1051C"
-LICK_HMAC_KEY = "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+if not LICK_HMAC_KEY:
+    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
 
 def generate_jwt_token() -> str:
     """Generate superadmin JWT token for production API access"""
