@@ -143,19 +143,23 @@ class AuthMiddleware:
             # API key users get permission from their role
             if auth_result.get("auth_method") == "api_key":
                 user = self._auth.get_user(auth_result["user_id"])
-                if user:
-                    try:
-                        perm = Permission(permission)
-                        if not user.has_permission(perm):
-                            raise HTTPException(
-                                status_code=403,
-                                detail=f"Permission denied: {permission}",
-                            )
-                    except ValueError:
+                if not user:
+                    raise HTTPException(
+                        status_code=403,
+                        detail=f"Permission denied: {permission}",
+                    )
+                try:
+                    perm = Permission(permission)
+                    if not user.has_permission(perm):
                         raise HTTPException(
                             status_code=403,
-                            detail=f"Unknown permission: {permission}",
+                            detail=f"Permission denied: {permission}",
                         )
+                except ValueError:
+                    raise HTTPException(
+                        status_code=403,
+                        detail=f"Unknown permission: {permission}",
+                    )
                 return auth_result
 
             # JWT users: check permission from token
