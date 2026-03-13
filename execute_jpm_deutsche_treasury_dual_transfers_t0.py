@@ -268,7 +268,10 @@ def get_session() -> requests.Session:
 def get_lick_key_bytes() -> bytes:
     secret = LICK_HMAC_SECRET
     if not secret:
-        return b"korenet-lick-hmac-secret-2024"
+        _lick_key = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+        if not _lick_key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
+        return _lick_key.encode("utf-8")
     try:
         return base64.b64decode(secret)
     except Exception:

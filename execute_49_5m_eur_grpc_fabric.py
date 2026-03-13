@@ -5,6 +5,7 @@ Execution via gRPC Fabric with LICK Authentication
 Using KoreOrchestrator + KoreRouter + Escrow Smart Contracts
 """
 
+import os
 import sys
 sys.path.insert(0, '/tmp')
 
@@ -39,7 +40,9 @@ PAYMENT_DETAILS = {
 
 FABRIC_DATA_ENDPOINT = "fabric-data.default.svc.cluster.local:50051"
 
-LICK_HMAC_KEY = "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
+LICK_HMAC_KEY = os.getenv("LICK_HMAC_SECRET") or os.getenv("KORE_LICK_HMAC_KEY")
+if not LICK_HMAC_KEY:
+    raise RuntimeError("LICK_HMAC_SECRET or KORE_LICK_HMAC_KEY environment variable must be set.")
 
 def generate_lick_signature(body_json, timestamp):
     """Generate LICK HMAC-SHA256 signature"""

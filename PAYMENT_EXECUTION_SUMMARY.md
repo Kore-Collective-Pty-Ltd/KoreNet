@@ -121,7 +121,7 @@ Successfully executed **9 high-value global payments** totaling **1.312B GBP + 2
 **LICK HMAC Authentication:**
 - Key Source: Azure Key Vault koreconfigsa
 - Secret Name: KORE-LICK-HMAC-KEY
-- Value Retrieved: `jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=`
+- Value Retrieved: `[retrieved from Azure Key Vault - KORE_LICK_HMAC_KEY]`
 - Implementation: HMAC-SHA256 signature generation with timestamp validation
 
 **JWT Bearer Token:**

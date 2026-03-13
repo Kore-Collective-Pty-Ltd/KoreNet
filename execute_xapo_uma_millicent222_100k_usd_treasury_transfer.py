@@ -346,7 +346,9 @@ class XapoUMASarah663TreasuryTransferExecutor:
     """Executes 100K USD payment from Xapo treasury to $millicent222@uma.me with full authentication"""
     
     def __init__(self):
-        self.hmac_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-lick-hmac-secret-key-2024")
+        self.hmac_key = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+        if not self.hmac_key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
         self.jwt_token = os.getenv("JWT_BEARER", "")
         self.timestamp = int(datetime.now(timezone.utc).timestamp())
         self.execution_id = f"XAPO-MILLICENT222-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"

@@ -18,7 +18,11 @@ OVEX_BTC_ADDRESS = "1Mn5SnLLE1tDQEFDKdnLdeSULjBWxE2QwS"
 TIMESTAMP = datetime.now().strftime("%Y%m%d_%H%M%S")
 IDEMPOTENCY_KEY = f"KORE-BTC-OVEX-GRPC-FABRIC-{TIMESTAMP}"
 
-LICK_HMAC_KEY = "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+
+if not LICK_HMAC_KEY:
+
+    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
 
 SUPERADMIN_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
 

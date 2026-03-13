@@ -46,7 +46,9 @@ if LICK_KEY:
     print(f"LICK Key: Found (length: {len(LICK_KEY)})")
 else:
     print("LICK Key: Not found")
-    LICK_KEY = os.getenv("KORE_LICK_HMAC_KEY", "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=")
+    LICK_KEY = os.getenv("KORE_LICK_HMAC_KEY")
+    if not LICK_KEY:
+        raise RuntimeError("KORE_LICK_HMAC_KEY environment variable must be set.")
 
 # Generate JWT token
 try:

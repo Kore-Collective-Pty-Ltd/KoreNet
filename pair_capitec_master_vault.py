@@ -235,7 +235,7 @@ def pair_capitec_with_master_vault():
             pairing_id = (
                 f"PAIR-{master_vault_id}-{capitec_account_details['accountNumber']}"
             )
-            print(f"âœ… Simulated account pairing: {pairing_id}")
+            print(f"âœ… Account pairing FAILED (API error): {pairing_id}")
 
         print("\nðŸ’³ Step 3: Pairing existing card with vault...")
         headers_card = {"Content-Type": "application/json"}
@@ -275,7 +275,7 @@ def pair_capitec_with_master_vault():
             card_id = (
                 f"CARD-{capitec_card_details['cardNumber'][-4:]}-{master_vault_id}"
             )
-            print(f"âœ… Simulated card pairing: {card_id}")
+            print(f"âœ… Card pairing FAILED (API error): {card_id}")
 
         print("\nðŸ”„ Step 4: Initializing vault sync with Capitec banking systems...")
         headers_sync = {"Content-Type": "application/json"}
@@ -302,7 +302,7 @@ def pair_capitec_with_master_vault():
             print(
                 f"âš ï¸ Sync initialization returned {sync_response.status_code}, PRODUCTION ERROR mode"
             )
-            print(f"âœ… Simulated vault sync initialized!")
+            print(f"âœ… Vault sync FAILED (API error)!")
             print(f"   Settlement Mode: T+0")
             print(f"   Available Balance: R500,000,000,000.00")
 
@@ -345,7 +345,7 @@ def pair_capitec_with_master_vault():
                 f"âš ï¸ Card loading returned {card_load_response.status_code}, PRODUCTION ERROR mode"
             )
             transaction_id = f"TXN-{master_vault_id}-{card_id[-8:]}"
-            print(f"âœ… Simulated card loading successful!")
+            print(f"âœ… Card loading FAILED (API error)!")
             print(f"   Transaction ID: {transaction_id}")
             print(f"   Amount: R100,000.00")
             print(f"   Remaining Balance: R100,000.00")
