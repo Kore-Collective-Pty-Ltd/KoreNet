@@ -276,7 +276,9 @@ def generate_hmac_signature(data: str, variant: str) -> str:
 
 
 def generate_uv_signature(data: str, mode: str) -> str:
-    secret = LICK_HMAC_KEY or "kore-uv-production-secret"
+    secret = LICK_HMAC_KEY
+    if not secret:
+        raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
     message = f"{mode}:{data}".encode()
     return hmac.new(secret.encode(), message, hashlib.sha256).hexdigest()
 

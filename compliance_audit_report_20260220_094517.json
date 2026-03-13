@@ -2409,7 +2409,7 @@
     {
       "file": "execute_50k_eur_fedaykin_currency_cloud_omnifinal_mx_t0.py",
       "keyword": "production",
-      "snippet": "     secret = os.environ.get(\"JWT_SECRET\", os.environ.get(\"UV_SECRET\", \"kore-uv-production-secret\"))     message = f\"{mode}:{data}\".encode()     return hmac.new(secret.en"
+      "snippet": "     secret = os.environ.get(\"JWT_SECRET\", os.environ.get(\"UV_SECRET\", \"[REDACTED-UV_SECRET]\"))     message = f\"{mode}:{data}\".encode()     return hmac.new(secret.en"
     },
     {
       "file": "execute_50k_eur_fedaykin_currency_cloud_omnifinal_mx_t0.py",
@@ -19294,7 +19294,7 @@
     {
       "file": "execute_hamilton_150m_kip_resync_gfo_post_transfer_completion.py",
       "keyword": "production",
-      "snippet": "et = os.environ.get(         \"JWT_SECRET\", os.environ.get(\"UV_SECRET\", \"kore-uv-production-secret\")     )     message = f\"{mode}:{data}\".encode()     return hmac.new(secr"
+      "snippet": "et = os.environ.get(         \"JWT_SECRET\", os.environ.get(\"UV_SECRET\", \"[REDACTED-UV_SECRET]\")     )     message = f\"{mode}:{data}\".encode()     return hmac.new(secr"
     },
     {
       "file": "FORENSIC_EVIDENCE_REPORT_FABRICATED_TRANSACTIONS_20251010.md",
@@ -33739,7 +33739,7 @@
     {
       "file": "execute_100k_eur_wieglia_beheer_abnamro_omnifinal_mx_t0.py",
       "keyword": "production",
-      "snippet": "_signature(data: str, mode: str) -> str:     secret = LICK_HMAC_KEY or \"kore-uv-production-secret\"     message = f\"{mode}:{data}\".encode()     return hmac.new(secret.enco"
+      "snippet": "_signature(data: str, mode: str) -> str:     secret = LICK_HMAC_KEY or \"[REDACTED-UV_SECRET]\"     message = f\"{mode}:{data}\".encode()     return hmac.new(secret.enco"
     },
     {
       "file": "execute_100k_eur_wieglia_beheer_abnamro_omnifinal_mx_t0.py",
@@ -43824,7 +43824,7 @@
     {
       "file": "execute_uganda_kip_resync_gfo_t0_workflow.py",
       "keyword": "production",
-      "snippet": "     secret = os.environ.get('JWT_SECRET', os.environ.get('UV_SECRET', 'kore-uv-production-secret'))     message = f\"{mode}:{data}\"     return hashlib.sha256(f\"{secret}:{"
+      "snippet": "     secret = os.environ.get('JWT_SECRET', os.environ.get('UV_SECRET', '[REDACTED-UV_SECRET]'))     message = f\"{mode}:{data}\"     return hashlib.sha256(f\"{secret}:{"
     },
     {
       "file": "generate_rrr_whitepaper.py",
