@@ -11,7 +11,13 @@ Endpoints:
 - GET  /api/v1/rails/health           - Rail dispatcher health
 - GET  /api/v1/rails/connectors       - List connectors
 - GET  /api/v1/rails/history          - Dispatch history
-- GET  /api/v1/transactions/{kore_id} - Transaction details
+- POST /api/v1/onboarding             - Initiate bank onboarding
+- GET  /api/v1/onboarding             - List onboarding records
+- GET  /api/v1/onboarding/{bic}       - Get onboarding by BIC
+- POST /api/v1/topology/corridors     - Create corridor
+- GET  /api/v1/topology/corridors     - List corridors
+- GET  /api/v1/swift/trackers         - List SWIFT gpi trackers
+- GET  /api/v1/database/statistics    - Database statistics
 - GET  /api/v1/health                 - System health
 - GET  /api/v1/docs/generate          - Generate documentation suite
 - GET  /api/v1/docs/generate-pdf      - Generate PDF documentation
@@ -31,8 +37,12 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field
 
 from ..banking_rails import BankingRailType, RailDispatcher
+from ..onboarding import BankOnboardingManager
+from ..persistence import KoreNetDatabase, get_database
 from ..services.bic_validator import BICValidator
 from ..services.interceptor import KorePaymentInterceptor
+from ..swift import SWIFTConnector
+from ..topology import TopologyManager
 
 logger = logging.getLogger("KoreNet.API")
 
@@ -151,6 +161,12 @@ def create_app(
         paypack_output_dir=paypack_output_dir,
         rail_dispatcher=rail_dispatcher,
     )
+
+    # Module managers with optional DB persistence
+    db = get_database(module="persistence")
+    onboarding_mgr = BankOnboardingManager(database=db)
+    topology_mgr = TopologyManager(database=db)
+    swift_connector = SWIFTConnector()
 
     os.makedirs(paypack_output_dir, exist_ok=True)
     os.makedirs(docs_output_dir, exist_ok=True)
@@ -412,13 +428,184 @@ def create_app(
         gen = ArchitectureDiagramGenerator(output_dir=docs_output_dir)
         return gen.generate_all()
 
+    # ── Onboarding endpoints ─────────────────────────────────────
+
+    class OnboardingRequest(BaseModel):
+        """Bank onboarding request."""
+        bic: str = Field(..., description="Bank BIC code (ISO 9362)")
+        bank_name: str = Field(default="", description="Bank name")
+        country_code: str = Field(default="ZA", description="Country code")
+        contact_name: str = Field(default="", description="Contact person")
+        contact_email: str = Field(default="", description="Contact email")
+        rail_types: Optional[List[str]] = Field(default=None, description="Supported rail types")
+        tier: str = Field(default="TIER_1", description="Bank tier")
+
+    @app.post("/api/v1/onboarding", tags=["Onboarding"])
+    def initiate_onboarding(request: OnboardingRequest) -> Dict[str, Any]:
+        """Initiate bank onboarding for a new institution."""
+        record = onboarding_mgr.initiate_onboarding(
+            bic=request.bic,
+            bank_name=request.bank_name,
+            country_code=request.country_code,
+            contact_name=request.contact_name,
+            contact_email=request.contact_email,
+            rail_types=request.rail_types,
+            tier=request.tier,
+        )
+        return record.to_dict()
+
+    @app.get("/api/v1/onboarding", tags=["Onboarding"])
+    def list_onboarding(
+        status: Optional[str] = Query(default=None),
+        country_code: Optional[str] = Query(default=None),
+    ) -> Dict[str, Any]:
+        """List all bank onboarding records."""
+        records = onboarding_mgr.list_records(
+            status=status, country_code=country_code
+        )
+        dashboard_data_ob = onboarding_mgr.get_dashboard()
+        return {"records": records, "dashboard": dashboard_data_ob}
+
+    @app.get("/api/v1/onboarding/{bic}", tags=["Onboarding"])
+    def get_onboarding_by_bic(bic: str) -> Dict[str, Any]:
+        """Get the active onboarding record for a bank by BIC."""
+        record = onboarding_mgr.get_record_by_bic(bic)
+        if not record:
+            raise HTTPException(
+                status_code=404,
+                detail=f"No active onboarding for BIC: {bic}",
+            )
+        return record.to_dict()
+
+    @app.post("/api/v1/onboarding/sa-banks", tags=["Onboarding"])
+    def initiate_sa_banks() -> Dict[str, Any]:
+        """Initiate onboarding for all 6 SA target banks."""
+        records = onboarding_mgr.initiate_sa_banks()
+        return {
+            "initiated": len(records),
+            "records": [r.to_dict() for r in records],
+        }
+
+    @app.post("/api/v1/onboarding/{bic}/fast-track", tags=["Onboarding"])
+    def fast_track_onboarding(bic: str) -> Dict[str, Any]:
+        """Fast-track assessment for a known SA bank."""
+        result = onboarding_mgr.fast_track_sa_assessment(bic)
+        if "error" in result:
+            raise HTTPException(status_code=400, detail=result["error"])
+        return result
+
+    # ── Topology endpoints ───────────────────────────────────────
+
+    class CorridorRequest(BaseModel):
+        """Corridor creation request."""
+        source_country: str = Field(default="ZA", description="Source country code")
+        destination_country: str = Field(..., description="Destination country code")
+        name: str = Field(default="", description="Corridor name")
+        supported_rails: Optional[List[str]] = Field(default=None, description="Supported rails")
+        settlement_currencies: Optional[List[str]] = Field(default=None, description="Settlement currencies")
+
+    @app.post("/api/v1/topology/corridors", tags=["Topology"])
+    def create_corridor(request: CorridorRequest) -> Dict[str, Any]:
+        """Create a new payment corridor."""
+        corridor = topology_mgr.create_corridor(
+            source_country=request.source_country,
+            destination_country=request.destination_country,
+            name=request.name,
+            supported_rails=request.supported_rails,
+            settlement_currencies=request.settlement_currencies,
+        )
+        return corridor.to_dict()
+
+    @app.get("/api/v1/topology/corridors", tags=["Topology"])
+    def list_corridors(
+        status: Optional[str] = Query(default=None),
+        region: Optional[str] = Query(default=None),
+        source_country: Optional[str] = Query(default=None),
+    ) -> Dict[str, Any]:
+        """List all payment corridors with optional filters."""
+        corridors = topology_mgr.find_corridors(
+            source_country=source_country, status=status, region=region
+        )
+        dashboard_data_tp = topology_mgr.get_dashboard()
+        return {
+            "corridors": [c.to_dict() for c in corridors],
+            "dashboard": dashboard_data_tp,
+        }
+
+    @app.post("/api/v1/topology/sadc", tags=["Topology"])
+    def create_sadc_corridors() -> Dict[str, Any]:
+        """Create corridors from South Africa to all SADC member states."""
+        corridors = topology_mgr.create_sadc_corridors()
+        return {
+            "created": len(corridors),
+            "corridors": [c.to_dict() for c in corridors],
+        }
+
+    @app.post("/api/v1/topology/international", tags=["Topology"])
+    def create_international_corridors() -> Dict[str, Any]:
+        """Create corridors from South Africa to international targets."""
+        corridors = topology_mgr.create_international_corridors()
+        return {
+            "created": len(corridors),
+            "corridors": [c.to_dict() for c in corridors],
+        }
+
+    # ── SWIFT endpoints ──────────────────────────────────────────
+
+    @app.get("/api/v1/swift/trackers", tags=["SWIFT"])
+    def list_swift_trackers() -> Dict[str, Any]:
+        """List all SWIFT gpi payment trackers."""
+        trackers = swift_connector.list_trackers()
+        active = sum(1 for t in trackers if not t.get("is_complete", False))
+        completed = sum(1 for t in trackers if t.get("is_complete", False))
+        rejected = sum(
+            1 for t in trackers if t.get("status") == "RJCT"
+        )
+        return {
+            "total": len(trackers),
+            "active": active,
+            "completed": completed,
+            "rejected": rejected,
+            "trackers": trackers,
+        }
+
+    @app.get("/api/v1/swift/trackers/{uetr}", tags=["SWIFT"])
+    def get_swift_tracker(uetr: str) -> Dict[str, Any]:
+        """Get a SWIFT gpi tracker by UETR."""
+        tracker = swift_connector.get_gpi_tracker(uetr)
+        if not tracker:
+            raise HTTPException(
+                status_code=404, detail=f"Tracker not found: {uetr}"
+            )
+        return tracker.to_dict()
+
+    @app.get("/api/v1/swift/health", tags=["SWIFT"])
+    def swift_health() -> Dict[str, Any]:
+        """Get SWIFT connector health status."""
+        return swift_connector.health_check()
+
+    # ── Database endpoints ───────────────────────────────────────
+
+    @app.get("/api/v1/database/statistics", tags=["Database"])
+    def database_statistics() -> Dict[str, Any]:
+        """Get database statistics (transaction counts, ledger records, etc.)."""
+        stats = db.get_statistics()
+        stats["onboarding_dashboard"] = onboarding_mgr.get_dashboard()
+        stats["topology_dashboard"] = topology_mgr.get_dashboard()
+        return stats
+
     # ── Dashboard ────────────────────────────────────────────────
 
     @app.get("/dashboard", response_class=HTMLResponse, tags=["Dashboard"])
     async def dashboard() -> HTMLResponse:
         """Kore Now real-time monitoring dashboard."""
         from ..dashboard.kore_now_dashboard import generate_dashboard_html
-        html = generate_dashboard_html()
+        html = generate_dashboard_html(
+            onboarding_mgr=onboarding_mgr,
+            topology_mgr=topology_mgr,
+            swift_connector=swift_connector,
+            database=db,
+        )
         return HTMLResponse(content=html)
 
     @app.get("/dashboard/data", tags=["Dashboard"])
@@ -464,6 +651,12 @@ def create_app(
             "rail_health": (
                 rail_dispatcher.health_check() if rail_dispatcher else {"status": "DISABLED"}
             ),
+            "onboarding": onboarding_mgr.get_dashboard(),
+            "topology": topology_mgr.get_dashboard(),
+            "swift_trackers": {
+                "total": len(swift_connector.list_trackers()),
+            },
+            "database": db.get_statistics(),
             "system_status": "OPERATIONAL",
         }
 
