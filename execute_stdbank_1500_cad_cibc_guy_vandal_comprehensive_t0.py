@@ -1883,7 +1883,7 @@ def save_execution_summary(ids: Dict, pdf_path: str, blackscreen_path: str,
     """Save execution summary JSON"""
     summary = {
         "execution": {
-            "script": "execute_stdbank_1500_usd_cibc_guy_vandal_comprehensive_t0.py",
+            "script": "execute_stdbank_1500_cad_cibc_guy_vandal_comprehensive_t0.py",
             "timestamp": TIMESTAMP_ISO,
             "version": "7.7.7",
         },
