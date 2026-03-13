@@ -28,6 +28,52 @@ namespace KoreNet.Middleware
 
         public async Task InvokeAsync(HttpContext context)
         {
+            if (!_enabled)
+            {
+                await _next(context);
+                return;
+            }
+
+            // Skip health/metrics endpoints
+            if (context.Request.Path.StartsWithSegments("/health") ||
+                context.Request.Path.StartsWithSegments("/metrics"))
+            {
+                await _next(context);
+                return;
+            }
+
+            var clientIp = GetClientIpAddress(context);
+            if (clientIp == null)
+            {
+                _logger.LogWarning("ZeroTrust: Unable to determine client IP address for {Path}",
+                    context.Request.Path);
+                context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                return;
+            }
+
+            // Validate IP allowlist if configured
+            if (_allowedIPs.Length > 0)
+            {
+                var ipString = clientIp.ToString();
+                if (!_allowedIPs.Contains(ipString))
+                {
+                    _logger.LogWarning("ZeroTrust: IP {ClientIp} not in allowlist for {Path}",
+                        ipString, context.Request.Path);
+                    context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                    return;
+                }
+            }
+
+            // Validate authentication
+            var isAuthenticated = context.User?.Identity?.IsAuthenticated ?? false;
+            if (!isAuthenticated)
+            {
+                _logger.LogWarning("ZeroTrust: Unauthenticated request from {ClientIp} to {Path}",
+                    clientIp, context.Request.Path);
+                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                return;
+            }
+
             await _next(context);
         }
 
