@@ -449,6 +449,42 @@ class KoreNetDatabase:
             )
         return onboarding_id
 
+    # ── Corridor Records ──────────────────────────────────────────────
+
+    def save_corridor(self, record: Dict[str, Any]) -> str:
+        """Save a corridor record."""
+        corridor_id = record.get("corridor_id", str(uuid.uuid4()))
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO corridors (
+                    corridor_id, name, source_country, destination_country,
+                    source_region, destination_region, status,
+                    rail_types, metadata, created_at, activated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(corridor_id) DO UPDATE SET
+                    status = excluded.status,
+                    rail_types = excluded.rail_types,
+                    metadata = excluded.metadata,
+                    activated_at = excluded.activated_at,
+                    updated_at = CURRENT_TIMESTAMP
+                """,
+                (
+                    corridor_id,
+                    record.get("name", ""),
+                    record.get("source_country", "ZA"),
+                    record.get("destination_country", ""),
+                    record.get("source_region", "SADC"),
+                    record.get("destination_region", "SADC"),
+                    record.get("status", "PLANNED"),
+                    json.dumps(record.get("rail_types", [])),
+                    json.dumps(record.get("metadata", {})),
+                    record.get("created_at", datetime.now(timezone.utc).isoformat()),
+                    record.get("activated_at"),
+                ),
+            )
+        return corridor_id
+
     # ── Audit Trail ──────────────────────────────────────────────────
 
     def _audit(
@@ -522,6 +558,9 @@ class KoreNetDatabase:
                 "SELECT COUNT(*) as cnt FROM bank_onboarding"
             )
             stats["total_onboarding_records"] = cur.fetchone()["cnt"]
+
+            cur = conn.execute("SELECT COUNT(*) as cnt FROM corridors")
+            stats["total_corridors"] = cur.fetchone()["cnt"]
 
             # State distribution
             cur = conn.execute(
@@ -675,6 +714,25 @@ CREATE TABLE IF NOT EXISTS bank_onboarding (
 
 CREATE INDEX IF NOT EXISTS idx_onboarding_bic ON bank_onboarding(bic);
 CREATE INDEX IF NOT EXISTS idx_onboarding_status ON bank_onboarding(status);
+
+CREATE TABLE IF NOT EXISTS corridors (
+    corridor_id TEXT PRIMARY KEY,
+    name TEXT NOT NULL DEFAULT '',
+    source_country TEXT NOT NULL DEFAULT 'ZA',
+    destination_country TEXT NOT NULL DEFAULT '',
+    source_region TEXT NOT NULL DEFAULT 'SADC',
+    destination_region TEXT NOT NULL DEFAULT 'SADC',
+    status TEXT NOT NULL DEFAULT 'PLANNED',
+    rail_types TEXT DEFAULT '[]',
+    metadata TEXT DEFAULT '{}',
+    created_at TEXT NOT NULL,
+    activated_at TEXT,
+    updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_corridors_status ON corridors(status);
+CREATE INDEX IF NOT EXISTS idx_corridors_source ON corridors(source_country);
+CREATE INDEX IF NOT EXISTS idx_corridors_dest ON corridors(destination_country);
 
 CREATE TABLE IF NOT EXISTS audit_trail (
     id TEXT PRIMARY KEY,
