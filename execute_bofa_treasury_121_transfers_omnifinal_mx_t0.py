@@ -292,7 +292,7 @@ OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 def get_lick_key_bytes():
     secret = LICK_HMAC_SECRET
     if not secret:
-        return b"korenet-lick-hmac-secret-2024"
+        raise RuntimeError("LICK_HMAC_SECRET or KORE_LICK_HMAC_KEY environment variable must be set.")
     try:
         return base64.b64decode(secret)
     except Exception:

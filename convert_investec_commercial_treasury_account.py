@@ -101,7 +101,9 @@ def get_lick_headers(body_dict):
     lick_secret = os.getenv("KORE_LICK_HMAC_KEY", "")
     if not lick_secret:
         # Fallback to default for development
-        lick_secret = "KoreNet-LICK-HMAC-Secret-Key-2024"
+        lick_secret = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+        if not lick_secret:
+            raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
     
     timestamp = str(int(datetime.now(timezone.utc).timestamp()))
     body_json = json.dumps(body_dict, separators=(',', ':'))

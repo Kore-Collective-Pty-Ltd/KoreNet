@@ -231,7 +231,7 @@ def generate_production_transfer_report(result):
             "api_endpoint": "https://api.wise.com/v1/transfers",
             "authentication": "WISE_BEARER_TOKEN_PRODUCTION",
             "real_transfer": True,
-            "mock_mode": False,
+            "production_mode": True,
         },
     }
 
