@@ -320,15 +320,37 @@ namespace KorePay.KoreChain.Services
                     break;
 
                 case ComplianceFramework.ISO27001:
-                    // ISO 27001 control validation: verify information security controls
-                    if (controlId.StartsWith("ISO-A"))
+                    // ISO 27001 control validation: per-control routing matching GenerateISO27001Report
+                    if (controlId.StartsWith("ISO-A.12"))
                     {
-                        var securityEvents = events.Where(e => e.EventType.Contains("security") || e.EventType.Contains("incident"));
-                        var unresolvedIncidents = securityEvents.Where(e => e.Status != "resolved" && e.Status != "closed");
-                        if (unresolvedIncidents.Any())
+                        var opsEvents = events.Where(e => e.EventType.Contains("operational") || e.EventType.Contains("system"));
+                        var unresolvedOps = opsEvents.Where(e => e.Status != "resolved" && e.Status != "closed" && e.Status != "success");
+                        if (unresolvedOps.Any())
                         {
-                            _logger.LogWarning("ISO 27001 control {ControlId} failed: {Count} unresolved security incidents",
-                                controlId, unresolvedIncidents.Count());
+                            _logger.LogWarning("ISO 27001 control {ControlId} failed: {Count} unresolved operational events",
+                                controlId, unresolvedOps.Count());
+                            return false;
+                        }
+                    }
+                    else if (controlId.StartsWith("ISO-A.9"))
+                    {
+                        var isoAccessEvents = events.Where(e => e.EventType.Contains("access") || e.EventType.Contains("auth"));
+                        var unauthorizedAccess = isoAccessEvents.Where(e => !e.Metadata.ContainsKey("access_level"));
+                        if (unauthorizedAccess.Any())
+                        {
+                            _logger.LogWarning("ISO 27001 control {ControlId} failed: {Count} access events missing access_level metadata",
+                                controlId, unauthorizedAccess.Count());
+                            return false;
+                        }
+                    }
+                    else if (controlId.StartsWith("ISO-A.16"))
+                    {
+                        var secIncidents = events.Where(e => e.EventType.Contains("incident") || e.EventType.Contains("security"));
+                        var openIncidents = secIncidents.Where(e => e.Status != "resolved" && e.Status != "closed");
+                        if (openIncidents.Any())
+                        {
+                            _logger.LogWarning("ISO 27001 control {ControlId} failed: {Count} open security incidents",
+                                controlId, openIncidents.Count());
                             return false;
                         }
                     }
