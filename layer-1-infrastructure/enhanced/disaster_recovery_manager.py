@@ -502,17 +502,151 @@ class DisasterRecoveryManager:
         except Exception as e:
             logger.error(f"Failover trigger configuration failed: {str(e)}")
 
+    async def _setup_dr_monitoring(self, dr_plan: DisasterRecoveryPlan):
+        """Set up DR monitoring alerts for the plan."""
+        try:
+            resource_group = "rg-korenet-prod"
+            for service in dr_plan.affected_services:
+                # Create metric alert for service health
+                alert_rule = {
+                    "location": "global",
+                    "properties": {
+                        "description": f"DR monitoring alert for {service} in plan {dr_plan.plan_id}",
+                        "severity": 1,
+                        "enabled": True,
+                        "scopes": [f"/subscriptions/{self.subscription_id}/resourceGroups/{resource_group}"],
+                        "evaluation_frequency": "PT1M",
+                        "window_size": "PT5M",
+                        "criteria": {
+                            "odata.type": "Microsoft.Azure.Monitor.MultipleResourceMultipleMetricCriteria",
+                            "allOf": [{
+                                "criterionType": "StaticThresholdCriterion",
+                                "name": f"{service}-health",
+                                "metricName": "HealthCheckStatus",
+                                "operator": "LessThan",
+                                "threshold": 1,
+                                "timeAggregation": "Average",
+                            }],
+                        },
+                    },
+                }
+
+                self.monitor_client.metric_alerts.create_or_update(
+                    resource_group_name=resource_group,
+                    rule_name=f"dr-monitor-{dr_plan.plan_id}-{service}",
+                    parameters=alert_rule,
+                )
+
+            logger.info(f"DR monitoring configured for plan {dr_plan.plan_id}")
+
+        except Exception as e:
+            logger.error(f"Failed to set up DR monitoring: {str(e)}")
+            raise
+
+    async def _setup_container_replication(self, dr_plan: DisasterRecoveryPlan):
+        """Set up container registry replication to secondary region."""
+        try:
+            resource_group = "rg-korenet-prod"
+            registry_name = self.config.get("container_registry_name", "korenetsacr")
+
+            # Create replication to secondary region
+            replication_params = {
+                "location": dr_plan.secondary_region,
+                "tags": {
+                    "Project": "KoreNet",
+                    "Purpose": "DisasterRecovery",
+                    "PlanId": dr_plan.plan_id,
+                },
+            }
+
+            # Use resource client to create replication
+            self.resource_client.resources.begin_create_or_update(
+                resource_group_name=resource_group,
+                resource_provider_namespace="Microsoft.ContainerRegistry",
+                parent_resource_path=f"registries/{registry_name}",
+                resource_type="replications",
+                resource_name=dr_plan.secondary_region,
+                api_version="2023-07-01",
+                parameters=replication_params,
+            )
+
+            logger.info(f"Container registry replication configured to {dr_plan.secondary_region}")
+
+        except Exception as e:
+            logger.error(f"Container registry replication setup failed: {str(e)}")
+            raise
+
     async def _create_availability_test(self, service: str, region: str):
         """Create availability test for service monitoring."""
-        # Implementation would create Application Insights availability test
-        # This is a simplified version
-        logger.info(f"Availability test created for {service} in {region}")
+        try:
+            resource_group = "rg-korenet-prod"
+            # Create Application Insights availability test via Azure Monitor
+            test_config = {
+                "location": region,
+                "properties": {
+                    "SyntheticMonitorId": f"dr-avail-{service}-{region}",
+                    "Name": f"DR Availability - {service}",
+                    "Description": f"DR availability test for {service} in {region}",
+                    "Enabled": True,
+                    "Frequency": 300,  # 5 minutes
+                    "Timeout": 30,
+                    "Kind": "ping",
+                    "Locations": [{"Id": region}],
+                },
+            }
+
+            self.resource_client.resources.begin_create_or_update(
+                resource_group_name=resource_group,
+                resource_provider_namespace="Microsoft.Insights",
+                parent_resource_path="",
+                resource_type="webtests",
+                resource_name=f"dr-avail-{service}-{region}",
+                api_version="2022-06-15",
+                parameters=test_config,
+            )
+
+            logger.info(f"Availability test created for {service} in {region}")
+
+        except Exception as e:
+            logger.error(f"Failed to create availability test for {service}: {str(e)}")
 
     async def _create_failover_alert(self, service: str, dr_plan: DisasterRecoveryPlan):
         """Create alert rule that triggers failover."""
-        # Implementation would create Azure Monitor alert rule
-        # This is a simplified version
-        logger.info(f"Failover alert created for {service}")
+        try:
+            resource_group = "rg-korenet-prod"
+            alert_rule = {
+                "location": "global",
+                "properties": {
+                    "description": f"Failover trigger alert for {service}",
+                    "severity": 0,  # Critical
+                    "enabled": True,
+                    "scopes": [f"/subscriptions/{self.subscription_id}/resourceGroups/{resource_group}"],
+                    "evaluation_frequency": "PT1M",
+                    "window_size": "PT5M",
+                    "criteria": {
+                        "odata.type": "Microsoft.Azure.Monitor.MultipleResourceMultipleMetricCriteria",
+                        "allOf": [{
+                            "criterionType": "StaticThresholdCriterion",
+                            "name": f"{service}-failover-trigger",
+                            "metricName": "HealthCheckStatus",
+                            "operator": "LessThan",
+                            "threshold": 1,
+                            "timeAggregation": "Average",
+                        }],
+                    },
+                },
+            }
+
+            self.monitor_client.metric_alerts.create_or_update(
+                resource_group_name=resource_group,
+                rule_name=f"dr-failover-{dr_plan.plan_id}-{service}",
+                parameters=alert_rule,
+            )
+
+            logger.info(f"Failover alert created for {service}")
+
+        except Exception as e:
+            logger.error(f"Failed to create failover alert for {service}: {str(e)}")
 
     async def execute_backup(self, backup_config: BackupConfiguration) -> BackupResult:
         """Execute backup operation."""
@@ -634,13 +768,24 @@ class DisasterRecoveryManager:
             server_name = resource_parts[8]
             database_name = resource_parts[10]
 
+            # Fail fast if required credentials are missing
+            storage_key = os.getenv("AZURE_BACKUP_STORAGE_KEY")
+            admin_login = os.getenv("AZURE_SQL_ADMIN_LOGIN")
+            admin_password = os.getenv("AZURE_SQL_ADMIN_PASSWORD")
+            if not storage_key:
+                raise ValueError("AZURE_BACKUP_STORAGE_KEY environment variable is required for database backup")
+            if not admin_login:
+                raise ValueError("AZURE_SQL_ADMIN_LOGIN environment variable is required for database backup")
+            if not admin_password:
+                raise ValueError("AZURE_SQL_ADMIN_PASSWORD environment variable is required for database backup")
+
             # Create database export
             export_request = {
                 "storage_key_type": "StorageAccessKey",
-                "storage_key": os.getenv("AZURE_BACKUP_STORAGE_KEY", ""),
+                "storage_key": storage_key,
                 "storage_uri": f"https://backup.blob.core.windows.net/backups/{database_name}_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.bacpac",
-                "administrator_login": os.getenv("AZURE_SQL_ADMIN_LOGIN", ""),
-                "administrator_login_password": os.getenv("AZURE_SQL_ADMIN_PASSWORD", ""),
+                "administrator_login": admin_login,
+                "administrator_login_password": admin_password,
             }
 
             # This would trigger actual database export
@@ -1097,7 +1242,7 @@ class DisasterRecoveryManager:
                             * 100
                         )
                         if recent_backups
-                        else 100
+                        else None
                     ),
                 },
                 "failover_history": {
@@ -1129,36 +1274,47 @@ class DisasterRecoveryManager:
                 "compliance_status": {
                     "backup_compliance": (
                         (sum(1 for b in recent_backups if b.success) / len(recent_backups) * 100)
-                        if recent_backups else 0.0
+                        if recent_backups else None
                     ),
                     "dr_test_compliance": (
                         (sum(1 for p in self.dr_plans.values() if p.last_tested and p.last_tested > datetime.utcnow() - timedelta(days=90))
                          / len(self.dr_plans) * 100)
-                        if self.dr_plans else 0.0
+                        if self.dr_plans else None
                     ),
                     "rto_compliance": (
-                        (sum(
-                            1 for f in recent_failovers
-                            if f.actual_rto_minutes is not None
-                            and any(
-                                f.actual_rto_minutes <= plan.rto_target_minutes
-                                for plan in self.dr_plans.values()
-                                if plan.primary_region == f.primary_region
-                            )
-                        ) / len(recent_failovers) * 100)
-                        if recent_failovers else 100.0
+                        (lambda evaluable: (
+                            (sum(
+                                1 for f in evaluable
+                                if any(
+                                    f.actual_rto_minutes <= plan.rto_target_minutes
+                                    for plan in self.dr_plans.values()
+                                    if plan.primary_region == f.primary_region
+                                )
+                            ) / len(evaluable) * 100)
+                            if evaluable else None
+                        ))(
+                            [
+                                f for f in recent_failovers
+                                if f.actual_rto_minutes is not None
+                                and any(
+                                    plan.primary_region == f.primary_region
+                                    for plan in self.dr_plans.values()
+                                )
+                            ]
+                        )
+                        if recent_failovers else None
                     ),
                     "rpo_compliance": (
                         (
                             sum(
                                 1 for plan in self.dr_plans.values()
-                                if plan.rpo_target_minutes and any(
+                                if plan.rpo_target_minutes is not None and any(
                                     b for b in recent_backups
                                     if b.success and b.started_at > datetime.utcnow() - timedelta(minutes=plan.rpo_target_minutes)
                                 )
                             ) / len(self.dr_plans) * 100
                         )
-                        if self.dr_plans else 100.0
+                        if self.dr_plans else None
                     ),
                 },
             }
