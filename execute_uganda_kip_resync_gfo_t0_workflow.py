@@ -234,7 +234,9 @@ def generate_hmac_signature(data: str, variant: str) -> str:
 
 def generate_uv_signature(data: str, mode: str) -> str:
     """Generate UV mode signature"""
-    secret = os.environ.get('JWT_SECRET', os.environ.get('UV_SECRET', 'kore-uv-production-secret'))
+    secret = os.environ.get('JWT_SECRET') or os.environ.get('UV_SECRET')
+    if not secret:
+        raise RuntimeError('JWT_SECRET or UV_SECRET environment variable must be set.')
     message = f"{mode}:{data}"
     return hashlib.sha256(f"{secret}:{message}".encode()).hexdigest()[:32]
 
