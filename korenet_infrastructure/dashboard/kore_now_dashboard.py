@@ -883,7 +883,6 @@ def generate_dashboard_html(
                 </div>
             </div>
         </div>
-    </div>
 
         <!-- Round 5 Feature Panels -->
         <div class="grid-full">
