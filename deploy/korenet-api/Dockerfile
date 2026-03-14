@@ -45,7 +45,7 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
 
 EXPOSE 8000
 
-# Run with uvicorn
-# Use --workers 1 when Redis is not available (avoids state isolation).
-# With KORENET_REDIS_URL set, safe to use --workers 4 for horizontal scaling.
-CMD ["uvicorn", "korenet_infrastructure.api.app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4", "--log-level", "info"]
+# Run with uvicorn — single worker by default (in-process WS broadcast).
+# When KORENET_REDIS_URL points to Azure Cache for Redis, override to
+# --workers 4 for horizontal scaling with cross-worker WS broadcast.
+CMD ["uvicorn", "korenet_infrastructure.api.app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--log-level", "info"]

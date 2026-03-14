@@ -4803,18 +4803,12 @@ class TestDeploymentConfig:
         ]
         assert any("korenet_repair" in name for name in db_resources)
 
-    def test_docker_compose_has_redis(self):
-        """docker-compose.yml should include Redis service."""
-        with open("deploy/korenet-api/docker-compose.yml") as f:
-            content = f.read()
-        assert "redis:" in content
-        assert "redis:7-alpine" in content
-
-    def test_docker_compose_redis_url(self):
-        """docker-compose.yml should pass KORENET_REDIS_URL to API."""
+    def test_docker_compose_redis_url_documented(self):
+        """docker-compose.yml should document KORENET_REDIS_URL for Azure Cache for Redis."""
         with open("deploy/korenet-api/docker-compose.yml") as f:
             content = f.read()
         assert "KORENET_REDIS_URL" in content
+        assert "Azure Cache for Redis" in content
 
     def test_init_db_exists(self):
         """init-db.sql should exist for PostgreSQL initialization."""
