@@ -2926,10 +2926,13 @@ def create_app(
               dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
     def cicd_promote(from_env: str = Query(...), to_env: str = Query(...)) -> Dict[str, Any]:
         """Promote deployment from one environment to another."""
-        dep = cicd_manager.promote(from_env, to_env)
-        if not dep:
-            raise HTTPException(status_code=400, detail="No active deployment to promote")
-        return dep.to_dict()
+        try:
+            dep = cicd_manager.promote(from_env, to_env)
+            if not dep:
+                raise HTTPException(status_code=400, detail="No active deployment to promote")
+            return dep.to_dict()
+        except ValueError as e:
+            raise HTTPException(status_code=400, detail=str(e))
 
     @app.get("/api/v1/cicd/environments", tags=["CI/CD Hardening"],
              dependencies=[Depends(auth_mw.require_auth)])
