@@ -187,7 +187,7 @@ class RedisRateLimiter:
             "group": group,
             "reset_seconds": int(60 / max(rule.requests_per_minute, 1)),
             "window_requests": entry.requests_in_window(),
-            "backend": "redis" if self._redis_connected else "memory",
+            "backend": "memory",  # in-memory fallback; Redis-backed consume not yet wired
         }
 
     def get_status(
@@ -214,7 +214,7 @@ class RedisRateLimiter:
                 "total_allowed": 0,
                 "total_rejected": 0,
                 "window_requests": 0,
-                "backend": "redis" if self._redis_connected else "memory",
+                "backend": "memory",
             }
 
         return {
@@ -226,7 +226,7 @@ class RedisRateLimiter:
             "total_allowed": entry.total_allowed,
             "total_rejected": entry.total_rejected,
             "window_requests": entry.requests_in_window(),
-            "backend": "redis" if self._redis_connected else "memory",
+            "backend": "memory",
         }
 
     def get_headers(self, client_id: str, group: str = "default") -> Dict[str, str]:
@@ -237,7 +237,7 @@ class RedisRateLimiter:
             "X-RateLimit-Limit": str(rule.requests_per_minute),
             "X-RateLimit-Remaining": str(entry.remaining()),
             "X-RateLimit-Reset": str(int(time.time()) + 60),
-            "X-RateLimit-Backend": "redis" if self._redis_connected else "memory",
+            "X-RateLimit-Backend": "memory",
         }
 
     def set_enabled(self, enabled: bool) -> None:
@@ -277,7 +277,7 @@ class RedisRateLimiter:
         return {
             "enabled": self._enabled,
             "redis_connected": self._redis_connected,
-            "backend": "redis" if self._redis_connected else "memory",
+            "backend": "memory",
             "total_clients": len(self._entries),
             "total_requests": total_requests,
             "total_allowed": total_allowed,

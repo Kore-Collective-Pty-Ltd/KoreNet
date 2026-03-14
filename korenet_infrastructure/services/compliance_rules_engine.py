@@ -399,7 +399,7 @@ class ComplianceRulesEngine:
                 continue
             name_upper = name.upper()
             for entity in SANCTIONED_ENTITIES:
-                if entity in name_upper or name_upper in entity:
+                if entity in name_upper:
                     findings.append({
                         "rule": "SANCTIONS_ENTITY",
                         "category": "SANCTIONS",
