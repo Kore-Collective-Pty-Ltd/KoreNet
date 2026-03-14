@@ -307,13 +307,9 @@ class ComplianceReporter:
         transactions = transactions or []
         entities = entities or []
 
-        # Snapshot alert count before sub-scans to avoid double-counting
-        pre_scan_count = len(self._alerts)
         aml_report = self.run_aml_scan(transactions)
         pep_report = self.run_pep_screening(entities)
         sanctions_report = self.run_sanctions_screening(entities)
-        # Remove alerts added by sub-scans (they're already in individual reports)
-        self._alerts = self._alerts[:pre_scan_count]
 
         consolidated = ComplianceReport(
             report_type=ReportType.CONSOLIDATED.value,
