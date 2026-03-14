@@ -934,7 +934,7 @@ def execute_kip_resync(
     safe_kore_id = kore_id.replace("/", "_")
 
     payment_data = {
-        "pid": safe_kore_id,
+        "pid": kore_id,
         "uetr": uetr,
         "trn": TRANSFER_REFERENCE,
         "amount": amount,
