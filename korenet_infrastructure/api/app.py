@@ -25,11 +25,13 @@ Endpoints:
 - GET  /dashboard                     - Kore Now monitoring dashboard
 """
 
+import asyncio
 import logging
 import os
 import tempfile
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
+from urllib.parse import urlparse
 
 from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
@@ -297,6 +299,22 @@ def create_app(
         except Exception as _db_err:
             logger.warning("DB persistence failed (non-fatal): %s", _db_err)
 
+        # Broadcast payment event to WebSocket clients
+        try:
+            broadcast = app.state.broadcast_ws_event
+            loop = getattr(app.state, "_main_loop", None)
+            if loop and loop.is_running():
+                asyncio.run_coroutine_threadsafe(broadcast("payment_update", {
+                    "kore_id": txn.kore_id,
+                    "uetr": txn.uetr,
+                    "state": txn.state.value,
+                    "amount": txn.amount,
+                    "currency": txn.currency,
+                    "is_settled": txn.is_settled,
+                }), loop)
+        except Exception:
+            pass  # Non-fatal: WS broadcast failure should not block payment
+
         return PaymentResponse(
             kore_id=txn.kore_id,
             uetr=txn.uetr,
@@ -558,7 +576,8 @@ def create_app(
         dashboard_data_ob = onboarding_mgr.get_dashboard()
         return {"records": records, "dashboard": dashboard_data_ob}
 
-    @app.get("/api/v1/onboarding/{bic}", tags=["Onboarding"])
+    @app.get("/api/v1/onboarding/{bic}", tags=["Onboarding"],
+             dependencies=[Depends(auth_mw.require_permission("onboard:read"))])
     def get_onboarding_by_bic(bic: str) -> Dict[str, Any]:
         """Get the active onboarding record for a bank by BIC."""
         record = onboarding_mgr.get_record_by_bic(bic)
@@ -650,7 +669,8 @@ def create_app(
 
     # ── SWIFT endpoints ──────────────────────────────────────────
 
-    @app.get("/api/v1/swift/trackers", tags=["SWIFT"])
+    @app.get("/api/v1/swift/trackers", tags=["SWIFT"],
+             dependencies=[Depends(auth_mw.require_permission("swift:read"))])
     def list_swift_trackers() -> Dict[str, Any]:
         """List all SWIFT gpi payment trackers."""
         trackers = swift_connector.list_trackers()
@@ -670,7 +690,8 @@ def create_app(
             "trackers": trackers,
         }
 
-    @app.get("/api/v1/swift/trackers/{uetr}", tags=["SWIFT"])
+    @app.get("/api/v1/swift/trackers/{uetr}", tags=["SWIFT"],
+             dependencies=[Depends(auth_mw.require_permission("swift:read"))])
     def get_swift_tracker(uetr: str) -> Dict[str, Any]:
         """Get a SWIFT gpi tracker by UETR."""
         tracker = swift_connector.get_gpi_tracker(uetr)
@@ -680,19 +701,22 @@ def create_app(
             )
         return tracker.to_dict()
 
-    @app.get("/api/v1/swift/health", tags=["SWIFT"])
+    @app.get("/api/v1/swift/health", tags=["SWIFT"],
+             dependencies=[Depends(auth_mw.require_auth)])
     def swift_health() -> Dict[str, Any]:
         """Get SWIFT connector health status."""
         return swift_connector.health_check()
 
     # ── Monitoring & Alerting endpoints ────────────────────────
 
-    @app.get("/api/v1/monitoring/metrics", tags=["Monitoring"])
+    @app.get("/api/v1/monitoring/metrics", tags=["Monitoring"],
+             dependencies=[Depends(auth_mw.require_permission("monitor:read"))])
     def monitoring_metrics() -> Dict[str, Any]:
         """Get real-time payment monitoring metrics."""
         return payment_monitor.get_metrics()
 
-    @app.get("/api/v1/monitoring/alerts", tags=["Monitoring"])
+    @app.get("/api/v1/monitoring/alerts", tags=["Monitoring"],
+             dependencies=[Depends(auth_mw.require_permission("monitor:read"))])
     def monitoring_alerts(
         status: Optional[str] = Query(default=None),
         severity: Optional[str] = Query(default=None),
@@ -725,7 +749,8 @@ def create_app(
             return {"status": "resolved", "alert_id": alert_id}
         raise HTTPException(status_code=404, detail=f"Alert not found: {alert_id}")
 
-    @app.get("/api/v1/monitoring/rules", tags=["Monitoring"])
+    @app.get("/api/v1/monitoring/rules", tags=["Monitoring"],
+             dependencies=[Depends(auth_mw.require_permission("monitor:read"))])
     def monitoring_rules() -> Dict[str, Any]:
         """Get all configured alerting rules."""
         rules = payment_monitor.get_rules()
@@ -734,7 +759,8 @@ def create_app(
             "rules": [r.to_dict() for r in rules],
         }
 
-    @app.get("/api/v1/monitoring/dashboard", tags=["Monitoring"])
+    @app.get("/api/v1/monitoring/dashboard", tags=["Monitoring"],
+             dependencies=[Depends(auth_mw.require_permission("monitor:read"))])
     def monitoring_dashboard() -> Dict[str, Any]:
         """Get monitoring dashboard data."""
         return payment_monitor.get_dashboard()
@@ -754,7 +780,8 @@ def create_app(
         target_currency: str = Field(..., description="Target currency")
         corridor: str = Field(default="", description="Corridor code")
 
-    @app.get("/api/v1/fx/rates/{source}/{target}", tags=["FX & Settlement"])
+    @app.get("/api/v1/fx/rates/{source}/{target}", tags=["FX & Settlement"],
+             dependencies=[Depends(auth_mw.require_permission("settlement:read"))])
     def get_fx_rate(source: str, target: str) -> Dict[str, Any]:
         """Get the FX rate between two currencies."""
         rate = fx_engine.get_rate(source.upper(), target.upper())
@@ -770,7 +797,8 @@ def create_app(
             "inverse": 1.0 / rate if rate > 0 else 0,
         }
 
-    @app.post("/api/v1/fx/convert", tags=["FX & Settlement"])
+    @app.post("/api/v1/fx/convert", tags=["FX & Settlement"],
+              dependencies=[Depends(auth_mw.require_permission("settlement:read"))])
     def fx_convert(request: FXConvertRequest) -> Dict[str, Any]:
         """Convert an amount between currencies."""
         converted, quote = fx_engine.convert(
@@ -796,7 +824,8 @@ def create_app(
         )
         return result.to_dict()
 
-    @app.get("/api/v1/fx/currencies", tags=["FX & Settlement"])
+    @app.get("/api/v1/fx/currencies", tags=["FX & Settlement"],
+             dependencies=[Depends(auth_mw.require_auth)])
     def fx_currencies() -> Dict[str, Any]:
         """Get supported currencies and corridor fee schedule."""
         return {
@@ -804,7 +833,8 @@ def create_app(
             "corridor_fees_bps": fx_engine.get_corridor_fees(),
         }
 
-    @app.get("/api/v1/fx/settlements", tags=["FX & Settlement"])
+    @app.get("/api/v1/fx/settlements", tags=["FX & Settlement"],
+             dependencies=[Depends(auth_mw.require_permission("settlement:read"))])
     def fx_settlements(limit: int = Query(default=50, ge=1, le=500)) -> Dict[str, Any]:
         """Get recent multi-currency settlements."""
         settlements = fx_engine.get_settlements(limit=limit)
@@ -813,7 +843,8 @@ def create_app(
             "settlements": [s.to_dict() for s in settlements],
         }
 
-    @app.get("/api/v1/fx/dashboard", tags=["FX & Settlement"])
+    @app.get("/api/v1/fx/dashboard", tags=["FX & Settlement"],
+             dependencies=[Depends(auth_mw.require_permission("settlement:read"))])
     def fx_dashboard() -> Dict[str, Any]:
         """Get FX settlement dashboard data."""
         return fx_engine.get_dashboard()
@@ -895,7 +926,8 @@ def create_app(
             "events": [e.to_dict() for e in events],
         }
 
-    @app.get("/api/v1/auth/dashboard", tags=["Authentication"])
+    @app.get("/api/v1/auth/dashboard", tags=["Authentication"],
+             dependencies=[Depends(auth_mw.require_auth)])
     def auth_dashboard() -> Dict[str, Any]:
         """Get auth dashboard data."""
         return auth_engine.get_dashboard()
@@ -909,7 +941,8 @@ def create_app(
         result = fx_engine.fetch_live_rates()
         return result
 
-    @app.get("/api/v1/fx/rates/status", tags=["FX & Settlement"])
+    @app.get("/api/v1/fx/rates/status", tags=["FX & Settlement"],
+             dependencies=[Depends(auth_mw.require_auth)])
     def fx_rate_status() -> Dict[str, Any]:
         """Get status of live FX rate feed (cache age, source, etc.)."""
         return fx_engine.get_live_rate_status()
@@ -956,14 +989,16 @@ def create_app(
             return {"scan": scan_result, "repair": repair_result}
         return {"scan": scan_result, "repair": None, "message": "Transaction is clean, no repair needed"}
 
-    @app.get("/api/v1/repair/status", tags=["Transaction Repair"])
+    @app.get("/api/v1/repair/status", tags=["Transaction Repair"],
+             dependencies=[Depends(auth_mw.require_auth)])
     def repair_status() -> Dict[str, Any]:
         """Get transaction repair engine status and statistics."""
         return repair_engine.to_dict()
 
     # ── Database endpoints ───────────────────────────────────────
 
-    @app.get("/api/v1/database/statistics", tags=["Database"])
+    @app.get("/api/v1/database/statistics", tags=["Database"],
+             dependencies=[Depends(auth_mw.require_auth)])
     def database_statistics() -> Dict[str, Any]:
         """Get database statistics (transaction counts, ledger records, etc.)."""
         stats = db.get_statistics()
@@ -975,12 +1010,54 @@ def create_app(
 
     _ws_clients: List[Any] = []
 
+    # Optional Redis pub/sub for multi-worker broadcast
+    _redis_pubsub_enabled = False
+    _redis_client: Any = None
+    _redis_channel = "korenet:ws:broadcast"
+
+    redis_url = os.environ.get("KORENET_REDIS_URL", "")
+    if redis_url:
+        try:
+            import redis.asyncio as aioredis
+            _redis_client = aioredis.from_url(redis_url, decode_responses=True)
+            _redis_pubsub_enabled = True
+            parsed_redis = urlparse(redis_url)
+            _port_part = f":{parsed_redis.port}" if parsed_redis.port else ""
+            _db_part = parsed_redis.path or ""
+            safe_redis_url = f"{parsed_redis.scheme}://{parsed_redis.hostname}{_port_part}{_db_part}" if parsed_redis.hostname else "<configured>"
+            logger.info("Redis pub/sub enabled for WebSocket broadcast: %s", safe_redis_url)
+        except Exception as _redis_err:
+            logger.warning("Redis not available, falling back to in-process broadcast: %s", _redis_err)
+
     @app.websocket("/ws/dashboard")
     async def websocket_dashboard(websocket: Any) -> None:
-        """WebSocket endpoint for real-time dashboard updates."""
+        """WebSocket endpoint for real-time dashboard updates.
+
+        Validates the Origin header against CORS allowed origins to
+        prevent cross-site WebSocket hijacking.  Same-origin requests
+        (Origin matches the server host) are always accepted.
+        """
         from starlette.websockets import WebSocket, WebSocketDisconnect
         ws: WebSocket = websocket
+
+        # Validate Origin header for WebSocket connections
+        origin = ws.headers.get("origin", "")
+        _reject_origin = False
+        if origin:
+            parsed = urlparse(origin)
+            origin_host = parsed.hostname or ""
+            server_host = ws.headers.get("host", "").split(":")[0]
+            # Accept same-origin connections (dashboard served from same host)
+            is_same_origin = origin_host == server_host or (origin_host in ("localhost", "127.0.0.1") and server_host in ("localhost", "127.0.0.1"))
+            is_allowed_origin = origin in cors_origins
+            if not is_same_origin and not is_allowed_origin:
+                _reject_origin = True
+
         await ws.accept()
+
+        if _reject_origin:
+            await ws.close(code=4003, reason="Origin not allowed")
+            return
         _ws_clients.append(ws)
         try:
             while True:
@@ -996,13 +1073,8 @@ def create_app(
             if ws in _ws_clients:
                 _ws_clients.remove(ws)
 
-    async def _broadcast_ws_event(event_type: str, data: Dict[str, Any]) -> None:
-        """Broadcast an event to all connected WebSocket clients."""
-        message = {
-            "type": event_type,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-            "data": data,
-        }
+    async def _broadcast_ws_local(message: Dict[str, Any]) -> None:
+        """Broadcast a message to all WebSocket clients in this worker."""
         disconnected = []
         for ws in _ws_clients:
             try:
@@ -1012,6 +1084,67 @@ def create_app(
         for ws in disconnected:
             if ws in _ws_clients:
                 _ws_clients.remove(ws)
+
+    async def _broadcast_ws_event(event_type: str, data: Dict[str, Any]) -> None:
+        """Broadcast an event to all connected WebSocket clients.
+
+        If Redis is available, publishes to the Redis channel so all
+        workers receive the event.  Otherwise falls back to in-process.
+        """
+        import json as _json
+        message = {
+            "type": event_type,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "data": data,
+        }
+        if _redis_pubsub_enabled and _redis_client:
+            try:
+                await _redis_client.publish(_redis_channel, _json.dumps(message))
+                return
+            except Exception as _pub_err:
+                logger.warning("Redis publish failed, falling back to local: %s", _pub_err)
+        await _broadcast_ws_local(message)
+
+    # Background task: subscribe to Redis channel and relay to local WS clients
+    async def _redis_subscriber() -> None:
+        """Listen for messages on the Redis broadcast channel.
+
+        Reconnects with exponential backoff on transient errors.
+        """
+        import json as _json
+        if not _redis_pubsub_enabled or not _redis_client:
+            return
+        retry_delay = 1.0
+        while True:
+            pubsub = None
+            try:
+                pubsub = _redis_client.pubsub()
+                await pubsub.subscribe(_redis_channel)
+                retry_delay = 1.0  # reset on successful connection
+                async for raw_message in pubsub.listen():
+                    if raw_message["type"] == "message":
+                        try:
+                            message = _json.loads(raw_message["data"])
+                            await _broadcast_ws_local(message)
+                        except Exception:
+                            pass
+            except Exception as _sub_err:
+                logger.warning("Redis subscriber error (retrying in %.1fs): %s", retry_delay, _sub_err)
+                await asyncio.sleep(retry_delay)
+                retry_delay = min(retry_delay * 2, 30.0)  # cap at 30s
+            finally:
+                if pubsub:
+                    try:
+                        await pubsub.close()
+                    except Exception:
+                        pass
+
+    @app.on_event("startup")
+    async def _start_redis_subscriber() -> None:
+        # Capture the main event loop for sync endpoint broadcast
+        app.state._main_loop = asyncio.get_running_loop()
+        if _redis_pubsub_enabled:
+            asyncio.create_task(_redis_subscriber())
 
     # Store broadcast function for use in payment processing
     app.state.broadcast_ws_event = _broadcast_ws_event

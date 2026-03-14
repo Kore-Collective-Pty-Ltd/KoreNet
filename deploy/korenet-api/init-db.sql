@@ -11,6 +11,7 @@ CREATE DATABASE korenet_swift;
 CREATE DATABASE korenet_monitoring;
 CREATE DATABASE korenet_fx;
 CREATE DATABASE korenet_auth;
+CREATE DATABASE korenet_repair;
 
 -- Grant privileges
 GRANT ALL PRIVILEGES ON DATABASE korenet_persistence TO korenet;
@@ -20,3 +21,4 @@ GRANT ALL PRIVILEGES ON DATABASE korenet_swift TO korenet;
 GRANT ALL PRIVILEGES ON DATABASE korenet_monitoring TO korenet;
 GRANT ALL PRIVILEGES ON DATABASE korenet_fx TO korenet;
 GRANT ALL PRIVILEGES ON DATABASE korenet_auth TO korenet;
+GRANT ALL PRIVILEGES ON DATABASE korenet_repair TO korenet;
