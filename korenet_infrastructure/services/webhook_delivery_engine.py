@@ -267,56 +267,51 @@ class WebhookDeliveryEngine:
         }
         headers.update(sub.headers)
 
-        for attempt_num in range(1, sub.max_retries + 1):
-            attempt = DeliveryAttempt(
-                attempt_number=attempt_num,
-                started_at=datetime.now(timezone.utc).isoformat(),
+        # Only attempt once synchronously — failures are queued for the retry worker
+        attempt = DeliveryAttempt(
+            attempt_number=1,
+            started_at=datetime.now(timezone.utc).isoformat(),
+        )
+        delivery.state = DeliveryState.IN_FLIGHT
+        attempt_start = time.time()
+
+        try:
+            req = urllib.request.Request(
+                sub.url,
+                data=payload_json.encode("utf-8"),
+                headers=headers,
+                method="POST",
             )
-            delivery.state = DeliveryState.IN_FLIGHT
-            attempt_start = time.time()
+            with urllib.request.urlopen(req, timeout=sub.timeout_seconds) as resp:
+                attempt.http_status = resp.status
+                attempt.response_body = resp.read().decode("utf-8", errors="replace")[:500]
+                attempt.duration_ms = (time.time() - attempt_start) * 1000
+                attempt.completed_at = datetime.now(timezone.utc).isoformat()
+                delivery.attempts.append(attempt)
 
-            try:
-                req = urllib.request.Request(
-                    sub.url,
-                    data=payload_json.encode("utf-8"),
-                    headers=headers,
-                    method="POST",
-                )
-                with urllib.request.urlopen(req, timeout=sub.timeout_seconds) as resp:
-                    attempt.http_status = resp.status
-                    attempt.response_body = resp.read().decode("utf-8", errors="replace")[:500]
-                    attempt.duration_ms = (time.time() - attempt_start) * 1000
-                    attempt.completed_at = datetime.now(timezone.utc).isoformat()
-                    delivery.attempts.append(attempt)
+                delivery.state = DeliveryState.DELIVERED
+                delivery.delivered_at = datetime.now(timezone.utc).isoformat()
 
-                    delivery.state = DeliveryState.DELIVERED
-                    delivery.delivered_at = datetime.now(timezone.utc).isoformat()
+                sub.total_deliveries += 1
+                sub.successful_deliveries += 1
+                sub.last_delivery_at = delivery.delivered_at
+                sub.consecutive_failures = 0
+                sub.is_healthy = True
+                return
 
-                    sub.total_deliveries += 1
-                    sub.successful_deliveries += 1
-                    sub.last_delivery_at = delivery.delivered_at
-                    sub.consecutive_failures = 0
-                    sub.is_healthy = True
-                    return
+        except urllib.error.HTTPError as e:
+            attempt.http_status = e.code
+            attempt.error = str(e)
+        except Exception as e:
+            attempt.error = str(e)
 
-            except urllib.error.HTTPError as e:
-                attempt.http_status = e.code
-                attempt.error = str(e)
-            except Exception as e:
-                attempt.error = str(e)
+        attempt.duration_ms = (time.time() - attempt_start) * 1000
+        attempt.completed_at = datetime.now(timezone.utc).isoformat()
+        delivery.attempts.append(attempt)
 
-            attempt.duration_ms = (time.time() - attempt_start) * 1000
-            attempt.completed_at = datetime.now(timezone.utc).isoformat()
-            delivery.attempts.append(attempt)
-            delivery.state = DeliveryState.RETRYING
-
-            if attempt_num < sub.max_retries:
-                backoff = min(2 ** (attempt_num - 1), 30)
-                time.sleep(min(backoff, 2))  # Cap actual sleep at 2s for responsiveness
-
-        # All retries exhausted
-        delivery.state = DeliveryState.FAILED
-        delivery.error = f"All {sub.max_retries} attempts failed"
+        # First attempt failed — queue for async retry instead of blocking
+        delivery.state = DeliveryState.RETRYING
+        self._retry_queue.append(delivery)
 
         sub.total_deliveries += 1
         sub.failed_deliveries += 1
@@ -326,11 +321,6 @@ class WebhookDeliveryEngine:
         # Mark unhealthy after 3 consecutive failures
         if sub.consecutive_failures >= 3:
             sub.is_healthy = False
-
-        # Move to dead letter queue after threshold
-        if sub.consecutive_failures >= 10:
-            delivery.state = DeliveryState.DEAD_LETTER
-            self._dead_letter_queue.append(delivery)
 
     def retry_delivery(self, delivery_id: str) -> Optional[DeliveryRecord]:
         """Retry a failed delivery."""
