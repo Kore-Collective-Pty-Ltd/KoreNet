@@ -341,11 +341,11 @@ ULL_TARGETS = [
     "KoreOrchestrator", "CoreLedger", "BeneficiaryLedger",
 ]
 
-# Ledger Types for Sync
-LEDGER_TYPES = [
-    "KoreLedger", "CoreLedger", "ULL", "UAL", "UBL",
-    "KoreChain", "BeneficiaryLedger", "GovernanceLedger", "ComplianceLedger",
-]
+# Ledger Types for Sync (retained for reference / future use)
+# LEDGER_TYPES = [
+#     "KoreLedger", "CoreLedger", "ULL", "UAL", "UBL",
+#     "KoreChain", "BeneficiaryLedger", "GovernanceLedger", "ComplianceLedger",
+# ]
 
 # Output Directory
 OUTPUT_DIR = os.path.join(
@@ -652,10 +652,11 @@ def broadcast_to_ull(
             # Fall back to per-target broadcast
             for target in ULL_TARGETS:
                 target_payload = {**broadcast_payload, "target_systems": [target]}
+                target_headers = get_auth_headers(target_payload)
                 target_url = f"{API_BASE_URL}/api/v1/ull/broadcast/{target}"
                 try:
                     tresp = requests.post(
-                        target_url, json=target_payload, headers=headers, timeout=30,
+                        target_url, json=target_payload, headers=target_headers, timeout=30,
                     )
                     if tresp.status_code in (200, 201, 202):
                         results[target] = "DELIVERED"
