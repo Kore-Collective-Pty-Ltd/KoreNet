@@ -118,10 +118,11 @@ class ComplianceReporter:
     from transaction data and compliance engine results.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, max_alerts: int = 50000) -> None:
         self._alerts: List[ComplianceAlert] = []
         self._reports: Dict[str, ComplianceReport] = {}
-        logger.info("ComplianceReporter initialized")
+        self._max_alerts = max_alerts
+        logger.info("ComplianceReporter initialized (max_alerts=%d)", max_alerts)
 
     def record_alert(
         self,
@@ -144,6 +145,8 @@ class ComplianceReporter:
             details=details or {},
         )
         self._alerts.append(alert)
+        if len(self._alerts) > self._max_alerts:
+            self._alerts = self._alerts[-self._max_alerts:]
         logger.info("Compliance alert: %s %s %s", alert_type, risk_level, entity_name)
         return alert
 
@@ -304,9 +307,13 @@ class ComplianceReporter:
         transactions = transactions or []
         entities = entities or []
 
+        # Snapshot alert count before sub-scans to avoid double-counting
+        pre_scan_count = len(self._alerts)
         aml_report = self.run_aml_scan(transactions)
         pep_report = self.run_pep_screening(entities)
         sanctions_report = self.run_sanctions_screening(entities)
+        # Remove alerts added by sub-scans (they're already in individual reports)
+        self._alerts = self._alerts[:pre_scan_count]
 
         consolidated = ComplianceReport(
             report_type=ReportType.CONSOLIDATED.value,
