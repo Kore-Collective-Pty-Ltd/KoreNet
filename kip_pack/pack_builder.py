@@ -102,7 +102,7 @@ def build_kip_pack(
     }
     meta = {
         "metadata": {
-            "report_id": f"KIP_{ctx.pid}_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}",
+            "report_id": f"KIP_{ctx.pid.replace('/', '_')}_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}",
             "timestamp": datetime.utcnow().isoformat() + "Z",
             "compliance_status": "Approved",
         },
