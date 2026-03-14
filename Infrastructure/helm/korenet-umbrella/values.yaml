@@ -1,4 +1,8 @@
 global:
+  tls:
+    enabled: false
+    clusterIssuer:
+      enabled: false
   registry: korenetsacr.azurecr.io
   version: 7.7.7
   namespace: korenet
