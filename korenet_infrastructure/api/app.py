@@ -66,6 +66,9 @@ from ..services.audit_logger import AuditLogger
 from ..services.payment_scheduler import PaymentScheduler
 from ..services.compliance_reporter import ComplianceReporter
 from ..services.grpc_service import KoreNetGrpcService
+from ..services.grpc_client_sdk import KoreNetClient, GrpcClientConfig
+from ..services.rate_limiter import RateLimiter
+from ..services.pipeline_orchestrator import PipelineOrchestrator
 from ..swift import SWIFTConnector
 from ..topology import TopologyManager
 from ..middleware.auth_middleware import AuthMiddleware, PUBLIC_PATHS
@@ -253,6 +256,20 @@ def create_app(
 
     # Feature N7: gRPC service layer
     grpc_service = KoreNetGrpcService()
+
+    # ── New Round 3 Feature Services ──────────────────────────────
+
+    # Feature R3-1: Rate limiter (production hardening)
+    rate_limiter = RateLimiter()
+
+    # Feature R3-2: Pipeline orchestrator (E2E payment pipeline)
+    pipeline_orchestrator = PipelineOrchestrator()
+
+    # Feature R3-3: gRPC client SDK
+    grpc_client = KoreNetClient(config=GrpcClientConfig(
+        api_base_url=os.environ.get("KORENET_API_URL", "http://localhost:8000"),
+        auth_token=os.environ.get("KORENET_API_TOKEN", ""),
+    ))
 
     # Register gRPC handlers wired to the interceptor
     def _grpc_submit_payment(req: Dict[str, Any]) -> Dict[str, Any]:
@@ -1661,6 +1678,219 @@ def create_app(
             "status": fx_engine.get_live_rate_status(),
         }
 
+    # ── Rate Limiter endpoints (Production Hardening) ──────────────
+
+    @app.get("/api/v1/rate-limit/check", tags=["Rate Limiting"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def rate_limit_check(
+        client_id: str = Query(default="default"),
+        group: str = Query(default="default"),
+    ) -> Dict[str, Any]:
+        """Check rate limit status for a client."""
+        return rate_limiter.check_rate_limit(client_id, group)
+
+    @app.get("/api/v1/rate-limit/dashboard", tags=["Rate Limiting"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def rate_limit_dashboard() -> Dict[str, Any]:
+        """Get rate limiter dashboard data."""
+        return rate_limiter.get_dashboard()
+
+    @app.post("/api/v1/rate-limit/toggle", tags=["Rate Limiting"],
+              dependencies=[Depends(auth_mw.require_permission("system:config"))])
+    def rate_limit_toggle(enabled: bool = Query(...)) -> Dict[str, Any]:
+        """Enable or disable rate limiting."""
+        rate_limiter.set_enabled(enabled)
+        audit_logger.log("SYSTEM", "rate_limit_toggle", details={"enabled": enabled})
+        return {"enabled": enabled}
+
+    # ── Pipeline Orchestrator endpoints (E2E Pipeline) ───────────
+
+    class PipelineExecuteRequest(BaseModel):
+        amount: float = Field(..., gt=0)
+        currency: str = Field(default="ZAR")
+        sender_name: str = Field(default="")
+        sender_bic: str = Field(default="")
+        sender_account: str = Field(default="")
+        beneficiary_name: str = Field(default="")
+        beneficiary_account: str = Field(default="")
+        receiver_bic: str = Field(default="")
+        payment_type: str = Field(default="EFT")
+        skip_steps: List[str] = Field(default_factory=list)
+
+    @app.post("/api/v1/pipeline/execute", tags=["Pipeline Orchestrator"],
+              dependencies=[Depends(auth_mw.require_permission("payment:create"))])
+    def pipeline_execute(request: PipelineExecuteRequest) -> Dict[str, Any]:
+        """Execute the full end-to-end payment pipeline."""
+        payment_data = {
+            "amount": request.amount,
+            "currency": request.currency,
+            "sender_name": request.sender_name,
+            "sender_bic": request.sender_bic,
+            "sender_account": request.sender_account,
+            "beneficiary_name": request.beneficiary_name,
+            "beneficiary_account": request.beneficiary_account,
+            "receiver_bic": request.receiver_bic,
+            "payment_type": request.payment_type,
+        }
+        execution = pipeline_orchestrator.execute_pipeline(
+            payment_data, skip_steps=request.skip_steps,
+        )
+        audit_logger.log("PAYMENT", "pipeline_execute", resource_id=execution.execution_id,
+                         details={"status": execution.status, "steps": len(execution.steps)})
+        return execution.to_dict()
+
+    @app.get("/api/v1/pipeline/executions", tags=["Pipeline Orchestrator"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def pipeline_list_executions(
+        limit: int = Query(default=50, ge=1, le=500),
+        status: Optional[str] = Query(default=None),
+    ) -> Dict[str, Any]:
+        """List pipeline executions."""
+        execs = pipeline_orchestrator.list_executions(limit=limit, status=status)
+        return {"total": len(execs), "executions": [e.to_dict() for e in execs]}
+
+    @app.get("/api/v1/pipeline/executions/{execution_id}", tags=["Pipeline Orchestrator"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def pipeline_get_execution(execution_id: str) -> Dict[str, Any]:
+        """Get pipeline execution by ID."""
+        execution = pipeline_orchestrator.get_execution(execution_id)
+        if not execution:
+            raise HTTPException(status_code=404, detail="Pipeline execution not found")
+        return execution.to_dict()
+
+    @app.get("/api/v1/pipeline/dashboard", tags=["Pipeline Orchestrator"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def pipeline_dashboard() -> Dict[str, Any]:
+        """Get pipeline orchestrator dashboard."""
+        return pipeline_orchestrator.get_dashboard()
+
+    # ── gRPC Client SDK endpoints ────────────────────────────────
+
+    @app.get("/api/v1/grpc-client/metrics", tags=["gRPC Client SDK"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def grpc_client_metrics() -> Dict[str, Any]:
+        """Get gRPC client SDK usage metrics."""
+        return grpc_client.get_metrics()
+
+    @app.post("/api/v1/grpc-client/health", tags=["gRPC Client SDK"],
+              dependencies=[Depends(auth_mw.require_auth)])
+    def grpc_client_health() -> Dict[str, Any]:
+        """Check gRPC service health via client SDK."""
+        resp = grpc_client.health_check()
+        return resp.to_dict()
+
+    @app.post("/api/v1/grpc-client/validate-bic", tags=["gRPC Client SDK"],
+              dependencies=[Depends(auth_mw.require_auth)])
+    def grpc_client_validate_bic(bic: str = Query(...)) -> Dict[str, Any]:
+        """Validate BIC via gRPC client SDK."""
+        resp = grpc_client.validate_bic(bic)
+        return resp.to_dict()
+
+    @app.post("/api/v1/grpc-client/fx-rate", tags=["gRPC Client SDK"],
+              dependencies=[Depends(auth_mw.require_auth)])
+    def grpc_client_fx_rate(
+        from_currency: str = Query(default="ZAR"),
+        to_currency: str = Query(default="USD"),
+    ) -> Dict[str, Any]:
+        """Get FX rate via gRPC client SDK."""
+        resp = grpc_client.get_fx_rate(from_currency, to_currency)
+        return resp.to_dict()
+
+    # ── Webhook Retry endpoints (enhancement) ────────────────────
+
+    @app.post("/api/v1/webhooks/deliveries/{delivery_id}/retry", tags=["Webhooks"],
+              dependencies=[Depends(auth_mw.require_permission("payment:create"))])
+    def retry_webhook_delivery(delivery_id: str) -> Dict[str, Any]:
+        """Retry a failed webhook delivery."""
+        delivery = webhook_notifier.retry_delivery(delivery_id)
+        if not delivery:
+            raise HTTPException(status_code=404, detail="Delivery not found or not retryable")
+        audit_logger.log("WEBHOOK", "retry_delivery", resource_id=delivery_id)
+        return delivery.to_dict()
+
+    @app.get("/api/v1/webhooks/deliveries/failed", tags=["Webhooks"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def webhook_failed_deliveries(
+        limit: int = Query(default=50, ge=1, le=500),
+    ) -> Dict[str, Any]:
+        """Get failed webhook deliveries for retry dashboard."""
+        deliveries = webhook_notifier.get_deliveries(limit=limit, status="FAILED")
+        return {"total": len(deliveries), "deliveries": [d.to_dict() for d in deliveries]}
+
+    # ── Multi-tenant Workspace Switching endpoints ───────────────
+
+    @app.get("/api/v1/tenants/{tenant_id}/workspace", tags=["Tenants"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def tenant_workspace(tenant_id: str) -> Dict[str, Any]:
+        """Get tenant workspace data for dashboard switching."""
+        tenant = tenant_manager.get_tenant(tenant_id)
+        if not tenant:
+            raise HTTPException(status_code=404, detail="Tenant not found")
+        return {
+            "tenant": tenant.to_dict(),
+            "workspace": {
+                "tenant_id": tenant.tenant_id,
+                "name": tenant.name,
+                "display_name": tenant.display_name,
+                "tier": tenant.tier.value if hasattr(tenant.tier, 'value') else str(tenant.tier),
+                "api_keys_count": len(tenant.api_keys),
+                "is_active": tenant.status.value == "ACTIVE" if hasattr(tenant.status, 'value') else tenant.status == "ACTIVE",
+            },
+        }
+
+    @app.get("/api/v1/tenants/workspaces/list", tags=["Tenants"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def tenant_workspace_list() -> Dict[str, Any]:
+        """List all tenant workspaces for workspace switching."""
+        tenants = tenant_manager.list_tenants(status="ACTIVE")
+        return {
+            "total": len(tenants),
+            "workspaces": [
+                {
+                    "tenant_id": t.tenant_id,
+                    "name": t.name,
+                    "display_name": t.display_name,
+                    "tier": t.tier.value if hasattr(t.tier, 'value') else str(t.tier),
+                }
+                for t in tenants
+            ],
+        }
+
+    # ── Compliance Dashboard (enhanced visual reporting) ─────────
+
+    @app.get("/api/v1/compliance/charts/risk-distribution", tags=["Compliance Reporting"],
+             dependencies=[Depends(auth_mw.require_permission("compliance:read"))])
+    def compliance_risk_distribution() -> Dict[str, Any]:
+        """Get risk level distribution for chart rendering."""
+        alerts = compliance_reporter.list_alerts(limit=1000)
+        distribution: Dict[str, int] = {"LOW": 0, "MEDIUM": 0, "HIGH": 0, "CRITICAL": 0}
+        for alert in alerts:
+            level = alert.risk_level.value if hasattr(alert.risk_level, 'value') else str(alert.risk_level)
+            distribution[level] = distribution.get(level, 0) + 1
+        return {"distribution": distribution, "total": len(alerts)}
+
+    @app.get("/api/v1/compliance/charts/alert-trend", tags=["Compliance Reporting"],
+             dependencies=[Depends(auth_mw.require_permission("compliance:read"))])
+    def compliance_alert_trend() -> Dict[str, Any]:
+        """Get alert trend data for time-series chart."""
+        alerts = compliance_reporter.list_alerts(limit=1000)
+        daily_counts: Dict[str, int] = {}
+        for alert in alerts:
+            day = alert.created_at[:10] if hasattr(alert, 'created_at') and alert.created_at else "unknown"
+            daily_counts[day] = daily_counts.get(day, 0) + 1
+        return {"trend": daily_counts, "total": len(alerts)}
+
+    @app.get("/api/v1/compliance/charts/type-breakdown", tags=["Compliance Reporting"],
+             dependencies=[Depends(auth_mw.require_permission("compliance:read"))])
+    def compliance_type_breakdown() -> Dict[str, Any]:
+        """Get alert type breakdown for pie chart."""
+        alerts = compliance_reporter.list_alerts(limit=1000)
+        type_counts: Dict[str, int] = {}
+        for alert in alerts:
+            alert_type = alert.alert_type if hasattr(alert, 'alert_type') else "UNKNOWN"
+            type_counts[alert_type] = type_counts.get(alert_type, 0) + 1
+        return {"breakdown": type_counts, "total": len(alerts)}
+
     # ── Vault Operations endpoints ────────────────────────────────
 
     # In-memory vault state for tracking releases, pairings, sync
@@ -1811,7 +2041,7 @@ def create_app(
 
         logger.info(
             "Dissolve pairings: vault=%s kore_id=%s preserved=%d",
-            request.vault_id, request.kore_id, preserved_count,
+            request.vault_id, request.kore_id, len(preserved),
         )
         return result
 
@@ -2296,6 +2526,22 @@ def create_app(
             "scheduler": payment_scheduler.get_dashboard(),
             "compliance_reporting": compliance_reporter.get_dashboard(),
             "grpc_service": grpc_service.get_dashboard(),
+            "rate_limiter": rate_limiter.get_dashboard(),
+            "pipeline": pipeline_orchestrator.get_dashboard(),
+            "grpc_client": grpc_client.get_metrics(),
+            "vault_operations": {
+                "total": len(_vault_operations),
+                "releases": sum(1 for v in _vault_operations.values() if v.get("operation") == "FUND_RELEASE"),
+                "syncs": sum(1 for v in _vault_operations.values() if v.get("operation") == "MASTER_VAULT_SYNC"),
+            },
+            "ull_broadcasts": {
+                "total": len(_ull_broadcasts),
+                "delivered": sum(1 for b in _ull_broadcasts if b.get("status") == "DELIVERED"),
+            },
+            "settlement_confirmations": {
+                "total": len(_settlement_confirmations),
+                "confirmed": sum(1 for c in _settlement_confirmations.values() if c.get("status") == "CONFIRMED"),
+            },
             "system_status": "OPERATIONAL",
         }
 
