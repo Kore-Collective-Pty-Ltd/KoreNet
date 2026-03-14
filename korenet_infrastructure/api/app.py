@@ -2660,7 +2660,6 @@ def create_app(
     class WebhookSubscribeRequest(BaseModel):
         url: str = Field(..., description="Webhook endpoint URL")
         name: str = Field(default="", description="Subscription name")
-        secret: str = Field(default="", description="HMAC signing secret")
         event_types: List[str] = Field(default_factory=list, description="Event types to subscribe to")
 
     @app.post("/api/v1/webhook-engine/subscribe", tags=["Webhook Delivery Engine"],
@@ -2692,9 +2691,9 @@ def create_app(
 
     @app.post("/api/v1/webhook-engine/dispatch", tags=["Webhook Delivery Engine"],
               dependencies=[Depends(auth_mw.require_permission("webhook:manage"))])
-    def webhook_engine_dispatch(event_type: str = Query(...), payload: Dict[str, Any] = {}) -> Dict[str, Any]:
+    def webhook_engine_dispatch(event_type: str = Query(...), payload: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """Dispatch a webhook event to all subscribers."""
-        records = webhook_engine.dispatch_event(event_type, payload)
+        records = webhook_engine.dispatch_event(event_type, payload or {})
         return {"dispatched": len(records), "deliveries": [r.to_dict() for r in records]}
 
     @app.get("/api/v1/webhook-engine/deliveries", tags=["Webhook Delivery Engine"],
@@ -2746,25 +2745,26 @@ def create_app(
 
     @app.post("/api/v1/tenant-isolation/{tenant_id}/enter", tags=["Tenant Isolation"],
               dependencies=[Depends(auth_mw.require_auth)])
-    def tenant_iso_enter(tenant_id: str) -> Dict[str, Any]:
+    def tenant_iso_enter(tenant_id: str, session_id: str = Query(default="")) -> Dict[str, Any]:
         """Enter a tenant workspace context."""
-        ctx = tenant_isolation.enter_workspace(tenant_id)
+        sid = session_id or f"session-{uuid.uuid4().hex[:8]}"
+        ctx = tenant_isolation.enter_workspace(session_id=sid, tenant_id=tenant_id)
         if not ctx:
             raise HTTPException(status_code=404, detail="Workspace not found")
         return ctx.to_dict()
 
     @app.post("/api/v1/tenant-isolation/{tenant_id}/leave", tags=["Tenant Isolation"],
               dependencies=[Depends(auth_mw.require_auth)])
-    def tenant_iso_leave(tenant_id: str) -> Dict[str, Any]:
+    def tenant_iso_leave(tenant_id: str, session_id: str = Query(...)) -> Dict[str, Any]:
         """Leave a tenant workspace context."""
-        tenant_isolation.leave_workspace(tenant_id)
+        tenant_isolation.leave_workspace(session_id)
         return {"status": "LEFT", "tenant_id": tenant_id}
 
     @app.post("/api/v1/tenant-isolation/{tenant_id}/payment", tags=["Tenant Isolation"],
               dependencies=[Depends(auth_mw.require_permission("payment:create"))])
-    def tenant_iso_store_payment(tenant_id: str, payment: Dict[str, Any] = {}) -> Dict[str, Any]:
+    def tenant_iso_store_payment(tenant_id: str, payment: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """Store a payment in an isolated tenant workspace."""
-        success = tenant_isolation.store_payment(tenant_id, payment)
+        success = tenant_isolation.store_payment(tenant_id, dict(payment) if payment else {})
         if not success:
             raise HTTPException(status_code=404, detail="Workspace not found or quota exceeded")
         return {"status": "STORED", "tenant_id": tenant_id}
@@ -2792,8 +2792,10 @@ def create_app(
     # R4-6: Compliance Rules Engine (real AML/PEP/Sanctions screening)
 
     class ComplianceScreenRequest(BaseModel):
-        entity_name: str = Field(..., description="Entity name to screen")
-        entity_bic: str = Field(default="", description="Entity BIC code")
+        sender_name: str = Field(..., description="Sender name to screen")
+        sender_bic: str = Field(default="", description="Sender BIC code")
+        beneficiary_name: str = Field(default="", description="Beneficiary name")
+        receiver_bic: str = Field(default="", description="Receiver BIC code")
         transaction_id: str = Field(default="", description="Transaction reference")
         amount: float = Field(default=0.0, description="Transaction amount")
         currency: str = Field(default="ZAR")
@@ -2803,8 +2805,10 @@ def create_app(
     def compliance_engine_screen(request: ComplianceScreenRequest) -> Dict[str, Any]:
         """Run compliance screening (AML/PEP/Sanctions) on an entity."""
         result = compliance_rules.screen_transaction(
-            entity_name=request.entity_name,
-            entity_bic=request.entity_bic,
+            sender_name=request.sender_name,
+            sender_bic=request.sender_bic,
+            beneficiary_name=request.beneficiary_name,
+            receiver_bic=request.receiver_bic,
             transaction_id=request.transaction_id,
             amount=request.amount,
             currency=request.currency,
@@ -2857,6 +2861,12 @@ def create_app(
         """List all gRPC service definitions."""
         return grpc_proto_svc.get_service_definitions()
 
+    @app.get("/api/v1/grpc-protos/dashboard", tags=["gRPC Proto Service"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def grpc_protos_dashboard() -> Dict[str, Any]:
+        """Get gRPC proto service dashboard data."""
+        return grpc_proto_svc.get_dashboard()
+
     @app.get("/api/v1/grpc-protos/{filename}", tags=["gRPC Proto Service"],
              dependencies=[Depends(auth_mw.require_auth)])
     def grpc_protos_get(filename: str) -> Dict[str, Any]:
@@ -2865,12 +2875,6 @@ def create_app(
         if not content:
             raise HTTPException(status_code=404, detail="Proto file not found")
         return {"filename": filename, "content": content}
-
-    @app.get("/api/v1/grpc-protos/dashboard", tags=["gRPC Proto Service"],
-             dependencies=[Depends(auth_mw.require_auth)])
-    def grpc_protos_dashboard() -> Dict[str, Any]:
-        """Get gRPC proto service dashboard data."""
-        return grpc_proto_svc.get_dashboard()
 
     # R4-8: CI/CD Hardening (staging, blue-green deploy, rollback)
 
