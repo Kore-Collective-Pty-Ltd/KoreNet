@@ -33,7 +33,7 @@ spec:
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - name: http
-              containerPort: 5001
+              containerPort: 8080
               protocol: TCP
             - name: grpc
               containerPort: 50051
@@ -46,12 +46,14 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: database-connection-string
+                  key: postgres-connection-string
+                  optional: true
             - name: Encryption__Key
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
                   key: encryption-key
+                  optional: true
           livenessProbe:
             tcpSocket:
               port: grpc
