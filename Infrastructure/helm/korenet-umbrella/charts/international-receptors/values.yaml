@@ -32,6 +32,7 @@ ingress:
     secretName: korenetcloud
 env:
   ASPNETCORE_ENVIRONMENT: Production
+  LICK_VARIANT: sovereign
   BLOCKCHAIN_MODE: PRODUCTION
   NO_MOCKS: 'true'
   NO_STUBS: 'true'
