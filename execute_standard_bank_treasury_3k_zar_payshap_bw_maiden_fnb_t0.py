@@ -425,16 +425,20 @@ def get_auth_headers(payload: Optional[Dict[str, Any]] = None) -> Dict[str, str]
 
 
 def generate_kore_id() -> str:
-    """Generate KoreID following KoreIdService pattern.
+    """Generate KoreID following KoreIdService PdfKoreIdPattern.
 
-    Uses ``-`` instead of ``/`` as the date separator so the ID is safe
-    for use in file-system paths and URL path segments without encoding.
+    The C# ``PdfKoreIdPattern`` is::
+
+        ^[0-9]{6}[0-9a-f]{2}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+
+    Format: ``DDMMYYXX/XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX``
+    where all hex characters are lowercase.
     """
     date_part = datetime.now().strftime("%d%m%y") + "01"
-    unique_id = uuid.uuid4().hex[:24].upper()
+    unique_id = uuid.uuid4().hex  # 32 lowercase hex chars
     return (
-        f"{date_part}-{unique_id[:8]}-{unique_id[8:12]}-"
-        f"{unique_id[12:16]}-{unique_id[16:20]}-{unique_id[20:24]}"
+        f"{date_part}/{unique_id[:8]}-{unique_id[8:12]}-"
+        f"{unique_id[12:16]}-{unique_id[16:20]}-{unique_id[20:32]}"
     )
 
 
@@ -770,7 +774,7 @@ def execute_release_workflow(
         })
     logger.info("  Dissolve pairings: %s", steps[-1]["status"])
 
-    # Step 3: Master vault synchronization (deployed: /api/v1/vault/master/merge-sync)
+    # Step 3: Master vault synchronization (deployed: /api/vault/master-sync)
     logger.info("Release Step 3: Master vault synchronization...")
     sync_payload = {
         "operation": "MASTER_VAULT_SYNC",
@@ -781,7 +785,7 @@ def execute_release_workflow(
     }
     try:
         resp = requests.post(
-            f"{API_BASE_URL}/api/v1/vault/master/merge-sync",
+            f"{API_BASE_URL}/api/vault/master-sync",
             json=sync_payload, headers=get_auth_headers(sync_payload), timeout=30,
         )
         steps.append({
@@ -850,21 +854,17 @@ def execute_release_workflow(
         })
     logger.info("  Pairing reinstatement: %s", steps[-1]["status"])
 
-    # Step 6: Settlement confirmation (deployed: /api/v1/settlements/{kore_id}/complete)
+    # Step 6: Settlement confirmation (deployed: /api/settlement/complete)
     logger.info("Release Step 6: Settlement confirmation...")
-    safe_kore_id = kore_id.replace("/", "_")
     confirm_payload = {
-        "operation": "SETTLEMENT_COMPLETE",
-        "kore_id": kore_id,
-        "payment_reference": rail_payment_id or TRANSFER_REFERENCE,
-        "workflow_reference": release_id,
-        "enable_monitoring": True,
-        "monitoring_duration_hours": 24,
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "uetr": uetr,
+        "pid": kore_id,
+        "forceComplete": False,
+        "dryRun": False,
     }
     try:
         resp = requests.post(
-            f"{API_BASE_URL}/api/v1/settlements/{safe_kore_id}/complete",
+            f"{API_BASE_URL}/api/settlement/complete",
             json=confirm_payload, headers=get_auth_headers(confirm_payload), timeout=30,
         )
         steps.append({
