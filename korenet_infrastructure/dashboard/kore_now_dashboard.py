@@ -998,6 +998,92 @@ def generate_dashboard_html(
         </div>
     </div>
 
+        <!-- Round 6 Feature Panels -->
+        <div class="grid-full">
+            <!-- Azure Infrastructure Panel -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Azure Infrastructure</span>
+                    <span class="card-badge" id="azure-infra-status">HEALTHY</span>
+                </div>
+                <div class="card-body" id="azure-infra-panel">
+                    <div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px;">
+                        No Azure infrastructure data yet
+                    </div>
+                </div>
+            </div>
+
+            <!-- Redis Message Queue Panel -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Redis Message Queue</span>
+                    <span class="card-badge" id="redis-mq-status">ACTIVE</span>
+                </div>
+                <div class="card-body" id="redis-mq-panel">
+                    <div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px;">
+                        No message queue data yet
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid-full">
+            <!-- Security Hardening Panel -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Security Hardening</span>
+                    <span class="card-badge" id="security-event-count">0 events</span>
+                </div>
+                <div class="card-body" id="security-panel">
+                    <div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px;">
+                        No security events yet
+                    </div>
+                </div>
+            </div>
+
+            <!-- Observability Panel -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Observability</span>
+                    <span class="card-badge" id="obs-metric-count">0 metrics</span>
+                </div>
+                <div class="card-body" id="observability-panel">
+                    <div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px;">
+                        No observability data yet
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid-full">
+            <!-- Bank Onboarding Automation Panel -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Bank Onboarding Automation</span>
+                    <span class="card-badge" id="onboard-auto-count">0 banks</span>
+                </div>
+                <div class="card-body" id="onboard-auto-panel">
+                    <div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px;">
+                        No bank onboarding data yet
+                    </div>
+                </div>
+            </div>
+
+            <!-- Load Testing Panel -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Load Testing &amp; Performance</span>
+                    <span class="card-badge" id="loadtest-count">0 results</span>
+                </div>
+                <div class="card-body" id="loadtest-panel">
+                    <div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px;">
+                        No load test data yet
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="footer">
         KoreNet Financial Operations Platform &middot; Kore Collective Pty Ltd &middot; v7.7.7
         &middot; Generated {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}
@@ -1114,6 +1200,14 @@ def generate_dashboard_html(
             updateComplianceDashPanel(data.compliance_dashboard || {{}});
             updateBlueGreenPanel(data.bluegreen_executor || {{}});
             updateE2ETestPanel(data.e2e_test_harness || {{}});
+
+            // Round 6 panels
+            updateAzureInfraPanel(data.azure_infrastructure || {{}});
+            updateRedisMQPanel(data.redis_message_queue || {{}});
+            updateSecurityPanel(data.security_hardening || {{}});
+            updateObservabilityPanel(data.observability || {{}});
+            updateOnboardAutoPanel(data.onboarding_automation || {{}});
+            updateLoadTestPanel(data.load_testing || {{}});
         }}
 
         function updateTransactionTable(txns) {{
@@ -1752,6 +1846,104 @@ def generate_dashboard_html(
             html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-red)">' + (bg.total_failed || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Failed</div></div>';
             html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-yellow)">' + (bg.total_rollbacks || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Rollbacks</div></div>';
             html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-cyan)">' + ((bg.success_rate || 0) * 100).toFixed(0) + '%</div><div style="font-size:10px;color:var(--text-muted)">Success</div></div>';
+            html += '</div>';
+            panel.innerHTML = html;
+        }}
+
+        // Round 6 panel update functions
+        function updateAzureInfraPanel(az) {{
+            const panel = document.getElementById('azure-infra-panel');
+            const statusEl = document.getElementById('azure-infra-status');
+            if (!panel || !az) return;
+            statusEl.textContent = az.overall_health || 'UNKNOWN';
+            const healthColor = az.overall_health === 'HEALTHY' ? 'var(--accent-green)' : az.overall_health === 'DEGRADED' ? 'var(--accent-yellow)' : 'var(--accent-red)';
+            statusEl.style.color = healthColor;
+            let html = '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;">';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-blue)">' + (az.total_resources || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Resources</div></div>';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-green)">' + (az.healthy_resources || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Healthy</div></div>';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-purple)">' + (az.total_templates || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">ARM Templates</div></div>';
+            html += '</div>';
+            panel.innerHTML = html;
+        }}
+
+        function updateRedisMQPanel(rmq) {{
+            const panel = document.getElementById('redis-mq-panel');
+            const statusEl = document.getElementById('redis-mq-status');
+            if (!panel || !rmq) return;
+            statusEl.textContent = rmq.connected ? 'CONNECTED' : 'IN-MEMORY';
+            let html = '<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;text-align:center;">';
+            html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-blue)">' + (rmq.total_tasks || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Tasks</div></div>';
+            html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-green)">' + (rmq.completed_tasks || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Completed</div></div>';
+            html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-yellow)">' + (rmq.total_channels || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Channels</div></div>';
+            html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-cyan)">' + (rmq.total_rate_buckets || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Rate Buckets</div></div>';
+            html += '</div>';
+            panel.innerHTML = html;
+        }}
+
+        function updateSecurityPanel(sec) {{
+            const panel = document.getElementById('security-panel');
+            const countEl = document.getElementById('security-event-count');
+            if (!panel || !sec) return;
+            const total = sec.total_events || 0;
+            countEl.textContent = total + ' events';
+            let html = '<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;text-align:center;">';
+            html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-red)">' + (sec.total_blocked || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Blocked</div></div>';
+            html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-yellow)">' + (sec.total_sanitized || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Sanitized</div></div>';
+            html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-green)">' + (sec.total_mtls_configs || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">mTLS Configs</div></div>';
+            html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-blue)">' + (sec.url_allowlist_size || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Allowlist</div></div>';
+            html += '</div>';
+            panel.innerHTML = html;
+        }}
+
+        function updateObservabilityPanel(obs) {{
+            const panel = document.getElementById('observability-panel');
+            const countEl = document.getElementById('obs-metric-count');
+            if (!panel || !obs) return;
+            countEl.textContent = (obs.total_metrics || 0) + ' metrics';
+            let html = '<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;text-align:center;">';
+            html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-blue)">' + (obs.total_metrics || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Metrics</div></div>';
+            html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-green)">' + (obs.total_traces || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Traces</div></div>';
+            html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-yellow)">' + (obs.alerts_firing || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Alerts Firing</div></div>';
+            html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-purple)">' + (obs.total_slos || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">SLOs</div></div>';
+            html += '</div>';
+            panel.innerHTML = html;
+        }}
+
+        function updateOnboardAutoPanel(oa) {{
+            const panel = document.getElementById('onboard-auto-panel');
+            const countEl = document.getElementById('onboard-auto-count');
+            if (!panel || !oa) return;
+            const total = oa.total_onboardings || 0;
+            countEl.textContent = total + ' banks';
+            if (total === 0) return;
+            let html = '<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;text-align:center;">';
+            html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-blue)">' + total + '</div><div style="font-size:10px;color:var(--text-muted)">Total</div></div>';
+            html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-green)">' + (oa.total_completed || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Completed</div></div>';
+            html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-yellow)">' + (oa.in_progress || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">In Progress</div></div>';
+            html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-cyan)">' + (oa.total_credentials_issued || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Credentials</div></div>';
+            html += '</div>';
+            panel.innerHTML = html;
+        }}
+
+        function updateLoadTestPanel(lt) {{
+            const panel = document.getElementById('loadtest-panel');
+            const countEl = document.getElementById('loadtest-count');
+            if (!panel || !lt) return;
+            const total = lt.total_results || 0;
+            countEl.textContent = total + ' results';
+            if (total === 0) {{
+                let html = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center;">';
+                html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-blue)">' + (lt.total_scenarios || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Scenarios</div></div>';
+                html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-purple)">' + (lt.connection_pools || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Conn Pools</div></div>';
+                html += '</div>';
+                panel.innerHTML = html;
+                return;
+            }}
+            let html = '<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;text-align:center;">';
+            html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-blue)">' + (lt.total_scenarios || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Scenarios</div></div>';
+            html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-green)">' + (lt.total_passed || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Passed</div></div>';
+            html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-red)">' + (lt.total_failed || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Failed</div></div>';
+            html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-purple)">' + (lt.connection_pools || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Conn Pools</div></div>';
             html += '</div>';
             panel.innerHTML = html;
         }}
