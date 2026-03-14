@@ -2540,8 +2540,8 @@ def create_app(
               dependencies=[Depends(auth_mw.require_permission("payment:create"))])
     def vault_mgr_dissolve(vault_id: str, kore_id: str = Query(...)) -> Dict[str, Any]:
         """Dissolve all pairings in a vault."""
-        ops = vault_manager_svc.dissolve_pairings(vault_id=vault_id, kore_id=kore_id)
-        return {"dissolved": len(ops), "operations": [o.to_dict() for o in ops]}
+        op = vault_manager_svc.dissolve_pairings(vault_id=vault_id, kore_id=kore_id)
+        return {"dissolved": op.details.get("dissolved_count", 0), "operation": op.to_dict()}
 
     @app.post("/api/v1/vault-manager/{vault_id}/master-sync", tags=["Vault Manager"],
               dependencies=[Depends(auth_mw.require_permission("payment:create"))])
@@ -2557,6 +2557,12 @@ def create_app(
         vaults = vault_manager_svc.list_vaults()
         return {"total": len(vaults), "vaults": [v.to_dict() for v in vaults]}
 
+    @app.get("/api/v1/vault-manager/dashboard", tags=["Vault Manager"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def vault_mgr_dashboard() -> Dict[str, Any]:
+        """Get vault manager dashboard data."""
+        return vault_manager_svc.get_dashboard()
+
     @app.get("/api/v1/vault-manager/{vault_id}", tags=["Vault Manager"],
              dependencies=[Depends(auth_mw.require_auth)])
     def vault_mgr_get(vault_id: str) -> Dict[str, Any]:
@@ -2565,12 +2571,6 @@ def create_app(
         if not vault:
             raise HTTPException(status_code=404, detail="Vault not found")
         return vault.to_dict()
-
-    @app.get("/api/v1/vault-manager/dashboard", tags=["Vault Manager"],
-             dependencies=[Depends(auth_mw.require_auth)])
-    def vault_mgr_dashboard() -> Dict[str, Any]:
-        """Get vault manager dashboard data."""
-        return vault_manager_svc.get_dashboard()
 
     # R4-2: Persistent Pipeline (E2E payment with PostgreSQL persistence)
 
@@ -2603,6 +2603,12 @@ def create_app(
         execs = persistent_pipeline.list_executions(limit=limit)
         return {"total": len(execs), "executions": [e.to_dict() for e in execs]}
 
+    @app.get("/api/v1/persistent-pipeline/dashboard", tags=["Persistent Pipeline"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def persistent_pipeline_dashboard() -> Dict[str, Any]:
+        """Get persistent pipeline dashboard data."""
+        return persistent_pipeline.get_dashboard()
+
     @app.get("/api/v1/persistent-pipeline/{execution_id}", tags=["Persistent Pipeline"],
              dependencies=[Depends(auth_mw.require_auth)])
     def persistent_pipeline_get(execution_id: str) -> Dict[str, Any]:
@@ -2621,12 +2627,6 @@ def create_app(
             raise HTTPException(status_code=404, detail="Execution not found")
         return ex.to_dict()
 
-    @app.get("/api/v1/persistent-pipeline/dashboard", tags=["Persistent Pipeline"],
-             dependencies=[Depends(auth_mw.require_auth)])
-    def persistent_pipeline_dashboard() -> Dict[str, Any]:
-        """Get persistent pipeline dashboard data."""
-        return persistent_pipeline.get_dashboard()
-
     # R4-3: Redis Rate Limiter (distributed rate limiting)
 
     @app.get("/api/v1/redis-rate-limiter/check/{client_id}", tags=["Redis Rate Limiter"],
@@ -2639,9 +2639,8 @@ def create_app(
               dependencies=[Depends(auth_mw.require_auth)])
     def redis_rl_consume(client_id: str, group: str = Query(default="default")) -> Dict[str, Any]:
         """Consume a rate limit token for a client."""
-        allowed = redis_rate_limiter.check_rate_limit(client_id, group)
-        status = redis_rate_limiter.get_status(client_id, group)
-        return {"allowed": allowed, **status}
+        result = redis_rate_limiter.check_rate_limit(client_id, group)
+        return result
 
     @app.post("/api/v1/redis-rate-limiter/reset/{client_id}", tags=["Redis Rate Limiter"],
               dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
@@ -2671,7 +2670,6 @@ def create_app(
         sub = webhook_engine.subscribe(
             url=request.url,
             name=request.name,
-            secret=request.secret,
             event_types=request.event_types,
         )
         return sub.to_dict()
