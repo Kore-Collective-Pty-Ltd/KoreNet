@@ -655,7 +655,6 @@ def generate_dashboard_html(
                 </div>
             </div>
         </div>
-    </div>
 
         <!-- Vault Operations & Webhook Retry Row -->
         <div class="grid-full">
@@ -864,7 +863,7 @@ def generate_dashboard_html(
             updateVaultPanel(data.vault_operations || {{}});
             updateWebhookRetryPanel(data.webhooks || {{}});
             updateWorkspacePanel(data.tenants || {{}});
-            updateCompliancePanel(data.compliance || {{}});
+            updateCompliancePanel(data.compliance_reporting || {{}});
             updateRateLimiterPanel(data.rate_limiter || {{}});
             updatePipelineOrchestratorPanel(data.pipeline || {{}});
             updateGrpcClientPanel(data.grpc_client || {{}});
