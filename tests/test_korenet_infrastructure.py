@@ -2605,7 +2605,7 @@ class TestKoreNetPGDatabaseInMemory:
         db = self._make_db()
         db.save_transaction("KID-TXN-stats", {"status": "FINAL_SETTLED", "amount": 100.0, "currency": "ZAR"})
         stats = db.get_statistics()
-        assert stats["transactions"] == 1
+        assert stats["total_transactions"] == 1
 
 
 
@@ -3237,8 +3237,8 @@ class TestOnboardingPersistenceWiring:
             def __init__(self):
                 self.saved = []
 
-            def save_onboarding(self, data):
-                self.saved.append(data)
+            def save_onboarding(self, bic, record):
+                self.saved.append({"bic": bic, **record})
 
         mock_db = MockDB()
         mgr = BankOnboardingManager(database=mock_db)
@@ -3252,8 +3252,8 @@ class TestOnboardingPersistenceWiring:
             def __init__(self):
                 self.saved = []
 
-            def save_onboarding(self, data):
-                self.saved.append(data)
+            def save_onboarding(self, bic, record):
+                self.saved.append({"bic": bic, **record})
 
         mock_db = MockDB()
         mgr = BankOnboardingManager(database=mock_db)
@@ -3269,8 +3269,8 @@ class TestOnboardingPersistenceWiring:
             def __init__(self):
                 self.saved = []
 
-            def save_onboarding(self, data):
-                self.saved.append(data)
+            def save_onboarding(self, bic, record):
+                self.saved.append({"bic": bic, **record})
 
         mock_db = MockDB()
         mgr = BankOnboardingManager(database=mock_db)
@@ -3297,7 +3297,7 @@ class TestOnboardingPersistenceWiring:
         from korenet_infrastructure.onboarding import BankOnboardingManager
 
         class FailDB:
-            def save_onboarding(self, data):
+            def save_onboarding(self, bic, record):
                 raise RuntimeError("DB connection failed")
 
         mgr = BankOnboardingManager(database=FailDB())
@@ -3324,8 +3324,8 @@ class TestTopologyPersistenceWiring:
             def __init__(self):
                 self.saved = []
 
-            def save_corridor(self, data):
-                self.saved.append(data)
+            def save_corridor(self, corridor_id, corridor_data):
+                self.saved.append({"corridor_id": corridor_id, **corridor_data})
 
         mock_db = MockDB()
         mgr = TopologyManager(database=mock_db)
@@ -3339,8 +3339,8 @@ class TestTopologyPersistenceWiring:
             def __init__(self):
                 self.saved = []
 
-            def save_corridor(self, data):
-                self.saved.append(data)
+            def save_corridor(self, corridor_id, corridor_data):
+                self.saved.append({"corridor_id": corridor_id, **corridor_data})
 
         mock_db = MockDB()
         mgr = TopologyManager(database=mock_db)
@@ -3359,8 +3359,8 @@ class TestTopologyPersistenceWiring:
             def __init__(self):
                 self.saved = []
 
-            def save_corridor(self, data):
-                self.saved.append(data)
+            def save_corridor(self, corridor_id, corridor_data):
+                self.saved.append({"corridor_id": corridor_id, **corridor_data})
 
         mock_db = MockDB()
         mgr = TopologyManager(database=mock_db)
@@ -3385,7 +3385,7 @@ class TestTopologyPersistenceWiring:
         from korenet_infrastructure.topology import TopologyManager
 
         class FailDB:
-            def save_corridor(self, data):
+            def save_corridor(self, corridor_id, corridor_data):
                 raise RuntimeError("DB connection failed")
 
         mgr = TopologyManager(database=FailDB())
