@@ -3455,8 +3455,8 @@ def create_app(
         refill_rate: float = Query(default=10.0), tokens: int = Query(default=1),
     ) -> Dict[str, Any]:
         """Check rate limit for a key."""
-        allowed = redis_mq.rate_limit_check(key, max_tokens, refill_rate, tokens)
-        return {"key": key, "allowed": allowed}
+        result = redis_mq.rate_limit_check(key, max_tokens, refill_rate, tokens)
+        return {"key": key, **result}
 
     @app.post("/api/v1/redis-mq/enqueue", tags=["Redis Message Queue"],
               dependencies=[Depends(auth_mw.require_permission("payment:create"))])
@@ -3486,7 +3486,8 @@ def create_app(
         channel: str = Query(...), message: str = Query(...),
     ) -> Dict[str, Any]:
         """Publish a message to a channel."""
-        return redis_mq.publish(channel, {"message": message})
+        success = redis_mq.publish(channel, {"message": message})
+        return {"channel": channel, "published": success}
 
     @app.get("/api/v1/redis-mq/stats", tags=["Redis Message Queue"],
              dependencies=[Depends(auth_mw.require_auth)])
@@ -3612,7 +3613,7 @@ def create_app(
     def observability_evaluate_alerts() -> Dict[str, Any]:
         """Evaluate all alert rules."""
         results = observability.evaluate_alerts()
-        return {"total": len(results), "results": results}
+        return {"total": len(results), "results": [r.to_dict() for r in results]}
 
     @app.get("/api/v1/observability/slos", tags=["Observability"],
              dependencies=[Depends(auth_mw.require_auth)])
@@ -3661,6 +3662,12 @@ def create_app(
         onboardings = onboarding_automation.list_onboardings()
         return {"total": len(onboardings), "onboardings": [o.to_dict() for o in onboardings]}
 
+    @app.get("/api/v1/onboarding-auto/dashboard", tags=["Bank Onboarding Automation"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def onboarding_auto_dashboard() -> Dict[str, Any]:
+        """Get bank onboarding automation dashboard data."""
+        return onboarding_automation.get_dashboard()
+
     @app.get("/api/v1/onboarding-auto/{onboarding_id}", tags=["Bank Onboarding Automation"],
              dependencies=[Depends(auth_mw.require_auth)])
     def onboarding_auto_detail(onboarding_id: str) -> Dict[str, Any]:
@@ -3702,12 +3709,6 @@ def create_app(
     def onboarding_auto_connectivity_test(onboarding_id: str) -> Dict[str, Any]:
         """Run connectivity test."""
         return onboarding_automation.run_connectivity_test(onboarding_id)
-
-    @app.get("/api/v1/onboarding-auto/dashboard", tags=["Bank Onboarding Automation"],
-             dependencies=[Depends(auth_mw.require_auth)])
-    def onboarding_auto_dashboard() -> Dict[str, Any]:
-        """Get bank onboarding automation dashboard data."""
-        return onboarding_automation.get_dashboard()
 
     # R6-6: Load Testing Manager
     @app.get("/api/v1/load-test/scenarios", tags=["Load Testing"],
