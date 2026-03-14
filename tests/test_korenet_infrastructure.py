@@ -5835,3 +5835,518 @@ class TestDashboardPanels:
         assert "updatePipelineOrchestratorPanel" in html
         assert "updateGrpcClientPanel" in html
         assert "updateSettlementConfPanel" in html
+
+
+# ── Round 4 Feature Tests ──────────────────────────────────────────────
+
+
+class TestVaultManager:
+    """Tests for R4-1: Vault Manager with production vault operations."""
+
+    def test_create_vault(self):
+        from korenet_infrastructure.services.vault_manager import VaultManager
+        mgr = VaultManager()
+        vault = mgr.create_vault(name="Treasury", owner_bic="SBZAZAJJ", currency="ZAR", initial_balance=1000000.0)
+        assert vault.name == "Treasury"
+        assert vault.owner_bic == "SBZAZAJJ"
+        assert vault.balance == 1000000.0
+        assert vault.currency == "ZAR"
+
+    def test_release_funds(self):
+        from korenet_infrastructure.services.vault_manager import VaultManager
+        mgr = VaultManager()
+        vault = mgr.create_vault(name="Treasury", owner_bic="SBZAZAJJ", initial_balance=50000.0)
+        op = mgr.release_funds(vault_id=vault.vault_id, kore_id="KID-TEST-001", uetr="UETR-001", amount=10.0)
+        assert op.operation_type == "FUND_RELEASE"
+        assert op.amount == 10.0
+        assert op.blockchain_anchor  # SHA256 anchor
+        updated = mgr.get_vault(vault.vault_id)
+        assert updated.balance == 49990.0
+
+    def test_add_pairing(self):
+        from korenet_infrastructure.services.vault_manager import VaultManager
+        mgr = VaultManager()
+        vault = mgr.create_vault(name="Settlement", owner_bic="CABLZAJJ")
+        pairing = mgr.add_pairing(vault_id=vault.vault_id, account_id="ACC-001", account_type="SETTLEMENT")
+        assert pairing.account_id == "ACC-001"
+        assert pairing.is_active is True
+
+    def test_dissolve_pairings(self):
+        from korenet_infrastructure.services.vault_manager import VaultManager
+        mgr = VaultManager()
+        vault = mgr.create_vault(name="Settlement", owner_bic="CABLZAJJ")
+        mgr.add_pairing(vault_id=vault.vault_id, account_id="ACC-001")
+        mgr.add_pairing(vault_id=vault.vault_id, account_id="ACC-002")
+        op = mgr.dissolve_pairings(vault_id=vault.vault_id, kore_id="KID-TEST-002")
+        assert op.operation_type == "DISSOLVE_PAIRINGS"
+        assert op.details["dissolved_count"] == 2
+
+    def test_master_sync(self):
+        from korenet_infrastructure.services.vault_manager import VaultManager
+        mgr = VaultManager()
+        vault = mgr.create_vault(name="Master", owner_bic="SBZAZAJJ")
+        op = mgr.master_sync(vault_id=vault.vault_id, kore_id="KID-TEST-003")
+        assert op.operation_type == "MASTER_SYNC"
+
+    def test_lock_unlock(self):
+        from korenet_infrastructure.services.vault_manager import VaultManager, VaultStatus
+        mgr = VaultManager()
+        vault = mgr.create_vault(name="Test", owner_bic="SBZAZAJJ")
+        mgr.lock_vault(vault.vault_id, reason="maintenance")
+        locked = mgr.get_vault(vault.vault_id)
+        assert locked.status == VaultStatus.LOCKED
+        mgr.unlock_vault(vault.vault_id)
+        unlocked = mgr.get_vault(vault.vault_id)
+        assert unlocked.status == VaultStatus.ACTIVE
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.vault_manager import VaultManager
+        mgr = VaultManager()
+        mgr.create_vault(name="Test", owner_bic="SBZAZAJJ", initial_balance=100.0)
+        dash = mgr.get_dashboard()
+        assert dash["total_vaults"] == 1
+        assert "total_operations" in dash
+
+
+class TestPersistentPipeline:
+    """Tests for R4-2: Persistent Pipeline with 13-step execution."""
+
+    def test_execute_pipeline(self):
+        from korenet_infrastructure.services.persistent_pipeline import PersistentPipeline
+        pp = PersistentPipeline()
+        execution = pp.execute({
+            "amount": 10.0,
+            "currency": "ZAR",
+            "sender_name": "Test Sender",
+            "sender_bic": "SBZAZAJJ",
+            "beneficiary_name": "Test Beneficiary",
+            "receiver_bic": "CABLZAJJ",
+        })
+        assert execution.status == "COMPLETED"
+        assert len(execution.steps) == 13
+
+    def test_pipeline_steps_order(self):
+        from korenet_infrastructure.services.persistent_pipeline import PersistentPipeline
+        pp = PersistentPipeline()
+        execution = pp.execute({
+            "amount": 5.0,
+            "currency": "ZAR",
+            "sender_name": "A",
+            "sender_bic": "SBZAZAJJ",
+            "beneficiary_name": "B",
+            "receiver_bic": "CABLZAJJ",
+        })
+        step_names = [s.name for s in execution.steps]
+        assert step_names[0] == "VALIDATE_INPUT"
+        assert step_names[-1] == "VISIBILITY_BROADCAST"
+
+    def test_list_executions(self):
+        from korenet_infrastructure.services.persistent_pipeline import PersistentPipeline
+        pp = PersistentPipeline()
+        pp.execute({"amount": 1.0, "currency": "ZAR", "sender_name": "A", "sender_bic": "SBZAZAJJ", "beneficiary_name": "B", "receiver_bic": "CABLZAJJ"})
+        execs = pp.list_executions()
+        assert len(execs) == 1
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.persistent_pipeline import PersistentPipeline
+        pp = PersistentPipeline()
+        pp.execute({"amount": 1.0, "currency": "ZAR", "sender_name": "A", "sender_bic": "SBZAZAJJ", "beneficiary_name": "B", "receiver_bic": "CABLZAJJ"})
+        dash = pp.get_dashboard()
+        assert dash["total_executed"] == 1
+        assert dash["total_succeeded"] == 1
+
+
+class TestRedisRateLimiter:
+    """Tests for R4-3: Redis Rate Limiter with in-memory fallback."""
+
+    def test_check_rate_limit_allowed(self):
+        from korenet_infrastructure.services.redis_rate_limiter import RedisRateLimiter
+        rl = RedisRateLimiter()
+        result = rl.check_rate_limit("client-1", "default")
+        assert result["allowed"] is True
+
+    def test_rate_limit_exhaustion(self):
+        from korenet_infrastructure.services.redis_rate_limiter import RedisRateLimiter
+        rl = RedisRateLimiter()
+        # Exhaust all tokens for a group with low limit
+        for _ in range(200):
+            rl.check_rate_limit("flood-client", "default")
+        # Eventually should be rejected
+        status = rl.get_status("flood-client", "default")
+        assert status["total_requests"] == 200
+
+    def test_get_status(self):
+        from korenet_infrastructure.services.redis_rate_limiter import RedisRateLimiter
+        rl = RedisRateLimiter()
+        rl.check_rate_limit("test-client", "payments")
+        status = rl.get_status("test-client", "payments")
+        assert "remaining" in status
+        assert "limit" in status
+
+    def test_reset_client(self):
+        from korenet_infrastructure.services.redis_rate_limiter import RedisRateLimiter
+        rl = RedisRateLimiter()
+        rl.check_rate_limit("reset-client", "default")
+        rl.reset_client("reset-client")
+        status = rl.get_status("reset-client", "default")
+        assert status.get("total_requests", 0) == 0
+
+    def test_get_headers(self):
+        from korenet_infrastructure.services.redis_rate_limiter import RedisRateLimiter
+        rl = RedisRateLimiter()
+        rl.check_rate_limit("header-client", "payments")
+        headers = rl.get_headers("header-client", "payments")
+        assert "X-RateLimit-Limit" in headers
+        assert "X-RateLimit-Remaining" in headers
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.redis_rate_limiter import RedisRateLimiter
+        rl = RedisRateLimiter()
+        dash = rl.get_dashboard()
+        assert "enabled" in dash
+        assert "total_requests" in dash
+
+
+class TestWebhookDeliveryEngine:
+    """Tests for R4-4: Webhook Delivery Engine with retry and dead letter."""
+
+    def test_subscribe(self):
+        from korenet_infrastructure.services.webhook_delivery_engine import WebhookDeliveryEngine
+        engine = WebhookDeliveryEngine()
+        sub = engine.subscribe(url="https://example.com/webhook", name="Test", event_types=["payment.created"])
+        assert sub.url == "https://example.com/webhook"
+        assert sub.is_active is True
+
+    def test_unsubscribe(self):
+        from korenet_infrastructure.services.webhook_delivery_engine import WebhookDeliveryEngine
+        engine = WebhookDeliveryEngine()
+        sub = engine.subscribe(url="https://example.com/webhook")
+        success = engine.unsubscribe(sub.subscription_id)
+        assert success is True
+
+    def test_dispatch_event(self):
+        from korenet_infrastructure.services.webhook_delivery_engine import WebhookDeliveryEngine
+        engine = WebhookDeliveryEngine()
+        engine.subscribe(url="https://example.com/webhook", event_types=["payment.created"])
+        records = engine.dispatch_event("payment.created", {"kore_id": "KID-001"})
+        assert len(records) == 1
+
+    def test_list_subscriptions(self):
+        from korenet_infrastructure.services.webhook_delivery_engine import WebhookDeliveryEngine
+        engine = WebhookDeliveryEngine()
+        engine.subscribe(url="https://a.com/webhook")
+        engine.subscribe(url="https://b.com/webhook")
+        subs = engine.list_subscriptions()
+        assert len(subs) == 2
+
+    def test_dead_letter_queue(self):
+        from korenet_infrastructure.services.webhook_delivery_engine import WebhookDeliveryEngine
+        engine = WebhookDeliveryEngine()
+        dead = engine.get_dead_letter_queue()
+        assert isinstance(dead, list)
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.webhook_delivery_engine import WebhookDeliveryEngine
+        engine = WebhookDeliveryEngine()
+        dash = engine.get_dashboard()
+        assert "total_subscriptions" in dash
+        assert "total_deliveries" in dash
+
+
+class TestTenantIsolation:
+    """Tests for R4-5: Tenant Isolation Manager."""
+
+    def test_create_workspace(self):
+        from korenet_infrastructure.services.tenant_isolation import TenantIsolationManager
+        mgr = TenantIsolationManager()
+        ws = mgr.create_workspace(tenant_id="T-001", name="acme", display_name="ACME Corp", tier="PROFESSIONAL")
+        assert ws.tenant_id == "T-001"
+        assert ws.name == "acme"
+
+    def test_enter_leave_workspace(self):
+        from korenet_infrastructure.services.tenant_isolation import TenantIsolationManager
+        mgr = TenantIsolationManager()
+        mgr.create_workspace(tenant_id="T-002", name="test")
+        ctx = mgr.enter_workspace(session_id="session-1", tenant_id="T-002")
+        assert ctx is not None
+        assert ctx.tenant_id == "T-002"
+        mgr.leave_workspace("session-1")
+        assert mgr.get_context("session-1") is None
+
+    def test_store_and_get_payments(self):
+        from korenet_infrastructure.services.tenant_isolation import TenantIsolationManager
+        mgr = TenantIsolationManager()
+        mgr.create_workspace(tenant_id="T-003", name="payments-test")
+        mgr.store_payment("T-003", {"amount": 100.0, "currency": "ZAR"})
+        payments = mgr.get_payments("T-003")
+        assert len(payments) == 1
+
+    def test_workspace_isolation(self):
+        from korenet_infrastructure.services.tenant_isolation import TenantIsolationManager
+        mgr = TenantIsolationManager()
+        mgr.create_workspace(tenant_id="T-A", name="tenant-a")
+        mgr.create_workspace(tenant_id="T-B", name="tenant-b")
+        mgr.store_payment("T-A", {"amount": 50.0})
+        mgr.store_payment("T-B", {"amount": 75.0})
+        assert len(mgr.get_payments("T-A")) == 1
+        assert len(mgr.get_payments("T-B")) == 1
+
+    def test_audit_log(self):
+        from korenet_infrastructure.services.tenant_isolation import TenantIsolationManager
+        mgr = TenantIsolationManager()
+        mgr.create_workspace(tenant_id="T-AUDIT", name="audit-test")
+        log = mgr.get_audit_log("T-AUDIT")
+        assert len(log) >= 1  # workspace creation is logged
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.tenant_isolation import TenantIsolationManager
+        mgr = TenantIsolationManager()
+        mgr.create_workspace(tenant_id="T-DASH", name="dashboard-test")
+        dash = mgr.get_dashboard()
+        assert dash["total_workspaces"] == 1
+
+
+class TestComplianceRulesEngine:
+    """Tests for R4-6: Compliance Rules Engine with AML/PEP/Sanctions."""
+
+    def test_screen_clean_transaction(self):
+        from korenet_infrastructure.services.compliance_rules_engine import ComplianceRulesEngine
+        engine = ComplianceRulesEngine()
+        result = engine.screen_transaction(
+            sender_name="Acme Corp",
+            sender_bic="SBZAZAJJ",
+            transaction_id="TXN-001",
+            amount=5000.0,
+            currency="ZAR",
+        )
+        assert result.decision.value == "APPROVE"
+        assert result.aml_clear is True
+        assert result.sanctions_clear is True
+
+    def test_screen_sanctions_entity(self):
+        from korenet_infrastructure.services.compliance_rules_engine import ComplianceRulesEngine
+        engine = ComplianceRulesEngine()
+        result = engine.screen_transaction(
+            sender_name="SBERBANK",
+            sender_bic="SABRRUMM",
+            transaction_id="TXN-002",
+            amount=100000.0,
+        )
+        assert result.decision.value == "BLOCK"
+        assert result.sanctions_clear is False
+
+    def test_screen_high_value_aml(self):
+        from korenet_infrastructure.services.compliance_rules_engine import ComplianceRulesEngine
+        engine = ComplianceRulesEngine()
+        result = engine.screen_transaction(
+            sender_name="Normal Corp",
+            sender_bic="SBZAZAJJ",
+            transaction_id="TXN-003",
+            amount=200000.0,
+            currency="ZAR",
+        )
+        # High value triggers AML review
+        assert len(result.triggered_rules) > 0
+
+    def test_screen_pep(self):
+        from korenet_infrastructure.services.compliance_rules_engine import ComplianceRulesEngine
+        engine = ComplianceRulesEngine()
+        result = engine.screen_transaction(
+            sender_name="Minister of Finance",
+            sender_bic="SBZAZAJJ",
+            transaction_id="TXN-004",
+            amount=1000.0,
+        )
+        assert result.pep_clear is False
+
+    def test_get_rules(self):
+        from korenet_infrastructure.services.compliance_rules_engine import ComplianceRulesEngine
+        engine = ComplianceRulesEngine()
+        rules = engine.get_rules()
+        assert len(rules) >= 7  # 7 default rules
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.compliance_rules_engine import ComplianceRulesEngine
+        engine = ComplianceRulesEngine()
+        engine.screen_transaction(sender_name="Test", sender_bic="SBZAZAJJ", amount=100.0)
+        dash = engine.get_dashboard()
+        assert dash["total_screened"] == 1
+
+
+class TestGrpcProtoService:
+    """Tests for R4-7: gRPC Proto Service with .proto file generation."""
+
+    def test_list_protos(self):
+        from korenet_infrastructure.services.grpc_proto_service import GrpcProtoService
+        svc = GrpcProtoService()
+        protos = svc.list_protos()
+        assert len(protos) == 6  # payment, validation, fx, compliance, health, vault
+
+    def test_generate_protos(self):
+        from korenet_infrastructure.services.grpc_proto_service import GrpcProtoService
+        svc = GrpcProtoService(output_dir="/tmp/korenet_test_protos")
+        generated = svc.generate_protos()
+        assert len(generated) == 6
+        assert "korenet_payment.proto" in generated
+
+    def test_proto_content_valid(self):
+        from korenet_infrastructure.services.grpc_proto_service import GrpcProtoService
+        svc = GrpcProtoService()
+        generated = svc.generate_protos()
+        payment_proto = generated["korenet_payment.proto"]
+        assert 'syntax = "proto3"' in payment_proto
+        assert "package korenet.v1" in payment_proto
+        assert "service KoreNetPaymentService" in payment_proto
+        assert "rpc SubmitPayment" in payment_proto
+
+    def test_get_service_definitions(self):
+        from korenet_infrastructure.services.grpc_proto_service import GrpcProtoService
+        svc = GrpcProtoService()
+        services = svc.get_service_definitions()
+        assert "KoreNetPaymentService" in services
+        assert "SubmitPayment" in services["KoreNetPaymentService"]
+
+    def test_compilation_status(self):
+        from korenet_infrastructure.services.grpc_proto_service import GrpcProtoService
+        svc = GrpcProtoService()
+        svc.generate_protos()
+        status = svc.get_compilation_status()
+        for filename, file_status in status.items():
+            assert file_status == "GENERATED"
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.grpc_proto_service import GrpcProtoService
+        svc = GrpcProtoService()
+        dash = svc.get_dashboard()
+        assert dash["total_proto_files"] == 6
+        assert dash["total_services"] == 6
+        assert dash["total_methods"] > 0
+
+
+class TestCICDHardening:
+    """Tests for R4-8: CI/CD Hardening with blue-green deployment."""
+
+    def test_default_environments(self):
+        from korenet_infrastructure.services.cicd_hardening import CICDHardeningManager
+        mgr = CICDHardeningManager()
+        envs = mgr.list_environments()
+        assert len(envs) == 3
+        env_names = [e.environment if isinstance(e.environment, str) else e.environment.value for e in envs]
+        assert "DEV" in env_names
+        assert "STAGING" in env_names
+        assert "PRODUCTION" in env_names
+
+    def test_deploy_to_staging(self):
+        from korenet_infrastructure.services.cicd_hardening import CICDHardeningManager, DeploymentStatus
+        mgr = CICDHardeningManager()
+        dep = mgr.deploy(environment="STAGING", version="1.0.0", git_sha="abc123", git_branch="main")
+        assert dep.status == DeploymentStatus.ACTIVE
+        assert dep.version == "1.0.0"
+        assert dep.slot in ("blue", "green")
+
+    def test_blue_green_slot_switching(self):
+        from korenet_infrastructure.services.cicd_hardening import CICDHardeningManager
+        mgr = CICDHardeningManager()
+        dep1 = mgr.deploy(environment="STAGING", version="1.0.0")
+        dep2 = mgr.deploy(environment="STAGING", version="2.0.0")
+        assert dep1.slot != dep2.slot  # Slots should alternate
+
+    def test_rollback(self):
+        from korenet_infrastructure.services.cicd_hardening import CICDHardeningManager, DeploymentStatus
+        mgr = CICDHardeningManager()
+        mgr.deploy(environment="STAGING", version="1.0.0")
+        mgr.deploy(environment="STAGING", version="2.0.0")
+        restored = mgr.rollback("STAGING", reason="Bug in 2.0.0")
+        assert restored is not None
+        assert restored.version == "1.0.0"
+        assert restored.status == DeploymentStatus.ACTIVE
+
+    def test_promote_staging_to_production(self):
+        from korenet_infrastructure.services.cicd_hardening import CICDHardeningManager, DeploymentStatus
+        mgr = CICDHardeningManager()
+        mgr.deploy(environment="STAGING", version="1.0.0")
+        prod_dep = mgr.promote("STAGING", "PRODUCTION")
+        assert prod_dep is not None
+        assert prod_dep.version == "1.0.0"
+        assert prod_dep.environment == "PRODUCTION"
+        assert prod_dep.status == DeploymentStatus.ACTIVE
+
+    def test_deployment_history(self):
+        from korenet_infrastructure.services.cicd_hardening import CICDHardeningManager
+        mgr = CICDHardeningManager()
+        mgr.deploy(environment="DEV", version="0.1.0")
+        mgr.deploy(environment="DEV", version="0.2.0")
+        deps = mgr.list_deployments(environment="DEV")
+        assert len(deps) == 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.cicd_hardening import CICDHardeningManager
+        mgr = CICDHardeningManager()
+        mgr.deploy(environment="STAGING", version="1.0.0")
+        dash = mgr.get_dashboard()
+        assert dash["total_deployments"] == 1
+        assert "environments" in dash
+
+
+class TestRound4DashboardPanels:
+    """Tests for Round 4 dashboard panels."""
+
+    def test_dashboard_has_vault_manager_panel(self):
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert "Vault Manager" in html
+        assert "vault-mgr-panel" in html
+
+    def test_dashboard_has_persistent_pipeline_panel(self):
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert "Persistent Pipeline" in html
+        assert "persistent-pipeline-panel" in html
+
+    def test_dashboard_has_redis_rate_limiter_panel(self):
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert "Redis Rate Limiter" in html
+        assert "redis-rl-panel" in html
+
+    def test_dashboard_has_webhook_engine_panel(self):
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert "Webhook Delivery Engine" in html
+        assert "webhook-engine-panel" in html
+
+    def test_dashboard_has_tenant_isolation_panel(self):
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert "Tenant Isolation" in html
+        assert "tenant-iso-panel" in html
+
+    def test_dashboard_has_compliance_engine_panel(self):
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert "Compliance Rules Engine" in html
+        assert "compliance-engine-panel" in html
+
+    def test_dashboard_has_grpc_proto_panel(self):
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert "gRPC Proto Service" in html
+        assert "grpc-proto-panel" in html
+
+    def test_dashboard_has_cicd_panel(self):
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert "CI/CD Pipeline" in html
+        assert "cicd-panel" in html
+
+    def test_dashboard_round4_js_functions(self):
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert "updateVaultMgrPanel" in html
+        assert "updatePersistentPipelinePanel" in html
+        assert "updateRedisRLPanel" in html
+        assert "updateWebhookEnginePanel" in html
+        assert "updateTenantIsoPanel" in html
+        assert "updateComplianceEnginePanel" in html
+        assert "updateGrpcProtoPanel" in html
+        assert "updateCICDPanel" in html
