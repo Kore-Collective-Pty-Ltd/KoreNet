@@ -4813,3 +4813,612 @@ class TestDeploymentConfig:
     def test_init_db_exists(self):
         """init-db.sql should exist for PostgreSQL initialization."""
         assert os.path.exists("deploy/korenet-api/init-db.sql")
+
+
+# ══════════════════════════════════════════════════════════════════
+# NEW FEATURE TESTS — 8 Features
+# ══════════════════════════════════════════════════════════════════
+
+
+class TestWebhookNotifier:
+    """Tests for the Webhook Notification Service."""
+
+    def test_register_endpoint(self):
+        from korenet_infrastructure.services.webhook_notifier import WebhookNotifier
+        notifier = WebhookNotifier()
+        ep = notifier.register_endpoint(
+            url="https://example.com/webhook",
+            name="Test Webhook",
+            event_types=["payment.settled", "payment.failed"],
+        )
+        assert ep.url == "https://example.com/webhook"
+        assert ep.name == "Test Webhook"
+        assert ep.is_active is True
+        assert "payment.settled" in ep.event_types
+        assert len(ep.secret) > 0
+
+    def test_list_endpoints(self):
+        from korenet_infrastructure.services.webhook_notifier import WebhookNotifier
+        notifier = WebhookNotifier()
+        notifier.register_endpoint(url="https://a.com/hook")
+        notifier.register_endpoint(url="https://b.com/hook")
+        assert len(notifier.list_endpoints()) == 2
+
+    def test_remove_endpoint(self):
+        from korenet_infrastructure.services.webhook_notifier import WebhookNotifier
+        notifier = WebhookNotifier()
+        ep = notifier.register_endpoint(url="https://a.com/hook")
+        assert notifier.remove_endpoint(ep.endpoint_id) is True
+        assert len(notifier.list_endpoints()) == 0
+        assert notifier.remove_endpoint("nonexistent") is False
+
+    def test_update_endpoint(self):
+        from korenet_infrastructure.services.webhook_notifier import WebhookNotifier
+        notifier = WebhookNotifier()
+        ep = notifier.register_endpoint(url="https://a.com/hook")
+        updated = notifier.update_endpoint(ep.endpoint_id, is_active=False)
+        assert updated is not None
+        assert updated.is_active is False
+
+    def test_dispatch_event_no_endpoints(self):
+        from korenet_infrastructure.services.webhook_notifier import WebhookNotifier
+        notifier = WebhookNotifier()
+        deliveries = notifier.dispatch_event("payment.settled", {"kore_id": "test"})
+        assert deliveries == []
+
+    def test_dispatch_event_filters_by_type(self):
+        from korenet_infrastructure.services.webhook_notifier import WebhookNotifier
+        notifier = WebhookNotifier()
+        notifier.register_endpoint(
+            url="https://httpbin.org/post",
+            event_types=["payment.settled"],
+            max_retries=1,
+        )
+        # This event type doesn't match — should produce no deliveries
+        deliveries = notifier.dispatch_event("alert.triggered", {"data": "test"})
+        assert len(deliveries) == 0
+
+    def test_sign_payload(self):
+        from korenet_infrastructure.services.webhook_notifier import WebhookNotifier
+        notifier = WebhookNotifier()
+        sig = notifier._sign_payload("test payload", "secret123")
+        assert len(sig) == 64  # SHA-256 hex digest
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.webhook_notifier import WebhookNotifier
+        notifier = WebhookNotifier()
+        notifier.register_endpoint(url="https://a.com/hook")
+        dash = notifier.get_dashboard()
+        assert dash["total_endpoints"] == 1
+        assert dash["active_endpoints"] == 1
+        assert dash["total_deliveries"] == 0
+
+    def test_to_dict(self):
+        from korenet_infrastructure.services.webhook_notifier import WebhookNotifier
+        notifier = WebhookNotifier()
+        d = notifier.to_dict()
+        assert "total_endpoints" in d
+
+
+class TestTenantManager:
+    """Tests for the Multi-Tenant Manager."""
+
+    def test_create_tenant(self):
+        from korenet_infrastructure.services.tenant_manager import TenantManager
+        mgr = TenantManager()
+        tenant = mgr.create_tenant(
+            name="standard-bank",
+            display_name="Standard Bank",
+            institution_bic="SBZAZAJJ",
+            tier="ENTERPRISE",
+            contact_email="ops@standardbank.co.za",
+        )
+        assert tenant.name == "standard-bank"
+        assert tenant.institution_bic == "SBZAZAJJ"
+        assert tenant.tier.value == "ENTERPRISE"
+        assert tenant.status.value == "PENDING"
+
+    def test_activate_tenant(self):
+        from korenet_infrastructure.services.tenant_manager import TenantManager
+        mgr = TenantManager()
+        tenant = mgr.create_tenant(name="test-bank")
+        activated = mgr.activate_tenant(tenant.tenant_id)
+        assert activated is not None
+        assert activated.status.value == "ACTIVE"
+        assert activated.activated_at != ""
+
+    def test_suspend_tenant(self):
+        from korenet_infrastructure.services.tenant_manager import TenantManager
+        mgr = TenantManager()
+        tenant = mgr.create_tenant(name="test-bank")
+        mgr.activate_tenant(tenant.tenant_id)
+        suspended = mgr.suspend_tenant(tenant.tenant_id, reason="compliance review")
+        assert suspended is not None
+        assert suspended.status.value == "SUSPENDED"
+
+    def test_create_api_key(self):
+        from korenet_infrastructure.services.tenant_manager import TenantManager
+        mgr = TenantManager()
+        tenant = mgr.create_tenant(name="test-bank")
+        mgr.activate_tenant(tenant.tenant_id)
+        key_result = mgr.create_api_key(tenant.tenant_id, name="production-key")
+        assert key_result is not None
+        assert "key" in key_result
+        assert len(key_result["key"]) == 64
+
+    def test_create_api_key_inactive_tenant(self):
+        from korenet_infrastructure.services.tenant_manager import TenantManager
+        mgr = TenantManager()
+        tenant = mgr.create_tenant(name="test-bank")
+        # Tenant is PENDING, not ACTIVE
+        result = mgr.create_api_key(tenant.tenant_id)
+        assert result is None
+
+    def test_resolve_tenant_by_api_key(self):
+        from korenet_infrastructure.services.tenant_manager import TenantManager
+        mgr = TenantManager()
+        tenant = mgr.create_tenant(name="test-bank")
+        mgr.activate_tenant(tenant.tenant_id)
+        key_result = mgr.create_api_key(tenant.tenant_id)
+        assert key_result is not None
+        resolved = mgr.resolve_tenant_by_api_key(key_result["key"])
+        assert resolved is not None
+        assert resolved.tenant_id == tenant.tenant_id
+
+    def test_get_tenant_by_bic(self):
+        from korenet_infrastructure.services.tenant_manager import TenantManager
+        mgr = TenantManager()
+        mgr.create_tenant(name="sb", institution_bic="SBZAZAJJ")
+        found = mgr.get_tenant_by_bic("SBZAZAJJ")
+        assert found is not None
+        assert found.name == "sb"
+
+    def test_list_tenants_filter(self):
+        from korenet_infrastructure.services.tenant_manager import TenantManager
+        mgr = TenantManager()
+        t1 = mgr.create_tenant(name="bank-a")
+        mgr.create_tenant(name="bank-b")
+        mgr.activate_tenant(t1.tenant_id)
+        active = mgr.list_tenants(status="ACTIVE")
+        assert len(active) == 1
+
+    def test_tier_quotas(self):
+        from korenet_infrastructure.services.tenant_manager import TenantManager
+        mgr = TenantManager()
+        t = mgr.create_tenant(name="sovereign-bank", tier="SOVEREIGN")
+        assert t.quota.max_payments_per_day == 1000000
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.tenant_manager import TenantManager
+        mgr = TenantManager()
+        mgr.create_tenant(name="bank-a")
+        dash = mgr.get_dashboard()
+        assert dash["total_tenants"] == 1
+        assert dash["pending"] == 1
+
+
+class TestBatchPaymentProcessor:
+    """Tests for the Batch Payment Processor."""
+
+    def test_parse_csv(self):
+        from korenet_infrastructure.services.batch_processor import BatchPaymentProcessor
+        proc = BatchPaymentProcessor()
+        csv_data = (
+            "amount,currency,sender_name,sender_bic,sender_account,"
+            "beneficiary_name,beneficiary_account,receiver_bic,payment_type\n"
+            "100,ZAR,Sender Co,SBZAZAJJ,1234567890,"
+            "Beneficiary Ltd,0987654321,CABLZAJJ,EFT\n"
+            "200,ZAR,Sender Co,SBZAZAJJ,1234567890,"
+            "Beneficiary 2,1122334455,FIRNZAJJ,EFT\n"
+        )
+        items = proc.parse_csv(csv_data)
+        assert len(items) == 2
+        assert items[0].amount == 100.0
+        assert items[1].beneficiary_name == "Beneficiary 2"
+
+    def test_parse_json(self):
+        from korenet_infrastructure.services.batch_processor import BatchPaymentProcessor
+        proc = BatchPaymentProcessor()
+        json_data = json.dumps([
+            {"amount": 50, "currency": "ZAR", "sender_name": "S", "sender_bic": "SBZAZAJJ",
+             "sender_account": "123", "beneficiary_name": "B", "beneficiary_account": "456",
+             "receiver_bic": "CABLZAJJ"},
+        ])
+        items = proc.parse_json(json_data)
+        assert len(items) == 1
+        assert items[0].amount == 50.0
+
+    def test_validate_item_missing_fields(self):
+        from korenet_infrastructure.services.batch_processor import BatchPaymentProcessor, BatchPaymentItem
+        proc = BatchPaymentProcessor()
+        item = BatchPaymentItem(amount=0)
+        error = proc.validate_item(item)
+        assert error is not None
+        assert "positive" in error.lower()
+
+    def test_validate_item_valid(self):
+        from korenet_infrastructure.services.batch_processor import BatchPaymentProcessor, BatchPaymentItem
+        proc = BatchPaymentProcessor()
+        item = BatchPaymentItem(
+            amount=100, sender_name="S", sender_bic="SBZAZAJJ",
+            beneficiary_name="B", beneficiary_account="123",
+        )
+        error = proc.validate_item(item)
+        assert error is None
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.batch_processor import BatchPaymentProcessor
+        proc = BatchPaymentProcessor()
+        dash = proc.get_dashboard()
+        assert dash["total_batches"] == 0
+
+
+class TestAuditLogger:
+    """Tests for the Audit Log Service."""
+
+    def test_log_entry(self):
+        from korenet_infrastructure.services.audit_logger import AuditLogger
+        logger = AuditLogger()
+        entry = logger.log(
+            category="AUTH", action="login",
+            actor="admin", outcome="SUCCESS",
+        )
+        assert entry.category == "AUTH"
+        assert entry.action == "login"
+        assert entry.actor == "admin"
+
+    def test_log_auth(self):
+        from korenet_infrastructure.services.audit_logger import AuditLogger
+        logger = AuditLogger()
+        entry = logger.log_auth("login", "admin", outcome="SUCCESS")
+        assert entry.category == "AUTH"
+
+    def test_log_payment(self):
+        from korenet_infrastructure.services.audit_logger import AuditLogger
+        logger = AuditLogger()
+        entry = logger.log_payment("process", "KID-123")
+        assert entry.category == "PAYMENT"
+        assert entry.resource_id == "KID-123"
+
+    def test_search_by_category(self):
+        from korenet_infrastructure.services.audit_logger import AuditLogger
+        logger = AuditLogger()
+        logger.log("AUTH", "login", actor="admin")
+        logger.log("PAYMENT", "process", actor="system")
+        logger.log("AUTH", "logout", actor="admin")
+        result = logger.search(category="AUTH")
+        assert result["total"] == 2
+
+    def test_search_by_query(self):
+        from korenet_infrastructure.services.audit_logger import AuditLogger
+        logger = AuditLogger()
+        logger.log("AUTH", "login", actor="admin")
+        logger.log("AUTH", "login", actor="operator")
+        result = logger.search(query="admin")
+        assert result["total"] == 1
+
+    def test_search_pagination(self):
+        from korenet_infrastructure.services.audit_logger import AuditLogger
+        logger = AuditLogger()
+        for i in range(10):
+            logger.log("SYSTEM", f"action_{i}")
+        result = logger.search(limit=3, offset=0)
+        assert len(result["entries"]) == 3
+        assert result["has_more"] is True
+
+    def test_export_json(self):
+        from korenet_infrastructure.services.audit_logger import AuditLogger
+        logger = AuditLogger()
+        logger.log("AUTH", "login", actor="admin")
+        entries = logger.export_json(category="AUTH")
+        assert len(entries) == 1
+
+    def test_categories(self):
+        from korenet_infrastructure.services.audit_logger import AuditLogger
+        logger = AuditLogger()
+        logger.log("AUTH", "login")
+        logger.log("PAYMENT", "process")
+        cats = logger.get_categories()
+        assert cats["AUTH"] == 1
+        assert cats["PAYMENT"] == 1
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.audit_logger import AuditLogger
+        logger = AuditLogger()
+        logger.log("AUTH", "login")
+        dash = logger.get_dashboard()
+        assert dash["total_entries"] == 1
+
+    def test_retention(self):
+        from korenet_infrastructure.services.audit_logger import AuditLogger
+        logger = AuditLogger(max_entries=5)
+        for i in range(10):
+            logger.log("SYSTEM", f"action_{i}")
+        # Should be capped at 5
+        assert len(logger._entries) == 5
+
+
+class TestPaymentScheduler:
+    """Tests for the Payment Scheduler."""
+
+    def test_schedule_payment(self):
+        from korenet_infrastructure.services.payment_scheduler import PaymentScheduler
+        sched = PaymentScheduler()
+        s = sched.schedule_payment(
+            amount=100, currency="ZAR",
+            sender_bic="SBZAZAJJ", beneficiary_account="123",
+            receiver_bic="CABLZAJJ", scheduled_for="2026-04-01T10:00:00Z",
+        )
+        assert s.amount == 100
+        assert s.status.value == "PENDING"
+        assert "SCH-" in s.schedule_id
+
+    def test_recurring_schedule(self):
+        from korenet_infrastructure.services.payment_scheduler import PaymentScheduler
+        sched = PaymentScheduler()
+        s = sched.schedule_payment(
+            amount=500, recurrence="MONTHLY",
+            scheduled_for="2026-04-01T10:00:00Z",
+        )
+        assert s.recurrence.value == "MONTHLY"
+        assert s.max_executions == 12  # default for recurring
+
+    def test_cancel_schedule(self):
+        from korenet_infrastructure.services.payment_scheduler import PaymentScheduler
+        sched = PaymentScheduler()
+        s = sched.schedule_payment(amount=100, scheduled_for="2026-04-01T10:00:00Z")
+        cancelled = sched.cancel_schedule(s.schedule_id)
+        assert cancelled is not None
+        assert cancelled.status.value == "CANCELLED"
+
+    def test_pause_resume_schedule(self):
+        from korenet_infrastructure.services.payment_scheduler import PaymentScheduler
+        sched = PaymentScheduler()
+        s = sched.schedule_payment(amount=100, scheduled_for="2026-04-01T10:00:00Z")
+        paused = sched.pause_schedule(s.schedule_id)
+        assert paused is not None
+        assert paused.status.value == "PAUSED"
+        resumed = sched.resume_schedule(s.schedule_id)
+        assert resumed is not None
+        assert resumed.status.value == "PENDING"
+
+    def test_list_schedules_filter(self):
+        from korenet_infrastructure.services.payment_scheduler import PaymentScheduler
+        sched = PaymentScheduler()
+        sched.schedule_payment(amount=100, scheduled_for="2026-04-01T10:00:00Z")
+        s2 = sched.schedule_payment(amount=200, scheduled_for="2026-04-02T10:00:00Z")
+        sched.cancel_schedule(s2.schedule_id)
+        pending = sched.list_schedules(status="PENDING")
+        assert len(pending) == 1
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.payment_scheduler import PaymentScheduler
+        sched = PaymentScheduler()
+        sched.schedule_payment(amount=100, scheduled_for="2026-04-01T10:00:00Z")
+        dash = sched.get_dashboard()
+        assert dash["total_schedules"] == 1
+        assert dash["pending"] == 1
+
+
+class TestComplianceReporter:
+    """Tests for the Compliance Reporting Service."""
+
+    def test_record_alert(self):
+        from korenet_infrastructure.services.compliance_reporter import ComplianceReporter
+        reporter = ComplianceReporter()
+        alert = reporter.record_alert(
+            alert_type="AML_HIGH_VALUE",
+            risk_level="HIGH",
+            entity_name="Test Entity",
+            description="High-value transaction",
+        )
+        assert alert.alert_type == "AML_HIGH_VALUE"
+        assert alert.risk_level == "HIGH"
+
+    def test_resolve_alert(self):
+        from korenet_infrastructure.services.compliance_reporter import ComplianceReporter
+        reporter = ComplianceReporter()
+        alert = reporter.record_alert(alert_type="AML_HIGH_VALUE", risk_level="HIGH")
+        resolved = reporter.resolve_alert(alert.alert_id, resolved_by="admin")
+        assert resolved is not None
+        assert resolved.is_resolved is True
+        assert resolved.resolved_by == "admin"
+
+    def test_aml_scan_high_value(self):
+        from korenet_infrastructure.services.compliance_reporter import ComplianceReporter
+        reporter = ComplianceReporter()
+        txns = [{"amount": 150000, "currency": "ZAR", "sender_name": "Big Corp", "kore_id": "KID-1"}]
+        report = reporter.run_aml_scan(txns)
+        assert report.report_type == "AML"
+        assert report.total_alerts > 0
+        assert any(a.alert_type == "AML_HIGH_VALUE" for a in report.alerts)
+
+    def test_aml_scan_clean(self):
+        from korenet_infrastructure.services.compliance_reporter import ComplianceReporter
+        reporter = ComplianceReporter()
+        txns = [{"amount": 100, "currency": "ZAR", "sender_name": "Small Co"}]
+        report = reporter.run_aml_scan(txns)
+        assert report.total_alerts == 0
+
+    def test_pep_screening(self):
+        from korenet_infrastructure.services.compliance_reporter import ComplianceReporter
+        reporter = ComplianceReporter()
+        entities = [
+            {"name": "Minister of Finance", "bic": "SBZAZAJJ"},
+            {"name": "Normal Person", "bic": "CABLZAJJ"},
+        ]
+        report = reporter.run_pep_screening(entities)
+        assert report.report_type == "PEP"
+        assert report.total_alerts == 1
+
+    def test_sanctions_screening(self):
+        from korenet_infrastructure.services.compliance_reporter import ComplianceReporter
+        reporter = ComplianceReporter()
+        entities = [
+            {"name": "Bank of Iran", "bic": "BMJIIRTH"},
+            {"name": "SA Bank", "bic": "SBZAZAJJ"},
+        ]
+        report = reporter.run_sanctions_screening(entities)
+        assert report.report_type == "SANCTIONS"
+        assert report.total_alerts == 1
+
+    def test_consolidated_report(self):
+        from korenet_infrastructure.services.compliance_reporter import ComplianceReporter
+        reporter = ComplianceReporter()
+        txns = [{"amount": 200000, "currency": "ZAR", "sender_name": "Big Corp"}]
+        entities = [{"name": "Minister of Defence", "bic": "SBZAZAJJ"}]
+        report = reporter.generate_consolidated_report(transactions=txns, entities=entities)
+        assert report.report_type == "CONSOLIDATED"
+        assert report.total_alerts >= 2  # AML + PEP
+
+    def test_list_reports(self):
+        from korenet_infrastructure.services.compliance_reporter import ComplianceReporter
+        reporter = ComplianceReporter()
+        reporter.run_aml_scan([{"amount": 100, "sender_name": "A"}])
+        reporter.run_pep_screening([{"name": "B", "bic": "SBZAZAJJ"}])
+        reports = reporter.list_reports()
+        assert len(reports) == 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.compliance_reporter import ComplianceReporter
+        reporter = ComplianceReporter()
+        reporter.record_alert(alert_type="TEST", risk_level="LOW")
+        dash = reporter.get_dashboard()
+        assert dash["total_alerts"] == 1
+
+
+class TestGrpcService:
+    """Tests for the gRPC Service Layer."""
+
+    def test_list_services(self):
+        from korenet_infrastructure.services.grpc_service import KoreNetGrpcService
+        svc = KoreNetGrpcService()
+        services = svc.list_services()
+        assert "KoreNetPaymentService" in services
+        assert "KoreNetValidationService" in services
+        assert "KoreNetFXService" in services
+        assert "KoreNetComplianceService" in services
+        assert "KoreNetHealthService" in services
+        assert "KoreNetSchedulerService" in services
+
+    def test_register_handler(self):
+        from korenet_infrastructure.services.grpc_service import KoreNetGrpcService
+        svc = KoreNetGrpcService()
+        svc.register_handler("KoreNetHealthService", "HealthCheck", lambda req: {"status": "OK"})
+        result = svc.invoke("KoreNetHealthService", "HealthCheck", {})
+        assert result["status"] == "OK"
+
+    def test_invoke_unimplemented(self):
+        from korenet_infrastructure.services.grpc_service import KoreNetGrpcService
+        svc = KoreNetGrpcService()
+        result = svc.invoke("Nonexistent", "Method", {})
+        assert result["status_code"] == 12  # UNIMPLEMENTED
+
+    def test_invoke_error_handling(self):
+        from korenet_infrastructure.services.grpc_service import KoreNetGrpcService
+        svc = KoreNetGrpcService()
+
+        def bad_handler(req):
+            raise ValueError("test error")
+
+        svc.register_handler("TestService", "BadMethod", bad_handler)
+        result = svc.invoke("TestService", "BadMethod", {})
+        assert result["status_code"] == 13  # INTERNAL
+
+    def test_call_history(self):
+        from korenet_infrastructure.services.grpc_service import KoreNetGrpcService
+        svc = KoreNetGrpcService()
+        svc.register_handler("TestSvc", "Method", lambda req: {"ok": True})
+        svc.invoke("TestSvc", "Method", {"data": "test"})
+        history = svc.get_call_history()
+        assert len(history) == 1
+        assert history[0]["method"] == "Method"
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.grpc_service import KoreNetGrpcService
+        svc = KoreNetGrpcService()
+        svc.register_handler("TestSvc", "Method", lambda req: {"ok": True})
+        svc.invoke("TestSvc", "Method", {})
+        dash = svc.get_dashboard()
+        assert dash["total_calls"] == 1
+        assert dash["success_calls"] == 1
+
+    def test_method_types(self):
+        from korenet_infrastructure.services.grpc_service import KoreNetGrpcService
+        svc = KoreNetGrpcService()
+        services = svc.list_services()
+        # StreamPaymentUpdates should be SERVER_STREAM
+        payment_methods = services.get("KoreNetPaymentService", [])
+        stream_methods = [m for m in payment_methods if m["name"] == "StreamPaymentUpdates"]
+        assert len(stream_methods) == 1
+        assert stream_methods[0]["method_type"] == "SERVER_STREAM"
+
+
+class TestNewServicesInit:
+    """Test that all new services are importable from __init__."""
+
+    def test_webhook_notifier_import(self):
+        from korenet_infrastructure.services import WebhookNotifier
+        assert WebhookNotifier is not None
+
+    def test_tenant_manager_import(self):
+        from korenet_infrastructure.services import TenantManager
+        assert TenantManager is not None
+
+    def test_batch_processor_import(self):
+        from korenet_infrastructure.services import BatchPaymentProcessor
+        assert BatchPaymentProcessor is not None
+
+    def test_audit_logger_import(self):
+        from korenet_infrastructure.services import AuditLogger
+        assert AuditLogger is not None
+
+    def test_payment_scheduler_import(self):
+        from korenet_infrastructure.services import PaymentScheduler
+        assert PaymentScheduler is not None
+
+    def test_compliance_reporter_import(self):
+        from korenet_infrastructure.services import ComplianceReporter
+        assert ComplianceReporter is not None
+
+    def test_grpc_service_import(self):
+        from korenet_infrastructure.services import KoreNetGrpcService
+        assert KoreNetGrpcService is not None
+
+    def test_enums_import(self):
+        from korenet_infrastructure.services import (
+            WebhookEventType, DeliveryStatus,
+            TenantStatus, TenantTier,
+            BatchStatus,
+            AuditCategory, AuditOutcome,
+            ScheduleStatus, RecurrenceType,
+            ReportType, RiskLevel,
+            GrpcMethodType,
+        )
+        assert WebhookEventType is not None
+        assert TenantTier.SOVEREIGN.value == "SOVEREIGN"
+        assert BatchStatus.COMPLETED.value == "COMPLETED"
+
+
+class TestInitDbNewDatabases:
+    """Test that init-db.sql includes new module databases."""
+
+    def test_init_db_has_new_databases(self):
+        with open("deploy/korenet-api/init-db.sql") as f:
+            content = f.read()
+        for db_name in [
+            "korenet_webhooks", "korenet_tenants", "korenet_audit",
+            "korenet_scheduler", "korenet_compliance_reports",
+            "korenet_batch", "korenet_grpc",
+        ]:
+            assert db_name in content, f"Missing database: {db_name}"
+
+    def test_init_db_grants_new_databases(self):
+        with open("deploy/korenet-api/init-db.sql") as f:
+            content = f.read()
+        for db_name in [
+            "korenet_webhooks", "korenet_tenants", "korenet_audit",
+            "korenet_scheduler", "korenet_compliance_reports",
+            "korenet_batch", "korenet_grpc",
+        ]:
+            assert f"GRANT ALL PRIVILEGES ON DATABASE {db_name}" in content
