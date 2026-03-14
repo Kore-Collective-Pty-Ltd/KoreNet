@@ -1462,13 +1462,13 @@ def generate_dashboard_html(
             const panel = document.getElementById('webhook-engine-panel');
             const countEl = document.getElementById('webhook-engine-count');
             if (!panel || !we) return;
-            const total = we.total_dispatched || 0;
+            const total = we.total_deliveries || 0;
             countEl.textContent = total + ' deliveries';
             if (total === 0) return;
             let html = '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;">';
-            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-green)">' + (we.total_delivered || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Delivered</div></div>';
-            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-red)">' + (we.total_failed || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Failed</div></div>';
-            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-yellow)">' + (we.dead_letter_count || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Dead Letter</div></div>';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-green)">' + (we.delivered || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Delivered</div></div>';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-red)">' + (we.failed || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Failed</div></div>';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-yellow)">' + (we.dead_letter || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Dead Letter</div></div>';
             html += '</div>';
             panel.innerHTML = html;
         }}
@@ -1483,7 +1483,7 @@ def generate_dashboard_html(
             let html = '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;">';
             html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-blue)">' + total + '</div><div style="font-size:10px;color:var(--text-muted)">Workspaces</div></div>';
             html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-green)">' + (ti.active_workspaces || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Active</div></div>';
-            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-yellow)">' + (ti.active_contexts || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Contexts</div></div>';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-yellow)">' + (ti.active_sessions || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Contexts</div></div>';
             html += '</div>';
             panel.innerHTML = html;
         }}
