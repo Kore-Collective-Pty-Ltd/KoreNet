@@ -297,6 +297,26 @@ class WebhookNotifier:
         logger.error("Webhook delivery failed after %d attempts: %s -> %s",
                       endpoint.max_retries, payload.get("event_type"), endpoint.url)
 
+    def retry_delivery(self, delivery_id: str) -> Optional[WebhookDelivery]:
+        """Retry a failed webhook delivery."""
+        delivery = None
+        for d in self._deliveries:
+            if d.delivery_id == delivery_id:
+                delivery = d
+                break
+        if not delivery or delivery.status != DeliveryStatus.FAILED:
+            return None
+
+        endpoint = self._endpoints.get(delivery.endpoint_id)
+        if not endpoint:
+            return None
+
+        # Reset and re-attempt delivery
+        delivery.status = DeliveryStatus.RETRYING
+        delivery.error = ""
+        self._deliver(endpoint, delivery, delivery.payload)
+        return delivery
+
     def get_deliveries(self, limit: int = 100, endpoint_id: Optional[str] = None,
                        status: Optional[str] = None) -> List[WebhookDelivery]:
         """Get delivery history with optional filtering."""
