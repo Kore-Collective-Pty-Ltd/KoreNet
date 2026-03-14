@@ -1045,7 +1045,7 @@ def create_app(
             origin_host = parsed.hostname or ""
             server_host = ws.headers.get("host", "").split(":")[0]
             # Accept same-origin connections (dashboard served from same host)
-            is_same_origin = origin_host == server_host or origin_host in ("localhost", "127.0.0.1")
+            is_same_origin = origin_host == server_host or (origin_host in ("localhost", "127.0.0.1") and server_host in ("localhost", "127.0.0.1"))
             is_allowed_origin = origin in cors_origins
             if not is_same_origin and not is_allowed_origin:
                 await ws.close(code=4003, reason="Origin not allowed")
