@@ -12,7 +12,6 @@ pydantic>=2.5.0
 asyncio; python_version < "3.4"
 dataclasses; python_version < "3.7"
 pytest
-pytest-asyncio
 PyPDF2
 pypdf>=3.0
 black==24.3.0
@@ -25,7 +24,6 @@ SQLAlchemy==2.0.36
 # mysqlclient==2.2.4        # MySQL/MariaDB (requires build tools)
 # pymssql==2.3.2            # SQL Server (or use ODBC driver)
 # pyodbc==5.2.0             # SQL Server via ODBC
-requests
 
 # SYMBOLIC System Dependencies - SA Financial Compliance
 cryptography>=41.0.0
@@ -48,7 +46,6 @@ pytest-asyncio>=0.21.0
 
 # JWT authentication
 PyJWT==2.8.0
-cryptography>=41.0.0
 
 # Azure SDK packages
 azure-identity==1.16.1
