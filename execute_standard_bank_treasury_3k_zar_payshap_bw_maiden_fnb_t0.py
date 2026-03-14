@@ -341,11 +341,11 @@ ULL_TARGETS = [
     "KoreOrchestrator", "CoreLedger", "BeneficiaryLedger",
 ]
 
-# Ledger Types for Sync (retained for reference / future use)
-# LEDGER_TYPES = [
-#     "KoreLedger", "CoreLedger", "ULL", "UAL", "UBL",
-#     "KoreChain", "BeneficiaryLedger", "GovernanceLedger", "ComplianceLedger",
-# ]
+# Ledger Types for Sync
+LEDGER_TYPES = [
+    "KoreLedger", "CoreLedger", "ULL", "UAL", "UBL",
+    "KoreChain", "BeneficiaryLedger", "GovernanceLedger", "ComplianceLedger",
+]
 
 # Output Directory
 OUTPUT_DIR = os.path.join(
@@ -425,15 +425,11 @@ def get_auth_headers(payload: Optional[Dict[str, Any]] = None) -> Dict[str, str]
 
 
 def generate_kore_id() -> str:
-    """Generate KoreID following KoreIdService pattern.
-
-    Uses ``-`` instead of ``/`` as the date separator so the ID is safe
-    for use in file-system paths and URL path segments without encoding.
-    """
+    """Generate KoreID following KoreIdService pattern."""
     date_part = datetime.now().strftime("%d%m%y") + "01"
     unique_id = uuid.uuid4().hex[:24].upper()
     return (
-        f"{date_part}-{unique_id[:8]}-{unique_id[8:12]}-"
+        f"{date_part}/{unique_id[:8]}-{unique_id[8:12]}-"
         f"{unique_id[12:16]}-{unique_id[16:20]}-{unique_id[20:24]}"
     )
 
@@ -599,86 +595,56 @@ def broadcast_to_ull(
     """
     Broadcast transaction to Universal Ledger Layer (ULL).
 
-    Calls KoreNet API POST /api/v1/ull/broadcast matching the deployed
-    ULLBroadcastRequest schema (operation, kore_id, payment_reference,
-    target_systems, timestamp are required).
+    Calls KoreNet API POST /api/v1/ull/broadcast for each ULL target.
+    Each per-target request recomputes HMAC auth headers so the signature
+    matches the actual payload sent and each request gets a unique
+    idempotency key.
     """
     import requests
 
     logger.info("Broadcasting to Universal Ledger Layer (%d targets)...", len(ULL_TARGETS))
 
-    ts = datetime.now(timezone.utc).isoformat()
     broadcast_payload = {
-        "operation": f"ULL_BROADCAST_{rail}",
         "kore_id": kore_id,
-        "payment_reference": TRANSFER_REFERENCE,
-        "payment_data": {
-            "uetr": uetr,
-            "amount": amount,
-            "currency": TRANSFER_CURRENCY,
-            "rail": rail,
-            "source_bic": SOURCE_ACCOUNT["swiftCode"],
-            "destination_bic": BENEFICIARY_ACCOUNT["swiftCode"],
-            "beneficiary_name": BENEFICIARY_ACCOUNT["accountName"],
-            "payshap_proxy_id": BENEFICIARY_ACCOUNT["payshapId"],
-            "settlement_type": SETTLEMENT_TYPE,
-        },
-        "validation_data": {
-            "status": "VALIDATED",
-            "settlement_confirmed": True,
-        },
-        "workflow_reference": f"WF-{uuid.uuid4().hex[:12].upper()}",
-        "target_systems": ULL_TARGETS,
-        "sync_mode": "immediate",
-        "timestamp": ts,
+        "uetr": uetr,
+        "amount": amount,
+        "currency": TRANSFER_CURRENCY,
+        "rail": rail,
+        "source_bic": SOURCE_ACCOUNT["swiftCode"],
+        "destination_bic": BENEFICIARY_ACCOUNT["swiftCode"],
+        "beneficiary_name": BENEFICIARY_ACCOUNT["accountName"],
+        "payshap_proxy_id": BENEFICIARY_ACCOUNT["payshapId"],
+        "settlement_type": SETTLEMENT_TYPE,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "targets": ULL_TARGETS,
+        "ledger_types": LEDGER_TYPES,
     }
 
-    headers = get_auth_headers(broadcast_payload)
     results: Dict[str, str] = {}
 
-    # Single broadcast call with all targets
-    url = f"{API_BASE_URL}/api/v1/ull/broadcast"
-    try:
-        resp = requests.post(
-            url, json=broadcast_payload, headers=headers, timeout=30,
-        )
-        if resp.status_code in (200, 201, 202):
-            for target in ULL_TARGETS:
+    for target in ULL_TARGETS:
+        target_payload = {**broadcast_payload, "target": target}
+        target_headers = get_auth_headers(target_payload)
+        url = f"{API_BASE_URL}/api/v1/ull/broadcast"
+        try:
+            resp = requests.post(
+                url, json=target_payload, headers=target_headers, timeout=30,
+            )
+            if resp.status_code in (200, 201, 202):
                 results[target] = "DELIVERED"
-            logger.info("  ULL broadcast: DELIVERED (HTTP %d)", resp.status_code)
-        else:
-            body = resp.text[:200]
-            logger.warning("  ULL broadcast: HTTP %d - %s", resp.status_code, body)
-            # Fall back to per-target broadcast
-            for target in ULL_TARGETS:
-                target_payload = {**broadcast_payload, "target_systems": [target]}
-                target_headers = get_auth_headers(target_payload)
-                target_url = f"{API_BASE_URL}/api/v1/ull/broadcast/{target}"
-                try:
-                    tresp = requests.post(
-                        target_url, json=target_payload, headers=target_headers, timeout=30,
-                    )
-                    if tresp.status_code in (200, 201, 202):
-                        results[target] = "DELIVERED"
-                        logger.info("  ULL -> %s: DELIVERED (HTTP %d)", target, tresp.status_code)
-                    else:
-                        results[target] = f"HTTP_{tresp.status_code}"
-                        logger.warning("  ULL -> %s: HTTP %d", target, tresp.status_code)
-                except Exception as exc:
-                    results[target] = f"ERROR: {exc}"
-                    logger.error("  ULL -> %s: ERROR: %s", target, exc)
-    except requests.exceptions.ConnectionError:
-        for target in ULL_TARGETS:
+                logger.info("  ULL -> %s: DELIVERED (HTTP %d)", target, resp.status_code)
+            else:
+                results[target] = f"HTTP_{resp.status_code}"
+                logger.warning("  ULL -> %s: HTTP %d", target, resp.status_code)
+        except requests.exceptions.ConnectionError:
             results[target] = "CONNECTION_QUEUED"
-        logger.warning("  ULL broadcast: CONNECTION_QUEUED (will retry)")
-    except requests.exceptions.Timeout:
-        for target in ULL_TARGETS:
+            logger.warning("  ULL -> %s: CONNECTION_QUEUED (will retry)", target)
+        except requests.exceptions.Timeout:
             results[target] = "TIMEOUT_QUEUED"
-        logger.warning("  ULL broadcast: TIMEOUT_QUEUED (will retry)")
-    except Exception as exc:
-        for target in ULL_TARGETS:
+            logger.warning("  ULL -> %s: TIMEOUT_QUEUED (will retry)", target)
+        except Exception as exc:
             results[target] = f"ERROR: {exc}"
-        logger.error("  ULL broadcast: ERROR: %s", exc)
+            logger.error("  ULL -> %s: ERROR: %s", target, exc)
 
     delivered = sum(1 for v in results.values() if v == "DELIVERED")
     logger.info("ULL broadcast complete: %d/%d delivered", delivered, len(ULL_TARGETS))
@@ -723,19 +689,23 @@ def execute_release_workflow(
         f"REL-{datetime.now().strftime('%Y%m%d%H%M%S')}-"
         f"{uuid.uuid4().hex[:12].upper()}"
     )
-    # Step 1: Fund release from vault (deployed: /api/v1/vault/release-workflow)
+    headers = get_auth_headers({"kore_id": kore_id, "release_id": release_id})
+
+    # Step 1: Fund release from vault
     logger.info("Release Step 1: Fund release from vault...")
     release_payload = {
-        "vaultId": SOURCE_ACCOUNT["vaultId"],
-        "koreId": kore_id,
-        "releaseAmount": amount,
+        "kore_id": kore_id,
+        "uetr": uetr,
+        "vault_id": SOURCE_ACCOUNT["vaultId"],
+        "amount": amount,
         "currency": TRANSFER_CURRENCY,
-        "preserveEscrows": list(PRESERVED_ACCOUNTS),
+        "release_id": release_id,
+        "rail_payment_id": rail_payment_id,
     }
     try:
         resp = requests.post(
-            f"{API_BASE_URL}/api/v1/vault/release-workflow",
-            json=release_payload, headers=get_auth_headers(release_payload), timeout=30,
+            f"{API_BASE_URL}/api/v1/vault/release",
+            json=release_payload, headers=headers, timeout=30,
         )
         steps.append({
             "step": "fund_release",
@@ -756,10 +726,9 @@ def execute_release_workflow(
         })
     logger.info("  Fund release: %s", steps[-1]["status"])
 
-    # Step 2: Dissolve vault pairings (deployed: /api/v1/vault/sync)
+    # Step 2: Dissolve vault pairings (excluding preserved accounts)
     logger.info("Release Step 2: Dissolve vault pairings...")
     dissolve_payload = {
-        "operation": "DISSOLVE_PAIRINGS",
         "vault_id": SOURCE_ACCOUNT["vaultId"],
         "kore_id": kore_id,
         "preserved_accounts": list(PRESERVED_ACCOUNTS),
@@ -767,8 +736,8 @@ def execute_release_workflow(
     }
     try:
         resp = requests.post(
-            f"{API_BASE_URL}/api/v1/vault/sync",
-            json=dissolve_payload, headers=get_auth_headers(dissolve_payload), timeout=30,
+            f"{API_BASE_URL}/api/v1/vault/dissolve-pairings",
+            json=dissolve_payload, headers=headers, timeout=30,
         )
         steps.append({
             "step": "dissolve_pairings",
@@ -789,10 +758,9 @@ def execute_release_workflow(
         })
     logger.info("  Dissolve pairings: %s", steps[-1]["status"])
 
-    # Step 3: Master vault synchronization (deployed: /api/v1/vault/master/merge-sync)
+    # Step 3: Master vault synchronization
     logger.info("Release Step 3: Master vault synchronization...")
     sync_payload = {
-        "operation": "MASTER_VAULT_SYNC",
         "vault_id": SOURCE_ACCOUNT["vaultId"],
         "kore_id": kore_id,
         "sync_targets": ["MasterVault", "BALKC", "CoreLedger"],
@@ -800,8 +768,8 @@ def execute_release_workflow(
     }
     try:
         resp = requests.post(
-            f"{API_BASE_URL}/api/v1/vault/master/merge-sync",
-            json=sync_payload, headers=get_auth_headers(sync_payload), timeout=30,
+            f"{API_BASE_URL}/api/v1/vault/master-sync",
+            json=sync_payload, headers=headers, timeout=30,
         )
         steps.append({
             "step": "master_vault_sync",
@@ -838,18 +806,17 @@ def execute_release_workflow(
         ull_result["status"], ull_result["delivered"], ull_result["total"],
     )
 
-    # Step 5: Pairing reinstatement (deployed: /api/v1/vault/sync)
+    # Step 5: Pairing reinstatement
     logger.info("Release Step 5: Pairing reinstatement...")
     reinstate_payload = {
-        "operation": "REINSTATE_PAIRINGS",
         "vault_id": SOURCE_ACCOUNT["vaultId"],
         "kore_id": kore_id,
         "release_id": release_id,
     }
     try:
         resp = requests.post(
-            f"{API_BASE_URL}/api/v1/vault/sync",
-            json=reinstate_payload, headers=get_auth_headers(reinstate_payload), timeout=30,
+            f"{API_BASE_URL}/api/v1/vault/reinstate-pairings",
+            json=reinstate_payload, headers=headers, timeout=30,
         )
         steps.append({
             "step": "reinstate_pairings",
@@ -869,22 +836,21 @@ def execute_release_workflow(
         })
     logger.info("  Pairing reinstatement: %s", steps[-1]["status"])
 
-    # Step 6: Settlement confirmation (deployed: /api/v1/settlements/{kore_id}/complete)
+    # Step 6: Settlement confirmation
     logger.info("Release Step 6: Settlement confirmation...")
-    safe_kore_id = kore_id.replace("/", "_")
     confirm_payload = {
-        "operation": "SETTLEMENT_COMPLETE",
         "kore_id": kore_id,
-        "payment_reference": rail_payment_id or TRANSFER_REFERENCE,
-        "workflow_reference": release_id,
-        "enable_monitoring": True,
-        "monitoring_duration_hours": 24,
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "uetr": uetr,
+        "rail_payment_id": rail_payment_id,
+        "settlement_type": SETTLEMENT_TYPE,
+        "amount": amount,
+        "currency": TRANSFER_CURRENCY,
+        "release_id": release_id,
     }
     try:
         resp = requests.post(
-            f"{API_BASE_URL}/api/v1/settlements/{safe_kore_id}/complete",
-            json=confirm_payload, headers=get_auth_headers(confirm_payload), timeout=30,
+            f"{API_BASE_URL}/api/v1/settlement/confirm",
+            json=confirm_payload, headers=headers, timeout=30,
         )
         steps.append({
             "step": "settlement_confirmation",
