@@ -29,6 +29,14 @@ from .grpc_service import KoreNetGrpcService, GrpcMethodType
 from .grpc_client_sdk import KoreNetClient, GrpcClientConfig, GrpcResponse
 from .rate_limiter import RateLimiter, RateLimitConfig
 from .pipeline_orchestrator import PipelineOrchestrator, PipelineStep, PipelineExecution
+from .vault_manager import VaultManager, VaultStatus, OperationType
+from .persistent_pipeline import PersistentPipeline, PersistentExecution
+from .redis_rate_limiter import RedisRateLimiter, RateLimitRule
+from .webhook_delivery_engine import WebhookDeliveryEngine, DeliveryState
+from .tenant_isolation import TenantIsolationManager, TenantWorkspace
+from .compliance_rules_engine import ComplianceRulesEngine, ComplianceDecision
+from .grpc_proto_service import GrpcProtoService
+from .cicd_hardening import CICDHardeningManager, DeploymentStrategy, DeploymentStatus
 
 __all__ = [
     "BICValidator",
@@ -85,4 +93,21 @@ __all__ = [
     "PipelineOrchestrator",
     "PipelineStep",
     "PipelineExecution",
+    "VaultManager",
+    "VaultStatus",
+    "OperationType",
+    "PersistentPipeline",
+    "PersistentExecution",
+    "RedisRateLimiter",
+    "RateLimitRule",
+    "WebhookDeliveryEngine",
+    "DeliveryState",
+    "TenantIsolationManager",
+    "TenantWorkspace",
+    "ComplianceRulesEngine",
+    "ComplianceDecision",
+    "GrpcProtoService",
+    "CICDHardeningManager",
+    "DeploymentStrategy",
+    "DeploymentStatus",
 ]
