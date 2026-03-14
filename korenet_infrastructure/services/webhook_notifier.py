@@ -37,6 +37,7 @@ class WebhookEventType(Enum):
     COMPLIANCE_RESULT = "compliance.result"
     ONBOARDING_STATUS = "onboarding.status_change"
     REPAIR_COMPLETED = "repair.completed"
+    TEST_PING = "test.ping"
 
 
 class DeliveryStatus(Enum):
