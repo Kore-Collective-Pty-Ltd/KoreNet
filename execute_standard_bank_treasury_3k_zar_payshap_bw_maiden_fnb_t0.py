@@ -956,7 +956,7 @@ def execute_kip_resync(
         from kip_pack.pack_builder import PaymentContext, build_kip_pack
 
         ctx = PaymentContext(
-            pid=safe_kore_id,
+            pid=kore_id,
             uetr=uetr,
             trn=TRANSFER_REFERENCE,
             amount=amount,
