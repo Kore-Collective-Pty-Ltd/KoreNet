@@ -3076,7 +3076,7 @@ def create_app(
     def webhook_retry_process() -> Dict[str, Any]:
         """Process the webhook retry queue."""
         result = webhook_retry.process_retry_queue()
-        return result
+        return {"total": len(result), "processed": [r.to_dict() if hasattr(r, "to_dict") else r for r in result]}
 
     @app.get("/api/v1/webhook-retry/queue", tags=["Webhook Retry Worker"],
              dependencies=[Depends(auth_mw.require_auth)])
@@ -3211,7 +3211,8 @@ def create_app(
              dependencies=[Depends(auth_mw.require_auth)])
     def compliance_dashboard_geographic() -> Dict[str, Any]:
         """Get geographic risk heatmap."""
-        return compliance_dashboard_svc.get_geographic_risk()
+        geo_data = compliance_dashboard_svc.get_geographic_risk()
+        return {"total": len(geo_data), "regions": geo_data}
 
     @app.get("/api/v1/compliance-dashboard/rules", tags=["Compliance Dashboard"],
              dependencies=[Depends(auth_mw.require_auth)])
