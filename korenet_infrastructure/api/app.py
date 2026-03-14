@@ -86,6 +86,12 @@ from ..services.tenant_api_middleware import TenantApiMiddleware
 from ..services.compliance_dashboard import ComplianceDashboardService
 from ..services.bluegreen_executor import BlueGreenExecutor
 from ..services.e2e_test_harness import E2ETestHarness
+from ..services.azure_infrastructure import AzureInfrastructureManager
+from ..services.redis_message_queue import RedisMessageQueue
+from ..services.security_hardening import SecurityHardeningManager
+from ..services.observability import ObservabilityManager
+from ..services.bank_onboarding_automation import BankOnboardingAutomation
+from ..services.load_testing import LoadTestingManager
 from ..swift import SWIFTConnector
 from ..topology import TopologyManager
 from ..middleware.auth_middleware import AuthMiddleware, PUBLIC_PATHS
@@ -345,6 +351,35 @@ def create_app(
 
     # R5-8: E2E payment test harness (automated 13-step pipeline test)
     e2e_harness = E2ETestHarness(pipeline=persistent_pipeline)
+
+    # ── Round 6 Feature Services (6 features) ──────────────────────
+
+    # R6-1: Azure Infrastructure Manager (Key Vault, ARM templates, Container Apps)
+    azure_infra = AzureInfrastructureManager(
+        environment=os.environ.get("KORENET_AZURE_ENV", "PRODUCTION"),
+        resource_group=os.environ.get("KORENET_AZURE_RG", "korenet-sa-production"),
+        location=os.environ.get("KORENET_AZURE_LOCATION", "southafricanorth"),
+        key_vault_url=os.environ.get("KORENET_KEY_VAULT_URL", ""),
+    )
+
+    # R6-2: Redis Message Queue (rate limiting, pub/sub, async task queue)
+    redis_mq = RedisMessageQueue(
+        redis_url=os.environ.get("KORENET_REDIS_URL", ""),
+    )
+
+    # R6-3: Security Hardening Manager (SSRF, sanitization, signing, mTLS)
+    security_mgr = SecurityHardeningManager(
+        signing_key=os.environ.get("KORENET_SIGNING_KEY", ""),
+    )
+
+    # R6-4: Observability Manager (Prometheus, Grafana, alerting, OpenTelemetry)
+    observability = ObservabilityManager()
+
+    # R6-5: Bank Onboarding Automation (doc verification, credentials, sandbox)
+    onboarding_automation = BankOnboardingAutomation()
+
+    # R6-6: Load Testing Manager (benchmarks, connection pooling, caching)
+    load_testing = LoadTestingManager()
 
     # Register gRPC handlers wired to the interceptor
     def _grpc_submit_payment(req: Dict[str, Any]) -> Dict[str, Any]:
@@ -3356,6 +3391,381 @@ def create_app(
         """Get E2E test harness dashboard data."""
         return e2e_harness.get_dashboard()
 
+    # ── Round 6 Feature Endpoints ────────────────────────────────
+
+    # R6-1: Azure Infrastructure Manager
+    @app.get("/api/v1/azure/health", tags=["Azure Infrastructure"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def azure_health() -> Dict[str, Any]:
+        """Check Azure infrastructure health."""
+        return azure_infra.check_health()
+
+    @app.get("/api/v1/azure/resources", tags=["Azure Infrastructure"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def azure_resources() -> Dict[str, Any]:
+        """List Azure resources."""
+        resources = azure_infra.list_resources()
+        return {"total": len(resources), "resources": [r.to_dict() for r in resources]}
+
+    @app.get("/api/v1/azure/resources/{resource_id}", tags=["Azure Infrastructure"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def azure_resource_detail(resource_id: str) -> Dict[str, Any]:
+        """Get Azure resource details."""
+        resource = azure_infra.get_resource(resource_id)
+        if not resource:
+            raise HTTPException(status_code=404, detail="Resource not found")
+        return resource.to_dict()
+
+    @app.get("/api/v1/azure/templates", tags=["Azure Infrastructure"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def azure_templates() -> Dict[str, Any]:
+        """List ARM templates."""
+        templates = azure_infra.list_templates()
+        return {"total": len(templates), "templates": [t.to_dict() for t in templates]}
+
+    @app.post("/api/v1/azure/templates/generate", tags=["Azure Infrastructure"],
+              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+    def azure_generate_template(
+        template_type: str = Query(default="full"),
+    ) -> Dict[str, Any]:
+        """Generate an ARM template."""
+        template = azure_infra.generate_arm_template(template_type=template_type)
+        return template.to_dict()
+
+    @app.get("/api/v1/azure/secrets/{secret_name}", tags=["Azure Infrastructure"],
+             dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+    def azure_get_secret(secret_name: str) -> Dict[str, Any]:
+        """Get a secret from Key Vault."""
+        secret = azure_infra.get_secret(secret_name)
+        if not secret:
+            raise HTTPException(status_code=404, detail="Secret not found")
+        return secret.to_dict()
+
+    @app.get("/api/v1/azure/dashboard", tags=["Azure Infrastructure"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def azure_dashboard() -> Dict[str, Any]:
+        """Get Azure infrastructure dashboard data."""
+        return azure_infra.get_dashboard()
+
+    # R6-2: Redis Message Queue
+    @app.post("/api/v1/redis-mq/rate-limit", tags=["Redis Message Queue"],
+              dependencies=[Depends(auth_mw.require_auth)])
+    def redis_mq_rate_limit(
+        key: str = Query(...), max_tokens: int = Query(default=100),
+        refill_rate: float = Query(default=10.0), tokens: int = Query(default=1),
+    ) -> Dict[str, Any]:
+        """Check rate limit for a key."""
+        result = redis_mq.rate_limit_check(key, max_tokens, refill_rate, tokens)
+        return {"key": key, **result}
+
+    @app.post("/api/v1/redis-mq/enqueue", tags=["Redis Message Queue"],
+              dependencies=[Depends(auth_mw.require_permission("payment:create"))])
+    def redis_mq_enqueue(
+        queue_name: str = Query(default="default"),
+        task_type: str = Query(default="payment"),
+        priority: str = Query(default="NORMAL"),
+    ) -> Dict[str, Any]:
+        """Enqueue a task."""
+        task = redis_mq.enqueue(queue_name, task_type, payload={}, priority=priority)
+        return task.to_dict()
+
+    @app.post("/api/v1/redis-mq/dequeue", tags=["Redis Message Queue"],
+              dependencies=[Depends(auth_mw.require_permission("payment:create"))])
+    def redis_mq_dequeue(
+        queue_name: str = Query(default="default"),
+    ) -> Dict[str, Any]:
+        """Dequeue a task."""
+        task = redis_mq.dequeue(queue_name)
+        if not task:
+            return {"status": "empty", "queue": queue_name}
+        return task.to_dict()
+
+    @app.post("/api/v1/redis-mq/publish", tags=["Redis Message Queue"],
+              dependencies=[Depends(auth_mw.require_permission("payment:create"))])
+    def redis_mq_publish(
+        channel: str = Query(...), message: str = Query(...),
+    ) -> Dict[str, Any]:
+        """Publish a message to a channel."""
+        success = redis_mq.publish(channel, {"message": message})
+        return {"channel": channel, "published": success}
+
+    @app.get("/api/v1/redis-mq/stats", tags=["Redis Message Queue"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def redis_mq_stats() -> Dict[str, Any]:
+        """Get queue statistics."""
+        return redis_mq.get_queue_stats()
+
+    @app.get("/api/v1/redis-mq/dead-letter", tags=["Redis Message Queue"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def redis_mq_dead_letter() -> Dict[str, Any]:
+        """Get dead letter tasks."""
+        tasks = redis_mq.get_dead_letter_tasks()
+        return {"total": len(tasks), "tasks": [t.to_dict() for t in tasks]}
+
+    @app.get("/api/v1/redis-mq/channels", tags=["Redis Message Queue"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def redis_mq_channels() -> Dict[str, Any]:
+        """Get pub/sub channels."""
+        channels = redis_mq.get_channels()
+        return {"total": len(channels), "channels": [c.to_dict() for c in channels]}
+
+    @app.get("/api/v1/redis-mq/dashboard", tags=["Redis Message Queue"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def redis_mq_dashboard() -> Dict[str, Any]:
+        """Get Redis message queue dashboard data."""
+        return redis_mq.get_dashboard()
+
+    # R6-3: Security Hardening Manager
+    @app.post("/api/v1/security/validate-url", tags=["Security Hardening"],
+              dependencies=[Depends(auth_mw.require_auth)])
+    def security_validate_url(
+        url: str = Query(...), source_ip: str = Query(default="0.0.0.0"),
+    ) -> Dict[str, Any]:
+        """Validate a URL against SSRF rules."""
+        result = security_mgr.validate_url(url, source_ip)
+        return result
+
+    @app.post("/api/v1/security/sanitize", tags=["Security Hardening"],
+              dependencies=[Depends(auth_mw.require_auth)])
+    def security_sanitize(
+        value: str = Query(...), field_name: str = Query(default="input"),
+        source_ip: str = Query(default="0.0.0.0"),
+    ) -> Dict[str, Any]:
+        """Sanitize input value."""
+        result = security_mgr.sanitize_input(value, field_name, source_ip)
+        return result
+
+    @app.post("/api/v1/security/sign", tags=["Security Hardening"],
+              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+    def security_sign_request(
+        method: str = Query(default="GET"), path: str = Query(default="/"),
+        body: str = Query(default=""),
+    ) -> Dict[str, Any]:
+        """Sign an API request."""
+        return security_mgr.sign_request(method, path, body)
+
+    @app.get("/api/v1/security/headers", tags=["Security Hardening"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def security_headers() -> Dict[str, str]:
+        """Get recommended security headers."""
+        return security_mgr.get_security_headers()
+
+    @app.get("/api/v1/security/mtls", tags=["Security Hardening"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def security_mtls_configs() -> Dict[str, Any]:
+        """List mTLS configurations."""
+        configs = security_mgr.list_mtls_configs()
+        return {"total": len(configs), "configs": [c.to_dict() for c in configs]}
+
+    @app.get("/api/v1/security/mtls/{bank_bic}", tags=["Security Hardening"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def security_mtls_config(bank_bic: str) -> Dict[str, Any]:
+        """Get mTLS configuration for a bank."""
+        config = security_mgr.get_mtls_config(bank_bic)
+        if not config:
+            raise HTTPException(status_code=404, detail="mTLS config not found for bank")
+        return config.to_dict()
+
+    @app.get("/api/v1/security/events", tags=["Security Hardening"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def security_events(limit: int = Query(default=50)) -> Dict[str, Any]:
+        """Get security events."""
+        events = security_mgr.get_events(limit=limit)
+        return {"total": len(events), "events": [e.to_dict() for e in events]}
+
+    @app.get("/api/v1/security/dashboard", tags=["Security Hardening"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def security_dashboard() -> Dict[str, Any]:
+        """Get security hardening dashboard data."""
+        return security_mgr.get_dashboard()
+
+    # R6-4: Observability Manager
+    @app.get("/api/v1/observability/metrics", tags=["Observability"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def observability_metrics() -> Dict[str, Any]:
+        """Get all observability metrics."""
+        metrics = observability.get_metrics()
+        return {"total": len(metrics), "metrics": [m.to_dict() for m in metrics]}
+
+    @app.get("/api/v1/observability/metrics/prometheus", tags=["Observability"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def observability_prometheus() -> JSONResponse:
+        """Get metrics in Prometheus exposition format."""
+        text = observability.get_metrics_prometheus()
+        return JSONResponse(content={"format": "prometheus", "data": text})
+
+    @app.get("/api/v1/observability/traces", tags=["Observability"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def observability_traces(limit: int = Query(default=50)) -> Dict[str, Any]:
+        """Get recent traces."""
+        traces = observability.get_traces(limit=limit)
+        return {"total": len(traces), "traces": [t.to_dict() for t in traces]}
+
+    @app.get("/api/v1/observability/alerts", tags=["Observability"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def observability_alerts() -> Dict[str, Any]:
+        """Get alert rules and their states."""
+        rules = observability.get_alert_rules()
+        return {"total": len(rules), "rules": [r.to_dict() for r in rules]}
+
+    @app.post("/api/v1/observability/alerts/evaluate", tags=["Observability"],
+              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+    def observability_evaluate_alerts() -> Dict[str, Any]:
+        """Evaluate all alert rules."""
+        results = observability.evaluate_alerts()
+        return {"total": len(results), "results": [r.to_dict() for r in results]}
+
+    @app.get("/api/v1/observability/slos", tags=["Observability"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def observability_slos() -> Dict[str, Any]:
+        """Get SLO status."""
+        slos = observability.get_slo_status()
+        return {"total": len(slos), "slos": [s.to_dict() for s in slos]}
+
+    @app.get("/api/v1/observability/grafana", tags=["Observability"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def observability_grafana() -> Dict[str, Any]:
+        """Generate Grafana dashboard JSON."""
+        return observability.generate_grafana_dashboard()
+
+    @app.get("/api/v1/observability/dashboard", tags=["Observability"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def observability_dashboard() -> Dict[str, Any]:
+        """Get observability dashboard data."""
+        return observability.get_dashboard()
+
+    # R6-5: Bank Onboarding Automation
+    @app.post("/api/v1/onboarding-auto/start", tags=["Bank Onboarding Automation"],
+              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+    def onboarding_auto_start(
+        bank_bic: str = Query(...), bank_name: str = Query(...),
+        contact_email: str = Query(default=""), contact_name: str = Query(default=""),
+    ) -> Dict[str, Any]:
+        """Start bank onboarding."""
+        onboarding = onboarding_automation.start_onboarding(
+            bank_bic=bank_bic, bank_name=bank_name,
+            contact_email=contact_email, contact_name=contact_name,
+        )
+        return onboarding.to_dict()
+
+    @app.post("/api/v1/onboarding-auto/sa-banks", tags=["Bank Onboarding Automation"],
+              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+    def onboarding_auto_sa_banks() -> Dict[str, Any]:
+        """Start onboarding for all 6 SA banks."""
+        results = onboarding_automation.start_sa_banks_onboarding()
+        return {"total": len(results), "onboardings": [o.to_dict() for o in results]}
+
+    @app.get("/api/v1/onboarding-auto/list", tags=["Bank Onboarding Automation"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def onboarding_auto_list() -> Dict[str, Any]:
+        """List all onboardings."""
+        onboardings = onboarding_automation.list_onboardings()
+        return {"total": len(onboardings), "onboardings": [o.to_dict() for o in onboardings]}
+
+    @app.get("/api/v1/onboarding-auto/dashboard", tags=["Bank Onboarding Automation"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def onboarding_auto_dashboard() -> Dict[str, Any]:
+        """Get bank onboarding automation dashboard data."""
+        return onboarding_automation.get_dashboard()
+
+    @app.get("/api/v1/onboarding-auto/{onboarding_id}", tags=["Bank Onboarding Automation"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def onboarding_auto_detail(onboarding_id: str) -> Dict[str, Any]:
+        """Get onboarding details."""
+        onboarding = onboarding_automation.get_onboarding(onboarding_id)
+        if not onboarding:
+            raise HTTPException(status_code=404, detail="Onboarding not found")
+        return onboarding.to_dict()
+
+    @app.post("/api/v1/onboarding-auto/{onboarding_id}/fast-track", tags=["Bank Onboarding Automation"],
+              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+    def onboarding_auto_fast_track(onboarding_id: str) -> Dict[str, Any]:
+        """Fast-track an onboarding to PRODUCTION."""
+        result = onboarding_automation.fast_track_onboarding(onboarding_id)
+        if not result:
+            raise HTTPException(status_code=404, detail="Onboarding not found")
+        return result.to_dict()
+
+    @app.post("/api/v1/onboarding-auto/{onboarding_id}/advance", tags=["Bank Onboarding Automation"],
+              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+    def onboarding_auto_advance(onboarding_id: str) -> Dict[str, Any]:
+        """Advance onboarding to next phase."""
+        result = onboarding_automation.advance_phase(onboarding_id)
+        if not result:
+            raise HTTPException(status_code=404, detail="Onboarding not found")
+        return result.to_dict()
+
+    @app.post("/api/v1/onboarding-auto/{onboarding_id}/sandbox", tags=["Bank Onboarding Automation"],
+              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+    def onboarding_auto_sandbox(onboarding_id: str) -> Dict[str, Any]:
+        """Provision sandbox environment."""
+        sandbox = onboarding_automation.provision_sandbox(onboarding_id)
+        if not sandbox:
+            raise HTTPException(status_code=404, detail="Onboarding not found")
+        return sandbox.to_dict()
+
+    @app.post("/api/v1/onboarding-auto/{onboarding_id}/connectivity-test", tags=["Bank Onboarding Automation"],
+              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+    def onboarding_auto_connectivity_test(onboarding_id: str) -> Dict[str, Any]:
+        """Run connectivity test."""
+        return onboarding_automation.run_connectivity_test(onboarding_id)
+
+    # R6-6: Load Testing Manager
+    @app.get("/api/v1/load-test/scenarios", tags=["Load Testing"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def load_test_scenarios() -> Dict[str, Any]:
+        """List load test scenarios."""
+        scenarios = load_testing.list_scenarios()
+        return {"total": len(scenarios), "scenarios": [s.to_dict() for s in scenarios]}
+
+    @app.post("/api/v1/load-test/run/{scenario_id}", tags=["Load Testing"],
+              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+    def load_test_run_scenario(scenario_id: str) -> Dict[str, Any]:
+        """Run a load test scenario."""
+        result = load_testing.run_scenario(scenario_id)
+        if not result:
+            raise HTTPException(status_code=404, detail="Scenario not found")
+        return result.to_dict()
+
+    @app.post("/api/v1/load-test/run-all", tags=["Load Testing"],
+              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+    def load_test_run_all() -> Dict[str, Any]:
+        """Run all load test scenarios."""
+        results = load_testing.run_all_scenarios()
+        return {"total": len(results), "results": [r.to_dict() for r in results]}
+
+    @app.get("/api/v1/load-test/results", tags=["Load Testing"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def load_test_results(limit: int = Query(default=50)) -> Dict[str, Any]:
+        """Get load test results."""
+        results = load_testing.get_results(limit=limit)
+        return {"total": len(results), "results": [r.to_dict() for r in results]}
+
+    @app.get("/api/v1/load-test/pools", tags=["Load Testing"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def load_test_pools() -> Dict[str, Any]:
+        """Get connection pool status."""
+        pools = load_testing.get_connection_pools()
+        return {"total": len(pools), "pools": [p.to_dict() for p in pools]}
+
+    @app.get("/api/v1/load-test/cache", tags=["Load Testing"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def load_test_cache() -> Dict[str, Any]:
+        """Get cache statistics."""
+        return load_testing.get_cache_stats()
+
+    @app.get("/api/v1/load-test/queries", tags=["Load Testing"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def load_test_queries() -> Dict[str, Any]:
+        """Get database query performance statistics."""
+        return load_testing.get_query_stats()
+
+    @app.get("/api/v1/load-test/dashboard", tags=["Load Testing"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def load_test_dashboard() -> Dict[str, Any]:
+        """Get load testing dashboard data."""
+        return load_testing.get_dashboard()
+
     # ── Dashboard ────────────────────────────────────────────────
 
     @app.get("/dashboard", response_class=HTMLResponse, tags=["Dashboard"])
@@ -3476,6 +3886,13 @@ def create_app(
             "compliance_dashboard": compliance_dashboard_svc.get_dashboard(),
             "bluegreen_executor": bluegreen_executor.get_dashboard(),
             "e2e_test_harness": e2e_harness.get_dashboard(),
+            # Round 6 features
+            "azure_infrastructure": azure_infra.get_dashboard(),
+            "redis_message_queue": redis_mq.get_dashboard(),
+            "security_hardening": security_mgr.get_dashboard(),
+            "observability": observability.get_dashboard(),
+            "onboarding_automation": onboarding_automation.get_dashboard(),
+            "load_testing": load_testing.get_dashboard(),
         }
 
     return app
