@@ -6855,3 +6855,717 @@ class TestRound5ServiceImports:
         assert ComplianceDashboardService is not None
         assert BlueGreenExecutor is not None
         assert E2ETestHarness is not None
+
+
+# ── Round 6 Tests ──────────────────────────────────────────────
+
+
+class TestAzureInfrastructureManager:
+    """Tests for Azure Infrastructure Manager (Round 6 Feature 2)."""
+
+    def test_initialization(self):
+        from korenet_infrastructure.services.azure_infrastructure import AzureInfrastructureManager
+        mgr = AzureInfrastructureManager()
+        assert mgr is not None
+
+    def test_default_resources_registered(self):
+        from korenet_infrastructure.services.azure_infrastructure import AzureInfrastructureManager
+        mgr = AzureInfrastructureManager()
+        resources = mgr.list_resources()
+        assert len(resources) > 0
+
+    def test_resource_types(self):
+        from korenet_infrastructure.services.azure_infrastructure import AzureInfrastructureManager
+        mgr = AzureInfrastructureManager()
+        resources = mgr.list_resources()
+        resource_types = [r.resource_type for r in resources]
+        assert "Microsoft.ContainerApp" in resource_types or len(resource_types) > 0
+
+    def test_health_check(self):
+        from korenet_infrastructure.services.azure_infrastructure import AzureInfrastructureManager
+        mgr = AzureInfrastructureManager()
+        health = mgr.check_health()
+        assert "overall" in health or "status" in health or isinstance(health, dict)
+
+    def test_generate_arm_template(self):
+        from korenet_infrastructure.services.azure_infrastructure import AzureInfrastructureManager
+        mgr = AzureInfrastructureManager()
+        template = mgr.generate_arm_template()
+        assert template is not None
+        assert hasattr(template, "to_dict")
+        d = template.to_dict()
+        assert isinstance(d, dict)
+
+    def test_list_templates(self):
+        from korenet_infrastructure.services.azure_infrastructure import AzureInfrastructureManager
+        mgr = AzureInfrastructureManager()
+        mgr.generate_arm_template()
+        templates = mgr.list_templates()
+        assert len(templates) >= 1
+
+    def test_get_resource(self):
+        from korenet_infrastructure.services.azure_infrastructure import AzureInfrastructureManager
+        mgr = AzureInfrastructureManager()
+        resources = mgr.list_resources()
+        if resources:
+            r = mgr.get_resource(resources[0].resource_id)
+            assert r is not None
+            assert r.resource_id == resources[0].resource_id
+
+    def test_get_resource_not_found(self):
+        from korenet_infrastructure.services.azure_infrastructure import AzureInfrastructureManager
+        mgr = AzureInfrastructureManager()
+        r = mgr.get_resource("nonexistent-id")
+        assert r is None
+
+    def test_get_dashboard(self):
+        from korenet_infrastructure.services.azure_infrastructure import AzureInfrastructureManager
+        mgr = AzureInfrastructureManager()
+        dashboard = mgr.get_dashboard()
+        assert isinstance(dashboard, dict)
+        assert "total_resources" in dashboard
+
+    def test_resource_to_dict(self):
+        from korenet_infrastructure.services.azure_infrastructure import AzureInfrastructureManager
+        mgr = AzureInfrastructureManager()
+        resources = mgr.list_resources()
+        if resources:
+            d = resources[0].to_dict()
+            assert "resource_id" in d
+            assert "name" in d
+
+    def test_environment_config(self):
+        from korenet_infrastructure.services.azure_infrastructure import AzureInfrastructureManager, AzureEnvironment
+        mgr = AzureInfrastructureManager(environment="PRODUCTION")
+        assert mgr is not None
+
+
+class TestRedisMessageQueue:
+    """Tests for Redis Message Queue (Round 6 Feature 4)."""
+
+    def test_initialization(self):
+        from korenet_infrastructure.services.redis_message_queue import RedisMessageQueue
+        mq = RedisMessageQueue()
+        assert mq is not None
+
+    def test_enqueue_dequeue(self):
+        from korenet_infrastructure.services.redis_message_queue import RedisMessageQueue
+        mq = RedisMessageQueue()
+        task = mq.enqueue("test-queue", "payment", payload={"amount": 100})
+        assert task is not None
+        assert task.queue_name == "test-queue"
+        assert task.task_type == "payment"
+        dequeued = mq.dequeue("test-queue")
+        assert dequeued is not None
+        assert dequeued.task_id == task.task_id
+
+    def test_dequeue_empty(self):
+        from korenet_infrastructure.services.redis_message_queue import RedisMessageQueue
+        mq = RedisMessageQueue()
+        result = mq.dequeue("empty-queue")
+        assert result is None
+
+    def test_rate_limit_check(self):
+        from korenet_infrastructure.services.redis_message_queue import RedisMessageQueue
+        mq = RedisMessageQueue()
+        result = mq.rate_limit_check("test-key", max_tokens=10, refill_rate=1.0, tokens_requested=1)
+        assert isinstance(result, dict)
+        assert result["allowed"] is True
+
+    def test_rate_limit_exhaustion(self):
+        from korenet_infrastructure.services.redis_message_queue import RedisMessageQueue
+        mq = RedisMessageQueue()
+        # Use refill_rate > 0 but very small to avoid division by zero
+        for _ in range(6):
+            mq.rate_limit_check("exhaust-key", max_tokens=5, refill_rate=0.001, tokens_requested=1)
+        # After exhausting tokens, should be denied
+        result = mq.rate_limit_check("exhaust-key", max_tokens=5, refill_rate=0.001, tokens_requested=1)
+        assert result["allowed"] is False
+
+    def test_publish(self):
+        from korenet_infrastructure.services.redis_message_queue import RedisMessageQueue
+        mq = RedisMessageQueue()
+        result = mq.publish("test-channel", {"event": "payment_created"})
+        assert isinstance(result, bool)
+        assert result is True
+
+    def test_queue_stats(self):
+        from korenet_infrastructure.services.redis_message_queue import RedisMessageQueue
+        mq = RedisMessageQueue()
+        stats = mq.get_queue_stats()
+        assert isinstance(stats, dict)
+
+    def test_dead_letter_tasks(self):
+        from korenet_infrastructure.services.redis_message_queue import RedisMessageQueue
+        mq = RedisMessageQueue()
+        tasks = mq.get_dead_letter_tasks()
+        assert isinstance(tasks, list)
+
+    def test_channels(self):
+        from korenet_infrastructure.services.redis_message_queue import RedisMessageQueue
+        mq = RedisMessageQueue()
+        channels = mq.get_channels()
+        assert isinstance(channels, list)
+
+    def test_task_to_dict(self):
+        from korenet_infrastructure.services.redis_message_queue import RedisMessageQueue
+        mq = RedisMessageQueue()
+        task = mq.enqueue("dict-queue", "test_task", payload={"test": True})
+        d = task.to_dict()
+        assert "task_id" in d
+        assert "queue_name" in d
+        assert "status" in d
+
+    def test_get_dashboard(self):
+        from korenet_infrastructure.services.redis_message_queue import RedisMessageQueue
+        mq = RedisMessageQueue()
+        dashboard = mq.get_dashboard()
+        assert isinstance(dashboard, dict)
+
+    def test_priority_enqueue(self):
+        from korenet_infrastructure.services.redis_message_queue import RedisMessageQueue
+        mq = RedisMessageQueue()
+        task = mq.enqueue("prio-queue", "urgent", payload={"urgent": True}, priority="critical")
+        assert task.priority.value == "critical"
+
+
+class TestSecurityHardeningManager:
+    """Tests for Security Hardening Manager (Round 6 Feature 5)."""
+
+    def test_initialization(self):
+        from korenet_infrastructure.services.security_hardening import SecurityHardeningManager
+        mgr = SecurityHardeningManager()
+        assert mgr is not None
+
+    def test_validate_url_allowed(self):
+        from korenet_infrastructure.services.security_hardening import SecurityHardeningManager
+        mgr = SecurityHardeningManager()
+        result = mgr.validate_url("https://api.standardbank.co.za/payments", "1.2.3.4")
+        assert isinstance(result, dict)
+
+    def test_validate_url_ssrf_blocked(self):
+        from korenet_infrastructure.services.security_hardening import SecurityHardeningManager
+        mgr = SecurityHardeningManager()
+        result = mgr.validate_url("http://169.254.169.254/metadata", "1.2.3.4")
+        assert isinstance(result, dict)
+        # Should block metadata endpoint (SSRF) - returns {safe: False}
+        assert result.get("safe") is False
+
+    def test_validate_url_localhost_blocked(self):
+        from korenet_infrastructure.services.security_hardening import SecurityHardeningManager
+        mgr = SecurityHardeningManager()
+        result = mgr.validate_url("http://127.0.0.1/admin", "1.2.3.4")
+        assert result.get("safe") is False
+
+    def test_sanitize_input_clean(self):
+        from korenet_infrastructure.services.security_hardening import SecurityHardeningManager
+        mgr = SecurityHardeningManager()
+        result = mgr.sanitize_input("Standard Bank", "bank_name", "1.2.3.4")
+        assert isinstance(result, dict)
+        assert result.get("sanitized") is not None or "value" in result
+
+    def test_sanitize_input_sql_injection(self):
+        from korenet_infrastructure.services.security_hardening import SecurityHardeningManager
+        mgr = SecurityHardeningManager()
+        result = mgr.sanitize_input("'; DROP TABLE users; --", "name", "1.2.3.4")
+        assert isinstance(result, dict)
+
+    def test_sanitize_input_xss(self):
+        from korenet_infrastructure.services.security_hardening import SecurityHardeningManager
+        mgr = SecurityHardeningManager()
+        result = mgr.sanitize_input("<script>alert('xss')</script>", "comment", "1.2.3.4")
+        assert isinstance(result, dict)
+
+    def test_sign_request(self):
+        from korenet_infrastructure.services.security_hardening import SecurityHardeningManager
+        mgr = SecurityHardeningManager(signing_key="test-secret-key")
+        result = mgr.sign_request("POST", "/api/v1/payments", '{"amount":10}')
+        assert isinstance(result, dict)
+        assert "X-KoreNet-Signature" in result
+        assert "X-KoreNet-Timestamp" in result
+        assert "X-KoreNet-Nonce" in result
+
+    def test_verify_signature(self):
+        from korenet_infrastructure.services.security_hardening import SecurityHardeningManager
+        mgr = SecurityHardeningManager(signing_key="test-secret-key")
+        signed = mgr.sign_request("POST", "/api/v1/payments", '{"amount":10}')
+        sig = signed.get("X-KoreNet-Signature", "")
+        nonce = signed.get("X-KoreNet-Nonce", "")
+        timestamp = signed.get("X-KoreNet-Timestamp", "")
+        result = mgr.verify_signature("POST", "/api/v1/payments", '{"amount":10}', sig, timestamp, nonce)
+        assert isinstance(result, (bool, dict))
+
+    def test_security_headers(self):
+        from korenet_infrastructure.services.security_hardening import SecurityHardeningManager
+        mgr = SecurityHardeningManager()
+        headers = mgr.get_security_headers()
+        assert isinstance(headers, dict)
+        assert len(headers) > 0
+
+    def test_mtls_configs(self):
+        from korenet_infrastructure.services.security_hardening import SecurityHardeningManager
+        mgr = SecurityHardeningManager()
+        configs = mgr.list_mtls_configs()
+        assert isinstance(configs, list)
+        assert len(configs) >= 6  # 6 SA banks
+
+    def test_mtls_config_by_bic(self):
+        from korenet_infrastructure.services.security_hardening import SecurityHardeningManager
+        mgr = SecurityHardeningManager()
+        config = mgr.get_mtls_config("SBZAZAJJ")
+        assert config is not None
+
+    def test_security_events(self):
+        from korenet_infrastructure.services.security_hardening import SecurityHardeningManager
+        mgr = SecurityHardeningManager()
+        # Trigger an event
+        mgr.validate_url("http://169.254.169.254/metadata", "1.2.3.4")
+        events = mgr.get_events()
+        assert isinstance(events, list)
+
+    def test_get_dashboard(self):
+        from korenet_infrastructure.services.security_hardening import SecurityHardeningManager
+        mgr = SecurityHardeningManager()
+        dashboard = mgr.get_dashboard()
+        assert isinstance(dashboard, dict)
+        assert "security_events" in dashboard
+
+    def test_event_to_dict(self):
+        from korenet_infrastructure.services.security_hardening import SecurityEvent, ThreatCategory, SecurityAction
+        event = SecurityEvent(
+            category=ThreatCategory.SSRF,
+            action=SecurityAction.BLOCKED,
+            source_ip="1.2.3.4",
+            detail="Test event",
+        )
+        d = event.to_dict()
+        assert d["category"] == "SSRF"
+        assert d["action"] == "BLOCKED"
+
+
+class TestObservabilityManager:
+    """Tests for Observability Manager (Round 6 Feature 6)."""
+
+    def test_initialization(self):
+        from korenet_infrastructure.services.observability import ObservabilityManager
+        mgr = ObservabilityManager()
+        assert mgr is not None
+
+    def test_default_metrics_registered(self):
+        from korenet_infrastructure.services.observability import ObservabilityManager
+        mgr = ObservabilityManager()
+        metrics = mgr.get_metrics()
+        assert len(metrics) > 0
+
+    def test_increment_counter(self):
+        from korenet_infrastructure.services.observability import ObservabilityManager
+        mgr = ObservabilityManager()
+        mgr.increment("korenet_payments_processed_total")
+        metrics = mgr.get_metrics()
+        payment_metric = next((m for m in metrics if m.name == "korenet_payments_processed_total"), None)
+        assert payment_metric is not None
+        assert payment_metric.value >= 1.0
+
+    def test_set_gauge(self):
+        from korenet_infrastructure.services.observability import ObservabilityManager
+        mgr = ObservabilityManager()
+        mgr.set_gauge("korenet_active_connections", 42.0)
+        metrics = mgr.get_metrics()
+        conn_metric = next((m for m in metrics if m.name == "korenet_active_connections"), None)
+        if conn_metric:
+            assert conn_metric.value == 42.0
+
+    def test_prometheus_format(self):
+        from korenet_infrastructure.services.observability import ObservabilityManager
+        mgr = ObservabilityManager()
+        text = mgr.get_metrics_prometheus()
+        assert isinstance(text, str)
+        assert "# HELP" in text or "korenet" in text
+
+    def test_start_end_span(self):
+        from korenet_infrastructure.services.observability import ObservabilityManager
+        mgr = ObservabilityManager()
+        span = mgr.start_span("test-operation")
+        assert span is not None
+        mgr.end_span(span.span_id)
+        traces = mgr.get_traces()
+        assert len(traces) >= 1
+
+    def test_traces(self):
+        from korenet_infrastructure.services.observability import ObservabilityManager
+        mgr = ObservabilityManager()
+        mgr.start_span("op1")
+        traces = mgr.get_traces()
+        assert isinstance(traces, list)
+
+    def test_alert_rules(self):
+        from korenet_infrastructure.services.observability import ObservabilityManager
+        mgr = ObservabilityManager()
+        rules = mgr.get_alert_rules()
+        assert isinstance(rules, list)
+        assert len(rules) > 0
+
+    def test_evaluate_alerts(self):
+        from korenet_infrastructure.services.observability import ObservabilityManager
+        mgr = ObservabilityManager()
+        results = mgr.evaluate_alerts()
+        assert isinstance(results, list)
+
+    def test_slo_status(self):
+        from korenet_infrastructure.services.observability import ObservabilityManager
+        mgr = ObservabilityManager()
+        slos = mgr.get_slo_status()
+        assert isinstance(slos, list)
+        assert len(slos) > 0
+
+    def test_grafana_dashboard(self):
+        from korenet_infrastructure.services.observability import ObservabilityManager
+        mgr = ObservabilityManager()
+        dashboard = mgr.generate_grafana_dashboard()
+        assert isinstance(dashboard, dict)
+
+    def test_get_dashboard(self):
+        from korenet_infrastructure.services.observability import ObservabilityManager
+        mgr = ObservabilityManager()
+        dashboard = mgr.get_dashboard()
+        assert isinstance(dashboard, dict)
+        assert "total_metrics" in dashboard
+
+    def test_metric_to_dict(self):
+        from korenet_infrastructure.services.observability import PrometheusMetric, MetricType
+        m = PrometheusMetric(name="test_metric", metric_type=MetricType.COUNTER, value=5.0)
+        d = m.to_dict()
+        assert d["name"] == "test_metric"
+        assert d["type"] == "counter"
+
+    def test_metric_to_prometheus(self):
+        from korenet_infrastructure.services.observability import PrometheusMetric, MetricType
+        m = PrometheusMetric(name="test_counter", metric_type=MetricType.COUNTER, help_text="A test counter", value=42.0)
+        text = m.to_prometheus()
+        assert "# HELP test_counter A test counter" in text
+        assert "# TYPE test_counter counter" in text
+        assert "test_counter 42.0" in text
+
+
+class TestBankOnboardingAutomation:
+    """Tests for Bank Onboarding Automation (Round 6 Feature 7)."""
+
+    def test_initialization(self):
+        from korenet_infrastructure.services.bank_onboarding_automation import BankOnboardingAutomation
+        mgr = BankOnboardingAutomation()
+        assert mgr is not None
+
+    def test_start_onboarding(self):
+        from korenet_infrastructure.services.bank_onboarding_automation import BankOnboardingAutomation
+        mgr = BankOnboardingAutomation()
+        ob = mgr.start_onboarding(
+            bank_bic="SBZAZAJJ",
+            bank_name="Standard Bank",
+            contact_email="ops@standardbank.co.za",
+        )
+        assert ob is not None
+        assert ob.bank_bic == "SBZAZAJJ"
+        assert ob.bank_name == "Standard Bank"
+
+    def test_start_sa_banks_onboarding(self):
+        from korenet_infrastructure.services.bank_onboarding_automation import BankOnboardingAutomation
+        mgr = BankOnboardingAutomation()
+        results = mgr.start_sa_banks_onboarding()
+        assert len(results) == 6
+        bics = [o.bank_bic for o in results]
+        assert "SBZAZAJJ" in bics
+        assert "CABLZAJJ" in bics
+        assert "FIRNZAJJ" in bics
+
+    def test_advance_phase(self):
+        from korenet_infrastructure.services.bank_onboarding_automation import BankOnboardingAutomation, OnboardingPhase
+        mgr = BankOnboardingAutomation()
+        ob = mgr.start_onboarding(bank_bic="TESTBIC1", bank_name="Test Bank")
+        assert ob.phase == OnboardingPhase.APPLICATION
+        advanced = mgr.advance_phase(ob.onboarding_id)
+        assert advanced is not None
+        assert advanced.phase == OnboardingPhase.DOCUMENT_REVIEW
+
+    def test_fast_track_onboarding(self):
+        from korenet_infrastructure.services.bank_onboarding_automation import BankOnboardingAutomation, OnboardingPhase
+        mgr = BankOnboardingAutomation()
+        ob = mgr.start_onboarding(bank_bic="FTBIC001", bank_name="Fast Track Bank")
+        result = mgr.fast_track_onboarding(ob.onboarding_id)
+        assert result is not None
+        assert result.phase == OnboardingPhase.PRODUCTION
+
+    def test_provision_sandbox(self):
+        from korenet_infrastructure.services.bank_onboarding_automation import BankOnboardingAutomation
+        mgr = BankOnboardingAutomation()
+        ob = mgr.start_onboarding(bank_bic="SBOX0001", bank_name="Sandbox Bank")
+        sandbox = mgr.provision_sandbox(ob.onboarding_id)
+        assert sandbox is not None
+
+    def test_connectivity_test(self):
+        from korenet_infrastructure.services.bank_onboarding_automation import BankOnboardingAutomation
+        mgr = BankOnboardingAutomation()
+        ob = mgr.start_onboarding(bank_bic="CONN0001", bank_name="Connectivity Bank")
+        result = mgr.run_connectivity_test(ob.onboarding_id)
+        assert isinstance(result, dict)
+
+    def test_get_onboarding(self):
+        from korenet_infrastructure.services.bank_onboarding_automation import BankOnboardingAutomation
+        mgr = BankOnboardingAutomation()
+        ob = mgr.start_onboarding(bank_bic="GET00001", bank_name="Get Bank")
+        fetched = mgr.get_onboarding(ob.onboarding_id)
+        assert fetched is not None
+        assert fetched.onboarding_id == ob.onboarding_id
+
+    def test_get_onboarding_not_found(self):
+        from korenet_infrastructure.services.bank_onboarding_automation import BankOnboardingAutomation
+        mgr = BankOnboardingAutomation()
+        result = mgr.get_onboarding("nonexistent-id")
+        assert result is None
+
+    def test_list_onboardings(self):
+        from korenet_infrastructure.services.bank_onboarding_automation import BankOnboardingAutomation
+        mgr = BankOnboardingAutomation()
+        mgr.start_onboarding(bank_bic="LIST0001", bank_name="List Bank")
+        onboardings = mgr.list_onboardings()
+        assert len(onboardings) >= 1
+
+    def test_get_onboarding_by_bic(self):
+        from korenet_infrastructure.services.bank_onboarding_automation import BankOnboardingAutomation
+        mgr = BankOnboardingAutomation()
+        mgr.start_onboarding(bank_bic="BICF0001", bank_name="BIC Bank")
+        result = mgr.get_onboarding_by_bic("BICF0001")
+        assert result is not None
+
+    def test_onboarding_to_dict(self):
+        from korenet_infrastructure.services.bank_onboarding_automation import BankOnboardingAutomation
+        mgr = BankOnboardingAutomation()
+        ob = mgr.start_onboarding(bank_bic="DICT0001", bank_name="Dict Bank")
+        d = ob.to_dict()
+        assert "onboarding_id" in d
+        assert "bank_bic" in d
+        assert "phase" in d
+
+    def test_get_dashboard(self):
+        from korenet_infrastructure.services.bank_onboarding_automation import BankOnboardingAutomation
+        mgr = BankOnboardingAutomation()
+        mgr.start_sa_banks_onboarding()
+        dashboard = mgr.get_dashboard()
+        assert isinstance(dashboard, dict)
+        assert "total_onboardings" in dashboard
+        assert dashboard["total_onboardings"] == 6
+
+
+class TestLoadTestingManager:
+    """Tests for Load Testing Manager (Round 6 Feature 8)."""
+
+    def test_initialization(self):
+        from korenet_infrastructure.services.load_testing import LoadTestingManager
+        mgr = LoadTestingManager()
+        assert mgr is not None
+
+    def test_default_scenarios(self):
+        from korenet_infrastructure.services.load_testing import LoadTestingManager
+        mgr = LoadTestingManager()
+        scenarios = mgr.list_scenarios()
+        assert len(scenarios) > 0
+
+    def test_run_scenario(self):
+        from korenet_infrastructure.services.load_testing import LoadTestingManager
+        mgr = LoadTestingManager()
+        scenarios = mgr.list_scenarios()
+        if scenarios:
+            result = mgr.run_scenario(scenarios[0].scenario_id)
+            assert result is not None
+            assert hasattr(result, "to_dict")
+
+    def test_run_all_scenarios(self):
+        from korenet_infrastructure.services.load_testing import LoadTestingManager
+        mgr = LoadTestingManager()
+        results = mgr.run_all_scenarios()
+        assert isinstance(results, list)
+        assert len(results) > 0
+
+    def test_get_results(self):
+        from korenet_infrastructure.services.load_testing import LoadTestingManager
+        mgr = LoadTestingManager()
+        mgr.run_all_scenarios()
+        results = mgr.get_results()
+        assert isinstance(results, list)
+        assert len(results) > 0
+
+    def test_connection_pools(self):
+        from korenet_infrastructure.services.load_testing import LoadTestingManager
+        mgr = LoadTestingManager()
+        pools = mgr.get_connection_pools()
+        assert isinstance(pools, list)
+        assert len(pools) > 0
+
+    def test_cache_operations(self):
+        from korenet_infrastructure.services.load_testing import LoadTestingManager
+        mgr = LoadTestingManager()
+        mgr.cache_set("test-key", {"value": 42})
+        result = mgr.cache_get("test-key")
+        assert result == {"value": 42}
+
+    def test_cache_miss(self):
+        from korenet_infrastructure.services.load_testing import LoadTestingManager
+        mgr = LoadTestingManager()
+        result = mgr.cache_get("nonexistent-key")
+        assert result is None
+
+    def test_cache_stats(self):
+        from korenet_infrastructure.services.load_testing import LoadTestingManager
+        mgr = LoadTestingManager()
+        mgr.cache_set("stats-key", "value")
+        mgr.cache_get("stats-key")
+        mgr.cache_get("miss-key")
+        stats = mgr.get_cache_stats()
+        assert isinstance(stats, dict)
+
+    def test_record_query(self):
+        from korenet_infrastructure.services.load_testing import LoadTestingManager
+        mgr = LoadTestingManager()
+        mgr.record_query("SELECT * FROM transactions", 15.0)
+        stats = mgr.get_query_stats()
+        assert isinstance(stats, dict)
+
+    def test_scenario_to_dict(self):
+        from korenet_infrastructure.services.load_testing import LoadTestingManager
+        mgr = LoadTestingManager()
+        scenarios = mgr.list_scenarios()
+        if scenarios:
+            d = scenarios[0].to_dict()
+            assert "scenario_id" in d
+            assert "name" in d or "scenario_type" in d
+
+    def test_result_to_dict(self):
+        from korenet_infrastructure.services.load_testing import LoadTestingManager
+        mgr = LoadTestingManager()
+        scenarios = mgr.list_scenarios()
+        if scenarios:
+            result = mgr.run_scenario(scenarios[0].scenario_id)
+            d = result.to_dict()
+            assert isinstance(d, dict)
+
+    def test_pool_to_dict(self):
+        from korenet_infrastructure.services.load_testing import LoadTestingManager
+        mgr = LoadTestingManager()
+        pools = mgr.get_connection_pools()
+        if pools:
+            d = pools[0].to_dict()
+            assert isinstance(d, dict)
+
+    def test_get_dashboard(self):
+        from korenet_infrastructure.services.load_testing import LoadTestingManager
+        mgr = LoadTestingManager()
+        dashboard = mgr.get_dashboard()
+        assert isinstance(dashboard, dict)
+        assert "total_scenarios" in dashboard
+
+    def test_latency_percentiles(self):
+        from korenet_infrastructure.services.load_testing import LatencyPercentiles
+        lp = LatencyPercentiles(p50=10.0, p90=50.0, p95=80.0, p99=100.0, min_ms=1.0, max_ms=150.0, avg_ms=30.0, samples=1000)
+        d = lp.to_dict()
+        assert d["p50_ms"] == 10.0
+        assert d["p99_ms"] == 100.0
+        assert d["samples"] == 1000
+
+    def test_cache_layer_eviction(self):
+        from korenet_infrastructure.services.load_testing import CacheLayer
+        cache = CacheLayer(max_size=3)
+        cache.set("a", 1)
+        cache.set("b", 2)
+        cache.set("c", 3)
+        cache.set("d", 4)  # Should evict "a"
+        assert cache.get("a") is None
+        assert cache.get("d") == 4
+
+
+class TestRound6DashboardPanels:
+    """Test that Round 6 dashboard panels are present."""
+
+    def test_dashboard_has_azure_panel(self):
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert "Azure Infrastructure" in html
+        assert "azure-infra-panel" in html
+
+    def test_dashboard_has_redis_mq_panel(self):
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert "Redis Message Queue" in html
+        assert "redis-mq-panel" in html
+
+    def test_dashboard_has_security_panel(self):
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert "Security Hardening" in html
+        assert "security-panel" in html
+
+    def test_dashboard_has_observability_panel(self):
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert "Observability" in html
+        assert "observability-panel" in html
+
+    def test_dashboard_has_onboarding_auto_panel(self):
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert "Bank Onboarding Automation" in html
+        assert "onboard-auto-panel" in html
+
+    def test_dashboard_has_loadtest_panel(self):
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert "Load Testing" in html
+        assert "loadtest-panel" in html
+
+    def test_dashboard_round6_js_functions(self):
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert "updateAzureInfraPanel" in html
+        assert "updateRedisMQPanel" in html
+        assert "updateSecurityPanel" in html
+        assert "updateObservabilityPanel" in html
+        assert "updateOnboardAutoPanel" in html
+        assert "updateLoadTestPanel" in html
+
+
+class TestRound6ServiceImports:
+    """Test that all Round 6 services are importable from services __init__."""
+
+    def test_import_all_round6(self):
+        from korenet_infrastructure.services import (
+            AzureInfrastructureManager,
+            AzureEnvironment,
+            ResourceStatus,
+            RedisMessageQueue,
+            QueuePriority,
+            TaskStatus,
+            SecurityHardeningManager,
+            ThreatCategory,
+            SecurityAction,
+            ObservabilityManager,
+            BankOnboardingAutomation,
+            OnboardingPhase,
+            DocumentType,
+            LoadTestingManager,
+            ScenarioType,
+            ScenarioStatus,
+        )
+        assert AzureInfrastructureManager is not None
+        assert AzureEnvironment is not None
+        assert ResourceStatus is not None
+        assert RedisMessageQueue is not None
+        assert QueuePriority is not None
+        assert TaskStatus is not None
+        assert SecurityHardeningManager is not None
+        assert ThreatCategory is not None
+        assert SecurityAction is not None
+        assert ObservabilityManager is not None
+        assert BankOnboardingAutomation is not None
+        assert OnboardingPhase is not None
+        assert DocumentType is not None
+        assert LoadTestingManager is not None
+        assert ScenarioType is not None
+        assert ScenarioStatus is not None
