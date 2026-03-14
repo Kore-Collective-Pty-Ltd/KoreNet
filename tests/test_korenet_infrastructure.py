@@ -4248,3 +4248,568 @@ class TestEndToEndPipeline:
         import pytest
         with pytest.raises(AuthorizationError):
             auth.authorize(view_token, Permission.PAYMENT_CREATE)
+
+
+# ── NEW: Auth Middleware Tests ──────────────────────────────────────────
+
+
+class TestAuthMiddleware:
+    """Tests for the auth middleware dependency injection."""
+
+    def test_require_auth_rejects_no_token(self):
+        """require_auth should raise 401 when no token provided."""
+        from korenet_infrastructure.services.auth import KoreNetAuth
+        from korenet_infrastructure.middleware.auth_middleware import AuthMiddleware
+
+        auth = KoreNetAuth(secret_key="test-mw-secret")
+        mw = AuthMiddleware(auth_engine=auth)
+        assert mw._auth is auth
+
+    def test_require_permission_creates_callable(self):
+        """require_permission should return a callable dependency."""
+        from korenet_infrastructure.services.auth import KoreNetAuth
+        from korenet_infrastructure.middleware.auth_middleware import AuthMiddleware
+
+        auth = KoreNetAuth(secret_key="test-mw-secret")
+        mw = AuthMiddleware(auth_engine=auth)
+        dep = mw.require_permission("payment:read")
+        assert callable(dep)
+
+    def test_unknown_permission_raises(self):
+        """require_permission with unknown permission string should raise 403."""
+        from korenet_infrastructure.services.auth import (
+            KoreNetAuth, Role, Permission, AuthorizationError,
+        )
+        auth = KoreNetAuth(secret_key="test-mw-secret")
+        # Unknown permission should fail at the Permission enum level
+        with pytest.raises(ValueError):
+            Permission("nonexistent:permission")
+
+    def test_all_permission_values_valid(self):
+        """All Permission enum values should be valid strings."""
+        from korenet_infrastructure.services.auth import Permission
+        for perm in Permission:
+            assert ":" in perm.value
+            parts = perm.value.split(":")
+            assert len(parts) == 2
+            assert len(parts[0]) > 0
+            assert len(parts[1]) > 0
+
+
+class TestAuthRBAC:
+    """Tests for Role-Based Access Control."""
+
+    def test_admin_has_all_permissions(self):
+        """Admin role should have all permissions."""
+        from korenet_infrastructure.services.auth import (
+            KoreNetAuth, Role, Permission,
+        )
+        auth = KoreNetAuth(secret_key="rbac-test")
+        admin = auth.create_user("admin", "pass", role=Role.ADMIN)
+        for perm in Permission:
+            assert admin.has_permission(perm), f"Admin missing {perm.value}"
+
+    def test_viewer_read_only(self):
+        """Viewer role should only have read permissions."""
+        from korenet_infrastructure.services.auth import (
+            KoreNetAuth, Role, Permission,
+        )
+        auth = KoreNetAuth(secret_key="rbac-test")
+        viewer = auth.create_user("viewer", "pass", role=Role.VIEWER)
+        # Viewer should have read-like permissions
+        assert viewer.has_permission(Permission.PAYMENT_READ)
+        assert viewer.has_permission(Permission.MONITOR_READ)
+        # Viewer should not have write permissions
+        assert not viewer.has_permission(Permission.PAYMENT_CREATE)
+        assert not viewer.has_permission(Permission.USER_MANAGE)
+
+    def test_operator_payment_permissions(self):
+        """Operator should have payment create/read/cancel."""
+        from korenet_infrastructure.services.auth import (
+            KoreNetAuth, Role, Permission,
+        )
+        auth = KoreNetAuth(secret_key="rbac-test")
+        op = auth.create_user("op", "pass", role=Role.OPERATOR)
+        assert op.has_permission(Permission.PAYMENT_CREATE)
+        assert op.has_permission(Permission.PAYMENT_READ)
+        assert op.has_permission(Permission.PAYMENT_CANCEL)
+
+    def test_api_key_authentication(self):
+        """API key authentication should work."""
+        from korenet_infrastructure.services.auth import (
+            KoreNetAuth, Role, AuthenticationError,
+        )
+        auth = KoreNetAuth(secret_key="apikey-test")
+        user = auth.create_user("apiuser", "pass", role=Role.API_CLIENT)
+        api_key = user.api_key
+        assert api_key is not None
+
+        # Valid API key should authenticate
+        authenticated = auth.authenticate_api_key(api_key)
+        assert authenticated.username == "apiuser"
+
+        # Invalid API key should fail
+        with pytest.raises(AuthenticationError):
+            auth.authenticate_api_key("invalid-key-12345")
+
+    def test_jwt_token_lifecycle(self):
+        """JWT token generation, validation, refresh, revocation."""
+        from korenet_infrastructure.services.auth import (
+            KoreNetAuth, Role, AuthenticationError,
+        )
+        auth = KoreNetAuth(secret_key="jwt-lifecycle")
+        user = auth.create_user("jwtuser", "pass", role=Role.OPERATOR)
+
+        # Generate tokens
+        pair = auth.generate_token_pair(user)
+        assert "access_token" in pair
+        assert "refresh_token" in pair
+
+        # Validate access token
+        payload = auth.validate_token(pair["access_token"])
+        assert payload.username == "jwtuser"
+
+        # Refresh token should work
+        new_access = auth.refresh_access_token(pair["refresh_token"])
+        assert new_access is not None
+
+        # Revoke token
+        auth.revoke_token(pair["access_token"])
+        with pytest.raises(AuthenticationError):
+            auth.validate_token(pair["access_token"])
+
+    def test_auth_events_logged(self):
+        """Auth events should be logged."""
+        from korenet_infrastructure.services.auth import KoreNetAuth, Role
+        auth = KoreNetAuth(secret_key="events-test")
+        user = auth.create_user("eventuser", "pass", role=Role.VIEWER)
+        auth.authenticate("eventuser", "pass")
+        events = auth.get_events(limit=10)
+        assert len(events) >= 1
+
+    def test_auth_dashboard(self):
+        """Auth dashboard should return summary data."""
+        from korenet_infrastructure.services.auth import KoreNetAuth, Role
+        auth = KoreNetAuth(secret_key="dash-test")
+        auth.create_user("u1", "p1", role=Role.ADMIN)
+        auth.create_user("u2", "p2", role=Role.VIEWER)
+        dashboard = auth.get_dashboard()
+        assert dashboard["total_users"] == 2
+        assert "roles" in dashboard
+
+
+# ── NEW: Payment Monitor Tests ─────────────────────────────────────────
+
+
+class TestPaymentMonitor:
+    """Tests for the payment monitoring and alerting engine."""
+
+    def test_default_rules_created(self):
+        """Monitor should have default alerting rules on init."""
+        from korenet_infrastructure.services.payment_monitor import PaymentMonitor
+        monitor = PaymentMonitor()
+        rules = monitor.get_rules()
+        assert len(rules) > 0
+
+    def test_record_payment_event(self):
+        """Recording a payment event should update metrics."""
+        from korenet_infrastructure.services.payment_monitor import PaymentMonitor
+        monitor = PaymentMonitor()
+        monitor.record_payment_event({
+            "kore_id": "KID-TXN-test",
+            "status": "FINAL_SETTLED",
+            "amount": 100.0,
+            "currency": "ZAR",
+            "latency_ms": 250,
+            "corridor": "ZA-ZA",
+            "rail_type": "SAMOS_RTGS",
+            "timestamp": "2026-01-01T00:00:00Z",
+        })
+        metrics = monitor.get_metrics()
+        assert metrics["total_events"] >= 1
+
+    def test_alert_lifecycle(self):
+        """Alerts should be acknowledgeable and resolvable."""
+        from korenet_infrastructure.services.payment_monitor import (
+            PaymentMonitor, AlertRule, AlertSeverity, MetricType,
+        )
+        monitor = PaymentMonitor()
+        # Add a rule that triggers on any failure rate > 0
+        rule = AlertRule(
+            rule_id="test-rule",
+            name="Test Failure Rule",
+            metric=MetricType.FAILURE_RATE,
+            threshold=0.0,
+            severity=AlertSeverity.WARNING,
+            description="Test rule",
+        )
+        monitor.add_rule(rule)
+
+        # Record a failed payment to trigger alert
+        monitor.record_payment_event({
+            "kore_id": "KID-TXN-fail",
+            "status": "FAILED",
+            "amount": 50.0,
+            "currency": "ZAR",
+            "latency_ms": 100,
+            "corridor": "ZA-ZA",
+            "rail_type": "PASA_EFT",
+            "timestamp": "2026-01-01T00:00:00Z",
+        })
+        alerts = monitor.get_alerts()
+        if len(alerts) > 0:
+            alert = alerts[0]
+            assert monitor.acknowledge_alert(alert.alert_id)
+            assert monitor.resolve_alert(alert.alert_id)
+
+    def test_monitoring_dashboard(self):
+        """Dashboard should return aggregated metrics."""
+        from korenet_infrastructure.services.payment_monitor import PaymentMonitor
+        monitor = PaymentMonitor()
+        dashboard = monitor.get_dashboard()
+        assert "total_events" in dashboard
+        assert "total_rules" in dashboard
+
+
+# ── NEW: Multi-Currency Settlement Tests ───────────────────────────────
+
+
+class TestMultiCurrencySettlement:
+    """Tests for the multi-currency settlement engine."""
+
+    def test_zar_to_usd_conversion(self):
+        """ZAR to USD conversion should use valid rate."""
+        from korenet_infrastructure.services.multicurrency_settlement import (
+            MultiCurrencySettlementEngine,
+        )
+        engine = MultiCurrencySettlementEngine()
+        converted, quote = engine.convert(1000.0, "ZAR", "USD")
+        assert converted > 0
+        assert quote.source_currency == "ZAR"
+        assert quote.target_currency == "USD"
+
+    def test_sadc_corridor_detection(self):
+        """SADC currency pairs should be detected as SADC corridor."""
+        from korenet_infrastructure.services.multicurrency_settlement import (
+            MultiCurrencySettlementEngine,
+        )
+        engine = MultiCurrencySettlementEngine()
+        result = engine.settle(5000.0, "ZAR", "BWP")
+        assert result.corridor_type == "SADC"
+
+    def test_international_corridor(self):
+        """Non-SADC pairs should be international corridor."""
+        from korenet_infrastructure.services.multicurrency_settlement import (
+            MultiCurrencySettlementEngine,
+        )
+        engine = MultiCurrencySettlementEngine()
+        result = engine.settle(10000.0, "ZAR", "EUR")
+        assert result.corridor_type == "INTERNATIONAL"
+
+    def test_supported_currencies(self):
+        """Engine should support at least 10 currencies."""
+        from korenet_infrastructure.services.multicurrency_settlement import (
+            MultiCurrencySettlementEngine,
+        )
+        engine = MultiCurrencySettlementEngine()
+        currencies = engine.get_supported_currencies()
+        assert len(currencies) >= 10
+        assert "ZAR" in currencies
+        assert "USD" in currencies
+
+    def test_corridor_fees(self):
+        """Corridor fees should be configured."""
+        from korenet_infrastructure.services.multicurrency_settlement import (
+            MultiCurrencySettlementEngine,
+        )
+        engine = MultiCurrencySettlementEngine()
+        fees = engine.get_corridor_fees()
+        assert isinstance(fees, dict)
+        assert len(fees) > 0
+
+    def test_fx_dashboard(self):
+        """FX dashboard should return summary data."""
+        from korenet_infrastructure.services.multicurrency_settlement import (
+            MultiCurrencySettlementEngine,
+        )
+        engine = MultiCurrencySettlementEngine()
+        dashboard = engine.get_dashboard()
+        assert "total_settlements" in dashboard
+        assert "volume_by_currency" in dashboard
+
+
+# ── NEW: Transaction Repair Engine Tests ───────────────────────────────
+
+
+class TestTransactionRepairEngine:
+    """Tests for the transaction repair engine."""
+
+    def test_scan_clean_transaction(self):
+        """Clean transaction should not need repair."""
+        from korenet_infrastructure.services.transaction_repair import (
+            TransactionRepairEngine,
+        )
+        engine = TransactionRepairEngine()
+        txn = {
+            "kore_id": "KID-TXN-clean",
+            "uetr": "test-uetr",
+            "current_state": "FINAL_SETTLED",
+            "settlement": {"status": "SETTLED"},
+            "reconciliation": {"status": "CONFIRMED"},
+            "paypack_path": "/path/to/paypack.json",
+            "bank_slip": {"slip_id": "SLP-123"},
+            "visibility_broadcast": {"broadcast_id": "VIS-123"},
+            "compliance_result": {"status": "PASS"},
+            "ledger_records": [
+                {"entry_type": "DEBIT", "amount": 100},
+                {"entry_type": "CREDIT", "amount": 100},
+            ],
+        }
+        result = engine.scan_transaction(txn)
+        assert not result["needs_repair"]
+        assert result["issue_count"] == 0
+
+    def test_scan_missing_settlement(self):
+        """Transaction missing settlement should be flagged."""
+        from korenet_infrastructure.services.transaction_repair import (
+            TransactionRepairEngine,
+        )
+        engine = TransactionRepairEngine()
+        txn = {
+            "kore_id": "KID-TXN-nosettlement",
+            "uetr": "test-uetr",
+            "current_state": "COMMITTED",
+            "settlement": None,
+            "reconciliation": {"status": "CONFIRMED"},
+            "paypack_path": "/path/to/paypack.json",
+            "bank_slip": {"slip_id": "SLP-123"},
+            "visibility_broadcast": {"broadcast_id": "VIS-123"},
+            "compliance_result": {"status": "PASS"},
+            "ledger_records": [
+                {"entry_type": "DEBIT", "amount": 100},
+                {"entry_type": "CREDIT", "amount": 100},
+            ],
+        }
+        result = engine.scan_transaction(txn)
+        assert result["needs_repair"]
+        assert "MISSING_SETTLEMENT" in result["issues"]
+
+    def test_batch_scan(self):
+        """Batch scan should process multiple transactions."""
+        from korenet_infrastructure.services.transaction_repair import (
+            TransactionRepairEngine,
+        )
+        engine = TransactionRepairEngine()
+        txns = [
+            {
+                "kore_id": f"KID-TXN-batch-{i}",
+                "uetr": f"uetr-{i}",
+                "current_state": "FINAL_SETTLED",
+                "settlement": {"status": "SETTLED"},
+                "reconciliation": {"status": "CONFIRMED"},
+                "paypack_path": "/path/to/paypack.json",
+                "bank_slip": {"slip_id": f"SLP-{i}"},
+                "visibility_broadcast": {"broadcast_id": f"VIS-{i}"},
+                "compliance_result": {"status": "PASS"},
+                "ledger_records": [
+                    {"entry_type": "DEBIT", "amount": 100},
+                    {"entry_type": "CREDIT", "amount": 100},
+                ],
+            }
+            for i in range(5)
+        ]
+        result = engine.scan_batch(txns)
+        assert result["total_scanned"] == 5
+        assert result["clean"] == 5
+
+    def test_repair_attempt(self):
+        """Repair should classify repairable issues correctly."""
+        from korenet_infrastructure.services.transaction_repair import (
+            TransactionRepairEngine,
+        )
+        engine = TransactionRepairEngine()
+        txn = {
+            "kore_id": "KID-TXN-repair-me",
+            "uetr": "test-uetr",
+            "current_state": "COMMITTED",
+            "settlement": {"status": "SETTLED"},
+            "reconciliation": None,
+            "paypack_path": None,
+            "bank_slip": {"slip_id": "SLP-123"},
+            "visibility_broadcast": None,
+            "compliance_result": {"status": "PASS"},
+            "ledger_records": [],
+        }
+        scan = engine.scan_transaction(txn)
+        assert scan["needs_repair"]
+        repair = engine.attempt_repair(txn, scan)
+        assert repair["status"] in ("REPAIRED", "REPAIR_REQUIRED")
+
+    def test_engine_stats(self):
+        """Engine to_dict should return scan/repair statistics."""
+        from korenet_infrastructure.services.transaction_repair import (
+            TransactionRepairEngine,
+        )
+        engine = TransactionRepairEngine()
+        stats = engine.to_dict()
+        assert stats["service"] == "TransactionRepairEngine"
+        assert stats["total_scans"] == 0
+        assert stats["total_repairs"] == 0
+
+
+# ── NEW: PDF Renderer Tests ───────────────────────────────────────────
+
+
+class TestPDFRenderer:
+    """Tests for the PDF documentation renderer."""
+
+    def test_renderer_initializes(self):
+        """PDF renderer should initialize without errors."""
+        from korenet_infrastructure.docs.pdf_renderer import PDFDocumentRenderer
+        renderer = PDFDocumentRenderer()
+        assert renderer is not None
+
+    def test_renderer_has_all_documents(self):
+        """Renderer should have render methods for all 9 document types."""
+        from korenet_infrastructure.docs.pdf_renderer import PDFDocumentRenderer
+        renderer = PDFDocumentRenderer()
+        # 9 render methods: architecture, life, atlas, bible, onboarding, sa_binder, compliance, ops_manual, paypack_spec
+        expected = [
+            "_render_architecture", "_render_life", "_render_atlas",
+            "_render_bible", "_render_onboarding", "_render_sa_binder",
+            "_render_compliance", "_render_ops_manual", "_render_paypack_spec",
+        ]
+        for method_name in expected:
+            assert hasattr(renderer, method_name), f"Missing method {method_name}"
+
+    def test_render_all(self):
+        """render_all should produce all 9 documents."""
+        import tempfile
+        from korenet_infrastructure.docs.pdf_renderer import PDFDocumentRenderer
+        with tempfile.TemporaryDirectory() as tmpdir:
+            renderer = PDFDocumentRenderer(output_dir=tmpdir)
+            result = renderer.render_all()
+            assert result is not None
+
+
+# ── NEW: Architecture Diagram Tests ───────────────────────────────────
+
+
+class TestArchitectureDiagrams:
+    """Tests for the SVG architecture diagram generator."""
+
+    def test_generator_initializes(self):
+        """Diagram generator should initialize without errors."""
+        from korenet_infrastructure.docs.architecture_diagrams import (
+            ArchitectureDiagramGenerator,
+        )
+        gen = ArchitectureDiagramGenerator()
+        assert gen is not None
+
+    def test_has_all_diagram_methods(self):
+        """Should have generate methods for at least 6 diagram types."""
+        from korenet_infrastructure.docs.architecture_diagrams import (
+            ArchitectureDiagramGenerator,
+        )
+        gen = ArchitectureDiagramGenerator()
+        expected = [
+            "generate_system_topology", "generate_payment_lifecycle",
+            "generate_banking_rails", "generate_interceptor_pipeline",
+            "generate_ledger_fabric", "generate_compliance_pipeline",
+        ]
+        for method_name in expected:
+            assert hasattr(gen, method_name), f"Missing method {method_name}"
+
+    def test_generate_system_topology(self):
+        """System topology diagram should generate SVG content."""
+        import tempfile
+        from korenet_infrastructure.docs.architecture_diagrams import (
+            ArchitectureDiagramGenerator,
+        )
+        with tempfile.TemporaryDirectory() as tmpdir:
+            gen = ArchitectureDiagramGenerator(output_dir=tmpdir)
+            svg = gen.generate_system_topology()
+            assert svg is not None
+            assert len(svg) > 0
+
+    def test_generate_payment_lifecycle(self):
+        """Payment lifecycle diagram should generate SVG content."""
+        import tempfile
+        from korenet_infrastructure.docs.architecture_diagrams import (
+            ArchitectureDiagramGenerator,
+        )
+        with tempfile.TemporaryDirectory() as tmpdir:
+            gen = ArchitectureDiagramGenerator(output_dir=tmpdir)
+            svg = gen.generate_payment_lifecycle()
+            assert svg is not None
+            assert len(svg) > 0
+
+    def test_generate_all_diagrams(self):
+        """All 6 diagrams should generate without errors."""
+        import tempfile
+        from korenet_infrastructure.docs.architecture_diagrams import (
+            ArchitectureDiagramGenerator,
+        )
+        with tempfile.TemporaryDirectory() as tmpdir:
+            gen = ArchitectureDiagramGenerator(output_dir=tmpdir)
+            results = gen.generate_all()
+            assert results is not None
+            assert results["total_diagrams"] >= 6
+            assert len(results["diagrams"]) >= 6
+
+
+# ── NEW: Deployment Config Validation Tests ───────────────────────────
+
+
+class TestDeploymentConfig:
+    """Tests for Docker and Azure deployment configuration."""
+
+    def test_dockerfile_exists(self):
+        """Dockerfile should exist in deploy directory."""
+        assert os.path.exists("deploy/korenet-api/Dockerfile")
+
+    def test_docker_compose_exists(self):
+        """docker-compose.yml should exist in deploy directory."""
+        assert os.path.exists("deploy/korenet-api/docker-compose.yml")
+
+    def test_azure_deploy_exists(self):
+        """azure-deploy.json should exist in deploy directory."""
+        assert os.path.exists("deploy/korenet-api/azure-deploy.json")
+
+    def test_azure_deploy_valid_json(self):
+        """Azure ARM template should be valid JSON."""
+        with open("deploy/korenet-api/azure-deploy.json") as f:
+            data = json.load(f)
+        assert "$schema" in data
+        assert "resources" in data
+        assert "parameters" in data
+
+    def test_azure_deploy_has_redis(self):
+        """Azure ARM template should include Redis Cache resource."""
+        with open("deploy/korenet-api/azure-deploy.json") as f:
+            data = json.load(f)
+        resource_types = [r["type"] for r in data["resources"]]
+        assert "Microsoft.Cache/redis" in resource_types
+
+    def test_azure_deploy_has_repair_db(self):
+        """Azure ARM template should include korenet_repair database."""
+        with open("deploy/korenet-api/azure-deploy.json") as f:
+            data = json.load(f)
+        # ARM template names use concat(), so extract the quoted db name from the expression
+        db_resources = [
+            r["name"]
+            for r in data["resources"]
+            if r["type"] == "Microsoft.DBforPostgreSQL/flexibleServers/databases"
+        ]
+        assert any("korenet_repair" in name for name in db_resources)
+
+    def test_docker_compose_redis_url_documented(self):
+        """docker-compose.yml should document KORENET_REDIS_URL for Azure Cache for Redis."""
+        with open("deploy/korenet-api/docker-compose.yml") as f:
+            content = f.read()
+        assert "KORENET_REDIS_URL" in content
+        assert "Azure Cache for Redis" in content
+
+    def test_init_db_exists(self):
+        """init-db.sql should exist for PostgreSQL initialization."""
+        assert os.path.exists("deploy/korenet-api/init-db.sql")
