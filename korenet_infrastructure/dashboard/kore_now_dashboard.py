@@ -883,6 +883,119 @@ def generate_dashboard_html(
                 </div>
             </div>
         </div>
+
+        <!-- Round 5 Feature Panels -->
+        <div class="grid-full">
+            <!-- Redis Rate Backend Panel -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Redis Rate Backend</span>
+                    <span class="card-badge" id="redis-backend-status">READY</span>
+                </div>
+                <div class="card-body" id="redis-backend-panel">
+                    <div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px;">
+                        No rate backend data yet
+                    </div>
+                </div>
+            </div>
+
+            <!-- PG Round 4 Persistence Panel -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">PG Round 4 Persistence</span>
+                    <span class="card-badge" id="pg-round4-status">PostgreSQL</span>
+                </div>
+                <div class="card-body" id="pg-round4-panel">
+                    <div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px;">
+                        No persistence data yet
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid-full">
+            <!-- Webhook Retry Worker Panel -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Webhook Retry Worker</span>
+                    <span class="card-badge" id="webhook-retry-count">0 retries</span>
+                </div>
+                <div class="card-body" id="webhook-retry-worker-panel">
+                    <div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px;">
+                        No retry activity yet
+                    </div>
+                </div>
+            </div>
+
+            <!-- gRPC Runtime Panel -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">gRPC Runtime</span>
+                    <span class="card-badge" id="grpc-runtime-state">STOPPED</span>
+                </div>
+                <div class="card-body" id="grpc-runtime-panel">
+                    <div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px;">
+                        No gRPC runtime data yet
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid-full">
+            <!-- Tenant API Middleware Panel -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Tenant API Middleware</span>
+                    <span class="card-badge" id="tenant-mw-count">0 requests</span>
+                </div>
+                <div class="card-body" id="tenant-mw-panel">
+                    <div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px;">
+                        No tenant middleware data yet
+                    </div>
+                </div>
+            </div>
+
+            <!-- Compliance Dashboard Panel -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Compliance Dashboard</span>
+                    <span class="card-badge" id="compliance-dash-count">0 screenings</span>
+                </div>
+                <div class="card-body" id="compliance-dash-panel">
+                    <div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px;">
+                        No compliance dashboard data yet
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid-full">
+            <!-- Blue-Green Executor Panel -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Blue-Green Executor</span>
+                    <span class="card-badge" id="bluegreen-count">0 deployments</span>
+                </div>
+                <div class="card-body" id="bluegreen-panel">
+                    <div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px;">
+                        No blue-green deployments yet
+                    </div>
+                </div>
+            </div>
+
+            <!-- E2E Test Harness Panel -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">E2E Test Harness</span>
+                    <span class="card-badge" id="e2e-test-count">0 runs</span>
+                </div>
+                <div class="card-body" id="e2e-test-panel">
+                    <div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px;">
+                        No test runs yet
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <div class="footer">
@@ -991,6 +1104,16 @@ def generate_dashboard_html(
             updateComplianceEnginePanel(data.compliance_engine || {{}});
             updateGrpcProtoPanel(data.grpc_protos || {{}});
             updateCICDPanel(data.cicd || {{}});
+
+            // Round 5 panels
+            updateRedisBackendPanel(data.redis_rate_backend || {{}});
+            updatePGRound4Panel(data.pg_round4 || {{}});
+            updateWebhookRetryWorkerPanel(data.webhook_retry || {{}});
+            updateGrpcRuntimePanel(data.grpc_runtime || {{}});
+            updateTenantMWPanel(data.tenant_middleware || {{}});
+            updateComplianceDashPanel(data.compliance_dashboard || {{}});
+            updateBlueGreenPanel(data.bluegreen_executor || {{}});
+            updateE2ETestPanel(data.e2e_test_harness || {{}});
         }}
 
         function updateTransactionTable(txns) {{
@@ -1530,6 +1653,121 @@ def generate_dashboard_html(
             html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-green)">' + (cd.active_deployments || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Active</div></div>';
             html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-yellow)">' + (cd.total_rollbacks || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Rollbacks</div></div>';
             html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-blue)">' + (cd.total_promotions || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Promotions</div></div>';
+            html += '</div>';
+            panel.innerHTML = html;
+        }}
+
+        // Round 5 panel update functions
+        function updateRedisBackendPanel(rb) {{
+            const panel = document.getElementById('redis-backend-panel');
+            const statusEl = document.getElementById('redis-backend-status');
+            if (!panel || !rb) return;
+            statusEl.textContent = rb.backend || 'MEMORY';
+            let html = '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;">';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-blue)">' + (rb.total_consumed || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Consumed</div></div>';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-green)">' + (rb.total_allowed || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Allowed</div></div>';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-red)">' + (rb.total_rejected || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Rejected</div></div>';
+            html += '</div>';
+            panel.innerHTML = html;
+        }}
+
+        function updatePGRound4Panel(pg) {{
+            const panel = document.getElementById('pg-round4-panel');
+            const statusEl = document.getElementById('pg-round4-status');
+            if (!panel || !pg) return;
+            statusEl.textContent = pg.backend || 'PostgreSQL';
+            let html = '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;">';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-blue)">' + (pg.total_records || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Records</div></div>';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-green)">' + (pg.tables_count || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Tables</div></div>';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-yellow)">' + (pg.total_queries || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Queries</div></div>';
+            html += '</div>';
+            panel.innerHTML = html;
+        }}
+
+        function updateWebhookRetryWorkerPanel(wr) {{
+            const panel = document.getElementById('webhook-retry-worker-panel');
+            const countEl = document.getElementById('webhook-retry-count');
+            if (!panel || !wr) return;
+            const total = wr.total_retried || 0;
+            countEl.textContent = total + ' retries';
+            let html = '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;">';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-green)">' + (wr.total_succeeded || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Succeeded</div></div>';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-red)">' + (wr.total_failed || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Failed</div></div>';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-yellow)">' + (wr.queue_size || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">In Queue</div></div>';
+            html += '</div>';
+            panel.innerHTML = html;
+        }}
+
+        function updateGrpcRuntimePanel(gr) {{
+            const panel = document.getElementById('grpc-runtime-panel');
+            const stateEl = document.getElementById('grpc-runtime-state');
+            if (!panel || !gr) return;
+            stateEl.textContent = gr.state || 'STOPPED';
+            let html = '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;">';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-blue)">' + (gr.total_services || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Services</div></div>';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-green)">' + (gr.total_invocations || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Invocations</div></div>';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-yellow)">' + (gr.compiled_protos || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Protos</div></div>';
+            html += '</div>';
+            panel.innerHTML = html;
+        }}
+
+        function updateTenantMWPanel(tm) {{
+            const panel = document.getElementById('tenant-mw-panel');
+            const countEl = document.getElementById('tenant-mw-count');
+            if (!panel || !tm) return;
+            const total = tm.total_requests || 0;
+            countEl.textContent = total + ' requests';
+            let html = '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;">';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-blue)">' + total + '</div><div style="font-size:10px;color:var(--text-muted)">Requests</div></div>';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-green)">' + (tm.total_scoped || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Scoped</div></div>';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-yellow)">' + (tm.total_exempt || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Exempt</div></div>';
+            html += '</div>';
+            panel.innerHTML = html;
+        }}
+
+        function updateComplianceDashPanel(cd) {{
+            const panel = document.getElementById('compliance-dash-panel');
+            const countEl = document.getElementById('compliance-dash-count');
+            if (!panel || !cd) return;
+            const total = cd.total_screenings || 0;
+            countEl.textContent = total + ' screenings';
+            let html = '<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;text-align:center;">';
+            html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-green)">' + (cd.total_clear || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Clear</div></div>';
+            html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-yellow)">' + (cd.total_review || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Review</div></div>';
+            html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-red)">' + (cd.total_blocked || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Blocked</div></div>';
+            html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-purple)">' + (cd.total_alerts || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Alerts</div></div>';
+            html += '</div>';
+            panel.innerHTML = html;
+        }}
+
+        function updateBlueGreenPanel(bg) {{
+            const panel = document.getElementById('bluegreen-panel');
+            const countEl = document.getElementById('bluegreen-count');
+            if (!panel || !bg) return;
+            const total = bg.total_deployments || 0;
+            countEl.textContent = total + ' deployments';
+            if (total === 0) return;
+            let html = '<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;text-align:center;">';
+            html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-green)">' + (bg.total_successful || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Successful</div></div>';
+            html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-red)">' + (bg.total_failed || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Failed</div></div>';
+            html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-yellow)">' + (bg.total_rollbacks || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Rollbacks</div></div>';
+            html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-cyan)">' + ((bg.success_rate || 0) * 100).toFixed(0) + '%</div><div style="font-size:10px;color:var(--text-muted)">Success</div></div>';
+            html += '</div>';
+            panel.innerHTML = html;
+        }}
+
+        function updateE2ETestPanel(et) {{
+            const panel = document.getElementById('e2e-test-panel');
+            const countEl = document.getElementById('e2e-test-count');
+            if (!panel || !et) return;
+            const total = et.total_runs || 0;
+            countEl.textContent = total + ' runs';
+            if (total === 0) return;
+            let html = '<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;text-align:center;">';
+            html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-blue)">' + (et.total_scenarios || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Scenarios</div></div>';
+            html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-green)">' + (et.total_passed || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Passed</div></div>';
+            html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-red)">' + (et.total_failed || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Failed</div></div>';
+            html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-cyan)">' + ((et.overall_pass_rate || 0) * 100).toFixed(0) + '%</div><div style="font-size:10px;color:var(--text-muted)">Pass Rate</div></div>';
             html += '</div>';
             panel.innerHTML = html;
         }}
