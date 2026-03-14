@@ -3152,7 +3152,8 @@ def create_app(
              dependencies=[Depends(auth_mw.require_auth)])
     def grpc_runtime_metrics() -> Dict[str, Any]:
         """Get gRPC method metrics."""
-        return grpc_runtime.get_method_metrics()
+        metrics = grpc_runtime.get_method_metrics()
+        return {"total": len(metrics), "metrics": metrics}
 
     @app.get("/api/v1/grpc-runtime/protos", tags=["gRPC Runtime"],
              dependencies=[Depends(auth_mw.require_auth)])
