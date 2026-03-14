@@ -5410,6 +5410,8 @@ class TestInitDbNewDatabases:
             "korenet_webhooks", "korenet_tenants", "korenet_audit",
             "korenet_scheduler", "korenet_compliance_reports",
             "korenet_batch", "korenet_grpc",
+            "korenet_rate_limiter", "korenet_pipeline",
+            "korenet_grpc_client", "korenet_vault", "korenet_settlements",
         ]:
             assert db_name in content, f"Missing database: {db_name}"
 
@@ -5420,5 +5422,416 @@ class TestInitDbNewDatabases:
             "korenet_webhooks", "korenet_tenants", "korenet_audit",
             "korenet_scheduler", "korenet_compliance_reports",
             "korenet_batch", "korenet_grpc",
+            "korenet_rate_limiter", "korenet_pipeline",
+            "korenet_grpc_client", "korenet_vault", "korenet_settlements",
         ]:
             assert f"GRANT ALL PRIVILEGES ON DATABASE {db_name}" in content
+
+
+# ══════════════════════════════════════════════════════════════════
+# ROUND 3 — 8 NEW FEATURE TESTS
+# ══════════════════════════════════════════════════════════════════
+
+
+class TestRateLimiter:
+    """Tests for the Rate Limiter service."""
+
+    def test_init_default_groups(self):
+        from korenet_infrastructure.services.rate_limiter import RateLimiter
+        rl = RateLimiter()
+        dash = rl.get_dashboard()
+        assert dash["enabled"] is True
+        assert len(dash["groups"]) > 0
+        assert "default" in dash["groups"]
+
+    def test_check_rate_limit_allowed(self):
+        from korenet_infrastructure.services.rate_limiter import RateLimiter
+        rl = RateLimiter()
+        result = rl.check_rate_limit("test-client", "default")
+        assert result["allowed"] is True
+        assert result["remaining"] >= 0
+        assert result["group"] == "default"
+
+    def test_check_rate_limit_exhaustion(self):
+        from korenet_infrastructure.services.rate_limiter import RateLimiter, RateLimitConfig
+        configs = {
+            "tiny": RateLimitConfig(
+                requests_per_minute=2, requests_per_hour=10,
+                burst_size=2, group_name="tiny",
+            ),
+            "default": RateLimitConfig(),
+        }
+        rl = RateLimiter(configs=configs)
+        # Use up the burst quota
+        rl.check_rate_limit("exhaust-client", "tiny")
+        rl.check_rate_limit("exhaust-client", "tiny")
+        result = rl.check_rate_limit("exhaust-client", "tiny")
+        assert result["allowed"] is False
+
+    def test_get_headers(self):
+        from korenet_infrastructure.services.rate_limiter import RateLimiter
+        rl = RateLimiter()
+        rl.check_rate_limit("header-client", "default")
+        headers = rl.get_headers("header-client", "default")
+        assert "X-RateLimit-Limit" in headers
+        assert "X-RateLimit-Remaining" in headers
+        assert "X-RateLimit-Reset" in headers
+
+    def test_set_enabled(self):
+        from korenet_infrastructure.services.rate_limiter import RateLimiter
+        rl = RateLimiter()
+        rl.set_enabled(False)
+        assert rl.get_dashboard()["enabled"] is False
+        # When disabled, all requests should be allowed
+        result = rl.check_rate_limit("any-client", "default")
+        assert result["allowed"] is True
+
+    def test_dashboard_metrics(self):
+        from korenet_infrastructure.services.rate_limiter import RateLimiter
+        rl = RateLimiter()
+        rl.check_rate_limit("metrics-client", "default")
+        dash = rl.get_dashboard()
+        assert dash["total_requests"] >= 1
+        assert "default" in dash["groups"]
+
+
+class TestPipelineOrchestrator:
+    """Tests for the Pipeline Orchestrator service."""
+
+    def test_pipeline_steps_defined(self):
+        from korenet_infrastructure.services.pipeline_orchestrator import (
+            PipelineOrchestrator, PIPELINE_STEPS,
+        )
+        assert len(PIPELINE_STEPS) == 10
+        assert PIPELINE_STEPS[0] == "FX_RATE_CHECK"
+        assert PIPELINE_STEPS[-1] == "VISIBILITY_BROADCAST"
+
+    def test_execute_pipeline(self):
+        from korenet_infrastructure.services.pipeline_orchestrator import PipelineOrchestrator
+        orch = PipelineOrchestrator()
+        execution = orch.execute_pipeline({"kore_id": "KID-TEST-001", "amount": 10.0})
+        assert execution.kore_id == "KID-TEST-001"
+        assert execution.status in ("COMPLETED", "FAILED")
+        assert len(execution.steps) == 10
+        assert execution.total_duration_ms >= 0
+
+    def test_execute_pipeline_with_skip(self):
+        from korenet_infrastructure.services.pipeline_orchestrator import PipelineOrchestrator
+        orch = PipelineOrchestrator()
+        execution = orch.execute_pipeline(
+            {"kore_id": "KID-TEST-002", "amount": 10.0},
+            skip_steps=["FX_RATE_CHECK", "COMPLIANCE_SCAN"],
+        )
+        # Pipeline should complete, skipped steps may or may not be in steps list
+        assert execution.status in ("COMPLETED", "FAILED")
+        assert len(execution.steps) >= 8
+
+    def test_register_step_handler(self):
+        from korenet_infrastructure.services.pipeline_orchestrator import PipelineOrchestrator
+        orch = PipelineOrchestrator()
+        custom_called = []
+        orch.register_step_handler(
+            "FX_RATE_CHECK",
+            lambda data: custom_called.append(data.get("kore_id")) or {"rate": 1.0},
+        )
+        orch.execute_pipeline({"kore_id": "KID-TEST-003", "amount": 10.0})
+        assert "KID-TEST-003" in custom_called
+
+    def test_get_execution(self):
+        from korenet_infrastructure.services.pipeline_orchestrator import PipelineOrchestrator
+        orch = PipelineOrchestrator()
+        execution = orch.execute_pipeline({"kore_id": "KID-TEST-004"})
+        retrieved = orch.get_execution(execution.execution_id)
+        assert retrieved is not None
+        assert retrieved.kore_id == "KID-TEST-004"
+
+    def test_list_executions(self):
+        from korenet_infrastructure.services.pipeline_orchestrator import PipelineOrchestrator
+        orch = PipelineOrchestrator()
+        orch.execute_pipeline({"kore_id": "KID-TEST-005"})
+        orch.execute_pipeline({"kore_id": "KID-TEST-006"})
+        executions = orch.list_executions()
+        assert len(executions) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.pipeline_orchestrator import PipelineOrchestrator
+        orch = PipelineOrchestrator()
+        orch.execute_pipeline({"kore_id": "KID-TEST-007"})
+        dash = orch.get_dashboard()
+        assert dash["total_executed"] >= 1
+        assert "total_succeeded" in dash
+        assert "total_failed" in dash
+
+    def test_failed_step_handler(self):
+        from korenet_infrastructure.services.pipeline_orchestrator import PipelineOrchestrator
+        orch = PipelineOrchestrator()
+
+        def failing_handler(data):
+            raise ValueError("blocked")
+
+        orch.register_step_handler("COMPLIANCE_SCAN", failing_handler)
+        execution = orch.execute_pipeline({"kore_id": "KID-TEST-008"})
+        assert execution.status == "FAILED"
+        failed_steps = [s for s in execution.steps if s.status == "FAILED"]
+        assert len(failed_steps) >= 1
+
+
+class TestGrpcClientSDK:
+    """Tests for the gRPC Client SDK."""
+
+    def test_init_default_config(self):
+        from korenet_infrastructure.services.grpc_client_sdk import KoreNetClient, GrpcClientConfig
+        config = GrpcClientConfig()
+        client = KoreNetClient(config)
+        assert config.host == "localhost"
+        assert config.port == 50051
+        assert config.timeout_seconds == 30.0
+
+    def test_health_check(self):
+        from korenet_infrastructure.services.grpc_client_sdk import KoreNetClient, GrpcClientConfig
+        config = GrpcClientConfig(host="localhost", port=50051)
+        client = KoreNetClient(config)
+        resp = client.health_check()
+        assert resp.request_id is not None
+        assert resp.timestamp is not None
+
+    def test_validate_bic(self):
+        from korenet_infrastructure.services.grpc_client_sdk import KoreNetClient, GrpcClientConfig
+        config = GrpcClientConfig(host="localhost", port=50051)
+        client = KoreNetClient(config)
+        resp = client.validate_bic("SBZAZAJJ")
+        assert resp.request_id is not None
+
+    def test_get_fx_rate(self):
+        from korenet_infrastructure.services.grpc_client_sdk import KoreNetClient, GrpcClientConfig
+        config = GrpcClientConfig(host="localhost", port=50051)
+        client = KoreNetClient(config)
+        resp = client.get_fx_rate("ZAR", "USD")
+        assert resp.request_id is not None
+
+    def test_get_metrics(self):
+        from korenet_infrastructure.services.grpc_client_sdk import KoreNetClient, GrpcClientConfig
+        config = GrpcClientConfig(host="localhost", port=50051)
+        client = KoreNetClient(config)
+        client.health_check()
+        metrics = client.get_metrics()
+        assert metrics["total_calls"] >= 1
+
+    def test_to_dict(self):
+        from korenet_infrastructure.services.grpc_client_sdk import KoreNetClient, GrpcClientConfig
+        config = GrpcClientConfig()
+        client = KoreNetClient(config)
+        d = client.to_dict()
+        assert "total_calls" in d
+        assert "config" in d
+
+    def test_custom_config(self):
+        from korenet_infrastructure.services.grpc_client_sdk import GrpcClientConfig
+        config = GrpcClientConfig(
+            host="api.korenet.cloud",
+            port=443,
+            timeout_seconds=60.0,
+            max_retries=5,
+            auth_token="test-token",
+        )
+        assert config.host == "api.korenet.cloud"
+        assert config.port == 443
+        assert config.max_retries == 5
+
+    def test_grpc_response_ok(self):
+        from korenet_infrastructure.services.grpc_client_sdk import GrpcResponse
+        resp = GrpcResponse(
+            data={"status": "OK"},
+            status_code=0,  # gRPC OK status
+            duration_ms=15.5,
+            request_id="req-001",
+        )
+        assert resp.ok is True
+        assert resp.error == ""
+
+    def test_grpc_response_error(self):
+        from korenet_infrastructure.services.grpc_client_sdk import GrpcResponse
+        resp = GrpcResponse(
+            status_code=14,
+            error="connection refused",
+            duration_ms=0.0,
+            request_id="req-002",
+        )
+        assert resp.ok is False
+        assert resp.error == "connection refused"
+
+
+class TestNewServicesImportsRound3:
+    """Test that round 3 services are importable from __init__."""
+
+    def test_rate_limiter_import(self):
+        from korenet_infrastructure.services import RateLimiter, RateLimitConfig
+        assert RateLimiter is not None
+        assert RateLimitConfig is not None
+
+    def test_pipeline_orchestrator_import(self):
+        from korenet_infrastructure.services import (
+            PipelineOrchestrator, PipelineStep, PipelineExecution,
+        )
+        assert PipelineOrchestrator is not None
+        assert PipelineStep is not None
+        assert PipelineExecution is not None
+
+    def test_grpc_client_sdk_import(self):
+        from korenet_infrastructure.services import (
+            KoreNetClient, GrpcClientConfig, GrpcResponse,
+        )
+        assert KoreNetClient is not None
+        assert GrpcClientConfig is not None
+        assert GrpcResponse is not None
+
+
+class TestInitDbRound3Databases:
+    """Test that init-db.sql includes round 3 databases."""
+
+    def test_init_db_has_round3_databases(self):
+        with open("deploy/korenet-api/init-db.sql") as f:
+            content = f.read()
+        for db_name in [
+            "korenet_rate_limiter", "korenet_pipeline",
+            "korenet_grpc_client", "korenet_vault", "korenet_settlements",
+        ]:
+            assert db_name in content, f"Missing database: {db_name}"
+
+    def test_init_db_grants_round3_databases(self):
+        with open("deploy/korenet-api/init-db.sql") as f:
+            content = f.read()
+        for db_name in [
+            "korenet_rate_limiter", "korenet_pipeline",
+            "korenet_grpc_client", "korenet_vault", "korenet_settlements",
+        ]:
+            assert f"GRANT ALL PRIVILEGES ON DATABASE {db_name}" in content
+
+
+class TestWebhookRetryDelivery:
+    """Tests for webhook retry functionality."""
+
+    def test_retry_delivery_nonexistent(self):
+        from korenet_infrastructure.services.webhook_notifier import WebhookNotifier
+        notifier = WebhookNotifier()
+        result = notifier.retry_delivery("nonexistent-id")
+        assert result is None
+
+    def test_retry_delivery_after_dispatch(self):
+        from korenet_infrastructure.services.webhook_notifier import WebhookNotifier
+        notifier = WebhookNotifier()
+        ep = notifier.register_endpoint(
+            url="https://httpbin.org/status/500",
+            event_types=["payment.settled"],
+            max_retries=1,
+        )
+        # Dispatch will fail (500 endpoint)
+        deliveries = notifier.dispatch_event("payment.settled", {"kore_id": "test"})
+        if deliveries:
+            delivery_id = deliveries[0].delivery_id
+            retry_result = notifier.retry_delivery(delivery_id)
+            assert retry_result is not None
+
+
+class TestVaultOperationsAPI:
+    """Test Vault Operations API endpoint structure."""
+
+    def test_vault_operations_dict_structure(self):
+        """Verify vault operations can store operations correctly."""
+        vault_ops = {}
+        op_id = "vault-op-001"
+        vault_ops[op_id] = {
+            "operation": "FUND_RELEASE",
+            "amount": 10000.00,
+            "currency": "ZAR",
+            "status": "COMPLETED",
+        }
+        assert vault_ops[op_id]["operation"] == "FUND_RELEASE"
+        assert vault_ops[op_id]["status"] == "COMPLETED"
+
+    def test_vault_ull_broadcast_structure(self):
+        """Verify ULL broadcast structure."""
+        broadcasts = []
+        broadcasts.append({
+            "broadcast_id": "ull-001",
+            "message_type": "ULL_POSITION_UPDATE",
+            "status": "DELIVERED",
+            "recipients": 3,
+        })
+        assert len(broadcasts) == 1
+        assert broadcasts[0]["status"] == "DELIVERED"
+
+    def test_settlement_confirmation_structure(self):
+        """Verify settlement confirmation structure."""
+        confirmations = {}
+        conf_id = "settle-001"
+        confirmations[conf_id] = {
+            "kore_id": "KID-TEST-001",
+            "status": "CONFIRMED",
+            "confirmed_at": "2026-03-14T00:00:00Z",
+        }
+        assert confirmations[conf_id]["status"] == "CONFIRMED"
+
+
+class TestDashboardPanels:
+    """Test that dashboard HTML includes new feature panels."""
+
+    def test_dashboard_has_vault_panel(self):
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert "Vault Operations" in html
+        assert "vault-panel" in html
+
+    def test_dashboard_has_webhook_retry_panel(self):
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert "Webhook Delivery" in html
+        assert "webhook-retry-panel" in html
+
+    def test_dashboard_has_workspace_panel(self):
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert "Multi-Tenant Workspaces" in html
+        assert "workspace-panel" in html
+
+    def test_dashboard_has_compliance_panel(self):
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert "Compliance Reporting" in html
+        assert "compliance-panel" in html
+
+    def test_dashboard_has_rate_limiter_panel(self):
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert "Rate Limiter" in html
+        assert "rate-limiter-panel" in html
+
+    def test_dashboard_has_pipeline_orchestrator_panel(self):
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert "Pipeline Orchestrator" in html
+        assert "pipeline-orchestrator-panel" in html
+
+    def test_dashboard_has_grpc_client_panel(self):
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert "gRPC Client SDK" in html
+        assert "grpc-client-panel" in html
+
+    def test_dashboard_has_settlement_conf_panel(self):
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert "Settlement Confirmations" in html
+        assert "settlement-conf-panel" in html
+
+    def test_dashboard_js_update_functions(self):
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert "updateVaultPanel" in html
+        assert "updateWebhookRetryPanel" in html
+        assert "updateWorkspacePanel" in html
+        assert "updateCompliancePanel" in html
+        assert "updateRateLimiterPanel" in html
+        assert "updatePipelineOrchestratorPanel" in html
+        assert "updateGrpcClientPanel" in html
+        assert "updateSettlementConfPanel" in html

@@ -657,6 +657,122 @@ def generate_dashboard_html(
         </div>
     </div>
 
+        <!-- Vault Operations & Webhook Retry Row -->
+        <div class="grid-full">
+            <!-- Vault Operations Panel -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Vault Operations</span>
+                    <span class="card-badge" id="vault-count">0 operations</span>
+                </div>
+                <div class="card-body" id="vault-panel">
+                    <div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px;">
+                        No vault operations yet
+                    </div>
+                </div>
+            </div>
+
+            <!-- Webhook Retry Dashboard -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Webhook Delivery</span>
+                    <span class="card-badge" id="webhook-delivery-count">0 deliveries</span>
+                </div>
+                <div class="card-body" id="webhook-retry-panel">
+                    <div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px;">
+                        No webhook deliveries yet
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Multi-Tenant & Compliance Dashboard Row -->
+        <div class="grid-full">
+            <!-- Multi-Tenant Workspace Panel -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Multi-Tenant Workspaces</span>
+                    <span class="card-badge" id="workspace-count">0 tenants</span>
+                </div>
+                <div class="card-body" id="workspace-panel">
+                    <div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px;">
+                        No tenant workspaces yet
+                    </div>
+                </div>
+            </div>
+
+            <!-- Compliance Dashboard -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Compliance Reporting</span>
+                    <span class="card-badge" id="compliance-alert-count">0 alerts</span>
+                </div>
+                <div class="card-body" id="compliance-panel">
+                    <div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px;">
+                        No compliance data yet
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rate Limiter & Pipeline Orchestrator Row -->
+        <div class="grid-full">
+            <!-- Rate Limiter Panel -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Rate Limiter</span>
+                    <span class="card-badge" id="rate-limit-status">ENABLED</span>
+                </div>
+                <div class="card-body" id="rate-limiter-panel">
+                    <div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px;">
+                        No rate limit data yet
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pipeline Orchestrator Panel -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Pipeline Orchestrator</span>
+                    <span class="card-badge" id="pipeline-exec-count">0 executions</span>
+                </div>
+                <div class="card-body" id="pipeline-orchestrator-panel">
+                    <div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px;">
+                        No pipeline executions yet
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- gRPC Client SDK Panel -->
+        <div class="grid-full">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">gRPC Client SDK</span>
+                    <span class="card-badge" id="grpc-client-status">READY</span>
+                </div>
+                <div class="card-body" id="grpc-client-panel">
+                    <div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px;">
+                        No gRPC client calls yet
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settlement Confirmations -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Settlement Confirmations</span>
+                    <span class="card-badge" id="settlement-conf-count">0 confirmations</span>
+                </div>
+                <div class="card-body" id="settlement-conf-panel">
+                    <div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px;">
+                        No settlement confirmations yet
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="footer">
         KoreNet Financial Operations Platform &middot; Kore Collective Pty Ltd &middot; v7.7.7
         &middot; Generated {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}
@@ -743,6 +859,16 @@ def generate_dashboard_html(
             updateFXPanel(data.fx_settlement || {{}});
             updateAuthPanel(data.auth || {{}});
             updatePipelinePanel(data);
+
+            // New feature panels
+            updateVaultPanel(data.vault_operations || {{}});
+            updateWebhookRetryPanel(data.webhooks || {{}});
+            updateWorkspacePanel(data.tenants || {{}});
+            updateCompliancePanel(data.compliance || {{}});
+            updateRateLimiterPanel(data.rate_limiter || {{}});
+            updatePipelineOrchestratorPanel(data.pipeline || {{}});
+            updateGrpcClientPanel(data.grpc_client || {{}});
+            updateSettlementConfPanel(data.settlement_confirmations || {{}});
         }}
 
         function updateTransactionTable(txns) {{
@@ -1009,6 +1135,160 @@ def generate_dashboard_html(
             html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-cyan)">' + ((metrics.success_rate || 0) * 100).toFixed(0) + '%</div><div style="font-size:10px;color:var(--text-muted)">Success</div></div>';
             html += '</div>';
             html += '<div style="margin-top:12px;font-size:11px;color:var(--text-muted);text-align:center;">API &rarr; Interceptor &rarr; Rail Dispatch &rarr; SWIFT &rarr; DB Persist &rarr; Monitor &rarr; Dashboard</div>';
+            panel.innerHTML = html;
+        }}
+
+        function updateVaultPanel(vault) {{
+            const panel = document.getElementById('vault-panel');
+            const countEl = document.getElementById('vault-count');
+            const total = vault.total || 0;
+            countEl.textContent = total + ' operations';
+            if (total === 0) {{
+                panel.innerHTML = '<div style="color:var(--text-muted);font-size:13px;text-align:center;padding:20px;">No vault operations yet</div>';
+                return;
+            }}
+            let html = '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;">';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-green)">' + (vault.releases || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Fund Releases</div></div>';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-blue)">' + (vault.syncs || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Master Syncs</div></div>';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-purple)">' + total + '</div><div style="font-size:10px;color:var(--text-muted)">Total Ops</div></div>';
+            html += '</div>';
+            panel.innerHTML = html;
+        }}
+
+        function updateWebhookRetryPanel(wh) {{
+            const panel = document.getElementById('webhook-retry-panel');
+            const countEl = document.getElementById('webhook-delivery-count');
+            const total = wh.total_deliveries || 0;
+            countEl.textContent = total + ' deliveries';
+            if (total === 0) {{
+                panel.innerHTML = '<div style="color:var(--text-muted);font-size:13px;text-align:center;padding:20px;">No webhook deliveries yet</div>';
+                return;
+            }}
+            let html = '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;">';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-green)">' + (wh.successful || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Delivered</div></div>';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-red)">' + (wh.failed || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Failed</div></div>';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-yellow)">' + (wh.pending_retry || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Pending Retry</div></div>';
+            html += '</div>';
+            panel.innerHTML = html;
+        }}
+
+        function updateWorkspacePanel(tenants) {{
+            const panel = document.getElementById('workspace-panel');
+            const countEl = document.getElementById('workspace-count');
+            const total = tenants.total_tenants || 0;
+            countEl.textContent = total + ' tenants';
+            if (total === 0) {{
+                panel.innerHTML = '<div style="color:var(--text-muted);font-size:13px;text-align:center;padding:20px;">No tenant workspaces yet</div>';
+                return;
+            }}
+            let html = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">';
+            html += '<div><div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">STATUS</div>';
+            html += '<div style="display:flex;justify-content:space-between;font-size:12px;padding:2px 0;"><span>Active</span><span style="color:var(--accent-green)">' + (tenants.active || 0) + '</span></div>';
+            html += '<div style="display:flex;justify-content:space-between;font-size:12px;padding:2px 0;"><span>Suspended</span><span style="color:var(--accent-red)">' + (tenants.suspended || 0) + '</span></div>';
+            html += '</div><div><div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">KEYS</div>';
+            html += '<div style="display:flex;justify-content:space-between;font-size:12px;padding:2px 0;"><span>API Keys</span><span style="color:var(--accent-cyan)">' + (tenants.total_api_keys || 0) + '</span></div>';
+            html += '</div></div>';
+            panel.innerHTML = html;
+        }}
+
+        function updateCompliancePanel(comp) {{
+            const panel = document.getElementById('compliance-panel');
+            const countEl = document.getElementById('compliance-alert-count');
+            const total = comp.total_alerts || 0;
+            countEl.textContent = total + ' alerts';
+            if (total === 0) {{
+                panel.innerHTML = '<div style="color:var(--text-muted);font-size:13px;text-align:center;padding:20px;">No compliance data yet</div>';
+                return;
+            }}
+            let html = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">';
+            html += '<div><div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">RISK LEVELS</div>';
+            const risk = comp.risk_distribution || {{}};
+            Object.entries(risk).forEach(([level, count]) => {{
+                const color = level === 'HIGH' || level === 'CRITICAL' ? 'var(--accent-red)' : level === 'MEDIUM' ? 'var(--accent-yellow)' : 'var(--accent-green)';
+                html += '<div style="display:flex;justify-content:space-between;font-size:12px;padding:2px 0;"><span>' + escapeHtml(level) + '</span><span style="color:' + color + '">' + count + '</span></div>';
+            }});
+            html += '</div><div><div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">TYPES</div>';
+            const types = comp.type_breakdown || {{}};
+            Object.entries(types).forEach(([type, count]) => {{
+                html += '<div style="display:flex;justify-content:space-between;font-size:12px;padding:2px 0;"><span>' + escapeHtml(type) + '</span><span style="color:var(--accent-purple)">' + count + '</span></div>';
+            }});
+            html += '</div></div>';
+            panel.innerHTML = html;
+        }}
+
+        function updateRateLimiterPanel(rl) {{
+            const panel = document.getElementById('rate-limiter-panel');
+            const statusEl = document.getElementById('rate-limit-status');
+            statusEl.textContent = rl.enabled ? 'ENABLED' : 'DISABLED';
+            statusEl.style.background = rl.enabled ? 'rgba(16,185,129,0.15)' : 'rgba(239,68,68,0.15)';
+            statusEl.style.color = rl.enabled ? 'var(--accent-green)' : 'var(--accent-red)';
+            const groups = rl.groups || {{}};
+            const entries = Object.entries(groups);
+            if (entries.length === 0) {{
+                panel.innerHTML = '<div style="color:var(--text-muted);font-size:13px;text-align:center;padding:20px;">No rate limit data yet</div>';
+                return;
+            }}
+            let html = '<div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">GROUPS</div>';
+            entries.forEach(([name, info]) => {{
+                const rejected = info.total_rejected || 0;
+                const total = info.total_requests || 0;
+                const rateColor = rejected > 0 ? 'var(--accent-red)' : 'var(--accent-green)';
+                html += '<div style="display:flex;justify-content:space-between;font-size:12px;padding:3px 0;border-bottom:1px solid rgba(55,65,81,0.3);"><span>' + escapeHtml(name) + '</span><span style="color:' + rateColor + '">' + total + ' req / ' + rejected + ' rej</span></div>';
+            }});
+            panel.innerHTML = html;
+        }}
+
+        function updatePipelineOrchestratorPanel(pl) {{
+            const panel = document.getElementById('pipeline-orchestrator-panel');
+            const countEl = document.getElementById('pipeline-exec-count');
+            const total = pl.total_executions || 0;
+            countEl.textContent = total + ' executions';
+            if (total === 0) {{
+                panel.innerHTML = '<div style="color:var(--text-muted);font-size:13px;text-align:center;padding:20px;">No pipeline executions yet</div>';
+                return;
+            }}
+            let html = '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;">';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-green)">' + (pl.completed || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Completed</div></div>';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-red)">' + (pl.failed || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Failed</div></div>';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-yellow)">' + (pl.running || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Running</div></div>';
+            html += '</div>';
+            if (pl.avg_duration_ms) {{
+                html += '<div style="text-align:center;margin-top:8px;font-size:12px;color:var(--text-secondary);">Avg Duration: ' + pl.avg_duration_ms.toFixed(0) + 'ms</div>';
+            }}
+            panel.innerHTML = html;
+        }}
+
+        function updateGrpcClientPanel(grpc) {{
+            const panel = document.getElementById('grpc-client-panel');
+            const statusEl = document.getElementById('grpc-client-status');
+            statusEl.textContent = grpc.connected ? 'CONNECTED' : 'READY';
+            const total = grpc.total_calls || 0;
+            if (total === 0) {{
+                panel.innerHTML = '<div style="color:var(--text-muted);font-size:13px;text-align:center;padding:20px;">No gRPC client calls yet</div>';
+                return;
+            }}
+            let html = '<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;text-align:center;">';
+            html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-blue)">' + total + '</div><div style="font-size:10px;color:var(--text-muted)">Total Calls</div></div>';
+            html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-green)">' + (grpc.successful || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Success</div></div>';
+            html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-red)">' + (grpc.failed || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Failed</div></div>';
+            html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-cyan)">' + (grpc.avg_latency_ms || 0).toFixed(0) + 'ms</div><div style="font-size:10px;color:var(--text-muted)">Avg Latency</div></div>';
+            html += '</div>';
+            panel.innerHTML = html;
+        }}
+
+        function updateSettlementConfPanel(sc) {{
+            const panel = document.getElementById('settlement-conf-panel');
+            const countEl = document.getElementById('settlement-conf-count');
+            const total = sc.total || 0;
+            countEl.textContent = total + ' confirmations';
+            if (total === 0) {{
+                panel.innerHTML = '<div style="color:var(--text-muted);font-size:13px;text-align:center;padding:20px;">No settlement confirmations yet</div>';
+                return;
+            }}
+            let html = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center;">';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-green)">' + (sc.confirmed || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Confirmed</div></div>';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-yellow)">' + (total - (sc.confirmed || 0)) + '</div><div style="font-size:10px;color:var(--text-muted)">Pending</div></div>';
+            html += '</div>';
             panel.innerHTML = html;
         }}
 
