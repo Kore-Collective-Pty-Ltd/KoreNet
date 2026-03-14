@@ -99,6 +99,11 @@ readinessProbe:
   failureThreshold: 3
 env:
   ASPNETCORE_ENVIRONMENT: Production
+  ASPNETCORE_URLS: http://+:8080
+  PROGRAM_CODE: ''
+  SCHEME: ''
+  PRODUCT_TIER: ''
+  DAMPENING_WINDOW_HOURS: '72'
   BLOCKCHAIN_MODE: PRODUCTION
   NO_MOCKS: 'true'
   NO_STUBS: 'true'
