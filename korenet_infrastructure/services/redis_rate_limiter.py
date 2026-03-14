@@ -200,8 +200,22 @@ class RedisRateLimiter:
         if not self._enabled:
             return {"remaining": 999, "limit": 999, "group": group}
 
-        entry = self._get_entry(client_id, group, tenant_tier)
+        key = f"{client_id}:{group}"
+        entry = self._entries.get(key)
         rule = self._rules.get(group, self._rules["default"])
+
+        if not entry:
+            return {
+                "remaining": rule.requests_per_minute,
+                "limit": rule.requests_per_minute,
+                "group": group,
+                "reset_seconds": int(60 / max(rule.requests_per_minute, 1)),
+                "total_requests": 0,
+                "total_allowed": 0,
+                "total_rejected": 0,
+                "window_requests": 0,
+                "backend": "redis" if self._redis_connected else "memory",
+            }
 
         return {
             "remaining": entry.remaining(),
