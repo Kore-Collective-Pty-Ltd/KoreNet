@@ -6,6 +6,9 @@ openpyxl
 python-docx
 flask==2.3.3
 flask-cors==6.0.0
+fastapi>=0.109.0
+uvicorn[standard]>=0.27.0
+pydantic>=2.5.0
 asyncio; python_version < "3.4"
 dataclasses; python_version < "3.7"
 pytest
