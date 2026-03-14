@@ -114,6 +114,23 @@ class RateLimiter:
             "reset_seconds": int(60 / max(config.requests_per_minute, 1)),
         }
 
+    def get_status(self, client_id: str, group: str = "default") -> Dict[str, Any]:
+        """Get rate limit status without consuming a token (read-only)."""
+        if not self._enabled:
+            return {"allowed": True, "remaining": 999, "limit": 999}
+
+        bucket = self._get_bucket(client_id, group)
+        config = self._configs.get(group, self._configs["default"])
+
+        return {
+            "remaining": bucket.remaining(),
+            "limit": config.requests_per_minute,
+            "group": group,
+            "reset_seconds": int(60 / max(config.requests_per_minute, 1)),
+            "total_requests": bucket.total_requests,
+            "total_rejected": bucket.total_rejected,
+        }
+
     def get_headers(self, client_id: str, group: str = "default") -> Dict[str, str]:
         """Get rate limit headers for HTTP response."""
         bucket = self._get_bucket(client_id, group)
