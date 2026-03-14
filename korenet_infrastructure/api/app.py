@@ -276,8 +276,15 @@ def create_app(
         return {"valid": result.valid, "bank_name": result.bank_name, "country": result.country_code}
 
     def _grpc_get_fx_rate(req: Dict[str, Any]) -> Dict[str, Any]:
-        rate_info = fx_engine.get_rate(req.get("from_currency", "ZAR"), req.get("to_currency", "USD"))
-        return rate_info
+        from_currency = req.get("from_currency", "ZAR")
+        to_currency = req.get("to_currency", "USD")
+        rate = fx_engine.get_rate(from_currency, to_currency)
+        return {
+            "rate": rate,
+            "source": from_currency,
+            "target": to_currency,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
 
     def _grpc_run_compliance(req: Dict[str, Any]) -> Dict[str, Any]:
         from ..services.compliance_engine import ComplianceEngine
@@ -1294,13 +1301,21 @@ def create_app(
         audit_logger.log("BATCH", "process_batch", resource_id=result.batch_id,
                          details={"total": result.total_items, "succeeded": result.succeeded})
 
-        # Dispatch webhook for batch completion
-        webhook_notifier.dispatch_event("payment.created", {
-            "batch_id": result.batch_id,
-            "total": result.total_items,
-            "succeeded": result.succeeded,
-            "failed": result.failed,
-        })
+        # Dispatch webhook for batch completion (non-blocking)
+        try:
+            import threading
+            threading.Thread(
+                target=webhook_notifier.dispatch_event,
+                args=("payment.created", {
+                    "batch_id": result.batch_id,
+                    "total": result.total_items,
+                    "succeeded": result.succeeded,
+                    "failed": result.failed,
+                }),
+                daemon=True,
+            ).start()
+        except Exception:
+            pass  # Non-fatal: webhook delivery failure should not block batch response
 
         return result.to_dict()
 
