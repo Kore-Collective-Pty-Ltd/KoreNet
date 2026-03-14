@@ -70,6 +70,14 @@ from ..services.grpc_service import KoreNetGrpcService
 from ..services.grpc_client_sdk import KoreNetClient, GrpcClientConfig
 from ..services.rate_limiter import RateLimiter
 from ..services.pipeline_orchestrator import PipelineOrchestrator
+from ..services.vault_manager import VaultManager
+from ..services.persistent_pipeline import PersistentPipeline
+from ..services.redis_rate_limiter import RedisRateLimiter
+from ..services.webhook_delivery_engine import WebhookDeliveryEngine
+from ..services.tenant_isolation import TenantIsolationManager
+from ..services.compliance_rules_engine import ComplianceRulesEngine
+from ..services.grpc_proto_service import GrpcProtoService
+from ..services.cicd_hardening import CICDHardeningManager
 from ..swift import SWIFTConnector
 from ..topology import TopologyManager
 from ..middleware.auth_middleware import AuthMiddleware, PUBLIC_PATHS
@@ -271,6 +279,34 @@ def create_app(
         api_base_url=os.environ.get("KORENET_API_URL", "http://localhost:8000"),
         auth_token=os.environ.get("KORENET_API_TOKEN", ""),
     ))
+
+    # ── Round 4 Feature Services (8 features) ──────────────────────
+
+    # R4-1: Vault Manager (real fund release/pairings logic)
+    vault_manager_svc = VaultManager()
+
+    # R4-2: Persistent Pipeline (E2E payment with PostgreSQL persistence)
+    persistent_pipeline = PersistentPipeline(database=db)
+
+    # R4-3: Redis Rate Limiter (distributed rate limiting)
+    redis_rate_limiter = RedisRateLimiter(
+        redis_url=os.environ.get("KORENET_REDIS_URL", ""),
+    )
+
+    # R4-4: Webhook Delivery Engine (dispatch to registered URLs with retry)
+    webhook_engine = WebhookDeliveryEngine()
+
+    # R4-5: Tenant Isolation Manager (workspace-scoped data isolation)
+    tenant_isolation = TenantIsolationManager()
+
+    # R4-6: Compliance Rules Engine (real AML/PEP/Sanctions screening)
+    compliance_rules = ComplianceRulesEngine()
+
+    # R4-7: gRPC Proto Service (actual .proto files and gRPC server)
+    grpc_proto_svc = GrpcProtoService()
+
+    # R4-8: CI/CD Hardening Manager (staging, blue-green deploy, rollback)
+    cicd_manager = CICDHardeningManager()
 
     # Register gRPC handlers wired to the interceptor
     def _grpc_submit_payment(req: Dict[str, Any]) -> Dict[str, Any]:
@@ -2442,6 +2478,472 @@ def create_app(
     # Store broadcast function for use in payment processing
     app.state.broadcast_ws_event = _broadcast_ws_event
 
+    # ── Round 4 Feature Endpoints ─────────────────────────────────
+
+    # R4-1: Vault Manager (production vault operations)
+
+    class VaultCreateRequest(BaseModel):
+        name: str = Field(..., description="Vault name")
+        owner_bic: str = Field(..., description="Owner BIC code")
+        currency: str = Field(default="ZAR", description="Vault currency")
+        initial_balance: float = Field(default=0.0, ge=0)
+
+    class VaultFundReleaseRequest(BaseModel):
+        vault_id: str = Field(..., description="Vault ID")
+        kore_id: str = Field(..., description="KoreNet transaction ID")
+        uetr: str = Field(..., description="UETR reference")
+        amount: float = Field(..., gt=0, description="Amount to release")
+        currency: str = Field(default="ZAR")
+
+    class VaultPairingRequest(BaseModel):
+        vault_id: str = Field(..., description="Vault ID")
+        account_id: str = Field(..., description="Account ID to pair")
+        account_type: str = Field(default="SETTLEMENT", description="Account type")
+
+    @app.post("/api/v1/vault-manager/create", tags=["Vault Manager"],
+              dependencies=[Depends(auth_mw.require_permission("payment:create"))])
+    def vault_mgr_create(request: VaultCreateRequest) -> Dict[str, Any]:
+        """Create a new managed vault."""
+        vault = vault_manager_svc.create_vault(
+            name=request.name,
+            owner_bic=request.owner_bic,
+            currency=request.currency,
+            initial_balance=request.initial_balance,
+        )
+        return vault.to_dict()
+
+    @app.post("/api/v1/vault-manager/release", tags=["Vault Manager"],
+              dependencies=[Depends(auth_mw.require_permission("payment:create"))])
+    def vault_mgr_release(request: VaultFundReleaseRequest) -> Dict[str, Any]:
+        """Release funds from a managed vault."""
+        op = vault_manager_svc.release_funds(
+            vault_id=request.vault_id,
+            kore_id=request.kore_id,
+            uetr=request.uetr,
+            amount=request.amount,
+            currency=request.currency,
+        )
+        return op.to_dict()
+
+    @app.post("/api/v1/vault-manager/pairing", tags=["Vault Manager"],
+              dependencies=[Depends(auth_mw.require_permission("payment:create"))])
+    def vault_mgr_add_pairing(request: VaultPairingRequest) -> Dict[str, Any]:
+        """Add a pairing to a vault."""
+        pairing = vault_manager_svc.add_pairing(
+            vault_id=request.vault_id,
+            account_id=request.account_id,
+            account_type=request.account_type,
+        )
+        return pairing.to_dict()
+
+    @app.post("/api/v1/vault-manager/{vault_id}/dissolve-pairings", tags=["Vault Manager"],
+              dependencies=[Depends(auth_mw.require_permission("payment:create"))])
+    def vault_mgr_dissolve(vault_id: str, kore_id: str = Query(...)) -> Dict[str, Any]:
+        """Dissolve all pairings in a vault."""
+        ops = vault_manager_svc.dissolve_pairings(vault_id=vault_id, kore_id=kore_id)
+        return {"dissolved": len(ops), "operations": [o.to_dict() for o in ops]}
+
+    @app.post("/api/v1/vault-manager/{vault_id}/master-sync", tags=["Vault Manager"],
+              dependencies=[Depends(auth_mw.require_permission("payment:create"))])
+    def vault_mgr_sync(vault_id: str, kore_id: str = Query(...)) -> Dict[str, Any]:
+        """Synchronize vault with master ledger."""
+        op = vault_manager_svc.master_sync(vault_id=vault_id, kore_id=kore_id)
+        return op.to_dict()
+
+    @app.get("/api/v1/vault-manager/list", tags=["Vault Manager"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def vault_mgr_list() -> Dict[str, Any]:
+        """List all managed vaults."""
+        vaults = vault_manager_svc.list_vaults()
+        return {"total": len(vaults), "vaults": [v.to_dict() for v in vaults]}
+
+    @app.get("/api/v1/vault-manager/{vault_id}", tags=["Vault Manager"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def vault_mgr_get(vault_id: str) -> Dict[str, Any]:
+        """Get vault details."""
+        vault = vault_manager_svc.get_vault(vault_id)
+        if not vault:
+            raise HTTPException(status_code=404, detail="Vault not found")
+        return vault.to_dict()
+
+    @app.get("/api/v1/vault-manager/dashboard", tags=["Vault Manager"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def vault_mgr_dashboard() -> Dict[str, Any]:
+        """Get vault manager dashboard data."""
+        return vault_manager_svc.get_dashboard()
+
+    # R4-2: Persistent Pipeline (E2E payment with PostgreSQL persistence)
+
+    class PersistentPaymentRequest(BaseModel):
+        amount: float = Field(..., gt=0)
+        currency: str = Field(default="ZAR")
+        sender_name: str = Field(...)
+        sender_bic: str = Field(...)
+        beneficiary_name: str = Field(...)
+        receiver_bic: str = Field(...)
+
+    @app.post("/api/v1/persistent-pipeline/execute", tags=["Persistent Pipeline"],
+              dependencies=[Depends(auth_mw.require_permission("payment:create"))])
+    def persistent_pipeline_execute(request: PersistentPaymentRequest) -> Dict[str, Any]:
+        """Execute a payment through the persistent 13-step pipeline."""
+        execution = persistent_pipeline.execute({
+            "amount": request.amount,
+            "currency": request.currency,
+            "sender_name": request.sender_name,
+            "sender_bic": request.sender_bic,
+            "beneficiary_name": request.beneficiary_name,
+            "receiver_bic": request.receiver_bic,
+        })
+        return execution.to_dict()
+
+    @app.get("/api/v1/persistent-pipeline/executions", tags=["Persistent Pipeline"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def persistent_pipeline_list(limit: int = Query(default=50, ge=1, le=500)) -> Dict[str, Any]:
+        """List persistent pipeline executions."""
+        execs = persistent_pipeline.list_executions(limit=limit)
+        return {"total": len(execs), "executions": [e.to_dict() for e in execs]}
+
+    @app.get("/api/v1/persistent-pipeline/{execution_id}", tags=["Persistent Pipeline"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def persistent_pipeline_get(execution_id: str) -> Dict[str, Any]:
+        """Get persistent pipeline execution details."""
+        ex = persistent_pipeline.get_execution(execution_id)
+        if not ex:
+            raise HTTPException(status_code=404, detail="Execution not found")
+        return ex.to_dict()
+
+    @app.post("/api/v1/persistent-pipeline/{execution_id}/retry", tags=["Persistent Pipeline"],
+              dependencies=[Depends(auth_mw.require_permission("payment:create"))])
+    def persistent_pipeline_retry(execution_id: str) -> Dict[str, Any]:
+        """Retry a failed persistent pipeline execution."""
+        ex = persistent_pipeline.retry_execution(execution_id)
+        if not ex:
+            raise HTTPException(status_code=404, detail="Execution not found")
+        return ex.to_dict()
+
+    @app.get("/api/v1/persistent-pipeline/dashboard", tags=["Persistent Pipeline"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def persistent_pipeline_dashboard() -> Dict[str, Any]:
+        """Get persistent pipeline dashboard data."""
+        return persistent_pipeline.get_dashboard()
+
+    # R4-3: Redis Rate Limiter (distributed rate limiting)
+
+    @app.get("/api/v1/redis-rate-limiter/check/{client_id}", tags=["Redis Rate Limiter"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def redis_rl_check(client_id: str, group: str = Query(default="default")) -> Dict[str, Any]:
+        """Check rate limit status for a client (read-only, does not consume tokens)."""
+        return redis_rate_limiter.get_status(client_id, group)
+
+    @app.post("/api/v1/redis-rate-limiter/consume/{client_id}", tags=["Redis Rate Limiter"],
+              dependencies=[Depends(auth_mw.require_auth)])
+    def redis_rl_consume(client_id: str, group: str = Query(default="default")) -> Dict[str, Any]:
+        """Consume a rate limit token for a client."""
+        allowed = redis_rate_limiter.check_rate_limit(client_id, group)
+        status = redis_rate_limiter.get_status(client_id, group)
+        return {"allowed": allowed, **status}
+
+    @app.post("/api/v1/redis-rate-limiter/reset/{client_id}", tags=["Redis Rate Limiter"],
+              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+    def redis_rl_reset(client_id: str) -> Dict[str, Any]:
+        """Reset rate limit counters for a client."""
+        redis_rate_limiter.reset_client(client_id)
+        return {"status": "RESET", "client_id": client_id}
+
+    @app.get("/api/v1/redis-rate-limiter/dashboard", tags=["Redis Rate Limiter"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def redis_rl_dashboard() -> Dict[str, Any]:
+        """Get Redis rate limiter dashboard data."""
+        return redis_rate_limiter.get_dashboard()
+
+    # R4-4: Webhook Delivery Engine (dispatch to registered URLs with retry)
+
+    class WebhookSubscribeRequest(BaseModel):
+        url: str = Field(..., description="Webhook endpoint URL")
+        name: str = Field(default="", description="Subscription name")
+        secret: str = Field(default="", description="HMAC signing secret")
+        event_types: List[str] = Field(default_factory=list, description="Event types to subscribe to")
+
+    @app.post("/api/v1/webhook-engine/subscribe", tags=["Webhook Delivery Engine"],
+              dependencies=[Depends(auth_mw.require_permission("webhook:manage"))])
+    def webhook_engine_subscribe(request: WebhookSubscribeRequest) -> Dict[str, Any]:
+        """Subscribe to webhook events."""
+        sub = webhook_engine.subscribe(
+            url=request.url,
+            name=request.name,
+            secret=request.secret,
+            event_types=request.event_types,
+        )
+        return sub.to_dict()
+
+    @app.delete("/api/v1/webhook-engine/{subscription_id}", tags=["Webhook Delivery Engine"],
+                dependencies=[Depends(auth_mw.require_permission("webhook:manage"))])
+    def webhook_engine_unsubscribe(subscription_id: str) -> Dict[str, Any]:
+        """Unsubscribe from webhook events."""
+        success = webhook_engine.unsubscribe(subscription_id)
+        if not success:
+            raise HTTPException(status_code=404, detail="Subscription not found")
+        return {"status": "UNSUBSCRIBED", "subscription_id": subscription_id}
+
+    @app.get("/api/v1/webhook-engine/subscriptions", tags=["Webhook Delivery Engine"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def webhook_engine_list_subs() -> Dict[str, Any]:
+        """List webhook subscriptions."""
+        subs = webhook_engine.list_subscriptions()
+        return {"total": len(subs), "subscriptions": [s.to_dict() for s in subs]}
+
+    @app.post("/api/v1/webhook-engine/dispatch", tags=["Webhook Delivery Engine"],
+              dependencies=[Depends(auth_mw.require_permission("webhook:manage"))])
+    def webhook_engine_dispatch(event_type: str = Query(...), payload: Dict[str, Any] = {}) -> Dict[str, Any]:
+        """Dispatch a webhook event to all subscribers."""
+        records = webhook_engine.dispatch_event(event_type, payload)
+        return {"dispatched": len(records), "deliveries": [r.to_dict() for r in records]}
+
+    @app.get("/api/v1/webhook-engine/deliveries", tags=["Webhook Delivery Engine"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def webhook_engine_deliveries(limit: int = Query(default=50, ge=1, le=500)) -> Dict[str, Any]:
+        """List webhook delivery records."""
+        records = webhook_engine.get_deliveries(limit=limit)
+        return {"total": len(records), "deliveries": [r.to_dict() for r in records]}
+
+    @app.get("/api/v1/webhook-engine/dead-letter", tags=["Webhook Delivery Engine"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def webhook_engine_dead_letter() -> Dict[str, Any]:
+        """Get dead letter queue entries."""
+        records = webhook_engine.get_dead_letter_queue()
+        return {"total": len(records), "dead_letters": [r.to_dict() for r in records]}
+
+    @app.get("/api/v1/webhook-engine/dashboard", tags=["Webhook Delivery Engine"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def webhook_engine_dashboard() -> Dict[str, Any]:
+        """Get webhook delivery engine dashboard data."""
+        return webhook_engine.get_dashboard()
+
+    # R4-5: Tenant Isolation Manager (workspace-scoped data isolation)
+
+    class TenantWorkspaceCreateRequest(BaseModel):
+        tenant_id: str = Field(..., description="Tenant identifier")
+        name: str = Field(..., description="Workspace name")
+        display_name: str = Field(default="", description="Display name")
+        tier: str = Field(default="STANDARD", description="Tier: STANDARD, PROFESSIONAL, ENTERPRISE, SOVEREIGN")
+
+    @app.post("/api/v1/tenant-isolation/workspace", tags=["Tenant Isolation"],
+              dependencies=[Depends(auth_mw.require_permission("tenant:manage"))])
+    def tenant_iso_create(request: TenantWorkspaceCreateRequest) -> Dict[str, Any]:
+        """Create an isolated tenant workspace."""
+        ws = tenant_isolation.create_workspace(
+            tenant_id=request.tenant_id,
+            name=request.name,
+            display_name=request.display_name or request.name,
+            tier=request.tier,
+        )
+        return ws.to_dict()
+
+    @app.get("/api/v1/tenant-isolation/workspaces", tags=["Tenant Isolation"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def tenant_iso_list() -> Dict[str, Any]:
+        """List all isolated tenant workspaces."""
+        workspaces = tenant_isolation.list_workspaces()
+        return {"total": len(workspaces), "workspaces": [w.to_dict() for w in workspaces]}
+
+    @app.post("/api/v1/tenant-isolation/{tenant_id}/enter", tags=["Tenant Isolation"],
+              dependencies=[Depends(auth_mw.require_auth)])
+    def tenant_iso_enter(tenant_id: str) -> Dict[str, Any]:
+        """Enter a tenant workspace context."""
+        ctx = tenant_isolation.enter_workspace(tenant_id)
+        if not ctx:
+            raise HTTPException(status_code=404, detail="Workspace not found")
+        return ctx.to_dict()
+
+    @app.post("/api/v1/tenant-isolation/{tenant_id}/leave", tags=["Tenant Isolation"],
+              dependencies=[Depends(auth_mw.require_auth)])
+    def tenant_iso_leave(tenant_id: str) -> Dict[str, Any]:
+        """Leave a tenant workspace context."""
+        tenant_isolation.leave_workspace(tenant_id)
+        return {"status": "LEFT", "tenant_id": tenant_id}
+
+    @app.post("/api/v1/tenant-isolation/{tenant_id}/payment", tags=["Tenant Isolation"],
+              dependencies=[Depends(auth_mw.require_permission("payment:create"))])
+    def tenant_iso_store_payment(tenant_id: str, payment: Dict[str, Any] = {}) -> Dict[str, Any]:
+        """Store a payment in an isolated tenant workspace."""
+        success = tenant_isolation.store_payment(tenant_id, payment)
+        if not success:
+            raise HTTPException(status_code=404, detail="Workspace not found or quota exceeded")
+        return {"status": "STORED", "tenant_id": tenant_id}
+
+    @app.get("/api/v1/tenant-isolation/{tenant_id}/payments", tags=["Tenant Isolation"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def tenant_iso_payments(tenant_id: str) -> Dict[str, Any]:
+        """Get payments for a tenant workspace."""
+        payments = tenant_isolation.get_payments(tenant_id)
+        return {"total": len(payments), "payments": payments}
+
+    @app.get("/api/v1/tenant-isolation/{tenant_id}/audit", tags=["Tenant Isolation"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def tenant_iso_audit(tenant_id: str, limit: int = Query(default=50)) -> Dict[str, Any]:
+        """Get audit log for a tenant workspace."""
+        log = tenant_isolation.get_audit_log(tenant_id, limit=limit)
+        return {"total": len(log), "audit_log": log}
+
+    @app.get("/api/v1/tenant-isolation/dashboard", tags=["Tenant Isolation"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def tenant_iso_dashboard() -> Dict[str, Any]:
+        """Get tenant isolation dashboard data."""
+        return tenant_isolation.get_dashboard()
+
+    # R4-6: Compliance Rules Engine (real AML/PEP/Sanctions screening)
+
+    class ComplianceScreenRequest(BaseModel):
+        entity_name: str = Field(..., description="Entity name to screen")
+        entity_bic: str = Field(default="", description="Entity BIC code")
+        transaction_id: str = Field(default="", description="Transaction reference")
+        amount: float = Field(default=0.0, description="Transaction amount")
+        currency: str = Field(default="ZAR")
+
+    @app.post("/api/v1/compliance-engine/screen", tags=["Compliance Rules Engine"],
+              dependencies=[Depends(auth_mw.require_permission("compliance:read"))])
+    def compliance_engine_screen(request: ComplianceScreenRequest) -> Dict[str, Any]:
+        """Run compliance screening (AML/PEP/Sanctions) on an entity."""
+        result = compliance_rules.screen_transaction(
+            entity_name=request.entity_name,
+            entity_bic=request.entity_bic,
+            transaction_id=request.transaction_id,
+            amount=request.amount,
+            currency=request.currency,
+        )
+        return result.to_dict()
+
+    @app.get("/api/v1/compliance-engine/results", tags=["Compliance Rules Engine"],
+             dependencies=[Depends(auth_mw.require_permission("compliance:read"))])
+    def compliance_engine_results(limit: int = Query(default=50, ge=1, le=500)) -> Dict[str, Any]:
+        """List compliance screening results."""
+        results = compliance_rules.list_results(limit=limit)
+        return {"total": len(results), "results": [r.to_dict() for r in results]}
+
+    @app.get("/api/v1/compliance-engine/rules", tags=["Compliance Rules Engine"],
+             dependencies=[Depends(auth_mw.require_permission("compliance:read"))])
+    def compliance_engine_rules() -> Dict[str, Any]:
+        """List active compliance rules."""
+        rules = compliance_rules.get_rules()
+        return {"total": len(rules), "rules": [r.to_dict() for r in rules]}
+
+    @app.get("/api/v1/compliance-engine/dashboard", tags=["Compliance Rules Engine"],
+             dependencies=[Depends(auth_mw.require_permission("compliance:read"))])
+    def compliance_engine_dashboard() -> Dict[str, Any]:
+        """Get compliance rules engine dashboard data."""
+        return compliance_rules.get_dashboard()
+
+    # R4-7: gRPC Proto Service (actual .proto files and gRPC server)
+
+    @app.post("/api/v1/grpc-protos/generate", tags=["gRPC Proto Service"],
+              dependencies=[Depends(auth_mw.require_auth)])
+    def grpc_protos_generate() -> Dict[str, Any]:
+        """Generate all .proto files."""
+        generated = grpc_proto_svc.generate_protos()
+        return {
+            "generated": len(generated),
+            "files": list(generated.keys()),
+            "compilation_status": grpc_proto_svc.get_compilation_status(),
+        }
+
+    @app.get("/api/v1/grpc-protos/list", tags=["gRPC Proto Service"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def grpc_protos_list() -> Dict[str, Any]:
+        """List all proto file definitions."""
+        protos = grpc_proto_svc.list_protos()
+        return {"total": len(protos), "protos": protos}
+
+    @app.get("/api/v1/grpc-protos/services", tags=["gRPC Proto Service"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def grpc_protos_services() -> Dict[str, Any]:
+        """List all gRPC service definitions."""
+        return grpc_proto_svc.get_service_definitions()
+
+    @app.get("/api/v1/grpc-protos/{filename}", tags=["gRPC Proto Service"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def grpc_protos_get(filename: str) -> Dict[str, Any]:
+        """Get proto file content."""
+        content = grpc_proto_svc.get_proto_content(filename)
+        if not content:
+            raise HTTPException(status_code=404, detail="Proto file not found")
+        return {"filename": filename, "content": content}
+
+    @app.get("/api/v1/grpc-protos/dashboard", tags=["gRPC Proto Service"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def grpc_protos_dashboard() -> Dict[str, Any]:
+        """Get gRPC proto service dashboard data."""
+        return grpc_proto_svc.get_dashboard()
+
+    # R4-8: CI/CD Hardening (staging, blue-green deploy, rollback)
+
+    class DeployRequest(BaseModel):
+        environment: str = Field(..., description="Target environment: DEV, STAGING, PRODUCTION")
+        version: str = Field(..., description="Version to deploy")
+        git_sha: str = Field(default="", description="Git commit SHA")
+        git_branch: str = Field(default="", description="Git branch name")
+        strategy: str = Field(default="BLUE_GREEN", description="Deploy strategy")
+
+    @app.post("/api/v1/cicd/deploy", tags=["CI/CD Hardening"],
+              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+    def cicd_deploy(request: DeployRequest) -> Dict[str, Any]:
+        """Deploy a version to an environment."""
+        dep = cicd_manager.deploy(
+            environment=request.environment,
+            version=request.version,
+            git_sha=request.git_sha,
+            git_branch=request.git_branch,
+            strategy=request.strategy,
+        )
+        return dep.to_dict()
+
+    @app.post("/api/v1/cicd/rollback/{environment}", tags=["CI/CD Hardening"],
+              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+    def cicd_rollback(environment: str, reason: str = Query(default="")) -> Dict[str, Any]:
+        """Rollback to previous deployment in an environment."""
+        dep = cicd_manager.rollback(environment, reason)
+        if not dep:
+            raise HTTPException(status_code=404, detail="No previous deployment to rollback to")
+        return dep.to_dict()
+
+    @app.post("/api/v1/cicd/promote", tags=["CI/CD Hardening"],
+              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+    def cicd_promote(from_env: str = Query(...), to_env: str = Query(...)) -> Dict[str, Any]:
+        """Promote deployment from one environment to another."""
+        dep = cicd_manager.promote(from_env, to_env)
+        if not dep:
+            raise HTTPException(status_code=400, detail="No active deployment to promote")
+        return dep.to_dict()
+
+    @app.get("/api/v1/cicd/environments", tags=["CI/CD Hardening"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def cicd_environments() -> Dict[str, Any]:
+        """List deployment environments."""
+        envs = cicd_manager.list_environments()
+        return {"total": len(envs), "environments": [e.to_dict() for e in envs]}
+
+    @app.get("/api/v1/cicd/deployments", tags=["CI/CD Hardening"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def cicd_deployments(
+        environment: Optional[str] = Query(default=None),
+        limit: int = Query(default=50, ge=1, le=500),
+    ) -> Dict[str, Any]:
+        """List deployment history."""
+        deps = cicd_manager.list_deployments(environment=environment, limit=limit)
+        return {"total": len(deps), "deployments": [d.to_dict() for d in deps]}
+
+    @app.get("/api/v1/cicd/rollback-history", tags=["CI/CD Hardening"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def cicd_rollback_history(limit: int = Query(default=50)) -> Dict[str, Any]:
+        """Get rollback history."""
+        history = cicd_manager.get_rollback_history(limit=limit)
+        return {"total": len(history), "history": history}
+
+    @app.get("/api/v1/cicd/dashboard", tags=["CI/CD Hardening"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def cicd_dashboard() -> Dict[str, Any]:
+        """Get CI/CD hardening dashboard data."""
+        return cicd_manager.get_dashboard()
+
     # ── Dashboard ────────────────────────────────────────────────
 
     @app.get("/dashboard", response_class=HTMLResponse, tags=["Dashboard"])
@@ -2544,6 +3046,15 @@ def create_app(
                 "confirmed": sum(1 for c in _settlement_confirmations.values() if c.get("status") == "CONFIRMED"),
             },
             "system_status": "OPERATIONAL",
+            # Round 4 features
+            "vault_manager": vault_manager_svc.get_dashboard(),
+            "persistent_pipeline": persistent_pipeline.get_dashboard(),
+            "redis_rate_limiter": redis_rate_limiter.get_dashboard(),
+            "webhook_engine": webhook_engine.get_dashboard(),
+            "tenant_isolation": tenant_isolation.get_dashboard(),
+            "compliance_engine": compliance_rules.get_dashboard(),
+            "grpc_protos": grpc_proto_svc.get_dashboard(),
+            "cicd": cicd_manager.get_dashboard(),
         }
 
     return app
