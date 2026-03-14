@@ -1164,9 +1164,9 @@ def generate_dashboard_html(
                 return;
             }}
             let html = '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;">';
-            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-green)">' + (wh.successful || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Delivered</div></div>';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-green)">' + (wh.delivered || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Delivered</div></div>';
             html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-red)">' + (wh.failed || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Failed</div></div>';
-            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-yellow)">' + (wh.pending_retry || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Pending Retry</div></div>';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-yellow)">' + ((wh.total_deliveries || 0) - (wh.delivered || 0) - (wh.failed || 0)) + '</div><div style="font-size:10px;color:var(--text-muted)">Pending Retry</div></div>';
             html += '</div>';
             panel.innerHTML = html;
         }}
@@ -1200,17 +1200,17 @@ def generate_dashboard_html(
                 return;
             }}
             let html = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">';
-            html += '<div><div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">RISK LEVELS</div>';
-            const risk = comp.risk_distribution || {{}};
-            Object.entries(risk).forEach(([level, count]) => {{
-                const color = level === 'HIGH' || level === 'CRITICAL' ? 'var(--accent-red)' : level === 'MEDIUM' ? 'var(--accent-yellow)' : 'var(--accent-green)';
-                html += '<div style="display:flex;justify-content:space-between;font-size:12px;padding:2px 0;"><span>' + escapeHtml(level) + '</span><span style="color:' + color + '">' + count + '</span></div>';
-            }});
-            html += '</div><div><div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">TYPES</div>';
-            const types = comp.type_breakdown || {{}};
+            html += '<div><div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">ALERT TYPES</div>';
+            const types = comp.by_type || {{}};
             Object.entries(types).forEach(([type, count]) => {{
                 html += '<div style="display:flex;justify-content:space-between;font-size:12px;padding:2px 0;"><span>' + escapeHtml(type) + '</span><span style="color:var(--accent-purple)">' + count + '</span></div>';
             }});
+            html += '</div><div><div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">RISK</div>';
+            const riskLevel = comp.overall_risk || 'LOW';
+            const riskColor = riskLevel === 'HIGH' || riskLevel === 'CRITICAL' ? 'var(--accent-red)' : riskLevel === 'MEDIUM' ? 'var(--accent-yellow)' : 'var(--accent-green)';
+            html += '<div style="display:flex;justify-content:space-between;font-size:12px;padding:2px 0;"><span>Overall</span><span style="color:' + riskColor + '">' + escapeHtml(riskLevel) + '</span></div>';
+            html += '<div style="display:flex;justify-content:space-between;font-size:12px;padding:2px 0;"><span>Unresolved</span><span style="color:var(--accent-yellow)">' + (comp.unresolved_alerts || 0) + '</span></div>';
+            html += '<div style="display:flex;justify-content:space-between;font-size:12px;padding:2px 0;"><span>High Risk</span><span style="color:var(--accent-red)">' + (comp.high_risk_alerts || 0) + '</span></div>';
             html += '</div></div>';
             panel.innerHTML = html;
         }}
@@ -1240,16 +1240,16 @@ def generate_dashboard_html(
         function updatePipelineOrchestratorPanel(pl) {{
             const panel = document.getElementById('pipeline-orchestrator-panel');
             const countEl = document.getElementById('pipeline-exec-count');
-            const total = pl.total_executions || 0;
+            const total = pl.total_executed || 0;
             countEl.textContent = total + ' executions';
             if (total === 0) {{
                 panel.innerHTML = '<div style="color:var(--text-muted);font-size:13px;text-align:center;padding:20px;">No pipeline executions yet</div>';
                 return;
             }}
             let html = '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;">';
-            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-green)">' + (pl.completed || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Completed</div></div>';
-            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-red)">' + (pl.failed || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Failed</div></div>';
-            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-yellow)">' + (pl.running || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Running</div></div>';
+                        html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-green)">' + (pl.total_succeeded || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Completed</div></div>';
+                        html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-red)">' + (pl.total_failed || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Failed</div></div>';
+                        html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-cyan)">' + (pl.success_rate * 100).toFixed(1) + '%</div><div style="font-size:10px;color:var(--text-muted)">Success Rate</div></div>';
             html += '</div>';
             if (pl.avg_duration_ms) {{
                 html += '<div style="text-align:center;margin-top:8px;font-size:12px;color:var(--text-secondary);">Avg Duration: ' + pl.avg_duration_ms.toFixed(0) + 'ms</div>';
@@ -1268,8 +1268,8 @@ def generate_dashboard_html(
             }}
             let html = '<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;text-align:center;">';
             html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-blue)">' + total + '</div><div style="font-size:10px;color:var(--text-muted)">Total Calls</div></div>';
-            html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-green)">' + (grpc.successful || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Success</div></div>';
-            html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-red)">' + (grpc.failed || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Failed</div></div>';
+                        html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-green)">' + (grpc.success_count || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Success</div></div>';
+                        html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-red)">' + (grpc.error_count || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Failed</div></div>';
             html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-cyan)">' + (grpc.avg_latency_ms || 0).toFixed(0) + 'ms</div><div style="font-size:10px;color:var(--text-muted)">Avg Latency</div></div>';
             html += '</div>';
             panel.innerHTML = html;
