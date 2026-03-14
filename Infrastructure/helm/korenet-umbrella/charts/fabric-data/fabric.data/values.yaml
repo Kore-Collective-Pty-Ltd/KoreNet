@@ -1,5 +1,5 @@
 image:
-  repository: korenetsacr.azurecr.io/fabric.data
+  repository: korenetsacr.azurecr.io/korenet/fabric-data
   tag: 7.7.7
   pullPolicy: Always
 replicaCount: 2
