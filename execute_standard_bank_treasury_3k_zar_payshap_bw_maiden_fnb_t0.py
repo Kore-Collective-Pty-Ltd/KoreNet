@@ -596,6 +596,9 @@ def broadcast_to_ull(
     Broadcast transaction to Universal Ledger Layer (ULL).
 
     Calls KoreNet API POST /api/v1/ull/broadcast for each ULL target.
+    Each per-target request recomputes HMAC auth headers so the signature
+    matches the actual payload sent and each request gets a unique
+    idempotency key.
     """
     import requests
 
@@ -617,15 +620,15 @@ def broadcast_to_ull(
         "ledger_types": LEDGER_TYPES,
     }
 
-    headers = get_auth_headers(broadcast_payload)
     results: Dict[str, str] = {}
 
     for target in ULL_TARGETS:
         target_payload = {**broadcast_payload, "target": target}
+        target_headers = get_auth_headers(target_payload)
         url = f"{API_BASE_URL}/api/v1/ull/broadcast"
         try:
             resp = requests.post(
-                url, json=target_payload, headers=headers, timeout=30,
+                url, json=target_payload, headers=target_headers, timeout=30,
             )
             if resp.status_code in (200, 201, 202):
                 results[target] = "DELIVERED"
