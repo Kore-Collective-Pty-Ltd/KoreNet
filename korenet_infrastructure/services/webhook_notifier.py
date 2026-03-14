@@ -182,6 +182,29 @@ class WebhookNotifier:
             hashlib.sha256,
         ).hexdigest()
 
+    def dispatch_event_to_endpoint(self, endpoint: WebhookEndpoint, event_type: str,
+                                     data: Dict[str, Any]) -> List[WebhookDelivery]:
+        """
+        Dispatch an event to a single specific endpoint, bypassing event type filtering.
+
+        Used for test pings and targeted delivery.
+        """
+        now = datetime.now(timezone.utc).isoformat()
+        payload = {
+            "event_type": event_type,
+            "timestamp": now,
+            "data": data,
+        }
+        delivery = WebhookDelivery(
+            endpoint_id=endpoint.endpoint_id,
+            endpoint_url=endpoint.url,
+            event_type=event_type,
+            payload=payload,
+        )
+        self._deliver(endpoint, delivery, payload)
+        self._deliveries.append(delivery)
+        return [delivery]
+
     def dispatch_event(self, event_type: str, data: Dict[str, Any]) -> List[WebhookDelivery]:
         """
         Dispatch an event to all matching webhook endpoints.

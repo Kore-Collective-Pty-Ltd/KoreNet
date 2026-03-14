@@ -401,9 +401,10 @@ def create_app(
         except Exception as _db_err:
             logger.warning("DB persistence failed (non-fatal): %s", _db_err)
 
-        # Dispatch webhook notifications for payment events
+        # Dispatch webhook notifications for payment events (non-blocking)
+        import threading
         _webhook_event = "payment.settled" if txn.is_settled else "payment.failed"
-        webhook_notifier.dispatch_event(_webhook_event, {
+        _webhook_data = {
             "kore_id": txn.kore_id,
             "uetr": txn.uetr,
             "state": txn.state.value,
@@ -412,7 +413,12 @@ def create_app(
             "sender_name": txn.sender_name,
             "beneficiary_name": txn.beneficiary_name,
             "is_settled": txn.is_settled,
-        })
+        }
+        threading.Thread(
+            target=webhook_notifier.dispatch_event,
+            args=(_webhook_event, _webhook_data),
+            daemon=True,
+        ).start()
 
         # Audit log for payment
         audit_logger.log_payment(
@@ -1161,11 +1167,13 @@ def create_app(
     @app.post("/api/v1/webhooks/test/{endpoint_id}", tags=["Webhooks"],
               dependencies=[Depends(auth_mw.require_permission("payment:create"))])
     def test_webhook(endpoint_id: str) -> Dict[str, Any]:
-        """Send a test event to a webhook endpoint."""
+        """Send a test event to a specific webhook endpoint."""
         ep = webhook_notifier.get_endpoint(endpoint_id)
         if not ep:
             raise HTTPException(status_code=404, detail="Webhook endpoint not found")
-        deliveries = webhook_notifier.dispatch_event("test.ping", {"message": "KoreNet webhook test"})
+        deliveries = webhook_notifier.dispatch_event_to_endpoint(
+            ep, "test.ping", {"message": "KoreNet webhook test"},
+        )
         return {"deliveries": [d.to_dict() for d in deliveries]}
 
     @app.get("/api/v1/webhooks/deliveries", tags=["Webhooks"],
@@ -1215,6 +1223,12 @@ def create_app(
         tenants = tenant_manager.list_tenants(status=status)
         return {"total": len(tenants), "tenants": [t.to_dict() for t in tenants]}
 
+    @app.get("/api/v1/tenants/dashboard", tags=["Tenants"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def tenant_dashboard() -> Dict[str, Any]:
+        """Get tenant management dashboard."""
+        return tenant_manager.get_dashboard()
+
     @app.get("/api/v1/tenants/{tenant_id}", tags=["Tenants"],
              dependencies=[Depends(auth_mw.require_auth)])
     def get_tenant(tenant_id: str) -> Dict[str, Any]:
@@ -1255,12 +1269,6 @@ def create_app(
                          details={"key_prefix": result["prefix"]})
         return result
 
-    @app.get("/api/v1/tenants/dashboard", tags=["Tenants"],
-             dependencies=[Depends(auth_mw.require_auth)])
-    def tenant_dashboard() -> Dict[str, Any]:
-        """Get tenant management dashboard."""
-        return tenant_manager.get_dashboard()
-
     # ── Batch Payment endpoints (Feature N3) ───────────────────
 
     class BatchPaymentRequest(BaseModel):
@@ -1293,15 +1301,6 @@ def create_app(
 
         return result.to_dict()
 
-    @app.get("/api/v1/batch/{batch_id}", tags=["Batch Payments"],
-             dependencies=[Depends(auth_mw.require_auth)])
-    def get_batch(batch_id: str) -> Dict[str, Any]:
-        """Get batch result by ID."""
-        batch = batch_processor.get_batch(batch_id)
-        if not batch:
-            raise HTTPException(status_code=404, detail="Batch not found")
-        return batch.to_dict()
-
     @app.get("/api/v1/batch", tags=["Batch Payments"],
              dependencies=[Depends(auth_mw.require_auth)])
     def list_batches(limit: int = Query(default=50, ge=1, le=500)) -> Dict[str, Any]:
@@ -1314,6 +1313,15 @@ def create_app(
     def batch_dashboard() -> Dict[str, Any]:
         """Get batch processing dashboard."""
         return batch_processor.get_dashboard()
+
+    @app.get("/api/v1/batch/{batch_id}", tags=["Batch Payments"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def get_batch(batch_id: str) -> Dict[str, Any]:
+        """Get batch result by ID."""
+        batch = batch_processor.get_batch(batch_id)
+        if not batch:
+            raise HTTPException(status_code=404, detail="Batch not found")
+        return batch.to_dict()
 
     # ── Audit Log endpoints (Feature N4) ───────────────────────
 
@@ -1451,15 +1459,6 @@ def create_app(
         schedules = payment_scheduler.list_schedules(status=status, limit=limit)
         return {"total": len(schedules), "schedules": [s.to_dict() for s in schedules]}
 
-    @app.get("/api/v1/schedules/{schedule_id}", tags=["Payment Scheduling"],
-             dependencies=[Depends(auth_mw.require_auth)])
-    def get_schedule(schedule_id: str) -> Dict[str, Any]:
-        """Get schedule by ID."""
-        schedule = payment_scheduler.get_schedule(schedule_id)
-        if not schedule:
-            raise HTTPException(status_code=404, detail="Schedule not found")
-        return schedule.to_dict()
-
     @app.get("/api/v1/schedules/pending/due", tags=["Payment Scheduling"],
              dependencies=[Depends(auth_mw.require_auth)])
     def get_pending_due_schedules() -> Dict[str, Any]:
@@ -1472,6 +1471,15 @@ def create_app(
     def scheduler_dashboard() -> Dict[str, Any]:
         """Get payment scheduler dashboard."""
         return payment_scheduler.get_dashboard()
+
+    @app.get("/api/v1/schedules/{schedule_id}", tags=["Payment Scheduling"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def get_schedule(schedule_id: str) -> Dict[str, Any]:
+        """Get schedule by ID."""
+        schedule = payment_scheduler.get_schedule(schedule_id)
+        if not schedule:
+            raise HTTPException(status_code=404, detail="Schedule not found")
+        return schedule.to_dict()
 
     # ── Compliance Reporting endpoints (Feature N6) ────────────
 
