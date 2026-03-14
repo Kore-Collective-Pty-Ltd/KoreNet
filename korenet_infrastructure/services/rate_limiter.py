@@ -141,7 +141,19 @@ class RateLimiter:
                 round(total_rejected / total_requests, 4)
                 if total_requests > 0 else 0.0
             ),
-            "groups": list(self._configs.keys()),
+            "groups": {
+                group_name: {
+                    "total_requests": sum(
+                        b.total_requests for key, b in self._buckets.items()
+                        if key.endswith(f":{group_name}")
+                    ),
+                    "total_rejected": sum(
+                        b.total_rejected for key, b in self._buckets.items()
+                        if key.endswith(f":{group_name}")
+                    ),
+                }
+                for group_name in self._configs.keys()
+            },
         }
 
     def to_dict(self) -> Dict[str, Any]:
