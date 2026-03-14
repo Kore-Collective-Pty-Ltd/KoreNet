@@ -2703,9 +2703,9 @@ def create_app(
 
     @app.post("/api/v1/webhook-engine/dispatch", tags=["Webhook Delivery Engine"],
               dependencies=[Depends(auth_mw.require_permission("webhook:manage"))])
-    def webhook_engine_dispatch(event_type: str = Query(...), payload: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    async def webhook_engine_dispatch(event_type: str = Query(...), payload: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """Dispatch a webhook event to all subscribers."""
-        records = webhook_engine.dispatch_event(event_type, payload or {})
+        records = await asyncio.to_thread(webhook_engine.dispatch_event, event_type, payload or {})
         return {"dispatched": len(records), "deliveries": [r.to_dict() for r in records]}
 
     @app.get("/api/v1/webhook-engine/deliveries", tags=["Webhook Delivery Engine"],
