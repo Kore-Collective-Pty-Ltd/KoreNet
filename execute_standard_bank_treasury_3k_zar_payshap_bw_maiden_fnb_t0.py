@@ -929,8 +929,12 @@ def execute_kip_resync(
     """
     logger.info("Executing KIP resync for %s...", kore_id)
 
+    # Sanitise KoreID for filesystem use (``/`` → ``_``) while keeping
+    # the original value for API-facing fields like ``koreId``.
+    safe_kore_id = kore_id.replace("/", "_")
+
     payment_data = {
-        "pid": kore_id,
+        "pid": safe_kore_id,
         "uetr": uetr,
         "trn": TRANSFER_REFERENCE,
         "amount": amount,
@@ -952,7 +956,7 @@ def execute_kip_resync(
         from kip_pack.pack_builder import PaymentContext, build_kip_pack
 
         ctx = PaymentContext(
-            pid=kore_id,
+            pid=safe_kore_id,
             uetr=uetr,
             trn=TRANSFER_REFERENCE,
             amount=amount,
@@ -985,8 +989,7 @@ def execute_kip_resync(
             "KIP pack builder not available - saving raw payment data"
         )
         os.makedirs(output_dir, exist_ok=True)
-        safe_id = kore_id.replace("/", "_")
-        kip_file = os.path.join(output_dir, f"kip_payment_{safe_id}.json")
+        kip_file = os.path.join(output_dir, f"kip_payment_{safe_kore_id}.json")
         with open(kip_file, "w") as f:
             json.dump(payment_data, f, indent=2, default=str)
 
