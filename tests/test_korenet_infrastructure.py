@@ -6350,3 +6350,508 @@ class TestRound4DashboardPanels:
         assert "updateComplianceEnginePanel" in html
         assert "updateGrpcProtoPanel" in html
         assert "updateCICDPanel" in html
+
+
+# ── Round 5 Feature Tests ──────────────────────────────────────────
+
+
+class TestRedisRateBackend:
+    """Tests for Round 5 Feature 1: Redis Rate Backend."""
+
+    def test_instantiation(self):
+        from korenet_infrastructure.services.redis_rate_backend import RedisRateBackend
+        backend = RedisRateBackend()
+        assert backend is not None
+
+    def test_consume_allowed(self):
+        from korenet_infrastructure.services.redis_rate_backend import RedisRateBackend
+        backend = RedisRateBackend()
+        result = backend.consume("test-client", "default", 100.0, 10.0)
+        assert result is not None
+        d = result.to_dict()
+        assert d.get("allowed") is True
+
+    def test_get_status(self):
+        from korenet_infrastructure.services.redis_rate_backend import RedisRateBackend
+        backend = RedisRateBackend()
+        status = backend.get_status("test-client", "default", 100.0, 10.0)
+        assert status is not None
+
+    def test_reset(self):
+        from korenet_infrastructure.services.redis_rate_backend import RedisRateBackend
+        backend = RedisRateBackend()
+        backend.consume("reset-client", "default", 100.0, 10.0)
+        backend.reset("reset-client")
+        status = backend.get_status("reset-client", "default", 100.0, 10.0)
+        assert status is not None
+
+    def test_get_dashboard(self):
+        from korenet_infrastructure.services.redis_rate_backend import RedisRateBackend
+        backend = RedisRateBackend()
+        dashboard = backend.get_dashboard()
+        assert isinstance(dashboard, dict)
+
+    def test_fallback_to_memory(self):
+        from korenet_infrastructure.services.redis_rate_backend import RedisRateBackend
+        backend = RedisRateBackend()
+        # Without Redis, should use in-memory fallback
+        result = backend.consume("fallback-test", "default", 100.0, 10.0)
+        d = result.to_dict()
+        assert d.get("allowed") is True
+
+
+class TestPGRound4Persistence:
+    """Tests for Round 5 Feature 2: PostgreSQL persistence for Round 4 services."""
+
+    def test_instantiation(self):
+        from korenet_infrastructure.services.pg_round4_persistence import PGRound4Persistence
+        pg = PGRound4Persistence()
+        assert pg is not None
+
+    def test_save_and_get_vault_operation(self):
+        from korenet_infrastructure.services.pg_round4_persistence import PGRound4Persistence
+        pg = PGRound4Persistence()
+        pg.save_vault_operation({
+            "operation_id": "test-op-1",
+            "operation": "FUND_RELEASE",
+            "vault_id": "v1",
+            "amount": 100.0,
+        })
+        ops = pg.get_vault_operations(limit=10)
+        assert isinstance(ops, list)
+
+    def test_save_and_get_pipeline_execution(self):
+        from korenet_infrastructure.services.pg_round4_persistence import PGRound4Persistence
+        pg = PGRound4Persistence()
+        pg.save_pipeline_execution({
+            "execution_id": "test-exec-1",
+            "pipeline_id": "p1",
+            "status": "COMPLETED",
+        })
+        execs = pg.get_pipeline_executions(limit=10)
+        assert isinstance(execs, list)
+
+    def test_save_and_get_compliance_result(self):
+        from korenet_infrastructure.services.pg_round4_persistence import PGRound4Persistence
+        pg = PGRound4Persistence()
+        pg.save_compliance_result({
+            "result_id": "test-cr-1",
+            "entity": "Test Corp",
+            "decision": "PASS",
+        })
+        results = pg.get_compliance_results(limit=10)
+        assert isinstance(results, list)
+
+    def test_get_dashboard(self):
+        from korenet_infrastructure.services.pg_round4_persistence import PGRound4Persistence
+        pg = PGRound4Persistence()
+        dashboard = pg.get_dashboard()
+        assert isinstance(dashboard, dict)
+
+
+class TestWebhookRetryWorker:
+    """Tests for Round 5 Feature 3: Webhook retry worker."""
+
+    def test_instantiation(self):
+        from korenet_infrastructure.services.webhook_retry_worker import WebhookRetryWorker
+        worker = WebhookRetryWorker()
+        assert worker is not None
+
+    def test_get_queue_empty(self):
+        from korenet_infrastructure.services.webhook_retry_worker import WebhookRetryWorker
+        worker = WebhookRetryWorker()
+        queue = worker.get_queue()
+        assert isinstance(queue, list)
+
+    def test_get_dead_letter_empty(self):
+        from korenet_infrastructure.services.webhook_retry_worker import WebhookRetryWorker
+        worker = WebhookRetryWorker()
+        dl = worker.get_dead_letter()
+        assert isinstance(dl, list)
+
+    def test_process_empty_queue(self):
+        from korenet_infrastructure.services.webhook_retry_worker import WebhookRetryWorker
+        worker = WebhookRetryWorker()
+        result = worker.process_retry_queue()
+        assert isinstance(result, list)
+
+    def test_get_subscription_health(self):
+        from korenet_infrastructure.services.webhook_retry_worker import WebhookRetryWorker
+        worker = WebhookRetryWorker()
+        health = worker.get_subscription_health()
+        assert isinstance(health, list)
+
+    def test_enqueue_and_process(self):
+        from korenet_infrastructure.services.webhook_retry_worker import WebhookRetryWorker
+        worker = WebhookRetryWorker()
+        worker.enqueue_retry(
+            delivery_id="test-del-1",
+            subscription_id="sub-1",
+            event_type="payment.completed",
+            url="https://example.com/webhook",
+        )
+        queue = worker.get_queue()
+        assert len(queue) >= 1
+
+    def test_get_dashboard(self):
+        from korenet_infrastructure.services.webhook_retry_worker import WebhookRetryWorker
+        worker = WebhookRetryWorker()
+        dashboard = worker.get_dashboard()
+        assert isinstance(dashboard, dict)
+
+
+class TestGrpcRuntime:
+    """Tests for Round 5 Feature 4: gRPC server runtime."""
+
+    def test_instantiation(self):
+        from korenet_infrastructure.services.grpc_runtime import GrpcRuntime
+        runtime = GrpcRuntime()
+        assert runtime is not None
+
+    def test_list_services(self):
+        from korenet_infrastructure.services.grpc_runtime import GrpcRuntime
+        runtime = GrpcRuntime()
+        services = runtime.list_services()
+        assert isinstance(services, list)
+        assert len(services) > 0  # Default services registered
+
+    def test_start_and_stop(self):
+        from korenet_infrastructure.services.grpc_runtime import GrpcRuntime
+        runtime = GrpcRuntime()
+        runtime.start()
+        assert runtime._state.value in ("RUNNING", "STARTING")
+        runtime.stop()
+        assert runtime._state.value in ("STOPPED", "STOPPING")
+
+    def test_invoke(self):
+        from korenet_infrastructure.services.grpc_runtime import GrpcRuntime
+        runtime = GrpcRuntime()
+        runtime.start()
+        services = runtime.list_services()
+        if services:
+            first_svc = services[0]
+            svc_name = first_svc.get("name", first_svc) if isinstance(first_svc, dict) else first_svc
+            result = runtime.invoke(svc_name, "Health", {})
+            assert result is not None
+        runtime.stop()
+
+    def test_get_method_metrics(self):
+        from korenet_infrastructure.services.grpc_runtime import GrpcRuntime
+        runtime = GrpcRuntime()
+        metrics = runtime.get_method_metrics()
+        assert isinstance(metrics, list)
+
+    def test_get_dashboard(self):
+        from korenet_infrastructure.services.grpc_runtime import GrpcRuntime
+        runtime = GrpcRuntime()
+        dashboard = runtime.get_dashboard()
+        assert isinstance(dashboard, dict)
+
+
+class TestTenantApiMiddleware:
+    """Tests for Round 5 Feature 5: Tenant-aware API middleware."""
+
+    def test_instantiation(self):
+        from korenet_infrastructure.services.tenant_api_middleware import TenantApiMiddleware
+        mw = TenantApiMiddleware()
+        assert mw is not None
+
+    def test_get_active_tenant_none(self):
+        from korenet_infrastructure.services.tenant_api_middleware import TenantApiMiddleware
+        mw = TenantApiMiddleware()
+        tenant = mw.get_active_tenant("session-123")
+        assert tenant is None
+
+    def test_get_request_logs_empty(self):
+        from korenet_infrastructure.services.tenant_api_middleware import TenantApiMiddleware
+        mw = TenantApiMiddleware()
+        logs = mw.get_request_logs()
+        assert isinstance(logs, list)
+
+    def test_scope_query(self):
+        from korenet_infrastructure.services.tenant_api_middleware import TenantApiMiddleware
+        mw = TenantApiMiddleware()
+        claim = mw.extract_tenant_from_jwt({"tenant_id": "t-123", "workspace_id": "ws-1"})
+        scoped = mw.scope_query(claim, "payments", {"amount": 100})
+        assert scoped is not None
+
+    def test_process_exempt_path(self):
+        from korenet_infrastructure.services.tenant_api_middleware import TenantApiMiddleware
+        mw = TenantApiMiddleware()
+        result = mw.process_request("GET", "/api/v1/health")
+        assert result is not None
+
+    def test_get_dashboard(self):
+        from korenet_infrastructure.services.tenant_api_middleware import TenantApiMiddleware
+        mw = TenantApiMiddleware()
+        dashboard = mw.get_dashboard()
+        assert isinstance(dashboard, dict)
+
+
+class TestComplianceDashboardService:
+    """Tests for Round 5 Feature 6: Compliance reporting dashboard."""
+
+    def test_instantiation(self):
+        from korenet_infrastructure.services.compliance_dashboard import ComplianceDashboardService
+        svc = ComplianceDashboardService()
+        assert svc is not None
+
+    def test_ingest_screening_result(self):
+        from korenet_infrastructure.services.compliance_dashboard import ComplianceDashboardService
+        svc = ComplianceDashboardService()
+        svc.ingest_screening_result({
+            "sender_name": "Test Corp",
+            "beneficiary_name": "Receiver Inc",
+            "decision": "BLOCKED",
+            "risk_score": 85.0,
+            "country": "ZA",
+            "findings": [{"rule": "AML_THRESHOLD", "category": "AML"}],
+        })
+        # Should create entity profiles for both sender and beneficiary
+        profiles = svc.get_entity_profiles()
+        assert len(profiles) >= 1
+
+    def test_compute_trends(self):
+        from korenet_infrastructure.services.compliance_dashboard import ComplianceDashboardService
+        svc = ComplianceDashboardService()
+        trends = svc.compute_trends()
+        assert isinstance(trends, list)
+
+    def test_get_risk_distribution(self):
+        from korenet_infrastructure.services.compliance_dashboard import ComplianceDashboardService
+        svc = ComplianceDashboardService()
+        dist = svc.get_risk_distribution()
+        assert isinstance(dist, dict)
+
+    def test_get_geographic_risk(self):
+        from korenet_infrastructure.services.compliance_dashboard import ComplianceDashboardService
+        svc = ComplianceDashboardService()
+        geo = svc.get_geographic_risk()
+        assert isinstance(geo, (dict, list))
+
+    def test_get_alerts_empty(self):
+        from korenet_infrastructure.services.compliance_dashboard import ComplianceDashboardService
+        svc = ComplianceDashboardService()
+        alerts = svc.get_alerts()
+        assert isinstance(alerts, list)
+
+    def test_generate_report(self):
+        from korenet_infrastructure.services.compliance_dashboard import ComplianceDashboardService
+        svc = ComplianceDashboardService()
+        report = svc.generate_report(report_type="MONTHLY")
+        assert report is not None
+
+    def test_get_dashboard(self):
+        from korenet_infrastructure.services.compliance_dashboard import ComplianceDashboardService
+        svc = ComplianceDashboardService()
+        dashboard = svc.get_dashboard()
+        assert isinstance(dashboard, dict)
+
+
+class TestBlueGreenExecutor:
+    """Tests for Round 5 Feature 7: Blue-green deployment executor."""
+
+    def test_instantiation(self):
+        from korenet_infrastructure.services.bluegreen_executor import BlueGreenExecutor
+        executor = BlueGreenExecutor()
+        assert executor is not None
+
+    def test_execute_deployment(self):
+        from korenet_infrastructure.services.bluegreen_executor import BlueGreenExecutor
+        executor = BlueGreenExecutor()
+        execution = executor.execute_deployment(
+            environment="STAGING",
+            version="1.0.0",
+            git_sha="abc123",
+            git_branch="main",
+        )
+        assert execution is not None
+        d = execution.to_dict()
+        assert d["version"] == "1.0.0"
+
+    def test_list_executions(self):
+        from korenet_infrastructure.services.bluegreen_executor import BlueGreenExecutor
+        executor = BlueGreenExecutor()
+        executor.execute_deployment(environment="STAGING", version="1.0.0")
+        execs = executor.list_executions()
+        assert isinstance(execs, list)
+        assert len(execs) >= 1
+
+    def test_get_execution(self):
+        from korenet_infrastructure.services.bluegreen_executor import BlueGreenExecutor
+        executor = BlueGreenExecutor()
+        execution = executor.execute_deployment(environment="STAGING", version="2.0.0")
+        d = execution.to_dict()
+        found = executor.get_execution(d["execution_id"])
+        assert found is not None
+
+    def test_rollback_deployment(self):
+        from korenet_infrastructure.services.bluegreen_executor import BlueGreenExecutor
+        executor = BlueGreenExecutor()
+        execution = executor.execute_deployment(environment="STAGING", version="3.0.0")
+        d = execution.to_dict()
+        result = executor.rollback_deployment(d["execution_id"], reason="test rollback")
+        assert result is not None
+
+    def test_get_dashboard(self):
+        from korenet_infrastructure.services.bluegreen_executor import BlueGreenExecutor
+        executor = BlueGreenExecutor()
+        dashboard = executor.get_dashboard()
+        assert isinstance(dashboard, dict)
+
+
+class TestE2ETestHarness:
+    """Tests for Round 5 Feature 8: E2E payment test harness."""
+
+    def test_instantiation(self):
+        from korenet_infrastructure.services.e2e_test_harness import E2ETestHarness
+        harness = E2ETestHarness()
+        assert harness is not None
+
+    def test_list_scenarios(self):
+        from korenet_infrastructure.services.e2e_test_harness import E2ETestHarness
+        harness = E2ETestHarness()
+        scenarios = harness.list_scenarios()
+        assert isinstance(scenarios, list)
+        assert len(scenarios) > 0  # Default scenarios
+
+    def test_run_all(self):
+        from korenet_infrastructure.services.e2e_test_harness import E2ETestHarness
+        harness = E2ETestHarness()
+        run = harness.run_all()
+        assert run is not None
+        d = run.to_dict()
+        assert "run_id" in d
+
+    def test_run_scenario(self):
+        from korenet_infrastructure.services.e2e_test_harness import E2ETestHarness
+        harness = E2ETestHarness()
+        scenarios = harness.list_scenarios()
+        if scenarios:
+            first = scenarios[0]
+            scenario_id = first.get("scenario_id", first.get("id", "")) if isinstance(first, dict) else first
+            if scenario_id:
+                run = harness.run_scenario(scenario_id)
+                assert run is not None
+
+    def test_run_regression(self):
+        from korenet_infrastructure.services.e2e_test_harness import E2ETestHarness
+        harness = E2ETestHarness()
+        run = harness.run_regression()
+        assert run is not None
+
+    def test_list_runs(self):
+        from korenet_infrastructure.services.e2e_test_harness import E2ETestHarness
+        harness = E2ETestHarness()
+        harness.run_all()
+        runs = harness.list_runs()
+        assert isinstance(runs, list)
+        assert len(runs) >= 1
+
+    def test_get_dashboard(self):
+        from korenet_infrastructure.services.e2e_test_harness import E2ETestHarness
+        harness = E2ETestHarness()
+        dashboard = harness.get_dashboard()
+        assert isinstance(dashboard, dict)
+
+    def test_add_custom_scenario(self):
+        from korenet_infrastructure.services.e2e_test_harness import E2ETestHarness
+        harness = E2ETestHarness()
+        initial = len(harness.list_scenarios())
+        harness.add_scenario_from_dict({
+            "name": "Custom Test",
+            "amount": 50.0,
+            "currency": "ZAR",
+            "sender_bic": "SBZAZAJJ",
+            "receiver_bic": "CABORJJ",
+            "tags": ["custom"],
+        })
+        assert len(harness.list_scenarios()) >= initial + 1
+
+
+class TestRound5DashboardPanels:
+    """Tests for Round 5 dashboard panel integration."""
+
+    def test_dashboard_has_redis_backend_panel(self):
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert "Redis Rate Backend" in html
+        assert "redis-backend-panel" in html
+
+    def test_dashboard_has_pg_round4_panel(self):
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert "PG Round 4 Persistence" in html
+        assert "pg-round4-panel" in html
+
+    def test_dashboard_has_webhook_retry_worker_panel(self):
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert "Webhook Retry Worker" in html
+        assert "webhook-retry-worker-panel" in html
+
+    def test_dashboard_has_grpc_runtime_panel(self):
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert "gRPC Runtime" in html
+        assert "grpc-runtime-panel" in html
+
+    def test_dashboard_has_tenant_mw_panel(self):
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert "Tenant API Middleware" in html
+        assert "tenant-mw-panel" in html
+
+    def test_dashboard_has_compliance_dash_panel(self):
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert "Compliance Dashboard" in html
+        assert "compliance-dash-panel" in html
+
+    def test_dashboard_has_bluegreen_panel(self):
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert "Blue-Green Executor" in html
+        assert "bluegreen-panel" in html
+
+    def test_dashboard_has_e2e_test_panel(self):
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert "E2E Test Harness" in html
+        assert "e2e-test-panel" in html
+
+    def test_dashboard_round5_js_functions(self):
+        from korenet_infrastructure.dashboard.kore_now_dashboard import generate_dashboard_html
+        html = generate_dashboard_html()
+        assert "updateRedisBackendPanel" in html
+        assert "updatePGRound4Panel" in html
+        assert "updateWebhookRetryWorkerPanel" in html
+        assert "updateGrpcRuntimePanel" in html
+        assert "updateTenantMWPanel" in html
+        assert "updateComplianceDashPanel" in html
+        assert "updateBlueGreenPanel" in html
+        assert "updateE2ETestPanel" in html
+
+
+class TestRound5ServiceImports:
+    """Test that all Round 5 services are importable from services __init__."""
+
+    def test_import_all_round5(self):
+        from korenet_infrastructure.services import (
+            RedisRateBackend,
+            PGRound4Persistence,
+            WebhookRetryWorker,
+            GrpcRuntime,
+            TenantApiMiddleware,
+            ComplianceDashboardService,
+            BlueGreenExecutor,
+            E2ETestHarness,
+        )
+        assert RedisRateBackend is not None
+        assert PGRound4Persistence is not None
+        assert WebhookRetryWorker is not None
+        assert GrpcRuntime is not None
+        assert TenantApiMiddleware is not None
+        assert ComplianceDashboardService is not None
+        assert BlueGreenExecutor is not None
+        assert E2ETestHarness is not None

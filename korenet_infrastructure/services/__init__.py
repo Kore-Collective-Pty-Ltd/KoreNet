@@ -37,6 +37,14 @@ from .tenant_isolation import TenantIsolationManager, TenantWorkspace
 from .compliance_rules_engine import ComplianceRulesEngine, ComplianceDecision
 from .grpc_proto_service import GrpcProtoService
 from .cicd_hardening import CICDHardeningManager, DeploymentStrategy, DeploymentStatus
+from .redis_rate_backend import RedisRateBackend
+from .pg_round4_persistence import PGRound4Persistence
+from .webhook_retry_worker import WebhookRetryWorker
+from .grpc_runtime import GrpcRuntime
+from .tenant_api_middleware import TenantApiMiddleware
+from .compliance_dashboard import ComplianceDashboardService
+from .bluegreen_executor import BlueGreenExecutor
+from .e2e_test_harness import E2ETestHarness
 
 __all__ = [
     "BICValidator",
@@ -110,4 +118,12 @@ __all__ = [
     "CICDHardeningManager",
     "DeploymentStrategy",
     "DeploymentStatus",
+    "RedisRateBackend",
+    "PGRound4Persistence",
+    "WebhookRetryWorker",
+    "GrpcRuntime",
+    "TenantApiMiddleware",
+    "ComplianceDashboardService",
+    "BlueGreenExecutor",
+    "E2ETestHarness",
 ]

@@ -78,6 +78,14 @@ from ..services.tenant_isolation import TenantIsolationManager
 from ..services.compliance_rules_engine import ComplianceRulesEngine
 from ..services.grpc_proto_service import GrpcProtoService
 from ..services.cicd_hardening import CICDHardeningManager
+from ..services.redis_rate_backend import RedisRateBackend
+from ..services.pg_round4_persistence import PGRound4Persistence
+from ..services.webhook_retry_worker import WebhookRetryWorker
+from ..services.grpc_runtime import GrpcRuntime
+from ..services.tenant_api_middleware import TenantApiMiddleware
+from ..services.compliance_dashboard import ComplianceDashboardService
+from ..services.bluegreen_executor import BlueGreenExecutor
+from ..services.e2e_test_harness import E2ETestHarness
 from ..swift import SWIFTConnector
 from ..topology import TopologyManager
 from ..middleware.auth_middleware import AuthMiddleware, PUBLIC_PATHS
@@ -307,6 +315,36 @@ def create_app(
 
     # R4-8: CI/CD Hardening Manager (staging, blue-green deploy, rollback)
     cicd_manager = CICDHardeningManager()
+
+    # ── Round 5 Feature Services (8 features) ──────────────────────
+
+    # R5-1: Real Redis rate limiting backend (Lua-scripted atomic operations)
+    redis_rate_backend = RedisRateBackend()
+
+    # R5-2: PostgreSQL persistence for Round 4 services
+    pg_round4 = PGRound4Persistence(database=db)
+
+    # R5-3: Webhook retry worker (background retry from dead letter queue)
+    webhook_retry = WebhookRetryWorker(delivery_engine=webhook_engine)
+
+    # R5-4: gRPC server runtime (compile protos and run gRPC server)
+    grpc_runtime = GrpcRuntime(proto_service=grpc_proto_svc)
+
+    # R5-5: Tenant-aware API middleware (auto-scope queries by JWT tenant)
+    tenant_middleware = TenantApiMiddleware(
+        tenant_isolation=tenant_isolation, auth=auth_engine,
+    )
+
+    # R5-6: Compliance reporting dashboard (visual AML/PEP/Sanctions charts)
+    compliance_dashboard_svc = ComplianceDashboardService(
+        compliance_engine=compliance_rules,
+    )
+
+    # R5-7: Blue-green deployment executor (Azure ARM deployment)
+    bluegreen_executor = BlueGreenExecutor(cicd_manager=cicd_manager)
+
+    # R5-8: E2E payment test harness (automated 13-step pipeline test)
+    e2e_harness = E2ETestHarness(pipeline=persistent_pipeline)
 
     # Register gRPC handlers wired to the interceptor
     def _grpc_submit_payment(req: Dict[str, Any]) -> Dict[str, Any]:
@@ -2964,6 +3002,360 @@ def create_app(
         """Get CI/CD hardening dashboard data."""
         return cicd_manager.get_dashboard()
 
+    # ── Round 5 Feature Endpoints ────────────────────────────────
+
+    # R5-1: Redis Rate Backend
+    @app.get("/api/v1/redis-rate/status", tags=["Redis Rate Backend"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def redis_rate_status(
+        client_id: str = Query(default="default"),
+        group: str = Query(default="default"),
+        max_tokens: float = Query(default=100.0),
+        refill_rate: float = Query(default=10.0),
+    ) -> Dict[str, Any]:
+        """Get rate limit status for a client."""
+        status = redis_rate_backend.get_status(client_id, group, max_tokens, refill_rate)
+        return status.to_dict()
+
+    @app.post("/api/v1/redis-rate/consume", tags=["Redis Rate Backend"],
+              dependencies=[Depends(auth_mw.require_permission("payment:create"))])
+    def redis_rate_consume(
+        client_id: str = Query(default="default"),
+        group: str = Query(default="default"),
+        max_tokens: float = Query(default=100.0),
+        refill_rate: float = Query(default=10.0),
+    ) -> Dict[str, Any]:
+        """Consume rate limit tokens."""
+        result = redis_rate_backend.consume(client_id, group, max_tokens, refill_rate)
+        return result.to_dict()
+
+    @app.post("/api/v1/redis-rate/reset", tags=["Redis Rate Backend"],
+              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+    def redis_rate_reset(client_id: str = Query(default="default")) -> Dict[str, Any]:
+        """Reset rate limit for a client."""
+        redis_rate_backend.reset(client_id)
+        return {"status": "reset", "client_id": client_id}
+
+    @app.get("/api/v1/redis-rate/dashboard", tags=["Redis Rate Backend"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def redis_rate_dashboard() -> Dict[str, Any]:
+        """Get Redis rate backend dashboard data."""
+        return redis_rate_backend.get_dashboard()
+
+    # R5-2: PostgreSQL Round 4 Persistence
+    @app.get("/api/v1/pg-round4/statistics", tags=["PG Round4 Persistence"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def pg_round4_statistics() -> Dict[str, Any]:
+        """Get PostgreSQL Round 4 persistence statistics."""
+        return pg_round4.get_dashboard()
+
+    @app.get("/api/v1/pg-round4/vault-operations", tags=["PG Round4 Persistence"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def pg_round4_vault_ops(limit: int = Query(default=50)) -> Dict[str, Any]:
+        """List persisted vault operations."""
+        ops = pg_round4.get_vault_operations(limit=limit)
+        return {"total": len(ops), "operations": ops}
+
+    @app.get("/api/v1/pg-round4/pipeline-executions", tags=["PG Round4 Persistence"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def pg_round4_pipeline_execs(limit: int = Query(default=50)) -> Dict[str, Any]:
+        """List persisted pipeline executions."""
+        execs = pg_round4.get_pipeline_executions(limit=limit)
+        return {"total": len(execs), "executions": execs}
+
+    @app.get("/api/v1/pg-round4/compliance-results", tags=["PG Round4 Persistence"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def pg_round4_compliance(limit: int = Query(default=50)) -> Dict[str, Any]:
+        """List persisted compliance results."""
+        results = pg_round4.get_compliance_results(limit=limit)
+        return {"total": len(results), "results": results}
+
+    # R5-3: Webhook Retry Worker
+    @app.post("/api/v1/webhook-retry/process", tags=["Webhook Retry Worker"],
+              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+    def webhook_retry_process() -> Dict[str, Any]:
+        """Process the webhook retry queue."""
+        result = webhook_retry.process_retry_queue()
+        return {"total": len(result), "processed": [r.to_dict() if hasattr(r, "to_dict") else r for r in result]}
+
+    @app.get("/api/v1/webhook-retry/queue", tags=["Webhook Retry Worker"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def webhook_retry_queue() -> Dict[str, Any]:
+        """Get the current retry queue."""
+        queue = webhook_retry.get_queue()
+        return {"total": len(queue), "queue": [r.to_dict() if hasattr(r, "to_dict") else r for r in queue]}
+
+    @app.get("/api/v1/webhook-retry/dead-letter", tags=["Webhook Retry Worker"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def webhook_retry_dead_letter() -> Dict[str, Any]:
+        """Get the dead letter queue."""
+        dl = webhook_retry.get_dead_letter()
+        return {"total": len(dl), "dead_letter": [r.to_dict() if hasattr(r, "to_dict") else r for r in dl]}
+
+    @app.get("/api/v1/webhook-retry/health", tags=["Webhook Retry Worker"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def webhook_retry_health() -> Dict[str, Any]:
+        """Get subscription health."""
+        health = webhook_retry.get_subscription_health()
+        return {"total": len(health), "subscriptions": [h.to_dict() if hasattr(h, "to_dict") else h for h in health]}
+
+    @app.post("/api/v1/webhook-retry/manual/{delivery_id}", tags=["Webhook Retry Worker"],
+              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+    def webhook_retry_manual(delivery_id: str) -> Dict[str, Any]:
+        """Manually retry a specific delivery."""
+        result = webhook_retry.manual_retry(delivery_id)
+        if not result:
+            raise HTTPException(status_code=404, detail="Delivery not found in retry queue")
+        return result.to_dict() if hasattr(result, "to_dict") else {"status": "retried"}
+
+    @app.get("/api/v1/webhook-retry/dashboard", tags=["Webhook Retry Worker"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def webhook_retry_dashboard() -> Dict[str, Any]:
+        """Get webhook retry worker dashboard data."""
+        return webhook_retry.get_dashboard()
+
+    # R5-4: gRPC Runtime
+    @app.get("/api/v1/grpc-runtime/services", tags=["gRPC Runtime"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def grpc_runtime_services() -> Dict[str, Any]:
+        """List registered gRPC services."""
+        services = grpc_runtime.list_services()
+        return {"total": len(services), "services": services}
+
+    @app.post("/api/v1/grpc-runtime/start", tags=["gRPC Runtime"],
+              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+    def grpc_runtime_start() -> Dict[str, Any]:
+        """Start the gRPC server."""
+        grpc_runtime.start()
+        return {"status": "started", "state": grpc_runtime._state.value}
+
+    @app.post("/api/v1/grpc-runtime/stop", tags=["gRPC Runtime"],
+              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+    def grpc_runtime_stop() -> Dict[str, Any]:
+        """Stop the gRPC server."""
+        grpc_runtime.stop()
+        return {"status": "stopped", "state": grpc_runtime._state.value}
+
+    @app.post("/api/v1/grpc-runtime/invoke", tags=["gRPC Runtime"],
+              dependencies=[Depends(auth_mw.require_permission("payment:create"))])
+    def grpc_runtime_invoke(
+        service: str = Query(...), method: str = Query(...),
+    ) -> Dict[str, Any]:
+        """Invoke a gRPC method."""
+        try:
+            result = grpc_runtime.invoke(service, method, {})
+            return result
+        except Exception as e:
+            raise HTTPException(status_code=400, detail=str(e))
+
+    @app.get("/api/v1/grpc-runtime/metrics", tags=["gRPC Runtime"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def grpc_runtime_metrics() -> Dict[str, Any]:
+        """Get gRPC method metrics."""
+        metrics = grpc_runtime.get_method_metrics()
+        return {"total": len(metrics), "metrics": metrics}
+
+    @app.get("/api/v1/grpc-runtime/protos", tags=["gRPC Runtime"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def grpc_runtime_protos() -> Dict[str, Any]:
+        """Get compiled proto files."""
+        protos = grpc_runtime.get_compiled_protos()
+        return {"total": len(protos), "protos": [p.to_dict() if hasattr(p, "to_dict") else p for p in protos]}
+
+    @app.get("/api/v1/grpc-runtime/dashboard", tags=["gRPC Runtime"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def grpc_runtime_dashboard() -> Dict[str, Any]:
+        """Get gRPC runtime dashboard data."""
+        return grpc_runtime.get_dashboard()
+
+    # R5-5: Tenant API Middleware
+    @app.get("/api/v1/tenant-middleware/active", tags=["Tenant API Middleware"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def tenant_middleware_active(session_id: str = Query(default="")) -> Dict[str, Any]:
+        """Get the active tenant context."""
+        if not session_id:
+            return {"tenant_id": None, "status": "no_active_tenant", "message": "Provide session_id query parameter"}
+        tenant = tenant_middleware.get_active_tenant(session_id)
+        if tenant:
+            return tenant.to_dict() if hasattr(tenant, "to_dict") else {"tenant_id": str(tenant), "status": "active"}
+        return {"tenant_id": None, "status": "no_active_tenant"}
+
+    @app.get("/api/v1/tenant-middleware/request-logs", tags=["Tenant API Middleware"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def tenant_middleware_logs(limit: int = Query(default=50)) -> Dict[str, Any]:
+        """Get tenant request logs."""
+        logs = tenant_middleware.get_request_logs(limit=limit)
+        return {"total": len(logs), "logs": [l.to_dict() if hasattr(l, "to_dict") else l for l in logs]}
+
+    @app.get("/api/v1/tenant-middleware/dashboard", tags=["Tenant API Middleware"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def tenant_middleware_dashboard() -> Dict[str, Any]:
+        """Get tenant middleware dashboard data."""
+        return tenant_middleware.get_dashboard()
+
+    # R5-6: Compliance Dashboard
+    @app.get("/api/v1/compliance-dashboard/trends", tags=["Compliance Dashboard"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def compliance_dashboard_trends() -> Dict[str, Any]:
+        """Get compliance screening trends."""
+        trends = compliance_dashboard_svc.compute_trends()
+        return {"total": len(trends), "trends": [t.to_dict() if hasattr(t, "to_dict") else t for t in trends]}
+
+    @app.get("/api/v1/compliance-dashboard/risk-distribution", tags=["Compliance Dashboard"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def compliance_dashboard_risk() -> Dict[str, Any]:
+        """Get risk score distribution."""
+        return compliance_dashboard_svc.get_risk_distribution()
+
+    @app.get("/api/v1/compliance-dashboard/geographic", tags=["Compliance Dashboard"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def compliance_dashboard_geographic() -> Dict[str, Any]:
+        """Get geographic risk heatmap."""
+        geo_data = compliance_dashboard_svc.get_geographic_risk()
+        return {"total": len(geo_data), "regions": geo_data}
+
+    @app.get("/api/v1/compliance-dashboard/rules", tags=["Compliance Dashboard"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def compliance_dashboard_rules() -> Dict[str, Any]:
+        """Get rule breakdown."""
+        rules = compliance_dashboard_svc.get_rule_breakdown()
+        return {"total": len(rules), "rules": [r.to_dict() if hasattr(r, "to_dict") else r for r in rules]}
+
+    @app.get("/api/v1/compliance-dashboard/alerts", tags=["Compliance Dashboard"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def compliance_dashboard_alerts() -> Dict[str, Any]:
+        """Get compliance alerts."""
+        alerts = compliance_dashboard_svc.get_alerts()
+        return {"total": len(alerts), "alerts": [a.to_dict() if hasattr(a, "to_dict") else a for a in alerts]}
+
+    @app.post("/api/v1/compliance-dashboard/alerts/{alert_id}/acknowledge", tags=["Compliance Dashboard"],
+              dependencies=[Depends(auth_mw.require_permission("compliance:review"))])
+    def compliance_dashboard_ack_alert(alert_id: str) -> Dict[str, Any]:
+        """Acknowledge a compliance alert."""
+        result = compliance_dashboard_svc.acknowledge_alert(alert_id)
+        if not result:
+            raise HTTPException(status_code=404, detail="Alert not found")
+        return {"status": "acknowledged", "alert_id": alert_id}
+
+    @app.post("/api/v1/compliance-dashboard/report", tags=["Compliance Dashboard"],
+              dependencies=[Depends(auth_mw.require_permission("compliance:review"))])
+    def compliance_dashboard_report(report_type: str = Query(default="MONTHLY")) -> Dict[str, Any]:
+        """Generate a compliance report."""
+        report = compliance_dashboard_svc.generate_report(report_type=report_type)
+        return report.to_dict() if hasattr(report, "to_dict") else {"status": "generated"}
+
+    @app.get("/api/v1/compliance-dashboard/dashboard", tags=["Compliance Dashboard"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def compliance_dashboard_data() -> Dict[str, Any]:
+        """Get compliance dashboard data."""
+        return compliance_dashboard_svc.get_dashboard()
+
+    # R5-7: Blue-Green Deployment Executor
+    class BlueGreenDeployRequest(BaseModel):
+        environment: str = Field(default="STAGING")
+        version: str = Field(...)
+        git_sha: str = Field(default="")
+        git_branch: str = Field(default="")
+
+    @app.post("/api/v1/bluegreen/deploy", tags=["Blue-Green Executor"],
+              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+    def bluegreen_deploy(request: BlueGreenDeployRequest) -> Dict[str, Any]:
+        """Execute a blue-green deployment."""
+        execution = bluegreen_executor.execute_deployment(
+            environment=request.environment,
+            version=request.version,
+            git_sha=request.git_sha,
+            git_branch=request.git_branch,
+        )
+        return execution.to_dict()
+
+    @app.post("/api/v1/bluegreen/rollback/{execution_id}", tags=["Blue-Green Executor"],
+              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+    def bluegreen_rollback(execution_id: str, reason: str = Query(default="")) -> Dict[str, Any]:
+        """Rollback a blue-green deployment."""
+        result = bluegreen_executor.rollback_deployment(execution_id, reason=reason)
+        if not result:
+            raise HTTPException(status_code=404, detail="Deployment execution not found")
+        return result.to_dict()
+
+    @app.get("/api/v1/bluegreen/executions", tags=["Blue-Green Executor"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def bluegreen_executions(
+        environment: Optional[str] = Query(default=None),
+        limit: int = Query(default=50),
+    ) -> Dict[str, Any]:
+        """List blue-green deployment executions."""
+        execs = bluegreen_executor.list_executions(environment=environment, limit=limit)
+        return {"total": len(execs), "executions": execs}
+
+    @app.get("/api/v1/bluegreen/executions/{execution_id}", tags=["Blue-Green Executor"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def bluegreen_execution_detail(execution_id: str) -> Dict[str, Any]:
+        """Get blue-green deployment execution details."""
+        execution = bluegreen_executor.get_execution(execution_id)
+        if not execution:
+            raise HTTPException(status_code=404, detail="Execution not found")
+        return execution.to_dict()
+
+    @app.get("/api/v1/bluegreen/dashboard", tags=["Blue-Green Executor"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def bluegreen_dashboard() -> Dict[str, Any]:
+        """Get blue-green executor dashboard data."""
+        return bluegreen_executor.get_dashboard()
+
+    # R5-8: E2E Payment Test Harness
+    @app.get("/api/v1/e2e-test/scenarios", tags=["E2E Test Harness"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def e2e_test_scenarios(tags: Optional[str] = Query(default=None)) -> Dict[str, Any]:
+        """List available test scenarios."""
+        tag_list = tags.split(",") if tags else None
+        scenarios = e2e_harness.list_scenarios(tags=tag_list)
+        return {"total": len(scenarios), "scenarios": scenarios}
+
+    @app.post("/api/v1/e2e-test/run", tags=["E2E Test Harness"],
+              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+    def e2e_test_run(tags: Optional[str] = Query(default=None)) -> Dict[str, Any]:
+        """Run all test scenarios (optionally filtered by tags)."""
+        tag_list = tags.split(",") if tags else None
+        run = e2e_harness.run_all(tags=tag_list)
+        return run.to_dict()
+
+    @app.post("/api/v1/e2e-test/run/{scenario_id}", tags=["E2E Test Harness"],
+              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+    def e2e_test_run_scenario(scenario_id: str) -> Dict[str, Any]:
+        """Run a specific test scenario."""
+        run = e2e_harness.run_scenario(scenario_id)
+        return run.to_dict()
+
+    @app.post("/api/v1/e2e-test/regression", tags=["E2E Test Harness"],
+              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+    def e2e_test_regression() -> Dict[str, Any]:
+        """Run the full regression test suite."""
+        run = e2e_harness.run_regression()
+        return run.to_dict()
+
+    @app.get("/api/v1/e2e-test/runs", tags=["E2E Test Harness"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def e2e_test_runs(limit: int = Query(default=20)) -> Dict[str, Any]:
+        """List test runs."""
+        runs = e2e_harness.list_runs(limit=limit)
+        return {"total": len(runs), "runs": runs}
+
+    @app.get("/api/v1/e2e-test/runs/{run_id}", tags=["E2E Test Harness"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def e2e_test_run_detail(run_id: str) -> Dict[str, Any]:
+        """Get test run details."""
+        run = e2e_harness.get_run(run_id)
+        if not run:
+            raise HTTPException(status_code=404, detail="Test run not found")
+        return run
+
+    @app.get("/api/v1/e2e-test/dashboard", tags=["E2E Test Harness"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def e2e_test_dashboard() -> Dict[str, Any]:
+        """Get E2E test harness dashboard data."""
+        return e2e_harness.get_dashboard()
+
     # ── Dashboard ────────────────────────────────────────────────
 
     @app.get("/dashboard", response_class=HTMLResponse, tags=["Dashboard"])
@@ -3075,6 +3467,15 @@ def create_app(
             "compliance_engine": compliance_rules.get_dashboard(),
             "grpc_protos": grpc_proto_svc.get_dashboard(),
             "cicd": cicd_manager.get_dashboard(),
+            # Round 5 features
+            "redis_rate_backend": redis_rate_backend.get_dashboard(),
+            "pg_round4": pg_round4.get_dashboard(),
+            "webhook_retry": webhook_retry.get_dashboard(),
+            "grpc_runtime": grpc_runtime.get_dashboard(),
+            "tenant_middleware": tenant_middleware.get_dashboard(),
+            "compliance_dashboard": compliance_dashboard_svc.get_dashboard(),
+            "bluegreen_executor": bluegreen_executor.get_dashboard(),
+            "e2e_test_harness": e2e_harness.get_dashboard(),
         }
 
     return app
