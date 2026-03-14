@@ -3237,8 +3237,8 @@ class TestOnboardingPersistenceWiring:
             def __init__(self):
                 self.saved = []
 
-            def save_onboarding(self, data):
-                self.saved.append(data)
+            def save_onboarding(self, bic, record):
+                self.saved.append({"bic": bic, **record})
 
         mock_db = MockDB()
         mgr = BankOnboardingManager(database=mock_db)
@@ -3324,8 +3324,8 @@ class TestTopologyPersistenceWiring:
             def __init__(self):
                 self.saved = []
 
-            def save_corridor(self, data):
-                self.saved.append(data)
+            def save_corridor(self, corridor_id, corridor_data):
+                self.saved.append({"corridor_id": corridor_id, **corridor_data})
 
         mock_db = MockDB()
         mgr = TopologyManager(database=mock_db)
