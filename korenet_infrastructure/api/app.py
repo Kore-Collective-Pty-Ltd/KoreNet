@@ -1022,7 +1022,9 @@ def create_app(
             _redis_client = aioredis.from_url(redis_url, decode_responses=True)
             _redis_pubsub_enabled = True
             parsed_redis = urlparse(redis_url)
-            safe_redis_url = f"{parsed_redis.scheme}://{parsed_redis.hostname}:{parsed_redis.port}/{parsed_redis.path.lstrip('/')}" if parsed_redis.hostname else "<configured>"
+            _port_part = f":{parsed_redis.port}" if parsed_redis.port else ""
+            _db_part = parsed_redis.path or ""
+            safe_redis_url = f"{parsed_redis.scheme}://{parsed_redis.hostname}{_port_part}{_db_part}" if parsed_redis.hostname else "<configured>"
             logger.info("Redis pub/sub enabled for WebSocket broadcast: %s", safe_redis_url)
         except Exception as _redis_err:
             logger.warning("Redis not available, falling back to in-process broadcast: %s", _redis_err)
@@ -1040,6 +1042,7 @@ def create_app(
 
         # Validate Origin header for WebSocket connections
         origin = ws.headers.get("origin", "")
+        _reject_origin = False
         if origin:
             parsed = urlparse(origin)
             origin_host = parsed.hostname or ""
@@ -1048,10 +1051,13 @@ def create_app(
             is_same_origin = origin_host == server_host or (origin_host in ("localhost", "127.0.0.1") and server_host in ("localhost", "127.0.0.1"))
             is_allowed_origin = origin in cors_origins
             if not is_same_origin and not is_allowed_origin:
-                await ws.close(code=4003, reason="Origin not allowed")
-                return
+                _reject_origin = True
 
         await ws.accept()
+
+        if _reject_origin:
+            await ws.close(code=4003, reason="Origin not allowed")
+            return
         _ws_clients.append(ws)
         try:
             while True:
