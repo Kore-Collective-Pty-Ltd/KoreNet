@@ -1687,8 +1687,8 @@ def create_app(
         client_id: str = Query(default="default"),
         group: str = Query(default="default"),
     ) -> Dict[str, Any]:
-        """Check rate limit status for a client."""
-        return rate_limiter.check_rate_limit(client_id, group)
+        """Check rate limit status for a client (read-only, does not consume tokens)."""
+        return rate_limiter.get_status(client_id, group)
 
     @app.get("/api/v1/rate-limit/dashboard", tags=["Rate Limiting"],
              dependencies=[Depends(auth_mw.require_auth)])
