@@ -26,6 +26,9 @@ from .audit_logger import AuditLogger, AuditCategory, AuditOutcome
 from .payment_scheduler import PaymentScheduler, ScheduleStatus, RecurrenceType
 from .compliance_reporter import ComplianceReporter, ReportType, RiskLevel
 from .grpc_service import KoreNetGrpcService, GrpcMethodType
+from .grpc_client_sdk import KoreNetClient, GrpcClientConfig, GrpcResponse
+from .rate_limiter import RateLimiter, RateLimitConfig
+from .pipeline_orchestrator import PipelineOrchestrator, PipelineStep, PipelineExecution
 
 __all__ = [
     "BICValidator",
@@ -74,4 +77,12 @@ __all__ = [
     "RiskLevel",
     "KoreNetGrpcService",
     "GrpcMethodType",
+    "KoreNetClient",
+    "GrpcClientConfig",
+    "GrpcResponse",
+    "RateLimiter",
+    "RateLimitConfig",
+    "PipelineOrchestrator",
+    "PipelineStep",
+    "PipelineExecution",
 ]
