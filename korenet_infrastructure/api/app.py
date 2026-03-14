@@ -402,23 +402,26 @@ def create_app(
             logger.warning("DB persistence failed (non-fatal): %s", _db_err)
 
         # Dispatch webhook notifications for payment events (non-blocking)
-        import threading
-        _webhook_event = "payment.settled" if txn.is_settled else "payment.failed"
-        _webhook_data = {
-            "kore_id": txn.kore_id,
-            "uetr": txn.uetr,
-            "state": txn.state.value,
-            "amount": txn.amount,
-            "currency": txn.currency,
-            "sender_name": txn.sender_name,
-            "beneficiary_name": txn.beneficiary_name,
-            "is_settled": txn.is_settled,
-        }
-        threading.Thread(
-            target=webhook_notifier.dispatch_event,
-            args=(_webhook_event, _webhook_data),
-            daemon=True,
-        ).start()
+        try:
+            import threading
+            _webhook_event = "payment.settled" if txn.is_settled else "payment.failed"
+            _webhook_data = {
+                "kore_id": txn.kore_id,
+                "uetr": txn.uetr,
+                "state": txn.state.value,
+                "amount": txn.amount,
+                "currency": txn.currency,
+                "sender_name": txn.sender_name,
+                "beneficiary_name": txn.beneficiary_name,
+                "is_settled": txn.is_settled,
+            }
+            threading.Thread(
+                target=webhook_notifier.dispatch_event,
+                args=(_webhook_event, _webhook_data),
+                daemon=True,
+            ).start()
+        except Exception:
+            pass  # Non-fatal: webhook delivery failure should not block payment
 
         # Audit log for payment
         audit_logger.log_payment(

@@ -208,9 +208,11 @@ class AuditLogger:
         if resource_id:
             results = [e for e in results if e.resource_id == resource_id]
         if from_time:
-            results = [e for e in results if e.timestamp >= from_time]
+            _from = datetime.fromisoformat(from_time)
+            results = [e for e in results if datetime.fromisoformat(e.timestamp) >= _from]
         if to_time:
-            results = [e for e in results if e.timestamp <= to_time]
+            _to = datetime.fromisoformat(to_time)
+            results = [e for e in results if datetime.fromisoformat(e.timestamp) <= _to]
         if query:
             results = [e for e in results if e.matches_search(query)]
 
