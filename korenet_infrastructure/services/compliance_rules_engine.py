@@ -412,17 +412,22 @@ class ComplianceRulesEngine:
         return findings
 
     def _check_velocity(self, sender_name: str, amount: float) -> List[Dict[str, Any]]:
-        """Check transaction velocity."""
+        """Check transaction velocity within the last hour."""
         findings: List[Dict[str, Any]] = []
         history = self._entity_history.get(sender_name, [])
 
-        if len(history) >= AML_VELOCITY_MAX_PER_HOUR:
+        # Filter to transactions within the last hour
+        from datetime import timedelta
+        cutoff = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
+        recent_in_window = [h for h in history if h.get("timestamp", "") >= cutoff]
+
+        if len(recent_in_window) >= AML_VELOCITY_MAX_PER_HOUR:
             findings.append({
                 "rule": "AML_VELOCITY",
                 "category": "VELOCITY",
                 "risk_weight": 2.0,
-                "description": f"High velocity: {len(history)} txns in recent history",
-                "details": {"count": len(history), "threshold": AML_VELOCITY_MAX_PER_HOUR},
+                "description": f"High velocity: {len(recent_in_window)} txns in the last hour",
+                "details": {"count": len(recent_in_window), "threshold": AML_VELOCITY_MAX_PER_HOUR},
             })
 
         return findings
