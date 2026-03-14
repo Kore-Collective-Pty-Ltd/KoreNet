@@ -60,3 +60,6 @@ readinessProbe:
     port: 8080
   initialDelaySeconds: 10
   periodSeconds: 15
+
+metrics:
+  enabled: false
