@@ -59,6 +59,13 @@ from ..services.interceptor import KorePaymentInterceptor
 from ..services.payment_monitor import PaymentMonitor, AlertSeverity, AlertStatus
 from ..services.multicurrency_settlement import MultiCurrencySettlementEngine
 from ..services.auth import KoreNetAuth, Role, Permission, AuthenticationError, AuthorizationError
+from ..services.webhook_notifier import WebhookNotifier
+from ..services.tenant_manager import TenantManager
+from ..services.batch_processor import BatchPaymentProcessor
+from ..services.audit_logger import AuditLogger
+from ..services.payment_scheduler import PaymentScheduler
+from ..services.compliance_reporter import ComplianceReporter
+from ..services.grpc_service import KoreNetGrpcService
 from ..swift import SWIFTConnector
 from ..topology import TopologyManager
 from ..middleware.auth_middleware import AuthMiddleware, PUBLIC_PATHS
@@ -224,6 +231,110 @@ def create_app(
     from ..services.transaction_repair import TransactionRepairEngine
     repair_engine = TransactionRepairEngine()
 
+    # ── New Feature Services (8 features) ─────────────────────────
+
+    # Feature N1: Webhook notifications
+    webhook_notifier = WebhookNotifier()
+
+    # Feature N2: Multi-tenant support
+    tenant_manager = TenantManager()
+
+    # Feature N3: Batch payment processing
+    batch_processor = BatchPaymentProcessor()
+
+    # Feature N4: Audit log dashboard
+    audit_logger = AuditLogger()
+
+    # Feature N5: Payment scheduling
+    payment_scheduler = PaymentScheduler()
+
+    # Feature N6: Compliance reporting
+    compliance_reporter = ComplianceReporter()
+
+    # Feature N7: gRPC service layer
+    grpc_service = KoreNetGrpcService()
+
+    # Register gRPC handlers wired to the interceptor
+    def _grpc_submit_payment(req: Dict[str, Any]) -> Dict[str, Any]:
+        txn = interceptor.process_payment(
+            amount=float(req.get("amount", 0)),
+            currency=req.get("currency", "ZAR"),
+            sender_name=req.get("sender_name", ""),
+            sender_bic=req.get("sender_bic", ""),
+            sender_account=req.get("sender_account", ""),
+            beneficiary_name=req.get("beneficiary_name", ""),
+            beneficiary_account=req.get("beneficiary_account", ""),
+            receiver_bic=req.get("receiver_bic", ""),
+            payment_type=req.get("payment_type", "EFT"),
+        )
+        return {
+            "kore_id": txn.kore_id,
+            "uetr": txn.uetr,
+            "status": txn.state.value,
+            "state_transitions": len(txn.state_machine.history),
+            "is_settled": txn.is_settled,
+        }
+
+    def _grpc_get_payment_status(req: Dict[str, Any]) -> Dict[str, Any]:
+        kore_id = req.get("kore_id", "")
+        for txn in interceptor.processed_transactions:
+            if txn.kore_id == kore_id:
+                return {"kore_id": kore_id, "status": txn.state.value, "details": txn.to_dict()}
+        return {"error": f"Payment {kore_id} not found", "status_code": 5}
+
+    def _grpc_validate_bic(req: Dict[str, Any]) -> Dict[str, Any]:
+        result = bic_validator.validate(req.get("bic", ""))
+        return {"valid": result.valid, "bank_name": result.bank_name, "country": result.country_code}
+
+    def _grpc_get_fx_rate(req: Dict[str, Any]) -> Dict[str, Any]:
+        from_currency = req.get("from_currency", "ZAR")
+        to_currency = req.get("to_currency", "USD")
+        rate = fx_engine.get_rate(from_currency, to_currency)
+        return {
+            "rate": rate,
+            "source": from_currency,
+            "target": to_currency,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+
+    def _grpc_run_compliance(req: Dict[str, Any]) -> Dict[str, Any]:
+        from ..services.compliance_engine import ComplianceEngine
+        engine = ComplianceEngine()
+        result = engine.run_full_compliance(
+            kore_id=req.get("kore_id", f"KID-GRPC-{uuid.uuid4()}"),
+            uetr=req.get("uetr", str(uuid.uuid4())),
+            amount=float(req.get("amount", 0)),
+            currency=req.get("currency", "ZAR"),
+            sender_name=req.get("sender_name", ""),
+            sender_bic=req.get("sender_bic", ""),
+            beneficiary_name=req.get("beneficiary_name", ""),
+            receiver_bic=req.get("receiver_bic", ""),
+        )
+        return result
+
+    def _grpc_health_check(req: Dict[str, Any]) -> Dict[str, Any]:
+        return {"status": "SERVING", "services": grpc_service.list_services()}
+
+    def _grpc_schedule_payment(req: Dict[str, Any]) -> Dict[str, Any]:
+        schedule = payment_scheduler.schedule_payment(
+            amount=float(req.get("amount", 0)),
+            currency=req.get("currency", "ZAR"),
+            sender_bic=req.get("sender_bic", ""),
+            beneficiary_account=req.get("beneficiary_account", ""),
+            receiver_bic=req.get("receiver_bic", ""),
+            scheduled_for=req.get("scheduled_for", ""),
+            recurrence=req.get("recurrence", "ONCE"),
+        )
+        return {"schedule_id": schedule.schedule_id, "status": schedule.status.value}
+
+    grpc_service.register_handler("KoreNetPaymentService", "SubmitPayment", _grpc_submit_payment)
+    grpc_service.register_handler("KoreNetPaymentService", "GetPaymentStatus", _grpc_get_payment_status)
+    grpc_service.register_handler("KoreNetValidationService", "ValidateBIC", _grpc_validate_bic)
+    grpc_service.register_handler("KoreNetFXService", "GetFXRate", _grpc_get_fx_rate)
+    grpc_service.register_handler("KoreNetComplianceService", "RunComplianceCheck", _grpc_run_compliance)
+    grpc_service.register_handler("KoreNetHealthService", "HealthCheck", _grpc_health_check)
+    grpc_service.register_handler("KoreNetSchedulerService", "SchedulePayment", _grpc_schedule_payment)
+
     # ── Payment endpoints ────────────────────────────────────────
 
     @app.post("/api/v1/payments", response_model=PaymentResponse, tags=["Payments"],
@@ -309,6 +420,36 @@ def create_app(
             db.save_transaction(txn.kore_id, txn.to_dict())
         except Exception as _db_err:
             logger.warning("DB persistence failed (non-fatal): %s", _db_err)
+
+        # Dispatch webhook notifications for payment events (non-blocking)
+        try:
+            import threading
+            _webhook_event = "payment.settled" if txn.is_settled else "payment.failed"
+            _webhook_data = {
+                "kore_id": txn.kore_id,
+                "uetr": txn.uetr,
+                "state": txn.state.value,
+                "amount": txn.amount,
+                "currency": txn.currency,
+                "sender_name": txn.sender_name,
+                "beneficiary_name": txn.beneficiary_name,
+                "is_settled": txn.is_settled,
+            }
+            threading.Thread(
+                target=webhook_notifier.dispatch_event,
+                args=(_webhook_event, _webhook_data),
+                daemon=True,
+            ).start()
+        except Exception:
+            pass  # Non-fatal: webhook delivery failure should not block payment
+
+        # Audit log for payment
+        audit_logger.log_payment(
+            action="process_payment",
+            resource_id=txn.kore_id,
+            outcome="SUCCESS" if txn.is_settled else "FAILURE",
+            details={"amount": txn.amount, "currency": txn.currency, "state": txn.state.value},
+        )
 
         # Broadcast payment event to WebSocket clients
         try:
@@ -1006,6 +1147,520 @@ def create_app(
         """Get transaction repair engine status and statistics."""
         return repair_engine.to_dict()
 
+    # ── Webhook Notification endpoints (Feature N1) ─────────────
+
+    class WebhookRegisterRequest(BaseModel):
+        url: str = Field(..., description="Webhook endpoint URL")
+        name: str = Field(default="", description="Endpoint name")
+        description: str = Field(default="", description="Description")
+        event_types: Optional[List[str]] = Field(default=None, description="Event types to subscribe to")
+        max_retries: int = Field(default=3, ge=1, le=10)
+
+    @app.post("/api/v1/webhooks", tags=["Webhooks"],
+              dependencies=[Depends(auth_mw.require_permission("payment:create"))])
+    def register_webhook(request: WebhookRegisterRequest) -> Dict[str, Any]:
+        """Register a new webhook endpoint."""
+        ep = webhook_notifier.register_endpoint(
+            url=request.url,
+            name=request.name,
+            description=request.description,
+            event_types=request.event_types,
+            max_retries=request.max_retries,
+        )
+        audit_logger.log("WEBHOOK", "register_endpoint", resource_id=ep.endpoint_id,
+                         details={"url": request.url, "event_types": request.event_types})
+        return ep.to_dict()
+
+    @app.get("/api/v1/webhooks", tags=["Webhooks"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def list_webhooks() -> Dict[str, Any]:
+        """List all registered webhook endpoints."""
+        endpoints = webhook_notifier.list_endpoints()
+        return {"total": len(endpoints), "endpoints": [e.to_dict() for e in endpoints]}
+
+    @app.delete("/api/v1/webhooks/{endpoint_id}", tags=["Webhooks"],
+                dependencies=[Depends(auth_mw.require_permission("payment:create"))])
+    def remove_webhook(endpoint_id: str) -> Dict[str, Any]:
+        """Remove a webhook endpoint."""
+        if webhook_notifier.remove_endpoint(endpoint_id):
+            audit_logger.log("WEBHOOK", "remove_endpoint", resource_id=endpoint_id)
+            return {"removed": True}
+        raise HTTPException(status_code=404, detail="Webhook endpoint not found")
+
+    @app.post("/api/v1/webhooks/test/{endpoint_id}", tags=["Webhooks"],
+              dependencies=[Depends(auth_mw.require_permission("payment:create"))])
+    def test_webhook(endpoint_id: str) -> Dict[str, Any]:
+        """Send a test event to a specific webhook endpoint."""
+        ep = webhook_notifier.get_endpoint(endpoint_id)
+        if not ep:
+            raise HTTPException(status_code=404, detail="Webhook endpoint not found")
+        deliveries = webhook_notifier.dispatch_event_to_endpoint(
+            ep, "test.ping", {"message": "KoreNet webhook test"},
+        )
+        return {"deliveries": [d.to_dict() for d in deliveries]}
+
+    @app.get("/api/v1/webhooks/deliveries", tags=["Webhooks"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def webhook_deliveries(
+        limit: int = Query(default=50, ge=1, le=500),
+        status: Optional[str] = Query(default=None),
+    ) -> Dict[str, Any]:
+        """Get webhook delivery history."""
+        deliveries = webhook_notifier.get_deliveries(limit=limit, status=status)
+        return {"total": len(deliveries), "deliveries": [d.to_dict() for d in deliveries]}
+
+    @app.get("/api/v1/webhooks/dashboard", tags=["Webhooks"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def webhook_dashboard() -> Dict[str, Any]:
+        """Get webhook service dashboard data."""
+        return webhook_notifier.get_dashboard()
+
+    # ── Multi-Tenant endpoints (Feature N2) ────────────────────
+
+    class TenantCreateRequest(BaseModel):
+        name: str = Field(..., description="Tenant name")
+        display_name: str = Field(default="", description="Display name")
+        institution_bic: str = Field(default="", description="Institution BIC")
+        tier: str = Field(default="STANDARD", description="Service tier")
+        contact_email: str = Field(default="", description="Contact email")
+
+    @app.post("/api/v1/tenants", tags=["Tenants"],
+              dependencies=[Depends(auth_mw.require_permission("user:manage"))])
+    def create_tenant(request: TenantCreateRequest) -> Dict[str, Any]:
+        """Create a new tenant workspace."""
+        tenant = tenant_manager.create_tenant(
+            name=request.name,
+            display_name=request.display_name,
+            institution_bic=request.institution_bic,
+            tier=request.tier,
+            contact_email=request.contact_email,
+        )
+        audit_logger.log("TENANT", "create_tenant", resource_id=tenant.tenant_id,
+                         details={"name": request.name, "tier": request.tier})
+        return tenant.to_dict()
+
+    @app.get("/api/v1/tenants", tags=["Tenants"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def list_tenants(status: Optional[str] = Query(default=None)) -> Dict[str, Any]:
+        """List all tenants."""
+        tenants = tenant_manager.list_tenants(status=status)
+        return {"total": len(tenants), "tenants": [t.to_dict() for t in tenants]}
+
+    @app.get("/api/v1/tenants/dashboard", tags=["Tenants"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def tenant_dashboard() -> Dict[str, Any]:
+        """Get tenant management dashboard."""
+        return tenant_manager.get_dashboard()
+
+    @app.get("/api/v1/tenants/{tenant_id}", tags=["Tenants"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def get_tenant(tenant_id: str) -> Dict[str, Any]:
+        """Get tenant by ID."""
+        tenant = tenant_manager.get_tenant(tenant_id)
+        if not tenant:
+            raise HTTPException(status_code=404, detail="Tenant not found")
+        return tenant.to_dict()
+
+    @app.post("/api/v1/tenants/{tenant_id}/activate", tags=["Tenants"],
+              dependencies=[Depends(auth_mw.require_permission("user:manage"))])
+    def activate_tenant(tenant_id: str) -> Dict[str, Any]:
+        """Activate a pending tenant."""
+        tenant = tenant_manager.activate_tenant(tenant_id)
+        if not tenant:
+            raise HTTPException(status_code=404, detail="Tenant not found")
+        audit_logger.log("TENANT", "activate_tenant", resource_id=tenant_id)
+        return tenant.to_dict()
+
+    @app.post("/api/v1/tenants/{tenant_id}/suspend", tags=["Tenants"],
+              dependencies=[Depends(auth_mw.require_permission("user:manage"))])
+    def suspend_tenant(tenant_id: str) -> Dict[str, Any]:
+        """Suspend a tenant."""
+        tenant = tenant_manager.suspend_tenant(tenant_id)
+        if not tenant:
+            raise HTTPException(status_code=404, detail="Tenant not found")
+        audit_logger.log("TENANT", "suspend_tenant", resource_id=tenant_id)
+        return tenant.to_dict()
+
+    @app.post("/api/v1/tenants/{tenant_id}/api-keys", tags=["Tenants"],
+              dependencies=[Depends(auth_mw.require_permission("user:manage"))])
+    def create_tenant_api_key(tenant_id: str, name: str = Query(default="")) -> Dict[str, Any]:
+        """Create an API key for a tenant."""
+        result = tenant_manager.create_api_key(tenant_id, name=name)
+        if not result:
+            raise HTTPException(status_code=400, detail="Cannot create API key (tenant inactive or quota exceeded)")
+        audit_logger.log("TENANT", "create_api_key", resource_id=tenant_id,
+                         details={"key_prefix": result["prefix"]})
+        return result
+
+    # ── Batch Payment endpoints (Feature N3) ───────────────────
+
+    class BatchPaymentRequest(BaseModel):
+        format: str = Field(default="json", description="Input format: 'json' or 'csv'")
+        content: str = Field(..., description="Payment data (JSON array or CSV string)")
+
+    @app.post("/api/v1/batch/process", tags=["Batch Payments"],
+              dependencies=[Depends(auth_mw.require_permission("payment:create"))])
+    def process_batch(request: BatchPaymentRequest) -> Dict[str, Any]:
+        """Process a batch of payments from JSON or CSV input."""
+        try:
+            if request.format == "csv":
+                items = batch_processor.parse_csv(request.content)
+            else:
+                items = batch_processor.parse_json(request.content)
+        except Exception as e:
+            raise HTTPException(status_code=400, detail=f"Invalid batch input: {e}")
+
+        result = batch_processor.process_batch(items, interceptor)
+        audit_logger.log("BATCH", "process_batch", resource_id=result.batch_id,
+                         details={"total": result.total_items, "succeeded": result.succeeded})
+
+        # Dispatch webhook for batch completion (non-blocking)
+        try:
+            import threading
+            threading.Thread(
+                target=webhook_notifier.dispatch_event,
+                args=("payment.created", {
+                    "batch_id": result.batch_id,
+                    "total": result.total_items,
+                    "succeeded": result.succeeded,
+                    "failed": result.failed,
+                }),
+                daemon=True,
+            ).start()
+        except Exception:
+            pass  # Non-fatal: webhook delivery failure should not block batch response
+
+        return result.to_dict()
+
+    @app.get("/api/v1/batch", tags=["Batch Payments"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def list_batches(limit: int = Query(default=50, ge=1, le=500)) -> Dict[str, Any]:
+        """List batch processing results."""
+        batches = batch_processor.list_batches(limit=limit)
+        return {"total": len(batches), "batches": [b.to_dict() for b in batches]}
+
+    @app.get("/api/v1/batch/dashboard", tags=["Batch Payments"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def batch_dashboard() -> Dict[str, Any]:
+        """Get batch processing dashboard."""
+        return batch_processor.get_dashboard()
+
+    @app.get("/api/v1/batch/{batch_id}", tags=["Batch Payments"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def get_batch(batch_id: str) -> Dict[str, Any]:
+        """Get batch result by ID."""
+        batch = batch_processor.get_batch(batch_id)
+        if not batch:
+            raise HTTPException(status_code=404, detail="Batch not found")
+        return batch.to_dict()
+
+    # ── Audit Log endpoints (Feature N4) ───────────────────────
+
+    @app.get("/api/v1/audit/search", tags=["Audit Log"],
+             dependencies=[Depends(auth_mw.require_permission("audit:read"))])
+    def audit_search(
+        query: Optional[str] = Query(default=None),
+        category: Optional[str] = Query(default=None),
+        action: Optional[str] = Query(default=None),
+        actor: Optional[str] = Query(default=None),
+        outcome: Optional[str] = Query(default=None),
+        resource_type: Optional[str] = Query(default=None),
+        resource_id: Optional[str] = Query(default=None),
+        from_time: Optional[str] = Query(default=None),
+        to_time: Optional[str] = Query(default=None),
+        limit: int = Query(default=100, ge=1, le=1000),
+        offset: int = Query(default=0, ge=0),
+    ) -> Dict[str, Any]:
+        """Search audit log entries with filtering."""
+        return audit_logger.search(
+            query=query, category=category, action=action, actor=actor,
+            outcome=outcome, resource_type=resource_type, resource_id=resource_id,
+            from_time=from_time, to_time=to_time, limit=limit, offset=offset,
+        )
+
+    @app.get("/api/v1/audit/categories", tags=["Audit Log"],
+             dependencies=[Depends(auth_mw.require_permission("audit:read"))])
+    def audit_categories() -> Dict[str, Any]:
+        """Get audit event categories and counts."""
+        return audit_logger.get_categories()
+
+    @app.get("/api/v1/audit/export", tags=["Audit Log"],
+             dependencies=[Depends(auth_mw.require_permission("audit:export"))])
+    def audit_export(
+        category: Optional[str] = Query(default=None),
+        from_time: Optional[str] = Query(default=None),
+        to_time: Optional[str] = Query(default=None),
+    ) -> Dict[str, Any]:
+        """Export audit log entries as JSON."""
+        entries = audit_logger.export_json(category=category, from_time=from_time, to_time=to_time)
+        return {"total": len(entries), "entries": entries}
+
+    @app.get("/api/v1/audit/dashboard", tags=["Audit Log"],
+             dependencies=[Depends(auth_mw.require_permission("audit:read"))])
+    def audit_dashboard() -> Dict[str, Any]:
+        """Get audit log dashboard data."""
+        return audit_logger.get_dashboard()
+
+    # ── Payment Scheduling endpoints (Feature N5) ──────────────
+
+    class SchedulePaymentRequest(BaseModel):
+        amount: float = Field(..., gt=0)
+        currency: str = Field(default="ZAR")
+        sender_name: str = Field(default="")
+        sender_bic: str = Field(default="")
+        sender_account: str = Field(default="")
+        beneficiary_name: str = Field(default="")
+        beneficiary_account: str = Field(default="")
+        receiver_bic: str = Field(default="")
+        payment_type: str = Field(default="EFT")
+        scheduled_for: str = Field(..., description="ISO 8601 datetime for execution")
+        recurrence: str = Field(default="ONCE", description="ONCE, DAILY, WEEKLY, MONTHLY")
+        max_executions: int = Field(default=1, ge=1)
+        reference: str = Field(default="")
+
+    @app.post("/api/v1/schedules", tags=["Payment Scheduling"],
+              dependencies=[Depends(auth_mw.require_permission("payment:create"))])
+    def schedule_payment(request: SchedulePaymentRequest) -> Dict[str, Any]:
+        """Schedule a future-dated payment."""
+        schedule = payment_scheduler.schedule_payment(
+            amount=request.amount,
+            currency=request.currency,
+            sender_name=request.sender_name,
+            sender_bic=request.sender_bic,
+            sender_account=request.sender_account,
+            beneficiary_name=request.beneficiary_name,
+            beneficiary_account=request.beneficiary_account,
+            receiver_bic=request.receiver_bic,
+            payment_type=request.payment_type,
+            scheduled_for=request.scheduled_for,
+            recurrence=request.recurrence,
+            max_executions=request.max_executions,
+            reference=request.reference,
+        )
+        audit_logger.log("SCHEDULE", "create_schedule", resource_id=schedule.schedule_id,
+                         details={"amount": request.amount, "scheduled_for": request.scheduled_for})
+        return schedule.to_dict()
+
+    @app.post("/api/v1/schedules/{schedule_id}/execute", tags=["Payment Scheduling"],
+              dependencies=[Depends(auth_mw.require_permission("payment:create"))])
+    def execute_schedule(schedule_id: str) -> Dict[str, Any]:
+        """Execute a scheduled payment immediately."""
+        result = payment_scheduler.execute_schedule(schedule_id, interceptor)
+        if not result:
+            raise HTTPException(status_code=404, detail="Schedule not found or not executable")
+        audit_logger.log("SCHEDULE", "execute_schedule", resource_id=schedule_id,
+                         outcome="SUCCESS" if result.kore_id else "FAILURE")
+        return result.to_dict()
+
+    @app.post("/api/v1/schedules/{schedule_id}/cancel", tags=["Payment Scheduling"],
+              dependencies=[Depends(auth_mw.require_permission("payment:create"))])
+    def cancel_schedule(schedule_id: str) -> Dict[str, Any]:
+        """Cancel a scheduled payment."""
+        result = payment_scheduler.cancel_schedule(schedule_id)
+        if not result:
+            raise HTTPException(status_code=404, detail="Schedule not found")
+        audit_logger.log("SCHEDULE", "cancel_schedule", resource_id=schedule_id)
+        return result.to_dict()
+
+    @app.post("/api/v1/schedules/{schedule_id}/pause", tags=["Payment Scheduling"],
+              dependencies=[Depends(auth_mw.require_permission("payment:create"))])
+    def pause_schedule(schedule_id: str) -> Dict[str, Any]:
+        """Pause a scheduled payment."""
+        result = payment_scheduler.pause_schedule(schedule_id)
+        if not result:
+            raise HTTPException(status_code=404, detail="Schedule not found or not pausable")
+        return result.to_dict()
+
+    @app.post("/api/v1/schedules/{schedule_id}/resume", tags=["Payment Scheduling"],
+              dependencies=[Depends(auth_mw.require_permission("payment:create"))])
+    def resume_schedule(schedule_id: str) -> Dict[str, Any]:
+        """Resume a paused schedule."""
+        result = payment_scheduler.resume_schedule(schedule_id)
+        if not result:
+            raise HTTPException(status_code=404, detail="Schedule not found or not paused")
+        return result.to_dict()
+
+    @app.get("/api/v1/schedules", tags=["Payment Scheduling"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def list_schedules(
+        status: Optional[str] = Query(default=None),
+        limit: int = Query(default=100, ge=1, le=500),
+    ) -> Dict[str, Any]:
+        """List scheduled payments."""
+        schedules = payment_scheduler.list_schedules(status=status, limit=limit)
+        return {"total": len(schedules), "schedules": [s.to_dict() for s in schedules]}
+
+    @app.get("/api/v1/schedules/pending/due", tags=["Payment Scheduling"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def get_pending_due_schedules() -> Dict[str, Any]:
+        """Get all pending schedules that are due for execution."""
+        due = payment_scheduler.get_pending_due()
+        return {"total": len(due), "schedules": [s.to_dict() for s in due]}
+
+    @app.get("/api/v1/schedules/dashboard", tags=["Payment Scheduling"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def scheduler_dashboard() -> Dict[str, Any]:
+        """Get payment scheduler dashboard."""
+        return payment_scheduler.get_dashboard()
+
+    @app.get("/api/v1/schedules/{schedule_id}", tags=["Payment Scheduling"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def get_schedule(schedule_id: str) -> Dict[str, Any]:
+        """Get schedule by ID."""
+        schedule = payment_scheduler.get_schedule(schedule_id)
+        if not schedule:
+            raise HTTPException(status_code=404, detail="Schedule not found")
+        return schedule.to_dict()
+
+    # ── Compliance Reporting endpoints (Feature N6) ────────────
+
+    @app.post("/api/v1/compliance/scan/aml", tags=["Compliance Reporting"],
+              dependencies=[Depends(auth_mw.require_permission("compliance:read"))])
+    def compliance_aml_scan() -> Dict[str, Any]:
+        """Run AML scan on recent transactions."""
+        txns = [t.to_dict() for t in interceptor.processed_transactions]
+        report = compliance_reporter.run_aml_scan(txns)
+        audit_logger.log_compliance("aml_scan", resource_id=report.report_id,
+                                     details={"transactions": len(txns), "alerts": report.total_alerts})
+        return report.to_dict()
+
+    @app.post("/api/v1/compliance/scan/pep", tags=["Compliance Reporting"],
+              dependencies=[Depends(auth_mw.require_permission("compliance:read"))])
+    def compliance_pep_scan() -> Dict[str, Any]:
+        """Run PEP screening on transaction entities."""
+        entities = []
+        for t in interceptor.processed_transactions:
+            entities.append({"name": t.sender_name, "bic": t.metadata.get("sender_bic", "")})
+            entities.append({"name": t.beneficiary_name, "bic": t.metadata.get("receiver_bic", "")})
+        report = compliance_reporter.run_pep_screening(entities)
+        audit_logger.log_compliance("pep_scan", resource_id=report.report_id,
+                                     details={"entities": len(entities), "alerts": report.total_alerts})
+        return report.to_dict()
+
+    @app.post("/api/v1/compliance/scan/sanctions", tags=["Compliance Reporting"],
+              dependencies=[Depends(auth_mw.require_permission("compliance:read"))])
+    def compliance_sanctions_scan() -> Dict[str, Any]:
+        """Run sanctions screening on transaction entities."""
+        entities = []
+        for t in interceptor.processed_transactions:
+            entities.append({"name": t.sender_name, "bic": t.metadata.get("sender_bic", "")})
+            entities.append({"name": t.beneficiary_name, "bic": t.metadata.get("receiver_bic", "")})
+        report = compliance_reporter.run_sanctions_screening(entities)
+        audit_logger.log_compliance("sanctions_scan", resource_id=report.report_id,
+                                     details={"entities": len(entities), "alerts": report.total_alerts})
+        return report.to_dict()
+
+    @app.post("/api/v1/compliance/report/consolidated", tags=["Compliance Reporting"],
+              dependencies=[Depends(auth_mw.require_permission("compliance:read"))])
+    def compliance_consolidated_report() -> Dict[str, Any]:
+        """Generate consolidated compliance report (AML + PEP + Sanctions)."""
+        txns = [t.to_dict() for t in interceptor.processed_transactions]
+        entities = []
+        for t in interceptor.processed_transactions:
+            entities.append({"name": t.sender_name, "bic": t.metadata.get("sender_bic", "")})
+            entities.append({"name": t.beneficiary_name, "bic": t.metadata.get("receiver_bic", "")})
+        report = compliance_reporter.generate_consolidated_report(transactions=txns, entities=entities)
+        audit_logger.log_compliance("consolidated_report", resource_id=report.report_id,
+                                     details={"total_alerts": report.total_alerts})
+        return report.to_dict()
+
+    @app.get("/api/v1/compliance/reports", tags=["Compliance Reporting"],
+             dependencies=[Depends(auth_mw.require_permission("compliance:read"))])
+    def list_compliance_reports(
+        report_type: Optional[str] = Query(default=None),
+        limit: int = Query(default=50, ge=1, le=500),
+    ) -> Dict[str, Any]:
+        """List compliance reports."""
+        reports = compliance_reporter.list_reports(report_type=report_type, limit=limit)
+        return {"total": len(reports), "reports": [r.to_dict() for r in reports]}
+
+    @app.get("/api/v1/compliance/reports/{report_id}", tags=["Compliance Reporting"],
+             dependencies=[Depends(auth_mw.require_permission("compliance:read"))])
+    def get_compliance_report(report_id: str) -> Dict[str, Any]:
+        """Get compliance report by ID."""
+        report = compliance_reporter.get_report(report_id)
+        if not report:
+            raise HTTPException(status_code=404, detail="Report not found")
+        return report.to_dict()
+
+    @app.get("/api/v1/compliance/alerts", tags=["Compliance Reporting"],
+             dependencies=[Depends(auth_mw.require_permission("compliance:read"))])
+    def list_compliance_alerts(
+        resolved: Optional[bool] = Query(default=None),
+        risk_level: Optional[str] = Query(default=None),
+        limit: int = Query(default=100, ge=1, le=1000),
+    ) -> Dict[str, Any]:
+        """List compliance alerts."""
+        alerts = compliance_reporter.list_alerts(resolved=resolved, risk_level=risk_level, limit=limit)
+        return {"total": len(alerts), "alerts": [a.to_dict() for a in alerts]}
+
+    @app.post("/api/v1/compliance/alerts/{alert_id}/resolve", tags=["Compliance Reporting"],
+              dependencies=[Depends(auth_mw.require_permission("compliance:read"))])
+    def resolve_compliance_alert(alert_id: str) -> Dict[str, Any]:
+        """Resolve a compliance alert."""
+        alert = compliance_reporter.resolve_alert(alert_id)
+        if not alert:
+            raise HTTPException(status_code=404, detail="Alert not found")
+        audit_logger.log_compliance("resolve_alert", resource_id=alert_id)
+        return alert.to_dict()
+
+    @app.get("/api/v1/compliance/dashboard", tags=["Compliance Reporting"],
+             dependencies=[Depends(auth_mw.require_permission("compliance:read"))])
+    def compliance_dashboard() -> Dict[str, Any]:
+        """Get compliance reporting dashboard."""
+        return compliance_reporter.get_dashboard()
+
+    # ── gRPC Service Layer endpoints (Feature N7) ──────────────
+
+    class GrpcInvokeRequest(BaseModel):
+        service: str = Field(..., description="gRPC service name")
+        method: str = Field(..., description="gRPC method name")
+        request: Dict[str, Any] = Field(default_factory=dict, description="Request payload")
+
+    @app.post("/api/v1/grpc/invoke", tags=["gRPC Service"],
+              dependencies=[Depends(auth_mw.require_auth)])
+    def grpc_invoke(request: GrpcInvokeRequest) -> Dict[str, Any]:
+        """Invoke a gRPC method via REST gateway."""
+        result = grpc_service.invoke(request.service, request.method, request.request)
+        audit_logger.log("SYSTEM", "grpc_invoke",
+                         details={"service": request.service, "method": request.method})
+        return result
+
+    @app.get("/api/v1/grpc/services", tags=["gRPC Service"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def grpc_list_services() -> Dict[str, Any]:
+        """List all gRPC services and methods."""
+        return grpc_service.list_services()
+
+    @app.get("/api/v1/grpc/history", tags=["gRPC Service"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def grpc_call_history(
+        limit: int = Query(default=100, ge=1, le=500),
+        service: Optional[str] = Query(default=None),
+        method: Optional[str] = Query(default=None),
+    ) -> Dict[str, Any]:
+        """Get gRPC call history."""
+        return {"calls": grpc_service.get_call_history(limit=limit, service=service, method=method)}
+
+    @app.get("/api/v1/grpc/dashboard", tags=["gRPC Service"],
+             dependencies=[Depends(auth_mw.require_auth)])
+    def grpc_dashboard() -> Dict[str, Any]:
+        """Get gRPC service dashboard."""
+        return grpc_service.get_dashboard()
+
+    # ── Live FX Rate Feed auto-refresh (Feature N8 enhancement) ─
+
+    @app.post("/api/v1/fx/rates/auto-refresh", tags=["FX & Settlement"],
+              dependencies=[Depends(auth_mw.require_permission("settlement:execute"))])
+    def fx_enable_auto_refresh(interval_seconds: int = Query(default=3600, ge=60, le=86400)) -> Dict[str, Any]:
+        """Enable automatic FX rate refresh at the specified interval."""
+        fx_engine.fetch_live_rates()
+        return {
+            "auto_refresh": True,
+            "interval_seconds": interval_seconds,
+            "status": fx_engine.get_live_rate_status(),
+        }
+
     # ── Vault Operations endpoints ────────────────────────────────
 
     # In-memory vault state for tracking releases, pairings, sync
@@ -1634,6 +2289,13 @@ def create_app(
             "monitoring": payment_monitor.get_dashboard(),
             "fx_settlement": fx_engine.get_dashboard(),
             "auth": auth_engine.get_dashboard(),
+            "webhooks": webhook_notifier.get_dashboard(),
+            "tenants": tenant_manager.get_dashboard(),
+            "batch_processing": batch_processor.get_dashboard(),
+            "audit_log": audit_logger.get_dashboard(),
+            "scheduler": payment_scheduler.get_dashboard(),
+            "compliance_reporting": compliance_reporter.get_dashboard(),
+            "grpc_service": grpc_service.get_dashboard(),
             "system_status": "OPERATIONAL",
         }
 

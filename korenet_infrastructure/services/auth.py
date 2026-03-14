@@ -78,6 +78,10 @@ class Permission(Enum):
     USER_MANAGE = "user:manage"
     SYSTEM_CONFIG = "system:config"
     AUDIT_READ = "audit:read"
+    AUDIT_EXPORT = "audit:export"
+
+    # Compliance
+    COMPLIANCE_READ = "compliance:read"
 
     # Dashboard
     DASHBOARD_READ = "dashboard:read"
@@ -99,6 +103,7 @@ ROLE_PERMISSIONS: Dict[Role, Set[Permission]] = {
         Permission.SETTLEMENT_READ,
         Permission.SETTLEMENT_EXECUTE,
         Permission.TOPOLOGY_READ,
+        Permission.COMPLIANCE_READ,
         Permission.DASHBOARD_READ,
     },
     Role.VIEWER: {
@@ -126,6 +131,8 @@ ROLE_PERMISSIONS: Dict[Role, Set[Permission]] = {
         Permission.SWIFT_READ,
         Permission.SETTLEMENT_READ,
         Permission.AUDIT_READ,
+        Permission.AUDIT_EXPORT,
+        Permission.COMPLIANCE_READ,
         Permission.DASHBOARD_READ,
     },
 }
