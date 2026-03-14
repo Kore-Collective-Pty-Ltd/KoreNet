@@ -723,8 +723,6 @@ def execute_release_workflow(
         f"REL-{datetime.now().strftime('%Y%m%d%H%M%S')}-"
         f"{uuid.uuid4().hex[:12].upper()}"
     )
-    headers = get_auth_headers({"kore_id": kore_id, "release_id": release_id})
-
     # Step 1: Fund release from vault (deployed: /api/v1/vault/release-workflow)
     logger.info("Release Step 1: Fund release from vault...")
     release_payload = {
@@ -737,7 +735,7 @@ def execute_release_workflow(
     try:
         resp = requests.post(
             f"{API_BASE_URL}/api/v1/vault/release-workflow",
-            json=release_payload, headers=headers, timeout=30,
+            json=release_payload, headers=get_auth_headers(release_payload), timeout=30,
         )
         steps.append({
             "step": "fund_release",
@@ -770,7 +768,7 @@ def execute_release_workflow(
     try:
         resp = requests.post(
             f"{API_BASE_URL}/api/v1/vault/sync",
-            json=dissolve_payload, headers=headers, timeout=30,
+            json=dissolve_payload, headers=get_auth_headers(dissolve_payload), timeout=30,
         )
         steps.append({
             "step": "dissolve_pairings",
@@ -803,7 +801,7 @@ def execute_release_workflow(
     try:
         resp = requests.post(
             f"{API_BASE_URL}/api/v1/vault/master/merge-sync",
-            json=sync_payload, headers=headers, timeout=30,
+            json=sync_payload, headers=get_auth_headers(sync_payload), timeout=30,
         )
         steps.append({
             "step": "master_vault_sync",
@@ -851,7 +849,7 @@ def execute_release_workflow(
     try:
         resp = requests.post(
             f"{API_BASE_URL}/api/v1/vault/sync",
-            json=reinstate_payload, headers=headers, timeout=30,
+            json=reinstate_payload, headers=get_auth_headers(reinstate_payload), timeout=30,
         )
         steps.append({
             "step": "reinstate_pairings",
@@ -886,7 +884,7 @@ def execute_release_workflow(
     try:
         resp = requests.post(
             f"{API_BASE_URL}/api/v1/settlements/{safe_kore_id}/complete",
-            json=confirm_payload, headers=headers, timeout=30,
+            json=confirm_payload, headers=get_auth_headers(confirm_payload), timeout=30,
         )
         steps.append({
             "step": "settlement_confirmation",
