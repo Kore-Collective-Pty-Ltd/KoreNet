@@ -229,19 +229,19 @@ class CICDHardeningManager:
             metadata=metadata or {},
         )
 
-        # Mark previous deployment as superseded
-        for dep in self._deployments:
-            if (dep.environment == environment.upper()
-                    and dep.status == DeploymentStatus.ACTIVE):
-                dep.status = DeploymentStatus.SUPERSEDED
-                env_config.previous_deployment_id = dep.deployment_id
-
-        # Run health check
+        # Run health check before modifying any existing deployment state
         deployment.status = DeploymentStatus.HEALTH_CHECK
         health = self._run_health_check(env_config)
         deployment.health_checks.append(health)
 
         if health.is_healthy or not env_config.auto_rollback:
+            # Only mark previous deployment as superseded after health check passes
+            for dep in self._deployments:
+                if (dep.environment == environment.upper()
+                        and dep.status == DeploymentStatus.ACTIVE):
+                    dep.status = DeploymentStatus.SUPERSEDED
+                    env_config.previous_deployment_id = dep.deployment_id
+
             deployment.status = DeploymentStatus.ACTIVE
             deployment.completed_at = datetime.now(timezone.utc).isoformat()
             env_config.active_slot = new_slot
