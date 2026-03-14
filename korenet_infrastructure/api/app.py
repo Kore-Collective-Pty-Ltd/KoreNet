@@ -36,6 +36,7 @@ Endpoints:
 """
 
 import asyncio
+import hashlib
 import logging
 import os
 import tempfile
@@ -1085,7 +1086,6 @@ def create_app(
         Releases the specified amount from the vault, marking the funds
         as transferred. Part of the post-transfer release workflow.
         """
-        import hashlib as _hl
         release_id = request.release_id or f"REL-{datetime.now().strftime('%Y%m%d%H%M%S')}"
         operation = {
             "operation": "FUND_RELEASE",
@@ -1098,7 +1098,7 @@ def create_app(
             "rail_payment_id": request.rail_payment_id,
             "status": "RELEASED",
             "released_at": datetime.now(timezone.utc).isoformat(),
-            "blockchain_anchor": _hl.sha256(
+            "blockchain_anchor": hashlib.sha256(
                 f"RELEASE:{request.kore_id}:{request.uetr}:{request.amount}".encode()
             ).hexdigest()[:16],
         }
@@ -1125,12 +1125,17 @@ def create_app(
         Removes temporary account pairings created during the payment
         lifecycle, preserving specified accounts that must not be dissolved.
         """
-        dissolved_count = 0
-        preserved_count = len(request.preserved_accounts)
-
         # Track active pairings for this vault
         existing = _vault_pairings.get(request.vault_id, [])
         active_before = len(existing)
+
+        # Clear non-preserved pairings
+        preserved = [
+            p for p in existing
+            if p.get("account_id") in request.preserved_accounts
+        ]
+        _vault_pairings[request.vault_id] = preserved
+        dissolved_count = active_before - len(preserved)
 
         result = {
             "operation": "DISSOLVE_PAIRINGS",
@@ -1138,17 +1143,11 @@ def create_app(
             "kore_id": request.kore_id,
             "release_id": request.release_id,
             "preserved_accounts": request.preserved_accounts,
-            "preserved_count": preserved_count,
-            "dissolved_count": max(active_before - preserved_count, 0),
+            "preserved_count": len(preserved),
+            "dissolved_count": dissolved_count,
             "status": "DISSOLVED",
             "dissolved_at": datetime.now(timezone.utc).isoformat(),
         }
-
-        # Clear non-preserved pairings
-        _vault_pairings[request.vault_id] = [
-            p for p in existing
-            if p.get("account_id") in request.preserved_accounts
-        ]
 
         try:
             db.save_transaction(f"vault-dissolve-{request.kore_id}", result)
@@ -1170,7 +1169,6 @@ def create_app(
         Propagates the vault state to MasterVault, BALKC, CoreLedger,
         and any other specified sync targets.
         """
-        import hashlib as _hl
         sync_results: Dict[str, str] = {}
         for target in request.sync_targets:
             sync_results[target] = "SYNCED"
@@ -1185,7 +1183,7 @@ def create_app(
             "synced_count": len(request.sync_targets),
             "status": "SYNCED",
             "synced_at": datetime.now(timezone.utc).isoformat(),
-            "blockchain_anchor": _hl.sha256(
+            "blockchain_anchor": hashlib.sha256(
                 f"SYNC:{request.vault_id}:{request.kore_id}:{','.join(request.sync_targets)}".encode()
             ).hexdigest()[:16],
         }
@@ -1258,8 +1256,6 @@ def create_app(
         Propagates the transaction record to the specified ULL target
         or all configured targets for ledger synchronization.
         """
-        import hashlib as _hl
-
         target = request.target
         all_targets = request.targets or []
 
@@ -1280,7 +1276,7 @@ def create_app(
             "ledger_types": request.ledger_types,
             "status": "DELIVERED",
             "delivered_at": datetime.now(timezone.utc).isoformat(),
-            "blockchain_anchor": _hl.sha256(
+            "blockchain_anchor": hashlib.sha256(
                 f"ULL:{request.kore_id}:{request.uetr}:{target}".encode()
             ).hexdigest()[:16],
         }
@@ -1306,7 +1302,7 @@ def create_app(
                     "status": "DELIVERED",
                 }), loop)
         except Exception:
-            pass
+            pass  # Non-fatal: WS broadcast failure should not block ULL broadcast
 
         logger.info(
             "ULL broadcast: %s -> %s (kore_id=%s)",
@@ -1338,7 +1334,6 @@ def create_app(
         Records the settlement confirmation with the specified settlement
         type (T+0, T+1, etc.) and links it to the rail payment reference.
         """
-        import hashlib as _hl
         confirmation = {
             "operation": "SETTLEMENT_CONFIRMATION",
             "kore_id": request.kore_id,
@@ -1351,10 +1346,10 @@ def create_app(
             "status": "CONFIRMED",
             "confirmed_at": datetime.now(timezone.utc).isoformat(),
             "settlement_reference": f"STL-{datetime.now().strftime('%Y%m%d%H%M%S')}-"
-            + _hl.sha256(
+            + hashlib.sha256(
                 f"SETTLE:{request.kore_id}:{request.uetr}".encode()
             ).hexdigest()[:8].upper(),
-            "blockchain_anchor": _hl.sha256(
+            "blockchain_anchor": hashlib.sha256(
                 f"SETTLEMENT:{request.kore_id}:{request.uetr}:{request.amount}".encode()
             ).hexdigest()[:16],
         }
@@ -1377,7 +1372,7 @@ def create_app(
                     "settlement_type": request.settlement_type,
                 }), loop)
         except Exception:
-            pass
+            pass  # Non-fatal: WS broadcast failure should not block settlement
 
         logger.info(
             "Settlement confirmed: kore_id=%s uetr=%s type=%s amount=%.2f %s",
