@@ -140,7 +140,8 @@ class AzureInfrastructureManager:
         location: str = "southafricanorth",
         key_vault_url: str = "",
     ) -> None:
-        self._environment = AzureEnvironment(environment) if environment in [e.value for e in AzureEnvironment] else AzureEnvironment.DEV
+        _env_lower = environment.lower() if isinstance(environment, str) else environment
+        self._environment = AzureEnvironment(_env_lower) if _env_lower in [e.value for e in AzureEnvironment] else AzureEnvironment.DEV
         self._resource_group = resource_group
         self._location = location
         self._key_vault_url = key_vault_url or os.environ.get("AZURE_KEY_VAULT_URL", "")
