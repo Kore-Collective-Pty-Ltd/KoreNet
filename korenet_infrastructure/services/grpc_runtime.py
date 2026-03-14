@@ -209,7 +209,8 @@ class GrpcRuntime:
         protos = self._proto_service.list_protos()
         results: List[CompiledProto] = []
 
-        for proto_name in protos:
+        for proto_entry in protos:
+            proto_name = proto_entry["filename"] if isinstance(proto_entry, dict) else str(proto_entry)
             compiled = CompiledProto(
                 proto_name=proto_name,
                 source_path=f"/tmp/korenet_protos/{proto_name}",
