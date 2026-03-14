@@ -1260,7 +1260,7 @@ def generate_dashboard_html(
         function updateGrpcClientPanel(grpc) {{
             const panel = document.getElementById('grpc-client-panel');
             const statusEl = document.getElementById('grpc-client-status');
-            statusEl.textContent = grpc.connected ? 'CONNECTED' : 'READY';
+            statusEl.textContent = grpc.total_calls > 0 && grpc.error_rate < 1.0 ? 'ACTIVE' : 'READY';
             const total = grpc.total_calls || 0;
             if (total === 0) {{
                 panel.innerHTML = '<div style="color:var(--text-muted);font-size:13px;text-align:center;padding:20px;">No gRPC client calls yet</div>';
