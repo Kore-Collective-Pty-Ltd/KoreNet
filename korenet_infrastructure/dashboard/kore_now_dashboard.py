@@ -770,6 +770,119 @@ def generate_dashboard_html(
                 </div>
             </div>
         </div>
+
+        <!-- Round 4 Feature Panels -->
+        <div class="grid-full">
+            <!-- Vault Manager Panel -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Vault Manager</span>
+                    <span class="card-badge" id="vault-mgr-count">0 vaults</span>
+                </div>
+                <div class="card-body" id="vault-mgr-panel">
+                    <div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px;">
+                        No managed vaults yet
+                    </div>
+                </div>
+            </div>
+
+            <!-- Persistent Pipeline Panel -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Persistent Pipeline</span>
+                    <span class="card-badge" id="persistent-pl-count">0 executions</span>
+                </div>
+                <div class="card-body" id="persistent-pipeline-panel">
+                    <div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px;">
+                        No persistent pipeline executions yet
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid-full">
+            <!-- Redis Rate Limiter Panel -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Redis Rate Limiter</span>
+                    <span class="card-badge" id="redis-rl-status">ACTIVE</span>
+                </div>
+                <div class="card-body" id="redis-rl-panel">
+                    <div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px;">
+                        No rate limit activity yet
+                    </div>
+                </div>
+            </div>
+
+            <!-- Webhook Delivery Engine Panel -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Webhook Delivery Engine</span>
+                    <span class="card-badge" id="webhook-engine-count">0 deliveries</span>
+                </div>
+                <div class="card-body" id="webhook-engine-panel">
+                    <div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px;">
+                        No webhook deliveries yet
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid-full">
+            <!-- Tenant Isolation Panel -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Tenant Isolation</span>
+                    <span class="card-badge" id="tenant-iso-count">0 workspaces</span>
+                </div>
+                <div class="card-body" id="tenant-iso-panel">
+                    <div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px;">
+                        No isolated workspaces yet
+                    </div>
+                </div>
+            </div>
+
+            <!-- Compliance Rules Engine Panel -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Compliance Rules Engine</span>
+                    <span class="card-badge" id="compliance-engine-count">0 screened</span>
+                </div>
+                <div class="card-body" id="compliance-engine-panel">
+                    <div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px;">
+                        No compliance screenings yet
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid-full">
+            <!-- gRPC Proto Service Panel -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">gRPC Proto Service</span>
+                    <span class="card-badge" id="grpc-proto-count">0 protos</span>
+                </div>
+                <div class="card-body" id="grpc-proto-panel">
+                    <div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px;">
+                        No proto files generated yet
+                    </div>
+                </div>
+            </div>
+
+            <!-- CI/CD Hardening Panel -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">CI/CD Pipeline</span>
+                    <span class="card-badge" id="cicd-deploy-count">0 deployments</span>
+                </div>
+                <div class="card-body" id="cicd-panel">
+                    <div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px;">
+                        No deployments yet
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <div class="footer">
@@ -868,6 +981,16 @@ def generate_dashboard_html(
             updatePipelineOrchestratorPanel(data.pipeline || {{}});
             updateGrpcClientPanel(data.grpc_client || {{}});
             updateSettlementConfPanel(data.settlement_confirmations || {{}});
+
+            // Round 4 panels
+            updateVaultMgrPanel(data.vault_manager || {{}});
+            updatePersistentPipelinePanel(data.persistent_pipeline || {{}});
+            updateRedisRLPanel(data.redis_rate_limiter || {{}});
+            updateWebhookEnginePanel(data.webhook_engine || {{}});
+            updateTenantIsoPanel(data.tenant_isolation || {{}});
+            updateComplianceEnginePanel(data.compliance_engine || {{}});
+            updateGrpcProtoPanel(data.grpc_protos || {{}});
+            updateCICDPanel(data.cicd || {{}});
         }}
 
         function updateTransactionTable(txns) {{
@@ -1287,6 +1410,126 @@ def generate_dashboard_html(
             let html = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center;">';
             html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-green)">' + (sc.confirmed || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Confirmed</div></div>';
             html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-yellow)">' + (total - (sc.confirmed || 0)) + '</div><div style="font-size:10px;color:var(--text-muted)">Pending</div></div>';
+            html += '</div>';
+            panel.innerHTML = html;
+        }}
+
+        // Round 4 panel update functions
+        function updateVaultMgrPanel(vm) {{
+            const panel = document.getElementById('vault-mgr-panel');
+            const countEl = document.getElementById('vault-mgr-count');
+            if (!panel || !vm) return;
+            const total = vm.total_vaults || 0;
+            countEl.textContent = total + ' vaults';
+            if (total === 0) return;
+            let html = '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;">';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-blue)">' + total + '</div><div style="font-size:10px;color:var(--text-muted)">Vaults</div></div>';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-green)">' + (vm.total_operations || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Operations</div></div>';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-yellow)">' + (vm.total_released || 0).toFixed(2) + '</div><div style="font-size:10px;color:var(--text-muted)">Released</div></div>';
+            html += '</div>';
+            panel.innerHTML = html;
+        }}
+
+        function updatePersistentPipelinePanel(pp) {{
+            const panel = document.getElementById('persistent-pipeline-panel');
+            const countEl = document.getElementById('persistent-pl-count');
+            if (!panel || !pp) return;
+            const total = pp.total_executed || 0;
+            countEl.textContent = total + ' executions';
+            if (total === 0) return;
+            let html = '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;">';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-green)">' + (pp.total_succeeded || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Succeeded</div></div>';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-red)">' + (pp.total_failed || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Failed</div></div>';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-blue)">' + (pp.total_persisted || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Persisted</div></div>';
+            html += '</div>';
+            panel.innerHTML = html;
+        }}
+
+        function updateRedisRLPanel(rl) {{
+            const panel = document.getElementById('redis-rl-panel');
+            const statusEl = document.getElementById('redis-rl-status');
+            if (!panel || !rl) return;
+            statusEl.textContent = rl.enabled ? 'ACTIVE' : 'DISABLED';
+            let html = '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;">';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-blue)">' + (rl.total_requests || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Requests</div></div>';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-green)">' + (rl.total_allowed || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Allowed</div></div>';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-red)">' + (rl.total_rejected || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Rejected</div></div>';
+            html += '</div>';
+            panel.innerHTML = html;
+        }}
+
+        function updateWebhookEnginePanel(we) {{
+            const panel = document.getElementById('webhook-engine-panel');
+            const countEl = document.getElementById('webhook-engine-count');
+            if (!panel || !we) return;
+            const total = we.total_deliveries || 0;
+            countEl.textContent = total + ' deliveries';
+            if (total === 0) return;
+            let html = '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;">';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-green)">' + (we.delivered || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Delivered</div></div>';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-red)">' + (we.failed || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Failed</div></div>';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-yellow)">' + (we.dead_letter || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Dead Letter</div></div>';
+            html += '</div>';
+            panel.innerHTML = html;
+        }}
+
+        function updateTenantIsoPanel(ti) {{
+            const panel = document.getElementById('tenant-iso-panel');
+            const countEl = document.getElementById('tenant-iso-count');
+            if (!panel || !ti) return;
+            const total = ti.total_workspaces || 0;
+            countEl.textContent = total + ' workspaces';
+            if (total === 0) return;
+            let html = '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;">';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-blue)">' + total + '</div><div style="font-size:10px;color:var(--text-muted)">Workspaces</div></div>';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-green)">' + (ti.active_workspaces || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Active</div></div>';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-yellow)">' + (ti.active_sessions || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Contexts</div></div>';
+            html += '</div>';
+            panel.innerHTML = html;
+        }}
+
+        function updateComplianceEnginePanel(ce) {{
+            const panel = document.getElementById('compliance-engine-panel');
+            const countEl = document.getElementById('compliance-engine-count');
+            if (!panel || !ce) return;
+            const total = ce.total_screened || 0;
+            countEl.textContent = total + ' screened';
+            if (total === 0) return;
+            let html = '<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;text-align:center;">';
+            html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-green)">' + (ce.total_approved || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Approved</div></div>';
+            html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-yellow)">' + (ce.total_review || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Review</div></div>';
+            html += '<div><div style="font-size:18px;font-weight:700;color:var(--accent-red)">' + (ce.total_blocked || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Blocked</div></div>';
+            html += '<div><div style="font-size:18px;font-weight:700;color:var(--text-secondary)">' + ((ce.approval_rate || 0) * 100).toFixed(1) + '%</div><div style="font-size:10px;color:var(--text-muted)">Approval Rate</div></div>';
+            html += '</div>';
+            panel.innerHTML = html;
+        }}
+
+        function updateGrpcProtoPanel(gp) {{
+            const panel = document.getElementById('grpc-proto-panel');
+            const countEl = document.getElementById('grpc-proto-count');
+            if (!panel || !gp) return;
+            const total = gp.total_proto_files || 0;
+            countEl.textContent = total + ' protos';
+            if (total === 0) return;
+            let html = '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;">';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-blue)">' + total + '</div><div style="font-size:10px;color:var(--text-muted)">Proto Files</div></div>';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-green)">' + (gp.total_services || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Services</div></div>';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-yellow)">' + (gp.total_methods || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Methods</div></div>';
+            html += '</div>';
+            panel.innerHTML = html;
+        }}
+
+        function updateCICDPanel(cd) {{
+            const panel = document.getElementById('cicd-panel');
+            const countEl = document.getElementById('cicd-deploy-count');
+            if (!panel || !cd) return;
+            const total = cd.total_deployments || 0;
+            countEl.textContent = total + ' deployments';
+            if (total === 0) return;
+            let html = '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;">';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-green)">' + (cd.active_deployments || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Active</div></div>';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-yellow)">' + (cd.total_rollbacks || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Rollbacks</div></div>';
+            html += '<div><div style="font-size:20px;font-weight:700;color:var(--accent-blue)">' + (cd.total_promotions || 0) + '</div><div style="font-size:10px;color:var(--text-muted)">Promotions</div></div>';
             html += '</div>';
             panel.innerHTML = html;
         }}
