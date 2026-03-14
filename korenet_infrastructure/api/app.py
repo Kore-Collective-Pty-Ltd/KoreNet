@@ -290,6 +290,8 @@ def create_app(
         from ..services.compliance_engine import ComplianceEngine
         engine = ComplianceEngine()
         result = engine.run_full_compliance(
+            kore_id=req.get("kore_id", f"KID-GRPC-{uuid.uuid4()}"),
+            uetr=req.get("uetr", str(uuid.uuid4())),
             amount=float(req.get("amount", 0)),
             currency=req.get("currency", "ZAR"),
             sender_name=req.get("sender_name", ""),
@@ -1212,7 +1214,7 @@ def create_app(
         contact_email: str = Field(default="", description="Contact email")
 
     @app.post("/api/v1/tenants", tags=["Tenants"],
-              dependencies=[Depends(auth_mw.require_permission("user:create"))])
+              dependencies=[Depends(auth_mw.require_permission("user:manage"))])
     def create_tenant(request: TenantCreateRequest) -> Dict[str, Any]:
         """Create a new tenant workspace."""
         tenant = tenant_manager.create_tenant(
@@ -1249,7 +1251,7 @@ def create_app(
         return tenant.to_dict()
 
     @app.post("/api/v1/tenants/{tenant_id}/activate", tags=["Tenants"],
-              dependencies=[Depends(auth_mw.require_permission("user:create"))])
+              dependencies=[Depends(auth_mw.require_permission("user:manage"))])
     def activate_tenant(tenant_id: str) -> Dict[str, Any]:
         """Activate a pending tenant."""
         tenant = tenant_manager.activate_tenant(tenant_id)
@@ -1259,7 +1261,7 @@ def create_app(
         return tenant.to_dict()
 
     @app.post("/api/v1/tenants/{tenant_id}/suspend", tags=["Tenants"],
-              dependencies=[Depends(auth_mw.require_permission("user:create"))])
+              dependencies=[Depends(auth_mw.require_permission("user:manage"))])
     def suspend_tenant(tenant_id: str) -> Dict[str, Any]:
         """Suspend a tenant."""
         tenant = tenant_manager.suspend_tenant(tenant_id)
@@ -1269,7 +1271,7 @@ def create_app(
         return tenant.to_dict()
 
     @app.post("/api/v1/tenants/{tenant_id}/api-keys", tags=["Tenants"],
-              dependencies=[Depends(auth_mw.require_permission("user:create"))])
+              dependencies=[Depends(auth_mw.require_permission("user:manage"))])
     def create_tenant_api_key(tenant_id: str, name: str = Query(default="")) -> Dict[str, Any]:
         """Create an API key for a tenant."""
         result = tenant_manager.create_api_key(tenant_id, name=name)
