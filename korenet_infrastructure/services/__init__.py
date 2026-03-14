@@ -45,6 +45,12 @@ from .tenant_api_middleware import TenantApiMiddleware
 from .compliance_dashboard import ComplianceDashboardService
 from .bluegreen_executor import BlueGreenExecutor
 from .e2e_test_harness import E2ETestHarness
+from .azure_infrastructure import AzureInfrastructureManager, AzureEnvironment, ResourceStatus
+from .redis_message_queue import RedisMessageQueue, QueuePriority, TaskStatus
+from .security_hardening import SecurityHardeningManager, ThreatCategory, SecurityAction
+from .observability import ObservabilityManager, MetricType as ObsMetricType, AlertState, AlertSeverity as ObsAlertSeverity
+from .bank_onboarding_automation import BankOnboardingAutomation, OnboardingPhase, DocumentType
+from .load_testing import LoadTestingManager, ScenarioType, ScenarioStatus
 
 __all__ = [
     "BICValidator",
@@ -126,4 +132,20 @@ __all__ = [
     "ComplianceDashboardService",
     "BlueGreenExecutor",
     "E2ETestHarness",
+    "AzureInfrastructureManager",
+    "AzureEnvironment",
+    "ResourceStatus",
+    "RedisMessageQueue",
+    "QueuePriority",
+    "TaskStatus",
+    "SecurityHardeningManager",
+    "ThreatCategory",
+    "SecurityAction",
+    "ObservabilityManager",
+    "BankOnboardingAutomation",
+    "OnboardingPhase",
+    "DocumentType",
+    "LoadTestingManager",
+    "ScenarioType",
+    "ScenarioStatus",
 ]
