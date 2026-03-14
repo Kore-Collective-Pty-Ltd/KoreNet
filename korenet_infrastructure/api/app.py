@@ -2516,39 +2516,51 @@ def create_app(
               dependencies=[Depends(auth_mw.require_permission("payment:create"))])
     def vault_mgr_release(request: VaultFundReleaseRequest) -> Dict[str, Any]:
         """Release funds from a managed vault."""
-        op = vault_manager_svc.release_funds(
-            vault_id=request.vault_id,
-            kore_id=request.kore_id,
-            uetr=request.uetr,
-            amount=request.amount,
-            currency=request.currency,
-        )
-        return op.to_dict()
+        try:
+            op = vault_manager_svc.release_funds(
+                vault_id=request.vault_id,
+                kore_id=request.kore_id,
+                uetr=request.uetr,
+                amount=request.amount,
+                currency=request.currency,
+            )
+            return op.to_dict()
+        except ValueError as e:
+            raise HTTPException(status_code=400, detail=str(e))
 
     @app.post("/api/v1/vault-manager/pairing", tags=["Vault Manager"],
               dependencies=[Depends(auth_mw.require_permission("payment:create"))])
     def vault_mgr_add_pairing(request: VaultPairingRequest) -> Dict[str, Any]:
         """Add a pairing to a vault."""
-        pairing = vault_manager_svc.add_pairing(
-            vault_id=request.vault_id,
-            account_id=request.account_id,
-            account_type=request.account_type,
-        )
-        return pairing.to_dict()
+        try:
+            pairing = vault_manager_svc.add_pairing(
+                vault_id=request.vault_id,
+                account_id=request.account_id,
+                account_type=request.account_type,
+            )
+            return pairing.to_dict()
+        except ValueError as e:
+            raise HTTPException(status_code=400, detail=str(e))
 
     @app.post("/api/v1/vault-manager/{vault_id}/dissolve-pairings", tags=["Vault Manager"],
               dependencies=[Depends(auth_mw.require_permission("payment:create"))])
     def vault_mgr_dissolve(vault_id: str, kore_id: str = Query(...)) -> Dict[str, Any]:
         """Dissolve all pairings in a vault."""
-        op = vault_manager_svc.dissolve_pairings(vault_id=vault_id, kore_id=kore_id)
-        return {"dissolved": op.details.get("dissolved_count", 0), "operation": op.to_dict()}
+        try:
+            op = vault_manager_svc.dissolve_pairings(vault_id=vault_id, kore_id=kore_id)
+            return {"dissolved": op.details.get("dissolved_count", 0), "operation": op.to_dict()}
+        except ValueError as e:
+            raise HTTPException(status_code=400, detail=str(e))
 
     @app.post("/api/v1/vault-manager/{vault_id}/master-sync", tags=["Vault Manager"],
               dependencies=[Depends(auth_mw.require_permission("payment:create"))])
     def vault_mgr_sync(vault_id: str, kore_id: str = Query(...)) -> Dict[str, Any]:
         """Synchronize vault with master ledger."""
-        op = vault_manager_svc.master_sync(vault_id=vault_id, kore_id=kore_id)
-        return op.to_dict()
+        try:
+            op = vault_manager_svc.master_sync(vault_id=vault_id, kore_id=kore_id)
+            return op.to_dict()
+        except ValueError as e:
+            raise HTTPException(status_code=400, detail=str(e))
 
     @app.get("/api/v1/vault-manager/list", tags=["Vault Manager"],
              dependencies=[Depends(auth_mw.require_auth)])
@@ -2889,14 +2901,17 @@ def create_app(
               dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
     def cicd_deploy(request: DeployRequest) -> Dict[str, Any]:
         """Deploy a version to an environment."""
-        dep = cicd_manager.deploy(
-            environment=request.environment,
-            version=request.version,
-            git_sha=request.git_sha,
-            git_branch=request.git_branch,
-            strategy=request.strategy,
-        )
-        return dep.to_dict()
+        try:
+            dep = cicd_manager.deploy(
+                environment=request.environment,
+                version=request.version,
+                git_sha=request.git_sha,
+                git_branch=request.git_branch,
+                strategy=request.strategy,
+            )
+            return dep.to_dict()
+        except ValueError as e:
+            raise HTTPException(status_code=400, detail=str(e))
 
     @app.post("/api/v1/cicd/rollback/{environment}", tags=["CI/CD Hardening"],
               dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
