@@ -20,7 +20,8 @@ normal_style = ParagraphStyle('Normal', parent=styles['Normal'], fontSize=9, spa
 small_style = ParagraphStyle('Small', parent=styles['Normal'], fontSize=8)
 
 def generate_pack(transfer):
-    pdf_path = os.path.join(PDF_DIR, f"FINAL_PACK_{transfer['id']:02d}_{transfer['name'].replace(' ', '_')[:20]}.pdf")
+    safe_name = transfer['name'].replace(' ', '_')[:20].rstrip('.')
+    pdf_path = os.path.join(PDF_DIR, f"FINAL_PACK_{transfer['id']:02d}_{safe_name}.pdf")
     doc = SimpleDocTemplate(pdf_path, pagesize=A4, topMargin=0.5*inch, bottomMargin=0.5*inch)
     story = []
     now = datetime.now(timezone.utc)
@@ -57,7 +58,8 @@ def generate_pack(transfer):
     
     # MT103 Message
     story.append(Paragraph("MT103 SWIFT MESSAGE", header_style))
-    mt103_path = os.path.join(OUTPUT_DIR, f"transfer_{transfer['id']:02d}_{transfer['name'].replace(' ', '_')[:20]}", "MT103.txt")
+    safe_name = transfer['name'].replace(' ', '_')[:20].rstrip('.')
+    mt103_path = os.path.join(OUTPUT_DIR, f"transfer_{transfer['id']:02d}_{safe_name}", "MT103.txt")
     if os.path.exists(mt103_path):
         with open(mt103_path) as f:
             mt103 = f.read()

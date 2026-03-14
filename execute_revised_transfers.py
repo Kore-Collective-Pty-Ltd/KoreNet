@@ -35,7 +35,8 @@ for t in TRANSFERS:
     trn = f"{'FDW' if t['type']=='FED WIRE' else 'SEPA' if t['type']=='SEPA' else 'GPI'}-{date_str}-{suffix}"
     koreid = f"KORE-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
     
-    tdir = os.path.join(OUTPUT_DIR, f"transfer_{t['id']:02d}_{t['name'].replace(' ', '_')[:20]}")
+    safe_name = t['name'].replace(' ', '_')[:20].rstrip('.')
+    tdir = os.path.join(OUTPUT_DIR, f"transfer_{t['id']:02d}_{safe_name}")
     os.makedirs(tdir, exist_ok=True)
     
     sender_bic = BICS.get(t["from"], "CITIUS33XXX")
