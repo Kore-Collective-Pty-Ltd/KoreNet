@@ -101,6 +101,8 @@ jobs:
             --from-literal=jwt-secret="${{ secrets.JWT_SECRET }}" \
             --from-literal=postgres-password="${{ secrets.POSTGRES_PASSWORD }}" \
             --from-literal=postgres-user-password="${{ secrets.POSTGRES_USER_PASSWORD }}" \
+            --from-literal=postgres-connection-string="${{ secrets.POSTGRES_CONNECTION_STRING }}" \
+            --from-literal=encryption-key="${{ secrets.ENCRYPTION_KEY }}" \
             --from-literal=rabbitmq-password="${{ secrets.RABBITMQ_PASSWORD }}" \
             --from-literal=redis-password="${{ secrets.REDIS_PASSWORD }}" \
             --from-literal=paylockx-api-key="${{ secrets.PAYLOCKX_API_KEY }}" \
