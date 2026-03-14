@@ -3007,17 +3007,27 @@ def create_app(
     # R5-1: Redis Rate Backend
     @app.get("/api/v1/redis-rate/status", tags=["Redis Rate Backend"],
              dependencies=[Depends(auth_mw.require_auth)])
-    def redis_rate_status(client_id: str = Query(default="default")) -> Dict[str, Any]:
+    def redis_rate_status(
+        client_id: str = Query(default="default"),
+        group: str = Query(default="default"),
+        max_tokens: float = Query(default=100.0),
+        refill_rate: float = Query(default=10.0),
+    ) -> Dict[str, Any]:
         """Get rate limit status for a client."""
-        status = redis_rate_backend.get_status(client_id)
-        return status.to_dict() if hasattr(status, "to_dict") else {"client_id": client_id, "status": "unknown"}
+        status = redis_rate_backend.get_status(client_id, group, max_tokens, refill_rate)
+        return status.to_dict()
 
     @app.post("/api/v1/redis-rate/consume", tags=["Redis Rate Backend"],
               dependencies=[Depends(auth_mw.require_permission("payment:create"))])
-    def redis_rate_consume(client_id: str = Query(default="default"), tokens: int = Query(default=1)) -> Dict[str, Any]:
+    def redis_rate_consume(
+        client_id: str = Query(default="default"),
+        group: str = Query(default="default"),
+        max_tokens: float = Query(default=100.0),
+        refill_rate: float = Query(default=10.0),
+    ) -> Dict[str, Any]:
         """Consume rate limit tokens."""
-        result = redis_rate_backend.consume(client_id, tokens)
-        return result.to_dict() if hasattr(result, "to_dict") else {"allowed": True}
+        result = redis_rate_backend.consume(client_id, group, max_tokens, refill_rate)
+        return result.to_dict()
 
     @app.post("/api/v1/redis-rate/reset", tags=["Redis Rate Backend"],
               dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
@@ -3160,10 +3170,14 @@ def create_app(
     # R5-5: Tenant API Middleware
     @app.get("/api/v1/tenant-middleware/active", tags=["Tenant API Middleware"],
              dependencies=[Depends(auth_mw.require_auth)])
-    def tenant_middleware_active() -> Dict[str, Any]:
+    def tenant_middleware_active(session_id: str = Query(default="")) -> Dict[str, Any]:
         """Get the active tenant context."""
-        tenant = tenant_middleware.get_active_tenant()
-        return tenant if tenant else {"tenant_id": None, "status": "no_active_tenant"}
+        if not session_id:
+            return {"tenant_id": None, "status": "no_active_tenant", "message": "Provide session_id query parameter"}
+        tenant = tenant_middleware.get_active_tenant(session_id)
+        if tenant:
+            return tenant.to_dict() if hasattr(tenant, "to_dict") else {"tenant_id": str(tenant), "status": "active"}
+        return {"tenant_id": None, "status": "no_active_tenant"}
 
     @app.get("/api/v1/tenant-middleware/request-logs", tags=["Tenant API Middleware"],
              dependencies=[Depends(auth_mw.require_auth)])
