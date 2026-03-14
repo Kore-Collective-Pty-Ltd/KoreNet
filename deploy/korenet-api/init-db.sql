@@ -19,6 +19,11 @@ CREATE DATABASE korenet_scheduler;
 CREATE DATABASE korenet_compliance_reports;
 CREATE DATABASE korenet_batch;
 CREATE DATABASE korenet_grpc;
+CREATE DATABASE korenet_rate_limiter;
+CREATE DATABASE korenet_pipeline;
+CREATE DATABASE korenet_grpc_client;
+CREATE DATABASE korenet_vault;
+CREATE DATABASE korenet_settlements;
 
 -- Grant privileges
 GRANT ALL PRIVILEGES ON DATABASE korenet_persistence TO korenet;
@@ -36,3 +41,8 @@ GRANT ALL PRIVILEGES ON DATABASE korenet_scheduler TO korenet;
 GRANT ALL PRIVILEGES ON DATABASE korenet_compliance_reports TO korenet;
 GRANT ALL PRIVILEGES ON DATABASE korenet_batch TO korenet;
 GRANT ALL PRIVILEGES ON DATABASE korenet_grpc TO korenet;
+GRANT ALL PRIVILEGES ON DATABASE korenet_rate_limiter TO korenet;
+GRANT ALL PRIVILEGES ON DATABASE korenet_pipeline TO korenet;
+GRANT ALL PRIVILEGES ON DATABASE korenet_grpc_client TO korenet;
+GRANT ALL PRIVILEGES ON DATABASE korenet_vault TO korenet;
+GRANT ALL PRIVILEGES ON DATABASE korenet_settlements TO korenet;
