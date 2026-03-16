@@ -47,7 +47,7 @@ def get_auth_token():
 def generate_transaction_identifiers():
     """Generate KoreID, UETR, and other transaction identifiers"""
     kore_id = f"KORE-TXN-{str(uuid.uuid4()).upper()}"
-    uetr = str(uuid.uuid4()).upper()
+    uetr = str(uuid.uuid4())
 
     return {
         "koreID": kore_id,

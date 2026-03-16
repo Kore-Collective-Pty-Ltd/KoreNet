@@ -76,7 +76,7 @@ CITIBANK_TREASURY = {
 TRANSFER_1 = {
     "transfer_id": f"FDW-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}",
     "kore_id": f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{TIMESTAMP.strftime('%y%m%d%H')}",
-    "uetr": str(uuid.uuid4()).upper(),
+    "uetr": str(uuid.uuid4()),
     "amount": 2000000.00,
     "currency": "USD",
     "reference": "PARTICIPATION IN JOINT VENTURE ACTIVITY TO REAL ESTATE",
@@ -99,7 +99,7 @@ TRANSFER_1 = {
 TRANSFER_2 = {
     "transfer_id": f"FDW-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}",
     "kore_id": f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{TIMESTAMP.strftime('%y%m%d%H')}",
-    "uetr": str(uuid.uuid4()).upper(),
+    "uetr": str(uuid.uuid4()),
     "amount": 11000000.00,
     "currency": "USD",
     "reference": "MEDIA LAW GROUP IOLTA SETTLEMENT",

@@ -436,7 +436,7 @@ def generate_kore_id() -> str:
 
 def generate_uetr() -> str:
     """Generate UETR (Unique End-to-End Transaction Reference)"""
-    return str(uuid.uuid4()).upper()
+    return str(uuid.uuid4())
 
 
 def generate_trn() -> str:

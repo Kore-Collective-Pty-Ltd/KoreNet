@@ -99,7 +99,7 @@ ALL_TRANSACTIONS = [
     {
         "transaction_id": "FNB-AWANPROP-1B-ZAR",
         "kore_id": "31122501/9C379B1C-24688BC5-10D615BA-0510ED09",
-        "uetr": str(uuid.uuid4()).upper(),
+        "uetr": str(uuid.uuid4()),
         "bank": "FNB",
         "bank_name": "First National Bank",
         "swift_code": "FIRNZAJJ",
@@ -114,7 +114,7 @@ ALL_TRANSACTIONS = [
     {
         "transaction_id": "NEDBANK-AWANPROP-300M-ZAR",
         "kore_id": "31122501/D4B0D723-46E0F80C-60E371EB-23C837DE",
-        "uetr": str(uuid.uuid4()).upper(),
+        "uetr": str(uuid.uuid4()),
         "bank": "NEDBANK",
         "bank_name": "Nedbank Limited",
         "swift_code": "NEDSZAJJ",

@@ -31,7 +31,7 @@ from reportlab.lib.colors import black, white, green, red, blue, gray
 OUTPUT_DIR = "/home/ubuntu/repos/KoreNet"
 TIMESTAMP = datetime.now().strftime("%Y%m%d_%H%M%S")
 KORE_ID = f"KORE-TXN-{datetime.now().strftime('%Y%m%d%H%M')}-{uuid.uuid4().hex[:8].upper()}"
-UETR = str(uuid.uuid4()).upper()
+UETR = str(uuid.uuid4())
 TRN = f"PAY-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
 
 # Payment Details

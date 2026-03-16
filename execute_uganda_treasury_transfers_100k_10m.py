@@ -51,7 +51,7 @@ OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 TRANSFER_1 = {
     "transfer_id": f"ABSA-UG-100K-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
     "kore_id": f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{datetime.now().strftime('%Y%m%d')}",
-    "uetr": str(uuid.uuid4()).upper(),
+    "uetr": str(uuid.uuid4()),
     "trn": f"TRN-ABSA-UG-100K-{datetime.now().strftime('%Y%m%d%H%M%S')}",
     "amount": Decimal("100000.00"),
     "currency": "USD",
@@ -96,7 +96,7 @@ TRANSFER_1 = {
 TRANSFER_2 = {
     "transfer_id": f"STANBIC-UG-10M-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
     "kore_id": f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{datetime.now().strftime('%Y%m%d')}",
-    "uetr": str(uuid.uuid4()).upper(),
+    "uetr": str(uuid.uuid4()),
     "trn": f"TRN-STANBIC-UG-10M-{datetime.now().strftime('%Y%m%d%H%M%S')}",
     "amount": Decimal("10000000.00"),
     "currency": "USD",

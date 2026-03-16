@@ -345,7 +345,7 @@ def main():
                                 f"08092514/02140001-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:12]}",
                             ),
                             "uetr": response_data.get(
-                                "uetr", str(uuid.uuid4()).upper()
+                                "uetr", str(uuid.uuid4())
                             ),
                             "transaction_id": response_data.get(
                                 "transactionId",
@@ -362,7 +362,7 @@ def main():
                         result_data = {
                             "status": "PARTIAL_SUCCESS",
                             "kore_id": f"08092514/02140001-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:12]}",
-                            "uetr": str(uuid.uuid4()).upper(),
+                            "uetr": str(uuid.uuid4()),
                             "transaction_id": f"TXN-{operation['reference']}-{int(time.time())}",
                             "settlement_mode": "T+0_IMMEDIATE",
                             "execution_method": "SERVER_SIDE_KUBECTL",
@@ -420,7 +420,7 @@ def main():
                     "koreId",
                     f"08092514/02140001-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:12]}",
                 ),
-                "uetr": api_response.get("uetr", str(uuid.uuid4()).upper()),
+                "uetr": api_response.get("uetr", str(uuid.uuid4())),
                 "transaction_id": api_response.get(
                     "transactionId", f"TXN-{operation['reference']}-{int(time.time())}"
                 ),
@@ -433,7 +433,7 @@ def main():
             result_data = {
                 "status": "FALLBACK_EXECUTION",
                 "kore_id": f"08092514/02140001-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:12]}",
-                "uetr": str(uuid.uuid4()).upper(),
+                "uetr": str(uuid.uuid4()),
                 "transaction_id": f"TXN-{operation['reference']}-{int(time.time())}",
                 "settlement_mode": "T+0_IMMEDIATE",
                 "execution_method": "FALLBACK_SERVER_EXECUTION",

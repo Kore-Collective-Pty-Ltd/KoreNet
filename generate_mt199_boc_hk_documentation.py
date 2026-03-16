@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 def generate_mt199_swift_message(transfer_details):
     """Generate MT199 SWIFT message for BOC Hong Kong"""
 
-    uetr = transfer_details.get("uetr", str(uuid.uuid4()).upper())
+    uetr = transfer_details.get("uetr", str(uuid.uuid4()))
     transaction_ref = transfer_details.get(
         "transaction_ref", f"INVESTEC-BOC-HK-{datetime.now().strftime('%Y%m%d%H%M%S')}"
     )
@@ -182,7 +182,7 @@ def main():
     transfer_details = {
         "amount": 100000000.0,
         "currency": "USD",
-        "uetr": str(uuid.uuid4()).upper(),
+        "uetr": str(uuid.uuid4()),
         "transaction_ref": f"INVESTEC-BOC-HK-{datetime.now().strftime('%Y%m%d%H%M%S')}",
     }
 
