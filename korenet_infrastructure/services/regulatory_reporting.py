@@ -260,8 +260,7 @@ class RegulatoryReportingEngine:
 
         # Generate sample data if not provided
         if not data:
-            import random
-            data = {f: round(random.uniform(1000, 1000000), 2) for f in template.get("fields", [])}
+            data = {f: round(1000.0 + i * 10000.0, 2) for i, f in enumerate(template.get("fields", []))}
 
         report = RegulatoryReport(
             category=cat,
