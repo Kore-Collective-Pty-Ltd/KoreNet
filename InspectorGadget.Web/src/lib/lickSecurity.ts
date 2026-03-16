@@ -115,6 +115,7 @@ async function getServerTimestamp(apiBaseUrl: string): Promise<string> {
 /**
  * Retrieves the LICK HMAC key from session storage or environment.
  * In production, the key is fetched from Azure Key Vault via the LICK endpoint.
+ * Throws if no key is available to prevent silent authentication bypass with an empty key.
  */
 function getLickHmacKey(): string {
   // Check session storage first (set during authentication)
@@ -125,8 +126,11 @@ function getLickHmacKey(): string {
   const envKey = import.meta.env.VITE_LICK_HMAC_KEY
   if (envKey) return envKey
 
-  // Production default: return empty string (server will validate)
-  return ''
+  // Fail loudly: an empty key produces a valid HMAC that would match a server
+  // also configured with an empty key, silently bypassing authentication.
+  throw new Error(
+    'LICK HMAC key not available. Ensure the auth flow provisions the key via setLickHmacKey() or set VITE_LICK_HMAC_KEY.'
+  )
 }
 
 /**

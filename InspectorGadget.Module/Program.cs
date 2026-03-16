@@ -179,7 +179,19 @@ app.MapGet("/health/security-enforcement", () => Results.Ok(new {
         "api/v1/InspectorGadget/osint/multi-agent",
         "api/v1/InspectorGadget/blockchain/track",
         "api/v1/InspectorGadget/communications/intercept",
-        "api/v1/InspectorGadget/financial/analyze"
+        "api/v1/InspectorGadget/financial/analyze",
+        "api/v1/Orchestration/execute",
+        "api/v1/integration/sentinel/status",
+        "api/v1/integration/koremesh/status",
+        "api/v1/integration/quantum-satellite-mesh/status",
+        "api/v1/integration/mass/status",
+        "api/v1/integration/benhii/execute",
+        "api/v1/integration/admiral-togo/execute",
+        "api/v1/integration/captain-benton/execute",
+        "api/v1/integration/king-kong/execute",
+        "api/v1/integration/general-benjii/execute",
+        "api/v1/integration/hachiko/execute",
+        "api/v1/integration/status/all"
     },
     requiredHeaders = new[] {
         "x-lick-sig", "x-lick-ts", "x-lick-variant",
