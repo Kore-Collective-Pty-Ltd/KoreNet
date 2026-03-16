@@ -8943,3 +8943,608 @@ class TestDeploymentPipeline:
         dashboard = mgr.get_dashboard()
         assert dashboard["total_deployments"] == 1
         assert dashboard["healthy"] == 1
+
+
+
+# ====================================================================
+# Round 9 Tests
+# ====================================================================
+
+
+class TestAPIGateway:
+    """R9-1: API Gateway & Load Balancer"""
+
+    def test_register_upstream(self):
+        from korenet_infrastructure.services.api_gateway import APIGatewayManager
+        mgr = APIGatewayManager()
+        upstream = mgr.register_upstream(name="payment-svc", url="http://localhost:8001", weight=100)
+        assert upstream.upstream_id.startswith("UPS-")
+        assert upstream.name == "payment-svc"
+        assert upstream.url == "http://localhost:8001"
+        assert upstream.weight == 100
+        assert upstream.status.value == "HEALTHY"
+
+    def test_remove_upstream(self):
+        from korenet_infrastructure.services.api_gateway import APIGatewayManager
+        mgr = APIGatewayManager()
+        upstream = mgr.register_upstream(name="test-svc", url="http://localhost:9001")
+        removed = mgr.remove_upstream(upstream.upstream_id)
+        assert removed.upstream_id == upstream.upstream_id
+
+    def test_health_check_upstream(self):
+        from korenet_infrastructure.services.api_gateway import APIGatewayManager
+        mgr = APIGatewayManager()
+        upstream = mgr.register_upstream(name="hc-svc", url="http://localhost:9002")
+        checked = mgr.health_check_upstream(upstream.upstream_id)
+        assert checked.upstream_id == upstream.upstream_id
+
+    def test_add_route(self):
+        from korenet_infrastructure.services.api_gateway import APIGatewayManager
+        mgr = APIGatewayManager()
+        upstream = mgr.register_upstream(name="route-svc", url="http://localhost:9003")
+        route = mgr.add_route(path="/api/v1/test", upstream_id=upstream.upstream_id, match_type="PREFIX")
+        assert route.route_id.startswith("RTE-")
+        assert route.path == "/api/v1/test"
+        assert route.upstream_id == upstream.upstream_id
+
+    def test_route_request(self):
+        from korenet_infrastructure.services.api_gateway import APIGatewayManager
+        mgr = APIGatewayManager()
+        upstream = mgr.register_upstream(name="req-svc", url="http://localhost:9004")
+        mgr.add_route(path="/api/test", upstream_id=upstream.upstream_id, match_type="PREFIX")
+        req = mgr.route_request(method="GET", path="/api/test", client_ip="127.0.0.1")
+        assert req.request_id is not None
+        assert req.method == "GET"
+
+    def test_list_upstreams(self):
+        from korenet_infrastructure.services.api_gateway import APIGatewayManager
+        mgr = APIGatewayManager()
+        mgr.register_upstream(name="list-svc", url="http://localhost:9005")
+        upstreams = mgr.list_upstreams()
+        assert len(upstreams) >= 1
+
+    def test_list_routes(self):
+        from korenet_infrastructure.services.api_gateway import APIGatewayManager
+        mgr = APIGatewayManager()
+        upstream = mgr.register_upstream(name="lr-svc", url="http://localhost:9006")
+        mgr.add_route(path="/test", upstream_id=upstream.upstream_id)
+        routes = mgr.list_routes()
+        assert len(routes) >= 1
+
+    def test_health_check_all(self):
+        from korenet_infrastructure.services.api_gateway import APIGatewayManager
+        mgr = APIGatewayManager()
+        mgr.register_upstream(name="hca-svc", url="http://localhost:9007")
+        results = mgr.health_check_all()
+        assert len(results) >= 1
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.api_gateway import APIGatewayManager
+        mgr = APIGatewayManager()
+        mgr.register_upstream(name="dash-svc", url="http://localhost:9008")
+        dashboard = mgr.get_dashboard()
+        assert dashboard["total_upstreams"] >= 1
+        assert "total_routes" in dashboard
+        assert "strategy" in dashboard
+
+
+class TestSecretRotation:
+    """R9-2: Secret Rotation Scheduler"""
+
+    def test_register_secret(self):
+        from korenet_infrastructure.services.secret_rotation import SecretRotationManager
+        mgr = SecretRotationManager()
+        secret = mgr.register_secret(name="db-pass", secret_type="DATABASE_PASSWORD", rotation_policy="MONTHLY", vault_path="/secrets/db")
+        assert secret.secret_id.startswith("SEC-")
+        assert secret.name == "db-pass"
+        assert secret.status.value == "ACTIVE"
+        assert secret.version == 1
+
+    def test_rotate_secret(self):
+        from korenet_infrastructure.services.secret_rotation import SecretRotationManager
+        mgr = SecretRotationManager()
+        secret = mgr.register_secret(name="api-key", secret_type="API_KEY", rotation_policy="WEEKLY", vault_path="/secrets/api")
+        event = mgr.rotate_secret(secret.secret_id)
+        assert event.event_id is not None
+        assert event.secret_id == secret.secret_id
+        assert event.old_version == 1
+        assert event.new_version == 2
+
+    def test_rollback_rotation(self):
+        from korenet_infrastructure.services.secret_rotation import SecretRotationManager
+        mgr = SecretRotationManager()
+        secret = mgr.register_secret(name="enc-key", secret_type="ENCRYPTION_KEY", rotation_policy="QUARTERLY", vault_path="/secrets/enc")
+        mgr.rotate_secret(secret.secret_id)
+        rolled_back = mgr.rollback_rotation(secret.secret_id, reason="validation failed")
+        assert rolled_back.secret_id == secret.secret_id
+
+    def test_revoke_secret(self):
+        from korenet_infrastructure.services.secret_rotation import SecretRotationManager
+        mgr = SecretRotationManager()
+        secret = mgr.register_secret(name="revoke-key", secret_type="API_KEY", rotation_policy="ON_DEMAND", vault_path="/secrets/revoke")
+        revoked = mgr.revoke_secret(secret.secret_id)
+        assert revoked.status.value == "REVOKED"
+
+    def test_list_secrets(self):
+        from korenet_infrastructure.services.secret_rotation import SecretRotationManager
+        mgr = SecretRotationManager()
+        mgr.register_secret(name="list-key", secret_type="API_KEY", rotation_policy="MONTHLY", vault_path="/secrets/list")
+        secrets = mgr.list_secrets()
+        assert len(secrets) >= 1
+
+    def test_list_events(self):
+        from korenet_infrastructure.services.secret_rotation import SecretRotationManager
+        mgr = SecretRotationManager()
+        secret = mgr.register_secret(name="evt-key", secret_type="HMAC_KEY", rotation_policy="MONTHLY", vault_path="/secrets/evt")
+        mgr.rotate_secret(secret.secret_id)
+        events = mgr.list_events(secret_id=secret.secret_id)
+        assert len(events) >= 1
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.secret_rotation import SecretRotationManager
+        mgr = SecretRotationManager()
+        mgr.register_secret(name="dash-key", secret_type="JWT_SIGNING_KEY", rotation_policy="MONTHLY", vault_path="/secrets/dash")
+        dashboard = mgr.get_dashboard()
+        assert dashboard["total_secrets"] >= 1
+        assert "active" in dashboard
+        assert "total_rotations" in dashboard
+
+
+class TestPaymentDisputes:
+    """R9-3: Payment Dispute Resolution"""
+
+    def test_open_dispute(self):
+        from korenet_infrastructure.services.payment_disputes import PaymentDisputeManager
+        mgr = PaymentDisputeManager()
+        dispute = mgr.open_dispute(
+            transaction_id="TXN-001", kore_id="KID-001", amount_zar=500.0,
+            reason="UNAUTHORIZED", description="Unauthorized charge",
+            customer_id="CUST-001", merchant_id="MERCH-001",
+        )
+        assert dispute.dispute_id.startswith("DSP-")
+        assert dispute.status.value == "OPENED"
+        assert dispute.amount_zar == 500.0
+
+    def test_submit_evidence(self):
+        from korenet_infrastructure.services.payment_disputes import PaymentDisputeManager
+        mgr = PaymentDisputeManager()
+        dispute = mgr.open_dispute(
+            transaction_id="TXN-002", kore_id="KID-002", amount_zar=200.0,
+            reason="NOT_RECEIVED", description="Item not received",
+            customer_id="CUST-002", merchant_id="MERCH-002",
+        )
+        updated = mgr.submit_evidence(
+            dispute_id=dispute.dispute_id,
+            evidence_type="RECEIPT",
+            description="Purchase receipt",
+            submitted_by="analyst",
+        )
+        assert len(updated.evidence_items) >= 1
+
+    def test_review_dispute(self):
+        from korenet_infrastructure.services.payment_disputes import PaymentDisputeManager
+        mgr = PaymentDisputeManager()
+        dispute = mgr.open_dispute(
+            transaction_id="TXN-003", kore_id="KID-003", amount_zar=300.0,
+            reason="DUPLICATE", description="Duplicate charge",
+            customer_id="CUST-003", merchant_id="MERCH-003",
+        )
+        reviewed = mgr.review_dispute(dispute.dispute_id)
+        assert reviewed.status.value == "UNDER_REVIEW"
+
+    def test_escalate_dispute(self):
+        from korenet_infrastructure.services.payment_disputes import PaymentDisputeManager
+        mgr = PaymentDisputeManager()
+        dispute = mgr.open_dispute(
+            transaction_id="TXN-004", kore_id="KID-004", amount_zar=1000.0,
+            reason="FRAUD", description="Fraudulent transaction",
+            customer_id="CUST-004", merchant_id="MERCH-004",
+        )
+        mgr.review_dispute(dispute.dispute_id)
+        escalated = mgr.escalate_dispute(dispute.dispute_id)
+        assert escalated.status.value == "ESCALATED"
+
+    def test_resolve_dispute(self):
+        from korenet_infrastructure.services.payment_disputes import PaymentDisputeManager
+        mgr = PaymentDisputeManager()
+        dispute = mgr.open_dispute(
+            transaction_id="TXN-005", kore_id="KID-005", amount_zar=150.0,
+            reason="INCORRECT_AMOUNT", description="Wrong amount",
+            customer_id="CUST-005", merchant_id="MERCH-005",
+        )
+        mgr.review_dispute(dispute.dispute_id)
+        resolved = mgr.resolve_dispute(
+            dispute_id=dispute.dispute_id,
+            resolution="RESOLVED_CUSTOMER",
+            resolved_amount_zar=150.0,
+            notes="Full refund issued",
+        )
+        assert resolved.resolved_amount_zar == 150.0
+
+    def test_list_disputes(self):
+        from korenet_infrastructure.services.payment_disputes import PaymentDisputeManager
+        mgr = PaymentDisputeManager()
+        mgr.open_dispute(
+            transaction_id="TXN-006", kore_id="KID-006", amount_zar=50.0,
+            reason="OTHER", description="Other issue",
+            customer_id="CUST-006", merchant_id="MERCH-006",
+        )
+        disputes = mgr.list_disputes()
+        assert len(disputes) >= 1
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.payment_disputes import PaymentDisputeManager
+        mgr = PaymentDisputeManager()
+        mgr.open_dispute(
+            transaction_id="TXN-007", kore_id="KID-007", amount_zar=75.0,
+            reason="UNAUTHORIZED", description="Test",
+            customer_id="CUST-007", merchant_id="MERCH-007",
+        )
+        dashboard = mgr.get_dashboard()
+        assert dashboard["total_disputes"] >= 1
+        assert "total_disputed_amount_zar" in dashboard
+
+
+class TestTransactionSearch:
+    """R9-4: Transaction Search & Filtering"""
+
+    def test_index_transaction(self):
+        from korenet_infrastructure.services.transaction_search import TransactionSearchEngine
+        engine = TransactionSearchEngine()
+        record = engine.index_transaction(
+            kore_id="KID-001", uetr="UETR-001",
+            sender_bic="SBZAZAJJ", receiver_bic="CABLZAJJ",
+            amount=100.0, currency="ZAR", status="COMPLETED",
+            rail_type="EFT", sender_name="Sender",
+            receiver_name="Receiver", reference="REF-001",
+        )
+        assert record.record_id.startswith("TXR-")
+        assert record.amount == 100.0
+
+    def test_search(self):
+        from korenet_infrastructure.services.transaction_search import TransactionSearchEngine
+        engine = TransactionSearchEngine()
+        engine.index_transaction(
+            kore_id="KID-002", uetr="UETR-002",
+            sender_bic="SBZAZAJJ", receiver_bic="CABLZAJJ",
+            amount=200.0, currency="ZAR", status="COMPLETED",
+            rail_type="EFT", sender_name="Test Sender",
+            receiver_name="Test Receiver", reference="REF-002",
+        )
+        result = engine.search(query="Test")
+        assert result.total_count >= 1
+        assert len(result.records) >= 1
+
+    def test_save_search(self):
+        from korenet_infrastructure.services.transaction_search import TransactionSearchEngine
+        engine = TransactionSearchEngine()
+        saved = engine.save_search(name="my-search", filters={"query": "test"}, created_by="admin")
+        assert saved.saved_id is not None
+        assert saved.name == "my-search"
+
+    def test_list_saved_searches(self):
+        from korenet_infrastructure.services.transaction_search import TransactionSearchEngine
+        engine = TransactionSearchEngine()
+        engine.save_search(name="saved-1", filters={}, created_by="admin")
+        searches = engine.list_saved_searches()
+        assert len(searches) >= 1
+
+    def test_generate_seed_data(self):
+        from korenet_infrastructure.services.transaction_search import TransactionSearchEngine
+        engine = TransactionSearchEngine()
+        count = engine.generate_seed_data(count=10)
+        assert count == 10
+
+    def test_search_with_filters(self):
+        from korenet_infrastructure.services.transaction_search import TransactionSearchEngine
+        engine = TransactionSearchEngine()
+        engine.index_transaction(
+            kore_id="KID-F01", uetr="UETR-F01",
+            sender_bic="SBZAZAJJ", receiver_bic="CABLZAJJ",
+            amount=500.0, currency="ZAR", status="COMPLETED",
+            rail_type="RTGS", sender_name="Filter Sender",
+            receiver_name="Filter Receiver", reference="REF-F01",
+        )
+        result = engine.search(query="", currency="ZAR", rail_type="RTGS")
+        assert result.total_count >= 1
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.transaction_search import TransactionSearchEngine
+        engine = TransactionSearchEngine()
+        engine.index_transaction(
+            kore_id="KID-D01", uetr="UETR-D01",
+            sender_bic="SBZAZAJJ", receiver_bic="CABLZAJJ",
+            amount=50.0, currency="ZAR", status="COMPLETED",
+            rail_type="EFT", sender_name="Dash", receiver_name="Dash",
+            reference="REF-D01",
+        )
+        dashboard = engine.get_dashboard()
+        assert dashboard["total_records"] >= 1
+        assert "saved_searches" in dashboard
+
+
+class TestSLAMonitoring:
+    """R9-5: SLA Monitoring & Enforcement"""
+
+    def test_create_contract(self):
+        from korenet_infrastructure.services.sla_monitoring import SLAMonitoringManager
+        mgr = SLAMonitoringManager()
+        contract = mgr.create_contract(service_name="payment-api", tier="GOLD")
+        assert contract.contract_id.startswith("SLA-")
+        assert contract.service_name == "payment-api"
+        assert contract.tier.value == "GOLD"
+
+    def test_record_check(self):
+        from korenet_infrastructure.services.sla_monitoring import SLAMonitoringManager
+        mgr = SLAMonitoringManager()
+        mgr.create_contract(service_name="check-svc", tier="SILVER")
+        record = mgr.record_check(service_name="check-svc", is_up=True, latency_ms=50.0, status_code=200)
+        assert record.record_id is not None
+        assert record.is_up is True
+
+    def test_evaluate_contract(self):
+        from korenet_infrastructure.services.sla_monitoring import SLAMonitoringManager
+        mgr = SLAMonitoringManager()
+        contract = mgr.create_contract(service_name="eval-svc", tier="BRONZE")
+        mgr.record_check(service_name="eval-svc", is_up=True, latency_ms=30.0, status_code=200)
+        evaluated = mgr.evaluate_contract(contract.contract_id)
+        assert evaluated.status.value in ("COMPLIANT", "WARNING", "BREACHED")
+
+    def test_list_contracts(self):
+        from korenet_infrastructure.services.sla_monitoring import SLAMonitoringManager
+        mgr = SLAMonitoringManager()
+        mgr.create_contract(service_name="list-svc", tier="PLATINUM")
+        contracts = mgr.list_contracts()
+        assert len(contracts) >= 1
+
+    def test_list_breaches(self):
+        from korenet_infrastructure.services.sla_monitoring import SLAMonitoringManager
+        mgr = SLAMonitoringManager()
+        breaches = mgr.list_breaches()
+        assert isinstance(breaches, list)
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.sla_monitoring import SLAMonitoringManager
+        mgr = SLAMonitoringManager()
+        mgr.create_contract(service_name="dash-svc", tier="GOLD")
+        dashboard = mgr.get_dashboard()
+        assert dashboard["total_contracts"] >= 1
+        assert "total_breaches" in dashboard
+        assert "total_penalties_zar" in dashboard
+
+
+class TestNotificationTemplates:
+    """R9-6: Notification Templates Engine"""
+
+    def test_create_template(self):
+        from korenet_infrastructure.services.notification_templates import NotificationTemplateEngine
+        engine = NotificationTemplateEngine()
+        tmpl = engine.create_template(
+            name="welcome", channel="EMAIL", category="SYSTEM",
+            subject="Welcome {{name}}", body="Hello {{name}}",
+            variables=["name"], locale="en-ZA",
+        )
+        assert tmpl.template_id.startswith("TPL-")
+        assert tmpl.name == "welcome"
+        assert tmpl.active is True
+
+    def test_update_template(self):
+        from korenet_infrastructure.services.notification_templates import NotificationTemplateEngine
+        engine = NotificationTemplateEngine()
+        tmpl = engine.create_template(
+            name="update-test", channel="SMS", category="ALERT",
+            subject="Alert", body="Alert: {{msg}}",
+            variables=["msg"], locale="en-ZA",
+        )
+        updated = engine.update_template(template_id=tmpl.template_id, subject="Updated Alert")
+        assert updated.subject == "Updated Alert"
+
+    def test_render_and_send(self):
+        from korenet_infrastructure.services.notification_templates import NotificationTemplateEngine
+        engine = NotificationTemplateEngine()
+        tmpl = engine.create_template(
+            name="send-test", channel="EMAIL", category="PAYMENT",
+            subject="Payment {{amount}}", body="Payment of {{amount}} received",
+            variables=["amount"], locale="en-ZA",
+        )
+        notif = engine.render_and_send(
+            template_id=tmpl.template_id,
+            recipient="user@test.com",
+            variables={"amount": "R100"},
+        )
+        assert notif.notification_id.startswith("NTF-")
+        assert notif.recipient == "user@test.com"
+
+    def test_list_templates(self):
+        from korenet_infrastructure.services.notification_templates import NotificationTemplateEngine
+        engine = NotificationTemplateEngine()
+        engine.create_template(
+            name="list-test", channel="PUSH", category="SYSTEM",
+            subject="Test", body="Test body",
+        )
+        templates = engine.list_templates()
+        assert len(templates) >= 1
+
+    def test_list_notifications(self):
+        from korenet_infrastructure.services.notification_templates import NotificationTemplateEngine
+        engine = NotificationTemplateEngine()
+        tmpl = engine.create_template(
+            name="hist-test", channel="WEBHOOK", category="COMPLIANCE",
+            subject="Compliance", body="Report ready",
+        )
+        engine.render_and_send(template_id=tmpl.template_id, recipient="admin@test.com")
+        notifications = engine.list_notifications()
+        assert len(notifications) >= 1
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.notification_templates import NotificationTemplateEngine
+        engine = NotificationTemplateEngine()
+        tmpl = engine.create_template(
+            name="dash-test", channel="EMAIL", category="SYSTEM",
+            subject="Test", body="Test",
+        )
+        engine.render_and_send(template_id=tmpl.template_id, recipient="test@test.com")
+        dashboard = engine.get_dashboard()
+        assert dashboard["total_templates"] >= 1
+        assert "total_notifications" in dashboard
+
+
+class TestDataExport:
+    """R9-7: Data Export & Reporting"""
+
+    def test_create_export(self):
+        from korenet_infrastructure.services.data_export import DataExportManager
+        mgr = DataExportManager()
+        job = mgr.create_export(
+            export_type="TRANSACTIONS", export_format="CSV",
+            filters={"status": "COMPLETED"}, requested_by="admin",
+            data=[{"id": 1, "amount": 100}],
+        )
+        assert job.job_id.startswith("EXP-")
+        assert job.status.value == "COMPLETED"
+
+    def test_download_export(self):
+        from korenet_infrastructure.services.data_export import DataExportManager
+        mgr = DataExportManager()
+        job = mgr.create_export(
+            export_type="AUDIT_LOGS", export_format="JSON",
+            filters={}, requested_by="admin",
+            data=[{"event": "login"}],
+        )
+        content = mgr.download_export(job.job_id)
+        assert content is not None
+
+    def test_list_exports(self):
+        from korenet_infrastructure.services.data_export import DataExportManager
+        mgr = DataExportManager()
+        mgr.create_export(
+            export_type="TRANSACTIONS", export_format="CSV",
+            filters={}, requested_by="admin", data=[],
+        )
+        exports = mgr.list_exports()
+        assert len(exports) >= 1
+
+    def test_create_schedule(self):
+        from korenet_infrastructure.services.data_export import DataExportManager
+        mgr = DataExportManager()
+        sched = mgr.create_schedule(
+            name="daily-report", export_type="TRANSACTIONS",
+            export_format="CSV", cron_expression="0 0 * * *",
+            filters={}, recipients=["admin@test.com"],
+        )
+        assert sched.schedule_id.startswith("EXS-")
+        assert sched.enabled is True
+
+    def test_list_schedules(self):
+        from korenet_infrastructure.services.data_export import DataExportManager
+        mgr = DataExportManager()
+        mgr.create_schedule(
+            name="weekly-report", export_type="COMPLIANCE",
+            export_format="PDF", cron_expression="0 0 * * 1",
+        )
+        schedules = mgr.list_schedules()
+        assert len(schedules) >= 1
+
+    def test_toggle_schedule(self):
+        from korenet_infrastructure.services.data_export import DataExportManager
+        mgr = DataExportManager()
+        sched = mgr.create_schedule(
+            name="toggle-test", export_type="SETTLEMENTS",
+            export_format="EXCEL", cron_expression="0 6 * * *",
+        )
+        toggled = mgr.toggle_schedule(sched.schedule_id, enabled=False)
+        assert toggled.enabled is False
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.data_export import DataExportManager
+        mgr = DataExportManager()
+        mgr.create_export(
+            export_type="TRANSACTIONS", export_format="CSV",
+            filters={}, requested_by="admin", data=[{"id": 1}],
+        )
+        dashboard = mgr.get_dashboard()
+        assert dashboard["total_exports"] >= 1
+        assert "total_schedules" in dashboard
+
+
+class TestServiceMesh:
+    """R9-8: Service Mesh & Discovery"""
+
+    def test_register_service(self):
+        from korenet_infrastructure.services.service_mesh import ServiceMeshManager
+        mgr = ServiceMeshManager()
+        svc = mgr.register_service(
+            name="payment-svc", version="1.0.0",
+            host="localhost", port=8001, protocol="HTTP",
+            tags=["payments"], metadata={"team": "core"}, instances=2,
+        )
+        assert svc.service_id.startswith("SVC-")
+        assert svc.name == "payment-svc"
+        assert svc.instances == 2
+
+    def test_deregister_service(self):
+        from korenet_infrastructure.services.service_mesh import ServiceMeshManager
+        mgr = ServiceMeshManager()
+        svc = mgr.register_service(name="dereg-svc", version="1.0.0", host="localhost", port=9001)
+        dereg = mgr.deregister_service(svc.service_id)
+        assert dereg.status.value == "DEREGISTERED"
+
+    def test_heartbeat(self):
+        from korenet_infrastructure.services.service_mesh import ServiceMeshManager
+        mgr = ServiceMeshManager()
+        svc = mgr.register_service(name="hb-svc", version="1.0.0", host="localhost", port=9002)
+        hb = mgr.heartbeat(svc.service_id)
+        assert hb.last_heartbeat is not None
+
+    def test_create_route(self):
+        from korenet_infrastructure.services.service_mesh import ServiceMeshManager
+        mgr = ServiceMeshManager()
+        svc1 = mgr.register_service(name="src-svc", version="1.0.0", host="localhost", port=9003)
+        svc2 = mgr.register_service(name="dst-svc", version="1.0.0", host="localhost", port=9004)
+        route = mgr.create_route(source_service=svc1.service_id, destination_service=svc2.service_id)
+        assert route.route_id.startswith("MRT-")
+        assert route.mtls_enabled is True
+
+    def test_invoke_service(self):
+        from korenet_infrastructure.services.service_mesh import ServiceMeshManager
+        mgr = ServiceMeshManager()
+        svc1 = mgr.register_service(name="inv-src", version="1.0.0", host="localhost", port=9005)
+        svc2 = mgr.register_service(name="inv-dst", version="1.0.0", host="localhost", port=9006)
+        mgr.create_route(source_service=svc1.service_id, destination_service=svc2.service_id)
+        call = mgr.invoke_service(source_service=svc1.service_id, destination_service=svc2.service_id)
+        assert call.call_id.startswith("SCL-")
+        assert isinstance(call.success, bool)
+
+    def test_discover_service(self):
+        from korenet_infrastructure.services.service_mesh import ServiceMeshManager
+        mgr = ServiceMeshManager()
+        mgr.register_service(name="disc-svc", version="1.0.0", host="localhost", port=9007)
+        discovered = mgr.discover_service("disc-svc")
+        assert len(discovered) >= 1
+
+    def test_list_services(self):
+        from korenet_infrastructure.services.service_mesh import ServiceMeshManager
+        mgr = ServiceMeshManager()
+        mgr.register_service(name="list-svc", version="1.0.0", host="localhost", port=9008)
+        services = mgr.list_services()
+        assert len(services) >= 1
+
+    def test_get_topology(self):
+        from korenet_infrastructure.services.service_mesh import ServiceMeshManager
+        mgr = ServiceMeshManager()
+        svc1 = mgr.register_service(name="topo-src", version="1.0.0", host="localhost", port=9009)
+        svc2 = mgr.register_service(name="topo-dst", version="1.0.0", host="localhost", port=9010)
+        mgr.create_route(source_service=svc1.service_id, destination_service=svc2.service_id)
+        topo = mgr.get_topology()
+        assert "nodes" in topo
+        assert "edges" in topo
+        assert len(topo["nodes"]) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.service_mesh import ServiceMeshManager
+        mgr = ServiceMeshManager()
+        mgr.register_service(name="dash-svc", version="1.0.0", host="localhost", port=9011)
+        dashboard = mgr.get_dashboard()
+        assert dashboard["total_services"] >= 1
+        assert "healthy" in dashboard
+        assert "total_routes" in dashboard

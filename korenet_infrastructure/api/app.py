@@ -463,6 +463,42 @@ def create_app(
     from korenet_infrastructure.services.deployment_pipeline import DeploymentPipelineManager
     deploy_pipeline = DeploymentPipelineManager()
 
+    # ====================================================================
+    # Round 9 Service Instantiations
+    # ====================================================================
+
+    # R9-1: API Gateway & Load Balancer
+    from korenet_infrastructure.services.api_gateway import APIGatewayManager
+    api_gateway_mgr = APIGatewayManager()
+
+    # R9-2: Secret Rotation Scheduler
+    from korenet_infrastructure.services.secret_rotation import SecretRotationManager
+    secret_rotation_mgr = SecretRotationManager()
+
+    # R9-3: Payment Dispute Resolution
+    from korenet_infrastructure.services.payment_disputes import PaymentDisputeManager
+    payment_disputes_mgr = PaymentDisputeManager()
+
+    # R9-4: Transaction Search & Filtering
+    from korenet_infrastructure.services.transaction_search import TransactionSearchEngine
+    transaction_search = TransactionSearchEngine()
+
+    # R9-5: SLA Monitoring & Enforcement
+    from korenet_infrastructure.services.sla_monitoring import SLAMonitoringManager
+    sla_monitoring_mgr = SLAMonitoringManager()
+
+    # R9-6: Notification Templates Engine
+    from korenet_infrastructure.services.notification_templates import NotificationTemplateEngine
+    notification_engine = NotificationTemplateEngine()
+
+    # R9-7: Data Export & Reporting
+    from korenet_infrastructure.services.data_export import DataExportManager
+    data_export_mgr = DataExportManager()
+
+    # R9-8: Service Mesh & Discovery
+    from korenet_infrastructure.services.service_mesh import ServiceMeshManager
+    service_mesh_mgr = ServiceMeshManager()
+
     # Register gRPC handlers wired to the interceptor
     def _grpc_submit_payment(req: Dict[str, Any]) -> Dict[str, Any]:
         txn = interceptor.process_payment(
@@ -5172,6 +5208,588 @@ def create_app(
         _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
     ):
         return deploy_pipeline.get_dashboard()
+
+
+    # ====================================================================
+    # Round 9 API Endpoints
+    # ====================================================================
+
+    # --- R9-1: API Gateway ---
+    @app.post("/api/v1/gateway/upstreams")
+    async def gateway_register_upstream(
+        body: dict,
+        _user: dict = Depends(auth_mw.require_permission(Permission.DEPLOY_MANAGE)),
+    ):
+        upstream = api_gateway_mgr.register_upstream(
+            name=body.get("name", ""),
+            url=body.get("url", ""),
+            weight=body.get("weight", 100),
+        )
+        return upstream.to_dict()
+
+    @app.delete("/api/v1/gateway/upstreams/{upstream_id}")
+    async def gateway_remove_upstream(
+        upstream_id: str,
+        _user: dict = Depends(auth_mw.require_permission(Permission.DEPLOY_MANAGE)),
+    ):
+        try:
+            return api_gateway_mgr.remove_upstream(upstream_id).to_dict()
+        except ValueError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+
+    @app.post("/api/v1/gateway/upstreams/{upstream_id}/health-check")
+    async def gateway_health_check_upstream(
+        upstream_id: str,
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        try:
+            return api_gateway_mgr.health_check_upstream(upstream_id).to_dict()
+        except ValueError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+
+    @app.post("/api/v1/gateway/health-check-all")
+    async def gateway_health_check_all(
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        return [u.to_dict() for u in api_gateway_mgr.health_check_all()]
+
+    @app.post("/api/v1/gateway/routes")
+    async def gateway_add_route(
+        body: dict,
+        _user: dict = Depends(auth_mw.require_permission(Permission.DEPLOY_MANAGE)),
+    ):
+        route = api_gateway_mgr.add_route(
+            path=body.get("path", "/"),
+            upstream_id=body.get("upstream_id", ""),
+            match_type=body.get("match_type", "PREFIX"),
+        )
+        return route.to_dict()
+
+    @app.get("/api/v1/gateway/upstreams")
+    async def gateway_list_upstreams(
+        status: str = Query(default=None),
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        return [u.to_dict() for u in api_gateway_mgr.list_upstreams(status=status)]
+
+    @app.get("/api/v1/gateway/routes")
+    async def gateway_list_routes(
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        return [r.to_dict() for r in api_gateway_mgr.list_routes()]
+
+    @app.post("/api/v1/gateway/route-request")
+    async def gateway_route_request(
+        body: dict,
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        return api_gateway_mgr.route_request(
+            method=body.get("method", "GET"),
+            path=body.get("path", "/"),
+            client_ip=body.get("client_ip", "127.0.0.1"),
+        ).to_dict()
+
+    @app.get("/api/v1/gateway/dashboard")
+    async def gateway_dashboard(
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        return api_gateway_mgr.get_dashboard()
+
+    # --- R9-2: Secret Rotation ---
+    @app.post("/api/v1/secret-rotation/secrets")
+    async def secret_rotation_register(
+        body: dict,
+        _user: dict = Depends(auth_mw.require_permission(Permission.DEPLOY_MANAGE)),
+    ):
+        secret = secret_rotation_mgr.register_secret(
+            name=body.get("name", ""),
+            secret_type=body.get("secret_type", "API_KEY"),
+            rotation_policy=body.get("rotation_policy", "MONTHLY"),
+            vault_path=body.get("vault_path", ""),
+        )
+        return secret.to_dict()
+
+    @app.post("/api/v1/secret-rotation/secrets/{secret_id}/rotate")
+    async def secret_rotation_rotate(
+        secret_id: str,
+        _user: dict = Depends(auth_mw.require_permission(Permission.DEPLOY_MANAGE)),
+    ):
+        try:
+            return secret_rotation_mgr.rotate_secret(secret_id).to_dict()
+        except ValueError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+
+    @app.post("/api/v1/secret-rotation/secrets/{secret_id}/rollback")
+    async def secret_rotation_rollback(
+        secret_id: str,
+        body: dict,
+        _user: dict = Depends(auth_mw.require_permission(Permission.DEPLOY_MANAGE)),
+    ):
+        try:
+            return secret_rotation_mgr.rollback_rotation(secret_id, reason=body.get("reason", "")).to_dict()
+        except ValueError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+
+    @app.post("/api/v1/secret-rotation/secrets/{secret_id}/revoke")
+    async def secret_rotation_revoke(
+        secret_id: str,
+        _user: dict = Depends(auth_mw.require_permission(Permission.DEPLOY_MANAGE)),
+    ):
+        try:
+            return secret_rotation_mgr.revoke_secret(secret_id).to_dict()
+        except ValueError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+
+    @app.post("/api/v1/secret-rotation/rotate-all")
+    async def secret_rotation_rotate_all(
+        _user: dict = Depends(auth_mw.require_permission(Permission.DEPLOY_MANAGE)),
+    ):
+        return [e.to_dict() for e in secret_rotation_mgr.rotate_all_due()]
+
+    @app.get("/api/v1/secret-rotation/secrets")
+    async def secret_rotation_list(
+        secret_type: str = Query(default=None),
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        return [s.to_dict() for s in secret_rotation_mgr.list_secrets(secret_type=secret_type)]
+
+    @app.get("/api/v1/secret-rotation/events")
+    async def secret_rotation_events(
+        secret_id: str = Query(default=None),
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        return [e.to_dict() for e in secret_rotation_mgr.list_events(secret_id=secret_id)]
+
+    @app.get("/api/v1/secret-rotation/dashboard")
+    async def secret_rotation_dashboard(
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        return secret_rotation_mgr.get_dashboard()
+
+    # --- R9-3: Payment Disputes ---
+    @app.post("/api/v1/disputes")
+    async def disputes_open(
+        body: dict,
+        _user: dict = Depends(auth_mw.require_permission(Permission.PAYMENT_INITIATE)),
+    ):
+        dispute = payment_disputes_mgr.open_dispute(
+            transaction_id=body.get("transaction_id", ""),
+            kore_id=body.get("kore_id", ""),
+            amount_zar=float(body.get("amount_zar", 0)),
+            reason=body.get("reason", "OTHER"),
+            description=body.get("description", ""),
+            customer_id=body.get("customer_id", ""),
+            merchant_id=body.get("merchant_id", ""),
+        )
+        return dispute.to_dict()
+
+    @app.post("/api/v1/disputes/{dispute_id}/evidence")
+    async def disputes_submit_evidence(
+        dispute_id: str,
+        body: dict,
+        _user: dict = Depends(auth_mw.require_permission(Permission.PAYMENT_INITIATE)),
+    ):
+        try:
+            return payment_disputes_mgr.submit_evidence(
+                dispute_id=dispute_id,
+                evidence_type=body.get("evidence_type", "OTHER"),
+                description=body.get("description", ""),
+                submitted_by=body.get("submitted_by", ""),
+            ).to_dict()
+        except ValueError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+
+    @app.post("/api/v1/disputes/{dispute_id}/review")
+    async def disputes_review(
+        dispute_id: str,
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        try:
+            return payment_disputes_mgr.review_dispute(dispute_id).to_dict()
+        except ValueError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+
+    @app.post("/api/v1/disputes/{dispute_id}/escalate")
+    async def disputes_escalate(
+        dispute_id: str,
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        try:
+            return payment_disputes_mgr.escalate_dispute(dispute_id).to_dict()
+        except ValueError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+
+    @app.post("/api/v1/disputes/{dispute_id}/resolve")
+    async def disputes_resolve(
+        dispute_id: str,
+        body: dict,
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        try:
+            return payment_disputes_mgr.resolve_dispute(
+                dispute_id=dispute_id,
+                resolution=body.get("resolution", "CLOSED"),
+                resolved_amount_zar=float(body.get("resolved_amount_zar", 0)),
+                notes=body.get("notes", ""),
+            ).to_dict()
+        except ValueError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+
+    @app.get("/api/v1/disputes")
+    async def disputes_list(
+        status: str = Query(default=None),
+        customer_id: str = Query(default=None),
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        return [d.to_dict() for d in payment_disputes_mgr.list_disputes(status=status, customer_id=customer_id)]
+
+    @app.get("/api/v1/disputes/dashboard")
+    async def disputes_dashboard(
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        return payment_disputes_mgr.get_dashboard()
+
+    # --- R9-4: Transaction Search ---
+    @app.post("/api/v1/transaction-search/index")
+    async def txn_search_index(
+        body: dict,
+        _user: dict = Depends(auth_mw.require_permission(Permission.PAYMENT_INITIATE)),
+    ):
+        record = transaction_search.index_transaction(
+            kore_id=body.get("kore_id", ""),
+            uetr=body.get("uetr", ""),
+            sender_bic=body.get("sender_bic", ""),
+            receiver_bic=body.get("receiver_bic", ""),
+            amount=float(body.get("amount", 0)),
+            currency=body.get("currency", "ZAR"),
+            status=body.get("status", "COMPLETED"),
+            rail_type=body.get("rail_type", "EFT"),
+            sender_name=body.get("sender_name", ""),
+            receiver_name=body.get("receiver_name", ""),
+            reference=body.get("reference", ""),
+        )
+        return record.to_dict()
+
+    @app.post("/api/v1/transaction-search/search")
+    async def txn_search_query(
+        body: dict,
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        return transaction_search.search(
+            query=body.get("query", ""),
+            status=body.get("status"),
+            sender_bic=body.get("sender_bic"),
+            receiver_bic=body.get("receiver_bic"),
+            currency=body.get("currency"),
+            rail_type=body.get("rail_type"),
+            min_amount=body.get("min_amount"),
+            max_amount=body.get("max_amount"),
+            kore_id=body.get("kore_id"),
+            uetr=body.get("uetr"),
+            page=body.get("page", 1),
+            page_size=body.get("page_size", 50),
+        ).to_dict()
+
+    @app.post("/api/v1/transaction-search/saved")
+    async def txn_search_save(
+        body: dict,
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        return transaction_search.save_search(
+            name=body.get("name", ""),
+            filters=body.get("filters", {}),
+            created_by=body.get("created_by", ""),
+        ).to_dict()
+
+    @app.get("/api/v1/transaction-search/saved")
+    async def txn_search_list_saved(
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        return [s.to_dict() for s in transaction_search.list_saved_searches()]
+
+    @app.post("/api/v1/transaction-search/seed")
+    async def txn_search_seed(
+        body: dict,
+        _user: dict = Depends(auth_mw.require_permission(Permission.DEPLOY_MANAGE)),
+    ):
+        count = transaction_search.generate_seed_data(count=body.get("count", 50))
+        return {"seeded": count}
+
+    @app.get("/api/v1/transaction-search/dashboard")
+    async def txn_search_dashboard(
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        return transaction_search.get_dashboard()
+
+    # --- R9-5: SLA Monitoring ---
+    @app.post("/api/v1/sla/contracts")
+    async def sla_create_contract(
+        body: dict,
+        _user: dict = Depends(auth_mw.require_permission(Permission.DEPLOY_MANAGE)),
+    ):
+        return sla_monitoring_mgr.create_contract(
+            service_name=body.get("service_name", ""),
+            tier=body.get("tier", "SILVER"),
+        ).to_dict()
+
+    @app.post("/api/v1/sla/checks")
+    async def sla_record_check(
+        body: dict,
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        return sla_monitoring_mgr.record_check(
+            service_name=body.get("service_name", ""),
+            is_up=body.get("is_up", True),
+            latency_ms=float(body.get("latency_ms", 0)),
+            status_code=body.get("status_code", 200),
+        ).to_dict()
+
+    @app.post("/api/v1/sla/contracts/{contract_id}/evaluate")
+    async def sla_evaluate_contract(
+        contract_id: str,
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        try:
+            return sla_monitoring_mgr.evaluate_contract(contract_id).to_dict()
+        except ValueError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+
+    @app.get("/api/v1/sla/contracts")
+    async def sla_list_contracts(
+        status: str = Query(default=None),
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        return [c.to_dict() for c in sla_monitoring_mgr.list_contracts(status=status)]
+
+    @app.get("/api/v1/sla/breaches")
+    async def sla_list_breaches(
+        contract_id: str = Query(default=None),
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        return [b.to_dict() for b in sla_monitoring_mgr.list_breaches(contract_id=contract_id)]
+
+    @app.get("/api/v1/sla/dashboard")
+    async def sla_dashboard(
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        return sla_monitoring_mgr.get_dashboard()
+
+    # --- R9-6: Notification Templates ---
+    @app.post("/api/v1/notifications/templates")
+    async def notification_create_template(
+        body: dict,
+        _user: dict = Depends(auth_mw.require_permission(Permission.DEPLOY_MANAGE)),
+    ):
+        return notification_engine.create_template(
+            name=body.get("name", ""),
+            channel=body.get("channel", "EMAIL"),
+            category=body.get("category", "SYSTEM"),
+            subject=body.get("subject", ""),
+            body=body.get("body", ""),
+            variables=body.get("variables"),
+            locale=body.get("locale", "en-ZA"),
+        ).to_dict()
+
+    @app.put("/api/v1/notifications/templates/{template_id}")
+    async def notification_update_template(
+        template_id: str,
+        body: dict,
+        _user: dict = Depends(auth_mw.require_permission(Permission.DEPLOY_MANAGE)),
+    ):
+        try:
+            return notification_engine.update_template(
+                template_id=template_id,
+                subject=body.get("subject"),
+                body=body.get("body"),
+                active=body.get("active"),
+            ).to_dict()
+        except ValueError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+
+    @app.post("/api/v1/notifications/send")
+    async def notification_send(
+        body: dict,
+        _user: dict = Depends(auth_mw.require_permission(Permission.WEBHOOK_MANAGE)),
+    ):
+        return notification_engine.render_and_send(
+            template_id=body.get("template_id", ""),
+            recipient=body.get("recipient", ""),
+            variables=body.get("variables"),
+        ).to_dict()
+
+    @app.get("/api/v1/notifications/templates")
+    async def notification_list_templates(
+        channel: str = Query(default=None),
+        category: str = Query(default=None),
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        return [t.to_dict() for t in notification_engine.list_templates(channel=channel, category=category)]
+
+    @app.get("/api/v1/notifications/history")
+    async def notification_list_history(
+        status: str = Query(default=None),
+        recipient: str = Query(default=None),
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        return [n.to_dict() for n in notification_engine.list_notifications(status=status, recipient=recipient)]
+
+    @app.get("/api/v1/notifications/dashboard")
+    async def notification_dashboard(
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        return notification_engine.get_dashboard()
+
+    # --- R9-7: Data Export ---
+    @app.post("/api/v1/exports")
+    async def export_create(
+        body: dict,
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        return data_export_mgr.create_export(
+            export_type=body.get("export_type", "TRANSACTIONS"),
+            export_format=body.get("export_format", "CSV"),
+            filters=body.get("filters"),
+            requested_by=body.get("requested_by", ""),
+            data=body.get("data"),
+        ).to_dict()
+
+    @app.get("/api/v1/exports/{job_id}/download")
+    async def export_download(
+        job_id: str,
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        try:
+            content = data_export_mgr.download_export(job_id)
+            return {"job_id": job_id, "content": content}
+        except ValueError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+
+    @app.get("/api/v1/exports")
+    async def export_list(
+        status: str = Query(default=None),
+        export_type: str = Query(default=None),
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        return [j.to_dict() for j in data_export_mgr.list_exports(status=status, export_type=export_type)]
+
+    @app.post("/api/v1/exports/schedules")
+    async def export_create_schedule(
+        body: dict,
+        _user: dict = Depends(auth_mw.require_permission(Permission.DEPLOY_MANAGE)),
+    ):
+        return data_export_mgr.create_schedule(
+            name=body.get("name", ""),
+            export_type=body.get("export_type", "TRANSACTIONS"),
+            export_format=body.get("export_format", "CSV"),
+            cron_expression=body.get("cron_expression", "0 0 * * *"),
+            filters=body.get("filters"),
+            recipients=body.get("recipients"),
+        ).to_dict()
+
+    @app.get("/api/v1/exports/schedules")
+    async def export_list_schedules(
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        return [s.to_dict() for s in data_export_mgr.list_schedules()]
+
+    @app.get("/api/v1/exports/dashboard")
+    async def export_dashboard(
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        return data_export_mgr.get_dashboard()
+
+    # --- R9-8: Service Mesh ---
+    @app.post("/api/v1/mesh/services")
+    async def mesh_register_service(
+        body: dict,
+        _user: dict = Depends(auth_mw.require_permission(Permission.DEPLOY_MANAGE)),
+    ):
+        return service_mesh_mgr.register_service(
+            name=body.get("name", ""),
+            version=body.get("version", "1.0.0"),
+            host=body.get("host", "localhost"),
+            port=body.get("port", 8000),
+            protocol=body.get("protocol", "HTTP"),
+            tags=body.get("tags"),
+            metadata=body.get("metadata"),
+            instances=body.get("instances", 1),
+        ).to_dict()
+
+    @app.delete("/api/v1/mesh/services/{service_id}")
+    async def mesh_deregister_service(
+        service_id: str,
+        _user: dict = Depends(auth_mw.require_permission(Permission.DEPLOY_MANAGE)),
+    ):
+        try:
+            return service_mesh_mgr.deregister_service(service_id).to_dict()
+        except ValueError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+
+    @app.post("/api/v1/mesh/services/{service_id}/heartbeat")
+    async def mesh_heartbeat(
+        service_id: str,
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        try:
+            return service_mesh_mgr.heartbeat(service_id).to_dict()
+        except ValueError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+
+    @app.post("/api/v1/mesh/routes")
+    async def mesh_create_route(
+        body: dict,
+        _user: dict = Depends(auth_mw.require_permission(Permission.DEPLOY_MANAGE)),
+    ):
+        return service_mesh_mgr.create_route(
+            source_service=body.get("source_service", ""),
+            destination_service=body.get("destination_service", ""),
+            timeout_ms=body.get("timeout_ms", 5000),
+            retry_count=body.get("retry_count", 3),
+            mtls_enabled=body.get("mtls_enabled", True),
+        ).to_dict()
+
+    @app.post("/api/v1/mesh/invoke")
+    async def mesh_invoke_service(
+        body: dict,
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        return service_mesh_mgr.invoke_service(
+            source_service=body.get("source_service", ""),
+            destination_service=body.get("destination_service", ""),
+        ).to_dict()
+
+    @app.get("/api/v1/mesh/services")
+    async def mesh_list_services(
+        status: str = Query(default=None),
+        tag: str = Query(default=None),
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        return [s.to_dict() for s in service_mesh_mgr.list_services(status=status, tag=tag)]
+
+    @app.get("/api/v1/mesh/routes")
+    async def mesh_list_routes(
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        return [r.to_dict() for r in service_mesh_mgr.list_routes()]
+
+    @app.get("/api/v1/mesh/discover/{service_name}")
+    async def mesh_discover(
+        service_name: str,
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        return [s.to_dict() for s in service_mesh_mgr.discover_service(service_name)]
+
+    @app.get("/api/v1/mesh/topology")
+    async def mesh_topology(
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        return service_mesh_mgr.get_topology()
+
+    @app.get("/api/v1/mesh/dashboard")
+    async def mesh_dashboard(
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        return service_mesh_mgr.get_dashboard()
 
     return app
 
