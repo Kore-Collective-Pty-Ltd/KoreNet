@@ -74,7 +74,7 @@ def _get_lick_key_bytes() -> bytes:
     if not secret:
         return b""
     try:
-        return base64.b64decode(secret)
+        return base64.b64decode(secret, validate=True)
     except Exception:
         return secret.encode("utf-8")
 
@@ -204,6 +204,10 @@ class AuthMiddleware:
                     logger.warning(
                         "LICK signature validation failed: path=%s",
                         request.url.path,
+                    )
+                    raise HTTPException(
+                        status_code=401,
+                        detail="LICK HMAC signature validation failed",
                     )
 
         # Check Bearer token

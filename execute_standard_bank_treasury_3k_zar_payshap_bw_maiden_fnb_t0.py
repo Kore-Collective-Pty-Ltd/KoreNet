@@ -597,10 +597,10 @@ def broadcast_to_ull(
     Broadcast transaction to Universal Ledger Layer (ULL).
 
     Calls KoreNet API POST /api/v1/ull/broadcast matching the deployed
-    ULLBroadcastRequest schema (operation, kore_id, payment_reference,
-    target_systems, timestamp are required).  Each per-target fallback
-    request recomputes HMAC auth headers so the signature matches the
-    actual payload sent and each request gets a unique idempotency key.
+    ULLBroadcastRequest schema (kore_id, uetr, amount are required;
+    currency, rail, source_bic, destination_bic, target, targets,
+    ledger_types are optional).  Each per-target request recomputes
+    HMAC auth headers so the LICK signature matches the actual payload.
     """
     import requests
 
