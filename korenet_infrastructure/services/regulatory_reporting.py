@@ -243,11 +243,6 @@ class RegulatoryReportingEngine:
         if not period_end:
             period_end = now.isoformat()
 
-        try:
-            cat = ReportCategory(template_id.split("_")[0] + "_" + ("BA_RETURN" if template_id.startswith("BA") else "SETTLEMENT" if "VOLUME" in template_id or "SETTLEMENT" in template_id else "STR"))
-        except ValueError:
-            cat = ReportCategory.SARB_BA_RETURN
-
         # Map template to category
         if template_id.startswith("BA"):
             cat = ReportCategory.SARB_BA_RETURN
@@ -255,6 +250,8 @@ class RegulatoryReportingEngine:
             cat = ReportCategory.PASA_SETTLEMENT
         elif template_id == "STR":
             cat = ReportCategory.FIC_STR
+        else:
+            cat = ReportCategory.SARB_BA_RETURN
 
         try:
             freq = ReportFrequency(template["frequency"])
