@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using InspectorGadget.Module.Models;
 using InspectorGadget.Module.Services;
+using InspectorGadget.Module.Security;
 
 namespace InspectorGadget.Module.Controllers;
 
@@ -18,6 +19,7 @@ public class IntegrationController : ControllerBase
     }
 
     [HttpPost("sentinel/status")]
+    [RequireLickSecurity]
     public async Task<ActionResult<SentinelStatusResult>> GetSentinelStatus([FromBody] SentinelStatusRequest request)
     {
         try
@@ -34,6 +36,7 @@ public class IntegrationController : ControllerBase
     }
 
     [HttpPost("koremesh/status")]
+    [RequireLickSecurity]
     public async Task<ActionResult<KoreMeshStatusResult>> GetKoreMeshStatus([FromBody] KoreMeshStatusRequest request)
     {
         try
@@ -50,6 +53,7 @@ public class IntegrationController : ControllerBase
     }
 
     [HttpPost("quantum-satellite-mesh/status")]
+    [RequireLickSecurity]
     public async Task<ActionResult<QuantumSatelliteMeshResult>> GetQuantumSatelliteMeshStatus([FromBody] QuantumSatelliteMeshRequest request)
     {
         try
@@ -66,6 +70,7 @@ public class IntegrationController : ControllerBase
     }
 
     [HttpPost("mass/status")]
+    [RequireLickSecurity]
     public async Task<ActionResult<MASSStatusResult>> GetMASSStatus([FromBody] MASSStatusRequest request)
     {
         try
@@ -82,6 +87,7 @@ public class IntegrationController : ControllerBase
     }
 
     [HttpPost("benhii/execute")]
+    [RequireLickSecurity]
     public async Task<ActionResult<BenhiiStatusResult>> ExecuteBenhii([FromBody] BenhiiStatusRequest request)
     {
         try
@@ -98,6 +104,7 @@ public class IntegrationController : ControllerBase
     }
 
     [HttpPost("admiral-togo/execute")]
+    [RequireLickSecurity]
     public async Task<ActionResult<AdmiralTogoResult>> ExecuteAdmiralTogo([FromBody] AdmiralTogoRequest request)
     {
         try
@@ -114,6 +121,7 @@ public class IntegrationController : ControllerBase
     }
 
     [HttpPost("captain-benton/execute")]
+    [RequireLickSecurity]
     public async Task<ActionResult<CaptainBentonResult>> ExecuteCaptainBenton([FromBody] CaptainBentonRequest request)
     {
         try
@@ -130,6 +138,7 @@ public class IntegrationController : ControllerBase
     }
 
     [HttpPost("king-kong/execute")]
+    [RequireLickSecurity]
     public async Task<ActionResult<KingKongResult>> ExecuteKingKong([FromBody] KingKongRequest request)
     {
         try
@@ -146,6 +155,7 @@ public class IntegrationController : ControllerBase
     }
 
     [HttpPost("general-benjii/execute")]
+    [RequireLickSecurity]
     public async Task<ActionResult<GeneralBenjiiResult>> ExecuteGeneralBenjii([FromBody] GeneralBenjiiRequest request)
     {
         try
@@ -162,6 +172,7 @@ public class IntegrationController : ControllerBase
     }
 
     [HttpPost("hachiko/execute")]
+    [RequireLickSecurity]
     public async Task<ActionResult<HachikoResult>> ExecuteHachiko([FromBody] HachikoRequest request)
     {
         try
@@ -178,6 +189,7 @@ public class IntegrationController : ControllerBase
     }
 
     [HttpGet("status/all")]
+    [RequireLickSecurity]
     public async Task<ActionResult> GetAllIntegrationStatus()
     {
         try

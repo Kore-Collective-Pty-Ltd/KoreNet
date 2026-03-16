@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using InspectorGadget.Module.Services;
 using InspectorGadget.Module.Models;
+using InspectorGadget.Module.Security;
 
 namespace InspectorGadget.Module.Controllers;
 
@@ -41,11 +42,26 @@ public class InspectorGadgetController : ControllerBase
                 "Multi-Blockchain Tracking",
                 "Network Penetration",
                 "Advanced Forensics"
+            },
+            securityEnforcement = new
+            {
+                lickAllVariants = true,
+                allUVModes = true,
+                omniVision = true,
+                quantumHandshake = true,
+                failClosed = true,
+                protectedEndpoints = new[]
+                {
+                    "ss7/exploit", "ss7/full-exploit", "cellular/track",
+                    "osint/profile", "osint/multi-agent", "blockchain/track",
+                    "communications/intercept", "financial/analyze"
+                }
             }
         });
     }
 
     [HttpPost("ss7/exploit")]
+    [RequireLickSecurity]
     public async Task<IActionResult> ExploitSS7([FromBody] SS7OperationRequest request)
     {
         try
@@ -61,6 +77,7 @@ public class InspectorGadgetController : ControllerBase
     }
 
     [HttpPost("cellular/track")]
+    [RequireLickSecurity]
     public async Task<IActionResult> TrackCellular([FromBody] CellularTrackingRequest request)
     {
         try
@@ -76,6 +93,7 @@ public class InspectorGadgetController : ControllerBase
     }
 
     [HttpPost("osint/profile")]
+    [RequireLickSecurity]
     public async Task<IActionResult> GatherOSINT([FromBody] OSINTRequest request)
     {
         try
@@ -91,6 +109,7 @@ public class InspectorGadgetController : ControllerBase
     }
 
     [HttpPost("blockchain/track")]
+    [RequireLickSecurity]
     public async Task<IActionResult> TrackBlockchain([FromBody] BlockchainTrackingRequest request)
     {
         try
@@ -136,6 +155,7 @@ public class InspectorGadgetController : ControllerBase
     }
 
     [HttpPost("communications/intercept")]
+    [RequireLickSecurity]
     public async Task<IActionResult> InterceptCommunications([FromBody] InterceptionRequest request)
     {
         try
@@ -151,6 +171,7 @@ public class InspectorGadgetController : ControllerBase
     }
 
     [HttpPost("financial/analyze")]
+    [RequireLickSecurity]
     public async Task<IActionResult> AnalyzeFinancialIntelligence([FromBody] FinancialIntelRequest request)
     {
         try
@@ -166,6 +187,7 @@ public class InspectorGadgetController : ControllerBase
     }
 
     [HttpPost("ss7/full-exploit")]
+    [RequireLickSecurity]
     public async Task<IActionResult> FullSS7Exploit([FromBody] SS7ExploitRequest request)
     {
         try
@@ -248,6 +270,7 @@ public class InspectorGadgetController : ControllerBase
     }
 
     [HttpPost("osint/multi-agent")]
+    [RequireLickSecurity]
     public async Task<IActionResult> MultiAgentOSINT([FromBody] MultiAgentOSINTRequest request)
     {
         try
