@@ -174,6 +174,12 @@ class AuthMiddleware:
         lick_ts = request.headers.get("x-lick-ts", "")
         if lick_sig and lick_ts:
             lick_key = _get_lick_key_bytes()
+            if not lick_key:
+                logger.debug(
+                    "LICK headers present but no HMAC key configured; "
+                    "falling through to JWT auth: path=%s",
+                    request.url.path,
+                )
             if lick_key:
                 body_bytes = await request.body()
                 if _validate_lick_signature(body_bytes, lick_sig, lick_ts, lick_key):
