@@ -35,7 +35,7 @@ except ImportError:
 
 # Configuration
 TIMESTAMP = datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')
-OUTPUT_DIR = Path(f"/home/ubuntu/repos/KoreNet/GBCC_Ops_Request_FNB_ACK_{TIMESTAMP}")
+OUTPUT_DIR = Path(__file__).parent / f"GBCC_Ops_Request_FNB_ACK_{TIMESTAMP}"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 # LICK Protocol
