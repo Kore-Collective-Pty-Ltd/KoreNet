@@ -51,6 +51,7 @@ from .security_hardening import SecurityHardeningManager, ThreatCategory, Securi
 from .observability import ObservabilityManager, MetricType as ObsMetricType, AlertState, AlertSeverity as ObsAlertSeverity
 from .bank_onboarding_automation import BankOnboardingAutomation, OnboardingPhase, DocumentType
 from .load_testing import LoadTestingManager, ScenarioType, ScenarioStatus
+from .sarb_pasa_certification import SARBPASACertificationManager, CertificationType, CertificationStatus
 
 __all__ = [
     "BICValidator",
@@ -148,4 +149,7 @@ __all__ = [
     "LoadTestingManager",
     "ScenarioType",
     "ScenarioStatus",
+    "SARBPASACertificationManager",
+    "CertificationType",
+    "CertificationStatus",
 ]
