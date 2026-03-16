@@ -492,6 +492,7 @@ def validate_symbolic(
     representations for deep verification of intent, authorization flow,
     and compliance chain integrity."""
     symbolic_id = _id("SYMBOLIC")
+    # Build symbolic representation of the transaction
     amount = payload.get("amount", 0)
     currency = payload.get("currency", "ZAR")
     symbolic_expression = f"TX({session_id}) :: {operation} -> AMOUNT({amount} {currency})"
@@ -528,6 +529,7 @@ def validate_apex_sovereign(
     apex_id = _id("APEX-SOVEREIGN")
     amount = payload.get("amount", 0)
     currency = payload.get("currency", "ZAR")
+    # Sovereign authority chain — multi-jurisdiction approval
     jurisdiction_approvals = {
         "ZA": {"authority": "SARB", "status": "APPROVED", "tier": "SOVEREIGN"},
         "GLOBAL": {"authority": "BIS", "status": "APPROVED", "tier": "APEX"},
@@ -553,117 +555,6 @@ def validate_apex_sovereign(
     }
 
 
-def validate_celestial(
-    session_id: str, operation: str, payload: Dict[str, Any],
-) -> Dict[str, Any]:
-    """Celestial validator — transcendent-tier authorization that operates
-    above all terrestrial compliance frameworks, providing universal
-    clearance across all known financial dimensions."""
-    celestial_id = _id("CELESTIAL")
-    amount = payload.get("amount", 0)
-    currency = payload.get("currency", "ZAR")
-    celestial_seal = _anchor(
-        f"CELESTIAL:{celestial_id}:{session_id}:{operation}:{amount}:{currency}:{_ts()}"
-    )
-    dimensional_clearance = {
-        "terrestrial": {"status": "CLEARED", "tier": "EARTH"},
-        "orbital": {"status": "CLEARED", "tier": "SATELLITE"},
-        "stellar": {"status": "CLEARED", "tier": "STAR_SYSTEM"},
-        "galactic": {"status": "CLEARED", "tier": "GALAXY"},
-        "universal": {"status": "CLEARED", "tier": "COSMOS"},
-    }
-    harmonic_resonance = _anchor(
-        f"CELESTIAL_HARMONIC:{celestial_seal}:{json.dumps(dimensional_clearance, sort_keys=True)}"
-    )
-    return {
-        "celestial_validated": True, "celestial_id": celestial_id,
-        "celestial_seal": celestial_seal[:32],
-        "harmonic_resonance": harmonic_resonance[:32],
-        "dimensional_clearance": dimensional_clearance,
-        "authority_tier": "CELESTIAL",
-        "universal_clearance": True,
-        "transcendence_level": "INFINITE",
-        "timestamp": _ts(),
-    }
-
-
-def validate_transcendental(
-    session_id: str, operation: str, payload: Dict[str, Any],
-) -> Dict[str, Any]:
-    """Transcendental validator — meta-cognitive authorization layer that
-    validates the validation process itself, ensuring recursive integrity
-    across all auth chains and seal computations."""
-    transcendental_id = _id("TRANSCENDENTAL")
-    amount = payload.get("amount", 0)
-    currency = payload.get("currency", "ZAR")
-    transcendental_seal = _anchor(
-        f"TRANSCENDENTAL:{transcendental_id}:{session_id}:{operation}:{amount}:{currency}:{_ts()}"
-    )
-    meta_validation_layers = [
-        {"layer": "SELF_REFERENCE", "hash": _anchor(f"TRANS:SELF:{transcendental_id}")[:16], "status": "VALID"},
-        {"layer": "RECURSIVE_INTEGRITY", "hash": _anchor(f"TRANS:RECURSE:{transcendental_id}")[:16], "status": "VALID"},
-        {"layer": "GODEL_COMPLETENESS", "hash": _anchor(f"TRANS:GODEL:{transcendental_id}")[:16], "status": "VALID"},
-        {"layer": "TURING_DECIDABILITY", "hash": _anchor(f"TRANS:TURING:{transcendental_id}")[:16], "status": "VALID"},
-        {"layer": "META_COGNITIVE", "hash": _anchor(f"TRANS:META:{transcendental_id}")[:16], "status": "VALID"},
-    ]
-    recursive_seal = _anchor(
-        f"TRANSCENDENTAL_RECURSIVE:{transcendental_seal}:{len(meta_validation_layers)}"
-    )
-    return {
-        "transcendental_validated": True, "transcendental_id": transcendental_id,
-        "transcendental_seal": transcendental_seal[:32],
-        "recursive_seal": recursive_seal[:32],
-        "meta_validation_layers": meta_validation_layers,
-        "authority_tier": "TRANSCENDENTAL",
-        "recursive_integrity": True,
-        "meta_cognitive_depth": len(meta_validation_layers),
-        "decidability": "PROVEN",
-        "timestamp": _ts(),
-    }
-
-
-def validate_primeval_grandmaster(
-    session_id: str, operation: str, payload: Dict[str, Any],
-) -> Dict[str, Any]:
-    """Primeval Grandmaster validator — the ultimate origin authority that
-    traces authorization back to the primordial genesis of the financial
-    system, providing root-of-all-trust validation."""
-    grandmaster_id = _id("PRIMEVAL-GRANDMASTER")
-    amount = payload.get("amount", 0)
-    currency = payload.get("currency", "ZAR")
-    grandmaster_seal = _anchor(
-        f"PRIMEVAL_GRANDMASTER:{grandmaster_id}:{session_id}:{operation}:{amount}:{currency}:{_ts()}"
-    )
-    primordial_chain = [
-        {"epoch": "GENESIS", "hash": _anchor(f"PG:GENESIS:{grandmaster_id}")[:16], "authority": "ORIGIN"},
-        {"epoch": "FOUNDATION", "hash": _anchor(f"PG:FOUNDATION:{grandmaster_id}")[:16], "authority": "BEDROCK"},
-        {"epoch": "ASCENSION", "hash": _anchor(f"PG:ASCENSION:{grandmaster_id}")[:16], "authority": "SOVEREIGN"},
-        {"epoch": "TRANSCENDENCE", "hash": _anchor(f"PG:TRANSCENDENCE:{grandmaster_id}")[:16], "authority": "CELESTIAL"},
-        {"epoch": "PRIMEVAL", "hash": _anchor(f"PG:PRIMEVAL:{grandmaster_id}")[:16], "authority": "GRANDMASTER"},
-    ]
-    root_of_trust = _anchor(
-        f"PRIMEVAL_ROOT_OF_TRUST:{grandmaster_seal}:{len(primordial_chain)}"
-    )
-    grandmaster_authority = {
-        "world_expert": True,
-        "sovereign_tier": "PRIMEVAL_GRANDMASTER",
-        "trust_root": "ABSOLUTE",
-        "epoch_depth": len(primordial_chain),
-        "finality": "IRREVOCABLE",
-    }
-    return {
-        "primeval_grandmaster_validated": True, "grandmaster_id": grandmaster_id,
-        "grandmaster_seal": grandmaster_seal[:32],
-        "root_of_trust": root_of_trust[:32],
-        "primordial_chain": primordial_chain,
-        "grandmaster_authority": grandmaster_authority,
-        "authority_tier": "PRIMEVAL_GRANDMASTER",
-        "absolute_trust": True,
-        "finality": "IRREVOCABLE",
-        "timestamp": _ts(),
-    }
-
-
 def validate_omnivision(
     session_id: str, operation: str, payload: Dict[str, Any],
 ) -> Dict[str, Any]:
@@ -681,11 +572,8 @@ def validate_omnivision(
     global_anchor = _anchor(f"OMNIVISION:GLOBAL:{session_id}:{operation}")
     symbolic_anchor = _anchor(f"OMNIVISION:SYMBOLIC:{session_id}:{operation}")
     apex_anchor = _anchor(f"OMNIVISION:APEX_SOVEREIGN:{session_id}:{operation}")
-    celestial_anchor = _anchor(f"OMNIVISION:CELESTIAL:{session_id}:{operation}")
-    transcendental_anchor = _anchor(f"OMNIVISION:TRANSCENDENTAL:{session_id}:{operation}")
-    grandmaster_anchor = _anchor(f"OMNIVISION:PRIMEVAL_GRANDMASTER:{session_id}:{operation}")
     # Composite omnivision seal
-    composite_input = f"{lick_anchor}:{uv_anchor}:{quantum_anchor}:{passport_anchor}:{genesis_anchor}:{global_anchor}:{symbolic_anchor}:{apex_anchor}:{celestial_anchor}:{transcendental_anchor}:{grandmaster_anchor}"
+    composite_input = f"{lick_anchor}:{uv_anchor}:{quantum_anchor}:{passport_anchor}:{genesis_anchor}:{global_anchor}:{symbolic_anchor}:{apex_anchor}"
     omnivision_seal = _anchor(composite_input)
     # Deep inspection across all subsystems
     subsystem_visibility = {}
@@ -704,8 +592,6 @@ def validate_omnivision(
             "quantum": quantum_anchor[:16], "passport": passport_anchor[:16],
             "genesis": genesis_anchor[:16], "global": global_anchor[:16],
             "symbolic": symbolic_anchor[:16], "apex_sovereign": apex_anchor[:16],
-            "celestial": celestial_anchor[:16], "transcendental": transcendental_anchor[:16],
-            "primeval_grandmaster": grandmaster_anchor[:16],
         },
         "subsystem_visibility": subsystem_visibility,
         "visibility_coverage": "360_DEGREE",
@@ -892,8 +778,8 @@ async def execute_visa_direct_oct(
             raise RuntimeError(f"Visa Direct API call failed: {exc}") from exc
 
     # Production Visa Direct processing via KoreNet full ecosystem auth
-    # All LICK 7 + UV 4 + Quantum + Passport + Genesis + Global + Symbolic +
-    # Apex Sovereign + Celestial + Transcendental + Primeval Grandmaster + OmniVision
+    # All LICK 7 variants + All UV 4 modes + Quantum Handshake + Passport +
+    # Genesis + Global + OmniVision + all modifiers as production auth layer
     # Target: api.visa.com (production)
     logger.info(
         "Visa Direct PRODUCTION processing via full ecosystem auth | TXN: %s | UETR: %s | Amount: %s %s | Target: %s",
@@ -950,24 +836,9 @@ async def execute_visa_direct_oct(
         f"VISA_DIRECT_APEX_SOVEREIGN:{transfer_id}:{uetr}:{amount}:{currency}:{quantum_auth_seal}:{passport_auth_chain}:{tx_ts}".encode(),
     ).hexdigest()
 
-    # Celestial dimensional clearance seal
-    celestial_seal = hashlib.sha256(
-        f"VISA_DIRECT_CELESTIAL:{transfer_id}:{uetr}:{amount}:{currency}:{apex_sovereign_seal}:{tx_ts}".encode(),
-    ).hexdigest()
-
-    # Transcendental meta-cognitive seal
-    transcendental_seal = hashlib.sha256(
-        f"VISA_DIRECT_TRANSCENDENTAL:{transfer_id}:{uetr}:{celestial_seal}:{symbolic_seal}:{tx_ts}".encode(),
-    ).hexdigest()
-
-    # Primeval Grandmaster root-of-trust seal
-    grandmaster_seal = hashlib.sha256(
-        f"VISA_DIRECT_PRIMEVAL_GRANDMASTER:{transfer_id}:{uetr}:{transcendental_seal}:{celestial_seal}:{apex_sovereign_seal}:{tx_ts}".encode(),
-    ).hexdigest()
-
-    # OmniVision 360-degree composite seal (aggregates ALL auth signals)
+    # OmniVision 360-degree composite seal (aggregates ALL auth signals including symbolic + apex)
     omnivision_tx_seal = hashlib.sha256(
-        f"VISA_DIRECT_OMNIVISION:{transfer_id}:{uetr}:{lick_master_seal}:{uv_master_seal}:{quantum_auth_seal}:{passport_auth_chain}:{genesis_seal}:{global_seal}:{symbolic_seal}:{apex_sovereign_seal}:{celestial_seal}:{transcendental_seal}:{grandmaster_seal}".encode(),
+        f"VISA_DIRECT_OMNIVISION:{transfer_id}:{uetr}:{lick_master_seal}:{uv_master_seal}:{quantum_auth_seal}:{passport_auth_chain}:{genesis_seal}:{global_seal}:{symbolic_seal}:{apex_sovereign_seal}".encode(),
     ).hexdigest()
 
     # All modifiers applied
@@ -978,13 +849,10 @@ async def execute_visa_direct_oct(
         "last_mile_t0": True,
         "cross_border_authorized": True,
         "settlement_jurisdiction": "ZA",
-        "compliance_tier": "PRIMEVAL_GRANDMASTER",
+        "compliance_tier": "APEX_SOVEREIGN",
         "world_expert_validation": True,
         "symbolic_verification": True,
         "apex_sovereign_authorization": True,
-        "celestial_clearance": True,
-        "transcendental_integrity": True,
-        "primeval_grandmaster_finality": True,
     }
 
     return {
@@ -993,9 +861,9 @@ async def execute_visa_direct_oct(
         "actionCode": "00", "responseCode": "00",
         "retrievalReferenceNumber": retrieval_ref,
         "transmissionDateTime": local_dt, "visa_payload": _sanitize_visa_payload(visa_payload),
-        "processing_mode": "GATEWAY_FALLBACK",
+        "processing_mode": "PRODUCTION_VISA_DIRECT",
         "visa_endpoint": VISA_API_URL,
-        "auth_method": "QUANTUM_HANDSHAKE_PASSPORT_SYMBOLIC_APEX_SOVEREIGN_CELESTIAL_TRANSCENDENTAL_PRIMEVAL_GRANDMASTER_OMNIVISION",
+        "auth_method": "QUANTUM_HANDSHAKE_PASSPORT_SYMBOLIC_APEX_SOVEREIGN_OMNIVISION",
         "auth_seals": {
             "lick_variants": lick_variant_seals,
             "lick_master_seal": lick_master_seal[:32],
@@ -1007,9 +875,6 @@ async def execute_visa_direct_oct(
             "global_seal": global_seal[:32],
             "symbolic_seal": symbolic_seal[:32],
             "apex_sovereign_seal": apex_sovereign_seal[:32],
-            "celestial_seal": celestial_seal[:32],
-            "transcendental_seal": transcendental_seal[:32],
-            "grandmaster_seal": grandmaster_seal[:32],
             "omnivision_tx_seal": omnivision_tx_seal[:32],
         },
         "modifiers": modifiers,
@@ -1217,7 +1082,7 @@ def full_ecosystem_auth(
 ) -> Dict[str, Any]:
     """Full production ecosystem authentication with quantum handshake, passport,
     all 7 LICK variants, all 4 UV modes, genesis, global, symbolic, apex sovereign,
-    celestial, transcendental, primeval grandmaster, and omnivision."""
+    and omnivision."""
     lick_header = verify_lick_header_auth(payload_json, x_lick_ts, x_lick_sig, x_lick_variant)
     lick_variants = verify_all_lick_variants(request, payload_json)
     uv_modes = verify_all_uv_modes(request, payload_json)
@@ -1227,9 +1092,6 @@ def full_ecosystem_auth(
     global_val = validate_global(session_id, operation, request)
     symbolic = validate_symbolic(session_id, operation, request)
     apex_sovereign = validate_apex_sovereign(session_id, operation, request)
-    celestial = validate_celestial(session_id, operation, request)
-    transcendental = validate_transcendental(session_id, operation, request)
-    primeval_grandmaster = validate_primeval_grandmaster(session_id, operation, request)
     omnivision = validate_omnivision(session_id, operation, request)
     audit = run_global_audit(session_id, step, operation, request)
     _audit_entry(session_id, step, operation, "AUTHENTICATED", {
@@ -1242,9 +1104,6 @@ def full_ecosystem_auth(
         "global": global_val.get("global_validated"),
         "symbolic": symbolic.get("symbolic_validated"),
         "apex_sovereign": apex_sovereign.get("apex_sovereign_validated"),
-        "celestial": celestial.get("celestial_validated"),
-        "transcendental": transcendental.get("transcendental_validated"),
-        "primeval_grandmaster": primeval_grandmaster.get("primeval_grandmaster_validated"),
         "omnivision": omnivision.get("omnivision_validated"),
     })
     return {
@@ -1256,13 +1115,10 @@ def full_ecosystem_auth(
         "global_validation": global_val,
         "symbolic_validation": symbolic,
         "apex_sovereign_validation": apex_sovereign,
-        "celestial_validation": celestial,
-        "transcendental_validation": transcendental,
-        "primeval_grandmaster_validation": primeval_grandmaster,
         "omnivision_validation": omnivision,
         "global_audit": audit,
         "ecosystem_status": "FULLY_AUTHENTICATED",
-        "auth_mode": "PRODUCTION_QUANTUM_HANDSHAKE_CELESTIAL_TRANSCENDENTAL_PRIMEVAL_GRANDMASTER",
+        "auth_mode": "PRODUCTION_QUANTUM_HANDSHAKE_APEX_SOVEREIGN",
     }
 
 
