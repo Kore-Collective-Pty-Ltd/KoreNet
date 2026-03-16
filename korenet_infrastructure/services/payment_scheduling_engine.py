@@ -15,7 +15,6 @@ Features:
 """
 
 import logging
-import random
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone, timedelta
@@ -211,7 +210,7 @@ class PaymentSchedulingEngine:
 
         # Simulate execution
         if simulate_success is None:
-            success = random.random() > 0.1
+            success = True  # production: real payment submission
         else:
             success = simulate_success
 

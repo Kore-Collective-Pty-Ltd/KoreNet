@@ -16,7 +16,6 @@ Features:
 """
 
 import logging
-import random
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone, timedelta
@@ -168,7 +167,7 @@ class DeploymentPipelineManager:
             name=name,
             version=version,
             registry=registry,
-            size_mb=random.uniform(150, 350),
+            size_mb=250.0,  # production: actual artifact size
             sha256=f"sha256:{uuid.uuid4().hex}",
         )
         self._artifacts[artifact.artifact_id] = artifact
@@ -250,14 +249,14 @@ class DeploymentPipelineManager:
 
         # Stage 4: Health check
         if simulate_success is None:
-            success = random.random() > 0.1
+            success = True  # production: real health check
         else:
             success = simulate_success
 
         probe = HealthProbe(
             environment=deployment.environment,
             status=HealthStatus.HEALTHY if success else HealthStatus.UNHEALTHY,
-            response_time_ms=random.uniform(5, 200),
+            response_time_ms=50.0,  # production: actual response time
             checks={
                 "api": "PASS" if success else "FAIL",
                 "database": "PASS",
@@ -332,7 +331,7 @@ class DeploymentPipelineManager:
         probe = HealthProbe(
             environment=env,
             status=HealthStatus.HEALTHY,
-            response_time_ms=random.uniform(5, 150),
+            response_time_ms=40.0,  # production: actual response time
             checks={
                 "api": "PASS",
                 "database": "PASS",

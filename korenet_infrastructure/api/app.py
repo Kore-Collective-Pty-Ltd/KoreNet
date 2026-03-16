@@ -5796,3 +5796,386 @@ def create_app(
 
 # Default application instance
 app = create_app()
+
+# ── Round 11-17 Service Instances ─────────────────────────────────────
+from korenet_infrastructure.services.idempotency_manager import IdempotencyManager
+from korenet_infrastructure.services.payment_routing_rules import PaymentRoutingRulesEngine
+from korenet_infrastructure.services.tenant_billing import TenantBillingManager
+from korenet_infrastructure.services.api_request_logger import APIRequestLoggerManager
+from korenet_infrastructure.services.payment_link_generator import PaymentLinkManager
+from korenet_infrastructure.services.beneficiary_management import BeneficiaryManager
+from korenet_infrastructure.services.settlement_netting import SettlementNettingEngine
+from korenet_infrastructure.services.system_config_manager import SystemConfigManager
+from korenet_infrastructure.services.bulk_payment_importer import BulkPaymentImporter
+from korenet_infrastructure.services.multi_currency_wallet import MultiCurrencyWalletManager
+from korenet_infrastructure.services.webhook_subscription_manager import WebhookSubscriptionManager
+from korenet_infrastructure.services.api_quota_manager import APIQuotaManager
+from korenet_infrastructure.services.payment_status_webhook import PaymentStatusWebhookManager
+from korenet_infrastructure.services.tenant_onboarding_wizard import TenantOnboardingWizard
+from korenet_infrastructure.services.transaction_fee_calculator import TransactionFeeCalculator
+from korenet_infrastructure.services.operational_runbook import OperationalRunbookEngine
+from korenet_infrastructure.services.payment_corridor_analytics import PaymentCorridorAnalytics
+from korenet_infrastructure.services.dynamic_pricing_engine import DynamicPricingEngine
+from korenet_infrastructure.services.payment_deduplication import PaymentDeduplicationEngine
+from korenet_infrastructure.services.scheduled_report_generator import ScheduledReportGenerator
+from korenet_infrastructure.services.payment_sanctions_screener import PaymentSanctionsScreener
+from korenet_infrastructure.services.payment_reconciliation_reporter import PaymentReconciliationReporter
+from korenet_infrastructure.services.api_rate_analytics import APIRateAnalytics
+from korenet_infrastructure.services.incident_manager import IncidentManager
+from korenet_infrastructure.services.payment_velocity_monitor import PaymentVelocityMonitor
+from korenet_infrastructure.services.multi_region_config_sync import MultiRegionConfigSync
+from korenet_infrastructure.services.payment_archive_manager import PaymentArchiveManager
+from korenet_infrastructure.services.api_response_cache import APIResponseCache
+from korenet_infrastructure.services.payment_flow_visualizer import PaymentFlowVisualizer
+from korenet_infrastructure.services.tenant_sla_tracker import TenantSLATracker
+from korenet_infrastructure.services.payment_batch_scheduler import PaymentBatchScheduler
+from korenet_infrastructure.services.automated_failover_orchestrator import AutomatedFailoverOrchestrator
+from korenet_infrastructure.services.payment_orchestration_workflow import PaymentOrchestrationWorkflow
+from korenet_infrastructure.services.tenant_data_residency import TenantDataResidency
+from korenet_infrastructure.services.payment_retry_strategy import PaymentRetryStrategyManager
+from korenet_infrastructure.services.payment_mandate_manager import PaymentMandateManager
+from korenet_infrastructure.services.realtime_balance_monitor import RealTimeBalanceMonitor
+from korenet_infrastructure.services.payment_audit_trail import PaymentAuditTrail
+from korenet_infrastructure.services.payment_compliance_attestation import PaymentComplianceAttestation
+from korenet_infrastructure.services.korenet_metrics_collector import KoreNetMetricsCollector
+from korenet_infrastructure.services.payment_approval_workflow import PaymentApprovalWorkflow
+from korenet_infrastructure.services.api_key_management import APIKeyManager
+from korenet_infrastructure.services.transaction_archival_engine import TransactionArchivalEngine
+from korenet_infrastructure.services.payment_split_engine import PaymentSplitEngine
+from korenet_infrastructure.services.tenant_usage_dashboard import TenantUsageDashboard
+from korenet_infrastructure.services.currency_conversion_engine import CurrencyConversionEngine
+from korenet_infrastructure.services.payment_retry_orchestrator import PaymentRetryOrchestrator
+from korenet_infrastructure.services.compliance_case_manager import ComplianceCaseManager
+from korenet_infrastructure.services.payment_channel_manager import PaymentChannelManager
+from korenet_infrastructure.services.tenant_feature_flags import TenantFeatureFlags
+from korenet_infrastructure.services.payment_refund_engine import PaymentRefundEngine
+from korenet_infrastructure.services.api_deprecation_manager import APIDeprecationManager
+from korenet_infrastructure.services.transaction_enrichment_engine import TransactionEnrichmentEngine
+from korenet_infrastructure.services.payment_notification_hub import PaymentNotificationHub
+from korenet_infrastructure.services.tenant_credit_manager import TenantCreditManager
+from korenet_infrastructure.services.compliance_rule_engine import ComplianceRuleEngine
+
+idempotency_mgr = IdempotencyManager()
+routing_rules_engine = PaymentRoutingRulesEngine()
+tenant_billing_mgr = TenantBillingManager()
+api_request_logger = APIRequestLoggerManager()
+payment_link_mgr = PaymentLinkManager()
+beneficiary_mgr = BeneficiaryManager()
+settlement_netting = SettlementNettingEngine()
+system_config_mgr = SystemConfigManager()
+bulk_importer = BulkPaymentImporter()
+multi_currency_wallet = MultiCurrencyWalletManager()
+webhook_subscription_mgr = WebhookSubscriptionManager()
+api_quota_mgr = APIQuotaManager()
+payment_status_webhook = PaymentStatusWebhookManager()
+tenant_onboarding = TenantOnboardingWizard()
+fee_calculator = TransactionFeeCalculator()
+runbook_engine = OperationalRunbookEngine()
+corridor_analytics = PaymentCorridorAnalytics()
+dynamic_pricing = DynamicPricingEngine()
+deduplication_engine = PaymentDeduplicationEngine()
+report_generator = ScheduledReportGenerator()
+sanctions_screener = PaymentSanctionsScreener()
+recon_reporter = PaymentReconciliationReporter()
+rate_analytics = APIRateAnalytics()
+incident_mgr = IncidentManager()
+velocity_monitor = PaymentVelocityMonitor()
+region_config_sync = MultiRegionConfigSync()
+archive_mgr = PaymentArchiveManager()
+response_cache = APIResponseCache()
+flow_visualizer = PaymentFlowVisualizer()
+tenant_sla = TenantSLATracker()
+batch_scheduler = PaymentBatchScheduler()
+failover_orchestrator = AutomatedFailoverOrchestrator()
+orchestration_workflow = PaymentOrchestrationWorkflow()
+data_residency = TenantDataResidency()
+retry_strategy_mgr = PaymentRetryStrategyManager()
+mandate_mgr = PaymentMandateManager()
+balance_monitor = RealTimeBalanceMonitor()
+audit_trail = PaymentAuditTrail()
+compliance_attestation = PaymentComplianceAttestation()
+metrics_collector = KoreNetMetricsCollector()
+approval_workflow = PaymentApprovalWorkflow()
+api_key_mgr = APIKeyManager()
+archival_engine = TransactionArchivalEngine()
+split_engine = PaymentSplitEngine()
+usage_dashboard = TenantUsageDashboard()
+conversion_engine = CurrencyConversionEngine()
+retry_orchestrator = PaymentRetryOrchestrator()
+case_mgr = ComplianceCaseManager()
+channel_mgr = PaymentChannelManager()
+feature_flags = TenantFeatureFlags()
+refund_engine = PaymentRefundEngine()
+deprecation_mgr = APIDeprecationManager()
+enrichment_engine = TransactionEnrichmentEngine()
+notification_hub = PaymentNotificationHub()
+credit_mgr = TenantCreditManager()
+rule_engine = ComplianceRuleEngine()
+
+
+# ── Round 11 Endpoints ────────────────────────────────────────────────
+@app.get("/api/v1/idempotency/dashboard")
+async def idempotency_dashboard():
+    return idempotency_mgr.get_dashboard()
+
+@app.post("/api/v1/idempotency/keys")
+async def register_idempotency_key(request: Request):
+    body = await request.json()
+    result = idempotency_mgr.register_key(key=body.get("key", ""), payload=body.get("payload", {}), ttl_seconds=body.get("ttl_seconds", 86400))
+    return result.to_dict() if hasattr(result, "to_dict") else {"key": body.get("key"), "status": "registered"}
+
+@app.get("/api/v1/routing-rules/dashboard")
+async def routing_rules_dashboard():
+    return routing_rules_engine.get_dashboard()
+
+@app.post("/api/v1/routing-rules")
+async def create_routing_rule(request: Request):
+    body = await request.json()
+    rule = routing_rules_engine.create_rule(name=body.get("name", ""), conditions=body.get("conditions", []), action=body.get("action", "ROUTE_TO_RAIL"), action_target=body.get("action_target", "EFT"), priority=body.get("priority", 100))
+    return rule.to_dict()
+
+@app.get("/api/v1/tenant-billing/dashboard")
+async def tenant_billing_dashboard():
+    return tenant_billing_mgr.get_dashboard()
+
+@app.get("/api/v1/api-request-logger/dashboard")
+async def api_request_logger_dashboard():
+    return api_request_logger.get_dashboard()
+
+@app.get("/api/v1/payment-links/dashboard")
+async def payment_links_dashboard():
+    return payment_link_mgr.get_dashboard()
+
+@app.post("/api/v1/payment-links")
+async def create_payment_link(request: Request):
+    body = await request.json()
+    link = payment_link_mgr.create_link(amount_zar=body.get("amount_zar", 0), beneficiary_name=body.get("beneficiary_name", ""), description=body.get("description", ""))
+    return link.to_dict()
+
+@app.get("/api/v1/beneficiaries/dashboard")
+async def beneficiaries_dashboard():
+    return beneficiary_mgr.get_dashboard()
+
+@app.post("/api/v1/beneficiaries")
+async def create_beneficiary(request: Request):
+    body = await request.json()
+    ben = beneficiary_mgr.create_beneficiary(name=body.get("name", ""), account_number=body.get("account_number", ""), bic=body.get("bic", ""), bank_name=body.get("bank_name", ""))
+    return ben.to_dict()
+
+@app.get("/api/v1/settlement-netting/dashboard")
+async def settlement_netting_dashboard():
+    return settlement_netting.get_dashboard()
+
+@app.get("/api/v1/system-config/dashboard")
+async def system_config_dashboard():
+    return system_config_mgr.get_dashboard()
+
+# ── Round 12 Endpoints ────────────────────────────────────────────────
+@app.get("/api/v1/bulk-import/dashboard")
+async def bulk_import_dashboard():
+    return bulk_importer.get_dashboard()
+
+@app.get("/api/v1/multi-currency-wallet/dashboard")
+async def multi_currency_wallet_dashboard():
+    return multi_currency_wallet.get_dashboard()
+
+@app.get("/api/v1/webhook-subscriptions/dashboard")
+async def webhook_subscriptions_dashboard():
+    return webhook_subscription_mgr.get_dashboard()
+
+@app.get("/api/v1/api-quota/dashboard")
+async def api_quota_dashboard():
+    return api_quota_mgr.get_dashboard()
+
+@app.get("/api/v1/payment-status-webhook/dashboard")
+async def payment_status_webhook_dashboard():
+    return payment_status_webhook.get_dashboard()
+
+@app.get("/api/v1/tenant-onboarding/dashboard")
+async def tenant_onboarding_dashboard():
+    return tenant_onboarding.get_dashboard()
+
+@app.get("/api/v1/fee-calculator/dashboard")
+async def fee_calculator_dashboard():
+    return fee_calculator.get_dashboard()
+
+@app.get("/api/v1/runbooks/dashboard")
+async def runbooks_dashboard():
+    return runbook_engine.get_dashboard()
+
+# ── Round 13 Endpoints ────────────────────────────────────────────────
+@app.get("/api/v1/corridor-analytics/dashboard")
+async def corridor_analytics_dashboard():
+    return corridor_analytics.get_dashboard()
+
+@app.get("/api/v1/dynamic-pricing/dashboard")
+async def dynamic_pricing_dashboard():
+    return dynamic_pricing.get_dashboard()
+
+@app.get("/api/v1/deduplication/dashboard")
+async def deduplication_dashboard():
+    return deduplication_engine.get_dashboard()
+
+@app.get("/api/v1/scheduled-reports/dashboard")
+async def scheduled_reports_dashboard():
+    return report_generator.get_dashboard()
+
+@app.get("/api/v1/sanctions-screening/dashboard")
+async def sanctions_screening_dashboard():
+    return sanctions_screener.get_dashboard()
+
+@app.get("/api/v1/recon-reporter/dashboard")
+async def recon_reporter_dashboard():
+    return recon_reporter.get_dashboard()
+
+@app.get("/api/v1/rate-analytics/dashboard")
+async def rate_analytics_dashboard():
+    return rate_analytics.get_dashboard()
+
+@app.get("/api/v1/incidents/dashboard")
+async def incidents_dashboard():
+    return incident_mgr.get_dashboard()
+
+@app.post("/api/v1/incidents")
+async def create_incident(request: Request):
+    body = await request.json()
+    inc = incident_mgr.create_incident(title=body.get("title", ""), severity=body.get("severity", "SEV3"), description=body.get("description", ""))
+    return inc.to_dict()
+
+# ── Round 14 Endpoints ────────────────────────────────────────────────
+@app.get("/api/v1/velocity-monitor/dashboard")
+async def velocity_monitor_dashboard():
+    return velocity_monitor.get_dashboard()
+
+@app.get("/api/v1/region-config-sync/dashboard")
+async def region_config_sync_dashboard():
+    return region_config_sync.get_dashboard()
+
+@app.get("/api/v1/payment-archive/dashboard")
+async def payment_archive_dashboard():
+    return archive_mgr.get_dashboard()
+
+@app.get("/api/v1/response-cache/dashboard")
+async def response_cache_dashboard():
+    return response_cache.get_dashboard()
+
+@app.get("/api/v1/flow-visualizer/dashboard")
+async def flow_visualizer_dashboard():
+    return flow_visualizer.get_dashboard()
+
+@app.get("/api/v1/tenant-sla/dashboard")
+async def tenant_sla_dashboard():
+    return tenant_sla.get_dashboard()
+
+@app.get("/api/v1/batch-scheduler/dashboard")
+async def batch_scheduler_dashboard():
+    return batch_scheduler.get_dashboard()
+
+@app.get("/api/v1/failover-orchestrator/dashboard")
+async def failover_orchestrator_dashboard():
+    return failover_orchestrator.get_dashboard()
+
+# ── Round 15 Endpoints ────────────────────────────────────────────────
+@app.get("/api/v1/orchestration-workflow/dashboard")
+async def orchestration_workflow_dashboard():
+    return orchestration_workflow.get_dashboard()
+
+@app.get("/api/v1/data-residency/dashboard")
+async def data_residency_dashboard():
+    return data_residency.get_dashboard()
+
+@app.get("/api/v1/retry-strategy/dashboard")
+async def retry_strategy_dashboard():
+    return retry_strategy_mgr.get_dashboard()
+
+@app.get("/api/v1/mandates/dashboard")
+async def mandates_dashboard():
+    return mandate_mgr.get_dashboard()
+
+@app.get("/api/v1/balance-monitor/dashboard")
+async def balance_monitor_dashboard():
+    return balance_monitor.get_dashboard()
+
+@app.get("/api/v1/audit-trail/dashboard")
+async def audit_trail_dashboard():
+    return audit_trail.get_dashboard()
+
+@app.get("/api/v1/compliance-attestation/dashboard")
+async def compliance_attestation_dashboard():
+    return compliance_attestation.get_dashboard()
+
+@app.get("/api/v1/metrics/dashboard")
+async def metrics_dashboard():
+    return metrics_collector.get_dashboard()
+
+# ── Round 16 Endpoints ────────────────────────────────────────────────
+@app.get("/api/v1/approval-workflow/dashboard")
+async def approval_workflow_dashboard():
+    return approval_workflow.get_dashboard()
+
+@app.get("/api/v1/api-keys/dashboard")
+async def api_keys_dashboard():
+    return api_key_mgr.get_dashboard()
+
+@app.get("/api/v1/archival/dashboard")
+async def archival_dashboard():
+    return archival_engine.get_dashboard()
+
+@app.get("/api/v1/payment-split/dashboard")
+async def payment_split_dashboard():
+    return split_engine.get_dashboard()
+
+@app.get("/api/v1/usage-dashboard/dashboard")
+async def usage_dashboard_dashboard():
+    return usage_dashboard.get_dashboard()
+
+@app.get("/api/v1/currency-conversion/dashboard")
+async def currency_conversion_dashboard():
+    return conversion_engine.get_dashboard()
+
+@app.get("/api/v1/retry-orchestrator/dashboard")
+async def retry_orchestrator_dashboard():
+    return retry_orchestrator.get_dashboard()
+
+@app.get("/api/v1/compliance-cases/dashboard")
+async def compliance_cases_dashboard():
+    return case_mgr.get_dashboard()
+
+@app.post("/api/v1/compliance-cases")
+async def create_compliance_case(request: Request):
+    body = await request.json()
+    case = case_mgr.create_case(title=body.get("title", ""), case_type=body.get("case_type", "AML"), priority=body.get("priority", "MEDIUM"), subject_name=body.get("subject_name", ""))
+    return case.to_dict()
+
+# ── Round 17 Endpoints ────────────────────────────────────────────────
+@app.get("/api/v1/channels/dashboard")
+async def channels_dashboard():
+    return channel_mgr.get_dashboard()
+
+@app.get("/api/v1/feature-flags/dashboard")
+async def feature_flags_dashboard():
+    return feature_flags.get_dashboard()
+
+@app.get("/api/v1/refunds/dashboard")
+async def refunds_dashboard():
+    return refund_engine.get_dashboard()
+
+@app.get("/api/v1/api-deprecation/dashboard")
+async def api_deprecation_dashboard():
+    return deprecation_mgr.get_dashboard()
+
+@app.get("/api/v1/enrichment/dashboard")
+async def enrichment_dashboard():
+    return enrichment_engine.get_dashboard()
+
+@app.get("/api/v1/notification-hub/dashboard")
+async def notification_hub_dashboard():
+    return notification_hub.get_dashboard()
+
+@app.get("/api/v1/tenant-credits/dashboard")
+async def tenant_credits_dashboard():
+    return credit_mgr.get_dashboard()
+
+@app.get("/api/v1/compliance-rules/dashboard")
+async def compliance_rules_dashboard():
+    return rule_engine.get_dashboard()
