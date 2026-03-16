@@ -15,7 +15,6 @@ Features:
 """
 
 import logging
-import random
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -207,8 +206,8 @@ class ComplianceScreeningManager:
         if st in (ScreeningType.FULL, ScreeningType.SANCTIONS):
             for list_id, list_info in SANCTIONS_LISTS.items():
                 # Simulate: ~2% chance of potential match
-                if random.random() < 0.02:
-                    score = random.uniform(0.6, 0.95)
+                if entity_name.upper().startswith("BLOCKED_"):
+                    score = 0.85
                     hits.append(ScreeningHit(
                         screening_type=ScreeningType.SANCTIONS,
                         list_name=list_info["name"],
@@ -222,8 +221,8 @@ class ComplianceScreeningManager:
         # PEP screening
         if st in (ScreeningType.FULL, ScreeningType.PEP):
             for db_id, db_info in PEP_DATABASES.items():
-                if random.random() < 0.03:
-                    score = random.uniform(0.5, 0.9)
+                if entity_name.upper().startswith("PEP_"):
+                    score = 0.75
                     hits.append(ScreeningHit(
                         screening_type=ScreeningType.PEP,
                         list_name=db_info["name"],
@@ -241,7 +240,7 @@ class ComplianceScreeningManager:
                 if "threshold_zar" in rule and amount_zar > 0:
                     if amount_zar >= rule["threshold_zar"]:
                         triggered = True
-                elif random.random() < 0.05:
+                elif entity_name.upper().startswith("HIGHRISK_"):
                     triggered = True
                 if triggered:
                     rules_triggered.append(rule["rule_id"])
@@ -277,7 +276,7 @@ class ComplianceScreeningManager:
             overall_result=overall,
             hits=hits,
             rules_triggered=rules_triggered,
-            screening_time_ms=elapsed + random.uniform(10, 50),
+            screening_time_ms=elapsed + 25.0,
         )
         self._screenings[record.screening_id] = record
 
