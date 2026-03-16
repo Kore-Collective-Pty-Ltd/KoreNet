@@ -361,20 +361,25 @@ def add_signatory_table(doc):
     return table
 
 
+# Path to the signed/dated KC stamp (rectangular company stamp with Date/Signature)
+KC_SIGNED_STAMP_PATH = str(_REPO_ROOT / "assets" / "kore_collective_stamp_signed_dated.png")
+
+
 def add_stamp_paragraph(doc):
-    """Add minimal KC signed-dated stamp with date — branding overlay handles crest/seal."""
-    stamp_img = str(_REPO_ROOT / "assets" / "kore_collective_stamp_signed_dated.png")
-    if os.path.exists(stamp_img):
+    """Add Kore Collective signed-dated stamp with current date to document."""
+    # Current date above the stamp
+    p_date = doc.add_paragraph()
+    p_date.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    r_date = p_date.add_run(NOW.strftime("%Y-%m-%d"))
+    r_date.font.size = Pt(9)
+    r_date.font.color.rgb = RGBColor(0x1B, 0x3A, 0x6B)
+    # KC signed/dated stamp image
+    if os.path.exists(KC_SIGNED_STAMP_PATH):
         p = doc.add_paragraph()
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         r = p.add_run()
-        r.add_picture(stamp_img, width=Inches(2.0))
-    p2 = doc.add_paragraph()
-    p2.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    r2 = p2.add_run(NOW.strftime("%Y-%m-%d"))
-    r2.font.size = Pt(8)
-    r2.font.color.rgb = RGBColor(0x4A, 0x55, 0x68)
-    return p2
+        r.add_picture(KC_SIGNED_STAMP_PATH, width=Inches(2.0))
+    return p_date
 
 
 def add_image_to_doc(doc, img_path, width_inches=5.5, caption=None):
@@ -554,7 +559,7 @@ def _create_branding_overlay_page(
     )
 
     # ── Green AUTHORISED stamp ───────────────────────────────────────────
-    stamp_w, stamp_h = 2.0 * rl_inch, 0.38 * rl_inch
+    stamp_w, stamp_h = 2.8 * rl_inch, 0.45 * rl_inch
     stamp_x = (w - stamp_w) / 2
     stamp_y = h - bar_h - stamp_h - 0.08 * rl_inch
 
@@ -565,13 +570,13 @@ def _create_branding_overlay_page(
 
     c.setFillColor(_BRAND_GREEN_BORDER)
     c.setFont("Helvetica-Bold", 11)
-    c.drawCentredString(w / 2, stamp_y + stamp_h - 0.18 * rl_inch, "AUTHORISED")
+    c.drawCentredString(w / 2, stamp_y + stamp_h - 0.17 * rl_inch, "AUTHORISED")
 
     kore_id_ref = ncd_cfg.get("kore_id_ref", "")
     issue_date = ncd_cfg.get("issue_date", "")
-    c.setFont("Helvetica", 5.5)
+    c.setFont("Helvetica-Bold", 6.5)
     c.drawCentredString(
-        w / 2, stamp_y + 0.04 * rl_inch, f"Auth: {kore_id_ref} | {issue_date}",
+        w / 2, stamp_y + 0.05 * rl_inch, f"Auth: {kore_id_ref} | {issue_date}",
     )
 
     # ── KoreNation crest (top-right, beside stamp) ───────────────────────
@@ -616,29 +621,16 @@ def _create_branding_overlay_page(
     sigs = " | ".join(s["name"] for s in SIGNATORIES)
     c.drawCentredString(w / 2, 0.3 * rl_inch, f"Digital Signatures: {sigs}")
 
-    # ── KoreNation seal (bottom-left) ────────────────────────────────────
+    # ── KoreNation seal (bottom-right) ───────────────────────────────────
     seal_path = str(_REPO_ROOT / "assets" / "korenation_seal.png")
     if os.path.exists(seal_path):
         seal_sz = 0.55 * rl_inch
         c.drawImage(
             seal_path,
-            0.25 * rl_inch,
+            w - 0.25 * rl_inch - seal_sz,
             footer_y + footer_h + 0.05 * rl_inch,
             width=seal_sz,
             height=seal_sz,
-            preserveAspectRatio=True,
-            mask="auto",
-        )
-
-    # ── Kore Collective stamp (bottom-right) ─────────────────────────────
-    kc_stamp = str(_REPO_ROOT / "templates" / "kore_stamp.png")
-    if os.path.exists(kc_stamp):
-        c.drawImage(
-            kc_stamp,
-            w - 1.6 * rl_inch,
-            footer_y + footer_h + 0.05 * rl_inch,
-            width=1.3 * rl_inch,
-            height=0.6 * rl_inch,
             preserveAspectRatio=True,
             mask="auto",
         )
