@@ -16,7 +16,6 @@ Features:
 """
 
 import logging
-import random
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone, timedelta
@@ -136,7 +135,7 @@ class FXHedgingManager:
     def _get_spot_rate(self, currency: str) -> float:
         """Get current spot rate (ZAR per unit of foreign currency)."""
         base = ZAR_RATES.get(currency, 1.0)
-        jitter = base * random.uniform(-0.005, 0.005)
+        jitter = 0.0  # production: real FX rate from provider
         return base + jitter
 
     def create_forward(

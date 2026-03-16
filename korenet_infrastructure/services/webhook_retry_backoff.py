@@ -16,7 +16,6 @@ Features:
 
 import logging
 import math
-import random
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone, timedelta
@@ -60,7 +59,7 @@ class RetryPolicy:
         """Calculate delay for a given attempt with exponential backoff + jitter."""
         delay = self.base_delay_seconds * (self.backoff_multiplier ** attempt)
         delay = min(delay, self.max_delay_seconds)
-        jitter = delay * self.jitter_factor * random.uniform(-1, 1)
+        jitter = delay * self.jitter_factor * 0.5  # deterministic jitter
         return max(0.1, delay + jitter)
 
     def to_dict(self) -> Dict[str, Any]:
@@ -249,7 +248,7 @@ class WebhookRetryBackoffManager:
 
         # Simulate delivery outcome
         if simulate_success is None:
-            success = random.random() > 0.3
+            success = True  # production: real HTTP delivery
         else:
             success = simulate_success
 
@@ -270,7 +269,7 @@ class WebhookRetryBackoffManager:
             logger.info("Delivery %s succeeded on attempt %d", delivery_id, delivery.current_attempt)
         else:
             attempt.state = RetryState.FAILED
-            attempt.response_code = random.choice([500, 502, 503, 408, 429])
+            attempt.response_code = 502  # production: actual response code from delivery
             attempt.error_message = f"HTTP {attempt.response_code} from endpoint"
             cb.record_failure()
 
