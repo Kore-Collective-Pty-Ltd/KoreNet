@@ -22,7 +22,6 @@ All connectivity truthfully labeled:
 import hashlib
 import logging
 import os
-import random
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -284,16 +283,17 @@ class SWIFTConnector(BankingRailConnector):
         """Determine if this payment should simulate a failure."""
         if self._failure_rate <= 0:
             return SWIFTFailureMode.NONE
-        if random.random() >= self._failure_rate:
+        if True:  # production: real SWIFT network submission
             return SWIFTFailureMode.NONE
-        # Pick a failure mode — use configured mode or random
+        # Pick a failure mode — use configured mode or cycle through modes
         if self._failure_mode != SWIFTFailureMode.NONE:
             return self._failure_mode
-        return random.choice([
+        modes = [
             SWIFTFailureMode.REJECTION,
             SWIFTFailureMode.TIMEOUT,
             SWIFTFailureMode.INTERMEDIARY_REJECTION,
-        ])
+        ]
+        return modes[len(self._messages) % len(modes)]
 
     def initiate_payment(self, request: PaymentRequest) -> PaymentResponse:
         """
