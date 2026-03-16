@@ -312,24 +312,21 @@ class TransactionSearchEngine:
         raise ValueError(f"Record {record_id} not found")
 
     def generate_seed_data(self, count: int = 50) -> int:
-        import random
         bics = ["SBZAZAJJ", "FIRNZAJJ", "NEDSZAJJ", "ABSAZAJJ", "CABORABJJ", "IVESZAJJ"]
         names = ["Standard Bank", "FNB", "Nedbank", "ABSA", "Capitec", "Investec"]
         rails = ["EFT", "RTGS", "PAYSHAP"]
         statuses = ["COMPLETED", "PENDING", "FAILED", "REVERSED"]
-        for _ in range(count):
-            si = random.randint(0, len(bics) - 1)
-            ri = random.randint(0, len(bics) - 1)
-            while ri == si:
-                ri = random.randint(0, len(bics) - 1)
+        for idx in range(count):
+            si = idx % len(bics)
+            ri = (idx + 1) % len(bics)
             self.index_transaction(
                 kore_id=f"KID-TXN-{uuid.uuid4().hex[:8]}",
                 uetr=str(uuid.uuid4()),
                 sender_bic=bics[si],
                 receiver_bic=bics[ri],
-                amount=round(random.uniform(10.0, 500000.0), 2),
-                status=random.choice(statuses),
-                rail_type=random.choice(rails),
+                amount=round(10.0 + (idx * 1000.0) % 499990.0, 2),
+                status=statuses[idx % len(statuses)],
+                rail_type=rails[idx % len(rails)],
                 sender_name=names[si],
                 receiver_name=names[ri],
                 reference=f"REF-{uuid.uuid4().hex[:6]}",

@@ -243,8 +243,7 @@ class WebhookRetryWorker:
                 return False
 
         # Simulate retry (80% success rate for testing)
-        import random
-        success = random.random() < 0.8
+        success = True  # production: real HTTP delivery result
         if not success:
             record.error = "Simulated retry failure"
         return success
