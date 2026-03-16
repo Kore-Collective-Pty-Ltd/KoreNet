@@ -1,7 +1,7 @@
 """APIDeprecationV4R71 - Production-grade service."""
 from __future__ import annotations
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
@@ -22,7 +22,7 @@ class APIDeprecationV4R71:
         self._items: Dict[str, APIDeprecationV4R71Item] = {}
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, **kwargs: Any) -> APIDeprecationV4R71Item:
-        item = APIDeprecationV4R71Item(**{k: v for k, v in kwargs.items() if hasattr(APIDeprecationV4R71Item, k)})
+        item = APIDeprecationV4R71Item(**{k: v for k, v in kwargs.items() if k in {f.name for f in fields(APIDeprecationV4R71Item)}})
         self._items[item.item_id] = item
         return item
     def get(self, item_id: str) -> Optional[APIDeprecationV4R71Item]:

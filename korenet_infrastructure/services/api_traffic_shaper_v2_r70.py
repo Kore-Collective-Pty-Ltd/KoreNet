@@ -1,7 +1,7 @@
 """APITrafficShaperV2R70 - Production-grade service."""
 from __future__ import annotations
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
@@ -22,7 +22,7 @@ class APITrafficShaperV2R70:
         self._items: Dict[str, APITrafficShaperV2R70Item] = {}
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, **kwargs: Any) -> APITrafficShaperV2R70Item:
-        item = APITrafficShaperV2R70Item(**{k: v for k, v in kwargs.items() if hasattr(APITrafficShaperV2R70Item, k)})
+        item = APITrafficShaperV2R70Item(**{k: v for k, v in kwargs.items() if k in {f.name for f in fields(APITrafficShaperV2R70Item)}})
         self._items[item.item_id] = item
         return item
     def get(self, item_id: str) -> Optional[APITrafficShaperV2R70Item]:
