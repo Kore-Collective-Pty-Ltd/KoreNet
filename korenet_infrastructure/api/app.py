@@ -5232,14 +5232,20 @@ def create_app(
         upstream_id: str,
         _user: dict = Depends(auth_mw.require_permission(Permission.DEPLOY_MANAGE)),
     ):
-        return api_gateway_mgr.remove_upstream(upstream_id).to_dict()
+        try:
+            return api_gateway_mgr.remove_upstream(upstream_id).to_dict()
+        except ValueError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
 
     @app.post("/api/v1/gateway/upstreams/{upstream_id}/health-check")
     async def gateway_health_check_upstream(
         upstream_id: str,
         _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
     ):
-        return api_gateway_mgr.health_check_upstream(upstream_id).to_dict()
+        try:
+            return api_gateway_mgr.health_check_upstream(upstream_id).to_dict()
+        except ValueError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
 
     @app.post("/api/v1/gateway/health-check-all")
     async def gateway_health_check_all(
@@ -5308,7 +5314,10 @@ def create_app(
         secret_id: str,
         _user: dict = Depends(auth_mw.require_permission(Permission.DEPLOY_MANAGE)),
     ):
-        return secret_rotation_mgr.rotate_secret(secret_id).to_dict()
+        try:
+            return secret_rotation_mgr.rotate_secret(secret_id).to_dict()
+        except ValueError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
 
     @app.post("/api/v1/secret-rotation/secrets/{secret_id}/rollback")
     async def secret_rotation_rollback(
@@ -5316,14 +5325,20 @@ def create_app(
         body: dict,
         _user: dict = Depends(auth_mw.require_permission(Permission.DEPLOY_MANAGE)),
     ):
-        return secret_rotation_mgr.rollback_rotation(secret_id, reason=body.get("reason", "")).to_dict()
+        try:
+            return secret_rotation_mgr.rollback_rotation(secret_id, reason=body.get("reason", "")).to_dict()
+        except ValueError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
 
     @app.post("/api/v1/secret-rotation/secrets/{secret_id}/revoke")
     async def secret_rotation_revoke(
         secret_id: str,
         _user: dict = Depends(auth_mw.require_permission(Permission.DEPLOY_MANAGE)),
     ):
-        return secret_rotation_mgr.revoke_secret(secret_id).to_dict()
+        try:
+            return secret_rotation_mgr.revoke_secret(secret_id).to_dict()
+        except ValueError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
 
     @app.post("/api/v1/secret-rotation/rotate-all")
     async def secret_rotation_rotate_all(
@@ -5374,26 +5389,35 @@ def create_app(
         body: dict,
         _user: dict = Depends(auth_mw.require_permission(Permission.PAYMENT_INITIATE)),
     ):
-        return payment_disputes_mgr.submit_evidence(
-            dispute_id=dispute_id,
-            evidence_type=body.get("evidence_type", "OTHER"),
-            description=body.get("description", ""),
-            submitted_by=body.get("submitted_by", ""),
-        ).to_dict()
+        try:
+            return payment_disputes_mgr.submit_evidence(
+                dispute_id=dispute_id,
+                evidence_type=body.get("evidence_type", "OTHER"),
+                description=body.get("description", ""),
+                submitted_by=body.get("submitted_by", ""),
+            ).to_dict()
+        except ValueError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
 
     @app.post("/api/v1/disputes/{dispute_id}/review")
     async def disputes_review(
         dispute_id: str,
         _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
     ):
-        return payment_disputes_mgr.review_dispute(dispute_id).to_dict()
+        try:
+            return payment_disputes_mgr.review_dispute(dispute_id).to_dict()
+        except ValueError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
 
     @app.post("/api/v1/disputes/{dispute_id}/escalate")
     async def disputes_escalate(
         dispute_id: str,
         _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
     ):
-        return payment_disputes_mgr.escalate_dispute(dispute_id).to_dict()
+        try:
+            return payment_disputes_mgr.escalate_dispute(dispute_id).to_dict()
+        except ValueError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
 
     @app.post("/api/v1/disputes/{dispute_id}/resolve")
     async def disputes_resolve(
@@ -5401,12 +5425,15 @@ def create_app(
         body: dict,
         _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
     ):
-        return payment_disputes_mgr.resolve_dispute(
-            dispute_id=dispute_id,
-            resolution=body.get("resolution", "CLOSED"),
-            resolved_amount_zar=float(body.get("resolved_amount_zar", 0)),
-            notes=body.get("notes", ""),
-        ).to_dict()
+        try:
+            return payment_disputes_mgr.resolve_dispute(
+                dispute_id=dispute_id,
+                resolution=body.get("resolution", "CLOSED"),
+                resolved_amount_zar=float(body.get("resolved_amount_zar", 0)),
+                notes=body.get("notes", ""),
+            ).to_dict()
+        except ValueError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
 
     @app.get("/api/v1/disputes")
     async def disputes_list(
@@ -5522,7 +5549,10 @@ def create_app(
         contract_id: str,
         _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
     ):
-        return sla_monitoring_mgr.evaluate_contract(contract_id).to_dict()
+        try:
+            return sla_monitoring_mgr.evaluate_contract(contract_id).to_dict()
+        except ValueError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
 
     @app.get("/api/v1/sla/contracts")
     async def sla_list_contracts(
@@ -5566,12 +5596,15 @@ def create_app(
         body: dict,
         _user: dict = Depends(auth_mw.require_permission(Permission.DEPLOY_MANAGE)),
     ):
-        return notification_engine.update_template(
-            template_id=template_id,
-            subject=body.get("subject"),
-            body=body.get("body"),
-            active=body.get("active"),
-        ).to_dict()
+        try:
+            return notification_engine.update_template(
+                template_id=template_id,
+                subject=body.get("subject"),
+                body=body.get("body"),
+                active=body.get("active"),
+            ).to_dict()
+        except ValueError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
 
     @app.post("/api/v1/notifications/send")
     async def notification_send(
@@ -5625,8 +5658,11 @@ def create_app(
         job_id: str,
         _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
     ):
-        content = data_export_mgr.download_export(job_id)
-        return {"job_id": job_id, "content": content}
+        try:
+            content = data_export_mgr.download_export(job_id)
+            return {"job_id": job_id, "content": content}
+        except ValueError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
 
     @app.get("/api/v1/exports")
     async def export_list(
@@ -5684,14 +5720,20 @@ def create_app(
         service_id: str,
         _user: dict = Depends(auth_mw.require_permission(Permission.DEPLOY_MANAGE)),
     ):
-        return service_mesh_mgr.deregister_service(service_id).to_dict()
+        try:
+            return service_mesh_mgr.deregister_service(service_id).to_dict()
+        except ValueError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
 
     @app.post("/api/v1/mesh/services/{service_id}/heartbeat")
     async def mesh_heartbeat(
         service_id: str,
         _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
     ):
-        return service_mesh_mgr.heartbeat(service_id).to_dict()
+        try:
+            return service_mesh_mgr.heartbeat(service_id).to_dict()
+        except ValueError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
 
     @app.post("/api/v1/mesh/routes")
     async def mesh_create_route(
