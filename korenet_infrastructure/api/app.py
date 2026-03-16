@@ -9661,13 +9661,6 @@ async def create_payment_smart_routing_engine(data: dict):
     item = payment_smart_routing_engine_mgr.create(**data)
     return item.to_dict()
 
-@app.get("/api/payment_smart_routing_engine/{item_id}")
-async def get_payment_smart_routing_engine(item_id: str):
-    item = payment_smart_routing_engine_mgr.get(item_id)
-    if not item:
-        return {"error": "Not found"}
-    return item.to_dict()
-
 @app.get("/api/payment_smart_routing_engine/list")
 async def list_payment_smart_routing_engine():
     return [{"item": i.to_dict()} for i in payment_smart_routing_engine_mgr.list_all()]
@@ -9675,6 +9668,13 @@ async def list_payment_smart_routing_engine():
 @app.get("/api/payment_smart_routing_engine/dashboard")
 async def dashboard_payment_smart_routing_engine():
     return payment_smart_routing_engine_mgr.get_dashboard()
+
+@app.get("/api/payment_smart_routing_engine/{item_id}")
+async def get_payment_smart_routing_engine(item_id: str):
+    item = payment_smart_routing_engine_mgr.get(item_id)
+    if not item:
+        return {"error": "Not found"}
+    return item.to_dict()
 
 # --- TenantIntegrationHub (Round 36) ---
 from korenet_infrastructure.services.tenant_integration_hub import TenantIntegrationHub
@@ -9685,13 +9685,6 @@ async def create_tenant_integration_hub(data: dict):
     item = tenant_integration_hub_mgr.create(**data)
     return item.to_dict()
 
-@app.get("/api/tenant_integration_hub/{item_id}")
-async def get_tenant_integration_hub(item_id: str):
-    item = tenant_integration_hub_mgr.get(item_id)
-    if not item:
-        return {"error": "Not found"}
-    return item.to_dict()
-
 @app.get("/api/tenant_integration_hub/list")
 async def list_tenant_integration_hub():
     return [{"item": i.to_dict()} for i in tenant_integration_hub_mgr.list_all()]
@@ -9699,6 +9692,13 @@ async def list_tenant_integration_hub():
 @app.get("/api/tenant_integration_hub/dashboard")
 async def dashboard_tenant_integration_hub():
     return tenant_integration_hub_mgr.get_dashboard()
+
+@app.get("/api/tenant_integration_hub/{item_id}")
+async def get_tenant_integration_hub(item_id: str):
+    item = tenant_integration_hub_mgr.get(item_id)
+    if not item:
+        return {"error": "Not found"}
+    return item.to_dict()
 
 # --- PaymentSanctionsScreenerV2 (Round 36) ---
 from korenet_infrastructure.services.payment_sanctions_screener_v2 import PaymentSanctionsScreenerV2
@@ -9709,13 +9709,6 @@ async def create_payment_sanctions_screener_v2(data: dict):
     item = payment_sanctions_screener_v2_mgr.create(**data)
     return item.to_dict()
 
-@app.get("/api/payment_sanctions_screener_v2/{item_id}")
-async def get_payment_sanctions_screener_v2(item_id: str):
-    item = payment_sanctions_screener_v2_mgr.get(item_id)
-    if not item:
-        return {"error": "Not found"}
-    return item.to_dict()
-
 @app.get("/api/payment_sanctions_screener_v2/list")
 async def list_payment_sanctions_screener_v2():
     return [{"item": i.to_dict()} for i in payment_sanctions_screener_v2_mgr.list_all()]
@@ -9723,6 +9716,13 @@ async def list_payment_sanctions_screener_v2():
 @app.get("/api/payment_sanctions_screener_v2/dashboard")
 async def dashboard_payment_sanctions_screener_v2():
     return payment_sanctions_screener_v2_mgr.get_dashboard()
+
+@app.get("/api/payment_sanctions_screener_v2/{item_id}")
+async def get_payment_sanctions_screener_v2(item_id: str):
+    item = payment_sanctions_screener_v2_mgr.get(item_id)
+    if not item:
+        return {"error": "Not found"}
+    return item.to_dict()
 
 # --- APIResponseTransformer (Round 36) ---
 from korenet_infrastructure.services.api_response_transformer import APIResponseTransformer
@@ -9733,13 +9733,6 @@ async def create_api_response_transformer(data: dict):
     item = api_response_transformer_mgr.create(**data)
     return item.to_dict()
 
-@app.get("/api/api_response_transformer/{item_id}")
-async def get_api_response_transformer(item_id: str):
-    item = api_response_transformer_mgr.get(item_id)
-    if not item:
-        return {"error": "Not found"}
-    return item.to_dict()
-
 @app.get("/api/api_response_transformer/list")
 async def list_api_response_transformer():
     return [{"item": i.to_dict()} for i in api_response_transformer_mgr.list_all()]
@@ -9747,6 +9740,13 @@ async def list_api_response_transformer():
 @app.get("/api/api_response_transformer/dashboard")
 async def dashboard_api_response_transformer():
     return api_response_transformer_mgr.get_dashboard()
+
+@app.get("/api/api_response_transformer/{item_id}")
+async def get_api_response_transformer(item_id: str):
+    item = api_response_transformer_mgr.get(item_id)
+    if not item:
+        return {"error": "Not found"}
+    return item.to_dict()
 
 # --- PaymentBatchSchedulerV2 (Round 36) ---
 from korenet_infrastructure.services.payment_batch_scheduler_v2 import PaymentBatchSchedulerV2
@@ -9757,13 +9757,6 @@ async def create_payment_batch_scheduler_v2(data: dict):
     item = payment_batch_scheduler_v2_mgr.create(**data)
     return item.to_dict()
 
-@app.get("/api/payment_batch_scheduler_v2/{item_id}")
-async def get_payment_batch_scheduler_v2(item_id: str):
-    item = payment_batch_scheduler_v2_mgr.get(item_id)
-    if not item:
-        return {"error": "Not found"}
-    return item.to_dict()
-
 @app.get("/api/payment_batch_scheduler_v2/list")
 async def list_payment_batch_scheduler_v2():
     return [{"item": i.to_dict()} for i in payment_batch_scheduler_v2_mgr.list_all()]
@@ -9771,6 +9764,13 @@ async def list_payment_batch_scheduler_v2():
 @app.get("/api/payment_batch_scheduler_v2/dashboard")
 async def dashboard_payment_batch_scheduler_v2():
     return payment_batch_scheduler_v2_mgr.get_dashboard()
+
+@app.get("/api/payment_batch_scheduler_v2/{item_id}")
+async def get_payment_batch_scheduler_v2(item_id: str):
+    item = payment_batch_scheduler_v2_mgr.get(item_id)
+    if not item:
+        return {"error": "Not found"}
+    return item.to_dict()
 
 # --- TenantComplianceMonitorV2 (Round 36) ---
 from korenet_infrastructure.services.tenant_compliance_monitor_v2 import TenantComplianceMonitorV2
@@ -9781,13 +9781,6 @@ async def create_tenant_compliance_monitor_v2(data: dict):
     item = tenant_compliance_monitor_v2_mgr.create(**data)
     return item.to_dict()
 
-@app.get("/api/tenant_compliance_monitor_v2/{item_id}")
-async def get_tenant_compliance_monitor_v2(item_id: str):
-    item = tenant_compliance_monitor_v2_mgr.get(item_id)
-    if not item:
-        return {"error": "Not found"}
-    return item.to_dict()
-
 @app.get("/api/tenant_compliance_monitor_v2/list")
 async def list_tenant_compliance_monitor_v2():
     return [{"item": i.to_dict()} for i in tenant_compliance_monitor_v2_mgr.list_all()]
@@ -9795,6 +9788,13 @@ async def list_tenant_compliance_monitor_v2():
 @app.get("/api/tenant_compliance_monitor_v2/dashboard")
 async def dashboard_tenant_compliance_monitor_v2():
     return tenant_compliance_monitor_v2_mgr.get_dashboard()
+
+@app.get("/api/tenant_compliance_monitor_v2/{item_id}")
+async def get_tenant_compliance_monitor_v2(item_id: str):
+    item = tenant_compliance_monitor_v2_mgr.get(item_id)
+    if not item:
+        return {"error": "Not found"}
+    return item.to_dict()
 
 # --- PaymentFundingValidator (Round 36) ---
 from korenet_infrastructure.services.payment_funding_validator import PaymentFundingValidator
