@@ -171,12 +171,23 @@ class FXHedgingManager:
                     contract.contract_id, buy_currency, notional_amount, sell_currency, forward_rate, tenor_days)
         return contract
 
-    def _update_exposure(self, currency: str, amount_zar: float) -> None:
+    def add_exposure(self, currency: str, amount_zar: float) -> None:
+        """Register gross FX exposure from payment flows (unhedged)."""
         if currency not in self._exposures:
             self._exposures[currency] = CurrencyExposure(currency=currency)
         exp = self._exposures[currency]
         exp.gross_exposure_zar += abs(amount_zar)
-        exp.hedged_amount_zar += abs(amount_zar)
+        self._recalculate_exposure(currency)
+
+    def _update_exposure(self, currency: str, hedged_amount_zar: float) -> None:
+        if currency not in self._exposures:
+            self._exposures[currency] = CurrencyExposure(currency=currency)
+        exp = self._exposures[currency]
+        exp.hedged_amount_zar += abs(hedged_amount_zar)
+        self._recalculate_exposure(currency)
+
+    def _recalculate_exposure(self, currency: str) -> None:
+        exp = self._exposures[currency]
         exp.net_exposure_zar = exp.gross_exposure_zar - exp.hedged_amount_zar
         exp.hedge_ratio = exp.hedged_amount_zar / max(1, exp.gross_exposure_zar)
         exp.utilization_pct = (exp.gross_exposure_zar / exp.limit_zar) * 100
