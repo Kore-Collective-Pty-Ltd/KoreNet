@@ -151,7 +151,7 @@ def generate_kore_id() -> str:
 
 def generate_uetr() -> str:
     """Generate a new UETR (UUID format)"""
-    return str(uuid.uuid4()).upper()
+    return str(uuid.uuid4())
 
 
 def generate_trn() -> str:

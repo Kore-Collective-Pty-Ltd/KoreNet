@@ -439,7 +439,7 @@ def parse_excel():
 
 
 def generate_ids(transfer_num):
-    uetr = str(uuid.uuid4()).upper()
+    uetr = str(uuid.uuid4())
     return {
         "uetr": uetr,
         "kore_id": f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{TIMESTAMP.strftime('%y%m%d%H')}",

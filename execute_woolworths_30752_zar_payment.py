@@ -118,7 +118,7 @@ class WoolworthsPaymentOrchestrator:
 
     def generate_uetr(self) -> str:
         """Generate UETR for SWIFT tracking"""
-        return str(uuid.uuid4()).upper()
+        return str(uuid.uuid4())
 
     def generate_jwt_token(self) -> str:
         """Generate JWT token for API authentication"""

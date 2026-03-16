@@ -103,7 +103,7 @@ def generate_kore_id() -> str:
 
 def generate_uetr() -> str:
     """Generate a unique UETR"""
-    return str(uuid.uuid4()).upper()
+    return str(uuid.uuid4())
 
 
 def execute_transfer() -> Dict:

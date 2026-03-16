@@ -89,7 +89,7 @@ class BankOfChinaForceCredit:
         return f"{timestamp}/02140001-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:12]}"
 
     def generate_uetr(self) -> str:
-        return str(uuid.uuid4()).upper()
+        return str(uuid.uuid4())
 
     def generate_reference(self) -> str:
         return f"FORCE-BOC-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}"

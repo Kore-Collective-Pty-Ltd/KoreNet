@@ -211,7 +211,7 @@ class FNBTreasury950MFaroukMowzerTransfer:
         self.session_id = f"FNB-TREASURY-950M-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         self.transfer_id = f"FNB-950M-FAROUK-{uuid.uuid4().hex[:8].upper()}"
         self.kore_id = self.generate_kore_id()
-        self.uetr = str(uuid.uuid4()).upper()
+        self.uetr = str(uuid.uuid4())
         self.trn = f"TRN-FNB-FAROUK-950M-{self.timestamp.strftime('%Y%m%d')}"
         self.escrow_id = f"ESC-FNB-FAROUK-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
         self.eft_reference = f"EFT{self.timestamp.strftime('%Y%m%d')}{uuid.uuid4().hex[:7].upper()}"

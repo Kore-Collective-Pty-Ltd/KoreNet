@@ -94,7 +94,7 @@ AMOUNT_FORMATTED = f"${AMOUNT_USD:,.2f}"
 CURRENCY = "USD"
 
 TRN = f"WIRE-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
-UETR = str(uuid.uuid4()).upper()
+UETR = str(uuid.uuid4())
 KORE_ID = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
 CONFIRMATION_NUMBER = f"OWD{TIMESTAMP.strftime('%Y%m%d%H%M%S')}{uuid.uuid4().hex[:6].upper()}"
 

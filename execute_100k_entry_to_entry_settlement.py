@@ -47,7 +47,7 @@ class EntryToEntrySettlement:
         self.kore_id = (
             f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
         )
-        self.uetr = str(uuid.uuid4()).upper()
+        self.uetr = str(uuid.uuid4())
         self.trn = f"TRN-{int(self.timestamp.timestamp())}"
         self.transaction_id = str(uuid.uuid4())
 

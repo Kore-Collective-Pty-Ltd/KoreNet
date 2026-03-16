@@ -115,7 +115,7 @@ AMOUNT_FORMATTED = f"${AMOUNT_USD:,.2f}"
 CURRENCY = "USD"
 
 TRN = f"FDW-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
-UETR = str(uuid.uuid4()).upper()
+UETR = str(uuid.uuid4())
 KORE_ID = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
 IMAD = f"IMAD-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-BOFA-XENN"
 OMAD = f"OMAD-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-BOFA"
