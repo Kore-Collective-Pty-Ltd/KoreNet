@@ -472,8 +472,6 @@ def format_currency(amount: float, currency: str = "ZAR") -> str:
 
 
 def execute_fabric_grpc_treasury_transfer(
-    kore_id: str,
-    uetr: str,
     amount: float,
     beneficiary_name: str,
     payshap_id: str,
@@ -496,8 +494,6 @@ def execute_fabric_grpc_treasury_transfer(
         "currency": "ZAR",
         "amount": amount,
         "reference": reference,
-        "kore_id": kore_id,
-        "uetr": uetr,
         "flash_settle": True,
         "anchoring": True,
         "source_bridge": "standard-bank-payshap",
@@ -506,9 +502,6 @@ def execute_fabric_grpc_treasury_transfer(
         "approved_execution": True,
         "dry_run": False,
         "transfer_type": "PAYSHAP_INSTANT_ZAR",
-        "payshap_proxy_id": payshap_id,
-        "payshap_proxy_type": "MSISDN",
-        "settlement_type": "T+0",
     }
 
     lick_headers = generate_lick_headers(grpc_payload, variant="sovereign")
@@ -1250,8 +1243,6 @@ class StandardBankPayShapPayment:
         print("=" * 80)
 
         fabric_result = execute_fabric_grpc_treasury_transfer(
-            kore_id=self.kore_id,
-            uetr=self.uetr,
             amount=TRANSFER_AMOUNT,
             beneficiary_name=BENEFICIARY_ACCOUNT["accountName"],
             payshap_id=BENEFICIARY_ACCOUNT["payshapId"],
