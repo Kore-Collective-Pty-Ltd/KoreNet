@@ -217,7 +217,7 @@ class APIGatewayManager:
         route.enabled = False
         return route
 
-    def _select_upstream(self, client_ip: str = "") -> Optional[Upstream]:
+    def _select_upstream(self, client_ip: str = "", path: str = "") -> Optional[Upstream]:
         healthy = [u for u in self._upstreams.values() if u.status == UpstreamStatus.HEALTHY]
         if not healthy:
             return None
@@ -272,7 +272,7 @@ class APIGatewayManager:
             if candidate.status == UpstreamStatus.HEALTHY:
                 upstream = candidate
         if upstream is None:
-            upstream = self._select_upstream(client_ip)
+            upstream = self._select_upstream(client_ip, path)
         latency = round(15.0, 2)  # production: measure actual latency
 
         if upstream:

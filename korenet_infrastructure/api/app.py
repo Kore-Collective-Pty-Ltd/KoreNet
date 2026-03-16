@@ -5791,6 +5791,1742 @@ def create_app(
     ):
         return service_mesh_mgr.get_dashboard()
 
+
+    # ── Round 18-35 Feature Services ──────────────────────
+    from ..services.payment_template_manager import PaymentTemplateManager
+    from ..services.payment_limit_manager import PaymentLimitManager
+    from ..services.payment_receipt_generator import PaymentReceiptGenerator
+    from ..services.tenant_notification_preferences import TenantNotificationPreferences
+    from ..services.payment_queue_manager import PaymentQueueManager
+    from ..services.api_health_monitor import APIHealthMonitor
+    from ..services.payment_escrow_v2 import PaymentEscrowV2
+    from ..services.transaction_tag_manager import TransactionTagManager
+    from ..services.payment_batch_validator import PaymentBatchValidator
+    from ..services.tenant_api_usage_tracker import TenantAPIUsageTracker
+    from ..services.payment_reversal_engine import PaymentReversalEngine
+    from ..services.dynamic_webhook_router import DynamicWebhookRouter
+    from ..services.payment_compliance_reporter import PaymentComplianceReporter
+    from ..services.tenant_access_control import TenantAccessControl
+    from ..services.payment_aging_tracker import PaymentAgingTracker
+    from ..services.api_schema_validator import APISchemaValidator
+    from ..services.payment_fingerprint_engine import PaymentFingerprintEngine
+    from ..services.tenant_quota_manager import TenantQuotaManager
+    from ..services.payment_chain_tracker import PaymentChainTracker
+    from ..services.api_circuit_breaker_dashboard import APICircuitBreakerDashboard
+    from ..services.payment_settlement_timer import PaymentSettlementTimer
+    from ..services.dynamic_fee_schedule import DynamicFeeSchedule
+    from ..services.tenant_audit_logger import TenantAuditLogger
+    from ..services.payment_corridor_rate_limiter import PaymentCorridorRateLimiter
+    from ..services.payment_instruction_builder import PaymentInstructionBuilder
+    from ..services.tenant_environment_manager import TenantEnvironmentManager
+    from ..services.payment_signature_verifier import PaymentSignatureVerifier
+    from ..services.api_throttle_manager import APIThrottleManager
+    from ..services.payment_priority_router import PaymentPriorityRouter
+    from ..services.tenant_subscription_manager import TenantSubscriptionManager
+    from ..services.payment_status_poller import PaymentStatusPoller
+    from ..services.compliance_document_store import ComplianceDocumentStore
+    from ..services.payment_batch_reconciler import PaymentBatchReconciler
+    from ..services.tenant_white_label_config import TenantWhiteLabelConfig
+    from ..services.payment_debit_order_manager import PaymentDebitOrderManager
+    from ..services.api_changelog_generator import APIChangelogGenerator
+    from ..services.payment_float_manager import PaymentFloatManager
+    from ..services.dynamic_compliance_rules import DynamicComplianceRules
+    from ..services.tenant_webhook_health import TenantWebhookHealth
+    from ..services.payment_reference_generator import PaymentReferenceGenerator
+    from ..services.payment_beneficiary_validator import PaymentBeneficiaryValidator
+    from ..services.tenant_migration_manager import TenantMigrationManager
+    from ..services.payment_idempotency_cache import PaymentIdempotencyCache
+    from ..services.api_performance_profiler import APIPerformanceProfiler
+    from ..services.payment_notification_scheduler import PaymentNotificationScheduler
+    from ..services.tenant_compliance_scorecard import TenantComplianceScorecard
+    from ..services.payment_currency_validator import PaymentCurrencyValidator
+    from ..services.operational_alert_manager import OperationalAlertManager
+    from ..services.payment_instruction_validator import PaymentInstructionValidator
+    from ..services.tenant_data_export_scheduler import TenantDataExportScheduler
+    from ..services.payment_lifecycle_logger import PaymentLifecycleLogger
+    from ..services.api_contract_tester import APIContractTester
+    from ..services.payment_corridor_optimizer import PaymentCorridorOptimizer
+    from ..services.tenant_invoice_generator import TenantInvoiceGenerator
+    from ..services.payment_acknowledgment_tracker import PaymentAcknowledgmentTracker
+    from ..services.system_capacity_planner import SystemCapacityPlanner
+    from ..services.payment_clearing_house_connector import PaymentClearingHouseConnector
+    from ..services.tenant_permission_auditor import TenantPermissionAuditor
+    from ..services.payment_format_converter import PaymentFormatConverter
+    from ..services.api_request_deduplicator import APIRequestDeduplicator
+    from ..services.payment_beneficiary_directory import PaymentBeneficiaryDirectory
+    from ..services.tenant_activity_feed import TenantActivityFeed
+    from ..services.payment_fx_settlement_engine import PaymentFXSettlementEngine
+    from ..services.operational_runbook_executor import OperationalRunbookExecutor
+    from ..services.payment_instruction_enricher import PaymentInstructionEnricher
+    from ..services.tenant_cost_allocator import TenantCostAllocator
+    from ..services.payment_sanctions_list_updater import PaymentSanctionsListUpdater
+    from ..services.api_endpoint_discovery import APIEndpointDiscovery
+    from ..services.payment_netting_calculator import PaymentNettingCalculator
+    from ..services.tenant_health_scorecard import TenantHealthScorecard
+    from ..services.payment_remittance_advice_generator import PaymentRemittanceAdviceGenerator
+    from ..services.system_dependency_mapper import SystemDependencyMapper
+    from ..services.payment_mandate_validator import PaymentMandateValidator
+    from ..services.tenant_session_manager import TenantSessionManager
+    from ..services.payment_archive_policy import PaymentArchivePolicy
+    from ..services.api_mock_server import APIMockServer
+    from ..services.payment_channel_cost_analyzer import PaymentChannelCostAnalyzer
+    from ..services.tenant_compliance_workflow import TenantComplianceWorkflow
+    from ..services.payment_velocity_limiter import PaymentVelocityLimiter
+    from ..services.system_event_bus import SystemEventBus
+    from ..services.payment_batch_splitter import PaymentBatchSplitter
+    from ..services.tenant_api_key_rotation import TenantAPIKeyRotation
+    from ..services.payment_sanctions_monitor import PaymentSanctionsMonitor
+    from ..services.api_load_balancer import APILoadBalancer
+    from ..services.payment_receipt_archive import PaymentReceiptArchive
+    from ..services.tenant_notification_channel import TenantNotificationChannel
+    from ..services.payment_fee_reconciler import PaymentFeeReconciler
+    from ..services.system_backup_scheduler import SystemBackupScheduler
+    from ..services.payment_cross_border_validator import PaymentCrossBorderValidator
+    from ..services.tenant_risk_profile import TenantRiskProfile
+    from ..services.payment_liquidity_manager import PaymentLiquidityManager
+    from ..services.api_documentation_generator import APIDocumentationGenerator
+    from ..services.payment_standing_order_manager import PaymentStandingOrderManager
+    from ..services.tenant_sandbox_manager import TenantSandboxManager
+    from ..services.payment_statement_generator import PaymentStatementGenerator
+    from ..services.system_config_validator import SystemConfigValidator
+    from ..services.payment_dispute_resolution import PaymentDisputeResolution
+    from ..services.tenant_billing_reconciler import TenantBillingReconciler
+    from ..services.payment_nostro_manager import PaymentNostroManager
+    from ..services.api_webhook_tester import APIWebhookTester
+    from ..services.payment_multi_approval import PaymentMultiApproval
+    from ..services.tenant_geo_restriction import TenantGeoRestriction
+    from ..services.payment_reconciliation_dashboard import PaymentReconciliationDashboard
+    from ..services.system_audit_trail import SystemAuditTrail
+    from ..services.payment_escrow_release_scheduler import PaymentEscrowReleaseScheduler
+    from ..services.tenant_ip_whitelist import TenantIPWhitelist
+    from ..services.payment_regulatory_hold import PaymentRegulatoryHold
+    from ..services.api_feature_toggle import APIFeatureToggle
+    from ..services.payment_collection_manager import PaymentCollectionManager
+    from ..services.tenant_entitlement_manager import TenantEntitlementManager
+    from ..services.payment_clearing_window import PaymentClearingWindow
+    from ..services.system_health_aggregator import SystemHealthAggregator
+    from ..services.payment_stp_engine import PaymentSTPEngine
+    from ..services.tenant_contract_manager import TenantContractManager
+    from ..services.payment_enrichment_pipeline import PaymentEnrichmentPipeline
+    from ..services.api_sandbox_gateway import APISandboxGateway
+    from ..services.payment_cutoff_manager import PaymentCutoffManager
+    from ..services.tenant_usage_alert import TenantUsageAlert
+    from ..services.payment_trace_logger import PaymentTraceLogger
+    from ..services.system_resource_monitor import SystemResourceMonitor
+    from ..services.payment_bilateral_agreement import PaymentBilateralAgreement
+    from ..services.tenant_feature_usage_tracker import TenantFeatureUsageTracker
+    from ..services.payment_return_processor import PaymentReturnProcessor
+    from ..services.api_rate_plan_manager import APIRatePlanManager
+    from ..services.payment_exception_handler import PaymentExceptionHandler
+    from ..services.tenant_data_masking import TenantDataMasking
+    from ..services.payment_priority_queue import PaymentPriorityQueue
+    from ..services.system_migration_tracker import SystemMigrationTracker
+    from ..services.payment_balance_inquiry import PaymentBalanceInquiry
+    from ..services.tenant_sso_manager import TenantSSOManager
+    from ..services.payment_instruction_queue import PaymentInstructionQueue
+    from ..services.api_usage_billing import APIUsageBilling
+    from ..services.payment_confirmation_tracker import PaymentConfirmationTracker
+    from ..services.tenant_data_retention import TenantDataRetention
+    from ..services.payment_nostro_reconciliation import PaymentNostroReconciliation
+    from ..services.system_topology_validator import SystemTopologyValidator
+    from ..services.payment_bulk_status_checker import PaymentBulkStatusChecker
+    from ..services.tenant_webhook_replay import TenantWebhookReplay
+    from ..services.payment_bank_statement_importer import PaymentBankStatementImporter
+    from ..services.api_canary_deployment import APICanaryDeployment
+    from ..services.payment_message_translator import PaymentMessageTranslator
+    from ..services.tenant_audit_report import TenantAuditReport
+    from ..services.payment_corridor_health import PaymentCorridorHealth
+    from ..services.system_log_aggregator import SystemLogAggregator
+
+
+    # ── Round 18-35 Service Instances ─────────────────────
+    payment_template_manager_svc = PaymentTemplateManager()
+    payment_limit_manager_svc = PaymentLimitManager()
+    payment_receipt_generator_svc = PaymentReceiptGenerator()
+    tenant_notification_preferences_svc = TenantNotificationPreferences()
+    payment_queue_manager_svc = PaymentQueueManager()
+    api_health_monitor_svc = APIHealthMonitor()
+    payment_escrow_v2_svc = PaymentEscrowV2()
+    transaction_tag_manager_svc = TransactionTagManager()
+    payment_batch_validator_svc = PaymentBatchValidator()
+    tenant_api_usage_tracker_svc = TenantAPIUsageTracker()
+    payment_reversal_engine_svc = PaymentReversalEngine()
+    dynamic_webhook_router_svc = DynamicWebhookRouter()
+    payment_compliance_reporter_svc = PaymentComplianceReporter()
+    tenant_access_control_svc = TenantAccessControl()
+    payment_aging_tracker_svc = PaymentAgingTracker()
+    api_schema_validator_svc = APISchemaValidator()
+    payment_fingerprint_engine_svc = PaymentFingerprintEngine()
+    tenant_quota_manager_svc = TenantQuotaManager()
+    payment_chain_tracker_svc = PaymentChainTracker()
+    api_circuit_breaker_dashboard_svc = APICircuitBreakerDashboard()
+    payment_settlement_timer_svc = PaymentSettlementTimer()
+    dynamic_fee_schedule_svc = DynamicFeeSchedule()
+    tenant_audit_logger_svc = TenantAuditLogger()
+    payment_corridor_rate_limiter_svc = PaymentCorridorRateLimiter()
+    payment_instruction_builder_svc = PaymentInstructionBuilder()
+    tenant_environment_manager_svc = TenantEnvironmentManager()
+    payment_signature_verifier_svc = PaymentSignatureVerifier()
+    api_throttle_manager_svc = APIThrottleManager()
+    payment_priority_router_svc = PaymentPriorityRouter()
+    tenant_subscription_manager_svc = TenantSubscriptionManager()
+    payment_status_poller_svc = PaymentStatusPoller()
+    compliance_document_store_svc = ComplianceDocumentStore()
+    payment_batch_reconciler_svc = PaymentBatchReconciler()
+    tenant_white_label_config_svc = TenantWhiteLabelConfig()
+    payment_debit_order_manager_svc = PaymentDebitOrderManager()
+    api_changelog_generator_svc = APIChangelogGenerator()
+    payment_float_manager_svc = PaymentFloatManager()
+    dynamic_compliance_rules_svc = DynamicComplianceRules()
+    tenant_webhook_health_svc = TenantWebhookHealth()
+    payment_reference_generator_svc = PaymentReferenceGenerator()
+    payment_beneficiary_validator_svc = PaymentBeneficiaryValidator()
+    tenant_migration_manager_svc = TenantMigrationManager()
+    payment_idempotency_cache_svc = PaymentIdempotencyCache()
+    api_performance_profiler_svc = APIPerformanceProfiler()
+    payment_notification_scheduler_svc = PaymentNotificationScheduler()
+    tenant_compliance_scorecard_svc = TenantComplianceScorecard()
+    payment_currency_validator_svc = PaymentCurrencyValidator()
+    operational_alert_manager_svc = OperationalAlertManager()
+    payment_instruction_validator_svc = PaymentInstructionValidator()
+    tenant_data_export_scheduler_svc = TenantDataExportScheduler()
+    payment_lifecycle_logger_svc = PaymentLifecycleLogger()
+    api_contract_tester_svc = APIContractTester()
+    payment_corridor_optimizer_svc = PaymentCorridorOptimizer()
+    tenant_invoice_generator_svc = TenantInvoiceGenerator()
+    payment_acknowledgment_tracker_svc = PaymentAcknowledgmentTracker()
+    system_capacity_planner_svc = SystemCapacityPlanner()
+    payment_clearing_house_connector_svc = PaymentClearingHouseConnector()
+    tenant_permission_auditor_svc = TenantPermissionAuditor()
+    payment_format_converter_svc = PaymentFormatConverter()
+    api_request_deduplicator_svc = APIRequestDeduplicator()
+    payment_beneficiary_directory_svc = PaymentBeneficiaryDirectory()
+    tenant_activity_feed_svc = TenantActivityFeed()
+    payment_fx_settlement_engine_svc = PaymentFXSettlementEngine()
+    operational_runbook_executor_svc = OperationalRunbookExecutor()
+    payment_instruction_enricher_svc = PaymentInstructionEnricher()
+    tenant_cost_allocator_svc = TenantCostAllocator()
+    payment_sanctions_list_updater_svc = PaymentSanctionsListUpdater()
+    api_endpoint_discovery_svc = APIEndpointDiscovery()
+    payment_netting_calculator_svc = PaymentNettingCalculator()
+    tenant_health_scorecard_svc = TenantHealthScorecard()
+    payment_remittance_advice_generator_svc = PaymentRemittanceAdviceGenerator()
+    system_dependency_mapper_svc = SystemDependencyMapper()
+    payment_mandate_validator_svc = PaymentMandateValidator()
+    tenant_session_manager_svc = TenantSessionManager()
+    payment_archive_policy_svc = PaymentArchivePolicy()
+    api_mock_server_svc = APIMockServer()
+    payment_channel_cost_analyzer_svc = PaymentChannelCostAnalyzer()
+    tenant_compliance_workflow_svc = TenantComplianceWorkflow()
+    payment_velocity_limiter_svc = PaymentVelocityLimiter()
+    system_event_bus_svc = SystemEventBus()
+    payment_batch_splitter_svc = PaymentBatchSplitter()
+    tenant_api_key_rotation_svc = TenantAPIKeyRotation()
+    payment_sanctions_monitor_svc = PaymentSanctionsMonitor()
+    api_load_balancer_svc = APILoadBalancer()
+    payment_receipt_archive_svc = PaymentReceiptArchive()
+    tenant_notification_channel_svc = TenantNotificationChannel()
+    payment_fee_reconciler_svc = PaymentFeeReconciler()
+    system_backup_scheduler_svc = SystemBackupScheduler()
+    payment_cross_border_validator_svc = PaymentCrossBorderValidator()
+    tenant_risk_profile_svc = TenantRiskProfile()
+    payment_liquidity_manager_svc = PaymentLiquidityManager()
+    api_documentation_generator_svc = APIDocumentationGenerator()
+    payment_standing_order_manager_svc = PaymentStandingOrderManager()
+    tenant_sandbox_manager_svc = TenantSandboxManager()
+    payment_statement_generator_svc = PaymentStatementGenerator()
+    system_config_validator_svc = SystemConfigValidator()
+    payment_dispute_resolution_svc = PaymentDisputeResolution()
+    tenant_billing_reconciler_svc = TenantBillingReconciler()
+    payment_nostro_manager_svc = PaymentNostroManager()
+    api_webhook_tester_svc = APIWebhookTester()
+    payment_multi_approval_svc = PaymentMultiApproval()
+    tenant_geo_restriction_svc = TenantGeoRestriction()
+    payment_reconciliation_dashboard_svc = PaymentReconciliationDashboard()
+    system_audit_trail_svc = SystemAuditTrail()
+    payment_escrow_release_scheduler_svc = PaymentEscrowReleaseScheduler()
+    tenant_ip_whitelist_svc = TenantIPWhitelist()
+    payment_regulatory_hold_svc = PaymentRegulatoryHold()
+    api_feature_toggle_svc = APIFeatureToggle()
+    payment_collection_manager_svc = PaymentCollectionManager()
+    tenant_entitlement_manager_svc = TenantEntitlementManager()
+    payment_clearing_window_svc = PaymentClearingWindow()
+    system_health_aggregator_svc = SystemHealthAggregator()
+    payment_stp_engine_svc = PaymentSTPEngine()
+    tenant_contract_manager_svc = TenantContractManager()
+    payment_enrichment_pipeline_svc = PaymentEnrichmentPipeline()
+    api_sandbox_gateway_svc = APISandboxGateway()
+    payment_cutoff_manager_svc = PaymentCutoffManager()
+    tenant_usage_alert_svc = TenantUsageAlert()
+    payment_trace_logger_svc = PaymentTraceLogger()
+    system_resource_monitor_svc = SystemResourceMonitor()
+    payment_bilateral_agreement_svc = PaymentBilateralAgreement()
+    tenant_feature_usage_tracker_svc = TenantFeatureUsageTracker()
+    payment_return_processor_svc = PaymentReturnProcessor()
+    api_rate_plan_manager_svc = APIRatePlanManager()
+    payment_exception_handler_svc = PaymentExceptionHandler()
+    tenant_data_masking_svc = TenantDataMasking()
+    payment_priority_queue_svc = PaymentPriorityQueue()
+    system_migration_tracker_svc = SystemMigrationTracker()
+    payment_balance_inquiry_svc = PaymentBalanceInquiry()
+    tenant_sso_manager_svc = TenantSSOManager()
+    payment_instruction_queue_svc = PaymentInstructionQueue()
+    api_usage_billing_svc = APIUsageBilling()
+    payment_confirmation_tracker_svc = PaymentConfirmationTracker()
+    tenant_data_retention_svc = TenantDataRetention()
+    payment_nostro_reconciliation_svc = PaymentNostroReconciliation()
+    system_topology_validator_svc = SystemTopologyValidator()
+    payment_bulk_status_checker_svc = PaymentBulkStatusChecker()
+    tenant_webhook_replay_svc = TenantWebhookReplay()
+    payment_bank_statement_importer_svc = PaymentBankStatementImporter()
+    api_canary_deployment_svc = APICanaryDeployment()
+    payment_message_translator_svc = PaymentMessageTranslator()
+    tenant_audit_report_svc = TenantAuditReport()
+    payment_corridor_health_svc = PaymentCorridorHealth()
+    system_log_aggregator_svc = SystemLogAggregator()
+
+
+
+    @app.get("/api/v1/payment-template-manager/dashboard")
+    async def payment_template_manager_dashboard():
+        return payment_template_manager_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-template-manager/items")
+    async def payment_template_manager_list(tenant_id: Optional[str] = None):
+        items = payment_template_manager_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-limit-manager/dashboard")
+    async def payment_limit_manager_dashboard():
+        return payment_limit_manager_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-limit-manager/items")
+    async def payment_limit_manager_list(tenant_id: Optional[str] = None):
+        items = payment_limit_manager_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-receipt-generator/dashboard")
+    async def payment_receipt_generator_dashboard():
+        return payment_receipt_generator_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-receipt-generator/items")
+    async def payment_receipt_generator_list(tenant_id: Optional[str] = None):
+        items = payment_receipt_generator_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-notification-preferences/dashboard")
+    async def tenant_notification_preferences_dashboard():
+        return tenant_notification_preferences_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-notification-preferences/items")
+    async def tenant_notification_preferences_list(tenant_id: Optional[str] = None):
+        items = tenant_notification_preferences_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-queue-manager/dashboard")
+    async def payment_queue_manager_dashboard():
+        return payment_queue_manager_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-queue-manager/items")
+    async def payment_queue_manager_list(tenant_id: Optional[str] = None):
+        items = payment_queue_manager_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/api-health-monitor/dashboard")
+    async def api_health_monitor_dashboard():
+        return api_health_monitor_svc.get_dashboard()
+
+    @app.get("/api/v1/api-health-monitor/items")
+    async def api_health_monitor_list(tenant_id: Optional[str] = None):
+        items = api_health_monitor_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-escrow-v2/dashboard")
+    async def payment_escrow_v2_dashboard():
+        return payment_escrow_v2_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-escrow-v2/items")
+    async def payment_escrow_v2_list(tenant_id: Optional[str] = None):
+        items = payment_escrow_v2_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/transaction-tag-manager/dashboard")
+    async def transaction_tag_manager_dashboard():
+        return transaction_tag_manager_svc.get_dashboard()
+
+    @app.get("/api/v1/transaction-tag-manager/items")
+    async def transaction_tag_manager_list(tenant_id: Optional[str] = None):
+        items = transaction_tag_manager_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-batch-validator/dashboard")
+    async def payment_batch_validator_dashboard():
+        return payment_batch_validator_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-batch-validator/items")
+    async def payment_batch_validator_list(tenant_id: Optional[str] = None):
+        items = payment_batch_validator_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-api-usage-tracker/dashboard")
+    async def tenant_api_usage_tracker_dashboard():
+        return tenant_api_usage_tracker_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-api-usage-tracker/items")
+    async def tenant_api_usage_tracker_list(tenant_id: Optional[str] = None):
+        items = tenant_api_usage_tracker_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-reversal-engine/dashboard")
+    async def payment_reversal_engine_dashboard():
+        return payment_reversal_engine_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-reversal-engine/items")
+    async def payment_reversal_engine_list(tenant_id: Optional[str] = None):
+        items = payment_reversal_engine_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/dynamic-webhook-router/dashboard")
+    async def dynamic_webhook_router_dashboard():
+        return dynamic_webhook_router_svc.get_dashboard()
+
+    @app.get("/api/v1/dynamic-webhook-router/items")
+    async def dynamic_webhook_router_list(tenant_id: Optional[str] = None):
+        items = dynamic_webhook_router_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-compliance-reporter/dashboard")
+    async def payment_compliance_reporter_dashboard():
+        return payment_compliance_reporter_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-compliance-reporter/items")
+    async def payment_compliance_reporter_list(tenant_id: Optional[str] = None):
+        items = payment_compliance_reporter_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-access-control/dashboard")
+    async def tenant_access_control_dashboard():
+        return tenant_access_control_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-access-control/items")
+    async def tenant_access_control_list(tenant_id: Optional[str] = None):
+        items = tenant_access_control_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-aging-tracker/dashboard")
+    async def payment_aging_tracker_dashboard():
+        return payment_aging_tracker_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-aging-tracker/items")
+    async def payment_aging_tracker_list(tenant_id: Optional[str] = None):
+        items = payment_aging_tracker_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/api-schema-validator/dashboard")
+    async def api_schema_validator_dashboard():
+        return api_schema_validator_svc.get_dashboard()
+
+    @app.get("/api/v1/api-schema-validator/items")
+    async def api_schema_validator_list(tenant_id: Optional[str] = None):
+        items = api_schema_validator_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-fingerprint-engine/dashboard")
+    async def payment_fingerprint_engine_dashboard():
+        return payment_fingerprint_engine_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-fingerprint-engine/items")
+    async def payment_fingerprint_engine_list(tenant_id: Optional[str] = None):
+        items = payment_fingerprint_engine_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-quota-manager/dashboard")
+    async def tenant_quota_manager_dashboard():
+        return tenant_quota_manager_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-quota-manager/items")
+    async def tenant_quota_manager_list(tenant_id: Optional[str] = None):
+        items = tenant_quota_manager_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-chain-tracker/dashboard")
+    async def payment_chain_tracker_dashboard():
+        return payment_chain_tracker_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-chain-tracker/items")
+    async def payment_chain_tracker_list(tenant_id: Optional[str] = None):
+        items = payment_chain_tracker_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/api-circuit-breaker-dashboard/dashboard")
+    async def api_circuit_breaker_dashboard_dashboard():
+        return api_circuit_breaker_dashboard_svc.get_dashboard()
+
+    @app.get("/api/v1/api-circuit-breaker-dashboard/items")
+    async def api_circuit_breaker_dashboard_list(tenant_id: Optional[str] = None):
+        items = api_circuit_breaker_dashboard_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-settlement-timer/dashboard")
+    async def payment_settlement_timer_dashboard():
+        return payment_settlement_timer_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-settlement-timer/items")
+    async def payment_settlement_timer_list(tenant_id: Optional[str] = None):
+        items = payment_settlement_timer_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/dynamic-fee-schedule/dashboard")
+    async def dynamic_fee_schedule_dashboard():
+        return dynamic_fee_schedule_svc.get_dashboard()
+
+    @app.get("/api/v1/dynamic-fee-schedule/items")
+    async def dynamic_fee_schedule_list(tenant_id: Optional[str] = None):
+        items = dynamic_fee_schedule_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-audit-logger/dashboard")
+    async def tenant_audit_logger_dashboard():
+        return tenant_audit_logger_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-audit-logger/items")
+    async def tenant_audit_logger_list(tenant_id: Optional[str] = None):
+        items = tenant_audit_logger_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-corridor-rate-limiter/dashboard")
+    async def payment_corridor_rate_limiter_dashboard():
+        return payment_corridor_rate_limiter_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-corridor-rate-limiter/items")
+    async def payment_corridor_rate_limiter_list(tenant_id: Optional[str] = None):
+        items = payment_corridor_rate_limiter_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-instruction-builder/dashboard")
+    async def payment_instruction_builder_dashboard():
+        return payment_instruction_builder_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-instruction-builder/items")
+    async def payment_instruction_builder_list(tenant_id: Optional[str] = None):
+        items = payment_instruction_builder_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-environment-manager/dashboard")
+    async def tenant_environment_manager_dashboard():
+        return tenant_environment_manager_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-environment-manager/items")
+    async def tenant_environment_manager_list(tenant_id: Optional[str] = None):
+        items = tenant_environment_manager_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-signature-verifier/dashboard")
+    async def payment_signature_verifier_dashboard():
+        return payment_signature_verifier_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-signature-verifier/items")
+    async def payment_signature_verifier_list(tenant_id: Optional[str] = None):
+        items = payment_signature_verifier_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/api-throttle-manager/dashboard")
+    async def api_throttle_manager_dashboard():
+        return api_throttle_manager_svc.get_dashboard()
+
+    @app.get("/api/v1/api-throttle-manager/items")
+    async def api_throttle_manager_list(tenant_id: Optional[str] = None):
+        items = api_throttle_manager_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-priority-router/dashboard")
+    async def payment_priority_router_dashboard():
+        return payment_priority_router_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-priority-router/items")
+    async def payment_priority_router_list(tenant_id: Optional[str] = None):
+        items = payment_priority_router_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-subscription-manager/dashboard")
+    async def tenant_subscription_manager_dashboard():
+        return tenant_subscription_manager_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-subscription-manager/items")
+    async def tenant_subscription_manager_list(tenant_id: Optional[str] = None):
+        items = tenant_subscription_manager_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-status-poller/dashboard")
+    async def payment_status_poller_dashboard():
+        return payment_status_poller_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-status-poller/items")
+    async def payment_status_poller_list(tenant_id: Optional[str] = None):
+        items = payment_status_poller_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/compliance-document-store/dashboard")
+    async def compliance_document_store_dashboard():
+        return compliance_document_store_svc.get_dashboard()
+
+    @app.get("/api/v1/compliance-document-store/items")
+    async def compliance_document_store_list(tenant_id: Optional[str] = None):
+        items = compliance_document_store_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-batch-reconciler/dashboard")
+    async def payment_batch_reconciler_dashboard():
+        return payment_batch_reconciler_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-batch-reconciler/items")
+    async def payment_batch_reconciler_list(tenant_id: Optional[str] = None):
+        items = payment_batch_reconciler_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-white-label-config/dashboard")
+    async def tenant_white_label_config_dashboard():
+        return tenant_white_label_config_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-white-label-config/items")
+    async def tenant_white_label_config_list(tenant_id: Optional[str] = None):
+        items = tenant_white_label_config_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-debit-order-manager/dashboard")
+    async def payment_debit_order_manager_dashboard():
+        return payment_debit_order_manager_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-debit-order-manager/items")
+    async def payment_debit_order_manager_list(tenant_id: Optional[str] = None):
+        items = payment_debit_order_manager_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/api-changelog-generator/dashboard")
+    async def api_changelog_generator_dashboard():
+        return api_changelog_generator_svc.get_dashboard()
+
+    @app.get("/api/v1/api-changelog-generator/items")
+    async def api_changelog_generator_list(tenant_id: Optional[str] = None):
+        items = api_changelog_generator_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-float-manager/dashboard")
+    async def payment_float_manager_dashboard():
+        return payment_float_manager_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-float-manager/items")
+    async def payment_float_manager_list(tenant_id: Optional[str] = None):
+        items = payment_float_manager_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/dynamic-compliance-rules/dashboard")
+    async def dynamic_compliance_rules_dashboard():
+        return dynamic_compliance_rules_svc.get_dashboard()
+
+    @app.get("/api/v1/dynamic-compliance-rules/items")
+    async def dynamic_compliance_rules_list(tenant_id: Optional[str] = None):
+        items = dynamic_compliance_rules_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-webhook-health/dashboard")
+    async def tenant_webhook_health_dashboard():
+        return tenant_webhook_health_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-webhook-health/items")
+    async def tenant_webhook_health_list(tenant_id: Optional[str] = None):
+        items = tenant_webhook_health_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-reference-generator/dashboard")
+    async def payment_reference_generator_dashboard():
+        return payment_reference_generator_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-reference-generator/items")
+    async def payment_reference_generator_list(tenant_id: Optional[str] = None):
+        items = payment_reference_generator_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-beneficiary-validator/dashboard")
+    async def payment_beneficiary_validator_dashboard():
+        return payment_beneficiary_validator_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-beneficiary-validator/items")
+    async def payment_beneficiary_validator_list(tenant_id: Optional[str] = None):
+        items = payment_beneficiary_validator_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-migration-manager/dashboard")
+    async def tenant_migration_manager_dashboard():
+        return tenant_migration_manager_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-migration-manager/items")
+    async def tenant_migration_manager_list(tenant_id: Optional[str] = None):
+        items = tenant_migration_manager_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-idempotency-cache/dashboard")
+    async def payment_idempotency_cache_dashboard():
+        return payment_idempotency_cache_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-idempotency-cache/items")
+    async def payment_idempotency_cache_list(tenant_id: Optional[str] = None):
+        items = payment_idempotency_cache_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/api-performance-profiler/dashboard")
+    async def api_performance_profiler_dashboard():
+        return api_performance_profiler_svc.get_dashboard()
+
+    @app.get("/api/v1/api-performance-profiler/items")
+    async def api_performance_profiler_list(tenant_id: Optional[str] = None):
+        items = api_performance_profiler_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-notification-scheduler/dashboard")
+    async def payment_notification_scheduler_dashboard():
+        return payment_notification_scheduler_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-notification-scheduler/items")
+    async def payment_notification_scheduler_list(tenant_id: Optional[str] = None):
+        items = payment_notification_scheduler_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-compliance-scorecard/dashboard")
+    async def tenant_compliance_scorecard_dashboard():
+        return tenant_compliance_scorecard_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-compliance-scorecard/items")
+    async def tenant_compliance_scorecard_list(tenant_id: Optional[str] = None):
+        items = tenant_compliance_scorecard_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-currency-validator/dashboard")
+    async def payment_currency_validator_dashboard():
+        return payment_currency_validator_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-currency-validator/items")
+    async def payment_currency_validator_list(tenant_id: Optional[str] = None):
+        items = payment_currency_validator_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/operational-alert-manager/dashboard")
+    async def operational_alert_manager_dashboard():
+        return operational_alert_manager_svc.get_dashboard()
+
+    @app.get("/api/v1/operational-alert-manager/items")
+    async def operational_alert_manager_list(tenant_id: Optional[str] = None):
+        items = operational_alert_manager_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-instruction-validator/dashboard")
+    async def payment_instruction_validator_dashboard():
+        return payment_instruction_validator_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-instruction-validator/items")
+    async def payment_instruction_validator_list(tenant_id: Optional[str] = None):
+        items = payment_instruction_validator_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-data-export-scheduler/dashboard")
+    async def tenant_data_export_scheduler_dashboard():
+        return tenant_data_export_scheduler_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-data-export-scheduler/items")
+    async def tenant_data_export_scheduler_list(tenant_id: Optional[str] = None):
+        items = tenant_data_export_scheduler_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-lifecycle-logger/dashboard")
+    async def payment_lifecycle_logger_dashboard():
+        return payment_lifecycle_logger_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-lifecycle-logger/items")
+    async def payment_lifecycle_logger_list(tenant_id: Optional[str] = None):
+        items = payment_lifecycle_logger_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/api-contract-tester/dashboard")
+    async def api_contract_tester_dashboard():
+        return api_contract_tester_svc.get_dashboard()
+
+    @app.get("/api/v1/api-contract-tester/items")
+    async def api_contract_tester_list(tenant_id: Optional[str] = None):
+        items = api_contract_tester_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-corridor-optimizer/dashboard")
+    async def payment_corridor_optimizer_dashboard():
+        return payment_corridor_optimizer_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-corridor-optimizer/items")
+    async def payment_corridor_optimizer_list(tenant_id: Optional[str] = None):
+        items = payment_corridor_optimizer_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-invoice-generator/dashboard")
+    async def tenant_invoice_generator_dashboard():
+        return tenant_invoice_generator_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-invoice-generator/items")
+    async def tenant_invoice_generator_list(tenant_id: Optional[str] = None):
+        items = tenant_invoice_generator_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-acknowledgment-tracker/dashboard")
+    async def payment_acknowledgment_tracker_dashboard():
+        return payment_acknowledgment_tracker_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-acknowledgment-tracker/items")
+    async def payment_acknowledgment_tracker_list(tenant_id: Optional[str] = None):
+        items = payment_acknowledgment_tracker_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/system-capacity-planner/dashboard")
+    async def system_capacity_planner_dashboard():
+        return system_capacity_planner_svc.get_dashboard()
+
+    @app.get("/api/v1/system-capacity-planner/items")
+    async def system_capacity_planner_list(tenant_id: Optional[str] = None):
+        items = system_capacity_planner_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-clearing-house-connector/dashboard")
+    async def payment_clearing_house_connector_dashboard():
+        return payment_clearing_house_connector_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-clearing-house-connector/items")
+    async def payment_clearing_house_connector_list(tenant_id: Optional[str] = None):
+        items = payment_clearing_house_connector_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-permission-auditor/dashboard")
+    async def tenant_permission_auditor_dashboard():
+        return tenant_permission_auditor_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-permission-auditor/items")
+    async def tenant_permission_auditor_list(tenant_id: Optional[str] = None):
+        items = tenant_permission_auditor_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-format-converter/dashboard")
+    async def payment_format_converter_dashboard():
+        return payment_format_converter_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-format-converter/items")
+    async def payment_format_converter_list(tenant_id: Optional[str] = None):
+        items = payment_format_converter_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/api-request-deduplicator/dashboard")
+    async def api_request_deduplicator_dashboard():
+        return api_request_deduplicator_svc.get_dashboard()
+
+    @app.get("/api/v1/api-request-deduplicator/items")
+    async def api_request_deduplicator_list(tenant_id: Optional[str] = None):
+        items = api_request_deduplicator_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-beneficiary-directory/dashboard")
+    async def payment_beneficiary_directory_dashboard():
+        return payment_beneficiary_directory_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-beneficiary-directory/items")
+    async def payment_beneficiary_directory_list(tenant_id: Optional[str] = None):
+        items = payment_beneficiary_directory_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-activity-feed/dashboard")
+    async def tenant_activity_feed_dashboard():
+        return tenant_activity_feed_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-activity-feed/items")
+    async def tenant_activity_feed_list(tenant_id: Optional[str] = None):
+        items = tenant_activity_feed_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-fx-settlement-engine/dashboard")
+    async def payment_fx_settlement_engine_dashboard():
+        return payment_fx_settlement_engine_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-fx-settlement-engine/items")
+    async def payment_fx_settlement_engine_list(tenant_id: Optional[str] = None):
+        items = payment_fx_settlement_engine_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/operational-runbook-executor/dashboard")
+    async def operational_runbook_executor_dashboard():
+        return operational_runbook_executor_svc.get_dashboard()
+
+    @app.get("/api/v1/operational-runbook-executor/items")
+    async def operational_runbook_executor_list(tenant_id: Optional[str] = None):
+        items = operational_runbook_executor_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-instruction-enricher/dashboard")
+    async def payment_instruction_enricher_dashboard():
+        return payment_instruction_enricher_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-instruction-enricher/items")
+    async def payment_instruction_enricher_list(tenant_id: Optional[str] = None):
+        items = payment_instruction_enricher_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-cost-allocator/dashboard")
+    async def tenant_cost_allocator_dashboard():
+        return tenant_cost_allocator_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-cost-allocator/items")
+    async def tenant_cost_allocator_list(tenant_id: Optional[str] = None):
+        items = tenant_cost_allocator_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-sanctions-list-updater/dashboard")
+    async def payment_sanctions_list_updater_dashboard():
+        return payment_sanctions_list_updater_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-sanctions-list-updater/items")
+    async def payment_sanctions_list_updater_list(tenant_id: Optional[str] = None):
+        items = payment_sanctions_list_updater_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/api-endpoint-discovery/dashboard")
+    async def api_endpoint_discovery_dashboard():
+        return api_endpoint_discovery_svc.get_dashboard()
+
+    @app.get("/api/v1/api-endpoint-discovery/items")
+    async def api_endpoint_discovery_list(tenant_id: Optional[str] = None):
+        items = api_endpoint_discovery_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-netting-calculator/dashboard")
+    async def payment_netting_calculator_dashboard():
+        return payment_netting_calculator_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-netting-calculator/items")
+    async def payment_netting_calculator_list(tenant_id: Optional[str] = None):
+        items = payment_netting_calculator_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-health-scorecard/dashboard")
+    async def tenant_health_scorecard_dashboard():
+        return tenant_health_scorecard_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-health-scorecard/items")
+    async def tenant_health_scorecard_list(tenant_id: Optional[str] = None):
+        items = tenant_health_scorecard_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-remittance-advice-generator/dashboard")
+    async def payment_remittance_advice_generator_dashboard():
+        return payment_remittance_advice_generator_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-remittance-advice-generator/items")
+    async def payment_remittance_advice_generator_list(tenant_id: Optional[str] = None):
+        items = payment_remittance_advice_generator_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/system-dependency-mapper/dashboard")
+    async def system_dependency_mapper_dashboard():
+        return system_dependency_mapper_svc.get_dashboard()
+
+    @app.get("/api/v1/system-dependency-mapper/items")
+    async def system_dependency_mapper_list(tenant_id: Optional[str] = None):
+        items = system_dependency_mapper_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-mandate-validator/dashboard")
+    async def payment_mandate_validator_dashboard():
+        return payment_mandate_validator_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-mandate-validator/items")
+    async def payment_mandate_validator_list(tenant_id: Optional[str] = None):
+        items = payment_mandate_validator_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-session-manager/dashboard")
+    async def tenant_session_manager_dashboard():
+        return tenant_session_manager_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-session-manager/items")
+    async def tenant_session_manager_list(tenant_id: Optional[str] = None):
+        items = tenant_session_manager_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-archive-policy/dashboard")
+    async def payment_archive_policy_dashboard():
+        return payment_archive_policy_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-archive-policy/items")
+    async def payment_archive_policy_list(tenant_id: Optional[str] = None):
+        items = payment_archive_policy_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/api-mock-server/dashboard")
+    async def api_mock_server_dashboard():
+        return api_mock_server_svc.get_dashboard()
+
+    @app.get("/api/v1/api-mock-server/items")
+    async def api_mock_server_list(tenant_id: Optional[str] = None):
+        items = api_mock_server_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-channel-cost-analyzer/dashboard")
+    async def payment_channel_cost_analyzer_dashboard():
+        return payment_channel_cost_analyzer_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-channel-cost-analyzer/items")
+    async def payment_channel_cost_analyzer_list(tenant_id: Optional[str] = None):
+        items = payment_channel_cost_analyzer_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-compliance-workflow/dashboard")
+    async def tenant_compliance_workflow_dashboard():
+        return tenant_compliance_workflow_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-compliance-workflow/items")
+    async def tenant_compliance_workflow_list(tenant_id: Optional[str] = None):
+        items = tenant_compliance_workflow_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-velocity-limiter/dashboard")
+    async def payment_velocity_limiter_dashboard():
+        return payment_velocity_limiter_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-velocity-limiter/items")
+    async def payment_velocity_limiter_list(tenant_id: Optional[str] = None):
+        items = payment_velocity_limiter_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/system-event-bus/dashboard")
+    async def system_event_bus_dashboard():
+        return system_event_bus_svc.get_dashboard()
+
+    @app.get("/api/v1/system-event-bus/items")
+    async def system_event_bus_list(tenant_id: Optional[str] = None):
+        items = system_event_bus_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-batch-splitter/dashboard")
+    async def payment_batch_splitter_dashboard():
+        return payment_batch_splitter_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-batch-splitter/items")
+    async def payment_batch_splitter_list(tenant_id: Optional[str] = None):
+        items = payment_batch_splitter_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-api-key-rotation/dashboard")
+    async def tenant_api_key_rotation_dashboard():
+        return tenant_api_key_rotation_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-api-key-rotation/items")
+    async def tenant_api_key_rotation_list(tenant_id: Optional[str] = None):
+        items = tenant_api_key_rotation_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-sanctions-monitor/dashboard")
+    async def payment_sanctions_monitor_dashboard():
+        return payment_sanctions_monitor_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-sanctions-monitor/items")
+    async def payment_sanctions_monitor_list(tenant_id: Optional[str] = None):
+        items = payment_sanctions_monitor_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/api-load-balancer/dashboard")
+    async def api_load_balancer_dashboard():
+        return api_load_balancer_svc.get_dashboard()
+
+    @app.get("/api/v1/api-load-balancer/items")
+    async def api_load_balancer_list(tenant_id: Optional[str] = None):
+        items = api_load_balancer_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-receipt-archive/dashboard")
+    async def payment_receipt_archive_dashboard():
+        return payment_receipt_archive_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-receipt-archive/items")
+    async def payment_receipt_archive_list(tenant_id: Optional[str] = None):
+        items = payment_receipt_archive_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-notification-channel/dashboard")
+    async def tenant_notification_channel_dashboard():
+        return tenant_notification_channel_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-notification-channel/items")
+    async def tenant_notification_channel_list(tenant_id: Optional[str] = None):
+        items = tenant_notification_channel_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-fee-reconciler/dashboard")
+    async def payment_fee_reconciler_dashboard():
+        return payment_fee_reconciler_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-fee-reconciler/items")
+    async def payment_fee_reconciler_list(tenant_id: Optional[str] = None):
+        items = payment_fee_reconciler_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/system-backup-scheduler/dashboard")
+    async def system_backup_scheduler_dashboard():
+        return system_backup_scheduler_svc.get_dashboard()
+
+    @app.get("/api/v1/system-backup-scheduler/items")
+    async def system_backup_scheduler_list(tenant_id: Optional[str] = None):
+        items = system_backup_scheduler_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-cross-border-validator/dashboard")
+    async def payment_cross_border_validator_dashboard():
+        return payment_cross_border_validator_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-cross-border-validator/items")
+    async def payment_cross_border_validator_list(tenant_id: Optional[str] = None):
+        items = payment_cross_border_validator_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-risk-profile/dashboard")
+    async def tenant_risk_profile_dashboard():
+        return tenant_risk_profile_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-risk-profile/items")
+    async def tenant_risk_profile_list(tenant_id: Optional[str] = None):
+        items = tenant_risk_profile_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-liquidity-manager/dashboard")
+    async def payment_liquidity_manager_dashboard():
+        return payment_liquidity_manager_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-liquidity-manager/items")
+    async def payment_liquidity_manager_list(tenant_id: Optional[str] = None):
+        items = payment_liquidity_manager_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/api-documentation-generator/dashboard")
+    async def api_documentation_generator_dashboard():
+        return api_documentation_generator_svc.get_dashboard()
+
+    @app.get("/api/v1/api-documentation-generator/items")
+    async def api_documentation_generator_list(tenant_id: Optional[str] = None):
+        items = api_documentation_generator_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-standing-order-manager/dashboard")
+    async def payment_standing_order_manager_dashboard():
+        return payment_standing_order_manager_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-standing-order-manager/items")
+    async def payment_standing_order_manager_list(tenant_id: Optional[str] = None):
+        items = payment_standing_order_manager_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-sandbox-manager/dashboard")
+    async def tenant_sandbox_manager_dashboard():
+        return tenant_sandbox_manager_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-sandbox-manager/items")
+    async def tenant_sandbox_manager_list(tenant_id: Optional[str] = None):
+        items = tenant_sandbox_manager_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-statement-generator/dashboard")
+    async def payment_statement_generator_dashboard():
+        return payment_statement_generator_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-statement-generator/items")
+    async def payment_statement_generator_list(tenant_id: Optional[str] = None):
+        items = payment_statement_generator_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/system-config-validator/dashboard")
+    async def system_config_validator_dashboard():
+        return system_config_validator_svc.get_dashboard()
+
+    @app.get("/api/v1/system-config-validator/items")
+    async def system_config_validator_list(tenant_id: Optional[str] = None):
+        items = system_config_validator_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-dispute-resolution/dashboard")
+    async def payment_dispute_resolution_dashboard():
+        return payment_dispute_resolution_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-dispute-resolution/items")
+    async def payment_dispute_resolution_list(tenant_id: Optional[str] = None):
+        items = payment_dispute_resolution_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-billing-reconciler/dashboard")
+    async def tenant_billing_reconciler_dashboard():
+        return tenant_billing_reconciler_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-billing-reconciler/items")
+    async def tenant_billing_reconciler_list(tenant_id: Optional[str] = None):
+        items = tenant_billing_reconciler_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-nostro-manager/dashboard")
+    async def payment_nostro_manager_dashboard():
+        return payment_nostro_manager_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-nostro-manager/items")
+    async def payment_nostro_manager_list(tenant_id: Optional[str] = None):
+        items = payment_nostro_manager_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/api-webhook-tester/dashboard")
+    async def api_webhook_tester_dashboard():
+        return api_webhook_tester_svc.get_dashboard()
+
+    @app.get("/api/v1/api-webhook-tester/items")
+    async def api_webhook_tester_list(tenant_id: Optional[str] = None):
+        items = api_webhook_tester_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-multi-approval/dashboard")
+    async def payment_multi_approval_dashboard():
+        return payment_multi_approval_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-multi-approval/items")
+    async def payment_multi_approval_list(tenant_id: Optional[str] = None):
+        items = payment_multi_approval_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-geo-restriction/dashboard")
+    async def tenant_geo_restriction_dashboard():
+        return tenant_geo_restriction_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-geo-restriction/items")
+    async def tenant_geo_restriction_list(tenant_id: Optional[str] = None):
+        items = tenant_geo_restriction_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-reconciliation-dashboard/dashboard")
+    async def payment_reconciliation_dashboard_dashboard():
+        return payment_reconciliation_dashboard_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-reconciliation-dashboard/items")
+    async def payment_reconciliation_dashboard_list(tenant_id: Optional[str] = None):
+        items = payment_reconciliation_dashboard_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/system-audit-trail/dashboard")
+    async def system_audit_trail_dashboard():
+        return system_audit_trail_svc.get_dashboard()
+
+    @app.get("/api/v1/system-audit-trail/items")
+    async def system_audit_trail_list(tenant_id: Optional[str] = None):
+        items = system_audit_trail_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-escrow-release-scheduler/dashboard")
+    async def payment_escrow_release_scheduler_dashboard():
+        return payment_escrow_release_scheduler_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-escrow-release-scheduler/items")
+    async def payment_escrow_release_scheduler_list(tenant_id: Optional[str] = None):
+        items = payment_escrow_release_scheduler_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-ip-whitelist/dashboard")
+    async def tenant_ip_whitelist_dashboard():
+        return tenant_ip_whitelist_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-ip-whitelist/items")
+    async def tenant_ip_whitelist_list(tenant_id: Optional[str] = None):
+        items = tenant_ip_whitelist_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-regulatory-hold/dashboard")
+    async def payment_regulatory_hold_dashboard():
+        return payment_regulatory_hold_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-regulatory-hold/items")
+    async def payment_regulatory_hold_list(tenant_id: Optional[str] = None):
+        items = payment_regulatory_hold_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/api-feature-toggle/dashboard")
+    async def api_feature_toggle_dashboard():
+        return api_feature_toggle_svc.get_dashboard()
+
+    @app.get("/api/v1/api-feature-toggle/items")
+    async def api_feature_toggle_list(tenant_id: Optional[str] = None):
+        items = api_feature_toggle_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-collection-manager/dashboard")
+    async def payment_collection_manager_dashboard():
+        return payment_collection_manager_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-collection-manager/items")
+    async def payment_collection_manager_list(tenant_id: Optional[str] = None):
+        items = payment_collection_manager_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-entitlement-manager/dashboard")
+    async def tenant_entitlement_manager_dashboard():
+        return tenant_entitlement_manager_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-entitlement-manager/items")
+    async def tenant_entitlement_manager_list(tenant_id: Optional[str] = None):
+        items = tenant_entitlement_manager_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-clearing-window/dashboard")
+    async def payment_clearing_window_dashboard():
+        return payment_clearing_window_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-clearing-window/items")
+    async def payment_clearing_window_list(tenant_id: Optional[str] = None):
+        items = payment_clearing_window_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/system-health-aggregator/dashboard")
+    async def system_health_aggregator_dashboard():
+        return system_health_aggregator_svc.get_dashboard()
+
+    @app.get("/api/v1/system-health-aggregator/items")
+    async def system_health_aggregator_list(tenant_id: Optional[str] = None):
+        items = system_health_aggregator_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-stp-engine/dashboard")
+    async def payment_stp_engine_dashboard():
+        return payment_stp_engine_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-stp-engine/items")
+    async def payment_stp_engine_list(tenant_id: Optional[str] = None):
+        items = payment_stp_engine_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-contract-manager/dashboard")
+    async def tenant_contract_manager_dashboard():
+        return tenant_contract_manager_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-contract-manager/items")
+    async def tenant_contract_manager_list(tenant_id: Optional[str] = None):
+        items = tenant_contract_manager_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-enrichment-pipeline/dashboard")
+    async def payment_enrichment_pipeline_dashboard():
+        return payment_enrichment_pipeline_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-enrichment-pipeline/items")
+    async def payment_enrichment_pipeline_list(tenant_id: Optional[str] = None):
+        items = payment_enrichment_pipeline_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/api-sandbox-gateway/dashboard")
+    async def api_sandbox_gateway_dashboard():
+        return api_sandbox_gateway_svc.get_dashboard()
+
+    @app.get("/api/v1/api-sandbox-gateway/items")
+    async def api_sandbox_gateway_list(tenant_id: Optional[str] = None):
+        items = api_sandbox_gateway_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-cutoff-manager/dashboard")
+    async def payment_cutoff_manager_dashboard():
+        return payment_cutoff_manager_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-cutoff-manager/items")
+    async def payment_cutoff_manager_list(tenant_id: Optional[str] = None):
+        items = payment_cutoff_manager_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-usage-alert/dashboard")
+    async def tenant_usage_alert_dashboard():
+        return tenant_usage_alert_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-usage-alert/items")
+    async def tenant_usage_alert_list(tenant_id: Optional[str] = None):
+        items = tenant_usage_alert_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-trace-logger/dashboard")
+    async def payment_trace_logger_dashboard():
+        return payment_trace_logger_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-trace-logger/items")
+    async def payment_trace_logger_list(tenant_id: Optional[str] = None):
+        items = payment_trace_logger_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/system-resource-monitor/dashboard")
+    async def system_resource_monitor_dashboard():
+        return system_resource_monitor_svc.get_dashboard()
+
+    @app.get("/api/v1/system-resource-monitor/items")
+    async def system_resource_monitor_list(tenant_id: Optional[str] = None):
+        items = system_resource_monitor_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-bilateral-agreement/dashboard")
+    async def payment_bilateral_agreement_dashboard():
+        return payment_bilateral_agreement_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-bilateral-agreement/items")
+    async def payment_bilateral_agreement_list(tenant_id: Optional[str] = None):
+        items = payment_bilateral_agreement_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-feature-usage-tracker/dashboard")
+    async def tenant_feature_usage_tracker_dashboard():
+        return tenant_feature_usage_tracker_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-feature-usage-tracker/items")
+    async def tenant_feature_usage_tracker_list(tenant_id: Optional[str] = None):
+        items = tenant_feature_usage_tracker_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-return-processor/dashboard")
+    async def payment_return_processor_dashboard():
+        return payment_return_processor_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-return-processor/items")
+    async def payment_return_processor_list(tenant_id: Optional[str] = None):
+        items = payment_return_processor_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/api-rate-plan-manager/dashboard")
+    async def api_rate_plan_manager_dashboard():
+        return api_rate_plan_manager_svc.get_dashboard()
+
+    @app.get("/api/v1/api-rate-plan-manager/items")
+    async def api_rate_plan_manager_list(tenant_id: Optional[str] = None):
+        items = api_rate_plan_manager_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-exception-handler/dashboard")
+    async def payment_exception_handler_dashboard():
+        return payment_exception_handler_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-exception-handler/items")
+    async def payment_exception_handler_list(tenant_id: Optional[str] = None):
+        items = payment_exception_handler_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-data-masking/dashboard")
+    async def tenant_data_masking_dashboard():
+        return tenant_data_masking_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-data-masking/items")
+    async def tenant_data_masking_list(tenant_id: Optional[str] = None):
+        items = tenant_data_masking_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-priority-queue/dashboard")
+    async def payment_priority_queue_dashboard():
+        return payment_priority_queue_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-priority-queue/items")
+    async def payment_priority_queue_list(tenant_id: Optional[str] = None):
+        items = payment_priority_queue_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/system-migration-tracker/dashboard")
+    async def system_migration_tracker_dashboard():
+        return system_migration_tracker_svc.get_dashboard()
+
+    @app.get("/api/v1/system-migration-tracker/items")
+    async def system_migration_tracker_list(tenant_id: Optional[str] = None):
+        items = system_migration_tracker_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-balance-inquiry/dashboard")
+    async def payment_balance_inquiry_dashboard():
+        return payment_balance_inquiry_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-balance-inquiry/items")
+    async def payment_balance_inquiry_list(tenant_id: Optional[str] = None):
+        items = payment_balance_inquiry_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-sso-manager/dashboard")
+    async def tenant_sso_manager_dashboard():
+        return tenant_sso_manager_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-sso-manager/items")
+    async def tenant_sso_manager_list(tenant_id: Optional[str] = None):
+        items = tenant_sso_manager_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-instruction-queue/dashboard")
+    async def payment_instruction_queue_dashboard():
+        return payment_instruction_queue_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-instruction-queue/items")
+    async def payment_instruction_queue_list(tenant_id: Optional[str] = None):
+        items = payment_instruction_queue_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/api-usage-billing/dashboard")
+    async def api_usage_billing_dashboard():
+        return api_usage_billing_svc.get_dashboard()
+
+    @app.get("/api/v1/api-usage-billing/items")
+    async def api_usage_billing_list(tenant_id: Optional[str] = None):
+        items = api_usage_billing_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-confirmation-tracker/dashboard")
+    async def payment_confirmation_tracker_dashboard():
+        return payment_confirmation_tracker_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-confirmation-tracker/items")
+    async def payment_confirmation_tracker_list(tenant_id: Optional[str] = None):
+        items = payment_confirmation_tracker_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-data-retention/dashboard")
+    async def tenant_data_retention_dashboard():
+        return tenant_data_retention_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-data-retention/items")
+    async def tenant_data_retention_list(tenant_id: Optional[str] = None):
+        items = tenant_data_retention_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-nostro-reconciliation/dashboard")
+    async def payment_nostro_reconciliation_dashboard():
+        return payment_nostro_reconciliation_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-nostro-reconciliation/items")
+    async def payment_nostro_reconciliation_list(tenant_id: Optional[str] = None):
+        items = payment_nostro_reconciliation_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/system-topology-validator/dashboard")
+    async def system_topology_validator_dashboard():
+        return system_topology_validator_svc.get_dashboard()
+
+    @app.get("/api/v1/system-topology-validator/items")
+    async def system_topology_validator_list(tenant_id: Optional[str] = None):
+        items = system_topology_validator_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-bulk-status-checker/dashboard")
+    async def payment_bulk_status_checker_dashboard():
+        return payment_bulk_status_checker_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-bulk-status-checker/items")
+    async def payment_bulk_status_checker_list(tenant_id: Optional[str] = None):
+        items = payment_bulk_status_checker_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-webhook-replay/dashboard")
+    async def tenant_webhook_replay_dashboard():
+        return tenant_webhook_replay_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-webhook-replay/items")
+    async def tenant_webhook_replay_list(tenant_id: Optional[str] = None):
+        items = tenant_webhook_replay_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-bank-statement-importer/dashboard")
+    async def payment_bank_statement_importer_dashboard():
+        return payment_bank_statement_importer_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-bank-statement-importer/items")
+    async def payment_bank_statement_importer_list(tenant_id: Optional[str] = None):
+        items = payment_bank_statement_importer_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/api-canary-deployment/dashboard")
+    async def api_canary_deployment_dashboard():
+        return api_canary_deployment_svc.get_dashboard()
+
+    @app.get("/api/v1/api-canary-deployment/items")
+    async def api_canary_deployment_list(tenant_id: Optional[str] = None):
+        items = api_canary_deployment_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-message-translator/dashboard")
+    async def payment_message_translator_dashboard():
+        return payment_message_translator_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-message-translator/items")
+    async def payment_message_translator_list(tenant_id: Optional[str] = None):
+        items = payment_message_translator_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-audit-report/dashboard")
+    async def tenant_audit_report_dashboard():
+        return tenant_audit_report_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-audit-report/items")
+    async def tenant_audit_report_list(tenant_id: Optional[str] = None):
+        items = tenant_audit_report_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-corridor-health/dashboard")
+    async def payment_corridor_health_dashboard():
+        return payment_corridor_health_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-corridor-health/items")
+    async def payment_corridor_health_list(tenant_id: Optional[str] = None):
+        items = payment_corridor_health_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/system-log-aggregator/dashboard")
+    async def system_log_aggregator_dashboard():
+        return system_log_aggregator_svc.get_dashboard()
+
+    @app.get("/api/v1/system-log-aggregator/items")
+    async def system_log_aggregator_list(tenant_id: Optional[str] = None):
+        items = system_log_aggregator_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
     return app
 
 
@@ -6111,6 +7847,1742 @@ async def metrics_dashboard():
 # ── Round 16 Endpoints ────────────────────────────────────────────────
 @app.get("/api/v1/approval-workflow/dashboard")
 async def approval_workflow_dashboard():
+
+    # ── Round 18-35 Feature Services ──────────────────────
+    from ..services.payment_template_manager import PaymentTemplateManager
+    from ..services.payment_limit_manager import PaymentLimitManager
+    from ..services.payment_receipt_generator import PaymentReceiptGenerator
+    from ..services.tenant_notification_preferences import TenantNotificationPreferences
+    from ..services.payment_queue_manager import PaymentQueueManager
+    from ..services.api_health_monitor import APIHealthMonitor
+    from ..services.payment_escrow_v2 import PaymentEscrowV2
+    from ..services.transaction_tag_manager import TransactionTagManager
+    from ..services.payment_batch_validator import PaymentBatchValidator
+    from ..services.tenant_api_usage_tracker import TenantAPIUsageTracker
+    from ..services.payment_reversal_engine import PaymentReversalEngine
+    from ..services.dynamic_webhook_router import DynamicWebhookRouter
+    from ..services.payment_compliance_reporter import PaymentComplianceReporter
+    from ..services.tenant_access_control import TenantAccessControl
+    from ..services.payment_aging_tracker import PaymentAgingTracker
+    from ..services.api_schema_validator import APISchemaValidator
+    from ..services.payment_fingerprint_engine import PaymentFingerprintEngine
+    from ..services.tenant_quota_manager import TenantQuotaManager
+    from ..services.payment_chain_tracker import PaymentChainTracker
+    from ..services.api_circuit_breaker_dashboard import APICircuitBreakerDashboard
+    from ..services.payment_settlement_timer import PaymentSettlementTimer
+    from ..services.dynamic_fee_schedule import DynamicFeeSchedule
+    from ..services.tenant_audit_logger import TenantAuditLogger
+    from ..services.payment_corridor_rate_limiter import PaymentCorridorRateLimiter
+    from ..services.payment_instruction_builder import PaymentInstructionBuilder
+    from ..services.tenant_environment_manager import TenantEnvironmentManager
+    from ..services.payment_signature_verifier import PaymentSignatureVerifier
+    from ..services.api_throttle_manager import APIThrottleManager
+    from ..services.payment_priority_router import PaymentPriorityRouter
+    from ..services.tenant_subscription_manager import TenantSubscriptionManager
+    from ..services.payment_status_poller import PaymentStatusPoller
+    from ..services.compliance_document_store import ComplianceDocumentStore
+    from ..services.payment_batch_reconciler import PaymentBatchReconciler
+    from ..services.tenant_white_label_config import TenantWhiteLabelConfig
+    from ..services.payment_debit_order_manager import PaymentDebitOrderManager
+    from ..services.api_changelog_generator import APIChangelogGenerator
+    from ..services.payment_float_manager import PaymentFloatManager
+    from ..services.dynamic_compliance_rules import DynamicComplianceRules
+    from ..services.tenant_webhook_health import TenantWebhookHealth
+    from ..services.payment_reference_generator import PaymentReferenceGenerator
+    from ..services.payment_beneficiary_validator import PaymentBeneficiaryValidator
+    from ..services.tenant_migration_manager import TenantMigrationManager
+    from ..services.payment_idempotency_cache import PaymentIdempotencyCache
+    from ..services.api_performance_profiler import APIPerformanceProfiler
+    from ..services.payment_notification_scheduler import PaymentNotificationScheduler
+    from ..services.tenant_compliance_scorecard import TenantComplianceScorecard
+    from ..services.payment_currency_validator import PaymentCurrencyValidator
+    from ..services.operational_alert_manager import OperationalAlertManager
+    from ..services.payment_instruction_validator import PaymentInstructionValidator
+    from ..services.tenant_data_export_scheduler import TenantDataExportScheduler
+    from ..services.payment_lifecycle_logger import PaymentLifecycleLogger
+    from ..services.api_contract_tester import APIContractTester
+    from ..services.payment_corridor_optimizer import PaymentCorridorOptimizer
+    from ..services.tenant_invoice_generator import TenantInvoiceGenerator
+    from ..services.payment_acknowledgment_tracker import PaymentAcknowledgmentTracker
+    from ..services.system_capacity_planner import SystemCapacityPlanner
+    from ..services.payment_clearing_house_connector import PaymentClearingHouseConnector
+    from ..services.tenant_permission_auditor import TenantPermissionAuditor
+    from ..services.payment_format_converter import PaymentFormatConverter
+    from ..services.api_request_deduplicator import APIRequestDeduplicator
+    from ..services.payment_beneficiary_directory import PaymentBeneficiaryDirectory
+    from ..services.tenant_activity_feed import TenantActivityFeed
+    from ..services.payment_fx_settlement_engine import PaymentFXSettlementEngine
+    from ..services.operational_runbook_executor import OperationalRunbookExecutor
+    from ..services.payment_instruction_enricher import PaymentInstructionEnricher
+    from ..services.tenant_cost_allocator import TenantCostAllocator
+    from ..services.payment_sanctions_list_updater import PaymentSanctionsListUpdater
+    from ..services.api_endpoint_discovery import APIEndpointDiscovery
+    from ..services.payment_netting_calculator import PaymentNettingCalculator
+    from ..services.tenant_health_scorecard import TenantHealthScorecard
+    from ..services.payment_remittance_advice_generator import PaymentRemittanceAdviceGenerator
+    from ..services.system_dependency_mapper import SystemDependencyMapper
+    from ..services.payment_mandate_validator import PaymentMandateValidator
+    from ..services.tenant_session_manager import TenantSessionManager
+    from ..services.payment_archive_policy import PaymentArchivePolicy
+    from ..services.api_mock_server import APIMockServer
+    from ..services.payment_channel_cost_analyzer import PaymentChannelCostAnalyzer
+    from ..services.tenant_compliance_workflow import TenantComplianceWorkflow
+    from ..services.payment_velocity_limiter import PaymentVelocityLimiter
+    from ..services.system_event_bus import SystemEventBus
+    from ..services.payment_batch_splitter import PaymentBatchSplitter
+    from ..services.tenant_api_key_rotation import TenantAPIKeyRotation
+    from ..services.payment_sanctions_monitor import PaymentSanctionsMonitor
+    from ..services.api_load_balancer import APILoadBalancer
+    from ..services.payment_receipt_archive import PaymentReceiptArchive
+    from ..services.tenant_notification_channel import TenantNotificationChannel
+    from ..services.payment_fee_reconciler import PaymentFeeReconciler
+    from ..services.system_backup_scheduler import SystemBackupScheduler
+    from ..services.payment_cross_border_validator import PaymentCrossBorderValidator
+    from ..services.tenant_risk_profile import TenantRiskProfile
+    from ..services.payment_liquidity_manager import PaymentLiquidityManager
+    from ..services.api_documentation_generator import APIDocumentationGenerator
+    from ..services.payment_standing_order_manager import PaymentStandingOrderManager
+    from ..services.tenant_sandbox_manager import TenantSandboxManager
+    from ..services.payment_statement_generator import PaymentStatementGenerator
+    from ..services.system_config_validator import SystemConfigValidator
+    from ..services.payment_dispute_resolution import PaymentDisputeResolution
+    from ..services.tenant_billing_reconciler import TenantBillingReconciler
+    from ..services.payment_nostro_manager import PaymentNostroManager
+    from ..services.api_webhook_tester import APIWebhookTester
+    from ..services.payment_multi_approval import PaymentMultiApproval
+    from ..services.tenant_geo_restriction import TenantGeoRestriction
+    from ..services.payment_reconciliation_dashboard import PaymentReconciliationDashboard
+    from ..services.system_audit_trail import SystemAuditTrail
+    from ..services.payment_escrow_release_scheduler import PaymentEscrowReleaseScheduler
+    from ..services.tenant_ip_whitelist import TenantIPWhitelist
+    from ..services.payment_regulatory_hold import PaymentRegulatoryHold
+    from ..services.api_feature_toggle import APIFeatureToggle
+    from ..services.payment_collection_manager import PaymentCollectionManager
+    from ..services.tenant_entitlement_manager import TenantEntitlementManager
+    from ..services.payment_clearing_window import PaymentClearingWindow
+    from ..services.system_health_aggregator import SystemHealthAggregator
+    from ..services.payment_stp_engine import PaymentSTPEngine
+    from ..services.tenant_contract_manager import TenantContractManager
+    from ..services.payment_enrichment_pipeline import PaymentEnrichmentPipeline
+    from ..services.api_sandbox_gateway import APISandboxGateway
+    from ..services.payment_cutoff_manager import PaymentCutoffManager
+    from ..services.tenant_usage_alert import TenantUsageAlert
+    from ..services.payment_trace_logger import PaymentTraceLogger
+    from ..services.system_resource_monitor import SystemResourceMonitor
+    from ..services.payment_bilateral_agreement import PaymentBilateralAgreement
+    from ..services.tenant_feature_usage_tracker import TenantFeatureUsageTracker
+    from ..services.payment_return_processor import PaymentReturnProcessor
+    from ..services.api_rate_plan_manager import APIRatePlanManager
+    from ..services.payment_exception_handler import PaymentExceptionHandler
+    from ..services.tenant_data_masking import TenantDataMasking
+    from ..services.payment_priority_queue import PaymentPriorityQueue
+    from ..services.system_migration_tracker import SystemMigrationTracker
+    from ..services.payment_balance_inquiry import PaymentBalanceInquiry
+    from ..services.tenant_sso_manager import TenantSSOManager
+    from ..services.payment_instruction_queue import PaymentInstructionQueue
+    from ..services.api_usage_billing import APIUsageBilling
+    from ..services.payment_confirmation_tracker import PaymentConfirmationTracker
+    from ..services.tenant_data_retention import TenantDataRetention
+    from ..services.payment_nostro_reconciliation import PaymentNostroReconciliation
+    from ..services.system_topology_validator import SystemTopologyValidator
+    from ..services.payment_bulk_status_checker import PaymentBulkStatusChecker
+    from ..services.tenant_webhook_replay import TenantWebhookReplay
+    from ..services.payment_bank_statement_importer import PaymentBankStatementImporter
+    from ..services.api_canary_deployment import APICanaryDeployment
+    from ..services.payment_message_translator import PaymentMessageTranslator
+    from ..services.tenant_audit_report import TenantAuditReport
+    from ..services.payment_corridor_health import PaymentCorridorHealth
+    from ..services.system_log_aggregator import SystemLogAggregator
+
+
+    # ── Round 18-35 Service Instances ─────────────────────
+    payment_template_manager_svc = PaymentTemplateManager()
+    payment_limit_manager_svc = PaymentLimitManager()
+    payment_receipt_generator_svc = PaymentReceiptGenerator()
+    tenant_notification_preferences_svc = TenantNotificationPreferences()
+    payment_queue_manager_svc = PaymentQueueManager()
+    api_health_monitor_svc = APIHealthMonitor()
+    payment_escrow_v2_svc = PaymentEscrowV2()
+    transaction_tag_manager_svc = TransactionTagManager()
+    payment_batch_validator_svc = PaymentBatchValidator()
+    tenant_api_usage_tracker_svc = TenantAPIUsageTracker()
+    payment_reversal_engine_svc = PaymentReversalEngine()
+    dynamic_webhook_router_svc = DynamicWebhookRouter()
+    payment_compliance_reporter_svc = PaymentComplianceReporter()
+    tenant_access_control_svc = TenantAccessControl()
+    payment_aging_tracker_svc = PaymentAgingTracker()
+    api_schema_validator_svc = APISchemaValidator()
+    payment_fingerprint_engine_svc = PaymentFingerprintEngine()
+    tenant_quota_manager_svc = TenantQuotaManager()
+    payment_chain_tracker_svc = PaymentChainTracker()
+    api_circuit_breaker_dashboard_svc = APICircuitBreakerDashboard()
+    payment_settlement_timer_svc = PaymentSettlementTimer()
+    dynamic_fee_schedule_svc = DynamicFeeSchedule()
+    tenant_audit_logger_svc = TenantAuditLogger()
+    payment_corridor_rate_limiter_svc = PaymentCorridorRateLimiter()
+    payment_instruction_builder_svc = PaymentInstructionBuilder()
+    tenant_environment_manager_svc = TenantEnvironmentManager()
+    payment_signature_verifier_svc = PaymentSignatureVerifier()
+    api_throttle_manager_svc = APIThrottleManager()
+    payment_priority_router_svc = PaymentPriorityRouter()
+    tenant_subscription_manager_svc = TenantSubscriptionManager()
+    payment_status_poller_svc = PaymentStatusPoller()
+    compliance_document_store_svc = ComplianceDocumentStore()
+    payment_batch_reconciler_svc = PaymentBatchReconciler()
+    tenant_white_label_config_svc = TenantWhiteLabelConfig()
+    payment_debit_order_manager_svc = PaymentDebitOrderManager()
+    api_changelog_generator_svc = APIChangelogGenerator()
+    payment_float_manager_svc = PaymentFloatManager()
+    dynamic_compliance_rules_svc = DynamicComplianceRules()
+    tenant_webhook_health_svc = TenantWebhookHealth()
+    payment_reference_generator_svc = PaymentReferenceGenerator()
+    payment_beneficiary_validator_svc = PaymentBeneficiaryValidator()
+    tenant_migration_manager_svc = TenantMigrationManager()
+    payment_idempotency_cache_svc = PaymentIdempotencyCache()
+    api_performance_profiler_svc = APIPerformanceProfiler()
+    payment_notification_scheduler_svc = PaymentNotificationScheduler()
+    tenant_compliance_scorecard_svc = TenantComplianceScorecard()
+    payment_currency_validator_svc = PaymentCurrencyValidator()
+    operational_alert_manager_svc = OperationalAlertManager()
+    payment_instruction_validator_svc = PaymentInstructionValidator()
+    tenant_data_export_scheduler_svc = TenantDataExportScheduler()
+    payment_lifecycle_logger_svc = PaymentLifecycleLogger()
+    api_contract_tester_svc = APIContractTester()
+    payment_corridor_optimizer_svc = PaymentCorridorOptimizer()
+    tenant_invoice_generator_svc = TenantInvoiceGenerator()
+    payment_acknowledgment_tracker_svc = PaymentAcknowledgmentTracker()
+    system_capacity_planner_svc = SystemCapacityPlanner()
+    payment_clearing_house_connector_svc = PaymentClearingHouseConnector()
+    tenant_permission_auditor_svc = TenantPermissionAuditor()
+    payment_format_converter_svc = PaymentFormatConverter()
+    api_request_deduplicator_svc = APIRequestDeduplicator()
+    payment_beneficiary_directory_svc = PaymentBeneficiaryDirectory()
+    tenant_activity_feed_svc = TenantActivityFeed()
+    payment_fx_settlement_engine_svc = PaymentFXSettlementEngine()
+    operational_runbook_executor_svc = OperationalRunbookExecutor()
+    payment_instruction_enricher_svc = PaymentInstructionEnricher()
+    tenant_cost_allocator_svc = TenantCostAllocator()
+    payment_sanctions_list_updater_svc = PaymentSanctionsListUpdater()
+    api_endpoint_discovery_svc = APIEndpointDiscovery()
+    payment_netting_calculator_svc = PaymentNettingCalculator()
+    tenant_health_scorecard_svc = TenantHealthScorecard()
+    payment_remittance_advice_generator_svc = PaymentRemittanceAdviceGenerator()
+    system_dependency_mapper_svc = SystemDependencyMapper()
+    payment_mandate_validator_svc = PaymentMandateValidator()
+    tenant_session_manager_svc = TenantSessionManager()
+    payment_archive_policy_svc = PaymentArchivePolicy()
+    api_mock_server_svc = APIMockServer()
+    payment_channel_cost_analyzer_svc = PaymentChannelCostAnalyzer()
+    tenant_compliance_workflow_svc = TenantComplianceWorkflow()
+    payment_velocity_limiter_svc = PaymentVelocityLimiter()
+    system_event_bus_svc = SystemEventBus()
+    payment_batch_splitter_svc = PaymentBatchSplitter()
+    tenant_api_key_rotation_svc = TenantAPIKeyRotation()
+    payment_sanctions_monitor_svc = PaymentSanctionsMonitor()
+    api_load_balancer_svc = APILoadBalancer()
+    payment_receipt_archive_svc = PaymentReceiptArchive()
+    tenant_notification_channel_svc = TenantNotificationChannel()
+    payment_fee_reconciler_svc = PaymentFeeReconciler()
+    system_backup_scheduler_svc = SystemBackupScheduler()
+    payment_cross_border_validator_svc = PaymentCrossBorderValidator()
+    tenant_risk_profile_svc = TenantRiskProfile()
+    payment_liquidity_manager_svc = PaymentLiquidityManager()
+    api_documentation_generator_svc = APIDocumentationGenerator()
+    payment_standing_order_manager_svc = PaymentStandingOrderManager()
+    tenant_sandbox_manager_svc = TenantSandboxManager()
+    payment_statement_generator_svc = PaymentStatementGenerator()
+    system_config_validator_svc = SystemConfigValidator()
+    payment_dispute_resolution_svc = PaymentDisputeResolution()
+    tenant_billing_reconciler_svc = TenantBillingReconciler()
+    payment_nostro_manager_svc = PaymentNostroManager()
+    api_webhook_tester_svc = APIWebhookTester()
+    payment_multi_approval_svc = PaymentMultiApproval()
+    tenant_geo_restriction_svc = TenantGeoRestriction()
+    payment_reconciliation_dashboard_svc = PaymentReconciliationDashboard()
+    system_audit_trail_svc = SystemAuditTrail()
+    payment_escrow_release_scheduler_svc = PaymentEscrowReleaseScheduler()
+    tenant_ip_whitelist_svc = TenantIPWhitelist()
+    payment_regulatory_hold_svc = PaymentRegulatoryHold()
+    api_feature_toggle_svc = APIFeatureToggle()
+    payment_collection_manager_svc = PaymentCollectionManager()
+    tenant_entitlement_manager_svc = TenantEntitlementManager()
+    payment_clearing_window_svc = PaymentClearingWindow()
+    system_health_aggregator_svc = SystemHealthAggregator()
+    payment_stp_engine_svc = PaymentSTPEngine()
+    tenant_contract_manager_svc = TenantContractManager()
+    payment_enrichment_pipeline_svc = PaymentEnrichmentPipeline()
+    api_sandbox_gateway_svc = APISandboxGateway()
+    payment_cutoff_manager_svc = PaymentCutoffManager()
+    tenant_usage_alert_svc = TenantUsageAlert()
+    payment_trace_logger_svc = PaymentTraceLogger()
+    system_resource_monitor_svc = SystemResourceMonitor()
+    payment_bilateral_agreement_svc = PaymentBilateralAgreement()
+    tenant_feature_usage_tracker_svc = TenantFeatureUsageTracker()
+    payment_return_processor_svc = PaymentReturnProcessor()
+    api_rate_plan_manager_svc = APIRatePlanManager()
+    payment_exception_handler_svc = PaymentExceptionHandler()
+    tenant_data_masking_svc = TenantDataMasking()
+    payment_priority_queue_svc = PaymentPriorityQueue()
+    system_migration_tracker_svc = SystemMigrationTracker()
+    payment_balance_inquiry_svc = PaymentBalanceInquiry()
+    tenant_sso_manager_svc = TenantSSOManager()
+    payment_instruction_queue_svc = PaymentInstructionQueue()
+    api_usage_billing_svc = APIUsageBilling()
+    payment_confirmation_tracker_svc = PaymentConfirmationTracker()
+    tenant_data_retention_svc = TenantDataRetention()
+    payment_nostro_reconciliation_svc = PaymentNostroReconciliation()
+    system_topology_validator_svc = SystemTopologyValidator()
+    payment_bulk_status_checker_svc = PaymentBulkStatusChecker()
+    tenant_webhook_replay_svc = TenantWebhookReplay()
+    payment_bank_statement_importer_svc = PaymentBankStatementImporter()
+    api_canary_deployment_svc = APICanaryDeployment()
+    payment_message_translator_svc = PaymentMessageTranslator()
+    tenant_audit_report_svc = TenantAuditReport()
+    payment_corridor_health_svc = PaymentCorridorHealth()
+    system_log_aggregator_svc = SystemLogAggregator()
+
+
+
+    @app.get("/api/v1/payment-template-manager/dashboard")
+    async def payment_template_manager_dashboard():
+        return payment_template_manager_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-template-manager/items")
+    async def payment_template_manager_list(tenant_id: Optional[str] = None):
+        items = payment_template_manager_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-limit-manager/dashboard")
+    async def payment_limit_manager_dashboard():
+        return payment_limit_manager_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-limit-manager/items")
+    async def payment_limit_manager_list(tenant_id: Optional[str] = None):
+        items = payment_limit_manager_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-receipt-generator/dashboard")
+    async def payment_receipt_generator_dashboard():
+        return payment_receipt_generator_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-receipt-generator/items")
+    async def payment_receipt_generator_list(tenant_id: Optional[str] = None):
+        items = payment_receipt_generator_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-notification-preferences/dashboard")
+    async def tenant_notification_preferences_dashboard():
+        return tenant_notification_preferences_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-notification-preferences/items")
+    async def tenant_notification_preferences_list(tenant_id: Optional[str] = None):
+        items = tenant_notification_preferences_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-queue-manager/dashboard")
+    async def payment_queue_manager_dashboard():
+        return payment_queue_manager_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-queue-manager/items")
+    async def payment_queue_manager_list(tenant_id: Optional[str] = None):
+        items = payment_queue_manager_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/api-health-monitor/dashboard")
+    async def api_health_monitor_dashboard():
+        return api_health_monitor_svc.get_dashboard()
+
+    @app.get("/api/v1/api-health-monitor/items")
+    async def api_health_monitor_list(tenant_id: Optional[str] = None):
+        items = api_health_monitor_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-escrow-v2/dashboard")
+    async def payment_escrow_v2_dashboard():
+        return payment_escrow_v2_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-escrow-v2/items")
+    async def payment_escrow_v2_list(tenant_id: Optional[str] = None):
+        items = payment_escrow_v2_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/transaction-tag-manager/dashboard")
+    async def transaction_tag_manager_dashboard():
+        return transaction_tag_manager_svc.get_dashboard()
+
+    @app.get("/api/v1/transaction-tag-manager/items")
+    async def transaction_tag_manager_list(tenant_id: Optional[str] = None):
+        items = transaction_tag_manager_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-batch-validator/dashboard")
+    async def payment_batch_validator_dashboard():
+        return payment_batch_validator_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-batch-validator/items")
+    async def payment_batch_validator_list(tenant_id: Optional[str] = None):
+        items = payment_batch_validator_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-api-usage-tracker/dashboard")
+    async def tenant_api_usage_tracker_dashboard():
+        return tenant_api_usage_tracker_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-api-usage-tracker/items")
+    async def tenant_api_usage_tracker_list(tenant_id: Optional[str] = None):
+        items = tenant_api_usage_tracker_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-reversal-engine/dashboard")
+    async def payment_reversal_engine_dashboard():
+        return payment_reversal_engine_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-reversal-engine/items")
+    async def payment_reversal_engine_list(tenant_id: Optional[str] = None):
+        items = payment_reversal_engine_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/dynamic-webhook-router/dashboard")
+    async def dynamic_webhook_router_dashboard():
+        return dynamic_webhook_router_svc.get_dashboard()
+
+    @app.get("/api/v1/dynamic-webhook-router/items")
+    async def dynamic_webhook_router_list(tenant_id: Optional[str] = None):
+        items = dynamic_webhook_router_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-compliance-reporter/dashboard")
+    async def payment_compliance_reporter_dashboard():
+        return payment_compliance_reporter_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-compliance-reporter/items")
+    async def payment_compliance_reporter_list(tenant_id: Optional[str] = None):
+        items = payment_compliance_reporter_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-access-control/dashboard")
+    async def tenant_access_control_dashboard():
+        return tenant_access_control_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-access-control/items")
+    async def tenant_access_control_list(tenant_id: Optional[str] = None):
+        items = tenant_access_control_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-aging-tracker/dashboard")
+    async def payment_aging_tracker_dashboard():
+        return payment_aging_tracker_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-aging-tracker/items")
+    async def payment_aging_tracker_list(tenant_id: Optional[str] = None):
+        items = payment_aging_tracker_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/api-schema-validator/dashboard")
+    async def api_schema_validator_dashboard():
+        return api_schema_validator_svc.get_dashboard()
+
+    @app.get("/api/v1/api-schema-validator/items")
+    async def api_schema_validator_list(tenant_id: Optional[str] = None):
+        items = api_schema_validator_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-fingerprint-engine/dashboard")
+    async def payment_fingerprint_engine_dashboard():
+        return payment_fingerprint_engine_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-fingerprint-engine/items")
+    async def payment_fingerprint_engine_list(tenant_id: Optional[str] = None):
+        items = payment_fingerprint_engine_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-quota-manager/dashboard")
+    async def tenant_quota_manager_dashboard():
+        return tenant_quota_manager_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-quota-manager/items")
+    async def tenant_quota_manager_list(tenant_id: Optional[str] = None):
+        items = tenant_quota_manager_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-chain-tracker/dashboard")
+    async def payment_chain_tracker_dashboard():
+        return payment_chain_tracker_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-chain-tracker/items")
+    async def payment_chain_tracker_list(tenant_id: Optional[str] = None):
+        items = payment_chain_tracker_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/api-circuit-breaker-dashboard/dashboard")
+    async def api_circuit_breaker_dashboard_dashboard():
+        return api_circuit_breaker_dashboard_svc.get_dashboard()
+
+    @app.get("/api/v1/api-circuit-breaker-dashboard/items")
+    async def api_circuit_breaker_dashboard_list(tenant_id: Optional[str] = None):
+        items = api_circuit_breaker_dashboard_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-settlement-timer/dashboard")
+    async def payment_settlement_timer_dashboard():
+        return payment_settlement_timer_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-settlement-timer/items")
+    async def payment_settlement_timer_list(tenant_id: Optional[str] = None):
+        items = payment_settlement_timer_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/dynamic-fee-schedule/dashboard")
+    async def dynamic_fee_schedule_dashboard():
+        return dynamic_fee_schedule_svc.get_dashboard()
+
+    @app.get("/api/v1/dynamic-fee-schedule/items")
+    async def dynamic_fee_schedule_list(tenant_id: Optional[str] = None):
+        items = dynamic_fee_schedule_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-audit-logger/dashboard")
+    async def tenant_audit_logger_dashboard():
+        return tenant_audit_logger_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-audit-logger/items")
+    async def tenant_audit_logger_list(tenant_id: Optional[str] = None):
+        items = tenant_audit_logger_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-corridor-rate-limiter/dashboard")
+    async def payment_corridor_rate_limiter_dashboard():
+        return payment_corridor_rate_limiter_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-corridor-rate-limiter/items")
+    async def payment_corridor_rate_limiter_list(tenant_id: Optional[str] = None):
+        items = payment_corridor_rate_limiter_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-instruction-builder/dashboard")
+    async def payment_instruction_builder_dashboard():
+        return payment_instruction_builder_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-instruction-builder/items")
+    async def payment_instruction_builder_list(tenant_id: Optional[str] = None):
+        items = payment_instruction_builder_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-environment-manager/dashboard")
+    async def tenant_environment_manager_dashboard():
+        return tenant_environment_manager_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-environment-manager/items")
+    async def tenant_environment_manager_list(tenant_id: Optional[str] = None):
+        items = tenant_environment_manager_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-signature-verifier/dashboard")
+    async def payment_signature_verifier_dashboard():
+        return payment_signature_verifier_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-signature-verifier/items")
+    async def payment_signature_verifier_list(tenant_id: Optional[str] = None):
+        items = payment_signature_verifier_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/api-throttle-manager/dashboard")
+    async def api_throttle_manager_dashboard():
+        return api_throttle_manager_svc.get_dashboard()
+
+    @app.get("/api/v1/api-throttle-manager/items")
+    async def api_throttle_manager_list(tenant_id: Optional[str] = None):
+        items = api_throttle_manager_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-priority-router/dashboard")
+    async def payment_priority_router_dashboard():
+        return payment_priority_router_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-priority-router/items")
+    async def payment_priority_router_list(tenant_id: Optional[str] = None):
+        items = payment_priority_router_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-subscription-manager/dashboard")
+    async def tenant_subscription_manager_dashboard():
+        return tenant_subscription_manager_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-subscription-manager/items")
+    async def tenant_subscription_manager_list(tenant_id: Optional[str] = None):
+        items = tenant_subscription_manager_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-status-poller/dashboard")
+    async def payment_status_poller_dashboard():
+        return payment_status_poller_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-status-poller/items")
+    async def payment_status_poller_list(tenant_id: Optional[str] = None):
+        items = payment_status_poller_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/compliance-document-store/dashboard")
+    async def compliance_document_store_dashboard():
+        return compliance_document_store_svc.get_dashboard()
+
+    @app.get("/api/v1/compliance-document-store/items")
+    async def compliance_document_store_list(tenant_id: Optional[str] = None):
+        items = compliance_document_store_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-batch-reconciler/dashboard")
+    async def payment_batch_reconciler_dashboard():
+        return payment_batch_reconciler_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-batch-reconciler/items")
+    async def payment_batch_reconciler_list(tenant_id: Optional[str] = None):
+        items = payment_batch_reconciler_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-white-label-config/dashboard")
+    async def tenant_white_label_config_dashboard():
+        return tenant_white_label_config_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-white-label-config/items")
+    async def tenant_white_label_config_list(tenant_id: Optional[str] = None):
+        items = tenant_white_label_config_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-debit-order-manager/dashboard")
+    async def payment_debit_order_manager_dashboard():
+        return payment_debit_order_manager_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-debit-order-manager/items")
+    async def payment_debit_order_manager_list(tenant_id: Optional[str] = None):
+        items = payment_debit_order_manager_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/api-changelog-generator/dashboard")
+    async def api_changelog_generator_dashboard():
+        return api_changelog_generator_svc.get_dashboard()
+
+    @app.get("/api/v1/api-changelog-generator/items")
+    async def api_changelog_generator_list(tenant_id: Optional[str] = None):
+        items = api_changelog_generator_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-float-manager/dashboard")
+    async def payment_float_manager_dashboard():
+        return payment_float_manager_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-float-manager/items")
+    async def payment_float_manager_list(tenant_id: Optional[str] = None):
+        items = payment_float_manager_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/dynamic-compliance-rules/dashboard")
+    async def dynamic_compliance_rules_dashboard():
+        return dynamic_compliance_rules_svc.get_dashboard()
+
+    @app.get("/api/v1/dynamic-compliance-rules/items")
+    async def dynamic_compliance_rules_list(tenant_id: Optional[str] = None):
+        items = dynamic_compliance_rules_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-webhook-health/dashboard")
+    async def tenant_webhook_health_dashboard():
+        return tenant_webhook_health_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-webhook-health/items")
+    async def tenant_webhook_health_list(tenant_id: Optional[str] = None):
+        items = tenant_webhook_health_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-reference-generator/dashboard")
+    async def payment_reference_generator_dashboard():
+        return payment_reference_generator_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-reference-generator/items")
+    async def payment_reference_generator_list(tenant_id: Optional[str] = None):
+        items = payment_reference_generator_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-beneficiary-validator/dashboard")
+    async def payment_beneficiary_validator_dashboard():
+        return payment_beneficiary_validator_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-beneficiary-validator/items")
+    async def payment_beneficiary_validator_list(tenant_id: Optional[str] = None):
+        items = payment_beneficiary_validator_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-migration-manager/dashboard")
+    async def tenant_migration_manager_dashboard():
+        return tenant_migration_manager_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-migration-manager/items")
+    async def tenant_migration_manager_list(tenant_id: Optional[str] = None):
+        items = tenant_migration_manager_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-idempotency-cache/dashboard")
+    async def payment_idempotency_cache_dashboard():
+        return payment_idempotency_cache_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-idempotency-cache/items")
+    async def payment_idempotency_cache_list(tenant_id: Optional[str] = None):
+        items = payment_idempotency_cache_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/api-performance-profiler/dashboard")
+    async def api_performance_profiler_dashboard():
+        return api_performance_profiler_svc.get_dashboard()
+
+    @app.get("/api/v1/api-performance-profiler/items")
+    async def api_performance_profiler_list(tenant_id: Optional[str] = None):
+        items = api_performance_profiler_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-notification-scheduler/dashboard")
+    async def payment_notification_scheduler_dashboard():
+        return payment_notification_scheduler_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-notification-scheduler/items")
+    async def payment_notification_scheduler_list(tenant_id: Optional[str] = None):
+        items = payment_notification_scheduler_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-compliance-scorecard/dashboard")
+    async def tenant_compliance_scorecard_dashboard():
+        return tenant_compliance_scorecard_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-compliance-scorecard/items")
+    async def tenant_compliance_scorecard_list(tenant_id: Optional[str] = None):
+        items = tenant_compliance_scorecard_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-currency-validator/dashboard")
+    async def payment_currency_validator_dashboard():
+        return payment_currency_validator_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-currency-validator/items")
+    async def payment_currency_validator_list(tenant_id: Optional[str] = None):
+        items = payment_currency_validator_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/operational-alert-manager/dashboard")
+    async def operational_alert_manager_dashboard():
+        return operational_alert_manager_svc.get_dashboard()
+
+    @app.get("/api/v1/operational-alert-manager/items")
+    async def operational_alert_manager_list(tenant_id: Optional[str] = None):
+        items = operational_alert_manager_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-instruction-validator/dashboard")
+    async def payment_instruction_validator_dashboard():
+        return payment_instruction_validator_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-instruction-validator/items")
+    async def payment_instruction_validator_list(tenant_id: Optional[str] = None):
+        items = payment_instruction_validator_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-data-export-scheduler/dashboard")
+    async def tenant_data_export_scheduler_dashboard():
+        return tenant_data_export_scheduler_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-data-export-scheduler/items")
+    async def tenant_data_export_scheduler_list(tenant_id: Optional[str] = None):
+        items = tenant_data_export_scheduler_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-lifecycle-logger/dashboard")
+    async def payment_lifecycle_logger_dashboard():
+        return payment_lifecycle_logger_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-lifecycle-logger/items")
+    async def payment_lifecycle_logger_list(tenant_id: Optional[str] = None):
+        items = payment_lifecycle_logger_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/api-contract-tester/dashboard")
+    async def api_contract_tester_dashboard():
+        return api_contract_tester_svc.get_dashboard()
+
+    @app.get("/api/v1/api-contract-tester/items")
+    async def api_contract_tester_list(tenant_id: Optional[str] = None):
+        items = api_contract_tester_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-corridor-optimizer/dashboard")
+    async def payment_corridor_optimizer_dashboard():
+        return payment_corridor_optimizer_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-corridor-optimizer/items")
+    async def payment_corridor_optimizer_list(tenant_id: Optional[str] = None):
+        items = payment_corridor_optimizer_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-invoice-generator/dashboard")
+    async def tenant_invoice_generator_dashboard():
+        return tenant_invoice_generator_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-invoice-generator/items")
+    async def tenant_invoice_generator_list(tenant_id: Optional[str] = None):
+        items = tenant_invoice_generator_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-acknowledgment-tracker/dashboard")
+    async def payment_acknowledgment_tracker_dashboard():
+        return payment_acknowledgment_tracker_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-acknowledgment-tracker/items")
+    async def payment_acknowledgment_tracker_list(tenant_id: Optional[str] = None):
+        items = payment_acknowledgment_tracker_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/system-capacity-planner/dashboard")
+    async def system_capacity_planner_dashboard():
+        return system_capacity_planner_svc.get_dashboard()
+
+    @app.get("/api/v1/system-capacity-planner/items")
+    async def system_capacity_planner_list(tenant_id: Optional[str] = None):
+        items = system_capacity_planner_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-clearing-house-connector/dashboard")
+    async def payment_clearing_house_connector_dashboard():
+        return payment_clearing_house_connector_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-clearing-house-connector/items")
+    async def payment_clearing_house_connector_list(tenant_id: Optional[str] = None):
+        items = payment_clearing_house_connector_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-permission-auditor/dashboard")
+    async def tenant_permission_auditor_dashboard():
+        return tenant_permission_auditor_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-permission-auditor/items")
+    async def tenant_permission_auditor_list(tenant_id: Optional[str] = None):
+        items = tenant_permission_auditor_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-format-converter/dashboard")
+    async def payment_format_converter_dashboard():
+        return payment_format_converter_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-format-converter/items")
+    async def payment_format_converter_list(tenant_id: Optional[str] = None):
+        items = payment_format_converter_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/api-request-deduplicator/dashboard")
+    async def api_request_deduplicator_dashboard():
+        return api_request_deduplicator_svc.get_dashboard()
+
+    @app.get("/api/v1/api-request-deduplicator/items")
+    async def api_request_deduplicator_list(tenant_id: Optional[str] = None):
+        items = api_request_deduplicator_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-beneficiary-directory/dashboard")
+    async def payment_beneficiary_directory_dashboard():
+        return payment_beneficiary_directory_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-beneficiary-directory/items")
+    async def payment_beneficiary_directory_list(tenant_id: Optional[str] = None):
+        items = payment_beneficiary_directory_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-activity-feed/dashboard")
+    async def tenant_activity_feed_dashboard():
+        return tenant_activity_feed_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-activity-feed/items")
+    async def tenant_activity_feed_list(tenant_id: Optional[str] = None):
+        items = tenant_activity_feed_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-fx-settlement-engine/dashboard")
+    async def payment_fx_settlement_engine_dashboard():
+        return payment_fx_settlement_engine_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-fx-settlement-engine/items")
+    async def payment_fx_settlement_engine_list(tenant_id: Optional[str] = None):
+        items = payment_fx_settlement_engine_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/operational-runbook-executor/dashboard")
+    async def operational_runbook_executor_dashboard():
+        return operational_runbook_executor_svc.get_dashboard()
+
+    @app.get("/api/v1/operational-runbook-executor/items")
+    async def operational_runbook_executor_list(tenant_id: Optional[str] = None):
+        items = operational_runbook_executor_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-instruction-enricher/dashboard")
+    async def payment_instruction_enricher_dashboard():
+        return payment_instruction_enricher_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-instruction-enricher/items")
+    async def payment_instruction_enricher_list(tenant_id: Optional[str] = None):
+        items = payment_instruction_enricher_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-cost-allocator/dashboard")
+    async def tenant_cost_allocator_dashboard():
+        return tenant_cost_allocator_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-cost-allocator/items")
+    async def tenant_cost_allocator_list(tenant_id: Optional[str] = None):
+        items = tenant_cost_allocator_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-sanctions-list-updater/dashboard")
+    async def payment_sanctions_list_updater_dashboard():
+        return payment_sanctions_list_updater_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-sanctions-list-updater/items")
+    async def payment_sanctions_list_updater_list(tenant_id: Optional[str] = None):
+        items = payment_sanctions_list_updater_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/api-endpoint-discovery/dashboard")
+    async def api_endpoint_discovery_dashboard():
+        return api_endpoint_discovery_svc.get_dashboard()
+
+    @app.get("/api/v1/api-endpoint-discovery/items")
+    async def api_endpoint_discovery_list(tenant_id: Optional[str] = None):
+        items = api_endpoint_discovery_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-netting-calculator/dashboard")
+    async def payment_netting_calculator_dashboard():
+        return payment_netting_calculator_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-netting-calculator/items")
+    async def payment_netting_calculator_list(tenant_id: Optional[str] = None):
+        items = payment_netting_calculator_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-health-scorecard/dashboard")
+    async def tenant_health_scorecard_dashboard():
+        return tenant_health_scorecard_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-health-scorecard/items")
+    async def tenant_health_scorecard_list(tenant_id: Optional[str] = None):
+        items = tenant_health_scorecard_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-remittance-advice-generator/dashboard")
+    async def payment_remittance_advice_generator_dashboard():
+        return payment_remittance_advice_generator_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-remittance-advice-generator/items")
+    async def payment_remittance_advice_generator_list(tenant_id: Optional[str] = None):
+        items = payment_remittance_advice_generator_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/system-dependency-mapper/dashboard")
+    async def system_dependency_mapper_dashboard():
+        return system_dependency_mapper_svc.get_dashboard()
+
+    @app.get("/api/v1/system-dependency-mapper/items")
+    async def system_dependency_mapper_list(tenant_id: Optional[str] = None):
+        items = system_dependency_mapper_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-mandate-validator/dashboard")
+    async def payment_mandate_validator_dashboard():
+        return payment_mandate_validator_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-mandate-validator/items")
+    async def payment_mandate_validator_list(tenant_id: Optional[str] = None):
+        items = payment_mandate_validator_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-session-manager/dashboard")
+    async def tenant_session_manager_dashboard():
+        return tenant_session_manager_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-session-manager/items")
+    async def tenant_session_manager_list(tenant_id: Optional[str] = None):
+        items = tenant_session_manager_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-archive-policy/dashboard")
+    async def payment_archive_policy_dashboard():
+        return payment_archive_policy_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-archive-policy/items")
+    async def payment_archive_policy_list(tenant_id: Optional[str] = None):
+        items = payment_archive_policy_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/api-mock-server/dashboard")
+    async def api_mock_server_dashboard():
+        return api_mock_server_svc.get_dashboard()
+
+    @app.get("/api/v1/api-mock-server/items")
+    async def api_mock_server_list(tenant_id: Optional[str] = None):
+        items = api_mock_server_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-channel-cost-analyzer/dashboard")
+    async def payment_channel_cost_analyzer_dashboard():
+        return payment_channel_cost_analyzer_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-channel-cost-analyzer/items")
+    async def payment_channel_cost_analyzer_list(tenant_id: Optional[str] = None):
+        items = payment_channel_cost_analyzer_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-compliance-workflow/dashboard")
+    async def tenant_compliance_workflow_dashboard():
+        return tenant_compliance_workflow_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-compliance-workflow/items")
+    async def tenant_compliance_workflow_list(tenant_id: Optional[str] = None):
+        items = tenant_compliance_workflow_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-velocity-limiter/dashboard")
+    async def payment_velocity_limiter_dashboard():
+        return payment_velocity_limiter_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-velocity-limiter/items")
+    async def payment_velocity_limiter_list(tenant_id: Optional[str] = None):
+        items = payment_velocity_limiter_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/system-event-bus/dashboard")
+    async def system_event_bus_dashboard():
+        return system_event_bus_svc.get_dashboard()
+
+    @app.get("/api/v1/system-event-bus/items")
+    async def system_event_bus_list(tenant_id: Optional[str] = None):
+        items = system_event_bus_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-batch-splitter/dashboard")
+    async def payment_batch_splitter_dashboard():
+        return payment_batch_splitter_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-batch-splitter/items")
+    async def payment_batch_splitter_list(tenant_id: Optional[str] = None):
+        items = payment_batch_splitter_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-api-key-rotation/dashboard")
+    async def tenant_api_key_rotation_dashboard():
+        return tenant_api_key_rotation_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-api-key-rotation/items")
+    async def tenant_api_key_rotation_list(tenant_id: Optional[str] = None):
+        items = tenant_api_key_rotation_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-sanctions-monitor/dashboard")
+    async def payment_sanctions_monitor_dashboard():
+        return payment_sanctions_monitor_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-sanctions-monitor/items")
+    async def payment_sanctions_monitor_list(tenant_id: Optional[str] = None):
+        items = payment_sanctions_monitor_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/api-load-balancer/dashboard")
+    async def api_load_balancer_dashboard():
+        return api_load_balancer_svc.get_dashboard()
+
+    @app.get("/api/v1/api-load-balancer/items")
+    async def api_load_balancer_list(tenant_id: Optional[str] = None):
+        items = api_load_balancer_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-receipt-archive/dashboard")
+    async def payment_receipt_archive_dashboard():
+        return payment_receipt_archive_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-receipt-archive/items")
+    async def payment_receipt_archive_list(tenant_id: Optional[str] = None):
+        items = payment_receipt_archive_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-notification-channel/dashboard")
+    async def tenant_notification_channel_dashboard():
+        return tenant_notification_channel_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-notification-channel/items")
+    async def tenant_notification_channel_list(tenant_id: Optional[str] = None):
+        items = tenant_notification_channel_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-fee-reconciler/dashboard")
+    async def payment_fee_reconciler_dashboard():
+        return payment_fee_reconciler_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-fee-reconciler/items")
+    async def payment_fee_reconciler_list(tenant_id: Optional[str] = None):
+        items = payment_fee_reconciler_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/system-backup-scheduler/dashboard")
+    async def system_backup_scheduler_dashboard():
+        return system_backup_scheduler_svc.get_dashboard()
+
+    @app.get("/api/v1/system-backup-scheduler/items")
+    async def system_backup_scheduler_list(tenant_id: Optional[str] = None):
+        items = system_backup_scheduler_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-cross-border-validator/dashboard")
+    async def payment_cross_border_validator_dashboard():
+        return payment_cross_border_validator_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-cross-border-validator/items")
+    async def payment_cross_border_validator_list(tenant_id: Optional[str] = None):
+        items = payment_cross_border_validator_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-risk-profile/dashboard")
+    async def tenant_risk_profile_dashboard():
+        return tenant_risk_profile_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-risk-profile/items")
+    async def tenant_risk_profile_list(tenant_id: Optional[str] = None):
+        items = tenant_risk_profile_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-liquidity-manager/dashboard")
+    async def payment_liquidity_manager_dashboard():
+        return payment_liquidity_manager_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-liquidity-manager/items")
+    async def payment_liquidity_manager_list(tenant_id: Optional[str] = None):
+        items = payment_liquidity_manager_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/api-documentation-generator/dashboard")
+    async def api_documentation_generator_dashboard():
+        return api_documentation_generator_svc.get_dashboard()
+
+    @app.get("/api/v1/api-documentation-generator/items")
+    async def api_documentation_generator_list(tenant_id: Optional[str] = None):
+        items = api_documentation_generator_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-standing-order-manager/dashboard")
+    async def payment_standing_order_manager_dashboard():
+        return payment_standing_order_manager_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-standing-order-manager/items")
+    async def payment_standing_order_manager_list(tenant_id: Optional[str] = None):
+        items = payment_standing_order_manager_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-sandbox-manager/dashboard")
+    async def tenant_sandbox_manager_dashboard():
+        return tenant_sandbox_manager_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-sandbox-manager/items")
+    async def tenant_sandbox_manager_list(tenant_id: Optional[str] = None):
+        items = tenant_sandbox_manager_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-statement-generator/dashboard")
+    async def payment_statement_generator_dashboard():
+        return payment_statement_generator_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-statement-generator/items")
+    async def payment_statement_generator_list(tenant_id: Optional[str] = None):
+        items = payment_statement_generator_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/system-config-validator/dashboard")
+    async def system_config_validator_dashboard():
+        return system_config_validator_svc.get_dashboard()
+
+    @app.get("/api/v1/system-config-validator/items")
+    async def system_config_validator_list(tenant_id: Optional[str] = None):
+        items = system_config_validator_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-dispute-resolution/dashboard")
+    async def payment_dispute_resolution_dashboard():
+        return payment_dispute_resolution_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-dispute-resolution/items")
+    async def payment_dispute_resolution_list(tenant_id: Optional[str] = None):
+        items = payment_dispute_resolution_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-billing-reconciler/dashboard")
+    async def tenant_billing_reconciler_dashboard():
+        return tenant_billing_reconciler_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-billing-reconciler/items")
+    async def tenant_billing_reconciler_list(tenant_id: Optional[str] = None):
+        items = tenant_billing_reconciler_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-nostro-manager/dashboard")
+    async def payment_nostro_manager_dashboard():
+        return payment_nostro_manager_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-nostro-manager/items")
+    async def payment_nostro_manager_list(tenant_id: Optional[str] = None):
+        items = payment_nostro_manager_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/api-webhook-tester/dashboard")
+    async def api_webhook_tester_dashboard():
+        return api_webhook_tester_svc.get_dashboard()
+
+    @app.get("/api/v1/api-webhook-tester/items")
+    async def api_webhook_tester_list(tenant_id: Optional[str] = None):
+        items = api_webhook_tester_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-multi-approval/dashboard")
+    async def payment_multi_approval_dashboard():
+        return payment_multi_approval_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-multi-approval/items")
+    async def payment_multi_approval_list(tenant_id: Optional[str] = None):
+        items = payment_multi_approval_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-geo-restriction/dashboard")
+    async def tenant_geo_restriction_dashboard():
+        return tenant_geo_restriction_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-geo-restriction/items")
+    async def tenant_geo_restriction_list(tenant_id: Optional[str] = None):
+        items = tenant_geo_restriction_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-reconciliation-dashboard/dashboard")
+    async def payment_reconciliation_dashboard_dashboard():
+        return payment_reconciliation_dashboard_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-reconciliation-dashboard/items")
+    async def payment_reconciliation_dashboard_list(tenant_id: Optional[str] = None):
+        items = payment_reconciliation_dashboard_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/system-audit-trail/dashboard")
+    async def system_audit_trail_dashboard():
+        return system_audit_trail_svc.get_dashboard()
+
+    @app.get("/api/v1/system-audit-trail/items")
+    async def system_audit_trail_list(tenant_id: Optional[str] = None):
+        items = system_audit_trail_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-escrow-release-scheduler/dashboard")
+    async def payment_escrow_release_scheduler_dashboard():
+        return payment_escrow_release_scheduler_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-escrow-release-scheduler/items")
+    async def payment_escrow_release_scheduler_list(tenant_id: Optional[str] = None):
+        items = payment_escrow_release_scheduler_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-ip-whitelist/dashboard")
+    async def tenant_ip_whitelist_dashboard():
+        return tenant_ip_whitelist_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-ip-whitelist/items")
+    async def tenant_ip_whitelist_list(tenant_id: Optional[str] = None):
+        items = tenant_ip_whitelist_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-regulatory-hold/dashboard")
+    async def payment_regulatory_hold_dashboard():
+        return payment_regulatory_hold_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-regulatory-hold/items")
+    async def payment_regulatory_hold_list(tenant_id: Optional[str] = None):
+        items = payment_regulatory_hold_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/api-feature-toggle/dashboard")
+    async def api_feature_toggle_dashboard():
+        return api_feature_toggle_svc.get_dashboard()
+
+    @app.get("/api/v1/api-feature-toggle/items")
+    async def api_feature_toggle_list(tenant_id: Optional[str] = None):
+        items = api_feature_toggle_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-collection-manager/dashboard")
+    async def payment_collection_manager_dashboard():
+        return payment_collection_manager_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-collection-manager/items")
+    async def payment_collection_manager_list(tenant_id: Optional[str] = None):
+        items = payment_collection_manager_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-entitlement-manager/dashboard")
+    async def tenant_entitlement_manager_dashboard():
+        return tenant_entitlement_manager_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-entitlement-manager/items")
+    async def tenant_entitlement_manager_list(tenant_id: Optional[str] = None):
+        items = tenant_entitlement_manager_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-clearing-window/dashboard")
+    async def payment_clearing_window_dashboard():
+        return payment_clearing_window_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-clearing-window/items")
+    async def payment_clearing_window_list(tenant_id: Optional[str] = None):
+        items = payment_clearing_window_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/system-health-aggregator/dashboard")
+    async def system_health_aggregator_dashboard():
+        return system_health_aggregator_svc.get_dashboard()
+
+    @app.get("/api/v1/system-health-aggregator/items")
+    async def system_health_aggregator_list(tenant_id: Optional[str] = None):
+        items = system_health_aggregator_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-stp-engine/dashboard")
+    async def payment_stp_engine_dashboard():
+        return payment_stp_engine_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-stp-engine/items")
+    async def payment_stp_engine_list(tenant_id: Optional[str] = None):
+        items = payment_stp_engine_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-contract-manager/dashboard")
+    async def tenant_contract_manager_dashboard():
+        return tenant_contract_manager_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-contract-manager/items")
+    async def tenant_contract_manager_list(tenant_id: Optional[str] = None):
+        items = tenant_contract_manager_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-enrichment-pipeline/dashboard")
+    async def payment_enrichment_pipeline_dashboard():
+        return payment_enrichment_pipeline_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-enrichment-pipeline/items")
+    async def payment_enrichment_pipeline_list(tenant_id: Optional[str] = None):
+        items = payment_enrichment_pipeline_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/api-sandbox-gateway/dashboard")
+    async def api_sandbox_gateway_dashboard():
+        return api_sandbox_gateway_svc.get_dashboard()
+
+    @app.get("/api/v1/api-sandbox-gateway/items")
+    async def api_sandbox_gateway_list(tenant_id: Optional[str] = None):
+        items = api_sandbox_gateway_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-cutoff-manager/dashboard")
+    async def payment_cutoff_manager_dashboard():
+        return payment_cutoff_manager_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-cutoff-manager/items")
+    async def payment_cutoff_manager_list(tenant_id: Optional[str] = None):
+        items = payment_cutoff_manager_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-usage-alert/dashboard")
+    async def tenant_usage_alert_dashboard():
+        return tenant_usage_alert_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-usage-alert/items")
+    async def tenant_usage_alert_list(tenant_id: Optional[str] = None):
+        items = tenant_usage_alert_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-trace-logger/dashboard")
+    async def payment_trace_logger_dashboard():
+        return payment_trace_logger_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-trace-logger/items")
+    async def payment_trace_logger_list(tenant_id: Optional[str] = None):
+        items = payment_trace_logger_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/system-resource-monitor/dashboard")
+    async def system_resource_monitor_dashboard():
+        return system_resource_monitor_svc.get_dashboard()
+
+    @app.get("/api/v1/system-resource-monitor/items")
+    async def system_resource_monitor_list(tenant_id: Optional[str] = None):
+        items = system_resource_monitor_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-bilateral-agreement/dashboard")
+    async def payment_bilateral_agreement_dashboard():
+        return payment_bilateral_agreement_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-bilateral-agreement/items")
+    async def payment_bilateral_agreement_list(tenant_id: Optional[str] = None):
+        items = payment_bilateral_agreement_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-feature-usage-tracker/dashboard")
+    async def tenant_feature_usage_tracker_dashboard():
+        return tenant_feature_usage_tracker_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-feature-usage-tracker/items")
+    async def tenant_feature_usage_tracker_list(tenant_id: Optional[str] = None):
+        items = tenant_feature_usage_tracker_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-return-processor/dashboard")
+    async def payment_return_processor_dashboard():
+        return payment_return_processor_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-return-processor/items")
+    async def payment_return_processor_list(tenant_id: Optional[str] = None):
+        items = payment_return_processor_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/api-rate-plan-manager/dashboard")
+    async def api_rate_plan_manager_dashboard():
+        return api_rate_plan_manager_svc.get_dashboard()
+
+    @app.get("/api/v1/api-rate-plan-manager/items")
+    async def api_rate_plan_manager_list(tenant_id: Optional[str] = None):
+        items = api_rate_plan_manager_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-exception-handler/dashboard")
+    async def payment_exception_handler_dashboard():
+        return payment_exception_handler_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-exception-handler/items")
+    async def payment_exception_handler_list(tenant_id: Optional[str] = None):
+        items = payment_exception_handler_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-data-masking/dashboard")
+    async def tenant_data_masking_dashboard():
+        return tenant_data_masking_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-data-masking/items")
+    async def tenant_data_masking_list(tenant_id: Optional[str] = None):
+        items = tenant_data_masking_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-priority-queue/dashboard")
+    async def payment_priority_queue_dashboard():
+        return payment_priority_queue_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-priority-queue/items")
+    async def payment_priority_queue_list(tenant_id: Optional[str] = None):
+        items = payment_priority_queue_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/system-migration-tracker/dashboard")
+    async def system_migration_tracker_dashboard():
+        return system_migration_tracker_svc.get_dashboard()
+
+    @app.get("/api/v1/system-migration-tracker/items")
+    async def system_migration_tracker_list(tenant_id: Optional[str] = None):
+        items = system_migration_tracker_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-balance-inquiry/dashboard")
+    async def payment_balance_inquiry_dashboard():
+        return payment_balance_inquiry_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-balance-inquiry/items")
+    async def payment_balance_inquiry_list(tenant_id: Optional[str] = None):
+        items = payment_balance_inquiry_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-sso-manager/dashboard")
+    async def tenant_sso_manager_dashboard():
+        return tenant_sso_manager_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-sso-manager/items")
+    async def tenant_sso_manager_list(tenant_id: Optional[str] = None):
+        items = tenant_sso_manager_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-instruction-queue/dashboard")
+    async def payment_instruction_queue_dashboard():
+        return payment_instruction_queue_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-instruction-queue/items")
+    async def payment_instruction_queue_list(tenant_id: Optional[str] = None):
+        items = payment_instruction_queue_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/api-usage-billing/dashboard")
+    async def api_usage_billing_dashboard():
+        return api_usage_billing_svc.get_dashboard()
+
+    @app.get("/api/v1/api-usage-billing/items")
+    async def api_usage_billing_list(tenant_id: Optional[str] = None):
+        items = api_usage_billing_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-confirmation-tracker/dashboard")
+    async def payment_confirmation_tracker_dashboard():
+        return payment_confirmation_tracker_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-confirmation-tracker/items")
+    async def payment_confirmation_tracker_list(tenant_id: Optional[str] = None):
+        items = payment_confirmation_tracker_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-data-retention/dashboard")
+    async def tenant_data_retention_dashboard():
+        return tenant_data_retention_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-data-retention/items")
+    async def tenant_data_retention_list(tenant_id: Optional[str] = None):
+        items = tenant_data_retention_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-nostro-reconciliation/dashboard")
+    async def payment_nostro_reconciliation_dashboard():
+        return payment_nostro_reconciliation_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-nostro-reconciliation/items")
+    async def payment_nostro_reconciliation_list(tenant_id: Optional[str] = None):
+        items = payment_nostro_reconciliation_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/system-topology-validator/dashboard")
+    async def system_topology_validator_dashboard():
+        return system_topology_validator_svc.get_dashboard()
+
+    @app.get("/api/v1/system-topology-validator/items")
+    async def system_topology_validator_list(tenant_id: Optional[str] = None):
+        items = system_topology_validator_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-bulk-status-checker/dashboard")
+    async def payment_bulk_status_checker_dashboard():
+        return payment_bulk_status_checker_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-bulk-status-checker/items")
+    async def payment_bulk_status_checker_list(tenant_id: Optional[str] = None):
+        items = payment_bulk_status_checker_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-webhook-replay/dashboard")
+    async def tenant_webhook_replay_dashboard():
+        return tenant_webhook_replay_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-webhook-replay/items")
+    async def tenant_webhook_replay_list(tenant_id: Optional[str] = None):
+        items = tenant_webhook_replay_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-bank-statement-importer/dashboard")
+    async def payment_bank_statement_importer_dashboard():
+        return payment_bank_statement_importer_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-bank-statement-importer/items")
+    async def payment_bank_statement_importer_list(tenant_id: Optional[str] = None):
+        items = payment_bank_statement_importer_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/api-canary-deployment/dashboard")
+    async def api_canary_deployment_dashboard():
+        return api_canary_deployment_svc.get_dashboard()
+
+    @app.get("/api/v1/api-canary-deployment/items")
+    async def api_canary_deployment_list(tenant_id: Optional[str] = None):
+        items = api_canary_deployment_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-message-translator/dashboard")
+    async def payment_message_translator_dashboard():
+        return payment_message_translator_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-message-translator/items")
+    async def payment_message_translator_list(tenant_id: Optional[str] = None):
+        items = payment_message_translator_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/tenant-audit-report/dashboard")
+    async def tenant_audit_report_dashboard():
+        return tenant_audit_report_svc.get_dashboard()
+
+    @app.get("/api/v1/tenant-audit-report/items")
+    async def tenant_audit_report_list(tenant_id: Optional[str] = None):
+        items = tenant_audit_report_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/payment-corridor-health/dashboard")
+    async def payment_corridor_health_dashboard():
+        return payment_corridor_health_svc.get_dashboard()
+
+    @app.get("/api/v1/payment-corridor-health/items")
+    async def payment_corridor_health_list(tenant_id: Optional[str] = None):
+        items = payment_corridor_health_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
+    @app.get("/api/v1/system-log-aggregator/dashboard")
+    async def system_log_aggregator_dashboard():
+        return system_log_aggregator_svc.get_dashboard()
+
+    @app.get("/api/v1/system-log-aggregator/items")
+    async def system_log_aggregator_list(tenant_id: Optional[str] = None):
+        items = system_log_aggregator_svc.list_all(tenant_id=tenant_id)
+        return [{"item": i.to_dict()} for i in items]
+
+
     return approval_workflow.get_dashboard()
 
 @app.get("/api/v1/api-keys/dashboard")
