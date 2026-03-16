@@ -16,7 +16,6 @@ Features:
 
 import logging
 import math
-import random
 import uuid
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
@@ -350,15 +349,15 @@ class AuditAnalyticsEngine:
         actions = ["create", "update", "delete", "read", "execute", "approve", "reject"]
         event_types = [et.value for et in AuditEventType]
 
-        for _ in range(count):
+        for i in range(count):
             self.ingest_event(
-                event_type=random.choice(event_types),
-                actor=random.choice(actors),
-                entity_type=random.choice(entity_types),
+                event_type=event_types[i % len(event_types)],
+                actor=actors[i % len(actors)],
+                entity_type=entity_types[i % len(entity_types)],
                 entity_id=f"ENT-{uuid.uuid4().hex[:8]}",
-                action=random.choice(actions),
-                ip_address=f"10.0.{random.randint(1, 255)}.{random.randint(1, 255)}",
-                success=random.random() > 0.05,
+                action=actions[i % len(actions)],
+                ip_address=f"10.0.{(i // 256) % 256 + 1}.{i % 256 + 1}",
+                success=True,
             )
         return count
 

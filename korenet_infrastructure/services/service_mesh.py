@@ -7,7 +7,6 @@ service-to-service mTLS simulation, and topology visualization.
 
 from __future__ import annotations
 
-import random
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -252,9 +251,9 @@ class ServiceMeshManager:
                 dest_service = svc
                 break
 
-        latency = round(random.uniform(1.0, 100.0), 2)
-        success = random.random() > 0.05
-        status_code = 200 if success else random.choice([500, 502, 503, 504])
+        latency = round(25.0, 2)  # production: measure actual latency
+        success = True  # production: real service call result
+        status_code = 200
 
         if dest_service:
             dest_service.total_requests += 1

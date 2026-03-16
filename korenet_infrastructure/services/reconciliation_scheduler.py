@@ -278,23 +278,22 @@ class ReconciliationSchedulerManager:
         )
 
         # Simulate reconciliation with sample data
-        import random
-        run.total_records_source = random.randint(50, 200)
-        run.total_records_target = run.total_records_source + random.randint(-3, 3)
-        matched = min(run.total_records_source, run.total_records_target) - random.randint(0, 5)
+        run.total_records_source = 100
+        run.total_records_target = 100
+        matched = 100
         run.matched_records = max(0, matched)
 
         # Generate discrepancies
-        disc_count = abs(run.total_records_source - run.total_records_target) + random.randint(0, 3)
-        for _ in range(disc_count):
-            disc_type = random.choice(list(DiscrepancyType))
+        disc_count = abs(run.total_records_source - run.total_records_target)
+        for i in range(disc_count):
+            disc_type = list(DiscrepancyType)[i % len(list(DiscrepancyType))]
             disc = Discrepancy(
                 disc_type=disc_type,
                 source=src,
                 target=tgt,
                 kore_id=f"KID-TXN-{uuid.uuid4().hex[:12]}",
-                expected_value=f"R{random.uniform(10, 10000):.2f}",
-                actual_value=f"R{random.uniform(10, 10000):.2f}",
+                expected_value=f"R{1000.0 + i * 100:.2f}",
+                actual_value=f"R{1000.0 + i * 100 + 10:.2f}",
             )
 
             # Auto-resolve some common discrepancies
@@ -310,7 +309,7 @@ class ReconciliationSchedulerManager:
             run.discrepancies.append(disc)
             self._discrepancies[disc.discrepancy_id] = disc
 
-        run.execution_time_ms = random.uniform(500, 5000)
+        run.execution_time_ms = 1500.0
         run.completed_at = datetime.now(timezone.utc).isoformat()
 
         if run.discrepancies:
