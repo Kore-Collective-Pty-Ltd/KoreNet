@@ -127,7 +127,7 @@ public class KoreNetTeamsBot : TeamsActivityHandler
 
         return CreateAdaptiveCard(
             $"{persona.Name} - Commands",
-            $"**{persona.Title}**\n\n**Available Commands:**\n\n{commandList}\n\n_KoreNet v7.7.9 | {persona.Name} Agent_");
+            $"**{persona.Title}**\n\n**Available Commands:**\n\n{commandList}\n\n_KoreNet v8.0.0 | {persona.Name} Agent_");
     }
 
     private Task<IActivity> GetPersonaStatusResponseAsync(AgentPersona persona, CancellationToken cancellationToken)
@@ -135,7 +135,7 @@ public class KoreNetTeamsBot : TeamsActivityHandler
         var card = CreateAdaptiveCard($"{persona.Name} - Status",
             $"**Agent:** {persona.Name}\n" +
             $"**Role:** {persona.Title}\n" +
-            $"**System:** KoreNet v7.7.9\n" +
+            $"**System:** KoreNet v8.0.0\n" +
             $"**Environment:** {_configuration["ASPNETCORE_ENVIRONMENT"] ?? "Production"}\n" +
             $"**Teams Integration:** Active\n" +
             $"**Service Bus:** {(!string.IsNullOrEmpty(_configuration["ServiceBus__ConnectionString"]) ? "Connected" : "Not Configured")}\n" +
@@ -257,7 +257,7 @@ public class KoreNetTeamsBot : TeamsActivityHandler
                 new
                 {
                     type = "TextBlock",
-                    text = $"KoreNet v7.7.9 | {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss UTC}",
+                    text = $"KoreNet v8.0.0 | {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss UTC}",
                     size = "Small",
                     isSubtle = true
                 }

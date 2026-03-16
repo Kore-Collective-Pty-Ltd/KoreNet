@@ -1,0 +1,98 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.16/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.16",
+  "version": "8.0.0",
+  "id": "2873d0d6-d8d5-4ef6-8ed7-5fadf627659d",
+  "developer": {
+    "name": "Kore Collective Pty Ltd",
+    "websiteUrl": "https://korenet.cloud",
+    "privacyUrl": "https://korenet.cloud/privacy",
+    "termsOfUseUrl": "https://korenet.cloud/terms"
+  },
+  "name": {
+    "short": "Lord Vader",
+    "full": "Lord Vader - Banking Operations Commander & Crypto Asset Manager"
+  },
+  "description": {
+    "short": "Banking operations, crypto portfolio management, and financial settlements",
+    "full": "Banking operations commander and crypto asset manager. Controls all banking operations, manages crypto portfolios, executes fiat and crypto transfers, handles settlements, runs compliance checks, and enforces financial discipline across the KoreNet empire. Supports both traditional banking and cryptocurrency operations."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#1A1A2E",
+  "bots": [
+    {
+      "botId": "2873d0d6-d8d5-4ef6-8ed7-5fadf627659d",
+      "scopes": [
+        "team",
+        "personal",
+        "groupChat"
+      ],
+      "supportsFiles": false,
+      "isNotificationOnly": false,
+      "commandLists": [
+        {
+          "scopes": [
+            "team",
+            "personal",
+            "groupChat"
+          ],
+          "commands": [
+            {
+              "title": "balance",
+              "description": "Check account balances (fiat & crypto)"
+            },
+            {
+              "title": "transfer",
+              "description": "Execute fiat or crypto transfers"
+            },
+            {
+              "title": "portfolio",
+              "description": "View and manage crypto portfolio"
+            },
+            {
+              "title": "swap",
+              "description": "Execute crypto token swaps"
+            },
+            {
+              "title": "settlement",
+              "description": "Process payment settlements"
+            },
+            {
+              "title": "compliance",
+              "description": "Run compliance checks on transactions"
+            },
+            {
+              "title": "rates",
+              "description": "Get current exchange & crypto rates"
+            },
+            {
+              "title": "history",
+              "description": "View transaction history"
+            },
+            {
+              "title": "status",
+              "description": "Get banking system status"
+            },
+            {
+              "title": "help",
+              "description": "Show available commands"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "permissions": [
+    "identity",
+    "messageTeamMembers"
+  ],
+  "validDomains": [
+    "teams-bot.korenet.cloud",
+    "api.korenet.cloud",
+    "admin.korenet.cloud",
+    "korenet.cloud"
+  ]
+}

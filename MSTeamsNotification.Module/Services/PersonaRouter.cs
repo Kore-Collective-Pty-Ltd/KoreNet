@@ -54,11 +54,11 @@ public class PersonaRouter
     private void RegisterAllPersonas()
     {
         Register(
-            "4e87a6ca-db47-4fbe-ad55-f8633d2c1823",
-            "General Benjii",
+            "7178fbe6-a8a9-4637-b28b-89f55ee03307",
+            "Benjii",
             "Strategic AI Orchestrator & Quantum Financial Architect",
             "#1B3A4B",
-            "I am **General Benjii**, your strategic AI orchestrator and quantum financial architect.\n\nI command the Q.U.E.S.T. system, coordinate multi-agent operations, and architect quantum-secured financial infrastructure.\n\nType **help** to see my capabilities.",
+            "I am **Benjii**, your strategic AI orchestrator and quantum financial architect.\n\nI command the Q.U.E.S.T. system, coordinate multi-agent operations, and architect quantum-secured financial infrastructure.\n\nType **help** to see my capabilities.",
             new[]
             {
                 new PersonaCommand("strategy", "Execute strategic AI orchestration plans"),
@@ -307,6 +307,26 @@ public class PersonaRouter
                 new PersonaCommand("quantum", "Quantum infrastructure operations"),
                 new PersonaCommand("scale", "AI-driven scaling operations"),
                 new PersonaCommand("status", "Get infrastructure status"),
+                new PersonaCommand("help", "Show available commands")
+            });
+
+        Register(
+            "2873d0d6-d8d5-4ef6-8ed7-5fadf627659d",
+            "Lord Vader",
+            "Banking Operations Commander & Crypto Asset Manager",
+            "#1A1A2E",
+            "I am **Lord Vader**, your banking operations commander and crypto asset manager.\n\nI control all banking operations, manage crypto portfolios, execute transfers, handle settlements, and enforce financial discipline across the KoreNet empire.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("balance", "Check account balances (fiat & crypto)"),
+                new PersonaCommand("transfer", "Execute fiat or crypto transfers"),
+                new PersonaCommand("portfolio", "View and manage crypto portfolio"),
+                new PersonaCommand("swap", "Execute crypto token swaps"),
+                new PersonaCommand("settlement", "Process payment settlements"),
+                new PersonaCommand("compliance", "Run compliance checks on transactions"),
+                new PersonaCommand("rates", "Get current exchange & crypto rates"),
+                new PersonaCommand("history", "View transaction history"),
+                new PersonaCommand("status", "Get banking system status"),
                 new PersonaCommand("help", "Show available commands")
             });
     }
