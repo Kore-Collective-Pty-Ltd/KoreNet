@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using InspectorGadget.Module.Services;
 using InspectorGadget.Module.Models;
+using InspectorGadget.Module.Security;
 
 namespace InspectorGadget.Module.Controllers;
 
@@ -35,6 +36,7 @@ public class OrchestrationController : ControllerBase
     }
 
     [HttpPost("execute")]
+    [RequireLickSecurity]
     public async Task<IActionResult> ExecuteOrchestration([FromBody] OrchestrationExecuteRequest request)
     {
         try
