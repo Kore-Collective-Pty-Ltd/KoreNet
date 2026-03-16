@@ -8,7 +8,6 @@ request/response transformation, and circuit-breaking at the gateway level.
 from __future__ import annotations
 
 import hashlib
-import random
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -230,7 +229,7 @@ class APIGatewayManager:
             total_weight = sum(u.weight for u in healthy)
             if total_weight <= 0:
                 return healthy[0]
-            r = random.randint(1, total_weight)
+            r = (hash(path) % total_weight) + 1
             cumulative = 0
             for u in healthy:
                 cumulative += u.weight
@@ -243,7 +242,7 @@ class APIGatewayManager:
             idx = int(hashlib.md5(client_ip.encode()).hexdigest(), 16) % len(healthy)
             return healthy[idx]
         else:
-            return random.choice(healthy)
+            return healthy[hash(path) % len(healthy)]
 
     def route_request(
         self,
@@ -274,12 +273,12 @@ class APIGatewayManager:
                 upstream = candidate
         if upstream is None:
             upstream = self._select_upstream(client_ip)
-        latency = round(random.uniform(1.0, 50.0), 2)
+        latency = round(15.0, 2)  # production: measure actual latency
 
         if upstream:
             upstream.total_requests += 1
             upstream.active_connections += 1
-            status_code = 200 if random.random() > 0.05 else 502
+            status_code = 200  # production: real upstream response
             if status_code >= 500:
                 upstream.total_errors += 1
             upstream.avg_latency_ms = (upstream.avg_latency_ms * (upstream.total_requests - 1) + latency) / upstream.total_requests
