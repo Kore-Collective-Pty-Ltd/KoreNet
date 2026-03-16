@@ -1,7 +1,7 @@
 """APIRateLimitDashboardR57 - Production-grade service."""
 from __future__ import annotations
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
@@ -22,7 +22,7 @@ class APIRateLimitDashboardR57:
         self._items: Dict[str, APIRateLimitDashboardR57Item] = {}
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, **kwargs: Any) -> APIRateLimitDashboardR57Item:
-        item = APIRateLimitDashboardR57Item(**{k: v for k, v in kwargs.items() if hasattr(APIRateLimitDashboardR57Item, k)})
+        item = APIRateLimitDashboardR57Item(**{k: v for k, v in kwargs.items() if k in {f.name for f in fields(APIRateLimitDashboardR57Item)}})
         self._items[item.item_id] = item
         return item
     def get(self, item_id: str) -> Optional[APIRateLimitDashboardR57Item]:
