@@ -5921,7 +5921,7 @@ async def idempotency_dashboard():
 @app.post("/api/v1/idempotency/keys")
 async def register_idempotency_key(request: Request):
     body = await request.json()
-    result = idempotency_mgr.register_key(key=body.get("key", ""), operation=body.get("operation", ""), ttl_seconds=body.get("ttl_seconds", 86400))
+    result = idempotency_mgr.register_key(key=body.get("key", ""), payload=body.get("payload", {}), ttl_seconds=body.get("ttl_seconds", 86400))
     return result.to_dict() if hasattr(result, "to_dict") else {"key": body.get("key"), "status": "registered"}
 
 @app.get("/api/v1/routing-rules/dashboard")
@@ -5931,7 +5931,7 @@ async def routing_rules_dashboard():
 @app.post("/api/v1/routing-rules")
 async def create_routing_rule(request: Request):
     body = await request.json()
-    rule = routing_rules_engine.create_rule(name=body.get("name", ""), priority=body.get("priority", 100))
+    rule = routing_rules_engine.create_rule(name=body.get("name", ""), conditions=body.get("conditions", []), action=body.get("action", "ROUTE_TO_RAIL"), action_target=body.get("action_target", "EFT"), priority=body.get("priority", 100))
     return rule.to_dict()
 
 @app.get("/api/v1/tenant-billing/dashboard")
@@ -5949,7 +5949,7 @@ async def payment_links_dashboard():
 @app.post("/api/v1/payment-links")
 async def create_payment_link(request: Request):
     body = await request.json()
-    link = payment_link_mgr.create_link(amount_zar=body.get("amount_zar", 0), description=body.get("description", ""), currency=body.get("currency", "ZAR"))
+    link = payment_link_mgr.create_link(amount_zar=body.get("amount_zar", 0), beneficiary_name=body.get("beneficiary_name", ""), description=body.get("description", ""))
     return link.to_dict()
 
 @app.get("/api/v1/beneficiaries/dashboard")
@@ -6039,7 +6039,7 @@ async def incidents_dashboard():
 @app.post("/api/v1/incidents")
 async def create_incident(request: Request):
     body = await request.json()
-    inc = incident_mgr.create_incident(title=body.get("title", ""), severity=body.get("severity", "MEDIUM"), description=body.get("description", ""))
+    inc = incident_mgr.create_incident(title=body.get("title", ""), severity=body.get("severity", "SEV3"), description=body.get("description", ""))
     return inc.to_dict()
 
 # ── Round 14 Endpoints ────────────────────────────────────────────────

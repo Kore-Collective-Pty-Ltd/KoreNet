@@ -3,7 +3,7 @@ Webhook Subscription Manager - Round 12 Feature 3.
 Tenant-configurable webhook subscriptions with event filtering.
 """
 from __future__ import annotations
-import uuid, hashlib, hmac
+import json, uuid, hashlib, hmac
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
