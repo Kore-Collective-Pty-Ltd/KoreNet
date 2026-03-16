@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Bitcoin, Send } from 'lucide-react'
-import axios from 'axios'
+import { securityApiCall, DEFAULT_SECURITY_CONFIG } from '../lib/lickSecurity'
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://gadget.korenet.cloud/api/v1'
 
@@ -13,16 +13,21 @@ export default function BlockchainTracking() {
   const handleTrack = async () => {
     setLoading(true)
     try {
-      const response = await axios.post(`${API_BASE_URL}/InspectorGadget/blockchain/track`, {
-        transactionHash,
-        blockchain,
-        walletAddress: null,
-        trackMixing: true,
-        depthLevels: 5
-      })
+      const response = await securityApiCall(
+        API_BASE_URL,
+        'InspectorGadget/blockchain/track',
+        {
+          transactionHash,
+          blockchain,
+          walletAddress: null,
+          trackMixing: true,
+          depthLevels: 5
+        },
+        { ...DEFAULT_SECURITY_CONFIG, variant: 'uv', uvMode: 'enhanced' }
+      )
       setResult(response.data)
     } catch (error: any) {
-      setResult({ success: false, message: error.message })
+      setResult({ success: false, message: error.message || error.data?.error || 'Request failed' })
     } finally {
       setLoading(false)
     }
