@@ -203,8 +203,7 @@ class DisasterRecoveryManager:
             bt = BackupType.FULL
 
         now = datetime.now(timezone.utc)
-        import random
-        size = random.randint(50 * 1024 * 1024, 500 * 1024 * 1024)
+        size = 200 * 1024 * 1024  # production: actual backup size
 
         backup = Backup(
             backup_type=bt,
@@ -279,12 +278,11 @@ class DisasterRecoveryManager:
             "Drained connections from old primary",
             "Confirmed all services healthy on secondary",
         ]
-        import random
         event.steps_completed = steps
         event.status = FailoverStatus.COMPLETED
         event.completed_at = datetime.now(timezone.utc).isoformat()
-        event.actual_rto_sec = random.uniform(30, 180)
-        event.actual_rpo_sec = random.uniform(5, 30)
+        event.actual_rto_sec = 90.0  # production: measure actual RTO
+        event.actual_rpo_sec = 15.0  # production: measure actual RPO
 
         self._failovers[event.event_id] = event
         logger.info("Failover %s completed: %s → %s (RTO: %.1fs, RPO: %.1fs)",
@@ -320,9 +318,8 @@ class DisasterRecoveryManager:
         drill.started_at = now.isoformat()
 
         # Simulate drill execution
-        import random
-        drill.rto_achieved_sec = random.uniform(60, 300)
-        drill.rpo_achieved_sec = random.uniform(10, 60)
+        drill.rto_achieved_sec = 120.0  # production: measure actual RTO
+        drill.rpo_achieved_sec = 30.0  # production: measure actual RPO
         drill.status = DrillStatus.PASSED
         drill.completed_at = datetime.now(timezone.utc).isoformat()
         drill.findings = [
