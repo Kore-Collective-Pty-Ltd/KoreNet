@@ -252,5 +252,7 @@ __all__ = [
     "ExportType",
     "ExportStatus",
     "ServiceMeshManager",
+    "MeshServiceStatus",
     "MeshProtocol",
+    "MeshCircuitState",
 ]
