@@ -1,7 +1,7 @@
 """APIVersionRouterV2R74 - Production-grade service."""
 from __future__ import annotations
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
@@ -22,7 +22,7 @@ class APIVersionRouterV2R74:
         self._items: Dict[str, APIVersionRouterV2R74Item] = {}
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, **kwargs: Any) -> APIVersionRouterV2R74Item:
-        item = APIVersionRouterV2R74Item(**{k: v for k, v in kwargs.items() if hasattr(APIVersionRouterV2R74Item, k)})
+        item = APIVersionRouterV2R74Item(**{k: v for k, v in kwargs.items() if k in {f.name for f in fields(APIVersionRouterV2R74Item)}})
         self._items[item.item_id] = item
         return item
     def get(self, item_id: str) -> Optional[APIVersionRouterV2R74Item]:

@@ -1,7 +1,7 @@
 """SystemPerformanceV3R76 - Production-grade service."""
 from __future__ import annotations
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
@@ -22,7 +22,7 @@ class SystemPerformanceV3R76:
         self._items: Dict[str, SystemPerformanceV3R76Item] = {}
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, **kwargs: Any) -> SystemPerformanceV3R76Item:
-        item = SystemPerformanceV3R76Item(**{k: v for k, v in kwargs.items() if hasattr(SystemPerformanceV3R76Item, k)})
+        item = SystemPerformanceV3R76Item(**{k: v for k, v in kwargs.items() if k in {f.name for f in fields(SystemPerformanceV3R76Item)}})
         self._items[item.item_id] = item
         return item
     def get(self, item_id: str) -> Optional[SystemPerformanceV3R76Item]:

@@ -1,7 +1,7 @@
 """PaymentTransactionLinkerV2R76 - Production-grade service."""
 from __future__ import annotations
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
@@ -22,7 +22,7 @@ class PaymentTransactionLinkerV2R76:
         self._items: Dict[str, PaymentTransactionLinkerV2R76Item] = {}
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, **kwargs: Any) -> PaymentTransactionLinkerV2R76Item:
-        item = PaymentTransactionLinkerV2R76Item(**{k: v for k, v in kwargs.items() if hasattr(PaymentTransactionLinkerV2R76Item, k)})
+        item = PaymentTransactionLinkerV2R76Item(**{k: v for k, v in kwargs.items() if k in {f.name for f in fields(PaymentTransactionLinkerV2R76Item)}})
         self._items[item.item_id] = item
         return item
     def get(self, item_id: str) -> Optional[PaymentTransactionLinkerV2R76Item]:
