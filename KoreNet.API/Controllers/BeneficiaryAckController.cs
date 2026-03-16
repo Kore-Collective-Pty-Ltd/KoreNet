@@ -15,7 +15,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Route("api/ack")]
-    public class BeneficiaryAckController : ControllerBase
+    public partial class BeneficiaryAckController : ControllerBase
     {
         private readonly ILogger<BeneficiaryAckController> _logger;
         private readonly IBeneficiaryAckService _ackService;
@@ -459,6 +459,10 @@ namespace KoreNet.API.Controllers
         public string Signature { get; set; } = string.Empty;
         public string Origin { get; set; } = string.Empty;
         public Dictionary<string, string> Metadata { get; set; }
+    }
+
+    public partial class BeneficiaryAckController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "BeneficiaryAck", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -470,6 +474,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "BeneficiaryAck", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class BeneficiaryAckController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

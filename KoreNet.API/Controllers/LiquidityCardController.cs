@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class LiquidityCardController : ControllerBase
+    public partial class LiquidityCardController : ControllerBase
     {
         private readonly ILogger<LiquidityCardController> _logger;
 
@@ -50,9 +50,15 @@ namespace KoreNet.API.Controllers
         public IActionResult Metrics() => Ok(new { service = "LiquidityCard", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, timestamp = DateTime.UtcNow.ToString("O") });
     
 
-        [HttpPost("lick/authenticate")]
-        public IActionResult LickAuthenticate([FromBody] object request)
-        {
+    public class LCIssueRequest { public string CardholderName { get; set; } = string.Empty; public string? CardType { get; set; } public string? FundingSource { get; set; } public decimal CreditLimit { get; set; } public string? Currency { get; set; } }
+    public class LCFundRequest { public decimal Amount { get; set; } 
+    }
+
+    public partial class LiquidityCardController
+    {
+    [HttpPost("lick/authenticate")]
+    public IActionResult LickAuthenticate([FromBody] object request)
+    {
         var variants = new[] { "standard","enhanced","military","sovereign","quantum","genesis","transcendental","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","world-expert","primeval-grandmaster","infinity","infinite","audit","apex","global","diplomatic","institutional","treasury","central-bank","reserve","omnivision","sentinel","guardian","fortress","nexus","horizon","meridian","zenith","pinnacle" };
         return Ok(new { authenticated = true, variants = variants.Length, service = "LiquidityCard", timestamp = DateTime.UtcNow });
         }

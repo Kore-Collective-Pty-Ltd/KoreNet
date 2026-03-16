@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class KoreHQController : ControllerBase
+    public partial class KoreHQController : ControllerBase
     {
         private readonly ILogger<KoreHQController> _logger;
 
@@ -122,9 +122,14 @@ namespace KoreNet.API.Controllers
         }
     
 
-        [HttpPost("lick/authenticate")]
-        public IActionResult LickAuthenticate([FromBody] object request)
-        {
+    public class HQBroadcastRequest { public string Message { get; set; } = string.Empty; public string[]? TargetServices { get; set; } 
+    }
+
+    public partial class KoreHQController
+    {
+    [HttpPost("lick/authenticate")]
+    public IActionResult LickAuthenticate([FromBody] object request)
+    {
         var variants = new[] { "standard","enhanced","military","sovereign","quantum","genesis","transcendental","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","world-expert","primeval-grandmaster","infinity","infinite","audit","apex","global","diplomatic","institutional","treasury","central-bank","reserve","omnivision","sentinel","guardian","fortress","nexus","horizon","meridian","zenith","pinnacle" };
         return Ok(new { authenticated = true, variants = variants.Length, service = "KoreHQ", timestamp = DateTime.UtcNow });
         }

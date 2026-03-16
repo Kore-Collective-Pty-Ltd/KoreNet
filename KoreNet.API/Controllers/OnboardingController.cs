@@ -15,7 +15,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class OnboardingController : ControllerBase
+    public partial class OnboardingController : ControllerBase
     {
         private readonly IIdentityHandler _identityHandler;
         private readonly IEncryptionService _encryption;
@@ -845,6 +845,10 @@ namespace KoreNet.API.Controllers
         public string SuretyBondId { get; set; } = string.Empty;
         public DateTime CreatedAt { get; set; }
         public bool IsActive { get; set; }
+    }
+
+    public partial class OnboardingController
+    {
     
         [HttpGet("health")]
         [AllowAnonymous]
@@ -886,6 +890,11 @@ namespace KoreNet.API.Controllers
         }
 
 
+    }
+
+
+        public partial class OnboardingController
+        {
         [HttpGet("cross-integration/status")]
         [AllowAnonymous]
         public IActionResult GetCrossIntegrationStatus()

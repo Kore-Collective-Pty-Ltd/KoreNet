@@ -16,6 +16,8 @@ namespace KoreNet.API.Controllers
     public class UllController : ControllerBase
     {
         private readonly ILogger<UllController> _logger;
+        private readonly IUniversalLickService _lickService;
+        private readonly IUniversalVisibilityService _visibilityService;
         private readonly IUllBroadcastOrchestrator _ullBroadcastOrchestrator;
 
         public UllController(ILogger<UllController> logger, IUllBroadcastOrchestrator ullBroadcastOrchestrator,

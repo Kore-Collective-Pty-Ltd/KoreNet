@@ -37,7 +37,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/v1/gfo")]
     [AllowAnonymous]
-    public class GfoProtocolController : ControllerBase
+    public partial class GfoProtocolController : ControllerBase
     {
         private readonly ILogger<GfoProtocolController> _logger;
         private readonly global::Common.Fabric.Audit.IAuditTrail _auditTrail;
@@ -676,6 +676,10 @@ namespace KoreNet.API.Controllers
         public string VisibilityStatus { get; set; }
         public string NodeDeskStatus { get; set; }
     
+    }
+
+    public partial class GfoProtocolController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

@@ -260,9 +260,9 @@ namespace KoreNet.API.Services
                     var factory = new RabbitMQ.Client.ConnectionFactory { Uri = new Uri(messageBusConnection) };
                     using var connection = factory.CreateConnection();
                     using var channel = connection.CreateModel();
-                    channel.QueueDeclare("staged-transactions", durable: true, exclusive: false, autoDelete: false);
+                    channel.QueueDeclare("staged-transactions", durable: true, exclusive: false, autoDelete: false, arguments: null);
                     var body = System.Text.Encoding.UTF8.GetBytes(System.Text.Json.JsonSerializer.Serialize(ledgerEntry));
-                    channel.BasicPublish("", "staged-transactions", null, body);
+                    channel.BasicPublish(exchange: "", routingKey: "staged-transactions", mandatory: false, basicProperties: null, body: body);
                     _logger.LogInformation("Staged transaction published to message bus for {TransactionId}", transactionId);
                 }
                 else

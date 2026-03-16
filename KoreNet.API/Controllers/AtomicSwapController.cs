@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class AtomicSwapController : ControllerBase
+    public partial class AtomicSwapController : ControllerBase
     {
         private readonly ILogger<AtomicSwapController> _logger;
 
@@ -47,9 +47,15 @@ namespace KoreNet.API.Controllers
         public IActionResult Metrics() => Ok(new { service = "AtomicSwap", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, timestamp = DateTime.UtcNow.ToString("O") });
     
 
-        [HttpPost("lick/authenticate")]
-        public IActionResult LickAuthenticate([FromBody] object request)
-        {
+    public class SwapInitiateRequest { public string Initiator { get; set; } = string.Empty; public string Counterparty { get; set; } = string.Empty; public string OfferAsset { get; set; } = string.Empty; public decimal OfferAmount { get; set; } public string WantAsset { get; set; } = string.Empty; public decimal WantAmount { get; set; } }
+    public class SwapClaimRequest { public string Secret { get; set; } = string.Empty; 
+    }
+
+    public partial class AtomicSwapController
+    {
+    [HttpPost("lick/authenticate")]
+    public IActionResult LickAuthenticate([FromBody] object request)
+    {
         var variants = new[] { "standard","enhanced","military","sovereign","quantum","genesis","transcendental","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","world-expert","primeval-grandmaster","infinity","infinite","audit","apex","global","diplomatic","institutional","treasury","central-bank","reserve","omnivision","sentinel","guardian","fortress","nexus","horizon","meridian","zenith","pinnacle" };
         return Ok(new { authenticated = true, variants = variants.Length, service = "AtomicSwap", timestamp = DateTime.UtcNow });
         }
