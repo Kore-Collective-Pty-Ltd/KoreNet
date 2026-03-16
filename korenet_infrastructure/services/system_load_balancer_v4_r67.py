@@ -1,7 +1,7 @@
 """SystemLoadBalancerV4R67 - Production-grade service."""
 from __future__ import annotations
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
@@ -22,7 +22,7 @@ class SystemLoadBalancerV4R67:
         self._items: Dict[str, SystemLoadBalancerV4R67Item] = {}
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, **kwargs: Any) -> SystemLoadBalancerV4R67Item:
-        item = SystemLoadBalancerV4R67Item(**{k: v for k, v in kwargs.items() if hasattr(SystemLoadBalancerV4R67Item, k)})
+        item = SystemLoadBalancerV4R67Item(**{k: v for k, v in kwargs.items() if k in {f.name for f in fields(SystemLoadBalancerV4R67Item)}})
         self._items[item.item_id] = item
         return item
     def get(self, item_id: str) -> Optional[SystemLoadBalancerV4R67Item]:

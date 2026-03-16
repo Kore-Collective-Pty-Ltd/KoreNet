@@ -1,7 +1,7 @@
 """PaymentRegulatoryReporterV3R74 - Production-grade service."""
 from __future__ import annotations
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
@@ -22,7 +22,7 @@ class PaymentRegulatoryReporterV3R74:
         self._items: Dict[str, PaymentRegulatoryReporterV3R74Item] = {}
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, **kwargs: Any) -> PaymentRegulatoryReporterV3R74Item:
-        item = PaymentRegulatoryReporterV3R74Item(**{k: v for k, v in kwargs.items() if hasattr(PaymentRegulatoryReporterV3R74Item, k)})
+        item = PaymentRegulatoryReporterV3R74Item(**{k: v for k, v in kwargs.items() if k in {f.name for f in fields(PaymentRegulatoryReporterV3R74Item)}})
         self._items[item.item_id] = item
         return item
     def get(self, item_id: str) -> Optional[PaymentRegulatoryReporterV3R74Item]:
