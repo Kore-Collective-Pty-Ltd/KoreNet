@@ -927,7 +927,7 @@ def execute_kip_resync(
     safe_kore_id = kore_id.replace("/", "_")
 
     payment_data = {
-        "pid": kore_id,
+        "pid": safe_kore_id,
         "uetr": uetr,
         "trn": TRANSFER_REFERENCE,
         "amount": amount,
@@ -949,7 +949,7 @@ def execute_kip_resync(
         from kip_pack.pack_builder import PaymentContext, build_kip_pack
 
         ctx = PaymentContext(
-            pid=kore_id,
+            pid=safe_kore_id,
             uetr=uetr,
             trn=TRANSFER_REFERENCE,
             amount=amount,
