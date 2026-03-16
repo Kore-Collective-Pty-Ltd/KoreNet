@@ -1,7 +1,7 @@
 """PaymentCutoffManagerV2R84 - Production-grade service."""
 from __future__ import annotations
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
@@ -22,7 +22,7 @@ class PaymentCutoffManagerV2R84:
         self._items: Dict[str, PaymentCutoffItemV2R84] = {}
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, **kwargs: Any) -> PaymentCutoffItemV2R84:
-        item = PaymentCutoffItemV2R84(**{k: v for k, v in kwargs.items() if hasattr(PaymentCutoffItemV2R84, k)})
+        item = PaymentCutoffItemV2R84(**{k: v for k, v in kwargs.items() if k in {f.name for f in fields(PaymentCutoffItemV2R84)}})
         self._items[item.item_id] = item
         return item
     def get(self, item_id: str) -> Optional[PaymentCutoffItemV2R84]:
