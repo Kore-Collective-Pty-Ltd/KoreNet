@@ -24,6 +24,8 @@ class RuleAction(Enum):
     REVIEW = "REVIEW"
     ESCALATE = "ESCALATE"
 
+_ACTION_SEVERITY = {RuleAction.ALLOW: 0, RuleAction.FLAG: 1, RuleAction.REVIEW: 2, RuleAction.ESCALATE: 3, RuleAction.BLOCK: 4}
+
 class RuleResult(Enum):
     PASS = "PASS"
     FAIL = "FAIL"
@@ -105,7 +107,7 @@ class ComplianceRuleEngine:
                 result.rules_failed += 1
                 result.failed_rules.append(rule.name)
                 rule.fail_count += 1
-                if rule.action_on_fail.value > worst_action.value:
+                if _ACTION_SEVERITY.get(rule.action_on_fail, 0) > _ACTION_SEVERITY.get(worst_action, 0):
                     worst_action = rule.action_on_fail
         if result.rules_failed > 0:
             result.overall_result = RuleResult.FAIL
