@@ -45,7 +45,7 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 from urllib.parse import urlparse
 
-from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field
@@ -428,6 +428,40 @@ def create_app(
         primary_region=os.environ.get("KORENET_DR_PRIMARY", "southafricanorth"),
         secondary_region=os.environ.get("KORENET_DR_SECONDARY", "southafricawest"),
     )
+
+    # ── Round 8 Feature Services (8 features) ──────────────────────
+
+    # R8-1: Webhook Retry with Exponential Backoff
+    from korenet_infrastructure.services.webhook_retry_backoff import WebhookRetryBackoffManager
+    webhook_retry_mgr = WebhookRetryBackoffManager()
+
+    # R8-2: Real-time WebSocket Event Push
+    from korenet_infrastructure.services.ws_event_push import WSEventPushManager
+    ws_push_mgr = WSEventPushManager()
+
+    # R8-3: Per-Tenant API Rate Limiting
+    from korenet_infrastructure.services.tenant_rate_limiter import TenantRateLimiterManager
+    tenant_rl_mgr = TenantRateLimiterManager()
+
+    # R8-4: Automated Compliance Screening
+    from korenet_infrastructure.services.compliance_screening import ComplianceScreeningManager
+    compliance_screening_mgr = ComplianceScreeningManager()
+
+    # R8-5: Payment Scheduling Engine
+    from korenet_infrastructure.services.payment_scheduling_engine import PaymentSchedulingEngine
+    payment_sched_engine = PaymentSchedulingEngine()
+
+    # R8-6: Multi-Currency FX Hedging
+    from korenet_infrastructure.services.fx_hedging import FXHedgingManager
+    fx_hedging_mgr = FXHedgingManager()
+
+    # R8-7: Audit Trail Analytics
+    from korenet_infrastructure.services.audit_analytics import AuditAnalyticsEngine
+    audit_analytics = AuditAnalyticsEngine()
+
+    # R8-8: Production Deployment Pipeline
+    from korenet_infrastructure.services.deployment_pipeline import DeploymentPipelineManager
+    deploy_pipeline = DeploymentPipelineManager()
 
     # Register gRPC handlers wired to the interceptor
     def _grpc_submit_payment(req: Dict[str, Any]) -> Dict[str, Any]:
@@ -4536,6 +4570,608 @@ def create_app(
         _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
     ):
         return dr_manager.get_dashboard()
+
+    # ── Round 8: Webhook Retry Backoff Endpoints ──────────────────────
+
+    @app.post("/api/v1/webhook-retry/enqueue", tags=["webhook-retry"])
+    async def webhook_retry_enqueue(
+        endpoint_url: str = Query(...),
+        event_type: str = Query("PAYMENT_CREATED"),
+        _user: dict = Depends(auth_mw.require_permission(Permission.WEBHOOK_MANAGE)),
+    ):
+        delivery = webhook_retry_mgr.enqueue_delivery(endpoint_url=endpoint_url, event_type=event_type)
+        return delivery.to_dict()
+
+    @app.post("/api/v1/webhook-retry/{delivery_id}/attempt", tags=["webhook-retry"])
+    async def webhook_retry_attempt(
+        delivery_id: str,
+        _user: dict = Depends(auth_mw.require_permission(Permission.WEBHOOK_MANAGE)),
+    ):
+        try:
+            attempt = webhook_retry_mgr.attempt_delivery(delivery_id)
+            return attempt.to_dict()
+        except ValueError as e:
+            raise HTTPException(status_code=404, detail=str(e))
+
+    @app.post("/api/v1/webhook-retry/retry-all", tags=["webhook-retry"])
+    async def webhook_retry_all(
+        _user: dict = Depends(auth_mw.require_permission(Permission.WEBHOOK_MANAGE)),
+    ):
+        results = webhook_retry_mgr.retry_all_pending()
+        return {"total": len(results), "attempts": [a.to_dict() for a in results]}
+
+    @app.get("/api/v1/webhook-retry/deliveries", tags=["webhook-retry"])
+    async def webhook_retry_list(
+        state: Optional[str] = Query(None),
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        deliveries = webhook_retry_mgr.list_deliveries(state=state)
+        return {"total": len(deliveries), "deliveries": [d.to_dict() for d in deliveries]}
+
+    @app.get("/api/v1/webhook-retry/dead-letter", tags=["webhook-retry"])
+    async def webhook_retry_dead_letter(
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        dl = webhook_retry_mgr.list_dead_letter()
+        return {"total": len(dl), "dead_letter": [d.to_dict() for d in dl]}
+
+    @app.get("/api/v1/webhook-retry/circuit-breakers", tags=["webhook-retry"])
+    async def webhook_retry_circuit_breakers(
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        cbs = webhook_retry_mgr.list_circuit_breakers()
+        return {"total": len(cbs), "circuit_breakers": [cb.to_dict() for cb in cbs]}
+
+    @app.post("/api/v1/webhook-retry/circuit-breakers/{endpoint_url:path}/reset", tags=["webhook-retry"])
+    async def webhook_retry_reset_cb(
+        endpoint_url: str,
+        _user: dict = Depends(auth_mw.require_permission(Permission.SYSTEM_CONFIG)),
+    ):
+        cb = webhook_retry_mgr.reset_circuit_breaker(endpoint_url)
+        return cb.to_dict()
+
+    @app.get("/api/v1/webhook-retry/dashboard", tags=["webhook-retry"])
+    async def webhook_retry_dashboard(
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        return webhook_retry_mgr.get_dashboard()
+
+    # ── Round 8: WebSocket Event Push Endpoints ───────────────────────
+
+    @app.post("/api/v1/ws-push/connect", tags=["ws-push"])
+    async def ws_push_connect(
+        tenant_id: str = Query(""),
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        client = ws_push_mgr.connect_client(tenant_id=tenant_id)
+        return client.to_dict()
+
+    @app.post("/api/v1/ws-push/{client_id}/subscribe", tags=["ws-push"])
+    async def ws_push_subscribe(
+        client_id: str,
+        channels: str = Query("payments"),
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        try:
+            client = ws_push_mgr.subscribe(client_id, channels.split(","))
+            return client.to_dict()
+        except ValueError as e:
+            raise HTTPException(status_code=404, detail=str(e))
+
+    @app.post("/api/v1/ws-push/{client_id}/disconnect", tags=["ws-push"])
+    async def ws_push_disconnect(
+        client_id: str,
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        try:
+            client = ws_push_mgr.disconnect_client(client_id)
+            return client.to_dict()
+        except ValueError as e:
+            raise HTTPException(status_code=404, detail=str(e))
+
+    @app.post("/api/v1/ws-push/events", tags=["ws-push"])
+    async def ws_push_event(
+        channel: str = Query("payments"),
+        event_type: str = Query("PAYMENT_CREATED"),
+        kore_id: str = Query(""),
+        _user: dict = Depends(auth_mw.require_permission(Permission.WEBHOOK_MANAGE)),
+    ):
+        event = ws_push_mgr.push_event(channel=channel, event_type=event_type, kore_id=kore_id)
+        return event.to_dict()
+
+    @app.get("/api/v1/ws-push/history", tags=["ws-push"])
+    async def ws_push_history(
+        channel: Optional[str] = Query(None),
+        limit: int = Query(50),
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        events = ws_push_mgr.get_event_history(channel=channel, limit=limit)
+        return {"total": len(events), "events": [e.to_dict() for e in events]}
+
+    @app.get("/api/v1/ws-push/clients", tags=["ws-push"])
+    async def ws_push_clients(
+        state: Optional[str] = Query(None),
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        clients = ws_push_mgr.list_clients(state=state)
+        return {"total": len(clients), "clients": [c.to_dict() for c in clients]}
+
+    @app.get("/api/v1/ws-push/dashboard", tags=["ws-push"])
+    async def ws_push_dashboard(
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        return ws_push_mgr.get_dashboard()
+
+    # ── Round 8: Tenant Rate Limiter Endpoints ────────────────────────
+
+    @app.post("/api/v1/tenant-ratelimit/register", tags=["tenant-ratelimit"])
+    async def tenant_rl_register(
+        tenant_id: str = Query(...),
+        tier: str = Query("STANDARD"),
+        daily_quota: int = Query(0),
+        _user: dict = Depends(auth_mw.require_permission(Permission.SYSTEM_CONFIG)),
+    ):
+        quota = tenant_rl_mgr.register_tenant(tenant_id=tenant_id, tier=tier, daily_quota=daily_quota)
+        return quota.to_dict()
+
+    @app.post("/api/v1/tenant-ratelimit/check", tags=["tenant-ratelimit"])
+    async def tenant_rl_check(
+        tenant_id: str = Query(...),
+        endpoint_group: str = Query("PAYMENTS"),
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        check = tenant_rl_mgr.check_rate_limit(tenant_id=tenant_id, endpoint_group=endpoint_group)
+        return check.to_dict()
+
+    @app.get("/api/v1/tenant-ratelimit/tenants", tags=["tenant-ratelimit"])
+    async def tenant_rl_list(
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        tenants = tenant_rl_mgr.list_tenants()
+        return {"total": len(tenants), "tenants": [t.to_dict() for t in tenants]}
+
+    @app.get("/api/v1/tenant-ratelimit/{tenant_id}", tags=["tenant-ratelimit"])
+    async def tenant_rl_get(
+        tenant_id: str,
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        quota = tenant_rl_mgr.get_tenant_quota(tenant_id)
+        if not quota:
+            raise HTTPException(status_code=404, detail=f"Tenant {tenant_id} not found")
+        return quota.to_dict()
+
+    @app.post("/api/v1/tenant-ratelimit/reset-daily", tags=["tenant-ratelimit"])
+    async def tenant_rl_reset_daily(
+        _user: dict = Depends(auth_mw.require_permission(Permission.SYSTEM_CONFIG)),
+    ):
+        count = tenant_rl_mgr.reset_daily_quotas()
+        return {"reset_count": count}
+
+    @app.get("/api/v1/tenant-ratelimit/dashboard", tags=["tenant-ratelimit"])
+    async def tenant_rl_dashboard(
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        return tenant_rl_mgr.get_dashboard()
+
+    # ── Round 8: Compliance Screening Endpoints ───────────────────────
+
+    @app.post("/api/v1/compliance-screening/screen", tags=["compliance-screening"])
+    async def compliance_screen_entity(
+        entity_name: str = Query(...),
+        entity_type: str = Query("INDIVIDUAL"),
+        screening_type: str = Query("FULL"),
+        kore_id: str = Query(""),
+        amount_zar: float = Query(0.0),
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        record = compliance_screening_mgr.screen_entity(
+            entity_name=entity_name, entity_type=entity_type,
+            screening_type=screening_type, kore_id=kore_id, amount_zar=amount_zar,
+        )
+        return record.to_dict()
+
+    @app.post("/api/v1/compliance-screening/batch", tags=["compliance-screening"])
+    async def compliance_screen_batch(
+        request: Request,
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        body = await request.json()
+        entities = body.get("entities", [])
+        results = compliance_screening_mgr.batch_screen(entities)
+        return {"total": len(results), "screenings": [r.to_dict() for r in results]}
+
+    @app.get("/api/v1/compliance-screening/screenings", tags=["compliance-screening"])
+    async def compliance_screen_list(
+        result: Optional[str] = Query(None),
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        screenings = compliance_screening_mgr.list_screenings(result=result)
+        return {"total": len(screenings), "screenings": [s.to_dict() for s in screenings]}
+
+    @app.get("/api/v1/compliance-screening/cases", tags=["compliance-screening"])
+    async def compliance_screen_cases(
+        status: Optional[str] = Query(None),
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        cases = compliance_screening_mgr.list_cases(status=status)
+        return {"total": len(cases), "cases": [c.to_dict() for c in cases]}
+
+    @app.post("/api/v1/compliance-screening/cases/{case_id}/resolve", tags=["compliance-screening"])
+    async def compliance_screen_resolve(
+        case_id: str,
+        resolution: str = Query("CLEAR"),
+        notes: str = Query(""),
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        try:
+            case = compliance_screening_mgr.resolve_case(case_id, resolution=resolution, notes=notes)
+            return case.to_dict()
+        except ValueError as e:
+            raise HTTPException(status_code=404, detail=str(e))
+
+    @app.post("/api/v1/compliance-screening/cases/{case_id}/escalate", tags=["compliance-screening"])
+    async def compliance_screen_escalate(
+        case_id: str,
+        assigned_to: str = Query("compliance_team"),
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        try:
+            case = compliance_screening_mgr.escalate_case(case_id, assigned_to=assigned_to)
+            return case.to_dict()
+        except ValueError as e:
+            raise HTTPException(status_code=404, detail=str(e))
+
+    @app.get("/api/v1/compliance-screening/dashboard", tags=["compliance-screening"])
+    async def compliance_screening_dashboard(
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        return compliance_screening_mgr.get_dashboard()
+
+    # ── Round 8: Payment Scheduling Engine Endpoints ──────────────────
+
+    @app.post("/api/v1/payment-schedules", tags=["payment-schedules"])
+    async def create_payment_schedule(
+        name: str = Query(...),
+        schedule_type: str = Query("ONE_OFF"),
+        amount_zar: float = Query(0.0),
+        beneficiary_name: str = Query(""),
+        beneficiary_account: str = Query(""),
+        beneficiary_bic: str = Query(""),
+        reference: str = Query(""),
+        _user: dict = Depends(auth_mw.require_permission(Permission.PAYMENT_INITIATE)),
+    ):
+        schedule = payment_sched_engine.create_schedule(
+            name=name, schedule_type=schedule_type, amount_zar=amount_zar,
+            beneficiary_name=beneficiary_name, beneficiary_account=beneficiary_account,
+            beneficiary_bic=beneficiary_bic, reference=reference,
+        )
+        return schedule.to_dict()
+
+    @app.post("/api/v1/payment-schedules/{schedule_id}/execute", tags=["payment-schedules"])
+    async def execute_payment_schedule(
+        schedule_id: str,
+        _user: dict = Depends(auth_mw.require_permission(Permission.PAYMENT_INITIATE)),
+    ):
+        try:
+            execution = payment_sched_engine.execute_schedule(schedule_id)
+            return execution.to_dict()
+        except ValueError as e:
+            raise HTTPException(status_code=404, detail=str(e))
+
+    @app.post("/api/v1/payment-schedules/{schedule_id}/pause", tags=["payment-schedules"])
+    async def pause_payment_schedule(
+        schedule_id: str,
+        _user: dict = Depends(auth_mw.require_permission(Permission.PAYMENT_INITIATE)),
+    ):
+        try:
+            schedule = payment_sched_engine.pause_schedule(schedule_id)
+            return schedule.to_dict()
+        except ValueError as e:
+            raise HTTPException(status_code=404, detail=str(e))
+
+    @app.post("/api/v1/payment-schedules/{schedule_id}/resume", tags=["payment-schedules"])
+    async def resume_payment_schedule(
+        schedule_id: str,
+        _user: dict = Depends(auth_mw.require_permission(Permission.PAYMENT_INITIATE)),
+    ):
+        try:
+            schedule = payment_sched_engine.resume_schedule(schedule_id)
+            return schedule.to_dict()
+        except ValueError as e:
+            raise HTTPException(status_code=404, detail=str(e))
+
+    @app.post("/api/v1/payment-schedules/{schedule_id}/cancel", tags=["payment-schedules"])
+    async def cancel_payment_schedule(
+        schedule_id: str,
+        _user: dict = Depends(auth_mw.require_permission(Permission.PAYMENT_INITIATE)),
+    ):
+        try:
+            schedule = payment_sched_engine.cancel_schedule(schedule_id)
+            return schedule.to_dict()
+        except ValueError as e:
+            raise HTTPException(status_code=404, detail=str(e))
+
+    @app.get("/api/v1/payment-schedules", tags=["payment-schedules"])
+    async def list_payment_schedules(
+        state: Optional[str] = Query(None),
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        schedules = payment_sched_engine.list_schedules(state=state)
+        return {"total": len(schedules), "schedules": [s.to_dict() for s in schedules]}
+
+    @app.get("/api/v1/payment-schedules/upcoming", tags=["payment-schedules"])
+    async def upcoming_payment_schedules(
+        limit: int = Query(10),
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        upcoming = payment_sched_engine.get_upcoming(limit=limit)
+        return {"total": len(upcoming), "upcoming": [s.to_dict() for s in upcoming]}
+
+    @app.get("/api/v1/payment-schedules/executions", tags=["payment-schedules"])
+    async def list_schedule_executions(
+        schedule_id: Optional[str] = Query(None),
+        status: Optional[str] = Query(None),
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        execs = payment_sched_engine.list_executions(schedule_id=schedule_id, status=status)
+        return {"total": len(execs), "executions": [e.to_dict() for e in execs]}
+
+    @app.get("/api/v1/payment-schedules/dashboard", tags=["payment-schedules"])
+    async def payment_schedules_dashboard(
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        return payment_sched_engine.get_dashboard()
+
+    # ── Round 8: FX Hedging Endpoints ─────────────────────────────────
+
+    @app.post("/api/v1/fx-hedging/forwards", tags=["fx-hedging"])
+    async def create_fx_forward(
+        buy_currency: str = Query("USD"),
+        notional_amount: float = Query(100000.0),
+        tenor_days: int = Query(90),
+        counterparty: str = Query("Standard Bank Treasury"),
+        _user: dict = Depends(auth_mw.require_permission(Permission.PAYMENT_INITIATE)),
+    ):
+        contract = fx_hedging_mgr.create_forward(
+            buy_currency=buy_currency, notional_amount=notional_amount,
+            tenor_days=tenor_days, counterparty=counterparty,
+        )
+        return contract.to_dict()
+
+    @app.post("/api/v1/fx-hedging/forwards/{contract_id}/mtm", tags=["fx-hedging"])
+    async def fx_forward_mtm(
+        contract_id: str,
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        try:
+            contract = fx_hedging_mgr.mark_to_market(contract_id)
+            return contract.to_dict()
+        except ValueError as e:
+            raise HTTPException(status_code=404, detail=str(e))
+
+    @app.post("/api/v1/fx-hedging/forwards/{contract_id}/settle", tags=["fx-hedging"])
+    async def fx_forward_settle(
+        contract_id: str,
+        _user: dict = Depends(auth_mw.require_permission(Permission.PAYMENT_INITIATE)),
+    ):
+        try:
+            contract = fx_hedging_mgr.settle_contract(contract_id)
+            return contract.to_dict()
+        except ValueError as e:
+            raise HTTPException(status_code=404, detail=str(e))
+
+    @app.post("/api/v1/fx-hedging/forwards/{contract_id}/cancel", tags=["fx-hedging"])
+    async def fx_forward_cancel(
+        contract_id: str,
+        _user: dict = Depends(auth_mw.require_permission(Permission.PAYMENT_INITIATE)),
+    ):
+        try:
+            contract = fx_hedging_mgr.cancel_contract(contract_id)
+            return contract.to_dict()
+        except ValueError as e:
+            raise HTTPException(status_code=404, detail=str(e))
+
+    @app.post("/api/v1/fx-hedging/mark-all", tags=["fx-hedging"])
+    async def fx_mark_all_to_market(
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        results = fx_hedging_mgr.mark_all_to_market()
+        return {"total": len(results), "contracts": [c.to_dict() for c in results]}
+
+    @app.get("/api/v1/fx-hedging/forwards", tags=["fx-hedging"])
+    async def list_fx_forwards(
+        status: Optional[str] = Query(None),
+        currency: Optional[str] = Query(None),
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        contracts = fx_hedging_mgr.list_contracts(status=status, currency=currency)
+        return {"total": len(contracts), "contracts": [c.to_dict() for c in contracts]}
+
+    @app.get("/api/v1/fx-hedging/exposures", tags=["fx-hedging"])
+    async def list_fx_exposures(
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        exposures = fx_hedging_mgr.list_exposures()
+        return {"total": len(exposures), "exposures": [e.to_dict() for e in exposures]}
+
+    @app.get("/api/v1/fx-hedging/dashboard", tags=["fx-hedging"])
+    async def fx_hedging_dashboard(
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        return fx_hedging_mgr.get_dashboard()
+
+    # ── Round 8: Audit Analytics Endpoints ────────────────────────────
+
+    @app.post("/api/v1/audit-analytics/ingest", tags=["audit-analytics"])
+    async def audit_ingest(
+        event_type: str = Query("API_REQUEST"),
+        actor: str = Query("system"),
+        entity_type: str = Query(""),
+        entity_id: str = Query(""),
+        action: str = Query(""),
+        success: bool = Query(True),
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        event = audit_analytics.ingest_event(
+            event_type=event_type, actor=actor, entity_type=entity_type,
+            entity_id=entity_id, action=action, success=success,
+        )
+        return event.to_dict()
+
+    @app.post("/api/v1/audit-analytics/seed", tags=["audit-analytics"])
+    async def audit_seed(
+        count: int = Query(50),
+        _user: dict = Depends(auth_mw.require_permission(Permission.SYSTEM_CONFIG)),
+    ):
+        generated = audit_analytics.generate_seed_data(count=count)
+        return {"generated": generated}
+
+    @app.get("/api/v1/audit-analytics/search", tags=["audit-analytics"])
+    async def audit_search(
+        query: str = Query(""),
+        event_type: Optional[str] = Query(None),
+        actor: Optional[str] = Query(None),
+        entity_type: Optional[str] = Query(None),
+        limit: int = Query(100),
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        results = audit_analytics.search(
+            query=query, event_type=event_type, actor=actor,
+            entity_type=entity_type, limit=limit,
+        )
+        return {"total": len(results), "events": [e.to_dict() for e in results]}
+
+    @app.get("/api/v1/audit-analytics/trends", tags=["audit-analytics"])
+    async def audit_trends(
+        period: str = Query("daily"),
+        days: int = Query(7),
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        trends = audit_analytics.get_trends(period=period, days=days)
+        return {"total": len(trends), "trends": [t.to_dict() for t in trends]}
+
+    @app.get("/api/v1/audit-analytics/actor/{actor}", tags=["audit-analytics"])
+    async def audit_actor_profile(
+        actor: str,
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        return audit_analytics.get_actor_profile(actor)
+
+    @app.get("/api/v1/audit-analytics/anomalies", tags=["audit-analytics"])
+    async def audit_anomalies(
+        acknowledged: Optional[bool] = Query(None),
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        anomalies = audit_analytics.list_anomalies(acknowledged=acknowledged)
+        return {"total": len(anomalies), "anomalies": [a.to_dict() for a in anomalies]}
+
+    @app.post("/api/v1/audit-analytics/anomalies/{anomaly_id}/acknowledge", tags=["audit-analytics"])
+    async def audit_acknowledge_anomaly(
+        anomaly_id: str,
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        try:
+            anomaly = audit_analytics.acknowledge_anomaly(anomaly_id)
+            return anomaly.to_dict()
+        except ValueError as e:
+            raise HTTPException(status_code=404, detail=str(e))
+
+    @app.get("/api/v1/audit-analytics/dashboard", tags=["audit-analytics"])
+    async def audit_analytics_dashboard(
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        return audit_analytics.get_dashboard()
+
+    # ── Round 8: Deployment Pipeline Endpoints ────────────────────────
+
+    @app.post("/api/v1/deployments", tags=["deployments"])
+    async def create_deployment(
+        environment: str = Query("PRODUCTION"),
+        version: str = Query("latest"),
+        deployed_by: str = Query("system"),
+        _user: dict = Depends(auth_mw.require_permission(Permission.SYSTEM_CONFIG)),
+    ):
+        deployment = deploy_pipeline.create_deployment(
+            environment=environment, version=version, deployed_by=deployed_by,
+        )
+        return deployment.to_dict()
+
+    @app.post("/api/v1/deployments/{deployment_id}/execute", tags=["deployments"])
+    async def execute_deployment(
+        deployment_id: str,
+        _user: dict = Depends(auth_mw.require_permission(Permission.SYSTEM_CONFIG)),
+    ):
+        try:
+            deployment = deploy_pipeline.execute_deployment(deployment_id)
+            return deployment.to_dict()
+        except ValueError as e:
+            raise HTTPException(status_code=404, detail=str(e))
+
+    @app.post("/api/v1/deployments/{deployment_id}/rollback", tags=["deployments"])
+    async def rollback_deployment(
+        deployment_id: str,
+        reason: str = Query("Manual rollback"),
+        _user: dict = Depends(auth_mw.require_permission(Permission.SYSTEM_CONFIG)),
+    ):
+        try:
+            deployment = deploy_pipeline.rollback(deployment_id, reason=reason)
+            return deployment.to_dict()
+        except ValueError as e:
+            raise HTTPException(status_code=404, detail=str(e))
+
+    @app.post("/api/v1/deployments/{deployment_id}/canary", tags=["deployments"])
+    async def canary_deployment(
+        deployment_id: str,
+        traffic_pct: int = Query(10),
+        _user: dict = Depends(auth_mw.require_permission(Permission.SYSTEM_CONFIG)),
+    ):
+        try:
+            deployment = deploy_pipeline.canary_deploy(deployment_id, traffic_pct=traffic_pct)
+            return deployment.to_dict()
+        except ValueError as e:
+            raise HTTPException(status_code=404, detail=str(e))
+
+    @app.post("/api/v1/deployments/{deployment_id}/promote", tags=["deployments"])
+    async def promote_deployment(
+        deployment_id: str,
+        _user: dict = Depends(auth_mw.require_permission(Permission.SYSTEM_CONFIG)),
+    ):
+        try:
+            deployment = deploy_pipeline.promote_canary(deployment_id)
+            return deployment.to_dict()
+        except ValueError as e:
+            raise HTTPException(status_code=404, detail=str(e))
+
+    @app.get("/api/v1/deployments", tags=["deployments"])
+    async def list_deployments(
+        environment: Optional[str] = Query(None),
+        state: Optional[str] = Query(None),
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        deployments = deploy_pipeline.list_deployments(environment=environment, state=state)
+        return {"total": len(deployments), "deployments": [d.to_dict() for d in deployments]}
+
+    @app.get("/api/v1/deployments/health/{environment}", tags=["deployments"])
+    async def deployment_health_check(
+        environment: str,
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        probe = deploy_pipeline.health_check(environment=environment)
+        return probe.to_dict()
+
+    @app.get("/api/v1/deployments/artifacts", tags=["deployments"])
+    async def list_deployment_artifacts(
+        artifact_type: Optional[str] = Query(None),
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        artifacts = deploy_pipeline.list_artifacts(artifact_type=artifact_type)
+        return {"total": len(artifacts), "artifacts": [a.to_dict() for a in artifacts]}
+
+    @app.get("/api/v1/deployments/dashboard", tags=["deployments"])
+    async def deployments_dashboard(
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        return deploy_pipeline.get_dashboard()
 
     return app
 
