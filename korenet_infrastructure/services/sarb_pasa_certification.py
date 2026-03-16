@@ -118,7 +118,7 @@ class Certification:
             "renewal_date": self.renewal_date,
             "checklist_total": len(self.checklist),
             "checklist_completed": sum(
-                1 for c in self.checklist if c.status == ChecklistItemStatus.COMPLETED
+                1 for c in self.checklist if c.status in (ChecklistItemStatus.COMPLETED, ChecklistItemStatus.NOT_APPLICABLE)
             ),
             "audit_trail_count": len(self.audit_trail),
             "created_at": self.created_at,
@@ -434,7 +434,7 @@ class SARBPASACertificationManager:
         for cert in self._certifications.values():
             certs_by_type[cert.cert_type.value] = {
                 "status": cert.status.value,
-                "checklist_progress": f"{sum(1 for c in cert.checklist if c.status == ChecklistItemStatus.COMPLETED)}/{len(cert.checklist)}",
+                "checklist_progress": f"{sum(1 for c in cert.checklist if c.status in (ChecklistItemStatus.COMPLETED, ChecklistItemStatus.NOT_APPLICABLE))}/{len(cert.checklist)}",
                 "expiry_date": cert.expiry_date or "N/A",
             }
 
