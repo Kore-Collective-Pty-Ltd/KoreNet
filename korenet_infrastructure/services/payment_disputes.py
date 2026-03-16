@@ -170,9 +170,9 @@ class PaymentDisputeManager:
             raise ValueError(f"Dispute {dispute_id} not found")
         dispute = self._disputes[dispute_id]
         now = datetime.now(timezone.utc).isoformat()
-        if resolution == "MERCHANT":
+        if resolution in ("MERCHANT", "RESOLVED_MERCHANT"):
             dispute.status = DisputeStatus.RESOLVED_MERCHANT
-        elif resolution == "CUSTOMER":
+        elif resolution in ("CUSTOMER", "RESOLVED_CUSTOMER"):
             dispute.status = DisputeStatus.RESOLVED_CUSTOMER
         else:
             dispute.status = DisputeStatus.CLOSED

@@ -265,7 +265,13 @@ class APIGatewayManager:
                 matched_route = route
                 break
 
-        upstream = self._select_upstream(client_ip)
+        upstream = None
+        if matched_route and matched_route.upstream_id in self._upstreams:
+            candidate = self._upstreams[matched_route.upstream_id]
+            if candidate.status == UpstreamStatus.HEALTHY:
+                upstream = candidate
+        if upstream is None:
+            upstream = self._select_upstream(client_ip)
         latency = round(random.uniform(1.0, 50.0), 2)
 
         if upstream:

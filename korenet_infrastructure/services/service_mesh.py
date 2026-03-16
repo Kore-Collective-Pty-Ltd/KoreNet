@@ -248,7 +248,7 @@ class ServiceMeshManager:
 
         dest_service: Optional[MeshService] = None
         for svc in self._services.values():
-            if svc.name == destination_service and svc.status in (ServiceStatus.HEALTHY, ServiceStatus.DEGRADED):
+            if (svc.name == destination_service or svc.service_id == destination_service) and svc.status in (ServiceStatus.HEALTHY, ServiceStatus.DEGRADED):
                 dest_service = svc
                 break
 
