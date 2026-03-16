@@ -1,7 +1,7 @@
 """PaymentAutoReconcilerR62 - Production-grade service."""
 from __future__ import annotations
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
@@ -22,7 +22,7 @@ class PaymentAutoReconcilerR62:
         self._items: Dict[str, PaymentAutoReconcilerR62Item] = {}
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, **kwargs: Any) -> PaymentAutoReconcilerR62Item:
-        item = PaymentAutoReconcilerR62Item(**{k: v for k, v in kwargs.items() if hasattr(PaymentAutoReconcilerR62Item, k)})
+        item = PaymentAutoReconcilerR62Item(**{k: v for k, v in kwargs.items() if k in {f.name for f in fields(PaymentAutoReconcilerR62Item)}})
         self._items[item.item_id] = item
         return item
     def get(self, item_id: str) -> Optional[PaymentAutoReconcilerR62Item]:

@@ -1,7 +1,7 @@
 """SystemBackupValidatorV3R57 - Production-grade service."""
 from __future__ import annotations
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
@@ -22,7 +22,7 @@ class SystemBackupValidatorV3R57:
         self._items: Dict[str, SystemBackupResultV3R57] = {}
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, **kwargs: Any) -> SystemBackupResultV3R57:
-        item = SystemBackupResultV3R57(**{k: v for k, v in kwargs.items() if hasattr(SystemBackupResultV3R57, k)})
+        item = SystemBackupResultV3R57(**{k: v for k, v in kwargs.items() if k in {f.name for f in fields(SystemBackupResultV3R57)}})
         self._items[item.item_id] = item
         return item
     def get(self, item_id: str) -> Optional[SystemBackupResultV3R57]:
