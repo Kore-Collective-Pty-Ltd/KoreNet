@@ -36,7 +36,7 @@ class SABankConfig:
 
 INVESTEC_CONFIG = SABankConfig(
     bank_name="Investec Bank Limited",
-    bic="ABORZA",
+    bic="IVESZAJJ",
     universal_branch_code="580105",
     supported_rails=["EFT", "RTGS", "PayShap", "SWIFT"],
     account_formats={"length": "10", "prefix": ""},
@@ -46,7 +46,7 @@ INVESTEC_CONFIG = SABankConfig(
 
 CAPITEC_BUSINESS_CONFIG = SABankConfig(
     bank_name="Capitec Business Bank",
-    bic="CABORZA",
+    bic="CABLZAJJ",
     universal_branch_code="470010",
     supported_rails=["EFT", "PayShap", "RTGS"],
     account_formats={"length": "10", "prefix": ""},
@@ -56,7 +56,7 @@ CAPITEC_BUSINESS_CONFIG = SABankConfig(
 
 STANLIB_CONFIG = SABankConfig(
     bank_name="STANLIB",
-    bic="SABORZA",
+    bic="SLIBZAJJ",
     universal_branch_code="051001",
     supported_rails=["EFT", "RTGS"],
     account_formats={"length": "11", "prefix": ""},
@@ -116,7 +116,7 @@ BIDVEST_CONFIG = SABankConfig(
 
 EML_MUTUAL_BANK_CONFIG = SABankConfig(
     bank_name="EML Mutual Bank",
-    bic="EMLMZA",
+    bic="EMLMZAJJ",
     universal_branch_code="590200",
     supported_rails=["EFT"],
     account_formats={"length": "10", "prefix": ""},
