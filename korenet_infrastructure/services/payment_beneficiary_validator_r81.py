@@ -1,7 +1,7 @@
 """PaymentBeneficiaryValidatorR81 - Production-grade service."""
 from __future__ import annotations
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
@@ -22,7 +22,7 @@ class PaymentBeneficiaryValidatorR81:
         self._items: Dict[str, PaymentBeneficiaryResultR81] = {}
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, **kwargs: Any) -> PaymentBeneficiaryResultR81:
-        item = PaymentBeneficiaryResultR81(**{k: v for k, v in kwargs.items() if hasattr(PaymentBeneficiaryResultR81, k)})
+        item = PaymentBeneficiaryResultR81(**{k: v for k, v in kwargs.items() if k in {f.name for f in fields(PaymentBeneficiaryResultR81)}})
         self._items[item.item_id] = item
         return item
     def get(self, item_id: str) -> Optional[PaymentBeneficiaryResultR81]:
