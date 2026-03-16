@@ -1,7 +1,7 @@
 """TenantCompliancePolicyV2R66 - Production-grade service."""
 from __future__ import annotations
 import uuid
-from dataclasses import dataclass, field, fields
+from dataclasses import dataclass, field, fields, fields
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
