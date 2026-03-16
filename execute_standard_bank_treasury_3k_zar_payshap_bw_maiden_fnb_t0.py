@@ -213,7 +213,7 @@ _fetch_credentials_from_keyvault()
 
 if not LICK_HMAC_SECRET:
     LICK_HMAC_SECRET = os.getenv(
-        "LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY", "")
+        "KORE_LICK_HMAC_KEY", os.getenv("LICK_HMAC_SECRET", "")
     )
 if not JWT_SECRET:
     JWT_SECRET = os.getenv(
@@ -366,7 +366,7 @@ def _get_lick_key_bytes() -> bytes:
     if not secret:
         return b""
     try:
-        return base64.b64decode(secret)
+        return base64.b64decode(secret, validate=True)
     except Exception:
         return secret.encode("utf-8")
 
