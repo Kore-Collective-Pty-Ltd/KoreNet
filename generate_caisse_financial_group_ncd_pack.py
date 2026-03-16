@@ -376,11 +376,7 @@ KC_SIGNED_STAMP_PATH = str(_REPO_ROOT / "assets" / "kore_collective_stamp_signed
 
 
 def add_stamp_paragraph(doc):
-    """No-op — branding overlay handles all stamps, seals, and dates.
-
-    Kept as stub so existing callers don't break, but adds nothing to the
-    document body (eliminates blank stamp-only pages).
-    """
+    """No-op: stamp is now drawn dynamically in the branding overlay."""
     return None
 
 
@@ -536,9 +532,9 @@ def _create_branding_overlay_page(
     c.setFillColor(_BRAND_DARK_BLUE)
     c.rect(0, h - bar_h, w, bar_h, fill=1, stroke=0)
 
-    bank_name = ncd_cfg.get("issuer_name", "CAISSE FINANCIAL GROUP")
-    swift = ncd_cfg.get("swift", "CAISFGXX")
-    jurisdiction = ncd_cfg.get("jurisdiction", "Canada")
+    bank_name = ncd_cfg.get("issuer_name", ISSUER_CONFIG["bank_name"].upper())
+    swift = ncd_cfg.get("swift", ISSUER_CONFIG["swift_code"])
+    jurisdiction = ncd_cfg.get("jurisdiction", ISSUER_CONFIG["jurisdiction"])
 
     c.setFont("Helvetica-Bold", 14)
     c.setFillColor(rl_colors.white)
@@ -621,62 +617,77 @@ def _create_branding_overlay_page(
     sigs = " | ".join(s["name"] for s in SIGNATORIES)
     c.drawCentredString(w / 2, 0.3 * rl_inch, f"Digital Signatures: {sigs}")
 
-    # ── KoreNation seal (bottom-right) ───────────────────────────────────
+    # ── KoreNation seal (bottom-right, next to stamp) ────────────────────
     seal_path = str(_REPO_ROOT / "assets" / "korenation_seal.png")
     if os.path.exists(seal_path):
         seal_sz = 0.55 * rl_inch
         c.drawImage(
             seal_path,
-            w - 0.25 * rl_inch - seal_sz,
-            footer_y + footer_h + 0.05 * rl_inch,
+            stamp_x - seal_sz - 0.1 * rl_inch,
+            footer_y + footer_h + 0.08 * rl_inch,
             width=seal_sz,
             height=seal_sz,
             preserveAspectRatio=True,
             mask="auto",
         )
 
-    # ── Kore Collective stamp (bottom-right) — drawn dynamically with current date ──
-    stamp_bx = w - 2.4 * rl_inch
-    stamp_by = footer_y + footer_h + 0.08 * rl_inch
-    stamp_bw = 2.1 * rl_inch
-    stamp_bh = 0.85 * rl_inch
-    # Border
-    c.setStrokeColor(rl_colors.HexColor("#1B3A5C"))
-    c.setLineWidth(1.5)
+    # ── Kore Collective stamp with signature + date (bottom-right) ───────
+    stamp_x = w - 2.4 * rl_inch
+    stamp_y_base = footer_y + footer_h + 0.08 * rl_inch
+    stamp_box_w = 2.1 * rl_inch
+    stamp_box_h = 0.95 * rl_inch
+
+    # Draw stamp border
+    c.setStrokeColor(rl_colors.HexColor("#003087"))
+    c.setLineWidth(1.2)
     c.setFillColor(rl_colors.white)
-    c.rect(stamp_bx, stamp_by, stamp_bw, stamp_bh, fill=1, stroke=1)
-    c.rect(stamp_bx + 2, stamp_by + 2, stamp_bw - 4, stamp_bh - 4, fill=0, stroke=1)
-    # Company name
-    c.setFillColor(rl_colors.HexColor("#1B3A5C"))
-    c.setFont("Helvetica-Bold", 7)
-    c.drawCentredString(stamp_bx + stamp_bw / 2, stamp_by + stamp_bh - 0.16 * rl_inch, "KORE Collective Pty Ltd")
-    c.setFont("Helvetica", 5.5)
-    c.drawCentredString(stamp_bx + stamp_bw / 2, stamp_by + stamp_bh - 0.27 * rl_inch, f"Reg: {KORE_COLLECTIVE_REG}")
-    c.drawCentredString(stamp_bx + stamp_bw / 2, stamp_by + stamp_bh - 0.37 * rl_inch, "70 Kruger St President Park AH")
-    c.drawCentredString(stamp_bx + stamp_bw / 2, stamp_by + stamp_bh - 0.47 * rl_inch, "Midrand 1685 South Africa")
-    # Date and Signature lines — date ABOVE the Date: line, signature image next to Signature:
-    current_date_str = NOW.strftime("%Y-%m-%d")
-    line_y = stamp_by + 0.18 * rl_inch
-    # Date value above the line
+    c.rect(stamp_x, stamp_y_base, stamp_box_w, stamp_box_h, fill=1, stroke=1)
+
+    # Stamp header text
+    c.setFillColor(rl_colors.HexColor("#003087"))
     c.setFont("Helvetica-Bold", 6)
-    c.drawString(stamp_bx + 0.08 * rl_inch, line_y + 0.10 * rl_inch, current_date_str)
-    # Date: label on the line
+    c.drawCentredString(stamp_x + stamp_box_w / 2, stamp_y_base + stamp_box_h - 0.12 * rl_inch, "KORE Collective Pty Ltd")
+    c.setFont("Helvetica", 4.5)
+    c.drawCentredString(stamp_x + stamp_box_w / 2, stamp_y_base + stamp_box_h - 0.20 * rl_inch, f"{KORE_COLLECTIVE_REG}")
+    c.drawCentredString(stamp_x + stamp_box_w / 2, stamp_y_base + stamp_box_h - 0.28 * rl_inch, "70 Kruger St Priscient Park JH")
+    c.drawCentredString(stamp_x + stamp_box_w / 2, stamp_y_base + stamp_box_h - 0.35 * rl_inch, "Midrand 1685 South Africa")
+
+    # Divider line
+    c.setStrokeColor(rl_colors.HexColor("#003087"))
+    c.setLineWidth(0.5)
+    c.line(stamp_x + 0.08 * rl_inch, stamp_y_base + stamp_box_h - 0.40 * rl_inch,
+           stamp_x + stamp_box_w - 0.08 * rl_inch, stamp_y_base + stamp_box_h - 0.40 * rl_inch)
+
+    # Date line with current date
+    today_str = NOW.strftime("%Y-%m-%d")
     c.setFont("Helvetica", 5)
-    c.drawString(stamp_bx + 0.08 * rl_inch, line_y, "Date: ____________")
-    # Signature: label on the line
-    c.drawString(stamp_bx + stamp_bw / 2, line_y, "Signature: ____________")
-    # Bryan signature image above the Signature: line
-    sig_path = str(_REPO_ROOT / "assets" / "bryan_signature.jpg")
+    c.setFillColor(rl_colors.HexColor("#003087"))
+    c.drawString(stamp_x + 0.1 * rl_inch, stamp_y_base + 0.35 * rl_inch, f"{today_str}")
+    c.setFont("Helvetica", 4.5)
+    c.setFillColor(rl_colors.HexColor("#666666"))
+    c.drawString(stamp_x + 0.1 * rl_inch, stamp_y_base + 0.27 * rl_inch, "Date:")
+    c.line(stamp_x + 0.1 * rl_inch, stamp_y_base + 0.25 * rl_inch,
+           stamp_x + 0.9 * rl_inch, stamp_y_base + 0.25 * rl_inch)
+
+    # Signature line with Bryan's signature image
+    sig_path = str(Path.home() / "attachments" / "53ac2bf6-fd7b-4109-b264-df7ba91a3cea" / "Bryan+Sigature.jpg")
+    if not os.path.exists(sig_path):
+        sig_path = str(_REPO_ROOT / "assets" / "bryan_signature.jpg")
     if os.path.exists(sig_path):
         c.drawImage(
             sig_path,
-            stamp_bx + stamp_bw / 2 + 0.35 * rl_inch,
-            line_y + 0.02 * rl_inch,
-            width=0.55 * rl_inch,
-            height=0.22 * rl_inch,
+            stamp_x + 1.0 * rl_inch,
+            stamp_y_base + 0.28 * rl_inch,
+            width=0.7 * rl_inch,
+            height=0.3 * rl_inch,
             preserveAspectRatio=True,
             mask="auto",
         )
+    c.setFont("Helvetica", 4.5)
+    c.setFillColor(rl_colors.HexColor("#666666"))
+    c.drawString(stamp_x + 1.0 * rl_inch, stamp_y_base + 0.27 * rl_inch, "Signature:")
+    c.line(stamp_x + 1.0 * rl_inch, stamp_y_base + 0.25 * rl_inch,
+           stamp_x + stamp_box_w - 0.1 * rl_inch, stamp_y_base + 0.25 * rl_inch)
 
     c.showPage()
     c.save()
@@ -745,8 +756,7 @@ def register_isin_for_ncd(ncd_cfg):
             "escrow_id": ncd_cfg["escrow_id"],
             "immediately_callable": True,
             "immediately_puttable": True,
-            "coupon_rate": "5.00%",
-            "globally_searchable": True,
+            "coupon_rate": f"{float(ncd_cfg['interest_rate']):.2f}%",
         },
     )
 
@@ -802,8 +812,9 @@ def generate_ncd_long_form_certificate(output_dir, ncd_cfg, isin_record, cusip):
     add_key_value(doc, "Principal Amount", f"USD {float(ncd_cfg['principal']):,.2f}")
     add_key_value(doc, "Issue Date", ncd_cfg["issue_date"])
     add_key_value(doc, "Maturity Date", ncd_cfg["maturity_date"])
-    add_key_value(doc, "Interest Rate", ncd_cfg["interest_rate_display"])
-    add_key_value(doc, "Coupon Frequency", ncd_cfg["coupon_frequency_display"])
+    is_zero_coupon = ncd_cfg["interest_rate"] == Decimal("0.00")
+    add_key_value(doc, "Interest Rate", "0.00% — Zero Coupon" if is_zero_coupon else f"{ncd_cfg['interest_rate']}% per annum (fixed)")
+    add_key_value(doc, "Coupon Frequency", "Zero Coupon (No periodic payments)" if is_zero_coupon else "Semi-Annual")
     add_key_value(doc, "Day Count Convention", ncd_cfg["day_count"])
     add_key_value(doc, "Callable", "IMMEDIATELY CALLABLE BY HOLDER")
     add_key_value(doc, "Puttable", "IMMEDIATELY PUTTABLE BY HOLDER")
@@ -812,14 +823,12 @@ def generate_ncd_long_form_certificate(output_dir, ncd_cfg, isin_record, cusip):
 
     # 2. Holder's Immediate Call Right
     add_section_header(doc, "2. HOLDER'S IMMEDIATE CALL RIGHT")
-    if ncd_cfg["is_zero_coupon"]:
-        add_body_text(doc, "The Holder of this Certificate of Deposit has the unconditional and irrevocable right to demand immediate repayment of the full Principal Amount at any time prior to the Maturity Date (the \"Call Right\").")
-        add_body_text(doc, "Upon exercise of the Call Right by delivery of written notice to the Issuer, the Issuer shall pay to the Holder, in immediately available funds:")
-        add_body_text(doc, "  (a) the Principal Amount of USD {:,.2f}.".format(float(ncd_cfg["principal"])))
+    add_body_text(doc, "The Holder of this Certificate of Deposit has the unconditional and irrevocable right to demand immediate repayment of the full Principal Amount together with all accrued and unpaid interest at any time prior to the Maturity Date (the \"Call Right\").")
+    add_body_text(doc, "Upon exercise of the Call Right by delivery of written notice to the Issuer, the Issuer shall pay to the Holder, in immediately available funds, the aggregate of:")
+    add_body_text(doc, "  (a) the Principal Amount of USD {:,.2f}; and".format(float(ncd_cfg["principal"])))
+    if is_zero_coupon:
+        add_body_text(doc, "  (b) This is a Zero Coupon instrument. No periodic interest payments are due. The Holder is entitled to repayment of the Principal Amount only.")
     else:
-        add_body_text(doc, "The Holder of this Certificate of Deposit has the unconditional and irrevocable right to demand immediate repayment of the full Principal Amount together with all accrued and unpaid interest at any time prior to the Maturity Date (the \"Call Right\").")
-        add_body_text(doc, "Upon exercise of the Call Right by delivery of written notice to the Issuer, the Issuer shall pay to the Holder, in immediately available funds, the aggregate of:")
-        add_body_text(doc, "  (a) the Principal Amount of USD {:,.2f}; and".format(float(ncd_cfg["principal"])))
         add_body_text(doc, f"  (b) all accrued and unpaid interest calculated at the rate of {ncd_cfg['interest_rate']}% per annum on an ACT/360 basis from the most recent Interest Payment Date to the date of repayment.")
     add_body_text(doc, "The Call Right shall be exercisable without penalty, premium, or additional cost to the Holder.")
 
@@ -832,40 +841,41 @@ def generate_ncd_long_form_certificate(output_dir, ncd_cfg, isin_record, cusip):
     add_body_text(doc, "The Issuer is obligated to repurchase the Certificate within two (2) business days of receiving the Put Notice, paying the Holder in immediately available funds.")
 
     # 4. Interest and Maturity Value
-    if ncd_cfg["is_zero_coupon"]:
-        add_section_header(doc, "4. MATURITY VALUE")
-        add_key_value(doc, "Coupon", "Zero Coupon — no periodic interest payments")
-        add_key_value(doc, "Maturity Value", f"USD {float(ncd_cfg['maturity_value']):,.2f}")
+    add_section_header(doc, "4. INTEREST AND MATURITY VALUE")
+    if is_zero_coupon:
+        add_key_value(doc, "Coupon Type", "ZERO COUPON — No periodic interest payments")
+        add_key_value(doc, "Maturity Value", f"USD {float(ncd_cfg['principal']):,.2f} (Principal only)")
+        add_body_text(doc, "This instrument is issued at par as a Zero Coupon Negotiable Certificate of Deposit. No semi-annual or other periodic interest payments are due. At maturity, the Holder is entitled to repayment of the full Principal Amount only.")
     else:
-        add_section_header(doc, "4. INTEREST AND MATURITY VALUE")
         add_key_value(doc, "Semi-Annual Interest Payment", f"USD {float(ncd_cfg['semi_annual_interest']):,.2f}")
         add_key_value(doc, "Total Interest (5 Years)", f"USD {float(ncd_cfg['total_interest']):,.2f}")
         add_key_value(doc, "Maturity Value (Principal + Interest)", f"USD {float(ncd_cfg['maturity_value']):,.2f}")
 
-    add_subsection_header(doc, "Interest Payment Schedule")
-    table = doc.add_table(rows=11, cols=3)
-    table.alignment = WD_TABLE_ALIGNMENT.CENTER
-    for i, h in enumerate(["Payment #", "Payment Date", "Amount"]):
-        table.rows[0].cells[i].text = h
-        for para in table.rows[0].cells[i].paragraphs:
-            for run in para.runs:
-                run.bold = True
-                run.font.size = Pt(7)
-
-    base_date = NOW
-    for pmt_idx in range(10):
-        pmt_date = base_date + relativedelta(months=(pmt_idx + 1) * 6)
-        row = table.rows[pmt_idx + 1]
-        row.cells[0].text = str(pmt_idx + 1)
-        row.cells[1].text = pmt_date.strftime("%Y-%m-%d")
-        amt = f"USD {float(ncd_cfg['semi_annual_interest']):,.2f}"
-        if pmt_idx == 9:
-            amt += " + Principal"
-        row.cells[2].text = amt
-        for cell in row.cells:
-            for para in cell.paragraphs:
+        add_subsection_header(doc, "Interest Payment Schedule")
+        table = doc.add_table(rows=11, cols=3)
+        table.alignment = WD_TABLE_ALIGNMENT.CENTER
+        for i, h in enumerate(["Payment #", "Payment Date", "Amount"]):
+            table.rows[0].cells[i].text = h
+            for para in table.rows[0].cells[i].paragraphs:
                 for run in para.runs:
-                    run.font.size = Pt(7)
+                    run.bold = True
+                    run.font.size = Pt(9)
+
+        base_date = NOW
+        for pmt_idx in range(10):
+            pmt_date = base_date + relativedelta(months=(pmt_idx + 1) * 6)
+            row = table.rows[pmt_idx + 1]
+            row.cells[0].text = str(pmt_idx + 1)
+            row.cells[1].text = pmt_date.strftime("%Y-%m-%d")
+            amt = f"USD {float(ncd_cfg['semi_annual_interest']):,.2f}"
+            if pmt_idx == 9:
+                amt += " + Principal"
+            row.cells[2].text = amt
+            for cell in row.cells:
+                for para in cell.paragraphs:
+                    for run in para.runs:
+                        run.font.size = Pt(9)
+    doc.add_page_break()
 
     # 5. Assignment, Transfer and Drawing Rights
     add_section_header(doc, "5. ASSIGNMENT, TRANSFER, AND DRAWING RIGHTS")
@@ -1361,7 +1371,7 @@ def generate_isin_cusip_registration(output_dir, ncd_cfg, isin_record, cusip):
     add_section_header(doc, "2. ISIN VALIDATION")
     add_key_value(doc, "ISIN Valid", "Yes" if isin_record["validation"]["isin_valid"] else "No")
     add_key_value(doc, "Check Digit", isin_record["validation"]["check_digit"])
-    add_key_value(doc, "Country Code", f"{isin_record['validation']['country_code']} (Canada)")
+    add_key_value(doc, "Country Code", f"{isin_record['validation']['country_code']} ({ISSUER_CONFIG['jurisdiction']})")
     add_key_value(doc, "Validation Method", "ISO 6166 Luhn Algorithm")
     doc.add_paragraph()
 
