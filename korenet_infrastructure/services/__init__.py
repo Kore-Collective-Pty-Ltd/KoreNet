@@ -68,6 +68,14 @@ from .payment_scheduling_engine import PaymentSchedulingEngine, ScheduleType, Sc
 from .fx_hedging import FXHedgingManager, ContractType, ContractStatus as FXContractStatus, ExposureDirection
 from .audit_analytics import AuditAnalyticsEngine, AuditEventType, AnomalyType, AnomalySeverity as AuditAnomalySeverity
 from .deployment_pipeline import DeploymentPipelineManager, DeployState, HealthStatus as DeployHealthStatus, ArtifactType
+from .api_gateway import APIGatewayManager, UpstreamStatus, LoadBalanceStrategy, RouteMatchType
+from .secret_rotation import SecretRotationManager, SecretType, RotationStatus, RotationPolicy
+from .payment_disputes import PaymentDisputeManager, DisputeStatus, DisputeReason, EvidenceType
+from .transaction_search import TransactionSearchEngine, SortField, SortOrder
+from .sla_monitoring import SLAMonitoringManager, SLAStatus, SLAMetricType, SLATier
+from .notification_templates import NotificationTemplateEngine, NotificationChannel, NotificationStatus, TemplateCategory
+from .data_export import DataExportManager, ExportFormat, ExportType, ExportStatus
+from .service_mesh import ServiceMeshManager, ServiceStatus as MeshServiceStatus, MeshProtocol, CircuitState as MeshCircuitState
 
 __all__ = [
     "BICValidator",
@@ -216,4 +224,33 @@ __all__ = [
     "DeploymentPipelineManager",
     "DeployState",
     "ArtifactType",
+    "APIGatewayManager",
+    "UpstreamStatus",
+    "LoadBalanceStrategy",
+    "RouteMatchType",
+    "SecretRotationManager",
+    "SecretType",
+    "RotationStatus",
+    "RotationPolicy",
+    "PaymentDisputeManager",
+    "DisputeStatus",
+    "DisputeReason",
+    "EvidenceType",
+    "TransactionSearchEngine",
+    "SortField",
+    "SortOrder",
+    "SLAMonitoringManager",
+    "SLAStatus",
+    "SLAMetricType",
+    "SLATier",
+    "NotificationTemplateEngine",
+    "NotificationChannel",
+    "NotificationStatus",
+    "TemplateCategory",
+    "DataExportManager",
+    "ExportFormat",
+    "ExportType",
+    "ExportStatus",
+    "ServiceMeshManager",
+    "MeshProtocol",
 ]
