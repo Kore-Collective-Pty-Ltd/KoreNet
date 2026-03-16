@@ -1,67 +1,79 @@
-# Testing KoreNet API & Dashboard
+# KoreNet API Testing
 
-## Prerequisites
-- Python venv: `source .venv/bin/activate`
-- Run tests: `python -m pytest -q` (expect 5 pre-existing failures in PG persistence/onboarding/topology tests)
-
-## Starting the API Server
-```bash
-cd ~/repos/KoreNet
-source .venv/bin/activate
-python -c "from korenet_infrastructure.api.app import create_app; import uvicorn; app = create_app(); uvicorn.run(app, host='0.0.0.0', port=8000)"
-```
-- If port 8000 is in use: `fuser -k 8000/tcp`
-- Health check: `curl http://localhost:8000/api/v1/health`
-
-## Authentication
-- Bootstrap admin is created automatically on first startup
-- Default credentials: `admin` / value of `KORENET_ADMIN_PASSWORD` env var (defaults to `korenet-admin`)
-- Login: `POST /api/v1/auth/login` with `{"username": "admin", "password": "korenet-admin"}`
-- Use the returned `access_token` as `Authorization: Bearer <token>` header
-- Admin has all permissions including `system:config`, `user:manage`, `payment:create`
-
-## Dashboard
-- URL: `http://localhost:8000/dashboard`
-- Dashboard data feed (no auth): `http://localhost:8000/dashboard/data`
-- Dashboard data feed (with auth): `http://localhost:8000/api/v1/dashboard/data`
-- The `/dashboard/data` endpoint is the one the dashboard JS polls — it does NOT require auth
-
-## Key API Endpoint Groups
-- **Payments**: POST `/api/v1/payments` (requires `payment:create`)
-- **Rate Limiter**: GET `/api/v1/rate-limit/check`, `/api/v1/rate-limit/dashboard`, POST `/api/v1/rate-limit/toggle`
-- **Pipeline**: POST `/api/v1/pipeline/execute`, GET `/api/v1/pipeline/dashboard`
-- **gRPC Client**: GET `/api/v1/grpc-client/metrics`, POST `/api/v1/grpc-client/health`
-- **Webhooks**: GET `/api/v1/webhooks/deliveries/failed`, POST `/api/v1/webhooks/deliveries/{id}/retry`
-- **Tenants**: GET `/api/v1/tenants/workspaces/list`
-- **Compliance**: GET `/api/v1/compliance/charts/risk-distribution`, `/api/v1/compliance/charts/type-breakdown`
-
-## Dashboard Panel Keys in /dashboard/data
-The dashboard data JSON uses these keys for the new feature panels:
-- `rate_limiter` (not `rate_limiting`)
-- `pipeline` (not `pipeline_orchestrator`)
-- `grpc_client` (not `grpc_client_sdk`)
-- `compliance_reporting` (not `compliance`)
-- `vault_operations`
-- `webhooks`
-- `tenants`
-- `settlement_confirmations`
-
-## Common Issues
-- Port already in use: Kill with `fuser -k 8000/tcp` (note: `lsof` may not be available)
-- Dashboard panels showing 0: This is expected on fresh start — data populates after API calls
-- Rate limiter shows DISABLED: Someone toggled it off via POST `/api/v1/rate-limit/toggle?enabled=false`
-- gRPC client shows READY (not CONNECTED): This is correct — status derives from `total_calls > 0 && error_rate < 1.0`
-
-## Testing Payment Flow
-To test a full payment through the pipeline:
-```bash
-curl -s -X POST http://localhost:8000/api/v1/pipeline/execute \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"amount": 10.0, "currency": "ZAR", "sender_bic": "SBZAZAJJ", "receiver_bic": "[REDACTED SECRET]"}'
-```
-Expect: 10-step pipeline execution (FX_RATE_CHECK through VISIBILITY_BROADCAST), status COMPLETED.
+## Overview
+Test the KoreNet FastAPI application locally using Docker or direct uvicorn.
 
 ## Devin Secrets Needed
-No secrets required for local testing. The bootstrap admin password defaults to `korenet-admin`.
-For Azure PostgreSQL: `KORENET_PG_CONNECTION_STRING` (stored in Key Vault)
+- `KORENET_ADMIN_PASSWORD` — Admin password for API authentication
+- `KORENET_JWT_SECRET` — JWT signing secret for token generation
+
+## Prerequisites
+- Docker installed and running
+- Repository cloned at `/home/ubuntu/repos/KoreNet`
+
+## Running Tests (Unit)
+```bash
+cd ~/repos/KoreNet && source .venv/bin/activate && python -m pytest -q
+```
+Expect 759+ tests passing.
+
+## Building & Running Docker Container
+```bash
+cd /home/ubuntu/repos/KoreNet
+docker build -t korenet-api:latest -f deploy/korenet-api/Dockerfile .
+docker run -d --name korenet-api -p 8000:8000 \
+  -e KORENET_JWT_SECRET=$KORENET_JWT_SECRET \
+  -e KORENET_ADMIN_PASSWORD=$KORENET_ADMIN_PASSWORD \
+  korenet-api:latest
+```
+
+## Running Without Docker
+```bash
+cd ~/repos/KoreNet && source .venv/bin/activate
+KORENET_JWT_SECRET=$KORENET_JWT_SECRET KORENET_ADMIN_PASSWORD=$KORENET_ADMIN_PASSWORD \
+  python -m uvicorn korenet_infrastructure.api.app:app --host 0.0.0.0 --port 8000
+```
+
+## Authentication
+- **Admin credentials**: username=`admin`, password from `KORENET_ADMIN_PASSWORD` secret
+- **Get token**: `POST /api/v1/auth/login` with JSON `{"username":"admin","password":"<KORENET_ADMIN_PASSWORD>"}`
+- **Use token**: `Authorization: Bearer <token>` header on all protected endpoints
+
+## Key Endpoints to Test
+| Endpoint | Method | Auth | Description |
+|---|---|---|---|
+| `/api/v1/health` | GET | No | Health check, expect `OPERATIONAL` |
+| `/api/v1/auth/login` | POST | No | Get JWT token |
+| `/api/v1/certification/start-all-sa` | POST | Yes (`system:config`) | Start all 8 SA certifications |
+| `/api/v1/certification/list` | GET | Yes | List all certifications |
+| `/api/v1/certification/{cert_id}/fast-track` | POST | Yes (`system:config`) | Fast-track a certification |
+| `/api/v1/certification/dashboard` | GET | Yes | Certification dashboard |
+| `/api/v1/certification/compliance/summary` | GET | Yes | Compliance summary |
+| `/api/v1/payments` | POST | Yes | Process payment |
+
+## Testing Checklist
+1. Health endpoint returns 200 without auth
+2. Protected endpoints return 401 without token
+3. Admin login returns valid JWT token
+4. Start all SA certifications creates 8 certs (SARB, PASA, SAMOS, PayShap, EFT, FSCA, FIC, AML)
+5. Fast-track sets status=ACTIVE and checklist_completed==checklist_total
+6. Dashboard checklist_progress matches compliance summary rates (no contradictions)
+
+## Permission System
+- Valid permissions are defined in the `Permission` enum
+- Admin-level operations use `system:config`
+- Compliance read operations use `compliance:read`
+- Do NOT use `admin:manage`, `webhook:manage`, `tenant:manage`, or `compliance:review` — these don't exist in the enum and will always 403
+
+## AKS Deployment (Production)
+- ACR: `korenetsacr.azurecr.io`
+- AKS cluster: `akskoreneet`
+- Host: `api.korenet.cloud`
+- Requires Azure CLI (`az`) and `kubectl` — not available on Devin VM by default
+- See `.agents/skills/aks-deployment/SKILL.md` for full AKS deployment steps
+
+## Common Issues
+- If Docker build fails, ensure `requirements.txt` exists at repo root
+- The API uses in-memory storage by default — data is lost on restart
+- PostgreSQL connection via `KORENET_PG_CONNECTION_STRING` env var (from Azure Key Vault in production)
+- SQLite fallback (`korenet.db`) may appear in repo root — do not commit it
