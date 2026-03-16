@@ -7679,3 +7679,670 @@ class TestSARBPASACertification:
         assert mgr.complete_checklist_item("CERT-nonexistent", "X") is None
         assert mgr.approve_certification("CERT-nonexistent") is None
         assert mgr.fast_track_certification("CERT-nonexistent") is None
+
+
+# ─── Round 7: Alembic Migrations ────────────────────────────────────────────
+
+class TestAlembicMigrations:
+    """Tests for Alembic Database Migration Manager."""
+
+    def test_init(self):
+        from korenet_infrastructure.services.alembic_migrations import AlembicMigrationsManager
+        mgr = AlembicMigrationsManager()
+        dashboard = mgr.get_dashboard()
+        assert dashboard["total_migrations"] == 0
+        assert "databases" in dashboard
+
+    def test_generate_migration(self):
+        from korenet_infrastructure.services.alembic_migrations import (
+            AlembicMigrationsManager, MigrationStatus,
+        )
+        mgr = AlembicMigrationsManager()
+        migration = mgr.generate_migration(description="Add users table", database="FABRIC")
+        assert migration.migration_id.startswith("MIG-")
+        assert migration.status == MigrationStatus.PENDING
+        assert "Add users table" in migration.description
+
+    def test_generate_initial_schema(self):
+        from korenet_infrastructure.services.alembic_migrations import (
+            AlembicMigrationsManager, MigrationStatus,
+        )
+        mgr = AlembicMigrationsManager()
+        migration = mgr.generate_initial_schema()
+        assert migration.status == MigrationStatus.PENDING
+        assert len(migration.changes) > 0
+
+    def test_apply_migration(self):
+        from korenet_infrastructure.services.alembic_migrations import (
+            AlembicMigrationsManager, MigrationStatus,
+        )
+        mgr = AlembicMigrationsManager()
+        migration = mgr.generate_migration(description="Test migration")
+        applied = mgr.apply_migration(migration.migration_id)
+        assert applied.status == MigrationStatus.APPLIED
+        assert applied.applied_at != ""
+
+    def test_apply_migration_dry_run(self):
+        from korenet_infrastructure.services.alembic_migrations import (
+            AlembicMigrationsManager, MigrationStatus,
+        )
+        mgr = AlembicMigrationsManager()
+        migration = mgr.generate_migration(description="Dry run test")
+        result = mgr.apply_migration(migration.migration_id, dry_run=True)
+        assert result.status == MigrationStatus.SKIPPED  # dry run returns SKIPPED
+
+    def test_rollback_migration(self):
+        from korenet_infrastructure.services.alembic_migrations import (
+            AlembicMigrationsManager, MigrationStatus,
+        )
+        mgr = AlembicMigrationsManager()
+        migration = mgr.generate_migration(description="Rollback test")
+        mgr.apply_migration(migration.migration_id)
+        rolled_back = mgr.rollback_migration(migration.migration_id)
+        assert rolled_back.status == MigrationStatus.ROLLED_BACK
+
+    def test_rollback_unapplied_raises(self):
+        from korenet_infrastructure.services.alembic_migrations import AlembicMigrationsManager
+        mgr = AlembicMigrationsManager()
+        migration = mgr.generate_migration(description="Not applied")
+        with pytest.raises(ValueError):
+            mgr.rollback_migration(migration.migration_id)
+
+    def test_list_migrations(self):
+        from korenet_infrastructure.services.alembic_migrations import AlembicMigrationsManager
+        mgr = AlembicMigrationsManager()
+        mgr.generate_migration(description="M1")
+        mgr.generate_migration(description="M2")
+        all_mig = mgr.list_migrations()
+        assert len(all_mig) == 2
+
+    def test_schema_diff(self):
+        from korenet_infrastructure.services.alembic_migrations import AlembicMigrationsManager
+        mgr = AlembicMigrationsManager()
+        diff = mgr.get_schema_diff()
+        assert "total_defined_tables" in diff
+        assert "missing_tables" in diff
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.alembic_migrations import AlembicMigrationsManager
+        mgr = AlembicMigrationsManager()
+        mgr.generate_migration(description="Dashboard test")
+        dashboard = mgr.get_dashboard()
+        assert dashboard["total_migrations"] == 1
+        assert "pending" in dashboard
+
+    def test_to_dict(self):
+        from korenet_infrastructure.services.alembic_migrations import AlembicMigrationsManager
+        mgr = AlembicMigrationsManager()
+        migration = mgr.generate_migration(description="Dict test")
+        d = migration.to_dict()
+        assert "migration_id" in d
+        assert "status" in d
+        assert d["description"] == "Dict test"
+
+
+# ─── Round 7: HSM Key Management ────────────────────────────────────────────
+
+class TestHSMKeyManagement:
+    """Tests for HSM Key Management Service."""
+
+    def test_init(self):
+        from korenet_infrastructure.services.hsm_key_management import HSMKeyManager
+        mgr = HSMKeyManager()
+        dashboard = mgr.get_dashboard()
+        assert dashboard["total_keys"] == 0
+        assert dashboard["provider"] == "SOFTWARE"
+
+    def test_generate_key(self):
+        from korenet_infrastructure.services.hsm_key_management import (
+            HSMKeyManager, KeyStatus,
+        )
+        mgr = HSMKeyManager()
+        key = mgr.generate_key(key_type="RSA_2048", purpose="TRANSACTION_SIGNING")
+        assert key.key_id.startswith("KEY-")
+        assert key.status == KeyStatus.ACTIVE
+        assert key.fingerprint != ""
+
+    def test_generate_standard_keyset(self):
+        from korenet_infrastructure.services.hsm_key_management import HSMKeyManager
+        mgr = HSMKeyManager()
+        keys = mgr.generate_standard_keyset()
+        assert len(keys) >= 4  # at least 4 standard keys
+
+    def test_sign_and_verify(self):
+        from korenet_infrastructure.services.hsm_key_management import HSMKeyManager
+        mgr = HSMKeyManager()
+        key = mgr.generate_key(key_type="RSA_2048", purpose="TRANSACTION_SIGNING")
+        sig = mgr.sign_data(key.key_id, "Hello KoreNet")
+        assert sig.signature_hex != ""
+        assert sig.key_id == key.key_id
+        valid = mgr.verify_signature(key.key_id, "Hello KoreNet", sig.signature_hex)
+        assert valid
+
+    def test_verify_invalid_signature(self):
+        from korenet_infrastructure.services.hsm_key_management import HSMKeyManager
+        mgr = HSMKeyManager()
+        key = mgr.generate_key()
+        valid = mgr.verify_signature(key.key_id, "data", "invalid_hex")
+        assert not valid
+
+    def test_rotate_key(self):
+        from korenet_infrastructure.services.hsm_key_management import (
+            HSMKeyManager, KeyStatus,
+        )
+        mgr = HSMKeyManager()
+        key = mgr.generate_key()
+        new_key = mgr.rotate_key(key.key_id)
+        assert new_key.key_id != key.key_id
+        assert new_key.status == KeyStatus.ACTIVE
+        old = mgr.get_key(key.key_id)
+        assert old.status == KeyStatus.ROTATED
+
+    def test_revoke_key(self):
+        from korenet_infrastructure.services.hsm_key_management import (
+            HSMKeyManager, KeyStatus,
+        )
+        mgr = HSMKeyManager()
+        key = mgr.generate_key()
+        revoked = mgr.revoke_key(key.key_id, reason="compromised")
+        assert revoked.status == KeyStatus.REVOKED
+
+    def test_sign_revoked_key_raises(self):
+        from korenet_infrastructure.services.hsm_key_management import HSMKeyManager
+        mgr = HSMKeyManager()
+        key = mgr.generate_key()
+        mgr.revoke_key(key.key_id)
+        with pytest.raises(ValueError):
+            mgr.sign_data(key.key_id, "test")
+
+    def test_list_keys(self):
+        from korenet_infrastructure.services.hsm_key_management import HSMKeyManager
+        mgr = HSMKeyManager()
+        mgr.generate_key(purpose="TRANSACTION_SIGNING")
+        mgr.generate_key(purpose="DATA_ENCRYPTION")
+        keys = mgr.list_keys()
+        assert len(keys) == 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.hsm_key_management import HSMKeyManager
+        mgr = HSMKeyManager()
+        mgr.generate_standard_keyset()
+        dashboard = mgr.get_dashboard()
+        assert dashboard["total_keys"] > 0
+        assert "active" in dashboard
+
+
+# ─── Round 7: API Versioning ────────────────────────────────────────────────
+
+class TestAPIVersioning:
+    """Tests for API Versioning Middleware."""
+
+    def test_init_default_versions(self):
+        from korenet_infrastructure.services.api_versioning import APIVersioningManager
+        mgr = APIVersioningManager()
+        versions = mgr.list_versions()
+        assert len(versions) >= 2  # v1 and v2
+
+    def test_register_version(self):
+        from korenet_infrastructure.services.api_versioning import (
+            APIVersioningManager, VersionStage,
+        )
+        mgr = APIVersioningManager()
+        ver = mgr.register_version("v3", stage="ALPHA")
+        assert ver.version == "v3"
+        assert ver.stage == VersionStage.ALPHA
+
+    def test_resolve_version_url(self):
+        from korenet_infrastructure.services.api_versioning import APIVersioningManager
+        mgr = APIVersioningManager()
+        resolved = mgr.resolve_version(requested="v1")
+        assert resolved == "v1"
+
+    def test_resolve_version_header(self):
+        from korenet_infrastructure.services.api_versioning import APIVersioningManager
+        mgr = APIVersioningManager()
+        resolved = mgr.resolve_version(accept_header="v1")
+        assert resolved == "v1"
+
+    def test_deprecate_version(self):
+        from korenet_infrastructure.services.api_versioning import (
+            APIVersioningManager, VersionStage,
+        )
+        mgr = APIVersioningManager()
+        ver = mgr.deprecate_version("v1", sunset_days=90)
+        assert ver.stage == VersionStage.DEPRECATED
+        assert ver.sunset_date != ""
+
+    def test_get_deprecation_headers(self):
+        from korenet_infrastructure.services.api_versioning import APIVersioningManager
+        mgr = APIVersioningManager()
+        mgr.deprecate_version("v1")
+        headers = mgr.get_deprecation_headers("v1")
+        assert "Deprecation" in headers
+        assert "Sunset" in headers
+
+    def test_migration_guide(self):
+        from korenet_infrastructure.services.api_versioning import APIVersioningManager
+        mgr = APIVersioningManager()
+        guide = mgr.get_migration_guide("v1", "v2")
+        assert "from_version" in guide
+        assert "to_version" in guide
+
+    def test_track_client_usage(self):
+        from korenet_infrastructure.services.api_versioning import APIVersioningManager
+        mgr = APIVersioningManager()
+        mgr.track_client_usage("test-app", "v1", "/payments")
+        dashboard = mgr.get_dashboard()
+        assert dashboard["total_requests_tracked"] >= 1
+
+    def test_get_version(self):
+        from korenet_infrastructure.services.api_versioning import APIVersioningManager
+        mgr = APIVersioningManager()
+        v = mgr.get_version("v1")
+        assert v is not None
+        assert v.version == "v1"
+        assert mgr.get_version("v99") is None
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.api_versioning import APIVersioningManager
+        mgr = APIVersioningManager()
+        dashboard = mgr.get_dashboard()
+        assert "total_versions" in dashboard
+        assert "versions" in dashboard
+
+
+# ─── Round 7: Event Streaming ───────────────────────────────────────────────
+
+class TestEventStreaming:
+    """Tests for Real-time Event Streaming."""
+
+    def test_init(self):
+        from korenet_infrastructure.services.event_streaming import EventStreamingManager
+        mgr = EventStreamingManager()
+        dashboard = mgr.get_dashboard()
+        assert dashboard["provider"] == "IN_MEMORY"
+
+    def test_publish_event(self):
+        from korenet_infrastructure.services.event_streaming import EventStreamingManager
+        mgr = EventStreamingManager()
+        event = mgr.publish(event_type="PAYMENT_CREATED", payload={"amount": 100})
+        assert event.event_id.startswith("EVT-")
+        assert event.payload["amount"] == 100
+
+    def test_create_topic(self):
+        from korenet_infrastructure.services.event_streaming import EventStreamingManager
+        mgr = EventStreamingManager()
+        result = mgr.create_topic("test.topic", partitions=2)
+        assert result["topic"] == "test.topic"
+        topics = mgr.list_topics()
+        topic_names = [t["topic"] if isinstance(t, dict) else t for t in topics]
+        assert "test.topic" in topic_names
+
+    def test_consume_events(self):
+        from korenet_infrastructure.services.event_streaming import EventStreamingManager
+        mgr = EventStreamingManager()
+        mgr.publish(event_type="PAYMENT_CREATED", payload={"id": 1}, topic="korenet.payments")
+        mgr.publish(event_type="PAYMENT_SETTLED", payload={"id": 2}, topic="korenet.payments")
+        events = mgr.consume("korenet.payments", group_id="test-group")
+        assert len(events) >= 2
+
+    def test_subscribe_callback(self):
+        from korenet_infrastructure.services.event_streaming import EventStreamingManager
+        mgr = EventStreamingManager()
+        mgr.subscribe("PAYMENT_CREATED", lambda e: None)
+        mgr.publish(event_type="PAYMENT_CREATED", payload={"test": True})
+        # Subscribe registers handler; events are delivered via consume()
+        dashboard = mgr.get_dashboard()
+        assert dashboard["total_events_published"] >= 1
+
+    def test_dead_letter(self):
+        from korenet_infrastructure.services.event_streaming import EventStreamingManager
+        mgr = EventStreamingManager()
+        dead = mgr.get_dead_letter_events()
+        assert isinstance(dead, list)
+
+    def test_list_topics(self):
+        from korenet_infrastructure.services.event_streaming import EventStreamingManager
+        mgr = EventStreamingManager()
+        topics = mgr.list_topics()
+        assert isinstance(topics, list)
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.event_streaming import EventStreamingManager
+        mgr = EventStreamingManager()
+        mgr.publish(event_type="PAYMENT_CREATED", payload={})
+        dashboard = mgr.get_dashboard()
+        assert dashboard["total_events_published"] >= 1
+
+
+# ─── Round 7: Circuit Breaker ───────────────────────────────────────────────
+
+class TestCircuitBreaker:
+    """Tests for Circuit Breaker Pattern."""
+
+    def test_init_default_breakers(self):
+        from korenet_infrastructure.services.circuit_breaker import CircuitBreakerManager
+        mgr = CircuitBreakerManager()
+        breakers = mgr.list_breakers()
+        assert len(breakers) >= 10  # 14 default breakers
+
+    def test_can_execute_closed(self):
+        from korenet_infrastructure.services.circuit_breaker import CircuitBreakerManager
+        mgr = CircuitBreakerManager()
+        assert mgr.can_execute("standard_bank_api")
+
+    def test_record_success(self):
+        from korenet_infrastructure.services.circuit_breaker import CircuitBreakerManager
+        mgr = CircuitBreakerManager()
+        mgr.record_success("standard_bank_api")
+        breaker = mgr.get_breaker("standard_bank_api")
+        assert breaker.metrics.successful_requests >= 1
+
+    def test_record_failures_opens_circuit(self):
+        from korenet_infrastructure.services.circuit_breaker import (
+            CircuitBreakerManager, CircuitState,
+        )
+        mgr = CircuitBreakerManager()
+        breaker = mgr.get_breaker("standard_bank_api")
+        threshold = breaker.failure_threshold
+        for _ in range(threshold + 1):
+            mgr.record_failure("standard_bank_api")
+        breaker = mgr.get_breaker("standard_bank_api")
+        assert breaker.state == CircuitState.OPEN
+
+    def test_open_circuit_blocks_execution(self):
+        from korenet_infrastructure.services.circuit_breaker import CircuitBreakerManager
+        mgr = CircuitBreakerManager()
+        mgr.force_open("standard_bank_api")
+        assert not mgr.can_execute("standard_bank_api")
+
+    def test_force_open_and_close(self):
+        from korenet_infrastructure.services.circuit_breaker import (
+            CircuitBreakerManager, CircuitState,
+        )
+        mgr = CircuitBreakerManager()
+        mgr.force_open("swift_gateway")
+        breaker = mgr.get_breaker("swift_gateway")
+        assert breaker.state == CircuitState.OPEN
+        mgr.force_close("swift_gateway")
+        breaker = mgr.get_breaker("swift_gateway")
+        assert breaker.state == CircuitState.CLOSED
+
+    def test_register_custom_breaker(self):
+        from korenet_infrastructure.services.circuit_breaker import CircuitBreakerManager
+        mgr = CircuitBreakerManager()
+        breaker = mgr.register_breaker("custom_service", category="BANKING_API")
+        assert breaker.service_name == "custom_service"
+
+    def test_list_by_state(self):
+        from korenet_infrastructure.services.circuit_breaker import CircuitBreakerManager
+        mgr = CircuitBreakerManager()
+        closed = mgr.list_breakers(state="CLOSED")
+        assert len(closed) >= 10
+
+    def test_nonexistent_breaker(self):
+        from korenet_infrastructure.services.circuit_breaker import CircuitBreakerManager
+        mgr = CircuitBreakerManager()
+        assert mgr.get_breaker("nonexistent") is None
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.circuit_breaker import CircuitBreakerManager
+        mgr = CircuitBreakerManager()
+        dashboard = mgr.get_dashboard()
+        assert "total_breakers" in dashboard
+        assert dashboard["total_breakers"] >= 10
+
+
+# ─── Round 7: Reconciliation Scheduler ──────────────────────────────────────
+
+class TestReconciliationScheduler:
+    """Tests for Payment Reconciliation Scheduler."""
+
+    def test_init_default_schedules(self):
+        from korenet_infrastructure.services.reconciliation_scheduler import ReconciliationSchedulerManager
+        mgr = ReconciliationSchedulerManager()
+        schedules = mgr.list_schedules()
+        assert len(schedules) >= 3
+
+    def test_execute_reconciliation(self):
+        from korenet_infrastructure.services.reconciliation_scheduler import (
+            ReconciliationSchedulerManager,
+        )
+        mgr = ReconciliationSchedulerManager()
+        run = mgr.execute_reconciliation(source="INTERNAL_LEDGER", target="BANK_STATEMENT")
+        assert run.run_id.startswith("RECON-")
+        assert run.total_records_source > 0
+
+    def test_create_schedule(self):
+        from korenet_infrastructure.services.reconciliation_scheduler import ReconciliationSchedulerManager
+        mgr = ReconciliationSchedulerManager()
+        schedule = mgr.create_schedule(
+            name="Test Schedule",
+            source="INTERNAL_LEDGER",
+            target="SWIFT_TRACKER",
+            frequency="HOURLY",
+        )
+        assert schedule.schedule_id.startswith("SCHED-")
+        assert schedule.name == "Test Schedule"
+
+    def test_list_runs(self):
+        from korenet_infrastructure.services.reconciliation_scheduler import ReconciliationSchedulerManager
+        mgr = ReconciliationSchedulerManager()
+        mgr.execute_reconciliation()
+        runs = mgr.list_runs()
+        assert len(runs) >= 1
+
+    def test_list_discrepancies(self):
+        from korenet_infrastructure.services.reconciliation_scheduler import ReconciliationSchedulerManager
+        mgr = ReconciliationSchedulerManager()
+        mgr.execute_reconciliation()
+        discs = mgr.list_discrepancies()
+        assert isinstance(discs, list)
+
+    def test_resolve_discrepancy(self):
+        from korenet_infrastructure.services.reconciliation_scheduler import ReconciliationSchedulerManager
+        mgr = ReconciliationSchedulerManager()
+        mgr.execute_reconciliation()
+        discs = mgr.list_discrepancies()
+        if discs:
+            resolved = mgr.resolve_discrepancy(discs[0].discrepancy_id, resolution_notes="Verified OK")
+            assert resolved is not None
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.reconciliation_scheduler import ReconciliationSchedulerManager
+        mgr = ReconciliationSchedulerManager()
+        mgr.execute_reconciliation()
+        dashboard = mgr.get_dashboard()
+        assert "total_runs" in dashboard
+        assert dashboard["total_runs"] >= 1
+
+
+# ─── Round 7: Regulatory Reporting ──────────────────────────────────────────
+
+class TestRegulatoryReporting:
+    """Tests for Regulatory Reporting Engine."""
+
+    def test_init_templates(self):
+        from korenet_infrastructure.services.regulatory_reporting import RegulatoryReportingEngine
+        engine = RegulatoryReportingEngine()
+        templates = engine.list_templates()
+        assert len(templates) >= 8  # SARB + PASA + FIC
+
+    def test_generate_report(self):
+        from korenet_infrastructure.services.regulatory_reporting import (
+            RegulatoryReportingEngine, ReportStatus,
+        )
+        engine = RegulatoryReportingEngine()
+        templates = engine.list_templates()
+        report = engine.generate_report(templates[0]["template_id"])
+        assert report.report_id.startswith("RPT-")
+        assert report.status == ReportStatus.DRAFT
+
+    def test_validate_report(self):
+        from korenet_infrastructure.services.regulatory_reporting import RegulatoryReportingEngine
+        engine = RegulatoryReportingEngine()
+        templates = engine.list_templates()
+        report = engine.generate_report(templates[0]["template_id"])
+        validated = engine.validate_report(report.report_id)
+        assert validated.status.value in ("VALIDATED", "VALIDATION_FAILED")
+
+    def test_submit_report(self):
+        from korenet_infrastructure.services.regulatory_reporting import (
+            RegulatoryReportingEngine, ReportStatus,
+        )
+        engine = RegulatoryReportingEngine()
+        templates = engine.list_templates()
+        report = engine.generate_report(templates[0]["template_id"])
+        engine.validate_report(report.report_id)
+        # Only submit if validated
+        report = engine.get_report(report.report_id)
+        if report.status == ReportStatus.VALIDATED:
+            submitted = engine.submit_report(report.report_id)
+            # submit_report may auto-acknowledge
+            assert submitted.status in (ReportStatus.SUBMITTED, ReportStatus.ACKNOWLEDGED)
+
+    def test_generate_all_sarb(self):
+        from korenet_infrastructure.services.regulatory_reporting import RegulatoryReportingEngine
+        engine = RegulatoryReportingEngine()
+        reports = engine.generate_all_sarb_reports()
+        assert len(reports) >= 4  # BA100, BA200, BA300, BA700
+
+    def test_generate_all_pasa(self):
+        from korenet_infrastructure.services.regulatory_reporting import RegulatoryReportingEngine
+        engine = RegulatoryReportingEngine()
+        reports = engine.generate_all_pasa_reports()
+        assert len(reports) >= 3  # EFT_VOLUME, PAYSHAP_VOLUME, RTGS_SETTLEMENT
+
+    def test_list_reports(self):
+        from korenet_infrastructure.services.regulatory_reporting import RegulatoryReportingEngine
+        engine = RegulatoryReportingEngine()
+        engine.generate_all_sarb_reports()
+        reports = engine.list_reports()
+        assert len(reports) >= 4
+
+    def test_invalid_template_raises(self):
+        from korenet_infrastructure.services.regulatory_reporting import RegulatoryReportingEngine
+        engine = RegulatoryReportingEngine()
+        with pytest.raises(ValueError):
+            engine.generate_report("NONEXISTENT")
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.regulatory_reporting import RegulatoryReportingEngine
+        engine = RegulatoryReportingEngine()
+        engine.generate_all_sarb_reports()
+        dashboard = engine.get_dashboard()
+        assert "total_reports" in dashboard
+        assert dashboard["total_reports"] >= 4
+
+
+# ─── Round 7: Disaster Recovery ─────────────────────────────────────────────
+
+class TestDisasterRecovery:
+    """Tests for Disaster Recovery Manager."""
+
+    def test_init(self):
+        from korenet_infrastructure.services.disaster_recovery import DisasterRecoveryManager
+        mgr = DisasterRecoveryManager()
+        dashboard = mgr.get_dashboard()
+        assert dashboard["primary_region"] == "southafricanorth"
+        assert dashboard["secondary_region"] == "southafricawest"
+
+    def test_create_backup(self):
+        from korenet_infrastructure.services.disaster_recovery import (
+            DisasterRecoveryManager, BackupStatus,
+        )
+        mgr = DisasterRecoveryManager()
+        backup = mgr.create_backup(database="korenet_fabric", backup_type="FULL")
+        assert backup.backup_id.startswith("BKP-")
+        assert backup.status == BackupStatus.COMPLETED
+        assert backup.size_bytes > 0
+        assert backup.checksum != ""
+
+    def test_verify_backup(self):
+        from korenet_infrastructure.services.disaster_recovery import (
+            DisasterRecoveryManager, BackupStatus,
+        )
+        mgr = DisasterRecoveryManager()
+        backup = mgr.create_backup()
+        verified = mgr.verify_backup(backup.backup_id)
+        assert verified.status == BackupStatus.VERIFIED
+
+    def test_restore_backup(self):
+        from korenet_infrastructure.services.disaster_recovery import DisasterRecoveryManager
+        mgr = DisasterRecoveryManager()
+        backup = mgr.create_backup()
+        result = mgr.restore_backup(backup.backup_id)
+        assert result["status"] == "COMPLETED"
+        assert result["backup_id"] == backup.backup_id
+
+    def test_create_full_backup_set(self):
+        from korenet_infrastructure.services.disaster_recovery import DisasterRecoveryManager
+        mgr = DisasterRecoveryManager()
+        backups = mgr.create_full_backup_set()
+        assert len(backups) == 6  # 6 KoreNet databases
+        dbs = {b.database for b in backups}
+        assert "korenet_fabric" in dbs
+        assert "korenet_persistence" in dbs
+
+    def test_initiate_failover(self):
+        from korenet_infrastructure.services.disaster_recovery import (
+            DisasterRecoveryManager, FailoverStatus,
+        )
+        mgr = DisasterRecoveryManager()
+        event = mgr.initiate_failover(reason="DR drill")
+        assert event.event_id.startswith("FO-")
+        assert event.status == FailoverStatus.COMPLETED
+        assert event.actual_rto_sec > 0
+        assert event.actual_rpo_sec > 0
+
+    def test_schedule_and_execute_drill(self):
+        from korenet_infrastructure.services.disaster_recovery import (
+            DisasterRecoveryManager, DrillStatus,
+        )
+        mgr = DisasterRecoveryManager()
+        drill = mgr.schedule_drill(name="Q1 DR Drill", scenario="primary_region_outage")
+        assert drill.drill_id.startswith("DRL-")
+        assert drill.status == DrillStatus.PLANNED
+        executed = mgr.execute_drill(drill.drill_id)
+        assert executed.status == DrillStatus.PASSED
+        assert executed.rto_achieved_sec > 0
+        assert len(executed.findings) > 0
+
+    def test_list_backups(self):
+        from korenet_infrastructure.services.disaster_recovery import DisasterRecoveryManager
+        mgr = DisasterRecoveryManager()
+        mgr.create_backup(database="korenet_fabric")
+        mgr.create_backup(database="korenet_swift")
+        backups = mgr.list_backups()
+        assert len(backups) == 2
+        filtered = mgr.list_backups(database="korenet_fabric")
+        assert len(filtered) == 1
+
+    def test_list_failovers(self):
+        from korenet_infrastructure.services.disaster_recovery import DisasterRecoveryManager
+        mgr = DisasterRecoveryManager()
+        mgr.initiate_failover()
+        failovers = mgr.list_failovers()
+        assert len(failovers) == 1
+
+    def test_nonexistent_backup_raises(self):
+        from korenet_infrastructure.services.disaster_recovery import DisasterRecoveryManager
+        mgr = DisasterRecoveryManager()
+        with pytest.raises(ValueError):
+            mgr.verify_backup("BKP-nonexistent")
+
+    def test_nonexistent_drill_raises(self):
+        from korenet_infrastructure.services.disaster_recovery import DisasterRecoveryManager
+        mgr = DisasterRecoveryManager()
+        with pytest.raises(ValueError):
+            mgr.execute_drill("DRL-nonexistent")
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.disaster_recovery import DisasterRecoveryManager
+        mgr = DisasterRecoveryManager()
+        mgr.create_full_backup_set()
+        mgr.initiate_failover()
+        dashboard = mgr.get_dashboard()
+        assert dashboard["total_backups"] == 6
+        assert dashboard["total_failovers"] == 1
+        assert dashboard["successful_failovers"] == 1
