@@ -301,7 +301,7 @@ class SARBPASACertificationManager:
                 break
 
         if not found:
-            return cert
+            raise ValueError(f"Checklist item {item_id} not found in certification {cert_id}")
 
         cert.audit_trail.append({
             "action": "CHECKLIST_COMPLETED",
@@ -361,7 +361,7 @@ class SARBPASACertificationManager:
 
         now = datetime.now(timezone.utc)
         for item in cert.checklist:
-            if item.status == ChecklistItemStatus.PENDING:
+            if item.status not in (ChecklistItemStatus.COMPLETED, ChecklistItemStatus.NOT_APPLICABLE):
                 item.status = ChecklistItemStatus.COMPLETED
                 item.completed_at = now.isoformat()
                 item.completed_by = "fast_track"
