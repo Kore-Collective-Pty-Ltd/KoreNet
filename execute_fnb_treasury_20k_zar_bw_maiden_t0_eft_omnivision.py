@@ -357,7 +357,7 @@ class FNBTreasury20KBWMaidenExecutor:
         return f"KORE-TXN-{random_part}-{int(time.time())}"
 
     def generate_uetr(self) -> str:
-        return str(uuid.uuid4()).upper()
+        return str(uuid.uuid4())
 
     def generate_trn(self) -> str:
         return f"TRN-FNB-BWMAIDEN-20K-{self.timestamp.strftime('%Y%m%d%H%M%S')}"

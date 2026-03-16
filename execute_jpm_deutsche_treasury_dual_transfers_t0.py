@@ -157,7 +157,7 @@ AUTHORIZED_SIGNATORIES = [
 TRANSFER_1_AMOUNT = 100000000.00
 TRANSFER_1_CURRENCY = "USD"
 TRANSFER_1_TRN = f"PAY-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
-TRANSFER_1_UETR = str(uuid.uuid4()).upper()
+TRANSFER_1_UETR = str(uuid.uuid4())
 TRANSFER_1_KORE_ID = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
 
 TRANSFER_1_SOURCE = {
@@ -211,7 +211,7 @@ TRANSFER_1_BENEFICIARY = {
 TRANSFER_2_AMOUNT = 50000000.00
 TRANSFER_2_CURRENCY = "EUR"
 TRANSFER_2_TRN = f"PAY-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
-TRANSFER_2_UETR = str(uuid.uuid4()).upper()
+TRANSFER_2_UETR = str(uuid.uuid4())
 TRANSFER_2_KORE_ID = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
 
 TRANSFER_2_SOURCE = {

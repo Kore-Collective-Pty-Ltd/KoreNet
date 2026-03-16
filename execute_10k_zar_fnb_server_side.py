@@ -13,7 +13,7 @@ import os
 def generate_transfer_payload():
     """Generate transfer payload for 10K ZAR FNB transfer"""
     kore_id = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}"
-    uetr = str(uuid.uuid4()).upper()
+    uetr = str(uuid.uuid4())
     
     payload = {
         "transferId": kore_id,

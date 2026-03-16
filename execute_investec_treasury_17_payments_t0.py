@@ -482,7 +482,7 @@ def generate_kore_id(payment: Dict[str, Any]) -> str:
 
 def generate_uetr() -> str:
     """Generate UETR (Unique End-to-End Transaction Reference)"""
-    return str(uuid.uuid4()).upper()
+    return str(uuid.uuid4())
 
 def generate_trn(payment: Dict[str, Any]) -> str:
     """Generate Transaction Reference Number"""

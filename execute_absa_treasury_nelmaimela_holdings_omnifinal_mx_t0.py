@@ -351,7 +351,7 @@ class ABSATreasuryNelmaimelaExecutor:
         return f"KORE-TXN-{timestamp}/{random_part[:4]}-{random_part[4:8]}"
 
     def generate_uetr(self) -> str:
-        return str(uuid.uuid4()).upper()
+        return str(uuid.uuid4())
 
     def generate_trn(self) -> str:
         return f"TRN-ABSA-NELMAIMELA-{self.timestamp.strftime('%Y%m%d%H%M%S')}"
