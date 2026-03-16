@@ -9,6 +9,7 @@ Features:
 - Enforces permission checks per endpoint
 - Configurable public paths (no auth required)
 - API key authentication support (X-API-Key header)
+- LICK HMAC-SHA256 authentication support (x-lick-sig header)
 
 Public paths (no auth required):
 - /api/v1/health
@@ -19,7 +20,13 @@ Public paths (no auth required):
 - /api/docs, /api/redoc, /openapi.json
 """
 
+import base64
+import hashlib
+import hmac
+import json
 import logging
+import os
+import time
 from typing import Any, Callable, Dict, Optional, Set
 
 from fastapi import Depends, HTTPException, Request, Security
@@ -53,9 +60,72 @@ PUBLIC_PREFIXES = (
 )
 
 
+# Maximum clock skew for LICK timestamp validation (5 minutes)
+_LICK_MAX_SKEW_SECONDS = 300
+
+
+def _get_lick_key_bytes() -> bytes:
+    """Get LICK HMAC key bytes from environment.
+
+    Checks KORE_LICK_HMAC_KEY and LICK_HMAC_SECRET env vars.
+    Attempts base64 decode first, falls back to UTF-8 encoding.
+    """
+    secret = os.environ.get("KORE_LICK_HMAC_KEY", "") or os.environ.get("LICK_HMAC_SECRET", "")
+    if not secret:
+        return b""
+    try:
+        return base64.b64decode(secret)
+    except Exception:
+        return secret.encode("utf-8")
+
+
+def _validate_lick_signature(
+    body_bytes: bytes,
+    sig: str,
+    timestamp: str,
+    key_bytes: bytes,
+) -> bool:
+    """Validate LICK HMAC-SHA256 signature.
+
+    The message format is: canonical_json(body) + newline + timestamp.
+    This matches the client-side generate_lick_headers implementation.
+    """
+    if not key_bytes or not sig or not timestamp:
+        return False
+
+    # Validate timestamp freshness
+    try:
+        ts_int = int(timestamp)
+        now = int(time.time())
+        if abs(now - ts_int) > _LICK_MAX_SKEW_SECONDS:
+            logger.warning("LICK timestamp too old/future: %s (now=%s)", timestamp, now)
+            return False
+    except (ValueError, TypeError):
+        return False
+
+    # Reconstruct canonical JSON from body
+    try:
+        body_dict = json.loads(body_bytes) if body_bytes else {}
+        canonical = json.dumps(body_dict, separators=(",", ":"), sort_keys=True)
+    except (json.JSONDecodeError, TypeError):
+        canonical = "{}"
+
+    message = f"{canonical}\n{timestamp}"
+    expected_sig = hmac.new(
+        key_bytes, message.encode("utf-8"), hashlib.sha256
+    ).hexdigest()
+
+    return hmac.compare_digest(expected_sig, sig)
+
+
 class AuthMiddleware:
     """
     JWT authentication middleware for KoreNet API.
+
+    Supports three authentication methods (checked in order):
+    1. API Key (X-API-Key header)
+    2. LICK HMAC-SHA256 (x-lick-sig + x-lick-ts headers)
+    3. JWT Bearer token (Authorization: Bearer <token>)
 
     Usage:
         auth_mw = AuthMiddleware(auth_engine=auth_engine)
@@ -99,11 +169,48 @@ class AuthMiddleware:
             except AuthenticationError as e:
                 raise HTTPException(status_code=401, detail=str(e))
 
+        # Check LICK HMAC-SHA256 signature
+        lick_sig = request.headers.get("x-lick-sig", "")
+        lick_ts = request.headers.get("x-lick-ts", "")
+        if lick_sig and lick_ts:
+            lick_key = _get_lick_key_bytes()
+            if lick_key:
+                body_bytes = await request.body()
+                if _validate_lick_signature(body_bytes, lick_sig, lick_ts, lick_key):
+                    lick_variant = request.headers.get("x-lick-variant", "unknown")
+                    logger.info(
+                        "LICK auth accepted: variant=%s path=%s",
+                        lick_variant, request.url.path,
+                    )
+                    return {
+                        "user_id": "lick-service-account",
+                        "username": "lick-hmac",
+                        "role": "admin",
+                        "permissions": [
+                            "payment:create", "payment:read",
+                            "settlement:execute", "settlement:read",
+                            "onboard:create", "onboard:read",
+                            "topology:manage",
+                            "swift:read",
+                            "monitor:read",
+                            "alert:acknowledge", "alert:resolve",
+                            "audit:read", "audit:export",
+                            "user:manage",
+                        ],
+                        "auth_method": "lick",
+                        "lick_variant": lick_variant,
+                    }
+                else:
+                    logger.warning(
+                        "LICK signature validation failed: path=%s",
+                        request.url.path,
+                    )
+
         # Check Bearer token
         if not credentials:
             raise HTTPException(
                 status_code=401,
-                detail="Authentication required. Provide Authorization: Bearer <token> or X-API-Key header.",
+                detail="Authentication required. Provide Authorization: Bearer <token>, X-API-Key, or LICK HMAC headers.",
                 headers={"WWW-Authenticate": "Bearer"},
             )
 
@@ -139,6 +246,16 @@ class AuthMiddleware:
         ) -> Dict[str, Any]:
             # First authenticate
             auth_result = await self.require_auth(request, credentials)
+
+            # LICK-authenticated requests have full permissions
+            if auth_result.get("auth_method") == "lick":
+                lick_perms = auth_result.get("permissions", [])
+                if permission in lick_perms:
+                    return auth_result
+                raise HTTPException(
+                    status_code=403,
+                    detail=f"Permission denied: {permission}",
+                )
 
             # API key users get permission from their role
             if auth_result.get("auth_method") == "api_key":
