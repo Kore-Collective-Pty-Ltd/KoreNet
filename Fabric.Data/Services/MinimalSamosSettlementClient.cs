@@ -201,6 +201,39 @@ namespace Fabric.Data.Services
 
                 if (!response.IsSuccessStatusCode)
                 {
+                    // Check if the settlement actually completed but a non-critical error (e.g. email notification)
+                    // caused the API to return BadRequest. If settlement artifacts exist, treat as soft success.
+                    if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
+                    {
+                        try
+                        {
+                            var errorResult = JsonSerializer.Deserialize<UniversalSettlementResponse>(responseContent, new JsonSerializerOptions
+                            {
+                                PropertyNameCaseInsensitive = true
+                            });
+                            
+                            if (errorResult != null && 
+                                !string.IsNullOrEmpty(errorResult.EscrowId) &&
+                                !string.IsNullOrEmpty(errorResult.ErrorMessage) &&
+                                errorResult.ErrorMessage.Contains("email", StringComparison.OrdinalIgnoreCase))
+                            {
+                                _logger.LogWarning("UNIVERSAL SETTLEMENT API: Settlement artifacts generated but email notification failed (non-critical). Treating as success. Error: {Error}", errorResult.ErrorMessage);
+                                
+                                return new SamosSettlementResult
+                                {
+                                    Success = true,
+                                    SamosReference = errorResult.EscrowId ?? errorResult.KoreId ?? "UNKNOWN",
+                                    SettlementStatus = "EXECUTED_EMAIL_DEFERRED",
+                                    SettlementTimestamp = errorResult.ProcessedAt
+                                };
+                            }
+                        }
+                        catch (JsonException)
+                        {
+                            // Fall through to standard error handling
+                        }
+                    }
+                    
                     return new SamosSettlementResult
                     {
                         Success = false,
