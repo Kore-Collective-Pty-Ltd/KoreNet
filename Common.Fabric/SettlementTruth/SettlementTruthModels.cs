@@ -17,16 +17,17 @@ namespace Common.Fabric.SettlementTruth
 
     public enum SettlementStatus
     {
-        UNKNOWN,
-        PENDING_PROOF,
-        CREDIT_PROVEN,
-        LIQUIDITY_PROVEN,
-        SETTLEMENT_PROVEN,
-        SETTLED,
-        FAILED,
-        LEDGER_IMPAIRED,
-        ESCALATED,
-        RESOLVED
+        UNKNOWN = 0,
+        PENDING_PROOF = 1,
+        CREDIT_PROVEN = 2,
+        LIQUIDITY_PROVEN = 3,
+        SETTLEMENT_PROVEN = 4,
+        LEDGER_IMPAIRED = 5,
+        ESCALATED = 6,
+        RESOLVED = 7,
+        // New values appended after original members to preserve ordinals
+        SETTLED = 8,
+        FAILED = 9
     }
 
     public enum ProofSource
@@ -43,18 +44,24 @@ namespace Common.Fabric.SettlementTruth
         SAMOS
     }
 
+    /// <summary>
+    /// Ledger state progression: UNKNOWN → PENDING → POSTED → VISIBLE → SETTLED → AVAILABLE → SPENDABLE.
+    /// Terminal states: FAILED, IMPAIRED, BLOCKED.
+    /// Explicit integer values assigned to support ordinal comparisons (e.g. state &lt; LedgerState.AVAILABLE).
+    /// Do NOT reorder or insert values without reviewing all ordinal comparisons in the codebase.
+    /// </summary>
     public enum LedgerState
     {
-        UNKNOWN,
-        PENDING,
-        POSTED,
-        VISIBLE,
-        SETTLED,
-        AVAILABLE,
-        SPENDABLE,
-        FAILED,
-        IMPAIRED,
-        BLOCKED
+        UNKNOWN = 0,
+        PENDING = 1,
+        POSTED = 2,
+        VISIBLE = 3,
+        SETTLED = 4,
+        AVAILABLE = 5,
+        SPENDABLE = 6,
+        FAILED = 100,
+        IMPAIRED = 101,
+        BLOCKED = 102
     }
 
     public enum RegulatorType
