@@ -10,7 +10,7 @@ image:
 
 serviceAccount:
   create: false
-  name: "korenet-deploy"
+  name: "Korenet-deploy"
 
 replicaCount: 2
 
@@ -43,155 +43,28 @@ ingress:
 
 resources:
   requests:
-    cpu: 100m
-    memory: 256Mi
-  limits:
     cpu: 500m
     memory: 1Gi
+  limits:
+    cpu: "2"
+    memory: 4Gi
 
 env:
-  - name: ASPNETCORE_ENVIRONMENT
-    value: "Production"
-  - name: ASPNETCORE_URLS
-    value: "http://+:8080"
-  # JWT config — aligned with korenet-api deployment pattern
-  - name: JWT__SecretKey
+  - name: KORE_JWT_SECRET
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: jwt-secret-key
-  - name: JWT__Issuer
-    value: "korenet.cloud"
-  - name: JWT__Audience
-    value: "api.korenet.cloud"
-  - name: JwtValidation__SecretKey
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: jwt-secret-key
-  - name: JwtValidation__Issuer
-    value: "korenet.cloud"
-  - name: JwtValidation__Audience
-    value: "api.korenet.cloud"
-  - name: LICK__HmacKey
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: lick-secret-key
+        key: jwt-secret
   - name: KORE_LICK_HMAC_KEY
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: lick-secret-key
-  # ── Microsoft Graph API credentials for email notifications ──
-  # References korenet-secrets (same credentials used by sentinel-worker and other services)
-  - name: AZURE_TENANT_ID
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: azure-tenant-id
-  - name: AZURE_CLIENT_ID
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: azure-client-id
-  - name: AZURE_CLIENT_SECRET
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: azure-client-secret
-  - name: MicrosoftGraph__TenantId
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: azure-tenant-id
-  - name: MicrosoftGraph__ClientId
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: azure-client-id
-  - name: MicrosoftGraph__ClientSecret
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: azure-client-secret
-  - name: MicrosoftGraph__OpsMailbox
-    value: "ops@korenet.cloud"
-  - name: MicrosoftGraph__TreasuryOpsMailbox
-    value: "acbliquidityops@korenet.cloud"
-  - name: MicrosoftGraph__BankOpsMailbox
-    value: "acbops@korenet.cloud"
+        key: lick-hmac-key
   - name: KORE_ORCHESTRATOR_URL
-    value: "http://enterprise-orchestration:80"
+    value: "http://korenet-orchestrator:8080"
+  - name: KORE_SENTINEL_URL
+    value: "http://korenet-sentinel:8080"
   - name: KORE_GBCC_URL
-    value: "http://gbcc:8080"
-  # ── Go-Live pipeline endpoint overrides (Sections 4–16) ──
-  # These map to _config["GoLiveEndpoints:*"] which the Go-Live services check first.
-  # Uses a separate namespace from SystemEndpoints to avoid redirecting Section 1 health checks.
-  # All endpoints route to localhost:8080 (self) — GoLive support controllers are inlined
-  # in kors-golive. Downstream services (KoreOrchestrator, Sentinel, GBCC, KoreAudit)
-  # have pre-existing compilation errors preventing image rebuild from main.
-  # Sentinel image rebuilt and pushed to ACR (korenet/sentinel:7.7.7) for future routing.
-  - name: GoLiveEndpoints__KoreOrchestrator
-    value: "http://localhost:8080"
-  - name: GoLiveEndpoints__SentinelEngine
-    value: "http://localhost:8080"
-  - name: GoLiveEndpoints__GBCC
-    value: "http://localhost:8080"
-  - name: GoLiveEndpoints__AuditPipeline
-    value: "http://localhost:8080"
-  # ── Section 1: System component health check endpoints ──
-  - name: KORENET_API_URL
-    value: "http://korenet-korenet-api:8080"
-  - name: CORE_ADAPTERS_URL
-    value: "http://korenet-korenet-api:8080"
-  - name: MESSAGING_ADAPTERS_URL
-    value: "http://korenet-korenet-api:8080"
-  - name: VAULT_SERVICES_URL
-    value: "http://korenet-korevault:80"
-  - name: SENTINEL_ENGINE_URL
-    value: "http://sentinelwebapi:80"
-  - name: LICK_SIGNING_URL
-    value: "http://lick:80"
-  - name: AUDIT_PIPELINE_URL
-    value: "http://governance-audit:80"
-  # ── Section 1: Infrastructure health check endpoints ──
-  # All infrastructure checks route through korenet-korenet-api which proxies to Azure services
-  - name: AKS_API_URL
-    value: "http://korenet-korenet-api:8080"
-  - name: SERVICE_BUS_URL
-    value: "http://korenet-korenet-api:8080"
-  - name: COSMOS_DB_URL
-    value: "http://korenet-korenet-api:8080"
-  - name: SQL_SERVER_URL
-    value: "http://korenet-korenet-api:8080"
-  - name: KEY_VAULT_URL
-    value: "http://korenet-korenet-api:8080"
-  - name: LOGIC_APPS_URL
-    value: "http://korenet-korenet-api:8080"
-  # ── CoreBanking connector gateway URLs (routed through korenet-korenet-api) ──
-  - name: CoreBanking__Flexcube__GatewayUrl
-    value: "http://korenet-korenet-api:8080"
-  - name: CoreBanking__Hogan__GatewayUrl
-    value: "http://korenet-korenet-api:8080"
-  - name: CoreBanking__Finacle__GatewayUrl
-    value: "http://korenet-korenet-api:8080"
-  - name: CoreBanking__Temenos__GatewayUrl
-    value: "http://korenet-korenet-api:8080"
-  - name: CoreBanking__SAPBanking__GatewayUrl
-    value: "http://korenet-korenet-api:8080"
-  - name: CoreBanking__Mambu__GatewayUrl
-    value: "http://korenet-korenet-api:8080"
-  - name: CoreBanking__FIS__GatewayUrl
-    value: "http://korenet-korenet-api:8080"
-  - name: CoreBanking__Fiserv__GatewayUrl
-    value: "http://korenet-korenet-api:8080"
-  # ── MessagingRail adapter gateway URLs (routed through korenet-korenet-api) ──
-  - name: MessagingRails__ACH__GatewayUrl
-    value: "http://korenet-korenet-api:8080"
-  - name: MessagingRails__CardSettlement__GatewayUrl
-    value: "http://korenet-korenet-api:8080"
-  - name: MessagingRails__FIX__GatewayUrl
-    value: "http://korenet-korenet-api:8080"
-  - name: MessagingRails__FpML__GatewayUrl
-    value: "http://korenet-korenet-api:8080"
+    value: "http://korenet-gbcc:8080"
+  - name: KORE_AUDIT_URL
+    value: "http://korenet-api:8080"
