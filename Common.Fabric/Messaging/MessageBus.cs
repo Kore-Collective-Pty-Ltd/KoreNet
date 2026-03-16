@@ -99,6 +99,44 @@ namespace Common.Fabric.Messaging
             }
         }
 
+        public async Task<T?> RequestAsync<T>(string topic, object request) where T : class
+        {
+            await _auditTrail.LogAsync("MessageRequest", new { topic, requestType = request.GetType().Name });
+
+            if (!_isConnected || _serviceBusClient == null)
+            {
+                Console.WriteLine($"MessageBus: Offline mode - skipping request to topic: {topic}");
+                return null;
+            }
+
+            try
+            {
+                var sender = _senders.GetOrAdd(topic, queueName =>
+                    _serviceBusClient.CreateSender(queueName));
+
+                var messageBody = JsonSerializer.Serialize(request);
+                var encryptedMessage = await _encryption.EncryptAsync(messageBody);
+
+                var serviceBusMessage = new ServiceBusMessage(encryptedMessage)
+                {
+                    Subject = topic,
+                    ContentType = "application/json",
+                    MessageId = $"REQ-{DateTime.UtcNow:yyyyMMddHHmmss}"
+                };
+
+                await sender.SendMessageAsync(serviceBusMessage);
+                Console.WriteLine($"MessageBus: Request sent to Azure Service Bus queue: {topic}");
+
+                // Request-reply pattern: return null as response is asynchronous via Service Bus
+                return null;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"MessageBus: Failed to send request to Azure Service Bus: {ex.Message}");
+                return null;
+            }
+        }
+
         public async Task SubscribeAsync<T>(string topic, Func<T, Task> handler)
         {
             await _auditTrail.LogAsync("MessageSubscribed", new { topic, messageType = typeof(T).Name });
