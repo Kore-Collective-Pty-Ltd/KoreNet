@@ -84,6 +84,15 @@ class Permission(Enum):
     COMPLIANCE_READ = "compliance:read"
     COMPLIANCE_MANAGE = "compliance:manage"
 
+    # Webhook
+    WEBHOOK_MANAGE = "webhook:manage"
+
+    # Payment scheduling
+    PAYMENT_INITIATE = "payment:initiate"
+
+    # Deployment
+    DEPLOY_MANAGE = "deploy:manage"
+
     # Dashboard
     DASHBOARD_READ = "dashboard:read"
 
