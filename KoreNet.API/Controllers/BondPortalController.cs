@@ -10,7 +10,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/v1/bond-portal")]
     [AllowAnonymous] // Allow anonymous access for client portal
-    public class BondPortalController : ControllerBase
+    public partial class BondPortalController : ControllerBase
     {
         private readonly IBondManagementService _bondManagementService;
         private readonly IPdfCertificateService _pdfCertificateService;
@@ -856,6 +856,10 @@ namespace KoreNet.API.Controllers
         public string Currency { get; set; } = string.Empty;
         public string CertificateHash { get; set; } = string.Empty;
         public DateTime CreationTimestamp { get; set; }
+    }
+
+    public partial class BondPortalController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "BondPortal", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -867,6 +871,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "BondPortal", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class BondPortalController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

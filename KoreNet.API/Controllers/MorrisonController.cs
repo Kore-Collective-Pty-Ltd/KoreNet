@@ -14,6 +14,8 @@ namespace KoreNet.API.Controllers
     public class MorrisonController : ControllerBase
     {
     private readonly ILogger<MorrisonController> _logger;
+    private readonly IUniversalLickService _lickService;
+    private readonly IUniversalVisibilityService _visibilityService;
 
         private readonly IMorrisonHandler _morrisonHandler;
 

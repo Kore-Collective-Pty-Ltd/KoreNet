@@ -6,15 +6,18 @@ using System.Threading.Tasks;
 using System.Collections.Generic;
 using Microsoft.Extensions.Logging;
 using KoreNet.API.Services;
+using System.Text.RegularExpressions;
 namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class ValidationController : ControllerBase
+    public partial class ValidationController : ControllerBase
     {
         private readonly IValidationService _validationService;
         private readonly ILogger<ValidationController> _logger;
+        private readonly IUniversalLickService _lickService;
+        private readonly IUniversalVisibilityService _visibilityService;
 
         public ValidationController(IValidationService validationService, ILogger<ValidationController> logger,
             IUniversalLickService lickService,
@@ -313,6 +316,10 @@ namespace KoreNet.API.Controllers
     public class FlashLoanApiValidation { public decimal Amount { get; set; } public string BorrowerAddress { get; set; } = string.Empty; public string CallbackContract { get; set; } = string.Empty; }
     public class FlashMintApiValidation { public decimal Amount { get; set; } public string BorrowerAddress { get; set; } = string.Empty; }
     public class EscrowApiValidation { public decimal Amount { get; set; } public int RequiredSigners { get; set; } public int ConditionCount { get; set; } 
+    }
+
+    public partial class ValidationController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

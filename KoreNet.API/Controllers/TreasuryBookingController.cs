@@ -17,7 +17,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/treasury")]
     [AllowAnonymous]
-    public class TreasuryBookingController : ControllerBase
+    public partial class TreasuryBookingController : ControllerBase
     {
         private readonly ILogger<TreasuryBookingController> _logger;
 
@@ -318,6 +318,10 @@ namespace KoreNet.API.Controllers
         public DateTime CreatedAt { get; set; }
         public DateTime? CompletedAt { get; set; }
     
+    }
+
+    public partial class TreasuryBookingController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {
