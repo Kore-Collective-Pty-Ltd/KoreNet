@@ -19,7 +19,7 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/portal")]
-    public class GenesisCelestialPortalController : ControllerBase
+    public partial class GenesisCelestialPortalController : ControllerBase
     {
         private const int PARALLEL_CONCURRENCY = 20;
         private readonly ILogger<GenesisCelestialPortalController> _logger;
@@ -923,6 +923,10 @@ namespace KoreNet.API.Controllers
         public bool Success { get; set; }
         public DateTime IntegratedAt { get; set; }
         public string? ErrorMessage { get; set; }
+    }
+
+    public partial class GenesisCelestialPortalController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "GenesisCelestialPortal", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -934,6 +938,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "GenesisCelestialPortal", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class GenesisCelestialPortalController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

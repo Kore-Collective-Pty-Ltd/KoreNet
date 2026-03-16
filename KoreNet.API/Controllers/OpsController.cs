@@ -16,9 +16,11 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("ops")]
     [Authorize]
-    public class OpsController : ControllerBase
+    public partial class OpsController : ControllerBase
     {
         private readonly ILogger<OpsController> _logger;
+        private readonly IUniversalLickService _lickService;
+        private readonly IUniversalVisibilityService _visibilityService;
         private readonly IConfiguration _configuration;
         private readonly string _fabricGrpcEndpoint;
 
@@ -268,6 +270,10 @@ namespace KoreNet.API.Controllers
         public int StatementBreaches { get; set; }
         public int ResolutionBreaches { get; set; }
     
+    }
+
+    public partial class OpsController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

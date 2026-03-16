@@ -569,6 +569,7 @@ public class OmegaCelestialStatus
     public string Version { get; set; } = string.Empty;
     public int ParallelConcurrency { get; set; }
     public DateTime Timestamp { get; set; }
+}
 
 public class OmegaCelestialHealth
 {
@@ -576,12 +577,8 @@ public class OmegaCelestialHealth
     public string Phase { get; set; } = string.Empty;
     public string Version { get; set; } = string.Empty;
     public int ParallelConcurrency { get; set; }
-    public DateTime Timestamp { get; set; 
-    }
-
-    }
-
-    }
+    public DateTime Timestamp { get; set; }
+}
 
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)

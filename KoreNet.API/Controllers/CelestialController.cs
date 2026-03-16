@@ -19,7 +19,7 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/[controller]")]
-    public class CelestialController : ControllerBase
+    public partial class CelestialController : ControllerBase
     {
         private readonly ILogger<CelestialController> _logger;
         private readonly ICelestialLayerService _celestialService;
@@ -1025,6 +1025,10 @@ namespace KoreNet.API.Controllers
         public bool Success { get; set; }
         public List<string> OperationIds { get; set; } = new();
         public DateTime CompletedAt { get; set; }
+    }
+
+    public partial class CelestialController
+    {
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "Celestial", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -1036,6 +1040,11 @@ namespace KoreNet.API.Controllers
     public IActionResult Metrics() => Ok(new { service = "Celestial", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    }
+
+
+    public partial class CelestialController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {

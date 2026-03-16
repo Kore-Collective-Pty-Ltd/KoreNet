@@ -15,7 +15,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class CoreLedgerController : ControllerBase
+    public partial class CoreLedgerController : ControllerBase
     {
         private readonly FabricDbContext _dbContext;
         private readonly IAuditTrail _auditTrail;
@@ -237,6 +237,10 @@ namespace KoreNet.API.Controllers
         public string AnchorHash { get; set; }
         public string Status { get; set; }
     
+    }
+
+    public partial class CoreLedgerController
+    {
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {
