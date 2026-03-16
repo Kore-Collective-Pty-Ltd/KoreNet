@@ -441,9 +441,6 @@ def generate_ncd_pack(params):
     isin = generate_isin(bank_jurisdiction[:2].upper() if len(bank_jurisdiction) >= 2 else "FR")
     cusip = generate_cusip(swift_code[:6] if swift_code else "XXXXXX")
 
-    # Clean up old packs before creating a new one
-    _cleanup_old_ncd_packs()
-
     # Create output directory (include uuid to prevent race conditions under concurrent requests)
     output_dir = os.path.join("/tmp", f"ncd_pack_{ts}_{uuid.uuid4().hex[:8]}")
     os.makedirs(output_dir, exist_ok=True)
@@ -1337,6 +1334,8 @@ def api_download(filename):
     safe_filename = os.path.basename(filename)
     if not safe_filename or safe_filename != filename:
         return jsonify({"error": "Invalid filename"}), 400
+    # Clean up old packs before searching
+    _cleanup_old_ncd_packs()
     # Search in /tmp for the file
     for d in os.listdir("/tmp"):
         if d.startswith("ncd_pack_"):
