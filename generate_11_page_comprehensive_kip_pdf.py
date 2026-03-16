@@ -532,7 +532,7 @@ def main():
     """Main execution function"""
     transaction_data = {
         "kore_id": "KORE-TXN-12345678-ABCD",
-        "uetr": str(uuid.uuid4()).upper(),
+        "uetr": str(uuid.uuid4()),
         "amount": 50000000.00,
         "currency": "USD",
         "beneficiary_name": "PT. IWAVE TECHNOLOGY INNOVATION",

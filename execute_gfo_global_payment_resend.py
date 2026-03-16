@@ -105,7 +105,7 @@ def generate_lick_signature(payload: str, timestamp: int) -> str:
 
 def generate_new_uetr() -> str:
     """Generate new UUID-based UETR"""
-    return str(uuid.uuid4()).upper()
+    return str(uuid.uuid4())
 
 def generate_kore_id() -> str:
     """Generate KoreID in standard format"""

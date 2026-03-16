@@ -37,7 +37,7 @@ def generate_kore_id():
 
 def generate_uetr():
     """Generate UETR (Unique End-to-End Transaction Reference)"""
-    return str(uuid.uuid4()).upper()
+    return str(uuid.uuid4())
 
 def generate_ssi():
     """Generate Standard Settlement Instructions for NCBA Kenya transfer"""

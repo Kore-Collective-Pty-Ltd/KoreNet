@@ -48,7 +48,7 @@ def create_jpm_pdf(path):
     ref = gen_ref("JPMLD", 16)
     ack = gen_ack()
     kid = gen_kore_id()
-    uetr = str(uuid.uuid4()).upper()
+    uetr = str(uuid.uuid4())
     trn = f"JPMLD-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
     
     c.setFont("Courier", 8)
@@ -206,7 +206,7 @@ def create_wise_pdf(path):
     ref = gen_ref("WISELD", 14)
     ack = gen_ack()
     kid = gen_kore_id()
-    uetr = str(uuid.uuid4()).upper()
+    uetr = str(uuid.uuid4())
     trn = f"WISELD-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
     
     c.setFont("Courier", 8)

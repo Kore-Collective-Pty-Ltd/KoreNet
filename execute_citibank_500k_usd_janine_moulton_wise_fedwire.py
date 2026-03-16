@@ -32,7 +32,7 @@ SESSION_ID = int(datetime.now().timestamp())
 TIMESTAMP = datetime.now(timezone.utc)
 TRANSFER_ID = f"FDW-20260106-{uuid.uuid4().hex[:4].upper()}"
 KORE_ID = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-26010619"
-UETR = str(uuid.uuid4()).upper()
+UETR = str(uuid.uuid4())
 
 OUTPUT_DIR = Path(f"/home/ubuntu/repos/KoreNet/citibank_wise_janine_moulton_{SESSION_ID}")
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)

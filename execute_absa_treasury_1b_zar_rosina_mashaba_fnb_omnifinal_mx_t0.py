@@ -549,7 +549,7 @@ class ABSATreasuryPaymentExecutor:
 
     def generate_uetr(self) -> str:
         """Generate UETR (Unique End-to-End Transaction Reference)"""
-        return str(uuid.uuid4()).upper()
+        return str(uuid.uuid4())
 
     def generate_trn(self) -> str:
         """Generate Transaction Reference Number"""

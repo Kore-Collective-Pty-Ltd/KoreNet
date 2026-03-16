@@ -206,7 +206,7 @@ class BarclaysBlanketLiftKIPResync:
         )
         self.output_dir.mkdir(parents=True, exist_ok=True)
 
-        self.uetr = str(uuid.uuid4()).upper()
+        self.uetr = str(uuid.uuid4())
         self.kore_id = (
             f"KORE-TXN-{self.timestamp.strftime('%d%m%y')}02/"
             f"{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"

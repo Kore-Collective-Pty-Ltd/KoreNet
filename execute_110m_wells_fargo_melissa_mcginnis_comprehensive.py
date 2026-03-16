@@ -215,7 +215,7 @@ class WellsFargoComprehensivePaymentProcessor:
 
         self.kore_id = f"{s1}/{s2}-{s3}-{s4}-{s5}-{s6}"
 
-        self.uetr = str(uuid.uuid4()).upper()
+        self.uetr = str(uuid.uuid4())
 
         timestamp = utc_now.strftime("%Y%m%d%H%M%S")
         unique_id = str(uuid.uuid4())[:8].upper()
