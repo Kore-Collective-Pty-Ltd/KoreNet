@@ -179,7 +179,7 @@ def main():
       -H "x-lick-ts: {timestamp}" \
       -H "x-lick-sig: {lick_signatures['standard']}" \
       -d '{json.dumps(settlement_payload)}' \
-      http://korenet-api.default.svc.cluster.local:8080/api/settlement/comprehensive'''
+      http://korenet-api.korenet.svc.cluster.local:8080/api/universal/settlement'''
     
     print(f"\nExecuting comprehensive settlement...")
     result2 = subprocess.run(settlement_cmd, shell=True, capture_output=True, text=True, timeout=60)
