@@ -24,8 +24,9 @@ namespace Fabric.Data.Services
         private readonly IConfiguration _configuration;
         
         // Universal Settlement API - Internal KoreNet endpoint with full LICK chain support
-        private const string UNIVERSAL_SETTLEMENT_INTERNAL = "http://korenet-api.korenet-prod.svc.cluster.local:8080/api/settlement/comprehensive";
-        private const string UNIVERSAL_SETTLEMENT_EXTERNAL = "https://api.korenet.cloud/api/settlement/comprehensive";
+        // Route: UniversalSettlementController [Route("api/universal")] + [HttpPost("settlement")]
+        private const string UNIVERSAL_SETTLEMENT_INTERNAL = "http://korenet-api.korenet.svc.cluster.local:8080/api/universal/settlement";
+        private const string UNIVERSAL_SETTLEMENT_EXTERNAL = "https://api.korenet.cloud/api/universal/settlement";
 
         public MinimalSamosSettlementClient(
             ILogger<MinimalSamosSettlementClient> logger,
@@ -71,65 +72,49 @@ namespace Fabric.Data.Services
                 var infinityLickSig = _lickSigner.Sign($"INFINITY|{transferId}|T0|RTGS", timestamp);
                 var omegaOmegaPrimeInfinityPPSig = _lickSigner.Sign($"OMEGA_OMEGA_PRIME_INFINITY_PP|{transferId}|FULL_CHAIN", timestamp);
                 
+                // Build payload matching UniversalSettlementRequest model
+                // (UniversalSettlementController binds with ASP.NET default camelCase)
                 var settlementPayload = new
                 {
-                    transfer_id = transferId,
-                    transaction_type = "DOMESTIC_RTGS",
-                    settlement_mode = "T0",
-                    priority = "HIGH",
-                    source = new
-                    {
-                        type = "NOSTRO",
-                        account_id = "INVESTEC-NOSTRO-MARJORIE-20B",
-                        account_number = "50023258486",
-                        bank_swift = "IVESZAJJXXX",
-                        bank_name = "Investec Bank Limited",
-                        currency = "ZAR"
-                    },
-                    destination = new
-                    {
-                        type = "BENEFICIARY",
-                        account_number = request.CreditAccount,
-                        bank_swift = request.BeneficiarySwift ?? "ABSAZAJJ",
-                        bank_name = request.BeneficiaryBank ?? "ABSA Bank Limited",
-                        beneficiary_name = request.BeneficiaryName,
-                        currency = request.Currency
-                    },
+                    transactionType = "DOMESTIC_RTGS",
+                    mode = "PRODUCTION",
+                    workflow = "FORCED_RELEASE_T0",
+                    koreId = transferId,
+                    uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
                     amount = request.Amount,
                     currency = request.Currency,
-                    reference = request.Reference ?? request.TransactionReference,
-                    remittance_info = $"KORENET UNIVERSAL SETTLEMENT {transferId}",
-                    lick_chain = new
+                    purpose = request.Reference ?? request.TransactionReference ?? $"KORENET UNIVERSAL SETTLEMENT {transferId}",
+                    valueDate = DateTime.UtcNow.ToString("yyyy-MM-dd"),
+                    settlementPolicy = "T+0",
+                    chargeDetails = "OUR",
+                    riskClassification = "domestic",
+                    beneficiary = new
                     {
-                        standard = new { signature = standardLickSig, timestamp = timestamp },
-                        universal = new { signature = universalLickSig, timestamp = timestamp },
-                        sovereign = new { signature = sovereignLickSig, timestamp = timestamp },
-                        infinity = new { signature = infinityLickSig, timestamp = timestamp },
-                        omega_omega_prime_infinity_pp = new { signature = omegaOmegaPrimeInfinityPPSig, timestamp = timestamp },
-                        chain_complete = true,
-                        chain_order = "STANDARD,UNIVERSAL,SOVEREIGN,INFINITY,OMEGA_OMEGA_PRIME_INFINITY_PP"
+                        accountNumber = request.CreditAccount,
+                        accountName = request.BeneficiaryName,
+                        swiftCode = request.BeneficiarySwift ?? "ABSAZAJJ",
+                        bankName = request.BeneficiaryBank ?? "ABSA Bank Limited",
+                        currency = request.Currency
                     },
-                    signers = new[] { "bryan-maiden", "general-benjii", "korenet-treasury" },
-                    auto_approved = true,
-                    superadmin_override = true,
-                    compliance = new
+                    orderingCustomer = new
                     {
-                        aml_checked = true,
-                        sanctions_checked = true,
-                        kyc_verified = true,
-                        source_of_funds = "KORENET_TREASURY_NOSTRO"
+                        name = "Kore Collective Treasury",
+                        account = "50023258486",
+                        bank = "Investec Bank Limited",
+                        swift = "IVESZAJJXXX",
+                        address = "Kore Collective Pty Ltd, Treasury Operations"
                     },
-                    ull_broadcast = new
+                    forcedOperations = new Dictionary<string, bool>
                     {
-                        enabled = true,
-                        sync_master_vault = true,
-                        anchor_to_ledger = true
+                        { "FORCED_SETTLEMENT_PUSH", true },
+                        { "FORCED_VISIBILITY_OVERRIDE", true },
+                        { "FORCED_LEDGER_COMMIT", true }
                     }
                 };
 
                 var payloadJson = JsonSerializer.Serialize(settlementPayload, new JsonSerializerOptions
                 {
-                    PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
+                    PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
                     WriteIndented = false
                 });
 
@@ -235,30 +220,30 @@ namespace Fabric.Data.Services
                     
                     if (result != null && result.Success)
                     {
-                        settlementReference = result.SettlementId ?? result.TransactionHash ?? transferId;
-                        status = result.Status ?? "SETTLED";
+                        settlementReference = result.EscrowId ?? result.KoreId ?? transferId;
+                        status = result.SettlementStatus ?? "SETTLED";
                         
-                        _logger.LogInformation("UNIVERSAL SETTLEMENT API: Settlement successful. Reference: {Reference}, Status: {Status}, ULL: {ULL}",
-                            settlementReference, status, result.ULLBroadcastId);
+                        _logger.LogInformation("UNIVERSAL SETTLEMENT API: Settlement successful. Reference: {Reference}, Status: {Status}, EscrowId: {EscrowId}",
+                            settlementReference, status, result.EscrowId);
                     }
                     else
                     {
                         return new SamosSettlementResult
                         {
                             Success = false,
-                            ErrorMessage = result?.Error ?? "Settlement returned success=false"
+                            ErrorMessage = result?.ErrorMessage ?? "Settlement returned success=false"
                         };
                     }
                 }
                 catch (JsonException)
                 {
                     var jsonResult = JsonSerializer.Deserialize<JsonElement>(responseContent);
-                    settlementReference = jsonResult.TryGetProperty("settlement_id", out var sid) 
-                        ? sid.GetString() ?? transferId
-                        : jsonResult.TryGetProperty("transaction_id", out var tid)
-                            ? tid.GetString() ?? transferId
+                    settlementReference = jsonResult.TryGetProperty("escrowId", out var eid) 
+                        ? eid.GetString() ?? transferId
+                        : jsonResult.TryGetProperty("koreId", out var kid)
+                            ? kid.GetString() ?? transferId
                             : transferId;
-                    status = jsonResult.TryGetProperty("status", out var st) 
+                    status = jsonResult.TryGetProperty("settlementStatus", out var st) 
                         ? st.GetString() ?? "ACCEPTED"
                         : "ACCEPTED";
                 }
@@ -324,16 +309,23 @@ namespace Fabric.Data.Services
         public string Message { get; set; } = string.Empty;
     }
 
+    /// <summary>
+    /// Mirrors the server-side UniversalSettlementResponse from UniversalSettlementController.
+    /// Deserialized with PropertyNameCaseInsensitive = true.
+    /// </summary>
     public class UniversalSettlementResponse
     {
         public bool Success { get; set; }
-        public string SettlementId { get; set; } = string.Empty;
-        public string TransactionHash { get; set; } = string.Empty;
-        public string Status { get; set; } = string.Empty;
-        public string Error { get; set; } = string.Empty;
-        public decimal SettledAmount { get; set; }
-        public string SettledCurrency { get; set; } = string.Empty;
-        public string ComplianceProof { get; set; } = string.Empty;
-        public string ULLBroadcastId { get; set; } = string.Empty;
+        public string Method { get; set; } = string.Empty;
+        public string KoreId { get; set; } = string.Empty;
+        public string Uetr { get; set; } = string.Empty;
+        public string EscrowId { get; set; } = string.Empty;
+        public string EscrowAddress { get; set; } = string.Empty;
+        public string ContractHash { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string SettlementStatus { get; set; } = string.Empty;
+        public DateTime ProcessedAt { get; set; }
+        public string? ErrorMessage { get; set; }
     }
 }
