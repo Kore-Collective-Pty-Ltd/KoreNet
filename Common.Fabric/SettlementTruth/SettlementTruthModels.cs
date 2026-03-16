@@ -22,6 +22,8 @@ namespace Common.Fabric.SettlementTruth
         CREDIT_PROVEN,
         LIQUIDITY_PROVEN,
         SETTLEMENT_PROVEN,
+        SETTLED,
+        FAILED,
         LEDGER_IMPAIRED,
         ESCALATED,
         RESOLVED
@@ -46,8 +48,11 @@ namespace Common.Fabric.SettlementTruth
         UNKNOWN,
         PENDING,
         POSTED,
+        VISIBLE,
+        SETTLED,
         AVAILABLE,
         SPENDABLE,
+        FAILED,
         IMPAIRED,
         BLOCKED
     }
