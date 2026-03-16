@@ -289,6 +289,7 @@ class SARBPASACertificationManager:
         if not cert:
             return None
 
+        found = False
         for item in cert.checklist:
             if item.item_id == item_id:
                 item.status = ChecklistItemStatus.COMPLETED
@@ -296,7 +297,11 @@ class SARBPASACertificationManager:
                 item.notes = notes
                 item.completed_at = datetime.now(timezone.utc).isoformat()
                 item.completed_by = completed_by
+                found = True
                 break
+
+        if not found:
+            return cert
 
         cert.audit_trail.append({
             "action": "CHECKLIST_COMPLETED",
