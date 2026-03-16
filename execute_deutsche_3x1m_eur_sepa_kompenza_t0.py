@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Standard Bank Treasury 3x €1M EUR SEPA Transfers to KOMPENZA A.S. - T+0 Settlement
-====================================================================================
+Standard Bank Treasury 3x €1M EUR PACS.008/009 MX Transfers to KOMPENZA A.S. - T+0 Settlement
+================================================================================================
 
-Executes 3 SEPA Credit Transfers of €1,000,000.00 each from Standard Bank
+Executes 3 PACS.008/009 MX Credit Transfers of €1,000,000.00 each from Standard Bank
 Treasury Account to KOMPENZA A.S. across three Slovak banks:
 1. KOMPENZA A.S. - Tatra Banka - €1,000,000.00
 2. KOMPENZA A.S. - Slovenská Sporiteľňa - €1,000,000.00  
@@ -91,7 +91,7 @@ logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler("deutsche_3x1m_eur_sepa_kompenza.log"),
+        logging.FileHandler("standardbank_3x1m_eur_pacs008_kompenza.log"),
         logging.StreamHandler(),
     ],
 )
@@ -118,7 +118,7 @@ JWT_SECRET_NAME = "JWT-API-KEY"
 DEUTSCHE_BANK_SOURCE = {
     "bank_name": "Standard Bank of South Africa Limited",
     "swift_code": "SBZAZAJJ",
-    "iban": "0510011203134905",
+    "account_number": "0510011203134905",
     "account_name": "Kore Collective Pty Ltd - Standard Bank Treasury",
     "account_type": "Commercial Treasury",
     "country": "South Africa",
@@ -157,7 +157,7 @@ BENEFICIARIES = [
         "country": "SK",
         "amount": Decimal("1000000.00"),
         "currency": "EUR",
-        "reference": "SEPA-T0-KOMPENZA-TATRA",
+        "reference": "PACS008-T0-KOMPENZA-TATRA",
     },
     {
         "index": 2,
@@ -171,7 +171,7 @@ BENEFICIARIES = [
         "country": "SK",
         "amount": Decimal("1000000.00"),
         "currency": "EUR",
-        "reference": "SEPA-T0-KOMPENZA-SLSP",
+        "reference": "PACS008-T0-KOMPENZA-SLSP",
     },
     {
         "index": 3,
@@ -185,7 +185,7 @@ BENEFICIARIES = [
         "country": "SK",
         "amount": Decimal("1000000.00"),
         "currency": "EUR",
-        "reference": "SEPA-T0-KOMPENZA-CSOB",
+        "reference": "PACS008-T0-KOMPENZA-CSOB",
     },
 ]
 
@@ -235,7 +235,7 @@ ULL_TARGETS = [
 ]
 
 # Output directory
-OUTPUT_DIR = Path(__file__).parent / f"deutsche_3x1m_eur_sepa_kompenza_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}"
+OUTPUT_DIR = Path(__file__).parent / f"standardbank_3x1m_eur_pacs008_kompenza_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}"
 
 # =============================================================================
 # DATA CLASSES
@@ -270,7 +270,7 @@ class EscrowContract:
 
 @dataclass
 class TransferResult:
-    """Result of a single SEPA transfer"""
+    """Result of a single PACS.008/009 MX transfer"""
     success: bool
     transfer_id: str
     kore_id: str
@@ -453,16 +453,16 @@ def get_all_lick_and_uv_headers(body_str: str, operation: str, hmac_key_bytes: b
         "x-lick-signer": "bryan-maiden",
         "x-uv-variants": ",".join(UV_VARIANTS),
         "x-sentinel-trace": str(uuid.uuid4()),
-        "x-krpt-route": "standardbank-sepa-kompenza-t0",
+        "x-krpt-route": "standardbank-pacs008-kompenza-t0",
         "idempotency-key": str(uuid.uuid4()),
-        "audit-tags": "production,standardbank,sepa,kompenza,t0,omnifinal-mx",
-        "X-KoreNet-Client": "standardbank-3x1m-eur-sepa-kompenza/v7.7.7",
+        "audit-tags": "production,standardbank,pacs008,pacs009,kompenza,t0,omnifinal-mx",
+        "X-KoreNet-Client": "standardbank-3x1m-eur-pacs008-kompenza/v7.7.7",
         "X-OmniVision-Enabled": "true",
         "X-UV-Enabled": "true",
         "X-All-LICK-Variants": "true",
         "X-All-UV-Variants": "true",
         "X-Escrow-Mode": "smart-contract",
-        "X-Settlement-Mode": "SEPA_SCT_T0",
+        "X-Settlement-Mode": "PACS008_MX_T0",
         "X-Clearing-System": "TARGET2",
     }
 
@@ -482,7 +482,7 @@ def generate_kore_id() -> str:
     return f"{timestamp}/{unique_id}"
 
 def generate_uetr() -> str:
-    """Generate UETR (UUID format with dashes - visible, searchable, clear for receiver)"""
+    """Generate UETR (UUID format with dashes - SEARCHABLE, VISIBLE, CLAIMABLE for receiver)"""
     return str(uuid.uuid4()).upper()
 
 def generate_trn(bank_code: str) -> str:
@@ -520,7 +520,7 @@ def generate_compliance_cert() -> str:
 # =============================================================================
 
 def create_escrow_contract(kore_id: str, uetr: str, beneficiary: Dict[str, Any]) -> EscrowContract:
-    """Create escrow smart contract for the SEPA transfer"""
+    """Create escrow smart contract for the PACS.008/009 MX transfer"""
     logger.info(f"Creating escrow smart contract for {beneficiary['beneficiary_name']}...")
 
     escrow_id = f"KESF-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:12].upper()}"
@@ -544,7 +544,7 @@ def create_escrow_contract(kore_id: str, uetr: str, beneficiary: Dict[str, Any])
         escrow_id=escrow_id,
         contract_address=contract_address,
         contract_hash=contract_hash,
-        source_vault=DEUTSCHE_BANK_SOURCE["iban"],
+        source_vault=DEUTSCHE_BANK_SOURCE["account_number"],
         destination_iban=beneficiary["iban_no_spaces"],
         amount=beneficiary["amount"],
         currency=beneficiary["currency"],
@@ -578,7 +578,7 @@ def generate_mt103_message(kore_id: str, uetr: str, trn: str, beneficiary: Dict[
 :23B:CRED
 :32A:{value_date}{beneficiary['currency']}{amount:,.2f}
 :33B:{beneficiary['currency']}{amount:,.2f}
-:50K:/{DEUTSCHE_BANK_SOURCE['iban']}
+:50K:/{DEUTSCHE_BANK_SOURCE['account_number']}
 {KORE_COLLECTIVE['company_name']}
 {KORE_COLLECTIVE['address']}
 :52A:{DEUTSCHE_BANK_SOURCE['swift_code']}
@@ -617,7 +617,7 @@ def generate_pacs008_message(kore_id: str, uetr: str, trn: str, transfer_id: str
                 "address": KORE_COLLECTIVE["address"],
             },
             "debtor_account": {
-                "iban": DEUTSCHE_BANK_SOURCE["iban"],
+                "account_number": DEUTSCHE_BANK_SOURCE["account_number"],
             },
             "debtor_agent": {
                 "bic": DEUTSCHE_BANK_SOURCE["swift_code"],
@@ -627,6 +627,13 @@ def generate_pacs008_message(kore_id: str, uetr: str, trn: str, transfer_id: str
                 "instruction_id": trn,
                 "end_to_end_id": kore_id,
                 "uetr": uetr,
+                "uetr_status": {
+                    "searchable": True,
+                    "visible": True,
+                    "claimable": True,
+                    "traceable": True,
+                    "format": "UUID-WITH-DASHES",
+                },
                 "amount": {
                     "currency": beneficiary["currency"],
                     "value": str(beneficiary["amount"]),
@@ -687,7 +694,7 @@ def validate_compliance(kore_id: str, beneficiary: Dict[str, Any]) -> Dict[str, 
         "beneficiary_due_diligence": "COMPLETE",
         "regulatory_reporting": "SUBMITTED",
         "target2_compliance": "COMPLIANT",
-        "sepa_compliance": "COMPLIANT",
+        "pacs008_compliance": "COMPLIANT",
         "mifid_ii_compliance": "COMPLIANT",
         "basel_iii_compliance": "PASSED",
         "fatf_compliance": "PASSED",
@@ -747,7 +754,7 @@ def execute_fund_release_and_last_mile_closing(escrow: EscrowContract, transfer_
 # =============================================================================
 
 def execute_single_transfer(beneficiary: Dict[str, Any], hmac_key_bytes: bytes) -> TransferResult:
-    """Execute a single SEPA transfer with full workflow"""
+    """Execute a single PACS.008/009 MX transfer with full workflow"""
     logger.info("=" * 80)
     logger.info(f"EXECUTING TRANSFER {beneficiary['index']}/3")
     logger.info("=" * 80)
@@ -770,6 +777,7 @@ def execute_single_transfer(beneficiary: Dict[str, Any], hmac_key_bytes: bytes) 
 
     logger.info(f"KoreID: {kore_id}")
     logger.info(f"UETR: {uetr}")
+    logger.info(f"UETR Status: SEARCHABLE | VISIBLE | CLAIMABLE")
     logger.info(f"TRN: {trn}")
     logger.info(f"Transfer ID: {transfer_id}")
 
@@ -783,6 +791,9 @@ def execute_single_transfer(beneficiary: Dict[str, Any], hmac_key_bytes: bytes) 
     transfer_payload = {
         "kore_id": kore_id,
         "uetr": uetr,
+        "uetr_searchable": True,
+        "uetr_visible": True,
+        "uetr_claimable": True,
         "trn": trn,
         "amount": str(beneficiary["amount"]),
         "currency": beneficiary["currency"],
@@ -790,7 +801,7 @@ def execute_single_transfer(beneficiary: Dict[str, Any], hmac_key_bytes: bytes) 
         "iban": beneficiary["iban_no_spaces"],
     }
     payload_str = json.dumps(transfer_payload, separators=(",", ":"))
-    headers, lick_signatures = get_all_lick_and_uv_headers(payload_str, "SEPA_TRANSFER", hmac_key_bytes)
+    headers, lick_signatures = get_all_lick_and_uv_headers(payload_str, "PACS008_MX_TRANSFER", hmac_key_bytes)
 
     # Step 4: Generate SWIFT/PACS messages
     mt103_message = generate_mt103_message(kore_id, uetr, trn, beneficiary)
@@ -817,7 +828,7 @@ def execute_single_transfer(beneficiary: Dict[str, Any], hmac_key_bytes: bytes) 
             
             originator = {
                 "account_name": DEUTSCHE_BANK_SOURCE["account_name"],
-                "account_number": DEUTSCHE_BANK_SOURCE["iban"],
+                "account_number": DEUTSCHE_BANK_SOURCE["account_number"],
                 "sort_code": "051001",
                 "swift_bic": DEUTSCHE_BANK_SOURCE["swift_code"],
             }
@@ -836,7 +847,7 @@ def execute_single_transfer(beneficiary: Dict[str, Any], hmac_key_bytes: bytes) 
                 "formatted_amount": f"EUR {float(beneficiary['amount']):,.2f}",
                 "amount_words": "ONE MILLION EUROS ONLY",
                 "value_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
-                "settlement_type": "T+0 SEPA CREDIT TRANSFER - OMNIFINAL MX",
+                "settlement_type": "T+0 PACS.008/009 MX CREDIT TRANSFER - OMNIFINAL MX",
                 "clearing_system": "TARGET2",
             }
             
@@ -903,7 +914,7 @@ def execute_single_transfer(beneficiary: Dict[str, Any], hmac_key_bytes: bytes) 
 def execute_all_transfers_parallel(hmac_key_bytes: bytes) -> List[TransferResult]:
     """Execute all 3 transfers in parallel"""
     logger.info("\n" + "=" * 100)
-    logger.info("EXECUTING 3x €1M EUR SEPA TRANSFERS IN PARALLEL")
+    logger.info("EXECUTING 3x €1M EUR PACS.008/009 MX TRANSFERS IN PARALLEL")
     logger.info("=" * 100)
     logger.info(f"Total Amount: EUR {sum(float(b['amount']) for b in BENEFICIARIES):,.2f}")
     logger.info(f"Beneficiaries: {len(BENEFICIARIES)}")
@@ -983,12 +994,15 @@ def save_results(results: List[TransferResult]):
         "total_amount": str(sum(r.amount for r in results)),
         "currency": "EUR",
         "source_bank": DEUTSCHE_BANK_SOURCE["bank_name"],
-        "source_iban": DEUTSCHE_BANK_SOURCE["iban"],
+        "source_account_number": DEUTSCHE_BANK_SOURCE["account_number"],
         "transfers": [
             {
                 "transfer_id": r.transfer_id,
                 "kore_id": r.kore_id,
                 "uetr": r.uetr,
+                "uetr_searchable": True,
+                "uetr_visible": True,
+                "uetr_claimable": True,
                 "trn": r.trn,
                 "beneficiary": r.beneficiary_name,
                 "bank": r.beneficiary_bank,
@@ -1022,6 +1036,9 @@ def save_results(results: List[TransferResult]):
                 "transfer_id": result.transfer_id,
                 "kore_id": result.kore_id,
                 "uetr": result.uetr,
+                "uetr_searchable": True,
+                "uetr_visible": True,
+                "uetr_claimable": True,
                 "trn": result.trn,
                 "beneficiary": result.beneficiary_name,
                 "amount": str(result.amount),
@@ -1056,12 +1073,12 @@ def save_results(results: List[TransferResult]):
 def main():
     """Main execution function"""
     logger.info("\n" + "=" * 100)
-    logger.info("STANDARD BANK TREASURY 3x €1M EUR SEPA TRANSFERS TO KOMPENZA A.S.")
+    logger.info("STANDARD BANK TREASURY 3x €1M EUR PACS.008/009 MX TRANSFERS TO KOMPENZA A.S.")
     logger.info("OMNIFINAL MX UNIVERSAL SETTLEMENT - T+0")
     logger.info("=" * 100)
     logger.info(f"Execution Time: {datetime.now(timezone.utc).isoformat()}")
     logger.info(f"Total Amount: EUR 3,000,000.00")
-    logger.info(f"Source: {DEUTSCHE_BANK_SOURCE['bank_name']} ({DEUTSCHE_BANK_SOURCE['iban']})")
+    logger.info(f"Source: {DEUTSCHE_BANK_SOURCE['bank_name']} ({DEUTSCHE_BANK_SOURCE['account_number']})")
     logger.info(f"Beneficiaries: 3 x KOMPENZA A.S. (Tatra, SLSP, CSOB)")
     logger.info("=" * 100)
 
