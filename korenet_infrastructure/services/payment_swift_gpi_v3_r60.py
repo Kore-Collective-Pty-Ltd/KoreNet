@@ -1,7 +1,7 @@
 """PaymentSwiftGPIV3R60 - Production-grade service."""
 from __future__ import annotations
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
@@ -22,7 +22,7 @@ class PaymentSwiftGPIV3R60:
         self._items: Dict[str, PaymentSwiftGPIV3R60Item] = {}
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, **kwargs: Any) -> PaymentSwiftGPIV3R60Item:
-        item = PaymentSwiftGPIV3R60Item(**{k: v for k, v in kwargs.items() if hasattr(PaymentSwiftGPIV3R60Item, k)})
+        item = PaymentSwiftGPIV3R60Item(**{k: v for k, v in kwargs.items() if k in {f.name for f in fields(PaymentSwiftGPIV3R60Item)}})
         self._items[item.item_id] = item
         return item
     def get(self, item_id: str) -> Optional[PaymentSwiftGPIV3R60Item]:
