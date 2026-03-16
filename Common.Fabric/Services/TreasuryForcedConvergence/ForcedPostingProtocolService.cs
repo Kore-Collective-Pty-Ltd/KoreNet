@@ -186,8 +186,8 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
                         return result;
                     }
 
-                    var shouldEnforce = stateRecord.CurrentState >= LedgerState.SETTLED &&
-                                       stateRecord.CurrentState < LedgerState.POSTED;
+                    var shouldEnforce = stateRecord.CurrentState >= LedgerState.POSTED &&
+                                       stateRecord.CurrentState < LedgerState.AVAILABLE;
 
                     if (!shouldEnforce && !request.ForceEnforcement)
                     {
@@ -385,8 +385,8 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
 
                 foreach (var stateRecord in slaBreachedRecords)
                 {
-                    if (stateRecord.CurrentState >= LedgerState.SETTLED &&
-                        stateRecord.CurrentState < LedgerState.POSTED)
+                    if (stateRecord.CurrentState >= LedgerState.POSTED &&
+                        stateRecord.CurrentState < LedgerState.AVAILABLE)
                     {
                         var enforcementResult = await EnforceAsync(stateRecord.KoreId, ct);
                         enforcementResults.Add(enforcementResult);
