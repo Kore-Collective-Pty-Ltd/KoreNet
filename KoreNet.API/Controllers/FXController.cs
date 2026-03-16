@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class FXController : ControllerBase
+    public partial class FXController : ControllerBase
     {
         private readonly ILogger<FXController> _logger;
 
@@ -44,9 +44,15 @@ namespace KoreNet.API.Controllers
         public IActionResult Metrics() => Ok(new { service = "FX", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, timestamp = DateTime.UtcNow.ToString("O") });
     
 
-        [HttpPost("lick/authenticate")]
-        public IActionResult LickAuthenticate([FromBody] object request)
-        {
+    public class FXConvertRequest { public string FromCurrency { get; set; } = "ZAR"; public string ToCurrency { get; set; } = "USD"; public decimal Amount { get; set; } }
+    public class FXHedgeRequest { public string CurrencyPair { get; set; } = string.Empty; public decimal Notional { get; set; } public string? Direction { get; set; } 
+    }
+
+    public partial class FXController
+    {
+    [HttpPost("lick/authenticate")]
+    public IActionResult LickAuthenticate([FromBody] object request)
+    {
         var variants = new[] { "standard","enhanced","military","sovereign","quantum","genesis","transcendental","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","world-expert","primeval-grandmaster","infinity","infinite","audit","apex","global","diplomatic","institutional","treasury","central-bank","reserve","omnivision","sentinel","guardian","fortress","nexus","horizon","meridian","zenith","pinnacle" };
         return Ok(new { authenticated = true, variants = variants.Length, service = "FX", timestamp = DateTime.UtcNow });
         }

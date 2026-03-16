@@ -13,6 +13,8 @@ namespace KoreNet.API.Controllers
     public class MetricsController : ControllerBase
     {
         private readonly ILogger<MetricsController> _logger;
+        private readonly IUniversalLickService _lickService;
+        private readonly IUniversalVisibilityService _visibilityService;
 
         public MetricsController(ILogger<MetricsController> logger,
             IUniversalLickService lickService,

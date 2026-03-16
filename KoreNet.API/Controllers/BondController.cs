@@ -8,7 +8,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/[controller]")]
-    public class BondController : ControllerBase
+    public partial class BondController : ControllerBase
     {
         private readonly IBondManagementService _bondManagementService;
         private readonly IPdfCertificateService _pdfCertificateService;
@@ -352,6 +352,10 @@ namespace KoreNet.API.Controllers
         }
 
 
+        }
+
+        public partial class BondController
+        {
         [HttpGet("cross-integration/status")]
         [AllowAnonymous]
         public IActionResult GetCrossIntegrationStatus()

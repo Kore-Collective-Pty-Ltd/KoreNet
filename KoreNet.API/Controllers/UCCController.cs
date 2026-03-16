@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class UCCController : ControllerBase
+    public partial class UCCController : ControllerBase
     {
         private readonly ILogger<UCCController> _logger;
 
@@ -44,9 +44,14 @@ namespace KoreNet.API.Controllers
         public IActionResult Metrics() => Ok(new { service = "UCC", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, timestamp = DateTime.UtcNow.ToString("O") });
     
 
-        [HttpPost("lick/authenticate")]
-        public IActionResult LickAuthenticate([FromBody] object request)
-        {
+    public class UCCFilingRequest { public string DebtorName { get; set; } = string.Empty; public string SecuredParty { get; set; } = string.Empty; public string? Collateral { get; set; } 
+    }
+
+    public partial class UCCController
+    {
+    [HttpPost("lick/authenticate")]
+    public IActionResult LickAuthenticate([FromBody] object request)
+    {
         var variants = new[] { "standard","enhanced","military","sovereign","quantum","genesis","transcendental","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","world-expert","primeval-grandmaster","infinity","infinite","audit","apex","global","diplomatic","institutional","treasury","central-bank","reserve","omnivision","sentinel","guardian","fortress","nexus","horizon","meridian","zenith","pinnacle" };
         return Ok(new { authenticated = true, variants = variants.Length, service = "UCC", timestamp = DateTime.UtcNow });
         }

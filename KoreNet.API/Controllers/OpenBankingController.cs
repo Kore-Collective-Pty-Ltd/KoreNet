@@ -11,7 +11,7 @@ namespace KoreNet.API.Controllers
     [Route("api/open-banking")]
     [Authorize]
     [ApiExplorerSettings(GroupName = "openbanking")]
-    public class OpenBankingController : ControllerBase
+    public partial class OpenBankingController : ControllerBase
     {
         private readonly IOpenBankingService _openBankingService;
         private readonly IRegionalComplianceService _complianceService;
@@ -489,6 +489,17 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "internal_error", message = "Unable to process webhook" });
             }
         }
+    }
+
+    public class OpenBankingSyncRequest
+    {
+        public string BankSwift { get; set; } = string.Empty;
+        public string Region { get; set; } = "global";
+        public bool IncludeBalances { get; set; } = false;
+    }
+
+    public partial class OpenBankingController
+    {
     
 
         [HttpGet("health")]
@@ -530,6 +541,12 @@ namespace KoreNet.API.Controllers
         });
         }
 
+
+    }
+
+
+        public partial class OpenBankingController
+        {
         [HttpGet("cross-integration/status")]
         [AllowAnonymous]
         public IActionResult GetCrossIntegrationStatus()
