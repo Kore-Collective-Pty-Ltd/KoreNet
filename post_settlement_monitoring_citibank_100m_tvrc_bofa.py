@@ -230,7 +230,7 @@ def load_transfer_data_from_execution():
         logger.warning("No execution directory found, using default transfer data")
         TRANSFER["transfer_id"] = f"GPI-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
         TRANSFER["kore_id"] = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{datetime.now().strftime('%y%m%d%H')}"
-        TRANSFER["uetr"] = str(uuid.uuid4()).upper()
+        TRANSFER["uetr"] = str(uuid.uuid4())
         TRANSFER["release_codes"] = {
             "certificateHash": f"CERT-{uuid.uuid4().hex[:16].upper()}",
             "settlementTransactionId": f"KESF-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4()}",
@@ -262,7 +262,7 @@ def load_transfer_data_from_execution():
         logger.warning("No execution summary found, using default transfer data")
         TRANSFER["transfer_id"] = f"GPI-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
         TRANSFER["kore_id"] = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{datetime.now().strftime('%y%m%d%H')}"
-        TRANSFER["uetr"] = str(uuid.uuid4()).upper()
+        TRANSFER["uetr"] = str(uuid.uuid4())
 
 
 def generate_mt910_credit_confirmation() -> str:

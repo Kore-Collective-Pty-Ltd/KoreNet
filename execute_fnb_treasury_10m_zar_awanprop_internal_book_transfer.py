@@ -117,7 +117,7 @@ OUTPUT_DIR = "/home/ubuntu/repos/KoreNet/FNB_Treasury_10M_ZAR_aWANPROP_Internal_
 
 def generate_uetr():
     """Generate a SWIFT UETR (Unique End-to-End Transaction Reference)"""
-    return str(uuid.uuid4()).upper()
+    return str(uuid.uuid4())
 
 
 def generate_trn():

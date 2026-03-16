@@ -431,7 +431,7 @@ class WiseTreasury40MEURProductionExecutor:
         
         return {
             "kore_id": f"KORE-TXN-{random_part}-{timestamp_str}",
-            "uetr": str(uuid.uuid4()).upper(),
+            "uetr": str(uuid.uuid4()),
             "trn": f"TRN{now.strftime('%Y%m%d%H%M%S')}{uuid.uuid4().hex[:6].upper()}",
             "payment_id": f"SEPA-PAY-{now.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
             "settlement_id": f"SETTLE-{now.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",

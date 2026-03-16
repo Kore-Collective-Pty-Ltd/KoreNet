@@ -214,7 +214,7 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    return str(uuid.uuid4()).upper()
+    return str(uuid.uuid4())
 
 
 def generate_trn(prefix: str = "PAY") -> str:

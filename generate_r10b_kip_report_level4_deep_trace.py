@@ -32,7 +32,7 @@ class R10BKipReportGenerator:
 
     def generate_uetr(self):
         """Generate UETR for the R10B transfer"""
-        return str(uuid.uuid4()).upper()
+        return str(uuid.uuid4())
 
     def generate_level_4_deep_ledger_trace(self):
         """Generate Level 4 Deep Ledger Trace with quantum ledger state and fund location tracking"""

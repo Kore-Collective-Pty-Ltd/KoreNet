@@ -50,7 +50,7 @@ class DeepTraceOthileGenerator:
 
     def generate_uetr(self) -> str:
         """Generate UETR (Unique End-to-End Transaction Reference)"""
-        return str(uuid.uuid4()).upper()
+        return str(uuid.uuid4())
 
     def generate_pid_codes(self) -> Dict[str, str]:
         """Generate Primary and Secondary PID codes"""

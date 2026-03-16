@@ -257,7 +257,7 @@ def generate_transfer_ids() -> Dict[str, str]:
     """Generate unique transaction identifiers"""
     ts_str = TIMESTAMP.strftime("%Y%m%d%H%M%S")
     return {
-        "uetr": str(uuid.uuid4()).upper(),
+        "uetr": str(uuid.uuid4()),
         "kore_id": f"KORE-TXN-{TIMESTAMP.strftime('%d%m%y')}/{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}",
         "trn": f"PAY-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}",
         "message_id": f"MT103-{ts_str}-{uuid.uuid4().hex[:8].upper()}",

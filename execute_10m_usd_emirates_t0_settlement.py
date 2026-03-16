@@ -82,7 +82,7 @@ def generate_kore_id():
 
 def generate_uetr():
     """Generate UETR for SWIFT tracking"""
-    return str(uuid.uuid4()).upper()
+    return str(uuid.uuid4())
 
 
 def generate_lick_signature(data, timestamp):

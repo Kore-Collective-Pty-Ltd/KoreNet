@@ -123,7 +123,7 @@ class ComprehensiveTraceGenerator:
         return f"{timestamp}/02140001-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:12]}"
 
     def generate_uetr(self) -> str:
-        return str(uuid.uuid4()).upper()
+        return str(uuid.uuid4())
 
     def generate_ott_token(self) -> str:
         return f"OTT-{uuid.uuid4().hex[:8].upper()}-{datetime.datetime.now().strftime('%H%M')}"

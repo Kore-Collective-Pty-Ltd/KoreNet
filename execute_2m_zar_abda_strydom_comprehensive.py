@@ -89,7 +89,7 @@ def execute_force_credit_payment():
 
     now = datetime.now(timezone.utc)
     transaction_ref = f"ABDA-STRYDOM-2M-{now.strftime('%Y%m%d%H%M%S')}"
-    uetr = str(uuid.uuid4()).upper()
+    uetr = str(uuid.uuid4())
 
     emergency_override_payload = {
         "overrideId": f"EMG_{transaction_ref}",

@@ -89,7 +89,7 @@ class KCSAToJPMorganVaultTransfer:
 
     def _generate_uetr(self) -> str:
         """Generate UETR for transaction tracking"""
-        return str(uuid.uuid4()).upper()
+        return str(uuid.uuid4())
 
     def _generate_lick_signature(self, payload: Dict[str, Any]) -> str:
         """Generate LICK HMAC-SHA256 signature"""

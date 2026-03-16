@@ -92,7 +92,7 @@ def generate_kore_id():
 
 def generate_uetr():
     """Generate UETR"""
-    return str(uuid.uuid4()).upper()
+    return str(uuid.uuid4())
 
 
 def get_auth_headers(payload_dict, use_auto_approval=True):
