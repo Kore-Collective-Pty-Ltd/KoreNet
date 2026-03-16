@@ -4281,6 +4281,12 @@ def create_app(
         breakers = circuit_breaker_mgr.list_breakers(state=state, category=category)
         return {"total": len(breakers), "breakers": [b.to_dict() for b in breakers]}
 
+    @app.get("/api/v1/circuit-breakers/dashboard", tags=["circuit-breaker"])
+    async def circuit_breaker_dashboard(
+        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
+    ):
+        return circuit_breaker_mgr.get_dashboard()
+
     @app.get("/api/v1/circuit-breakers/{service_name}", tags=["circuit-breaker"])
     async def get_circuit_breaker(
         service_name: str,
@@ -4312,12 +4318,6 @@ def create_app(
             return breaker.to_dict()
         except ValueError as e:
             raise HTTPException(status_code=404, detail=str(e))
-
-    @app.get("/api/v1/circuit-breakers/dashboard", tags=["circuit-breaker"])
-    async def circuit_breaker_dashboard(
-        _user: dict = Depends(auth_mw.require_permission(Permission.COMPLIANCE_READ)),
-    ):
-        return circuit_breaker_mgr.get_dashboard()
 
     # ── Round 7: Reconciliation Scheduler Endpoints ───────────────────
 
