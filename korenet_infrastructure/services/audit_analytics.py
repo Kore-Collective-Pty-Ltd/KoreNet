@@ -195,34 +195,52 @@ class AuditAnalyticsEngine:
 
     def _check_anomalies(self, event: AuditEvent) -> None:
         """Check if the new event triggers any anomaly."""
-        # Check for repeated failures
-        recent_failures = [
-            e for e in self._events[-50:]
-            if e.actor == event.actor and not e.success
-        ]
-        if len(recent_failures) >= 5:
-            self._anomalies.append(Anomaly(
-                anomaly_type=AnomalyType.REPEATED_FAILURES,
-                severity=AnomalySeverity.WARNING,
-                description=f"Actor '{event.actor}' has {len(recent_failures)} recent failures",
-                actor=event.actor,
-                metric_value=float(len(recent_failures)),
-                baseline_value=1.0,
-                deviation_pct=float(len(recent_failures)) * 100,
-            ))
+        # Check for repeated failures (with deduplication)
+        if not event.success:
+            recent_failures = [
+                e for e in self._events[-50:]
+                if e.actor == event.actor and not e.success
+            ]
+            if len(recent_failures) >= 5:
+                # Deduplicate: only fire if no existing unacknowledged anomaly for this actor
+                already_flagged = any(
+                    a for a in self._anomalies
+                    if a.anomaly_type == AnomalyType.REPEATED_FAILURES
+                    and a.actor == event.actor
+                    and not a.acknowledged
+                )
+                if not already_flagged:
+                    self._anomalies.append(Anomaly(
+                        anomaly_type=AnomalyType.REPEATED_FAILURES,
+                        severity=AnomalySeverity.WARNING,
+                        description=f"Actor '{event.actor}' has {len(recent_failures)} recent failures",
+                        actor=event.actor,
+                        metric_value=float(len(recent_failures)),
+                        baseline_value=1.0,
+                        deviation_pct=float(len(recent_failures)) * 100,
+                    ))
 
-        # Check for volume spike
-        if len(self._events) > 100:
-            recent_count = len(self._events[-10:])
-            avg_rate = len(self._events) / max(1, len(self._events) // 10)
-            if recent_count > avg_rate * 3:
+        # Check for volume spike using time-based windowing
+        total = len(self._events)
+        if total > 100:
+            now = datetime.now(timezone.utc)
+            window_seconds = 60.0  # 1-minute recent window
+            recent_count = sum(
+                1 for e in self._events[-50:]
+                if (now - datetime.fromisoformat(e.timestamp)).total_seconds() <= window_seconds
+            )
+            # Estimate baseline: total events / elapsed minutes
+            first_ts = datetime.fromisoformat(self._events[0].timestamp)
+            elapsed_minutes = max(1.0, (now - first_ts).total_seconds() / 60.0)
+            avg_per_minute = total / elapsed_minutes
+            if recent_count > avg_per_minute * 3 and recent_count > 10:
                 self._anomalies.append(Anomaly(
                     anomaly_type=AnomalyType.VOLUME_SPIKE,
                     severity=AnomalySeverity.CRITICAL,
-                    description=f"Event volume spike: {recent_count} events in recent window vs avg {avg_rate:.1f}",
+                    description=f"Event volume spike: {recent_count} events in last {window_seconds:.0f}s vs avg {avg_per_minute:.1f}/min",
                     metric_value=float(recent_count),
-                    baseline_value=avg_rate,
-                    deviation_pct=((recent_count - avg_rate) / max(1, avg_rate)) * 100,
+                    baseline_value=avg_per_minute,
+                    deviation_pct=((recent_count - avg_per_minute) / max(1, avg_per_minute)) * 100,
                 ))
 
     def search(
