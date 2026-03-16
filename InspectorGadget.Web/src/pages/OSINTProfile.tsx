@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Search, Send, Users, Activity, BarChart3, Clock } from 'lucide-react'
-import axios from 'axios'
+import { securityApiCall, DEFAULT_SECURITY_CONFIG } from '../lib/lickSecurity'
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://gadget.korenet.cloud/api/v1'
 
@@ -56,9 +56,12 @@ export default function OSINTProfile() {
   const handleSingleOSINT = async () => {
     setLoading(true)
     try {
-      const response = await axios.post(`${API_BASE_URL}/InspectorGadget/osint/profile`, {
-        targetIdentifier, sources, analysisDepth: 7, includeSocialMedia: true, includeFinancial: true
-      })
+      const response = await securityApiCall<SingleResult>(
+        API_BASE_URL,
+        'InspectorGadget/osint/profile',
+        { targetIdentifier, sources, analysisDepth: 7, includeSocialMedia: true, includeFinancial: true },
+        { ...DEFAULT_SECURITY_CONFIG, variant: 'omniView', uvMode: 'expert' }
+      )
       setSingleResult(response.data)
     } catch (error: unknown) {
       const err = error as { message?: string }
@@ -69,9 +72,12 @@ export default function OSINTProfile() {
   const handleMultiAgent = async () => {
     setLoading(true)
     try {
-      const response = await axios.post(`${API_BASE_URL}/InspectorGadget/osint/multi-agent`, {
-        targetIdentifier, sources, agentTypes, analysisDepth: 7
-      })
+      const response = await securityApiCall<MultiAgentResult>(
+        API_BASE_URL,
+        'InspectorGadget/osint/multi-agent',
+        { targetIdentifier, sources, agentTypes, analysisDepth: 7 },
+        { ...DEFAULT_SECURITY_CONFIG, variant: 'omegaUltraPrimeInfinity', uvMode: 'military' }
+      )
       setMultiResult(response.data)
       setActiveTab('agents')
     } catch (error: unknown) {
