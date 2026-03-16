@@ -2278,6 +2278,7 @@ global-restriction-revocation:
   masterPrompt:
     revision: "7.7.7"
     sovereignPrincipal: "Bryan Wayne Maiden"
+    sovereignEmail: "bryan@korenet.cloud"
     treasuryCommander: "General Benjii"
     gbccAuthority: "General Benjii"
   # Regulatory Data Sources
