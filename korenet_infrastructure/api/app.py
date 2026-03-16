@@ -3271,7 +3271,7 @@ def create_app(
         return {"total": len(alerts), "alerts": [a.to_dict() if hasattr(a, "to_dict") else a for a in alerts]}
 
     @app.post("/api/v1/compliance-dashboard/alerts/{alert_id}/acknowledge", tags=["Compliance Dashboard"],
-              dependencies=[Depends(auth_mw.require_permission("compliance:read"))])
+              dependencies=[Depends(auth_mw.require_permission("compliance:manage"))])
     def compliance_dashboard_ack_alert(alert_id: str) -> Dict[str, Any]:
         """Acknowledge a compliance alert."""
         result = compliance_dashboard_svc.acknowledge_alert(alert_id)
@@ -3280,7 +3280,7 @@ def create_app(
         return {"status": "acknowledged", "alert_id": alert_id}
 
     @app.post("/api/v1/compliance-dashboard/report", tags=["Compliance Dashboard"],
-              dependencies=[Depends(auth_mw.require_permission("compliance:read"))])
+              dependencies=[Depends(auth_mw.require_permission("compliance:manage"))])
     def compliance_dashboard_report(report_type: str = Query(default="MONTHLY")) -> Dict[str, Any]:
         """Generate a compliance report."""
         report = compliance_dashboard_svc.generate_report(report_type=report_type)
