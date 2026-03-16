@@ -12,7 +12,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/treasury/ipn")]
-    public class TreasuryWebhookController : ControllerBase
+    public partial class TreasuryWebhookController : ControllerBase
     {
         private readonly ITreasuryTransferService _transferService;
         private readonly ITreasuryReservationService _reservationService;
@@ -99,6 +99,10 @@ namespace KoreNet.API.Controllers
         public string Currency { get; set; } = string.Empty;
         public string? ProviderReference { get; set; }
         public object? Metadata { get; set; }
+    }
+
+    public partial class TreasuryWebhookController
+    {
     
         [HttpGet("health")]
         [AllowAnonymous]
@@ -140,6 +144,11 @@ namespace KoreNet.API.Controllers
         }
 
 
+    }
+
+
+        public partial class TreasuryWebhookController
+        {
         [HttpGet("cross-integration/status")]
         [AllowAnonymous]
         public IActionResult GetCrossIntegrationStatus()

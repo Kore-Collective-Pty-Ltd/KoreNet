@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class OneKoreNetController : ControllerBase
+    public partial class OneKoreNetController : ControllerBase
     {
         private readonly ILogger<OneKoreNetController> _logger;
 
@@ -84,9 +84,14 @@ namespace KoreNet.API.Controllers
         public IActionResult Metrics() => Ok(new { service = "OneKoreNet", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, timestamp = DateTime.UtcNow.ToString("O") });
     
 
-        [HttpPost("lick/authenticate")]
-        public IActionResult LickAuthenticate([FromBody] object request)
-        {
+    public class FederationJoinRequest { public string NodeId { get; set; } = string.Empty; public string? Role { get; set; } 
+    }
+
+    public partial class OneKoreNetController
+    {
+    [HttpPost("lick/authenticate")]
+    public IActionResult LickAuthenticate([FromBody] object request)
+    {
         var variants = new[] { "standard","enhanced","military","sovereign","quantum","genesis","transcendental","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","world-expert","primeval-grandmaster","infinity","infinite","audit","apex","global","diplomatic","institutional","treasury","central-bank","reserve","omnivision","sentinel","guardian","fortress","nexus","horizon","meridian","zenith","pinnacle" };
         return Ok(new { authenticated = true, variants = variants.Length, service = "OneKoreNet", timestamp = DateTime.UtcNow });
         }

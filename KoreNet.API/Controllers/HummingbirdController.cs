@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class HummingbirdController : ControllerBase
+    public partial class HummingbirdController : ControllerBase
     {
         private readonly ILogger<HummingbirdController> _logger;
 
@@ -116,9 +116,15 @@ namespace KoreNet.API.Controllers
         public IActionResult Metrics() => Ok(new { service = "Hummingbird", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, tracesCompleted = 0, anomaliesDetected = 0, timestamp = DateTime.UtcNow.ToString("O") });
     
 
-        [HttpPost("lick/authenticate")]
-        public IActionResult LickAuthenticate([FromBody] object request)
-        {
+    public class HBTraceRequest { public string? TransactionId { get; set; } public string? KoreId { get; set; } public int Level { get; set; } }
+    public class HBDeepTraceRequest { public string? TransactionId { get; set; } public string? KoreId { get; set; } public int MaxDepth { get; set; } = 5; 
+    }
+
+    public partial class HummingbirdController
+    {
+    [HttpPost("lick/authenticate")]
+    public IActionResult LickAuthenticate([FromBody] object request)
+    {
         var variants = new[] { "standard","enhanced","military","sovereign","quantum","genesis","transcendental","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","world-expert","primeval-grandmaster","infinity","infinite","audit","apex","global","diplomatic","institutional","treasury","central-bank","reserve","omnivision","sentinel","guardian","fortress","nexus","horizon","meridian","zenith","pinnacle" };
         return Ok(new { authenticated = true, variants = variants.Length, service = "Hummingbird", timestamp = DateTime.UtcNow });
         }

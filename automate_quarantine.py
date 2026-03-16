@@ -101,8 +101,8 @@ for root, dirs, files in os.walk(WORKSPACE):
             quarantine_file(src, file, "filename_match")
             continue
 
-        # Check file content (text files only)
-        if file.endswith((".txt", ".md", ".json", ".csv", ".log")):
+        # Check file content (text and script files)
+        if file.endswith((".txt", ".md", ".json", ".csv", ".log", ".py", ".sh")):
             try:
                 with open(
                     os.path.join(root, file), "r", encoding="utf-8", errors="ignore"

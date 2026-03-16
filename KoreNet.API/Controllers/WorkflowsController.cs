@@ -34,6 +34,8 @@ namespace KoreNet.API.Controllers
         private readonly ILickSignatureService _lickSignatureService;
         private readonly IPdfConfirmationService _pdfConfirmationService;
         private readonly ILogger<WorkflowsController> _logger;
+        private readonly IUniversalLickService _lickService;
+        private readonly IUniversalVisibilityService _visibilityService;
         private readonly IAuditTrail _auditTrail;
         private readonly IReleaseWorkflowOrchestrator _releaseWorkflowOrchestrator;
 
