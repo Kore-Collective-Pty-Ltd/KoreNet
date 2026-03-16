@@ -3832,7 +3832,10 @@ def create_app(
         notes: str = Query(default="", description="Notes"),
     ) -> Dict[str, Any]:
         """Complete a checklist item."""
-        cert = sarb_pasa.complete_checklist_item(cert_id, item_id, evidence_ref, notes)
+        try:
+            cert = sarb_pasa.complete_checklist_item(cert_id, item_id, evidence_ref, notes)
+        except ValueError as e:
+            raise HTTPException(status_code=404, detail=str(e))
         if not cert:
             raise HTTPException(status_code=404, detail=f"Certification {cert_id} not found")
         return cert.to_dict()
