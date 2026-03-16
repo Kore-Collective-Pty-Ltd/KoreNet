@@ -117,84 +117,89 @@ public class RequireLickSecurityAttribute : Attribute, IAsyncAuthorizationFilter
             return;
         }
 
-        // Validate LICK signature
-        if (lickSigner != null)
+        // FAIL CLOSED: If LICK signer service is unavailable, deny access
+        if (lickSigner == null)
         {
-            var body = await GetRequestBody(context.HttpContext);
+            await LogSecurityFailure(auditTrail, traceId, path, "LICK signer service unavailable - fail closed", lickVariant);
+            context.Result = CreateSecurityError(traceId, "Security service unavailable - access denied (fail closed)", 503);
+            return;
+        }
 
-            if (!long.TryParse(timestamp, out var ts))
+        // Validate LICK signature
+        var body = await GetRequestBody(context.HttpContext);
+
+        if (!long.TryParse(timestamp, out var ts))
+        {
+            await LogSecurityFailure(auditTrail, traceId, path, "Invalid timestamp format", lickVariant);
+            context.Result = CreateSecurityError(traceId, "Invalid LICK timestamp format", 400);
+            return;
+        }
+
+        var isValid = lickSigner.Verify(body, ts, signature);
+
+        if (!isValid)
+        {
+            await LogSecurityFailure(auditTrail, traceId, path, "Invalid LICK signature", lickVariant);
+            context.Result = CreateSecurityError(traceId, "Invalid LICK signature - security operation denied", 401);
+            return;
+        }
+
+        // Validate that the variant is one of the accepted security variants
+        if (!RequiredVariants.Contains(lickVariant, StringComparer.OrdinalIgnoreCase))
+        {
+            await LogSecurityFailure(auditTrail, traceId, path, $"Unsupported LICK variant: {lickVariant}", lickVariant);
+            context.Result = CreateSecurityError(traceId, $"LICK variant '{lickVariant}' not authorized for security operations. Use one of: {string.Join(", ", RequiredVariants)}", 403);
+            return;
+        }
+
+        // Validate UV mode is one of the accepted modes
+        if (!RequiredUVModes.Contains(uvMode, StringComparer.OrdinalIgnoreCase))
+        {
+            await LogSecurityFailure(auditTrail, traceId, path, $"Unsupported UV mode: {uvMode}", lickVariant);
+            context.Result = CreateSecurityError(traceId, $"UV mode '{uvMode}' not authorized for security operations. Use one of: {string.Join(", ", RequiredUVModes)}", 403);
+            return;
+        }
+
+        // Validate OmniVision is enabled for security operations
+        if (!string.Equals(omniVision, "true", StringComparison.OrdinalIgnoreCase))
+        {
+            await LogSecurityFailure(auditTrail, traceId, path, "OmniVision not enabled", lickVariant);
+            context.Result = CreateSecurityError(traceId, "OmniVision must be enabled (x-omnivision-enabled: true) for security operations", 403);
+            return;
+        }
+
+        // Validate Quantum Handshake is active for security operations
+        if (!string.Equals(quantumHandshake, "true", StringComparison.OrdinalIgnoreCase))
+        {
+            await LogSecurityFailure(auditTrail, traceId, path, "Quantum Handshake not active", lickVariant);
+            context.Result = CreateSecurityError(traceId, "Quantum Handshake must be active (x-quantum-handshake: true) for security operations", 403);
+            return;
+        }
+
+        // Set authentication context for downstream handlers
+        context.HttpContext.Items["LickAuthenticated"] = true;
+        context.HttpContext.Items["LickVariant"] = lickVariant;
+        context.HttpContext.Items["LickTimestamp"] = ts;
+        context.HttpContext.Items["LickRouteHint"] = routeHint;
+        context.HttpContext.Items["UVMode"] = uvMode;
+        context.HttpContext.Items["OmniVisionEnabled"] = true;
+        context.HttpContext.Items["QuantumHandshakeActive"] = true;
+        context.HttpContext.Items["SecurityTraceId"] = traceId;
+
+        if (auditTrail != null)
+        {
+            await auditTrail.LogAsync("GadgetSecurityAuthSucceeded", new
             {
-                await LogSecurityFailure(auditTrail, traceId, path, "Invalid timestamp format", lickVariant);
-                context.Result = CreateSecurityError(traceId, "Invalid LICK timestamp format", 400);
-                return;
-            }
-
-            var isValid = lickSigner.Verify(body, ts, signature);
-
-            if (!isValid)
-            {
-                await LogSecurityFailure(auditTrail, traceId, path, "Invalid LICK signature", lickVariant);
-                context.Result = CreateSecurityError(traceId, "Invalid LICK signature - security operation denied", 401);
-                return;
-            }
-
-            // Validate that the variant is one of the accepted security variants
-            if (!RequiredVariants.Contains(lickVariant, StringComparer.OrdinalIgnoreCase))
-            {
-                await LogSecurityFailure(auditTrail, traceId, path, $"Unsupported LICK variant: {lickVariant}", lickVariant);
-                context.Result = CreateSecurityError(traceId, $"LICK variant '{lickVariant}' not authorized for security operations. Use one of: {string.Join(", ", RequiredVariants)}", 403);
-                return;
-            }
-
-            // Validate UV mode is one of the accepted modes
-            if (!RequiredUVModes.Contains(uvMode, StringComparer.OrdinalIgnoreCase))
-            {
-                await LogSecurityFailure(auditTrail, traceId, path, $"Unsupported UV mode: {uvMode}", lickVariant);
-                context.Result = CreateSecurityError(traceId, $"UV mode '{uvMode}' not authorized for security operations. Use one of: {string.Join(", ", RequiredUVModes)}", 403);
-                return;
-            }
-
-            // Validate OmniVision is enabled for security operations
-            if (!string.Equals(omniVision, "true", StringComparison.OrdinalIgnoreCase))
-            {
-                await LogSecurityFailure(auditTrail, traceId, path, "OmniVision not enabled", lickVariant);
-                context.Result = CreateSecurityError(traceId, "OmniVision must be enabled (x-omnivision-enabled: true) for security operations", 403);
-                return;
-            }
-
-            // Validate Quantum Handshake is active for security operations
-            if (!string.Equals(quantumHandshake, "true", StringComparison.OrdinalIgnoreCase))
-            {
-                await LogSecurityFailure(auditTrail, traceId, path, "Quantum Handshake not active", lickVariant);
-                context.Result = CreateSecurityError(traceId, "Quantum Handshake must be active (x-quantum-handshake: true) for security operations", 403);
-                return;
-            }
-
-            // Set authentication context for downstream handlers
-            context.HttpContext.Items["LickAuthenticated"] = true;
-            context.HttpContext.Items["LickVariant"] = lickVariant;
-            context.HttpContext.Items["LickTimestamp"] = ts;
-            context.HttpContext.Items["LickRouteHint"] = routeHint;
-            context.HttpContext.Items["UVMode"] = uvMode;
-            context.HttpContext.Items["OmniVisionEnabled"] = true;
-            context.HttpContext.Items["QuantumHandshakeActive"] = true;
-            context.HttpContext.Items["SecurityTraceId"] = traceId;
-
-            if (auditTrail != null)
-            {
-                await auditTrail.LogAsync("GadgetSecurityAuthSucceeded", new
-                {
-                    traceId,
-                    path,
-                    lickVariant,
-                    uvMode,
-                    omniVisionEnabled = true,
-                    quantumHandshakeActive = true,
-                    timestamp = ts,
-                    routeHint,
-                    securityLevel = "all-lick-uv-omnivision-quantum"
-                });
-            }
+                traceId,
+                path,
+                lickVariant,
+                uvMode,
+                omniVisionEnabled = true,
+                quantumHandshakeActive = true,
+                timestamp = ts,
+                routeHint,
+                securityLevel = "all-lick-uv-omnivision-quantum"
+            });
         }
     }
 
