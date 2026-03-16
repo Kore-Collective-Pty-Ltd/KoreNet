@@ -472,8 +472,6 @@ def format_currency(amount: float, currency: str = "ZAR") -> str:
 
 
 def execute_fabric_grpc_treasury_transfer(
-    kore_id: str,
-    uetr: str,
     amount: float,
     beneficiary_name: str,
     payshap_id: str,
@@ -1245,8 +1243,6 @@ class StandardBankPayShapPayment:
         print("=" * 80)
 
         fabric_result = execute_fabric_grpc_treasury_transfer(
-            kore_id=self.kore_id,
-            uetr=self.uetr,
             amount=TRANSFER_AMOUNT,
             beneficiary_name=BENEFICIARY_ACCOUNT["accountName"],
             payshap_id=BENEFICIARY_ACCOUNT["payshapId"],
