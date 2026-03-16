@@ -1,7 +1,7 @@
 """PaymentSwiftStatusTrackerR71 - Production-grade service."""
 from __future__ import annotations
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
@@ -22,7 +22,7 @@ class PaymentSwiftStatusTrackerR71:
         self._items: Dict[str, PaymentSwiftStatusEntryR71] = {}
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, **kwargs: Any) -> PaymentSwiftStatusEntryR71:
-        item = PaymentSwiftStatusEntryR71(**{k: v for k, v in kwargs.items() if hasattr(PaymentSwiftStatusEntryR71, k)})
+        item = PaymentSwiftStatusEntryR71(**{k: v for k, v in kwargs.items() if k in {f.name for f in fields(PaymentSwiftStatusEntryR71)}})
         self._items[item.item_id] = item
         return item
     def get(self, item_id: str) -> Optional[PaymentSwiftStatusEntryR71]:

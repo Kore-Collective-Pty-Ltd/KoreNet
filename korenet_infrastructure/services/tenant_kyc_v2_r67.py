@@ -1,7 +1,7 @@
 """TenantKYCV2R67 - Production-grade service."""
 from __future__ import annotations
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
@@ -22,7 +22,7 @@ class TenantKYCV2R67:
         self._items: Dict[str, TenantKYCV2R67Item] = {}
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, **kwargs: Any) -> TenantKYCV2R67Item:
-        item = TenantKYCV2R67Item(**{k: v for k, v in kwargs.items() if hasattr(TenantKYCV2R67Item, k)})
+        item = TenantKYCV2R67Item(**{k: v for k, v in kwargs.items() if k in {f.name for f in fields(TenantKYCV2R67Item)}})
         self._items[item.item_id] = item
         return item
     def get(self, item_id: str) -> Optional[TenantKYCV2R67Item]:
