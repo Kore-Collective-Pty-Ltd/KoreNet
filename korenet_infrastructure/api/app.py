@@ -4622,7 +4622,7 @@ def create_app(
         cbs = webhook_retry_mgr.list_circuit_breakers()
         return {"total": len(cbs), "circuit_breakers": [cb.to_dict() for cb in cbs]}
 
-    @app.post("/api/v1/webhook-retry/circuit-breakers/{endpoint_url}/reset", tags=["webhook-retry"])
+    @app.post("/api/v1/webhook-retry/circuit-breakers/{endpoint_url:path}/reset", tags=["webhook-retry"])
     async def webhook_retry_reset_cb(
         endpoint_url: str,
         _user: dict = Depends(auth_mw.require_permission(Permission.SYSTEM_CONFIG)),
