@@ -82,6 +82,7 @@ class Permission(Enum):
 
     # Compliance
     COMPLIANCE_READ = "compliance:read"
+    COMPLIANCE_MANAGE = "compliance:manage"
 
     # Dashboard
     DASHBOARD_READ = "dashboard:read"
@@ -104,6 +105,7 @@ ROLE_PERMISSIONS: Dict[Role, Set[Permission]] = {
         Permission.SETTLEMENT_EXECUTE,
         Permission.TOPOLOGY_READ,
         Permission.COMPLIANCE_READ,
+        Permission.COMPLIANCE_MANAGE,
         Permission.DASHBOARD_READ,
     },
     Role.VIEWER: {
