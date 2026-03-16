@@ -75,23 +75,41 @@ async function computeLickSignature(body: string, timestamp: string, hmacKey: st
 }
 
 /**
+ * Cached server time offset (in milliseconds) to avoid extra HTTP round-trips.
+ * Recalculated every 5 minutes or on first call.
+ */
+let _serverTimeOffsetMs = 0
+let _serverTimeOffsetLastSync = 0
+const SERVER_TIME_SYNC_INTERVAL_MS = 5 * 60 * 1000
+
+/**
  * Fetches the current server timestamp for LICK signature synchronization.
+ * Caches the offset between local and server time to avoid an extra HTTP
+ * round-trip on every security API call. Offset is refreshed every 5 minutes.
  * Falls back to local time if the server is unreachable.
  */
 async function getServerTimestamp(apiBaseUrl: string): Promise<string> {
+  const now = Date.now()
+
+  if (now - _serverTimeOffsetLastSync < SERVER_TIME_SYNC_INTERVAL_MS && _serverTimeOffsetLastSync > 0) {
+    return Math.floor((now + _serverTimeOffsetMs) / 1000).toString()
+  }
+
   try {
     const response = await fetch(`${apiBaseUrl.replace('/api/v1', '')}/health`)
     if (response.ok) {
-      // Use the Date header from the server response for time synchronization
       const serverDate = response.headers.get('date')
       if (serverDate) {
-        return Math.floor(new Date(serverDate).getTime() / 1000).toString()
+        const serverTimeMs = new Date(serverDate).getTime()
+        _serverTimeOffsetMs = serverTimeMs - now
+        _serverTimeOffsetLastSync = now
+        return Math.floor(serverTimeMs / 1000).toString()
       }
     }
   } catch {
     // Fall back to local time if server is unreachable
   }
-  return Math.floor(Date.now() / 1000).toString()
+  return Math.floor(now / 1000).toString()
 }
 
 /**
