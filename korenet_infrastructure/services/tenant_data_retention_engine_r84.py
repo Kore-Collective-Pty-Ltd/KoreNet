@@ -1,7 +1,7 @@
 """TenantDataRetentionEngineR84 - Production-grade service."""
 from __future__ import annotations
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
@@ -22,7 +22,7 @@ class TenantDataRetentionEngineR84:
         self._items: Dict[str, TenantDataRetentionRecordR84] = {}
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, **kwargs: Any) -> TenantDataRetentionRecordR84:
-        item = TenantDataRetentionRecordR84(**{k: v for k, v in kwargs.items() if hasattr(TenantDataRetentionRecordR84, k)})
+        item = TenantDataRetentionRecordR84(**{k: v for k, v in kwargs.items() if k in {f.name for f in fields(TenantDataRetentionRecordR84)}})
         self._items[item.item_id] = item
         return item
     def get(self, item_id: str) -> Optional[TenantDataRetentionRecordR84]:
