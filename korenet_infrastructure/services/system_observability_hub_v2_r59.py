@@ -1,7 +1,7 @@
 """SystemObservabilityHubV2R59 - Production-grade service."""
 from __future__ import annotations
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
@@ -22,7 +22,7 @@ class SystemObservabilityHubV2R59:
         self._items: Dict[str, SystemObservabilityHubV2R59Item] = {}
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, **kwargs: Any) -> SystemObservabilityHubV2R59Item:
-        item = SystemObservabilityHubV2R59Item(**{k: v for k, v in kwargs.items() if hasattr(SystemObservabilityHubV2R59Item, k)})
+        item = SystemObservabilityHubV2R59Item(**{k: v for k, v in kwargs.items() if k in {f.name for f in fields(SystemObservabilityHubV2R59Item)}})
         self._items[item.item_id] = item
         return item
     def get(self, item_id: str) -> Optional[SystemObservabilityHubV2R59Item]:
