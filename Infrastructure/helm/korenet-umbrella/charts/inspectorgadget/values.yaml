@@ -305,6 +305,9 @@ omniversalIntegration:
     redis: true
 lick:
   enabled: true
+  serverWideEnabled: true
+  securityEndpointEnforcement: true
+  failClosed: true
   variants:
   - any
   - uv
@@ -315,8 +318,31 @@ lick:
   - universal
   - sovereign
   - world
+  - military
+  - quantum
+  - primeval
+  - grandmaster
+  - genesis
+  - celestial
+  - transcendental
+  - passport
+  - symbolic
+  - expert
+  - enterprise
+  protectedEndpoints:
+  - /api/v1/InspectorGadget/ss7/exploit
+  - /api/v1/InspectorGadget/ss7/full-exploit
+  - /api/v1/InspectorGadget/cellular/track
+  - /api/v1/InspectorGadget/osint/profile
+  - /api/v1/InspectorGadget/osint/multi-agent
+  - /api/v1/InspectorGadget/blockchain/track
+  - /api/v1/InspectorGadget/communications/intercept
+  - /api/v1/InspectorGadget/financial/analyze
+  - /api/v1/Orchestration/execute
+  - /api/v1/integration/*
 uvAuth:
   enabled: true
+  allModesRequired: true
   modes:
   - standard
   - enhanced
@@ -326,6 +352,15 @@ uvAuth:
   - enterprise
   - expert
   - world
+omniVision:
+  enabled: true
+  crossLayerVisibility: true
+  requiredForSecurityEndpoints: true
+quantumHandshake:
+  enabled: true
+  requiredForSecurityEndpoints: true
+  postQuantumCryptography: true
+  quantumKeyDistribution: true
 omegaUltraSovereign:
   enabled: true
   tier: Omega Ultra Prime Infinity+++
