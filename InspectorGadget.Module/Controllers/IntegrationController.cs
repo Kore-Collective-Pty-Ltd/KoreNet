@@ -189,6 +189,7 @@ public class IntegrationController : ControllerBase
     }
 
     [HttpGet("status/all")]
+    [RequireLickSecurity]
     public async Task<ActionResult> GetAllIntegrationStatus()
     {
         try
