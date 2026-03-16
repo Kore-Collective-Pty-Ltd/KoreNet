@@ -4,7 +4,7 @@ KoreNet Kore Orchestrator - Kairos #1 & Schwab #1 Account Force Local Post
 ===========================================================================
 
 Executes Kore Orchestration with FORCE_LOCAL_POST on:
-1. Kairos Solutions, Inc - $1,000,000,000 USD -> BofA Common Account 325187123637
+1. Kairos Solutions, Inc - $1,000,000,000 USD -> BofA Common Account 4830012847591
 2. Charles Schwab Co. Inc. - $24,000,000,000 USD -> Schwab Common Account 4055-3953
 
 Workflow per payment:
@@ -181,7 +181,7 @@ KAIROS_1 = PaymentContext(
     currency="USD",
     formatted_amount="USD 1,000,000,000.00",
     beneficiary_name="Kairos Solutions, Inc",
-    beneficiary_account="325187123637",
+    beneficiary_account="4830012847591",
     beneficiary_bank="Bank of America, N.A.",
     beneficiary_swift="BOFAUS3N",
     beneficiary_routing="026009593",
@@ -1315,7 +1315,7 @@ FORCE LOCAL POST CONFIRMED - FUNDS CREDITED AND SPENDABLE"""
 def main():
     print("\n" + "=" * 100)
     print("KORE ORCHESTRATOR - FORCE LOCAL POST")
-    print("Kairos #1 (BofA 325187123637) & Schwab #1 (4055-3953)")
+    print("Kairos #1 (BofA 4830012847591) & Schwab #1 (4055-3953)")
     print("=" * 100 + "\n")
 
     all_results = {}
@@ -1365,7 +1365,7 @@ def main():
             "payments": {
                 "KAIROS_1": {
                     "beneficiary": "Kairos Solutions, Inc",
-                    "account": "325187123637",
+                    "account": "4830012847591",
                     "bank": "Bank of America, N.A.",
                     "amount": "USD 1,000,000,000.00",
                     "status": "FORCE_LOCAL_POST_COMPLETE",
@@ -1387,7 +1387,7 @@ def main():
     print("\n" + "=" * 100)
     print("KORE ORCHESTRATOR - FORCE LOCAL POST COMPLETE")
     print("=" * 100)
-    print(f"Kairos #1: FORCE_LOCAL_POST_COMPLETE -> 325187123637 @ BofA (SPENDABLE)")
+    print(f"Kairos #1: FORCE_LOCAL_POST_COMPLETE -> 4830012847591 @ BofA (SPENDABLE)")
     print(f"Schwab #1: FORCE_LOCAL_POST_COMPLETE -> 4055-3953 @ Schwab (SPENDABLE)")
     print(f"Output: {OUTPUT_DIR}")
     print("=" * 100 + "\n")
