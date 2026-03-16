@@ -92,6 +92,7 @@ from ..services.security_hardening import SecurityHardeningManager
 from ..services.observability import ObservabilityManager
 from ..services.bank_onboarding_automation import BankOnboardingAutomation
 from ..services.load_testing import LoadTestingManager
+from ..services.sarb_pasa_certification import SARBPASACertificationManager, CertificationType
 from ..swift import SWIFTConnector
 from ..topology import TopologyManager
 from ..middleware.auth_middleware import AuthMiddleware, PUBLIC_PATHS
@@ -380,6 +381,12 @@ def create_app(
 
     # R6-6: Load Testing Manager (benchmarks, connection pooling, caching)
     load_testing = LoadTestingManager()
+
+    # R6-7: SARB/PASA Certification Manager (regulatory certification lifecycle)
+    sarb_pasa = SARBPASACertificationManager(
+        entity_name=os.environ.get("KORENET_ENTITY_NAME", "KoreNet Pty Ltd"),
+        entity_reg=os.environ.get("KORENET_ENTITY_REG", ""),
+    )
 
     # Register gRPC handlers wired to the interceptor
     def _grpc_submit_payment(req: Dict[str, Any]) -> Dict[str, Any]:
@@ -2728,7 +2735,7 @@ def create_app(
         return result
 
     @app.post("/api/v1/redis-rate-limiter/reset/{client_id}", tags=["Redis Rate Limiter"],
-              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+              dependencies=[Depends(auth_mw.require_permission("system:config"))])
     def redis_rl_reset(client_id: str) -> Dict[str, Any]:
         """Reset rate limit counters for a client."""
         redis_rate_limiter.reset_client(client_id)
@@ -2748,7 +2755,7 @@ def create_app(
         event_types: List[str] = Field(default_factory=list, description="Event types to subscribe to")
 
     @app.post("/api/v1/webhook-engine/subscribe", tags=["Webhook Delivery Engine"],
-              dependencies=[Depends(auth_mw.require_permission("webhook:manage"))])
+              dependencies=[Depends(auth_mw.require_permission("system:config"))])
     def webhook_engine_subscribe(request: WebhookSubscribeRequest) -> Dict[str, Any]:
         """Subscribe to webhook events."""
         sub = webhook_engine.subscribe(
@@ -2759,7 +2766,7 @@ def create_app(
         return sub.to_dict()
 
     @app.delete("/api/v1/webhook-engine/{subscription_id}", tags=["Webhook Delivery Engine"],
-                dependencies=[Depends(auth_mw.require_permission("webhook:manage"))])
+                dependencies=[Depends(auth_mw.require_permission("system:config"))])
     def webhook_engine_unsubscribe(subscription_id: str) -> Dict[str, Any]:
         """Unsubscribe from webhook events."""
         success = webhook_engine.unsubscribe(subscription_id)
@@ -2775,7 +2782,7 @@ def create_app(
         return {"total": len(subs), "subscriptions": [s.to_dict() for s in subs]}
 
     @app.post("/api/v1/webhook-engine/dispatch", tags=["Webhook Delivery Engine"],
-              dependencies=[Depends(auth_mw.require_permission("webhook:manage"))])
+              dependencies=[Depends(auth_mw.require_permission("system:config"))])
     async def webhook_engine_dispatch(event_type: str = Query(...), payload: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """Dispatch a webhook event to all subscribers."""
         records = await asyncio.to_thread(webhook_engine.dispatch_event, event_type, payload or {})
@@ -2810,7 +2817,7 @@ def create_app(
         tier: str = Field(default="STANDARD", description="Tier: STANDARD, PROFESSIONAL, ENTERPRISE, SOVEREIGN")
 
     @app.post("/api/v1/tenant-isolation/workspace", tags=["Tenant Isolation"],
-              dependencies=[Depends(auth_mw.require_permission("tenant:manage"))])
+              dependencies=[Depends(auth_mw.require_permission("system:config"))])
     def tenant_iso_create(request: TenantWorkspaceCreateRequest) -> Dict[str, Any]:
         """Create an isolated tenant workspace."""
         ws = tenant_isolation.create_workspace(
@@ -2971,7 +2978,7 @@ def create_app(
         strategy: str = Field(default="BLUE_GREEN", description="Deploy strategy")
 
     @app.post("/api/v1/cicd/deploy", tags=["CI/CD Hardening"],
-              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+              dependencies=[Depends(auth_mw.require_permission("system:config"))])
     def cicd_deploy(request: DeployRequest) -> Dict[str, Any]:
         """Deploy a version to an environment."""
         try:
@@ -2987,7 +2994,7 @@ def create_app(
             raise HTTPException(status_code=400, detail=str(e))
 
     @app.post("/api/v1/cicd/rollback/{environment}", tags=["CI/CD Hardening"],
-              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+              dependencies=[Depends(auth_mw.require_permission("system:config"))])
     def cicd_rollback(environment: str, reason: str = Query(default="")) -> Dict[str, Any]:
         """Rollback to previous deployment in an environment."""
         dep = cicd_manager.rollback(environment, reason)
@@ -2996,7 +3003,7 @@ def create_app(
         return dep.to_dict()
 
     @app.post("/api/v1/cicd/promote", tags=["CI/CD Hardening"],
-              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+              dependencies=[Depends(auth_mw.require_permission("system:config"))])
     def cicd_promote(from_env: str = Query(...), to_env: str = Query(...)) -> Dict[str, Any]:
         """Promote deployment from one environment to another."""
         try:
@@ -3065,7 +3072,7 @@ def create_app(
         return result.to_dict()
 
     @app.post("/api/v1/redis-rate/reset", tags=["Redis Rate Backend"],
-              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+              dependencies=[Depends(auth_mw.require_permission("system:config"))])
     def redis_rate_reset(client_id: str = Query(default="default")) -> Dict[str, Any]:
         """Reset rate limit for a client."""
         redis_rate_backend.reset(client_id)
@@ -3107,7 +3114,7 @@ def create_app(
 
     # R5-3: Webhook Retry Worker
     @app.post("/api/v1/webhook-retry/process", tags=["Webhook Retry Worker"],
-              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+              dependencies=[Depends(auth_mw.require_permission("system:config"))])
     def webhook_retry_process() -> Dict[str, Any]:
         """Process the webhook retry queue."""
         result = webhook_retry.process_retry_queue()
@@ -3135,7 +3142,7 @@ def create_app(
         return {"total": len(health), "subscriptions": [h.to_dict() if hasattr(h, "to_dict") else h for h in health]}
 
     @app.post("/api/v1/webhook-retry/manual/{delivery_id}", tags=["Webhook Retry Worker"],
-              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+              dependencies=[Depends(auth_mw.require_permission("system:config"))])
     def webhook_retry_manual(delivery_id: str) -> Dict[str, Any]:
         """Manually retry a specific delivery."""
         result = webhook_retry.manual_retry(delivery_id)
@@ -3158,14 +3165,14 @@ def create_app(
         return {"total": len(services), "services": services}
 
     @app.post("/api/v1/grpc-runtime/start", tags=["gRPC Runtime"],
-              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+              dependencies=[Depends(auth_mw.require_permission("system:config"))])
     def grpc_runtime_start() -> Dict[str, Any]:
         """Start the gRPC server."""
         grpc_runtime.start()
         return {"status": "started", "state": grpc_runtime._state.value}
 
     @app.post("/api/v1/grpc-runtime/stop", tags=["gRPC Runtime"],
-              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+              dependencies=[Depends(auth_mw.require_permission("system:config"))])
     def grpc_runtime_stop() -> Dict[str, Any]:
         """Stop the gRPC server."""
         grpc_runtime.stop()
@@ -3264,7 +3271,7 @@ def create_app(
         return {"total": len(alerts), "alerts": [a.to_dict() if hasattr(a, "to_dict") else a for a in alerts]}
 
     @app.post("/api/v1/compliance-dashboard/alerts/{alert_id}/acknowledge", tags=["Compliance Dashboard"],
-              dependencies=[Depends(auth_mw.require_permission("compliance:review"))])
+              dependencies=[Depends(auth_mw.require_permission("compliance:manage"))])
     def compliance_dashboard_ack_alert(alert_id: str) -> Dict[str, Any]:
         """Acknowledge a compliance alert."""
         result = compliance_dashboard_svc.acknowledge_alert(alert_id)
@@ -3273,7 +3280,7 @@ def create_app(
         return {"status": "acknowledged", "alert_id": alert_id}
 
     @app.post("/api/v1/compliance-dashboard/report", tags=["Compliance Dashboard"],
-              dependencies=[Depends(auth_mw.require_permission("compliance:review"))])
+              dependencies=[Depends(auth_mw.require_permission("compliance:manage"))])
     def compliance_dashboard_report(report_type: str = Query(default="MONTHLY")) -> Dict[str, Any]:
         """Generate a compliance report."""
         report = compliance_dashboard_svc.generate_report(report_type=report_type)
@@ -3293,7 +3300,7 @@ def create_app(
         git_branch: str = Field(default="")
 
     @app.post("/api/v1/bluegreen/deploy", tags=["Blue-Green Executor"],
-              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+              dependencies=[Depends(auth_mw.require_permission("system:config"))])
     def bluegreen_deploy(request: BlueGreenDeployRequest) -> Dict[str, Any]:
         """Execute a blue-green deployment."""
         execution = bluegreen_executor.execute_deployment(
@@ -3305,7 +3312,7 @@ def create_app(
         return execution.to_dict()
 
     @app.post("/api/v1/bluegreen/rollback/{execution_id}", tags=["Blue-Green Executor"],
-              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+              dependencies=[Depends(auth_mw.require_permission("system:config"))])
     def bluegreen_rollback(execution_id: str, reason: str = Query(default="")) -> Dict[str, Any]:
         """Rollback a blue-green deployment."""
         result = bluegreen_executor.rollback_deployment(execution_id, reason=reason)
@@ -3348,7 +3355,7 @@ def create_app(
         return {"total": len(scenarios), "scenarios": scenarios}
 
     @app.post("/api/v1/e2e-test/run", tags=["E2E Test Harness"],
-              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+              dependencies=[Depends(auth_mw.require_permission("system:config"))])
     def e2e_test_run(tags: Optional[str] = Query(default=None)) -> Dict[str, Any]:
         """Run all test scenarios (optionally filtered by tags)."""
         tag_list = tags.split(",") if tags else None
@@ -3356,14 +3363,14 @@ def create_app(
         return run.to_dict()
 
     @app.post("/api/v1/e2e-test/run/{scenario_id}", tags=["E2E Test Harness"],
-              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+              dependencies=[Depends(auth_mw.require_permission("system:config"))])
     def e2e_test_run_scenario(scenario_id: str) -> Dict[str, Any]:
         """Run a specific test scenario."""
         run = e2e_harness.run_scenario(scenario_id)
         return run.to_dict()
 
     @app.post("/api/v1/e2e-test/regression", tags=["E2E Test Harness"],
-              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+              dependencies=[Depends(auth_mw.require_permission("system:config"))])
     def e2e_test_regression() -> Dict[str, Any]:
         """Run the full regression test suite."""
         run = e2e_harness.run_regression()
@@ -3424,7 +3431,7 @@ def create_app(
         return {"total": len(templates), "templates": [t.to_dict() for t in templates]}
 
     @app.post("/api/v1/azure/templates/generate", tags=["Azure Infrastructure"],
-              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+              dependencies=[Depends(auth_mw.require_permission("system:config"))])
     def azure_generate_template(
         template_type: str = Query(default="full"),
     ) -> Dict[str, Any]:
@@ -3433,7 +3440,7 @@ def create_app(
         return template.to_dict()
 
     @app.get("/api/v1/azure/secrets/{secret_name}", tags=["Azure Infrastructure"],
-             dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+             dependencies=[Depends(auth_mw.require_permission("system:config"))])
     def azure_get_secret(secret_name: str) -> Dict[str, Any]:
         """Get a secret from Key Vault."""
         secret = azure_infra.get_secret(secret_name)
@@ -3536,7 +3543,7 @@ def create_app(
         return result
 
     @app.post("/api/v1/security/sign", tags=["Security Hardening"],
-              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+              dependencies=[Depends(auth_mw.require_permission("system:config"))])
     def security_sign_request(
         method: str = Query(default="GET"), path: str = Query(default="/"),
         body: str = Query(default=""),
@@ -3609,7 +3616,7 @@ def create_app(
         return {"total": len(rules), "rules": [r.to_dict() for r in rules]}
 
     @app.post("/api/v1/observability/alerts/evaluate", tags=["Observability"],
-              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+              dependencies=[Depends(auth_mw.require_permission("system:config"))])
     def observability_evaluate_alerts() -> Dict[str, Any]:
         """Evaluate all alert rules."""
         results = observability.evaluate_alerts()
@@ -3636,7 +3643,7 @@ def create_app(
 
     # R6-5: Bank Onboarding Automation
     @app.post("/api/v1/onboarding-auto/start", tags=["Bank Onboarding Automation"],
-              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+              dependencies=[Depends(auth_mw.require_permission("system:config"))])
     def onboarding_auto_start(
         bank_bic: str = Query(...), bank_name: str = Query(...),
         contact_email: str = Query(default=""), contact_name: str = Query(default=""),
@@ -3649,7 +3656,7 @@ def create_app(
         return onboarding.to_dict()
 
     @app.post("/api/v1/onboarding-auto/sa-banks", tags=["Bank Onboarding Automation"],
-              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+              dependencies=[Depends(auth_mw.require_permission("system:config"))])
     def onboarding_auto_sa_banks() -> Dict[str, Any]:
         """Start onboarding for all 6 SA banks."""
         results = onboarding_automation.start_sa_banks_onboarding()
@@ -3678,7 +3685,7 @@ def create_app(
         return onboarding.to_dict()
 
     @app.post("/api/v1/onboarding-auto/{onboarding_id}/fast-track", tags=["Bank Onboarding Automation"],
-              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+              dependencies=[Depends(auth_mw.require_permission("system:config"))])
     def onboarding_auto_fast_track(onboarding_id: str) -> Dict[str, Any]:
         """Fast-track an onboarding to PRODUCTION."""
         result = onboarding_automation.fast_track_onboarding(onboarding_id)
@@ -3687,7 +3694,7 @@ def create_app(
         return result.to_dict()
 
     @app.post("/api/v1/onboarding-auto/{onboarding_id}/advance", tags=["Bank Onboarding Automation"],
-              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+              dependencies=[Depends(auth_mw.require_permission("system:config"))])
     def onboarding_auto_advance(onboarding_id: str) -> Dict[str, Any]:
         """Advance onboarding to next phase."""
         result = onboarding_automation.advance_phase(onboarding_id)
@@ -3696,7 +3703,7 @@ def create_app(
         return result.to_dict()
 
     @app.post("/api/v1/onboarding-auto/{onboarding_id}/sandbox", tags=["Bank Onboarding Automation"],
-              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+              dependencies=[Depends(auth_mw.require_permission("system:config"))])
     def onboarding_auto_sandbox(onboarding_id: str) -> Dict[str, Any]:
         """Provision sandbox environment."""
         sandbox = onboarding_automation.provision_sandbox(onboarding_id)
@@ -3705,7 +3712,7 @@ def create_app(
         return sandbox.to_dict()
 
     @app.post("/api/v1/onboarding-auto/{onboarding_id}/connectivity-test", tags=["Bank Onboarding Automation"],
-              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+              dependencies=[Depends(auth_mw.require_permission("system:config"))])
     def onboarding_auto_connectivity_test(onboarding_id: str) -> Dict[str, Any]:
         """Run connectivity test."""
         return onboarding_automation.run_connectivity_test(onboarding_id)
@@ -3719,7 +3726,7 @@ def create_app(
         return {"total": len(scenarios), "scenarios": [s.to_dict() for s in scenarios]}
 
     @app.post("/api/v1/load-test/run/{scenario_id}", tags=["Load Testing"],
-              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+              dependencies=[Depends(auth_mw.require_permission("system:config"))])
     def load_test_run_scenario(scenario_id: str) -> Dict[str, Any]:
         """Run a load test scenario."""
         result = load_testing.run_scenario(scenario_id)
@@ -3728,7 +3735,7 @@ def create_app(
         return result.to_dict()
 
     @app.post("/api/v1/load-test/run-all", tags=["Load Testing"],
-              dependencies=[Depends(auth_mw.require_permission("admin:manage"))])
+              dependencies=[Depends(auth_mw.require_permission("system:config"))])
     def load_test_run_all() -> Dict[str, Any]:
         """Run all load test scenarios."""
         results = load_testing.run_all_scenarios()
@@ -3765,6 +3772,91 @@ def create_app(
     def load_test_dashboard() -> Dict[str, Any]:
         """Get load testing dashboard data."""
         return load_testing.get_dashboard()
+
+    # ── SARB/PASA Certification ──────────────────────────────────
+
+    @app.post("/api/v1/certification/start", tags=["SARB/PASA Certification"],
+             dependencies=[Depends(auth_mw.require_permission("system:config"))])
+    def certification_start(cert_type: str = Query(..., description="Certification type")) -> Dict[str, Any]:
+        """Start a new certification process."""
+        try:
+            ct = CertificationType(cert_type)
+        except ValueError:
+            valid = [t.value for t in CertificationType]
+            raise HTTPException(status_code=400, detail=f"Invalid cert_type. Valid: {valid}")
+        cert = sarb_pasa.start_certification(ct)
+        return cert.to_dict()
+
+    @app.post("/api/v1/certification/start-all-sa", tags=["SARB/PASA Certification"],
+             dependencies=[Depends(auth_mw.require_permission("system:config"))])
+    def certification_start_all_sa() -> Dict[str, Any]:
+        """Start all required South Africa certifications."""
+        certs = sarb_pasa.start_all_sa_certifications()
+        return {"started": len(certs), "certifications": [c.to_dict() for c in certs]}
+
+    @app.get("/api/v1/certification/list", tags=["SARB/PASA Certification"],
+            dependencies=[Depends(auth_mw.require_auth)])
+    def certification_list() -> Dict[str, Any]:
+        """List all certifications."""
+        certs = sarb_pasa.list_certifications()
+        return {"total": len(certs), "certifications": [c.to_dict() for c in certs]}
+
+    @app.get("/api/v1/certification/compliance/summary", tags=["SARB/PASA Certification"],
+            dependencies=[Depends(auth_mw.require_auth)])
+    def certification_compliance_summary() -> Dict[str, Any]:
+        """Get overall compliance summary."""
+        return sarb_pasa.get_compliance_summary()
+
+    @app.get("/api/v1/certification/dashboard", tags=["SARB/PASA Certification"],
+            dependencies=[Depends(auth_mw.require_auth)])
+    def certification_dashboard() -> Dict[str, Any]:
+        """Get SARB/PASA certification dashboard data."""
+        return sarb_pasa.get_dashboard()
+
+    @app.get("/api/v1/certification/{cert_id}", tags=["SARB/PASA Certification"],
+            dependencies=[Depends(auth_mw.require_auth)])
+    def certification_get(cert_id: str) -> Dict[str, Any]:
+        """Get certification by ID."""
+        cert = sarb_pasa.get_certification(cert_id)
+        if not cert:
+            raise HTTPException(status_code=404, detail=f"Certification {cert_id} not found")
+        return cert.to_dict()
+
+    @app.post("/api/v1/certification/{cert_id}/checklist/{item_id}/complete",
+             tags=["SARB/PASA Certification"],
+             dependencies=[Depends(auth_mw.require_permission("system:config"))])
+    def certification_complete_item(
+        cert_id: str,
+        item_id: str,
+        evidence_ref: str = Query(default="", description="Evidence reference"),
+        notes: str = Query(default="", description="Notes"),
+    ) -> Dict[str, Any]:
+        """Complete a checklist item."""
+        try:
+            cert = sarb_pasa.complete_checklist_item(cert_id, item_id, evidence_ref, notes)
+        except ValueError as e:
+            raise HTTPException(status_code=404, detail=str(e))
+        if not cert:
+            raise HTTPException(status_code=404, detail=f"Certification {cert_id} not found")
+        return cert.to_dict()
+
+    @app.post("/api/v1/certification/{cert_id}/approve", tags=["SARB/PASA Certification"],
+             dependencies=[Depends(auth_mw.require_permission("system:config"))])
+    def certification_approve(cert_id: str, validity_years: int = Query(default=1)) -> Dict[str, Any]:
+        """Approve a certification."""
+        cert = sarb_pasa.approve_certification(cert_id, validity_years)
+        if not cert:
+            raise HTTPException(status_code=404, detail=f"Certification {cert_id} not found")
+        return cert.to_dict()
+
+    @app.post("/api/v1/certification/{cert_id}/fast-track", tags=["SARB/PASA Certification"],
+             dependencies=[Depends(auth_mw.require_permission("system:config"))])
+    def certification_fast_track(cert_id: str) -> Dict[str, Any]:
+        """Fast-track a certification (complete all items and approve)."""
+        cert = sarb_pasa.fast_track_certification(cert_id)
+        if not cert:
+            raise HTTPException(status_code=404, detail=f"Certification {cert_id} not found")
+        return cert.to_dict()
 
     # ── Dashboard ────────────────────────────────────────────────
 
@@ -3893,6 +3985,7 @@ def create_app(
             "observability": observability.get_dashboard(),
             "onboarding_automation": onboarding_automation.get_dashboard(),
             "load_testing": load_testing.get_dashboard(),
+            "sarb_pasa_certification": sarb_pasa.get_dashboard(),
         }
 
     return app
