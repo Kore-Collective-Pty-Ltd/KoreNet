@@ -200,8 +200,18 @@ class AlembicMigrationsManager:
         changes: Optional[List[Dict[str, str]]] = None,
     ) -> Migration:
         """Generate a new migration from detected schema changes."""
+        # Support both short names (FABRIC) and full enum values (korenet_fabric)
+        _DB_SHORT_NAMES = {
+            "FABRIC": DatabaseTarget.FABRIC,
+            "PERSISTENCE": DatabaseTarget.PERSISTENCE,
+            "ONBOARDING": DatabaseTarget.ONBOARDING,
+            "TOPOLOGY": DatabaseTarget.TOPOLOGY,
+            "SWIFT": DatabaseTarget.SWIFT,
+            "AUDIT": DatabaseTarget.AUDIT,
+            "ALL": DatabaseTarget.ALL,
+        }
         try:
-            db_target = DatabaseTarget(database) if database != "ALL" else DatabaseTarget.ALL
+            db_target = _DB_SHORT_NAMES.get(database.upper()) or DatabaseTarget(database)
         except ValueError:
             db_target = DatabaseTarget.FABRIC
 
