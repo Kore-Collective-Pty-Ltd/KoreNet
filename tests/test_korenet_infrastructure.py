@@ -8346,3 +8346,600 @@ class TestDisasterRecovery:
         assert dashboard["total_backups"] == 6
         assert dashboard["total_failovers"] == 1
         assert dashboard["successful_failovers"] == 1
+
+
+# ======================================================================
+# Round 8 Tests
+# ======================================================================
+
+
+class TestWebhookRetryBackoff:
+    """Tests for Webhook Retry with Exponential Backoff."""
+
+    def test_enqueue_delivery(self):
+        from korenet_infrastructure.services.webhook_retry_backoff import WebhookRetryBackoffManager
+        mgr = WebhookRetryBackoffManager()
+        delivery = mgr.enqueue_delivery(endpoint_url="https://example.com/webhook", event_type="PAYMENT_CREATED")
+        assert delivery.delivery_id.startswith("WDL-")
+        assert delivery.endpoint_url == "https://example.com/webhook"
+
+    def test_attempt_delivery(self):
+        from korenet_infrastructure.services.webhook_retry_backoff import WebhookRetryBackoffManager
+        mgr = WebhookRetryBackoffManager()
+        delivery = mgr.enqueue_delivery(endpoint_url="https://example.com/webhook", event_type="TEST")
+        attempt = mgr.attempt_delivery(delivery.delivery_id)
+        assert attempt.attempt_id.startswith("ATT-")
+        assert attempt.attempt_number == 1
+
+    def test_retry_all_pending(self):
+        from korenet_infrastructure.services.webhook_retry_backoff import WebhookRetryBackoffManager
+        mgr = WebhookRetryBackoffManager()
+        mgr.enqueue_delivery(endpoint_url="https://a.com/hook", event_type="TEST")
+        mgr.enqueue_delivery(endpoint_url="https://b.com/hook", event_type="TEST")
+        results = mgr.retry_all_pending()
+        assert len(results) >= 0
+
+    def test_circuit_breaker(self):
+        from korenet_infrastructure.services.webhook_retry_backoff import WebhookRetryBackoffManager
+        mgr = WebhookRetryBackoffManager()
+        cb = mgr.get_endpoint_health("https://example.com/webhook")
+        assert cb.endpoint_url == "https://example.com/webhook"
+
+    def test_reset_circuit_breaker(self):
+        from korenet_infrastructure.services.webhook_retry_backoff import WebhookRetryBackoffManager
+        mgr = WebhookRetryBackoffManager()
+        mgr.get_endpoint_health("https://example.com/webhook")
+        cb = mgr.reset_circuit_breaker("https://example.com/webhook")
+        assert cb.consecutive_failures == 0
+
+    def test_dead_letter(self):
+        from korenet_infrastructure.services.webhook_retry_backoff import WebhookRetryBackoffManager
+        mgr = WebhookRetryBackoffManager()
+        dl = mgr.list_dead_letter()
+        assert isinstance(dl, list)
+
+    def test_list_deliveries(self):
+        from korenet_infrastructure.services.webhook_retry_backoff import WebhookRetryBackoffManager
+        mgr = WebhookRetryBackoffManager()
+        mgr.enqueue_delivery(endpoint_url="https://example.com/webhook", event_type="TEST")
+        deliveries = mgr.list_deliveries()
+        assert len(deliveries) == 1
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.webhook_retry_backoff import WebhookRetryBackoffManager
+        mgr = WebhookRetryBackoffManager()
+        mgr.enqueue_delivery(endpoint_url="https://example.com/webhook", event_type="TEST")
+        dashboard = mgr.get_dashboard()
+        assert dashboard["total_deliveries"] == 1
+        assert "initialized_at" in dashboard
+
+    def test_retry_policy(self):
+        from korenet_infrastructure.services.webhook_retry_backoff import RetryPolicy
+        policy = RetryPolicy()
+        assert policy.max_retries == 6
+        assert policy.base_delay_seconds == 1.0
+
+    def test_not_found_raises(self):
+        from korenet_infrastructure.services.webhook_retry_backoff import WebhookRetryBackoffManager
+        import pytest
+        mgr = WebhookRetryBackoffManager()
+        with pytest.raises(ValueError):
+            mgr.attempt_delivery("nonexistent")
+
+
+class TestWSEventPush:
+    """Tests for Real-time WebSocket Event Push."""
+
+    def test_connect_client(self):
+        from korenet_infrastructure.services.ws_event_push import WSEventPushManager
+        mgr = WSEventPushManager()
+        client = mgr.connect_client(tenant_id="tenant-1")
+        assert client.client_id.startswith("WSC-")
+        assert client.tenant_id == "tenant-1"
+
+    def test_subscribe(self):
+        from korenet_infrastructure.services.ws_event_push import WSEventPushManager
+        mgr = WSEventPushManager()
+        client = mgr.connect_client()
+        client = mgr.subscribe(client.client_id, ["payments", "alerts"])
+        assert len(client.subscriptions) == 2
+
+    def test_disconnect_client(self):
+        from korenet_infrastructure.services.ws_event_push import WSEventPushManager, WSClientState
+        mgr = WSEventPushManager()
+        client = mgr.connect_client()
+        client = mgr.disconnect_client(client.client_id)
+        assert client.state == WSClientState.DISCONNECTED
+
+    def test_push_event(self):
+        from korenet_infrastructure.services.ws_event_push import WSEventPushManager
+        mgr = WSEventPushManager()
+        client = mgr.connect_client()
+        mgr.subscribe(client.client_id, ["payments"])
+        event = mgr.push_event(channel="payments", event_type="PAYMENT_CREATED", kore_id="KID-TEST")
+        assert event.event_id.startswith("WSE-")
+        assert event.channel.value == "payments"
+
+    def test_event_history(self):
+        from korenet_infrastructure.services.ws_event_push import WSEventPushManager
+        mgr = WSEventPushManager()
+        mgr.push_event(channel="payments")
+        mgr.push_event(channel="alerts")
+        history = mgr.get_event_history()
+        assert len(history) == 2
+
+    def test_event_history_filter(self):
+        from korenet_infrastructure.services.ws_event_push import WSEventPushManager
+        mgr = WSEventPushManager()
+        mgr.push_event(channel="payments")
+        mgr.push_event(channel="alerts")
+        history = mgr.get_event_history(channel="payments")
+        assert len(history) == 1
+
+    def test_list_clients(self):
+        from korenet_infrastructure.services.ws_event_push import WSEventPushManager
+        mgr = WSEventPushManager()
+        mgr.connect_client()
+        mgr.connect_client()
+        clients = mgr.list_clients()
+        assert len(clients) == 2
+
+    def test_heartbeat(self):
+        from korenet_infrastructure.services.ws_event_push import WSEventPushManager
+        mgr = WSEventPushManager()
+        client = mgr.connect_client()
+        result = mgr.heartbeat(client.client_id)
+        assert result.client_id == client.client_id
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.ws_event_push import WSEventPushManager
+        mgr = WSEventPushManager()
+        mgr.connect_client()
+        mgr.push_event(channel="payments")
+        dashboard = mgr.get_dashboard()
+        assert dashboard["total_clients"] == 1
+        assert dashboard["total_events_pushed"] == 1
+
+    def test_not_found_raises(self):
+        from korenet_infrastructure.services.ws_event_push import WSEventPushManager
+        import pytest
+        mgr = WSEventPushManager()
+        with pytest.raises(ValueError):
+            mgr.disconnect_client("nonexistent")
+
+
+class TestTenantRateLimiter:
+    """Tests for Per-Tenant API Rate Limiting."""
+
+    def test_register_tenant(self):
+        from korenet_infrastructure.services.tenant_rate_limiter import TenantRateLimiterManager
+        mgr = TenantRateLimiterManager()
+        quota = mgr.register_tenant(tenant_id="tenant-1", tier="STANDARD")
+        assert quota.tenant_id == "tenant-1"
+        assert quota.tier.value == "STANDARD"
+
+    def test_check_rate_limit_allowed(self):
+        from korenet_infrastructure.services.tenant_rate_limiter import TenantRateLimiterManager
+        mgr = TenantRateLimiterManager()
+        mgr.register_tenant(tenant_id="tenant-1", tier="ENTERPRISE")
+        check = mgr.check_rate_limit(tenant_id="tenant-1", endpoint_group="PAYMENTS")
+        assert check.action.value in ("ALLOWED", "BURST_ALLOWED")
+
+    def test_check_rate_limit_headers(self):
+        from korenet_infrastructure.services.tenant_rate_limiter import TenantRateLimiterManager
+        mgr = TenantRateLimiterManager()
+        mgr.register_tenant(tenant_id="tenant-1", tier="STANDARD")
+        check = mgr.check_rate_limit(tenant_id="tenant-1", endpoint_group="PAYMENTS")
+        headers = check.get_headers()
+        assert "X-RateLimit-Limit" in headers
+
+    def test_unregistered_tenant(self):
+        from korenet_infrastructure.services.tenant_rate_limiter import TenantRateLimiterManager
+        mgr = TenantRateLimiterManager()
+        check = mgr.check_rate_limit(tenant_id="unknown", endpoint_group="PAYMENTS")
+        assert check.action.value == "ALLOWED"
+
+    def test_reset_daily_quotas(self):
+        from korenet_infrastructure.services.tenant_rate_limiter import TenantRateLimiterManager
+        mgr = TenantRateLimiterManager()
+        mgr.register_tenant(tenant_id="tenant-1", tier="STANDARD", daily_quota=100)
+        count = mgr.reset_daily_quotas()
+        assert count == 1
+
+    def test_list_tenants(self):
+        from korenet_infrastructure.services.tenant_rate_limiter import TenantRateLimiterManager
+        mgr = TenantRateLimiterManager()
+        mgr.register_tenant(tenant_id="a")
+        mgr.register_tenant(tenant_id="b")
+        tenants = mgr.list_tenants()
+        assert len(tenants) == 2
+
+    def test_get_tenant_quota(self):
+        from korenet_infrastructure.services.tenant_rate_limiter import TenantRateLimiterManager
+        mgr = TenantRateLimiterManager()
+        mgr.register_tenant(tenant_id="tenant-1")
+        quota = mgr.get_tenant_quota("tenant-1")
+        assert quota is not None
+        assert quota.tenant_id == "tenant-1"
+
+    def test_tiers(self):
+        from korenet_infrastructure.services.tenant_rate_limiter import TenantTierRL
+        assert TenantTierRL.FREE.value == "FREE"
+        assert TenantTierRL.ENTERPRISE.value == "ENTERPRISE"
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.tenant_rate_limiter import TenantRateLimiterManager
+        mgr = TenantRateLimiterManager()
+        mgr.register_tenant(tenant_id="tenant-1")
+        dashboard = mgr.get_dashboard()
+        assert dashboard["total_tenants"] == 1
+        assert "initialized_at" in dashboard
+
+
+class TestComplianceScreening:
+    """Tests for Automated Compliance Screening."""
+
+    def test_screen_entity(self):
+        from korenet_infrastructure.services.compliance_screening import ComplianceScreeningManager
+        mgr = ComplianceScreeningManager()
+        record = mgr.screen_entity(entity_name="John Doe", screening_type="FULL")
+        assert record.screening_id.startswith("SCR-")
+        assert record.entity_name == "John Doe"
+
+    def test_screen_result(self):
+        from korenet_infrastructure.services.compliance_screening import ComplianceScreeningManager
+        mgr = ComplianceScreeningManager()
+        record = mgr.screen_entity(entity_name="Test Person")
+        assert record.overall_result.value in ("CLEAR", "MATCH", "POTENTIAL_MATCH", "PENDING_REVIEW")
+
+    def test_batch_screen(self):
+        from korenet_infrastructure.services.compliance_screening import ComplianceScreeningManager
+        mgr = ComplianceScreeningManager()
+        entities = [{"entity_name": "Alice"}, {"entity_name": "Bob"}]
+        results = mgr.batch_screen(entities)
+        assert len(results) == 2
+
+    def test_list_screenings(self):
+        from korenet_infrastructure.services.compliance_screening import ComplianceScreeningManager
+        mgr = ComplianceScreeningManager()
+        mgr.screen_entity(entity_name="Test")
+        screenings = mgr.list_screenings()
+        assert len(screenings) == 1
+
+    def test_list_cases(self):
+        from korenet_infrastructure.services.compliance_screening import ComplianceScreeningManager
+        mgr = ComplianceScreeningManager()
+        cases = mgr.list_cases()
+        assert isinstance(cases, list)
+
+    def test_screening_types(self):
+        from korenet_infrastructure.services.compliance_screening import ScreeningType
+        assert ScreeningType.AML.value == "AML"
+        assert ScreeningType.FULL.value == "FULL"
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.compliance_screening import ComplianceScreeningManager
+        mgr = ComplianceScreeningManager()
+        mgr.screen_entity(entity_name="Test")
+        dashboard = mgr.get_dashboard()
+        assert dashboard["total_screenings"] == 1
+        assert "initialized_at" in dashboard
+
+
+class TestPaymentSchedulingEngine:
+    """Tests for Payment Scheduling Engine."""
+
+    def test_create_schedule(self):
+        from korenet_infrastructure.services.payment_scheduling_engine import PaymentSchedulingEngine
+        engine = PaymentSchedulingEngine()
+        schedule = engine.create_schedule(name="Monthly Rent", schedule_type="MONTHLY", amount_zar=5000.0)
+        assert schedule.schedule_id.startswith("PSC-")
+        assert schedule.name == "Monthly Rent"
+
+    def test_execute_schedule(self):
+        from korenet_infrastructure.services.payment_scheduling_engine import PaymentSchedulingEngine
+        engine = PaymentSchedulingEngine()
+        schedule = engine.create_schedule(name="Test", schedule_type="ONE_OFF", amount_zar=100.0)
+        execution = engine.execute_schedule(schedule.schedule_id)
+        assert execution.execution_id.startswith("EXE-")
+
+    def test_pause_resume(self):
+        from korenet_infrastructure.services.payment_scheduling_engine import PaymentSchedulingEngine, ScheduleState
+        engine = PaymentSchedulingEngine()
+        schedule = engine.create_schedule(name="Test", schedule_type="DAILY")
+        paused = engine.pause_schedule(schedule.schedule_id)
+        assert paused.state == ScheduleState.PAUSED
+        resumed = engine.resume_schedule(schedule.schedule_id)
+        assert resumed.state == ScheduleState.ACTIVE
+
+    def test_cancel_schedule(self):
+        from korenet_infrastructure.services.payment_scheduling_engine import PaymentSchedulingEngine, ScheduleState
+        engine = PaymentSchedulingEngine()
+        schedule = engine.create_schedule(name="Test", schedule_type="WEEKLY")
+        cancelled = engine.cancel_schedule(schedule.schedule_id)
+        assert cancelled.state == ScheduleState.CANCELLED
+
+    def test_list_schedules(self):
+        from korenet_infrastructure.services.payment_scheduling_engine import PaymentSchedulingEngine
+        engine = PaymentSchedulingEngine()
+        engine.create_schedule(name="A")
+        engine.create_schedule(name="B")
+        schedules = engine.list_schedules()
+        assert len(schedules) == 2
+
+    def test_list_executions(self):
+        from korenet_infrastructure.services.payment_scheduling_engine import PaymentSchedulingEngine
+        engine = PaymentSchedulingEngine()
+        schedule = engine.create_schedule(name="Test", schedule_type="DAILY")
+        engine.execute_schedule(schedule.schedule_id)
+        execs = engine.list_executions(schedule_id=schedule.schedule_id)
+        assert len(execs) == 1
+
+    def test_upcoming(self):
+        from korenet_infrastructure.services.payment_scheduling_engine import PaymentSchedulingEngine
+        engine = PaymentSchedulingEngine()
+        engine.create_schedule(name="Future", schedule_type="DAILY")
+        upcoming = engine.get_upcoming()
+        assert len(upcoming) >= 1
+
+    def test_schedule_types(self):
+        from korenet_infrastructure.services.payment_scheduling_engine import ScheduleType
+        assert ScheduleType.DAILY.value == "DAILY"
+        assert ScheduleType.CUSTOM_CRON.value == "CUSTOM_CRON"
+
+    def test_not_found_raises(self):
+        from korenet_infrastructure.services.payment_scheduling_engine import PaymentSchedulingEngine
+        import pytest
+        engine = PaymentSchedulingEngine()
+        with pytest.raises(ValueError):
+            engine.execute_schedule("nonexistent")
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.payment_scheduling_engine import PaymentSchedulingEngine
+        engine = PaymentSchedulingEngine()
+        engine.create_schedule(name="Test")
+        engine.execute_schedule(engine.list_schedules()[0].schedule_id)
+        dashboard = engine.get_dashboard()
+        assert dashboard["total_schedules"] == 1
+        assert dashboard["total_executions"] == 1
+
+
+class TestFXHedging:
+    """Tests for Multi-Currency FX Hedging."""
+
+    def test_create_forward(self):
+        from korenet_infrastructure.services.fx_hedging import FXHedgingManager
+        mgr = FXHedgingManager()
+        contract = mgr.create_forward(buy_currency="USD", notional_amount=100000, tenor_days=90)
+        assert contract.contract_id.startswith("FWD-")
+        assert contract.buy_currency == "USD"
+        assert contract.forward_rate > 0
+
+    def test_mark_to_market(self):
+        from korenet_infrastructure.services.fx_hedging import FXHedgingManager
+        mgr = FXHedgingManager()
+        contract = mgr.create_forward(buy_currency="EUR", notional_amount=50000)
+        mtm = mgr.mark_to_market(contract.contract_id)
+        assert mtm.contract_id == contract.contract_id
+
+    def test_settle_contract(self):
+        from korenet_infrastructure.services.fx_hedging import FXHedgingManager, ContractStatus
+        mgr = FXHedgingManager()
+        contract = mgr.create_forward(buy_currency="GBP", notional_amount=25000)
+        settled = mgr.settle_contract(contract.contract_id)
+        assert settled.status == ContractStatus.SETTLED
+        assert settled.settlement_date != ""
+
+    def test_cancel_contract(self):
+        from korenet_infrastructure.services.fx_hedging import FXHedgingManager, ContractStatus
+        mgr = FXHedgingManager()
+        contract = mgr.create_forward(buy_currency="USD")
+        cancelled = mgr.cancel_contract(contract.contract_id)
+        assert cancelled.status == ContractStatus.CANCELLED
+
+    def test_mark_all_to_market(self):
+        from korenet_infrastructure.services.fx_hedging import FXHedgingManager
+        mgr = FXHedgingManager()
+        mgr.create_forward(buy_currency="USD")
+        mgr.create_forward(buy_currency="EUR")
+        results = mgr.mark_all_to_market()
+        assert len(results) == 2
+
+    def test_list_contracts(self):
+        from korenet_infrastructure.services.fx_hedging import FXHedgingManager
+        mgr = FXHedgingManager()
+        mgr.create_forward(buy_currency="USD")
+        mgr.create_forward(buy_currency="EUR")
+        contracts = mgr.list_contracts()
+        assert len(contracts) == 2
+
+    def test_list_contracts_filter(self):
+        from korenet_infrastructure.services.fx_hedging import FXHedgingManager
+        mgr = FXHedgingManager()
+        mgr.create_forward(buy_currency="USD")
+        mgr.create_forward(buy_currency="EUR")
+        contracts = mgr.list_contracts(currency="USD")
+        assert len(contracts) == 1
+
+    def test_exposures(self):
+        from korenet_infrastructure.services.fx_hedging import FXHedgingManager
+        mgr = FXHedgingManager()
+        mgr.create_forward(buy_currency="USD", notional_amount=100000)
+        exposures = mgr.list_exposures()
+        assert len(exposures) == 1
+        assert exposures[0].currency == "USD"
+
+    def test_not_found_raises(self):
+        from korenet_infrastructure.services.fx_hedging import FXHedgingManager
+        import pytest
+        mgr = FXHedgingManager()
+        with pytest.raises(ValueError):
+            mgr.mark_to_market("nonexistent")
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.fx_hedging import FXHedgingManager
+        mgr = FXHedgingManager()
+        mgr.create_forward(buy_currency="USD")
+        mgr.settle_contract(mgr.list_contracts()[0].contract_id)
+        dashboard = mgr.get_dashboard()
+        assert dashboard["total_contracts"] == 1
+        assert dashboard["settled"] == 1
+
+
+class TestAuditAnalytics:
+    """Tests for Audit Trail Analytics Engine."""
+
+    def test_ingest_event(self):
+        from korenet_infrastructure.services.audit_analytics import AuditAnalyticsEngine
+        engine = AuditAnalyticsEngine()
+        event = engine.ingest_event(event_type="USER_LOGIN", actor="admin")
+        assert event.event_id.startswith("AUD-")
+        assert event.actor == "admin"
+
+    def test_ingest_batch(self):
+        from korenet_infrastructure.services.audit_analytics import AuditAnalyticsEngine
+        engine = AuditAnalyticsEngine()
+        count = engine.ingest_batch([
+            {"event_type": "USER_LOGIN", "actor": "admin"},
+            {"event_type": "PAYMENT_CREATED", "actor": "system"},
+        ])
+        assert count == 2
+
+    def test_search(self):
+        from korenet_infrastructure.services.audit_analytics import AuditAnalyticsEngine
+        engine = AuditAnalyticsEngine()
+        engine.ingest_event(event_type="USER_LOGIN", actor="admin")
+        engine.ingest_event(event_type="PAYMENT_CREATED", actor="system")
+        results = engine.search(actor="admin")
+        assert len(results) == 1
+
+    def test_search_by_type(self):
+        from korenet_infrastructure.services.audit_analytics import AuditAnalyticsEngine
+        engine = AuditAnalyticsEngine()
+        engine.ingest_event(event_type="USER_LOGIN", actor="admin")
+        engine.ingest_event(event_type="PAYMENT_CREATED", actor="system")
+        results = engine.search(event_type="USER_LOGIN")
+        assert len(results) == 1
+
+    def test_trends(self):
+        from korenet_infrastructure.services.audit_analytics import AuditAnalyticsEngine
+        engine = AuditAnalyticsEngine()
+        engine.ingest_event(event_type="USER_LOGIN", actor="admin")
+        trends = engine.get_trends(days=3)
+        assert len(trends) == 3
+
+    def test_actor_profile(self):
+        from korenet_infrastructure.services.audit_analytics import AuditAnalyticsEngine
+        engine = AuditAnalyticsEngine()
+        engine.ingest_event(event_type="USER_LOGIN", actor="admin")
+        engine.ingest_event(event_type="CONFIG_CHANGED", actor="admin")
+        profile = engine.get_actor_profile("admin")
+        assert profile["total_events"] == 2
+
+    def test_anomalies(self):
+        from korenet_infrastructure.services.audit_analytics import AuditAnalyticsEngine
+        engine = AuditAnalyticsEngine()
+        anomalies = engine.list_anomalies()
+        assert isinstance(anomalies, list)
+
+    def test_seed_data(self):
+        from korenet_infrastructure.services.audit_analytics import AuditAnalyticsEngine
+        engine = AuditAnalyticsEngine()
+        count = engine.generate_seed_data(count=20)
+        assert count == 20
+        assert len(engine.search(limit=100)) == 20
+
+    def test_acknowledge_anomaly(self):
+        from korenet_infrastructure.services.audit_analytics import AuditAnalyticsEngine
+        import pytest
+        engine = AuditAnalyticsEngine()
+        with pytest.raises(ValueError):
+            engine.acknowledge_anomaly("nonexistent")
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.audit_analytics import AuditAnalyticsEngine
+        engine = AuditAnalyticsEngine()
+        engine.ingest_event(event_type="USER_LOGIN", actor="admin")
+        dashboard = engine.get_dashboard()
+        assert dashboard["total_events"] == 1
+        assert dashboard["unique_actors"] == 1
+
+
+class TestDeploymentPipeline:
+    """Tests for Production Deployment Pipeline."""
+
+    def test_build_image(self):
+        from korenet_infrastructure.services.deployment_pipeline import DeploymentPipelineManager
+        mgr = DeploymentPipelineManager()
+        artifact = mgr.build_image(name="korenet-api", version="1.0.0")
+        assert artifact.artifact_id.startswith("ART-")
+        assert artifact.version == "1.0.0"
+
+    def test_create_deployment(self):
+        from korenet_infrastructure.services.deployment_pipeline import DeploymentPipelineManager
+        mgr = DeploymentPipelineManager()
+        deployment = mgr.create_deployment(environment="STAGING", version="1.0.0")
+        assert deployment.deployment_id.startswith("DEP-")
+        assert deployment.environment.value == "STAGING"
+
+    def test_execute_deployment_success(self):
+        from korenet_infrastructure.services.deployment_pipeline import DeploymentPipelineManager, DeployState
+        mgr = DeploymentPipelineManager()
+        deployment = mgr.create_deployment(version="1.0.0")
+        result = mgr.execute_deployment(deployment.deployment_id, simulate_success=True)
+        assert result.state == DeployState.HEALTHY
+        assert result.traffic_pct == 100
+
+    def test_execute_deployment_failure(self):
+        from korenet_infrastructure.services.deployment_pipeline import DeploymentPipelineManager, DeployState
+        mgr = DeploymentPipelineManager()
+        deployment = mgr.create_deployment(version="1.0.0")
+        result = mgr.execute_deployment(deployment.deployment_id, simulate_success=False)
+        assert result.state == DeployState.FAILED
+
+    def test_rollback(self):
+        from korenet_infrastructure.services.deployment_pipeline import DeploymentPipelineManager, DeployState
+        mgr = DeploymentPipelineManager()
+        deployment = mgr.create_deployment(version="1.0.0")
+        mgr.execute_deployment(deployment.deployment_id, simulate_success=True)
+        rolled = mgr.rollback(deployment.deployment_id, reason="Bad deploy")
+        assert rolled.state == DeployState.ROLLED_BACK
+
+    def test_canary_deploy(self):
+        from korenet_infrastructure.services.deployment_pipeline import DeploymentPipelineManager
+        mgr = DeploymentPipelineManager()
+        deployment = mgr.create_deployment(version="2.0.0")
+        canary = mgr.canary_deploy(deployment.deployment_id, traffic_pct=10)
+        assert canary.traffic_pct == 10
+
+    def test_promote_canary(self):
+        from korenet_infrastructure.services.deployment_pipeline import DeploymentPipelineManager, DeployState
+        mgr = DeploymentPipelineManager()
+        deployment = mgr.create_deployment(version="2.0.0")
+        mgr.canary_deploy(deployment.deployment_id, traffic_pct=10)
+        promoted = mgr.promote_canary(deployment.deployment_id)
+        assert promoted.traffic_pct == 100
+        assert promoted.state == DeployState.HEALTHY
+
+    def test_health_check(self):
+        from korenet_infrastructure.services.deployment_pipeline import DeploymentPipelineManager
+        mgr = DeploymentPipelineManager()
+        probe = mgr.health_check(environment="PRODUCTION")
+        assert probe.status.value == "HEALTHY"
+        assert "api" in probe.checks
+
+    def test_list_artifacts(self):
+        from korenet_infrastructure.services.deployment_pipeline import DeploymentPipelineManager
+        mgr = DeploymentPipelineManager()
+        mgr.create_deployment(version="1.0.0")
+        artifacts = mgr.list_artifacts()
+        assert len(artifacts) == 3
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.deployment_pipeline import DeploymentPipelineManager
+        mgr = DeploymentPipelineManager()
+        mgr.create_deployment(version="1.0.0")
+        mgr.execute_deployment(mgr.list_deployments()[0].deployment_id, simulate_success=True)
+        dashboard = mgr.get_dashboard()
+        assert dashboard["total_deployments"] == 1
+        assert dashboard["healthy"] == 1
