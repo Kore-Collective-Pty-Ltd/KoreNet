@@ -8349,10 +8349,8 @@ class TestDisasterRecovery:
         assert dashboard["successful_failovers"] == 1
 
 
-# ======================================================================
-# Round 8 Tests
-# ======================================================================
-
+# ===============================================================# Round 8 Tests
+# ===============================================================
 
 class TestWebhookRetryBackoff:
     """Tests for Webhook Retry with Exponential Backoff."""
@@ -8947,10 +8945,8 @@ class TestDeploymentPipeline:
 
 
 
-# ====================================================================
-# Round 9 Tests
-# ====================================================================
-
+# =============================================================# Round 9 Tests
+# =============================================================
 
 class TestAPIGateway:
     """R9-1: API Gateway & Load Balancer"""
@@ -19125,6 +19121,2383 @@ class TestSystemPatchV3R100:
     def test_dashboard(self):
         from korenet_infrastructure.services.system_patch_v3_r100 import SystemPatchV3R100
         mgr = SystemPatchV3R100()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+||||||| 7cc1e6040
+
+class TestPaymentSmartRoutingEngine:
+    def test_create(self):
+        from korenet_infrastructure.services.payment_smart_routing_engine import PaymentSmartRoutingEngine
+        mgr = PaymentSmartRoutingEngine()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.payment_smart_routing_engine import PaymentSmartRoutingEngine
+        mgr = PaymentSmartRoutingEngine()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.payment_smart_routing_engine import PaymentSmartRoutingEngine
+        mgr = PaymentSmartRoutingEngine()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.payment_smart_routing_engine import PaymentSmartRoutingEngine
+        mgr = PaymentSmartRoutingEngine()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestTenantIntegrationHub:
+    def test_create(self):
+        from korenet_infrastructure.services.tenant_integration_hub import TenantIntegrationHub
+        mgr = TenantIntegrationHub()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.tenant_integration_hub import TenantIntegrationHub
+        mgr = TenantIntegrationHub()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.tenant_integration_hub import TenantIntegrationHub
+        mgr = TenantIntegrationHub()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.tenant_integration_hub import TenantIntegrationHub
+        mgr = TenantIntegrationHub()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestPaymentSanctionsScreenerV2:
+    def test_create(self):
+        from korenet_infrastructure.services.payment_sanctions_screener_v2 import PaymentSanctionsScreenerV2
+        mgr = PaymentSanctionsScreenerV2()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.payment_sanctions_screener_v2 import PaymentSanctionsScreenerV2
+        mgr = PaymentSanctionsScreenerV2()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.payment_sanctions_screener_v2 import PaymentSanctionsScreenerV2
+        mgr = PaymentSanctionsScreenerV2()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.payment_sanctions_screener_v2 import PaymentSanctionsScreenerV2
+        mgr = PaymentSanctionsScreenerV2()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestAPIResponseTransformer:
+    def test_create(self):
+        from korenet_infrastructure.services.api_response_transformer import APIResponseTransformer
+        mgr = APIResponseTransformer()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.api_response_transformer import APIResponseTransformer
+        mgr = APIResponseTransformer()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.api_response_transformer import APIResponseTransformer
+        mgr = APIResponseTransformer()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.api_response_transformer import APIResponseTransformer
+        mgr = APIResponseTransformer()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestPaymentBatchSchedulerV2:
+    def test_create(self):
+        from korenet_infrastructure.services.payment_batch_scheduler_v2 import PaymentBatchSchedulerV2
+        mgr = PaymentBatchSchedulerV2()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.payment_batch_scheduler_v2 import PaymentBatchSchedulerV2
+        mgr = PaymentBatchSchedulerV2()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.payment_batch_scheduler_v2 import PaymentBatchSchedulerV2
+        mgr = PaymentBatchSchedulerV2()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.payment_batch_scheduler_v2 import PaymentBatchSchedulerV2
+        mgr = PaymentBatchSchedulerV2()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestTenantComplianceMonitorV2:
+    def test_create(self):
+        from korenet_infrastructure.services.tenant_compliance_monitor_v2 import TenantComplianceMonitorV2
+        mgr = TenantComplianceMonitorV2()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.tenant_compliance_monitor_v2 import TenantComplianceMonitorV2
+        mgr = TenantComplianceMonitorV2()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.tenant_compliance_monitor_v2 import TenantComplianceMonitorV2
+        mgr = TenantComplianceMonitorV2()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.tenant_compliance_monitor_v2 import TenantComplianceMonitorV2
+        mgr = TenantComplianceMonitorV2()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestPaymentFundingValidator:
+    def test_create(self):
+        from korenet_infrastructure.services.payment_funding_validator import PaymentFundingValidator
+        mgr = PaymentFundingValidator()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.payment_funding_validator import PaymentFundingValidator
+        mgr = PaymentFundingValidator()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.payment_funding_validator import PaymentFundingValidator
+        mgr = PaymentFundingValidator()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.payment_funding_validator import PaymentFundingValidator
+        mgr = PaymentFundingValidator()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestSystemDeploymentManagerV2:
+    def test_create(self):
+        from korenet_infrastructure.services.system_deployment_manager_v2 import SystemDeploymentManagerV2
+        mgr = SystemDeploymentManagerV2()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.system_deployment_manager_v2 import SystemDeploymentManagerV2
+        mgr = SystemDeploymentManagerV2()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.system_deployment_manager_v2 import SystemDeploymentManagerV2
+        mgr = SystemDeploymentManagerV2()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.system_deployment_manager_v2 import SystemDeploymentManagerV2
+        mgr = SystemDeploymentManagerV2()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestPaymentChannelRouter:
+    def test_create(self):
+        from korenet_infrastructure.services.payment_channel_router import PaymentChannelRouter
+        mgr = PaymentChannelRouter()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.payment_channel_router import PaymentChannelRouter
+        mgr = PaymentChannelRouter()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.payment_channel_router import PaymentChannelRouter
+        mgr = PaymentChannelRouter()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.payment_channel_router import PaymentChannelRouter
+        mgr = PaymentChannelRouter()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestTenantRiskEngine:
+    def test_create(self):
+        from korenet_infrastructure.services.tenant_risk_engine import TenantRiskEngine
+        mgr = TenantRiskEngine()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.tenant_risk_engine import TenantRiskEngine
+        mgr = TenantRiskEngine()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.tenant_risk_engine import TenantRiskEngine
+        mgr = TenantRiskEngine()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.tenant_risk_engine import TenantRiskEngine
+        mgr = TenantRiskEngine()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestPaymentSchemeValidatorV2:
+    def test_create(self):
+        from korenet_infrastructure.services.payment_scheme_validator_v2 import PaymentSchemeValidatorV2
+        mgr = PaymentSchemeValidatorV2()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.payment_scheme_validator_v2 import PaymentSchemeValidatorV2
+        mgr = PaymentSchemeValidatorV2()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.payment_scheme_validator_v2 import PaymentSchemeValidatorV2
+        mgr = PaymentSchemeValidatorV2()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.payment_scheme_validator_v2 import PaymentSchemeValidatorV2
+        mgr = PaymentSchemeValidatorV2()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestAPIGatewayRateManager:
+    def test_create(self):
+        from korenet_infrastructure.services.api_gateway_rate_manager import APIGatewayRateManager
+        mgr = APIGatewayRateManager()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.api_gateway_rate_manager import APIGatewayRateManager
+        mgr = APIGatewayRateManager()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.api_gateway_rate_manager import APIGatewayRateManager
+        mgr = APIGatewayRateManager()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.api_gateway_rate_manager import APIGatewayRateManager
+        mgr = APIGatewayRateManager()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestPaymentClearingQueue:
+    def test_create(self):
+        from korenet_infrastructure.services.payment_clearing_queue import PaymentClearingQueue
+        mgr = PaymentClearingQueue()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.payment_clearing_queue import PaymentClearingQueue
+        mgr = PaymentClearingQueue()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.payment_clearing_queue import PaymentClearingQueue
+        mgr = PaymentClearingQueue()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.payment_clearing_queue import PaymentClearingQueue
+        mgr = PaymentClearingQueue()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestTenantOnboardingTrackerV2:
+    def test_create(self):
+        from korenet_infrastructure.services.tenant_onboarding_tracker_v2 import TenantOnboardingTrackerV2
+        mgr = TenantOnboardingTrackerV2()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.tenant_onboarding_tracker_v2 import TenantOnboardingTrackerV2
+        mgr = TenantOnboardingTrackerV2()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.tenant_onboarding_tracker_v2 import TenantOnboardingTrackerV2
+        mgr = TenantOnboardingTrackerV2()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.tenant_onboarding_tracker_v2 import TenantOnboardingTrackerV2
+        mgr = TenantOnboardingTrackerV2()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestPaymentValueDateEngine:
+    def test_create(self):
+        from korenet_infrastructure.services.payment_value_date_engine import PaymentValueDateEngine
+        mgr = PaymentValueDateEngine()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.payment_value_date_engine import PaymentValueDateEngine
+        mgr = PaymentValueDateEngine()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.payment_value_date_engine import PaymentValueDateEngine
+        mgr = PaymentValueDateEngine()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.payment_value_date_engine import PaymentValueDateEngine
+        mgr = PaymentValueDateEngine()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestSystemCertificateManager:
+    def test_create(self):
+        from korenet_infrastructure.services.system_certificate_manager import SystemCertificateManager
+        mgr = SystemCertificateManager()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.system_certificate_manager import SystemCertificateManager
+        mgr = SystemCertificateManager()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.system_certificate_manager import SystemCertificateManager
+        mgr = SystemCertificateManager()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.system_certificate_manager import SystemCertificateManager
+        mgr = SystemCertificateManager()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestPaymentComplianceGate:
+    def test_create(self):
+        from korenet_infrastructure.services.payment_compliance_gate import PaymentComplianceGate
+        mgr = PaymentComplianceGate()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.payment_compliance_gate import PaymentComplianceGate
+        mgr = PaymentComplianceGate()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.payment_compliance_gate import PaymentComplianceGate
+        mgr = PaymentComplianceGate()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.payment_compliance_gate import PaymentComplianceGate
+        mgr = PaymentComplianceGate()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestTenantFeatureFlagManager:
+    def test_create(self):
+        from korenet_infrastructure.services.tenant_feature_flag_manager import TenantFeatureFlagManager
+        mgr = TenantFeatureFlagManager()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.tenant_feature_flag_manager import TenantFeatureFlagManager
+        mgr = TenantFeatureFlagManager()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.tenant_feature_flag_manager import TenantFeatureFlagManager
+        mgr = TenantFeatureFlagManager()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.tenant_feature_flag_manager import TenantFeatureFlagManager
+        mgr = TenantFeatureFlagManager()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestPaymentAccountResolver:
+    def test_create(self):
+        from korenet_infrastructure.services.payment_account_resolver import PaymentAccountResolver
+        mgr = PaymentAccountResolver()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.payment_account_resolver import PaymentAccountResolver
+        mgr = PaymentAccountResolver()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.payment_account_resolver import PaymentAccountResolver
+        mgr = PaymentAccountResolver()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.payment_account_resolver import PaymentAccountResolver
+        mgr = PaymentAccountResolver()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestAPIAnalyticsCollector:
+    def test_create(self):
+        from korenet_infrastructure.services.api_analytics_collector import APIAnalyticsCollector
+        mgr = APIAnalyticsCollector()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.api_analytics_collector import APIAnalyticsCollector
+        mgr = APIAnalyticsCollector()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.api_analytics_collector import APIAnalyticsCollector
+        mgr = APIAnalyticsCollector()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.api_analytics_collector import APIAnalyticsCollector
+        mgr = APIAnalyticsCollector()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestPaymentISO20022Mapper:
+    def test_create(self):
+        from korenet_infrastructure.services.payment_iso20022_mapper import PaymentISO20022Mapper
+        mgr = PaymentISO20022Mapper()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.payment_iso20022_mapper import PaymentISO20022Mapper
+        mgr = PaymentISO20022Mapper()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.payment_iso20022_mapper import PaymentISO20022Mapper
+        mgr = PaymentISO20022Mapper()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.payment_iso20022_mapper import PaymentISO20022Mapper
+        mgr = PaymentISO20022Mapper()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestTenantAPIAnalyticsV2:
+    def test_create(self):
+        from korenet_infrastructure.services.tenant_api_analytics_v2 import TenantAPIAnalyticsV2
+        mgr = TenantAPIAnalyticsV2()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.tenant_api_analytics_v2 import TenantAPIAnalyticsV2
+        mgr = TenantAPIAnalyticsV2()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.tenant_api_analytics_v2 import TenantAPIAnalyticsV2
+        mgr = TenantAPIAnalyticsV2()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.tenant_api_analytics_v2 import TenantAPIAnalyticsV2
+        mgr = TenantAPIAnalyticsV2()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestPaymentMandateRegistry:
+    def test_create(self):
+        from korenet_infrastructure.services.payment_mandate_registry import PaymentMandateRegistry
+        mgr = PaymentMandateRegistry()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.payment_mandate_registry import PaymentMandateRegistry
+        mgr = PaymentMandateRegistry()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.payment_mandate_registry import PaymentMandateRegistry
+        mgr = PaymentMandateRegistry()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.payment_mandate_registry import PaymentMandateRegistry
+        mgr = PaymentMandateRegistry()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestSystemSecretScanner:
+    def test_create(self):
+        from korenet_infrastructure.services.system_secret_scanner import SystemSecretScanner
+        mgr = SystemSecretScanner()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.system_secret_scanner import SystemSecretScanner
+        mgr = SystemSecretScanner()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.system_secret_scanner import SystemSecretScanner
+        mgr = SystemSecretScanner()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.system_secret_scanner import SystemSecretScanner
+        mgr = SystemSecretScanner()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestPaymentSTPValidator:
+    def test_create(self):
+        from korenet_infrastructure.services.payment_stp_validator import PaymentSTPValidator
+        mgr = PaymentSTPValidator()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.payment_stp_validator import PaymentSTPValidator
+        mgr = PaymentSTPValidator()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.payment_stp_validator import PaymentSTPValidator
+        mgr = PaymentSTPValidator()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.payment_stp_validator import PaymentSTPValidator
+        mgr = PaymentSTPValidator()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestTenantBillingEngineV3:
+    def test_create(self):
+        from korenet_infrastructure.services.tenant_billing_engine_v3 import TenantBillingEngineV3
+        mgr = TenantBillingEngineV3()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.tenant_billing_engine_v3 import TenantBillingEngineV3
+        mgr = TenantBillingEngineV3()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.tenant_billing_engine_v3 import TenantBillingEngineV3
+        mgr = TenantBillingEngineV3()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.tenant_billing_engine_v3 import TenantBillingEngineV3
+        mgr = TenantBillingEngineV3()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestPaymentCounterpartyRegistry:
+    def test_create(self):
+        from korenet_infrastructure.services.payment_counterparty_registry import PaymentCounterpartyRegistry
+        mgr = PaymentCounterpartyRegistry()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.payment_counterparty_registry import PaymentCounterpartyRegistry
+        mgr = PaymentCounterpartyRegistry()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.payment_counterparty_registry import PaymentCounterpartyRegistry
+        mgr = PaymentCounterpartyRegistry()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.payment_counterparty_registry import PaymentCounterpartyRegistry
+        mgr = PaymentCounterpartyRegistry()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestAPIErrorHandler:
+    def test_create(self):
+        from korenet_infrastructure.services.api_error_handler import APIErrorHandler
+        mgr = APIErrorHandler()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.api_error_handler import APIErrorHandler
+        mgr = APIErrorHandler()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.api_error_handler import APIErrorHandler
+        mgr = APIErrorHandler()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.api_error_handler import APIErrorHandler
+        mgr = APIErrorHandler()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestPaymentDirectDebitEngine:
+    def test_create(self):
+        from korenet_infrastructure.services.payment_direct_debit_engine import PaymentDirectDebitEngine
+        mgr = PaymentDirectDebitEngine()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.payment_direct_debit_engine import PaymentDirectDebitEngine
+        mgr = PaymentDirectDebitEngine()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.payment_direct_debit_engine import PaymentDirectDebitEngine
+        mgr = PaymentDirectDebitEngine()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.payment_direct_debit_engine import PaymentDirectDebitEngine
+        mgr = PaymentDirectDebitEngine()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestTenantSecurityPolicy:
+    def test_create(self):
+        from korenet_infrastructure.services.tenant_security_policy import TenantSecurityPolicy
+        mgr = TenantSecurityPolicy()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.tenant_security_policy import TenantSecurityPolicy
+        mgr = TenantSecurityPolicy()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.tenant_security_policy import TenantSecurityPolicy
+        mgr = TenantSecurityPolicy()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.tenant_security_policy import TenantSecurityPolicy
+        mgr = TenantSecurityPolicy()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestPaymentNostroAlertEngine:
+    def test_create(self):
+        from korenet_infrastructure.services.payment_nostro_alert_engine import PaymentNostroAlertEngine
+        mgr = PaymentNostroAlertEngine()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.payment_nostro_alert_engine import PaymentNostroAlertEngine
+        mgr = PaymentNostroAlertEngine()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.payment_nostro_alert_engine import PaymentNostroAlertEngine
+        mgr = PaymentNostroAlertEngine()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.payment_nostro_alert_engine import PaymentNostroAlertEngine
+        mgr = PaymentNostroAlertEngine()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestSystemRunbookManager:
+    def test_create(self):
+        from korenet_infrastructure.services.system_runbook_manager import SystemRunbookManager
+        mgr = SystemRunbookManager()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.system_runbook_manager import SystemRunbookManager
+        mgr = SystemRunbookManager()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.system_runbook_manager import SystemRunbookManager
+        mgr = SystemRunbookManager()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.system_runbook_manager import SystemRunbookManager
+        mgr = SystemRunbookManager()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestPaymentClearingReconciler:
+    def test_create(self):
+        from korenet_infrastructure.services.payment_clearing_reconciler import PaymentClearingReconciler
+        mgr = PaymentClearingReconciler()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.payment_clearing_reconciler import PaymentClearingReconciler
+        mgr = PaymentClearingReconciler()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.payment_clearing_reconciler import PaymentClearingReconciler
+        mgr = PaymentClearingReconciler()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.payment_clearing_reconciler import PaymentClearingReconciler
+        mgr = PaymentClearingReconciler()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestTenantAccessTokenManager:
+    def test_create(self):
+        from korenet_infrastructure.services.tenant_access_token_manager import TenantAccessTokenManager
+        mgr = TenantAccessTokenManager()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.tenant_access_token_manager import TenantAccessTokenManager
+        mgr = TenantAccessTokenManager()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.tenant_access_token_manager import TenantAccessTokenManager
+        mgr = TenantAccessTokenManager()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.tenant_access_token_manager import TenantAccessTokenManager
+        mgr = TenantAccessTokenManager()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestPaymentSwiftGPITrackerV2:
+    def test_create(self):
+        from korenet_infrastructure.services.payment_swift_gpi_tracker_v2 import PaymentSwiftGPITrackerV2
+        mgr = PaymentSwiftGPITrackerV2()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.payment_swift_gpi_tracker_v2 import PaymentSwiftGPITrackerV2
+        mgr = PaymentSwiftGPITrackerV2()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.payment_swift_gpi_tracker_v2 import PaymentSwiftGPITrackerV2
+        mgr = PaymentSwiftGPITrackerV2()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.payment_swift_gpi_tracker_v2 import PaymentSwiftGPITrackerV2
+        mgr = PaymentSwiftGPITrackerV2()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestAPIVersioningManagerV2:
+    def test_create(self):
+        from korenet_infrastructure.services.api_versioning_manager_v2 import APIVersioningManagerV2
+        mgr = APIVersioningManagerV2()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.api_versioning_manager_v2 import APIVersioningManagerV2
+        mgr = APIVersioningManagerV2()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.api_versioning_manager_v2 import APIVersioningManagerV2
+        mgr = APIVersioningManagerV2()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.api_versioning_manager_v2 import APIVersioningManagerV2
+        mgr = APIVersioningManagerV2()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestPaymentCutoffEnforcerV4:
+    def test_create(self):
+        from korenet_infrastructure.services.payment_cutoff_enforcer_v4 import PaymentCutoffEnforcerV4
+        mgr = PaymentCutoffEnforcerV4()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.payment_cutoff_enforcer_v4 import PaymentCutoffEnforcerV4
+        mgr = PaymentCutoffEnforcerV4()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.payment_cutoff_enforcer_v4 import PaymentCutoffEnforcerV4
+        mgr = PaymentCutoffEnforcerV4()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.payment_cutoff_enforcer_v4 import PaymentCutoffEnforcerV4
+        mgr = PaymentCutoffEnforcerV4()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestTenantConsentManager:
+    def test_create(self):
+        from korenet_infrastructure.services.tenant_consent_manager import TenantConsentManager
+        mgr = TenantConsentManager()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.tenant_consent_manager import TenantConsentManager
+        mgr = TenantConsentManager()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.tenant_consent_manager import TenantConsentManager
+        mgr = TenantConsentManager()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.tenant_consent_manager import TenantConsentManager
+        mgr = TenantConsentManager()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestPaymentEnrichmentService:
+    def test_create(self):
+        from korenet_infrastructure.services.payment_enrichment_service import PaymentEnrichmentService
+        mgr = PaymentEnrichmentService()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.payment_enrichment_service import PaymentEnrichmentService
+        mgr = PaymentEnrichmentService()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.payment_enrichment_service import PaymentEnrichmentService
+        mgr = PaymentEnrichmentService()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.payment_enrichment_service import PaymentEnrichmentService
+        mgr = PaymentEnrichmentService()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestSystemIncidentManagerV2:
+    def test_create(self):
+        from korenet_infrastructure.services.system_incident_manager_v2 import SystemIncidentManagerV2
+        mgr = SystemIncidentManagerV2()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.system_incident_manager_v2 import SystemIncidentManagerV2
+        mgr = SystemIncidentManagerV2()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.system_incident_manager_v2 import SystemIncidentManagerV2
+        mgr = SystemIncidentManagerV2()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.system_incident_manager_v2 import SystemIncidentManagerV2
+        mgr = SystemIncidentManagerV2()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestPaymentFXRateEngine:
+    def test_create(self):
+        from korenet_infrastructure.services.payment_fx_rate_engine import PaymentFXRateEngine
+        mgr = PaymentFXRateEngine()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.payment_fx_rate_engine import PaymentFXRateEngine
+        mgr = PaymentFXRateEngine()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.payment_fx_rate_engine import PaymentFXRateEngine
+        mgr = PaymentFXRateEngine()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.payment_fx_rate_engine import PaymentFXRateEngine
+        mgr = PaymentFXRateEngine()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestTenantNotificationEngineV2:
+    def test_create(self):
+        from korenet_infrastructure.services.tenant_notification_engine_v2 import TenantNotificationEngineV2
+        mgr = TenantNotificationEngineV2()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.tenant_notification_engine_v2 import TenantNotificationEngineV2
+        mgr = TenantNotificationEngineV2()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.tenant_notification_engine_v2 import TenantNotificationEngineV2
+        mgr = TenantNotificationEngineV2()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.tenant_notification_engine_v2 import TenantNotificationEngineV2
+        mgr = TenantNotificationEngineV2()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestPaymentRecallEngine:
+    def test_create(self):
+        from korenet_infrastructure.services.payment_recall_engine import PaymentRecallEngine
+        mgr = PaymentRecallEngine()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.payment_recall_engine import PaymentRecallEngine
+        mgr = PaymentRecallEngine()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.payment_recall_engine import PaymentRecallEngine
+        mgr = PaymentRecallEngine()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.payment_recall_engine import PaymentRecallEngine
+        mgr = PaymentRecallEngine()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestAPIRequestValidatorV2:
+    def test_create(self):
+        from korenet_infrastructure.services.api_request_validator_v2 import APIRequestValidatorV2
+        mgr = APIRequestValidatorV2()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.api_request_validator_v2 import APIRequestValidatorV2
+        mgr = APIRequestValidatorV2()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.api_request_validator_v2 import APIRequestValidatorV2
+        mgr = APIRequestValidatorV2()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.api_request_validator_v2 import APIRequestValidatorV2
+        mgr = APIRequestValidatorV2()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestPaymentWarehouse:
+    def test_create(self):
+        from korenet_infrastructure.services.payment_warehouse import PaymentWarehouse
+        mgr = PaymentWarehouse()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.payment_warehouse import PaymentWarehouse
+        mgr = PaymentWarehouse()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.payment_warehouse import PaymentWarehouse
+        mgr = PaymentWarehouse()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.payment_warehouse import PaymentWarehouse
+        mgr = PaymentWarehouse()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestTenantSLAMonitorV2:
+    def test_create(self):
+        from korenet_infrastructure.services.tenant_sla_monitor_v2 import TenantSLAMonitorV2
+        mgr = TenantSLAMonitorV2()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.tenant_sla_monitor_v2 import TenantSLAMonitorV2
+        mgr = TenantSLAMonitorV2()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.tenant_sla_monitor_v2 import TenantSLAMonitorV2
+        mgr = TenantSLAMonitorV2()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.tenant_sla_monitor_v2 import TenantSLAMonitorV2
+        mgr = TenantSLAMonitorV2()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestPaymentDedupEngine:
+    def test_create(self):
+        from korenet_infrastructure.services.payment_dedup_engine import PaymentDedupEngine
+        mgr = PaymentDedupEngine()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.payment_dedup_engine import PaymentDedupEngine
+        mgr = PaymentDedupEngine()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.payment_dedup_engine import PaymentDedupEngine
+        mgr = PaymentDedupEngine()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.payment_dedup_engine import PaymentDedupEngine
+        mgr = PaymentDedupEngine()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestSystemChaosEngine:
+    def test_create(self):
+        from korenet_infrastructure.services.system_chaos_engine import SystemChaosEngine
+        mgr = SystemChaosEngine()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.system_chaos_engine import SystemChaosEngine
+        mgr = SystemChaosEngine()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.system_chaos_engine import SystemChaosEngine
+        mgr = SystemChaosEngine()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.system_chaos_engine import SystemChaosEngine
+        mgr = SystemChaosEngine()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestPaymentCorrespondentManager:
+    def test_create(self):
+        from korenet_infrastructure.services.payment_correspondent_manager import PaymentCorrespondentManager
+        mgr = PaymentCorrespondentManager()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.payment_correspondent_manager import PaymentCorrespondentManager
+        mgr = PaymentCorrespondentManager()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.payment_correspondent_manager import PaymentCorrespondentManager
+        mgr = PaymentCorrespondentManager()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.payment_correspondent_manager import PaymentCorrespondentManager
+        mgr = PaymentCorrespondentManager()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestTenantRateCard:
+    def test_create(self):
+        from korenet_infrastructure.services.tenant_rate_card import TenantRateCard
+        mgr = TenantRateCard()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.tenant_rate_card import TenantRateCard
+        mgr = TenantRateCard()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.tenant_rate_card import TenantRateCard
+        mgr = TenantRateCard()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.tenant_rate_card import TenantRateCard
+        mgr = TenantRateCard()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestPaymentExceptionQueue:
+    def test_create(self):
+        from korenet_infrastructure.services.payment_exception_queue import PaymentExceptionQueue
+        mgr = PaymentExceptionQueue()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.payment_exception_queue import PaymentExceptionQueue
+        mgr = PaymentExceptionQueue()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.payment_exception_queue import PaymentExceptionQueue
+        mgr = PaymentExceptionQueue()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.payment_exception_queue import PaymentExceptionQueue
+        mgr = PaymentExceptionQueue()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestAPIDeprecationTrackerV2:
+    def test_create(self):
+        from korenet_infrastructure.services.api_deprecation_tracker_v2 import APIDeprecationTrackerV2
+        mgr = APIDeprecationTrackerV2()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.api_deprecation_tracker_v2 import APIDeprecationTrackerV2
+        mgr = APIDeprecationTrackerV2()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.api_deprecation_tracker_v2 import APIDeprecationTrackerV2
+        mgr = APIDeprecationTrackerV2()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.api_deprecation_tracker_v2 import APIDeprecationTrackerV2
+        mgr = APIDeprecationTrackerV2()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestPaymentLiquidityPool:
+    def test_create(self):
+        from korenet_infrastructure.services.payment_liquidity_pool import PaymentLiquidityPool
+        mgr = PaymentLiquidityPool()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.payment_liquidity_pool import PaymentLiquidityPool
+        mgr = PaymentLiquidityPool()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.payment_liquidity_pool import PaymentLiquidityPool
+        mgr = PaymentLiquidityPool()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.payment_liquidity_pool import PaymentLiquidityPool
+        mgr = PaymentLiquidityPool()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestTenantDataLakeConnector:
+    def test_create(self):
+        from korenet_infrastructure.services.tenant_data_lake_connector import TenantDataLakeConnector
+        mgr = TenantDataLakeConnector()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.tenant_data_lake_connector import TenantDataLakeConnector
+        mgr = TenantDataLakeConnector()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.tenant_data_lake_connector import TenantDataLakeConnector
+        mgr = TenantDataLakeConnector()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.tenant_data_lake_connector import TenantDataLakeConnector
+        mgr = TenantDataLakeConnector()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestPaymentRegulatoryReporterV2:
+    def test_create(self):
+        from korenet_infrastructure.services.payment_regulatory_reporter_v2 import PaymentRegulatoryReporterV2
+        mgr = PaymentRegulatoryReporterV2()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.payment_regulatory_reporter_v2 import PaymentRegulatoryReporterV2
+        mgr = PaymentRegulatoryReporterV2()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.payment_regulatory_reporter_v2 import PaymentRegulatoryReporterV2
+        mgr = PaymentRegulatoryReporterV2()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.payment_regulatory_reporter_v2 import PaymentRegulatoryReporterV2
+        mgr = PaymentRegulatoryReporterV2()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestSystemCapacityAnalyzer:
+    def test_create(self):
+        from korenet_infrastructure.services.system_capacity_analyzer import SystemCapacityAnalyzer
+        mgr = SystemCapacityAnalyzer()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.system_capacity_analyzer import SystemCapacityAnalyzer
+        mgr = SystemCapacityAnalyzer()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.system_capacity_analyzer import SystemCapacityAnalyzer
+        mgr = SystemCapacityAnalyzer()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.system_capacity_analyzer import SystemCapacityAnalyzer
+        mgr = SystemCapacityAnalyzer()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestPaymentSchemeAdapterV3:
+    def test_create(self):
+        from korenet_infrastructure.services.payment_scheme_adapter_v3 import PaymentSchemeAdapterV3
+        mgr = PaymentSchemeAdapterV3()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.payment_scheme_adapter_v3 import PaymentSchemeAdapterV3
+        mgr = PaymentSchemeAdapterV3()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.payment_scheme_adapter_v3 import PaymentSchemeAdapterV3
+        mgr = PaymentSchemeAdapterV3()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.payment_scheme_adapter_v3 import PaymentSchemeAdapterV3
+        mgr = PaymentSchemeAdapterV3()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestTenantAuditWorkflow:
+    def test_create(self):
+        from korenet_infrastructure.services.tenant_audit_workflow import TenantAuditWorkflow
+        mgr = TenantAuditWorkflow()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.tenant_audit_workflow import TenantAuditWorkflow
+        mgr = TenantAuditWorkflow()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.tenant_audit_workflow import TenantAuditWorkflow
+        mgr = TenantAuditWorkflow()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.tenant_audit_workflow import TenantAuditWorkflow
+        mgr = TenantAuditWorkflow()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestPaymentSettlementProof:
+    def test_create(self):
+        from korenet_infrastructure.services.payment_settlement_proof import PaymentSettlementProof
+        mgr = PaymentSettlementProof()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.payment_settlement_proof import PaymentSettlementProof
+        mgr = PaymentSettlementProof()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.payment_settlement_proof import PaymentSettlementProof
+        mgr = PaymentSettlementProof()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.payment_settlement_proof import PaymentSettlementProof
+        mgr = PaymentSettlementProof()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestAPITrafficAnalyzer:
+    def test_create(self):
+        from korenet_infrastructure.services.api_traffic_analyzer import APITrafficAnalyzer
+        mgr = APITrafficAnalyzer()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.api_traffic_analyzer import APITrafficAnalyzer
+        mgr = APITrafficAnalyzer()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.api_traffic_analyzer import APITrafficAnalyzer
+        mgr = APITrafficAnalyzer()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.api_traffic_analyzer import APITrafficAnalyzer
+        mgr = APITrafficAnalyzer()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestPaymentMultiCurrencyEngine:
+    def test_create(self):
+        from korenet_infrastructure.services.payment_multi_currency_engine import PaymentMultiCurrencyEngine
+        mgr = PaymentMultiCurrencyEngine()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.payment_multi_currency_engine import PaymentMultiCurrencyEngine
+        mgr = PaymentMultiCurrencyEngine()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.payment_multi_currency_engine import PaymentMultiCurrencyEngine
+        mgr = PaymentMultiCurrencyEngine()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.payment_multi_currency_engine import PaymentMultiCurrencyEngine
+        mgr = PaymentMultiCurrencyEngine()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestTenantReportingEngineV2:
+    def test_create(self):
+        from korenet_infrastructure.services.tenant_reporting_engine_v2 import TenantReportingEngineV2
+        mgr = TenantReportingEngineV2()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.tenant_reporting_engine_v2 import TenantReportingEngineV2
+        mgr = TenantReportingEngineV2()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.tenant_reporting_engine_v2 import TenantReportingEngineV2
+        mgr = TenantReportingEngineV2()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.tenant_reporting_engine_v2 import TenantReportingEngineV2
+        mgr = TenantReportingEngineV2()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestPaymentInstructionArchive:
+    def test_create(self):
+        from korenet_infrastructure.services.payment_instruction_archive import PaymentInstructionArchive
+        mgr = PaymentInstructionArchive()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.payment_instruction_archive import PaymentInstructionArchive
+        mgr = PaymentInstructionArchive()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.payment_instruction_archive import PaymentInstructionArchive
+        mgr = PaymentInstructionArchive()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.payment_instruction_archive import PaymentInstructionArchive
+        mgr = PaymentInstructionArchive()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestSystemNetworkAnalyzer:
+    def test_create(self):
+        from korenet_infrastructure.services.system_network_analyzer import SystemNetworkAnalyzer
+        mgr = SystemNetworkAnalyzer()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.system_network_analyzer import SystemNetworkAnalyzer
+        mgr = SystemNetworkAnalyzer()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.system_network_analyzer import SystemNetworkAnalyzer
+        mgr = SystemNetworkAnalyzer()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.system_network_analyzer import SystemNetworkAnalyzer
+        mgr = SystemNetworkAnalyzer()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestPaymentRiskAssessor:
+    def test_create(self):
+        from korenet_infrastructure.services.payment_risk_assessor import PaymentRiskAssessor
+        mgr = PaymentRiskAssessor()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.payment_risk_assessor import PaymentRiskAssessor
+        mgr = PaymentRiskAssessor()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.payment_risk_assessor import PaymentRiskAssessor
+        mgr = PaymentRiskAssessor()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.payment_risk_assessor import PaymentRiskAssessor
+        mgr = PaymentRiskAssessor()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestTenantConfigVersioner:
+    def test_create(self):
+        from korenet_infrastructure.services.tenant_config_versioner import TenantConfigVersioner
+        mgr = TenantConfigVersioner()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.tenant_config_versioner import TenantConfigVersioner
+        mgr = TenantConfigVersioner()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.tenant_config_versioner import TenantConfigVersioner
+        mgr = TenantConfigVersioner()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.tenant_config_versioner import TenantConfigVersioner
+        mgr = TenantConfigVersioner()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestPaymentWorkflowEngine:
+    def test_create(self):
+        from korenet_infrastructure.services.payment_workflow_engine import PaymentWorkflowEngine
+        mgr = PaymentWorkflowEngine()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.payment_workflow_engine import PaymentWorkflowEngine
+        mgr = PaymentWorkflowEngine()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.payment_workflow_engine import PaymentWorkflowEngine
+        mgr = PaymentWorkflowEngine()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.payment_workflow_engine import PaymentWorkflowEngine
+        mgr = PaymentWorkflowEngine()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestAPICacheManagerV3:
+    def test_create(self):
+        from korenet_infrastructure.services.api_cache_manager_v3 import APICacheManagerV3
+        mgr = APICacheManagerV3()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.api_cache_manager_v3 import APICacheManagerV3
+        mgr = APICacheManagerV3()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.api_cache_manager_v3 import APICacheManagerV3
+        mgr = APICacheManagerV3()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.api_cache_manager_v3 import APICacheManagerV3
+        mgr = APICacheManagerV3()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestPaymentSettlementScheduler:
+    def test_create(self):
+        from korenet_infrastructure.services.payment_settlement_scheduler import PaymentSettlementScheduler
+        mgr = PaymentSettlementScheduler()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.payment_settlement_scheduler import PaymentSettlementScheduler
+        mgr = PaymentSettlementScheduler()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.payment_settlement_scheduler import PaymentSettlementScheduler
+        mgr = PaymentSettlementScheduler()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.payment_settlement_scheduler import PaymentSettlementScheduler
+        mgr = PaymentSettlementScheduler()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestTenantDataQualityMonitor:
+    def test_create(self):
+        from korenet_infrastructure.services.tenant_data_quality_monitor import TenantDataQualityMonitor
+        mgr = TenantDataQualityMonitor()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.tenant_data_quality_monitor import TenantDataQualityMonitor
+        mgr = TenantDataQualityMonitor()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.tenant_data_quality_monitor import TenantDataQualityMonitor
+        mgr = TenantDataQualityMonitor()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.tenant_data_quality_monitor import TenantDataQualityMonitor
+        mgr = TenantDataQualityMonitor()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestPaymentMessageRouter:
+    def test_create(self):
+        from korenet_infrastructure.services.payment_message_router import PaymentMessageRouter
+        mgr = PaymentMessageRouter()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.payment_message_router import PaymentMessageRouter
+        mgr = PaymentMessageRouter()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.payment_message_router import PaymentMessageRouter
+        mgr = PaymentMessageRouter()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.payment_message_router import PaymentMessageRouter
+        mgr = PaymentMessageRouter()
+        mgr.create()
+        dash = mgr.get_dashboard()
+        assert "total" in dash
+        assert dash["total"] >= 1
+        assert "initialized_at" in dash
+
+class TestSystemLogAnalyzer:
+    def test_create(self):
+        from korenet_infrastructure.services.system_log_analyzer import SystemLogAnalyzer
+        mgr = SystemLogAnalyzer()
+        item = mgr.create()
+        assert item is not None
+        d = item.to_dict()
+        assert isinstance(d, dict)
+        assert "created_at" in d
+
+    def test_get(self):
+        from korenet_infrastructure.services.system_log_analyzer import SystemLogAnalyzer
+        mgr = SystemLogAnalyzer()
+        item = mgr.create()
+        fetched = mgr.get(list(item.to_dict().values())[0])
+
+    def test_list_all(self):
+        from korenet_infrastructure.services.system_log_analyzer import SystemLogAnalyzer
+        mgr = SystemLogAnalyzer()
+        mgr.create()
+        mgr.create()
+        items = mgr.list_all()
+        assert len(items) >= 2
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.system_log_analyzer import SystemLogAnalyzer
+        mgr = SystemLogAnalyzer()
         mgr.create()
         dash = mgr.get_dashboard()
         assert "total" in dash
