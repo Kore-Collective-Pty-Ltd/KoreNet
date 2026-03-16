@@ -228,7 +228,9 @@ class APIGatewayManager:
             return upstream
         elif self._strategy == LoadBalanceStrategy.WEIGHTED:
             total_weight = sum(u.weight for u in healthy)
-            r = random.randint(0, total_weight)
+            if total_weight <= 0:
+                return healthy[0]
+            r = random.randint(1, total_weight)
             cumulative = 0
             for u in healthy:
                 cumulative += u.weight
