@@ -607,35 +607,27 @@ def broadcast_to_ull(
     logger.info("Broadcasting to Universal Ledger Layer (%d targets)...", len(ULL_TARGETS))
 
     ts = datetime.now(timezone.utc).isoformat()
+    # Build payload matching server-side ULLBroadcastRequest schema
     broadcast_payload = {
-        "operation": f"ULL_BROADCAST_{rail}",
         "kore_id": kore_id,
-        "payment_reference": TRANSFER_REFERENCE,
-        "payment_data": {
-            "uetr": uetr,
-            "amount": amount,
-            "currency": TRANSFER_CURRENCY,
-            "rail": rail,
-            "source_bic": SOURCE_ACCOUNT["swiftCode"],
-            "destination_bic": BENEFICIARY_ACCOUNT["swiftCode"],
-            "beneficiary_name": BENEFICIARY_ACCOUNT["accountName"],
-            "payshap_proxy_id": BENEFICIARY_ACCOUNT["payshapId"],
-            "settlement_type": SETTLEMENT_TYPE,
-        },
-        "validation_data": {
-            "status": "VALIDATED",
-            "settlement_confirmed": True,
-        },
-        "workflow_reference": f"WF-{uuid.uuid4().hex[:12].upper()}",
-        "target_systems": ULL_TARGETS,
-        "sync_mode": "immediate",
+        "uetr": uetr,
+        "amount": amount,
+        "currency": TRANSFER_CURRENCY,
+        "rail": rail,
+        "source_bic": SOURCE_ACCOUNT["swiftCode"],
+        "destination_bic": BENEFICIARY_ACCOUNT["swiftCode"],
+        "beneficiary_name": BENEFICIARY_ACCOUNT["accountName"],
+        "payshap_proxy_id": BENEFICIARY_ACCOUNT["payshapId"],
+        "settlement_type": SETTLEMENT_TYPE,
         "timestamp": ts,
+        "targets": ULL_TARGETS,
+        "ledger_types": LEDGER_TYPES,
     }
 
     results: Dict[str, str] = {}
 
     for target in ULL_TARGETS:
-        target_payload = {**broadcast_payload, "target_systems": [target]}
+        target_payload = {**broadcast_payload, "target": target, "targets": [target]}
         target_headers = get_auth_headers(target_payload)
         url = f"{API_BASE_URL}/api/v1/ull/broadcast"
         try:
@@ -701,18 +693,20 @@ def execute_release_workflow(
         f"REL-{datetime.now().strftime('%Y%m%d%H%M%S')}-"
         f"{uuid.uuid4().hex[:12].upper()}"
     )
-    # Step 1: Fund release from vault (deployed: /api/v1/vault/release-workflow)
+    # Step 1: Fund release from vault (deployed: /api/v1/vault/release)
     logger.info("Release Step 1: Fund release from vault...")
     release_payload = {
-        "vaultId": SOURCE_ACCOUNT["vaultId"],
-        "koreId": kore_id,
-        "releaseAmount": amount,
+        "vault_id": SOURCE_ACCOUNT["vaultId"],
+        "kore_id": kore_id,
+        "uetr": uetr,
+        "amount": amount,
         "currency": TRANSFER_CURRENCY,
-        "preserveEscrows": sorted(PRESERVED_ACCOUNTS),
+        "release_id": release_id,
+        "rail_payment_id": rail_payment_id,
     }
     try:
         resp = requests.post(
-            f"{API_BASE_URL}/api/v1/vault/release-workflow",
+            f"{API_BASE_URL}/api/v1/vault/release",
             json=release_payload, headers=get_auth_headers(release_payload), timeout=30,
         )
         steps.append({
@@ -734,10 +728,9 @@ def execute_release_workflow(
         })
     logger.info("  Fund release: %s", steps[-1]["status"])
 
-    # Step 2: Dissolve vault pairings (deployed: /api/v1/vault/sync)
+    # Step 2: Dissolve vault pairings (deployed: /api/v1/vault/dissolve-pairings)
     logger.info("Release Step 2: Dissolve vault pairings...")
     dissolve_payload = {
-        "operation": "DISSOLVE_PAIRINGS",
         "vault_id": SOURCE_ACCOUNT["vaultId"],
         "kore_id": kore_id,
         "preserved_accounts": sorted(PRESERVED_ACCOUNTS),
@@ -745,7 +738,7 @@ def execute_release_workflow(
     }
     try:
         resp = requests.post(
-            f"{API_BASE_URL}/api/v1/vault/sync",
+            f"{API_BASE_URL}/api/v1/vault/dissolve-pairings",
             json=dissolve_payload, headers=get_auth_headers(dissolve_payload), timeout=30,
         )
         steps.append({
@@ -767,10 +760,9 @@ def execute_release_workflow(
         })
     logger.info("  Dissolve pairings: %s", steps[-1]["status"])
 
-    # Step 3: Master vault synchronization (deployed: /api/vault/master-sync)
+    # Step 3: Master vault synchronization (deployed: /api/v1/vault/master-sync)
     logger.info("Release Step 3: Master vault synchronization...")
     sync_payload = {
-        "operation": "MASTER_VAULT_SYNC",
         "vault_id": SOURCE_ACCOUNT["vaultId"],
         "kore_id": kore_id,
         "sync_targets": ["MasterVault", "BALKC", "CoreLedger"],
@@ -778,7 +770,7 @@ def execute_release_workflow(
     }
     try:
         resp = requests.post(
-            f"{API_BASE_URL}/api/vault/master-sync",
+            f"{API_BASE_URL}/api/v1/vault/master-sync",
             json=sync_payload, headers=get_auth_headers(sync_payload), timeout=30,
         )
         steps.append({
@@ -816,17 +808,16 @@ def execute_release_workflow(
         ull_result["status"], ull_result["delivered"], ull_result["total"],
     )
 
-    # Step 5: Pairing reinstatement (deployed: /api/v1/vault/sync)
+    # Step 5: Pairing reinstatement (deployed: /api/v1/vault/reinstate-pairings)
     logger.info("Release Step 5: Pairing reinstatement...")
     reinstate_payload = {
-        "operation": "REINSTATE_PAIRINGS",
         "vault_id": SOURCE_ACCOUNT["vaultId"],
         "kore_id": kore_id,
         "release_id": release_id,
     }
     try:
         resp = requests.post(
-            f"{API_BASE_URL}/api/v1/vault/sync",
+            f"{API_BASE_URL}/api/v1/vault/reinstate-pairings",
             json=reinstate_payload, headers=get_auth_headers(reinstate_payload), timeout=30,
         )
         steps.append({
@@ -847,17 +838,20 @@ def execute_release_workflow(
         })
     logger.info("  Pairing reinstatement: %s", steps[-1]["status"])
 
-    # Step 6: Settlement confirmation (deployed: /api/settlement/complete)
+    # Step 6: Settlement confirmation (deployed: /api/v1/settlement/confirm)
     logger.info("Release Step 6: Settlement confirmation...")
     confirm_payload = {
+        "kore_id": kore_id,
         "uetr": uetr,
-        "pid": kore_id,
-        "forceComplete": False,
-        "dryRun": False,
+        "rail_payment_id": rail_payment_id,
+        "settlement_type": SETTLEMENT_TYPE,
+        "amount": amount,
+        "currency": TRANSFER_CURRENCY,
+        "release_id": release_id,
     }
     try:
         resp = requests.post(
-            f"{API_BASE_URL}/api/settlement/complete",
+            f"{API_BASE_URL}/api/v1/settlement/confirm",
             json=confirm_payload, headers=get_auth_headers(confirm_payload), timeout=30,
         )
         steps.append({
