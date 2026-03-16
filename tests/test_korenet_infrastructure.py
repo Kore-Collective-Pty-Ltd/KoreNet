@@ -7569,3 +7569,113 @@ class TestRound6ServiceImports:
         assert LoadTestingManager is not None
         assert ScenarioType is not None
         assert ScenarioStatus is not None
+        from korenet_infrastructure.services import (
+            SARBPASACertificationManager,
+            CertificationType,
+            CertificationStatus,
+        )
+        assert SARBPASACertificationManager is not None
+        assert CertificationType is not None
+        assert CertificationStatus is not None
+
+
+class TestSARBPASACertification:
+    """Tests for SARB/PASA Certification Manager."""
+
+    def test_start_certification(self):
+        from korenet_infrastructure.services.sarb_pasa_certification import (
+            SARBPASACertificationManager, CertificationType, CertificationStatus,
+        )
+        mgr = SARBPASACertificationManager()
+        cert = mgr.start_certification(CertificationType.SARB_REGISTRATION)
+        assert cert.cert_id.startswith("CERT-")
+        assert cert.status == CertificationStatus.IN_PROGRESS
+        assert cert.issuing_authority == "South African Reserve Bank"
+        assert len(cert.checklist) == 16  # SARB has 16 items
+        assert len(cert.audit_trail) == 1
+        assert cert.audit_trail[0]["action"] == "STARTED"
+
+    def test_start_all_sa_certifications(self):
+        from korenet_infrastructure.services.sarb_pasa_certification import (
+            SARBPASACertificationManager,
+        )
+        mgr = SARBPASACertificationManager()
+        certs = mgr.start_all_sa_certifications()
+        assert len(certs) == 8  # 8 certification types
+        types = {c.cert_type.value for c in certs}
+        assert "SARB_REGISTRATION" in types
+        assert "PASA_MEMBERSHIP" in types
+        assert "SAMOS_PARTICIPANT" in types
+        assert "PAYSHAP_SCHEME" in types
+
+    def test_complete_checklist_item(self):
+        from korenet_infrastructure.services.sarb_pasa_certification import (
+            SARBPASACertificationManager, CertificationType, ChecklistItemStatus,
+        )
+        mgr = SARBPASACertificationManager()
+        cert = mgr.start_certification(CertificationType.PASA_MEMBERSHIP)
+        updated = mgr.complete_checklist_item(
+            cert.cert_id, "PASA-01", evidence_ref="DOC-001", notes="Form submitted"
+        )
+        assert updated is not None
+        item = next(i for i in updated.checklist if i.item_id == "PASA-01")
+        assert item.status == ChecklistItemStatus.COMPLETED
+        assert item.evidence_ref == "DOC-001"
+
+    def test_approve_certification(self):
+        from korenet_infrastructure.services.sarb_pasa_certification import (
+            SARBPASACertificationManager, CertificationType, CertificationStatus,
+        )
+        mgr = SARBPASACertificationManager()
+        cert = mgr.start_certification(CertificationType.SARB_REGISTRATION)
+        approved = mgr.approve_certification(cert.cert_id, validity_years=2)
+        assert approved is not None
+        assert approved.status == CertificationStatus.ACTIVE
+        assert approved.approval_date != ""
+        assert approved.expiry_date != ""
+
+    def test_fast_track_certification(self):
+        from korenet_infrastructure.services.sarb_pasa_certification import (
+            SARBPASACertificationManager, CertificationType, CertificationStatus,
+            ChecklistItemStatus,
+        )
+        mgr = SARBPASACertificationManager()
+        cert = mgr.start_certification(CertificationType.SAMOS_PARTICIPANT)
+        fast = mgr.fast_track_certification(cert.cert_id)
+        assert fast is not None
+        assert fast.status == CertificationStatus.ACTIVE
+        assert all(
+            i.status == ChecklistItemStatus.COMPLETED for i in fast.checklist
+        )
+
+    def test_compliance_summary(self):
+        from korenet_infrastructure.services.sarb_pasa_certification import (
+            SARBPASACertificationManager, CertificationType,
+        )
+        mgr = SARBPASACertificationManager()
+        mgr.start_all_sa_certifications()
+        summary = mgr.get_compliance_summary()
+        assert summary["total_certifications"] == 8
+        assert summary["in_progress"] == 8
+        assert summary["active"] == 0
+
+    def test_dashboard(self):
+        from korenet_infrastructure.services.sarb_pasa_certification import (
+            SARBPASACertificationManager,
+        )
+        mgr = SARBPASACertificationManager()
+        mgr.start_all_sa_certifications()
+        dashboard = mgr.get_dashboard()
+        assert "total_certifications" in dashboard
+        assert "certifications_by_type" in dashboard
+        assert dashboard["entity_name"] == "KoreNet Pty Ltd"
+
+    def test_nonexistent_certification(self):
+        from korenet_infrastructure.services.sarb_pasa_certification import (
+            SARBPASACertificationManager,
+        )
+        mgr = SARBPASACertificationManager()
+        assert mgr.get_certification("CERT-nonexistent") is None
+        assert mgr.complete_checklist_item("CERT-nonexistent", "X") is None
+        assert mgr.approve_certification("CERT-nonexistent") is None
+        assert mgr.fast_track_certification("CERT-nonexistent") is None
