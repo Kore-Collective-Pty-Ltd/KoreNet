@@ -5,6 +5,7 @@ using Sentinel.Core.Models;
 
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using Common.Fabric.Middleware;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.WebHost.ConfigureKestrel(options =>
@@ -100,6 +101,12 @@ app.UseSwaggerUI(c =>
 
 app.UseCors("AllowGadgetFrontend");
 app.UseHttpsRedirection();
+
+// LICK Authentication Middleware - enforces HMAC-SHA256 signature verification
+// All security-related endpoints additionally require all LICK variants, UV modes,
+// OmniVision, and Quantum Handshake via [RequireLickSecurity] filter
+app.UseLickAuthentication();
+
 app.UseAuthorization();
 app.MapControllers();
 app.MapGrpcService<InspectorGadgetGrpcService>();
@@ -152,6 +159,46 @@ app.MapGet("/health/quantum", () => Results.Ok(new {
     quantumSignatureVerification = true,
     postQuantumCryptography = true,
     quantumKeyDistribution = true
+}));
+app.MapGet("/health/security-enforcement", () => Results.Ok(new {
+    status = "enforced",
+    module = "InspectorGadget",
+    version = "7.7.7",
+    securityEnforcement = new {
+        lickAllVariants = true,
+        allUVModes = true,
+        omniVision = true,
+        quantumHandshake = true,
+        failClosed = true
+    },
+    protectedEndpoints = new[] {
+        "api/v1/InspectorGadget/ss7/exploit",
+        "api/v1/InspectorGadget/ss7/full-exploit",
+        "api/v1/InspectorGadget/cellular/track",
+        "api/v1/InspectorGadget/osint/profile",
+        "api/v1/InspectorGadget/osint/multi-agent",
+        "api/v1/InspectorGadget/blockchain/track",
+        "api/v1/InspectorGadget/communications/intercept",
+        "api/v1/InspectorGadget/financial/analyze",
+        "api/v1/Orchestration/execute",
+        "api/v1/integration/sentinel/status",
+        "api/v1/integration/koremesh/status",
+        "api/v1/integration/quantum-satellite-mesh/status",
+        "api/v1/integration/mass/status",
+        "api/v1/integration/benhii/execute",
+        "api/v1/integration/admiral-togo/execute",
+        "api/v1/integration/captain-benton/execute",
+        "api/v1/integration/king-kong/execute",
+        "api/v1/integration/general-benjii/execute",
+        "api/v1/integration/hachiko/execute",
+        "api/v1/integration/status/all"
+    },
+    requiredHeaders = new[] {
+        "x-lick-sig", "x-lick-ts", "x-lick-variant",
+        "x-uv-mode", "x-omnivision-enabled", "x-quantum-handshake"
+    },
+    lickVariants = InspectorGadget.Module.Security.RequireLickSecurityAttribute.RequiredVariants,
+    uvModes = InspectorGadget.Module.Security.RequireLickSecurityAttribute.RequiredUVModes
 }));
 app.MapGet("/health/grandmaster", () => Results.Ok(new {
     status = "grandmaster-active",
