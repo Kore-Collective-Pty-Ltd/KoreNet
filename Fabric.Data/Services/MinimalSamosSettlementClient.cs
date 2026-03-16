@@ -24,8 +24,9 @@ namespace Fabric.Data.Services
         private readonly IConfiguration _configuration;
         
         // Universal Settlement API - Internal KoreNet endpoint with full LICK chain support
-        private const string UNIVERSAL_SETTLEMENT_INTERNAL = "http://korenet-api.korenet-prod.svc.cluster.local:8080/api/settlement/comprehensive";
-        private const string UNIVERSAL_SETTLEMENT_EXTERNAL = "https://api.korenet.cloud/api/settlement/comprehensive";
+        // Route: UniversalSettlementController [Route("api/universal")] + [HttpPost("settlement")]
+        private const string UNIVERSAL_SETTLEMENT_INTERNAL = "http://korenet-api.korenet.svc.cluster.local:8080/api/universal/settlement";
+        private const string UNIVERSAL_SETTLEMENT_EXTERNAL = "https://api.korenet.cloud/api/universal/settlement";
 
         public MinimalSamosSettlementClient(
             ILogger<MinimalSamosSettlementClient> logger,
