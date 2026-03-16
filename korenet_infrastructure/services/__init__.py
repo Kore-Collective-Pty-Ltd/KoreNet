@@ -52,6 +52,14 @@ from .observability import ObservabilityManager, MetricType as ObsMetricType, Al
 from .bank_onboarding_automation import BankOnboardingAutomation, OnboardingPhase, DocumentType
 from .load_testing import LoadTestingManager, ScenarioType, ScenarioStatus
 from .sarb_pasa_certification import SARBPASACertificationManager, CertificationType, CertificationStatus
+from .alembic_migrations import AlembicMigrationsManager, MigrationStatus, DatabaseTarget
+from .hsm_key_management import HSMKeyManager, KeyType, KeyStatus, KeyPurpose
+from .api_versioning import APIVersioningManager, VersionStage
+from .event_streaming import EventStreamingManager, EventType as StreamEventType
+from .circuit_breaker import CircuitBreakerManager, CircuitState, ServiceCategory
+from .reconciliation_scheduler import ReconciliationSchedulerManager, ReconciliationFrequency, DiscrepancyStatus
+from .regulatory_reporting import RegulatoryReportingEngine, ReportCategory, ReportStatus as RegReportStatus
+from .disaster_recovery import DisasterRecoveryManager, BackupType, BackupStatus, FailoverStatus
 
 __all__ = [
     "BICValidator",
@@ -152,4 +160,26 @@ __all__ = [
     "SARBPASACertificationManager",
     "CertificationType",
     "CertificationStatus",
+    "AlembicMigrationsManager",
+    "MigrationStatus",
+    "DatabaseTarget",
+    "HSMKeyManager",
+    "KeyType",
+    "KeyStatus",
+    "KeyPurpose",
+    "APIVersioningManager",
+    "VersionStage",
+    "EventStreamingManager",
+    "CircuitBreakerManager",
+    "CircuitState",
+    "ServiceCategory",
+    "ReconciliationSchedulerManager",
+    "ReconciliationFrequency",
+    "DiscrepancyStatus",
+    "RegulatoryReportingEngine",
+    "ReportCategory",
+    "DisasterRecoveryManager",
+    "BackupType",
+    "BackupStatus",
+    "FailoverStatus",
 ]
