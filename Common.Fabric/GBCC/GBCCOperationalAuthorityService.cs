@@ -1829,7 +1829,7 @@ namespace Common.Fabric.GBCC
                         AuthorityId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                         IsGranted = spendAuthorityGranted,
                         GrantedBy = spendAuthorityGranted ? "GBCC" : null,
-                        GrantedAt = spendAuthorityGranted ? DateTime.UtcNow : null,
+                        GrantedAt = spendAuthorityGranted ? DateTime.UtcNow : DateTime.MinValue,
                         AuthorizedAmount = request.CertificateAmount,
                         Currency = request.Currency
                     };
