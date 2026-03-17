@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-STANDARD BANK TREASURY TO FNB BRYAN MAIDEN - ZAR 3,000 PayShap T+0
-====================================================================
+STANDARD BANK TREASURY TO FNB BRYAN MAIDEN - ZAR 10,000 PayShap T+0
+=====================================================================
 
-Production script to execute instant PayShap payment of ZAR 3,000
+Production script to execute instant PayShap payment of ZAR 10,000
 from Standard Bank Treasury to Bryan Maiden via PayShap proxy ID
 0607430003@FNB.
 
@@ -30,7 +30,7 @@ Execution flow:
 9. Save execution summary with full audit trail
 
 PayShap Details:
-- Max amount: R3,000 (PASA regulation)
+- Max amount: R50,000 (PASA regulation - updated Q1 2026)
 - Settlement: Instant (T+0)
 - Proxy ID: 0607430003@FNB (phone-based proxy at FNB)
 - Fee: ~R1.50
@@ -107,7 +107,7 @@ def _generate_superadmin_jwt(jwt_secret: str) -> str:
         payload = {
             "sub": "superadmin@korenet.cloud",
             "email": "superadmin@korenet.cloud",
-            "name": "KoreNet Superadmin - PayShap 3K ZAR Production",
+            "name": "KoreNet Superadmin - PayShap 10K ZAR Production",
             "roles": (
                 "superadmin,korevault.write,transfers.read,transfers.write,"
                 "blockchain:production,vault_admin:access,transfer:execute,"
@@ -270,7 +270,7 @@ BENEFICIARY_ACCOUNT: Dict[str, str] = {
 }
 
 # =============================================================================
-# TRANSFER DETAILS - ZAR 3,000 PayShap T+0
+# TRANSFER DETAILS - ZAR 10,000 PayShap T+0
 # =============================================================================
 
 TRANSFER_AMOUNT = 10_000.00  # ZAR 10,000
@@ -350,7 +350,7 @@ LEDGER_TYPES = [
 # Output Directory
 OUTPUT_DIR = os.path.join(
     os.path.dirname(os.path.abspath(__file__)),
-    "standard_bank_payshap_bw_maiden_3k_"
+    "standard_bank_payshap_bw_maiden_10k_"
     + datetime.now().strftime("%Y%m%d_%H%M%S"),
 )
 
@@ -1659,7 +1659,7 @@ class StandardBankPayShapPayment:
 
 
 def main() -> int:
-    """Execute R3,000 PayShap payment from Standard Bank Treasury."""
+    """Execute R10,000 PayShap payment from Standard Bank Treasury."""
     executor = StandardBankPayShapPayment()
     success = executor.execute()
     return 0 if success else 1
