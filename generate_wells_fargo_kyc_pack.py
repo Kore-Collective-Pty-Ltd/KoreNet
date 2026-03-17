@@ -404,16 +404,14 @@ class BlackscreenGenerator:
         if extra_lines:
             draw.text((20, y), "-" * 95, fill=self.green, font=self.font_medium); y += 18
             for line_text, line_color in extra_lines:
-                if y > height - 100:
+                if y > height - 160:
                     break
                 draw.text((20, y), f"  {line_text}", fill=line_color, font=self.font_medium); y += 16
 
-        # AUTHORISED status bar
-        if y < height - 160:
-            y_auth = y + 8
-        else:
-            y_auth = height - 160
-        draw.text((20, y_auth), "--Status:------------AUTHORISED--" + "-" * 62, fill=self.green, font=self.font_medium); y_auth += 18
+        # AUTHORISED status bar — place between last content line and footer
+        footer_top = height - 140
+        y_auth = min(y + 8, footer_top)
+        draw.text((20, y_auth), "--Status:------------AUTHORISED--" + "-" * 62, fill=self.green, font=self.font_medium)
 
         # Footer - authentication
         y = height - 120
@@ -441,6 +439,8 @@ class WellsFargoKYCPackGenerator:
         self.timestamp = datetime.now(timezone.utc)
         self.setup_styles()
         self.blackscreen = BlackscreenGenerator()
+        # Pre-compute LICK signature for consistent AUTHORISED stamp across all pages
+        self._auth_lick_sig, _ = generate_lick_signature("KYC-AUTH")
 
     def setup_styles(self):
         self.kore_blue = colors.Color(0.05, 0.2, 0.4)
@@ -625,9 +625,8 @@ class WellsFargoKYCPackGenerator:
         canvas_obj.drawCentredString(auth_x + 1.05 * inch, auth_y + 0.15 * inch, "AUTHORISED")
         canvas_obj.setFont("Helvetica", 5.5)
         canvas_obj.setFillColor(HexColor("#166534"))
-        lick_sig, _ = generate_lick_signature("KYC-AUTH")
         canvas_obj.drawCentredString(auth_x + 1.05 * inch, auth_y + 0.04 * inch,
-                                     f"Auth: LICK-{lick_sig[:8].upper()} | {self.timestamp.strftime('%Y-%m-%d')}")
+                                     f"Auth: LICK-{self._auth_lick_sig[:8].upper()} | {self.timestamp.strftime('%Y-%m-%d')}")
 
         # Wells Fargo branded footer bar
         canvas_obj.setFillColor(self.bank_color)
