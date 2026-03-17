@@ -26,6 +26,7 @@ import os
 import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List
+from zoneinfo import ZoneInfo
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
 logger = logging.getLogger("KoreNet.WF500M.HirschIOLTA")
@@ -175,7 +176,9 @@ def execute_deposit() -> Dict[str, Any]:
     """Execute the full Wells Fargo Treasury T+0 deposit pipeline."""
     now = datetime.now(timezone.utc)
     now_iso = now.isoformat()
-    now_est = now.astimezone(timezone(timedelta(hours=-5))).strftime("%Y-%m-%d %H:%M:%S") + " EST"
+    eastern = now.astimezone(ZoneInfo("America/New_York"))
+    tz_abbr = eastern.strftime("%Z")
+    now_est = eastern.strftime("%Y-%m-%d %H:%M:%S") + f" {tz_abbr}"
     date_str = now.strftime("%Y-%m-%d")
     ts_compact = now.strftime("%Y%m%d%H%M%S")
     kore_id = f"KID-TXN-{uuid.uuid4()}"
