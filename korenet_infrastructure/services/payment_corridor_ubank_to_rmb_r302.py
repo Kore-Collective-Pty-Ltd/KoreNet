@@ -15,7 +15,7 @@ class CorridorTransaction:
     from_bank: str = "uBank Limited"
     to_bank: str = "Rand Merchant Bank"
     from_bic: str = "UBANZAJJ"
-    to_bic: str = "FIRNZAJJ"
+    to_bic: str = "RMBKZAJJ"
     amount: float = 0.0
     currency: str = "ZAR"
     rail: str = "EFT"
@@ -40,7 +40,7 @@ class PaymentCorridorUbankToRMBR302:
             "from_bank": "uBank Limited",
             "to_bank": "Rand Merchant Bank",
             "from_bic": "UBANZAJJ",
-            "to_bic": "FIRNZAJJ",
+            "to_bic": "RMBKZAJJ",
             "total_transactions": len(self._transactions),
             "status": "ACTIVE",
         }

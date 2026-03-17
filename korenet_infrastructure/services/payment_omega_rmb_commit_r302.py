@@ -14,7 +14,7 @@ class Record:
     record_id: str = field(default_factory=lambda: f"OMG-{uuid.uuid4().hex[:12].upper()}")
     bank_name: str = "Rand Merchant Bank"
     service_type: str = "Omega Commit"
-    bic: str = "FIRNZAJJ"
+    bic: str = "RMBKZAJJ"
     status: str = "ACTIVE"
     created_at: str = field(default_factory=_utcnow)
 
@@ -31,4 +31,4 @@ class PaymentOmegaRMBCommitR302:
         return rec
 
     def get_dashboard(self) -> dict:
-        return {"bank": "Rand Merchant Bank", "service_type": "Omega Commit", "bic": "FIRNZAJJ", "total_records": len(self._records), "status": "ACTIVE"}
+        return {"bank": "Rand Merchant Bank", "service_type": "Omega Commit", "bic": "RMBKZAJJ", "total_records": len(self._records), "status": "ACTIVE"}
