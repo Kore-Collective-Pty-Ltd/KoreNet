@@ -431,7 +431,7 @@ namespace KoreNet.API.Services
                     TotalItems = request.Items.Count,
                     TotalAmount = totalAmount,
                     Currency = "USD",
-                    Status = itemResults.TrueForAll(r => r.Success) ? "ALL_ACCEPTED" : "PARTIAL",
+                    Status = itemResults.TrueForAll(r => r.Success) ? "ALL_ACCEPTED" : itemResults.Exists(r => r.Success) ? "PARTIAL" : "ALL_FAILED",
                     ItemResults = itemResults,
                     LickSignature = lickSignature.Signature,
                     UllBroadcastId = ullBroadcast.BroadcastId,
