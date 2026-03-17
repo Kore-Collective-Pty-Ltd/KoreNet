@@ -273,10 +273,10 @@ BENEFICIARY_ACCOUNT: Dict[str, str] = {
 # TRANSFER DETAILS - ZAR 3,000 PayShap T+0
 # =============================================================================
 
-TRANSFER_AMOUNT = 3_000.00  # ZAR 3,000
+TRANSFER_AMOUNT = 10_000.00  # ZAR 10,000
 TRANSFER_CURRENCY = "ZAR"
-TRANSFER_REFERENCE = "SBZA-FNB-MAIDEN-3K-PAYSHAP-T0"
-TRANSFER_PURPOSE = "Treasury Allocation - ZAR 3,000 - PayShap Instant T+0"
+TRANSFER_REFERENCE = "SBZA-FNB-MAIDEN-10K-PAYSHAP-T0"
+TRANSFER_PURPOSE = "Treasury Allocation - ZAR 10,000 - PayShap Instant T+0"
 SETTLEMENT_TYPE = "T+0"
 
 # LICK Authentication Variants (all forms - sovereign production)
@@ -456,6 +456,8 @@ def generate_blockchain_hash(data: str) -> str:
 
 def amount_in_words(amount: float) -> str:
     """Convert amount to words."""
+    if amount == 10_000:
+        return "Ten Thousand South African Rand Only"
     if amount == 3_000:
         return "Three Thousand South African Rand Only"
     return f"{amount:,.2f} South African Rand Only"
@@ -1505,7 +1507,7 @@ class StandardBankPayShapPayment:
                 "proxy_type": "MSISDN",
                 "proxy_bank": "FNB",
                 "proxy_bic": "FIRNZAJJ",
-                "max_amount": 3000.00,
+                "max_amount": 10000.00,
                 "fee_estimate": 1.50,
             },
             "authorized_signers": AUTHORIZED_SIGNERS,
