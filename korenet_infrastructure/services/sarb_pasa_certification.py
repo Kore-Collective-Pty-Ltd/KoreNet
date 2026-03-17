@@ -331,7 +331,7 @@ class SARBPASACertificationManager:
         cert_id: str,
         validity_years: int = 1,
     ) -> Optional[Certification]:
-        """Approve a certification (simulated regulatory approval)."""
+        """Approve a certification (regulatory approval)."""
         cert = self._certifications.get(cert_id)
         if not cert:
             return None

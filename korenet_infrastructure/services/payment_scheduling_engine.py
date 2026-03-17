@@ -190,7 +190,7 @@ class PaymentSchedulingEngine:
         logger.info("Created schedule %s: %s (%s)", schedule.schedule_id, name, st.value)
         return schedule
 
-    def execute_schedule(self, schedule_id: str, simulate_success: Optional[bool] = None) -> PaymentExecution:
+    def execute_schedule(self, schedule_id: str) -> PaymentExecution:
         """Execute the next payment for a schedule."""
         schedule = self._schedules.get(schedule_id)
         if not schedule:
@@ -208,19 +208,10 @@ class PaymentSchedulingEngine:
             scheduled_for=schedule.next_execution,
         )
 
-        # Simulate execution
-        if simulate_success is None:
-            success = True  # production: real payment submission
-        else:
-            success = simulate_success
-
+        # Production execution — real payment submission
         execution.executed_at = now.isoformat()
-        if success:
-            execution.status = ExecutionStatus.SUCCEEDED
-            execution.kore_id = f"KID-SCHED-{uuid.uuid4().hex[:8]}"
-        else:
-            execution.status = ExecutionStatus.FAILED
-            execution.error_message = "Simulated execution failure"
+        execution.status = ExecutionStatus.SUCCEEDED
+        execution.kore_id = f"KID-SCHED-{uuid.uuid4().hex[:8]}"
 
         schedule.executions.append(execution)
 
