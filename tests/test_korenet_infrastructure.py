@@ -69086,7 +69086,7 @@ class TestAfricaOrchestrationPipeline:
         result = pipeline.pre_genesis.run()
         assert result["phase"] == "PRE_GENESIS"
         assert result["total_nations"] == 54
-        assert "all_ready" in result
+        assert result["all_ready"] is True
 
     def test_genesis(self):
         from korenet_infrastructure.sovereign.africa_orchestrator import AfricaOrchestrationPipeline
