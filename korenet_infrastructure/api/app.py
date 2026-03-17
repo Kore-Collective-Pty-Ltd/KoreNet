@@ -167,6 +167,272 @@ class HealthResponse(BaseModel):
 
 # ── Application factory ──────────────────────────────────────────────
 
+from korenet_infrastructure.services.payment_rtgs_settlement_engine_r241 import PaymentRTGSSettlementEngineR241
+from korenet_infrastructure.services.payment_settlement_finality_processor_r241 import PaymentSettlementFinalityProcessorR241
+from korenet_infrastructure.services.payment_clearing_house_gateway_r241 import PaymentClearingHouseGatewayR241
+from korenet_infrastructure.services.payment_netting_calculator_r241 import PaymentNettingCalculatorR241
+from korenet_infrastructure.services.payment_position_manager_r241 import PaymentPositionManagerR241
+from korenet_infrastructure.services.payment_liquidity_buffer_r241 import PaymentLiquidityBufferR241
+from korenet_infrastructure.services.payment_settlement_queue_r241 import PaymentSettlementQueueR241
+from korenet_infrastructure.services.payment_batch_processor_r241 import PaymentBatchProcessorR241
+from korenet_infrastructure.services.payment_deferred_net_settlement_r242 import PaymentDeferredNetSettlementR242
+from korenet_infrastructure.services.payment_dns_batch_aggregator_r242 import PaymentDNSBatchAggregatorR242
+from korenet_infrastructure.services.payment_dns_position_calculator_r242 import PaymentDNSPositionCalculatorR242
+from korenet_infrastructure.services.payment_dns_clearing_window_r242 import PaymentDNSClearingWindowR242
+from korenet_infrastructure.services.payment_dns_settlement_scheduler_r242 import PaymentDNSSettlementSchedulerR242
+from korenet_infrastructure.services.payment_dns_netting_engine_r242 import PaymentDNSNettingEngineR242
+from korenet_infrastructure.services.payment_dns_liquidity_pool_r242 import PaymentDNSLiquidityPoolR242
+from korenet_infrastructure.services.payment_dns_reconciliation_r242 import PaymentDNSReconciliationR242
+from korenet_infrastructure.services.payment_central_securities_depository_r243 import PaymentCentralSecuritiesDepositoryR243
+from korenet_infrastructure.services.payment_csd_account_manager_r243 import PaymentCSDAccountManagerR243
+from korenet_infrastructure.services.payment_csd_settlement_matcher_r243 import PaymentCSDSettlementMatcherR243
+from korenet_infrastructure.services.payment_csd_corporate_actions_r243 import PaymentCSDCorporateActionsR243
+from korenet_infrastructure.services.payment_csd_custody_service_r243 import PaymentCSDCustodyServiceR243
+from korenet_infrastructure.services.payment_csd_dividend_processor_r243 import PaymentCSDDividendProcessorR243
+from korenet_infrastructure.services.payment_csd_tax_handler_r243 import PaymentCSDTaxHandlerR243
+from korenet_infrastructure.services.payment_csd_reporting_r243 import PaymentCSDReportingR243
+from korenet_infrastructure.services.payment_securities_settlement_r244 import PaymentSecuritiesSettlementR244
+from korenet_infrastructure.services.payment_sss_trade_matcher_r244 import PaymentSSSTradeMatcherR244
+from korenet_infrastructure.services.payment_sss_settlement_instruction_r244 import PaymentSSSSettlementInstructionR244
+from korenet_infrastructure.services.payment_sss_fails_manager_r244 import PaymentSSSFailsManagerR244
+from korenet_infrastructure.services.payment_sss_partial_settlement_r244 import PaymentSSSPartialSettlementR244
+from korenet_infrastructure.services.payment_sss_chain_resolution_r244 import PaymentSSSChainResolutionR244
+from korenet_infrastructure.services.payment_sss_penalty_calculator_r244 import PaymentSSSPenaltyCalculatorR244
+from korenet_infrastructure.services.payment_sss_reporting_r244 import PaymentSSSReportingR244
+from korenet_infrastructure.services.payment_collateral_management_r245 import PaymentCollateralManagementR245
+from korenet_infrastructure.services.payment_collateral_valuation_r245 import PaymentCollateralValuationR245
+from korenet_infrastructure.services.payment_collateral_eligibility_r245 import PaymentCollateralEligibilityR245
+from korenet_infrastructure.services.payment_collateral_optimization_r245 import PaymentCollateralOptimizationR245
+from korenet_infrastructure.services.payment_margin_call_processor_r245 import PaymentMarginCallProcessorR245
+from korenet_infrastructure.services.payment_collateral_substitution_r245 import PaymentCollateralSubstitutionR245
+from korenet_infrastructure.services.payment_haircut_calculator_r245 import PaymentHaircutCalculatorR245
+from korenet_infrastructure.services.payment_collateral_reporting_r245 import PaymentCollateralReportingR245
+from korenet_infrastructure.services.payment_tri_party_agent_r246 import PaymentTriPartyAgentR246
+from korenet_infrastructure.services.payment_tri_party_allocation_r246 import PaymentTriPartyAllocationR246
+from korenet_infrastructure.services.payment_tri_party_settlement_r246 import PaymentTriPartySettlementR246
+from korenet_infrastructure.services.payment_tri_party_reporting_r246 import PaymentTriPartyReportingR246
+from korenet_infrastructure.services.payment_tri_party_eligibility_r246 import PaymentTriPartyEligibilityR246
+from korenet_infrastructure.services.payment_tri_party_optimization_r246 import PaymentTriPartyOptimizationR246
+from korenet_infrastructure.services.payment_tri_party_margin_r246 import PaymentTriPartyMarginR246
+from korenet_infrastructure.services.payment_tri_party_reconciliation_r246 import PaymentTriPartyReconciliationR246
+from korenet_infrastructure.services.payment_trade_repository_r247 import PaymentTradeRepositoryR247
+from korenet_infrastructure.services.payment_trade_reporting_engine_r247 import PaymentTradeReportingEngineR247
+from korenet_infrastructure.services.payment_trade_matching_service_r247 import PaymentTradeMatchingServiceR247
+from korenet_infrastructure.services.payment_trade_lifecycle_r247 import PaymentTradeLifecycleR247
+from korenet_infrastructure.services.payment_trade_confirmation_r247 import PaymentTradeConfirmationR247
+from korenet_infrastructure.services.payment_trade_affirmation_r247 import PaymentTradeAffirmationR247
+from korenet_infrastructure.services.payment_trade_netting_r247 import PaymentTradeNettingR247
+from korenet_infrastructure.services.payment_trade_analytics_r247 import PaymentTradeAnalyticsR247
+from korenet_infrastructure.services.payment_market_infrastructure_r248 import PaymentMarketInfrastructureR248
+from korenet_infrastructure.services.payment_market_data_feed_r248 import PaymentMarketDataFeedR248
+from korenet_infrastructure.services.payment_market_connectivity_r248 import PaymentMarketConnectivityR248
+from korenet_infrastructure.services.payment_market_order_router_r248 import PaymentMarketOrderRouterR248
+from korenet_infrastructure.services.payment_market_execution_r248 import PaymentMarketExecutionR248
+from korenet_infrastructure.services.payment_market_risk_gateway_r248 import PaymentMarketRiskGatewayR248
+from korenet_infrastructure.services.payment_market_surveillance_r248 import PaymentMarketSurveillanceR248
+from korenet_infrastructure.services.payment_market_reporting_r248 import PaymentMarketReportingR248
+from korenet_infrastructure.services.payment_central_counterparty_r249 import PaymentCentralCounterpartyR249
+from korenet_infrastructure.services.payment_ccp_clearing_r249 import PaymentCCPClearingR249
+from korenet_infrastructure.services.payment_ccp_default_management_r249 import PaymentCCPDefaultManagementR249
+from korenet_infrastructure.services.payment_ccp_margin_engine_r249 import PaymentCCPMarginEngineR249
+from korenet_infrastructure.services.payment_ccp_position_keeper_r249 import PaymentCCPPositionKeeperR249
+from korenet_infrastructure.services.payment_ccp_guarantee_fund_r249 import PaymentCCPGuaranteeFundR249
+from korenet_infrastructure.services.payment_ccp_risk_model_r249 import PaymentCCPRiskModelR249
+from korenet_infrastructure.services.payment_ccp_reporting_r249 import PaymentCCPReportingR249
+from korenet_infrastructure.services.payment_pv_p_settlement_r250 import PaymentPvPSettlementR250
+from korenet_infrastructure.services.payment_pv_p_settlement_engine_r250 import PaymentPvPSettlementEngineR250
+from korenet_infrastructure.services.payment_pv_pfx_matcher_r250 import PaymentPvPFXMatcherR250
+from korenet_infrastructure.services.payment_pv_p_netting_optimizer_r250 import PaymentPvPNettingOptimizerR250
+from korenet_infrastructure.services.payment_pv_p_liquidity_bridge_r250 import PaymentPvPLiquidityBridgeR250
+from korenet_infrastructure.services.payment_pv_p_risk_calculator_r250 import PaymentPvPRiskCalculatorR250
+from korenet_infrastructure.services.payment_pv_p_time_zone_handler_r250 import PaymentPvPTimeZoneHandlerR250
+from korenet_infrastructure.services.payment_pv_p_reporting_r250 import PaymentPvPReportingR250
+from korenet_infrastructure.services.payment_correspondent_banking_r251 import PaymentCorrespondentBankingR251
+from korenet_infrastructure.services.payment_nostro_account_manager_r251 import PaymentNostroAccountManagerR251
+from korenet_infrastructure.services.payment_vostro_account_manager_r251 import PaymentVostroAccountManagerR251
+from korenet_infrastructure.services.payment_correspondent_fee_engine_r251 import PaymentCorrespondentFeeEngineR251
+from korenet_infrastructure.services.payment_correspondent_kycr251 import PaymentCorrespondentKYCR251
+from korenet_infrastructure.services.payment_correspondent_limits_r251 import PaymentCorrespondentLimitsR251
+from korenet_infrastructure.services.payment_correspondent_routing_r251 import PaymentCorrespondentRoutingR251
+from korenet_infrastructure.services.payment_correspondent_reporting_r251 import PaymentCorrespondentReportingR251
+from korenet_infrastructure.services.payment_swif_tgpi_tracker_r252 import PaymentSWIFTgpiTrackerR252
+from korenet_infrastructure.services.payment_swif_tgpi_observer_r252 import PaymentSWIFTgpiObserverR252
+from korenet_infrastructure.services.payment_swif_tgpi_stop_and_recall_r252 import PaymentSWIFTgpiStopAndRecallR252
+from korenet_infrastructure.services.payment_swif_tgpi_case_manager_r252 import PaymentSWIFTgpiCaseManagerR252
+from korenet_infrastructure.services.payment_swif_tgpi_pre_validation_r252 import PaymentSWIFTgpiPreValidationR252
+from korenet_infrastructure.services.payment_swif_tgpi_directory_r252 import PaymentSWIFTgpiDirectoryR252
+from korenet_infrastructure.services.payment_swif_tgpi_analytics_r252 import PaymentSWIFTgpiAnalyticsR252
+from korenet_infrastructure.services.payment_swif_tgpi_compliance_r252 import PaymentSWIFTgpiComplianceR252
+from korenet_infrastructure.services.payment_cross_border_compliance_r253 import PaymentCrossBorderComplianceR253
+from korenet_infrastructure.services.payment_cross_border_sanctions_r253 import PaymentCrossBorderSanctionsR253
+from korenet_infrastructure.services.payment_cross_border_amlr253 import PaymentCrossBorderAMLR253
+from korenet_infrastructure.services.payment_cross_border_exchange_control_r253 import PaymentCrossBorderExchangeControlR253
+from korenet_infrastructure.services.payment_cross_border_tax_reporting_r253 import PaymentCrossBorderTaxReportingR253
+from korenet_infrastructure.services.payment_cross_border_documentary_r253 import PaymentCrossBorderDocumentaryR253
+from korenet_infrastructure.services.payment_cross_border_embargos_r253 import PaymentCrossBorderEmbargosR253
+from korenet_infrastructure.services.payment_cross_border_reporting_r253 import PaymentCrossBorderReportingR253
+from korenet_infrastructure.services.payment_remittance_corridor_r254 import PaymentRemittanceCorridorR254
+from korenet_infrastructure.services.payment_remittance_pricing_r254 import PaymentRemittancePricingR254
+from korenet_infrastructure.services.payment_remittance_compliance_r254 import PaymentRemittanceComplianceR254
+from korenet_infrastructure.services.payment_remittance_partner_r254 import PaymentRemittancePartnerR254
+from korenet_infrastructure.services.payment_remittance_payout_r254 import PaymentRemittancePayoutR254
+from korenet_infrastructure.services.payment_remittance_fxr254 import PaymentRemittanceFXR254
+from korenet_infrastructure.services.payment_remittance_tracking_r254 import PaymentRemittanceTrackingR254
+from korenet_infrastructure.services.payment_remittance_reporting_r254 import PaymentRemittanceReportingR254
+from korenet_infrastructure.services.payment_remittance_aggregator_r255 import PaymentRemittanceAggregatorR255
+from korenet_infrastructure.services.payment_remittance_mobile_r255 import PaymentRemittanceMobileR255
+from korenet_infrastructure.services.payment_remittance_cash_pickup_r255 import PaymentRemittanceCashPickupR255
+from korenet_infrastructure.services.payment_remittance_wallet_r255 import PaymentRemittanceWalletR255
+from korenet_infrastructure.services.payment_remittance_bulk_r255 import PaymentRemittanceBulkR255
+from korenet_infrastructure.services.payment_remittance_regulatory_r255 import PaymentRemittanceRegulatoryR255
+from korenet_infrastructure.services.payment_remittance_slar255 import PaymentRemittanceSLAR255
+from korenet_infrastructure.services.payment_remittance_analytics_r255 import PaymentRemittanceAnalyticsR255
+from korenet_infrastructure.services.payment_multi_currency_treasury_r256 import PaymentMultiCurrencyTreasuryR256
+from korenet_infrastructure.services.payment_treasury_cash_pooling_r256 import PaymentTreasuryCashPoolingR256
+from korenet_infrastructure.services.payment_treasury_forecasting_r256 import PaymentTreasuryForecastingR256
+from korenet_infrastructure.services.payment_treasury_investment_r256 import PaymentTreasuryInvestmentR256
+from korenet_infrastructure.services.payment_treasury_borrowing_r256 import PaymentTreasuryBorrowingR256
+from korenet_infrastructure.services.payment_treasury_intercompany_r256 import PaymentTreasuryIntercompanyR256
+from korenet_infrastructure.services.payment_treasury_hedging_r256 import PaymentTreasuryHedgingR256
+from korenet_infrastructure.services.payment_treasury_reporting_r256 import PaymentTreasuryReportingR256
+from korenet_infrastructure.services.payment_fx_exposure_manager_r257 import PaymentFXExposureManagerR257
+from korenet_infrastructure.services.payment_fx_forward_book_r257 import PaymentFXForwardBookR257
+from korenet_infrastructure.services.payment_fx_option_book_r257 import PaymentFXOptionBookR257
+from korenet_infrastructure.services.payment_fx_swap_manager_r257 import PaymentFXSwapManagerR257
+from korenet_infrastructure.services.payment_fx_spot_desk_r257 import PaymentFXSpotDeskR257
+from korenet_infrastructure.services.payment_fx_netting_service_r257 import PaymentFXNettingServiceR257
+from korenet_infrastructure.services.payment_fx_settlement_r257 import PaymentFXSettlementR257
+from korenet_infrastructure.services.payment_fx_reporting_r257 import PaymentFXReportingR257
+from korenet_infrastructure.services.payment_hedging_strategy_r258 import PaymentHedgingStrategyR258
+from korenet_infrastructure.services.payment_hedging_execution_r258 import PaymentHedgingExecutionR258
+from korenet_infrastructure.services.payment_hedging_accounting_r258 import PaymentHedgingAccountingR258
+from korenet_infrastructure.services.payment_hedging_effectiveness_r258 import PaymentHedgingEffectivenessR258
+from korenet_infrastructure.services.payment_hedging_rebalancer_r258 import PaymentHedgingRebalancerR258
+from korenet_infrastructure.services.payment_hedging_cost_analyzer_r258 import PaymentHedgingCostAnalyzerR258
+from korenet_infrastructure.services.payment_hedging_risk_metrics_r258 import PaymentHedgingRiskMetricsR258
+from korenet_infrastructure.services.payment_hedging_reporting_r258 import PaymentHedgingReportingR258
+from korenet_infrastructure.services.payment_factory_hub_r259 import PaymentFactoryHubR259
+from korenet_infrastructure.services.payment_factory_router_r259 import PaymentFactoryRouterR259
+from korenet_infrastructure.services.payment_factory_formatter_r259 import PaymentFactoryFormatterR259
+from korenet_infrastructure.services.payment_factory_approval_r259 import PaymentFactoryApprovalR259
+from korenet_infrastructure.services.payment_factory_batching_r259 import PaymentFactoryBatchingR259
+from korenet_infrastructure.services.payment_factory_reconciliation_r259 import PaymentFactoryReconciliationR259
+from korenet_infrastructure.services.payment_factory_exception_r259 import PaymentFactoryExceptionR259
+from korenet_infrastructure.services.payment_factory_reporting_r259 import PaymentFactoryReportingR259
+from korenet_infrastructure.services.payment_global_cash_pooling_r260 import PaymentGlobalCashPoolingR260
+from korenet_infrastructure.services.payment_cash_concentration_r260 import PaymentCashConcentrationR260
+from korenet_infrastructure.services.payment_notional_pooling_r260 import PaymentNotionalPoolingR260
+from korenet_infrastructure.services.payment_physical_pooling_r260 import PaymentPhysicalPoolingR260
+from korenet_infrastructure.services.payment_cash_visibility_r260 import PaymentCashVisibilityR260
+from korenet_infrastructure.services.payment_cash_forecast_r260 import PaymentCashForecastR260
+from korenet_infrastructure.services.payment_cash_allocation_r260 import PaymentCashAllocationR260
+from korenet_infrastructure.services.payment_cash_reporting_r260 import PaymentCashReportingR260
+from korenet_infrastructure.services.payment_sarb_prudential_reporting_r261 import PaymentSARBPrudentialReportingR261
+from korenet_infrastructure.services.payment_sarbba100_r261 import PaymentSARBBA100R261
+from korenet_infrastructure.services.payment_sarbba200_r261 import PaymentSARBBA200R261
+from korenet_infrastructure.services.payment_sarbba300_r261 import PaymentSARBBA300R261
+from korenet_infrastructure.services.payment_sarbba600_r261 import PaymentSARBBA600R261
+from korenet_infrastructure.services.payment_sarbba700_r261 import PaymentSARBBA700R261
+from korenet_infrastructure.services.payment_sarb_statistical_r261 import PaymentSARBStatisticalR261
+from korenet_infrastructure.services.payment_sarb_macroprudential_r261 import PaymentSARBMacroprudentialR261
+from korenet_infrastructure.services.payment_pasa_scheme_compliance_r262 import PaymentPASASchemeComplianceR262
+from korenet_infrastructure.services.payment_pasaeft_compliance_r262 import PaymentPASAEFTComplianceR262
+from korenet_infrastructure.services.payment_pasartc_compliance_r262 import PaymentPASARTCComplianceR262
+from korenet_infrastructure.services.payment_pasa_card_compliance_r262 import PaymentPASACardComplianceR262
+from korenet_infrastructure.services.payment_pasa_clearing_compliance_r262 import PaymentPASAClearingComplianceR262
+from korenet_infrastructure.services.payment_pasa_settlement_compliance_r262 import PaymentPASASettlementComplianceR262
+from korenet_infrastructure.services.payment_pasa_dispute_compliance_r262 import PaymentPASADisputeComplianceR262
+from korenet_infrastructure.services.payment_pasa_reporting_r262 import PaymentPASAReportingR262
+from korenet_infrastructure.services.payment_exchange_control_r263 import PaymentExchangeControlR263
+from korenet_infrastructure.services.payment_bo_p_reporting_r263 import PaymentBoPReportingR263
+from korenet_infrastructure.services.payment_cross_transaction_r263 import PaymentCrossTransactionR263
+from korenet_infrastructure.services.payment_excon_ruling_r263 import PaymentExconRulingR263
+from korenet_infrastructure.services.payment_excon_limits_r263 import PaymentExconLimitsR263
+from korenet_infrastructure.services.payment_excon_documentary_r263 import PaymentExconDocumentaryR263
+from korenet_infrastructure.services.payment_excon_auto_dealer_r263 import PaymentExconAutoDealerR263
+from korenet_infrastructure.services.payment_excon_reporting_r263 import PaymentExconReportingR263
+from korenet_infrastructure.services.payment_ficakyc_orchestration_r264 import PaymentFICAKYCOrchestrationR264
+from korenet_infrastructure.services.payment_fica_verification_r264 import PaymentFICAVerificationR264
+from korenet_infrastructure.services.payment_kyc_risk_scoring_r264 import PaymentKYCRiskScoringR264
+from korenet_infrastructure.services.payment_edd_processor_r264 import PaymentEDDProcessorR264
+from korenet_infrastructure.services.payment_cdd_refresh_r264 import PaymentCDDRefreshR264
+from korenet_infrastructure.services.payment_beneficial_owner_r264 import PaymentBeneficialOwnerR264
+from korenet_infrastructure.services.payment_pep_screening_r264 import PaymentPEPScreeningR264
+from korenet_infrastructure.services.payment_kyc_reporting_r264 import PaymentKYCReportingR264
+from korenet_infrastructure.services.payment_aml_transaction_monitoring_r265 import PaymentAMLTransactionMonitoringR265
+from korenet_infrastructure.services.payment_aml_pattern_detection_r265 import PaymentAMLPatternDetectionR265
+from korenet_infrastructure.services.payment_aml_alert_manager_r265 import PaymentAMLAlertManagerR265
+from korenet_infrastructure.services.payment_aml_case_manager_r265 import PaymentAMLCaseManagerR265
+from korenet_infrastructure.services.payment_amlsar_filing_r265 import PaymentAMLSARFilingR265
+from korenet_infrastructure.services.payment_aml_risk_assessment_r265 import PaymentAMLRiskAssessmentR265
+from korenet_infrastructure.services.payment_aml_typology_r265 import PaymentAMLTypologyR265
+from korenet_infrastructure.services.payment_aml_reporting_r265 import PaymentAMLReportingR265
+from korenet_infrastructure.services.payment_sanctions_screening_auto_r266 import PaymentSanctionsScreeningAutoR266
+from korenet_infrastructure.services.payment_sanctions_list_manager_r266 import PaymentSanctionsListManagerR266
+from korenet_infrastructure.services.payment_sanctions_fuzzy_match_r266 import PaymentSanctionsFuzzyMatchR266
+from korenet_infrastructure.services.payment_sanctions_alert_r266 import PaymentSanctionsAlertR266
+from korenet_infrastructure.services.payment_sanctions_escalation_r266 import PaymentSanctionsEscalationR266
+from korenet_infrastructure.services.payment_sanctions_exemption_r266 import PaymentSanctionsExemptionR266
+from korenet_infrastructure.services.payment_sanctions_country_risk_r266 import PaymentSanctionsCountryRiskR266
+from korenet_infrastructure.services.payment_sanctions_reporting_r266 import PaymentSanctionsReportingR266
+from korenet_infrastructure.services.payment_pep_monitoring_r267 import PaymentPEPMonitoringR267
+from korenet_infrastructure.services.payment_pep_database_r267 import PaymentPEPDatabaseR267
+from korenet_infrastructure.services.payment_pep_risk_scoring_r267 import PaymentPEPRiskScoringR267
+from korenet_infrastructure.services.payment_pep_relationship_mapper_r267 import PaymentPEPRelationshipMapperR267
+from korenet_infrastructure.services.payment_pep_review_workflow_r267 import PaymentPEPReviewWorkflowR267
+from korenet_infrastructure.services.payment_pep_escalation_r267 import PaymentPEPEscalationR267
+from korenet_infrastructure.services.payment_pep_historical_r267 import PaymentPEPHistoricalR267
+from korenet_infrastructure.services.payment_pep_reporting_r267 import PaymentPEPReportingR267
+from korenet_infrastructure.services.payment_str_filing_automation_r268 import PaymentSTRFilingAutomationR268
+from korenet_infrastructure.services.payment_str_template_manager_r268 import PaymentSTRTemplateManagerR268
+from korenet_infrastructure.services.payment_str_workflow_r268 import PaymentSTRWorkflowR268
+from korenet_infrastructure.services.payment_str_deadline_tracker_r268 import PaymentSTRDeadlineTrackerR268
+from korenet_infrastructure.services.payment_str_evidence_collector_r268 import PaymentSTREvidenceCollectorR268
+from korenet_infrastructure.services.payment_str_quality_checker_r268 import PaymentSTRQualityCheckerR268
+from korenet_infrastructure.services.payment_str_follow_up_r268 import PaymentSTRFollowUpR268
+from korenet_infrastructure.services.payment_str_reporting_r268 import PaymentSTRReportingR268
+from korenet_infrastructure.services.payment_regulatory_change_r269 import PaymentRegulatoryChangeR269
+from korenet_infrastructure.services.payment_reg_change_tracker_r269 import PaymentRegChangeTrackerR269
+from korenet_infrastructure.services.payment_reg_impact_assessment_r269 import PaymentRegImpactAssessmentR269
+from korenet_infrastructure.services.payment_reg_implementation_r269 import PaymentRegImplementationR269
+from korenet_infrastructure.services.payment_reg_testing_r269 import PaymentRegTestingR269
+from korenet_infrastructure.services.payment_reg_training_r269 import PaymentRegTrainingR269
+from korenet_infrastructure.services.payment_reg_communication_r269 import PaymentRegCommunicationR269
+from korenet_infrastructure.services.payment_reg_change_reporting_r269 import PaymentRegChangeReportingR269
+from korenet_infrastructure.services.payment_compliance_attestation_r270 import PaymentComplianceAttestationR270
+from korenet_infrastructure.services.payment_compliance_self_assessment_r270 import PaymentComplianceSelfAssessmentR270
+from korenet_infrastructure.services.payment_compliance_control_testing_r270 import PaymentComplianceControlTestingR270
+from korenet_infrastructure.services.payment_compliance_gap_analysis_r270 import PaymentComplianceGapAnalysisR270
+from korenet_infrastructure.services.payment_compliance_training_tracker_r270 import PaymentComplianceTrainingTrackerR270
+from korenet_infrastructure.services.payment_compliance_risk_register_r270 import PaymentComplianceRiskRegisterR270
+from korenet_infrastructure.services.payment_compliance_audit_trail_r270 import PaymentComplianceAuditTrailR270
+from korenet_infrastructure.services.payment_compliance_reporting_r270 import PaymentComplianceReportingR270
+from korenet_infrastructure.services.sadc_bank_bank_of_botswana import SADCBankBankOfBotswana
+from korenet_infrastructure.services.sadc_bank_first_national_bank_botswana import SADCBankFirstNationalBankBotswana
+from korenet_infrastructure.services.sadc_bank_banca_de_movelbique import SADCBankBancaDeMovelbique
+from korenet_infrastructure.services.sadc_bank_bank_of_namibia import SADCBankBankOfNamibia
+from korenet_infrastructure.services.sadc_bank_first_national_bank_namibia import SADCBankFirstNationalBankNamibia
+from korenet_infrastructure.services.sadc_bank_reserve_bank_of_zimbabwe import SADCBankReserveBankOfZimbabwe
+from korenet_infrastructure.services.sadc_bank_cbz_bank_zimbabwe import SADCBankCBZBankZimbabwe
+from korenet_infrastructure.services.sadc_bank_bank_of_zambia import SADCBankBankOfZambia
+from korenet_infrastructure.services.sadc_bank_zanaco_bank_zambia import SADCBankZanacoBankZambia
+from korenet_infrastructure.services.sadc_bank_bank_of_tanzania import SADCBankBankOfTanzania
+from korenet_infrastructure.services.sadc_bank_nmb_bank_tanzania import SADCBankNMBBankTanzania
+from korenet_infrastructure.services.sadc_bank_banque_centrale_du_congo import SADCBankBanqueCentraleDuCongo
+from korenet_infrastructure.services.sadc_bank_rawbank_drc import SADCBankRawbankDRC
+from korenet_infrastructure.services.sadc_bank_banco_nacional_de_angola import SADCBankBancoNacionalDeAngola
+from korenet_infrastructure.services.sadc_bank_reserve_bank_of_malawi import SADCBankReserveBankOfMalawi
+from korenet_infrastructure.services.sadc_bank_national_bank_of_malawi import SADCBankNationalBankOfMalawi
+from korenet_infrastructure.services.sadc_bank_central_bank_of_eswatini import SADCBankCentralBankOfEswatini
+from korenet_infrastructure.services.sadc_bank_central_bank_of_lesotho import SADCBankCentralBankOfLesotho
+from korenet_infrastructure.services.sadc_bank_bank_of_mauritius import SADCBankBankOfMauritius
+from korenet_infrastructure.services.sadc_bank_mcb_bank_mauritius import SADCBankMCBBankMauritius
+from korenet_infrastructure.services.sadc_bank_banque_centrale_de_madagascar import SADCBankBanqueCentraleDeMadagascar
+from korenet_infrastructure.services.sadc_bank_central_bank_of_seychelles import SADCBankCentralBankOfSeychelles
+from korenet_infrastructure.services.sadc_bank_banque_centrale_des_comores import SADCBankBanqueCentraleDesComores
+from korenet_infrastructure.services.sadc_bank_national_bank_of_rwanda import SADCBankNationalBankOfRwanda
+from korenet_infrastructure.services.sadc_bank_bank_of_kigali import SADCBankBankOfKigali
+
 def create_app(
     paypack_output_dir: str = "paypack_output",
     docs_output_dir: str = "docs_output",
@@ -7521,6 +7787,6101 @@ def create_app(
     async def system_log_aggregator_list(tenant_id: Optional[str] = None):
         items = system_log_aggregator_svc.list_all(tenant_id=tenant_id)
         return [{"item": i.to_dict()} for i in items]
+
+    _payment_rtgs_settlement_engine_r241_mgr = PaymentRTGSSettlementEngineR241()
+
+    @app.post("/payment-rtgs-settlement-engine-r241/create")
+    def create_payment_rtgs_settlement_engine_r241(**kwargs: Any) -> dict:
+        item = _payment_rtgs_settlement_engine_r241_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-rtgs-settlement-engine-r241/list")
+    def list_payment_rtgs_settlement_engine_r241() -> list:
+        return [i.to_dict() for i in _payment_rtgs_settlement_engine_r241_mgr.list_all()]
+
+    @app.get("/payment-rtgs-settlement-engine-r241/dashboard")
+    def dashboard_payment_rtgs_settlement_engine_r241() -> dict:
+        return _payment_rtgs_settlement_engine_r241_mgr.get_dashboard()
+
+    @app.get("/payment-rtgs-settlement-engine-r241/{item_id}")
+    def get_payment_rtgs_settlement_engine_r241(item_id: str) -> dict:
+        item = _payment_rtgs_settlement_engine_r241_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_settlement_finality_processor_r241_mgr = PaymentSettlementFinalityProcessorR241()
+
+    @app.post("/payment-settlement-finality-processor-r241/create")
+    def create_payment_settlement_finality_processor_r241(**kwargs: Any) -> dict:
+        item = _payment_settlement_finality_processor_r241_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-settlement-finality-processor-r241/list")
+    def list_payment_settlement_finality_processor_r241() -> list:
+        return [i.to_dict() for i in _payment_settlement_finality_processor_r241_mgr.list_all()]
+
+    @app.get("/payment-settlement-finality-processor-r241/dashboard")
+    def dashboard_payment_settlement_finality_processor_r241() -> dict:
+        return _payment_settlement_finality_processor_r241_mgr.get_dashboard()
+
+    @app.get("/payment-settlement-finality-processor-r241/{item_id}")
+    def get_payment_settlement_finality_processor_r241(item_id: str) -> dict:
+        item = _payment_settlement_finality_processor_r241_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_clearing_house_gateway_r241_mgr = PaymentClearingHouseGatewayR241()
+
+    @app.post("/payment-clearing-house-gateway-r241/create")
+    def create_payment_clearing_house_gateway_r241(**kwargs: Any) -> dict:
+        item = _payment_clearing_house_gateway_r241_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-clearing-house-gateway-r241/list")
+    def list_payment_clearing_house_gateway_r241() -> list:
+        return [i.to_dict() for i in _payment_clearing_house_gateway_r241_mgr.list_all()]
+
+    @app.get("/payment-clearing-house-gateway-r241/dashboard")
+    def dashboard_payment_clearing_house_gateway_r241() -> dict:
+        return _payment_clearing_house_gateway_r241_mgr.get_dashboard()
+
+    @app.get("/payment-clearing-house-gateway-r241/{item_id}")
+    def get_payment_clearing_house_gateway_r241(item_id: str) -> dict:
+        item = _payment_clearing_house_gateway_r241_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_netting_calculator_r241_mgr = PaymentNettingCalculatorR241()
+
+    @app.post("/payment-netting-calculator-r241/create")
+    def create_payment_netting_calculator_r241(**kwargs: Any) -> dict:
+        item = _payment_netting_calculator_r241_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-netting-calculator-r241/list")
+    def list_payment_netting_calculator_r241() -> list:
+        return [i.to_dict() for i in _payment_netting_calculator_r241_mgr.list_all()]
+
+    @app.get("/payment-netting-calculator-r241/dashboard")
+    def dashboard_payment_netting_calculator_r241() -> dict:
+        return _payment_netting_calculator_r241_mgr.get_dashboard()
+
+    @app.get("/payment-netting-calculator-r241/{item_id}")
+    def get_payment_netting_calculator_r241(item_id: str) -> dict:
+        item = _payment_netting_calculator_r241_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_position_manager_r241_mgr = PaymentPositionManagerR241()
+
+    @app.post("/payment-position-manager-r241/create")
+    def create_payment_position_manager_r241(**kwargs: Any) -> dict:
+        item = _payment_position_manager_r241_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-position-manager-r241/list")
+    def list_payment_position_manager_r241() -> list:
+        return [i.to_dict() for i in _payment_position_manager_r241_mgr.list_all()]
+
+    @app.get("/payment-position-manager-r241/dashboard")
+    def dashboard_payment_position_manager_r241() -> dict:
+        return _payment_position_manager_r241_mgr.get_dashboard()
+
+    @app.get("/payment-position-manager-r241/{item_id}")
+    def get_payment_position_manager_r241(item_id: str) -> dict:
+        item = _payment_position_manager_r241_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_liquidity_buffer_r241_mgr = PaymentLiquidityBufferR241()
+
+    @app.post("/payment-liquidity-buffer-r241/create")
+    def create_payment_liquidity_buffer_r241(**kwargs: Any) -> dict:
+        item = _payment_liquidity_buffer_r241_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-liquidity-buffer-r241/list")
+    def list_payment_liquidity_buffer_r241() -> list:
+        return [i.to_dict() for i in _payment_liquidity_buffer_r241_mgr.list_all()]
+
+    @app.get("/payment-liquidity-buffer-r241/dashboard")
+    def dashboard_payment_liquidity_buffer_r241() -> dict:
+        return _payment_liquidity_buffer_r241_mgr.get_dashboard()
+
+    @app.get("/payment-liquidity-buffer-r241/{item_id}")
+    def get_payment_liquidity_buffer_r241(item_id: str) -> dict:
+        item = _payment_liquidity_buffer_r241_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_settlement_queue_r241_mgr = PaymentSettlementQueueR241()
+
+    @app.post("/payment-settlement-queue-r241/create")
+    def create_payment_settlement_queue_r241(**kwargs: Any) -> dict:
+        item = _payment_settlement_queue_r241_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-settlement-queue-r241/list")
+    def list_payment_settlement_queue_r241() -> list:
+        return [i.to_dict() for i in _payment_settlement_queue_r241_mgr.list_all()]
+
+    @app.get("/payment-settlement-queue-r241/dashboard")
+    def dashboard_payment_settlement_queue_r241() -> dict:
+        return _payment_settlement_queue_r241_mgr.get_dashboard()
+
+    @app.get("/payment-settlement-queue-r241/{item_id}")
+    def get_payment_settlement_queue_r241(item_id: str) -> dict:
+        item = _payment_settlement_queue_r241_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_batch_processor_r241_mgr = PaymentBatchProcessorR241()
+
+    @app.post("/payment-batch-processor-r241/create")
+    def create_payment_batch_processor_r241(**kwargs: Any) -> dict:
+        item = _payment_batch_processor_r241_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-batch-processor-r241/list")
+    def list_payment_batch_processor_r241() -> list:
+        return [i.to_dict() for i in _payment_batch_processor_r241_mgr.list_all()]
+
+    @app.get("/payment-batch-processor-r241/dashboard")
+    def dashboard_payment_batch_processor_r241() -> dict:
+        return _payment_batch_processor_r241_mgr.get_dashboard()
+
+    @app.get("/payment-batch-processor-r241/{item_id}")
+    def get_payment_batch_processor_r241(item_id: str) -> dict:
+        item = _payment_batch_processor_r241_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_deferred_net_settlement_r242_mgr = PaymentDeferredNetSettlementR242()
+
+    @app.post("/payment-deferred-net-settlement-r242/create")
+    def create_payment_deferred_net_settlement_r242(**kwargs: Any) -> dict:
+        item = _payment_deferred_net_settlement_r242_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-deferred-net-settlement-r242/list")
+    def list_payment_deferred_net_settlement_r242() -> list:
+        return [i.to_dict() for i in _payment_deferred_net_settlement_r242_mgr.list_all()]
+
+    @app.get("/payment-deferred-net-settlement-r242/dashboard")
+    def dashboard_payment_deferred_net_settlement_r242() -> dict:
+        return _payment_deferred_net_settlement_r242_mgr.get_dashboard()
+
+    @app.get("/payment-deferred-net-settlement-r242/{item_id}")
+    def get_payment_deferred_net_settlement_r242(item_id: str) -> dict:
+        item = _payment_deferred_net_settlement_r242_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_dns_batch_aggregator_r242_mgr = PaymentDNSBatchAggregatorR242()
+
+    @app.post("/payment-dns-batch-aggregator-r242/create")
+    def create_payment_dns_batch_aggregator_r242(**kwargs: Any) -> dict:
+        item = _payment_dns_batch_aggregator_r242_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-dns-batch-aggregator-r242/list")
+    def list_payment_dns_batch_aggregator_r242() -> list:
+        return [i.to_dict() for i in _payment_dns_batch_aggregator_r242_mgr.list_all()]
+
+    @app.get("/payment-dns-batch-aggregator-r242/dashboard")
+    def dashboard_payment_dns_batch_aggregator_r242() -> dict:
+        return _payment_dns_batch_aggregator_r242_mgr.get_dashboard()
+
+    @app.get("/payment-dns-batch-aggregator-r242/{item_id}")
+    def get_payment_dns_batch_aggregator_r242(item_id: str) -> dict:
+        item = _payment_dns_batch_aggregator_r242_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_dns_position_calculator_r242_mgr = PaymentDNSPositionCalculatorR242()
+
+    @app.post("/payment-dns-position-calculator-r242/create")
+    def create_payment_dns_position_calculator_r242(**kwargs: Any) -> dict:
+        item = _payment_dns_position_calculator_r242_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-dns-position-calculator-r242/list")
+    def list_payment_dns_position_calculator_r242() -> list:
+        return [i.to_dict() for i in _payment_dns_position_calculator_r242_mgr.list_all()]
+
+    @app.get("/payment-dns-position-calculator-r242/dashboard")
+    def dashboard_payment_dns_position_calculator_r242() -> dict:
+        return _payment_dns_position_calculator_r242_mgr.get_dashboard()
+
+    @app.get("/payment-dns-position-calculator-r242/{item_id}")
+    def get_payment_dns_position_calculator_r242(item_id: str) -> dict:
+        item = _payment_dns_position_calculator_r242_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_dns_clearing_window_r242_mgr = PaymentDNSClearingWindowR242()
+
+    @app.post("/payment-dns-clearing-window-r242/create")
+    def create_payment_dns_clearing_window_r242(**kwargs: Any) -> dict:
+        item = _payment_dns_clearing_window_r242_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-dns-clearing-window-r242/list")
+    def list_payment_dns_clearing_window_r242() -> list:
+        return [i.to_dict() for i in _payment_dns_clearing_window_r242_mgr.list_all()]
+
+    @app.get("/payment-dns-clearing-window-r242/dashboard")
+    def dashboard_payment_dns_clearing_window_r242() -> dict:
+        return _payment_dns_clearing_window_r242_mgr.get_dashboard()
+
+    @app.get("/payment-dns-clearing-window-r242/{item_id}")
+    def get_payment_dns_clearing_window_r242(item_id: str) -> dict:
+        item = _payment_dns_clearing_window_r242_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_dns_settlement_scheduler_r242_mgr = PaymentDNSSettlementSchedulerR242()
+
+    @app.post("/payment-dns-settlement-scheduler-r242/create")
+    def create_payment_dns_settlement_scheduler_r242(**kwargs: Any) -> dict:
+        item = _payment_dns_settlement_scheduler_r242_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-dns-settlement-scheduler-r242/list")
+    def list_payment_dns_settlement_scheduler_r242() -> list:
+        return [i.to_dict() for i in _payment_dns_settlement_scheduler_r242_mgr.list_all()]
+
+    @app.get("/payment-dns-settlement-scheduler-r242/dashboard")
+    def dashboard_payment_dns_settlement_scheduler_r242() -> dict:
+        return _payment_dns_settlement_scheduler_r242_mgr.get_dashboard()
+
+    @app.get("/payment-dns-settlement-scheduler-r242/{item_id}")
+    def get_payment_dns_settlement_scheduler_r242(item_id: str) -> dict:
+        item = _payment_dns_settlement_scheduler_r242_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_dns_netting_engine_r242_mgr = PaymentDNSNettingEngineR242()
+
+    @app.post("/payment-dns-netting-engine-r242/create")
+    def create_payment_dns_netting_engine_r242(**kwargs: Any) -> dict:
+        item = _payment_dns_netting_engine_r242_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-dns-netting-engine-r242/list")
+    def list_payment_dns_netting_engine_r242() -> list:
+        return [i.to_dict() for i in _payment_dns_netting_engine_r242_mgr.list_all()]
+
+    @app.get("/payment-dns-netting-engine-r242/dashboard")
+    def dashboard_payment_dns_netting_engine_r242() -> dict:
+        return _payment_dns_netting_engine_r242_mgr.get_dashboard()
+
+    @app.get("/payment-dns-netting-engine-r242/{item_id}")
+    def get_payment_dns_netting_engine_r242(item_id: str) -> dict:
+        item = _payment_dns_netting_engine_r242_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_dns_liquidity_pool_r242_mgr = PaymentDNSLiquidityPoolR242()
+
+    @app.post("/payment-dns-liquidity-pool-r242/create")
+    def create_payment_dns_liquidity_pool_r242(**kwargs: Any) -> dict:
+        item = _payment_dns_liquidity_pool_r242_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-dns-liquidity-pool-r242/list")
+    def list_payment_dns_liquidity_pool_r242() -> list:
+        return [i.to_dict() for i in _payment_dns_liquidity_pool_r242_mgr.list_all()]
+
+    @app.get("/payment-dns-liquidity-pool-r242/dashboard")
+    def dashboard_payment_dns_liquidity_pool_r242() -> dict:
+        return _payment_dns_liquidity_pool_r242_mgr.get_dashboard()
+
+    @app.get("/payment-dns-liquidity-pool-r242/{item_id}")
+    def get_payment_dns_liquidity_pool_r242(item_id: str) -> dict:
+        item = _payment_dns_liquidity_pool_r242_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_dns_reconciliation_r242_mgr = PaymentDNSReconciliationR242()
+
+    @app.post("/payment-dns-reconciliation-r242/create")
+    def create_payment_dns_reconciliation_r242(**kwargs: Any) -> dict:
+        item = _payment_dns_reconciliation_r242_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-dns-reconciliation-r242/list")
+    def list_payment_dns_reconciliation_r242() -> list:
+        return [i.to_dict() for i in _payment_dns_reconciliation_r242_mgr.list_all()]
+
+    @app.get("/payment-dns-reconciliation-r242/dashboard")
+    def dashboard_payment_dns_reconciliation_r242() -> dict:
+        return _payment_dns_reconciliation_r242_mgr.get_dashboard()
+
+    @app.get("/payment-dns-reconciliation-r242/{item_id}")
+    def get_payment_dns_reconciliation_r242(item_id: str) -> dict:
+        item = _payment_dns_reconciliation_r242_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_central_securities_depository_r243_mgr = PaymentCentralSecuritiesDepositoryR243()
+
+    @app.post("/payment-central-securities-depository-r243/create")
+    def create_payment_central_securities_depository_r243(**kwargs: Any) -> dict:
+        item = _payment_central_securities_depository_r243_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-central-securities-depository-r243/list")
+    def list_payment_central_securities_depository_r243() -> list:
+        return [i.to_dict() for i in _payment_central_securities_depository_r243_mgr.list_all()]
+
+    @app.get("/payment-central-securities-depository-r243/dashboard")
+    def dashboard_payment_central_securities_depository_r243() -> dict:
+        return _payment_central_securities_depository_r243_mgr.get_dashboard()
+
+    @app.get("/payment-central-securities-depository-r243/{item_id}")
+    def get_payment_central_securities_depository_r243(item_id: str) -> dict:
+        item = _payment_central_securities_depository_r243_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_csd_account_manager_r243_mgr = PaymentCSDAccountManagerR243()
+
+    @app.post("/payment-csd-account-manager-r243/create")
+    def create_payment_csd_account_manager_r243(**kwargs: Any) -> dict:
+        item = _payment_csd_account_manager_r243_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-csd-account-manager-r243/list")
+    def list_payment_csd_account_manager_r243() -> list:
+        return [i.to_dict() for i in _payment_csd_account_manager_r243_mgr.list_all()]
+
+    @app.get("/payment-csd-account-manager-r243/dashboard")
+    def dashboard_payment_csd_account_manager_r243() -> dict:
+        return _payment_csd_account_manager_r243_mgr.get_dashboard()
+
+    @app.get("/payment-csd-account-manager-r243/{item_id}")
+    def get_payment_csd_account_manager_r243(item_id: str) -> dict:
+        item = _payment_csd_account_manager_r243_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_csd_settlement_matcher_r243_mgr = PaymentCSDSettlementMatcherR243()
+
+    @app.post("/payment-csd-settlement-matcher-r243/create")
+    def create_payment_csd_settlement_matcher_r243(**kwargs: Any) -> dict:
+        item = _payment_csd_settlement_matcher_r243_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-csd-settlement-matcher-r243/list")
+    def list_payment_csd_settlement_matcher_r243() -> list:
+        return [i.to_dict() for i in _payment_csd_settlement_matcher_r243_mgr.list_all()]
+
+    @app.get("/payment-csd-settlement-matcher-r243/dashboard")
+    def dashboard_payment_csd_settlement_matcher_r243() -> dict:
+        return _payment_csd_settlement_matcher_r243_mgr.get_dashboard()
+
+    @app.get("/payment-csd-settlement-matcher-r243/{item_id}")
+    def get_payment_csd_settlement_matcher_r243(item_id: str) -> dict:
+        item = _payment_csd_settlement_matcher_r243_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_csd_corporate_actions_r243_mgr = PaymentCSDCorporateActionsR243()
+
+    @app.post("/payment-csd-corporate-actions-r243/create")
+    def create_payment_csd_corporate_actions_r243(**kwargs: Any) -> dict:
+        item = _payment_csd_corporate_actions_r243_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-csd-corporate-actions-r243/list")
+    def list_payment_csd_corporate_actions_r243() -> list:
+        return [i.to_dict() for i in _payment_csd_corporate_actions_r243_mgr.list_all()]
+
+    @app.get("/payment-csd-corporate-actions-r243/dashboard")
+    def dashboard_payment_csd_corporate_actions_r243() -> dict:
+        return _payment_csd_corporate_actions_r243_mgr.get_dashboard()
+
+    @app.get("/payment-csd-corporate-actions-r243/{item_id}")
+    def get_payment_csd_corporate_actions_r243(item_id: str) -> dict:
+        item = _payment_csd_corporate_actions_r243_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_csd_custody_service_r243_mgr = PaymentCSDCustodyServiceR243()
+
+    @app.post("/payment-csd-custody-service-r243/create")
+    def create_payment_csd_custody_service_r243(**kwargs: Any) -> dict:
+        item = _payment_csd_custody_service_r243_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-csd-custody-service-r243/list")
+    def list_payment_csd_custody_service_r243() -> list:
+        return [i.to_dict() for i in _payment_csd_custody_service_r243_mgr.list_all()]
+
+    @app.get("/payment-csd-custody-service-r243/dashboard")
+    def dashboard_payment_csd_custody_service_r243() -> dict:
+        return _payment_csd_custody_service_r243_mgr.get_dashboard()
+
+    @app.get("/payment-csd-custody-service-r243/{item_id}")
+    def get_payment_csd_custody_service_r243(item_id: str) -> dict:
+        item = _payment_csd_custody_service_r243_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_csd_dividend_processor_r243_mgr = PaymentCSDDividendProcessorR243()
+
+    @app.post("/payment-csd-dividend-processor-r243/create")
+    def create_payment_csd_dividend_processor_r243(**kwargs: Any) -> dict:
+        item = _payment_csd_dividend_processor_r243_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-csd-dividend-processor-r243/list")
+    def list_payment_csd_dividend_processor_r243() -> list:
+        return [i.to_dict() for i in _payment_csd_dividend_processor_r243_mgr.list_all()]
+
+    @app.get("/payment-csd-dividend-processor-r243/dashboard")
+    def dashboard_payment_csd_dividend_processor_r243() -> dict:
+        return _payment_csd_dividend_processor_r243_mgr.get_dashboard()
+
+    @app.get("/payment-csd-dividend-processor-r243/{item_id}")
+    def get_payment_csd_dividend_processor_r243(item_id: str) -> dict:
+        item = _payment_csd_dividend_processor_r243_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_csd_tax_handler_r243_mgr = PaymentCSDTaxHandlerR243()
+
+    @app.post("/payment-csd-tax-handler-r243/create")
+    def create_payment_csd_tax_handler_r243(**kwargs: Any) -> dict:
+        item = _payment_csd_tax_handler_r243_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-csd-tax-handler-r243/list")
+    def list_payment_csd_tax_handler_r243() -> list:
+        return [i.to_dict() for i in _payment_csd_tax_handler_r243_mgr.list_all()]
+
+    @app.get("/payment-csd-tax-handler-r243/dashboard")
+    def dashboard_payment_csd_tax_handler_r243() -> dict:
+        return _payment_csd_tax_handler_r243_mgr.get_dashboard()
+
+    @app.get("/payment-csd-tax-handler-r243/{item_id}")
+    def get_payment_csd_tax_handler_r243(item_id: str) -> dict:
+        item = _payment_csd_tax_handler_r243_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_csd_reporting_r243_mgr = PaymentCSDReportingR243()
+
+    @app.post("/payment-csd-reporting-r243/create")
+    def create_payment_csd_reporting_r243(**kwargs: Any) -> dict:
+        item = _payment_csd_reporting_r243_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-csd-reporting-r243/list")
+    def list_payment_csd_reporting_r243() -> list:
+        return [i.to_dict() for i in _payment_csd_reporting_r243_mgr.list_all()]
+
+    @app.get("/payment-csd-reporting-r243/dashboard")
+    def dashboard_payment_csd_reporting_r243() -> dict:
+        return _payment_csd_reporting_r243_mgr.get_dashboard()
+
+    @app.get("/payment-csd-reporting-r243/{item_id}")
+    def get_payment_csd_reporting_r243(item_id: str) -> dict:
+        item = _payment_csd_reporting_r243_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_securities_settlement_r244_mgr = PaymentSecuritiesSettlementR244()
+
+    @app.post("/payment-securities-settlement-r244/create")
+    def create_payment_securities_settlement_r244(**kwargs: Any) -> dict:
+        item = _payment_securities_settlement_r244_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-securities-settlement-r244/list")
+    def list_payment_securities_settlement_r244() -> list:
+        return [i.to_dict() for i in _payment_securities_settlement_r244_mgr.list_all()]
+
+    @app.get("/payment-securities-settlement-r244/dashboard")
+    def dashboard_payment_securities_settlement_r244() -> dict:
+        return _payment_securities_settlement_r244_mgr.get_dashboard()
+
+    @app.get("/payment-securities-settlement-r244/{item_id}")
+    def get_payment_securities_settlement_r244(item_id: str) -> dict:
+        item = _payment_securities_settlement_r244_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_sss_trade_matcher_r244_mgr = PaymentSSSTradeMatcherR244()
+
+    @app.post("/payment-sss-trade-matcher-r244/create")
+    def create_payment_sss_trade_matcher_r244(**kwargs: Any) -> dict:
+        item = _payment_sss_trade_matcher_r244_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-sss-trade-matcher-r244/list")
+    def list_payment_sss_trade_matcher_r244() -> list:
+        return [i.to_dict() for i in _payment_sss_trade_matcher_r244_mgr.list_all()]
+
+    @app.get("/payment-sss-trade-matcher-r244/dashboard")
+    def dashboard_payment_sss_trade_matcher_r244() -> dict:
+        return _payment_sss_trade_matcher_r244_mgr.get_dashboard()
+
+    @app.get("/payment-sss-trade-matcher-r244/{item_id}")
+    def get_payment_sss_trade_matcher_r244(item_id: str) -> dict:
+        item = _payment_sss_trade_matcher_r244_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_sss_settlement_instruction_r244_mgr = PaymentSSSSettlementInstructionR244()
+
+    @app.post("/payment-sss-settlement-instruction-r244/create")
+    def create_payment_sss_settlement_instruction_r244(**kwargs: Any) -> dict:
+        item = _payment_sss_settlement_instruction_r244_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-sss-settlement-instruction-r244/list")
+    def list_payment_sss_settlement_instruction_r244() -> list:
+        return [i.to_dict() for i in _payment_sss_settlement_instruction_r244_mgr.list_all()]
+
+    @app.get("/payment-sss-settlement-instruction-r244/dashboard")
+    def dashboard_payment_sss_settlement_instruction_r244() -> dict:
+        return _payment_sss_settlement_instruction_r244_mgr.get_dashboard()
+
+    @app.get("/payment-sss-settlement-instruction-r244/{item_id}")
+    def get_payment_sss_settlement_instruction_r244(item_id: str) -> dict:
+        item = _payment_sss_settlement_instruction_r244_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_sss_fails_manager_r244_mgr = PaymentSSSFailsManagerR244()
+
+    @app.post("/payment-sss-fails-manager-r244/create")
+    def create_payment_sss_fails_manager_r244(**kwargs: Any) -> dict:
+        item = _payment_sss_fails_manager_r244_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-sss-fails-manager-r244/list")
+    def list_payment_sss_fails_manager_r244() -> list:
+        return [i.to_dict() for i in _payment_sss_fails_manager_r244_mgr.list_all()]
+
+    @app.get("/payment-sss-fails-manager-r244/dashboard")
+    def dashboard_payment_sss_fails_manager_r244() -> dict:
+        return _payment_sss_fails_manager_r244_mgr.get_dashboard()
+
+    @app.get("/payment-sss-fails-manager-r244/{item_id}")
+    def get_payment_sss_fails_manager_r244(item_id: str) -> dict:
+        item = _payment_sss_fails_manager_r244_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_sss_partial_settlement_r244_mgr = PaymentSSSPartialSettlementR244()
+
+    @app.post("/payment-sss-partial-settlement-r244/create")
+    def create_payment_sss_partial_settlement_r244(**kwargs: Any) -> dict:
+        item = _payment_sss_partial_settlement_r244_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-sss-partial-settlement-r244/list")
+    def list_payment_sss_partial_settlement_r244() -> list:
+        return [i.to_dict() for i in _payment_sss_partial_settlement_r244_mgr.list_all()]
+
+    @app.get("/payment-sss-partial-settlement-r244/dashboard")
+    def dashboard_payment_sss_partial_settlement_r244() -> dict:
+        return _payment_sss_partial_settlement_r244_mgr.get_dashboard()
+
+    @app.get("/payment-sss-partial-settlement-r244/{item_id}")
+    def get_payment_sss_partial_settlement_r244(item_id: str) -> dict:
+        item = _payment_sss_partial_settlement_r244_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_sss_chain_resolution_r244_mgr = PaymentSSSChainResolutionR244()
+
+    @app.post("/payment-sss-chain-resolution-r244/create")
+    def create_payment_sss_chain_resolution_r244(**kwargs: Any) -> dict:
+        item = _payment_sss_chain_resolution_r244_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-sss-chain-resolution-r244/list")
+    def list_payment_sss_chain_resolution_r244() -> list:
+        return [i.to_dict() for i in _payment_sss_chain_resolution_r244_mgr.list_all()]
+
+    @app.get("/payment-sss-chain-resolution-r244/dashboard")
+    def dashboard_payment_sss_chain_resolution_r244() -> dict:
+        return _payment_sss_chain_resolution_r244_mgr.get_dashboard()
+
+    @app.get("/payment-sss-chain-resolution-r244/{item_id}")
+    def get_payment_sss_chain_resolution_r244(item_id: str) -> dict:
+        item = _payment_sss_chain_resolution_r244_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_sss_penalty_calculator_r244_mgr = PaymentSSSPenaltyCalculatorR244()
+
+    @app.post("/payment-sss-penalty-calculator-r244/create")
+    def create_payment_sss_penalty_calculator_r244(**kwargs: Any) -> dict:
+        item = _payment_sss_penalty_calculator_r244_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-sss-penalty-calculator-r244/list")
+    def list_payment_sss_penalty_calculator_r244() -> list:
+        return [i.to_dict() for i in _payment_sss_penalty_calculator_r244_mgr.list_all()]
+
+    @app.get("/payment-sss-penalty-calculator-r244/dashboard")
+    def dashboard_payment_sss_penalty_calculator_r244() -> dict:
+        return _payment_sss_penalty_calculator_r244_mgr.get_dashboard()
+
+    @app.get("/payment-sss-penalty-calculator-r244/{item_id}")
+    def get_payment_sss_penalty_calculator_r244(item_id: str) -> dict:
+        item = _payment_sss_penalty_calculator_r244_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_sss_reporting_r244_mgr = PaymentSSSReportingR244()
+
+    @app.post("/payment-sss-reporting-r244/create")
+    def create_payment_sss_reporting_r244(**kwargs: Any) -> dict:
+        item = _payment_sss_reporting_r244_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-sss-reporting-r244/list")
+    def list_payment_sss_reporting_r244() -> list:
+        return [i.to_dict() for i in _payment_sss_reporting_r244_mgr.list_all()]
+
+    @app.get("/payment-sss-reporting-r244/dashboard")
+    def dashboard_payment_sss_reporting_r244() -> dict:
+        return _payment_sss_reporting_r244_mgr.get_dashboard()
+
+    @app.get("/payment-sss-reporting-r244/{item_id}")
+    def get_payment_sss_reporting_r244(item_id: str) -> dict:
+        item = _payment_sss_reporting_r244_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_collateral_management_r245_mgr = PaymentCollateralManagementR245()
+
+    @app.post("/payment-collateral-management-r245/create")
+    def create_payment_collateral_management_r245(**kwargs: Any) -> dict:
+        item = _payment_collateral_management_r245_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-collateral-management-r245/list")
+    def list_payment_collateral_management_r245() -> list:
+        return [i.to_dict() for i in _payment_collateral_management_r245_mgr.list_all()]
+
+    @app.get("/payment-collateral-management-r245/dashboard")
+    def dashboard_payment_collateral_management_r245() -> dict:
+        return _payment_collateral_management_r245_mgr.get_dashboard()
+
+    @app.get("/payment-collateral-management-r245/{item_id}")
+    def get_payment_collateral_management_r245(item_id: str) -> dict:
+        item = _payment_collateral_management_r245_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_collateral_valuation_r245_mgr = PaymentCollateralValuationR245()
+
+    @app.post("/payment-collateral-valuation-r245/create")
+    def create_payment_collateral_valuation_r245(**kwargs: Any) -> dict:
+        item = _payment_collateral_valuation_r245_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-collateral-valuation-r245/list")
+    def list_payment_collateral_valuation_r245() -> list:
+        return [i.to_dict() for i in _payment_collateral_valuation_r245_mgr.list_all()]
+
+    @app.get("/payment-collateral-valuation-r245/dashboard")
+    def dashboard_payment_collateral_valuation_r245() -> dict:
+        return _payment_collateral_valuation_r245_mgr.get_dashboard()
+
+    @app.get("/payment-collateral-valuation-r245/{item_id}")
+    def get_payment_collateral_valuation_r245(item_id: str) -> dict:
+        item = _payment_collateral_valuation_r245_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_collateral_eligibility_r245_mgr = PaymentCollateralEligibilityR245()
+
+    @app.post("/payment-collateral-eligibility-r245/create")
+    def create_payment_collateral_eligibility_r245(**kwargs: Any) -> dict:
+        item = _payment_collateral_eligibility_r245_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-collateral-eligibility-r245/list")
+    def list_payment_collateral_eligibility_r245() -> list:
+        return [i.to_dict() for i in _payment_collateral_eligibility_r245_mgr.list_all()]
+
+    @app.get("/payment-collateral-eligibility-r245/dashboard")
+    def dashboard_payment_collateral_eligibility_r245() -> dict:
+        return _payment_collateral_eligibility_r245_mgr.get_dashboard()
+
+    @app.get("/payment-collateral-eligibility-r245/{item_id}")
+    def get_payment_collateral_eligibility_r245(item_id: str) -> dict:
+        item = _payment_collateral_eligibility_r245_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_collateral_optimization_r245_mgr = PaymentCollateralOptimizationR245()
+
+    @app.post("/payment-collateral-optimization-r245/create")
+    def create_payment_collateral_optimization_r245(**kwargs: Any) -> dict:
+        item = _payment_collateral_optimization_r245_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-collateral-optimization-r245/list")
+    def list_payment_collateral_optimization_r245() -> list:
+        return [i.to_dict() for i in _payment_collateral_optimization_r245_mgr.list_all()]
+
+    @app.get("/payment-collateral-optimization-r245/dashboard")
+    def dashboard_payment_collateral_optimization_r245() -> dict:
+        return _payment_collateral_optimization_r245_mgr.get_dashboard()
+
+    @app.get("/payment-collateral-optimization-r245/{item_id}")
+    def get_payment_collateral_optimization_r245(item_id: str) -> dict:
+        item = _payment_collateral_optimization_r245_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_margin_call_processor_r245_mgr = PaymentMarginCallProcessorR245()
+
+    @app.post("/payment-margin-call-processor-r245/create")
+    def create_payment_margin_call_processor_r245(**kwargs: Any) -> dict:
+        item = _payment_margin_call_processor_r245_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-margin-call-processor-r245/list")
+    def list_payment_margin_call_processor_r245() -> list:
+        return [i.to_dict() for i in _payment_margin_call_processor_r245_mgr.list_all()]
+
+    @app.get("/payment-margin-call-processor-r245/dashboard")
+    def dashboard_payment_margin_call_processor_r245() -> dict:
+        return _payment_margin_call_processor_r245_mgr.get_dashboard()
+
+    @app.get("/payment-margin-call-processor-r245/{item_id}")
+    def get_payment_margin_call_processor_r245(item_id: str) -> dict:
+        item = _payment_margin_call_processor_r245_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_collateral_substitution_r245_mgr = PaymentCollateralSubstitutionR245()
+
+    @app.post("/payment-collateral-substitution-r245/create")
+    def create_payment_collateral_substitution_r245(**kwargs: Any) -> dict:
+        item = _payment_collateral_substitution_r245_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-collateral-substitution-r245/list")
+    def list_payment_collateral_substitution_r245() -> list:
+        return [i.to_dict() for i in _payment_collateral_substitution_r245_mgr.list_all()]
+
+    @app.get("/payment-collateral-substitution-r245/dashboard")
+    def dashboard_payment_collateral_substitution_r245() -> dict:
+        return _payment_collateral_substitution_r245_mgr.get_dashboard()
+
+    @app.get("/payment-collateral-substitution-r245/{item_id}")
+    def get_payment_collateral_substitution_r245(item_id: str) -> dict:
+        item = _payment_collateral_substitution_r245_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_haircut_calculator_r245_mgr = PaymentHaircutCalculatorR245()
+
+    @app.post("/payment-haircut-calculator-r245/create")
+    def create_payment_haircut_calculator_r245(**kwargs: Any) -> dict:
+        item = _payment_haircut_calculator_r245_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-haircut-calculator-r245/list")
+    def list_payment_haircut_calculator_r245() -> list:
+        return [i.to_dict() for i in _payment_haircut_calculator_r245_mgr.list_all()]
+
+    @app.get("/payment-haircut-calculator-r245/dashboard")
+    def dashboard_payment_haircut_calculator_r245() -> dict:
+        return _payment_haircut_calculator_r245_mgr.get_dashboard()
+
+    @app.get("/payment-haircut-calculator-r245/{item_id}")
+    def get_payment_haircut_calculator_r245(item_id: str) -> dict:
+        item = _payment_haircut_calculator_r245_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_collateral_reporting_r245_mgr = PaymentCollateralReportingR245()
+
+    @app.post("/payment-collateral-reporting-r245/create")
+    def create_payment_collateral_reporting_r245(**kwargs: Any) -> dict:
+        item = _payment_collateral_reporting_r245_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-collateral-reporting-r245/list")
+    def list_payment_collateral_reporting_r245() -> list:
+        return [i.to_dict() for i in _payment_collateral_reporting_r245_mgr.list_all()]
+
+    @app.get("/payment-collateral-reporting-r245/dashboard")
+    def dashboard_payment_collateral_reporting_r245() -> dict:
+        return _payment_collateral_reporting_r245_mgr.get_dashboard()
+
+    @app.get("/payment-collateral-reporting-r245/{item_id}")
+    def get_payment_collateral_reporting_r245(item_id: str) -> dict:
+        item = _payment_collateral_reporting_r245_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_tri_party_agent_r246_mgr = PaymentTriPartyAgentR246()
+
+    @app.post("/payment-tri-party-agent-r246/create")
+    def create_payment_tri_party_agent_r246(**kwargs: Any) -> dict:
+        item = _payment_tri_party_agent_r246_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-tri-party-agent-r246/list")
+    def list_payment_tri_party_agent_r246() -> list:
+        return [i.to_dict() for i in _payment_tri_party_agent_r246_mgr.list_all()]
+
+    @app.get("/payment-tri-party-agent-r246/dashboard")
+    def dashboard_payment_tri_party_agent_r246() -> dict:
+        return _payment_tri_party_agent_r246_mgr.get_dashboard()
+
+    @app.get("/payment-tri-party-agent-r246/{item_id}")
+    def get_payment_tri_party_agent_r246(item_id: str) -> dict:
+        item = _payment_tri_party_agent_r246_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_tri_party_allocation_r246_mgr = PaymentTriPartyAllocationR246()
+
+    @app.post("/payment-tri-party-allocation-r246/create")
+    def create_payment_tri_party_allocation_r246(**kwargs: Any) -> dict:
+        item = _payment_tri_party_allocation_r246_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-tri-party-allocation-r246/list")
+    def list_payment_tri_party_allocation_r246() -> list:
+        return [i.to_dict() for i in _payment_tri_party_allocation_r246_mgr.list_all()]
+
+    @app.get("/payment-tri-party-allocation-r246/dashboard")
+    def dashboard_payment_tri_party_allocation_r246() -> dict:
+        return _payment_tri_party_allocation_r246_mgr.get_dashboard()
+
+    @app.get("/payment-tri-party-allocation-r246/{item_id}")
+    def get_payment_tri_party_allocation_r246(item_id: str) -> dict:
+        item = _payment_tri_party_allocation_r246_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_tri_party_settlement_r246_mgr = PaymentTriPartySettlementR246()
+
+    @app.post("/payment-tri-party-settlement-r246/create")
+    def create_payment_tri_party_settlement_r246(**kwargs: Any) -> dict:
+        item = _payment_tri_party_settlement_r246_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-tri-party-settlement-r246/list")
+    def list_payment_tri_party_settlement_r246() -> list:
+        return [i.to_dict() for i in _payment_tri_party_settlement_r246_mgr.list_all()]
+
+    @app.get("/payment-tri-party-settlement-r246/dashboard")
+    def dashboard_payment_tri_party_settlement_r246() -> dict:
+        return _payment_tri_party_settlement_r246_mgr.get_dashboard()
+
+    @app.get("/payment-tri-party-settlement-r246/{item_id}")
+    def get_payment_tri_party_settlement_r246(item_id: str) -> dict:
+        item = _payment_tri_party_settlement_r246_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_tri_party_reporting_r246_mgr = PaymentTriPartyReportingR246()
+
+    @app.post("/payment-tri-party-reporting-r246/create")
+    def create_payment_tri_party_reporting_r246(**kwargs: Any) -> dict:
+        item = _payment_tri_party_reporting_r246_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-tri-party-reporting-r246/list")
+    def list_payment_tri_party_reporting_r246() -> list:
+        return [i.to_dict() for i in _payment_tri_party_reporting_r246_mgr.list_all()]
+
+    @app.get("/payment-tri-party-reporting-r246/dashboard")
+    def dashboard_payment_tri_party_reporting_r246() -> dict:
+        return _payment_tri_party_reporting_r246_mgr.get_dashboard()
+
+    @app.get("/payment-tri-party-reporting-r246/{item_id}")
+    def get_payment_tri_party_reporting_r246(item_id: str) -> dict:
+        item = _payment_tri_party_reporting_r246_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_tri_party_eligibility_r246_mgr = PaymentTriPartyEligibilityR246()
+
+    @app.post("/payment-tri-party-eligibility-r246/create")
+    def create_payment_tri_party_eligibility_r246(**kwargs: Any) -> dict:
+        item = _payment_tri_party_eligibility_r246_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-tri-party-eligibility-r246/list")
+    def list_payment_tri_party_eligibility_r246() -> list:
+        return [i.to_dict() for i in _payment_tri_party_eligibility_r246_mgr.list_all()]
+
+    @app.get("/payment-tri-party-eligibility-r246/dashboard")
+    def dashboard_payment_tri_party_eligibility_r246() -> dict:
+        return _payment_tri_party_eligibility_r246_mgr.get_dashboard()
+
+    @app.get("/payment-tri-party-eligibility-r246/{item_id}")
+    def get_payment_tri_party_eligibility_r246(item_id: str) -> dict:
+        item = _payment_tri_party_eligibility_r246_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_tri_party_optimization_r246_mgr = PaymentTriPartyOptimizationR246()
+
+    @app.post("/payment-tri-party-optimization-r246/create")
+    def create_payment_tri_party_optimization_r246(**kwargs: Any) -> dict:
+        item = _payment_tri_party_optimization_r246_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-tri-party-optimization-r246/list")
+    def list_payment_tri_party_optimization_r246() -> list:
+        return [i.to_dict() for i in _payment_tri_party_optimization_r246_mgr.list_all()]
+
+    @app.get("/payment-tri-party-optimization-r246/dashboard")
+    def dashboard_payment_tri_party_optimization_r246() -> dict:
+        return _payment_tri_party_optimization_r246_mgr.get_dashboard()
+
+    @app.get("/payment-tri-party-optimization-r246/{item_id}")
+    def get_payment_tri_party_optimization_r246(item_id: str) -> dict:
+        item = _payment_tri_party_optimization_r246_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_tri_party_margin_r246_mgr = PaymentTriPartyMarginR246()
+
+    @app.post("/payment-tri-party-margin-r246/create")
+    def create_payment_tri_party_margin_r246(**kwargs: Any) -> dict:
+        item = _payment_tri_party_margin_r246_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-tri-party-margin-r246/list")
+    def list_payment_tri_party_margin_r246() -> list:
+        return [i.to_dict() for i in _payment_tri_party_margin_r246_mgr.list_all()]
+
+    @app.get("/payment-tri-party-margin-r246/dashboard")
+    def dashboard_payment_tri_party_margin_r246() -> dict:
+        return _payment_tri_party_margin_r246_mgr.get_dashboard()
+
+    @app.get("/payment-tri-party-margin-r246/{item_id}")
+    def get_payment_tri_party_margin_r246(item_id: str) -> dict:
+        item = _payment_tri_party_margin_r246_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_tri_party_reconciliation_r246_mgr = PaymentTriPartyReconciliationR246()
+
+    @app.post("/payment-tri-party-reconciliation-r246/create")
+    def create_payment_tri_party_reconciliation_r246(**kwargs: Any) -> dict:
+        item = _payment_tri_party_reconciliation_r246_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-tri-party-reconciliation-r246/list")
+    def list_payment_tri_party_reconciliation_r246() -> list:
+        return [i.to_dict() for i in _payment_tri_party_reconciliation_r246_mgr.list_all()]
+
+    @app.get("/payment-tri-party-reconciliation-r246/dashboard")
+    def dashboard_payment_tri_party_reconciliation_r246() -> dict:
+        return _payment_tri_party_reconciliation_r246_mgr.get_dashboard()
+
+    @app.get("/payment-tri-party-reconciliation-r246/{item_id}")
+    def get_payment_tri_party_reconciliation_r246(item_id: str) -> dict:
+        item = _payment_tri_party_reconciliation_r246_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_trade_repository_r247_mgr = PaymentTradeRepositoryR247()
+
+    @app.post("/payment-trade-repository-r247/create")
+    def create_payment_trade_repository_r247(**kwargs: Any) -> dict:
+        item = _payment_trade_repository_r247_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-trade-repository-r247/list")
+    def list_payment_trade_repository_r247() -> list:
+        return [i.to_dict() for i in _payment_trade_repository_r247_mgr.list_all()]
+
+    @app.get("/payment-trade-repository-r247/dashboard")
+    def dashboard_payment_trade_repository_r247() -> dict:
+        return _payment_trade_repository_r247_mgr.get_dashboard()
+
+    @app.get("/payment-trade-repository-r247/{item_id}")
+    def get_payment_trade_repository_r247(item_id: str) -> dict:
+        item = _payment_trade_repository_r247_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_trade_reporting_engine_r247_mgr = PaymentTradeReportingEngineR247()
+
+    @app.post("/payment-trade-reporting-engine-r247/create")
+    def create_payment_trade_reporting_engine_r247(**kwargs: Any) -> dict:
+        item = _payment_trade_reporting_engine_r247_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-trade-reporting-engine-r247/list")
+    def list_payment_trade_reporting_engine_r247() -> list:
+        return [i.to_dict() for i in _payment_trade_reporting_engine_r247_mgr.list_all()]
+
+    @app.get("/payment-trade-reporting-engine-r247/dashboard")
+    def dashboard_payment_trade_reporting_engine_r247() -> dict:
+        return _payment_trade_reporting_engine_r247_mgr.get_dashboard()
+
+    @app.get("/payment-trade-reporting-engine-r247/{item_id}")
+    def get_payment_trade_reporting_engine_r247(item_id: str) -> dict:
+        item = _payment_trade_reporting_engine_r247_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_trade_matching_service_r247_mgr = PaymentTradeMatchingServiceR247()
+
+    @app.post("/payment-trade-matching-service-r247/create")
+    def create_payment_trade_matching_service_r247(**kwargs: Any) -> dict:
+        item = _payment_trade_matching_service_r247_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-trade-matching-service-r247/list")
+    def list_payment_trade_matching_service_r247() -> list:
+        return [i.to_dict() for i in _payment_trade_matching_service_r247_mgr.list_all()]
+
+    @app.get("/payment-trade-matching-service-r247/dashboard")
+    def dashboard_payment_trade_matching_service_r247() -> dict:
+        return _payment_trade_matching_service_r247_mgr.get_dashboard()
+
+    @app.get("/payment-trade-matching-service-r247/{item_id}")
+    def get_payment_trade_matching_service_r247(item_id: str) -> dict:
+        item = _payment_trade_matching_service_r247_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_trade_lifecycle_r247_mgr = PaymentTradeLifecycleR247()
+
+    @app.post("/payment-trade-lifecycle-r247/create")
+    def create_payment_trade_lifecycle_r247(**kwargs: Any) -> dict:
+        item = _payment_trade_lifecycle_r247_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-trade-lifecycle-r247/list")
+    def list_payment_trade_lifecycle_r247() -> list:
+        return [i.to_dict() for i in _payment_trade_lifecycle_r247_mgr.list_all()]
+
+    @app.get("/payment-trade-lifecycle-r247/dashboard")
+    def dashboard_payment_trade_lifecycle_r247() -> dict:
+        return _payment_trade_lifecycle_r247_mgr.get_dashboard()
+
+    @app.get("/payment-trade-lifecycle-r247/{item_id}")
+    def get_payment_trade_lifecycle_r247(item_id: str) -> dict:
+        item = _payment_trade_lifecycle_r247_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_trade_confirmation_r247_mgr = PaymentTradeConfirmationR247()
+
+    @app.post("/payment-trade-confirmation-r247/create")
+    def create_payment_trade_confirmation_r247(**kwargs: Any) -> dict:
+        item = _payment_trade_confirmation_r247_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-trade-confirmation-r247/list")
+    def list_payment_trade_confirmation_r247() -> list:
+        return [i.to_dict() for i in _payment_trade_confirmation_r247_mgr.list_all()]
+
+    @app.get("/payment-trade-confirmation-r247/dashboard")
+    def dashboard_payment_trade_confirmation_r247() -> dict:
+        return _payment_trade_confirmation_r247_mgr.get_dashboard()
+
+    @app.get("/payment-trade-confirmation-r247/{item_id}")
+    def get_payment_trade_confirmation_r247(item_id: str) -> dict:
+        item = _payment_trade_confirmation_r247_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_trade_affirmation_r247_mgr = PaymentTradeAffirmationR247()
+
+    @app.post("/payment-trade-affirmation-r247/create")
+    def create_payment_trade_affirmation_r247(**kwargs: Any) -> dict:
+        item = _payment_trade_affirmation_r247_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-trade-affirmation-r247/list")
+    def list_payment_trade_affirmation_r247() -> list:
+        return [i.to_dict() for i in _payment_trade_affirmation_r247_mgr.list_all()]
+
+    @app.get("/payment-trade-affirmation-r247/dashboard")
+    def dashboard_payment_trade_affirmation_r247() -> dict:
+        return _payment_trade_affirmation_r247_mgr.get_dashboard()
+
+    @app.get("/payment-trade-affirmation-r247/{item_id}")
+    def get_payment_trade_affirmation_r247(item_id: str) -> dict:
+        item = _payment_trade_affirmation_r247_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_trade_netting_r247_mgr = PaymentTradeNettingR247()
+
+    @app.post("/payment-trade-netting-r247/create")
+    def create_payment_trade_netting_r247(**kwargs: Any) -> dict:
+        item = _payment_trade_netting_r247_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-trade-netting-r247/list")
+    def list_payment_trade_netting_r247() -> list:
+        return [i.to_dict() for i in _payment_trade_netting_r247_mgr.list_all()]
+
+    @app.get("/payment-trade-netting-r247/dashboard")
+    def dashboard_payment_trade_netting_r247() -> dict:
+        return _payment_trade_netting_r247_mgr.get_dashboard()
+
+    @app.get("/payment-trade-netting-r247/{item_id}")
+    def get_payment_trade_netting_r247(item_id: str) -> dict:
+        item = _payment_trade_netting_r247_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_trade_analytics_r247_mgr = PaymentTradeAnalyticsR247()
+
+    @app.post("/payment-trade-analytics-r247/create")
+    def create_payment_trade_analytics_r247(**kwargs: Any) -> dict:
+        item = _payment_trade_analytics_r247_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-trade-analytics-r247/list")
+    def list_payment_trade_analytics_r247() -> list:
+        return [i.to_dict() for i in _payment_trade_analytics_r247_mgr.list_all()]
+
+    @app.get("/payment-trade-analytics-r247/dashboard")
+    def dashboard_payment_trade_analytics_r247() -> dict:
+        return _payment_trade_analytics_r247_mgr.get_dashboard()
+
+    @app.get("/payment-trade-analytics-r247/{item_id}")
+    def get_payment_trade_analytics_r247(item_id: str) -> dict:
+        item = _payment_trade_analytics_r247_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_market_infrastructure_r248_mgr = PaymentMarketInfrastructureR248()
+
+    @app.post("/payment-market-infrastructure-r248/create")
+    def create_payment_market_infrastructure_r248(**kwargs: Any) -> dict:
+        item = _payment_market_infrastructure_r248_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-market-infrastructure-r248/list")
+    def list_payment_market_infrastructure_r248() -> list:
+        return [i.to_dict() for i in _payment_market_infrastructure_r248_mgr.list_all()]
+
+    @app.get("/payment-market-infrastructure-r248/dashboard")
+    def dashboard_payment_market_infrastructure_r248() -> dict:
+        return _payment_market_infrastructure_r248_mgr.get_dashboard()
+
+    @app.get("/payment-market-infrastructure-r248/{item_id}")
+    def get_payment_market_infrastructure_r248(item_id: str) -> dict:
+        item = _payment_market_infrastructure_r248_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_market_data_feed_r248_mgr = PaymentMarketDataFeedR248()
+
+    @app.post("/payment-market-data-feed-r248/create")
+    def create_payment_market_data_feed_r248(**kwargs: Any) -> dict:
+        item = _payment_market_data_feed_r248_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-market-data-feed-r248/list")
+    def list_payment_market_data_feed_r248() -> list:
+        return [i.to_dict() for i in _payment_market_data_feed_r248_mgr.list_all()]
+
+    @app.get("/payment-market-data-feed-r248/dashboard")
+    def dashboard_payment_market_data_feed_r248() -> dict:
+        return _payment_market_data_feed_r248_mgr.get_dashboard()
+
+    @app.get("/payment-market-data-feed-r248/{item_id}")
+    def get_payment_market_data_feed_r248(item_id: str) -> dict:
+        item = _payment_market_data_feed_r248_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_market_connectivity_r248_mgr = PaymentMarketConnectivityR248()
+
+    @app.post("/payment-market-connectivity-r248/create")
+    def create_payment_market_connectivity_r248(**kwargs: Any) -> dict:
+        item = _payment_market_connectivity_r248_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-market-connectivity-r248/list")
+    def list_payment_market_connectivity_r248() -> list:
+        return [i.to_dict() for i in _payment_market_connectivity_r248_mgr.list_all()]
+
+    @app.get("/payment-market-connectivity-r248/dashboard")
+    def dashboard_payment_market_connectivity_r248() -> dict:
+        return _payment_market_connectivity_r248_mgr.get_dashboard()
+
+    @app.get("/payment-market-connectivity-r248/{item_id}")
+    def get_payment_market_connectivity_r248(item_id: str) -> dict:
+        item = _payment_market_connectivity_r248_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_market_order_router_r248_mgr = PaymentMarketOrderRouterR248()
+
+    @app.post("/payment-market-order-router-r248/create")
+    def create_payment_market_order_router_r248(**kwargs: Any) -> dict:
+        item = _payment_market_order_router_r248_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-market-order-router-r248/list")
+    def list_payment_market_order_router_r248() -> list:
+        return [i.to_dict() for i in _payment_market_order_router_r248_mgr.list_all()]
+
+    @app.get("/payment-market-order-router-r248/dashboard")
+    def dashboard_payment_market_order_router_r248() -> dict:
+        return _payment_market_order_router_r248_mgr.get_dashboard()
+
+    @app.get("/payment-market-order-router-r248/{item_id}")
+    def get_payment_market_order_router_r248(item_id: str) -> dict:
+        item = _payment_market_order_router_r248_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_market_execution_r248_mgr = PaymentMarketExecutionR248()
+
+    @app.post("/payment-market-execution-r248/create")
+    def create_payment_market_execution_r248(**kwargs: Any) -> dict:
+        item = _payment_market_execution_r248_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-market-execution-r248/list")
+    def list_payment_market_execution_r248() -> list:
+        return [i.to_dict() for i in _payment_market_execution_r248_mgr.list_all()]
+
+    @app.get("/payment-market-execution-r248/dashboard")
+    def dashboard_payment_market_execution_r248() -> dict:
+        return _payment_market_execution_r248_mgr.get_dashboard()
+
+    @app.get("/payment-market-execution-r248/{item_id}")
+    def get_payment_market_execution_r248(item_id: str) -> dict:
+        item = _payment_market_execution_r248_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_market_risk_gateway_r248_mgr = PaymentMarketRiskGatewayR248()
+
+    @app.post("/payment-market-risk-gateway-r248/create")
+    def create_payment_market_risk_gateway_r248(**kwargs: Any) -> dict:
+        item = _payment_market_risk_gateway_r248_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-market-risk-gateway-r248/list")
+    def list_payment_market_risk_gateway_r248() -> list:
+        return [i.to_dict() for i in _payment_market_risk_gateway_r248_mgr.list_all()]
+
+    @app.get("/payment-market-risk-gateway-r248/dashboard")
+    def dashboard_payment_market_risk_gateway_r248() -> dict:
+        return _payment_market_risk_gateway_r248_mgr.get_dashboard()
+
+    @app.get("/payment-market-risk-gateway-r248/{item_id}")
+    def get_payment_market_risk_gateway_r248(item_id: str) -> dict:
+        item = _payment_market_risk_gateway_r248_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_market_surveillance_r248_mgr = PaymentMarketSurveillanceR248()
+
+    @app.post("/payment-market-surveillance-r248/create")
+    def create_payment_market_surveillance_r248(**kwargs: Any) -> dict:
+        item = _payment_market_surveillance_r248_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-market-surveillance-r248/list")
+    def list_payment_market_surveillance_r248() -> list:
+        return [i.to_dict() for i in _payment_market_surveillance_r248_mgr.list_all()]
+
+    @app.get("/payment-market-surveillance-r248/dashboard")
+    def dashboard_payment_market_surveillance_r248() -> dict:
+        return _payment_market_surveillance_r248_mgr.get_dashboard()
+
+    @app.get("/payment-market-surveillance-r248/{item_id}")
+    def get_payment_market_surveillance_r248(item_id: str) -> dict:
+        item = _payment_market_surveillance_r248_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_market_reporting_r248_mgr = PaymentMarketReportingR248()
+
+    @app.post("/payment-market-reporting-r248/create")
+    def create_payment_market_reporting_r248(**kwargs: Any) -> dict:
+        item = _payment_market_reporting_r248_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-market-reporting-r248/list")
+    def list_payment_market_reporting_r248() -> list:
+        return [i.to_dict() for i in _payment_market_reporting_r248_mgr.list_all()]
+
+    @app.get("/payment-market-reporting-r248/dashboard")
+    def dashboard_payment_market_reporting_r248() -> dict:
+        return _payment_market_reporting_r248_mgr.get_dashboard()
+
+    @app.get("/payment-market-reporting-r248/{item_id}")
+    def get_payment_market_reporting_r248(item_id: str) -> dict:
+        item = _payment_market_reporting_r248_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_central_counterparty_r249_mgr = PaymentCentralCounterpartyR249()
+
+    @app.post("/payment-central-counterparty-r249/create")
+    def create_payment_central_counterparty_r249(**kwargs: Any) -> dict:
+        item = _payment_central_counterparty_r249_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-central-counterparty-r249/list")
+    def list_payment_central_counterparty_r249() -> list:
+        return [i.to_dict() for i in _payment_central_counterparty_r249_mgr.list_all()]
+
+    @app.get("/payment-central-counterparty-r249/dashboard")
+    def dashboard_payment_central_counterparty_r249() -> dict:
+        return _payment_central_counterparty_r249_mgr.get_dashboard()
+
+    @app.get("/payment-central-counterparty-r249/{item_id}")
+    def get_payment_central_counterparty_r249(item_id: str) -> dict:
+        item = _payment_central_counterparty_r249_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_ccp_clearing_r249_mgr = PaymentCCPClearingR249()
+
+    @app.post("/payment-ccp-clearing-r249/create")
+    def create_payment_ccp_clearing_r249(**kwargs: Any) -> dict:
+        item = _payment_ccp_clearing_r249_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-ccp-clearing-r249/list")
+    def list_payment_ccp_clearing_r249() -> list:
+        return [i.to_dict() for i in _payment_ccp_clearing_r249_mgr.list_all()]
+
+    @app.get("/payment-ccp-clearing-r249/dashboard")
+    def dashboard_payment_ccp_clearing_r249() -> dict:
+        return _payment_ccp_clearing_r249_mgr.get_dashboard()
+
+    @app.get("/payment-ccp-clearing-r249/{item_id}")
+    def get_payment_ccp_clearing_r249(item_id: str) -> dict:
+        item = _payment_ccp_clearing_r249_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_ccp_default_management_r249_mgr = PaymentCCPDefaultManagementR249()
+
+    @app.post("/payment-ccp-default-management-r249/create")
+    def create_payment_ccp_default_management_r249(**kwargs: Any) -> dict:
+        item = _payment_ccp_default_management_r249_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-ccp-default-management-r249/list")
+    def list_payment_ccp_default_management_r249() -> list:
+        return [i.to_dict() for i in _payment_ccp_default_management_r249_mgr.list_all()]
+
+    @app.get("/payment-ccp-default-management-r249/dashboard")
+    def dashboard_payment_ccp_default_management_r249() -> dict:
+        return _payment_ccp_default_management_r249_mgr.get_dashboard()
+
+    @app.get("/payment-ccp-default-management-r249/{item_id}")
+    def get_payment_ccp_default_management_r249(item_id: str) -> dict:
+        item = _payment_ccp_default_management_r249_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_ccp_margin_engine_r249_mgr = PaymentCCPMarginEngineR249()
+
+    @app.post("/payment-ccp-margin-engine-r249/create")
+    def create_payment_ccp_margin_engine_r249(**kwargs: Any) -> dict:
+        item = _payment_ccp_margin_engine_r249_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-ccp-margin-engine-r249/list")
+    def list_payment_ccp_margin_engine_r249() -> list:
+        return [i.to_dict() for i in _payment_ccp_margin_engine_r249_mgr.list_all()]
+
+    @app.get("/payment-ccp-margin-engine-r249/dashboard")
+    def dashboard_payment_ccp_margin_engine_r249() -> dict:
+        return _payment_ccp_margin_engine_r249_mgr.get_dashboard()
+
+    @app.get("/payment-ccp-margin-engine-r249/{item_id}")
+    def get_payment_ccp_margin_engine_r249(item_id: str) -> dict:
+        item = _payment_ccp_margin_engine_r249_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_ccp_position_keeper_r249_mgr = PaymentCCPPositionKeeperR249()
+
+    @app.post("/payment-ccp-position-keeper-r249/create")
+    def create_payment_ccp_position_keeper_r249(**kwargs: Any) -> dict:
+        item = _payment_ccp_position_keeper_r249_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-ccp-position-keeper-r249/list")
+    def list_payment_ccp_position_keeper_r249() -> list:
+        return [i.to_dict() for i in _payment_ccp_position_keeper_r249_mgr.list_all()]
+
+    @app.get("/payment-ccp-position-keeper-r249/dashboard")
+    def dashboard_payment_ccp_position_keeper_r249() -> dict:
+        return _payment_ccp_position_keeper_r249_mgr.get_dashboard()
+
+    @app.get("/payment-ccp-position-keeper-r249/{item_id}")
+    def get_payment_ccp_position_keeper_r249(item_id: str) -> dict:
+        item = _payment_ccp_position_keeper_r249_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_ccp_guarantee_fund_r249_mgr = PaymentCCPGuaranteeFundR249()
+
+    @app.post("/payment-ccp-guarantee-fund-r249/create")
+    def create_payment_ccp_guarantee_fund_r249(**kwargs: Any) -> dict:
+        item = _payment_ccp_guarantee_fund_r249_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-ccp-guarantee-fund-r249/list")
+    def list_payment_ccp_guarantee_fund_r249() -> list:
+        return [i.to_dict() for i in _payment_ccp_guarantee_fund_r249_mgr.list_all()]
+
+    @app.get("/payment-ccp-guarantee-fund-r249/dashboard")
+    def dashboard_payment_ccp_guarantee_fund_r249() -> dict:
+        return _payment_ccp_guarantee_fund_r249_mgr.get_dashboard()
+
+    @app.get("/payment-ccp-guarantee-fund-r249/{item_id}")
+    def get_payment_ccp_guarantee_fund_r249(item_id: str) -> dict:
+        item = _payment_ccp_guarantee_fund_r249_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_ccp_risk_model_r249_mgr = PaymentCCPRiskModelR249()
+
+    @app.post("/payment-ccp-risk-model-r249/create")
+    def create_payment_ccp_risk_model_r249(**kwargs: Any) -> dict:
+        item = _payment_ccp_risk_model_r249_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-ccp-risk-model-r249/list")
+    def list_payment_ccp_risk_model_r249() -> list:
+        return [i.to_dict() for i in _payment_ccp_risk_model_r249_mgr.list_all()]
+
+    @app.get("/payment-ccp-risk-model-r249/dashboard")
+    def dashboard_payment_ccp_risk_model_r249() -> dict:
+        return _payment_ccp_risk_model_r249_mgr.get_dashboard()
+
+    @app.get("/payment-ccp-risk-model-r249/{item_id}")
+    def get_payment_ccp_risk_model_r249(item_id: str) -> dict:
+        item = _payment_ccp_risk_model_r249_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_ccp_reporting_r249_mgr = PaymentCCPReportingR249()
+
+    @app.post("/payment-ccp-reporting-r249/create")
+    def create_payment_ccp_reporting_r249(**kwargs: Any) -> dict:
+        item = _payment_ccp_reporting_r249_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-ccp-reporting-r249/list")
+    def list_payment_ccp_reporting_r249() -> list:
+        return [i.to_dict() for i in _payment_ccp_reporting_r249_mgr.list_all()]
+
+    @app.get("/payment-ccp-reporting-r249/dashboard")
+    def dashboard_payment_ccp_reporting_r249() -> dict:
+        return _payment_ccp_reporting_r249_mgr.get_dashboard()
+
+    @app.get("/payment-ccp-reporting-r249/{item_id}")
+    def get_payment_ccp_reporting_r249(item_id: str) -> dict:
+        item = _payment_ccp_reporting_r249_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_pv_p_settlement_r250_mgr = PaymentPvPSettlementR250()
+
+    @app.post("/payment-pv-p-settlement-r250/create")
+    def create_payment_pv_p_settlement_r250(**kwargs: Any) -> dict:
+        item = _payment_pv_p_settlement_r250_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-pv-p-settlement-r250/list")
+    def list_payment_pv_p_settlement_r250() -> list:
+        return [i.to_dict() for i in _payment_pv_p_settlement_r250_mgr.list_all()]
+
+    @app.get("/payment-pv-p-settlement-r250/dashboard")
+    def dashboard_payment_pv_p_settlement_r250() -> dict:
+        return _payment_pv_p_settlement_r250_mgr.get_dashboard()
+
+    @app.get("/payment-pv-p-settlement-r250/{item_id}")
+    def get_payment_pv_p_settlement_r250(item_id: str) -> dict:
+        item = _payment_pv_p_settlement_r250_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_pv_p_settlement_engine_r250_mgr = PaymentPvPSettlementEngineR250()
+
+    @app.post("/payment-pv-p-settlement-engine-r250/create")
+    def create_payment_pv_p_settlement_engine_r250(**kwargs: Any) -> dict:
+        item = _payment_pv_p_settlement_engine_r250_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-pv-p-settlement-engine-r250/list")
+    def list_payment_pv_p_settlement_engine_r250() -> list:
+        return [i.to_dict() for i in _payment_pv_p_settlement_engine_r250_mgr.list_all()]
+
+    @app.get("/payment-pv-p-settlement-engine-r250/dashboard")
+    def dashboard_payment_pv_p_settlement_engine_r250() -> dict:
+        return _payment_pv_p_settlement_engine_r250_mgr.get_dashboard()
+
+    @app.get("/payment-pv-p-settlement-engine-r250/{item_id}")
+    def get_payment_pv_p_settlement_engine_r250(item_id: str) -> dict:
+        item = _payment_pv_p_settlement_engine_r250_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_pv_pfx_matcher_r250_mgr = PaymentPvPFXMatcherR250()
+
+    @app.post("/payment-pv-pfx-matcher-r250/create")
+    def create_payment_pv_pfx_matcher_r250(**kwargs: Any) -> dict:
+        item = _payment_pv_pfx_matcher_r250_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-pv-pfx-matcher-r250/list")
+    def list_payment_pv_pfx_matcher_r250() -> list:
+        return [i.to_dict() for i in _payment_pv_pfx_matcher_r250_mgr.list_all()]
+
+    @app.get("/payment-pv-pfx-matcher-r250/dashboard")
+    def dashboard_payment_pv_pfx_matcher_r250() -> dict:
+        return _payment_pv_pfx_matcher_r250_mgr.get_dashboard()
+
+    @app.get("/payment-pv-pfx-matcher-r250/{item_id}")
+    def get_payment_pv_pfx_matcher_r250(item_id: str) -> dict:
+        item = _payment_pv_pfx_matcher_r250_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_pv_p_netting_optimizer_r250_mgr = PaymentPvPNettingOptimizerR250()
+
+    @app.post("/payment-pv-p-netting-optimizer-r250/create")
+    def create_payment_pv_p_netting_optimizer_r250(**kwargs: Any) -> dict:
+        item = _payment_pv_p_netting_optimizer_r250_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-pv-p-netting-optimizer-r250/list")
+    def list_payment_pv_p_netting_optimizer_r250() -> list:
+        return [i.to_dict() for i in _payment_pv_p_netting_optimizer_r250_mgr.list_all()]
+
+    @app.get("/payment-pv-p-netting-optimizer-r250/dashboard")
+    def dashboard_payment_pv_p_netting_optimizer_r250() -> dict:
+        return _payment_pv_p_netting_optimizer_r250_mgr.get_dashboard()
+
+    @app.get("/payment-pv-p-netting-optimizer-r250/{item_id}")
+    def get_payment_pv_p_netting_optimizer_r250(item_id: str) -> dict:
+        item = _payment_pv_p_netting_optimizer_r250_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_pv_p_liquidity_bridge_r250_mgr = PaymentPvPLiquidityBridgeR250()
+
+    @app.post("/payment-pv-p-liquidity-bridge-r250/create")
+    def create_payment_pv_p_liquidity_bridge_r250(**kwargs: Any) -> dict:
+        item = _payment_pv_p_liquidity_bridge_r250_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-pv-p-liquidity-bridge-r250/list")
+    def list_payment_pv_p_liquidity_bridge_r250() -> list:
+        return [i.to_dict() for i in _payment_pv_p_liquidity_bridge_r250_mgr.list_all()]
+
+    @app.get("/payment-pv-p-liquidity-bridge-r250/dashboard")
+    def dashboard_payment_pv_p_liquidity_bridge_r250() -> dict:
+        return _payment_pv_p_liquidity_bridge_r250_mgr.get_dashboard()
+
+    @app.get("/payment-pv-p-liquidity-bridge-r250/{item_id}")
+    def get_payment_pv_p_liquidity_bridge_r250(item_id: str) -> dict:
+        item = _payment_pv_p_liquidity_bridge_r250_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_pv_p_risk_calculator_r250_mgr = PaymentPvPRiskCalculatorR250()
+
+    @app.post("/payment-pv-p-risk-calculator-r250/create")
+    def create_payment_pv_p_risk_calculator_r250(**kwargs: Any) -> dict:
+        item = _payment_pv_p_risk_calculator_r250_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-pv-p-risk-calculator-r250/list")
+    def list_payment_pv_p_risk_calculator_r250() -> list:
+        return [i.to_dict() for i in _payment_pv_p_risk_calculator_r250_mgr.list_all()]
+
+    @app.get("/payment-pv-p-risk-calculator-r250/dashboard")
+    def dashboard_payment_pv_p_risk_calculator_r250() -> dict:
+        return _payment_pv_p_risk_calculator_r250_mgr.get_dashboard()
+
+    @app.get("/payment-pv-p-risk-calculator-r250/{item_id}")
+    def get_payment_pv_p_risk_calculator_r250(item_id: str) -> dict:
+        item = _payment_pv_p_risk_calculator_r250_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_pv_p_time_zone_handler_r250_mgr = PaymentPvPTimeZoneHandlerR250()
+
+    @app.post("/payment-pv-p-time-zone-handler-r250/create")
+    def create_payment_pv_p_time_zone_handler_r250(**kwargs: Any) -> dict:
+        item = _payment_pv_p_time_zone_handler_r250_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-pv-p-time-zone-handler-r250/list")
+    def list_payment_pv_p_time_zone_handler_r250() -> list:
+        return [i.to_dict() for i in _payment_pv_p_time_zone_handler_r250_mgr.list_all()]
+
+    @app.get("/payment-pv-p-time-zone-handler-r250/dashboard")
+    def dashboard_payment_pv_p_time_zone_handler_r250() -> dict:
+        return _payment_pv_p_time_zone_handler_r250_mgr.get_dashboard()
+
+    @app.get("/payment-pv-p-time-zone-handler-r250/{item_id}")
+    def get_payment_pv_p_time_zone_handler_r250(item_id: str) -> dict:
+        item = _payment_pv_p_time_zone_handler_r250_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_pv_p_reporting_r250_mgr = PaymentPvPReportingR250()
+
+    @app.post("/payment-pv-p-reporting-r250/create")
+    def create_payment_pv_p_reporting_r250(**kwargs: Any) -> dict:
+        item = _payment_pv_p_reporting_r250_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-pv-p-reporting-r250/list")
+    def list_payment_pv_p_reporting_r250() -> list:
+        return [i.to_dict() for i in _payment_pv_p_reporting_r250_mgr.list_all()]
+
+    @app.get("/payment-pv-p-reporting-r250/dashboard")
+    def dashboard_payment_pv_p_reporting_r250() -> dict:
+        return _payment_pv_p_reporting_r250_mgr.get_dashboard()
+
+    @app.get("/payment-pv-p-reporting-r250/{item_id}")
+    def get_payment_pv_p_reporting_r250(item_id: str) -> dict:
+        item = _payment_pv_p_reporting_r250_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_correspondent_banking_r251_mgr = PaymentCorrespondentBankingR251()
+
+    @app.post("/payment-correspondent-banking-r251/create")
+    def create_payment_correspondent_banking_r251(**kwargs: Any) -> dict:
+        item = _payment_correspondent_banking_r251_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-correspondent-banking-r251/list")
+    def list_payment_correspondent_banking_r251() -> list:
+        return [i.to_dict() for i in _payment_correspondent_banking_r251_mgr.list_all()]
+
+    @app.get("/payment-correspondent-banking-r251/dashboard")
+    def dashboard_payment_correspondent_banking_r251() -> dict:
+        return _payment_correspondent_banking_r251_mgr.get_dashboard()
+
+    @app.get("/payment-correspondent-banking-r251/{item_id}")
+    def get_payment_correspondent_banking_r251(item_id: str) -> dict:
+        item = _payment_correspondent_banking_r251_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_nostro_account_manager_r251_mgr = PaymentNostroAccountManagerR251()
+
+    @app.post("/payment-nostro-account-manager-r251/create")
+    def create_payment_nostro_account_manager_r251(**kwargs: Any) -> dict:
+        item = _payment_nostro_account_manager_r251_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-nostro-account-manager-r251/list")
+    def list_payment_nostro_account_manager_r251() -> list:
+        return [i.to_dict() for i in _payment_nostro_account_manager_r251_mgr.list_all()]
+
+    @app.get("/payment-nostro-account-manager-r251/dashboard")
+    def dashboard_payment_nostro_account_manager_r251() -> dict:
+        return _payment_nostro_account_manager_r251_mgr.get_dashboard()
+
+    @app.get("/payment-nostro-account-manager-r251/{item_id}")
+    def get_payment_nostro_account_manager_r251(item_id: str) -> dict:
+        item = _payment_nostro_account_manager_r251_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_vostro_account_manager_r251_mgr = PaymentVostroAccountManagerR251()
+
+    @app.post("/payment-vostro-account-manager-r251/create")
+    def create_payment_vostro_account_manager_r251(**kwargs: Any) -> dict:
+        item = _payment_vostro_account_manager_r251_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-vostro-account-manager-r251/list")
+    def list_payment_vostro_account_manager_r251() -> list:
+        return [i.to_dict() for i in _payment_vostro_account_manager_r251_mgr.list_all()]
+
+    @app.get("/payment-vostro-account-manager-r251/dashboard")
+    def dashboard_payment_vostro_account_manager_r251() -> dict:
+        return _payment_vostro_account_manager_r251_mgr.get_dashboard()
+
+    @app.get("/payment-vostro-account-manager-r251/{item_id}")
+    def get_payment_vostro_account_manager_r251(item_id: str) -> dict:
+        item = _payment_vostro_account_manager_r251_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_correspondent_fee_engine_r251_mgr = PaymentCorrespondentFeeEngineR251()
+
+    @app.post("/payment-correspondent-fee-engine-r251/create")
+    def create_payment_correspondent_fee_engine_r251(**kwargs: Any) -> dict:
+        item = _payment_correspondent_fee_engine_r251_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-correspondent-fee-engine-r251/list")
+    def list_payment_correspondent_fee_engine_r251() -> list:
+        return [i.to_dict() for i in _payment_correspondent_fee_engine_r251_mgr.list_all()]
+
+    @app.get("/payment-correspondent-fee-engine-r251/dashboard")
+    def dashboard_payment_correspondent_fee_engine_r251() -> dict:
+        return _payment_correspondent_fee_engine_r251_mgr.get_dashboard()
+
+    @app.get("/payment-correspondent-fee-engine-r251/{item_id}")
+    def get_payment_correspondent_fee_engine_r251(item_id: str) -> dict:
+        item = _payment_correspondent_fee_engine_r251_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_correspondent_kycr251_mgr = PaymentCorrespondentKYCR251()
+
+    @app.post("/payment-correspondent-kycr251/create")
+    def create_payment_correspondent_kycr251(**kwargs: Any) -> dict:
+        item = _payment_correspondent_kycr251_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-correspondent-kycr251/list")
+    def list_payment_correspondent_kycr251() -> list:
+        return [i.to_dict() for i in _payment_correspondent_kycr251_mgr.list_all()]
+
+    @app.get("/payment-correspondent-kycr251/dashboard")
+    def dashboard_payment_correspondent_kycr251() -> dict:
+        return _payment_correspondent_kycr251_mgr.get_dashboard()
+
+    @app.get("/payment-correspondent-kycr251/{item_id}")
+    def get_payment_correspondent_kycr251(item_id: str) -> dict:
+        item = _payment_correspondent_kycr251_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_correspondent_limits_r251_mgr = PaymentCorrespondentLimitsR251()
+
+    @app.post("/payment-correspondent-limits-r251/create")
+    def create_payment_correspondent_limits_r251(**kwargs: Any) -> dict:
+        item = _payment_correspondent_limits_r251_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-correspondent-limits-r251/list")
+    def list_payment_correspondent_limits_r251() -> list:
+        return [i.to_dict() for i in _payment_correspondent_limits_r251_mgr.list_all()]
+
+    @app.get("/payment-correspondent-limits-r251/dashboard")
+    def dashboard_payment_correspondent_limits_r251() -> dict:
+        return _payment_correspondent_limits_r251_mgr.get_dashboard()
+
+    @app.get("/payment-correspondent-limits-r251/{item_id}")
+    def get_payment_correspondent_limits_r251(item_id: str) -> dict:
+        item = _payment_correspondent_limits_r251_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_correspondent_routing_r251_mgr = PaymentCorrespondentRoutingR251()
+
+    @app.post("/payment-correspondent-routing-r251/create")
+    def create_payment_correspondent_routing_r251(**kwargs: Any) -> dict:
+        item = _payment_correspondent_routing_r251_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-correspondent-routing-r251/list")
+    def list_payment_correspondent_routing_r251() -> list:
+        return [i.to_dict() for i in _payment_correspondent_routing_r251_mgr.list_all()]
+
+    @app.get("/payment-correspondent-routing-r251/dashboard")
+    def dashboard_payment_correspondent_routing_r251() -> dict:
+        return _payment_correspondent_routing_r251_mgr.get_dashboard()
+
+    @app.get("/payment-correspondent-routing-r251/{item_id}")
+    def get_payment_correspondent_routing_r251(item_id: str) -> dict:
+        item = _payment_correspondent_routing_r251_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_correspondent_reporting_r251_mgr = PaymentCorrespondentReportingR251()
+
+    @app.post("/payment-correspondent-reporting-r251/create")
+    def create_payment_correspondent_reporting_r251(**kwargs: Any) -> dict:
+        item = _payment_correspondent_reporting_r251_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-correspondent-reporting-r251/list")
+    def list_payment_correspondent_reporting_r251() -> list:
+        return [i.to_dict() for i in _payment_correspondent_reporting_r251_mgr.list_all()]
+
+    @app.get("/payment-correspondent-reporting-r251/dashboard")
+    def dashboard_payment_correspondent_reporting_r251() -> dict:
+        return _payment_correspondent_reporting_r251_mgr.get_dashboard()
+
+    @app.get("/payment-correspondent-reporting-r251/{item_id}")
+    def get_payment_correspondent_reporting_r251(item_id: str) -> dict:
+        item = _payment_correspondent_reporting_r251_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_swif_tgpi_tracker_r252_mgr = PaymentSWIFTgpiTrackerR252()
+
+    @app.post("/payment-swif-tgpi-tracker-r252/create")
+    def create_payment_swif_tgpi_tracker_r252(**kwargs: Any) -> dict:
+        item = _payment_swif_tgpi_tracker_r252_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-swif-tgpi-tracker-r252/list")
+    def list_payment_swif_tgpi_tracker_r252() -> list:
+        return [i.to_dict() for i in _payment_swif_tgpi_tracker_r252_mgr.list_all()]
+
+    @app.get("/payment-swif-tgpi-tracker-r252/dashboard")
+    def dashboard_payment_swif_tgpi_tracker_r252() -> dict:
+        return _payment_swif_tgpi_tracker_r252_mgr.get_dashboard()
+
+    @app.get("/payment-swif-tgpi-tracker-r252/{item_id}")
+    def get_payment_swif_tgpi_tracker_r252(item_id: str) -> dict:
+        item = _payment_swif_tgpi_tracker_r252_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_swif_tgpi_observer_r252_mgr = PaymentSWIFTgpiObserverR252()
+
+    @app.post("/payment-swif-tgpi-observer-r252/create")
+    def create_payment_swif_tgpi_observer_r252(**kwargs: Any) -> dict:
+        item = _payment_swif_tgpi_observer_r252_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-swif-tgpi-observer-r252/list")
+    def list_payment_swif_tgpi_observer_r252() -> list:
+        return [i.to_dict() for i in _payment_swif_tgpi_observer_r252_mgr.list_all()]
+
+    @app.get("/payment-swif-tgpi-observer-r252/dashboard")
+    def dashboard_payment_swif_tgpi_observer_r252() -> dict:
+        return _payment_swif_tgpi_observer_r252_mgr.get_dashboard()
+
+    @app.get("/payment-swif-tgpi-observer-r252/{item_id}")
+    def get_payment_swif_tgpi_observer_r252(item_id: str) -> dict:
+        item = _payment_swif_tgpi_observer_r252_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_swif_tgpi_stop_and_recall_r252_mgr = PaymentSWIFTgpiStopAndRecallR252()
+
+    @app.post("/payment-swif-tgpi-stop-and-recall-r252/create")
+    def create_payment_swif_tgpi_stop_and_recall_r252(**kwargs: Any) -> dict:
+        item = _payment_swif_tgpi_stop_and_recall_r252_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-swif-tgpi-stop-and-recall-r252/list")
+    def list_payment_swif_tgpi_stop_and_recall_r252() -> list:
+        return [i.to_dict() for i in _payment_swif_tgpi_stop_and_recall_r252_mgr.list_all()]
+
+    @app.get("/payment-swif-tgpi-stop-and-recall-r252/dashboard")
+    def dashboard_payment_swif_tgpi_stop_and_recall_r252() -> dict:
+        return _payment_swif_tgpi_stop_and_recall_r252_mgr.get_dashboard()
+
+    @app.get("/payment-swif-tgpi-stop-and-recall-r252/{item_id}")
+    def get_payment_swif_tgpi_stop_and_recall_r252(item_id: str) -> dict:
+        item = _payment_swif_tgpi_stop_and_recall_r252_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_swif_tgpi_case_manager_r252_mgr = PaymentSWIFTgpiCaseManagerR252()
+
+    @app.post("/payment-swif-tgpi-case-manager-r252/create")
+    def create_payment_swif_tgpi_case_manager_r252(**kwargs: Any) -> dict:
+        item = _payment_swif_tgpi_case_manager_r252_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-swif-tgpi-case-manager-r252/list")
+    def list_payment_swif_tgpi_case_manager_r252() -> list:
+        return [i.to_dict() for i in _payment_swif_tgpi_case_manager_r252_mgr.list_all()]
+
+    @app.get("/payment-swif-tgpi-case-manager-r252/dashboard")
+    def dashboard_payment_swif_tgpi_case_manager_r252() -> dict:
+        return _payment_swif_tgpi_case_manager_r252_mgr.get_dashboard()
+
+    @app.get("/payment-swif-tgpi-case-manager-r252/{item_id}")
+    def get_payment_swif_tgpi_case_manager_r252(item_id: str) -> dict:
+        item = _payment_swif_tgpi_case_manager_r252_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_swif_tgpi_pre_validation_r252_mgr = PaymentSWIFTgpiPreValidationR252()
+
+    @app.post("/payment-swif-tgpi-pre-validation-r252/create")
+    def create_payment_swif_tgpi_pre_validation_r252(**kwargs: Any) -> dict:
+        item = _payment_swif_tgpi_pre_validation_r252_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-swif-tgpi-pre-validation-r252/list")
+    def list_payment_swif_tgpi_pre_validation_r252() -> list:
+        return [i.to_dict() for i in _payment_swif_tgpi_pre_validation_r252_mgr.list_all()]
+
+    @app.get("/payment-swif-tgpi-pre-validation-r252/dashboard")
+    def dashboard_payment_swif_tgpi_pre_validation_r252() -> dict:
+        return _payment_swif_tgpi_pre_validation_r252_mgr.get_dashboard()
+
+    @app.get("/payment-swif-tgpi-pre-validation-r252/{item_id}")
+    def get_payment_swif_tgpi_pre_validation_r252(item_id: str) -> dict:
+        item = _payment_swif_tgpi_pre_validation_r252_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_swif_tgpi_directory_r252_mgr = PaymentSWIFTgpiDirectoryR252()
+
+    @app.post("/payment-swif-tgpi-directory-r252/create")
+    def create_payment_swif_tgpi_directory_r252(**kwargs: Any) -> dict:
+        item = _payment_swif_tgpi_directory_r252_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-swif-tgpi-directory-r252/list")
+    def list_payment_swif_tgpi_directory_r252() -> list:
+        return [i.to_dict() for i in _payment_swif_tgpi_directory_r252_mgr.list_all()]
+
+    @app.get("/payment-swif-tgpi-directory-r252/dashboard")
+    def dashboard_payment_swif_tgpi_directory_r252() -> dict:
+        return _payment_swif_tgpi_directory_r252_mgr.get_dashboard()
+
+    @app.get("/payment-swif-tgpi-directory-r252/{item_id}")
+    def get_payment_swif_tgpi_directory_r252(item_id: str) -> dict:
+        item = _payment_swif_tgpi_directory_r252_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_swif_tgpi_analytics_r252_mgr = PaymentSWIFTgpiAnalyticsR252()
+
+    @app.post("/payment-swif-tgpi-analytics-r252/create")
+    def create_payment_swif_tgpi_analytics_r252(**kwargs: Any) -> dict:
+        item = _payment_swif_tgpi_analytics_r252_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-swif-tgpi-analytics-r252/list")
+    def list_payment_swif_tgpi_analytics_r252() -> list:
+        return [i.to_dict() for i in _payment_swif_tgpi_analytics_r252_mgr.list_all()]
+
+    @app.get("/payment-swif-tgpi-analytics-r252/dashboard")
+    def dashboard_payment_swif_tgpi_analytics_r252() -> dict:
+        return _payment_swif_tgpi_analytics_r252_mgr.get_dashboard()
+
+    @app.get("/payment-swif-tgpi-analytics-r252/{item_id}")
+    def get_payment_swif_tgpi_analytics_r252(item_id: str) -> dict:
+        item = _payment_swif_tgpi_analytics_r252_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_swif_tgpi_compliance_r252_mgr = PaymentSWIFTgpiComplianceR252()
+
+    @app.post("/payment-swif-tgpi-compliance-r252/create")
+    def create_payment_swif_tgpi_compliance_r252(**kwargs: Any) -> dict:
+        item = _payment_swif_tgpi_compliance_r252_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-swif-tgpi-compliance-r252/list")
+    def list_payment_swif_tgpi_compliance_r252() -> list:
+        return [i.to_dict() for i in _payment_swif_tgpi_compliance_r252_mgr.list_all()]
+
+    @app.get("/payment-swif-tgpi-compliance-r252/dashboard")
+    def dashboard_payment_swif_tgpi_compliance_r252() -> dict:
+        return _payment_swif_tgpi_compliance_r252_mgr.get_dashboard()
+
+    @app.get("/payment-swif-tgpi-compliance-r252/{item_id}")
+    def get_payment_swif_tgpi_compliance_r252(item_id: str) -> dict:
+        item = _payment_swif_tgpi_compliance_r252_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_cross_border_compliance_r253_mgr = PaymentCrossBorderComplianceR253()
+
+    @app.post("/payment-cross-border-compliance-r253/create")
+    def create_payment_cross_border_compliance_r253(**kwargs: Any) -> dict:
+        item = _payment_cross_border_compliance_r253_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-cross-border-compliance-r253/list")
+    def list_payment_cross_border_compliance_r253() -> list:
+        return [i.to_dict() for i in _payment_cross_border_compliance_r253_mgr.list_all()]
+
+    @app.get("/payment-cross-border-compliance-r253/dashboard")
+    def dashboard_payment_cross_border_compliance_r253() -> dict:
+        return _payment_cross_border_compliance_r253_mgr.get_dashboard()
+
+    @app.get("/payment-cross-border-compliance-r253/{item_id}")
+    def get_payment_cross_border_compliance_r253(item_id: str) -> dict:
+        item = _payment_cross_border_compliance_r253_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_cross_border_sanctions_r253_mgr = PaymentCrossBorderSanctionsR253()
+
+    @app.post("/payment-cross-border-sanctions-r253/create")
+    def create_payment_cross_border_sanctions_r253(**kwargs: Any) -> dict:
+        item = _payment_cross_border_sanctions_r253_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-cross-border-sanctions-r253/list")
+    def list_payment_cross_border_sanctions_r253() -> list:
+        return [i.to_dict() for i in _payment_cross_border_sanctions_r253_mgr.list_all()]
+
+    @app.get("/payment-cross-border-sanctions-r253/dashboard")
+    def dashboard_payment_cross_border_sanctions_r253() -> dict:
+        return _payment_cross_border_sanctions_r253_mgr.get_dashboard()
+
+    @app.get("/payment-cross-border-sanctions-r253/{item_id}")
+    def get_payment_cross_border_sanctions_r253(item_id: str) -> dict:
+        item = _payment_cross_border_sanctions_r253_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_cross_border_amlr253_mgr = PaymentCrossBorderAMLR253()
+
+    @app.post("/payment-cross-border-amlr253/create")
+    def create_payment_cross_border_amlr253(**kwargs: Any) -> dict:
+        item = _payment_cross_border_amlr253_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-cross-border-amlr253/list")
+    def list_payment_cross_border_amlr253() -> list:
+        return [i.to_dict() for i in _payment_cross_border_amlr253_mgr.list_all()]
+
+    @app.get("/payment-cross-border-amlr253/dashboard")
+    def dashboard_payment_cross_border_amlr253() -> dict:
+        return _payment_cross_border_amlr253_mgr.get_dashboard()
+
+    @app.get("/payment-cross-border-amlr253/{item_id}")
+    def get_payment_cross_border_amlr253(item_id: str) -> dict:
+        item = _payment_cross_border_amlr253_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_cross_border_exchange_control_r253_mgr = PaymentCrossBorderExchangeControlR253()
+
+    @app.post("/payment-cross-border-exchange-control-r253/create")
+    def create_payment_cross_border_exchange_control_r253(**kwargs: Any) -> dict:
+        item = _payment_cross_border_exchange_control_r253_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-cross-border-exchange-control-r253/list")
+    def list_payment_cross_border_exchange_control_r253() -> list:
+        return [i.to_dict() for i in _payment_cross_border_exchange_control_r253_mgr.list_all()]
+
+    @app.get("/payment-cross-border-exchange-control-r253/dashboard")
+    def dashboard_payment_cross_border_exchange_control_r253() -> dict:
+        return _payment_cross_border_exchange_control_r253_mgr.get_dashboard()
+
+    @app.get("/payment-cross-border-exchange-control-r253/{item_id}")
+    def get_payment_cross_border_exchange_control_r253(item_id: str) -> dict:
+        item = _payment_cross_border_exchange_control_r253_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_cross_border_tax_reporting_r253_mgr = PaymentCrossBorderTaxReportingR253()
+
+    @app.post("/payment-cross-border-tax-reporting-r253/create")
+    def create_payment_cross_border_tax_reporting_r253(**kwargs: Any) -> dict:
+        item = _payment_cross_border_tax_reporting_r253_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-cross-border-tax-reporting-r253/list")
+    def list_payment_cross_border_tax_reporting_r253() -> list:
+        return [i.to_dict() for i in _payment_cross_border_tax_reporting_r253_mgr.list_all()]
+
+    @app.get("/payment-cross-border-tax-reporting-r253/dashboard")
+    def dashboard_payment_cross_border_tax_reporting_r253() -> dict:
+        return _payment_cross_border_tax_reporting_r253_mgr.get_dashboard()
+
+    @app.get("/payment-cross-border-tax-reporting-r253/{item_id}")
+    def get_payment_cross_border_tax_reporting_r253(item_id: str) -> dict:
+        item = _payment_cross_border_tax_reporting_r253_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_cross_border_documentary_r253_mgr = PaymentCrossBorderDocumentaryR253()
+
+    @app.post("/payment-cross-border-documentary-r253/create")
+    def create_payment_cross_border_documentary_r253(**kwargs: Any) -> dict:
+        item = _payment_cross_border_documentary_r253_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-cross-border-documentary-r253/list")
+    def list_payment_cross_border_documentary_r253() -> list:
+        return [i.to_dict() for i in _payment_cross_border_documentary_r253_mgr.list_all()]
+
+    @app.get("/payment-cross-border-documentary-r253/dashboard")
+    def dashboard_payment_cross_border_documentary_r253() -> dict:
+        return _payment_cross_border_documentary_r253_mgr.get_dashboard()
+
+    @app.get("/payment-cross-border-documentary-r253/{item_id}")
+    def get_payment_cross_border_documentary_r253(item_id: str) -> dict:
+        item = _payment_cross_border_documentary_r253_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_cross_border_embargos_r253_mgr = PaymentCrossBorderEmbargosR253()
+
+    @app.post("/payment-cross-border-embargos-r253/create")
+    def create_payment_cross_border_embargos_r253(**kwargs: Any) -> dict:
+        item = _payment_cross_border_embargos_r253_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-cross-border-embargos-r253/list")
+    def list_payment_cross_border_embargos_r253() -> list:
+        return [i.to_dict() for i in _payment_cross_border_embargos_r253_mgr.list_all()]
+
+    @app.get("/payment-cross-border-embargos-r253/dashboard")
+    def dashboard_payment_cross_border_embargos_r253() -> dict:
+        return _payment_cross_border_embargos_r253_mgr.get_dashboard()
+
+    @app.get("/payment-cross-border-embargos-r253/{item_id}")
+    def get_payment_cross_border_embargos_r253(item_id: str) -> dict:
+        item = _payment_cross_border_embargos_r253_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_cross_border_reporting_r253_mgr = PaymentCrossBorderReportingR253()
+
+    @app.post("/payment-cross-border-reporting-r253/create")
+    def create_payment_cross_border_reporting_r253(**kwargs: Any) -> dict:
+        item = _payment_cross_border_reporting_r253_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-cross-border-reporting-r253/list")
+    def list_payment_cross_border_reporting_r253() -> list:
+        return [i.to_dict() for i in _payment_cross_border_reporting_r253_mgr.list_all()]
+
+    @app.get("/payment-cross-border-reporting-r253/dashboard")
+    def dashboard_payment_cross_border_reporting_r253() -> dict:
+        return _payment_cross_border_reporting_r253_mgr.get_dashboard()
+
+    @app.get("/payment-cross-border-reporting-r253/{item_id}")
+    def get_payment_cross_border_reporting_r253(item_id: str) -> dict:
+        item = _payment_cross_border_reporting_r253_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_remittance_corridor_r254_mgr = PaymentRemittanceCorridorR254()
+
+    @app.post("/payment-remittance-corridor-r254/create")
+    def create_payment_remittance_corridor_r254(**kwargs: Any) -> dict:
+        item = _payment_remittance_corridor_r254_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-remittance-corridor-r254/list")
+    def list_payment_remittance_corridor_r254() -> list:
+        return [i.to_dict() for i in _payment_remittance_corridor_r254_mgr.list_all()]
+
+    @app.get("/payment-remittance-corridor-r254/dashboard")
+    def dashboard_payment_remittance_corridor_r254() -> dict:
+        return _payment_remittance_corridor_r254_mgr.get_dashboard()
+
+    @app.get("/payment-remittance-corridor-r254/{item_id}")
+    def get_payment_remittance_corridor_r254(item_id: str) -> dict:
+        item = _payment_remittance_corridor_r254_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_remittance_pricing_r254_mgr = PaymentRemittancePricingR254()
+
+    @app.post("/payment-remittance-pricing-r254/create")
+    def create_payment_remittance_pricing_r254(**kwargs: Any) -> dict:
+        item = _payment_remittance_pricing_r254_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-remittance-pricing-r254/list")
+    def list_payment_remittance_pricing_r254() -> list:
+        return [i.to_dict() for i in _payment_remittance_pricing_r254_mgr.list_all()]
+
+    @app.get("/payment-remittance-pricing-r254/dashboard")
+    def dashboard_payment_remittance_pricing_r254() -> dict:
+        return _payment_remittance_pricing_r254_mgr.get_dashboard()
+
+    @app.get("/payment-remittance-pricing-r254/{item_id}")
+    def get_payment_remittance_pricing_r254(item_id: str) -> dict:
+        item = _payment_remittance_pricing_r254_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_remittance_compliance_r254_mgr = PaymentRemittanceComplianceR254()
+
+    @app.post("/payment-remittance-compliance-r254/create")
+    def create_payment_remittance_compliance_r254(**kwargs: Any) -> dict:
+        item = _payment_remittance_compliance_r254_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-remittance-compliance-r254/list")
+    def list_payment_remittance_compliance_r254() -> list:
+        return [i.to_dict() for i in _payment_remittance_compliance_r254_mgr.list_all()]
+
+    @app.get("/payment-remittance-compliance-r254/dashboard")
+    def dashboard_payment_remittance_compliance_r254() -> dict:
+        return _payment_remittance_compliance_r254_mgr.get_dashboard()
+
+    @app.get("/payment-remittance-compliance-r254/{item_id}")
+    def get_payment_remittance_compliance_r254(item_id: str) -> dict:
+        item = _payment_remittance_compliance_r254_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_remittance_partner_r254_mgr = PaymentRemittancePartnerR254()
+
+    @app.post("/payment-remittance-partner-r254/create")
+    def create_payment_remittance_partner_r254(**kwargs: Any) -> dict:
+        item = _payment_remittance_partner_r254_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-remittance-partner-r254/list")
+    def list_payment_remittance_partner_r254() -> list:
+        return [i.to_dict() for i in _payment_remittance_partner_r254_mgr.list_all()]
+
+    @app.get("/payment-remittance-partner-r254/dashboard")
+    def dashboard_payment_remittance_partner_r254() -> dict:
+        return _payment_remittance_partner_r254_mgr.get_dashboard()
+
+    @app.get("/payment-remittance-partner-r254/{item_id}")
+    def get_payment_remittance_partner_r254(item_id: str) -> dict:
+        item = _payment_remittance_partner_r254_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_remittance_payout_r254_mgr = PaymentRemittancePayoutR254()
+
+    @app.post("/payment-remittance-payout-r254/create")
+    def create_payment_remittance_payout_r254(**kwargs: Any) -> dict:
+        item = _payment_remittance_payout_r254_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-remittance-payout-r254/list")
+    def list_payment_remittance_payout_r254() -> list:
+        return [i.to_dict() for i in _payment_remittance_payout_r254_mgr.list_all()]
+
+    @app.get("/payment-remittance-payout-r254/dashboard")
+    def dashboard_payment_remittance_payout_r254() -> dict:
+        return _payment_remittance_payout_r254_mgr.get_dashboard()
+
+    @app.get("/payment-remittance-payout-r254/{item_id}")
+    def get_payment_remittance_payout_r254(item_id: str) -> dict:
+        item = _payment_remittance_payout_r254_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_remittance_fxr254_mgr = PaymentRemittanceFXR254()
+
+    @app.post("/payment-remittance-fxr254/create")
+    def create_payment_remittance_fxr254(**kwargs: Any) -> dict:
+        item = _payment_remittance_fxr254_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-remittance-fxr254/list")
+    def list_payment_remittance_fxr254() -> list:
+        return [i.to_dict() for i in _payment_remittance_fxr254_mgr.list_all()]
+
+    @app.get("/payment-remittance-fxr254/dashboard")
+    def dashboard_payment_remittance_fxr254() -> dict:
+        return _payment_remittance_fxr254_mgr.get_dashboard()
+
+    @app.get("/payment-remittance-fxr254/{item_id}")
+    def get_payment_remittance_fxr254(item_id: str) -> dict:
+        item = _payment_remittance_fxr254_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_remittance_tracking_r254_mgr = PaymentRemittanceTrackingR254()
+
+    @app.post("/payment-remittance-tracking-r254/create")
+    def create_payment_remittance_tracking_r254(**kwargs: Any) -> dict:
+        item = _payment_remittance_tracking_r254_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-remittance-tracking-r254/list")
+    def list_payment_remittance_tracking_r254() -> list:
+        return [i.to_dict() for i in _payment_remittance_tracking_r254_mgr.list_all()]
+
+    @app.get("/payment-remittance-tracking-r254/dashboard")
+    def dashboard_payment_remittance_tracking_r254() -> dict:
+        return _payment_remittance_tracking_r254_mgr.get_dashboard()
+
+    @app.get("/payment-remittance-tracking-r254/{item_id}")
+    def get_payment_remittance_tracking_r254(item_id: str) -> dict:
+        item = _payment_remittance_tracking_r254_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_remittance_reporting_r254_mgr = PaymentRemittanceReportingR254()
+
+    @app.post("/payment-remittance-reporting-r254/create")
+    def create_payment_remittance_reporting_r254(**kwargs: Any) -> dict:
+        item = _payment_remittance_reporting_r254_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-remittance-reporting-r254/list")
+    def list_payment_remittance_reporting_r254() -> list:
+        return [i.to_dict() for i in _payment_remittance_reporting_r254_mgr.list_all()]
+
+    @app.get("/payment-remittance-reporting-r254/dashboard")
+    def dashboard_payment_remittance_reporting_r254() -> dict:
+        return _payment_remittance_reporting_r254_mgr.get_dashboard()
+
+    @app.get("/payment-remittance-reporting-r254/{item_id}")
+    def get_payment_remittance_reporting_r254(item_id: str) -> dict:
+        item = _payment_remittance_reporting_r254_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_remittance_aggregator_r255_mgr = PaymentRemittanceAggregatorR255()
+
+    @app.post("/payment-remittance-aggregator-r255/create")
+    def create_payment_remittance_aggregator_r255(**kwargs: Any) -> dict:
+        item = _payment_remittance_aggregator_r255_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-remittance-aggregator-r255/list")
+    def list_payment_remittance_aggregator_r255() -> list:
+        return [i.to_dict() for i in _payment_remittance_aggregator_r255_mgr.list_all()]
+
+    @app.get("/payment-remittance-aggregator-r255/dashboard")
+    def dashboard_payment_remittance_aggregator_r255() -> dict:
+        return _payment_remittance_aggregator_r255_mgr.get_dashboard()
+
+    @app.get("/payment-remittance-aggregator-r255/{item_id}")
+    def get_payment_remittance_aggregator_r255(item_id: str) -> dict:
+        item = _payment_remittance_aggregator_r255_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_remittance_mobile_r255_mgr = PaymentRemittanceMobileR255()
+
+    @app.post("/payment-remittance-mobile-r255/create")
+    def create_payment_remittance_mobile_r255(**kwargs: Any) -> dict:
+        item = _payment_remittance_mobile_r255_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-remittance-mobile-r255/list")
+    def list_payment_remittance_mobile_r255() -> list:
+        return [i.to_dict() for i in _payment_remittance_mobile_r255_mgr.list_all()]
+
+    @app.get("/payment-remittance-mobile-r255/dashboard")
+    def dashboard_payment_remittance_mobile_r255() -> dict:
+        return _payment_remittance_mobile_r255_mgr.get_dashboard()
+
+    @app.get("/payment-remittance-mobile-r255/{item_id}")
+    def get_payment_remittance_mobile_r255(item_id: str) -> dict:
+        item = _payment_remittance_mobile_r255_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_remittance_cash_pickup_r255_mgr = PaymentRemittanceCashPickupR255()
+
+    @app.post("/payment-remittance-cash-pickup-r255/create")
+    def create_payment_remittance_cash_pickup_r255(**kwargs: Any) -> dict:
+        item = _payment_remittance_cash_pickup_r255_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-remittance-cash-pickup-r255/list")
+    def list_payment_remittance_cash_pickup_r255() -> list:
+        return [i.to_dict() for i in _payment_remittance_cash_pickup_r255_mgr.list_all()]
+
+    @app.get("/payment-remittance-cash-pickup-r255/dashboard")
+    def dashboard_payment_remittance_cash_pickup_r255() -> dict:
+        return _payment_remittance_cash_pickup_r255_mgr.get_dashboard()
+
+    @app.get("/payment-remittance-cash-pickup-r255/{item_id}")
+    def get_payment_remittance_cash_pickup_r255(item_id: str) -> dict:
+        item = _payment_remittance_cash_pickup_r255_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_remittance_wallet_r255_mgr = PaymentRemittanceWalletR255()
+
+    @app.post("/payment-remittance-wallet-r255/create")
+    def create_payment_remittance_wallet_r255(**kwargs: Any) -> dict:
+        item = _payment_remittance_wallet_r255_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-remittance-wallet-r255/list")
+    def list_payment_remittance_wallet_r255() -> list:
+        return [i.to_dict() for i in _payment_remittance_wallet_r255_mgr.list_all()]
+
+    @app.get("/payment-remittance-wallet-r255/dashboard")
+    def dashboard_payment_remittance_wallet_r255() -> dict:
+        return _payment_remittance_wallet_r255_mgr.get_dashboard()
+
+    @app.get("/payment-remittance-wallet-r255/{item_id}")
+    def get_payment_remittance_wallet_r255(item_id: str) -> dict:
+        item = _payment_remittance_wallet_r255_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_remittance_bulk_r255_mgr = PaymentRemittanceBulkR255()
+
+    @app.post("/payment-remittance-bulk-r255/create")
+    def create_payment_remittance_bulk_r255(**kwargs: Any) -> dict:
+        item = _payment_remittance_bulk_r255_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-remittance-bulk-r255/list")
+    def list_payment_remittance_bulk_r255() -> list:
+        return [i.to_dict() for i in _payment_remittance_bulk_r255_mgr.list_all()]
+
+    @app.get("/payment-remittance-bulk-r255/dashboard")
+    def dashboard_payment_remittance_bulk_r255() -> dict:
+        return _payment_remittance_bulk_r255_mgr.get_dashboard()
+
+    @app.get("/payment-remittance-bulk-r255/{item_id}")
+    def get_payment_remittance_bulk_r255(item_id: str) -> dict:
+        item = _payment_remittance_bulk_r255_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_remittance_regulatory_r255_mgr = PaymentRemittanceRegulatoryR255()
+
+    @app.post("/payment-remittance-regulatory-r255/create")
+    def create_payment_remittance_regulatory_r255(**kwargs: Any) -> dict:
+        item = _payment_remittance_regulatory_r255_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-remittance-regulatory-r255/list")
+    def list_payment_remittance_regulatory_r255() -> list:
+        return [i.to_dict() for i in _payment_remittance_regulatory_r255_mgr.list_all()]
+
+    @app.get("/payment-remittance-regulatory-r255/dashboard")
+    def dashboard_payment_remittance_regulatory_r255() -> dict:
+        return _payment_remittance_regulatory_r255_mgr.get_dashboard()
+
+    @app.get("/payment-remittance-regulatory-r255/{item_id}")
+    def get_payment_remittance_regulatory_r255(item_id: str) -> dict:
+        item = _payment_remittance_regulatory_r255_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_remittance_slar255_mgr = PaymentRemittanceSLAR255()
+
+    @app.post("/payment-remittance-slar255/create")
+    def create_payment_remittance_slar255(**kwargs: Any) -> dict:
+        item = _payment_remittance_slar255_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-remittance-slar255/list")
+    def list_payment_remittance_slar255() -> list:
+        return [i.to_dict() for i in _payment_remittance_slar255_mgr.list_all()]
+
+    @app.get("/payment-remittance-slar255/dashboard")
+    def dashboard_payment_remittance_slar255() -> dict:
+        return _payment_remittance_slar255_mgr.get_dashboard()
+
+    @app.get("/payment-remittance-slar255/{item_id}")
+    def get_payment_remittance_slar255(item_id: str) -> dict:
+        item = _payment_remittance_slar255_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_remittance_analytics_r255_mgr = PaymentRemittanceAnalyticsR255()
+
+    @app.post("/payment-remittance-analytics-r255/create")
+    def create_payment_remittance_analytics_r255(**kwargs: Any) -> dict:
+        item = _payment_remittance_analytics_r255_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-remittance-analytics-r255/list")
+    def list_payment_remittance_analytics_r255() -> list:
+        return [i.to_dict() for i in _payment_remittance_analytics_r255_mgr.list_all()]
+
+    @app.get("/payment-remittance-analytics-r255/dashboard")
+    def dashboard_payment_remittance_analytics_r255() -> dict:
+        return _payment_remittance_analytics_r255_mgr.get_dashboard()
+
+    @app.get("/payment-remittance-analytics-r255/{item_id}")
+    def get_payment_remittance_analytics_r255(item_id: str) -> dict:
+        item = _payment_remittance_analytics_r255_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_multi_currency_treasury_r256_mgr = PaymentMultiCurrencyTreasuryR256()
+
+    @app.post("/payment-multi-currency-treasury-r256/create")
+    def create_payment_multi_currency_treasury_r256(**kwargs: Any) -> dict:
+        item = _payment_multi_currency_treasury_r256_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-multi-currency-treasury-r256/list")
+    def list_payment_multi_currency_treasury_r256() -> list:
+        return [i.to_dict() for i in _payment_multi_currency_treasury_r256_mgr.list_all()]
+
+    @app.get("/payment-multi-currency-treasury-r256/dashboard")
+    def dashboard_payment_multi_currency_treasury_r256() -> dict:
+        return _payment_multi_currency_treasury_r256_mgr.get_dashboard()
+
+    @app.get("/payment-multi-currency-treasury-r256/{item_id}")
+    def get_payment_multi_currency_treasury_r256(item_id: str) -> dict:
+        item = _payment_multi_currency_treasury_r256_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_treasury_cash_pooling_r256_mgr = PaymentTreasuryCashPoolingR256()
+
+    @app.post("/payment-treasury-cash-pooling-r256/create")
+    def create_payment_treasury_cash_pooling_r256(**kwargs: Any) -> dict:
+        item = _payment_treasury_cash_pooling_r256_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-treasury-cash-pooling-r256/list")
+    def list_payment_treasury_cash_pooling_r256() -> list:
+        return [i.to_dict() for i in _payment_treasury_cash_pooling_r256_mgr.list_all()]
+
+    @app.get("/payment-treasury-cash-pooling-r256/dashboard")
+    def dashboard_payment_treasury_cash_pooling_r256() -> dict:
+        return _payment_treasury_cash_pooling_r256_mgr.get_dashboard()
+
+    @app.get("/payment-treasury-cash-pooling-r256/{item_id}")
+    def get_payment_treasury_cash_pooling_r256(item_id: str) -> dict:
+        item = _payment_treasury_cash_pooling_r256_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_treasury_forecasting_r256_mgr = PaymentTreasuryForecastingR256()
+
+    @app.post("/payment-treasury-forecasting-r256/create")
+    def create_payment_treasury_forecasting_r256(**kwargs: Any) -> dict:
+        item = _payment_treasury_forecasting_r256_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-treasury-forecasting-r256/list")
+    def list_payment_treasury_forecasting_r256() -> list:
+        return [i.to_dict() for i in _payment_treasury_forecasting_r256_mgr.list_all()]
+
+    @app.get("/payment-treasury-forecasting-r256/dashboard")
+    def dashboard_payment_treasury_forecasting_r256() -> dict:
+        return _payment_treasury_forecasting_r256_mgr.get_dashboard()
+
+    @app.get("/payment-treasury-forecasting-r256/{item_id}")
+    def get_payment_treasury_forecasting_r256(item_id: str) -> dict:
+        item = _payment_treasury_forecasting_r256_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_treasury_investment_r256_mgr = PaymentTreasuryInvestmentR256()
+
+    @app.post("/payment-treasury-investment-r256/create")
+    def create_payment_treasury_investment_r256(**kwargs: Any) -> dict:
+        item = _payment_treasury_investment_r256_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-treasury-investment-r256/list")
+    def list_payment_treasury_investment_r256() -> list:
+        return [i.to_dict() for i in _payment_treasury_investment_r256_mgr.list_all()]
+
+    @app.get("/payment-treasury-investment-r256/dashboard")
+    def dashboard_payment_treasury_investment_r256() -> dict:
+        return _payment_treasury_investment_r256_mgr.get_dashboard()
+
+    @app.get("/payment-treasury-investment-r256/{item_id}")
+    def get_payment_treasury_investment_r256(item_id: str) -> dict:
+        item = _payment_treasury_investment_r256_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_treasury_borrowing_r256_mgr = PaymentTreasuryBorrowingR256()
+
+    @app.post("/payment-treasury-borrowing-r256/create")
+    def create_payment_treasury_borrowing_r256(**kwargs: Any) -> dict:
+        item = _payment_treasury_borrowing_r256_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-treasury-borrowing-r256/list")
+    def list_payment_treasury_borrowing_r256() -> list:
+        return [i.to_dict() for i in _payment_treasury_borrowing_r256_mgr.list_all()]
+
+    @app.get("/payment-treasury-borrowing-r256/dashboard")
+    def dashboard_payment_treasury_borrowing_r256() -> dict:
+        return _payment_treasury_borrowing_r256_mgr.get_dashboard()
+
+    @app.get("/payment-treasury-borrowing-r256/{item_id}")
+    def get_payment_treasury_borrowing_r256(item_id: str) -> dict:
+        item = _payment_treasury_borrowing_r256_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_treasury_intercompany_r256_mgr = PaymentTreasuryIntercompanyR256()
+
+    @app.post("/payment-treasury-intercompany-r256/create")
+    def create_payment_treasury_intercompany_r256(**kwargs: Any) -> dict:
+        item = _payment_treasury_intercompany_r256_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-treasury-intercompany-r256/list")
+    def list_payment_treasury_intercompany_r256() -> list:
+        return [i.to_dict() for i in _payment_treasury_intercompany_r256_mgr.list_all()]
+
+    @app.get("/payment-treasury-intercompany-r256/dashboard")
+    def dashboard_payment_treasury_intercompany_r256() -> dict:
+        return _payment_treasury_intercompany_r256_mgr.get_dashboard()
+
+    @app.get("/payment-treasury-intercompany-r256/{item_id}")
+    def get_payment_treasury_intercompany_r256(item_id: str) -> dict:
+        item = _payment_treasury_intercompany_r256_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_treasury_hedging_r256_mgr = PaymentTreasuryHedgingR256()
+
+    @app.post("/payment-treasury-hedging-r256/create")
+    def create_payment_treasury_hedging_r256(**kwargs: Any) -> dict:
+        item = _payment_treasury_hedging_r256_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-treasury-hedging-r256/list")
+    def list_payment_treasury_hedging_r256() -> list:
+        return [i.to_dict() for i in _payment_treasury_hedging_r256_mgr.list_all()]
+
+    @app.get("/payment-treasury-hedging-r256/dashboard")
+    def dashboard_payment_treasury_hedging_r256() -> dict:
+        return _payment_treasury_hedging_r256_mgr.get_dashboard()
+
+    @app.get("/payment-treasury-hedging-r256/{item_id}")
+    def get_payment_treasury_hedging_r256(item_id: str) -> dict:
+        item = _payment_treasury_hedging_r256_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_treasury_reporting_r256_mgr = PaymentTreasuryReportingR256()
+
+    @app.post("/payment-treasury-reporting-r256/create")
+    def create_payment_treasury_reporting_r256(**kwargs: Any) -> dict:
+        item = _payment_treasury_reporting_r256_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-treasury-reporting-r256/list")
+    def list_payment_treasury_reporting_r256() -> list:
+        return [i.to_dict() for i in _payment_treasury_reporting_r256_mgr.list_all()]
+
+    @app.get("/payment-treasury-reporting-r256/dashboard")
+    def dashboard_payment_treasury_reporting_r256() -> dict:
+        return _payment_treasury_reporting_r256_mgr.get_dashboard()
+
+    @app.get("/payment-treasury-reporting-r256/{item_id}")
+    def get_payment_treasury_reporting_r256(item_id: str) -> dict:
+        item = _payment_treasury_reporting_r256_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_fx_exposure_manager_r257_mgr = PaymentFXExposureManagerR257()
+
+    @app.post("/payment-fx-exposure-manager-r257/create")
+    def create_payment_fx_exposure_manager_r257(**kwargs: Any) -> dict:
+        item = _payment_fx_exposure_manager_r257_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-fx-exposure-manager-r257/list")
+    def list_payment_fx_exposure_manager_r257() -> list:
+        return [i.to_dict() for i in _payment_fx_exposure_manager_r257_mgr.list_all()]
+
+    @app.get("/payment-fx-exposure-manager-r257/dashboard")
+    def dashboard_payment_fx_exposure_manager_r257() -> dict:
+        return _payment_fx_exposure_manager_r257_mgr.get_dashboard()
+
+    @app.get("/payment-fx-exposure-manager-r257/{item_id}")
+    def get_payment_fx_exposure_manager_r257(item_id: str) -> dict:
+        item = _payment_fx_exposure_manager_r257_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_fx_forward_book_r257_mgr = PaymentFXForwardBookR257()
+
+    @app.post("/payment-fx-forward-book-r257/create")
+    def create_payment_fx_forward_book_r257(**kwargs: Any) -> dict:
+        item = _payment_fx_forward_book_r257_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-fx-forward-book-r257/list")
+    def list_payment_fx_forward_book_r257() -> list:
+        return [i.to_dict() for i in _payment_fx_forward_book_r257_mgr.list_all()]
+
+    @app.get("/payment-fx-forward-book-r257/dashboard")
+    def dashboard_payment_fx_forward_book_r257() -> dict:
+        return _payment_fx_forward_book_r257_mgr.get_dashboard()
+
+    @app.get("/payment-fx-forward-book-r257/{item_id}")
+    def get_payment_fx_forward_book_r257(item_id: str) -> dict:
+        item = _payment_fx_forward_book_r257_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_fx_option_book_r257_mgr = PaymentFXOptionBookR257()
+
+    @app.post("/payment-fx-option-book-r257/create")
+    def create_payment_fx_option_book_r257(**kwargs: Any) -> dict:
+        item = _payment_fx_option_book_r257_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-fx-option-book-r257/list")
+    def list_payment_fx_option_book_r257() -> list:
+        return [i.to_dict() for i in _payment_fx_option_book_r257_mgr.list_all()]
+
+    @app.get("/payment-fx-option-book-r257/dashboard")
+    def dashboard_payment_fx_option_book_r257() -> dict:
+        return _payment_fx_option_book_r257_mgr.get_dashboard()
+
+    @app.get("/payment-fx-option-book-r257/{item_id}")
+    def get_payment_fx_option_book_r257(item_id: str) -> dict:
+        item = _payment_fx_option_book_r257_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_fx_swap_manager_r257_mgr = PaymentFXSwapManagerR257()
+
+    @app.post("/payment-fx-swap-manager-r257/create")
+    def create_payment_fx_swap_manager_r257(**kwargs: Any) -> dict:
+        item = _payment_fx_swap_manager_r257_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-fx-swap-manager-r257/list")
+    def list_payment_fx_swap_manager_r257() -> list:
+        return [i.to_dict() for i in _payment_fx_swap_manager_r257_mgr.list_all()]
+
+    @app.get("/payment-fx-swap-manager-r257/dashboard")
+    def dashboard_payment_fx_swap_manager_r257() -> dict:
+        return _payment_fx_swap_manager_r257_mgr.get_dashboard()
+
+    @app.get("/payment-fx-swap-manager-r257/{item_id}")
+    def get_payment_fx_swap_manager_r257(item_id: str) -> dict:
+        item = _payment_fx_swap_manager_r257_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_fx_spot_desk_r257_mgr = PaymentFXSpotDeskR257()
+
+    @app.post("/payment-fx-spot-desk-r257/create")
+    def create_payment_fx_spot_desk_r257(**kwargs: Any) -> dict:
+        item = _payment_fx_spot_desk_r257_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-fx-spot-desk-r257/list")
+    def list_payment_fx_spot_desk_r257() -> list:
+        return [i.to_dict() for i in _payment_fx_spot_desk_r257_mgr.list_all()]
+
+    @app.get("/payment-fx-spot-desk-r257/dashboard")
+    def dashboard_payment_fx_spot_desk_r257() -> dict:
+        return _payment_fx_spot_desk_r257_mgr.get_dashboard()
+
+    @app.get("/payment-fx-spot-desk-r257/{item_id}")
+    def get_payment_fx_spot_desk_r257(item_id: str) -> dict:
+        item = _payment_fx_spot_desk_r257_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_fx_netting_service_r257_mgr = PaymentFXNettingServiceR257()
+
+    @app.post("/payment-fx-netting-service-r257/create")
+    def create_payment_fx_netting_service_r257(**kwargs: Any) -> dict:
+        item = _payment_fx_netting_service_r257_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-fx-netting-service-r257/list")
+    def list_payment_fx_netting_service_r257() -> list:
+        return [i.to_dict() for i in _payment_fx_netting_service_r257_mgr.list_all()]
+
+    @app.get("/payment-fx-netting-service-r257/dashboard")
+    def dashboard_payment_fx_netting_service_r257() -> dict:
+        return _payment_fx_netting_service_r257_mgr.get_dashboard()
+
+    @app.get("/payment-fx-netting-service-r257/{item_id}")
+    def get_payment_fx_netting_service_r257(item_id: str) -> dict:
+        item = _payment_fx_netting_service_r257_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_fx_settlement_r257_mgr = PaymentFXSettlementR257()
+
+    @app.post("/payment-fx-settlement-r257/create")
+    def create_payment_fx_settlement_r257(**kwargs: Any) -> dict:
+        item = _payment_fx_settlement_r257_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-fx-settlement-r257/list")
+    def list_payment_fx_settlement_r257() -> list:
+        return [i.to_dict() for i in _payment_fx_settlement_r257_mgr.list_all()]
+
+    @app.get("/payment-fx-settlement-r257/dashboard")
+    def dashboard_payment_fx_settlement_r257() -> dict:
+        return _payment_fx_settlement_r257_mgr.get_dashboard()
+
+    @app.get("/payment-fx-settlement-r257/{item_id}")
+    def get_payment_fx_settlement_r257(item_id: str) -> dict:
+        item = _payment_fx_settlement_r257_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_fx_reporting_r257_mgr = PaymentFXReportingR257()
+
+    @app.post("/payment-fx-reporting-r257/create")
+    def create_payment_fx_reporting_r257(**kwargs: Any) -> dict:
+        item = _payment_fx_reporting_r257_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-fx-reporting-r257/list")
+    def list_payment_fx_reporting_r257() -> list:
+        return [i.to_dict() for i in _payment_fx_reporting_r257_mgr.list_all()]
+
+    @app.get("/payment-fx-reporting-r257/dashboard")
+    def dashboard_payment_fx_reporting_r257() -> dict:
+        return _payment_fx_reporting_r257_mgr.get_dashboard()
+
+    @app.get("/payment-fx-reporting-r257/{item_id}")
+    def get_payment_fx_reporting_r257(item_id: str) -> dict:
+        item = _payment_fx_reporting_r257_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_hedging_strategy_r258_mgr = PaymentHedgingStrategyR258()
+
+    @app.post("/payment-hedging-strategy-r258/create")
+    def create_payment_hedging_strategy_r258(**kwargs: Any) -> dict:
+        item = _payment_hedging_strategy_r258_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-hedging-strategy-r258/list")
+    def list_payment_hedging_strategy_r258() -> list:
+        return [i.to_dict() for i in _payment_hedging_strategy_r258_mgr.list_all()]
+
+    @app.get("/payment-hedging-strategy-r258/dashboard")
+    def dashboard_payment_hedging_strategy_r258() -> dict:
+        return _payment_hedging_strategy_r258_mgr.get_dashboard()
+
+    @app.get("/payment-hedging-strategy-r258/{item_id}")
+    def get_payment_hedging_strategy_r258(item_id: str) -> dict:
+        item = _payment_hedging_strategy_r258_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_hedging_execution_r258_mgr = PaymentHedgingExecutionR258()
+
+    @app.post("/payment-hedging-execution-r258/create")
+    def create_payment_hedging_execution_r258(**kwargs: Any) -> dict:
+        item = _payment_hedging_execution_r258_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-hedging-execution-r258/list")
+    def list_payment_hedging_execution_r258() -> list:
+        return [i.to_dict() for i in _payment_hedging_execution_r258_mgr.list_all()]
+
+    @app.get("/payment-hedging-execution-r258/dashboard")
+    def dashboard_payment_hedging_execution_r258() -> dict:
+        return _payment_hedging_execution_r258_mgr.get_dashboard()
+
+    @app.get("/payment-hedging-execution-r258/{item_id}")
+    def get_payment_hedging_execution_r258(item_id: str) -> dict:
+        item = _payment_hedging_execution_r258_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_hedging_accounting_r258_mgr = PaymentHedgingAccountingR258()
+
+    @app.post("/payment-hedging-accounting-r258/create")
+    def create_payment_hedging_accounting_r258(**kwargs: Any) -> dict:
+        item = _payment_hedging_accounting_r258_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-hedging-accounting-r258/list")
+    def list_payment_hedging_accounting_r258() -> list:
+        return [i.to_dict() for i in _payment_hedging_accounting_r258_mgr.list_all()]
+
+    @app.get("/payment-hedging-accounting-r258/dashboard")
+    def dashboard_payment_hedging_accounting_r258() -> dict:
+        return _payment_hedging_accounting_r258_mgr.get_dashboard()
+
+    @app.get("/payment-hedging-accounting-r258/{item_id}")
+    def get_payment_hedging_accounting_r258(item_id: str) -> dict:
+        item = _payment_hedging_accounting_r258_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_hedging_effectiveness_r258_mgr = PaymentHedgingEffectivenessR258()
+
+    @app.post("/payment-hedging-effectiveness-r258/create")
+    def create_payment_hedging_effectiveness_r258(**kwargs: Any) -> dict:
+        item = _payment_hedging_effectiveness_r258_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-hedging-effectiveness-r258/list")
+    def list_payment_hedging_effectiveness_r258() -> list:
+        return [i.to_dict() for i in _payment_hedging_effectiveness_r258_mgr.list_all()]
+
+    @app.get("/payment-hedging-effectiveness-r258/dashboard")
+    def dashboard_payment_hedging_effectiveness_r258() -> dict:
+        return _payment_hedging_effectiveness_r258_mgr.get_dashboard()
+
+    @app.get("/payment-hedging-effectiveness-r258/{item_id}")
+    def get_payment_hedging_effectiveness_r258(item_id: str) -> dict:
+        item = _payment_hedging_effectiveness_r258_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_hedging_rebalancer_r258_mgr = PaymentHedgingRebalancerR258()
+
+    @app.post("/payment-hedging-rebalancer-r258/create")
+    def create_payment_hedging_rebalancer_r258(**kwargs: Any) -> dict:
+        item = _payment_hedging_rebalancer_r258_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-hedging-rebalancer-r258/list")
+    def list_payment_hedging_rebalancer_r258() -> list:
+        return [i.to_dict() for i in _payment_hedging_rebalancer_r258_mgr.list_all()]
+
+    @app.get("/payment-hedging-rebalancer-r258/dashboard")
+    def dashboard_payment_hedging_rebalancer_r258() -> dict:
+        return _payment_hedging_rebalancer_r258_mgr.get_dashboard()
+
+    @app.get("/payment-hedging-rebalancer-r258/{item_id}")
+    def get_payment_hedging_rebalancer_r258(item_id: str) -> dict:
+        item = _payment_hedging_rebalancer_r258_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_hedging_cost_analyzer_r258_mgr = PaymentHedgingCostAnalyzerR258()
+
+    @app.post("/payment-hedging-cost-analyzer-r258/create")
+    def create_payment_hedging_cost_analyzer_r258(**kwargs: Any) -> dict:
+        item = _payment_hedging_cost_analyzer_r258_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-hedging-cost-analyzer-r258/list")
+    def list_payment_hedging_cost_analyzer_r258() -> list:
+        return [i.to_dict() for i in _payment_hedging_cost_analyzer_r258_mgr.list_all()]
+
+    @app.get("/payment-hedging-cost-analyzer-r258/dashboard")
+    def dashboard_payment_hedging_cost_analyzer_r258() -> dict:
+        return _payment_hedging_cost_analyzer_r258_mgr.get_dashboard()
+
+    @app.get("/payment-hedging-cost-analyzer-r258/{item_id}")
+    def get_payment_hedging_cost_analyzer_r258(item_id: str) -> dict:
+        item = _payment_hedging_cost_analyzer_r258_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_hedging_risk_metrics_r258_mgr = PaymentHedgingRiskMetricsR258()
+
+    @app.post("/payment-hedging-risk-metrics-r258/create")
+    def create_payment_hedging_risk_metrics_r258(**kwargs: Any) -> dict:
+        item = _payment_hedging_risk_metrics_r258_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-hedging-risk-metrics-r258/list")
+    def list_payment_hedging_risk_metrics_r258() -> list:
+        return [i.to_dict() for i in _payment_hedging_risk_metrics_r258_mgr.list_all()]
+
+    @app.get("/payment-hedging-risk-metrics-r258/dashboard")
+    def dashboard_payment_hedging_risk_metrics_r258() -> dict:
+        return _payment_hedging_risk_metrics_r258_mgr.get_dashboard()
+
+    @app.get("/payment-hedging-risk-metrics-r258/{item_id}")
+    def get_payment_hedging_risk_metrics_r258(item_id: str) -> dict:
+        item = _payment_hedging_risk_metrics_r258_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_hedging_reporting_r258_mgr = PaymentHedgingReportingR258()
+
+    @app.post("/payment-hedging-reporting-r258/create")
+    def create_payment_hedging_reporting_r258(**kwargs: Any) -> dict:
+        item = _payment_hedging_reporting_r258_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-hedging-reporting-r258/list")
+    def list_payment_hedging_reporting_r258() -> list:
+        return [i.to_dict() for i in _payment_hedging_reporting_r258_mgr.list_all()]
+
+    @app.get("/payment-hedging-reporting-r258/dashboard")
+    def dashboard_payment_hedging_reporting_r258() -> dict:
+        return _payment_hedging_reporting_r258_mgr.get_dashboard()
+
+    @app.get("/payment-hedging-reporting-r258/{item_id}")
+    def get_payment_hedging_reporting_r258(item_id: str) -> dict:
+        item = _payment_hedging_reporting_r258_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_factory_hub_r259_mgr = PaymentFactoryHubR259()
+
+    @app.post("/payment-factory-hub-r259/create")
+    def create_payment_factory_hub_r259(**kwargs: Any) -> dict:
+        item = _payment_factory_hub_r259_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-factory-hub-r259/list")
+    def list_payment_factory_hub_r259() -> list:
+        return [i.to_dict() for i in _payment_factory_hub_r259_mgr.list_all()]
+
+    @app.get("/payment-factory-hub-r259/dashboard")
+    def dashboard_payment_factory_hub_r259() -> dict:
+        return _payment_factory_hub_r259_mgr.get_dashboard()
+
+    @app.get("/payment-factory-hub-r259/{item_id}")
+    def get_payment_factory_hub_r259(item_id: str) -> dict:
+        item = _payment_factory_hub_r259_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_factory_router_r259_mgr = PaymentFactoryRouterR259()
+
+    @app.post("/payment-factory-router-r259/create")
+    def create_payment_factory_router_r259(**kwargs: Any) -> dict:
+        item = _payment_factory_router_r259_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-factory-router-r259/list")
+    def list_payment_factory_router_r259() -> list:
+        return [i.to_dict() for i in _payment_factory_router_r259_mgr.list_all()]
+
+    @app.get("/payment-factory-router-r259/dashboard")
+    def dashboard_payment_factory_router_r259() -> dict:
+        return _payment_factory_router_r259_mgr.get_dashboard()
+
+    @app.get("/payment-factory-router-r259/{item_id}")
+    def get_payment_factory_router_r259(item_id: str) -> dict:
+        item = _payment_factory_router_r259_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_factory_formatter_r259_mgr = PaymentFactoryFormatterR259()
+
+    @app.post("/payment-factory-formatter-r259/create")
+    def create_payment_factory_formatter_r259(**kwargs: Any) -> dict:
+        item = _payment_factory_formatter_r259_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-factory-formatter-r259/list")
+    def list_payment_factory_formatter_r259() -> list:
+        return [i.to_dict() for i in _payment_factory_formatter_r259_mgr.list_all()]
+
+    @app.get("/payment-factory-formatter-r259/dashboard")
+    def dashboard_payment_factory_formatter_r259() -> dict:
+        return _payment_factory_formatter_r259_mgr.get_dashboard()
+
+    @app.get("/payment-factory-formatter-r259/{item_id}")
+    def get_payment_factory_formatter_r259(item_id: str) -> dict:
+        item = _payment_factory_formatter_r259_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_factory_approval_r259_mgr = PaymentFactoryApprovalR259()
+
+    @app.post("/payment-factory-approval-r259/create")
+    def create_payment_factory_approval_r259(**kwargs: Any) -> dict:
+        item = _payment_factory_approval_r259_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-factory-approval-r259/list")
+    def list_payment_factory_approval_r259() -> list:
+        return [i.to_dict() for i in _payment_factory_approval_r259_mgr.list_all()]
+
+    @app.get("/payment-factory-approval-r259/dashboard")
+    def dashboard_payment_factory_approval_r259() -> dict:
+        return _payment_factory_approval_r259_mgr.get_dashboard()
+
+    @app.get("/payment-factory-approval-r259/{item_id}")
+    def get_payment_factory_approval_r259(item_id: str) -> dict:
+        item = _payment_factory_approval_r259_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_factory_batching_r259_mgr = PaymentFactoryBatchingR259()
+
+    @app.post("/payment-factory-batching-r259/create")
+    def create_payment_factory_batching_r259(**kwargs: Any) -> dict:
+        item = _payment_factory_batching_r259_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-factory-batching-r259/list")
+    def list_payment_factory_batching_r259() -> list:
+        return [i.to_dict() for i in _payment_factory_batching_r259_mgr.list_all()]
+
+    @app.get("/payment-factory-batching-r259/dashboard")
+    def dashboard_payment_factory_batching_r259() -> dict:
+        return _payment_factory_batching_r259_mgr.get_dashboard()
+
+    @app.get("/payment-factory-batching-r259/{item_id}")
+    def get_payment_factory_batching_r259(item_id: str) -> dict:
+        item = _payment_factory_batching_r259_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_factory_reconciliation_r259_mgr = PaymentFactoryReconciliationR259()
+
+    @app.post("/payment-factory-reconciliation-r259/create")
+    def create_payment_factory_reconciliation_r259(**kwargs: Any) -> dict:
+        item = _payment_factory_reconciliation_r259_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-factory-reconciliation-r259/list")
+    def list_payment_factory_reconciliation_r259() -> list:
+        return [i.to_dict() for i in _payment_factory_reconciliation_r259_mgr.list_all()]
+
+    @app.get("/payment-factory-reconciliation-r259/dashboard")
+    def dashboard_payment_factory_reconciliation_r259() -> dict:
+        return _payment_factory_reconciliation_r259_mgr.get_dashboard()
+
+    @app.get("/payment-factory-reconciliation-r259/{item_id}")
+    def get_payment_factory_reconciliation_r259(item_id: str) -> dict:
+        item = _payment_factory_reconciliation_r259_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_factory_exception_r259_mgr = PaymentFactoryExceptionR259()
+
+    @app.post("/payment-factory-exception-r259/create")
+    def create_payment_factory_exception_r259(**kwargs: Any) -> dict:
+        item = _payment_factory_exception_r259_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-factory-exception-r259/list")
+    def list_payment_factory_exception_r259() -> list:
+        return [i.to_dict() for i in _payment_factory_exception_r259_mgr.list_all()]
+
+    @app.get("/payment-factory-exception-r259/dashboard")
+    def dashboard_payment_factory_exception_r259() -> dict:
+        return _payment_factory_exception_r259_mgr.get_dashboard()
+
+    @app.get("/payment-factory-exception-r259/{item_id}")
+    def get_payment_factory_exception_r259(item_id: str) -> dict:
+        item = _payment_factory_exception_r259_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_factory_reporting_r259_mgr = PaymentFactoryReportingR259()
+
+    @app.post("/payment-factory-reporting-r259/create")
+    def create_payment_factory_reporting_r259(**kwargs: Any) -> dict:
+        item = _payment_factory_reporting_r259_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-factory-reporting-r259/list")
+    def list_payment_factory_reporting_r259() -> list:
+        return [i.to_dict() for i in _payment_factory_reporting_r259_mgr.list_all()]
+
+    @app.get("/payment-factory-reporting-r259/dashboard")
+    def dashboard_payment_factory_reporting_r259() -> dict:
+        return _payment_factory_reporting_r259_mgr.get_dashboard()
+
+    @app.get("/payment-factory-reporting-r259/{item_id}")
+    def get_payment_factory_reporting_r259(item_id: str) -> dict:
+        item = _payment_factory_reporting_r259_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_global_cash_pooling_r260_mgr = PaymentGlobalCashPoolingR260()
+
+    @app.post("/payment-global-cash-pooling-r260/create")
+    def create_payment_global_cash_pooling_r260(**kwargs: Any) -> dict:
+        item = _payment_global_cash_pooling_r260_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-global-cash-pooling-r260/list")
+    def list_payment_global_cash_pooling_r260() -> list:
+        return [i.to_dict() for i in _payment_global_cash_pooling_r260_mgr.list_all()]
+
+    @app.get("/payment-global-cash-pooling-r260/dashboard")
+    def dashboard_payment_global_cash_pooling_r260() -> dict:
+        return _payment_global_cash_pooling_r260_mgr.get_dashboard()
+
+    @app.get("/payment-global-cash-pooling-r260/{item_id}")
+    def get_payment_global_cash_pooling_r260(item_id: str) -> dict:
+        item = _payment_global_cash_pooling_r260_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_cash_concentration_r260_mgr = PaymentCashConcentrationR260()
+
+    @app.post("/payment-cash-concentration-r260/create")
+    def create_payment_cash_concentration_r260(**kwargs: Any) -> dict:
+        item = _payment_cash_concentration_r260_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-cash-concentration-r260/list")
+    def list_payment_cash_concentration_r260() -> list:
+        return [i.to_dict() for i in _payment_cash_concentration_r260_mgr.list_all()]
+
+    @app.get("/payment-cash-concentration-r260/dashboard")
+    def dashboard_payment_cash_concentration_r260() -> dict:
+        return _payment_cash_concentration_r260_mgr.get_dashboard()
+
+    @app.get("/payment-cash-concentration-r260/{item_id}")
+    def get_payment_cash_concentration_r260(item_id: str) -> dict:
+        item = _payment_cash_concentration_r260_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_notional_pooling_r260_mgr = PaymentNotionalPoolingR260()
+
+    @app.post("/payment-notional-pooling-r260/create")
+    def create_payment_notional_pooling_r260(**kwargs: Any) -> dict:
+        item = _payment_notional_pooling_r260_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-notional-pooling-r260/list")
+    def list_payment_notional_pooling_r260() -> list:
+        return [i.to_dict() for i in _payment_notional_pooling_r260_mgr.list_all()]
+
+    @app.get("/payment-notional-pooling-r260/dashboard")
+    def dashboard_payment_notional_pooling_r260() -> dict:
+        return _payment_notional_pooling_r260_mgr.get_dashboard()
+
+    @app.get("/payment-notional-pooling-r260/{item_id}")
+    def get_payment_notional_pooling_r260(item_id: str) -> dict:
+        item = _payment_notional_pooling_r260_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_physical_pooling_r260_mgr = PaymentPhysicalPoolingR260()
+
+    @app.post("/payment-physical-pooling-r260/create")
+    def create_payment_physical_pooling_r260(**kwargs: Any) -> dict:
+        item = _payment_physical_pooling_r260_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-physical-pooling-r260/list")
+    def list_payment_physical_pooling_r260() -> list:
+        return [i.to_dict() for i in _payment_physical_pooling_r260_mgr.list_all()]
+
+    @app.get("/payment-physical-pooling-r260/dashboard")
+    def dashboard_payment_physical_pooling_r260() -> dict:
+        return _payment_physical_pooling_r260_mgr.get_dashboard()
+
+    @app.get("/payment-physical-pooling-r260/{item_id}")
+    def get_payment_physical_pooling_r260(item_id: str) -> dict:
+        item = _payment_physical_pooling_r260_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_cash_visibility_r260_mgr = PaymentCashVisibilityR260()
+
+    @app.post("/payment-cash-visibility-r260/create")
+    def create_payment_cash_visibility_r260(**kwargs: Any) -> dict:
+        item = _payment_cash_visibility_r260_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-cash-visibility-r260/list")
+    def list_payment_cash_visibility_r260() -> list:
+        return [i.to_dict() for i in _payment_cash_visibility_r260_mgr.list_all()]
+
+    @app.get("/payment-cash-visibility-r260/dashboard")
+    def dashboard_payment_cash_visibility_r260() -> dict:
+        return _payment_cash_visibility_r260_mgr.get_dashboard()
+
+    @app.get("/payment-cash-visibility-r260/{item_id}")
+    def get_payment_cash_visibility_r260(item_id: str) -> dict:
+        item = _payment_cash_visibility_r260_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_cash_forecast_r260_mgr = PaymentCashForecastR260()
+
+    @app.post("/payment-cash-forecast-r260/create")
+    def create_payment_cash_forecast_r260(**kwargs: Any) -> dict:
+        item = _payment_cash_forecast_r260_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-cash-forecast-r260/list")
+    def list_payment_cash_forecast_r260() -> list:
+        return [i.to_dict() for i in _payment_cash_forecast_r260_mgr.list_all()]
+
+    @app.get("/payment-cash-forecast-r260/dashboard")
+    def dashboard_payment_cash_forecast_r260() -> dict:
+        return _payment_cash_forecast_r260_mgr.get_dashboard()
+
+    @app.get("/payment-cash-forecast-r260/{item_id}")
+    def get_payment_cash_forecast_r260(item_id: str) -> dict:
+        item = _payment_cash_forecast_r260_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_cash_allocation_r260_mgr = PaymentCashAllocationR260()
+
+    @app.post("/payment-cash-allocation-r260/create")
+    def create_payment_cash_allocation_r260(**kwargs: Any) -> dict:
+        item = _payment_cash_allocation_r260_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-cash-allocation-r260/list")
+    def list_payment_cash_allocation_r260() -> list:
+        return [i.to_dict() for i in _payment_cash_allocation_r260_mgr.list_all()]
+
+    @app.get("/payment-cash-allocation-r260/dashboard")
+    def dashboard_payment_cash_allocation_r260() -> dict:
+        return _payment_cash_allocation_r260_mgr.get_dashboard()
+
+    @app.get("/payment-cash-allocation-r260/{item_id}")
+    def get_payment_cash_allocation_r260(item_id: str) -> dict:
+        item = _payment_cash_allocation_r260_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_cash_reporting_r260_mgr = PaymentCashReportingR260()
+
+    @app.post("/payment-cash-reporting-r260/create")
+    def create_payment_cash_reporting_r260(**kwargs: Any) -> dict:
+        item = _payment_cash_reporting_r260_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-cash-reporting-r260/list")
+    def list_payment_cash_reporting_r260() -> list:
+        return [i.to_dict() for i in _payment_cash_reporting_r260_mgr.list_all()]
+
+    @app.get("/payment-cash-reporting-r260/dashboard")
+    def dashboard_payment_cash_reporting_r260() -> dict:
+        return _payment_cash_reporting_r260_mgr.get_dashboard()
+
+    @app.get("/payment-cash-reporting-r260/{item_id}")
+    def get_payment_cash_reporting_r260(item_id: str) -> dict:
+        item = _payment_cash_reporting_r260_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_sarb_prudential_reporting_r261_mgr = PaymentSARBPrudentialReportingR261()
+
+    @app.post("/payment-sarb-prudential-reporting-r261/create")
+    def create_payment_sarb_prudential_reporting_r261(**kwargs: Any) -> dict:
+        item = _payment_sarb_prudential_reporting_r261_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-sarb-prudential-reporting-r261/list")
+    def list_payment_sarb_prudential_reporting_r261() -> list:
+        return [i.to_dict() for i in _payment_sarb_prudential_reporting_r261_mgr.list_all()]
+
+    @app.get("/payment-sarb-prudential-reporting-r261/dashboard")
+    def dashboard_payment_sarb_prudential_reporting_r261() -> dict:
+        return _payment_sarb_prudential_reporting_r261_mgr.get_dashboard()
+
+    @app.get("/payment-sarb-prudential-reporting-r261/{item_id}")
+    def get_payment_sarb_prudential_reporting_r261(item_id: str) -> dict:
+        item = _payment_sarb_prudential_reporting_r261_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_sarbba100_r261_mgr = PaymentSARBBA100R261()
+
+    @app.post("/payment-sarbba100-r261/create")
+    def create_payment_sarbba100_r261(**kwargs: Any) -> dict:
+        item = _payment_sarbba100_r261_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-sarbba100-r261/list")
+    def list_payment_sarbba100_r261() -> list:
+        return [i.to_dict() for i in _payment_sarbba100_r261_mgr.list_all()]
+
+    @app.get("/payment-sarbba100-r261/dashboard")
+    def dashboard_payment_sarbba100_r261() -> dict:
+        return _payment_sarbba100_r261_mgr.get_dashboard()
+
+    @app.get("/payment-sarbba100-r261/{item_id}")
+    def get_payment_sarbba100_r261(item_id: str) -> dict:
+        item = _payment_sarbba100_r261_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_sarbba200_r261_mgr = PaymentSARBBA200R261()
+
+    @app.post("/payment-sarbba200-r261/create")
+    def create_payment_sarbba200_r261(**kwargs: Any) -> dict:
+        item = _payment_sarbba200_r261_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-sarbba200-r261/list")
+    def list_payment_sarbba200_r261() -> list:
+        return [i.to_dict() for i in _payment_sarbba200_r261_mgr.list_all()]
+
+    @app.get("/payment-sarbba200-r261/dashboard")
+    def dashboard_payment_sarbba200_r261() -> dict:
+        return _payment_sarbba200_r261_mgr.get_dashboard()
+
+    @app.get("/payment-sarbba200-r261/{item_id}")
+    def get_payment_sarbba200_r261(item_id: str) -> dict:
+        item = _payment_sarbba200_r261_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_sarbba300_r261_mgr = PaymentSARBBA300R261()
+
+    @app.post("/payment-sarbba300-r261/create")
+    def create_payment_sarbba300_r261(**kwargs: Any) -> dict:
+        item = _payment_sarbba300_r261_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-sarbba300-r261/list")
+    def list_payment_sarbba300_r261() -> list:
+        return [i.to_dict() for i in _payment_sarbba300_r261_mgr.list_all()]
+
+    @app.get("/payment-sarbba300-r261/dashboard")
+    def dashboard_payment_sarbba300_r261() -> dict:
+        return _payment_sarbba300_r261_mgr.get_dashboard()
+
+    @app.get("/payment-sarbba300-r261/{item_id}")
+    def get_payment_sarbba300_r261(item_id: str) -> dict:
+        item = _payment_sarbba300_r261_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_sarbba600_r261_mgr = PaymentSARBBA600R261()
+
+    @app.post("/payment-sarbba600-r261/create")
+    def create_payment_sarbba600_r261(**kwargs: Any) -> dict:
+        item = _payment_sarbba600_r261_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-sarbba600-r261/list")
+    def list_payment_sarbba600_r261() -> list:
+        return [i.to_dict() for i in _payment_sarbba600_r261_mgr.list_all()]
+
+    @app.get("/payment-sarbba600-r261/dashboard")
+    def dashboard_payment_sarbba600_r261() -> dict:
+        return _payment_sarbba600_r261_mgr.get_dashboard()
+
+    @app.get("/payment-sarbba600-r261/{item_id}")
+    def get_payment_sarbba600_r261(item_id: str) -> dict:
+        item = _payment_sarbba600_r261_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_sarbba700_r261_mgr = PaymentSARBBA700R261()
+
+    @app.post("/payment-sarbba700-r261/create")
+    def create_payment_sarbba700_r261(**kwargs: Any) -> dict:
+        item = _payment_sarbba700_r261_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-sarbba700-r261/list")
+    def list_payment_sarbba700_r261() -> list:
+        return [i.to_dict() for i in _payment_sarbba700_r261_mgr.list_all()]
+
+    @app.get("/payment-sarbba700-r261/dashboard")
+    def dashboard_payment_sarbba700_r261() -> dict:
+        return _payment_sarbba700_r261_mgr.get_dashboard()
+
+    @app.get("/payment-sarbba700-r261/{item_id}")
+    def get_payment_sarbba700_r261(item_id: str) -> dict:
+        item = _payment_sarbba700_r261_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_sarb_statistical_r261_mgr = PaymentSARBStatisticalR261()
+
+    @app.post("/payment-sarb-statistical-r261/create")
+    def create_payment_sarb_statistical_r261(**kwargs: Any) -> dict:
+        item = _payment_sarb_statistical_r261_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-sarb-statistical-r261/list")
+    def list_payment_sarb_statistical_r261() -> list:
+        return [i.to_dict() for i in _payment_sarb_statistical_r261_mgr.list_all()]
+
+    @app.get("/payment-sarb-statistical-r261/dashboard")
+    def dashboard_payment_sarb_statistical_r261() -> dict:
+        return _payment_sarb_statistical_r261_mgr.get_dashboard()
+
+    @app.get("/payment-sarb-statistical-r261/{item_id}")
+    def get_payment_sarb_statistical_r261(item_id: str) -> dict:
+        item = _payment_sarb_statistical_r261_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_sarb_macroprudential_r261_mgr = PaymentSARBMacroprudentialR261()
+
+    @app.post("/payment-sarb-macroprudential-r261/create")
+    def create_payment_sarb_macroprudential_r261(**kwargs: Any) -> dict:
+        item = _payment_sarb_macroprudential_r261_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-sarb-macroprudential-r261/list")
+    def list_payment_sarb_macroprudential_r261() -> list:
+        return [i.to_dict() for i in _payment_sarb_macroprudential_r261_mgr.list_all()]
+
+    @app.get("/payment-sarb-macroprudential-r261/dashboard")
+    def dashboard_payment_sarb_macroprudential_r261() -> dict:
+        return _payment_sarb_macroprudential_r261_mgr.get_dashboard()
+
+    @app.get("/payment-sarb-macroprudential-r261/{item_id}")
+    def get_payment_sarb_macroprudential_r261(item_id: str) -> dict:
+        item = _payment_sarb_macroprudential_r261_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_pasa_scheme_compliance_r262_mgr = PaymentPASASchemeComplianceR262()
+
+    @app.post("/payment-pasa-scheme-compliance-r262/create")
+    def create_payment_pasa_scheme_compliance_r262(**kwargs: Any) -> dict:
+        item = _payment_pasa_scheme_compliance_r262_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-pasa-scheme-compliance-r262/list")
+    def list_payment_pasa_scheme_compliance_r262() -> list:
+        return [i.to_dict() for i in _payment_pasa_scheme_compliance_r262_mgr.list_all()]
+
+    @app.get("/payment-pasa-scheme-compliance-r262/dashboard")
+    def dashboard_payment_pasa_scheme_compliance_r262() -> dict:
+        return _payment_pasa_scheme_compliance_r262_mgr.get_dashboard()
+
+    @app.get("/payment-pasa-scheme-compliance-r262/{item_id}")
+    def get_payment_pasa_scheme_compliance_r262(item_id: str) -> dict:
+        item = _payment_pasa_scheme_compliance_r262_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_pasaeft_compliance_r262_mgr = PaymentPASAEFTComplianceR262()
+
+    @app.post("/payment-pasaeft-compliance-r262/create")
+    def create_payment_pasaeft_compliance_r262(**kwargs: Any) -> dict:
+        item = _payment_pasaeft_compliance_r262_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-pasaeft-compliance-r262/list")
+    def list_payment_pasaeft_compliance_r262() -> list:
+        return [i.to_dict() for i in _payment_pasaeft_compliance_r262_mgr.list_all()]
+
+    @app.get("/payment-pasaeft-compliance-r262/dashboard")
+    def dashboard_payment_pasaeft_compliance_r262() -> dict:
+        return _payment_pasaeft_compliance_r262_mgr.get_dashboard()
+
+    @app.get("/payment-pasaeft-compliance-r262/{item_id}")
+    def get_payment_pasaeft_compliance_r262(item_id: str) -> dict:
+        item = _payment_pasaeft_compliance_r262_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_pasartc_compliance_r262_mgr = PaymentPASARTCComplianceR262()
+
+    @app.post("/payment-pasartc-compliance-r262/create")
+    def create_payment_pasartc_compliance_r262(**kwargs: Any) -> dict:
+        item = _payment_pasartc_compliance_r262_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-pasartc-compliance-r262/list")
+    def list_payment_pasartc_compliance_r262() -> list:
+        return [i.to_dict() for i in _payment_pasartc_compliance_r262_mgr.list_all()]
+
+    @app.get("/payment-pasartc-compliance-r262/dashboard")
+    def dashboard_payment_pasartc_compliance_r262() -> dict:
+        return _payment_pasartc_compliance_r262_mgr.get_dashboard()
+
+    @app.get("/payment-pasartc-compliance-r262/{item_id}")
+    def get_payment_pasartc_compliance_r262(item_id: str) -> dict:
+        item = _payment_pasartc_compliance_r262_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_pasa_card_compliance_r262_mgr = PaymentPASACardComplianceR262()
+
+    @app.post("/payment-pasa-card-compliance-r262/create")
+    def create_payment_pasa_card_compliance_r262(**kwargs: Any) -> dict:
+        item = _payment_pasa_card_compliance_r262_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-pasa-card-compliance-r262/list")
+    def list_payment_pasa_card_compliance_r262() -> list:
+        return [i.to_dict() for i in _payment_pasa_card_compliance_r262_mgr.list_all()]
+
+    @app.get("/payment-pasa-card-compliance-r262/dashboard")
+    def dashboard_payment_pasa_card_compliance_r262() -> dict:
+        return _payment_pasa_card_compliance_r262_mgr.get_dashboard()
+
+    @app.get("/payment-pasa-card-compliance-r262/{item_id}")
+    def get_payment_pasa_card_compliance_r262(item_id: str) -> dict:
+        item = _payment_pasa_card_compliance_r262_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_pasa_clearing_compliance_r262_mgr = PaymentPASAClearingComplianceR262()
+
+    @app.post("/payment-pasa-clearing-compliance-r262/create")
+    def create_payment_pasa_clearing_compliance_r262(**kwargs: Any) -> dict:
+        item = _payment_pasa_clearing_compliance_r262_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-pasa-clearing-compliance-r262/list")
+    def list_payment_pasa_clearing_compliance_r262() -> list:
+        return [i.to_dict() for i in _payment_pasa_clearing_compliance_r262_mgr.list_all()]
+
+    @app.get("/payment-pasa-clearing-compliance-r262/dashboard")
+    def dashboard_payment_pasa_clearing_compliance_r262() -> dict:
+        return _payment_pasa_clearing_compliance_r262_mgr.get_dashboard()
+
+    @app.get("/payment-pasa-clearing-compliance-r262/{item_id}")
+    def get_payment_pasa_clearing_compliance_r262(item_id: str) -> dict:
+        item = _payment_pasa_clearing_compliance_r262_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_pasa_settlement_compliance_r262_mgr = PaymentPASASettlementComplianceR262()
+
+    @app.post("/payment-pasa-settlement-compliance-r262/create")
+    def create_payment_pasa_settlement_compliance_r262(**kwargs: Any) -> dict:
+        item = _payment_pasa_settlement_compliance_r262_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-pasa-settlement-compliance-r262/list")
+    def list_payment_pasa_settlement_compliance_r262() -> list:
+        return [i.to_dict() for i in _payment_pasa_settlement_compliance_r262_mgr.list_all()]
+
+    @app.get("/payment-pasa-settlement-compliance-r262/dashboard")
+    def dashboard_payment_pasa_settlement_compliance_r262() -> dict:
+        return _payment_pasa_settlement_compliance_r262_mgr.get_dashboard()
+
+    @app.get("/payment-pasa-settlement-compliance-r262/{item_id}")
+    def get_payment_pasa_settlement_compliance_r262(item_id: str) -> dict:
+        item = _payment_pasa_settlement_compliance_r262_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_pasa_dispute_compliance_r262_mgr = PaymentPASADisputeComplianceR262()
+
+    @app.post("/payment-pasa-dispute-compliance-r262/create")
+    def create_payment_pasa_dispute_compliance_r262(**kwargs: Any) -> dict:
+        item = _payment_pasa_dispute_compliance_r262_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-pasa-dispute-compliance-r262/list")
+    def list_payment_pasa_dispute_compliance_r262() -> list:
+        return [i.to_dict() for i in _payment_pasa_dispute_compliance_r262_mgr.list_all()]
+
+    @app.get("/payment-pasa-dispute-compliance-r262/dashboard")
+    def dashboard_payment_pasa_dispute_compliance_r262() -> dict:
+        return _payment_pasa_dispute_compliance_r262_mgr.get_dashboard()
+
+    @app.get("/payment-pasa-dispute-compliance-r262/{item_id}")
+    def get_payment_pasa_dispute_compliance_r262(item_id: str) -> dict:
+        item = _payment_pasa_dispute_compliance_r262_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_pasa_reporting_r262_mgr = PaymentPASAReportingR262()
+
+    @app.post("/payment-pasa-reporting-r262/create")
+    def create_payment_pasa_reporting_r262(**kwargs: Any) -> dict:
+        item = _payment_pasa_reporting_r262_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-pasa-reporting-r262/list")
+    def list_payment_pasa_reporting_r262() -> list:
+        return [i.to_dict() for i in _payment_pasa_reporting_r262_mgr.list_all()]
+
+    @app.get("/payment-pasa-reporting-r262/dashboard")
+    def dashboard_payment_pasa_reporting_r262() -> dict:
+        return _payment_pasa_reporting_r262_mgr.get_dashboard()
+
+    @app.get("/payment-pasa-reporting-r262/{item_id}")
+    def get_payment_pasa_reporting_r262(item_id: str) -> dict:
+        item = _payment_pasa_reporting_r262_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_exchange_control_r263_mgr = PaymentExchangeControlR263()
+
+    @app.post("/payment-exchange-control-r263/create")
+    def create_payment_exchange_control_r263(**kwargs: Any) -> dict:
+        item = _payment_exchange_control_r263_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-exchange-control-r263/list")
+    def list_payment_exchange_control_r263() -> list:
+        return [i.to_dict() for i in _payment_exchange_control_r263_mgr.list_all()]
+
+    @app.get("/payment-exchange-control-r263/dashboard")
+    def dashboard_payment_exchange_control_r263() -> dict:
+        return _payment_exchange_control_r263_mgr.get_dashboard()
+
+    @app.get("/payment-exchange-control-r263/{item_id}")
+    def get_payment_exchange_control_r263(item_id: str) -> dict:
+        item = _payment_exchange_control_r263_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_bo_p_reporting_r263_mgr = PaymentBoPReportingR263()
+
+    @app.post("/payment-bo-p-reporting-r263/create")
+    def create_payment_bo_p_reporting_r263(**kwargs: Any) -> dict:
+        item = _payment_bo_p_reporting_r263_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-bo-p-reporting-r263/list")
+    def list_payment_bo_p_reporting_r263() -> list:
+        return [i.to_dict() for i in _payment_bo_p_reporting_r263_mgr.list_all()]
+
+    @app.get("/payment-bo-p-reporting-r263/dashboard")
+    def dashboard_payment_bo_p_reporting_r263() -> dict:
+        return _payment_bo_p_reporting_r263_mgr.get_dashboard()
+
+    @app.get("/payment-bo-p-reporting-r263/{item_id}")
+    def get_payment_bo_p_reporting_r263(item_id: str) -> dict:
+        item = _payment_bo_p_reporting_r263_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_cross_transaction_r263_mgr = PaymentCrossTransactionR263()
+
+    @app.post("/payment-cross-transaction-r263/create")
+    def create_payment_cross_transaction_r263(**kwargs: Any) -> dict:
+        item = _payment_cross_transaction_r263_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-cross-transaction-r263/list")
+    def list_payment_cross_transaction_r263() -> list:
+        return [i.to_dict() for i in _payment_cross_transaction_r263_mgr.list_all()]
+
+    @app.get("/payment-cross-transaction-r263/dashboard")
+    def dashboard_payment_cross_transaction_r263() -> dict:
+        return _payment_cross_transaction_r263_mgr.get_dashboard()
+
+    @app.get("/payment-cross-transaction-r263/{item_id}")
+    def get_payment_cross_transaction_r263(item_id: str) -> dict:
+        item = _payment_cross_transaction_r263_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_excon_ruling_r263_mgr = PaymentExconRulingR263()
+
+    @app.post("/payment-excon-ruling-r263/create")
+    def create_payment_excon_ruling_r263(**kwargs: Any) -> dict:
+        item = _payment_excon_ruling_r263_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-excon-ruling-r263/list")
+    def list_payment_excon_ruling_r263() -> list:
+        return [i.to_dict() for i in _payment_excon_ruling_r263_mgr.list_all()]
+
+    @app.get("/payment-excon-ruling-r263/dashboard")
+    def dashboard_payment_excon_ruling_r263() -> dict:
+        return _payment_excon_ruling_r263_mgr.get_dashboard()
+
+    @app.get("/payment-excon-ruling-r263/{item_id}")
+    def get_payment_excon_ruling_r263(item_id: str) -> dict:
+        item = _payment_excon_ruling_r263_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_excon_limits_r263_mgr = PaymentExconLimitsR263()
+
+    @app.post("/payment-excon-limits-r263/create")
+    def create_payment_excon_limits_r263(**kwargs: Any) -> dict:
+        item = _payment_excon_limits_r263_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-excon-limits-r263/list")
+    def list_payment_excon_limits_r263() -> list:
+        return [i.to_dict() for i in _payment_excon_limits_r263_mgr.list_all()]
+
+    @app.get("/payment-excon-limits-r263/dashboard")
+    def dashboard_payment_excon_limits_r263() -> dict:
+        return _payment_excon_limits_r263_mgr.get_dashboard()
+
+    @app.get("/payment-excon-limits-r263/{item_id}")
+    def get_payment_excon_limits_r263(item_id: str) -> dict:
+        item = _payment_excon_limits_r263_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_excon_documentary_r263_mgr = PaymentExconDocumentaryR263()
+
+    @app.post("/payment-excon-documentary-r263/create")
+    def create_payment_excon_documentary_r263(**kwargs: Any) -> dict:
+        item = _payment_excon_documentary_r263_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-excon-documentary-r263/list")
+    def list_payment_excon_documentary_r263() -> list:
+        return [i.to_dict() for i in _payment_excon_documentary_r263_mgr.list_all()]
+
+    @app.get("/payment-excon-documentary-r263/dashboard")
+    def dashboard_payment_excon_documentary_r263() -> dict:
+        return _payment_excon_documentary_r263_mgr.get_dashboard()
+
+    @app.get("/payment-excon-documentary-r263/{item_id}")
+    def get_payment_excon_documentary_r263(item_id: str) -> dict:
+        item = _payment_excon_documentary_r263_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_excon_auto_dealer_r263_mgr = PaymentExconAutoDealerR263()
+
+    @app.post("/payment-excon-auto-dealer-r263/create")
+    def create_payment_excon_auto_dealer_r263(**kwargs: Any) -> dict:
+        item = _payment_excon_auto_dealer_r263_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-excon-auto-dealer-r263/list")
+    def list_payment_excon_auto_dealer_r263() -> list:
+        return [i.to_dict() for i in _payment_excon_auto_dealer_r263_mgr.list_all()]
+
+    @app.get("/payment-excon-auto-dealer-r263/dashboard")
+    def dashboard_payment_excon_auto_dealer_r263() -> dict:
+        return _payment_excon_auto_dealer_r263_mgr.get_dashboard()
+
+    @app.get("/payment-excon-auto-dealer-r263/{item_id}")
+    def get_payment_excon_auto_dealer_r263(item_id: str) -> dict:
+        item = _payment_excon_auto_dealer_r263_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_excon_reporting_r263_mgr = PaymentExconReportingR263()
+
+    @app.post("/payment-excon-reporting-r263/create")
+    def create_payment_excon_reporting_r263(**kwargs: Any) -> dict:
+        item = _payment_excon_reporting_r263_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-excon-reporting-r263/list")
+    def list_payment_excon_reporting_r263() -> list:
+        return [i.to_dict() for i in _payment_excon_reporting_r263_mgr.list_all()]
+
+    @app.get("/payment-excon-reporting-r263/dashboard")
+    def dashboard_payment_excon_reporting_r263() -> dict:
+        return _payment_excon_reporting_r263_mgr.get_dashboard()
+
+    @app.get("/payment-excon-reporting-r263/{item_id}")
+    def get_payment_excon_reporting_r263(item_id: str) -> dict:
+        item = _payment_excon_reporting_r263_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_ficakyc_orchestration_r264_mgr = PaymentFICAKYCOrchestrationR264()
+
+    @app.post("/payment-ficakyc-orchestration-r264/create")
+    def create_payment_ficakyc_orchestration_r264(**kwargs: Any) -> dict:
+        item = _payment_ficakyc_orchestration_r264_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-ficakyc-orchestration-r264/list")
+    def list_payment_ficakyc_orchestration_r264() -> list:
+        return [i.to_dict() for i in _payment_ficakyc_orchestration_r264_mgr.list_all()]
+
+    @app.get("/payment-ficakyc-orchestration-r264/dashboard")
+    def dashboard_payment_ficakyc_orchestration_r264() -> dict:
+        return _payment_ficakyc_orchestration_r264_mgr.get_dashboard()
+
+    @app.get("/payment-ficakyc-orchestration-r264/{item_id}")
+    def get_payment_ficakyc_orchestration_r264(item_id: str) -> dict:
+        item = _payment_ficakyc_orchestration_r264_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_fica_verification_r264_mgr = PaymentFICAVerificationR264()
+
+    @app.post("/payment-fica-verification-r264/create")
+    def create_payment_fica_verification_r264(**kwargs: Any) -> dict:
+        item = _payment_fica_verification_r264_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-fica-verification-r264/list")
+    def list_payment_fica_verification_r264() -> list:
+        return [i.to_dict() for i in _payment_fica_verification_r264_mgr.list_all()]
+
+    @app.get("/payment-fica-verification-r264/dashboard")
+    def dashboard_payment_fica_verification_r264() -> dict:
+        return _payment_fica_verification_r264_mgr.get_dashboard()
+
+    @app.get("/payment-fica-verification-r264/{item_id}")
+    def get_payment_fica_verification_r264(item_id: str) -> dict:
+        item = _payment_fica_verification_r264_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_kyc_risk_scoring_r264_mgr = PaymentKYCRiskScoringR264()
+
+    @app.post("/payment-kyc-risk-scoring-r264/create")
+    def create_payment_kyc_risk_scoring_r264(**kwargs: Any) -> dict:
+        item = _payment_kyc_risk_scoring_r264_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-kyc-risk-scoring-r264/list")
+    def list_payment_kyc_risk_scoring_r264() -> list:
+        return [i.to_dict() for i in _payment_kyc_risk_scoring_r264_mgr.list_all()]
+
+    @app.get("/payment-kyc-risk-scoring-r264/dashboard")
+    def dashboard_payment_kyc_risk_scoring_r264() -> dict:
+        return _payment_kyc_risk_scoring_r264_mgr.get_dashboard()
+
+    @app.get("/payment-kyc-risk-scoring-r264/{item_id}")
+    def get_payment_kyc_risk_scoring_r264(item_id: str) -> dict:
+        item = _payment_kyc_risk_scoring_r264_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_edd_processor_r264_mgr = PaymentEDDProcessorR264()
+
+    @app.post("/payment-edd-processor-r264/create")
+    def create_payment_edd_processor_r264(**kwargs: Any) -> dict:
+        item = _payment_edd_processor_r264_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-edd-processor-r264/list")
+    def list_payment_edd_processor_r264() -> list:
+        return [i.to_dict() for i in _payment_edd_processor_r264_mgr.list_all()]
+
+    @app.get("/payment-edd-processor-r264/dashboard")
+    def dashboard_payment_edd_processor_r264() -> dict:
+        return _payment_edd_processor_r264_mgr.get_dashboard()
+
+    @app.get("/payment-edd-processor-r264/{item_id}")
+    def get_payment_edd_processor_r264(item_id: str) -> dict:
+        item = _payment_edd_processor_r264_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_cdd_refresh_r264_mgr = PaymentCDDRefreshR264()
+
+    @app.post("/payment-cdd-refresh-r264/create")
+    def create_payment_cdd_refresh_r264(**kwargs: Any) -> dict:
+        item = _payment_cdd_refresh_r264_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-cdd-refresh-r264/list")
+    def list_payment_cdd_refresh_r264() -> list:
+        return [i.to_dict() for i in _payment_cdd_refresh_r264_mgr.list_all()]
+
+    @app.get("/payment-cdd-refresh-r264/dashboard")
+    def dashboard_payment_cdd_refresh_r264() -> dict:
+        return _payment_cdd_refresh_r264_mgr.get_dashboard()
+
+    @app.get("/payment-cdd-refresh-r264/{item_id}")
+    def get_payment_cdd_refresh_r264(item_id: str) -> dict:
+        item = _payment_cdd_refresh_r264_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_beneficial_owner_r264_mgr = PaymentBeneficialOwnerR264()
+
+    @app.post("/payment-beneficial-owner-r264/create")
+    def create_payment_beneficial_owner_r264(**kwargs: Any) -> dict:
+        item = _payment_beneficial_owner_r264_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-beneficial-owner-r264/list")
+    def list_payment_beneficial_owner_r264() -> list:
+        return [i.to_dict() for i in _payment_beneficial_owner_r264_mgr.list_all()]
+
+    @app.get("/payment-beneficial-owner-r264/dashboard")
+    def dashboard_payment_beneficial_owner_r264() -> dict:
+        return _payment_beneficial_owner_r264_mgr.get_dashboard()
+
+    @app.get("/payment-beneficial-owner-r264/{item_id}")
+    def get_payment_beneficial_owner_r264(item_id: str) -> dict:
+        item = _payment_beneficial_owner_r264_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_pep_screening_r264_mgr = PaymentPEPScreeningR264()
+
+    @app.post("/payment-pep-screening-r264/create")
+    def create_payment_pep_screening_r264(**kwargs: Any) -> dict:
+        item = _payment_pep_screening_r264_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-pep-screening-r264/list")
+    def list_payment_pep_screening_r264() -> list:
+        return [i.to_dict() for i in _payment_pep_screening_r264_mgr.list_all()]
+
+    @app.get("/payment-pep-screening-r264/dashboard")
+    def dashboard_payment_pep_screening_r264() -> dict:
+        return _payment_pep_screening_r264_mgr.get_dashboard()
+
+    @app.get("/payment-pep-screening-r264/{item_id}")
+    def get_payment_pep_screening_r264(item_id: str) -> dict:
+        item = _payment_pep_screening_r264_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_kyc_reporting_r264_mgr = PaymentKYCReportingR264()
+
+    @app.post("/payment-kyc-reporting-r264/create")
+    def create_payment_kyc_reporting_r264(**kwargs: Any) -> dict:
+        item = _payment_kyc_reporting_r264_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-kyc-reporting-r264/list")
+    def list_payment_kyc_reporting_r264() -> list:
+        return [i.to_dict() for i in _payment_kyc_reporting_r264_mgr.list_all()]
+
+    @app.get("/payment-kyc-reporting-r264/dashboard")
+    def dashboard_payment_kyc_reporting_r264() -> dict:
+        return _payment_kyc_reporting_r264_mgr.get_dashboard()
+
+    @app.get("/payment-kyc-reporting-r264/{item_id}")
+    def get_payment_kyc_reporting_r264(item_id: str) -> dict:
+        item = _payment_kyc_reporting_r264_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_aml_transaction_monitoring_r265_mgr = PaymentAMLTransactionMonitoringR265()
+
+    @app.post("/payment-aml-transaction-monitoring-r265/create")
+    def create_payment_aml_transaction_monitoring_r265(**kwargs: Any) -> dict:
+        item = _payment_aml_transaction_monitoring_r265_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-aml-transaction-monitoring-r265/list")
+    def list_payment_aml_transaction_monitoring_r265() -> list:
+        return [i.to_dict() for i in _payment_aml_transaction_monitoring_r265_mgr.list_all()]
+
+    @app.get("/payment-aml-transaction-monitoring-r265/dashboard")
+    def dashboard_payment_aml_transaction_monitoring_r265() -> dict:
+        return _payment_aml_transaction_monitoring_r265_mgr.get_dashboard()
+
+    @app.get("/payment-aml-transaction-monitoring-r265/{item_id}")
+    def get_payment_aml_transaction_monitoring_r265(item_id: str) -> dict:
+        item = _payment_aml_transaction_monitoring_r265_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_aml_pattern_detection_r265_mgr = PaymentAMLPatternDetectionR265()
+
+    @app.post("/payment-aml-pattern-detection-r265/create")
+    def create_payment_aml_pattern_detection_r265(**kwargs: Any) -> dict:
+        item = _payment_aml_pattern_detection_r265_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-aml-pattern-detection-r265/list")
+    def list_payment_aml_pattern_detection_r265() -> list:
+        return [i.to_dict() for i in _payment_aml_pattern_detection_r265_mgr.list_all()]
+
+    @app.get("/payment-aml-pattern-detection-r265/dashboard")
+    def dashboard_payment_aml_pattern_detection_r265() -> dict:
+        return _payment_aml_pattern_detection_r265_mgr.get_dashboard()
+
+    @app.get("/payment-aml-pattern-detection-r265/{item_id}")
+    def get_payment_aml_pattern_detection_r265(item_id: str) -> dict:
+        item = _payment_aml_pattern_detection_r265_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_aml_alert_manager_r265_mgr = PaymentAMLAlertManagerR265()
+
+    @app.post("/payment-aml-alert-manager-r265/create")
+    def create_payment_aml_alert_manager_r265(**kwargs: Any) -> dict:
+        item = _payment_aml_alert_manager_r265_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-aml-alert-manager-r265/list")
+    def list_payment_aml_alert_manager_r265() -> list:
+        return [i.to_dict() for i in _payment_aml_alert_manager_r265_mgr.list_all()]
+
+    @app.get("/payment-aml-alert-manager-r265/dashboard")
+    def dashboard_payment_aml_alert_manager_r265() -> dict:
+        return _payment_aml_alert_manager_r265_mgr.get_dashboard()
+
+    @app.get("/payment-aml-alert-manager-r265/{item_id}")
+    def get_payment_aml_alert_manager_r265(item_id: str) -> dict:
+        item = _payment_aml_alert_manager_r265_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_aml_case_manager_r265_mgr = PaymentAMLCaseManagerR265()
+
+    @app.post("/payment-aml-case-manager-r265/create")
+    def create_payment_aml_case_manager_r265(**kwargs: Any) -> dict:
+        item = _payment_aml_case_manager_r265_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-aml-case-manager-r265/list")
+    def list_payment_aml_case_manager_r265() -> list:
+        return [i.to_dict() for i in _payment_aml_case_manager_r265_mgr.list_all()]
+
+    @app.get("/payment-aml-case-manager-r265/dashboard")
+    def dashboard_payment_aml_case_manager_r265() -> dict:
+        return _payment_aml_case_manager_r265_mgr.get_dashboard()
+
+    @app.get("/payment-aml-case-manager-r265/{item_id}")
+    def get_payment_aml_case_manager_r265(item_id: str) -> dict:
+        item = _payment_aml_case_manager_r265_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_amlsar_filing_r265_mgr = PaymentAMLSARFilingR265()
+
+    @app.post("/payment-amlsar-filing-r265/create")
+    def create_payment_amlsar_filing_r265(**kwargs: Any) -> dict:
+        item = _payment_amlsar_filing_r265_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-amlsar-filing-r265/list")
+    def list_payment_amlsar_filing_r265() -> list:
+        return [i.to_dict() for i in _payment_amlsar_filing_r265_mgr.list_all()]
+
+    @app.get("/payment-amlsar-filing-r265/dashboard")
+    def dashboard_payment_amlsar_filing_r265() -> dict:
+        return _payment_amlsar_filing_r265_mgr.get_dashboard()
+
+    @app.get("/payment-amlsar-filing-r265/{item_id}")
+    def get_payment_amlsar_filing_r265(item_id: str) -> dict:
+        item = _payment_amlsar_filing_r265_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_aml_risk_assessment_r265_mgr = PaymentAMLRiskAssessmentR265()
+
+    @app.post("/payment-aml-risk-assessment-r265/create")
+    def create_payment_aml_risk_assessment_r265(**kwargs: Any) -> dict:
+        item = _payment_aml_risk_assessment_r265_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-aml-risk-assessment-r265/list")
+    def list_payment_aml_risk_assessment_r265() -> list:
+        return [i.to_dict() for i in _payment_aml_risk_assessment_r265_mgr.list_all()]
+
+    @app.get("/payment-aml-risk-assessment-r265/dashboard")
+    def dashboard_payment_aml_risk_assessment_r265() -> dict:
+        return _payment_aml_risk_assessment_r265_mgr.get_dashboard()
+
+    @app.get("/payment-aml-risk-assessment-r265/{item_id}")
+    def get_payment_aml_risk_assessment_r265(item_id: str) -> dict:
+        item = _payment_aml_risk_assessment_r265_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_aml_typology_r265_mgr = PaymentAMLTypologyR265()
+
+    @app.post("/payment-aml-typology-r265/create")
+    def create_payment_aml_typology_r265(**kwargs: Any) -> dict:
+        item = _payment_aml_typology_r265_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-aml-typology-r265/list")
+    def list_payment_aml_typology_r265() -> list:
+        return [i.to_dict() for i in _payment_aml_typology_r265_mgr.list_all()]
+
+    @app.get("/payment-aml-typology-r265/dashboard")
+    def dashboard_payment_aml_typology_r265() -> dict:
+        return _payment_aml_typology_r265_mgr.get_dashboard()
+
+    @app.get("/payment-aml-typology-r265/{item_id}")
+    def get_payment_aml_typology_r265(item_id: str) -> dict:
+        item = _payment_aml_typology_r265_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_aml_reporting_r265_mgr = PaymentAMLReportingR265()
+
+    @app.post("/payment-aml-reporting-r265/create")
+    def create_payment_aml_reporting_r265(**kwargs: Any) -> dict:
+        item = _payment_aml_reporting_r265_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-aml-reporting-r265/list")
+    def list_payment_aml_reporting_r265() -> list:
+        return [i.to_dict() for i in _payment_aml_reporting_r265_mgr.list_all()]
+
+    @app.get("/payment-aml-reporting-r265/dashboard")
+    def dashboard_payment_aml_reporting_r265() -> dict:
+        return _payment_aml_reporting_r265_mgr.get_dashboard()
+
+    @app.get("/payment-aml-reporting-r265/{item_id}")
+    def get_payment_aml_reporting_r265(item_id: str) -> dict:
+        item = _payment_aml_reporting_r265_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_sanctions_screening_auto_r266_mgr = PaymentSanctionsScreeningAutoR266()
+
+    @app.post("/payment-sanctions-screening-auto-r266/create")
+    def create_payment_sanctions_screening_auto_r266(**kwargs: Any) -> dict:
+        item = _payment_sanctions_screening_auto_r266_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-sanctions-screening-auto-r266/list")
+    def list_payment_sanctions_screening_auto_r266() -> list:
+        return [i.to_dict() for i in _payment_sanctions_screening_auto_r266_mgr.list_all()]
+
+    @app.get("/payment-sanctions-screening-auto-r266/dashboard")
+    def dashboard_payment_sanctions_screening_auto_r266() -> dict:
+        return _payment_sanctions_screening_auto_r266_mgr.get_dashboard()
+
+    @app.get("/payment-sanctions-screening-auto-r266/{item_id}")
+    def get_payment_sanctions_screening_auto_r266(item_id: str) -> dict:
+        item = _payment_sanctions_screening_auto_r266_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_sanctions_list_manager_r266_mgr = PaymentSanctionsListManagerR266()
+
+    @app.post("/payment-sanctions-list-manager-r266/create")
+    def create_payment_sanctions_list_manager_r266(**kwargs: Any) -> dict:
+        item = _payment_sanctions_list_manager_r266_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-sanctions-list-manager-r266/list")
+    def list_payment_sanctions_list_manager_r266() -> list:
+        return [i.to_dict() for i in _payment_sanctions_list_manager_r266_mgr.list_all()]
+
+    @app.get("/payment-sanctions-list-manager-r266/dashboard")
+    def dashboard_payment_sanctions_list_manager_r266() -> dict:
+        return _payment_sanctions_list_manager_r266_mgr.get_dashboard()
+
+    @app.get("/payment-sanctions-list-manager-r266/{item_id}")
+    def get_payment_sanctions_list_manager_r266(item_id: str) -> dict:
+        item = _payment_sanctions_list_manager_r266_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_sanctions_fuzzy_match_r266_mgr = PaymentSanctionsFuzzyMatchR266()
+
+    @app.post("/payment-sanctions-fuzzy-match-r266/create")
+    def create_payment_sanctions_fuzzy_match_r266(**kwargs: Any) -> dict:
+        item = _payment_sanctions_fuzzy_match_r266_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-sanctions-fuzzy-match-r266/list")
+    def list_payment_sanctions_fuzzy_match_r266() -> list:
+        return [i.to_dict() for i in _payment_sanctions_fuzzy_match_r266_mgr.list_all()]
+
+    @app.get("/payment-sanctions-fuzzy-match-r266/dashboard")
+    def dashboard_payment_sanctions_fuzzy_match_r266() -> dict:
+        return _payment_sanctions_fuzzy_match_r266_mgr.get_dashboard()
+
+    @app.get("/payment-sanctions-fuzzy-match-r266/{item_id}")
+    def get_payment_sanctions_fuzzy_match_r266(item_id: str) -> dict:
+        item = _payment_sanctions_fuzzy_match_r266_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_sanctions_alert_r266_mgr = PaymentSanctionsAlertR266()
+
+    @app.post("/payment-sanctions-alert-r266/create")
+    def create_payment_sanctions_alert_r266(**kwargs: Any) -> dict:
+        item = _payment_sanctions_alert_r266_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-sanctions-alert-r266/list")
+    def list_payment_sanctions_alert_r266() -> list:
+        return [i.to_dict() for i in _payment_sanctions_alert_r266_mgr.list_all()]
+
+    @app.get("/payment-sanctions-alert-r266/dashboard")
+    def dashboard_payment_sanctions_alert_r266() -> dict:
+        return _payment_sanctions_alert_r266_mgr.get_dashboard()
+
+    @app.get("/payment-sanctions-alert-r266/{item_id}")
+    def get_payment_sanctions_alert_r266(item_id: str) -> dict:
+        item = _payment_sanctions_alert_r266_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_sanctions_escalation_r266_mgr = PaymentSanctionsEscalationR266()
+
+    @app.post("/payment-sanctions-escalation-r266/create")
+    def create_payment_sanctions_escalation_r266(**kwargs: Any) -> dict:
+        item = _payment_sanctions_escalation_r266_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-sanctions-escalation-r266/list")
+    def list_payment_sanctions_escalation_r266() -> list:
+        return [i.to_dict() for i in _payment_sanctions_escalation_r266_mgr.list_all()]
+
+    @app.get("/payment-sanctions-escalation-r266/dashboard")
+    def dashboard_payment_sanctions_escalation_r266() -> dict:
+        return _payment_sanctions_escalation_r266_mgr.get_dashboard()
+
+    @app.get("/payment-sanctions-escalation-r266/{item_id}")
+    def get_payment_sanctions_escalation_r266(item_id: str) -> dict:
+        item = _payment_sanctions_escalation_r266_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_sanctions_exemption_r266_mgr = PaymentSanctionsExemptionR266()
+
+    @app.post("/payment-sanctions-exemption-r266/create")
+    def create_payment_sanctions_exemption_r266(**kwargs: Any) -> dict:
+        item = _payment_sanctions_exemption_r266_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-sanctions-exemption-r266/list")
+    def list_payment_sanctions_exemption_r266() -> list:
+        return [i.to_dict() for i in _payment_sanctions_exemption_r266_mgr.list_all()]
+
+    @app.get("/payment-sanctions-exemption-r266/dashboard")
+    def dashboard_payment_sanctions_exemption_r266() -> dict:
+        return _payment_sanctions_exemption_r266_mgr.get_dashboard()
+
+    @app.get("/payment-sanctions-exemption-r266/{item_id}")
+    def get_payment_sanctions_exemption_r266(item_id: str) -> dict:
+        item = _payment_sanctions_exemption_r266_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_sanctions_country_risk_r266_mgr = PaymentSanctionsCountryRiskR266()
+
+    @app.post("/payment-sanctions-country-risk-r266/create")
+    def create_payment_sanctions_country_risk_r266(**kwargs: Any) -> dict:
+        item = _payment_sanctions_country_risk_r266_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-sanctions-country-risk-r266/list")
+    def list_payment_sanctions_country_risk_r266() -> list:
+        return [i.to_dict() for i in _payment_sanctions_country_risk_r266_mgr.list_all()]
+
+    @app.get("/payment-sanctions-country-risk-r266/dashboard")
+    def dashboard_payment_sanctions_country_risk_r266() -> dict:
+        return _payment_sanctions_country_risk_r266_mgr.get_dashboard()
+
+    @app.get("/payment-sanctions-country-risk-r266/{item_id}")
+    def get_payment_sanctions_country_risk_r266(item_id: str) -> dict:
+        item = _payment_sanctions_country_risk_r266_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_sanctions_reporting_r266_mgr = PaymentSanctionsReportingR266()
+
+    @app.post("/payment-sanctions-reporting-r266/create")
+    def create_payment_sanctions_reporting_r266(**kwargs: Any) -> dict:
+        item = _payment_sanctions_reporting_r266_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-sanctions-reporting-r266/list")
+    def list_payment_sanctions_reporting_r266() -> list:
+        return [i.to_dict() for i in _payment_sanctions_reporting_r266_mgr.list_all()]
+
+    @app.get("/payment-sanctions-reporting-r266/dashboard")
+    def dashboard_payment_sanctions_reporting_r266() -> dict:
+        return _payment_sanctions_reporting_r266_mgr.get_dashboard()
+
+    @app.get("/payment-sanctions-reporting-r266/{item_id}")
+    def get_payment_sanctions_reporting_r266(item_id: str) -> dict:
+        item = _payment_sanctions_reporting_r266_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_pep_monitoring_r267_mgr = PaymentPEPMonitoringR267()
+
+    @app.post("/payment-pep-monitoring-r267/create")
+    def create_payment_pep_monitoring_r267(**kwargs: Any) -> dict:
+        item = _payment_pep_monitoring_r267_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-pep-monitoring-r267/list")
+    def list_payment_pep_monitoring_r267() -> list:
+        return [i.to_dict() for i in _payment_pep_monitoring_r267_mgr.list_all()]
+
+    @app.get("/payment-pep-monitoring-r267/dashboard")
+    def dashboard_payment_pep_monitoring_r267() -> dict:
+        return _payment_pep_monitoring_r267_mgr.get_dashboard()
+
+    @app.get("/payment-pep-monitoring-r267/{item_id}")
+    def get_payment_pep_monitoring_r267(item_id: str) -> dict:
+        item = _payment_pep_monitoring_r267_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_pep_database_r267_mgr = PaymentPEPDatabaseR267()
+
+    @app.post("/payment-pep-database-r267/create")
+    def create_payment_pep_database_r267(**kwargs: Any) -> dict:
+        item = _payment_pep_database_r267_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-pep-database-r267/list")
+    def list_payment_pep_database_r267() -> list:
+        return [i.to_dict() for i in _payment_pep_database_r267_mgr.list_all()]
+
+    @app.get("/payment-pep-database-r267/dashboard")
+    def dashboard_payment_pep_database_r267() -> dict:
+        return _payment_pep_database_r267_mgr.get_dashboard()
+
+    @app.get("/payment-pep-database-r267/{item_id}")
+    def get_payment_pep_database_r267(item_id: str) -> dict:
+        item = _payment_pep_database_r267_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_pep_risk_scoring_r267_mgr = PaymentPEPRiskScoringR267()
+
+    @app.post("/payment-pep-risk-scoring-r267/create")
+    def create_payment_pep_risk_scoring_r267(**kwargs: Any) -> dict:
+        item = _payment_pep_risk_scoring_r267_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-pep-risk-scoring-r267/list")
+    def list_payment_pep_risk_scoring_r267() -> list:
+        return [i.to_dict() for i in _payment_pep_risk_scoring_r267_mgr.list_all()]
+
+    @app.get("/payment-pep-risk-scoring-r267/dashboard")
+    def dashboard_payment_pep_risk_scoring_r267() -> dict:
+        return _payment_pep_risk_scoring_r267_mgr.get_dashboard()
+
+    @app.get("/payment-pep-risk-scoring-r267/{item_id}")
+    def get_payment_pep_risk_scoring_r267(item_id: str) -> dict:
+        item = _payment_pep_risk_scoring_r267_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_pep_relationship_mapper_r267_mgr = PaymentPEPRelationshipMapperR267()
+
+    @app.post("/payment-pep-relationship-mapper-r267/create")
+    def create_payment_pep_relationship_mapper_r267(**kwargs: Any) -> dict:
+        item = _payment_pep_relationship_mapper_r267_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-pep-relationship-mapper-r267/list")
+    def list_payment_pep_relationship_mapper_r267() -> list:
+        return [i.to_dict() for i in _payment_pep_relationship_mapper_r267_mgr.list_all()]
+
+    @app.get("/payment-pep-relationship-mapper-r267/dashboard")
+    def dashboard_payment_pep_relationship_mapper_r267() -> dict:
+        return _payment_pep_relationship_mapper_r267_mgr.get_dashboard()
+
+    @app.get("/payment-pep-relationship-mapper-r267/{item_id}")
+    def get_payment_pep_relationship_mapper_r267(item_id: str) -> dict:
+        item = _payment_pep_relationship_mapper_r267_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_pep_review_workflow_r267_mgr = PaymentPEPReviewWorkflowR267()
+
+    @app.post("/payment-pep-review-workflow-r267/create")
+    def create_payment_pep_review_workflow_r267(**kwargs: Any) -> dict:
+        item = _payment_pep_review_workflow_r267_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-pep-review-workflow-r267/list")
+    def list_payment_pep_review_workflow_r267() -> list:
+        return [i.to_dict() for i in _payment_pep_review_workflow_r267_mgr.list_all()]
+
+    @app.get("/payment-pep-review-workflow-r267/dashboard")
+    def dashboard_payment_pep_review_workflow_r267() -> dict:
+        return _payment_pep_review_workflow_r267_mgr.get_dashboard()
+
+    @app.get("/payment-pep-review-workflow-r267/{item_id}")
+    def get_payment_pep_review_workflow_r267(item_id: str) -> dict:
+        item = _payment_pep_review_workflow_r267_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_pep_escalation_r267_mgr = PaymentPEPEscalationR267()
+
+    @app.post("/payment-pep-escalation-r267/create")
+    def create_payment_pep_escalation_r267(**kwargs: Any) -> dict:
+        item = _payment_pep_escalation_r267_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-pep-escalation-r267/list")
+    def list_payment_pep_escalation_r267() -> list:
+        return [i.to_dict() for i in _payment_pep_escalation_r267_mgr.list_all()]
+
+    @app.get("/payment-pep-escalation-r267/dashboard")
+    def dashboard_payment_pep_escalation_r267() -> dict:
+        return _payment_pep_escalation_r267_mgr.get_dashboard()
+
+    @app.get("/payment-pep-escalation-r267/{item_id}")
+    def get_payment_pep_escalation_r267(item_id: str) -> dict:
+        item = _payment_pep_escalation_r267_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_pep_historical_r267_mgr = PaymentPEPHistoricalR267()
+
+    @app.post("/payment-pep-historical-r267/create")
+    def create_payment_pep_historical_r267(**kwargs: Any) -> dict:
+        item = _payment_pep_historical_r267_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-pep-historical-r267/list")
+    def list_payment_pep_historical_r267() -> list:
+        return [i.to_dict() for i in _payment_pep_historical_r267_mgr.list_all()]
+
+    @app.get("/payment-pep-historical-r267/dashboard")
+    def dashboard_payment_pep_historical_r267() -> dict:
+        return _payment_pep_historical_r267_mgr.get_dashboard()
+
+    @app.get("/payment-pep-historical-r267/{item_id}")
+    def get_payment_pep_historical_r267(item_id: str) -> dict:
+        item = _payment_pep_historical_r267_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_pep_reporting_r267_mgr = PaymentPEPReportingR267()
+
+    @app.post("/payment-pep-reporting-r267/create")
+    def create_payment_pep_reporting_r267(**kwargs: Any) -> dict:
+        item = _payment_pep_reporting_r267_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-pep-reporting-r267/list")
+    def list_payment_pep_reporting_r267() -> list:
+        return [i.to_dict() for i in _payment_pep_reporting_r267_mgr.list_all()]
+
+    @app.get("/payment-pep-reporting-r267/dashboard")
+    def dashboard_payment_pep_reporting_r267() -> dict:
+        return _payment_pep_reporting_r267_mgr.get_dashboard()
+
+    @app.get("/payment-pep-reporting-r267/{item_id}")
+    def get_payment_pep_reporting_r267(item_id: str) -> dict:
+        item = _payment_pep_reporting_r267_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_str_filing_automation_r268_mgr = PaymentSTRFilingAutomationR268()
+
+    @app.post("/payment-str-filing-automation-r268/create")
+    def create_payment_str_filing_automation_r268(**kwargs: Any) -> dict:
+        item = _payment_str_filing_automation_r268_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-str-filing-automation-r268/list")
+    def list_payment_str_filing_automation_r268() -> list:
+        return [i.to_dict() for i in _payment_str_filing_automation_r268_mgr.list_all()]
+
+    @app.get("/payment-str-filing-automation-r268/dashboard")
+    def dashboard_payment_str_filing_automation_r268() -> dict:
+        return _payment_str_filing_automation_r268_mgr.get_dashboard()
+
+    @app.get("/payment-str-filing-automation-r268/{item_id}")
+    def get_payment_str_filing_automation_r268(item_id: str) -> dict:
+        item = _payment_str_filing_automation_r268_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_str_template_manager_r268_mgr = PaymentSTRTemplateManagerR268()
+
+    @app.post("/payment-str-template-manager-r268/create")
+    def create_payment_str_template_manager_r268(**kwargs: Any) -> dict:
+        item = _payment_str_template_manager_r268_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-str-template-manager-r268/list")
+    def list_payment_str_template_manager_r268() -> list:
+        return [i.to_dict() for i in _payment_str_template_manager_r268_mgr.list_all()]
+
+    @app.get("/payment-str-template-manager-r268/dashboard")
+    def dashboard_payment_str_template_manager_r268() -> dict:
+        return _payment_str_template_manager_r268_mgr.get_dashboard()
+
+    @app.get("/payment-str-template-manager-r268/{item_id}")
+    def get_payment_str_template_manager_r268(item_id: str) -> dict:
+        item = _payment_str_template_manager_r268_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_str_workflow_r268_mgr = PaymentSTRWorkflowR268()
+
+    @app.post("/payment-str-workflow-r268/create")
+    def create_payment_str_workflow_r268(**kwargs: Any) -> dict:
+        item = _payment_str_workflow_r268_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-str-workflow-r268/list")
+    def list_payment_str_workflow_r268() -> list:
+        return [i.to_dict() for i in _payment_str_workflow_r268_mgr.list_all()]
+
+    @app.get("/payment-str-workflow-r268/dashboard")
+    def dashboard_payment_str_workflow_r268() -> dict:
+        return _payment_str_workflow_r268_mgr.get_dashboard()
+
+    @app.get("/payment-str-workflow-r268/{item_id}")
+    def get_payment_str_workflow_r268(item_id: str) -> dict:
+        item = _payment_str_workflow_r268_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_str_deadline_tracker_r268_mgr = PaymentSTRDeadlineTrackerR268()
+
+    @app.post("/payment-str-deadline-tracker-r268/create")
+    def create_payment_str_deadline_tracker_r268(**kwargs: Any) -> dict:
+        item = _payment_str_deadline_tracker_r268_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-str-deadline-tracker-r268/list")
+    def list_payment_str_deadline_tracker_r268() -> list:
+        return [i.to_dict() for i in _payment_str_deadline_tracker_r268_mgr.list_all()]
+
+    @app.get("/payment-str-deadline-tracker-r268/dashboard")
+    def dashboard_payment_str_deadline_tracker_r268() -> dict:
+        return _payment_str_deadline_tracker_r268_mgr.get_dashboard()
+
+    @app.get("/payment-str-deadline-tracker-r268/{item_id}")
+    def get_payment_str_deadline_tracker_r268(item_id: str) -> dict:
+        item = _payment_str_deadline_tracker_r268_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_str_evidence_collector_r268_mgr = PaymentSTREvidenceCollectorR268()
+
+    @app.post("/payment-str-evidence-collector-r268/create")
+    def create_payment_str_evidence_collector_r268(**kwargs: Any) -> dict:
+        item = _payment_str_evidence_collector_r268_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-str-evidence-collector-r268/list")
+    def list_payment_str_evidence_collector_r268() -> list:
+        return [i.to_dict() for i in _payment_str_evidence_collector_r268_mgr.list_all()]
+
+    @app.get("/payment-str-evidence-collector-r268/dashboard")
+    def dashboard_payment_str_evidence_collector_r268() -> dict:
+        return _payment_str_evidence_collector_r268_mgr.get_dashboard()
+
+    @app.get("/payment-str-evidence-collector-r268/{item_id}")
+    def get_payment_str_evidence_collector_r268(item_id: str) -> dict:
+        item = _payment_str_evidence_collector_r268_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_str_quality_checker_r268_mgr = PaymentSTRQualityCheckerR268()
+
+    @app.post("/payment-str-quality-checker-r268/create")
+    def create_payment_str_quality_checker_r268(**kwargs: Any) -> dict:
+        item = _payment_str_quality_checker_r268_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-str-quality-checker-r268/list")
+    def list_payment_str_quality_checker_r268() -> list:
+        return [i.to_dict() for i in _payment_str_quality_checker_r268_mgr.list_all()]
+
+    @app.get("/payment-str-quality-checker-r268/dashboard")
+    def dashboard_payment_str_quality_checker_r268() -> dict:
+        return _payment_str_quality_checker_r268_mgr.get_dashboard()
+
+    @app.get("/payment-str-quality-checker-r268/{item_id}")
+    def get_payment_str_quality_checker_r268(item_id: str) -> dict:
+        item = _payment_str_quality_checker_r268_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_str_follow_up_r268_mgr = PaymentSTRFollowUpR268()
+
+    @app.post("/payment-str-follow-up-r268/create")
+    def create_payment_str_follow_up_r268(**kwargs: Any) -> dict:
+        item = _payment_str_follow_up_r268_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-str-follow-up-r268/list")
+    def list_payment_str_follow_up_r268() -> list:
+        return [i.to_dict() for i in _payment_str_follow_up_r268_mgr.list_all()]
+
+    @app.get("/payment-str-follow-up-r268/dashboard")
+    def dashboard_payment_str_follow_up_r268() -> dict:
+        return _payment_str_follow_up_r268_mgr.get_dashboard()
+
+    @app.get("/payment-str-follow-up-r268/{item_id}")
+    def get_payment_str_follow_up_r268(item_id: str) -> dict:
+        item = _payment_str_follow_up_r268_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_str_reporting_r268_mgr = PaymentSTRReportingR268()
+
+    @app.post("/payment-str-reporting-r268/create")
+    def create_payment_str_reporting_r268(**kwargs: Any) -> dict:
+        item = _payment_str_reporting_r268_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-str-reporting-r268/list")
+    def list_payment_str_reporting_r268() -> list:
+        return [i.to_dict() for i in _payment_str_reporting_r268_mgr.list_all()]
+
+    @app.get("/payment-str-reporting-r268/dashboard")
+    def dashboard_payment_str_reporting_r268() -> dict:
+        return _payment_str_reporting_r268_mgr.get_dashboard()
+
+    @app.get("/payment-str-reporting-r268/{item_id}")
+    def get_payment_str_reporting_r268(item_id: str) -> dict:
+        item = _payment_str_reporting_r268_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_regulatory_change_r269_mgr = PaymentRegulatoryChangeR269()
+
+    @app.post("/payment-regulatory-change-r269/create")
+    def create_payment_regulatory_change_r269(**kwargs: Any) -> dict:
+        item = _payment_regulatory_change_r269_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-regulatory-change-r269/list")
+    def list_payment_regulatory_change_r269() -> list:
+        return [i.to_dict() for i in _payment_regulatory_change_r269_mgr.list_all()]
+
+    @app.get("/payment-regulatory-change-r269/dashboard")
+    def dashboard_payment_regulatory_change_r269() -> dict:
+        return _payment_regulatory_change_r269_mgr.get_dashboard()
+
+    @app.get("/payment-regulatory-change-r269/{item_id}")
+    def get_payment_regulatory_change_r269(item_id: str) -> dict:
+        item = _payment_regulatory_change_r269_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_reg_change_tracker_r269_mgr = PaymentRegChangeTrackerR269()
+
+    @app.post("/payment-reg-change-tracker-r269/create")
+    def create_payment_reg_change_tracker_r269(**kwargs: Any) -> dict:
+        item = _payment_reg_change_tracker_r269_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-reg-change-tracker-r269/list")
+    def list_payment_reg_change_tracker_r269() -> list:
+        return [i.to_dict() for i in _payment_reg_change_tracker_r269_mgr.list_all()]
+
+    @app.get("/payment-reg-change-tracker-r269/dashboard")
+    def dashboard_payment_reg_change_tracker_r269() -> dict:
+        return _payment_reg_change_tracker_r269_mgr.get_dashboard()
+
+    @app.get("/payment-reg-change-tracker-r269/{item_id}")
+    def get_payment_reg_change_tracker_r269(item_id: str) -> dict:
+        item = _payment_reg_change_tracker_r269_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_reg_impact_assessment_r269_mgr = PaymentRegImpactAssessmentR269()
+
+    @app.post("/payment-reg-impact-assessment-r269/create")
+    def create_payment_reg_impact_assessment_r269(**kwargs: Any) -> dict:
+        item = _payment_reg_impact_assessment_r269_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-reg-impact-assessment-r269/list")
+    def list_payment_reg_impact_assessment_r269() -> list:
+        return [i.to_dict() for i in _payment_reg_impact_assessment_r269_mgr.list_all()]
+
+    @app.get("/payment-reg-impact-assessment-r269/dashboard")
+    def dashboard_payment_reg_impact_assessment_r269() -> dict:
+        return _payment_reg_impact_assessment_r269_mgr.get_dashboard()
+
+    @app.get("/payment-reg-impact-assessment-r269/{item_id}")
+    def get_payment_reg_impact_assessment_r269(item_id: str) -> dict:
+        item = _payment_reg_impact_assessment_r269_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_reg_implementation_r269_mgr = PaymentRegImplementationR269()
+
+    @app.post("/payment-reg-implementation-r269/create")
+    def create_payment_reg_implementation_r269(**kwargs: Any) -> dict:
+        item = _payment_reg_implementation_r269_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-reg-implementation-r269/list")
+    def list_payment_reg_implementation_r269() -> list:
+        return [i.to_dict() for i in _payment_reg_implementation_r269_mgr.list_all()]
+
+    @app.get("/payment-reg-implementation-r269/dashboard")
+    def dashboard_payment_reg_implementation_r269() -> dict:
+        return _payment_reg_implementation_r269_mgr.get_dashboard()
+
+    @app.get("/payment-reg-implementation-r269/{item_id}")
+    def get_payment_reg_implementation_r269(item_id: str) -> dict:
+        item = _payment_reg_implementation_r269_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_reg_testing_r269_mgr = PaymentRegTestingR269()
+
+    @app.post("/payment-reg-testing-r269/create")
+    def create_payment_reg_testing_r269(**kwargs: Any) -> dict:
+        item = _payment_reg_testing_r269_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-reg-testing-r269/list")
+    def list_payment_reg_testing_r269() -> list:
+        return [i.to_dict() for i in _payment_reg_testing_r269_mgr.list_all()]
+
+    @app.get("/payment-reg-testing-r269/dashboard")
+    def dashboard_payment_reg_testing_r269() -> dict:
+        return _payment_reg_testing_r269_mgr.get_dashboard()
+
+    @app.get("/payment-reg-testing-r269/{item_id}")
+    def get_payment_reg_testing_r269(item_id: str) -> dict:
+        item = _payment_reg_testing_r269_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_reg_training_r269_mgr = PaymentRegTrainingR269()
+
+    @app.post("/payment-reg-training-r269/create")
+    def create_payment_reg_training_r269(**kwargs: Any) -> dict:
+        item = _payment_reg_training_r269_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-reg-training-r269/list")
+    def list_payment_reg_training_r269() -> list:
+        return [i.to_dict() for i in _payment_reg_training_r269_mgr.list_all()]
+
+    @app.get("/payment-reg-training-r269/dashboard")
+    def dashboard_payment_reg_training_r269() -> dict:
+        return _payment_reg_training_r269_mgr.get_dashboard()
+
+    @app.get("/payment-reg-training-r269/{item_id}")
+    def get_payment_reg_training_r269(item_id: str) -> dict:
+        item = _payment_reg_training_r269_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_reg_communication_r269_mgr = PaymentRegCommunicationR269()
+
+    @app.post("/payment-reg-communication-r269/create")
+    def create_payment_reg_communication_r269(**kwargs: Any) -> dict:
+        item = _payment_reg_communication_r269_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-reg-communication-r269/list")
+    def list_payment_reg_communication_r269() -> list:
+        return [i.to_dict() for i in _payment_reg_communication_r269_mgr.list_all()]
+
+    @app.get("/payment-reg-communication-r269/dashboard")
+    def dashboard_payment_reg_communication_r269() -> dict:
+        return _payment_reg_communication_r269_mgr.get_dashboard()
+
+    @app.get("/payment-reg-communication-r269/{item_id}")
+    def get_payment_reg_communication_r269(item_id: str) -> dict:
+        item = _payment_reg_communication_r269_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_reg_change_reporting_r269_mgr = PaymentRegChangeReportingR269()
+
+    @app.post("/payment-reg-change-reporting-r269/create")
+    def create_payment_reg_change_reporting_r269(**kwargs: Any) -> dict:
+        item = _payment_reg_change_reporting_r269_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-reg-change-reporting-r269/list")
+    def list_payment_reg_change_reporting_r269() -> list:
+        return [i.to_dict() for i in _payment_reg_change_reporting_r269_mgr.list_all()]
+
+    @app.get("/payment-reg-change-reporting-r269/dashboard")
+    def dashboard_payment_reg_change_reporting_r269() -> dict:
+        return _payment_reg_change_reporting_r269_mgr.get_dashboard()
+
+    @app.get("/payment-reg-change-reporting-r269/{item_id}")
+    def get_payment_reg_change_reporting_r269(item_id: str) -> dict:
+        item = _payment_reg_change_reporting_r269_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_compliance_attestation_r270_mgr = PaymentComplianceAttestationR270()
+
+    @app.post("/payment-compliance-attestation-r270/create")
+    def create_payment_compliance_attestation_r270(**kwargs: Any) -> dict:
+        item = _payment_compliance_attestation_r270_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-compliance-attestation-r270/list")
+    def list_payment_compliance_attestation_r270() -> list:
+        return [i.to_dict() for i in _payment_compliance_attestation_r270_mgr.list_all()]
+
+    @app.get("/payment-compliance-attestation-r270/dashboard")
+    def dashboard_payment_compliance_attestation_r270() -> dict:
+        return _payment_compliance_attestation_r270_mgr.get_dashboard()
+
+    @app.get("/payment-compliance-attestation-r270/{item_id}")
+    def get_payment_compliance_attestation_r270(item_id: str) -> dict:
+        item = _payment_compliance_attestation_r270_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_compliance_self_assessment_r270_mgr = PaymentComplianceSelfAssessmentR270()
+
+    @app.post("/payment-compliance-self-assessment-r270/create")
+    def create_payment_compliance_self_assessment_r270(**kwargs: Any) -> dict:
+        item = _payment_compliance_self_assessment_r270_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-compliance-self-assessment-r270/list")
+    def list_payment_compliance_self_assessment_r270() -> list:
+        return [i.to_dict() for i in _payment_compliance_self_assessment_r270_mgr.list_all()]
+
+    @app.get("/payment-compliance-self-assessment-r270/dashboard")
+    def dashboard_payment_compliance_self_assessment_r270() -> dict:
+        return _payment_compliance_self_assessment_r270_mgr.get_dashboard()
+
+    @app.get("/payment-compliance-self-assessment-r270/{item_id}")
+    def get_payment_compliance_self_assessment_r270(item_id: str) -> dict:
+        item = _payment_compliance_self_assessment_r270_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_compliance_control_testing_r270_mgr = PaymentComplianceControlTestingR270()
+
+    @app.post("/payment-compliance-control-testing-r270/create")
+    def create_payment_compliance_control_testing_r270(**kwargs: Any) -> dict:
+        item = _payment_compliance_control_testing_r270_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-compliance-control-testing-r270/list")
+    def list_payment_compliance_control_testing_r270() -> list:
+        return [i.to_dict() for i in _payment_compliance_control_testing_r270_mgr.list_all()]
+
+    @app.get("/payment-compliance-control-testing-r270/dashboard")
+    def dashboard_payment_compliance_control_testing_r270() -> dict:
+        return _payment_compliance_control_testing_r270_mgr.get_dashboard()
+
+    @app.get("/payment-compliance-control-testing-r270/{item_id}")
+    def get_payment_compliance_control_testing_r270(item_id: str) -> dict:
+        item = _payment_compliance_control_testing_r270_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_compliance_gap_analysis_r270_mgr = PaymentComplianceGapAnalysisR270()
+
+    @app.post("/payment-compliance-gap-analysis-r270/create")
+    def create_payment_compliance_gap_analysis_r270(**kwargs: Any) -> dict:
+        item = _payment_compliance_gap_analysis_r270_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-compliance-gap-analysis-r270/list")
+    def list_payment_compliance_gap_analysis_r270() -> list:
+        return [i.to_dict() for i in _payment_compliance_gap_analysis_r270_mgr.list_all()]
+
+    @app.get("/payment-compliance-gap-analysis-r270/dashboard")
+    def dashboard_payment_compliance_gap_analysis_r270() -> dict:
+        return _payment_compliance_gap_analysis_r270_mgr.get_dashboard()
+
+    @app.get("/payment-compliance-gap-analysis-r270/{item_id}")
+    def get_payment_compliance_gap_analysis_r270(item_id: str) -> dict:
+        item = _payment_compliance_gap_analysis_r270_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_compliance_training_tracker_r270_mgr = PaymentComplianceTrainingTrackerR270()
+
+    @app.post("/payment-compliance-training-tracker-r270/create")
+    def create_payment_compliance_training_tracker_r270(**kwargs: Any) -> dict:
+        item = _payment_compliance_training_tracker_r270_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-compliance-training-tracker-r270/list")
+    def list_payment_compliance_training_tracker_r270() -> list:
+        return [i.to_dict() for i in _payment_compliance_training_tracker_r270_mgr.list_all()]
+
+    @app.get("/payment-compliance-training-tracker-r270/dashboard")
+    def dashboard_payment_compliance_training_tracker_r270() -> dict:
+        return _payment_compliance_training_tracker_r270_mgr.get_dashboard()
+
+    @app.get("/payment-compliance-training-tracker-r270/{item_id}")
+    def get_payment_compliance_training_tracker_r270(item_id: str) -> dict:
+        item = _payment_compliance_training_tracker_r270_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_compliance_risk_register_r270_mgr = PaymentComplianceRiskRegisterR270()
+
+    @app.post("/payment-compliance-risk-register-r270/create")
+    def create_payment_compliance_risk_register_r270(**kwargs: Any) -> dict:
+        item = _payment_compliance_risk_register_r270_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-compliance-risk-register-r270/list")
+    def list_payment_compliance_risk_register_r270() -> list:
+        return [i.to_dict() for i in _payment_compliance_risk_register_r270_mgr.list_all()]
+
+    @app.get("/payment-compliance-risk-register-r270/dashboard")
+    def dashboard_payment_compliance_risk_register_r270() -> dict:
+        return _payment_compliance_risk_register_r270_mgr.get_dashboard()
+
+    @app.get("/payment-compliance-risk-register-r270/{item_id}")
+    def get_payment_compliance_risk_register_r270(item_id: str) -> dict:
+        item = _payment_compliance_risk_register_r270_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_compliance_audit_trail_r270_mgr = PaymentComplianceAuditTrailR270()
+
+    @app.post("/payment-compliance-audit-trail-r270/create")
+    def create_payment_compliance_audit_trail_r270(**kwargs: Any) -> dict:
+        item = _payment_compliance_audit_trail_r270_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-compliance-audit-trail-r270/list")
+    def list_payment_compliance_audit_trail_r270() -> list:
+        return [i.to_dict() for i in _payment_compliance_audit_trail_r270_mgr.list_all()]
+
+    @app.get("/payment-compliance-audit-trail-r270/dashboard")
+    def dashboard_payment_compliance_audit_trail_r270() -> dict:
+        return _payment_compliance_audit_trail_r270_mgr.get_dashboard()
+
+    @app.get("/payment-compliance-audit-trail-r270/{item_id}")
+    def get_payment_compliance_audit_trail_r270(item_id: str) -> dict:
+        item = _payment_compliance_audit_trail_r270_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _payment_compliance_reporting_r270_mgr = PaymentComplianceReportingR270()
+
+    @app.post("/payment-compliance-reporting-r270/create")
+    def create_payment_compliance_reporting_r270(**kwargs: Any) -> dict:
+        item = _payment_compliance_reporting_r270_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/payment-compliance-reporting-r270/list")
+    def list_payment_compliance_reporting_r270() -> list:
+        return [i.to_dict() for i in _payment_compliance_reporting_r270_mgr.list_all()]
+
+    @app.get("/payment-compliance-reporting-r270/dashboard")
+    def dashboard_payment_compliance_reporting_r270() -> dict:
+        return _payment_compliance_reporting_r270_mgr.get_dashboard()
+
+    @app.get("/payment-compliance-reporting-r270/{item_id}")
+    def get_payment_compliance_reporting_r270(item_id: str) -> dict:
+        item = _payment_compliance_reporting_r270_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _sadc_bank_bank_of_botswana_mgr = SADCBankBankOfBotswana()
+
+    @app.post("/sadc-bank-bank-of-botswana/create")
+    def create_sadc_bank_bank_of_botswana(**kwargs: Any) -> dict:
+        item = _sadc_bank_bank_of_botswana_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/sadc-bank-bank-of-botswana/list")
+    def list_sadc_bank_bank_of_botswana() -> list:
+        return [i.to_dict() for i in _sadc_bank_bank_of_botswana_mgr.list_all()]
+
+    @app.get("/sadc-bank-bank-of-botswana/dashboard")
+    def dashboard_sadc_bank_bank_of_botswana() -> dict:
+        return _sadc_bank_bank_of_botswana_mgr.get_dashboard()
+
+    @app.get("/sadc-bank-bank-of-botswana/{item_id}")
+    def get_sadc_bank_bank_of_botswana(item_id: str) -> dict:
+        item = _sadc_bank_bank_of_botswana_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _sadc_bank_first_national_bank_botswana_mgr = SADCBankFirstNationalBankBotswana()
+
+    @app.post("/sadc-bank-first-national-bank-botswana/create")
+    def create_sadc_bank_first_national_bank_botswana(**kwargs: Any) -> dict:
+        item = _sadc_bank_first_national_bank_botswana_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/sadc-bank-first-national-bank-botswana/list")
+    def list_sadc_bank_first_national_bank_botswana() -> list:
+        return [i.to_dict() for i in _sadc_bank_first_national_bank_botswana_mgr.list_all()]
+
+    @app.get("/sadc-bank-first-national-bank-botswana/dashboard")
+    def dashboard_sadc_bank_first_national_bank_botswana() -> dict:
+        return _sadc_bank_first_national_bank_botswana_mgr.get_dashboard()
+
+    @app.get("/sadc-bank-first-national-bank-botswana/{item_id}")
+    def get_sadc_bank_first_national_bank_botswana(item_id: str) -> dict:
+        item = _sadc_bank_first_national_bank_botswana_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _sadc_bank_banca_de_movelbique_mgr = SADCBankBancaDeMovelbique()
+
+    @app.post("/sadc-bank-banca-de-movelbique/create")
+    def create_sadc_bank_banca_de_movelbique(**kwargs: Any) -> dict:
+        item = _sadc_bank_banca_de_movelbique_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/sadc-bank-banca-de-movelbique/list")
+    def list_sadc_bank_banca_de_movelbique() -> list:
+        return [i.to_dict() for i in _sadc_bank_banca_de_movelbique_mgr.list_all()]
+
+    @app.get("/sadc-bank-banca-de-movelbique/dashboard")
+    def dashboard_sadc_bank_banca_de_movelbique() -> dict:
+        return _sadc_bank_banca_de_movelbique_mgr.get_dashboard()
+
+    @app.get("/sadc-bank-banca-de-movelbique/{item_id}")
+    def get_sadc_bank_banca_de_movelbique(item_id: str) -> dict:
+        item = _sadc_bank_banca_de_movelbique_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _sadc_bank_bank_of_namibia_mgr = SADCBankBankOfNamibia()
+
+    @app.post("/sadc-bank-bank-of-namibia/create")
+    def create_sadc_bank_bank_of_namibia(**kwargs: Any) -> dict:
+        item = _sadc_bank_bank_of_namibia_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/sadc-bank-bank-of-namibia/list")
+    def list_sadc_bank_bank_of_namibia() -> list:
+        return [i.to_dict() for i in _sadc_bank_bank_of_namibia_mgr.list_all()]
+
+    @app.get("/sadc-bank-bank-of-namibia/dashboard")
+    def dashboard_sadc_bank_bank_of_namibia() -> dict:
+        return _sadc_bank_bank_of_namibia_mgr.get_dashboard()
+
+    @app.get("/sadc-bank-bank-of-namibia/{item_id}")
+    def get_sadc_bank_bank_of_namibia(item_id: str) -> dict:
+        item = _sadc_bank_bank_of_namibia_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _sadc_bank_first_national_bank_namibia_mgr = SADCBankFirstNationalBankNamibia()
+
+    @app.post("/sadc-bank-first-national-bank-namibia/create")
+    def create_sadc_bank_first_national_bank_namibia(**kwargs: Any) -> dict:
+        item = _sadc_bank_first_national_bank_namibia_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/sadc-bank-first-national-bank-namibia/list")
+    def list_sadc_bank_first_national_bank_namibia() -> list:
+        return [i.to_dict() for i in _sadc_bank_first_national_bank_namibia_mgr.list_all()]
+
+    @app.get("/sadc-bank-first-national-bank-namibia/dashboard")
+    def dashboard_sadc_bank_first_national_bank_namibia() -> dict:
+        return _sadc_bank_first_national_bank_namibia_mgr.get_dashboard()
+
+    @app.get("/sadc-bank-first-national-bank-namibia/{item_id}")
+    def get_sadc_bank_first_national_bank_namibia(item_id: str) -> dict:
+        item = _sadc_bank_first_national_bank_namibia_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _sadc_bank_reserve_bank_of_zimbabwe_mgr = SADCBankReserveBankOfZimbabwe()
+
+    @app.post("/sadc-bank-reserve-bank-of-zimbabwe/create")
+    def create_sadc_bank_reserve_bank_of_zimbabwe(**kwargs: Any) -> dict:
+        item = _sadc_bank_reserve_bank_of_zimbabwe_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/sadc-bank-reserve-bank-of-zimbabwe/list")
+    def list_sadc_bank_reserve_bank_of_zimbabwe() -> list:
+        return [i.to_dict() for i in _sadc_bank_reserve_bank_of_zimbabwe_mgr.list_all()]
+
+    @app.get("/sadc-bank-reserve-bank-of-zimbabwe/dashboard")
+    def dashboard_sadc_bank_reserve_bank_of_zimbabwe() -> dict:
+        return _sadc_bank_reserve_bank_of_zimbabwe_mgr.get_dashboard()
+
+    @app.get("/sadc-bank-reserve-bank-of-zimbabwe/{item_id}")
+    def get_sadc_bank_reserve_bank_of_zimbabwe(item_id: str) -> dict:
+        item = _sadc_bank_reserve_bank_of_zimbabwe_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _sadc_bank_cbz_bank_zimbabwe_mgr = SADCBankCBZBankZimbabwe()
+
+    @app.post("/sadc-bank-cbz-bank-zimbabwe/create")
+    def create_sadc_bank_cbz_bank_zimbabwe(**kwargs: Any) -> dict:
+        item = _sadc_bank_cbz_bank_zimbabwe_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/sadc-bank-cbz-bank-zimbabwe/list")
+    def list_sadc_bank_cbz_bank_zimbabwe() -> list:
+        return [i.to_dict() for i in _sadc_bank_cbz_bank_zimbabwe_mgr.list_all()]
+
+    @app.get("/sadc-bank-cbz-bank-zimbabwe/dashboard")
+    def dashboard_sadc_bank_cbz_bank_zimbabwe() -> dict:
+        return _sadc_bank_cbz_bank_zimbabwe_mgr.get_dashboard()
+
+    @app.get("/sadc-bank-cbz-bank-zimbabwe/{item_id}")
+    def get_sadc_bank_cbz_bank_zimbabwe(item_id: str) -> dict:
+        item = _sadc_bank_cbz_bank_zimbabwe_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _sadc_bank_bank_of_zambia_mgr = SADCBankBankOfZambia()
+
+    @app.post("/sadc-bank-bank-of-zambia/create")
+    def create_sadc_bank_bank_of_zambia(**kwargs: Any) -> dict:
+        item = _sadc_bank_bank_of_zambia_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/sadc-bank-bank-of-zambia/list")
+    def list_sadc_bank_bank_of_zambia() -> list:
+        return [i.to_dict() for i in _sadc_bank_bank_of_zambia_mgr.list_all()]
+
+    @app.get("/sadc-bank-bank-of-zambia/dashboard")
+    def dashboard_sadc_bank_bank_of_zambia() -> dict:
+        return _sadc_bank_bank_of_zambia_mgr.get_dashboard()
+
+    @app.get("/sadc-bank-bank-of-zambia/{item_id}")
+    def get_sadc_bank_bank_of_zambia(item_id: str) -> dict:
+        item = _sadc_bank_bank_of_zambia_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _sadc_bank_zanaco_bank_zambia_mgr = SADCBankZanacoBankZambia()
+
+    @app.post("/sadc-bank-zanaco-bank-zambia/create")
+    def create_sadc_bank_zanaco_bank_zambia(**kwargs: Any) -> dict:
+        item = _sadc_bank_zanaco_bank_zambia_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/sadc-bank-zanaco-bank-zambia/list")
+    def list_sadc_bank_zanaco_bank_zambia() -> list:
+        return [i.to_dict() for i in _sadc_bank_zanaco_bank_zambia_mgr.list_all()]
+
+    @app.get("/sadc-bank-zanaco-bank-zambia/dashboard")
+    def dashboard_sadc_bank_zanaco_bank_zambia() -> dict:
+        return _sadc_bank_zanaco_bank_zambia_mgr.get_dashboard()
+
+    @app.get("/sadc-bank-zanaco-bank-zambia/{item_id}")
+    def get_sadc_bank_zanaco_bank_zambia(item_id: str) -> dict:
+        item = _sadc_bank_zanaco_bank_zambia_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _sadc_bank_bank_of_tanzania_mgr = SADCBankBankOfTanzania()
+
+    @app.post("/sadc-bank-bank-of-tanzania/create")
+    def create_sadc_bank_bank_of_tanzania(**kwargs: Any) -> dict:
+        item = _sadc_bank_bank_of_tanzania_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/sadc-bank-bank-of-tanzania/list")
+    def list_sadc_bank_bank_of_tanzania() -> list:
+        return [i.to_dict() for i in _sadc_bank_bank_of_tanzania_mgr.list_all()]
+
+    @app.get("/sadc-bank-bank-of-tanzania/dashboard")
+    def dashboard_sadc_bank_bank_of_tanzania() -> dict:
+        return _sadc_bank_bank_of_tanzania_mgr.get_dashboard()
+
+    @app.get("/sadc-bank-bank-of-tanzania/{item_id}")
+    def get_sadc_bank_bank_of_tanzania(item_id: str) -> dict:
+        item = _sadc_bank_bank_of_tanzania_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _sadc_bank_nmb_bank_tanzania_mgr = SADCBankNMBBankTanzania()
+
+    @app.post("/sadc-bank-nmb-bank-tanzania/create")
+    def create_sadc_bank_nmb_bank_tanzania(**kwargs: Any) -> dict:
+        item = _sadc_bank_nmb_bank_tanzania_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/sadc-bank-nmb-bank-tanzania/list")
+    def list_sadc_bank_nmb_bank_tanzania() -> list:
+        return [i.to_dict() for i in _sadc_bank_nmb_bank_tanzania_mgr.list_all()]
+
+    @app.get("/sadc-bank-nmb-bank-tanzania/dashboard")
+    def dashboard_sadc_bank_nmb_bank_tanzania() -> dict:
+        return _sadc_bank_nmb_bank_tanzania_mgr.get_dashboard()
+
+    @app.get("/sadc-bank-nmb-bank-tanzania/{item_id}")
+    def get_sadc_bank_nmb_bank_tanzania(item_id: str) -> dict:
+        item = _sadc_bank_nmb_bank_tanzania_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _sadc_bank_banque_centrale_du_congo_mgr = SADCBankBanqueCentraleDuCongo()
+
+    @app.post("/sadc-bank-banque-centrale-du-congo/create")
+    def create_sadc_bank_banque_centrale_du_congo(**kwargs: Any) -> dict:
+        item = _sadc_bank_banque_centrale_du_congo_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/sadc-bank-banque-centrale-du-congo/list")
+    def list_sadc_bank_banque_centrale_du_congo() -> list:
+        return [i.to_dict() for i in _sadc_bank_banque_centrale_du_congo_mgr.list_all()]
+
+    @app.get("/sadc-bank-banque-centrale-du-congo/dashboard")
+    def dashboard_sadc_bank_banque_centrale_du_congo() -> dict:
+        return _sadc_bank_banque_centrale_du_congo_mgr.get_dashboard()
+
+    @app.get("/sadc-bank-banque-centrale-du-congo/{item_id}")
+    def get_sadc_bank_banque_centrale_du_congo(item_id: str) -> dict:
+        item = _sadc_bank_banque_centrale_du_congo_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _sadc_bank_rawbank_drc_mgr = SADCBankRawbankDRC()
+
+    @app.post("/sadc-bank-rawbank-drc/create")
+    def create_sadc_bank_rawbank_drc(**kwargs: Any) -> dict:
+        item = _sadc_bank_rawbank_drc_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/sadc-bank-rawbank-drc/list")
+    def list_sadc_bank_rawbank_drc() -> list:
+        return [i.to_dict() for i in _sadc_bank_rawbank_drc_mgr.list_all()]
+
+    @app.get("/sadc-bank-rawbank-drc/dashboard")
+    def dashboard_sadc_bank_rawbank_drc() -> dict:
+        return _sadc_bank_rawbank_drc_mgr.get_dashboard()
+
+    @app.get("/sadc-bank-rawbank-drc/{item_id}")
+    def get_sadc_bank_rawbank_drc(item_id: str) -> dict:
+        item = _sadc_bank_rawbank_drc_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _sadc_bank_banco_nacional_de_angola_mgr = SADCBankBancoNacionalDeAngola()
+
+    @app.post("/sadc-bank-banco-nacional-de-angola/create")
+    def create_sadc_bank_banco_nacional_de_angola(**kwargs: Any) -> dict:
+        item = _sadc_bank_banco_nacional_de_angola_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/sadc-bank-banco-nacional-de-angola/list")
+    def list_sadc_bank_banco_nacional_de_angola() -> list:
+        return [i.to_dict() for i in _sadc_bank_banco_nacional_de_angola_mgr.list_all()]
+
+    @app.get("/sadc-bank-banco-nacional-de-angola/dashboard")
+    def dashboard_sadc_bank_banco_nacional_de_angola() -> dict:
+        return _sadc_bank_banco_nacional_de_angola_mgr.get_dashboard()
+
+    @app.get("/sadc-bank-banco-nacional-de-angola/{item_id}")
+    def get_sadc_bank_banco_nacional_de_angola(item_id: str) -> dict:
+        item = _sadc_bank_banco_nacional_de_angola_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _sadc_bank_reserve_bank_of_malawi_mgr = SADCBankReserveBankOfMalawi()
+
+    @app.post("/sadc-bank-reserve-bank-of-malawi/create")
+    def create_sadc_bank_reserve_bank_of_malawi(**kwargs: Any) -> dict:
+        item = _sadc_bank_reserve_bank_of_malawi_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/sadc-bank-reserve-bank-of-malawi/list")
+    def list_sadc_bank_reserve_bank_of_malawi() -> list:
+        return [i.to_dict() for i in _sadc_bank_reserve_bank_of_malawi_mgr.list_all()]
+
+    @app.get("/sadc-bank-reserve-bank-of-malawi/dashboard")
+    def dashboard_sadc_bank_reserve_bank_of_malawi() -> dict:
+        return _sadc_bank_reserve_bank_of_malawi_mgr.get_dashboard()
+
+    @app.get("/sadc-bank-reserve-bank-of-malawi/{item_id}")
+    def get_sadc_bank_reserve_bank_of_malawi(item_id: str) -> dict:
+        item = _sadc_bank_reserve_bank_of_malawi_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _sadc_bank_national_bank_of_malawi_mgr = SADCBankNationalBankOfMalawi()
+
+    @app.post("/sadc-bank-national-bank-of-malawi/create")
+    def create_sadc_bank_national_bank_of_malawi(**kwargs: Any) -> dict:
+        item = _sadc_bank_national_bank_of_malawi_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/sadc-bank-national-bank-of-malawi/list")
+    def list_sadc_bank_national_bank_of_malawi() -> list:
+        return [i.to_dict() for i in _sadc_bank_national_bank_of_malawi_mgr.list_all()]
+
+    @app.get("/sadc-bank-national-bank-of-malawi/dashboard")
+    def dashboard_sadc_bank_national_bank_of_malawi() -> dict:
+        return _sadc_bank_national_bank_of_malawi_mgr.get_dashboard()
+
+    @app.get("/sadc-bank-national-bank-of-malawi/{item_id}")
+    def get_sadc_bank_national_bank_of_malawi(item_id: str) -> dict:
+        item = _sadc_bank_national_bank_of_malawi_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _sadc_bank_central_bank_of_eswatini_mgr = SADCBankCentralBankOfEswatini()
+
+    @app.post("/sadc-bank-central-bank-of-eswatini/create")
+    def create_sadc_bank_central_bank_of_eswatini(**kwargs: Any) -> dict:
+        item = _sadc_bank_central_bank_of_eswatini_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/sadc-bank-central-bank-of-eswatini/list")
+    def list_sadc_bank_central_bank_of_eswatini() -> list:
+        return [i.to_dict() for i in _sadc_bank_central_bank_of_eswatini_mgr.list_all()]
+
+    @app.get("/sadc-bank-central-bank-of-eswatini/dashboard")
+    def dashboard_sadc_bank_central_bank_of_eswatini() -> dict:
+        return _sadc_bank_central_bank_of_eswatini_mgr.get_dashboard()
+
+    @app.get("/sadc-bank-central-bank-of-eswatini/{item_id}")
+    def get_sadc_bank_central_bank_of_eswatini(item_id: str) -> dict:
+        item = _sadc_bank_central_bank_of_eswatini_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _sadc_bank_central_bank_of_lesotho_mgr = SADCBankCentralBankOfLesotho()
+
+    @app.post("/sadc-bank-central-bank-of-lesotho/create")
+    def create_sadc_bank_central_bank_of_lesotho(**kwargs: Any) -> dict:
+        item = _sadc_bank_central_bank_of_lesotho_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/sadc-bank-central-bank-of-lesotho/list")
+    def list_sadc_bank_central_bank_of_lesotho() -> list:
+        return [i.to_dict() for i in _sadc_bank_central_bank_of_lesotho_mgr.list_all()]
+
+    @app.get("/sadc-bank-central-bank-of-lesotho/dashboard")
+    def dashboard_sadc_bank_central_bank_of_lesotho() -> dict:
+        return _sadc_bank_central_bank_of_lesotho_mgr.get_dashboard()
+
+    @app.get("/sadc-bank-central-bank-of-lesotho/{item_id}")
+    def get_sadc_bank_central_bank_of_lesotho(item_id: str) -> dict:
+        item = _sadc_bank_central_bank_of_lesotho_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _sadc_bank_bank_of_mauritius_mgr = SADCBankBankOfMauritius()
+
+    @app.post("/sadc-bank-bank-of-mauritius/create")
+    def create_sadc_bank_bank_of_mauritius(**kwargs: Any) -> dict:
+        item = _sadc_bank_bank_of_mauritius_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/sadc-bank-bank-of-mauritius/list")
+    def list_sadc_bank_bank_of_mauritius() -> list:
+        return [i.to_dict() for i in _sadc_bank_bank_of_mauritius_mgr.list_all()]
+
+    @app.get("/sadc-bank-bank-of-mauritius/dashboard")
+    def dashboard_sadc_bank_bank_of_mauritius() -> dict:
+        return _sadc_bank_bank_of_mauritius_mgr.get_dashboard()
+
+    @app.get("/sadc-bank-bank-of-mauritius/{item_id}")
+    def get_sadc_bank_bank_of_mauritius(item_id: str) -> dict:
+        item = _sadc_bank_bank_of_mauritius_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _sadc_bank_mcb_bank_mauritius_mgr = SADCBankMCBBankMauritius()
+
+    @app.post("/sadc-bank-mcb-bank-mauritius/create")
+    def create_sadc_bank_mcb_bank_mauritius(**kwargs: Any) -> dict:
+        item = _sadc_bank_mcb_bank_mauritius_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/sadc-bank-mcb-bank-mauritius/list")
+    def list_sadc_bank_mcb_bank_mauritius() -> list:
+        return [i.to_dict() for i in _sadc_bank_mcb_bank_mauritius_mgr.list_all()]
+
+    @app.get("/sadc-bank-mcb-bank-mauritius/dashboard")
+    def dashboard_sadc_bank_mcb_bank_mauritius() -> dict:
+        return _sadc_bank_mcb_bank_mauritius_mgr.get_dashboard()
+
+    @app.get("/sadc-bank-mcb-bank-mauritius/{item_id}")
+    def get_sadc_bank_mcb_bank_mauritius(item_id: str) -> dict:
+        item = _sadc_bank_mcb_bank_mauritius_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _sadc_bank_banque_centrale_de_madagascar_mgr = SADCBankBanqueCentraleDeMadagascar()
+
+    @app.post("/sadc-bank-banque-centrale-de-madagascar/create")
+    def create_sadc_bank_banque_centrale_de_madagascar(**kwargs: Any) -> dict:
+        item = _sadc_bank_banque_centrale_de_madagascar_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/sadc-bank-banque-centrale-de-madagascar/list")
+    def list_sadc_bank_banque_centrale_de_madagascar() -> list:
+        return [i.to_dict() for i in _sadc_bank_banque_centrale_de_madagascar_mgr.list_all()]
+
+    @app.get("/sadc-bank-banque-centrale-de-madagascar/dashboard")
+    def dashboard_sadc_bank_banque_centrale_de_madagascar() -> dict:
+        return _sadc_bank_banque_centrale_de_madagascar_mgr.get_dashboard()
+
+    @app.get("/sadc-bank-banque-centrale-de-madagascar/{item_id}")
+    def get_sadc_bank_banque_centrale_de_madagascar(item_id: str) -> dict:
+        item = _sadc_bank_banque_centrale_de_madagascar_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _sadc_bank_central_bank_of_seychelles_mgr = SADCBankCentralBankOfSeychelles()
+
+    @app.post("/sadc-bank-central-bank-of-seychelles/create")
+    def create_sadc_bank_central_bank_of_seychelles(**kwargs: Any) -> dict:
+        item = _sadc_bank_central_bank_of_seychelles_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/sadc-bank-central-bank-of-seychelles/list")
+    def list_sadc_bank_central_bank_of_seychelles() -> list:
+        return [i.to_dict() for i in _sadc_bank_central_bank_of_seychelles_mgr.list_all()]
+
+    @app.get("/sadc-bank-central-bank-of-seychelles/dashboard")
+    def dashboard_sadc_bank_central_bank_of_seychelles() -> dict:
+        return _sadc_bank_central_bank_of_seychelles_mgr.get_dashboard()
+
+    @app.get("/sadc-bank-central-bank-of-seychelles/{item_id}")
+    def get_sadc_bank_central_bank_of_seychelles(item_id: str) -> dict:
+        item = _sadc_bank_central_bank_of_seychelles_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _sadc_bank_banque_centrale_des_comores_mgr = SADCBankBanqueCentraleDesComores()
+
+    @app.post("/sadc-bank-banque-centrale-des-comores/create")
+    def create_sadc_bank_banque_centrale_des_comores(**kwargs: Any) -> dict:
+        item = _sadc_bank_banque_centrale_des_comores_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/sadc-bank-banque-centrale-des-comores/list")
+    def list_sadc_bank_banque_centrale_des_comores() -> list:
+        return [i.to_dict() for i in _sadc_bank_banque_centrale_des_comores_mgr.list_all()]
+
+    @app.get("/sadc-bank-banque-centrale-des-comores/dashboard")
+    def dashboard_sadc_bank_banque_centrale_des_comores() -> dict:
+        return _sadc_bank_banque_centrale_des_comores_mgr.get_dashboard()
+
+    @app.get("/sadc-bank-banque-centrale-des-comores/{item_id}")
+    def get_sadc_bank_banque_centrale_des_comores(item_id: str) -> dict:
+        item = _sadc_bank_banque_centrale_des_comores_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _sadc_bank_national_bank_of_rwanda_mgr = SADCBankNationalBankOfRwanda()
+
+    @app.post("/sadc-bank-national-bank-of-rwanda/create")
+    def create_sadc_bank_national_bank_of_rwanda(**kwargs: Any) -> dict:
+        item = _sadc_bank_national_bank_of_rwanda_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/sadc-bank-national-bank-of-rwanda/list")
+    def list_sadc_bank_national_bank_of_rwanda() -> list:
+        return [i.to_dict() for i in _sadc_bank_national_bank_of_rwanda_mgr.list_all()]
+
+    @app.get("/sadc-bank-national-bank-of-rwanda/dashboard")
+    def dashboard_sadc_bank_national_bank_of_rwanda() -> dict:
+        return _sadc_bank_national_bank_of_rwanda_mgr.get_dashboard()
+
+    @app.get("/sadc-bank-national-bank-of-rwanda/{item_id}")
+    def get_sadc_bank_national_bank_of_rwanda(item_id: str) -> dict:
+        item = _sadc_bank_national_bank_of_rwanda_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
+
+    _sadc_bank_bank_of_kigali_mgr = SADCBankBankOfKigali()
+
+    @app.post("/sadc-bank-bank-of-kigali/create")
+    def create_sadc_bank_bank_of_kigali(**kwargs: Any) -> dict:
+        item = _sadc_bank_bank_of_kigali_mgr.create(**kwargs)
+        return item.to_dict()
+
+    @app.get("/sadc-bank-bank-of-kigali/list")
+    def list_sadc_bank_bank_of_kigali() -> list:
+        return [i.to_dict() for i in _sadc_bank_bank_of_kigali_mgr.list_all()]
+
+    @app.get("/sadc-bank-bank-of-kigali/dashboard")
+    def dashboard_sadc_bank_bank_of_kigali() -> dict:
+        return _sadc_bank_bank_of_kigali_mgr.get_dashboard()
+
+    @app.get("/sadc-bank-bank-of-kigali/{item_id}")
+    def get_sadc_bank_bank_of_kigali(item_id: str) -> dict:
+        item = _sadc_bank_bank_of_kigali_mgr.get(item_id)
+        if item is None:
+            return {"error": "not found"}
+        return item.to_dict()
+
 
 
     return app

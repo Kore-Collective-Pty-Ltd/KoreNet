@@ -11161,6 +11161,271 @@ from korenet_infrastructure.services.payment_nostro_analytics_dash_r160 import P
 from korenet_infrastructure.services.tenant_compliance_master_r160 import TenantComplianceMasterR160
 from korenet_infrastructure.services.payment_swift_universal_r160 import PaymentSwiftUniversalR160
 from korenet_infrastructure.services.system_orchestration_hub_r160 import SystemOrchestrationHubR160
+from korenet_infrastructure.services.payment_rtgs_settlement_engine_r241 import PaymentRTGSSettlementEngineR241
+from korenet_infrastructure.services.payment_settlement_finality_processor_r241 import PaymentSettlementFinalityProcessorR241
+from korenet_infrastructure.services.payment_clearing_house_gateway_r241 import PaymentClearingHouseGatewayR241
+from korenet_infrastructure.services.payment_netting_calculator_r241 import PaymentNettingCalculatorR241
+from korenet_infrastructure.services.payment_position_manager_r241 import PaymentPositionManagerR241
+from korenet_infrastructure.services.payment_liquidity_buffer_r241 import PaymentLiquidityBufferR241
+from korenet_infrastructure.services.payment_settlement_queue_r241 import PaymentSettlementQueueR241
+from korenet_infrastructure.services.payment_batch_processor_r241 import PaymentBatchProcessorR241
+from korenet_infrastructure.services.payment_deferred_net_settlement_r242 import PaymentDeferredNetSettlementR242
+from korenet_infrastructure.services.payment_dns_batch_aggregator_r242 import PaymentDNSBatchAggregatorR242
+from korenet_infrastructure.services.payment_dns_position_calculator_r242 import PaymentDNSPositionCalculatorR242
+from korenet_infrastructure.services.payment_dns_clearing_window_r242 import PaymentDNSClearingWindowR242
+from korenet_infrastructure.services.payment_dns_settlement_scheduler_r242 import PaymentDNSSettlementSchedulerR242
+from korenet_infrastructure.services.payment_dns_netting_engine_r242 import PaymentDNSNettingEngineR242
+from korenet_infrastructure.services.payment_dns_liquidity_pool_r242 import PaymentDNSLiquidityPoolR242
+from korenet_infrastructure.services.payment_dns_reconciliation_r242 import PaymentDNSReconciliationR242
+from korenet_infrastructure.services.payment_central_securities_depository_r243 import PaymentCentralSecuritiesDepositoryR243
+from korenet_infrastructure.services.payment_csd_account_manager_r243 import PaymentCSDAccountManagerR243
+from korenet_infrastructure.services.payment_csd_settlement_matcher_r243 import PaymentCSDSettlementMatcherR243
+from korenet_infrastructure.services.payment_csd_corporate_actions_r243 import PaymentCSDCorporateActionsR243
+from korenet_infrastructure.services.payment_csd_custody_service_r243 import PaymentCSDCustodyServiceR243
+from korenet_infrastructure.services.payment_csd_dividend_processor_r243 import PaymentCSDDividendProcessorR243
+from korenet_infrastructure.services.payment_csd_tax_handler_r243 import PaymentCSDTaxHandlerR243
+from korenet_infrastructure.services.payment_csd_reporting_r243 import PaymentCSDReportingR243
+from korenet_infrastructure.services.payment_securities_settlement_r244 import PaymentSecuritiesSettlementR244
+from korenet_infrastructure.services.payment_sss_trade_matcher_r244 import PaymentSSSTradeMatcherR244
+from korenet_infrastructure.services.payment_sss_settlement_instruction_r244 import PaymentSSSSettlementInstructionR244
+from korenet_infrastructure.services.payment_sss_fails_manager_r244 import PaymentSSSFailsManagerR244
+from korenet_infrastructure.services.payment_sss_partial_settlement_r244 import PaymentSSSPartialSettlementR244
+from korenet_infrastructure.services.payment_sss_chain_resolution_r244 import PaymentSSSChainResolutionR244
+from korenet_infrastructure.services.payment_sss_penalty_calculator_r244 import PaymentSSSPenaltyCalculatorR244
+from korenet_infrastructure.services.payment_sss_reporting_r244 import PaymentSSSReportingR244
+from korenet_infrastructure.services.payment_collateral_management_r245 import PaymentCollateralManagementR245
+from korenet_infrastructure.services.payment_collateral_valuation_r245 import PaymentCollateralValuationR245
+from korenet_infrastructure.services.payment_collateral_eligibility_r245 import PaymentCollateralEligibilityR245
+from korenet_infrastructure.services.payment_collateral_optimization_r245 import PaymentCollateralOptimizationR245
+from korenet_infrastructure.services.payment_margin_call_processor_r245 import PaymentMarginCallProcessorR245
+from korenet_infrastructure.services.payment_collateral_substitution_r245 import PaymentCollateralSubstitutionR245
+from korenet_infrastructure.services.payment_haircut_calculator_r245 import PaymentHaircutCalculatorR245
+from korenet_infrastructure.services.payment_collateral_reporting_r245 import PaymentCollateralReportingR245
+from korenet_infrastructure.services.payment_tri_party_agent_r246 import PaymentTriPartyAgentR246
+from korenet_infrastructure.services.payment_tri_party_allocation_r246 import PaymentTriPartyAllocationR246
+from korenet_infrastructure.services.payment_tri_party_settlement_r246 import PaymentTriPartySettlementR246
+from korenet_infrastructure.services.payment_tri_party_reporting_r246 import PaymentTriPartyReportingR246
+from korenet_infrastructure.services.payment_tri_party_eligibility_r246 import PaymentTriPartyEligibilityR246
+from korenet_infrastructure.services.payment_tri_party_optimization_r246 import PaymentTriPartyOptimizationR246
+from korenet_infrastructure.services.payment_tri_party_margin_r246 import PaymentTriPartyMarginR246
+from korenet_infrastructure.services.payment_tri_party_reconciliation_r246 import PaymentTriPartyReconciliationR246
+from korenet_infrastructure.services.payment_trade_repository_r247 import PaymentTradeRepositoryR247
+from korenet_infrastructure.services.payment_trade_reporting_engine_r247 import PaymentTradeReportingEngineR247
+from korenet_infrastructure.services.payment_trade_matching_service_r247 import PaymentTradeMatchingServiceR247
+from korenet_infrastructure.services.payment_trade_lifecycle_r247 import PaymentTradeLifecycleR247
+from korenet_infrastructure.services.payment_trade_confirmation_r247 import PaymentTradeConfirmationR247
+from korenet_infrastructure.services.payment_trade_affirmation_r247 import PaymentTradeAffirmationR247
+from korenet_infrastructure.services.payment_trade_netting_r247 import PaymentTradeNettingR247
+from korenet_infrastructure.services.payment_trade_analytics_r247 import PaymentTradeAnalyticsR247
+from korenet_infrastructure.services.payment_market_infrastructure_r248 import PaymentMarketInfrastructureR248
+from korenet_infrastructure.services.payment_market_data_feed_r248 import PaymentMarketDataFeedR248
+from korenet_infrastructure.services.payment_market_connectivity_r248 import PaymentMarketConnectivityR248
+from korenet_infrastructure.services.payment_market_order_router_r248 import PaymentMarketOrderRouterR248
+from korenet_infrastructure.services.payment_market_execution_r248 import PaymentMarketExecutionR248
+from korenet_infrastructure.services.payment_market_risk_gateway_r248 import PaymentMarketRiskGatewayR248
+from korenet_infrastructure.services.payment_market_surveillance_r248 import PaymentMarketSurveillanceR248
+from korenet_infrastructure.services.payment_market_reporting_r248 import PaymentMarketReportingR248
+from korenet_infrastructure.services.payment_central_counterparty_r249 import PaymentCentralCounterpartyR249
+from korenet_infrastructure.services.payment_ccp_clearing_r249 import PaymentCCPClearingR249
+from korenet_infrastructure.services.payment_ccp_default_management_r249 import PaymentCCPDefaultManagementR249
+from korenet_infrastructure.services.payment_ccp_margin_engine_r249 import PaymentCCPMarginEngineR249
+from korenet_infrastructure.services.payment_ccp_position_keeper_r249 import PaymentCCPPositionKeeperR249
+from korenet_infrastructure.services.payment_ccp_guarantee_fund_r249 import PaymentCCPGuaranteeFundR249
+from korenet_infrastructure.services.payment_ccp_risk_model_r249 import PaymentCCPRiskModelR249
+from korenet_infrastructure.services.payment_ccp_reporting_r249 import PaymentCCPReportingR249
+from korenet_infrastructure.services.payment_pv_p_settlement_r250 import PaymentPvPSettlementR250
+from korenet_infrastructure.services.payment_pv_p_settlement_engine_r250 import PaymentPvPSettlementEngineR250
+from korenet_infrastructure.services.payment_pv_pfx_matcher_r250 import PaymentPvPFXMatcherR250
+from korenet_infrastructure.services.payment_pv_p_netting_optimizer_r250 import PaymentPvPNettingOptimizerR250
+from korenet_infrastructure.services.payment_pv_p_liquidity_bridge_r250 import PaymentPvPLiquidityBridgeR250
+from korenet_infrastructure.services.payment_pv_p_risk_calculator_r250 import PaymentPvPRiskCalculatorR250
+from korenet_infrastructure.services.payment_pv_p_time_zone_handler_r250 import PaymentPvPTimeZoneHandlerR250
+from korenet_infrastructure.services.payment_pv_p_reporting_r250 import PaymentPvPReportingR250
+from korenet_infrastructure.services.payment_correspondent_banking_r251 import PaymentCorrespondentBankingR251
+from korenet_infrastructure.services.payment_nostro_account_manager_r251 import PaymentNostroAccountManagerR251
+from korenet_infrastructure.services.payment_vostro_account_manager_r251 import PaymentVostroAccountManagerR251
+from korenet_infrastructure.services.payment_correspondent_fee_engine_r251 import PaymentCorrespondentFeeEngineR251
+from korenet_infrastructure.services.payment_correspondent_kycr251 import PaymentCorrespondentKYCR251
+from korenet_infrastructure.services.payment_correspondent_limits_r251 import PaymentCorrespondentLimitsR251
+from korenet_infrastructure.services.payment_correspondent_routing_r251 import PaymentCorrespondentRoutingR251
+from korenet_infrastructure.services.payment_correspondent_reporting_r251 import PaymentCorrespondentReportingR251
+from korenet_infrastructure.services.payment_swif_tgpi_tracker_r252 import PaymentSWIFTgpiTrackerR252
+from korenet_infrastructure.services.payment_swif_tgpi_observer_r252 import PaymentSWIFTgpiObserverR252
+from korenet_infrastructure.services.payment_swif_tgpi_stop_and_recall_r252 import PaymentSWIFTgpiStopAndRecallR252
+from korenet_infrastructure.services.payment_swif_tgpi_case_manager_r252 import PaymentSWIFTgpiCaseManagerR252
+from korenet_infrastructure.services.payment_swif_tgpi_pre_validation_r252 import PaymentSWIFTgpiPreValidationR252
+from korenet_infrastructure.services.payment_swif_tgpi_directory_r252 import PaymentSWIFTgpiDirectoryR252
+from korenet_infrastructure.services.payment_swif_tgpi_analytics_r252 import PaymentSWIFTgpiAnalyticsR252
+from korenet_infrastructure.services.payment_swif_tgpi_compliance_r252 import PaymentSWIFTgpiComplianceR252
+from korenet_infrastructure.services.payment_cross_border_compliance_r253 import PaymentCrossBorderComplianceR253
+from korenet_infrastructure.services.payment_cross_border_sanctions_r253 import PaymentCrossBorderSanctionsR253
+from korenet_infrastructure.services.payment_cross_border_amlr253 import PaymentCrossBorderAMLR253
+from korenet_infrastructure.services.payment_cross_border_exchange_control_r253 import PaymentCrossBorderExchangeControlR253
+from korenet_infrastructure.services.payment_cross_border_tax_reporting_r253 import PaymentCrossBorderTaxReportingR253
+from korenet_infrastructure.services.payment_cross_border_documentary_r253 import PaymentCrossBorderDocumentaryR253
+from korenet_infrastructure.services.payment_cross_border_embargos_r253 import PaymentCrossBorderEmbargosR253
+from korenet_infrastructure.services.payment_cross_border_reporting_r253 import PaymentCrossBorderReportingR253
+from korenet_infrastructure.services.payment_remittance_corridor_r254 import PaymentRemittanceCorridorR254
+from korenet_infrastructure.services.payment_remittance_pricing_r254 import PaymentRemittancePricingR254
+from korenet_infrastructure.services.payment_remittance_compliance_r254 import PaymentRemittanceComplianceR254
+from korenet_infrastructure.services.payment_remittance_partner_r254 import PaymentRemittancePartnerR254
+from korenet_infrastructure.services.payment_remittance_payout_r254 import PaymentRemittancePayoutR254
+from korenet_infrastructure.services.payment_remittance_fxr254 import PaymentRemittanceFXR254
+from korenet_infrastructure.services.payment_remittance_tracking_r254 import PaymentRemittanceTrackingR254
+from korenet_infrastructure.services.payment_remittance_reporting_r254 import PaymentRemittanceReportingR254
+from korenet_infrastructure.services.payment_remittance_aggregator_r255 import PaymentRemittanceAggregatorR255
+from korenet_infrastructure.services.payment_remittance_mobile_r255 import PaymentRemittanceMobileR255
+from korenet_infrastructure.services.payment_remittance_cash_pickup_r255 import PaymentRemittanceCashPickupR255
+from korenet_infrastructure.services.payment_remittance_wallet_r255 import PaymentRemittanceWalletR255
+from korenet_infrastructure.services.payment_remittance_bulk_r255 import PaymentRemittanceBulkR255
+from korenet_infrastructure.services.payment_remittance_regulatory_r255 import PaymentRemittanceRegulatoryR255
+from korenet_infrastructure.services.payment_remittance_slar255 import PaymentRemittanceSLAR255
+from korenet_infrastructure.services.payment_remittance_analytics_r255 import PaymentRemittanceAnalyticsR255
+from korenet_infrastructure.services.payment_multi_currency_treasury_r256 import PaymentMultiCurrencyTreasuryR256
+from korenet_infrastructure.services.payment_treasury_cash_pooling_r256 import PaymentTreasuryCashPoolingR256
+from korenet_infrastructure.services.payment_treasury_forecasting_r256 import PaymentTreasuryForecastingR256
+from korenet_infrastructure.services.payment_treasury_investment_r256 import PaymentTreasuryInvestmentR256
+from korenet_infrastructure.services.payment_treasury_borrowing_r256 import PaymentTreasuryBorrowingR256
+from korenet_infrastructure.services.payment_treasury_intercompany_r256 import PaymentTreasuryIntercompanyR256
+from korenet_infrastructure.services.payment_treasury_hedging_r256 import PaymentTreasuryHedgingR256
+from korenet_infrastructure.services.payment_treasury_reporting_r256 import PaymentTreasuryReportingR256
+from korenet_infrastructure.services.payment_fx_exposure_manager_r257 import PaymentFXExposureManagerR257
+from korenet_infrastructure.services.payment_fx_forward_book_r257 import PaymentFXForwardBookR257
+from korenet_infrastructure.services.payment_fx_option_book_r257 import PaymentFXOptionBookR257
+from korenet_infrastructure.services.payment_fx_swap_manager_r257 import PaymentFXSwapManagerR257
+from korenet_infrastructure.services.payment_fx_spot_desk_r257 import PaymentFXSpotDeskR257
+from korenet_infrastructure.services.payment_fx_netting_service_r257 import PaymentFXNettingServiceR257
+from korenet_infrastructure.services.payment_fx_settlement_r257 import PaymentFXSettlementR257
+from korenet_infrastructure.services.payment_fx_reporting_r257 import PaymentFXReportingR257
+from korenet_infrastructure.services.payment_hedging_strategy_r258 import PaymentHedgingStrategyR258
+from korenet_infrastructure.services.payment_hedging_execution_r258 import PaymentHedgingExecutionR258
+from korenet_infrastructure.services.payment_hedging_accounting_r258 import PaymentHedgingAccountingR258
+from korenet_infrastructure.services.payment_hedging_effectiveness_r258 import PaymentHedgingEffectivenessR258
+from korenet_infrastructure.services.payment_hedging_rebalancer_r258 import PaymentHedgingRebalancerR258
+from korenet_infrastructure.services.payment_hedging_cost_analyzer_r258 import PaymentHedgingCostAnalyzerR258
+from korenet_infrastructure.services.payment_hedging_risk_metrics_r258 import PaymentHedgingRiskMetricsR258
+from korenet_infrastructure.services.payment_hedging_reporting_r258 import PaymentHedgingReportingR258
+from korenet_infrastructure.services.payment_factory_hub_r259 import PaymentFactoryHubR259
+from korenet_infrastructure.services.payment_factory_router_r259 import PaymentFactoryRouterR259
+from korenet_infrastructure.services.payment_factory_formatter_r259 import PaymentFactoryFormatterR259
+from korenet_infrastructure.services.payment_factory_approval_r259 import PaymentFactoryApprovalR259
+from korenet_infrastructure.services.payment_factory_batching_r259 import PaymentFactoryBatchingR259
+from korenet_infrastructure.services.payment_factory_reconciliation_r259 import PaymentFactoryReconciliationR259
+from korenet_infrastructure.services.payment_factory_exception_r259 import PaymentFactoryExceptionR259
+from korenet_infrastructure.services.payment_factory_reporting_r259 import PaymentFactoryReportingR259
+from korenet_infrastructure.services.payment_global_cash_pooling_r260 import PaymentGlobalCashPoolingR260
+from korenet_infrastructure.services.payment_cash_concentration_r260 import PaymentCashConcentrationR260
+from korenet_infrastructure.services.payment_notional_pooling_r260 import PaymentNotionalPoolingR260
+from korenet_infrastructure.services.payment_physical_pooling_r260 import PaymentPhysicalPoolingR260
+from korenet_infrastructure.services.payment_cash_visibility_r260 import PaymentCashVisibilityR260
+from korenet_infrastructure.services.payment_cash_forecast_r260 import PaymentCashForecastR260
+from korenet_infrastructure.services.payment_cash_allocation_r260 import PaymentCashAllocationR260
+from korenet_infrastructure.services.payment_cash_reporting_r260 import PaymentCashReportingR260
+from korenet_infrastructure.services.payment_sarb_prudential_reporting_r261 import PaymentSARBPrudentialReportingR261
+from korenet_infrastructure.services.payment_sarbba100_r261 import PaymentSARBBA100R261
+from korenet_infrastructure.services.payment_sarbba200_r261 import PaymentSARBBA200R261
+from korenet_infrastructure.services.payment_sarbba300_r261 import PaymentSARBBA300R261
+from korenet_infrastructure.services.payment_sarbba600_r261 import PaymentSARBBA600R261
+from korenet_infrastructure.services.payment_sarbba700_r261 import PaymentSARBBA700R261
+from korenet_infrastructure.services.payment_sarb_statistical_r261 import PaymentSARBStatisticalR261
+from korenet_infrastructure.services.payment_sarb_macroprudential_r261 import PaymentSARBMacroprudentialR261
+from korenet_infrastructure.services.payment_pasa_scheme_compliance_r262 import PaymentPASASchemeComplianceR262
+from korenet_infrastructure.services.payment_pasaeft_compliance_r262 import PaymentPASAEFTComplianceR262
+from korenet_infrastructure.services.payment_pasartc_compliance_r262 import PaymentPASARTCComplianceR262
+from korenet_infrastructure.services.payment_pasa_card_compliance_r262 import PaymentPASACardComplianceR262
+from korenet_infrastructure.services.payment_pasa_clearing_compliance_r262 import PaymentPASAClearingComplianceR262
+from korenet_infrastructure.services.payment_pasa_settlement_compliance_r262 import PaymentPASASettlementComplianceR262
+from korenet_infrastructure.services.payment_pasa_dispute_compliance_r262 import PaymentPASADisputeComplianceR262
+from korenet_infrastructure.services.payment_pasa_reporting_r262 import PaymentPASAReportingR262
+from korenet_infrastructure.services.payment_exchange_control_r263 import PaymentExchangeControlR263
+from korenet_infrastructure.services.payment_bo_p_reporting_r263 import PaymentBoPReportingR263
+from korenet_infrastructure.services.payment_cross_transaction_r263 import PaymentCrossTransactionR263
+from korenet_infrastructure.services.payment_excon_ruling_r263 import PaymentExconRulingR263
+from korenet_infrastructure.services.payment_excon_limits_r263 import PaymentExconLimitsR263
+from korenet_infrastructure.services.payment_excon_documentary_r263 import PaymentExconDocumentaryR263
+from korenet_infrastructure.services.payment_excon_auto_dealer_r263 import PaymentExconAutoDealerR263
+from korenet_infrastructure.services.payment_excon_reporting_r263 import PaymentExconReportingR263
+from korenet_infrastructure.services.payment_ficakyc_orchestration_r264 import PaymentFICAKYCOrchestrationR264
+from korenet_infrastructure.services.payment_fica_verification_r264 import PaymentFICAVerificationR264
+from korenet_infrastructure.services.payment_kyc_risk_scoring_r264 import PaymentKYCRiskScoringR264
+from korenet_infrastructure.services.payment_edd_processor_r264 import PaymentEDDProcessorR264
+from korenet_infrastructure.services.payment_cdd_refresh_r264 import PaymentCDDRefreshR264
+from korenet_infrastructure.services.payment_beneficial_owner_r264 import PaymentBeneficialOwnerR264
+from korenet_infrastructure.services.payment_pep_screening_r264 import PaymentPEPScreeningR264
+from korenet_infrastructure.services.payment_kyc_reporting_r264 import PaymentKYCReportingR264
+from korenet_infrastructure.services.payment_aml_transaction_monitoring_r265 import PaymentAMLTransactionMonitoringR265
+from korenet_infrastructure.services.payment_aml_pattern_detection_r265 import PaymentAMLPatternDetectionR265
+from korenet_infrastructure.services.payment_aml_alert_manager_r265 import PaymentAMLAlertManagerR265
+from korenet_infrastructure.services.payment_aml_case_manager_r265 import PaymentAMLCaseManagerR265
+from korenet_infrastructure.services.payment_amlsar_filing_r265 import PaymentAMLSARFilingR265
+from korenet_infrastructure.services.payment_aml_risk_assessment_r265 import PaymentAMLRiskAssessmentR265
+from korenet_infrastructure.services.payment_aml_typology_r265 import PaymentAMLTypologyR265
+from korenet_infrastructure.services.payment_aml_reporting_r265 import PaymentAMLReportingR265
+from korenet_infrastructure.services.payment_sanctions_screening_auto_r266 import PaymentSanctionsScreeningAutoR266
+from korenet_infrastructure.services.payment_sanctions_list_manager_r266 import PaymentSanctionsListManagerR266
+from korenet_infrastructure.services.payment_sanctions_fuzzy_match_r266 import PaymentSanctionsFuzzyMatchR266
+from korenet_infrastructure.services.payment_sanctions_alert_r266 import PaymentSanctionsAlertR266
+from korenet_infrastructure.services.payment_sanctions_escalation_r266 import PaymentSanctionsEscalationR266
+from korenet_infrastructure.services.payment_sanctions_exemption_r266 import PaymentSanctionsExemptionR266
+from korenet_infrastructure.services.payment_sanctions_country_risk_r266 import PaymentSanctionsCountryRiskR266
+from korenet_infrastructure.services.payment_sanctions_reporting_r266 import PaymentSanctionsReportingR266
+from korenet_infrastructure.services.payment_pep_monitoring_r267 import PaymentPEPMonitoringR267
+from korenet_infrastructure.services.payment_pep_database_r267 import PaymentPEPDatabaseR267
+from korenet_infrastructure.services.payment_pep_risk_scoring_r267 import PaymentPEPRiskScoringR267
+from korenet_infrastructure.services.payment_pep_relationship_mapper_r267 import PaymentPEPRelationshipMapperR267
+from korenet_infrastructure.services.payment_pep_review_workflow_r267 import PaymentPEPReviewWorkflowR267
+from korenet_infrastructure.services.payment_pep_escalation_r267 import PaymentPEPEscalationR267
+from korenet_infrastructure.services.payment_pep_historical_r267 import PaymentPEPHistoricalR267
+from korenet_infrastructure.services.payment_pep_reporting_r267 import PaymentPEPReportingR267
+from korenet_infrastructure.services.payment_str_filing_automation_r268 import PaymentSTRFilingAutomationR268
+from korenet_infrastructure.services.payment_str_template_manager_r268 import PaymentSTRTemplateManagerR268
+from korenet_infrastructure.services.payment_str_workflow_r268 import PaymentSTRWorkflowR268
+from korenet_infrastructure.services.payment_str_deadline_tracker_r268 import PaymentSTRDeadlineTrackerR268
+from korenet_infrastructure.services.payment_str_evidence_collector_r268 import PaymentSTREvidenceCollectorR268
+from korenet_infrastructure.services.payment_str_quality_checker_r268 import PaymentSTRQualityCheckerR268
+from korenet_infrastructure.services.payment_str_follow_up_r268 import PaymentSTRFollowUpR268
+from korenet_infrastructure.services.payment_str_reporting_r268 import PaymentSTRReportingR268
+from korenet_infrastructure.services.payment_regulatory_change_r269 import PaymentRegulatoryChangeR269
+from korenet_infrastructure.services.payment_reg_change_tracker_r269 import PaymentRegChangeTrackerR269
+from korenet_infrastructure.services.payment_reg_impact_assessment_r269 import PaymentRegImpactAssessmentR269
+from korenet_infrastructure.services.payment_reg_implementation_r269 import PaymentRegImplementationR269
+from korenet_infrastructure.services.payment_reg_testing_r269 import PaymentRegTestingR269
+from korenet_infrastructure.services.payment_reg_training_r269 import PaymentRegTrainingR269
+from korenet_infrastructure.services.payment_reg_communication_r269 import PaymentRegCommunicationR269
+from korenet_infrastructure.services.payment_reg_change_reporting_r269 import PaymentRegChangeReportingR269
+from korenet_infrastructure.services.payment_compliance_attestation_r270 import PaymentComplianceAttestationR270
+from korenet_infrastructure.services.payment_compliance_self_assessment_r270 import PaymentComplianceSelfAssessmentR270
+from korenet_infrastructure.services.payment_compliance_control_testing_r270 import PaymentComplianceControlTestingR270
+from korenet_infrastructure.services.payment_compliance_gap_analysis_r270 import PaymentComplianceGapAnalysisR270
+from korenet_infrastructure.services.payment_compliance_training_tracker_r270 import PaymentComplianceTrainingTrackerR270
+from korenet_infrastructure.services.payment_compliance_risk_register_r270 import PaymentComplianceRiskRegisterR270
+from korenet_infrastructure.services.payment_compliance_audit_trail_r270 import PaymentComplianceAuditTrailR270
+from korenet_infrastructure.services.payment_compliance_reporting_r270 import PaymentComplianceReportingR270
+from korenet_infrastructure.services.sadc_bank_bank_of_botswana import SADCBankBankOfBotswana
+from korenet_infrastructure.services.sadc_bank_first_national_bank_botswana import SADCBankFirstNationalBankBotswana
+from korenet_infrastructure.services.sadc_bank_banca_de_movelbique import SADCBankBancaDeMovelbique
+from korenet_infrastructure.services.sadc_bank_bank_of_namibia import SADCBankBankOfNamibia
+from korenet_infrastructure.services.sadc_bank_first_national_bank_namibia import SADCBankFirstNationalBankNamibia
+from korenet_infrastructure.services.sadc_bank_reserve_bank_of_zimbabwe import SADCBankReserveBankOfZimbabwe
+from korenet_infrastructure.services.sadc_bank_cbz_bank_zimbabwe import SADCBankCBZBankZimbabwe
+from korenet_infrastructure.services.sadc_bank_bank_of_zambia import SADCBankBankOfZambia
+from korenet_infrastructure.services.sadc_bank_zanaco_bank_zambia import SADCBankZanacoBankZambia
+from korenet_infrastructure.services.sadc_bank_bank_of_tanzania import SADCBankBankOfTanzania
+from korenet_infrastructure.services.sadc_bank_nmb_bank_tanzania import SADCBankNMBBankTanzania
+from korenet_infrastructure.services.sadc_bank_banque_centrale_du_congo import SADCBankBanqueCentraleDuCongo
+from korenet_infrastructure.services.sadc_bank_rawbank_drc import SADCBankRawbankDRC
+from korenet_infrastructure.services.sadc_bank_banco_nacional_de_angola import SADCBankBancoNacionalDeAngola
+from korenet_infrastructure.services.sadc_bank_reserve_bank_of_malawi import SADCBankReserveBankOfMalawi
+from korenet_infrastructure.services.sadc_bank_national_bank_of_malawi import SADCBankNationalBankOfMalawi
+from korenet_infrastructure.services.sadc_bank_central_bank_of_eswatini import SADCBankCentralBankOfEswatini
+from korenet_infrastructure.services.sadc_bank_central_bank_of_lesotho import SADCBankCentralBankOfLesotho
+from korenet_infrastructure.services.sadc_bank_bank_of_mauritius import SADCBankBankOfMauritius
+from korenet_infrastructure.services.sadc_bank_mcb_bank_mauritius import SADCBankMCBBankMauritius
+from korenet_infrastructure.services.sadc_bank_banque_centrale_de_madagascar import SADCBankBanqueCentraleDeMadagascar
+from korenet_infrastructure.services.sadc_bank_central_bank_of_seychelles import SADCBankCentralBankOfSeychelles
+from korenet_infrastructure.services.sadc_bank_banque_centrale_des_comores import SADCBankBanqueCentraleDesComores
+from korenet_infrastructure.services.sadc_bank_national_bank_of_rwanda import SADCBankNationalBankOfRwanda
+from korenet_infrastructure.services.sadc_bank_bank_of_kigali import SADCBankBankOfKigali
 
 
 # ═══════════════════════════════════════════════════════════
@@ -54202,3 +54467,7687 @@ class TestSystemOrchestrationHubR160:
         dash = mgr.get_dashboard()
         assert dash["total"] == 1
         assert "status_breakdown" in dash
+
+
+class TestPaymentRTGSSettlementEngineR241:
+    def test_create(self):
+        mgr = PaymentRTGSSettlementEngineR241()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentRTGSSettlementEngineR241()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentRTGSSettlementEngineR241()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentRTGSSettlementEngineR241()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentRTGSSettlementEngineR241"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentSettlementFinalityProcessorR241:
+    def test_create(self):
+        mgr = PaymentSettlementFinalityProcessorR241()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentSettlementFinalityProcessorR241()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentSettlementFinalityProcessorR241()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSettlementFinalityProcessorR241()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSettlementFinalityProcessorR241"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentClearingHouseGatewayR241:
+    def test_create(self):
+        mgr = PaymentClearingHouseGatewayR241()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentClearingHouseGatewayR241()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentClearingHouseGatewayR241()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentClearingHouseGatewayR241()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentClearingHouseGatewayR241"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentNettingCalculatorR241:
+    def test_create(self):
+        mgr = PaymentNettingCalculatorR241()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentNettingCalculatorR241()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentNettingCalculatorR241()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentNettingCalculatorR241()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentNettingCalculatorR241"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentPositionManagerR241:
+    def test_create(self):
+        mgr = PaymentPositionManagerR241()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentPositionManagerR241()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentPositionManagerR241()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentPositionManagerR241()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentPositionManagerR241"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentLiquidityBufferR241:
+    def test_create(self):
+        mgr = PaymentLiquidityBufferR241()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentLiquidityBufferR241()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentLiquidityBufferR241()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentLiquidityBufferR241()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentLiquidityBufferR241"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentSettlementQueueR241:
+    def test_create(self):
+        mgr = PaymentSettlementQueueR241()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentSettlementQueueR241()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentSettlementQueueR241()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSettlementQueueR241()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSettlementQueueR241"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentBatchProcessorR241:
+    def test_create(self):
+        mgr = PaymentBatchProcessorR241()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentBatchProcessorR241()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentBatchProcessorR241()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentBatchProcessorR241()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentBatchProcessorR241"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentDeferredNetSettlementR242:
+    def test_create(self):
+        mgr = PaymentDeferredNetSettlementR242()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentDeferredNetSettlementR242()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentDeferredNetSettlementR242()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentDeferredNetSettlementR242()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentDeferredNetSettlementR242"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentDNSBatchAggregatorR242:
+    def test_create(self):
+        mgr = PaymentDNSBatchAggregatorR242()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentDNSBatchAggregatorR242()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentDNSBatchAggregatorR242()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentDNSBatchAggregatorR242()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentDNSBatchAggregatorR242"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentDNSPositionCalculatorR242:
+    def test_create(self):
+        mgr = PaymentDNSPositionCalculatorR242()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentDNSPositionCalculatorR242()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentDNSPositionCalculatorR242()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentDNSPositionCalculatorR242()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentDNSPositionCalculatorR242"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentDNSClearingWindowR242:
+    def test_create(self):
+        mgr = PaymentDNSClearingWindowR242()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentDNSClearingWindowR242()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentDNSClearingWindowR242()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentDNSClearingWindowR242()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentDNSClearingWindowR242"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentDNSSettlementSchedulerR242:
+    def test_create(self):
+        mgr = PaymentDNSSettlementSchedulerR242()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentDNSSettlementSchedulerR242()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentDNSSettlementSchedulerR242()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentDNSSettlementSchedulerR242()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentDNSSettlementSchedulerR242"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentDNSNettingEngineR242:
+    def test_create(self):
+        mgr = PaymentDNSNettingEngineR242()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentDNSNettingEngineR242()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentDNSNettingEngineR242()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentDNSNettingEngineR242()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentDNSNettingEngineR242"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentDNSLiquidityPoolR242:
+    def test_create(self):
+        mgr = PaymentDNSLiquidityPoolR242()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentDNSLiquidityPoolR242()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentDNSLiquidityPoolR242()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentDNSLiquidityPoolR242()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentDNSLiquidityPoolR242"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentDNSReconciliationR242:
+    def test_create(self):
+        mgr = PaymentDNSReconciliationR242()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentDNSReconciliationR242()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentDNSReconciliationR242()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentDNSReconciliationR242()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentDNSReconciliationR242"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentCentralSecuritiesDepositoryR243:
+    def test_create(self):
+        mgr = PaymentCentralSecuritiesDepositoryR243()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentCentralSecuritiesDepositoryR243()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentCentralSecuritiesDepositoryR243()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCentralSecuritiesDepositoryR243()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCentralSecuritiesDepositoryR243"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentCSDAccountManagerR243:
+    def test_create(self):
+        mgr = PaymentCSDAccountManagerR243()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentCSDAccountManagerR243()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentCSDAccountManagerR243()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCSDAccountManagerR243()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCSDAccountManagerR243"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentCSDSettlementMatcherR243:
+    def test_create(self):
+        mgr = PaymentCSDSettlementMatcherR243()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentCSDSettlementMatcherR243()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentCSDSettlementMatcherR243()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCSDSettlementMatcherR243()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCSDSettlementMatcherR243"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentCSDCorporateActionsR243:
+    def test_create(self):
+        mgr = PaymentCSDCorporateActionsR243()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentCSDCorporateActionsR243()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentCSDCorporateActionsR243()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCSDCorporateActionsR243()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCSDCorporateActionsR243"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentCSDCustodyServiceR243:
+    def test_create(self):
+        mgr = PaymentCSDCustodyServiceR243()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentCSDCustodyServiceR243()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentCSDCustodyServiceR243()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCSDCustodyServiceR243()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCSDCustodyServiceR243"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentCSDDividendProcessorR243:
+    def test_create(self):
+        mgr = PaymentCSDDividendProcessorR243()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentCSDDividendProcessorR243()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentCSDDividendProcessorR243()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCSDDividendProcessorR243()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCSDDividendProcessorR243"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentCSDTaxHandlerR243:
+    def test_create(self):
+        mgr = PaymentCSDTaxHandlerR243()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentCSDTaxHandlerR243()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentCSDTaxHandlerR243()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCSDTaxHandlerR243()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCSDTaxHandlerR243"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentCSDReportingR243:
+    def test_create(self):
+        mgr = PaymentCSDReportingR243()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentCSDReportingR243()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentCSDReportingR243()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCSDReportingR243()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCSDReportingR243"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentSecuritiesSettlementR244:
+    def test_create(self):
+        mgr = PaymentSecuritiesSettlementR244()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentSecuritiesSettlementR244()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentSecuritiesSettlementR244()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSecuritiesSettlementR244()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSecuritiesSettlementR244"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentSSSTradeMatcherR244:
+    def test_create(self):
+        mgr = PaymentSSSTradeMatcherR244()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentSSSTradeMatcherR244()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentSSSTradeMatcherR244()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSSSTradeMatcherR244()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSSSTradeMatcherR244"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentSSSSettlementInstructionR244:
+    def test_create(self):
+        mgr = PaymentSSSSettlementInstructionR244()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentSSSSettlementInstructionR244()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentSSSSettlementInstructionR244()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSSSSettlementInstructionR244()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSSSSettlementInstructionR244"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentSSSFailsManagerR244:
+    def test_create(self):
+        mgr = PaymentSSSFailsManagerR244()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentSSSFailsManagerR244()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentSSSFailsManagerR244()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSSSFailsManagerR244()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSSSFailsManagerR244"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentSSSPartialSettlementR244:
+    def test_create(self):
+        mgr = PaymentSSSPartialSettlementR244()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentSSSPartialSettlementR244()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentSSSPartialSettlementR244()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSSSPartialSettlementR244()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSSSPartialSettlementR244"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentSSSChainResolutionR244:
+    def test_create(self):
+        mgr = PaymentSSSChainResolutionR244()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentSSSChainResolutionR244()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentSSSChainResolutionR244()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSSSChainResolutionR244()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSSSChainResolutionR244"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentSSSPenaltyCalculatorR244:
+    def test_create(self):
+        mgr = PaymentSSSPenaltyCalculatorR244()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentSSSPenaltyCalculatorR244()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentSSSPenaltyCalculatorR244()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSSSPenaltyCalculatorR244()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSSSPenaltyCalculatorR244"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentSSSReportingR244:
+    def test_create(self):
+        mgr = PaymentSSSReportingR244()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentSSSReportingR244()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentSSSReportingR244()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSSSReportingR244()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSSSReportingR244"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentCollateralManagementR245:
+    def test_create(self):
+        mgr = PaymentCollateralManagementR245()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentCollateralManagementR245()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentCollateralManagementR245()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCollateralManagementR245()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCollateralManagementR245"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentCollateralValuationR245:
+    def test_create(self):
+        mgr = PaymentCollateralValuationR245()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentCollateralValuationR245()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentCollateralValuationR245()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCollateralValuationR245()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCollateralValuationR245"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentCollateralEligibilityR245:
+    def test_create(self):
+        mgr = PaymentCollateralEligibilityR245()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentCollateralEligibilityR245()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentCollateralEligibilityR245()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCollateralEligibilityR245()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCollateralEligibilityR245"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentCollateralOptimizationR245:
+    def test_create(self):
+        mgr = PaymentCollateralOptimizationR245()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentCollateralOptimizationR245()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentCollateralOptimizationR245()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCollateralOptimizationR245()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCollateralOptimizationR245"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentMarginCallProcessorR245:
+    def test_create(self):
+        mgr = PaymentMarginCallProcessorR245()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentMarginCallProcessorR245()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentMarginCallProcessorR245()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentMarginCallProcessorR245()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentMarginCallProcessorR245"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentCollateralSubstitutionR245:
+    def test_create(self):
+        mgr = PaymentCollateralSubstitutionR245()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentCollateralSubstitutionR245()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentCollateralSubstitutionR245()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCollateralSubstitutionR245()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCollateralSubstitutionR245"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentHaircutCalculatorR245:
+    def test_create(self):
+        mgr = PaymentHaircutCalculatorR245()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentHaircutCalculatorR245()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentHaircutCalculatorR245()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentHaircutCalculatorR245()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentHaircutCalculatorR245"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentCollateralReportingR245:
+    def test_create(self):
+        mgr = PaymentCollateralReportingR245()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentCollateralReportingR245()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentCollateralReportingR245()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCollateralReportingR245()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCollateralReportingR245"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentTriPartyAgentR246:
+    def test_create(self):
+        mgr = PaymentTriPartyAgentR246()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentTriPartyAgentR246()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentTriPartyAgentR246()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentTriPartyAgentR246()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentTriPartyAgentR246"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentTriPartyAllocationR246:
+    def test_create(self):
+        mgr = PaymentTriPartyAllocationR246()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentTriPartyAllocationR246()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentTriPartyAllocationR246()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentTriPartyAllocationR246()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentTriPartyAllocationR246"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentTriPartySettlementR246:
+    def test_create(self):
+        mgr = PaymentTriPartySettlementR246()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentTriPartySettlementR246()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentTriPartySettlementR246()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentTriPartySettlementR246()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentTriPartySettlementR246"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentTriPartyReportingR246:
+    def test_create(self):
+        mgr = PaymentTriPartyReportingR246()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentTriPartyReportingR246()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentTriPartyReportingR246()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentTriPartyReportingR246()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentTriPartyReportingR246"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentTriPartyEligibilityR246:
+    def test_create(self):
+        mgr = PaymentTriPartyEligibilityR246()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentTriPartyEligibilityR246()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentTriPartyEligibilityR246()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentTriPartyEligibilityR246()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentTriPartyEligibilityR246"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentTriPartyOptimizationR246:
+    def test_create(self):
+        mgr = PaymentTriPartyOptimizationR246()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentTriPartyOptimizationR246()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentTriPartyOptimizationR246()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentTriPartyOptimizationR246()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentTriPartyOptimizationR246"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentTriPartyMarginR246:
+    def test_create(self):
+        mgr = PaymentTriPartyMarginR246()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentTriPartyMarginR246()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentTriPartyMarginR246()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentTriPartyMarginR246()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentTriPartyMarginR246"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentTriPartyReconciliationR246:
+    def test_create(self):
+        mgr = PaymentTriPartyReconciliationR246()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentTriPartyReconciliationR246()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentTriPartyReconciliationR246()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentTriPartyReconciliationR246()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentTriPartyReconciliationR246"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentTradeRepositoryR247:
+    def test_create(self):
+        mgr = PaymentTradeRepositoryR247()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentTradeRepositoryR247()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentTradeRepositoryR247()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentTradeRepositoryR247()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentTradeRepositoryR247"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentTradeReportingEngineR247:
+    def test_create(self):
+        mgr = PaymentTradeReportingEngineR247()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentTradeReportingEngineR247()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentTradeReportingEngineR247()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentTradeReportingEngineR247()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentTradeReportingEngineR247"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentTradeMatchingServiceR247:
+    def test_create(self):
+        mgr = PaymentTradeMatchingServiceR247()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentTradeMatchingServiceR247()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentTradeMatchingServiceR247()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentTradeMatchingServiceR247()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentTradeMatchingServiceR247"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentTradeLifecycleR247:
+    def test_create(self):
+        mgr = PaymentTradeLifecycleR247()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentTradeLifecycleR247()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentTradeLifecycleR247()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentTradeLifecycleR247()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentTradeLifecycleR247"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentTradeConfirmationR247:
+    def test_create(self):
+        mgr = PaymentTradeConfirmationR247()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentTradeConfirmationR247()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentTradeConfirmationR247()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentTradeConfirmationR247()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentTradeConfirmationR247"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentTradeAffirmationR247:
+    def test_create(self):
+        mgr = PaymentTradeAffirmationR247()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentTradeAffirmationR247()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentTradeAffirmationR247()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentTradeAffirmationR247()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentTradeAffirmationR247"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentTradeNettingR247:
+    def test_create(self):
+        mgr = PaymentTradeNettingR247()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentTradeNettingR247()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentTradeNettingR247()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentTradeNettingR247()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentTradeNettingR247"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentTradeAnalyticsR247:
+    def test_create(self):
+        mgr = PaymentTradeAnalyticsR247()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentTradeAnalyticsR247()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentTradeAnalyticsR247()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentTradeAnalyticsR247()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentTradeAnalyticsR247"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentMarketInfrastructureR248:
+    def test_create(self):
+        mgr = PaymentMarketInfrastructureR248()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentMarketInfrastructureR248()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentMarketInfrastructureR248()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentMarketInfrastructureR248()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentMarketInfrastructureR248"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentMarketDataFeedR248:
+    def test_create(self):
+        mgr = PaymentMarketDataFeedR248()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentMarketDataFeedR248()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentMarketDataFeedR248()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentMarketDataFeedR248()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentMarketDataFeedR248"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentMarketConnectivityR248:
+    def test_create(self):
+        mgr = PaymentMarketConnectivityR248()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentMarketConnectivityR248()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentMarketConnectivityR248()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentMarketConnectivityR248()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentMarketConnectivityR248"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentMarketOrderRouterR248:
+    def test_create(self):
+        mgr = PaymentMarketOrderRouterR248()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentMarketOrderRouterR248()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentMarketOrderRouterR248()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentMarketOrderRouterR248()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentMarketOrderRouterR248"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentMarketExecutionR248:
+    def test_create(self):
+        mgr = PaymentMarketExecutionR248()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentMarketExecutionR248()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentMarketExecutionR248()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentMarketExecutionR248()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentMarketExecutionR248"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentMarketRiskGatewayR248:
+    def test_create(self):
+        mgr = PaymentMarketRiskGatewayR248()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentMarketRiskGatewayR248()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentMarketRiskGatewayR248()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentMarketRiskGatewayR248()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentMarketRiskGatewayR248"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentMarketSurveillanceR248:
+    def test_create(self):
+        mgr = PaymentMarketSurveillanceR248()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentMarketSurveillanceR248()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentMarketSurveillanceR248()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentMarketSurveillanceR248()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentMarketSurveillanceR248"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentMarketReportingR248:
+    def test_create(self):
+        mgr = PaymentMarketReportingR248()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentMarketReportingR248()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentMarketReportingR248()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentMarketReportingR248()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentMarketReportingR248"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentCentralCounterpartyR249:
+    def test_create(self):
+        mgr = PaymentCentralCounterpartyR249()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentCentralCounterpartyR249()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentCentralCounterpartyR249()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCentralCounterpartyR249()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCentralCounterpartyR249"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentCCPClearingR249:
+    def test_create(self):
+        mgr = PaymentCCPClearingR249()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentCCPClearingR249()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentCCPClearingR249()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCCPClearingR249()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCCPClearingR249"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentCCPDefaultManagementR249:
+    def test_create(self):
+        mgr = PaymentCCPDefaultManagementR249()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentCCPDefaultManagementR249()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentCCPDefaultManagementR249()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCCPDefaultManagementR249()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCCPDefaultManagementR249"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentCCPMarginEngineR249:
+    def test_create(self):
+        mgr = PaymentCCPMarginEngineR249()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentCCPMarginEngineR249()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentCCPMarginEngineR249()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCCPMarginEngineR249()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCCPMarginEngineR249"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentCCPPositionKeeperR249:
+    def test_create(self):
+        mgr = PaymentCCPPositionKeeperR249()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentCCPPositionKeeperR249()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentCCPPositionKeeperR249()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCCPPositionKeeperR249()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCCPPositionKeeperR249"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentCCPGuaranteeFundR249:
+    def test_create(self):
+        mgr = PaymentCCPGuaranteeFundR249()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentCCPGuaranteeFundR249()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentCCPGuaranteeFundR249()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCCPGuaranteeFundR249()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCCPGuaranteeFundR249"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentCCPRiskModelR249:
+    def test_create(self):
+        mgr = PaymentCCPRiskModelR249()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentCCPRiskModelR249()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentCCPRiskModelR249()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCCPRiskModelR249()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCCPRiskModelR249"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentCCPReportingR249:
+    def test_create(self):
+        mgr = PaymentCCPReportingR249()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentCCPReportingR249()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentCCPReportingR249()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCCPReportingR249()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCCPReportingR249"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentPvPSettlementR250:
+    def test_create(self):
+        mgr = PaymentPvPSettlementR250()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentPvPSettlementR250()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentPvPSettlementR250()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentPvPSettlementR250()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentPvPSettlementR250"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentPvPSettlementEngineR250:
+    def test_create(self):
+        mgr = PaymentPvPSettlementEngineR250()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentPvPSettlementEngineR250()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentPvPSettlementEngineR250()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentPvPSettlementEngineR250()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentPvPSettlementEngineR250"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentPvPFXMatcherR250:
+    def test_create(self):
+        mgr = PaymentPvPFXMatcherR250()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentPvPFXMatcherR250()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentPvPFXMatcherR250()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentPvPFXMatcherR250()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentPvPFXMatcherR250"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentPvPNettingOptimizerR250:
+    def test_create(self):
+        mgr = PaymentPvPNettingOptimizerR250()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentPvPNettingOptimizerR250()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentPvPNettingOptimizerR250()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentPvPNettingOptimizerR250()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentPvPNettingOptimizerR250"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentPvPLiquidityBridgeR250:
+    def test_create(self):
+        mgr = PaymentPvPLiquidityBridgeR250()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentPvPLiquidityBridgeR250()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentPvPLiquidityBridgeR250()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentPvPLiquidityBridgeR250()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentPvPLiquidityBridgeR250"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentPvPRiskCalculatorR250:
+    def test_create(self):
+        mgr = PaymentPvPRiskCalculatorR250()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentPvPRiskCalculatorR250()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentPvPRiskCalculatorR250()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentPvPRiskCalculatorR250()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentPvPRiskCalculatorR250"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentPvPTimeZoneHandlerR250:
+    def test_create(self):
+        mgr = PaymentPvPTimeZoneHandlerR250()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentPvPTimeZoneHandlerR250()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentPvPTimeZoneHandlerR250()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentPvPTimeZoneHandlerR250()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentPvPTimeZoneHandlerR250"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentPvPReportingR250:
+    def test_create(self):
+        mgr = PaymentPvPReportingR250()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentPvPReportingR250()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentPvPReportingR250()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentPvPReportingR250()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentPvPReportingR250"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentCorrespondentBankingR251:
+    def test_create(self):
+        mgr = PaymentCorrespondentBankingR251()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentCorrespondentBankingR251()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentCorrespondentBankingR251()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCorrespondentBankingR251()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCorrespondentBankingR251"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentNostroAccountManagerR251:
+    def test_create(self):
+        mgr = PaymentNostroAccountManagerR251()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentNostroAccountManagerR251()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentNostroAccountManagerR251()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentNostroAccountManagerR251()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentNostroAccountManagerR251"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentVostroAccountManagerR251:
+    def test_create(self):
+        mgr = PaymentVostroAccountManagerR251()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentVostroAccountManagerR251()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentVostroAccountManagerR251()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentVostroAccountManagerR251()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentVostroAccountManagerR251"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentCorrespondentFeeEngineR251:
+    def test_create(self):
+        mgr = PaymentCorrespondentFeeEngineR251()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentCorrespondentFeeEngineR251()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentCorrespondentFeeEngineR251()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCorrespondentFeeEngineR251()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCorrespondentFeeEngineR251"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentCorrespondentKYCR251:
+    def test_create(self):
+        mgr = PaymentCorrespondentKYCR251()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentCorrespondentKYCR251()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentCorrespondentKYCR251()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCorrespondentKYCR251()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCorrespondentKYCR251"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentCorrespondentLimitsR251:
+    def test_create(self):
+        mgr = PaymentCorrespondentLimitsR251()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentCorrespondentLimitsR251()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentCorrespondentLimitsR251()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCorrespondentLimitsR251()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCorrespondentLimitsR251"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentCorrespondentRoutingR251:
+    def test_create(self):
+        mgr = PaymentCorrespondentRoutingR251()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentCorrespondentRoutingR251()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentCorrespondentRoutingR251()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCorrespondentRoutingR251()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCorrespondentRoutingR251"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentCorrespondentReportingR251:
+    def test_create(self):
+        mgr = PaymentCorrespondentReportingR251()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentCorrespondentReportingR251()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentCorrespondentReportingR251()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCorrespondentReportingR251()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCorrespondentReportingR251"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentSWIFTgpiTrackerR252:
+    def test_create(self):
+        mgr = PaymentSWIFTgpiTrackerR252()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentSWIFTgpiTrackerR252()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentSWIFTgpiTrackerR252()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSWIFTgpiTrackerR252()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSWIFTgpiTrackerR252"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentSWIFTgpiObserverR252:
+    def test_create(self):
+        mgr = PaymentSWIFTgpiObserverR252()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentSWIFTgpiObserverR252()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentSWIFTgpiObserverR252()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSWIFTgpiObserverR252()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSWIFTgpiObserverR252"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentSWIFTgpiStopAndRecallR252:
+    def test_create(self):
+        mgr = PaymentSWIFTgpiStopAndRecallR252()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentSWIFTgpiStopAndRecallR252()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentSWIFTgpiStopAndRecallR252()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSWIFTgpiStopAndRecallR252()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSWIFTgpiStopAndRecallR252"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentSWIFTgpiCaseManagerR252:
+    def test_create(self):
+        mgr = PaymentSWIFTgpiCaseManagerR252()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentSWIFTgpiCaseManagerR252()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentSWIFTgpiCaseManagerR252()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSWIFTgpiCaseManagerR252()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSWIFTgpiCaseManagerR252"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentSWIFTgpiPreValidationR252:
+    def test_create(self):
+        mgr = PaymentSWIFTgpiPreValidationR252()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentSWIFTgpiPreValidationR252()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentSWIFTgpiPreValidationR252()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSWIFTgpiPreValidationR252()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSWIFTgpiPreValidationR252"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentSWIFTgpiDirectoryR252:
+    def test_create(self):
+        mgr = PaymentSWIFTgpiDirectoryR252()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentSWIFTgpiDirectoryR252()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentSWIFTgpiDirectoryR252()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSWIFTgpiDirectoryR252()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSWIFTgpiDirectoryR252"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentSWIFTgpiAnalyticsR252:
+    def test_create(self):
+        mgr = PaymentSWIFTgpiAnalyticsR252()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentSWIFTgpiAnalyticsR252()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentSWIFTgpiAnalyticsR252()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSWIFTgpiAnalyticsR252()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSWIFTgpiAnalyticsR252"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentSWIFTgpiComplianceR252:
+    def test_create(self):
+        mgr = PaymentSWIFTgpiComplianceR252()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentSWIFTgpiComplianceR252()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentSWIFTgpiComplianceR252()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSWIFTgpiComplianceR252()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSWIFTgpiComplianceR252"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentCrossBorderComplianceR253:
+    def test_create(self):
+        mgr = PaymentCrossBorderComplianceR253()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentCrossBorderComplianceR253()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentCrossBorderComplianceR253()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCrossBorderComplianceR253()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCrossBorderComplianceR253"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentCrossBorderSanctionsR253:
+    def test_create(self):
+        mgr = PaymentCrossBorderSanctionsR253()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentCrossBorderSanctionsR253()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentCrossBorderSanctionsR253()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCrossBorderSanctionsR253()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCrossBorderSanctionsR253"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentCrossBorderAMLR253:
+    def test_create(self):
+        mgr = PaymentCrossBorderAMLR253()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentCrossBorderAMLR253()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentCrossBorderAMLR253()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCrossBorderAMLR253()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCrossBorderAMLR253"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentCrossBorderExchangeControlR253:
+    def test_create(self):
+        mgr = PaymentCrossBorderExchangeControlR253()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentCrossBorderExchangeControlR253()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentCrossBorderExchangeControlR253()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCrossBorderExchangeControlR253()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCrossBorderExchangeControlR253"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentCrossBorderTaxReportingR253:
+    def test_create(self):
+        mgr = PaymentCrossBorderTaxReportingR253()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentCrossBorderTaxReportingR253()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentCrossBorderTaxReportingR253()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCrossBorderTaxReportingR253()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCrossBorderTaxReportingR253"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentCrossBorderDocumentaryR253:
+    def test_create(self):
+        mgr = PaymentCrossBorderDocumentaryR253()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentCrossBorderDocumentaryR253()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentCrossBorderDocumentaryR253()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCrossBorderDocumentaryR253()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCrossBorderDocumentaryR253"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentCrossBorderEmbargosR253:
+    def test_create(self):
+        mgr = PaymentCrossBorderEmbargosR253()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentCrossBorderEmbargosR253()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentCrossBorderEmbargosR253()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCrossBorderEmbargosR253()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCrossBorderEmbargosR253"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentCrossBorderReportingR253:
+    def test_create(self):
+        mgr = PaymentCrossBorderReportingR253()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentCrossBorderReportingR253()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentCrossBorderReportingR253()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCrossBorderReportingR253()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCrossBorderReportingR253"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentRemittanceCorridorR254:
+    def test_create(self):
+        mgr = PaymentRemittanceCorridorR254()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentRemittanceCorridorR254()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentRemittanceCorridorR254()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentRemittanceCorridorR254()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentRemittanceCorridorR254"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentRemittancePricingR254:
+    def test_create(self):
+        mgr = PaymentRemittancePricingR254()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentRemittancePricingR254()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentRemittancePricingR254()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentRemittancePricingR254()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentRemittancePricingR254"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentRemittanceComplianceR254:
+    def test_create(self):
+        mgr = PaymentRemittanceComplianceR254()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentRemittanceComplianceR254()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentRemittanceComplianceR254()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentRemittanceComplianceR254()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentRemittanceComplianceR254"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentRemittancePartnerR254:
+    def test_create(self):
+        mgr = PaymentRemittancePartnerR254()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentRemittancePartnerR254()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentRemittancePartnerR254()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentRemittancePartnerR254()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentRemittancePartnerR254"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentRemittancePayoutR254:
+    def test_create(self):
+        mgr = PaymentRemittancePayoutR254()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentRemittancePayoutR254()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentRemittancePayoutR254()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentRemittancePayoutR254()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentRemittancePayoutR254"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentRemittanceFXR254:
+    def test_create(self):
+        mgr = PaymentRemittanceFXR254()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentRemittanceFXR254()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentRemittanceFXR254()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentRemittanceFXR254()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentRemittanceFXR254"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentRemittanceTrackingR254:
+    def test_create(self):
+        mgr = PaymentRemittanceTrackingR254()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentRemittanceTrackingR254()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentRemittanceTrackingR254()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentRemittanceTrackingR254()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentRemittanceTrackingR254"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentRemittanceReportingR254:
+    def test_create(self):
+        mgr = PaymentRemittanceReportingR254()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentRemittanceReportingR254()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentRemittanceReportingR254()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentRemittanceReportingR254()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentRemittanceReportingR254"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentRemittanceAggregatorR255:
+    def test_create(self):
+        mgr = PaymentRemittanceAggregatorR255()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentRemittanceAggregatorR255()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentRemittanceAggregatorR255()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentRemittanceAggregatorR255()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentRemittanceAggregatorR255"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentRemittanceMobileR255:
+    def test_create(self):
+        mgr = PaymentRemittanceMobileR255()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentRemittanceMobileR255()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentRemittanceMobileR255()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentRemittanceMobileR255()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentRemittanceMobileR255"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentRemittanceCashPickupR255:
+    def test_create(self):
+        mgr = PaymentRemittanceCashPickupR255()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentRemittanceCashPickupR255()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentRemittanceCashPickupR255()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentRemittanceCashPickupR255()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentRemittanceCashPickupR255"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentRemittanceWalletR255:
+    def test_create(self):
+        mgr = PaymentRemittanceWalletR255()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentRemittanceWalletR255()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentRemittanceWalletR255()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentRemittanceWalletR255()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentRemittanceWalletR255"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentRemittanceBulkR255:
+    def test_create(self):
+        mgr = PaymentRemittanceBulkR255()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentRemittanceBulkR255()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentRemittanceBulkR255()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentRemittanceBulkR255()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentRemittanceBulkR255"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentRemittanceRegulatoryR255:
+    def test_create(self):
+        mgr = PaymentRemittanceRegulatoryR255()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentRemittanceRegulatoryR255()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentRemittanceRegulatoryR255()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentRemittanceRegulatoryR255()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentRemittanceRegulatoryR255"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentRemittanceSLAR255:
+    def test_create(self):
+        mgr = PaymentRemittanceSLAR255()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentRemittanceSLAR255()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentRemittanceSLAR255()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentRemittanceSLAR255()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentRemittanceSLAR255"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentRemittanceAnalyticsR255:
+    def test_create(self):
+        mgr = PaymentRemittanceAnalyticsR255()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentRemittanceAnalyticsR255()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentRemittanceAnalyticsR255()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentRemittanceAnalyticsR255()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentRemittanceAnalyticsR255"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentMultiCurrencyTreasuryR256:
+    def test_create(self):
+        mgr = PaymentMultiCurrencyTreasuryR256()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentMultiCurrencyTreasuryR256()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentMultiCurrencyTreasuryR256()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentMultiCurrencyTreasuryR256()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentMultiCurrencyTreasuryR256"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentTreasuryCashPoolingR256:
+    def test_create(self):
+        mgr = PaymentTreasuryCashPoolingR256()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentTreasuryCashPoolingR256()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentTreasuryCashPoolingR256()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentTreasuryCashPoolingR256()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentTreasuryCashPoolingR256"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentTreasuryForecastingR256:
+    def test_create(self):
+        mgr = PaymentTreasuryForecastingR256()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentTreasuryForecastingR256()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentTreasuryForecastingR256()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentTreasuryForecastingR256()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentTreasuryForecastingR256"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentTreasuryInvestmentR256:
+    def test_create(self):
+        mgr = PaymentTreasuryInvestmentR256()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentTreasuryInvestmentR256()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentTreasuryInvestmentR256()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentTreasuryInvestmentR256()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentTreasuryInvestmentR256"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentTreasuryBorrowingR256:
+    def test_create(self):
+        mgr = PaymentTreasuryBorrowingR256()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentTreasuryBorrowingR256()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentTreasuryBorrowingR256()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentTreasuryBorrowingR256()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentTreasuryBorrowingR256"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentTreasuryIntercompanyR256:
+    def test_create(self):
+        mgr = PaymentTreasuryIntercompanyR256()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentTreasuryIntercompanyR256()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentTreasuryIntercompanyR256()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentTreasuryIntercompanyR256()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentTreasuryIntercompanyR256"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentTreasuryHedgingR256:
+    def test_create(self):
+        mgr = PaymentTreasuryHedgingR256()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentTreasuryHedgingR256()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentTreasuryHedgingR256()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentTreasuryHedgingR256()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentTreasuryHedgingR256"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentTreasuryReportingR256:
+    def test_create(self):
+        mgr = PaymentTreasuryReportingR256()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentTreasuryReportingR256()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentTreasuryReportingR256()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentTreasuryReportingR256()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentTreasuryReportingR256"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentFXExposureManagerR257:
+    def test_create(self):
+        mgr = PaymentFXExposureManagerR257()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentFXExposureManagerR257()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentFXExposureManagerR257()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentFXExposureManagerR257()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentFXExposureManagerR257"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentFXForwardBookR257:
+    def test_create(self):
+        mgr = PaymentFXForwardBookR257()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentFXForwardBookR257()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentFXForwardBookR257()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentFXForwardBookR257()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentFXForwardBookR257"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentFXOptionBookR257:
+    def test_create(self):
+        mgr = PaymentFXOptionBookR257()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentFXOptionBookR257()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentFXOptionBookR257()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentFXOptionBookR257()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentFXOptionBookR257"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentFXSwapManagerR257:
+    def test_create(self):
+        mgr = PaymentFXSwapManagerR257()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentFXSwapManagerR257()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentFXSwapManagerR257()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentFXSwapManagerR257()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentFXSwapManagerR257"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentFXSpotDeskR257:
+    def test_create(self):
+        mgr = PaymentFXSpotDeskR257()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentFXSpotDeskR257()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentFXSpotDeskR257()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentFXSpotDeskR257()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentFXSpotDeskR257"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentFXNettingServiceR257:
+    def test_create(self):
+        mgr = PaymentFXNettingServiceR257()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentFXNettingServiceR257()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentFXNettingServiceR257()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentFXNettingServiceR257()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentFXNettingServiceR257"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentFXSettlementR257:
+    def test_create(self):
+        mgr = PaymentFXSettlementR257()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentFXSettlementR257()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentFXSettlementR257()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentFXSettlementR257()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentFXSettlementR257"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentFXReportingR257:
+    def test_create(self):
+        mgr = PaymentFXReportingR257()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentFXReportingR257()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentFXReportingR257()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentFXReportingR257()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentFXReportingR257"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentHedgingStrategyR258:
+    def test_create(self):
+        mgr = PaymentHedgingStrategyR258()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentHedgingStrategyR258()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentHedgingStrategyR258()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentHedgingStrategyR258()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentHedgingStrategyR258"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentHedgingExecutionR258:
+    def test_create(self):
+        mgr = PaymentHedgingExecutionR258()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentHedgingExecutionR258()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentHedgingExecutionR258()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentHedgingExecutionR258()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentHedgingExecutionR258"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentHedgingAccountingR258:
+    def test_create(self):
+        mgr = PaymentHedgingAccountingR258()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentHedgingAccountingR258()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentHedgingAccountingR258()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentHedgingAccountingR258()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentHedgingAccountingR258"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentHedgingEffectivenessR258:
+    def test_create(self):
+        mgr = PaymentHedgingEffectivenessR258()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentHedgingEffectivenessR258()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentHedgingEffectivenessR258()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentHedgingEffectivenessR258()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentHedgingEffectivenessR258"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentHedgingRebalancerR258:
+    def test_create(self):
+        mgr = PaymentHedgingRebalancerR258()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentHedgingRebalancerR258()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentHedgingRebalancerR258()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentHedgingRebalancerR258()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentHedgingRebalancerR258"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentHedgingCostAnalyzerR258:
+    def test_create(self):
+        mgr = PaymentHedgingCostAnalyzerR258()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentHedgingCostAnalyzerR258()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentHedgingCostAnalyzerR258()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentHedgingCostAnalyzerR258()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentHedgingCostAnalyzerR258"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentHedgingRiskMetricsR258:
+    def test_create(self):
+        mgr = PaymentHedgingRiskMetricsR258()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentHedgingRiskMetricsR258()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentHedgingRiskMetricsR258()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentHedgingRiskMetricsR258()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentHedgingRiskMetricsR258"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentHedgingReportingR258:
+    def test_create(self):
+        mgr = PaymentHedgingReportingR258()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentHedgingReportingR258()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentHedgingReportingR258()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentHedgingReportingR258()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentHedgingReportingR258"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentFactoryHubR259:
+    def test_create(self):
+        mgr = PaymentFactoryHubR259()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentFactoryHubR259()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentFactoryHubR259()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentFactoryHubR259()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentFactoryHubR259"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentFactoryRouterR259:
+    def test_create(self):
+        mgr = PaymentFactoryRouterR259()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentFactoryRouterR259()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentFactoryRouterR259()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentFactoryRouterR259()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentFactoryRouterR259"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentFactoryFormatterR259:
+    def test_create(self):
+        mgr = PaymentFactoryFormatterR259()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentFactoryFormatterR259()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentFactoryFormatterR259()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentFactoryFormatterR259()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentFactoryFormatterR259"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentFactoryApprovalR259:
+    def test_create(self):
+        mgr = PaymentFactoryApprovalR259()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentFactoryApprovalR259()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentFactoryApprovalR259()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentFactoryApprovalR259()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentFactoryApprovalR259"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentFactoryBatchingR259:
+    def test_create(self):
+        mgr = PaymentFactoryBatchingR259()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentFactoryBatchingR259()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentFactoryBatchingR259()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentFactoryBatchingR259()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentFactoryBatchingR259"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentFactoryReconciliationR259:
+    def test_create(self):
+        mgr = PaymentFactoryReconciliationR259()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentFactoryReconciliationR259()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentFactoryReconciliationR259()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentFactoryReconciliationR259()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentFactoryReconciliationR259"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentFactoryExceptionR259:
+    def test_create(self):
+        mgr = PaymentFactoryExceptionR259()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentFactoryExceptionR259()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentFactoryExceptionR259()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentFactoryExceptionR259()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentFactoryExceptionR259"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentFactoryReportingR259:
+    def test_create(self):
+        mgr = PaymentFactoryReportingR259()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentFactoryReportingR259()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentFactoryReportingR259()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentFactoryReportingR259()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentFactoryReportingR259"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentGlobalCashPoolingR260:
+    def test_create(self):
+        mgr = PaymentGlobalCashPoolingR260()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentGlobalCashPoolingR260()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentGlobalCashPoolingR260()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentGlobalCashPoolingR260()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentGlobalCashPoolingR260"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentCashConcentrationR260:
+    def test_create(self):
+        mgr = PaymentCashConcentrationR260()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentCashConcentrationR260()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentCashConcentrationR260()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCashConcentrationR260()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCashConcentrationR260"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentNotionalPoolingR260:
+    def test_create(self):
+        mgr = PaymentNotionalPoolingR260()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentNotionalPoolingR260()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentNotionalPoolingR260()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentNotionalPoolingR260()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentNotionalPoolingR260"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentPhysicalPoolingR260:
+    def test_create(self):
+        mgr = PaymentPhysicalPoolingR260()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentPhysicalPoolingR260()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentPhysicalPoolingR260()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentPhysicalPoolingR260()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentPhysicalPoolingR260"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentCashVisibilityR260:
+    def test_create(self):
+        mgr = PaymentCashVisibilityR260()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentCashVisibilityR260()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentCashVisibilityR260()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCashVisibilityR260()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCashVisibilityR260"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentCashForecastR260:
+    def test_create(self):
+        mgr = PaymentCashForecastR260()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentCashForecastR260()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentCashForecastR260()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCashForecastR260()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCashForecastR260"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentCashAllocationR260:
+    def test_create(self):
+        mgr = PaymentCashAllocationR260()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentCashAllocationR260()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentCashAllocationR260()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCashAllocationR260()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCashAllocationR260"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentCashReportingR260:
+    def test_create(self):
+        mgr = PaymentCashReportingR260()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentCashReportingR260()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentCashReportingR260()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCashReportingR260()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCashReportingR260"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentSARBPrudentialReportingR261:
+    def test_create(self):
+        mgr = PaymentSARBPrudentialReportingR261()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentSARBPrudentialReportingR261()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentSARBPrudentialReportingR261()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSARBPrudentialReportingR261()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSARBPrudentialReportingR261"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentSARBBA100R261:
+    def test_create(self):
+        mgr = PaymentSARBBA100R261()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentSARBBA100R261()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentSARBBA100R261()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSARBBA100R261()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSARBBA100R261"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentSARBBA200R261:
+    def test_create(self):
+        mgr = PaymentSARBBA200R261()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentSARBBA200R261()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentSARBBA200R261()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSARBBA200R261()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSARBBA200R261"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentSARBBA300R261:
+    def test_create(self):
+        mgr = PaymentSARBBA300R261()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentSARBBA300R261()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentSARBBA300R261()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSARBBA300R261()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSARBBA300R261"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentSARBBA600R261:
+    def test_create(self):
+        mgr = PaymentSARBBA600R261()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentSARBBA600R261()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentSARBBA600R261()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSARBBA600R261()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSARBBA600R261"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentSARBBA700R261:
+    def test_create(self):
+        mgr = PaymentSARBBA700R261()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentSARBBA700R261()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentSARBBA700R261()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSARBBA700R261()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSARBBA700R261"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentSARBStatisticalR261:
+    def test_create(self):
+        mgr = PaymentSARBStatisticalR261()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentSARBStatisticalR261()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentSARBStatisticalR261()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSARBStatisticalR261()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSARBStatisticalR261"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentSARBMacroprudentialR261:
+    def test_create(self):
+        mgr = PaymentSARBMacroprudentialR261()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentSARBMacroprudentialR261()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentSARBMacroprudentialR261()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSARBMacroprudentialR261()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSARBMacroprudentialR261"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentPASASchemeComplianceR262:
+    def test_create(self):
+        mgr = PaymentPASASchemeComplianceR262()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentPASASchemeComplianceR262()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentPASASchemeComplianceR262()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentPASASchemeComplianceR262()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentPASASchemeComplianceR262"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentPASAEFTComplianceR262:
+    def test_create(self):
+        mgr = PaymentPASAEFTComplianceR262()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentPASAEFTComplianceR262()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentPASAEFTComplianceR262()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentPASAEFTComplianceR262()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentPASAEFTComplianceR262"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentPASARTCComplianceR262:
+    def test_create(self):
+        mgr = PaymentPASARTCComplianceR262()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentPASARTCComplianceR262()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentPASARTCComplianceR262()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentPASARTCComplianceR262()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentPASARTCComplianceR262"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentPASACardComplianceR262:
+    def test_create(self):
+        mgr = PaymentPASACardComplianceR262()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentPASACardComplianceR262()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentPASACardComplianceR262()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentPASACardComplianceR262()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentPASACardComplianceR262"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentPASAClearingComplianceR262:
+    def test_create(self):
+        mgr = PaymentPASAClearingComplianceR262()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentPASAClearingComplianceR262()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentPASAClearingComplianceR262()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentPASAClearingComplianceR262()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentPASAClearingComplianceR262"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentPASASettlementComplianceR262:
+    def test_create(self):
+        mgr = PaymentPASASettlementComplianceR262()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentPASASettlementComplianceR262()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentPASASettlementComplianceR262()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentPASASettlementComplianceR262()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentPASASettlementComplianceR262"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentPASADisputeComplianceR262:
+    def test_create(self):
+        mgr = PaymentPASADisputeComplianceR262()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentPASADisputeComplianceR262()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentPASADisputeComplianceR262()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentPASADisputeComplianceR262()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentPASADisputeComplianceR262"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentPASAReportingR262:
+    def test_create(self):
+        mgr = PaymentPASAReportingR262()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentPASAReportingR262()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentPASAReportingR262()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentPASAReportingR262()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentPASAReportingR262"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentExchangeControlR263:
+    def test_create(self):
+        mgr = PaymentExchangeControlR263()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentExchangeControlR263()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentExchangeControlR263()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentExchangeControlR263()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentExchangeControlR263"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentBoPReportingR263:
+    def test_create(self):
+        mgr = PaymentBoPReportingR263()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentBoPReportingR263()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentBoPReportingR263()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentBoPReportingR263()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentBoPReportingR263"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentCrossTransactionR263:
+    def test_create(self):
+        mgr = PaymentCrossTransactionR263()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentCrossTransactionR263()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentCrossTransactionR263()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCrossTransactionR263()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCrossTransactionR263"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentExconRulingR263:
+    def test_create(self):
+        mgr = PaymentExconRulingR263()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentExconRulingR263()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentExconRulingR263()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentExconRulingR263()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentExconRulingR263"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentExconLimitsR263:
+    def test_create(self):
+        mgr = PaymentExconLimitsR263()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentExconLimitsR263()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentExconLimitsR263()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentExconLimitsR263()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentExconLimitsR263"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentExconDocumentaryR263:
+    def test_create(self):
+        mgr = PaymentExconDocumentaryR263()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentExconDocumentaryR263()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentExconDocumentaryR263()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentExconDocumentaryR263()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentExconDocumentaryR263"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentExconAutoDealerR263:
+    def test_create(self):
+        mgr = PaymentExconAutoDealerR263()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentExconAutoDealerR263()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentExconAutoDealerR263()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentExconAutoDealerR263()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentExconAutoDealerR263"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentExconReportingR263:
+    def test_create(self):
+        mgr = PaymentExconReportingR263()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentExconReportingR263()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentExconReportingR263()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentExconReportingR263()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentExconReportingR263"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentFICAKYCOrchestrationR264:
+    def test_create(self):
+        mgr = PaymentFICAKYCOrchestrationR264()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentFICAKYCOrchestrationR264()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentFICAKYCOrchestrationR264()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentFICAKYCOrchestrationR264()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentFICAKYCOrchestrationR264"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentFICAVerificationR264:
+    def test_create(self):
+        mgr = PaymentFICAVerificationR264()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentFICAVerificationR264()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentFICAVerificationR264()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentFICAVerificationR264()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentFICAVerificationR264"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentKYCRiskScoringR264:
+    def test_create(self):
+        mgr = PaymentKYCRiskScoringR264()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentKYCRiskScoringR264()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentKYCRiskScoringR264()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentKYCRiskScoringR264()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentKYCRiskScoringR264"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentEDDProcessorR264:
+    def test_create(self):
+        mgr = PaymentEDDProcessorR264()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentEDDProcessorR264()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentEDDProcessorR264()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentEDDProcessorR264()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentEDDProcessorR264"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentCDDRefreshR264:
+    def test_create(self):
+        mgr = PaymentCDDRefreshR264()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentCDDRefreshR264()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentCDDRefreshR264()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCDDRefreshR264()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCDDRefreshR264"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentBeneficialOwnerR264:
+    def test_create(self):
+        mgr = PaymentBeneficialOwnerR264()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentBeneficialOwnerR264()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentBeneficialOwnerR264()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentBeneficialOwnerR264()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentBeneficialOwnerR264"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentPEPScreeningR264:
+    def test_create(self):
+        mgr = PaymentPEPScreeningR264()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentPEPScreeningR264()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentPEPScreeningR264()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentPEPScreeningR264()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentPEPScreeningR264"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentKYCReportingR264:
+    def test_create(self):
+        mgr = PaymentKYCReportingR264()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentKYCReportingR264()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentKYCReportingR264()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentKYCReportingR264()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentKYCReportingR264"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentAMLTransactionMonitoringR265:
+    def test_create(self):
+        mgr = PaymentAMLTransactionMonitoringR265()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentAMLTransactionMonitoringR265()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentAMLTransactionMonitoringR265()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentAMLTransactionMonitoringR265()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAMLTransactionMonitoringR265"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentAMLPatternDetectionR265:
+    def test_create(self):
+        mgr = PaymentAMLPatternDetectionR265()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentAMLPatternDetectionR265()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentAMLPatternDetectionR265()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentAMLPatternDetectionR265()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAMLPatternDetectionR265"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentAMLAlertManagerR265:
+    def test_create(self):
+        mgr = PaymentAMLAlertManagerR265()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentAMLAlertManagerR265()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentAMLAlertManagerR265()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentAMLAlertManagerR265()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAMLAlertManagerR265"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentAMLCaseManagerR265:
+    def test_create(self):
+        mgr = PaymentAMLCaseManagerR265()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentAMLCaseManagerR265()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentAMLCaseManagerR265()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentAMLCaseManagerR265()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAMLCaseManagerR265"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentAMLSARFilingR265:
+    def test_create(self):
+        mgr = PaymentAMLSARFilingR265()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentAMLSARFilingR265()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentAMLSARFilingR265()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentAMLSARFilingR265()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAMLSARFilingR265"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentAMLRiskAssessmentR265:
+    def test_create(self):
+        mgr = PaymentAMLRiskAssessmentR265()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentAMLRiskAssessmentR265()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentAMLRiskAssessmentR265()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentAMLRiskAssessmentR265()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAMLRiskAssessmentR265"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentAMLTypologyR265:
+    def test_create(self):
+        mgr = PaymentAMLTypologyR265()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentAMLTypologyR265()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentAMLTypologyR265()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentAMLTypologyR265()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAMLTypologyR265"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentAMLReportingR265:
+    def test_create(self):
+        mgr = PaymentAMLReportingR265()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentAMLReportingR265()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentAMLReportingR265()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentAMLReportingR265()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAMLReportingR265"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentSanctionsScreeningAutoR266:
+    def test_create(self):
+        mgr = PaymentSanctionsScreeningAutoR266()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentSanctionsScreeningAutoR266()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentSanctionsScreeningAutoR266()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSanctionsScreeningAutoR266()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSanctionsScreeningAutoR266"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentSanctionsListManagerR266:
+    def test_create(self):
+        mgr = PaymentSanctionsListManagerR266()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentSanctionsListManagerR266()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentSanctionsListManagerR266()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSanctionsListManagerR266()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSanctionsListManagerR266"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentSanctionsFuzzyMatchR266:
+    def test_create(self):
+        mgr = PaymentSanctionsFuzzyMatchR266()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentSanctionsFuzzyMatchR266()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentSanctionsFuzzyMatchR266()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSanctionsFuzzyMatchR266()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSanctionsFuzzyMatchR266"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentSanctionsAlertR266:
+    def test_create(self):
+        mgr = PaymentSanctionsAlertR266()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentSanctionsAlertR266()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentSanctionsAlertR266()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSanctionsAlertR266()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSanctionsAlertR266"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentSanctionsEscalationR266:
+    def test_create(self):
+        mgr = PaymentSanctionsEscalationR266()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentSanctionsEscalationR266()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentSanctionsEscalationR266()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSanctionsEscalationR266()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSanctionsEscalationR266"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentSanctionsExemptionR266:
+    def test_create(self):
+        mgr = PaymentSanctionsExemptionR266()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentSanctionsExemptionR266()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentSanctionsExemptionR266()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSanctionsExemptionR266()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSanctionsExemptionR266"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentSanctionsCountryRiskR266:
+    def test_create(self):
+        mgr = PaymentSanctionsCountryRiskR266()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentSanctionsCountryRiskR266()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentSanctionsCountryRiskR266()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSanctionsCountryRiskR266()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSanctionsCountryRiskR266"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentSanctionsReportingR266:
+    def test_create(self):
+        mgr = PaymentSanctionsReportingR266()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentSanctionsReportingR266()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentSanctionsReportingR266()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSanctionsReportingR266()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSanctionsReportingR266"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentPEPMonitoringR267:
+    def test_create(self):
+        mgr = PaymentPEPMonitoringR267()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentPEPMonitoringR267()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentPEPMonitoringR267()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentPEPMonitoringR267()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentPEPMonitoringR267"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentPEPDatabaseR267:
+    def test_create(self):
+        mgr = PaymentPEPDatabaseR267()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentPEPDatabaseR267()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentPEPDatabaseR267()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentPEPDatabaseR267()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentPEPDatabaseR267"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentPEPRiskScoringR267:
+    def test_create(self):
+        mgr = PaymentPEPRiskScoringR267()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentPEPRiskScoringR267()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentPEPRiskScoringR267()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentPEPRiskScoringR267()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentPEPRiskScoringR267"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentPEPRelationshipMapperR267:
+    def test_create(self):
+        mgr = PaymentPEPRelationshipMapperR267()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentPEPRelationshipMapperR267()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentPEPRelationshipMapperR267()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentPEPRelationshipMapperR267()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentPEPRelationshipMapperR267"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentPEPReviewWorkflowR267:
+    def test_create(self):
+        mgr = PaymentPEPReviewWorkflowR267()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentPEPReviewWorkflowR267()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentPEPReviewWorkflowR267()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentPEPReviewWorkflowR267()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentPEPReviewWorkflowR267"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentPEPEscalationR267:
+    def test_create(self):
+        mgr = PaymentPEPEscalationR267()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentPEPEscalationR267()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentPEPEscalationR267()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentPEPEscalationR267()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentPEPEscalationR267"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentPEPHistoricalR267:
+    def test_create(self):
+        mgr = PaymentPEPHistoricalR267()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentPEPHistoricalR267()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentPEPHistoricalR267()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentPEPHistoricalR267()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentPEPHistoricalR267"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentPEPReportingR267:
+    def test_create(self):
+        mgr = PaymentPEPReportingR267()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentPEPReportingR267()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentPEPReportingR267()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentPEPReportingR267()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentPEPReportingR267"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentSTRFilingAutomationR268:
+    def test_create(self):
+        mgr = PaymentSTRFilingAutomationR268()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentSTRFilingAutomationR268()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentSTRFilingAutomationR268()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSTRFilingAutomationR268()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSTRFilingAutomationR268"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentSTRTemplateManagerR268:
+    def test_create(self):
+        mgr = PaymentSTRTemplateManagerR268()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentSTRTemplateManagerR268()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentSTRTemplateManagerR268()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSTRTemplateManagerR268()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSTRTemplateManagerR268"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentSTRWorkflowR268:
+    def test_create(self):
+        mgr = PaymentSTRWorkflowR268()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentSTRWorkflowR268()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentSTRWorkflowR268()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSTRWorkflowR268()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSTRWorkflowR268"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentSTRDeadlineTrackerR268:
+    def test_create(self):
+        mgr = PaymentSTRDeadlineTrackerR268()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentSTRDeadlineTrackerR268()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentSTRDeadlineTrackerR268()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSTRDeadlineTrackerR268()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSTRDeadlineTrackerR268"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentSTREvidenceCollectorR268:
+    def test_create(self):
+        mgr = PaymentSTREvidenceCollectorR268()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentSTREvidenceCollectorR268()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentSTREvidenceCollectorR268()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSTREvidenceCollectorR268()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSTREvidenceCollectorR268"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentSTRQualityCheckerR268:
+    def test_create(self):
+        mgr = PaymentSTRQualityCheckerR268()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentSTRQualityCheckerR268()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentSTRQualityCheckerR268()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSTRQualityCheckerR268()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSTRQualityCheckerR268"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentSTRFollowUpR268:
+    def test_create(self):
+        mgr = PaymentSTRFollowUpR268()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentSTRFollowUpR268()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentSTRFollowUpR268()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSTRFollowUpR268()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSTRFollowUpR268"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentSTRReportingR268:
+    def test_create(self):
+        mgr = PaymentSTRReportingR268()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentSTRReportingR268()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentSTRReportingR268()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSTRReportingR268()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSTRReportingR268"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentRegulatoryChangeR269:
+    def test_create(self):
+        mgr = PaymentRegulatoryChangeR269()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentRegulatoryChangeR269()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentRegulatoryChangeR269()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentRegulatoryChangeR269()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentRegulatoryChangeR269"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentRegChangeTrackerR269:
+    def test_create(self):
+        mgr = PaymentRegChangeTrackerR269()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentRegChangeTrackerR269()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentRegChangeTrackerR269()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentRegChangeTrackerR269()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentRegChangeTrackerR269"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentRegImpactAssessmentR269:
+    def test_create(self):
+        mgr = PaymentRegImpactAssessmentR269()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentRegImpactAssessmentR269()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentRegImpactAssessmentR269()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentRegImpactAssessmentR269()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentRegImpactAssessmentR269"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentRegImplementationR269:
+    def test_create(self):
+        mgr = PaymentRegImplementationR269()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentRegImplementationR269()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentRegImplementationR269()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentRegImplementationR269()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentRegImplementationR269"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentRegTestingR269:
+    def test_create(self):
+        mgr = PaymentRegTestingR269()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentRegTestingR269()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentRegTestingR269()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentRegTestingR269()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentRegTestingR269"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentRegTrainingR269:
+    def test_create(self):
+        mgr = PaymentRegTrainingR269()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentRegTrainingR269()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentRegTrainingR269()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentRegTrainingR269()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentRegTrainingR269"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentRegCommunicationR269:
+    def test_create(self):
+        mgr = PaymentRegCommunicationR269()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentRegCommunicationR269()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentRegCommunicationR269()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentRegCommunicationR269()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentRegCommunicationR269"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentRegChangeReportingR269:
+    def test_create(self):
+        mgr = PaymentRegChangeReportingR269()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentRegChangeReportingR269()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentRegChangeReportingR269()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentRegChangeReportingR269()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentRegChangeReportingR269"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentComplianceAttestationR270:
+    def test_create(self):
+        mgr = PaymentComplianceAttestationR270()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentComplianceAttestationR270()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentComplianceAttestationR270()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentComplianceAttestationR270()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentComplianceAttestationR270"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentComplianceSelfAssessmentR270:
+    def test_create(self):
+        mgr = PaymentComplianceSelfAssessmentR270()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentComplianceSelfAssessmentR270()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentComplianceSelfAssessmentR270()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentComplianceSelfAssessmentR270()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentComplianceSelfAssessmentR270"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentComplianceControlTestingR270:
+    def test_create(self):
+        mgr = PaymentComplianceControlTestingR270()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentComplianceControlTestingR270()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentComplianceControlTestingR270()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentComplianceControlTestingR270()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentComplianceControlTestingR270"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentComplianceGapAnalysisR270:
+    def test_create(self):
+        mgr = PaymentComplianceGapAnalysisR270()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentComplianceGapAnalysisR270()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentComplianceGapAnalysisR270()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentComplianceGapAnalysisR270()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentComplianceGapAnalysisR270"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentComplianceTrainingTrackerR270:
+    def test_create(self):
+        mgr = PaymentComplianceTrainingTrackerR270()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentComplianceTrainingTrackerR270()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentComplianceTrainingTrackerR270()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentComplianceTrainingTrackerR270()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentComplianceTrainingTrackerR270"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentComplianceRiskRegisterR270:
+    def test_create(self):
+        mgr = PaymentComplianceRiskRegisterR270()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentComplianceRiskRegisterR270()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentComplianceRiskRegisterR270()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentComplianceRiskRegisterR270()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentComplianceRiskRegisterR270"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentComplianceAuditTrailR270:
+    def test_create(self):
+        mgr = PaymentComplianceAuditTrailR270()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentComplianceAuditTrailR270()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentComplianceAuditTrailR270()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentComplianceAuditTrailR270()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentComplianceAuditTrailR270"
+        assert dash["total"] == 1
+
+
+
+class TestPaymentComplianceReportingR270:
+    def test_create(self):
+        mgr = PaymentComplianceReportingR270()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = PaymentComplianceReportingR270()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = PaymentComplianceReportingR270()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentComplianceReportingR270()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentComplianceReportingR270"
+        assert dash["total"] == 1
+
+
+
+class TestSADCBankBankOfBotswana:
+    def test_create(self):
+        mgr = SADCBankBankOfBotswana()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = SADCBankBankOfBotswana()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = SADCBankBankOfBotswana()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SADCBankBankOfBotswana()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "SADCBankBankOfBotswana"
+        assert dash["total"] == 1
+
+
+
+class TestSADCBankFirstNationalBankBotswana:
+    def test_create(self):
+        mgr = SADCBankFirstNationalBankBotswana()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = SADCBankFirstNationalBankBotswana()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = SADCBankFirstNationalBankBotswana()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SADCBankFirstNationalBankBotswana()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "SADCBankFirstNationalBankBotswana"
+        assert dash["total"] == 1
+
+
+
+class TestSADCBankBancaDeMovelbique:
+    def test_create(self):
+        mgr = SADCBankBancaDeMovelbique()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = SADCBankBancaDeMovelbique()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = SADCBankBancaDeMovelbique()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SADCBankBancaDeMovelbique()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "SADCBankBancaDeMovelbique"
+        assert dash["total"] == 1
+
+
+
+class TestSADCBankBankOfNamibia:
+    def test_create(self):
+        mgr = SADCBankBankOfNamibia()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = SADCBankBankOfNamibia()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = SADCBankBankOfNamibia()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SADCBankBankOfNamibia()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "SADCBankBankOfNamibia"
+        assert dash["total"] == 1
+
+
+
+class TestSADCBankFirstNationalBankNamibia:
+    def test_create(self):
+        mgr = SADCBankFirstNationalBankNamibia()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = SADCBankFirstNationalBankNamibia()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = SADCBankFirstNationalBankNamibia()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SADCBankFirstNationalBankNamibia()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "SADCBankFirstNationalBankNamibia"
+        assert dash["total"] == 1
+
+
+
+class TestSADCBankReserveBankOfZimbabwe:
+    def test_create(self):
+        mgr = SADCBankReserveBankOfZimbabwe()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = SADCBankReserveBankOfZimbabwe()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = SADCBankReserveBankOfZimbabwe()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SADCBankReserveBankOfZimbabwe()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "SADCBankReserveBankOfZimbabwe"
+        assert dash["total"] == 1
+
+
+
+class TestSADCBankCBZBankZimbabwe:
+    def test_create(self):
+        mgr = SADCBankCBZBankZimbabwe()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = SADCBankCBZBankZimbabwe()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = SADCBankCBZBankZimbabwe()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SADCBankCBZBankZimbabwe()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "SADCBankCBZBankZimbabwe"
+        assert dash["total"] == 1
+
+
+
+class TestSADCBankBankOfZambia:
+    def test_create(self):
+        mgr = SADCBankBankOfZambia()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = SADCBankBankOfZambia()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = SADCBankBankOfZambia()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SADCBankBankOfZambia()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "SADCBankBankOfZambia"
+        assert dash["total"] == 1
+
+
+
+class TestSADCBankZanacoBankZambia:
+    def test_create(self):
+        mgr = SADCBankZanacoBankZambia()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = SADCBankZanacoBankZambia()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = SADCBankZanacoBankZambia()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SADCBankZanacoBankZambia()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "SADCBankZanacoBankZambia"
+        assert dash["total"] == 1
+
+
+
+class TestSADCBankBankOfTanzania:
+    def test_create(self):
+        mgr = SADCBankBankOfTanzania()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = SADCBankBankOfTanzania()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = SADCBankBankOfTanzania()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SADCBankBankOfTanzania()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "SADCBankBankOfTanzania"
+        assert dash["total"] == 1
+
+
+
+class TestSADCBankNMBBankTanzania:
+    def test_create(self):
+        mgr = SADCBankNMBBankTanzania()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = SADCBankNMBBankTanzania()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = SADCBankNMBBankTanzania()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SADCBankNMBBankTanzania()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "SADCBankNMBBankTanzania"
+        assert dash["total"] == 1
+
+
+
+class TestSADCBankBanqueCentraleDuCongo:
+    def test_create(self):
+        mgr = SADCBankBanqueCentraleDuCongo()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = SADCBankBanqueCentraleDuCongo()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = SADCBankBanqueCentraleDuCongo()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SADCBankBanqueCentraleDuCongo()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "SADCBankBanqueCentraleDuCongo"
+        assert dash["total"] == 1
+
+
+
+class TestSADCBankRawbankDRC:
+    def test_create(self):
+        mgr = SADCBankRawbankDRC()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = SADCBankRawbankDRC()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = SADCBankRawbankDRC()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SADCBankRawbankDRC()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "SADCBankRawbankDRC"
+        assert dash["total"] == 1
+
+
+
+class TestSADCBankBancoNacionalDeAngola:
+    def test_create(self):
+        mgr = SADCBankBancoNacionalDeAngola()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = SADCBankBancoNacionalDeAngola()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = SADCBankBancoNacionalDeAngola()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SADCBankBancoNacionalDeAngola()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "SADCBankBancoNacionalDeAngola"
+        assert dash["total"] == 1
+
+
+
+class TestSADCBankReserveBankOfMalawi:
+    def test_create(self):
+        mgr = SADCBankReserveBankOfMalawi()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = SADCBankReserveBankOfMalawi()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = SADCBankReserveBankOfMalawi()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SADCBankReserveBankOfMalawi()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "SADCBankReserveBankOfMalawi"
+        assert dash["total"] == 1
+
+
+
+class TestSADCBankNationalBankOfMalawi:
+    def test_create(self):
+        mgr = SADCBankNationalBankOfMalawi()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = SADCBankNationalBankOfMalawi()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = SADCBankNationalBankOfMalawi()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SADCBankNationalBankOfMalawi()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "SADCBankNationalBankOfMalawi"
+        assert dash["total"] == 1
+
+
+
+class TestSADCBankCentralBankOfEswatini:
+    def test_create(self):
+        mgr = SADCBankCentralBankOfEswatini()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = SADCBankCentralBankOfEswatini()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = SADCBankCentralBankOfEswatini()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SADCBankCentralBankOfEswatini()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "SADCBankCentralBankOfEswatini"
+        assert dash["total"] == 1
+
+
+
+class TestSADCBankCentralBankOfLesotho:
+    def test_create(self):
+        mgr = SADCBankCentralBankOfLesotho()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = SADCBankCentralBankOfLesotho()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = SADCBankCentralBankOfLesotho()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SADCBankCentralBankOfLesotho()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "SADCBankCentralBankOfLesotho"
+        assert dash["total"] == 1
+
+
+
+class TestSADCBankBankOfMauritius:
+    def test_create(self):
+        mgr = SADCBankBankOfMauritius()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = SADCBankBankOfMauritius()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = SADCBankBankOfMauritius()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SADCBankBankOfMauritius()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "SADCBankBankOfMauritius"
+        assert dash["total"] == 1
+
+
+
+class TestSADCBankMCBBankMauritius:
+    def test_create(self):
+        mgr = SADCBankMCBBankMauritius()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = SADCBankMCBBankMauritius()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = SADCBankMCBBankMauritius()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SADCBankMCBBankMauritius()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "SADCBankMCBBankMauritius"
+        assert dash["total"] == 1
+
+
+
+class TestSADCBankBanqueCentraleDeMadagascar:
+    def test_create(self):
+        mgr = SADCBankBanqueCentraleDeMadagascar()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = SADCBankBanqueCentraleDeMadagascar()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = SADCBankBanqueCentraleDeMadagascar()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SADCBankBanqueCentraleDeMadagascar()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "SADCBankBanqueCentraleDeMadagascar"
+        assert dash["total"] == 1
+
+
+
+class TestSADCBankCentralBankOfSeychelles:
+    def test_create(self):
+        mgr = SADCBankCentralBankOfSeychelles()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = SADCBankCentralBankOfSeychelles()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = SADCBankCentralBankOfSeychelles()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SADCBankCentralBankOfSeychelles()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "SADCBankCentralBankOfSeychelles"
+        assert dash["total"] == 1
+
+
+
+class TestSADCBankBanqueCentraleDesComores:
+    def test_create(self):
+        mgr = SADCBankBanqueCentraleDesComores()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = SADCBankBanqueCentraleDesComores()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = SADCBankBanqueCentraleDesComores()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SADCBankBanqueCentraleDesComores()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "SADCBankBanqueCentraleDesComores"
+        assert dash["total"] == 1
+
+
+
+class TestSADCBankNationalBankOfRwanda:
+    def test_create(self):
+        mgr = SADCBankNationalBankOfRwanda()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = SADCBankNationalBankOfRwanda()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = SADCBankNationalBankOfRwanda()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SADCBankNationalBankOfRwanda()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "SADCBankNationalBankOfRwanda"
+        assert dash["total"] == 1
+
+
+
+class TestSADCBankBankOfKigali:
+    def test_create(self):
+        mgr = SADCBankBankOfKigali()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+        assert item.name == "test"
+
+    def test_get(self):
+        mgr = SADCBankBankOfKigali()
+        item = mgr.create(name="test")
+        fetched = mgr.get(item.item_id)
+        assert fetched is not None
+        assert fetched.item_id == item.item_id
+
+    def test_list_all(self):
+        mgr = SADCBankBankOfKigali()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SADCBankBankOfKigali()
+        mgr.create(name="x")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "SADCBankBankOfKigali"
+        assert dash["total"] == 1
