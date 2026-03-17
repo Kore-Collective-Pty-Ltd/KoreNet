@@ -249,6 +249,8 @@ class FinalPackPdfTemplate:
         transaction: Dict[str, Any] = None,
         kore_id: str = None,
         uetr: str = None,
+        uetr_36: str = None,
+        account_orchestrator_id: str = None,
         trn: str = None,
         output_dir: str = None,
     ):
@@ -278,8 +280,10 @@ class FinalPackPdfTemplate:
         self.timestamp = datetime.now(timezone.utc)
         self.timestamp_str = self.timestamp.strftime("%Y%m%d%H%M%S")
         self.kore_id = kore_id or f"KORE-TXN-{self.sender_bank_swift[:4]}-{self.timestamp_str}-{uuid.uuid4().hex[:8].upper()}"
-        # UETR must be 36 chars without hyphens
-        self.uetr = uetr or uuid.uuid4().hex.upper()[:32] + uuid.uuid4().hex.upper()[:4]
+        # UETR: 32-digit hex (immutable, callable) + 36-char UUID (searchable)
+        self.uetr = uetr or uuid.uuid4().hex.upper()[:32]
+        self.uetr_36 = uetr_36 or str(uuid.uuid4()).upper()
+        self.account_orchestrator_id = account_orchestrator_id or f"ACCT-ORCH-{uuid.uuid4().hex[:12].upper()}"
         self.trn = trn or f"{self.sender_bank_swift[:4]}-{self.timestamp_str[:8]}"
         
         self.output_dir = Path(output_dir) if output_dir else Path(f"/home/ubuntu/repos/KoreNet/final_packs_{self.timestamp_str}")
@@ -532,7 +536,9 @@ class FinalPackPdfTemplate:
         data.extend([
             ["Settlement Date", self.transaction.get('value_date', self.timestamp.strftime('%Y-%m-%d'))],
             ["Settlement Type", self.transaction.get('settlement_type', 'T+0 IMMEDIATE SETTLEMENT')],
-            ["UETR", self.uetr],
+            ["UETR (32-digit)", self.uetr],
+            ["UETR (36-char UUID)", self.uetr_36],
+            ["Account Orchestrator", self.account_orchestrator_id],
             ["KoreID", self.kore_id],
             ["TRN", self.trn],
         ])
