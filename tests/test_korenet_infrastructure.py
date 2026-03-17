@@ -147815,3 +147815,128 @@ class TestR336R345:
         dash = svc.get_dashboard()
         assert dash["total"] == 1
         assert "Sovereign" in dash["service"]
+
+
+class TestAutonomousOrchestrator:
+    """Tests for the Go Live Autonomous Orchestrator."""
+
+    def test_autonomous_orchestrator_init(self):
+        from korenet_infrastructure.services.autonomous_orchestrator import AutonomousOrchestrator
+        orch = AutonomousOrchestrator(output_base_dir="/tmp/test_autonomous")
+        status = orch.get_status()
+        assert status["status"] == "LIVE"
+        assert status["mode"] == "AUTONOMOUS"
+        assert status["pipeline_phases"] == 7
+        assert status["orchestration_phases"] == 33
+        assert status["orchestration_variants"] == 23
+        assert status["gfo_operations"] == 16
+        assert status["last_mile_phases"] == 10
+
+    def test_autonomous_orchestrator_execute(self):
+        from korenet_infrastructure.services.autonomous_orchestrator import (
+            AutonomousOrchestrator, PaymentInstruction, ExecutionStatus,
+        )
+        orch = AutonomousOrchestrator(output_base_dir="/tmp/test_autonomous_exec")
+        instruction = PaymentInstruction(
+            sender_name="Test Treasury",
+            sender_bank="Test Bank N.A.",
+            sender_bic="TESTUS33",
+            sender_routing="021000021",
+            sender_account="TEST-TREASURY-001",
+            sender_nostro="Standard Bank",
+            beneficiary_name="Test Beneficiary",
+            beneficiary_bank="Test Bank N.A.",
+            beneficiary_bic="TESTUS33",
+            beneficiary_routing="021000021",
+            beneficiary_account="1234567890",
+            beneficiary_account_type="Current Account",
+            amount=1000000.00,
+            currency="USD",
+            reference="TEST-REF",
+            settlement_type="T+0 RTGS",
+            urgency="urgent",
+        )
+        execution = orch.execute(instruction)
+        assert execution.status == ExecutionStatus.COMPLETED
+        assert "KORE_ROUTER" in execution.phases
+        assert "KORE_ORACLE" in execution.phases
+        assert "KORE_ORCHESTRATOR" in execution.phases
+        assert "LAST_MILE_CLOSING" in execution.phases
+        assert "FORCE_LOCAL_POSTING" in execution.phases
+        assert "GFO" in execution.phases
+        assert "PAY_PACK_PDF" in execution.phases
+        assert len(execution.artifacts) == 7
+        # Verify PDF is real binary
+        pdf_path = execution.artifacts["pay_pack_pdf"]
+        with open(pdf_path, "rb") as f:
+            magic = f.read(5)
+        assert magic == b"%PDF-"
+
+    def test_autonomous_orchestrator_list_executions(self):
+        from korenet_infrastructure.services.autonomous_orchestrator import (
+            AutonomousOrchestrator, PaymentInstruction,
+        )
+        orch = AutonomousOrchestrator(output_base_dir="/tmp/test_autonomous_list")
+        instruction = PaymentInstruction(
+            sender_name="Test Treasury",
+            sender_bank="Test Bank N.A.",
+            sender_bic="TESTUS33",
+            sender_routing="021000021",
+            sender_account="TEST-TREASURY-001",
+            sender_nostro="Standard Bank",
+            beneficiary_name="Test Beneficiary",
+            beneficiary_bank="Test Bank N.A.",
+            beneficiary_bic="TESTUS33",
+            beneficiary_routing="021000021",
+            beneficiary_account="1234567890",
+            beneficiary_account_type="Current Account",
+            amount=500000.00,
+            currency="USD",
+            reference="TEST-LIST",
+        )
+        orch.execute(instruction)
+        executions = orch.list_executions()
+        assert len(executions) >= 1
+        assert executions[0]["status"] == "COMPLETED"
+
+    def test_autonomous_orchestrator_to_dict(self):
+        from korenet_infrastructure.services.autonomous_orchestrator import (
+            AutonomousOrchestrator, PaymentInstruction,
+        )
+        orch = AutonomousOrchestrator(output_base_dir="/tmp/test_autonomous_dict")
+        instruction = PaymentInstruction(
+            sender_name="Wells Fargo Treasury",
+            sender_bank="Wells Fargo Bank, N.A.",
+            sender_bic="WFBIUS6S",
+            sender_routing="121000248",
+            sender_account="WF-TREASURY-USD-001",
+            sender_nostro="Standard Bank",
+            beneficiary_name="Hal Hirsch, Attorney IOLTA",
+            beneficiary_bank="Wells Fargo Bank, N.A.",
+            beneficiary_bic="WFBIUS6S",
+            beneficiary_routing="121000248",
+            beneficiary_account="7470648796",
+            beneficiary_account_type="IOLTA Trust Account",
+            amount=500000000.00,
+            currency="USD",
+            reference="ASEP",
+            settlement_type="T+0 Fedwire RTGS (ISO 20022 pacs.008)",
+        )
+        execution = orch.execute(instruction)
+        d = execution.to_dict()
+        assert "execution_id" in d
+        assert "kore_id" in d
+        assert "uetr" in d
+        assert d["status"] == "COMPLETED"
+        assert "phases" in d
+        assert len(d["phases"]) == 7
+
+    def test_autonomous_api_endpoints_wiring(self):
+        """Verify the autonomous orchestrator endpoints are registered in the app."""
+        from korenet_infrastructure.api.app import create_app
+        test_app = create_app(enable_rail_dispatcher=False)
+        routes = [r.path for r in test_app.routes]
+        assert "/api/v1/autonomous/execute" in routes
+        assert "/api/v1/autonomous/executions" in routes
+        assert "/api/v1/autonomous/status" in routes
+        assert "/api/v1/autonomous/executions/{execution_id}" in routes
