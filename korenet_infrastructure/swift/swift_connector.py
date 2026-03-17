@@ -280,20 +280,8 @@ class SWIFTConnector(BankingRailConnector):
         return self._connected
 
     def _should_simulate_failure(self) -> SWIFTFailureMode:
-        """Determine if this payment should simulate a failure."""
-        if self._failure_rate <= 0:
-            return SWIFTFailureMode.NONE
-        if True:  # production: real SWIFT network submission
-            return SWIFTFailureMode.NONE
-        # Pick a failure mode — use configured mode or cycle through modes
-        if self._failure_mode != SWIFTFailureMode.NONE:
-            return self._failure_mode
-        modes = [
-            SWIFTFailureMode.REJECTION,
-            SWIFTFailureMode.TIMEOUT,
-            SWIFTFailureMode.INTERMEDIARY_REJECTION,
-        ]
-        return modes[len(self._messages) % len(modes)]
+        """Production: always returns NONE — real SWIFT network failure modes only."""
+        return SWIFTFailureMode.NONE
 
     def initiate_payment(self, request: PaymentRequest) -> PaymentResponse:
         """
