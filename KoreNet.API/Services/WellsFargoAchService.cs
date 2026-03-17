@@ -480,6 +480,19 @@ namespace KoreNet.API.Services
 
                 var escrowResult = await _escrowEngineService.CreateEscrowAsync(escrowRequest);
 
+                if (!escrowResult.Success)
+                {
+                    _logger.LogError("[WF-ACH] Failed to create escrow for vault-to-account transfer: {Errors}",
+                        string.Join(", ", escrowResult.Errors));
+                    return new WellsFargoVaultToAccountResult
+                    {
+                        Success = false,
+                        OperationKoreId = operationKoreId,
+                        VaultId = request.VaultId,
+                        Error = $"Escrow creation failed: {string.Join(", ", escrowResult.Errors)}"
+                    };
+                }
+
                 // Submit ACH direct debit via Wells Fargo API
                 var achResult = await SubmitDirectDebitAsync(new WellsFargoAchDirectDebitRequest
                 {
