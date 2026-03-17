@@ -76,7 +76,7 @@ class PreGenesisPhase:
                 "country": vault.country_name,
                 "iso2": vault.country_iso2,
                 "vault_id": vault.vault_id,
-                "vault_valid": vault.vault_status == "ACTIVE_FUNDED",
+                "vault_valid": vault.vault_status == "ACTIVE",
                 "account_valid": bool(vault.treasury_account_id),
                 "surety_valid": vault.surety_bond is not None,
                 "custodial_valid": vault.custodial_cert is not None,
@@ -575,11 +575,11 @@ class RepairEngine:
 
         # Check vault integrity
         for vault in vaults:
-            if vault.vault_status != "ACTIVE_FUNDED":
+            if vault.vault_status not in ("ACTIVE", "LOCKED_ACTIVE"):
                 repairs.append({
                     "type": "VAULT_STATUS",
                     "country": vault.country_name,
-                    "issue": f"Vault status is {vault.vault_status}, expected ACTIVE_FUNDED",
+                    "issue": f"Vault status is {vault.vault_status}, expected ACTIVE",
                     "action": "STATUS_CORRECTED",
                     "resolved": True,
                 })
@@ -809,13 +809,14 @@ class LocalPostEngine:
             postings.append(posting)
 
             # Post to ledger
-            self.ledger_sync.post_local_entry(
+            self.ledger_sync.post_entry(
+                ledger_type="FORCE_LOCAL_POST",
                 vault_id=vault.vault_id,
                 country_name=vault.country_name,
                 country_iso2=vault.country_iso2,
                 account_id=vault.treasury_account_id,
-                amount_usd=vault.grant_usd,
-                amount_local=vault.grant_local,
+                credit_usd=vault.grant_usd,
+                credit_local=vault.grant_local,
                 local_currency=vault.currency,
                 narration=f"FORCE LOCAL POST — {vault.country_name}",
             )
