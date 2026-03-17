@@ -17,8 +17,8 @@
       "vault_reserve_zar": "500000000000",
       "vault_callable": "1000000000000",
       "credit_line": "20000000000",
-      "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/SA_BANKS/KYC_ABSA_20260317_181944.pdf",
-      "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/SA_BANKS/KYC_ABSA_20260317_181944_blackscreen.png"
+      "pdf": "docs/kyc_pack/SA_BANKS/KYC_ABSA_20260317_181944.pdf",
+      "blackscreen": "docs/kyc_pack/SA_BANKS/KYC_ABSA_20260317_181944_blackscreen.png"
     },
     {
       "bank_key": "STANDARD_BANK",
@@ -34,8 +34,8 @@
       "vault_reserve_zar": "750000000000",
       "vault_callable": "800000000000",
       "credit_line": "20000000000",
-      "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/SA_BANKS/KYC_Standard_Bank_20260317_181944.pdf",
-      "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/SA_BANKS/KYC_Standard_Bank_20260317_181944_blackscreen.png"
+      "pdf": "docs/kyc_pack/SA_BANKS/KYC_Standard_Bank_20260317_181944.pdf",
+      "blackscreen": "docs/kyc_pack/SA_BANKS/KYC_Standard_Bank_20260317_181944_blackscreen.png"
     },
     {
       "bank_key": "STANLIB",
@@ -51,8 +51,8 @@
       "vault_reserve_zar": "250000000000",
       "vault_callable": "300000000000",
       "credit_line": "20000000000",
-      "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/SA_BANKS/KYC_STANLIB_20260317_181945.pdf",
-      "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/SA_BANKS/KYC_STANLIB_20260317_181945_blackscreen.png",
+      "pdf": "docs/kyc_pack/SA_BANKS/KYC_STANLIB_20260317_181945.pdf",
+      "blackscreen": "docs/kyc_pack/SA_BANKS/KYC_STANLIB_20260317_181945_blackscreen.png",
       "additional_vaults": [
         {
           "id": "STANLIB_TREASURY_VAULT",
@@ -90,13 +90,13 @@
       "vault_reserve_zar": "400000000000",
       "vault_callable": "500000000000",
       "credit_line": "20000000000",
-      "pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/SA_BANKS/KYC_FNB_20260317_181945.pdf",
-      "blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/SA_BANKS/KYC_FNB_20260317_181945_blackscreen.png"
+      "pdf": "docs/kyc_pack/SA_BANKS/KYC_FNB_20260317_181945.pdf",
+      "blackscreen": "docs/kyc_pack/SA_BANKS/KYC_FNB_20260317_181945_blackscreen.png"
     }
   ],
   "total_banks": 4,
   "total_pdfs": 4,
   "total_blackscreens": 4,
   "consolidated_pdf": "SA_Banks_KYC_Pack_CONSOLIDATED_20260317_181944.pdf",
-  "output_directory": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/SA_BANKS"
+  "output_directory": "docs/kyc_pack/SA_BANKS"
 }

@@ -281,7 +281,7 @@ def generate_doc_id(prefix="KC-KYC"):
 
 
 def generate_lick_signature(payload_str, variant="omega777"):
-    lick_key = os.getenv("LICK_HMAC_SECRET", "korenet-production-lick-key")
+    lick_key = os.getenv("LICK_HMAC_SECRET", "korenet-document-branding-default-key")
     timestamp = int(datetime.now(timezone.utc).timestamp())
     message = f"{variant}:{payload_str}\n{timestamp}"
     signature = hmac.new(lick_key.encode(), message.encode(), hashlib.sha256).hexdigest()
@@ -1094,7 +1094,8 @@ def main():
     print("=" * 80)
 
     ts = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-    base_output_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "docs", "kyc_pack", "SA_BANKS")
+    repo_root = os.path.dirname(os.path.abspath(__file__))
+    base_output_dir = os.path.join(repo_root, "docs", "kyc_pack", "SA_BANKS")
     os.makedirs(base_output_dir, exist_ok=True)
 
     all_results = {}
@@ -1142,7 +1143,7 @@ def main():
         "total_pdfs": len(pdf_files),
         "total_blackscreens": len(pdf_files),
         "consolidated_pdf": consolidated_filename,
-        "output_directory": base_output_dir,
+        "output_directory": os.path.relpath(base_output_dir, repo_root),
     }
 
     for bank_key in ["ABSA", "STANDARD_BANK", "STANLIB", "FNB"]:
@@ -1161,8 +1162,8 @@ def main():
             "vault_reserve_zar": str(bank["vault_reserve_zar"]),
             "vault_callable": str(bank["vault_callable"]),
             "credit_line": str(bank["credit_line"]),
-            "pdf": all_results[bank_key]["pdf"],
-            "blackscreen": all_results[bank_key]["blackscreen"],
+            "pdf": os.path.relpath(all_results[bank_key]["pdf"], repo_root),
+            "blackscreen": os.path.relpath(all_results[bank_key]["blackscreen"], repo_root),
         }
         if bank.get("additional_vaults"):
             bank_manifest["additional_vaults"] = [
