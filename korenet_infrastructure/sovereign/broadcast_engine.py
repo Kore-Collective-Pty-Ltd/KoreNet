@@ -147,6 +147,22 @@ class BroadcastEngine:
             payload_type="LOCK_IN", payload_ref="GLOBAL",
         )
 
+    def broadcast_phase_event(self, phase_name: str = "", country_name: str = "ALL",
+                               country_iso2: str = "XX", phase: str = "",
+                               **kwargs: Any) -> BroadcastMessage:
+        """Broadcast a pipeline phase event to the global network."""
+        effective_phase = phase_name or phase or "UNKNOWN"
+        subject = f"Pipeline Phase — {effective_phase} — {country_name}"
+        if kwargs:
+            details = ", ".join(f"{k}={v}" for k, v in kwargs.items())
+            subject = f"{subject} — {details}"
+        return self.broadcast(
+            broadcast_type=f"PHASE_{phase_name}",
+            country_name=country_name, country_iso2=country_iso2,
+            subject=subject, payload_type="PHASE_EVENT",
+            payload_ref=phase_name,
+        )
+
     def rebroadcast_all(self) -> Dict[str, Any]:
         """Continual rebroadcast of all messages."""
         count = 0
