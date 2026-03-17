@@ -22,7 +22,6 @@ Date: 2026-03-17
 """
 
 import os
-import sys
 import uuid
 import hashlib
 import hmac
@@ -356,6 +355,11 @@ class StandardBankOfficerOrchestrator:
                     {"api": True},
                 )
                 return {"success": True, "mode": "API"}
+            else:
+                logger.warning(
+                    f"API returned {response.status_code} for "
+                    f"[{officer_name}] -> [{account_id}]: {response.text[:500]}"
+                )
         except Exception as e:
             logger.warning(f"API connection issue: {e}")
 
@@ -508,6 +512,11 @@ class StandardBankOfficerOrchestrator:
                     f"CoreLedger Sync [{account_id}]", "SUCCESS", {"api": True}
                 )
                 return {"success": True, "mode": "API"}
+            else:
+                logger.warning(
+                    f"CoreLedger API returned {response.status_code} for "
+                    f"[{account_id}]: {response.text[:500]}"
+                )
         except Exception as e:
             logger.warning(f"CoreLedger API issue: {e}")
 
@@ -561,6 +570,11 @@ class StandardBankOfficerOrchestrator:
                     f"Bank Sync [{account_id}]", "SUCCESS", {"api": True}
                 )
                 return {"success": True, "mode": "API"}
+            else:
+                logger.warning(
+                    f"Bank sync API returned {response.status_code} for "
+                    f"[{account_id}]: {response.text[:500]}"
+                )
         except Exception as e:
             logger.warning(f"Bank sync API issue: {e}")
 
