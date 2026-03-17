@@ -77762,3 +77762,191 @@ class TestR302BankServices:
             assert router, f"Missing KoreRouter for {bank}"
             orchestrator = any(f"kore_orchestrator_{bank}" in f for f in files)
             assert orchestrator, f"Missing KoreOrchestrator for {bank}"
+
+
+
+# ===================================================================
+# Tests for R303-R305 Services
+# ===================================================================
+
+class TestR303Services:
+    """Test R303 services — Settlement, Liquidity, Fraud, Sanctions, Health, Analytics, Compliance, Risk."""
+
+    def test_instant_settlement_engine(self):
+        from korenet_infrastructure.services.payment_instant_settlement_engine_r303 import InstantSettlementEngineR303
+        svc = InstantSettlementEngineR303()
+        item = svc.create(name="T+0 Settlement", value=50000.0)
+        assert item.status == "ACTIVE"
+        assert item.name == "T+0 Settlement"
+        retrieved = svc.get(item.item_id)
+        assert retrieved is not None
+        assert retrieved.item_id == item.item_id
+
+    def test_liquidity_pool_manager(self):
+        from korenet_infrastructure.services.payment_liquidity_pool_manager_r303 import LiquidityPoolManagerR303
+        svc = LiquidityPoolManagerR303()
+        item = svc.create(name="ZAR Pool", category="liquidity", value=1000000.0)
+        dash = svc.get_dashboard()
+        assert dash["total"] == 1
+        assert dash["service"] == "LiquidityPoolManagerR303"
+
+    def test_fraud_detection_ml(self):
+        from korenet_infrastructure.services.payment_fraud_detection_ml_r303 import FraudDetectionMLR303
+        svc = FraudDetectionMLR303()
+        item = svc.create(name="Transaction Screening", priority=1)
+        assert item.description == "Machine learning fraud detection pipeline for real-time transaction screening"
+
+    def test_sanctions_watchlist(self):
+        from korenet_infrastructure.services.payment_sanctions_watchlist_r303 import SanctionsWatchlistR303
+        svc = SanctionsWatchlistR303()
+        item = svc.create(name="OFAC Check")
+        items = svc.list_all()
+        assert len(items) == 1
+
+    def test_bank_health_monitor(self):
+        from korenet_infrastructure.services.system_bank_health_monitor_r303 import BankHealthMonitorR303
+        svc = BankHealthMonitorR303()
+        item = svc.create(name="Investec Health")
+        d = item.to_dict()
+        assert "item_id" in d
+        assert d["name"] == "Investec Health"
+
+    def test_corridor_analytics(self):
+        from korenet_infrastructure.services.system_corridor_analytics_r303 import CorridorAnalyticsR303
+        svc = CorridorAnalyticsR303()
+        svc.create(name="Investec-Capitec Throughput")
+        svc.create(name="Nedbank-FNB Throughput")
+        dash = svc.get_dashboard()
+        assert dash["total"] == 2
+        assert dash["operation_count"] == 2
+
+    def test_compliance_attestation(self):
+        from korenet_infrastructure.services.tenant_compliance_attestation_r303 import ComplianceAttestationR303
+        svc = ComplianceAttestationR303()
+        item = svc.create(name="SARB Attestation", category="regulatory")
+        assert item.category == "regulatory"
+
+    def test_risk_scoring_engine(self):
+        from korenet_infrastructure.services.tenant_risk_scoring_engine_r303 import RiskScoringEngineR303
+        svc = RiskScoringEngineR303()
+        item = svc.create(name="Counterparty Risk", value=0.85)
+        assert item.value == 0.85
+
+
+class TestR304Services:
+    """Test R304 services — Batch Clearing, Nostro/Vostro, FX, Mandates, Rate Gov, Events, Onboarding, SLA."""
+
+    def test_batch_clearing_house(self):
+        from korenet_infrastructure.services.payment_batch_clearing_house_r304 import BatchClearingHouseR304
+        svc = BatchClearingHouseR304()
+        item = svc.create(name="EFT Batch 001", value=250000.0)
+        assert item.status == "ACTIVE"
+        dash = svc.get_dashboard()
+        assert dash["total"] == 1
+
+    def test_nostro_vostro_reconciler(self):
+        from korenet_infrastructure.services.payment_nostro_vostro_reconciler_r304 import NostroVostroReconcilerR304
+        svc = NostroVostroReconcilerR304()
+        item = svc.create(name="Investec Nostro Recon", category="reconciliation")
+        retrieved = svc.get(item.item_id)
+        assert retrieved is not None
+
+    def test_fx_rate_aggregator(self):
+        from korenet_infrastructure.services.payment_fx_rate_aggregator_r304 import FXRateAggregatorR304
+        svc = FXRateAggregatorR304()
+        item = svc.create(name="USD/ZAR", value=18.25)
+        assert item.value == 18.25
+
+    def test_mandate_manager(self):
+        from korenet_infrastructure.services.payment_mandate_manager_r304 import MandateManagerR304
+        svc = MandateManagerR304()
+        item = svc.create(name="DebiCheck Auth")
+        items = svc.list_all()
+        assert len(items) == 1
+
+    def test_api_rate_governor(self):
+        from korenet_infrastructure.services.system_api_rate_governor_r304 import APIRateGovernorR304
+        svc = APIRateGovernorR304()
+        item = svc.create(name="Investec Rate Limit", value=1000.0)
+        d = item.to_dict()
+        assert d["value"] == 1000.0
+
+    def test_event_replay_engine(self):
+        from korenet_infrastructure.services.system_event_replay_engine_r304 import EventReplayEngineR304
+        svc = EventReplayEngineR304()
+        svc.create(name="Replay Batch 1")
+        svc.create(name="Replay Batch 2")
+        assert len(svc.list_all()) == 2
+
+    def test_onboarding_orchestrator(self):
+        from korenet_infrastructure.services.tenant_onboarding_orchestrator_r304 import OnboardingOrchestratorR304
+        svc = OnboardingOrchestratorR304()
+        item = svc.create(name="New Bank Onboarding", category="onboarding")
+        dash = svc.get_dashboard()
+        assert "status_breakdown" in dash
+
+    def test_sla_enforcement(self):
+        from korenet_infrastructure.services.tenant_sla_enforcement_r304 import SLAEnforcementR304
+        svc = SLAEnforcementR304()
+        item = svc.create(name="Settlement SLA", priority=1)
+        assert item.priority == 1
+
+
+class TestR305Services:
+    """Test R305 services — Reversals, Beneficiary, Orchestrator, Proofs, Circuit Breaker, Config, Vault, Reports."""
+
+    def test_reversal_engine(self):
+        from korenet_infrastructure.services.payment_reversal_engine_r305 import ReversalEngineR305
+        svc = ReversalEngineR305()
+        item = svc.create(name="Payment Recall", category="reversal")
+        assert item.category == "reversal"
+        dash = svc.get_dashboard()
+        assert dash["service"] == "ReversalEngineR305"
+
+    def test_beneficiary_validator(self):
+        from korenet_infrastructure.services.payment_beneficiary_validator_r305 import BeneficiaryValidatorR305
+        svc = BeneficiaryValidatorR305()
+        item = svc.create(name="CDV Check", metadata={"account": "1234567890"})
+        assert item.metadata["account"] == "1234567890"
+
+    def test_payment_orchestrator(self):
+        from korenet_infrastructure.services.payment_payment_orchestrator_r305 import PaymentOrchestratorR305
+        svc = PaymentOrchestratorR305()
+        item = svc.create(name="Rail Selection", value=10000.0)
+        retrieved = svc.get(item.item_id)
+        assert retrieved.value == 10000.0
+
+    def test_settlement_proof_gen(self):
+        from korenet_infrastructure.services.payment_settlement_proof_gen_r305 import SettlementProofGeneratorR305
+        svc = SettlementProofGeneratorR305()
+        item = svc.create(name="Proof-of-Settlement")
+        items = svc.list_all()
+        assert len(items) == 1
+
+    def test_circuit_breaker_mesh(self):
+        from korenet_infrastructure.services.system_circuit_breaker_mesh_r305 import CircuitBreakerMeshR305
+        svc = CircuitBreakerMeshR305()
+        item = svc.create(name="Investec Circuit", status="ACTIVE")
+        d = item.to_dict()
+        assert d["status"] == "ACTIVE"
+
+    def test_config_hot_reload(self):
+        from korenet_infrastructure.services.system_config_hot_reload_r305 import ConfigHotReloadR305
+        svc = ConfigHotReloadR305()
+        svc.create(name="Bank Connector Config")
+        dash = svc.get_dashboard()
+        assert dash["operation_count"] == 1
+
+    def test_multi_currency_vault(self):
+        from korenet_infrastructure.services.tenant_multi_currency_vault_r305 import MultiCurrencyVaultR305
+        svc = MultiCurrencyVaultR305()
+        item = svc.create(name="USD Vault", value=500000.0, category="fx")
+        assert item.category == "fx"
+
+    def test_regulatory_report_gen(self):
+        from korenet_infrastructure.services.tenant_regulatory_report_gen_r305 import RegulatoryReportGeneratorR305
+        svc = RegulatoryReportGeneratorR305()
+        item = svc.create(name="BA Returns", category="sarb")
+        dash = svc.get_dashboard()
+        assert dash["total"] == 1
+        assert dash["status_breakdown"]["ACTIVE"] == 1
