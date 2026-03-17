@@ -697,10 +697,10 @@ class WellsFargo100MTransferOrchestrator:
 
         ach_payload = {
             "sourceAccountNumber": SOURCE_ACCOUNT["accountNumber"],
-            "sourceRoutingNumber": SOURCE_ACCOUNT["routingNumber"],
+            "sourceRoutingNumber": SOURCE_ACCOUNT["achRoutingNumber"],
             "beneficiaryName": beneficiary["accountName"],
             "beneficiaryAccountNumber": beneficiary["accountNumber"],
-            "beneficiaryRoutingNumber": beneficiary["routingNumber"],
+            "beneficiaryRoutingNumber": beneficiary["achRoutingNumber"],
             "amount": TRANSFER_AMOUNT,
             "currency": CURRENCY,
             "remittanceInfo": f"$100M ACH Direct Debit - {beneficiary['accountName']} - KoreID: {kore_id}",
@@ -723,7 +723,7 @@ class WellsFargo100MTransferOrchestrator:
             resp = requests.post(
                 f"{API_BASE_URL}/api/wells-fargo-ach/submit-direct-debit",
                 headers=headers,
-                json=ach_payload,
+                data=payload_json,
                 timeout=60,
             )
             ach_result["apiResponseStatus"] = resp.status_code
