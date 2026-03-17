@@ -14178,7 +14178,7 @@ def create_app(
         urgency: str = Field(default="urgent", description="Urgency level")
 
     @app.post("/api/v1/autonomous/execute", tags=["Autonomous Orchestrator"])
-    async def autonomous_execute(req: AutonomousPaymentRequest):
+    def autonomous_execute(req: AutonomousPaymentRequest):
         """Execute the full autonomous pipeline for a payment."""
         instruction = PaymentInstruction(
             sender_name=req.sender_name,
