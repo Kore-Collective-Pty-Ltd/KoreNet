@@ -22,7 +22,7 @@ class PaymentRealTimeGrossSettlerR101:
         self._items: Dict[str, PaymentRealTimeGrossSettlerR101Item] = {}
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, **kwargs: Any) -> PaymentRealTimeGrossSettlerR101Item:
-        item = PaymentRealTimeGrossSettlerR101Item(**{k: v for k, v in kwargs.items() if k in {f.name for f in fields(PaymentRealTimeGrossSettlerR101Item)}})
+        item = PaymentRealTimeGrossSettlerR101Item(**{k: v for k, v in kwargs.items() if k in {f.name for f in fields(PaymentRealTimeGrossSettlerR101Item)} and k != "item_id"})
         self._items[item.item_id] = item
         return item
     def get(self, item_id: str) -> Optional[PaymentRealTimeGrossSettlerR101Item]:
