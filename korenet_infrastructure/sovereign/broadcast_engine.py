@@ -157,10 +157,10 @@ class BroadcastEngine:
             details = ", ".join(f"{k}={v}" for k, v in kwargs.items())
             subject = f"{subject} — {details}"
         return self.broadcast(
-            broadcast_type=f"PHASE_{phase_name}",
+            broadcast_type=f"PHASE_{effective_phase}",
             country_name=country_name, country_iso2=country_iso2,
             subject=subject, payload_type="PHASE_EVENT",
-            payload_ref=phase_name,
+            payload_ref=effective_phase,
         )
 
     def rebroadcast_all(self) -> Dict[str, Any]:
