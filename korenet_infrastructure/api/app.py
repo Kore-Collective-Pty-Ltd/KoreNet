@@ -409,7 +409,7 @@ from korenet_infrastructure.services.payment_compliance_audit_trail_r270 import 
 from korenet_infrastructure.services.payment_compliance_reporting_r270 import PaymentComplianceReportingR270
 from korenet_infrastructure.services.sadc_bank_bank_of_botswana import SADCBankBankOfBotswana
 from korenet_infrastructure.services.sadc_bank_first_national_bank_botswana import SADCBankFirstNationalBankBotswana
-from korenet_infrastructure.services.sadc_bank_banca_de_movelbique import SADCBankBancaDeMovelbique
+from korenet_infrastructure.services.sadc_bank_banco_de_mocambique import SADCBankBancoDeMocambique
 from korenet_infrastructure.services.sadc_bank_bank_of_namibia import SADCBankBankOfNamibia
 from korenet_infrastructure.services.sadc_bank_first_national_bank_namibia import SADCBankFirstNationalBankNamibia
 from korenet_infrastructure.services.sadc_bank_reserve_bank_of_zimbabwe import SADCBankReserveBankOfZimbabwe
@@ -13354,24 +13354,24 @@ def create_app(
         return item.to_dict()
 
 
-    _sadc_bank_banca_de_movelbique_mgr = SADCBankBancaDeMovelbique()
+    _sadc_bank_banco_de_mocambique_mgr = SADCBankBancoDeMocambique()
 
     @app.post("/sadc-bank-banca-de-movelbique/create")
-    def create_sadc_bank_banca_de_movelbique(**kwargs: Any) -> dict:
-        item = _sadc_bank_banca_de_movelbique_mgr.create(**kwargs)
+    def create_sadc_bank_banco_de_mocambique(**kwargs: Any) -> dict:
+        item = _sadc_bank_banco_de_mocambique_mgr.create(**kwargs)
         return item.to_dict()
 
     @app.get("/sadc-bank-banca-de-movelbique/list")
-    def list_sadc_bank_banca_de_movelbique() -> list:
-        return [i.to_dict() for i in _sadc_bank_banca_de_movelbique_mgr.list_all()]
+    def list_sadc_bank_banco_de_mocambique() -> list:
+        return [i.to_dict() for i in _sadc_bank_banco_de_mocambique_mgr.list_all()]
 
     @app.get("/sadc-bank-banca-de-movelbique/dashboard")
-    def dashboard_sadc_bank_banca_de_movelbique() -> dict:
-        return _sadc_bank_banca_de_movelbique_mgr.get_dashboard()
+    def dashboard_sadc_bank_banco_de_mocambique() -> dict:
+        return _sadc_bank_banco_de_mocambique_mgr.get_dashboard()
 
     @app.get("/sadc-bank-banca-de-movelbique/{item_id}")
-    def get_sadc_bank_banca_de_movelbique(item_id: str) -> dict:
-        item = _sadc_bank_banca_de_movelbique_mgr.get(item_id)
+    def get_sadc_bank_banco_de_mocambique(item_id: str) -> dict:
+        item = _sadc_bank_banco_de_mocambique_mgr.get(item_id)
         if item is None:
             return {"error": "not found"}
         return item.to_dict()
