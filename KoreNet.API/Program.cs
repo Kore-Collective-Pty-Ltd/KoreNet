@@ -1852,7 +1852,8 @@ app.UseWhen(
                !context.Request.Path.StartsWithSegments("/api/v1/bankbridge") &&
                !context.Request.Path.StartsWithSegments("/api/gbcc/authority") &&
                !context.Request.Path.StartsWithSegments("/api/treasury-ops") &&
-               !context.Request.Path.StartsWithSegments("/api/open-banking"),
+               !context.Request.Path.StartsWithSegments("/api/open-banking") &&
+               !context.Request.Path.StartsWithSegments("/api/wells-fargo-ach"),
     builder => builder.UseMiddleware<global::Common.Fabric.Security.ZeroTrustMiddleware>()
 );
 
