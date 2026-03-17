@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-STANDARD BANK TREASURY TO FNB BRYAN MAIDEN - ZAR 3,000 PayShap T+0
-====================================================================
+STANDARD BANK TREASURY TO FNB BRYAN MAIDEN - ZAR 10,000 PayShap T+0
+=====================================================================
 
-Production script to execute instant PayShap payment of ZAR 3,000
+Production script to execute instant PayShap payment of ZAR 10,000
 from Standard Bank Treasury to Bryan Maiden via PayShap proxy ID
 0607430003@FNB.
 
@@ -30,7 +30,7 @@ Execution flow:
 9. Save execution summary with full audit trail
 
 PayShap Details:
-- Max amount: R3,000 (PASA regulation)
+- Max amount: R50,000 (PASA regulation - updated Q1 2026)
 - Settlement: Instant (T+0)
 - Proxy ID: 0607430003@FNB (phone-based proxy at FNB)
 - Fee: ~R1.50
@@ -107,7 +107,7 @@ def _generate_superadmin_jwt(jwt_secret: str) -> str:
         payload = {
             "sub": "superadmin@korenet.cloud",
             "email": "superadmin@korenet.cloud",
-            "name": "KoreNet Superadmin - PayShap 3K ZAR Production",
+            "name": "KoreNet Superadmin - PayShap 10K ZAR Production",
             "roles": (
                 "superadmin,korevault.write,transfers.read,transfers.write,"
                 "blockchain:production,vault_admin:access,transfer:execute,"
@@ -270,13 +270,13 @@ BENEFICIARY_ACCOUNT: Dict[str, str] = {
 }
 
 # =============================================================================
-# TRANSFER DETAILS - ZAR 3,000 PayShap T+0
+# TRANSFER DETAILS - ZAR 10,000 PayShap T+0
 # =============================================================================
 
-TRANSFER_AMOUNT = 3_000.00  # ZAR 3,000
+TRANSFER_AMOUNT = 10_000.00  # ZAR 10,000
 TRANSFER_CURRENCY = "ZAR"
-TRANSFER_REFERENCE = "SBZA-FNB-MAIDEN-3K-PAYSHAP-T0"
-TRANSFER_PURPOSE = "Treasury Allocation - ZAR 3,000 - PayShap Instant T+0"
+TRANSFER_REFERENCE = "SBZA-FNB-MAIDEN-10K-PAYSHAP-T0"
+TRANSFER_PURPOSE = "Treasury Allocation - ZAR 10,000 - PayShap Instant T+0"
 SETTLEMENT_TYPE = "T+0"
 
 # LICK Authentication Variants (all forms - sovereign production)
@@ -350,7 +350,7 @@ LEDGER_TYPES = [
 # Output Directory
 OUTPUT_DIR = os.path.join(
     os.path.dirname(os.path.abspath(__file__)),
-    "standard_bank_payshap_bw_maiden_3k_"
+    "standard_bank_payshap_bw_maiden_10k_"
     + datetime.now().strftime("%Y%m%d_%H%M%S"),
 )
 
@@ -456,6 +456,8 @@ def generate_blockchain_hash(data: str) -> str:
 
 def amount_in_words(amount: float) -> str:
     """Convert amount to words."""
+    if amount == 10_000:
+        return "Ten Thousand South African Rand Only"
     if amount == 3_000:
         return "Three Thousand South African Rand Only"
     return f"{amount:,.2f} South African Rand Only"
@@ -1505,7 +1507,7 @@ class StandardBankPayShapPayment:
                 "proxy_type": "MSISDN",
                 "proxy_bank": "FNB",
                 "proxy_bic": "FIRNZAJJ",
-                "max_amount": 3000.00,
+                "max_amount": 50000.00,
                 "fee_estimate": 1.50,
             },
             "authorized_signers": AUTHORIZED_SIGNERS,
@@ -1657,7 +1659,7 @@ class StandardBankPayShapPayment:
 
 
 def main() -> int:
-    """Execute R3,000 PayShap payment from Standard Bank Treasury."""
+    """Execute R10,000 PayShap payment from Standard Bank Treasury."""
     executor = StandardBankPayShapPayment()
     success = executor.execute()
     return 0 if success else 1
