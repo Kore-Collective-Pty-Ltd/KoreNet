@@ -14,7 +14,7 @@ class CorridorTransaction:
     txn_id: str = field(default_factory=lambda: f"COR-{uuid.uuid4().hex[:12].upper()}")
     from_bank: str = "Rand Merchant Bank"
     to_bank: str = "Standard Bank of South Africa"
-    from_bic: str = "FIRNZAJJ"
+    from_bic: str = "RMBKZAJJ"
     to_bic: str = "SBZAZAJJ"
     amount: float = 0.0
     currency: str = "ZAR"
@@ -39,7 +39,7 @@ class PaymentCorridorRMBToStandardR302:
             "corridor": "rmb_to_standard",
             "from_bank": "Rand Merchant Bank",
             "to_bank": "Standard Bank of South Africa",
-            "from_bic": "FIRNZAJJ",
+            "from_bic": "RMBKZAJJ",
             "to_bic": "SBZAZAJJ",
             "total_transactions": len(self._transactions),
             "status": "ACTIVE",
