@@ -126,14 +126,14 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                _logger.LogInformation("Submitting Wells Fargo ACH batch: {ItemCount} items", request.Items.Count);
+                _logger.LogInformation("Submitting Wells Fargo ACH batch: {ItemCount} items", request.Items?.Count ?? 0);
 
                 if (string.IsNullOrWhiteSpace(request.SourceAccountNumber))
                 {
                     return BadRequest(new { success = false, error = "Source account number is required" });
                 }
 
-                if (request.Items.Count == 0)
+                if (request.Items == null || request.Items.Count == 0)
                 {
                     return BadRequest(new { success = false, error = "At least one batch item is required" });
                 }
@@ -239,7 +239,9 @@ namespace KoreNet.API.Controllers
 
                 var expectedSignature = ComputeHmacSha256(rawBody, webhookSecret);
 
-                if (signature != expectedSignature)
+                if (!CryptographicOperations.FixedTimeEquals(
+                    Encoding.UTF8.GetBytes(signature),
+                    Encoding.UTF8.GetBytes(expectedSignature)))
                 {
                     _logger.LogWarning("Invalid Wells Fargo ACH webhook signature");
                     return Unauthorized(new { success = false, error = "Invalid webhook signature" });
