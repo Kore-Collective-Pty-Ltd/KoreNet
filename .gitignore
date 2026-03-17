@@ -152,3 +152,10 @@ kore_operations_output/
 std_bank_officers_*.log
 standard_bank_officers_assignment_*.json
 Standard_Bank_Officers_Assignment_*.pdf
+
+# Wells Fargo Kore ops1 onboarding and ACH execution output (contain secrets/sensitive data)
+kore_ops1_onboarding_*/
+kore_ops1_ach_media_law_*/
+mtls_config_status_*.json
+kore_ops1_onboarding_*.log
+kore_ops1_ach_media_law_*.log
