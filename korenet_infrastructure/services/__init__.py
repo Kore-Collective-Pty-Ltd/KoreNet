@@ -1813,6 +1813,297 @@ from korenet_infrastructure.services.sadc_bank_banque_centrale_des_comores impor
 from korenet_infrastructure.services.sadc_bank_national_bank_of_rwanda import SADCBankNationalBankOfRwanda
 from korenet_infrastructure.services.sadc_bank_bank_of_kigali import SADCBankBankOfKigali
 
+from korenet_infrastructure.services.payment_african_rtgs_hub_r271 import PaymentAfricanRTGSHubR271
+from korenet_infrastructure.services.payment_african_clearing_network_r271 import PaymentAfricanClearingNetworkR271
+from korenet_infrastructure.services.payment_african_settlement_bridge_r271 import PaymentAfricanSettlementBridgeR271
+from korenet_infrastructure.services.payment_african_liquidity_pool_r271 import PaymentAfricanLiquidityPoolR271
+from korenet_infrastructure.services.payment_african_fx_clearing_r271 import PaymentAfricanFXClearingR271
+from korenet_infrastructure.services.payment_african_payment_switch_r271 import PaymentAfricanPaymentSwitchR271
+from korenet_infrastructure.services.payment_african_mobile_money_bridge_r271 import PaymentAfricanMobileMoneyBridgeR271
+from korenet_infrastructure.services.payment_african_instant_payment_r271 import PaymentAfricanInstantPaymentR271
+from korenet_infrastructure.services.payment_acb_reserve_manager_r272 import PaymentACBReserveManagerR272
+from korenet_infrastructure.services.payment_acb_monetary_policy_r272 import PaymentACBMonetaryPolicyR272
+from korenet_infrastructure.services.payment_acb_currency_stability_r272 import PaymentACBCurrencyStabilityR272
+from korenet_infrastructure.services.payment_acb_inter_bank_rate_r272 import PaymentACBInterBankRateR272
+from korenet_infrastructure.services.payment_acb_foreign_reserve_r272 import PaymentACBForeignReserveR272
+from korenet_infrastructure.services.payment_acb_open_market_ops_r272 import PaymentACBOpenMarketOpsR272
+from korenet_infrastructure.services.payment_acb_bank_supervision_r272 import PaymentACBBankSupervisionR272
+from korenet_infrastructure.services.payment_acb_financial_stability_r272 import PaymentACBFinancialStabilityR272
+from korenet_infrastructure.services.payment_afra_compliance_r273 import PaymentAFRAComplianceR273
+from korenet_infrastructure.services.payment_afra_regulatory_harmonization_r273 import PaymentAFRARegulatoryHarmonizationR273
+from korenet_infrastructure.services.payment_afra_licensing_r273 import PaymentAFRALicensingR273
+from korenet_infrastructure.services.payment_afra_consumer_protection_r273 import PaymentAFRAConsumerProtectionR273
+from korenet_infrastructure.services.payment_afra_dispute_resolution_r273 import PaymentAFRADisputeResolutionR273
+from korenet_infrastructure.services.payment_afraaml_framework_r273 import PaymentAFRAAMLFrameworkR273
+from korenet_infrastructure.services.payment_afra_cyber_security_r273 import PaymentAFRACyberSecurityR273
+from korenet_infrastructure.services.payment_afra_data_protection_r273 import PaymentAFRADataProtectionR273
+from korenet_infrastructure.services.payment_uak_treasury_r274 import PaymentUAKTreasuryR274
+from korenet_infrastructure.services.payment_uak_sovereign_wealth_r274 import PaymentUAKSovereignWealthR274
+from korenet_infrastructure.services.payment_uak_bond_issuance_r274 import PaymentUAKBondIssuanceR274
+from korenet_infrastructure.services.payment_uak_debt_management_r274 import PaymentUAKDebtManagementR274
+from korenet_infrastructure.services.payment_uak_budget_allocation_r274 import PaymentUAKBudgetAllocationR274
+from korenet_infrastructure.services.payment_uak_revenue_collection_r274 import PaymentUAKRevenueCollectionR274
+from korenet_infrastructure.services.payment_uak_public_finance_r274 import PaymentUAKPublicFinanceR274
+from korenet_infrastructure.services.payment_uak_development_fund_r274 import PaymentUAKDevelopmentFundR274
+from korenet_infrastructure.services.payment_kore_nation_launch_r275 import PaymentKoreNationLaunchR275
+from korenet_infrastructure.services.payment_kore_nation_identity_r275 import PaymentKoreNationIdentityR275
+from korenet_infrastructure.services.payment_kore_nation_wallet_r275 import PaymentKoreNationWalletR275
+from korenet_infrastructure.services.payment_kore_nation_merchant_r275 import PaymentKoreNationMerchantR275
+from korenet_infrastructure.services.payment_kore_nation_p2_pr275 import PaymentKoreNationP2PR275
+from korenet_infrastructure.services.payment_kore_nation_bill_pay_r275 import PaymentKoreNationBillPayR275
+from korenet_infrastructure.services.payment_kore_nation_loyalty_r275 import PaymentKoreNationLoyaltyR275
+from korenet_infrastructure.services.payment_kore_nation_analytics_r275 import PaymentKoreNationAnalyticsR275
+from korenet_infrastructure.services.payment_african_trade_finance_r276 import PaymentAfricanTradeFinanceR276
+from korenet_infrastructure.services.payment_af_cfta_compliance_r276 import PaymentAfCFTAComplianceR276
+from korenet_infrastructure.services.payment_african_supply_chain_r276 import PaymentAfricanSupplyChainR276
+from korenet_infrastructure.services.payment_african_export_credit_r276 import PaymentAfricanExportCreditR276
+from korenet_infrastructure.services.payment_african_customs_clearance_r276 import PaymentAfricanCustomsClearanceR276
+from korenet_infrastructure.services.payment_african_trade_document_r276 import PaymentAfricanTradeDocumentR276
+from korenet_infrastructure.services.payment_african_warehouse_r276 import PaymentAfricanWarehouseR276
+from korenet_infrastructure.services.payment_african_commodity_exchange_r276 import PaymentAfricanCommodityExchangeR276
+from korenet_infrastructure.services.payment_north_africa_hub_r277 import PaymentNorthAfricaHubR277
+from korenet_infrastructure.services.payment_west_africa_hub_r277 import PaymentWestAfricaHubR277
+from korenet_infrastructure.services.payment_east_africa_hub_r277 import PaymentEastAfricaHubR277
+from korenet_infrastructure.services.payment_southern_africa_hub_r277 import PaymentSouthernAfricaHubR277
+from korenet_infrastructure.services.payment_central_africa_hub_r277 import PaymentCentralAfricaHubR277
+from korenet_infrastructure.services.payment_ecowas_payment_r277 import PaymentECOWASPaymentR277
+from korenet_infrastructure.services.payment_eac_payment_r277 import PaymentEACPaymentR277
+from korenet_infrastructure.services.payment_sadc_payment_system_r277 import PaymentSADCPaymentSystemR277
+from korenet_infrastructure.services.payment_african_digital_currency_r278 import PaymentAfricanDigitalCurrencyR278
+from korenet_infrastructure.services.payment_african_blockchain_r278 import PaymentAfricanBlockchainR278
+from korenet_infrastructure.services.payment_african_tokenization_r278 import PaymentAfricanTokenizationR278
+from korenet_infrastructure.services.payment_african_de_fi_bridge_r278 import PaymentAfricanDeFiBridgeR278
+from korenet_infrastructure.services.payment_african_crypto_compliance_r278 import PaymentAfricanCryptoComplianceR278
+from korenet_infrastructure.services.payment_african_digital_idr278 import PaymentAfricanDigitalIDR278
+from korenet_infrastructure.services.payment_african_open_banking_r278 import PaymentAfricanOpenBankingR278
+from korenet_infrastructure.services.payment_african_fin_tech_sandbox_r278 import PaymentAfricanFinTechSandboxR278
+from korenet_infrastructure.services.payment_african_insurance_r279 import PaymentAfricanInsuranceR279
+from korenet_infrastructure.services.payment_african_microfinance_r279 import PaymentAfricanMicrofinanceR279
+from korenet_infrastructure.services.payment_african_agri_finance_r279 import PaymentAfricanAgriFinanceR279
+from korenet_infrastructure.services.payment_african_health_payment_r279 import PaymentAfricanHealthPaymentR279
+from korenet_infrastructure.services.payment_african_education_payment_r279 import PaymentAfricanEducationPaymentR279
+from korenet_infrastructure.services.payment_african_pension_r279 import PaymentAfricanPensionR279
+from korenet_infrastructure.services.payment_african_social_grant_r279 import PaymentAfricanSocialGrantR279
+from korenet_infrastructure.services.payment_african_remittance_corridor_r279 import PaymentAfricanRemittanceCorridorR279
+from korenet_infrastructure.services.payment_nigeria_integration_r280 import PaymentNigeriaIntegrationR280
+from korenet_infrastructure.services.payment_kenya_integration_r280 import PaymentKenyaIntegrationR280
+from korenet_infrastructure.services.payment_ghana_integration_r280 import PaymentGhanaIntegrationR280
+from korenet_infrastructure.services.payment_egypt_integration_r280 import PaymentEgyptIntegrationR280
+from korenet_infrastructure.services.payment_morocco_integration_r280 import PaymentMoroccoIntegrationR280
+from korenet_infrastructure.services.payment_ethiopia_integration_r280 import PaymentEthiopiaIntegrationR280
+from korenet_infrastructure.services.payment_tanzania_payment_r280 import PaymentTanzaniaPaymentR280
+from korenet_infrastructure.services.payment_uganda_payment_r280 import PaymentUgandaPaymentR280
+from korenet_infrastructure.services.payment_senegal_integration_r281 import PaymentSenegalIntegrationR281
+from korenet_infrastructure.services.payment_ivory_coast_integration_r281 import PaymentIvoryCoastIntegrationR281
+from korenet_infrastructure.services.payment_cameroon_integration_r281 import PaymentCameroonIntegrationR281
+from korenet_infrastructure.services.payment_drc_integration_r281 import PaymentDRCIntegrationR281
+from korenet_infrastructure.services.payment_angola_integration_r281 import PaymentAngolaIntegrationR281
+from korenet_infrastructure.services.payment_mozambique_integration_r281 import PaymentMozambiqueIntegrationR281
+from korenet_infrastructure.services.payment_zambia_integration_r281 import PaymentZambiaIntegrationR281
+from korenet_infrastructure.services.payment_zimbabwe_integration_r281 import PaymentZimbabweIntegrationR281
+from korenet_infrastructure.services.payment_tunisia_integration_r282 import PaymentTunisiaIntegrationR282
+from korenet_infrastructure.services.payment_algeria_integration_r282 import PaymentAlgeriaIntegrationR282
+from korenet_infrastructure.services.payment_libya_integration_r282 import PaymentLibyaIntegrationR282
+from korenet_infrastructure.services.payment_sudan_integration_r282 import PaymentSudanIntegrationR282
+from korenet_infrastructure.services.payment_south_sudan_integration_r282 import PaymentSouthSudanIntegrationR282
+from korenet_infrastructure.services.payment_eritrea_integration_r282 import PaymentEritreaIntegrationR282
+from korenet_infrastructure.services.payment_djibouti_integration_r282 import PaymentDjiboutiIntegrationR282
+from korenet_infrastructure.services.payment_somalia_integration_r282 import PaymentSomaliaIntegrationR282
+from korenet_infrastructure.services.payment_rwanda_integration_r283 import PaymentRwandaIntegrationR283
+from korenet_infrastructure.services.payment_burundi_integration_r283 import PaymentBurundiIntegrationR283
+from korenet_infrastructure.services.payment_malawi_payment_r283 import PaymentMalawiPaymentR283
+from korenet_infrastructure.services.payment_madagascar_payment_r283 import PaymentMadagascarPaymentR283
+from korenet_infrastructure.services.payment_mauritius_payment_r283 import PaymentMauritiusPaymentR283
+from korenet_infrastructure.services.payment_seychelles_payment_r283 import PaymentSeychellesPaymentR283
+from korenet_infrastructure.services.payment_comoros_payment_r283 import PaymentComorosPaymentR283
+from korenet_infrastructure.services.payment_eswatini_payment_r283 import PaymentEswatiniPaymentR283
+from korenet_infrastructure.services.payment_lesotho_payment_r284 import PaymentLesothoPaymentR284
+from korenet_infrastructure.services.payment_botswana_payment_r284 import PaymentBotswanaPaymentR284
+from korenet_infrastructure.services.payment_namibia_payment_r284 import PaymentNamibiaPaymentR284
+from korenet_infrastructure.services.payment_gabon_payment_r284 import PaymentGabonPaymentR284
+from korenet_infrastructure.services.payment_congo_payment_r284 import PaymentCongoPaymentR284
+from korenet_infrastructure.services.payment_chad_payment_r284 import PaymentChadPaymentR284
+from korenet_infrastructure.services.payment_car_payment_r284 import PaymentCARPaymentR284
+from korenet_infrastructure.services.payment_equatorial_guinea_payment_r284 import PaymentEquatorialGuineaPaymentR284
+from korenet_infrastructure.services.payment_sao_tome_payment_r285 import PaymentSaoTomePaymentR285
+from korenet_infrastructure.services.payment_cabo_verde_payment_r285 import PaymentCaboVerdePaymentR285
+from korenet_infrastructure.services.payment_guinea_bissau_payment_r285 import PaymentGuineaBissauPaymentR285
+from korenet_infrastructure.services.payment_guinea_payment_r285 import PaymentGuineaPaymentR285
+from korenet_infrastructure.services.payment_sierra_leone_payment_r285 import PaymentSierraLeonePaymentR285
+from korenet_infrastructure.services.payment_liberia_payment_r285 import PaymentLiberiaPaymentR285
+from korenet_infrastructure.services.payment_gambia_payment_r285 import PaymentGambiaPaymentR285
+from korenet_infrastructure.services.payment_mauritania_payment_r285 import PaymentMauritaniaPaymentR285
+from korenet_infrastructure.services.payment_mali_payment_r286 import PaymentMaliPaymentR286
+from korenet_infrastructure.services.payment_burkina_faso_payment_r286 import PaymentBurkinaFasoPaymentR286
+from korenet_infrastructure.services.payment_niger_payment_r286 import PaymentNigerPaymentR286
+from korenet_infrastructure.services.payment_togo_payment_r286 import PaymentTogoPaymentR286
+from korenet_infrastructure.services.payment_benin_payment_r286 import PaymentBeninPaymentR286
+from korenet_infrastructure.services.payment_african_union_payment_r286 import PaymentAfricanUnionPaymentR286
+from korenet_infrastructure.services.payment_af_db_payment_r286 import PaymentAfDBPaymentR286
+from korenet_infrastructure.services.payment_afrexim_payment_r286 import PaymentAFREXIMPaymentR286
+from korenet_infrastructure.services.payment_papss_integration_r287 import PaymentPAPSSIntegrationR287
+from korenet_infrastructure.services.payment_afraca_sys_r287 import PaymentAFRACASysR287
+from korenet_infrastructure.services.payment_ach_africa_r287 import PaymentACHAfricaR287
+from korenet_infrastructure.services.payment_african_swift_gateway_r287 import PaymentAfricanSWIFTGatewayR287
+from korenet_infrastructure.services.payment_african_rtgs_bridge_r287 import PaymentAfricanRTGSBridgeR287
+from korenet_infrastructure.services.payment_african_dns_network_r287 import PaymentAfricanDNSNetworkR287
+from korenet_infrastructure.services.payment_african_card_switch_r287 import PaymentAfricanCardSwitchR287
+from korenet_infrastructure.services.payment_african_qr_code_r287 import PaymentAfricanQRCodeR287
+from korenet_infrastructure.services.payment_kore_nation_governance_r288 import PaymentKoreNationGovernanceR288
+from korenet_infrastructure.services.payment_kore_nation_compliance_r288 import PaymentKoreNationComplianceR288
+from korenet_infrastructure.services.payment_kore_nation_risk_r288 import PaymentKoreNationRiskR288
+from korenet_infrastructure.services.payment_kore_nation_audit_r288 import PaymentKoreNationAuditR288
+from korenet_infrastructure.services.payment_kore_nation_reporting_r288 import PaymentKoreNationReportingR288
+from korenet_infrastructure.services.payment_kore_nation_slar288 import PaymentKoreNationSLAR288
+from korenet_infrastructure.services.payment_kore_nation_incident_r288 import PaymentKoreNationIncidentR288
+from korenet_infrastructure.services.payment_kore_nation_capacity_r288 import PaymentKoreNationCapacityR288
+from korenet_infrastructure.services.payment_african_fx_market_r289 import PaymentAfricanFXMarketR289
+from korenet_infrastructure.services.payment_african_currency_pair_r289 import PaymentAfricanCurrencyPairR289
+from korenet_infrastructure.services.payment_african_fx_hedging_r289 import PaymentAfricanFXHedgingR289
+from korenet_infrastructure.services.payment_african_fx_settlement_r289 import PaymentAfricanFXSettlementR289
+from korenet_infrastructure.services.payment_african_nostro_management_r289 import PaymentAfricanNostroManagementR289
+from korenet_infrastructure.services.payment_african_correspondent_r289 import PaymentAfricanCorrespondentR289
+from korenet_infrastructure.services.payment_african_liquidity_management_r289 import PaymentAfricanLiquidityManagementR289
+from korenet_infrastructure.services.payment_african_treasury_r289 import PaymentAfricanTreasuryR289
+from korenet_infrastructure.services.payment_african_aml_screening_r290 import PaymentAfricanAMLScreeningR290
+from korenet_infrastructure.services.payment_african_sanctions_r290 import PaymentAfricanSanctionsR290
+from korenet_infrastructure.services.payment_african_kyc_hub_r290 import PaymentAfricanKYCHubR290
+from korenet_infrastructure.services.payment_african_pep_screening_r290 import PaymentAfricanPEPScreeningR290
+from korenet_infrastructure.services.payment_african_ctfr290 import PaymentAfricanCTFR290
+from korenet_infrastructure.services.payment_african_fatf_compliance_r290 import PaymentAfricanFATFComplianceR290
+from korenet_infrastructure.services.payment_african_regulatory_report_r290 import PaymentAfricanRegulatoryReportR290
+from korenet_infrastructure.services.payment_african_compliance_dash_r290 import PaymentAfricanComplianceDashR290
+from korenet_infrastructure.services.payment_desimulation_engine_r291 import PaymentDesimulationEngineR291
+from korenet_infrastructure.services.payment_production_validator_r291 import PaymentProductionValidatorR291
+from korenet_infrastructure.services.payment_endpoint_health_checker_r291 import PaymentEndpointHealthCheckerR291
+from korenet_infrastructure.services.payment_service_registry_r291 import PaymentServiceRegistryR291
+from korenet_infrastructure.services.payment_api_gateway_africa_r291 import PaymentAPIGatewayAfricaR291
+from korenet_infrastructure.services.payment_load_balancer_r291 import PaymentLoadBalancerR291
+from korenet_infrastructure.services.payment_circuit_breaker_africa_r291 import PaymentCircuitBreakerAfricaR291
+from korenet_infrastructure.services.payment_service_mesh_africa_r291 import PaymentServiceMeshAfricaR291
+from korenet_infrastructure.services.payment_african_data_center_r292 import PaymentAfricanDataCenterR292
+from korenet_infrastructure.services.payment_african_cdnr292 import PaymentAfricanCDNR292
+from korenet_infrastructure.services.payment_african_edge_compute_r292 import PaymentAfricanEdgeComputeR292
+from korenet_infrastructure.services.payment_african_disaster_recovery_r292 import PaymentAfricanDisasterRecoveryR292
+from korenet_infrastructure.services.payment_african_backup_r292 import PaymentAfricanBackupR292
+from korenet_infrastructure.services.payment_african_monitoring_r292 import PaymentAfricanMonitoringR292
+from korenet_infrastructure.services.payment_african_alerting_r292 import PaymentAfricanAlertingR292
+from korenet_infrastructure.services.payment_african_logging_r292 import PaymentAfricanLoggingR292
+from korenet_infrastructure.services.payment_certification_audit_r293 import PaymentCertificationAuditR293
+from korenet_infrastructure.services.payment_compliance_cert_r293 import PaymentComplianceCertR293
+from korenet_infrastructure.services.payment_security_cert_r293 import PaymentSecurityCertR293
+from korenet_infrastructure.services.payment_data_protection_cert_r293 import PaymentDataProtectionCertR293
+from korenet_infrastructure.services.payment_operational_cert_r293 import PaymentOperationalCertR293
+from korenet_infrastructure.services.payment_performance_cert_r293 import PaymentPerformanceCertR293
+from korenet_infrastructure.services.payment_interoperability_cert_r293 import PaymentInteroperabilityCertR293
+from korenet_infrastructure.services.payment_business_continuity_cert_r293 import PaymentBusinessContinuityCertR293
+from korenet_infrastructure.services.payment_african_bank_onboarding_r294 import PaymentAfricanBankOnboardingR294
+from korenet_infrastructure.services.payment_african_merchant_onboarding_r294 import PaymentAfricanMerchantOnboardingR294
+from korenet_infrastructure.services.payment_african_agent_network_r294 import PaymentAfricanAgentNetworkR294
+from korenet_infrastructure.services.payment_african_mobile_operator_r294 import PaymentAfricanMobileOperatorR294
+from korenet_infrastructure.services.payment_african_fin_tech_partner_r294 import PaymentAfricanFinTechPartnerR294
+from korenet_infrastructure.services.payment_african_regulatory_liaison_r294 import PaymentAfricanRegulatoryLiaisonR294
+from korenet_infrastructure.services.payment_african_legal_compliance_r294 import PaymentAfricanLegalComplianceR294
+from korenet_infrastructure.services.payment_african_partner_slar294 import PaymentAfricanPartnerSLAR294
+from korenet_infrastructure.services.payment_african_revenue_r295 import PaymentAfricanRevenueR295
+from korenet_infrastructure.services.payment_african_pricing_engine_r295 import PaymentAfricanPricingEngineR295
+from korenet_infrastructure.services.payment_african_fee_calculator_r295 import PaymentAfricanFeeCalculatorR295
+from korenet_infrastructure.services.payment_african_settlement_recon_r295 import PaymentAfricanSettlementReconR295
+from korenet_infrastructure.services.payment_african_chargeback_r295 import PaymentAfricanChargebackR295
+from korenet_infrastructure.services.payment_african_refund_r295 import PaymentAfricanRefundR295
+from korenet_infrastructure.services.payment_african_billing_r295 import PaymentAfricanBillingR295
+from korenet_infrastructure.services.payment_african_revenue_share_r295 import PaymentAfricanRevenueShareR295
+from korenet_infrastructure.services.payment_african_credit_scoring_r296 import PaymentAfricanCreditScoringR296
+from korenet_infrastructure.services.payment_african_lending_r296 import PaymentAfricanLendingR296
+from korenet_infrastructure.services.payment_african_savings_r296 import PaymentAfricanSavingsR296
+from korenet_infrastructure.services.payment_african_investment_r296 import PaymentAfricanInvestmentR296
+from korenet_infrastructure.services.payment_african_wealth_mgmt_r296 import PaymentAfricanWealthMgmtR296
+from korenet_infrastructure.services.payment_african_capital_market_r296 import PaymentAfricanCapitalMarketR296
+from korenet_infrastructure.services.payment_african_bond_market_r296 import PaymentAfricanBondMarketR296
+from korenet_infrastructure.services.payment_african_equity_market_r296 import PaymentAfricanEquityMarketR296
+from korenet_infrastructure.services.payment_audit_report_generator_r297 import PaymentAuditReportGeneratorR297
+from korenet_infrastructure.services.payment_audit_evidence_collector_r297 import PaymentAuditEvidenceCollectorR297
+from korenet_infrastructure.services.payment_audit_findings_tracker_r297 import PaymentAuditFindingsTrackerR297
+from korenet_infrastructure.services.payment_audit_risk_assessment_r297 import PaymentAuditRiskAssessmentR297
+from korenet_infrastructure.services.payment_audit_compliance_matrix_r297 import PaymentAuditComplianceMatrixR297
+from korenet_infrastructure.services.payment_audit_pen_test_r297 import PaymentAuditPenTestR297
+from korenet_infrastructure.services.payment_audit_soc_report_r297 import PaymentAuditSOCReportR297
+from korenet_infrastructure.services.payment_audit_iso_cert_r297 import PaymentAuditISOCertR297
+from korenet_infrastructure.services.payment_african_inclusion_r298 import PaymentAfricanInclusionR298
+from korenet_infrastructure.services.payment_african_unbanked_r298 import PaymentAfricanUnbankedR298
+from korenet_infrastructure.services.payment_african_micro_payment_r298 import PaymentAfricanMicroPaymentR298
+from korenet_infrastructure.services.payment_african_rural_access_r298 import PaymentAfricanRuralAccessR298
+from korenet_infrastructure.services.payment_african_gender_inclusion_r298 import PaymentAfricanGenderInclusionR298
+from korenet_infrastructure.services.payment_african_youth_banking_r298 import PaymentAfricanYouthBankingR298
+from korenet_infrastructure.services.payment_african_sme_finance_r298 import PaymentAfricanSMEFinanceR298
+from korenet_infrastructure.services.payment_african_cooperative_r298 import PaymentAfricanCooperativeR298
+from korenet_infrastructure.services.payment_african_climate_finance_r299 import PaymentAfricanClimateFinanceR299
+from korenet_infrastructure.services.payment_african_esg_reporting_r299 import PaymentAfricanESGReportingR299
+from korenet_infrastructure.services.payment_african_carbon_credit_r299 import PaymentAfricanCarbonCreditR299
+from korenet_infrastructure.services.payment_african_renewable_finance_r299 import PaymentAfricanRenewableFinanceR299
+from korenet_infrastructure.services.payment_african_impact_invest_r299 import PaymentAfricanImpactInvestR299
+from korenet_infrastructure.services.payment_african_sdg_tracker_r299 import PaymentAfricanSDGTrackerR299
+from korenet_infrastructure.services.payment_african_green_taxonomy_r299 import PaymentAfricanGreenTaxonomyR299
+from korenet_infrastructure.services.payment_african_climate_risk_r299 import PaymentAfricanClimateRiskR299
+from korenet_infrastructure.services.payment_kore_net_africa_launch_r300 import PaymentKoreNetAfricaLaunchR300
+from korenet_infrastructure.services.payment_kore_net_africa_dashboard_r300 import PaymentKoreNetAfricaDashboardR300
+from korenet_infrastructure.services.payment_kore_net_africa_apir300 import PaymentKoreNetAfricaAPIR300
+from korenet_infrastructure.services.payment_kore_net_africa_compliance_r300 import PaymentKoreNetAfricaComplianceR300
+from korenet_infrastructure.services.payment_kore_net_africa_slar300 import PaymentKoreNetAfricaSLAR300
+from korenet_infrastructure.services.payment_kore_net_africa_analytics_r300 import PaymentKoreNetAfricaAnalyticsR300
+from korenet_infrastructure.services.payment_kore_net_africa_partner_r300 import PaymentKoreNetAfricaPartnerR300
+from korenet_infrastructure.services.payment_kore_net_africa_certification_r300 import PaymentKoreNetAfricaCertificationR300
+from korenet_infrastructure.services.africa_bank_africa_bank_central_bank_of_egypt import AfricaBankCentralBankOfEgypt
+from korenet_infrastructure.services.africa_bank_africa_bank_national_bank_of_egypt import AfricaBankNationalBankOfEgypt
+from korenet_infrastructure.services.africa_bank_africa_bank_bank_al_maghrib import AfricaBankBankAlMaghrib
+from korenet_infrastructure.services.africa_bank_africa_bank_attijari_wafa_bank import AfricaBankAttijariWafaBank
+from korenet_infrastructure.services.africa_bank_africa_bank_banque_centrale_de_tunisie import AfricaBankBanqueCentraleDeTunisie
+from korenet_infrastructure.services.africa_bank_africa_bank_banque_d_algerie import AfricaBankBanqueDAlgerie
+from korenet_infrastructure.services.africa_bank_africa_bank_central_bank_of_libya import AfricaBankCentralBankOfLibya
+from korenet_infrastructure.services.africa_bank_africa_bank_central_bank_of_nigeria import AfricaBankCentralBankOfNigeria
+from korenet_infrastructure.services.africa_bank_africa_bank_first_bank_of_nigeria import AfricaBankFirstBankOfNigeria
+from korenet_infrastructure.services.africa_bank_africa_bank_bank_of_ghana import AfricaBankBankOfGhana
+from korenet_infrastructure.services.africa_bank_africa_bank_gcb_bank_ghana import AfricaBankGCBBankGhana
+from korenet_infrastructure.services.africa_bank_africa_bank_bceao_senegal import AfricaBankBCEAOSenegal
+from korenet_infrastructure.services.africa_bank_africa_bank_bceao_ivory_coast import AfricaBankBCEAOIvoryCoast
+from korenet_infrastructure.services.africa_bank_africa_bank_central_bank_of_gambia import AfricaBankCentralBankOfGambia
+from korenet_infrastructure.services.africa_bank_africa_bank_central_bank_of_sierra_leone import AfricaBankCentralBankOfSierraLeone
+from korenet_infrastructure.services.africa_bank_africa_bank_central_bank_of_liberia import AfricaBankCentralBankOfLiberia
+from korenet_infrastructure.services.africa_bank_africa_bank_banque_centrale_de_guinee import AfricaBankBanqueCentraleDeGuinee
+from korenet_infrastructure.services.africa_bank_africa_bank_bceao_guinea_bissau import AfricaBankBCEAOGuineaBissau
+from korenet_infrastructure.services.africa_bank_africa_bank_bceao_mali import AfricaBankBCEAOMali
+from korenet_infrastructure.services.africa_bank_africa_bank_bceao_burkina_faso import AfricaBankBCEAOBurkinaFaso
+from korenet_infrastructure.services.africa_bank_africa_bank_bceao_niger import AfricaBankBCEAONiger
+from korenet_infrastructure.services.africa_bank_africa_bank_bceao_togo import AfricaBankBCEAOTogo
+from korenet_infrastructure.services.africa_bank_africa_bank_bceao_benin import AfricaBankBCEAOBenin
+from korenet_infrastructure.services.africa_bank_africa_bank_banque_centrale_de_mauritanie import AfricaBankBanqueCentraleDeMauritanie
+from korenet_infrastructure.services.africa_bank_africa_bank_banco_central_de_cabo_verde import AfricaBankBancoCentralDeCaboVerde
+from korenet_infrastructure.services.africa_bank_africa_bank_central_bank_of_kenya import AfricaBankCentralBankOfKenya
+from korenet_infrastructure.services.africa_bank_africa_bank_equity_bank_kenya import AfricaBankEquityBankKenya
+from korenet_infrastructure.services.africa_bank_africa_bank_national_bank_of_ethiopia import AfricaBankNationalBankOfEthiopia
+from korenet_infrastructure.services.africa_bank_africa_bank_commercial_bank_of_ethiopia import AfricaBankCommercialBankOfEthiopia
+from korenet_infrastructure.services.africa_bank_africa_bank_bank_of_uganda import AfricaBankBankOfUganda
+from korenet_infrastructure.services.africa_bank_africa_bank_stanbic_bank_uganda import AfricaBankStanbicBankUganda
+from korenet_infrastructure.services.africa_bank_africa_bank_banque_republique_burundi import AfricaBankBanqueRepubliqueBurundi
+from korenet_infrastructure.services.africa_bank_africa_bank_beac_cameroon import AfricaBankBEACCameroon
+from korenet_infrastructure.services.africa_bank_africa_bank_beac_gabon import AfricaBankBEACGabon
+from korenet_infrastructure.services.africa_bank_africa_bank_beac_chad import AfricaBankBEACChad
+from korenet_infrastructure.services.africa_bank_africa_bank_beaccar import AfricaBankBEACCAR
+from korenet_infrastructure.services.africa_bank_africa_bank_beac_congo_republic import AfricaBankBEACCongoRepublic
+from korenet_infrastructure.services.africa_bank_africa_bank_beac_equatorial_guinea import AfricaBankBEACEquatorialGuinea
+from korenet_infrastructure.services.africa_bank_africa_bank_central_bank_of_sudan import AfricaBankCentralBankOfSudan
+from korenet_infrastructure.services.africa_bank_africa_bank_bank_of_south_sudan import AfricaBankBankOfSouthSudan
+from korenet_infrastructure.services.africa_bank_africa_bank_bank_of_eritrea import AfricaBankBankOfEritrea
+from korenet_infrastructure.services.africa_bank_africa_bank_banque_centrale_de_djibouti import AfricaBankBanqueCentraleDeDjibouti
+from korenet_infrastructure.services.africa_bank_africa_bank_central_bank_of_somalia import AfricaBankCentralBankOfSomalia
+from korenet_infrastructure.services.africa_bank_africa_bank_banco_central_de_sao_tome import AfricaBankBancoCentralDeSaoTome
+from korenet_infrastructure.services.africa_bank_africa_bank_african_central_bank import AfricaBankAfricanCentralBank
+from korenet_infrastructure.services.africa_bank_africa_bank_afra_secretariat import AfricaBankAFRASecretariat
+from korenet_infrastructure.services.africa_bank_africa_bank_united_african_kingdom import AfricaBankUnitedAfricanKingdom
+from korenet_infrastructure.services.africa_bank_africa_bank_african_development_bank import AfricaBankAfricanDevelopmentBank
+from korenet_infrastructure.services.africa_bank_africa_bank_afreximbank import AfricaBankAfreximbank
+from korenet_infrastructure.services.africa_bank_africa_bank_papss_operator import AfricaBankPAPSSOperator
+
 __all__ = [
     "BICValidator",
     "BICValidationResult",
@@ -3711,4 +4002,294 @@ __all__ = [
     "SADCBankBanqueCentraleDesComores",
     "SADCBankNationalBankOfRwanda",
     "SADCBankBankOfKigali",
+    "PaymentAfricanRTGSHubR271",
+    "PaymentAfricanClearingNetworkR271",
+    "PaymentAfricanSettlementBridgeR271",
+    "PaymentAfricanLiquidityPoolR271",
+    "PaymentAfricanFXClearingR271",
+    "PaymentAfricanPaymentSwitchR271",
+    "PaymentAfricanMobileMoneyBridgeR271",
+    "PaymentAfricanInstantPaymentR271",
+    "PaymentACBReserveManagerR272",
+    "PaymentACBMonetaryPolicyR272",
+    "PaymentACBCurrencyStabilityR272",
+    "PaymentACBInterBankRateR272",
+    "PaymentACBForeignReserveR272",
+    "PaymentACBOpenMarketOpsR272",
+    "PaymentACBBankSupervisionR272",
+    "PaymentACBFinancialStabilityR272",
+    "PaymentAFRAComplianceR273",
+    "PaymentAFRARegulatoryHarmonizationR273",
+    "PaymentAFRALicensingR273",
+    "PaymentAFRAConsumerProtectionR273",
+    "PaymentAFRADisputeResolutionR273",
+    "PaymentAFRAAMLFrameworkR273",
+    "PaymentAFRACyberSecurityR273",
+    "PaymentAFRADataProtectionR273",
+    "PaymentUAKTreasuryR274",
+    "PaymentUAKSovereignWealthR274",
+    "PaymentUAKBondIssuanceR274",
+    "PaymentUAKDebtManagementR274",
+    "PaymentUAKBudgetAllocationR274",
+    "PaymentUAKRevenueCollectionR274",
+    "PaymentUAKPublicFinanceR274",
+    "PaymentUAKDevelopmentFundR274",
+    "PaymentKoreNationLaunchR275",
+    "PaymentKoreNationIdentityR275",
+    "PaymentKoreNationWalletR275",
+    "PaymentKoreNationMerchantR275",
+    "PaymentKoreNationP2PR275",
+    "PaymentKoreNationBillPayR275",
+    "PaymentKoreNationLoyaltyR275",
+    "PaymentKoreNationAnalyticsR275",
+    "PaymentAfricanTradeFinanceR276",
+    "PaymentAfCFTAComplianceR276",
+    "PaymentAfricanSupplyChainR276",
+    "PaymentAfricanExportCreditR276",
+    "PaymentAfricanCustomsClearanceR276",
+    "PaymentAfricanTradeDocumentR276",
+    "PaymentAfricanWarehouseR276",
+    "PaymentAfricanCommodityExchangeR276",
+    "PaymentNorthAfricaHubR277",
+    "PaymentWestAfricaHubR277",
+    "PaymentEastAfricaHubR277",
+    "PaymentSouthernAfricaHubR277",
+    "PaymentCentralAfricaHubR277",
+    "PaymentECOWASPaymentR277",
+    "PaymentEACPaymentR277",
+    "PaymentSADCPaymentSystemR277",
+    "PaymentAfricanDigitalCurrencyR278",
+    "PaymentAfricanBlockchainR278",
+    "PaymentAfricanTokenizationR278",
+    "PaymentAfricanDeFiBridgeR278",
+    "PaymentAfricanCryptoComplianceR278",
+    "PaymentAfricanDigitalIDR278",
+    "PaymentAfricanOpenBankingR278",
+    "PaymentAfricanFinTechSandboxR278",
+    "PaymentAfricanInsuranceR279",
+    "PaymentAfricanMicrofinanceR279",
+    "PaymentAfricanAgriFinanceR279",
+    "PaymentAfricanHealthPaymentR279",
+    "PaymentAfricanEducationPaymentR279",
+    "PaymentAfricanPensionR279",
+    "PaymentAfricanSocialGrantR279",
+    "PaymentAfricanRemittanceCorridorR279",
+    "PaymentNigeriaIntegrationR280",
+    "PaymentKenyaIntegrationR280",
+    "PaymentGhanaIntegrationR280",
+    "PaymentEgyptIntegrationR280",
+    "PaymentMoroccoIntegrationR280",
+    "PaymentEthiopiaIntegrationR280",
+    "PaymentTanzaniaPaymentR280",
+    "PaymentUgandaPaymentR280",
+    "PaymentSenegalIntegrationR281",
+    "PaymentIvoryCoastIntegrationR281",
+    "PaymentCameroonIntegrationR281",
+    "PaymentDRCIntegrationR281",
+    "PaymentAngolaIntegrationR281",
+    "PaymentMozambiqueIntegrationR281",
+    "PaymentZambiaIntegrationR281",
+    "PaymentZimbabweIntegrationR281",
+    "PaymentTunisiaIntegrationR282",
+    "PaymentAlgeriaIntegrationR282",
+    "PaymentLibyaIntegrationR282",
+    "PaymentSudanIntegrationR282",
+    "PaymentSouthSudanIntegrationR282",
+    "PaymentEritreaIntegrationR282",
+    "PaymentDjiboutiIntegrationR282",
+    "PaymentSomaliaIntegrationR282",
+    "PaymentRwandaIntegrationR283",
+    "PaymentBurundiIntegrationR283",
+    "PaymentMalawiPaymentR283",
+    "PaymentMadagascarPaymentR283",
+    "PaymentMauritiusPaymentR283",
+    "PaymentSeychellesPaymentR283",
+    "PaymentComorosPaymentR283",
+    "PaymentEswatiniPaymentR283",
+    "PaymentLesothoPaymentR284",
+    "PaymentBotswanaPaymentR284",
+    "PaymentNamibiaPaymentR284",
+    "PaymentGabonPaymentR284",
+    "PaymentCongoPaymentR284",
+    "PaymentChadPaymentR284",
+    "PaymentCARPaymentR284",
+    "PaymentEquatorialGuineaPaymentR284",
+    "PaymentSaoTomePaymentR285",
+    "PaymentCaboVerdePaymentR285",
+    "PaymentGuineaBissauPaymentR285",
+    "PaymentGuineaPaymentR285",
+    "PaymentSierraLeonePaymentR285",
+    "PaymentLiberiaPaymentR285",
+    "PaymentGambiaPaymentR285",
+    "PaymentMauritaniaPaymentR285",
+    "PaymentMaliPaymentR286",
+    "PaymentBurkinaFasoPaymentR286",
+    "PaymentNigerPaymentR286",
+    "PaymentTogoPaymentR286",
+    "PaymentBeninPaymentR286",
+    "PaymentAfricanUnionPaymentR286",
+    "PaymentAfDBPaymentR286",
+    "PaymentAFREXIMPaymentR286",
+    "PaymentPAPSSIntegrationR287",
+    "PaymentAFRACASysR287",
+    "PaymentACHAfricaR287",
+    "PaymentAfricanSWIFTGatewayR287",
+    "PaymentAfricanRTGSBridgeR287",
+    "PaymentAfricanDNSNetworkR287",
+    "PaymentAfricanCardSwitchR287",
+    "PaymentAfricanQRCodeR287",
+    "PaymentKoreNationGovernanceR288",
+    "PaymentKoreNationComplianceR288",
+    "PaymentKoreNationRiskR288",
+    "PaymentKoreNationAuditR288",
+    "PaymentKoreNationReportingR288",
+    "PaymentKoreNationSLAR288",
+    "PaymentKoreNationIncidentR288",
+    "PaymentKoreNationCapacityR288",
+    "PaymentAfricanFXMarketR289",
+    "PaymentAfricanCurrencyPairR289",
+    "PaymentAfricanFXHedgingR289",
+    "PaymentAfricanFXSettlementR289",
+    "PaymentAfricanNostroManagementR289",
+    "PaymentAfricanCorrespondentR289",
+    "PaymentAfricanLiquidityManagementR289",
+    "PaymentAfricanTreasuryR289",
+    "PaymentAfricanAMLScreeningR290",
+    "PaymentAfricanSanctionsR290",
+    "PaymentAfricanKYCHubR290",
+    "PaymentAfricanPEPScreeningR290",
+    "PaymentAfricanCTFR290",
+    "PaymentAfricanFATFComplianceR290",
+    "PaymentAfricanRegulatoryReportR290",
+    "PaymentAfricanComplianceDashR290",
+    "PaymentDesimulationEngineR291",
+    "PaymentProductionValidatorR291",
+    "PaymentEndpointHealthCheckerR291",
+    "PaymentServiceRegistryR291",
+    "PaymentAPIGatewayAfricaR291",
+    "PaymentLoadBalancerR291",
+    "PaymentCircuitBreakerAfricaR291",
+    "PaymentServiceMeshAfricaR291",
+    "PaymentAfricanDataCenterR292",
+    "PaymentAfricanCDNR292",
+    "PaymentAfricanEdgeComputeR292",
+    "PaymentAfricanDisasterRecoveryR292",
+    "PaymentAfricanBackupR292",
+    "PaymentAfricanMonitoringR292",
+    "PaymentAfricanAlertingR292",
+    "PaymentAfricanLoggingR292",
+    "PaymentCertificationAuditR293",
+    "PaymentComplianceCertR293",
+    "PaymentSecurityCertR293",
+    "PaymentDataProtectionCertR293",
+    "PaymentOperationalCertR293",
+    "PaymentPerformanceCertR293",
+    "PaymentInteroperabilityCertR293",
+    "PaymentBusinessContinuityCertR293",
+    "PaymentAfricanBankOnboardingR294",
+    "PaymentAfricanMerchantOnboardingR294",
+    "PaymentAfricanAgentNetworkR294",
+    "PaymentAfricanMobileOperatorR294",
+    "PaymentAfricanFinTechPartnerR294",
+    "PaymentAfricanRegulatoryLiaisonR294",
+    "PaymentAfricanLegalComplianceR294",
+    "PaymentAfricanPartnerSLAR294",
+    "PaymentAfricanRevenueR295",
+    "PaymentAfricanPricingEngineR295",
+    "PaymentAfricanFeeCalculatorR295",
+    "PaymentAfricanSettlementReconR295",
+    "PaymentAfricanChargebackR295",
+    "PaymentAfricanRefundR295",
+    "PaymentAfricanBillingR295",
+    "PaymentAfricanRevenueShareR295",
+    "PaymentAfricanCreditScoringR296",
+    "PaymentAfricanLendingR296",
+    "PaymentAfricanSavingsR296",
+    "PaymentAfricanInvestmentR296",
+    "PaymentAfricanWealthMgmtR296",
+    "PaymentAfricanCapitalMarketR296",
+    "PaymentAfricanBondMarketR296",
+    "PaymentAfricanEquityMarketR296",
+    "PaymentAuditReportGeneratorR297",
+    "PaymentAuditEvidenceCollectorR297",
+    "PaymentAuditFindingsTrackerR297",
+    "PaymentAuditRiskAssessmentR297",
+    "PaymentAuditComplianceMatrixR297",
+    "PaymentAuditPenTestR297",
+    "PaymentAuditSOCReportR297",
+    "PaymentAuditISOCertR297",
+    "PaymentAfricanInclusionR298",
+    "PaymentAfricanUnbankedR298",
+    "PaymentAfricanMicroPaymentR298",
+    "PaymentAfricanRuralAccessR298",
+    "PaymentAfricanGenderInclusionR298",
+    "PaymentAfricanYouthBankingR298",
+    "PaymentAfricanSMEFinanceR298",
+    "PaymentAfricanCooperativeR298",
+    "PaymentAfricanClimateFinanceR299",
+    "PaymentAfricanESGReportingR299",
+    "PaymentAfricanCarbonCreditR299",
+    "PaymentAfricanRenewableFinanceR299",
+    "PaymentAfricanImpactInvestR299",
+    "PaymentAfricanSDGTrackerR299",
+    "PaymentAfricanGreenTaxonomyR299",
+    "PaymentAfricanClimateRiskR299",
+    "PaymentKoreNetAfricaLaunchR300",
+    "PaymentKoreNetAfricaDashboardR300",
+    "PaymentKoreNetAfricaAPIR300",
+    "PaymentKoreNetAfricaComplianceR300",
+    "PaymentKoreNetAfricaSLAR300",
+    "PaymentKoreNetAfricaAnalyticsR300",
+    "PaymentKoreNetAfricaPartnerR300",
+    "PaymentKoreNetAfricaCertificationR300",
+    "AfricaBankCentralBankOfEgypt",
+    "AfricaBankNationalBankOfEgypt",
+    "AfricaBankBankAlMaghrib",
+    "AfricaBankAttijariWafaBank",
+    "AfricaBankBanqueCentraleDeTunisie",
+    "AfricaBankBanqueDAlgerie",
+    "AfricaBankCentralBankOfLibya",
+    "AfricaBankCentralBankOfNigeria",
+    "AfricaBankFirstBankOfNigeria",
+    "AfricaBankBankOfGhana",
+    "AfricaBankGCBBankGhana",
+    "AfricaBankBCEAOSenegal",
+    "AfricaBankBCEAOIvoryCoast",
+    "AfricaBankCentralBankOfGambia",
+    "AfricaBankCentralBankOfSierraLeone",
+    "AfricaBankCentralBankOfLiberia",
+    "AfricaBankBanqueCentraleDeGuinee",
+    "AfricaBankBCEAOGuineaBissau",
+    "AfricaBankBCEAOMali",
+    "AfricaBankBCEAOBurkinaFaso",
+    "AfricaBankBCEAONiger",
+    "AfricaBankBCEAOTogo",
+    "AfricaBankBCEAOBenin",
+    "AfricaBankBanqueCentraleDeMauritanie",
+    "AfricaBankBancoCentralDeCaboVerde",
+    "AfricaBankCentralBankOfKenya",
+    "AfricaBankEquityBankKenya",
+    "AfricaBankNationalBankOfEthiopia",
+    "AfricaBankCommercialBankOfEthiopia",
+    "AfricaBankBankOfUganda",
+    "AfricaBankStanbicBankUganda",
+    "AfricaBankBanqueRepubliqueBurundi",
+    "AfricaBankBEACCameroon",
+    "AfricaBankBEACGabon",
+    "AfricaBankBEACChad",
+    "AfricaBankBEACCAR",
+    "AfricaBankBEACCongoRepublic",
+    "AfricaBankBEACEquatorialGuinea",
+    "AfricaBankCentralBankOfSudan",
+    "AfricaBankBankOfSouthSudan",
+    "AfricaBankBankOfEritrea",
+    "AfricaBankBanqueCentraleDeDjibouti",
+    "AfricaBankCentralBankOfSomalia",
+    "AfricaBankBancoCentralDeSaoTome",
+    "AfricaBankAfricanCentralBank",
+    "AfricaBankAFRASecretariat",
+    "AfricaBankUnitedAfricanKingdom",
+    "AfricaBankAfricanDevelopmentBank",
+    "AfricaBankAfreximbank",
+    "AfricaBankPAPSSOperator",
 ]
