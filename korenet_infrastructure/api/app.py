@@ -54646,3 +54646,242 @@ def get_system_orchestration_hub_r160(item_id: str):
     if not item:
         return {"error": "not found"}
     return item.to_dict()
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# SOVEREIGN BINDER & AFRICA ORCHESTRATION ENDPOINTS
+# ═══════════════════════════════════════════════════════════════════════════════
+
+from korenet_infrastructure.sovereign.treasury_vault import TreasuryVaultManager
+from korenet_infrastructure.sovereign.ncd_registry import NCDRegistry
+from korenet_infrastructure.sovereign.uetr_tracker import UETRTracker
+from korenet_infrastructure.sovereign.ledger_sync import GlobalLedgerSync
+from korenet_infrastructure.sovereign.broadcast_engine import BroadcastEngine
+from korenet_infrastructure.sovereign.binder_generator import SovereignBinderGenerator
+from korenet_infrastructure.sovereign.africa_orchestrator import AfricaOrchestrationPipeline
+
+_sovereign_vault_mgr = TreasuryVaultManager()
+_sovereign_ncd_registry = NCDRegistry()
+_sovereign_uetr_tracker = UETRTracker()
+_sovereign_ledger_sync = GlobalLedgerSync()
+_sovereign_broadcast_engine = BroadcastEngine()
+_sovereign_binder = SovereignBinderGenerator()
+_africa_pipeline = AfricaOrchestrationPipeline()
+
+
+@app.post("/sovereign/initialize")
+def sovereign_initialize():
+    """Initialize all 54 sovereign treasury vaults, NCDs, UETRs, ledgers, broadcasts."""
+    return _sovereign_binder.initialize()
+
+
+@app.get("/sovereign/dashboard")
+def sovereign_dashboard():
+    """Get sovereign binder dashboard with all system statuses."""
+    return _sovereign_binder.get_dashboard()
+
+
+@app.get("/sovereign/vaults")
+def sovereign_vaults():
+    """List all 54 sovereign treasury vaults."""
+    return [v.to_dict() for v in _sovereign_vault_mgr.list_all()]
+
+
+@app.get("/sovereign/vaults/{country_iso2}")
+def sovereign_vault_by_country(country_iso2: str):
+    """Get sovereign treasury vault for a specific country."""
+    vault = _sovereign_vault_mgr.get_by_country(country_iso2.upper())
+    if not vault:
+        return {"error": "vault not found"}
+    return vault.to_dict()
+
+
+@app.get("/sovereign/vaults/{country_iso2}/dashboard")
+def sovereign_vault_dashboard(country_iso2: str):
+    """Get vault dashboard for a specific country."""
+    vault = _sovereign_vault_mgr.get_by_country(country_iso2.upper())
+    if not vault:
+        return {"error": "vault not found"}
+    return vault.to_dict()
+
+
+@app.get("/sovereign/ncds")
+def sovereign_ncds():
+    """List all NCDs across all banks."""
+    return [n.to_dict() for n in _sovereign_ncd_registry.list_all()]
+
+
+@app.get("/sovereign/ncds/{country_iso2}")
+def sovereign_ncds_by_country(country_iso2: str):
+    """Get NCDs for a specific country."""
+    return [n.to_dict() for n in _sovereign_ncd_registry.get_by_country(country_iso2.upper())]
+
+
+@app.get("/sovereign/ncds/isin/{isin}")
+def sovereign_ncd_by_isin(isin: str):
+    """Search NCD by ISIN — globally searchable."""
+    ncd = _sovereign_ncd_registry.get_by_isin(isin.upper())
+    if not ncd:
+        return {"error": "NCD not found"}
+    return ncd.to_dict()
+
+
+@app.get("/sovereign/ncds/cusip/{cusip}")
+def sovereign_ncd_by_cusip(cusip: str):
+    """Search NCD by CUSIP — globally searchable."""
+    ncd = _sovereign_ncd_registry.get_by_cusip(cusip.upper())
+    if not ncd:
+        return {"error": "NCD not found"}
+    return ncd.to_dict()
+
+
+@app.get("/sovereign/ncd-dashboard")
+def sovereign_ncd_dashboard():
+    """Get NCD registry dashboard."""
+    return _sovereign_ncd_registry.get_dashboard()
+
+
+@app.get("/sovereign/uetrs")
+def sovereign_uetrs():
+    """List all UETRs — globally searchable, immutable."""
+    return [u.to_dict() for u in _sovereign_uetr_tracker.list_all()]
+
+
+@app.get("/sovereign/uetrs/{uetr_ref}")
+def sovereign_uetr_search(uetr_ref: str):
+    """Search UETR by dashed or compact format — globally searchable."""
+    record = _sovereign_uetr_tracker.search(uetr_ref)
+    if not record:
+        return {"error": "UETR not found"}
+    return record.to_dict()
+
+
+@app.get("/sovereign/uetrs/country/{country_iso2}")
+def sovereign_uetrs_by_country(country_iso2: str):
+    """Get UETRs for a specific country."""
+    return [u.to_dict() for u in _sovereign_uetr_tracker.get_by_country(country_iso2.upper())]
+
+
+@app.get("/sovereign/uetr-dashboard")
+def sovereign_uetr_dashboard():
+    """Get UETR tracker dashboard."""
+    return _sovereign_uetr_tracker.get_dashboard()
+
+
+@app.get("/sovereign/ledger")
+def sovereign_ledger():
+    """List all ledger entries — immutable, globally synced."""
+    return [e.to_dict() for e in _sovereign_ledger_sync.list_all()]
+
+
+@app.get("/sovereign/ledger/{country_iso2}")
+def sovereign_ledger_by_country(country_iso2: str):
+    """Get ledger entries for a specific country."""
+    return [e.to_dict() for e in _sovereign_ledger_sync.get_country_entries(country_iso2.upper())]
+
+
+@app.post("/sovereign/ledger/sync")
+def sovereign_ledger_sync():
+    """Trigger global ledger synchronization."""
+    return _sovereign_ledger_sync.sync_all()
+
+
+@app.get("/sovereign/ledger-dashboard")
+def sovereign_ledger_dashboard():
+    """Get global ledger sync dashboard."""
+    return _sovereign_ledger_sync.get_dashboard()
+
+
+@app.get("/sovereign/broadcasts")
+def sovereign_broadcasts():
+    """List all broadcast messages."""
+    return [b.to_dict() for b in _sovereign_broadcast_engine.list_all()]
+
+
+@app.get("/sovereign/broadcasts/{country_iso2}")
+def sovereign_broadcasts_by_country(country_iso2: str):
+    """Get broadcasts for a specific country."""
+    return [b.to_dict() for b in _sovereign_broadcast_engine.get_by_country(country_iso2.upper())]
+
+
+@app.get("/sovereign/broadcast-dashboard")
+def sovereign_broadcast_dashboard():
+    """Get broadcast engine dashboard."""
+    return _sovereign_broadcast_engine.get_dashboard()
+
+
+@app.post("/sovereign/pipeline/run")
+def sovereign_pipeline_run():
+    """Run the full Africa orchestration pipeline (all 11 phases)."""
+    return _africa_pipeline.run_full_pipeline()
+
+
+@app.get("/sovereign/pipeline/dashboard")
+def sovereign_pipeline_dashboard():
+    """Get Africa orchestration pipeline dashboard."""
+    return _africa_pipeline.get_dashboard()
+
+
+@app.post("/sovereign/pipeline/pre-genesis")
+def sovereign_pre_genesis():
+    """Run Pre-Genesis phase only."""
+    return _africa_pipeline.pre_genesis.run()
+
+
+@app.post("/sovereign/pipeline/genesis")
+def sovereign_genesis():
+    """Run Genesis phase for Africa."""
+    return _africa_pipeline.genesis.run()
+
+
+@app.post("/sovereign/pipeline/global-sync")
+def sovereign_global_sync():
+    """Run Global Merge & Sync Orchestrator."""
+    return _africa_pipeline.global_sync.run()
+
+
+@app.post("/sovereign/pipeline/post-genesis")
+def sovereign_post_genesis():
+    """Run Post-Genesis phase."""
+    return _africa_pipeline.post_genesis.run()
+
+
+@app.post("/sovereign/pipeline/omnivision")
+def sovereign_omnivision():
+    """Activate OmniVision GodMode."""
+    return _africa_pipeline.omnivision.activate()
+
+
+@app.post("/sovereign/pipeline/celestial-release")
+def sovereign_celestial_release():
+    """Execute Celestial Genesis Global Release."""
+    return _africa_pipeline.celestial.release()
+
+
+@app.post("/sovereign/pipeline/repair")
+def sovereign_repair():
+    """Run Repair All."""
+    return _africa_pipeline.repair.repair_all()
+
+
+@app.post("/sovereign/pipeline/remediate-sweep")
+def sovereign_remediate_sweep():
+    """Run Remediate All & Sweep."""
+    return _africa_pipeline.remediation.remediate_and_sweep()
+
+
+@app.post("/sovereign/pipeline/force-local-post")
+def sovereign_force_local_post():
+    """Force Local Post for all nations."""
+    return _africa_pipeline.local_post.force_local_post()
+
+
+@app.post("/sovereign/pipeline/bank-slips-gfo")
+def sovereign_bank_slips_gfo():
+    """Generate Bank Request Slips & GFO confirmations."""
+    return _africa_pipeline.bank_slips.generate_all()
+
+
+@app.post("/sovereign/pipeline/account-orchestrator")
+def sovereign_account_orchestrator():
+    """Run Account Orchestrator — ensure all accounts registered, activated, node-connected."""
+    return _africa_pipeline.account_orch.orchestrate()

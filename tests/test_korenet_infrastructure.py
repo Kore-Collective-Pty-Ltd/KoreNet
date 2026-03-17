@@ -68821,3 +68821,339 @@ class TestAfricaBankPAPSSOperator:
         assert dash["service"] == "AfricaBankPAPSSOperator"
         assert dash["total"] == 1
 
+
+
+
+# SOVEREIGN BINDER & AFRICA ORCHESTRATION TESTS
+
+class TestSovereignTreasuryVault:
+    def test_initialize_all(self):
+        from korenet_infrastructure.sovereign.treasury_vault import TreasuryVaultManager
+        mgr = TreasuryVaultManager()
+        vaults = mgr.initialize_all()
+        assert len(vaults) == 54
+
+    def test_get_by_country(self):
+        from korenet_infrastructure.sovereign.treasury_vault import TreasuryVaultManager
+        mgr = TreasuryVaultManager()
+        mgr.initialize_all()
+        vault = mgr.get_by_country("ZA")
+        assert vault is not None
+        assert vault.country_name == "South Africa"
+        assert vault.grant_usd == 50_000_000_000.0
+
+    def test_vault_has_surety_bond(self):
+        from korenet_infrastructure.sovereign.treasury_vault import TreasuryVaultManager
+        mgr = TreasuryVaultManager()
+        mgr.initialize_all()
+        vault = mgr.get_by_country("NG")
+        assert vault.surety_bond is not None
+        assert vault.surety_bond.coverage_pct == 200.0
+
+    def test_vault_has_custodial_cert(self):
+        from korenet_infrastructure.sovereign.treasury_vault import TreasuryVaultManager
+        mgr = TreasuryVaultManager()
+        mgr.initialize_all()
+        vault = mgr.get_by_country("KE")
+        assert vault.custodial_cert is not None
+
+    def test_vault_has_credit_lines(self):
+        from korenet_infrastructure.sovereign.treasury_vault import TreasuryVaultManager
+        mgr = TreasuryVaultManager()
+        mgr.initialize_all()
+        vault = mgr.get_by_country("EG")
+        assert len(vault.credit_lines) > 0
+
+    def test_vault_has_liquidity_pools(self):
+        from korenet_infrastructure.sovereign.treasury_vault import TreasuryVaultManager
+        mgr = TreasuryVaultManager()
+        mgr.initialize_all()
+        vault = mgr.get_by_country("GH")
+        assert len(vault.liquidity_pools) > 0
+
+    def test_lock_all(self):
+        from korenet_infrastructure.sovereign.treasury_vault import TreasuryVaultManager
+        mgr = TreasuryVaultManager()
+        mgr.initialize_all()
+        result = mgr.lock_all()
+        assert result["locked"] is True
+
+    def test_dashboard(self):
+        from korenet_infrastructure.sovereign.treasury_vault import TreasuryVaultManager
+        mgr = TreasuryVaultManager()
+        mgr.initialize_all()
+        dash = mgr.get_dashboard()
+        assert dash["total_vaults"] == 54
+
+
+class TestNCDRegistry:
+    def test_initialize_all(self):
+        from korenet_infrastructure.sovereign.ncd_registry import NCDRegistry
+        mgr = NCDRegistry()
+        ncds = mgr.initialize_all()
+        assert len(ncds) > 100
+
+    def test_isin_format(self):
+        from korenet_infrastructure.sovereign.ncd_registry import NCDRegistry
+        mgr = NCDRegistry()
+        mgr.initialize_all()
+        ncds = mgr.list_all()
+        for ncd in ncds[:5]:
+            assert len(ncd.isin) == 12
+            assert ncd.isin.startswith("KN")
+
+    def test_cusip_format(self):
+        from korenet_infrastructure.sovereign.ncd_registry import NCDRegistry
+        mgr = NCDRegistry()
+        mgr.initialize_all()
+        ncds = mgr.list_all()
+        for ncd in ncds[:5]:
+            assert len(ncd.cusip) == 9
+
+    def test_clearstream_registration(self):
+        from korenet_infrastructure.sovereign.ncd_registry import NCDRegistry
+        mgr = NCDRegistry()
+        mgr.initialize_all()
+        ncd = mgr.list_all()[0]
+        assert ncd.clearstream is not None
+        assert ncd.clearstream.status == "REGISTERED"
+
+    def test_euroclear_registration(self):
+        from korenet_infrastructure.sovereign.ncd_registry import NCDRegistry
+        mgr = NCDRegistry()
+        mgr.initialize_all()
+        ncd = mgr.list_all()[0]
+        assert ncd.euroclear is not None
+        assert ncd.euroclear.status == "REGISTERED"
+
+    def test_binance_registration(self):
+        from korenet_infrastructure.sovereign.ncd_registry import NCDRegistry
+        mgr = NCDRegistry()
+        mgr.initialize_all()
+        ncd = mgr.list_all()[0]
+        assert ncd.binance is not None
+        assert ncd.binance.token_standard == "BEP-20"
+
+    def test_insurance_certificate(self):
+        from korenet_infrastructure.sovereign.ncd_registry import NCDRegistry
+        mgr = NCDRegistry()
+        mgr.initialize_all()
+        ncd = mgr.list_all()[0]
+        assert ncd.insurance is not None
+        assert ncd.insurance.coverage_pct == 200.0
+        assert "Lloyd" in ncd.insurance.insurer
+
+    def test_get_by_country(self):
+        from korenet_infrastructure.sovereign.ncd_registry import NCDRegistry
+        mgr = NCDRegistry()
+        mgr.initialize_all()
+        za_ncds = mgr.get_by_country("ZA")
+        assert len(za_ncds) >= 3
+
+    def test_get_by_isin(self):
+        from korenet_infrastructure.sovereign.ncd_registry import NCDRegistry
+        mgr = NCDRegistry()
+        mgr.initialize_all()
+        ncd = mgr.list_all()[0]
+        found = mgr.get_by_isin(ncd.isin)
+        assert found is not None
+        assert found.ncd_id == ncd.ncd_id
+
+    def test_dashboard(self):
+        from korenet_infrastructure.sovereign.ncd_registry import NCDRegistry
+        mgr = NCDRegistry()
+        mgr.initialize_all()
+        dash = mgr.get_dashboard()
+        assert dash["total_ncds"] > 100
+
+
+class TestUETRTracker:
+    def test_issue(self):
+        from korenet_infrastructure.sovereign.uetr_tracker import UETRTracker
+        tracker = UETRTracker()
+        uetr = tracker.issue(
+            transaction_type="TEST", sender_name="Sender", sender_bic="SENDERBIC",
+            sender_account="ACC1", receiver_name="Receiver", receiver_bic="RECVBIC",
+            receiver_account="ACC2", amount_usd=1000.0, amount_local=18000.0,
+            currency="USD", local_currency="ZAR",
+            country_name="South Africa", country_iso2="ZA",
+        )
+        assert len(uetr.uetr_compact) == 32
+        assert "-" in uetr.uetr_dashed
+        assert len(uetr.uetr_dashed) == 36
+
+    def test_dual_format_consistency(self):
+        from korenet_infrastructure.sovereign.uetr_tracker import UETRTracker
+        tracker = UETRTracker()
+        uetr = tracker.issue(
+            transaction_type="TEST", sender_name="S", sender_bic="BIC",
+            sender_account="A1", receiver_name="R", receiver_bic="BIC2",
+            receiver_account="A2", amount_usd=100.0, amount_local=100.0,
+            currency="USD", local_currency="USD",
+            country_name="Test", country_iso2="ZA",
+        )
+        assert uetr.uetr_compact == uetr.uetr_dashed.replace("-", "")
+
+    def test_search_by_compact(self):
+        from korenet_infrastructure.sovereign.uetr_tracker import UETRTracker
+        tracker = UETRTracker()
+        uetr = tracker.issue(
+            transaction_type="TEST", sender_name="S", sender_bic="BIC",
+            sender_account="A1", receiver_name="R", receiver_bic="BIC2",
+            receiver_account="A2", amount_usd=100.0, amount_local=100.0,
+            currency="USD", local_currency="USD",
+            country_name="Test", country_iso2="ZA",
+        )
+        found = tracker.search(uetr.uetr_compact)
+        assert found is not None
+        assert found.uetr_dashed == uetr.uetr_dashed
+
+    def test_search_by_dashed(self):
+        from korenet_infrastructure.sovereign.uetr_tracker import UETRTracker
+        tracker = UETRTracker()
+        uetr = tracker.issue(
+            transaction_type="TEST", sender_name="S", sender_bic="BIC",
+            sender_account="A1", receiver_name="R", receiver_bic="BIC2",
+            receiver_account="A2", amount_usd=100.0, amount_local=100.0,
+            currency="USD", local_currency="USD",
+            country_name="Test", country_iso2="ZA",
+        )
+        found = tracker.search(uetr.uetr_dashed)
+        assert found is not None
+        assert found.uetr_compact == uetr.uetr_compact
+
+    def test_immutable(self):
+        from korenet_infrastructure.sovereign.uetr_tracker import UETRTracker
+        tracker = UETRTracker()
+        uetr = tracker.issue(
+            transaction_type="TEST", sender_name="S", sender_bic="BIC",
+            sender_account="A1", receiver_name="R", receiver_bic="BIC2",
+            receiver_account="A2", amount_usd=100.0, amount_local=100.0,
+            currency="USD", local_currency="USD",
+            country_name="Test", country_iso2="ZA",
+        )
+        assert uetr.immutable is True
+
+    def test_dashboard(self):
+        from korenet_infrastructure.sovereign.uetr_tracker import UETRTracker
+        tracker = UETRTracker()
+        tracker.issue(
+            transaction_type="TEST", sender_name="S", sender_bic="BIC",
+            sender_account="A1", receiver_name="R", receiver_bic="BIC2",
+            receiver_account="A2", amount_usd=100.0, amount_local=100.0,
+            currency="USD", local_currency="USD",
+            country_name="Test", country_iso2="ZA",
+        )
+        dash = tracker.get_dashboard()
+        assert dash["total_uetrs"] == 1
+
+
+class TestGlobalLedgerSync:
+    def test_post_and_sync(self):
+        from korenet_infrastructure.sovereign.ledger_sync import GlobalLedgerSync
+        sync = GlobalLedgerSync()
+        sync.post_grant_entries(
+            vault_id="V1", country_name="South Africa", country_iso2="ZA",
+            account_id="ACC1", grant_usd=50e9, grant_local=900e9,
+            local_currency="ZAR", uetr_dashed="test-uetr", uetr_compact="testuetr",
+        )
+        result = sync.sync_all()
+        assert result["synced_entries"] > 0
+
+    def test_dashboard(self):
+        from korenet_infrastructure.sovereign.ledger_sync import GlobalLedgerSync
+        sync = GlobalLedgerSync()
+        dash = sync.get_dashboard()
+        assert "total_entries" in dash
+
+
+class TestBroadcastEngine:
+    def test_broadcast_vault(self):
+        from korenet_infrastructure.sovereign.broadcast_engine import BroadcastEngine
+        engine = BroadcastEngine()
+        engine.broadcast_vault_activation(
+            country_name="South Africa", country_iso2="ZA",
+            vault_id="V1", grant_usd=50e9,
+        )
+        assert len(engine.list_all()) == 1
+
+    def test_broadcast_ncd(self):
+        from korenet_infrastructure.sovereign.broadcast_engine import BroadcastEngine
+        engine = BroadcastEngine()
+        engine.broadcast_ncd_issuance(
+            country_name="South Africa", country_iso2="ZA",
+            bank_name="Standard Bank", ncd_id="NCD1",
+            isin="KN0000000001", cusip="000000001",
+        )
+        assert len(engine.list_all()) == 1
+
+    def test_lock_in(self):
+        from korenet_infrastructure.sovereign.broadcast_engine import BroadcastEngine
+        engine = BroadcastEngine()
+        engine.broadcast_lock_in()
+        msgs = engine.list_all()
+        assert any(m.broadcast_type == "LOCK_IN" for m in msgs)
+
+    def test_dashboard(self):
+        from korenet_infrastructure.sovereign.broadcast_engine import BroadcastEngine
+        engine = BroadcastEngine()
+        dash = engine.get_dashboard()
+        assert "total_broadcasts" in dash
+
+
+class TestAfricaOrchestrationPipeline:
+    def test_pre_genesis(self):
+        from korenet_infrastructure.sovereign.africa_orchestrator import AfricaOrchestrationPipeline
+        pipeline = AfricaOrchestrationPipeline()
+        result = pipeline.pre_genesis.run()
+        assert result["phase"] == "PRE_GENESIS"
+        assert result["total_nations"] == 54
+        assert result["all_ready"] is True
+
+    def test_genesis(self):
+        from korenet_infrastructure.sovereign.africa_orchestrator import AfricaOrchestrationPipeline
+        pipeline = AfricaOrchestrationPipeline()
+        pipeline.pre_genesis.run()
+        result = pipeline.genesis.run()
+        assert result["phase"] == "GENESIS_AFRICA"
+        assert result["total_vaults_funded"] == 54
+
+    def test_account_orchestrator(self):
+        from korenet_infrastructure.sovereign.africa_orchestrator import AfricaOrchestrationPipeline
+        pipeline = AfricaOrchestrationPipeline()
+        pipeline.pre_genesis.run()
+        result = pipeline.account_orch.orchestrate()
+        assert result["total_nations"] == 54
+        assert result["all_registered"] is True
+        assert result["all_activated"] is True
+        assert result["all_node_connected"] is True
+
+    def test_repair(self):
+        from korenet_infrastructure.sovereign.africa_orchestrator import AfricaOrchestrationPipeline
+        pipeline = AfricaOrchestrationPipeline()
+        pipeline.pre_genesis.run()
+        result = pipeline.repair.repair_all()
+        assert result["all_resolved"] is True
+
+    def test_bank_slips_gfo(self):
+        from korenet_infrastructure.sovereign.africa_orchestrator import AfricaOrchestrationPipeline
+        pipeline = AfricaOrchestrationPipeline()
+        pipeline.pre_genesis.run()
+        result = pipeline.bank_slips.generate_all()
+        assert result["total_request_slips"] > 100
+        assert result["all_confirmed"] is True
+
+    def test_omnivision(self):
+        from korenet_infrastructure.sovereign.africa_orchestrator import AfricaOrchestrationPipeline
+        pipeline = AfricaOrchestrationPipeline()
+        pipeline.pre_genesis.run()
+        result = pipeline.omnivision.activate()
+        assert result["status"] == "ACTIVE"
+        assert result["total_nations"] == 54
+
+    def test_pipeline_dashboard(self):
+        from korenet_infrastructure.sovereign.africa_orchestrator import AfricaOrchestrationPipeline
+        pipeline = AfricaOrchestrationPipeline()
+        dash = pipeline.get_dashboard()
+        assert dash["service"] == "AfricaOrchestrationPipeline"
+        assert dash["phases"] == 11
