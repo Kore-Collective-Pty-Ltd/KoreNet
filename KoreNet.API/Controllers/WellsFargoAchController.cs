@@ -6,6 +6,7 @@ using System;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.IO;
 using System.Threading.Tasks;
 
 namespace KoreNet.API.Controllers
@@ -210,11 +211,11 @@ namespace KoreNet.API.Controllers
         [ProducesResponseType(200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
-        public async Task<IActionResult> Webhook([FromBody] WellsFargoAchWebhookPayload payload)
+        public async Task<IActionResult> Webhook()
         {
             try
             {
-                // Verify webhook signature (HMAC-SHA256) following TreasuryWebhookController pattern
+                // Verify webhook signature (HMAC-SHA256) using raw request body
                 var signature = Request.Headers["X-WF-Signature"].ToString();
                 if (string.IsNullOrEmpty(signature))
                 {
@@ -223,23 +224,39 @@ namespace KoreNet.API.Controllers
                 }
 
                 var webhookSecret = _configuration["WellsFargoApi:WebhookSecret"]
-                    ?? Environment.GetEnvironmentVariable("WELLSFARGO_WEBHOOK_SECRET") ?? "";
-                var payloadJson = JsonSerializer.Serialize(payload);
-                var expectedSignature = ComputeHmacSha256(payloadJson, webhookSecret);
+                    ?? Environment.GetEnvironmentVariable("WELLSFARGO_WEBHOOK_SECRET");
+                if (string.IsNullOrEmpty(webhookSecret))
+                {
+                    _logger.LogError("Wells Fargo ACH webhook secret is not configured. Rejecting webhook.");
+                    return StatusCode(500, new { success = false, error = "Webhook secret not configured" });
+                }
+
+                // Read raw request body for accurate HMAC verification
+                Request.EnableBuffering();
+                Request.Body.Position = 0;
+                using var reader = new StreamReader(Request.Body, Encoding.UTF8, leaveOpen: true);
+                var rawBody = await reader.ReadToEndAsync();
+
+                var expectedSignature = ComputeHmacSha256(rawBody, webhookSecret);
 
                 if (signature != expectedSignature)
                 {
-                    _logger.LogWarning("Invalid Wells Fargo ACH webhook signature for PaymentId={PaymentId}", payload.PaymentId);
+                    _logger.LogWarning("Invalid Wells Fargo ACH webhook signature");
                     return Unauthorized(new { success = false, error = "Invalid webhook signature" });
+                }
+
+                var payload = JsonSerializer.Deserialize<WellsFargoAchWebhookPayload>(rawBody, new JsonSerializerOptions
+                {
+                    PropertyNameCaseInsensitive = true
+                });
+
+                if (payload == null || string.IsNullOrWhiteSpace(payload.PaymentId))
+                {
+                    return BadRequest(new { success = false, error = "Invalid payload or Payment ID is required" });
                 }
 
                 _logger.LogInformation("Received Wells Fargo ACH webhook: PaymentId={PaymentId}, Status={Status}",
                     payload.PaymentId, payload.Status);
-
-                if (string.IsNullOrWhiteSpace(payload.PaymentId))
-                {
-                    return BadRequest(new { success = false, error = "Payment ID is required" });
-                }
 
                 await _wfAchService.HandleWebhookAsync(payload);
 
