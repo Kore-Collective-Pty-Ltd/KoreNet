@@ -11793,6 +11793,296 @@ from korenet_infrastructure.services.sadc_bank_central_bank_of_seychelles import
 from korenet_infrastructure.services.sadc_bank_banque_centrale_des_comores import SADCBankBanqueCentraleDesComores
 from korenet_infrastructure.services.sadc_bank_national_bank_of_rwanda import SADCBankNationalBankOfRwanda
 from korenet_infrastructure.services.sadc_bank_bank_of_kigali import SADCBankBankOfKigali
+from korenet_infrastructure.services.payment_african_rtgs_hub_r271 import PaymentAfricanRTGSHubR271
+from korenet_infrastructure.services.payment_african_clearing_network_r271 import PaymentAfricanClearingNetworkR271
+from korenet_infrastructure.services.payment_african_settlement_bridge_r271 import PaymentAfricanSettlementBridgeR271
+from korenet_infrastructure.services.payment_african_liquidity_pool_r271 import PaymentAfricanLiquidityPoolR271
+from korenet_infrastructure.services.payment_african_fx_clearing_r271 import PaymentAfricanFXClearingR271
+from korenet_infrastructure.services.payment_african_payment_switch_r271 import PaymentAfricanPaymentSwitchR271
+from korenet_infrastructure.services.payment_african_mobile_money_bridge_r271 import PaymentAfricanMobileMoneyBridgeR271
+from korenet_infrastructure.services.payment_african_instant_payment_r271 import PaymentAfricanInstantPaymentR271
+from korenet_infrastructure.services.payment_acb_reserve_manager_r272 import PaymentACBReserveManagerR272
+from korenet_infrastructure.services.payment_acb_monetary_policy_r272 import PaymentACBMonetaryPolicyR272
+from korenet_infrastructure.services.payment_acb_currency_stability_r272 import PaymentACBCurrencyStabilityR272
+from korenet_infrastructure.services.payment_acb_inter_bank_rate_r272 import PaymentACBInterBankRateR272
+from korenet_infrastructure.services.payment_acb_foreign_reserve_r272 import PaymentACBForeignReserveR272
+from korenet_infrastructure.services.payment_acb_open_market_ops_r272 import PaymentACBOpenMarketOpsR272
+from korenet_infrastructure.services.payment_acb_bank_supervision_r272 import PaymentACBBankSupervisionR272
+from korenet_infrastructure.services.payment_acb_financial_stability_r272 import PaymentACBFinancialStabilityR272
+from korenet_infrastructure.services.payment_afra_compliance_r273 import PaymentAFRAComplianceR273
+from korenet_infrastructure.services.payment_afra_regulatory_harmonization_r273 import PaymentAFRARegulatoryHarmonizationR273
+from korenet_infrastructure.services.payment_afra_licensing_r273 import PaymentAFRALicensingR273
+from korenet_infrastructure.services.payment_afra_consumer_protection_r273 import PaymentAFRAConsumerProtectionR273
+from korenet_infrastructure.services.payment_afra_dispute_resolution_r273 import PaymentAFRADisputeResolutionR273
+from korenet_infrastructure.services.payment_afraaml_framework_r273 import PaymentAFRAAMLFrameworkR273
+from korenet_infrastructure.services.payment_afra_cyber_security_r273 import PaymentAFRACyberSecurityR273
+from korenet_infrastructure.services.payment_afra_data_protection_r273 import PaymentAFRADataProtectionR273
+from korenet_infrastructure.services.payment_uak_treasury_r274 import PaymentUAKTreasuryR274
+from korenet_infrastructure.services.payment_uak_sovereign_wealth_r274 import PaymentUAKSovereignWealthR274
+from korenet_infrastructure.services.payment_uak_bond_issuance_r274 import PaymentUAKBondIssuanceR274
+from korenet_infrastructure.services.payment_uak_debt_management_r274 import PaymentUAKDebtManagementR274
+from korenet_infrastructure.services.payment_uak_budget_allocation_r274 import PaymentUAKBudgetAllocationR274
+from korenet_infrastructure.services.payment_uak_revenue_collection_r274 import PaymentUAKRevenueCollectionR274
+from korenet_infrastructure.services.payment_uak_public_finance_r274 import PaymentUAKPublicFinanceR274
+from korenet_infrastructure.services.payment_uak_development_fund_r274 import PaymentUAKDevelopmentFundR274
+from korenet_infrastructure.services.payment_kore_nation_launch_r275 import PaymentKoreNationLaunchR275
+from korenet_infrastructure.services.payment_kore_nation_identity_r275 import PaymentKoreNationIdentityR275
+from korenet_infrastructure.services.payment_kore_nation_wallet_r275 import PaymentKoreNationWalletR275
+from korenet_infrastructure.services.payment_kore_nation_merchant_r275 import PaymentKoreNationMerchantR275
+from korenet_infrastructure.services.payment_kore_nation_p2_pr275 import PaymentKoreNationP2PR275
+from korenet_infrastructure.services.payment_kore_nation_bill_pay_r275 import PaymentKoreNationBillPayR275
+from korenet_infrastructure.services.payment_kore_nation_loyalty_r275 import PaymentKoreNationLoyaltyR275
+from korenet_infrastructure.services.payment_kore_nation_analytics_r275 import PaymentKoreNationAnalyticsR275
+from korenet_infrastructure.services.payment_african_trade_finance_r276 import PaymentAfricanTradeFinanceR276
+from korenet_infrastructure.services.payment_af_cfta_compliance_r276 import PaymentAfCFTAComplianceR276
+from korenet_infrastructure.services.payment_african_supply_chain_r276 import PaymentAfricanSupplyChainR276
+from korenet_infrastructure.services.payment_african_export_credit_r276 import PaymentAfricanExportCreditR276
+from korenet_infrastructure.services.payment_african_customs_clearance_r276 import PaymentAfricanCustomsClearanceR276
+from korenet_infrastructure.services.payment_african_trade_document_r276 import PaymentAfricanTradeDocumentR276
+from korenet_infrastructure.services.payment_african_warehouse_r276 import PaymentAfricanWarehouseR276
+from korenet_infrastructure.services.payment_african_commodity_exchange_r276 import PaymentAfricanCommodityExchangeR276
+from korenet_infrastructure.services.payment_north_africa_hub_r277 import PaymentNorthAfricaHubR277
+from korenet_infrastructure.services.payment_west_africa_hub_r277 import PaymentWestAfricaHubR277
+from korenet_infrastructure.services.payment_east_africa_hub_r277 import PaymentEastAfricaHubR277
+from korenet_infrastructure.services.payment_southern_africa_hub_r277 import PaymentSouthernAfricaHubR277
+from korenet_infrastructure.services.payment_central_africa_hub_r277 import PaymentCentralAfricaHubR277
+from korenet_infrastructure.services.payment_ecowas_payment_r277 import PaymentECOWASPaymentR277
+from korenet_infrastructure.services.payment_eac_payment_r277 import PaymentEACPaymentR277
+from korenet_infrastructure.services.payment_sadc_payment_system_r277 import PaymentSADCPaymentSystemR277
+from korenet_infrastructure.services.payment_african_digital_currency_r278 import PaymentAfricanDigitalCurrencyR278
+from korenet_infrastructure.services.payment_african_blockchain_r278 import PaymentAfricanBlockchainR278
+from korenet_infrastructure.services.payment_african_tokenization_r278 import PaymentAfricanTokenizationR278
+from korenet_infrastructure.services.payment_african_de_fi_bridge_r278 import PaymentAfricanDeFiBridgeR278
+from korenet_infrastructure.services.payment_african_crypto_compliance_r278 import PaymentAfricanCryptoComplianceR278
+from korenet_infrastructure.services.payment_african_digital_idr278 import PaymentAfricanDigitalIDR278
+from korenet_infrastructure.services.payment_african_open_banking_r278 import PaymentAfricanOpenBankingR278
+from korenet_infrastructure.services.payment_african_fin_tech_sandbox_r278 import PaymentAfricanFinTechSandboxR278
+from korenet_infrastructure.services.payment_african_insurance_r279 import PaymentAfricanInsuranceR279
+from korenet_infrastructure.services.payment_african_microfinance_r279 import PaymentAfricanMicrofinanceR279
+from korenet_infrastructure.services.payment_african_agri_finance_r279 import PaymentAfricanAgriFinanceR279
+from korenet_infrastructure.services.payment_african_health_payment_r279 import PaymentAfricanHealthPaymentR279
+from korenet_infrastructure.services.payment_african_education_payment_r279 import PaymentAfricanEducationPaymentR279
+from korenet_infrastructure.services.payment_african_pension_r279 import PaymentAfricanPensionR279
+from korenet_infrastructure.services.payment_african_social_grant_r279 import PaymentAfricanSocialGrantR279
+from korenet_infrastructure.services.payment_african_remittance_corridor_r279 import PaymentAfricanRemittanceCorridorR279
+from korenet_infrastructure.services.payment_nigeria_integration_r280 import PaymentNigeriaIntegrationR280
+from korenet_infrastructure.services.payment_kenya_integration_r280 import PaymentKenyaIntegrationR280
+from korenet_infrastructure.services.payment_ghana_integration_r280 import PaymentGhanaIntegrationR280
+from korenet_infrastructure.services.payment_egypt_integration_r280 import PaymentEgyptIntegrationR280
+from korenet_infrastructure.services.payment_morocco_integration_r280 import PaymentMoroccoIntegrationR280
+from korenet_infrastructure.services.payment_ethiopia_integration_r280 import PaymentEthiopiaIntegrationR280
+from korenet_infrastructure.services.payment_tanzania_payment_r280 import PaymentTanzaniaPaymentR280
+from korenet_infrastructure.services.payment_uganda_payment_r280 import PaymentUgandaPaymentR280
+from korenet_infrastructure.services.payment_senegal_integration_r281 import PaymentSenegalIntegrationR281
+from korenet_infrastructure.services.payment_ivory_coast_integration_r281 import PaymentIvoryCoastIntegrationR281
+from korenet_infrastructure.services.payment_cameroon_integration_r281 import PaymentCameroonIntegrationR281
+from korenet_infrastructure.services.payment_drc_integration_r281 import PaymentDRCIntegrationR281
+from korenet_infrastructure.services.payment_angola_integration_r281 import PaymentAngolaIntegrationR281
+from korenet_infrastructure.services.payment_mozambique_integration_r281 import PaymentMozambiqueIntegrationR281
+from korenet_infrastructure.services.payment_zambia_integration_r281 import PaymentZambiaIntegrationR281
+from korenet_infrastructure.services.payment_zimbabwe_integration_r281 import PaymentZimbabweIntegrationR281
+from korenet_infrastructure.services.payment_tunisia_integration_r282 import PaymentTunisiaIntegrationR282
+from korenet_infrastructure.services.payment_algeria_integration_r282 import PaymentAlgeriaIntegrationR282
+from korenet_infrastructure.services.payment_libya_integration_r282 import PaymentLibyaIntegrationR282
+from korenet_infrastructure.services.payment_sudan_integration_r282 import PaymentSudanIntegrationR282
+from korenet_infrastructure.services.payment_south_sudan_integration_r282 import PaymentSouthSudanIntegrationR282
+from korenet_infrastructure.services.payment_eritrea_integration_r282 import PaymentEritreaIntegrationR282
+from korenet_infrastructure.services.payment_djibouti_integration_r282 import PaymentDjiboutiIntegrationR282
+from korenet_infrastructure.services.payment_somalia_integration_r282 import PaymentSomaliaIntegrationR282
+from korenet_infrastructure.services.payment_rwanda_integration_r283 import PaymentRwandaIntegrationR283
+from korenet_infrastructure.services.payment_burundi_integration_r283 import PaymentBurundiIntegrationR283
+from korenet_infrastructure.services.payment_malawi_payment_r283 import PaymentMalawiPaymentR283
+from korenet_infrastructure.services.payment_madagascar_payment_r283 import PaymentMadagascarPaymentR283
+from korenet_infrastructure.services.payment_mauritius_payment_r283 import PaymentMauritiusPaymentR283
+from korenet_infrastructure.services.payment_seychelles_payment_r283 import PaymentSeychellesPaymentR283
+from korenet_infrastructure.services.payment_comoros_payment_r283 import PaymentComorosPaymentR283
+from korenet_infrastructure.services.payment_eswatini_payment_r283 import PaymentEswatiniPaymentR283
+from korenet_infrastructure.services.payment_lesotho_payment_r284 import PaymentLesothoPaymentR284
+from korenet_infrastructure.services.payment_botswana_payment_r284 import PaymentBotswanaPaymentR284
+from korenet_infrastructure.services.payment_namibia_payment_r284 import PaymentNamibiaPaymentR284
+from korenet_infrastructure.services.payment_gabon_payment_r284 import PaymentGabonPaymentR284
+from korenet_infrastructure.services.payment_congo_payment_r284 import PaymentCongoPaymentR284
+from korenet_infrastructure.services.payment_chad_payment_r284 import PaymentChadPaymentR284
+from korenet_infrastructure.services.payment_car_payment_r284 import PaymentCARPaymentR284
+from korenet_infrastructure.services.payment_equatorial_guinea_payment_r284 import PaymentEquatorialGuineaPaymentR284
+from korenet_infrastructure.services.payment_sao_tome_payment_r285 import PaymentSaoTomePaymentR285
+from korenet_infrastructure.services.payment_cabo_verde_payment_r285 import PaymentCaboVerdePaymentR285
+from korenet_infrastructure.services.payment_guinea_bissau_payment_r285 import PaymentGuineaBissauPaymentR285
+from korenet_infrastructure.services.payment_guinea_payment_r285 import PaymentGuineaPaymentR285
+from korenet_infrastructure.services.payment_sierra_leone_payment_r285 import PaymentSierraLeonePaymentR285
+from korenet_infrastructure.services.payment_liberia_payment_r285 import PaymentLiberiaPaymentR285
+from korenet_infrastructure.services.payment_gambia_payment_r285 import PaymentGambiaPaymentR285
+from korenet_infrastructure.services.payment_mauritania_payment_r285 import PaymentMauritaniaPaymentR285
+from korenet_infrastructure.services.payment_mali_payment_r286 import PaymentMaliPaymentR286
+from korenet_infrastructure.services.payment_burkina_faso_payment_r286 import PaymentBurkinaFasoPaymentR286
+from korenet_infrastructure.services.payment_niger_payment_r286 import PaymentNigerPaymentR286
+from korenet_infrastructure.services.payment_togo_payment_r286 import PaymentTogoPaymentR286
+from korenet_infrastructure.services.payment_benin_payment_r286 import PaymentBeninPaymentR286
+from korenet_infrastructure.services.payment_african_union_payment_r286 import PaymentAfricanUnionPaymentR286
+from korenet_infrastructure.services.payment_af_db_payment_r286 import PaymentAfDBPaymentR286
+from korenet_infrastructure.services.payment_afrexim_payment_r286 import PaymentAFREXIMPaymentR286
+from korenet_infrastructure.services.payment_papss_integration_r287 import PaymentPAPSSIntegrationR287
+from korenet_infrastructure.services.payment_afraca_sys_r287 import PaymentAFRACASysR287
+from korenet_infrastructure.services.payment_ach_africa_r287 import PaymentACHAfricaR287
+from korenet_infrastructure.services.payment_african_swift_gateway_r287 import PaymentAfricanSWIFTGatewayR287
+from korenet_infrastructure.services.payment_african_rtgs_bridge_r287 import PaymentAfricanRTGSBridgeR287
+from korenet_infrastructure.services.payment_african_dns_network_r287 import PaymentAfricanDNSNetworkR287
+from korenet_infrastructure.services.payment_african_card_switch_r287 import PaymentAfricanCardSwitchR287
+from korenet_infrastructure.services.payment_african_qr_code_r287 import PaymentAfricanQRCodeR287
+from korenet_infrastructure.services.payment_kore_nation_governance_r288 import PaymentKoreNationGovernanceR288
+from korenet_infrastructure.services.payment_kore_nation_compliance_r288 import PaymentKoreNationComplianceR288
+from korenet_infrastructure.services.payment_kore_nation_risk_r288 import PaymentKoreNationRiskR288
+from korenet_infrastructure.services.payment_kore_nation_audit_r288 import PaymentKoreNationAuditR288
+from korenet_infrastructure.services.payment_kore_nation_reporting_r288 import PaymentKoreNationReportingR288
+from korenet_infrastructure.services.payment_kore_nation_slar288 import PaymentKoreNationSLAR288
+from korenet_infrastructure.services.payment_kore_nation_incident_r288 import PaymentKoreNationIncidentR288
+from korenet_infrastructure.services.payment_kore_nation_capacity_r288 import PaymentKoreNationCapacityR288
+from korenet_infrastructure.services.payment_african_fx_market_r289 import PaymentAfricanFXMarketR289
+from korenet_infrastructure.services.payment_african_currency_pair_r289 import PaymentAfricanCurrencyPairR289
+from korenet_infrastructure.services.payment_african_fx_hedging_r289 import PaymentAfricanFXHedgingR289
+from korenet_infrastructure.services.payment_african_fx_settlement_r289 import PaymentAfricanFXSettlementR289
+from korenet_infrastructure.services.payment_african_nostro_management_r289 import PaymentAfricanNostroManagementR289
+from korenet_infrastructure.services.payment_african_correspondent_r289 import PaymentAfricanCorrespondentR289
+from korenet_infrastructure.services.payment_african_liquidity_management_r289 import PaymentAfricanLiquidityManagementR289
+from korenet_infrastructure.services.payment_african_treasury_r289 import PaymentAfricanTreasuryR289
+from korenet_infrastructure.services.payment_african_aml_screening_r290 import PaymentAfricanAMLScreeningR290
+from korenet_infrastructure.services.payment_african_sanctions_r290 import PaymentAfricanSanctionsR290
+from korenet_infrastructure.services.payment_african_kyc_hub_r290 import PaymentAfricanKYCHubR290
+from korenet_infrastructure.services.payment_african_pep_screening_r290 import PaymentAfricanPEPScreeningR290
+from korenet_infrastructure.services.payment_african_ctfr290 import PaymentAfricanCTFR290
+from korenet_infrastructure.services.payment_african_fatf_compliance_r290 import PaymentAfricanFATFComplianceR290
+from korenet_infrastructure.services.payment_african_regulatory_report_r290 import PaymentAfricanRegulatoryReportR290
+from korenet_infrastructure.services.payment_african_compliance_dash_r290 import PaymentAfricanComplianceDashR290
+from korenet_infrastructure.services.payment_desimulation_engine_r291 import PaymentDesimulationEngineR291
+from korenet_infrastructure.services.payment_production_validator_r291 import PaymentProductionValidatorR291
+from korenet_infrastructure.services.payment_endpoint_health_checker_r291 import PaymentEndpointHealthCheckerR291
+from korenet_infrastructure.services.payment_service_registry_r291 import PaymentServiceRegistryR291
+from korenet_infrastructure.services.payment_api_gateway_africa_r291 import PaymentAPIGatewayAfricaR291
+from korenet_infrastructure.services.payment_load_balancer_r291 import PaymentLoadBalancerR291
+from korenet_infrastructure.services.payment_circuit_breaker_africa_r291 import PaymentCircuitBreakerAfricaR291
+from korenet_infrastructure.services.payment_service_mesh_africa_r291 import PaymentServiceMeshAfricaR291
+from korenet_infrastructure.services.payment_african_data_center_r292 import PaymentAfricanDataCenterR292
+from korenet_infrastructure.services.payment_african_cdnr292 import PaymentAfricanCDNR292
+from korenet_infrastructure.services.payment_african_edge_compute_r292 import PaymentAfricanEdgeComputeR292
+from korenet_infrastructure.services.payment_african_disaster_recovery_r292 import PaymentAfricanDisasterRecoveryR292
+from korenet_infrastructure.services.payment_african_backup_r292 import PaymentAfricanBackupR292
+from korenet_infrastructure.services.payment_african_monitoring_r292 import PaymentAfricanMonitoringR292
+from korenet_infrastructure.services.payment_african_alerting_r292 import PaymentAfricanAlertingR292
+from korenet_infrastructure.services.payment_african_logging_r292 import PaymentAfricanLoggingR292
+from korenet_infrastructure.services.payment_certification_audit_r293 import PaymentCertificationAuditR293
+from korenet_infrastructure.services.payment_compliance_cert_r293 import PaymentComplianceCertR293
+from korenet_infrastructure.services.payment_security_cert_r293 import PaymentSecurityCertR293
+from korenet_infrastructure.services.payment_data_protection_cert_r293 import PaymentDataProtectionCertR293
+from korenet_infrastructure.services.payment_operational_cert_r293 import PaymentOperationalCertR293
+from korenet_infrastructure.services.payment_performance_cert_r293 import PaymentPerformanceCertR293
+from korenet_infrastructure.services.payment_interoperability_cert_r293 import PaymentInteroperabilityCertR293
+from korenet_infrastructure.services.payment_business_continuity_cert_r293 import PaymentBusinessContinuityCertR293
+from korenet_infrastructure.services.payment_african_bank_onboarding_r294 import PaymentAfricanBankOnboardingR294
+from korenet_infrastructure.services.payment_african_merchant_onboarding_r294 import PaymentAfricanMerchantOnboardingR294
+from korenet_infrastructure.services.payment_african_agent_network_r294 import PaymentAfricanAgentNetworkR294
+from korenet_infrastructure.services.payment_african_mobile_operator_r294 import PaymentAfricanMobileOperatorR294
+from korenet_infrastructure.services.payment_african_fin_tech_partner_r294 import PaymentAfricanFinTechPartnerR294
+from korenet_infrastructure.services.payment_african_regulatory_liaison_r294 import PaymentAfricanRegulatoryLiaisonR294
+from korenet_infrastructure.services.payment_african_legal_compliance_r294 import PaymentAfricanLegalComplianceR294
+from korenet_infrastructure.services.payment_african_partner_slar294 import PaymentAfricanPartnerSLAR294
+from korenet_infrastructure.services.payment_african_revenue_r295 import PaymentAfricanRevenueR295
+from korenet_infrastructure.services.payment_african_pricing_engine_r295 import PaymentAfricanPricingEngineR295
+from korenet_infrastructure.services.payment_african_fee_calculator_r295 import PaymentAfricanFeeCalculatorR295
+from korenet_infrastructure.services.payment_african_settlement_recon_r295 import PaymentAfricanSettlementReconR295
+from korenet_infrastructure.services.payment_african_chargeback_r295 import PaymentAfricanChargebackR295
+from korenet_infrastructure.services.payment_african_refund_r295 import PaymentAfricanRefundR295
+from korenet_infrastructure.services.payment_african_billing_r295 import PaymentAfricanBillingR295
+from korenet_infrastructure.services.payment_african_revenue_share_r295 import PaymentAfricanRevenueShareR295
+from korenet_infrastructure.services.payment_african_credit_scoring_r296 import PaymentAfricanCreditScoringR296
+from korenet_infrastructure.services.payment_african_lending_r296 import PaymentAfricanLendingR296
+from korenet_infrastructure.services.payment_african_savings_r296 import PaymentAfricanSavingsR296
+from korenet_infrastructure.services.payment_african_investment_r296 import PaymentAfricanInvestmentR296
+from korenet_infrastructure.services.payment_african_wealth_mgmt_r296 import PaymentAfricanWealthMgmtR296
+from korenet_infrastructure.services.payment_african_capital_market_r296 import PaymentAfricanCapitalMarketR296
+from korenet_infrastructure.services.payment_african_bond_market_r296 import PaymentAfricanBondMarketR296
+from korenet_infrastructure.services.payment_african_equity_market_r296 import PaymentAfricanEquityMarketR296
+from korenet_infrastructure.services.payment_audit_report_generator_r297 import PaymentAuditReportGeneratorR297
+from korenet_infrastructure.services.payment_audit_evidence_collector_r297 import PaymentAuditEvidenceCollectorR297
+from korenet_infrastructure.services.payment_audit_findings_tracker_r297 import PaymentAuditFindingsTrackerR297
+from korenet_infrastructure.services.payment_audit_risk_assessment_r297 import PaymentAuditRiskAssessmentR297
+from korenet_infrastructure.services.payment_audit_compliance_matrix_r297 import PaymentAuditComplianceMatrixR297
+from korenet_infrastructure.services.payment_audit_pen_test_r297 import PaymentAuditPenTestR297
+from korenet_infrastructure.services.payment_audit_soc_report_r297 import PaymentAuditSOCReportR297
+from korenet_infrastructure.services.payment_audit_iso_cert_r297 import PaymentAuditISOCertR297
+from korenet_infrastructure.services.payment_african_inclusion_r298 import PaymentAfricanInclusionR298
+from korenet_infrastructure.services.payment_african_unbanked_r298 import PaymentAfricanUnbankedR298
+from korenet_infrastructure.services.payment_african_micro_payment_r298 import PaymentAfricanMicroPaymentR298
+from korenet_infrastructure.services.payment_african_rural_access_r298 import PaymentAfricanRuralAccessR298
+from korenet_infrastructure.services.payment_african_gender_inclusion_r298 import PaymentAfricanGenderInclusionR298
+from korenet_infrastructure.services.payment_african_youth_banking_r298 import PaymentAfricanYouthBankingR298
+from korenet_infrastructure.services.payment_african_sme_finance_r298 import PaymentAfricanSMEFinanceR298
+from korenet_infrastructure.services.payment_african_cooperative_r298 import PaymentAfricanCooperativeR298
+from korenet_infrastructure.services.payment_african_climate_finance_r299 import PaymentAfricanClimateFinanceR299
+from korenet_infrastructure.services.payment_african_esg_reporting_r299 import PaymentAfricanESGReportingR299
+from korenet_infrastructure.services.payment_african_carbon_credit_r299 import PaymentAfricanCarbonCreditR299
+from korenet_infrastructure.services.payment_african_renewable_finance_r299 import PaymentAfricanRenewableFinanceR299
+from korenet_infrastructure.services.payment_african_impact_invest_r299 import PaymentAfricanImpactInvestR299
+from korenet_infrastructure.services.payment_african_sdg_tracker_r299 import PaymentAfricanSDGTrackerR299
+from korenet_infrastructure.services.payment_african_green_taxonomy_r299 import PaymentAfricanGreenTaxonomyR299
+from korenet_infrastructure.services.payment_african_climate_risk_r299 import PaymentAfricanClimateRiskR299
+from korenet_infrastructure.services.payment_kore_net_africa_launch_r300 import PaymentKoreNetAfricaLaunchR300
+from korenet_infrastructure.services.payment_kore_net_africa_dashboard_r300 import PaymentKoreNetAfricaDashboardR300
+from korenet_infrastructure.services.payment_kore_net_africa_apir300 import PaymentKoreNetAfricaAPIR300
+from korenet_infrastructure.services.payment_kore_net_africa_compliance_r300 import PaymentKoreNetAfricaComplianceR300
+from korenet_infrastructure.services.payment_kore_net_africa_slar300 import PaymentKoreNetAfricaSLAR300
+from korenet_infrastructure.services.payment_kore_net_africa_analytics_r300 import PaymentKoreNetAfricaAnalyticsR300
+from korenet_infrastructure.services.payment_kore_net_africa_partner_r300 import PaymentKoreNetAfricaPartnerR300
+from korenet_infrastructure.services.payment_kore_net_africa_certification_r300 import PaymentKoreNetAfricaCertificationR300
+from korenet_infrastructure.services.africa_bank_africa_bank_central_bank_of_egypt import AfricaBankCentralBankOfEgypt
+from korenet_infrastructure.services.africa_bank_africa_bank_national_bank_of_egypt import AfricaBankNationalBankOfEgypt
+from korenet_infrastructure.services.africa_bank_africa_bank_bank_al_maghrib import AfricaBankBankAlMaghrib
+from korenet_infrastructure.services.africa_bank_africa_bank_attijari_wafa_bank import AfricaBankAttijariWafaBank
+from korenet_infrastructure.services.africa_bank_africa_bank_banque_centrale_de_tunisie import AfricaBankBanqueCentraleDeTunisie
+from korenet_infrastructure.services.africa_bank_africa_bank_banque_d_algerie import AfricaBankBanqueDAlgerie
+from korenet_infrastructure.services.africa_bank_africa_bank_central_bank_of_libya import AfricaBankCentralBankOfLibya
+from korenet_infrastructure.services.africa_bank_africa_bank_central_bank_of_nigeria import AfricaBankCentralBankOfNigeria
+from korenet_infrastructure.services.africa_bank_africa_bank_first_bank_of_nigeria import AfricaBankFirstBankOfNigeria
+from korenet_infrastructure.services.africa_bank_africa_bank_bank_of_ghana import AfricaBankBankOfGhana
+from korenet_infrastructure.services.africa_bank_africa_bank_gcb_bank_ghana import AfricaBankGCBBankGhana
+from korenet_infrastructure.services.africa_bank_africa_bank_bceao_senegal import AfricaBankBCEAOSenegal
+from korenet_infrastructure.services.africa_bank_africa_bank_bceao_ivory_coast import AfricaBankBCEAOIvoryCoast
+from korenet_infrastructure.services.africa_bank_africa_bank_central_bank_of_gambia import AfricaBankCentralBankOfGambia
+from korenet_infrastructure.services.africa_bank_africa_bank_central_bank_of_sierra_leone import AfricaBankCentralBankOfSierraLeone
+from korenet_infrastructure.services.africa_bank_africa_bank_central_bank_of_liberia import AfricaBankCentralBankOfLiberia
+from korenet_infrastructure.services.africa_bank_africa_bank_banque_centrale_de_guinee import AfricaBankBanqueCentraleDeGuinee
+from korenet_infrastructure.services.africa_bank_africa_bank_bceao_guinea_bissau import AfricaBankBCEAOGuineaBissau
+from korenet_infrastructure.services.africa_bank_africa_bank_bceao_mali import AfricaBankBCEAOMali
+from korenet_infrastructure.services.africa_bank_africa_bank_bceao_burkina_faso import AfricaBankBCEAOBurkinaFaso
+from korenet_infrastructure.services.africa_bank_africa_bank_bceao_niger import AfricaBankBCEAONiger
+from korenet_infrastructure.services.africa_bank_africa_bank_bceao_togo import AfricaBankBCEAOTogo
+from korenet_infrastructure.services.africa_bank_africa_bank_bceao_benin import AfricaBankBCEAOBenin
+from korenet_infrastructure.services.africa_bank_africa_bank_banque_centrale_de_mauritanie import AfricaBankBanqueCentraleDeMauritanie
+from korenet_infrastructure.services.africa_bank_africa_bank_banco_central_de_cabo_verde import AfricaBankBancoCentralDeCaboVerde
+from korenet_infrastructure.services.africa_bank_africa_bank_central_bank_of_kenya import AfricaBankCentralBankOfKenya
+from korenet_infrastructure.services.africa_bank_africa_bank_equity_bank_kenya import AfricaBankEquityBankKenya
+from korenet_infrastructure.services.africa_bank_africa_bank_national_bank_of_ethiopia import AfricaBankNationalBankOfEthiopia
+from korenet_infrastructure.services.africa_bank_africa_bank_commercial_bank_of_ethiopia import AfricaBankCommercialBankOfEthiopia
+from korenet_infrastructure.services.africa_bank_africa_bank_bank_of_uganda import AfricaBankBankOfUganda
+from korenet_infrastructure.services.africa_bank_africa_bank_stanbic_bank_uganda import AfricaBankStanbicBankUganda
+from korenet_infrastructure.services.africa_bank_africa_bank_banque_republique_burundi import AfricaBankBanqueRepubliqueBurundi
+from korenet_infrastructure.services.africa_bank_africa_bank_beac_cameroon import AfricaBankBEACCameroon
+from korenet_infrastructure.services.africa_bank_africa_bank_beac_gabon import AfricaBankBEACGabon
+from korenet_infrastructure.services.africa_bank_africa_bank_beac_chad import AfricaBankBEACChad
+from korenet_infrastructure.services.africa_bank_africa_bank_beaccar import AfricaBankBEACCAR
+from korenet_infrastructure.services.africa_bank_africa_bank_beac_congo_republic import AfricaBankBEACCongoRepublic
+from korenet_infrastructure.services.africa_bank_africa_bank_beac_equatorial_guinea import AfricaBankBEACEquatorialGuinea
+from korenet_infrastructure.services.africa_bank_africa_bank_central_bank_of_sudan import AfricaBankCentralBankOfSudan
+from korenet_infrastructure.services.africa_bank_africa_bank_bank_of_south_sudan import AfricaBankBankOfSouthSudan
+from korenet_infrastructure.services.africa_bank_africa_bank_bank_of_eritrea import AfricaBankBankOfEritrea
+from korenet_infrastructure.services.africa_bank_africa_bank_banque_centrale_de_djibouti import AfricaBankBanqueCentraleDeDjibouti
+from korenet_infrastructure.services.africa_bank_africa_bank_central_bank_of_somalia import AfricaBankCentralBankOfSomalia
+from korenet_infrastructure.services.africa_bank_africa_bank_banco_central_de_sao_tome import AfricaBankBancoCentralDeSaoTome
+from korenet_infrastructure.services.africa_bank_africa_bank_african_central_bank import AfricaBankAfricanCentralBank
+from korenet_infrastructure.services.africa_bank_africa_bank_afra_secretariat import AfricaBankAFRASecretariat
+from korenet_infrastructure.services.africa_bank_africa_bank_united_african_kingdom import AfricaBankUnitedAfricanKingdom
+from korenet_infrastructure.services.africa_bank_africa_bank_african_development_bank import AfricaBankAfricanDevelopmentBank
+from korenet_infrastructure.services.africa_bank_africa_bank_afreximbank import AfricaBankAfreximbank
+from korenet_infrastructure.services.africa_bank_africa_bank_papss_operator import AfricaBankPAPSSOperator
 
 
 # ═══════════════════════════════════════════════════════════
@@ -70073,3 +70363,6383 @@ class TestSADCBankBankOfKigali:
         dash = mgr.get_dashboard()
         assert dash["service"] == "SADCBankBankOfKigali"
         assert dash["total"] == 1
+
+class TestPaymentAfricanRTGSHubR271:
+    def test_create(self):
+        mgr = PaymentAfricanRTGSHubR271()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanRTGSHubR271()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanRTGSHubR271()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanRTGSHubR271()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanRTGSHubR271"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanClearingNetworkR271:
+    def test_create(self):
+        mgr = PaymentAfricanClearingNetworkR271()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanClearingNetworkR271()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanClearingNetworkR271()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanClearingNetworkR271()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanClearingNetworkR271"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanSettlementBridgeR271:
+    def test_create(self):
+        mgr = PaymentAfricanSettlementBridgeR271()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanSettlementBridgeR271()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanSettlementBridgeR271()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanSettlementBridgeR271()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanSettlementBridgeR271"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanLiquidityPoolR271:
+    def test_create(self):
+        mgr = PaymentAfricanLiquidityPoolR271()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanLiquidityPoolR271()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanLiquidityPoolR271()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanLiquidityPoolR271()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanLiquidityPoolR271"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanFXClearingR271:
+    def test_create(self):
+        mgr = PaymentAfricanFXClearingR271()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanFXClearingR271()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanFXClearingR271()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanFXClearingR271()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanFXClearingR271"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanPaymentSwitchR271:
+    def test_create(self):
+        mgr = PaymentAfricanPaymentSwitchR271()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanPaymentSwitchR271()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanPaymentSwitchR271()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanPaymentSwitchR271()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanPaymentSwitchR271"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanMobileMoneyBridgeR271:
+    def test_create(self):
+        mgr = PaymentAfricanMobileMoneyBridgeR271()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanMobileMoneyBridgeR271()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanMobileMoneyBridgeR271()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanMobileMoneyBridgeR271()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanMobileMoneyBridgeR271"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanInstantPaymentR271:
+    def test_create(self):
+        mgr = PaymentAfricanInstantPaymentR271()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanInstantPaymentR271()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanInstantPaymentR271()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanInstantPaymentR271()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanInstantPaymentR271"
+        assert dash["total"] == 1
+
+
+class TestPaymentACBReserveManagerR272:
+    def test_create(self):
+        mgr = PaymentACBReserveManagerR272()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentACBReserveManagerR272()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentACBReserveManagerR272()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentACBReserveManagerR272()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentACBReserveManagerR272"
+        assert dash["total"] == 1
+
+
+class TestPaymentACBMonetaryPolicyR272:
+    def test_create(self):
+        mgr = PaymentACBMonetaryPolicyR272()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentACBMonetaryPolicyR272()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentACBMonetaryPolicyR272()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentACBMonetaryPolicyR272()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentACBMonetaryPolicyR272"
+        assert dash["total"] == 1
+
+
+class TestPaymentACBCurrencyStabilityR272:
+    def test_create(self):
+        mgr = PaymentACBCurrencyStabilityR272()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentACBCurrencyStabilityR272()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentACBCurrencyStabilityR272()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentACBCurrencyStabilityR272()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentACBCurrencyStabilityR272"
+        assert dash["total"] == 1
+
+
+class TestPaymentACBInterBankRateR272:
+    def test_create(self):
+        mgr = PaymentACBInterBankRateR272()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentACBInterBankRateR272()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentACBInterBankRateR272()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentACBInterBankRateR272()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentACBInterBankRateR272"
+        assert dash["total"] == 1
+
+
+class TestPaymentACBForeignReserveR272:
+    def test_create(self):
+        mgr = PaymentACBForeignReserveR272()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentACBForeignReserveR272()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentACBForeignReserveR272()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentACBForeignReserveR272()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentACBForeignReserveR272"
+        assert dash["total"] == 1
+
+
+class TestPaymentACBOpenMarketOpsR272:
+    def test_create(self):
+        mgr = PaymentACBOpenMarketOpsR272()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentACBOpenMarketOpsR272()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentACBOpenMarketOpsR272()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentACBOpenMarketOpsR272()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentACBOpenMarketOpsR272"
+        assert dash["total"] == 1
+
+
+class TestPaymentACBBankSupervisionR272:
+    def test_create(self):
+        mgr = PaymentACBBankSupervisionR272()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentACBBankSupervisionR272()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentACBBankSupervisionR272()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentACBBankSupervisionR272()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentACBBankSupervisionR272"
+        assert dash["total"] == 1
+
+
+class TestPaymentACBFinancialStabilityR272:
+    def test_create(self):
+        mgr = PaymentACBFinancialStabilityR272()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentACBFinancialStabilityR272()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentACBFinancialStabilityR272()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentACBFinancialStabilityR272()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentACBFinancialStabilityR272"
+        assert dash["total"] == 1
+
+
+class TestPaymentAFRAComplianceR273:
+    def test_create(self):
+        mgr = PaymentAFRAComplianceR273()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAFRAComplianceR273()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAFRAComplianceR273()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAFRAComplianceR273()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAFRAComplianceR273"
+        assert dash["total"] == 1
+
+
+class TestPaymentAFRARegulatoryHarmonizationR273:
+    def test_create(self):
+        mgr = PaymentAFRARegulatoryHarmonizationR273()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAFRARegulatoryHarmonizationR273()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAFRARegulatoryHarmonizationR273()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAFRARegulatoryHarmonizationR273()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAFRARegulatoryHarmonizationR273"
+        assert dash["total"] == 1
+
+
+class TestPaymentAFRALicensingR273:
+    def test_create(self):
+        mgr = PaymentAFRALicensingR273()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAFRALicensingR273()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAFRALicensingR273()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAFRALicensingR273()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAFRALicensingR273"
+        assert dash["total"] == 1
+
+
+class TestPaymentAFRAConsumerProtectionR273:
+    def test_create(self):
+        mgr = PaymentAFRAConsumerProtectionR273()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAFRAConsumerProtectionR273()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAFRAConsumerProtectionR273()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAFRAConsumerProtectionR273()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAFRAConsumerProtectionR273"
+        assert dash["total"] == 1
+
+
+class TestPaymentAFRADisputeResolutionR273:
+    def test_create(self):
+        mgr = PaymentAFRADisputeResolutionR273()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAFRADisputeResolutionR273()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAFRADisputeResolutionR273()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAFRADisputeResolutionR273()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAFRADisputeResolutionR273"
+        assert dash["total"] == 1
+
+
+class TestPaymentAFRAAMLFrameworkR273:
+    def test_create(self):
+        mgr = PaymentAFRAAMLFrameworkR273()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAFRAAMLFrameworkR273()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAFRAAMLFrameworkR273()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAFRAAMLFrameworkR273()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAFRAAMLFrameworkR273"
+        assert dash["total"] == 1
+
+
+class TestPaymentAFRACyberSecurityR273:
+    def test_create(self):
+        mgr = PaymentAFRACyberSecurityR273()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAFRACyberSecurityR273()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAFRACyberSecurityR273()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAFRACyberSecurityR273()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAFRACyberSecurityR273"
+        assert dash["total"] == 1
+
+
+class TestPaymentAFRADataProtectionR273:
+    def test_create(self):
+        mgr = PaymentAFRADataProtectionR273()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAFRADataProtectionR273()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAFRADataProtectionR273()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAFRADataProtectionR273()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAFRADataProtectionR273"
+        assert dash["total"] == 1
+
+
+class TestPaymentUAKTreasuryR274:
+    def test_create(self):
+        mgr = PaymentUAKTreasuryR274()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentUAKTreasuryR274()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentUAKTreasuryR274()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentUAKTreasuryR274()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentUAKTreasuryR274"
+        assert dash["total"] == 1
+
+
+class TestPaymentUAKSovereignWealthR274:
+    def test_create(self):
+        mgr = PaymentUAKSovereignWealthR274()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentUAKSovereignWealthR274()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentUAKSovereignWealthR274()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentUAKSovereignWealthR274()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentUAKSovereignWealthR274"
+        assert dash["total"] == 1
+
+
+class TestPaymentUAKBondIssuanceR274:
+    def test_create(self):
+        mgr = PaymentUAKBondIssuanceR274()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentUAKBondIssuanceR274()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentUAKBondIssuanceR274()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentUAKBondIssuanceR274()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentUAKBondIssuanceR274"
+        assert dash["total"] == 1
+
+
+class TestPaymentUAKDebtManagementR274:
+    def test_create(self):
+        mgr = PaymentUAKDebtManagementR274()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentUAKDebtManagementR274()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentUAKDebtManagementR274()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentUAKDebtManagementR274()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentUAKDebtManagementR274"
+        assert dash["total"] == 1
+
+
+class TestPaymentUAKBudgetAllocationR274:
+    def test_create(self):
+        mgr = PaymentUAKBudgetAllocationR274()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentUAKBudgetAllocationR274()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentUAKBudgetAllocationR274()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentUAKBudgetAllocationR274()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentUAKBudgetAllocationR274"
+        assert dash["total"] == 1
+
+
+class TestPaymentUAKRevenueCollectionR274:
+    def test_create(self):
+        mgr = PaymentUAKRevenueCollectionR274()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentUAKRevenueCollectionR274()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentUAKRevenueCollectionR274()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentUAKRevenueCollectionR274()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentUAKRevenueCollectionR274"
+        assert dash["total"] == 1
+
+
+class TestPaymentUAKPublicFinanceR274:
+    def test_create(self):
+        mgr = PaymentUAKPublicFinanceR274()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentUAKPublicFinanceR274()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentUAKPublicFinanceR274()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentUAKPublicFinanceR274()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentUAKPublicFinanceR274"
+        assert dash["total"] == 1
+
+
+class TestPaymentUAKDevelopmentFundR274:
+    def test_create(self):
+        mgr = PaymentUAKDevelopmentFundR274()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentUAKDevelopmentFundR274()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentUAKDevelopmentFundR274()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentUAKDevelopmentFundR274()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentUAKDevelopmentFundR274"
+        assert dash["total"] == 1
+
+
+class TestPaymentKoreNationLaunchR275:
+    def test_create(self):
+        mgr = PaymentKoreNationLaunchR275()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentKoreNationLaunchR275()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentKoreNationLaunchR275()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentKoreNationLaunchR275()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentKoreNationLaunchR275"
+        assert dash["total"] == 1
+
+
+class TestPaymentKoreNationIdentityR275:
+    def test_create(self):
+        mgr = PaymentKoreNationIdentityR275()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentKoreNationIdentityR275()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentKoreNationIdentityR275()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentKoreNationIdentityR275()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentKoreNationIdentityR275"
+        assert dash["total"] == 1
+
+
+class TestPaymentKoreNationWalletR275:
+    def test_create(self):
+        mgr = PaymentKoreNationWalletR275()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentKoreNationWalletR275()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentKoreNationWalletR275()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentKoreNationWalletR275()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentKoreNationWalletR275"
+        assert dash["total"] == 1
+
+
+class TestPaymentKoreNationMerchantR275:
+    def test_create(self):
+        mgr = PaymentKoreNationMerchantR275()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentKoreNationMerchantR275()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentKoreNationMerchantR275()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentKoreNationMerchantR275()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentKoreNationMerchantR275"
+        assert dash["total"] == 1
+
+
+class TestPaymentKoreNationP2PR275:
+    def test_create(self):
+        mgr = PaymentKoreNationP2PR275()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentKoreNationP2PR275()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentKoreNationP2PR275()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentKoreNationP2PR275()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentKoreNationP2PR275"
+        assert dash["total"] == 1
+
+
+class TestPaymentKoreNationBillPayR275:
+    def test_create(self):
+        mgr = PaymentKoreNationBillPayR275()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentKoreNationBillPayR275()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentKoreNationBillPayR275()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentKoreNationBillPayR275()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentKoreNationBillPayR275"
+        assert dash["total"] == 1
+
+
+class TestPaymentKoreNationLoyaltyR275:
+    def test_create(self):
+        mgr = PaymentKoreNationLoyaltyR275()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentKoreNationLoyaltyR275()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentKoreNationLoyaltyR275()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentKoreNationLoyaltyR275()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentKoreNationLoyaltyR275"
+        assert dash["total"] == 1
+
+
+class TestPaymentKoreNationAnalyticsR275:
+    def test_create(self):
+        mgr = PaymentKoreNationAnalyticsR275()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentKoreNationAnalyticsR275()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentKoreNationAnalyticsR275()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentKoreNationAnalyticsR275()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentKoreNationAnalyticsR275"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanTradeFinanceR276:
+    def test_create(self):
+        mgr = PaymentAfricanTradeFinanceR276()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanTradeFinanceR276()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanTradeFinanceR276()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanTradeFinanceR276()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanTradeFinanceR276"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfCFTAComplianceR276:
+    def test_create(self):
+        mgr = PaymentAfCFTAComplianceR276()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfCFTAComplianceR276()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfCFTAComplianceR276()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfCFTAComplianceR276()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfCFTAComplianceR276"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanSupplyChainR276:
+    def test_create(self):
+        mgr = PaymentAfricanSupplyChainR276()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanSupplyChainR276()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanSupplyChainR276()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanSupplyChainR276()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanSupplyChainR276"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanExportCreditR276:
+    def test_create(self):
+        mgr = PaymentAfricanExportCreditR276()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanExportCreditR276()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanExportCreditR276()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanExportCreditR276()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanExportCreditR276"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanCustomsClearanceR276:
+    def test_create(self):
+        mgr = PaymentAfricanCustomsClearanceR276()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanCustomsClearanceR276()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanCustomsClearanceR276()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanCustomsClearanceR276()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanCustomsClearanceR276"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanTradeDocumentR276:
+    def test_create(self):
+        mgr = PaymentAfricanTradeDocumentR276()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanTradeDocumentR276()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanTradeDocumentR276()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanTradeDocumentR276()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanTradeDocumentR276"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanWarehouseR276:
+    def test_create(self):
+        mgr = PaymentAfricanWarehouseR276()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanWarehouseR276()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanWarehouseR276()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanWarehouseR276()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanWarehouseR276"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanCommodityExchangeR276:
+    def test_create(self):
+        mgr = PaymentAfricanCommodityExchangeR276()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanCommodityExchangeR276()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanCommodityExchangeR276()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanCommodityExchangeR276()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanCommodityExchangeR276"
+        assert dash["total"] == 1
+
+
+class TestPaymentNorthAfricaHubR277:
+    def test_create(self):
+        mgr = PaymentNorthAfricaHubR277()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentNorthAfricaHubR277()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentNorthAfricaHubR277()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentNorthAfricaHubR277()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentNorthAfricaHubR277"
+        assert dash["total"] == 1
+
+
+class TestPaymentWestAfricaHubR277:
+    def test_create(self):
+        mgr = PaymentWestAfricaHubR277()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentWestAfricaHubR277()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentWestAfricaHubR277()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentWestAfricaHubR277()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentWestAfricaHubR277"
+        assert dash["total"] == 1
+
+
+class TestPaymentEastAfricaHubR277:
+    def test_create(self):
+        mgr = PaymentEastAfricaHubR277()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentEastAfricaHubR277()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentEastAfricaHubR277()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentEastAfricaHubR277()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentEastAfricaHubR277"
+        assert dash["total"] == 1
+
+
+class TestPaymentSouthernAfricaHubR277:
+    def test_create(self):
+        mgr = PaymentSouthernAfricaHubR277()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentSouthernAfricaHubR277()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentSouthernAfricaHubR277()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentSouthernAfricaHubR277()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSouthernAfricaHubR277"
+        assert dash["total"] == 1
+
+
+class TestPaymentCentralAfricaHubR277:
+    def test_create(self):
+        mgr = PaymentCentralAfricaHubR277()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentCentralAfricaHubR277()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentCentralAfricaHubR277()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentCentralAfricaHubR277()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCentralAfricaHubR277"
+        assert dash["total"] == 1
+
+
+class TestPaymentECOWASPaymentR277:
+    def test_create(self):
+        mgr = PaymentECOWASPaymentR277()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentECOWASPaymentR277()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentECOWASPaymentR277()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentECOWASPaymentR277()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentECOWASPaymentR277"
+        assert dash["total"] == 1
+
+
+class TestPaymentEACPaymentR277:
+    def test_create(self):
+        mgr = PaymentEACPaymentR277()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentEACPaymentR277()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentEACPaymentR277()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentEACPaymentR277()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentEACPaymentR277"
+        assert dash["total"] == 1
+
+
+class TestPaymentSADCPaymentSystemR277:
+    def test_create(self):
+        mgr = PaymentSADCPaymentSystemR277()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentSADCPaymentSystemR277()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentSADCPaymentSystemR277()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentSADCPaymentSystemR277()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSADCPaymentSystemR277"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanDigitalCurrencyR278:
+    def test_create(self):
+        mgr = PaymentAfricanDigitalCurrencyR278()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanDigitalCurrencyR278()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanDigitalCurrencyR278()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanDigitalCurrencyR278()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanDigitalCurrencyR278"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanBlockchainR278:
+    def test_create(self):
+        mgr = PaymentAfricanBlockchainR278()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanBlockchainR278()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanBlockchainR278()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanBlockchainR278()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanBlockchainR278"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanTokenizationR278:
+    def test_create(self):
+        mgr = PaymentAfricanTokenizationR278()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanTokenizationR278()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanTokenizationR278()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanTokenizationR278()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanTokenizationR278"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanDeFiBridgeR278:
+    def test_create(self):
+        mgr = PaymentAfricanDeFiBridgeR278()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanDeFiBridgeR278()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanDeFiBridgeR278()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanDeFiBridgeR278()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanDeFiBridgeR278"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanCryptoComplianceR278:
+    def test_create(self):
+        mgr = PaymentAfricanCryptoComplianceR278()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanCryptoComplianceR278()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanCryptoComplianceR278()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanCryptoComplianceR278()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanCryptoComplianceR278"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanDigitalIDR278:
+    def test_create(self):
+        mgr = PaymentAfricanDigitalIDR278()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanDigitalIDR278()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanDigitalIDR278()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanDigitalIDR278()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanDigitalIDR278"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanOpenBankingR278:
+    def test_create(self):
+        mgr = PaymentAfricanOpenBankingR278()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanOpenBankingR278()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanOpenBankingR278()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanOpenBankingR278()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanOpenBankingR278"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanFinTechSandboxR278:
+    def test_create(self):
+        mgr = PaymentAfricanFinTechSandboxR278()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanFinTechSandboxR278()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanFinTechSandboxR278()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanFinTechSandboxR278()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanFinTechSandboxR278"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanInsuranceR279:
+    def test_create(self):
+        mgr = PaymentAfricanInsuranceR279()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanInsuranceR279()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanInsuranceR279()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanInsuranceR279()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanInsuranceR279"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanMicrofinanceR279:
+    def test_create(self):
+        mgr = PaymentAfricanMicrofinanceR279()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanMicrofinanceR279()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanMicrofinanceR279()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanMicrofinanceR279()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanMicrofinanceR279"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanAgriFinanceR279:
+    def test_create(self):
+        mgr = PaymentAfricanAgriFinanceR279()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanAgriFinanceR279()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanAgriFinanceR279()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanAgriFinanceR279()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanAgriFinanceR279"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanHealthPaymentR279:
+    def test_create(self):
+        mgr = PaymentAfricanHealthPaymentR279()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanHealthPaymentR279()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanHealthPaymentR279()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanHealthPaymentR279()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanHealthPaymentR279"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanEducationPaymentR279:
+    def test_create(self):
+        mgr = PaymentAfricanEducationPaymentR279()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanEducationPaymentR279()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanEducationPaymentR279()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanEducationPaymentR279()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanEducationPaymentR279"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanPensionR279:
+    def test_create(self):
+        mgr = PaymentAfricanPensionR279()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanPensionR279()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanPensionR279()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanPensionR279()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanPensionR279"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanSocialGrantR279:
+    def test_create(self):
+        mgr = PaymentAfricanSocialGrantR279()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanSocialGrantR279()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanSocialGrantR279()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanSocialGrantR279()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanSocialGrantR279"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanRemittanceCorridorR279:
+    def test_create(self):
+        mgr = PaymentAfricanRemittanceCorridorR279()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanRemittanceCorridorR279()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanRemittanceCorridorR279()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanRemittanceCorridorR279()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanRemittanceCorridorR279"
+        assert dash["total"] == 1
+
+
+class TestPaymentNigeriaIntegrationR280:
+    def test_create(self):
+        mgr = PaymentNigeriaIntegrationR280()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentNigeriaIntegrationR280()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentNigeriaIntegrationR280()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentNigeriaIntegrationR280()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentNigeriaIntegrationR280"
+        assert dash["total"] == 1
+
+
+class TestPaymentKenyaIntegrationR280:
+    def test_create(self):
+        mgr = PaymentKenyaIntegrationR280()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentKenyaIntegrationR280()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentKenyaIntegrationR280()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentKenyaIntegrationR280()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentKenyaIntegrationR280"
+        assert dash["total"] == 1
+
+
+class TestPaymentGhanaIntegrationR280:
+    def test_create(self):
+        mgr = PaymentGhanaIntegrationR280()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentGhanaIntegrationR280()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentGhanaIntegrationR280()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentGhanaIntegrationR280()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentGhanaIntegrationR280"
+        assert dash["total"] == 1
+
+
+class TestPaymentEgyptIntegrationR280:
+    def test_create(self):
+        mgr = PaymentEgyptIntegrationR280()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentEgyptIntegrationR280()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentEgyptIntegrationR280()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentEgyptIntegrationR280()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentEgyptIntegrationR280"
+        assert dash["total"] == 1
+
+
+class TestPaymentMoroccoIntegrationR280:
+    def test_create(self):
+        mgr = PaymentMoroccoIntegrationR280()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentMoroccoIntegrationR280()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentMoroccoIntegrationR280()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentMoroccoIntegrationR280()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentMoroccoIntegrationR280"
+        assert dash["total"] == 1
+
+
+class TestPaymentEthiopiaIntegrationR280:
+    def test_create(self):
+        mgr = PaymentEthiopiaIntegrationR280()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentEthiopiaIntegrationR280()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentEthiopiaIntegrationR280()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentEthiopiaIntegrationR280()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentEthiopiaIntegrationR280"
+        assert dash["total"] == 1
+
+
+class TestPaymentTanzaniaPaymentR280:
+    def test_create(self):
+        mgr = PaymentTanzaniaPaymentR280()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentTanzaniaPaymentR280()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentTanzaniaPaymentR280()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentTanzaniaPaymentR280()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentTanzaniaPaymentR280"
+        assert dash["total"] == 1
+
+
+class TestPaymentUgandaPaymentR280:
+    def test_create(self):
+        mgr = PaymentUgandaPaymentR280()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentUgandaPaymentR280()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentUgandaPaymentR280()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentUgandaPaymentR280()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentUgandaPaymentR280"
+        assert dash["total"] == 1
+
+
+class TestPaymentSenegalIntegrationR281:
+    def test_create(self):
+        mgr = PaymentSenegalIntegrationR281()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentSenegalIntegrationR281()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentSenegalIntegrationR281()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentSenegalIntegrationR281()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSenegalIntegrationR281"
+        assert dash["total"] == 1
+
+
+class TestPaymentIvoryCoastIntegrationR281:
+    def test_create(self):
+        mgr = PaymentIvoryCoastIntegrationR281()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentIvoryCoastIntegrationR281()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentIvoryCoastIntegrationR281()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentIvoryCoastIntegrationR281()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentIvoryCoastIntegrationR281"
+        assert dash["total"] == 1
+
+
+class TestPaymentCameroonIntegrationR281:
+    def test_create(self):
+        mgr = PaymentCameroonIntegrationR281()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentCameroonIntegrationR281()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentCameroonIntegrationR281()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentCameroonIntegrationR281()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCameroonIntegrationR281"
+        assert dash["total"] == 1
+
+
+class TestPaymentDRCIntegrationR281:
+    def test_create(self):
+        mgr = PaymentDRCIntegrationR281()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentDRCIntegrationR281()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentDRCIntegrationR281()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentDRCIntegrationR281()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentDRCIntegrationR281"
+        assert dash["total"] == 1
+
+
+class TestPaymentAngolaIntegrationR281:
+    def test_create(self):
+        mgr = PaymentAngolaIntegrationR281()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAngolaIntegrationR281()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAngolaIntegrationR281()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAngolaIntegrationR281()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAngolaIntegrationR281"
+        assert dash["total"] == 1
+
+
+class TestPaymentMozambiqueIntegrationR281:
+    def test_create(self):
+        mgr = PaymentMozambiqueIntegrationR281()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentMozambiqueIntegrationR281()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentMozambiqueIntegrationR281()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentMozambiqueIntegrationR281()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentMozambiqueIntegrationR281"
+        assert dash["total"] == 1
+
+
+class TestPaymentZambiaIntegrationR281:
+    def test_create(self):
+        mgr = PaymentZambiaIntegrationR281()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentZambiaIntegrationR281()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentZambiaIntegrationR281()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentZambiaIntegrationR281()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentZambiaIntegrationR281"
+        assert dash["total"] == 1
+
+
+class TestPaymentZimbabweIntegrationR281:
+    def test_create(self):
+        mgr = PaymentZimbabweIntegrationR281()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentZimbabweIntegrationR281()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentZimbabweIntegrationR281()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentZimbabweIntegrationR281()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentZimbabweIntegrationR281"
+        assert dash["total"] == 1
+
+
+class TestPaymentTunisiaIntegrationR282:
+    def test_create(self):
+        mgr = PaymentTunisiaIntegrationR282()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentTunisiaIntegrationR282()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentTunisiaIntegrationR282()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentTunisiaIntegrationR282()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentTunisiaIntegrationR282"
+        assert dash["total"] == 1
+
+
+class TestPaymentAlgeriaIntegrationR282:
+    def test_create(self):
+        mgr = PaymentAlgeriaIntegrationR282()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAlgeriaIntegrationR282()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAlgeriaIntegrationR282()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAlgeriaIntegrationR282()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAlgeriaIntegrationR282"
+        assert dash["total"] == 1
+
+
+class TestPaymentLibyaIntegrationR282:
+    def test_create(self):
+        mgr = PaymentLibyaIntegrationR282()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentLibyaIntegrationR282()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentLibyaIntegrationR282()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentLibyaIntegrationR282()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentLibyaIntegrationR282"
+        assert dash["total"] == 1
+
+
+class TestPaymentSudanIntegrationR282:
+    def test_create(self):
+        mgr = PaymentSudanIntegrationR282()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentSudanIntegrationR282()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentSudanIntegrationR282()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentSudanIntegrationR282()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSudanIntegrationR282"
+        assert dash["total"] == 1
+
+
+class TestPaymentSouthSudanIntegrationR282:
+    def test_create(self):
+        mgr = PaymentSouthSudanIntegrationR282()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentSouthSudanIntegrationR282()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentSouthSudanIntegrationR282()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentSouthSudanIntegrationR282()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSouthSudanIntegrationR282"
+        assert dash["total"] == 1
+
+
+class TestPaymentEritreaIntegrationR282:
+    def test_create(self):
+        mgr = PaymentEritreaIntegrationR282()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentEritreaIntegrationR282()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentEritreaIntegrationR282()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentEritreaIntegrationR282()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentEritreaIntegrationR282"
+        assert dash["total"] == 1
+
+
+class TestPaymentDjiboutiIntegrationR282:
+    def test_create(self):
+        mgr = PaymentDjiboutiIntegrationR282()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentDjiboutiIntegrationR282()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentDjiboutiIntegrationR282()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentDjiboutiIntegrationR282()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentDjiboutiIntegrationR282"
+        assert dash["total"] == 1
+
+
+class TestPaymentSomaliaIntegrationR282:
+    def test_create(self):
+        mgr = PaymentSomaliaIntegrationR282()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentSomaliaIntegrationR282()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentSomaliaIntegrationR282()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentSomaliaIntegrationR282()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSomaliaIntegrationR282"
+        assert dash["total"] == 1
+
+
+class TestPaymentRwandaIntegrationR283:
+    def test_create(self):
+        mgr = PaymentRwandaIntegrationR283()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentRwandaIntegrationR283()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentRwandaIntegrationR283()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentRwandaIntegrationR283()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentRwandaIntegrationR283"
+        assert dash["total"] == 1
+
+
+class TestPaymentBurundiIntegrationR283:
+    def test_create(self):
+        mgr = PaymentBurundiIntegrationR283()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentBurundiIntegrationR283()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentBurundiIntegrationR283()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentBurundiIntegrationR283()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentBurundiIntegrationR283"
+        assert dash["total"] == 1
+
+
+class TestPaymentMalawiPaymentR283:
+    def test_create(self):
+        mgr = PaymentMalawiPaymentR283()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentMalawiPaymentR283()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentMalawiPaymentR283()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentMalawiPaymentR283()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentMalawiPaymentR283"
+        assert dash["total"] == 1
+
+
+class TestPaymentMadagascarPaymentR283:
+    def test_create(self):
+        mgr = PaymentMadagascarPaymentR283()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentMadagascarPaymentR283()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentMadagascarPaymentR283()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentMadagascarPaymentR283()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentMadagascarPaymentR283"
+        assert dash["total"] == 1
+
+
+class TestPaymentMauritiusPaymentR283:
+    def test_create(self):
+        mgr = PaymentMauritiusPaymentR283()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentMauritiusPaymentR283()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentMauritiusPaymentR283()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentMauritiusPaymentR283()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentMauritiusPaymentR283"
+        assert dash["total"] == 1
+
+
+class TestPaymentSeychellesPaymentR283:
+    def test_create(self):
+        mgr = PaymentSeychellesPaymentR283()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentSeychellesPaymentR283()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentSeychellesPaymentR283()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentSeychellesPaymentR283()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSeychellesPaymentR283"
+        assert dash["total"] == 1
+
+
+class TestPaymentComorosPaymentR283:
+    def test_create(self):
+        mgr = PaymentComorosPaymentR283()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentComorosPaymentR283()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentComorosPaymentR283()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentComorosPaymentR283()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentComorosPaymentR283"
+        assert dash["total"] == 1
+
+
+class TestPaymentEswatiniPaymentR283:
+    def test_create(self):
+        mgr = PaymentEswatiniPaymentR283()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentEswatiniPaymentR283()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentEswatiniPaymentR283()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentEswatiniPaymentR283()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentEswatiniPaymentR283"
+        assert dash["total"] == 1
+
+
+class TestPaymentLesothoPaymentR284:
+    def test_create(self):
+        mgr = PaymentLesothoPaymentR284()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentLesothoPaymentR284()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentLesothoPaymentR284()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentLesothoPaymentR284()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentLesothoPaymentR284"
+        assert dash["total"] == 1
+
+
+class TestPaymentBotswanaPaymentR284:
+    def test_create(self):
+        mgr = PaymentBotswanaPaymentR284()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentBotswanaPaymentR284()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentBotswanaPaymentR284()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentBotswanaPaymentR284()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentBotswanaPaymentR284"
+        assert dash["total"] == 1
+
+
+class TestPaymentNamibiaPaymentR284:
+    def test_create(self):
+        mgr = PaymentNamibiaPaymentR284()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentNamibiaPaymentR284()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentNamibiaPaymentR284()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentNamibiaPaymentR284()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentNamibiaPaymentR284"
+        assert dash["total"] == 1
+
+
+class TestPaymentGabonPaymentR284:
+    def test_create(self):
+        mgr = PaymentGabonPaymentR284()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentGabonPaymentR284()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentGabonPaymentR284()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentGabonPaymentR284()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentGabonPaymentR284"
+        assert dash["total"] == 1
+
+
+class TestPaymentCongoPaymentR284:
+    def test_create(self):
+        mgr = PaymentCongoPaymentR284()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentCongoPaymentR284()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentCongoPaymentR284()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentCongoPaymentR284()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCongoPaymentR284"
+        assert dash["total"] == 1
+
+
+class TestPaymentChadPaymentR284:
+    def test_create(self):
+        mgr = PaymentChadPaymentR284()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentChadPaymentR284()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentChadPaymentR284()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentChadPaymentR284()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentChadPaymentR284"
+        assert dash["total"] == 1
+
+
+class TestPaymentCARPaymentR284:
+    def test_create(self):
+        mgr = PaymentCARPaymentR284()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentCARPaymentR284()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentCARPaymentR284()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentCARPaymentR284()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCARPaymentR284"
+        assert dash["total"] == 1
+
+
+class TestPaymentEquatorialGuineaPaymentR284:
+    def test_create(self):
+        mgr = PaymentEquatorialGuineaPaymentR284()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentEquatorialGuineaPaymentR284()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentEquatorialGuineaPaymentR284()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentEquatorialGuineaPaymentR284()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentEquatorialGuineaPaymentR284"
+        assert dash["total"] == 1
+
+
+class TestPaymentSaoTomePaymentR285:
+    def test_create(self):
+        mgr = PaymentSaoTomePaymentR285()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentSaoTomePaymentR285()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentSaoTomePaymentR285()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentSaoTomePaymentR285()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSaoTomePaymentR285"
+        assert dash["total"] == 1
+
+
+class TestPaymentCaboVerdePaymentR285:
+    def test_create(self):
+        mgr = PaymentCaboVerdePaymentR285()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentCaboVerdePaymentR285()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentCaboVerdePaymentR285()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentCaboVerdePaymentR285()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCaboVerdePaymentR285"
+        assert dash["total"] == 1
+
+
+class TestPaymentGuineaBissauPaymentR285:
+    def test_create(self):
+        mgr = PaymentGuineaBissauPaymentR285()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentGuineaBissauPaymentR285()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentGuineaBissauPaymentR285()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentGuineaBissauPaymentR285()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentGuineaBissauPaymentR285"
+        assert dash["total"] == 1
+
+
+class TestPaymentGuineaPaymentR285:
+    def test_create(self):
+        mgr = PaymentGuineaPaymentR285()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentGuineaPaymentR285()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentGuineaPaymentR285()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentGuineaPaymentR285()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentGuineaPaymentR285"
+        assert dash["total"] == 1
+
+
+class TestPaymentSierraLeonePaymentR285:
+    def test_create(self):
+        mgr = PaymentSierraLeonePaymentR285()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentSierraLeonePaymentR285()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentSierraLeonePaymentR285()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentSierraLeonePaymentR285()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSierraLeonePaymentR285"
+        assert dash["total"] == 1
+
+
+class TestPaymentLiberiaPaymentR285:
+    def test_create(self):
+        mgr = PaymentLiberiaPaymentR285()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentLiberiaPaymentR285()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentLiberiaPaymentR285()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentLiberiaPaymentR285()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentLiberiaPaymentR285"
+        assert dash["total"] == 1
+
+
+class TestPaymentGambiaPaymentR285:
+    def test_create(self):
+        mgr = PaymentGambiaPaymentR285()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentGambiaPaymentR285()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentGambiaPaymentR285()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentGambiaPaymentR285()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentGambiaPaymentR285"
+        assert dash["total"] == 1
+
+
+class TestPaymentMauritaniaPaymentR285:
+    def test_create(self):
+        mgr = PaymentMauritaniaPaymentR285()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentMauritaniaPaymentR285()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentMauritaniaPaymentR285()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentMauritaniaPaymentR285()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentMauritaniaPaymentR285"
+        assert dash["total"] == 1
+
+
+class TestPaymentMaliPaymentR286:
+    def test_create(self):
+        mgr = PaymentMaliPaymentR286()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentMaliPaymentR286()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentMaliPaymentR286()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentMaliPaymentR286()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentMaliPaymentR286"
+        assert dash["total"] == 1
+
+
+class TestPaymentBurkinaFasoPaymentR286:
+    def test_create(self):
+        mgr = PaymentBurkinaFasoPaymentR286()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentBurkinaFasoPaymentR286()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentBurkinaFasoPaymentR286()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentBurkinaFasoPaymentR286()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentBurkinaFasoPaymentR286"
+        assert dash["total"] == 1
+
+
+class TestPaymentNigerPaymentR286:
+    def test_create(self):
+        mgr = PaymentNigerPaymentR286()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentNigerPaymentR286()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentNigerPaymentR286()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentNigerPaymentR286()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentNigerPaymentR286"
+        assert dash["total"] == 1
+
+
+class TestPaymentTogoPaymentR286:
+    def test_create(self):
+        mgr = PaymentTogoPaymentR286()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentTogoPaymentR286()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentTogoPaymentR286()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentTogoPaymentR286()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentTogoPaymentR286"
+        assert dash["total"] == 1
+
+
+class TestPaymentBeninPaymentR286:
+    def test_create(self):
+        mgr = PaymentBeninPaymentR286()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentBeninPaymentR286()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentBeninPaymentR286()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentBeninPaymentR286()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentBeninPaymentR286"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanUnionPaymentR286:
+    def test_create(self):
+        mgr = PaymentAfricanUnionPaymentR286()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanUnionPaymentR286()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanUnionPaymentR286()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanUnionPaymentR286()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanUnionPaymentR286"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfDBPaymentR286:
+    def test_create(self):
+        mgr = PaymentAfDBPaymentR286()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfDBPaymentR286()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfDBPaymentR286()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfDBPaymentR286()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfDBPaymentR286"
+        assert dash["total"] == 1
+
+
+class TestPaymentAFREXIMPaymentR286:
+    def test_create(self):
+        mgr = PaymentAFREXIMPaymentR286()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAFREXIMPaymentR286()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAFREXIMPaymentR286()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAFREXIMPaymentR286()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAFREXIMPaymentR286"
+        assert dash["total"] == 1
+
+
+class TestPaymentPAPSSIntegrationR287:
+    def test_create(self):
+        mgr = PaymentPAPSSIntegrationR287()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentPAPSSIntegrationR287()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentPAPSSIntegrationR287()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentPAPSSIntegrationR287()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentPAPSSIntegrationR287"
+        assert dash["total"] == 1
+
+
+class TestPaymentAFRACASysR287:
+    def test_create(self):
+        mgr = PaymentAFRACASysR287()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAFRACASysR287()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAFRACASysR287()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAFRACASysR287()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAFRACASysR287"
+        assert dash["total"] == 1
+
+
+class TestPaymentACHAfricaR287:
+    def test_create(self):
+        mgr = PaymentACHAfricaR287()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentACHAfricaR287()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentACHAfricaR287()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentACHAfricaR287()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentACHAfricaR287"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanSWIFTGatewayR287:
+    def test_create(self):
+        mgr = PaymentAfricanSWIFTGatewayR287()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanSWIFTGatewayR287()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanSWIFTGatewayR287()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanSWIFTGatewayR287()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanSWIFTGatewayR287"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanRTGSBridgeR287:
+    def test_create(self):
+        mgr = PaymentAfricanRTGSBridgeR287()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanRTGSBridgeR287()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanRTGSBridgeR287()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanRTGSBridgeR287()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanRTGSBridgeR287"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanDNSNetworkR287:
+    def test_create(self):
+        mgr = PaymentAfricanDNSNetworkR287()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanDNSNetworkR287()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanDNSNetworkR287()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanDNSNetworkR287()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanDNSNetworkR287"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanCardSwitchR287:
+    def test_create(self):
+        mgr = PaymentAfricanCardSwitchR287()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanCardSwitchR287()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanCardSwitchR287()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanCardSwitchR287()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanCardSwitchR287"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanQRCodeR287:
+    def test_create(self):
+        mgr = PaymentAfricanQRCodeR287()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanQRCodeR287()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanQRCodeR287()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanQRCodeR287()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanQRCodeR287"
+        assert dash["total"] == 1
+
+
+class TestPaymentKoreNationGovernanceR288:
+    def test_create(self):
+        mgr = PaymentKoreNationGovernanceR288()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentKoreNationGovernanceR288()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentKoreNationGovernanceR288()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentKoreNationGovernanceR288()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentKoreNationGovernanceR288"
+        assert dash["total"] == 1
+
+
+class TestPaymentKoreNationComplianceR288:
+    def test_create(self):
+        mgr = PaymentKoreNationComplianceR288()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentKoreNationComplianceR288()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentKoreNationComplianceR288()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentKoreNationComplianceR288()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentKoreNationComplianceR288"
+        assert dash["total"] == 1
+
+
+class TestPaymentKoreNationRiskR288:
+    def test_create(self):
+        mgr = PaymentKoreNationRiskR288()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentKoreNationRiskR288()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentKoreNationRiskR288()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentKoreNationRiskR288()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentKoreNationRiskR288"
+        assert dash["total"] == 1
+
+
+class TestPaymentKoreNationAuditR288:
+    def test_create(self):
+        mgr = PaymentKoreNationAuditR288()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentKoreNationAuditR288()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentKoreNationAuditR288()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentKoreNationAuditR288()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentKoreNationAuditR288"
+        assert dash["total"] == 1
+
+
+class TestPaymentKoreNationReportingR288:
+    def test_create(self):
+        mgr = PaymentKoreNationReportingR288()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentKoreNationReportingR288()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentKoreNationReportingR288()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentKoreNationReportingR288()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentKoreNationReportingR288"
+        assert dash["total"] == 1
+
+
+class TestPaymentKoreNationSLAR288:
+    def test_create(self):
+        mgr = PaymentKoreNationSLAR288()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentKoreNationSLAR288()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentKoreNationSLAR288()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentKoreNationSLAR288()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentKoreNationSLAR288"
+        assert dash["total"] == 1
+
+
+class TestPaymentKoreNationIncidentR288:
+    def test_create(self):
+        mgr = PaymentKoreNationIncidentR288()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentKoreNationIncidentR288()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentKoreNationIncidentR288()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentKoreNationIncidentR288()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentKoreNationIncidentR288"
+        assert dash["total"] == 1
+
+
+class TestPaymentKoreNationCapacityR288:
+    def test_create(self):
+        mgr = PaymentKoreNationCapacityR288()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentKoreNationCapacityR288()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentKoreNationCapacityR288()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentKoreNationCapacityR288()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentKoreNationCapacityR288"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanFXMarketR289:
+    def test_create(self):
+        mgr = PaymentAfricanFXMarketR289()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanFXMarketR289()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanFXMarketR289()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanFXMarketR289()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanFXMarketR289"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanCurrencyPairR289:
+    def test_create(self):
+        mgr = PaymentAfricanCurrencyPairR289()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanCurrencyPairR289()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanCurrencyPairR289()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanCurrencyPairR289()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanCurrencyPairR289"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanFXHedgingR289:
+    def test_create(self):
+        mgr = PaymentAfricanFXHedgingR289()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanFXHedgingR289()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanFXHedgingR289()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanFXHedgingR289()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanFXHedgingR289"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanFXSettlementR289:
+    def test_create(self):
+        mgr = PaymentAfricanFXSettlementR289()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanFXSettlementR289()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanFXSettlementR289()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanFXSettlementR289()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanFXSettlementR289"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanNostroManagementR289:
+    def test_create(self):
+        mgr = PaymentAfricanNostroManagementR289()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanNostroManagementR289()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanNostroManagementR289()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanNostroManagementR289()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanNostroManagementR289"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanCorrespondentR289:
+    def test_create(self):
+        mgr = PaymentAfricanCorrespondentR289()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanCorrespondentR289()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanCorrespondentR289()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanCorrespondentR289()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanCorrespondentR289"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanLiquidityManagementR289:
+    def test_create(self):
+        mgr = PaymentAfricanLiquidityManagementR289()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanLiquidityManagementR289()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanLiquidityManagementR289()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanLiquidityManagementR289()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanLiquidityManagementR289"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanTreasuryR289:
+    def test_create(self):
+        mgr = PaymentAfricanTreasuryR289()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanTreasuryR289()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanTreasuryR289()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanTreasuryR289()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanTreasuryR289"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanAMLScreeningR290:
+    def test_create(self):
+        mgr = PaymentAfricanAMLScreeningR290()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanAMLScreeningR290()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanAMLScreeningR290()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanAMLScreeningR290()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanAMLScreeningR290"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanSanctionsR290:
+    def test_create(self):
+        mgr = PaymentAfricanSanctionsR290()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanSanctionsR290()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanSanctionsR290()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanSanctionsR290()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanSanctionsR290"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanKYCHubR290:
+    def test_create(self):
+        mgr = PaymentAfricanKYCHubR290()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanKYCHubR290()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanKYCHubR290()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanKYCHubR290()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanKYCHubR290"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanPEPScreeningR290:
+    def test_create(self):
+        mgr = PaymentAfricanPEPScreeningR290()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanPEPScreeningR290()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanPEPScreeningR290()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanPEPScreeningR290()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanPEPScreeningR290"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanCTFR290:
+    def test_create(self):
+        mgr = PaymentAfricanCTFR290()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanCTFR290()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanCTFR290()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanCTFR290()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanCTFR290"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanFATFComplianceR290:
+    def test_create(self):
+        mgr = PaymentAfricanFATFComplianceR290()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanFATFComplianceR290()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanFATFComplianceR290()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanFATFComplianceR290()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanFATFComplianceR290"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanRegulatoryReportR290:
+    def test_create(self):
+        mgr = PaymentAfricanRegulatoryReportR290()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanRegulatoryReportR290()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanRegulatoryReportR290()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanRegulatoryReportR290()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanRegulatoryReportR290"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanComplianceDashR290:
+    def test_create(self):
+        mgr = PaymentAfricanComplianceDashR290()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanComplianceDashR290()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanComplianceDashR290()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanComplianceDashR290()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanComplianceDashR290"
+        assert dash["total"] == 1
+
+
+class TestPaymentDesimulationEngineR291:
+    def test_create(self):
+        mgr = PaymentDesimulationEngineR291()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentDesimulationEngineR291()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentDesimulationEngineR291()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentDesimulationEngineR291()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentDesimulationEngineR291"
+        assert dash["total"] == 1
+
+
+class TestPaymentProductionValidatorR291:
+    def test_create(self):
+        mgr = PaymentProductionValidatorR291()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentProductionValidatorR291()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentProductionValidatorR291()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentProductionValidatorR291()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentProductionValidatorR291"
+        assert dash["total"] == 1
+
+
+class TestPaymentEndpointHealthCheckerR291:
+    def test_create(self):
+        mgr = PaymentEndpointHealthCheckerR291()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentEndpointHealthCheckerR291()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentEndpointHealthCheckerR291()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentEndpointHealthCheckerR291()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentEndpointHealthCheckerR291"
+        assert dash["total"] == 1
+
+
+class TestPaymentServiceRegistryR291:
+    def test_create(self):
+        mgr = PaymentServiceRegistryR291()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentServiceRegistryR291()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentServiceRegistryR291()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentServiceRegistryR291()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentServiceRegistryR291"
+        assert dash["total"] == 1
+
+
+class TestPaymentAPIGatewayAfricaR291:
+    def test_create(self):
+        mgr = PaymentAPIGatewayAfricaR291()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAPIGatewayAfricaR291()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAPIGatewayAfricaR291()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAPIGatewayAfricaR291()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAPIGatewayAfricaR291"
+        assert dash["total"] == 1
+
+
+class TestPaymentLoadBalancerR291:
+    def test_create(self):
+        mgr = PaymentLoadBalancerR291()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentLoadBalancerR291()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentLoadBalancerR291()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentLoadBalancerR291()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentLoadBalancerR291"
+        assert dash["total"] == 1
+
+
+class TestPaymentCircuitBreakerAfricaR291:
+    def test_create(self):
+        mgr = PaymentCircuitBreakerAfricaR291()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentCircuitBreakerAfricaR291()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentCircuitBreakerAfricaR291()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentCircuitBreakerAfricaR291()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCircuitBreakerAfricaR291"
+        assert dash["total"] == 1
+
+
+class TestPaymentServiceMeshAfricaR291:
+    def test_create(self):
+        mgr = PaymentServiceMeshAfricaR291()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentServiceMeshAfricaR291()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentServiceMeshAfricaR291()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentServiceMeshAfricaR291()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentServiceMeshAfricaR291"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanDataCenterR292:
+    def test_create(self):
+        mgr = PaymentAfricanDataCenterR292()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanDataCenterR292()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanDataCenterR292()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanDataCenterR292()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanDataCenterR292"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanCDNR292:
+    def test_create(self):
+        mgr = PaymentAfricanCDNR292()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanCDNR292()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanCDNR292()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanCDNR292()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanCDNR292"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanEdgeComputeR292:
+    def test_create(self):
+        mgr = PaymentAfricanEdgeComputeR292()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanEdgeComputeR292()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanEdgeComputeR292()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanEdgeComputeR292()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanEdgeComputeR292"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanDisasterRecoveryR292:
+    def test_create(self):
+        mgr = PaymentAfricanDisasterRecoveryR292()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanDisasterRecoveryR292()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanDisasterRecoveryR292()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanDisasterRecoveryR292()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanDisasterRecoveryR292"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanBackupR292:
+    def test_create(self):
+        mgr = PaymentAfricanBackupR292()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanBackupR292()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanBackupR292()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanBackupR292()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanBackupR292"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanMonitoringR292:
+    def test_create(self):
+        mgr = PaymentAfricanMonitoringR292()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanMonitoringR292()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanMonitoringR292()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanMonitoringR292()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanMonitoringR292"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanAlertingR292:
+    def test_create(self):
+        mgr = PaymentAfricanAlertingR292()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanAlertingR292()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanAlertingR292()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanAlertingR292()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanAlertingR292"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanLoggingR292:
+    def test_create(self):
+        mgr = PaymentAfricanLoggingR292()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanLoggingR292()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanLoggingR292()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanLoggingR292()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanLoggingR292"
+        assert dash["total"] == 1
+
+
+class TestPaymentCertificationAuditR293:
+    def test_create(self):
+        mgr = PaymentCertificationAuditR293()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentCertificationAuditR293()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentCertificationAuditR293()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentCertificationAuditR293()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentCertificationAuditR293"
+        assert dash["total"] == 1
+
+
+class TestPaymentComplianceCertR293:
+    def test_create(self):
+        mgr = PaymentComplianceCertR293()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentComplianceCertR293()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentComplianceCertR293()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentComplianceCertR293()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentComplianceCertR293"
+        assert dash["total"] == 1
+
+
+class TestPaymentSecurityCertR293:
+    def test_create(self):
+        mgr = PaymentSecurityCertR293()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentSecurityCertR293()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentSecurityCertR293()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentSecurityCertR293()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentSecurityCertR293"
+        assert dash["total"] == 1
+
+
+class TestPaymentDataProtectionCertR293:
+    def test_create(self):
+        mgr = PaymentDataProtectionCertR293()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentDataProtectionCertR293()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentDataProtectionCertR293()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentDataProtectionCertR293()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentDataProtectionCertR293"
+        assert dash["total"] == 1
+
+
+class TestPaymentOperationalCertR293:
+    def test_create(self):
+        mgr = PaymentOperationalCertR293()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentOperationalCertR293()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentOperationalCertR293()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentOperationalCertR293()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentOperationalCertR293"
+        assert dash["total"] == 1
+
+
+class TestPaymentPerformanceCertR293:
+    def test_create(self):
+        mgr = PaymentPerformanceCertR293()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentPerformanceCertR293()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentPerformanceCertR293()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentPerformanceCertR293()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentPerformanceCertR293"
+        assert dash["total"] == 1
+
+
+class TestPaymentInteroperabilityCertR293:
+    def test_create(self):
+        mgr = PaymentInteroperabilityCertR293()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentInteroperabilityCertR293()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentInteroperabilityCertR293()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentInteroperabilityCertR293()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentInteroperabilityCertR293"
+        assert dash["total"] == 1
+
+
+class TestPaymentBusinessContinuityCertR293:
+    def test_create(self):
+        mgr = PaymentBusinessContinuityCertR293()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentBusinessContinuityCertR293()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentBusinessContinuityCertR293()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentBusinessContinuityCertR293()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentBusinessContinuityCertR293"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanBankOnboardingR294:
+    def test_create(self):
+        mgr = PaymentAfricanBankOnboardingR294()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanBankOnboardingR294()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanBankOnboardingR294()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanBankOnboardingR294()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanBankOnboardingR294"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanMerchantOnboardingR294:
+    def test_create(self):
+        mgr = PaymentAfricanMerchantOnboardingR294()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanMerchantOnboardingR294()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanMerchantOnboardingR294()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanMerchantOnboardingR294()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanMerchantOnboardingR294"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanAgentNetworkR294:
+    def test_create(self):
+        mgr = PaymentAfricanAgentNetworkR294()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanAgentNetworkR294()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanAgentNetworkR294()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanAgentNetworkR294()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanAgentNetworkR294"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanMobileOperatorR294:
+    def test_create(self):
+        mgr = PaymentAfricanMobileOperatorR294()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanMobileOperatorR294()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanMobileOperatorR294()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanMobileOperatorR294()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanMobileOperatorR294"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanFinTechPartnerR294:
+    def test_create(self):
+        mgr = PaymentAfricanFinTechPartnerR294()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanFinTechPartnerR294()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanFinTechPartnerR294()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanFinTechPartnerR294()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanFinTechPartnerR294"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanRegulatoryLiaisonR294:
+    def test_create(self):
+        mgr = PaymentAfricanRegulatoryLiaisonR294()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanRegulatoryLiaisonR294()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanRegulatoryLiaisonR294()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanRegulatoryLiaisonR294()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanRegulatoryLiaisonR294"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanLegalComplianceR294:
+    def test_create(self):
+        mgr = PaymentAfricanLegalComplianceR294()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanLegalComplianceR294()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanLegalComplianceR294()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanLegalComplianceR294()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanLegalComplianceR294"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanPartnerSLAR294:
+    def test_create(self):
+        mgr = PaymentAfricanPartnerSLAR294()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanPartnerSLAR294()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanPartnerSLAR294()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanPartnerSLAR294()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanPartnerSLAR294"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanRevenueR295:
+    def test_create(self):
+        mgr = PaymentAfricanRevenueR295()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanRevenueR295()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanRevenueR295()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanRevenueR295()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanRevenueR295"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanPricingEngineR295:
+    def test_create(self):
+        mgr = PaymentAfricanPricingEngineR295()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanPricingEngineR295()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanPricingEngineR295()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanPricingEngineR295()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanPricingEngineR295"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanFeeCalculatorR295:
+    def test_create(self):
+        mgr = PaymentAfricanFeeCalculatorR295()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanFeeCalculatorR295()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanFeeCalculatorR295()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanFeeCalculatorR295()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanFeeCalculatorR295"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanSettlementReconR295:
+    def test_create(self):
+        mgr = PaymentAfricanSettlementReconR295()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanSettlementReconR295()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanSettlementReconR295()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanSettlementReconR295()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanSettlementReconR295"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanChargebackR295:
+    def test_create(self):
+        mgr = PaymentAfricanChargebackR295()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanChargebackR295()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanChargebackR295()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanChargebackR295()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanChargebackR295"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanRefundR295:
+    def test_create(self):
+        mgr = PaymentAfricanRefundR295()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanRefundR295()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanRefundR295()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanRefundR295()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanRefundR295"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanBillingR295:
+    def test_create(self):
+        mgr = PaymentAfricanBillingR295()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanBillingR295()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanBillingR295()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanBillingR295()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanBillingR295"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanRevenueShareR295:
+    def test_create(self):
+        mgr = PaymentAfricanRevenueShareR295()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanRevenueShareR295()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanRevenueShareR295()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanRevenueShareR295()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanRevenueShareR295"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanCreditScoringR296:
+    def test_create(self):
+        mgr = PaymentAfricanCreditScoringR296()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanCreditScoringR296()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanCreditScoringR296()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanCreditScoringR296()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanCreditScoringR296"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanLendingR296:
+    def test_create(self):
+        mgr = PaymentAfricanLendingR296()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanLendingR296()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanLendingR296()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanLendingR296()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanLendingR296"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanSavingsR296:
+    def test_create(self):
+        mgr = PaymentAfricanSavingsR296()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanSavingsR296()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanSavingsR296()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanSavingsR296()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanSavingsR296"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanInvestmentR296:
+    def test_create(self):
+        mgr = PaymentAfricanInvestmentR296()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanInvestmentR296()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanInvestmentR296()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanInvestmentR296()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanInvestmentR296"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanWealthMgmtR296:
+    def test_create(self):
+        mgr = PaymentAfricanWealthMgmtR296()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanWealthMgmtR296()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanWealthMgmtR296()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanWealthMgmtR296()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanWealthMgmtR296"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanCapitalMarketR296:
+    def test_create(self):
+        mgr = PaymentAfricanCapitalMarketR296()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanCapitalMarketR296()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanCapitalMarketR296()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanCapitalMarketR296()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanCapitalMarketR296"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanBondMarketR296:
+    def test_create(self):
+        mgr = PaymentAfricanBondMarketR296()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanBondMarketR296()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanBondMarketR296()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanBondMarketR296()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanBondMarketR296"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanEquityMarketR296:
+    def test_create(self):
+        mgr = PaymentAfricanEquityMarketR296()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanEquityMarketR296()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanEquityMarketR296()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanEquityMarketR296()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanEquityMarketR296"
+        assert dash["total"] == 1
+
+
+class TestPaymentAuditReportGeneratorR297:
+    def test_create(self):
+        mgr = PaymentAuditReportGeneratorR297()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAuditReportGeneratorR297()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAuditReportGeneratorR297()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAuditReportGeneratorR297()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAuditReportGeneratorR297"
+        assert dash["total"] == 1
+
+
+class TestPaymentAuditEvidenceCollectorR297:
+    def test_create(self):
+        mgr = PaymentAuditEvidenceCollectorR297()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAuditEvidenceCollectorR297()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAuditEvidenceCollectorR297()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAuditEvidenceCollectorR297()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAuditEvidenceCollectorR297"
+        assert dash["total"] == 1
+
+
+class TestPaymentAuditFindingsTrackerR297:
+    def test_create(self):
+        mgr = PaymentAuditFindingsTrackerR297()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAuditFindingsTrackerR297()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAuditFindingsTrackerR297()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAuditFindingsTrackerR297()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAuditFindingsTrackerR297"
+        assert dash["total"] == 1
+
+
+class TestPaymentAuditRiskAssessmentR297:
+    def test_create(self):
+        mgr = PaymentAuditRiskAssessmentR297()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAuditRiskAssessmentR297()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAuditRiskAssessmentR297()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAuditRiskAssessmentR297()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAuditRiskAssessmentR297"
+        assert dash["total"] == 1
+
+
+class TestPaymentAuditComplianceMatrixR297:
+    def test_create(self):
+        mgr = PaymentAuditComplianceMatrixR297()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAuditComplianceMatrixR297()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAuditComplianceMatrixR297()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAuditComplianceMatrixR297()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAuditComplianceMatrixR297"
+        assert dash["total"] == 1
+
+
+class TestPaymentAuditPenTestR297:
+    def test_create(self):
+        mgr = PaymentAuditPenTestR297()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAuditPenTestR297()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAuditPenTestR297()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAuditPenTestR297()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAuditPenTestR297"
+        assert dash["total"] == 1
+
+
+class TestPaymentAuditSOCReportR297:
+    def test_create(self):
+        mgr = PaymentAuditSOCReportR297()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAuditSOCReportR297()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAuditSOCReportR297()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAuditSOCReportR297()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAuditSOCReportR297"
+        assert dash["total"] == 1
+
+
+class TestPaymentAuditISOCertR297:
+    def test_create(self):
+        mgr = PaymentAuditISOCertR297()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAuditISOCertR297()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAuditISOCertR297()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAuditISOCertR297()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAuditISOCertR297"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanInclusionR298:
+    def test_create(self):
+        mgr = PaymentAfricanInclusionR298()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanInclusionR298()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanInclusionR298()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanInclusionR298()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanInclusionR298"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanUnbankedR298:
+    def test_create(self):
+        mgr = PaymentAfricanUnbankedR298()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanUnbankedR298()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanUnbankedR298()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanUnbankedR298()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanUnbankedR298"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanMicroPaymentR298:
+    def test_create(self):
+        mgr = PaymentAfricanMicroPaymentR298()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanMicroPaymentR298()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanMicroPaymentR298()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanMicroPaymentR298()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanMicroPaymentR298"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanRuralAccessR298:
+    def test_create(self):
+        mgr = PaymentAfricanRuralAccessR298()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanRuralAccessR298()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanRuralAccessR298()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanRuralAccessR298()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanRuralAccessR298"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanGenderInclusionR298:
+    def test_create(self):
+        mgr = PaymentAfricanGenderInclusionR298()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanGenderInclusionR298()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanGenderInclusionR298()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanGenderInclusionR298()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanGenderInclusionR298"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanYouthBankingR298:
+    def test_create(self):
+        mgr = PaymentAfricanYouthBankingR298()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanYouthBankingR298()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanYouthBankingR298()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanYouthBankingR298()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanYouthBankingR298"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanSMEFinanceR298:
+    def test_create(self):
+        mgr = PaymentAfricanSMEFinanceR298()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanSMEFinanceR298()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanSMEFinanceR298()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanSMEFinanceR298()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanSMEFinanceR298"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanCooperativeR298:
+    def test_create(self):
+        mgr = PaymentAfricanCooperativeR298()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanCooperativeR298()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanCooperativeR298()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanCooperativeR298()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanCooperativeR298"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanClimateFinanceR299:
+    def test_create(self):
+        mgr = PaymentAfricanClimateFinanceR299()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanClimateFinanceR299()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanClimateFinanceR299()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanClimateFinanceR299()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanClimateFinanceR299"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanESGReportingR299:
+    def test_create(self):
+        mgr = PaymentAfricanESGReportingR299()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanESGReportingR299()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanESGReportingR299()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanESGReportingR299()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanESGReportingR299"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanCarbonCreditR299:
+    def test_create(self):
+        mgr = PaymentAfricanCarbonCreditR299()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanCarbonCreditR299()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanCarbonCreditR299()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanCarbonCreditR299()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanCarbonCreditR299"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanRenewableFinanceR299:
+    def test_create(self):
+        mgr = PaymentAfricanRenewableFinanceR299()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanRenewableFinanceR299()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanRenewableFinanceR299()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanRenewableFinanceR299()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanRenewableFinanceR299"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanImpactInvestR299:
+    def test_create(self):
+        mgr = PaymentAfricanImpactInvestR299()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanImpactInvestR299()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanImpactInvestR299()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanImpactInvestR299()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanImpactInvestR299"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanSDGTrackerR299:
+    def test_create(self):
+        mgr = PaymentAfricanSDGTrackerR299()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanSDGTrackerR299()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanSDGTrackerR299()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanSDGTrackerR299()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanSDGTrackerR299"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanGreenTaxonomyR299:
+    def test_create(self):
+        mgr = PaymentAfricanGreenTaxonomyR299()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanGreenTaxonomyR299()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanGreenTaxonomyR299()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanGreenTaxonomyR299()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanGreenTaxonomyR299"
+        assert dash["total"] == 1
+
+
+class TestPaymentAfricanClimateRiskR299:
+    def test_create(self):
+        mgr = PaymentAfricanClimateRiskR299()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentAfricanClimateRiskR299()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentAfricanClimateRiskR299()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentAfricanClimateRiskR299()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentAfricanClimateRiskR299"
+        assert dash["total"] == 1
+
+
+class TestPaymentKoreNetAfricaLaunchR300:
+    def test_create(self):
+        mgr = PaymentKoreNetAfricaLaunchR300()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentKoreNetAfricaLaunchR300()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentKoreNetAfricaLaunchR300()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentKoreNetAfricaLaunchR300()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentKoreNetAfricaLaunchR300"
+        assert dash["total"] == 1
+
+
+class TestPaymentKoreNetAfricaDashboardR300:
+    def test_create(self):
+        mgr = PaymentKoreNetAfricaDashboardR300()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentKoreNetAfricaDashboardR300()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentKoreNetAfricaDashboardR300()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentKoreNetAfricaDashboardR300()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentKoreNetAfricaDashboardR300"
+        assert dash["total"] == 1
+
+
+class TestPaymentKoreNetAfricaAPIR300:
+    def test_create(self):
+        mgr = PaymentKoreNetAfricaAPIR300()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentKoreNetAfricaAPIR300()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentKoreNetAfricaAPIR300()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentKoreNetAfricaAPIR300()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentKoreNetAfricaAPIR300"
+        assert dash["total"] == 1
+
+
+class TestPaymentKoreNetAfricaComplianceR300:
+    def test_create(self):
+        mgr = PaymentKoreNetAfricaComplianceR300()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentKoreNetAfricaComplianceR300()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentKoreNetAfricaComplianceR300()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentKoreNetAfricaComplianceR300()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentKoreNetAfricaComplianceR300"
+        assert dash["total"] == 1
+
+
+class TestPaymentKoreNetAfricaSLAR300:
+    def test_create(self):
+        mgr = PaymentKoreNetAfricaSLAR300()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentKoreNetAfricaSLAR300()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentKoreNetAfricaSLAR300()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentKoreNetAfricaSLAR300()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentKoreNetAfricaSLAR300"
+        assert dash["total"] == 1
+
+
+class TestPaymentKoreNetAfricaAnalyticsR300:
+    def test_create(self):
+        mgr = PaymentKoreNetAfricaAnalyticsR300()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentKoreNetAfricaAnalyticsR300()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentKoreNetAfricaAnalyticsR300()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentKoreNetAfricaAnalyticsR300()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentKoreNetAfricaAnalyticsR300"
+        assert dash["total"] == 1
+
+
+class TestPaymentKoreNetAfricaPartnerR300:
+    def test_create(self):
+        mgr = PaymentKoreNetAfricaPartnerR300()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentKoreNetAfricaPartnerR300()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentKoreNetAfricaPartnerR300()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentKoreNetAfricaPartnerR300()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentKoreNetAfricaPartnerR300"
+        assert dash["total"] == 1
+
+
+class TestPaymentKoreNetAfricaCertificationR300:
+    def test_create(self):
+        mgr = PaymentKoreNetAfricaCertificationR300()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = PaymentKoreNetAfricaCertificationR300()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = PaymentKoreNetAfricaCertificationR300()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = PaymentKoreNetAfricaCertificationR300()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "PaymentKoreNetAfricaCertificationR300"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankCentralBankOfEgypt:
+    def test_create(self):
+        mgr = AfricaBankCentralBankOfEgypt()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankCentralBankOfEgypt()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankCentralBankOfEgypt()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankCentralBankOfEgypt()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankCentralBankOfEgypt"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankNationalBankOfEgypt:
+    def test_create(self):
+        mgr = AfricaBankNationalBankOfEgypt()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankNationalBankOfEgypt()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankNationalBankOfEgypt()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankNationalBankOfEgypt()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankNationalBankOfEgypt"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankBankAlMaghrib:
+    def test_create(self):
+        mgr = AfricaBankBankAlMaghrib()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankBankAlMaghrib()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankBankAlMaghrib()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankBankAlMaghrib()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankBankAlMaghrib"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankAttijariWafaBank:
+    def test_create(self):
+        mgr = AfricaBankAttijariWafaBank()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankAttijariWafaBank()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankAttijariWafaBank()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankAttijariWafaBank()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankAttijariWafaBank"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankBanqueCentraleDeTunisie:
+    def test_create(self):
+        mgr = AfricaBankBanqueCentraleDeTunisie()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankBanqueCentraleDeTunisie()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankBanqueCentraleDeTunisie()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankBanqueCentraleDeTunisie()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankBanqueCentraleDeTunisie"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankBanqueDAlgerie:
+    def test_create(self):
+        mgr = AfricaBankBanqueDAlgerie()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankBanqueDAlgerie()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankBanqueDAlgerie()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankBanqueDAlgerie()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankBanqueDAlgerie"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankCentralBankOfLibya:
+    def test_create(self):
+        mgr = AfricaBankCentralBankOfLibya()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankCentralBankOfLibya()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankCentralBankOfLibya()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankCentralBankOfLibya()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankCentralBankOfLibya"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankCentralBankOfNigeria:
+    def test_create(self):
+        mgr = AfricaBankCentralBankOfNigeria()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankCentralBankOfNigeria()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankCentralBankOfNigeria()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankCentralBankOfNigeria()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankCentralBankOfNigeria"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankFirstBankOfNigeria:
+    def test_create(self):
+        mgr = AfricaBankFirstBankOfNigeria()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankFirstBankOfNigeria()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankFirstBankOfNigeria()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankFirstBankOfNigeria()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankFirstBankOfNigeria"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankBankOfGhana:
+    def test_create(self):
+        mgr = AfricaBankBankOfGhana()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankBankOfGhana()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankBankOfGhana()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankBankOfGhana()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankBankOfGhana"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankGCBBankGhana:
+    def test_create(self):
+        mgr = AfricaBankGCBBankGhana()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankGCBBankGhana()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankGCBBankGhana()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankGCBBankGhana()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankGCBBankGhana"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankBCEAOSenegal:
+    def test_create(self):
+        mgr = AfricaBankBCEAOSenegal()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankBCEAOSenegal()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankBCEAOSenegal()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankBCEAOSenegal()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankBCEAOSenegal"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankBCEAOIvoryCoast:
+    def test_create(self):
+        mgr = AfricaBankBCEAOIvoryCoast()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankBCEAOIvoryCoast()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankBCEAOIvoryCoast()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankBCEAOIvoryCoast()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankBCEAOIvoryCoast"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankCentralBankOfGambia:
+    def test_create(self):
+        mgr = AfricaBankCentralBankOfGambia()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankCentralBankOfGambia()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankCentralBankOfGambia()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankCentralBankOfGambia()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankCentralBankOfGambia"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankCentralBankOfSierraLeone:
+    def test_create(self):
+        mgr = AfricaBankCentralBankOfSierraLeone()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankCentralBankOfSierraLeone()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankCentralBankOfSierraLeone()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankCentralBankOfSierraLeone()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankCentralBankOfSierraLeone"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankCentralBankOfLiberia:
+    def test_create(self):
+        mgr = AfricaBankCentralBankOfLiberia()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankCentralBankOfLiberia()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankCentralBankOfLiberia()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankCentralBankOfLiberia()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankCentralBankOfLiberia"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankBanqueCentraleDeGuinee:
+    def test_create(self):
+        mgr = AfricaBankBanqueCentraleDeGuinee()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankBanqueCentraleDeGuinee()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankBanqueCentraleDeGuinee()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankBanqueCentraleDeGuinee()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankBanqueCentraleDeGuinee"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankBCEAOGuineaBissau:
+    def test_create(self):
+        mgr = AfricaBankBCEAOGuineaBissau()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankBCEAOGuineaBissau()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankBCEAOGuineaBissau()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankBCEAOGuineaBissau()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankBCEAOGuineaBissau"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankBCEAOMali:
+    def test_create(self):
+        mgr = AfricaBankBCEAOMali()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankBCEAOMali()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankBCEAOMali()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankBCEAOMali()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankBCEAOMali"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankBCEAOBurkinaFaso:
+    def test_create(self):
+        mgr = AfricaBankBCEAOBurkinaFaso()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankBCEAOBurkinaFaso()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankBCEAOBurkinaFaso()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankBCEAOBurkinaFaso()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankBCEAOBurkinaFaso"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankBCEAONiger:
+    def test_create(self):
+        mgr = AfricaBankBCEAONiger()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankBCEAONiger()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankBCEAONiger()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankBCEAONiger()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankBCEAONiger"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankBCEAOTogo:
+    def test_create(self):
+        mgr = AfricaBankBCEAOTogo()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankBCEAOTogo()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankBCEAOTogo()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankBCEAOTogo()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankBCEAOTogo"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankBCEAOBenin:
+    def test_create(self):
+        mgr = AfricaBankBCEAOBenin()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankBCEAOBenin()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankBCEAOBenin()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankBCEAOBenin()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankBCEAOBenin"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankBanqueCentraleDeMauritanie:
+    def test_create(self):
+        mgr = AfricaBankBanqueCentraleDeMauritanie()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankBanqueCentraleDeMauritanie()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankBanqueCentraleDeMauritanie()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankBanqueCentraleDeMauritanie()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankBanqueCentraleDeMauritanie"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankBancoCentralDeCaboVerde:
+    def test_create(self):
+        mgr = AfricaBankBancoCentralDeCaboVerde()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankBancoCentralDeCaboVerde()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankBancoCentralDeCaboVerde()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankBancoCentralDeCaboVerde()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankBancoCentralDeCaboVerde"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankCentralBankOfKenya:
+    def test_create(self):
+        mgr = AfricaBankCentralBankOfKenya()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankCentralBankOfKenya()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankCentralBankOfKenya()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankCentralBankOfKenya()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankCentralBankOfKenya"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankEquityBankKenya:
+    def test_create(self):
+        mgr = AfricaBankEquityBankKenya()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankEquityBankKenya()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankEquityBankKenya()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankEquityBankKenya()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankEquityBankKenya"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankNationalBankOfEthiopia:
+    def test_create(self):
+        mgr = AfricaBankNationalBankOfEthiopia()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankNationalBankOfEthiopia()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankNationalBankOfEthiopia()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankNationalBankOfEthiopia()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankNationalBankOfEthiopia"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankCommercialBankOfEthiopia:
+    def test_create(self):
+        mgr = AfricaBankCommercialBankOfEthiopia()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankCommercialBankOfEthiopia()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankCommercialBankOfEthiopia()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankCommercialBankOfEthiopia()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankCommercialBankOfEthiopia"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankBankOfUganda:
+    def test_create(self):
+        mgr = AfricaBankBankOfUganda()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankBankOfUganda()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankBankOfUganda()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankBankOfUganda()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankBankOfUganda"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankStanbicBankUganda:
+    def test_create(self):
+        mgr = AfricaBankStanbicBankUganda()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankStanbicBankUganda()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankStanbicBankUganda()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankStanbicBankUganda()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankStanbicBankUganda"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankBanqueRepubliqueBurundi:
+    def test_create(self):
+        mgr = AfricaBankBanqueRepubliqueBurundi()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankBanqueRepubliqueBurundi()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankBanqueRepubliqueBurundi()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankBanqueRepubliqueBurundi()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankBanqueRepubliqueBurundi"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankBEACCameroon:
+    def test_create(self):
+        mgr = AfricaBankBEACCameroon()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankBEACCameroon()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankBEACCameroon()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankBEACCameroon()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankBEACCameroon"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankBEACGabon:
+    def test_create(self):
+        mgr = AfricaBankBEACGabon()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankBEACGabon()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankBEACGabon()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankBEACGabon()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankBEACGabon"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankBEACChad:
+    def test_create(self):
+        mgr = AfricaBankBEACChad()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankBEACChad()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankBEACChad()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankBEACChad()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankBEACChad"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankBEACCAR:
+    def test_create(self):
+        mgr = AfricaBankBEACCAR()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankBEACCAR()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankBEACCAR()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankBEACCAR()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankBEACCAR"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankBEACCongoRepublic:
+    def test_create(self):
+        mgr = AfricaBankBEACCongoRepublic()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankBEACCongoRepublic()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankBEACCongoRepublic()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankBEACCongoRepublic()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankBEACCongoRepublic"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankBEACEquatorialGuinea:
+    def test_create(self):
+        mgr = AfricaBankBEACEquatorialGuinea()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankBEACEquatorialGuinea()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankBEACEquatorialGuinea()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankBEACEquatorialGuinea()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankBEACEquatorialGuinea"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankCentralBankOfSudan:
+    def test_create(self):
+        mgr = AfricaBankCentralBankOfSudan()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankCentralBankOfSudan()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankCentralBankOfSudan()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankCentralBankOfSudan()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankCentralBankOfSudan"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankBankOfSouthSudan:
+    def test_create(self):
+        mgr = AfricaBankBankOfSouthSudan()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankBankOfSouthSudan()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankBankOfSouthSudan()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankBankOfSouthSudan()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankBankOfSouthSudan"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankBankOfEritrea:
+    def test_create(self):
+        mgr = AfricaBankBankOfEritrea()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankBankOfEritrea()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankBankOfEritrea()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankBankOfEritrea()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankBankOfEritrea"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankBanqueCentraleDeDjibouti:
+    def test_create(self):
+        mgr = AfricaBankBanqueCentraleDeDjibouti()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankBanqueCentraleDeDjibouti()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankBanqueCentraleDeDjibouti()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankBanqueCentraleDeDjibouti()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankBanqueCentraleDeDjibouti"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankCentralBankOfSomalia:
+    def test_create(self):
+        mgr = AfricaBankCentralBankOfSomalia()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankCentralBankOfSomalia()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankCentralBankOfSomalia()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankCentralBankOfSomalia()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankCentralBankOfSomalia"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankBancoCentralDeSaoTome:
+    def test_create(self):
+        mgr = AfricaBankBancoCentralDeSaoTome()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankBancoCentralDeSaoTome()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankBancoCentralDeSaoTome()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankBancoCentralDeSaoTome()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankBancoCentralDeSaoTome"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankAfricanCentralBank:
+    def test_create(self):
+        mgr = AfricaBankAfricanCentralBank()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankAfricanCentralBank()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankAfricanCentralBank()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankAfricanCentralBank()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankAfricanCentralBank"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankAFRASecretariat:
+    def test_create(self):
+        mgr = AfricaBankAFRASecretariat()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankAFRASecretariat()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankAFRASecretariat()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankAFRASecretariat()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankAFRASecretariat"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankUnitedAfricanKingdom:
+    def test_create(self):
+        mgr = AfricaBankUnitedAfricanKingdom()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankUnitedAfricanKingdom()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankUnitedAfricanKingdom()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankUnitedAfricanKingdom()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankUnitedAfricanKingdom"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankAfricanDevelopmentBank:
+    def test_create(self):
+        mgr = AfricaBankAfricanDevelopmentBank()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankAfricanDevelopmentBank()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankAfricanDevelopmentBank()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankAfricanDevelopmentBank()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankAfricanDevelopmentBank"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankAfreximbank:
+    def test_create(self):
+        mgr = AfricaBankAfreximbank()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankAfreximbank()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankAfreximbank()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankAfreximbank()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankAfreximbank"
+        assert dash["total"] == 1
+
+
+class TestAfricaBankPAPSSOperator:
+    def test_create(self):
+        mgr = AfricaBankPAPSSOperator()
+        item = mgr.create(name="test", category="test")
+        assert item.item_id.startswith("PAY-")
+    def test_get(self):
+        mgr = AfricaBankPAPSSOperator()
+        item = mgr.create(name="test")
+        assert mgr.get(item.item_id) is not None
+    def test_list_all(self):
+        mgr = AfricaBankPAPSSOperator()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+    def test_dashboard(self):
+        mgr = AfricaBankPAPSSOperator()
+        mgr.create(name="test")
+        dash = mgr.get_dashboard()
+        assert dash["service"] == "AfricaBankPAPSSOperator"
+        assert dash["total"] == 1
+
