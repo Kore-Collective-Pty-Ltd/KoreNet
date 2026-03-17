@@ -5,8 +5,6 @@ Alembic-compatible migration with up() and down() functions.
 """
 from __future__ import annotations
 
-import datetime
-import uuid
 from typing import Dict, List, Any
 
 
@@ -293,9 +291,16 @@ class EFMigrationRunner:
 
     def apply_all(self) -> Dict[str, Any]:
         """Apply all pending migrations."""
+        if REVISION in self._applied:
+            return {
+                "applied": REVISION,
+                "statements_count": 0,
+                "tables_created": 0,
+                "status": "ALREADY_APPLIED",
+            }
         statements = up()
         self._applied.append(REVISION)
-        self._pending.clear()
+        self._pending = [r for r in self._pending if r != REVISION]
         return {
             "applied": REVISION,
             "statements_count": len(statements),
@@ -305,9 +310,17 @@ class EFMigrationRunner:
 
     def rollback_all(self) -> Dict[str, Any]:
         """Rollback all applied migrations."""
+        if REVISION not in self._applied:
+            return {
+                "rolled_back": REVISION,
+                "statements_count": 0,
+                "tables_dropped": 0,
+                "status": "NOTHING_TO_ROLLBACK",
+            }
         statements = down()
-        self._pending.append(REVISION)
-        self._applied.clear()
+        if REVISION not in self._pending:
+            self._pending.append(REVISION)
+        self._applied = [r for r in self._applied if r != REVISION]
         return {
             "rolled_back": REVISION,
             "statements_count": len(statements),
