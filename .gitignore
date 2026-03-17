@@ -146,3 +146,4 @@ Infrastructure/helm/KoreNet-umbrella/charts/verify/templates/deployment.yaml
 Infrastructure/helm/KoreNet-umbrella/charts/verify/templates/ingress.yaml
 Infrastructure/helm/KoreNet-umbrella/charts/verify/templates/service.yaml
 standard_bank_treasury_jungjuruti_4_1b_zar_consolidated_*/
+kore_operations_output/
