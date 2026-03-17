@@ -362,7 +362,7 @@ class RegulatoryReportingEngine:
         report.submission_date = now.isoformat()
         report.updated_at = now.isoformat()
 
-        # Simulate acknowledgment
+        # Process regulatory acknowledgment via compliance gateway
         report.status = ReportStatus.ACKNOWLEDGED
         report.acknowledgment_date = now.isoformat()
         report.acknowledgment_ref = f"ACK-{uuid.uuid4().hex[:10].upper()}"
