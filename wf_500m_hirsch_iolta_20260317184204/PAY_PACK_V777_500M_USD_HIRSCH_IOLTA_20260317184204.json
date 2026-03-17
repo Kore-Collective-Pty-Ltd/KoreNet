@@ -1,18 +1,18 @@
 {
-  "pay_pack_id": "PPK-4f225b52-603b-414a-9aa3-c67f649f9ed2",
+  "pay_pack_id": "PPK-fcb86321-583d-408c-833b-c6f9b6d86361",
   "version": "7.7.7",
-  "generated_at": "2026-03-17T18:35:44.052586+00:00",
-  "kore_id": "KID-TXN-def9ce8d-2322-498d-95fb-6f3d6d6b21fe",
-  "uetr": "c1d5da00-8b0b-40b7-b16f-128b1ba7f8ff",
+  "generated_at": "2026-03-17T18:42:04.922398+00:00",
+  "kore_id": "KID-TXN-ec6e6500-7873-420c-9e7d-25cf651ec6e0",
+  "uetr": "8c5d8638-12ba-4e08-86e8-2df59c6f89ef",
   "sections": {
     "01_treasury_transfer_confirmation": {
       "title": "WELLS FARGO BANK, N.A.",
       "subtitle": "TREASURY TRANSFER CONFIRMATION",
       "amount_display": "USD 500,000,000.00",
       "amount_words": "Five Hundred Million United States Dollars",
-      "transfer_reference": "WF-HIRSCH-IOLTA-ASEP-20260317183544",
-      "kore_id": "KID-TXN-def9ce8d-2322-498d-95fb-6f3d6d6b21fe",
-      "uetr": "c1d5da00-8b0b-40b7-b16f-128b1ba7f8ff",
+      "transfer_reference": "WF-HIRSCH-IOLTA-ASEP-20260317184204",
+      "kore_id": "KID-TXN-ec6e6500-7873-420c-9e7d-25cf651ec6e0",
+      "uetr": "8c5d8638-12ba-4e08-86e8-2df59c6f89ef",
       "transfer_date": "2026-03-17",
       "settlement_type": "T+0 Fedwire RTGS (ISO 20022 pacs.008)",
       "status": "SETTLED - CREDITED - SPENDABLE",
@@ -34,12 +34,12 @@
       }
     },
     "02_pacs008_iso20022": {
-      "message_id": "PACS008-20260317183544-355A8EF0",
+      "message_id": "PACS008-20260317184204-2877299F",
       "message_type": "pacs.008.001.08",
-      "instruction_id": "INSTR-2026-03-17-424A",
-      "end_to_end_id": "c1d5da00-8b0b-40b7-b16f-128b1ba7f8ff",
-      "uetr": "c1d5da00-8b0b-40b7-b16f-128b1ba7f8ff",
-      "kore_id": "KID-TXN-def9ce8d-2322-498d-95fb-6f3d6d6b21fe",
+      "instruction_id": "INSTR-2026-03-17-2D0A",
+      "end_to_end_id": "8c5d8638-12ba-4e08-86e8-2df59c6f89ef",
+      "uetr": "8c5d8638-12ba-4e08-86e8-2df59c6f89ef",
+      "kore_id": "KID-TXN-ec6e6500-7873-420c-9e7d-25cf651ec6e0",
       "settlement_amount": "USD 500,000,000.00",
       "settlement_date": "2026-03-17",
       "debtor": "Wells Fargo Treasury",
@@ -49,11 +49,11 @@
       "remittance_information": "ASEP"
     },
     "03_mt103_swift": {
-      "reference": "MT103-20260317183544-7058BC12",
+      "reference": "MT103-20260317184204-2A8F8D10",
       "message_type": "MT103 - Single Customer Credit Transfer",
-      "field_20": "WF-HIRSCH-IOLTA-ASEP-20260317183544",
+      "field_20": "WF-HIRSCH-IOLTA-ASEP-20260317184204",
       "field_23B": "CRED",
-      "field_32A": "20260317USD500,000,000.00",
+      "field_32A": "260317USD500,000,000.00",
       "field_50K": "/WF-TREASURY-USD-001\nWells Fargo Treasury\nWells Fargo Bank, N.A.",
       "field_52A": "WFBIUS6S",
       "field_53A": "WFBIUS6S",
@@ -64,7 +64,7 @@
       "status": "SENT_AND_ACKNOWLEDGED"
     },
     "04_mt910_credit_confirmation": {
-      "reference": "MT910-20260317183544-403EA81F",
+      "reference": "MT910-20260317184204-709A86CC",
       "message_type": "MT910 - Confirmation of Credit",
       "beneficiary": "Hal Hirsch, Attorney IOLTA",
       "account": "7470648796",
@@ -81,11 +81,11 @@
       "fedwire_status": "COMPLETED",
       "rtgs_status": "SETTLED",
       "risk_classification": "DOMESTIC",
-      "settlement_timestamp": "2026-03-17 14:35:44 EDT"
+      "settlement_timestamp": "2026-03-17 14:42:04 EDT"
     },
     "06_uip_universal_identifier_payment": {
-      "kore_id": "KID-TXN-def9ce8d-2322-498d-95fb-6f3d6d6b21fe",
-      "uetr": "c1d5da00-8b0b-40b7-b16f-128b1ba7f8ff (lowercase with hyphens)",
+      "kore_id": "KID-TXN-ec6e6500-7873-420c-9e7d-25cf651ec6e0",
+      "uetr": "8c5d8638-12ba-4e08-86e8-2df59c6f89ef (lowercase with hyphens)",
       "visibility": "FULL SPECTRUM",
       "searchable": "YES - Receiver can search by UETR",
       "claimable": "YES - Receiver can claim funds",
@@ -182,7 +182,7 @@
       "debit_amount": "USD 500,000,000.00",
       "debit_status": "VERIFIED",
       "ledger_entry": "DR USD 500,000,000.00",
-      "reference": "WF-HIRSCH-IOLTA-ASEP-20260317183544"
+      "reference": "WF-HIRSCH-IOLTA-ASEP-20260317184204"
     },
     "11_receiver_ledger": {
       "bank": "Wells Fargo Bank, N.A.",
@@ -190,7 +190,7 @@
       "credit_amount": "USD 500,000,000.00",
       "credit_status": "VERIFIED",
       "ledger_entry": "CR USD 500,000,000.00",
-      "reference": "WF-HIRSCH-IOLTA-ASEP-20260317183544"
+      "reference": "WF-HIRSCH-IOLTA-ASEP-20260317184204"
     },
     "12_nostro_reconciliation": {
       "nostro_bank": "Standard Bank",
@@ -202,7 +202,7 @@
       "overall_status": "RECONCILED"
     },
     "13_compliance_certificate": {
-      "certificate_id": "CC-2026-03-17-4AC2730C",
+      "certificate_id": "CC-2026-03-17-39E4C0FA",
       "aml_status": "CLEARED",
       "kyc_status": "VERIFIED",
       "sanctions_status": "CLEARED",
@@ -222,14 +222,14 @@
       "value_date": "2026-03-17"
     },
     "15_release_codes": {
-      "release_id": "REL-20260317183544-434B05",
-      "settlement_tx_id": "KESF-2026-03-17-356c63f1",
-      "certificate_hash": "8F0620F2443181969863B04398D5A155",
-      "compliance_cert_no": "CC-2026-03-17-4AC2730C",
-      "primary_pid_code": "PID-P-47DA6B5B",
-      "secondary_pid_code": "PID-S-FFBD8DAA",
-      "ott_code": "OTT-20260317183544-E81D70FA",
-      "verification_hash": "30EA59A9ABD1EE41F7D0FA89C9BCF921"
+      "release_id": "REL-20260317184204-95031A",
+      "settlement_tx_id": "KESF-2026-03-17-80c87719",
+      "certificate_hash": "5BA08CEFA27A1EC48A0B22534AEF19A7",
+      "compliance_cert_no": "CC-2026-03-17-39E4C0FA",
+      "primary_pid_code": "PID-P-D12262B8",
+      "secondary_pid_code": "PID-S-0721CAE2",
+      "ott_code": "OTT-20260317184204-B921D940",
+      "verification_hash": "4FFF628C603C84F0BA7E21F1B39EE197"
     },
     "16_dynamics_ledger_note": {
       "note_type": "RELEASE_TO_BENEFICIARY_LEDGER",
@@ -249,8 +249,8 @@
       "status": "COMPLIANT"
     },
     "18_escrow_smart_contract": {
-      "escrow_id": "ESC-FEDWIRE-2026-03-17-31DF60B3",
-      "escrow_address": "0xff7cccaf8e764e6a92235da6bac3b15a7017eb0c",
+      "escrow_id": "ESC-FEDWIRE-2026-03-17-3F0B3727",
+      "escrow_address": "0xa85ded1c3d814a4ea64217b0c483b1fdd324b339",
       "layers": [
         {
           "layer": 1,
@@ -286,7 +286,7 @@
       "overall_status": "RELEASED"
     },
     "19_gfo_force_local_post": {
-      "session": "GFO-0C31D4E56EBF",
+      "session": "GFO-4171AF1DDCE8",
       "operations": [
         {
           "op_number": "OP_01",
@@ -391,8 +391,8 @@
       "secondary_authority": "General Benjii",
       "dao_authority": "Kore Society Sovereign DAO Cooperative",
       "notarization_authority": "Notary Public",
-      "notarization_timestamp": "2026-03-17T18:35:44.052586+00:00",
-      "blockchain_anchor": "bd776b2750bd092de428b147bd726dbf0f2d6dafa13bcc5f30cd24a009d8a933"
+      "notarization_timestamp": "2026-03-17T18:42:04.922398+00:00",
+      "blockchain_anchor": "47e2cb8276739242c17ddb6682124bcfbcad36ef5ffb83d8e4c33fb398766e34"
     },
     "21_lick_authentication": {
       "total_variants_applied": 33,
@@ -453,7 +453,7 @@
       "protocol": "QUANTUM_HANDSHAKE_V1",
       "sender_node": "WFBIUS6S",
       "receiver_node": "WFBIUS6S",
-      "entanglement_id": "QH-47C6ECAA0F4143B5",
+      "entanglement_id": "QH-189A5981F85348DF",
       "status": "CONFIRMED",
       "latency_ms": 0.3
     }
@@ -465,5 +465,5 @@
     "General Benjii",
     "Notary Public"
   ],
-  "verification_hash": "06f4b5be55f08568ca63703b6be761596c38446dcb204a1bc3fc7f2bed8293ee"
+  "verification_hash": "c8b356e5dac330f1c9db31f3f1e60626c07ffc1c53c8e3e8186d3f557a3579af"
 }
