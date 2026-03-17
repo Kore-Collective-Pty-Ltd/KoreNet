@@ -1,0 +1,26 @@
+{
+  "transaction_id": "KID-TXN-b8af7711-64ec-4cd0-945e-33f6a0da7a93",
+  "uetr": "ae01074b-3288-4e1a-8a3d-4c5d22a4dcdb",
+  "sender": {
+    "name": "Wells Fargo Treasury",
+    "bank": "Wells Fargo Bank, N.A.",
+    "bic": "WFBIUS6S",
+    "routing": "121000248",
+    "account": "WF-TREASURY-USD-001"
+  },
+  "beneficiary": {
+    "name": "Hal Hirsch, Attorney IOLTA",
+    "bank": "Wells Fargo Bank, N.A.",
+    "bic": "WFBIUS6S",
+    "routing": "121000248",
+    "account": "7470648796",
+    "account_type": "IOLTA Trust Account"
+  },
+  "amount": 500000000.0,
+  "currency": "USD",
+  "reference": "ASEP",
+  "settlement_type": "T+0 Fedwire RTGS (ISO 20022 pacs.008)",
+  "clearing_rail": "FEDWIRE",
+  "status": "SETTLED - CREDITED - SPENDABLE",
+  "executed_at": "2026-03-17T18:30:32.689965+00:00"
+}
