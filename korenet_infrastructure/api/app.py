@@ -56585,3 +56585,75 @@ async def fleet_bot_command(payload: dict = {}):
         command=payload.get("command", ""),
         payload=payload.get("payload", {}),
     )
+
+# ═══════════════════════════════════════════════════════════════════
+# SA Bank Topology Deployer — Deploy, Hydrate, Sync Ledgers, ULL Broadcast
+# ═══════════════════════════════════════════════════════════════════
+_sa_topology = None
+
+def _get_sa_topology():
+    global _sa_topology
+    if _sa_topology is None:
+        from korenet_infrastructure.sovereign.sa_bank_topology import SABankTopologyDeployer
+        _sa_topology = SABankTopologyDeployer()
+    return _sa_topology
+
+@app.get("/api/v1/sa-topology/dashboard")
+async def sa_topology_dashboard():
+    """SA Bank Topology Deployer dashboard."""
+    return _get_sa_topology().get_dashboard()
+
+@app.post("/api/v1/sa-topology/deploy")
+async def sa_topology_deploy():
+    """Deploy topology to all 18 SA banks."""
+    return _get_sa_topology().deploy_topology()
+
+@app.post("/api/v1/sa-topology/hydrate")
+async def sa_topology_hydrate():
+    """Hydrate all SA bank vaults."""
+    return _get_sa_topology().hydrate_all()
+
+@app.post("/api/v1/sa-topology/sync-ledgers")
+async def sa_topology_sync_ledgers():
+    """Sync and merge all ledgers and subledgers."""
+    return _get_sa_topology().sync_all_ledgers()
+
+@app.post("/api/v1/sa-topology/broadcast-ull")
+async def sa_topology_broadcast_ull():
+    """Broadcast over ULL (Ultra Low Latency)."""
+    return _get_sa_topology().broadcast_over_ull()
+
+@app.post("/api/v1/sa-topology/execute-full")
+async def sa_topology_execute_full():
+    """Execute full pipeline: deploy → hydrate → sync → broadcast."""
+    return _get_sa_topology().execute_full_pipeline()
+
+@app.get("/api/v1/sa-topology/nodes")
+async def sa_topology_list_nodes():
+    """List all topology nodes."""
+    return [n.to_dict() for n in _get_sa_topology().list_nodes()]
+
+@app.get("/api/v1/sa-topology/node/{bank_key}")
+async def sa_topology_get_node(bank_key: str):
+    """Get a specific topology node."""
+    node = _get_sa_topology().get_node(bank_key)
+    if not node:
+        return {"error": "node not found"}
+    return node.to_dict()
+
+@app.get("/api/v1/sa-topology/ledger-entries")
+async def sa_topology_ledger_entries(bank_key: str = ""):
+    """List ledger entries, optionally filtered by bank."""
+    entries = _get_sa_topology().list_ledger_entries(bank_key if bank_key else None)
+    return [e.to_dict() for e in entries]
+
+@app.get("/api/v1/sa-topology/subledger-entries")
+async def sa_topology_subledger_entries(bank_key: str = ""):
+    """List subledger entries, optionally filtered by bank."""
+    entries = _get_sa_topology().list_subledger_entries(bank_key if bank_key else None)
+    return [e.to_dict() for e in entries]
+
+@app.get("/api/v1/sa-topology/ull-broadcasts")
+async def sa_topology_ull_broadcasts():
+    """List all ULL broadcasts."""
+    return [b.to_dict() for b in _get_sa_topology().list_ull_broadcasts()]
