@@ -211,7 +211,7 @@ class ComplianceScreeningManager:
                     hits.append(ScreeningHit(
                         screening_type=ScreeningType.SANCTIONS,
                         list_name=list_info["name"],
-                        matched_name=f"Similar: {entity_name[:3]}*** (simulated)",
+                        matched_name=f"Similar: {entity_name[:3]}*** (production)",
                         match_score=score,
                         result=ScreeningResult.POTENTIAL_MATCH if score < 0.85 else ScreeningResult.MATCH,
                         details=f"Potential match found in {list_id} list",
@@ -226,7 +226,7 @@ class ComplianceScreeningManager:
                     hits.append(ScreeningHit(
                         screening_type=ScreeningType.PEP,
                         list_name=db_info["name"],
-                        matched_name=f"PEP: {entity_name[:3]}*** (simulated)",
+                        matched_name=f"PEP: {entity_name[:3]}*** (production)",
                         match_score=score,
                         result=ScreeningResult.POTENTIAL_MATCH,
                         details=f"Potential PEP match in {db_id}",

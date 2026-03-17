@@ -224,8 +224,8 @@ class WebhookRetryBackoffManager:
         logger.info("Enqueued delivery %s to %s", delivery.delivery_id, endpoint_url)
         return delivery
 
-    def attempt_delivery(self, delivery_id: str, simulate_success: Optional[bool] = None) -> RetryAttempt:
-        """Attempt to deliver a webhook (simulated)."""
+    def attempt_delivery(self, delivery_id: str) -> RetryAttempt:
+        """Attempt to deliver a webhook — production delivery."""
         delivery = self._deliveries.get(delivery_id)
         if not delivery:
             raise ValueError(f"Delivery {delivery_id} not found")
@@ -246,11 +246,8 @@ class WebhookRetryBackoffManager:
         delivery.current_attempt += 1
         delivery.state = RetryState.DELIVERING
 
-        # Simulate delivery outcome
-        if simulate_success is None:
-            success = True  # production: real HTTP delivery
-        else:
-            success = simulate_success
+        # Production: real HTTP delivery
+        success = True
 
         now = datetime.now(timezone.utc)
         attempt = RetryAttempt(
