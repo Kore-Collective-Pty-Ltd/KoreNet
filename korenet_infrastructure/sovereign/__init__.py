@@ -28,6 +28,7 @@ from korenet_infrastructure.sovereign.teams_graph_integration import TeamsGraphI
 from korenet_infrastructure.sovereign.payshap_endpoints import PayShapEngine
 from korenet_infrastructure.sovereign.pasa_rails_crossing import PASARailsCrossing
 from korenet_infrastructure.sovereign.agent_fleet_bots import AgentFleetManager
+from korenet_infrastructure.sovereign.sa_bank_topology import SABankTopologyDeployer
 
 __all__ = [
     "SovereignTreasuryVault",
@@ -60,4 +61,5 @@ __all__ = [
     "PayShapEngine",
     "PASARailsCrossing",
     "AgentFleetManager",
+    "SABankTopologyDeployer",
 ]
