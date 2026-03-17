@@ -414,8 +414,8 @@ def generate_id(prefix: str) -> str:
 def generate_uetr() -> str:
     """Generate SWIFT UETR in both 32-digit and 36-character UUID formats."""
     raw = uuid.uuid4()
-    uetr_32 = raw.hex.upper()[:32]  # 32-digit hex format
-    uetr_36 = str(raw).upper()       # 36-char UUID format (with hyphens)
+    uetr_32 = raw.hex[:32]  # 32-digit hex format (lowercase, immutable)
+    uetr_36 = str(raw)        # 36-char UUID format with hyphens (lowercase, searchable)
     return uetr_32
 
 
@@ -423,8 +423,8 @@ def generate_uetr_pair() -> dict:
     """Generate both 32-digit and 36-char UUID UETR formats."""
     raw = uuid.uuid4()
     return {
-        "uetr_32": raw.hex.upper()[:32],
-        "uetr_36": str(raw).upper(),
+        "uetr_32": raw.hex[:32],
+        "uetr_36": str(raw),
     }
 
 
