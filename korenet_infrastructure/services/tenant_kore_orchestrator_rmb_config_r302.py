@@ -14,7 +14,7 @@ class Record:
     record_id: str = field(default_factory=lambda: f"ORC-{uuid.uuid4().hex[:12].upper()}")
     bank_name: str = "Rand Merchant Bank"
     service_type: str = "KoreOrchestrator Config"
-    bic: str = "FIRNZAJJ"
+    bic: str = "RMBKZAJJ"
     status: str = "ACTIVE"
     created_at: str = field(default_factory=_utcnow)
 
@@ -31,4 +31,4 @@ class TenantKoreOrchestratorRMBConfigR302:
         return rec
 
     def get_dashboard(self) -> dict:
-        return {"bank": "Rand Merchant Bank", "service_type": "KoreOrchestrator Config", "bic": "FIRNZAJJ", "total_records": len(self._records), "status": "ACTIVE"}
+        return {"bank": "Rand Merchant Bank", "service_type": "KoreOrchestrator Config", "bic": "RMBKZAJJ", "total_records": len(self._records), "status": "ACTIVE"}

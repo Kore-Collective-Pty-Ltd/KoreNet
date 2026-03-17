@@ -15,7 +15,7 @@ class CorridorTransaction:
     from_bank: str = "Ithala Development Finance Corporation"
     to_bank: str = "Rand Merchant Bank"
     from_bic: str = "ITHLZAJJ"
-    to_bic: str = "FIRNZAJJ"
+    to_bic: str = "RMBKZAJJ"
     amount: float = 0.0
     currency: str = "ZAR"
     rail: str = "EFT"
@@ -40,7 +40,7 @@ class PaymentCorridorIthalaToRMBR302:
             "from_bank": "Ithala Development Finance Corporation",
             "to_bank": "Rand Merchant Bank",
             "from_bic": "ITHLZAJJ",
-            "to_bic": "FIRNZAJJ",
+            "to_bic": "RMBKZAJJ",
             "total_transactions": len(self._transactions),
             "status": "ACTIVE",
         }
