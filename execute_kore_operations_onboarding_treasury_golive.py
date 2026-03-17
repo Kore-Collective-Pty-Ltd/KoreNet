@@ -177,8 +177,7 @@ def get_unix_timestamp() -> str:
 
 
 def generate_uetr() -> str:
-    raw = uuid.uuid4().hex + uuid.uuid4().hex[:4]
-    return raw[:36]
+    return str(uuid.uuid4())
 
 
 def generate_kore_id(prefix: str = "OPS") -> str:
@@ -783,7 +782,7 @@ def main() -> Dict[str, Any]:
     }
 
     # Save results
-    output_dir = "/home/ubuntu/repos/KoreNet/kore_operations_output"
+    output_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "kore_operations_output")
     os.makedirs(output_dir, exist_ok=True)
 
     timestamp_str = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
