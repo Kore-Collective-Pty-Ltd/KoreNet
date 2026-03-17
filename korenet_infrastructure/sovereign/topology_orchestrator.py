@@ -214,7 +214,7 @@ class TopologyOrchestrator:
             raise ValueError(f"Unknown region: {region_key}")
 
         config = REGIONS[region_key]
-        amount = amount_override or config["vault_per_bank"]
+        amount = amount_override if amount_override is not None else config["vault_per_bank"]
         banks = config["banks"]
 
         record = HydrationRecord(
