@@ -262,18 +262,17 @@ def _amount_to_words(amount: float, currency: str) -> str:
         return "Zero"
 
     parts: List[str] = []
-    if n >= 1_000_000_000_000:
-        parts.append(_below_thousand(n // 1_000_000_000_000) + " Trillion")
-        n %= 1_000_000_000_000
-    if n >= 1_000_000_000:
-        parts.append(_below_thousand(n // 1_000_000_000) + " Billion")
-        n %= 1_000_000_000
-    if n >= 1_000_000:
-        parts.append(_below_thousand(n // 1_000_000) + " Million")
-        n %= 1_000_000
-    if n >= 1_000:
-        parts.append(_below_thousand(n // 1_000) + " Thousand")
-        n %= 1_000
+    tiers = [
+        (1_000_000_000_000_000, "Quadrillion"),
+        (1_000_000_000_000, "Trillion"),
+        (1_000_000_000, "Billion"),
+        (1_000_000, "Million"),
+        (1_000, "Thousand"),
+    ]
+    for threshold, label in tiers:
+        if n >= threshold:
+            parts.append(_below_thousand(n // threshold) + " " + label)
+            n %= threshold
     if n > 0:
         parts.append(_below_thousand(n))
 
