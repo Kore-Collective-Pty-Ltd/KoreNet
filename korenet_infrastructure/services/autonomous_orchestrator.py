@@ -262,6 +262,9 @@ def _amount_to_words(amount: float, currency: str) -> str:
         return "Zero"
 
     parts: List[str] = []
+    if n >= 1_000_000_000_000:
+        parts.append(_below_thousand(n // 1_000_000_000_000) + " Trillion")
+        n %= 1_000_000_000_000
     if n >= 1_000_000_000:
         parts.append(_below_thousand(n // 1_000_000_000) + " Billion")
         n %= 1_000_000_000
