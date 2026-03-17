@@ -280,9 +280,9 @@ class FinalPackPdfTemplate:
         self.timestamp = datetime.now(timezone.utc)
         self.timestamp_str = self.timestamp.strftime("%Y%m%d%H%M%S")
         self.kore_id = kore_id or f"KORE-TXN-{self.sender_bank_swift[:4]}-{self.timestamp_str}-{uuid.uuid4().hex[:8].upper()}"
-        # UETR: 32-digit hex (immutable, callable) + 36-char UUID (searchable)
-        self.uetr = uetr or uuid.uuid4().hex.upper()[:32]
-        self.uetr_36 = uetr_36 or str(uuid.uuid4()).upper()
+        # UETR: 32-digit hex (immutable, callable) + 36-char UUID (searchable) — always lowercase
+        self.uetr = uetr or uuid.uuid4().hex[:32]
+        self.uetr_36 = uetr_36 or str(uuid.uuid4())
         self.account_orchestrator_id = account_orchestrator_id or f"ACCT-ORCH-{uuid.uuid4().hex[:12].upper()}"
         self.trn = trn or f"{self.sender_bank_swift[:4]}-{self.timestamp_str[:8]}"
         
@@ -309,10 +309,10 @@ class FinalPackPdfTemplate:
         canvas_obj.setFillColor(colors.HexColor('#4a5568'))
         canvas_obj.drawCentredString(width/2, height - 0.7*inch, f"{self.sender_treasury_label} | SWIFT: {self.sender_bank_swift}")
         
-        # Kore Collective registration
-        canvas_obj.setFont('Helvetica', 8)
-        canvas_obj.setFillColor(colors.HexColor('#718096'))
-        canvas_obj.drawCentredString(width/2, height - 0.9*inch, f"KORE COLLECTIVE (PTY) LTD | Reg: {KORE_COLLECTIVE_REG}")
+        # KoreNation branding
+        canvas_obj.setFont('Helvetica-Bold', 9)
+        canvas_obj.setFillColor(colors.HexColor('#2c5282'))
+        canvas_obj.drawCentredString(width/2, height - 0.9*inch, f"KORENATION | KORE COLLECTIVE (PTY) LTD | Reg: {KORE_COLLECTIVE_REG}")
         
         # Reference line
         canvas_obj.setFont('Helvetica', 7)
@@ -363,8 +363,10 @@ class FinalPackPdfTemplate:
         # Stamp text
         canvas_obj.setFont('Helvetica-Bold', 6)
         canvas_obj.setFillColor(colors.HexColor('#c53030'))
-        canvas_obj.drawCentredString(x, y + 0.1*inch, "KORE")
-        canvas_obj.drawCentredString(x, y - 0.05*inch, "COLLECTIVE")
+        canvas_obj.drawCentredString(x, y + 0.15*inch, "KORE")
+        canvas_obj.drawCentredString(x, y, "NATION")
+        canvas_obj.setFont('Helvetica', 5)
+        canvas_obj.drawCentredString(x, y - 0.12*inch, "COLLECTIVE")
         
         if signed:
             # Add signature mark for last page
