@@ -1507,7 +1507,7 @@ class StandardBankPayShapPayment:
                 "proxy_type": "MSISDN",
                 "proxy_bank": "FNB",
                 "proxy_bic": "FIRNZAJJ",
-                "max_amount": 10000.00,
+                "max_amount": 50000.00,
                 "fee_estimate": 1.50,
             },
             "authorized_signers": AUTHORIZED_SIGNERS,
