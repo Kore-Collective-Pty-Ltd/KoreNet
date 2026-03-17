@@ -1,0 +1,15 @@
+{
+  "message_id": "PACS008-20260317183544-355A8EF0",
+  "message_type": "pacs.008.001.08",
+  "instruction_id": "INSTR-2026-03-17-424A",
+  "end_to_end_id": "c1d5da00-8b0b-40b7-b16f-128b1ba7f8ff",
+  "uetr": "c1d5da00-8b0b-40b7-b16f-128b1ba7f8ff",
+  "kore_id": "KID-TXN-def9ce8d-2322-498d-95fb-6f3d6d6b21fe",
+  "settlement_amount": "USD 500,000,000.00",
+  "settlement_date": "2026-03-17",
+  "debtor": "Wells Fargo Treasury",
+  "debtor_agent": "Wells Fargo Bank, N.A. (WFBIUS6S)",
+  "creditor": "Hal Hirsch, Attorney IOLTA (7470648796)",
+  "creditor_agent": "Wells Fargo Bank, N.A. (WFBIUS6S)",
+  "remittance_information": "ASEP"
+}
