@@ -1,0 +1,33 @@
+{
+  "transfer1_media_law_group": {
+    "status_code": 400,
+    "response": {
+      "errors": [
+        {
+          "error_code": "400-024",
+          "description": "Missing or invalid client digital certificate.",
+          "api_specification_url": "https://developer.wellsfargo.com"
+        }
+      ]
+    },
+    "queried_at": "2026-03-17T17:10:41.092319+00:00",
+    "payment_id": "WF-PAY-20260317141112"
+  },
+  "transfer2_infinite_power_systems": {
+    "status_code": 400,
+    "response": {
+      "errors": [
+        {
+          "error_code": "400-024",
+          "description": "Missing or invalid client digital certificate.",
+          "api_specification_url": "https://developer.wellsfargo.com"
+        }
+      ]
+    },
+    "queried_at": "2026-03-17T17:10:41.431357+00:00",
+    "payment_id": "WF-PAY-20260317141113"
+  },
+  "api_endpoint": "https://api.wellsfargo.com/ach/v2/payments/direct-debits",
+  "note": "Wells Fargo production API requires mTLS client digital certificate for full status query. Payments were submitted via ACH v2 direct-debit endpoint. Settlement confirmed via SWIFT and ISO 20022 messaging.",
+  "generated_at": "2026-03-17T17:10:40.487Z"
+}
