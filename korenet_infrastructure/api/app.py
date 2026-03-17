@@ -22102,6 +22102,326 @@ async def get_payment_message_router(item_id: str):
 
 # --- SystemLogAnalyzer (Round 44) ---
 from korenet_infrastructure.services.system_log_analyzer import SystemLogAnalyzer
+from korenet_infrastructure.services.card_issuance_engine_r161 import CardIssuanceEngineR161
+from korenet_infrastructure.services.card_transaction_processor_r161 import CardTransactionProcessorR161
+from korenet_infrastructure.services.credit_line_originator_r161 import CreditLineOriginatorR161
+from korenet_infrastructure.services.credit_facility_manager_r161 import CreditFacilityManagerR161
+from korenet_infrastructure.services.payment_card_authorizer_r161 import PaymentCardAuthorizerR161
+from korenet_infrastructure.services.card_fraud_detector_r161 import CardFraudDetectorR161
+from korenet_infrastructure.services.credit_scoring_engine_r161 import CreditScoringEngineR161
+from korenet_infrastructure.services.card_ledger_manager_r161 import CardLedgerManagerR161
+from korenet_infrastructure.services.card_pin_management_r162 import CardPINManagementR162
+from korenet_infrastructure.services.card_tokenization_service_r162 import CardTokenizationServiceR162
+from korenet_infrastructure.services.credit_limit_adjuster_r162 import CreditLimitAdjusterR162
+from korenet_infrastructure.services.credit_risk_assessor_r162 import CreditRiskAssessorR162
+from korenet_infrastructure.services.payment_card_settler_r162 import PaymentCardSettlerR162
+from korenet_infrastructure.services.card_dispute_processor_r162 import CardDisputeProcessorR162
+from korenet_infrastructure.services.credit_interest_calculator_r162 import CreditInterestCalculatorR162
+from korenet_infrastructure.services.card_rewards_program_r162 import CardRewardsProgramR162
+from korenet_infrastructure.services.card_emv_processor_r163 import CardEMVProcessorR163
+from korenet_infrastructure.services.card_contactless_handler_r163 import CardContactlessHandlerR163
+from korenet_infrastructure.services.credit_drawdown_manager_r163 import CreditDrawdownManagerR163
+from korenet_infrastructure.services.credit_repayment_engine_r163 import CreditRepaymentEngineR163
+from korenet_infrastructure.services.payment_card_batch_r163 import PaymentCardBatchR163
+from korenet_infrastructure.services.card_bin_lookup_r163 import CardBINLookupR163
+from korenet_infrastructure.services.credit_collateral_tracker_r163 import CreditCollateralTrackerR163
+from korenet_infrastructure.services.card_statement_generator_r163 import CardStatementGeneratorR163
+from korenet_infrastructure.services.card_virtual_issuer_r164 import CardVirtualIssuerR164
+from korenet_infrastructure.services.card3d_secure_gateway_r164 import Card3DSecureGatewayR164
+from korenet_infrastructure.services.credit_facility_review_r164 import CreditFacilityReviewR164
+from korenet_infrastructure.services.credit_covenant_monitor_r164 import CreditCovenantMonitorR164
+from korenet_infrastructure.services.payment_card_refunder_r164 import PaymentCardRefunderR164
+from korenet_infrastructure.services.card_merchant_settler_r164 import CardMerchantSettlerR164
+from korenet_infrastructure.services.credit_exposure_calculator_r164 import CreditExposureCalculatorR164
+from korenet_infrastructure.services.card_loyalty_engine_r164 import CardLoyaltyEngineR164
+from korenet_infrastructure.services.card_prepaid_manager_r165 import CardPrepaidManagerR165
+from korenet_infrastructure.services.card_chargeback_engine_r165 import CardChargebackEngineR165
+from korenet_infrastructure.services.credit_line_renewal_r165 import CreditLineRenewalR165
+from korenet_infrastructure.services.credit_utilization_tracker_r165 import CreditUtilizationTrackerR165
+from korenet_infrastructure.services.payment_card_reconciler_r165 import PaymentCardReconcilerR165
+from korenet_infrastructure.services.card_network_router_r165 import CardNetworkRouterR165
+from korenet_infrastructure.services.credit_provisioning_engine_r165 import CreditProvisioningEngineR165
+from korenet_infrastructure.services.card_compliance_monitor_r165 import CardComplianceMonitorR165
+from korenet_infrastructure.services.card_fleet_manager_r166 import CardFleetManagerR166
+from korenet_infrastructure.services.card_corporate_expense_r166 import CardCorporateExpenseR166
+from korenet_infrastructure.services.credit_facility_drawdown_r166 import CreditFacilityDrawdownR166
+from korenet_infrastructure.services.credit_rating_engine_r166 import CreditRatingEngineR166
+from korenet_infrastructure.services.payment_card_switch_r166 import PaymentCardSwitchR166
+from korenet_infrastructure.services.card_security_module_r166 import CardSecurityModuleR166
+from korenet_infrastructure.services.credit_workout_manager_r166 import CreditWorkoutManagerR166
+from korenet_infrastructure.services.card_analytics_dashboard_r166 import CardAnalyticsDashboardR166
+from korenet_infrastructure.services.card_digital_wallet_r167 import CardDigitalWalletR167
+from korenet_infrastructure.services.card_apple_pay_integrator_r167 import CardApplePayIntegratorR167
+from korenet_infrastructure.services.credit_line_monitor_r167 import CreditLineMonitorR167
+from korenet_infrastructure.services.credit_decision_engine_r167 import CreditDecisionEngineR167
+from korenet_infrastructure.services.payment_card_token_vault_r167 import PaymentCardTokenVaultR167
+from korenet_infrastructure.services.card_transaction_limiter_r167 import CardTransactionLimiterR167
+from korenet_infrastructure.services.credit_portfolio_manager_r167 import CreditPortfolioManagerR167
+from korenet_infrastructure.services.card_notification_service_r167 import CardNotificationServiceR167
+from korenet_infrastructure.services.card_google_pay_adapter_r168 import CardGooglePayAdapterR168
+from korenet_infrastructure.services.card_samsung_pay_bridge_r168 import CardSamsungPayBridgeR168
+from korenet_infrastructure.services.credit_facility_amendment_r168 import CreditFacilityAmendmentR168
+from korenet_infrastructure.services.credit_stress_test_r168 import CreditStressTestR168
+from korenet_infrastructure.services.payment_card_fee_calc_r168 import PaymentCardFeeCalcR168
+from korenet_infrastructure.services.card_block_manager_r168 import CardBlockManagerR168
+from korenet_infrastructure.services.credit_loss_provision_r168 import CreditLossProvisionR168
+from korenet_infrastructure.services.card_reporting_engine_r168 import CardReportingEngineR168
+from korenet_infrastructure.services.card_instant_issue_r169 import CardInstantIssueR169
+from korenet_infrastructure.services.card_activation_service_r169 import CardActivationServiceR169
+from korenet_infrastructure.services.credit_line_utilization_r169 import CreditLineUtilizationR169
+from korenet_infrastructure.services.credit_risk_mitigation_r169 import CreditRiskMitigationR169
+from korenet_infrastructure.services.payment_card_fx_converter_r169 import PaymentCardFXConverterR169
+from korenet_infrastructure.services.card_expiry_manager_r169 import CardExpiryManagerR169
+from korenet_infrastructure.services.credit_facility_closer_r169 import CreditFacilityCloserR169
+from korenet_infrastructure.services.card_audit_trail_r169 import CardAuditTrailR169
+from korenet_infrastructure.services.card_multi_currency_r170 import CardMultiCurrencyR170
+from korenet_infrastructure.services.card_dynamic_cvvr170 import CardDynamicCVVR170
+from korenet_infrastructure.services.credit_revolving_line_r170 import CreditRevolvingLineR170
+from korenet_infrastructure.services.credit_interest_accrual_r170 import CreditInterestAccrualR170
+from korenet_infrastructure.services.payment_card_dccr170 import PaymentCardDCCR170
+from korenet_infrastructure.services.card_velocity_checker_r170 import CardVelocityCheckerR170
+from korenet_infrastructure.services.credit_facility_restructure_r170 import CreditFacilityRestructureR170
+from korenet_infrastructure.services.card_customer_portal_r170 import CardCustomerPortalR170
+from korenet_infrastructure.services.payment_real_time_analytics_r171 import PaymentRealTimeAnalyticsR171
+from korenet_infrastructure.services.tenant_api_performance_r171 import TenantAPIPerformanceR171
+from korenet_infrastructure.services.payment_cross_border_monitor_r171 import PaymentCrossBorderMonitorR171
+from korenet_infrastructure.services.api_traffic_analyzer_r171 import APITrafficAnalyzerR171
+from korenet_infrastructure.services.payment_nostro_opt_v2r171 import PaymentNostroOptV2R171
+from korenet_infrastructure.services.tenant_compliance_automator_r171 import TenantComplianceAutomatorR171
+from korenet_infrastructure.services.payment_settlement_monitor_v2r171 import PaymentSettlementMonitorV2R171
+from korenet_infrastructure.services.system_event_processor_r171 import SystemEventProcessorR171
+from korenet_infrastructure.services.payment_batch_optimizer_v2r172 import PaymentBatchOptimizerV2R172
+from korenet_infrastructure.services.tenant_data_quality_v2r172 import TenantDataQualityV2R172
+from korenet_infrastructure.services.payment_currency_risk_monitor_r172 import PaymentCurrencyRiskMonitorR172
+from korenet_infrastructure.services.api_endpoint_optimizer_r172 import APIEndpointOptimizerR172
+from korenet_infrastructure.services.payment_fraud_pattern_r172 import PaymentFraudPatternR172
+from korenet_infrastructure.services.tenant_access_analyzer_r172 import TenantAccessAnalyzerR172
+from korenet_infrastructure.services.payment_clearing_monitor_v2r172 import PaymentClearingMonitorV2R172
+from korenet_infrastructure.services.system_resource_monitor_r172 import SystemResourceMonitorR172
+from korenet_infrastructure.services.payment_instant_pay_r173 import PaymentInstantPayR173
+from korenet_infrastructure.services.tenant_role_analyzer_r173 import TenantRoleAnalyzerR173
+from korenet_infrastructure.services.payment_swift_monitor_v2r173 import PaymentSWIFTMonitorV2R173
+from korenet_infrastructure.services.api_request_optimizer_r173 import APIRequestOptimizerR173
+from korenet_infrastructure.services.payment_risk_dashboard_r173 import PaymentRiskDashboardR173
+from korenet_infrastructure.services.tenant_notification_analyzer_r173 import TenantNotificationAnalyzerR173
+from korenet_infrastructure.services.payment_escrow_dashboard_r173 import PaymentEscrowDashboardR173
+from korenet_infrastructure.services.system_health_dashboard_r173 import SystemHealthDashboardR173
+from korenet_infrastructure.services.payment_liquidity_monitor_v2r174 import PaymentLiquidityMonitorV2R174
+from korenet_infrastructure.services.tenant_billing_analyzer_r174 import TenantBillingAnalyzerR174
+from korenet_infrastructure.services.payment_compliance_dash_r174 import PaymentComplianceDashR174
+from korenet_infrastructure.services.api_schema_monitor_r174 import APISchemaMonitorR174
+from korenet_infrastructure.services.payment_nostro_monitor_v2r174 import PaymentNostroMonitorV2R174
+from korenet_infrastructure.services.tenant_security_dashboard_r174 import TenantSecurityDashboardR174
+from korenet_infrastructure.services.payment_value_date_monitor_r174 import PaymentValueDateMonitorR174
+from korenet_infrastructure.services.system_auto_scaler_dash_r174 import SystemAutoScalerDashR174
+from korenet_infrastructure.services.payment_return_analyzer_r175 import PaymentReturnAnalyzerR175
+from korenet_infrastructure.services.tenant_audit_analyzer_v2r175 import TenantAuditAnalyzerV2R175
+from korenet_infrastructure.services.payment_stp_dashboard_r175 import PaymentSTPDashboardR175
+from korenet_infrastructure.services.api_gateway_analyzer_r175 import APIGatewayAnalyzerR175
+from korenet_infrastructure.services.payment_correspondent_analyzer_r175 import PaymentCorrespondentAnalyzerR175
+from korenet_infrastructure.services.tenant_config_analyzer_r175 import TenantConfigAnalyzerR175
+from korenet_infrastructure.services.payment_swift_gpi_dash_v2r175 import PaymentSwiftGPIDashV2R175
+from korenet_infrastructure.services.system_backup_analyzer_r175 import SystemBackupAnalyzerR175
+from korenet_infrastructure.services.payment_cash_pool_analyzer_r176 import PaymentCashPoolAnalyzerR176
+from korenet_infrastructure.services.tenant_usage_analyzer_v2r176 import TenantUsageAnalyzerV2R176
+from korenet_infrastructure.services.payment_reg_report_dash_r176 import PaymentRegReportDashR176
+from korenet_infrastructure.services.api_version_analyzer_r176 import APIVersionAnalyzerR176
+from korenet_infrastructure.services.payment_netting_dashboard_r176 import PaymentNettingDashboardR176
+from korenet_infrastructure.services.tenant_compliance_dash_v3r176 import TenantComplianceDashV3R176
+from korenet_infrastructure.services.payment_debit_dashboard_r176 import PaymentDebitDashboardR176
+from korenet_infrastructure.services.system_disk_analyzer_r176 import SystemDiskAnalyzerR176
+from korenet_infrastructure.services.payment_intra_group_dash_r177 import PaymentIntraGroupDashR177
+from korenet_infrastructure.services.tenant_data_analyzer_v2r177 import TenantDataAnalyzerV2R177
+from korenet_infrastructure.services.payment_swift_mt_dash_r177 import PaymentSwiftMTDashR177
+from korenet_infrastructure.services.api_response_analyzer_r177 import APIResponseAnalyzerR177
+from korenet_infrastructure.services.payment_fee_dashboard_r177 import PaymentFeeDashboardR177
+from korenet_infrastructure.services.tenant_license_dashboard_r177 import TenantLicenseDashboardR177
+from korenet_infrastructure.services.payment_recon_dashboard_r177 import PaymentReconDashboardR177
+from korenet_infrastructure.services.system_cpu_analyzer_r177 import SystemCPUAnalyzerR177
+from korenet_infrastructure.services.payment_beneficiary_dash_r178 import PaymentBeneficiaryDashR178
+from korenet_infrastructure.services.tenant_session_analyzer_r178 import TenantSessionAnalyzerR178
+from korenet_infrastructure.services.payment_cutoff_dashboard_r178 import PaymentCutoffDashboardR178
+from korenet_infrastructure.services.api_rate_analyzer_r178 import APIRateAnalyzerR178
+from korenet_infrastructure.services.payment_nostro_dashboard_v2r178 import PaymentNostroDashboardV2R178
+from korenet_infrastructure.services.tenant_feature_dashboard_r178 import TenantFeatureDashboardR178
+from korenet_infrastructure.services.payment_settlement_dash_v3r178 import PaymentSettlementDashV3R178
+from korenet_infrastructure.services.system_memory_analyzer_r178 import SystemMemoryAnalyzerR178
+from korenet_infrastructure.services.payment_sanctions_dash_r179 import PaymentSanctionsDashR179
+from korenet_infrastructure.services.tenant_webhook_analyzer_r179 import TenantWebhookAnalyzerR179
+from korenet_infrastructure.services.payment_clearing_dash_v2r179 import PaymentClearingDashV2R179
+from korenet_infrastructure.services.api_doc_dashboard_r179 import APIDocDashboardR179
+from korenet_infrastructure.services.payment_account_dashboard_r179 import PaymentAccountDashboardR179
+from korenet_infrastructure.services.tenant_rbac_dashboard_r179 import TenantRBACDashboardR179
+from korenet_infrastructure.services.payment_swift_dash_v2r179 import PaymentSwiftDashV2R179
+from korenet_infrastructure.services.system_thread_analyzer_r179 import SystemThreadAnalyzerR179
+from korenet_infrastructure.services.payment_duplicate_dash_r180 import PaymentDuplicateDashR180
+from korenet_infrastructure.services.tenant_ip_analyzer_r180 import TenantIPAnalyzerR180
+from korenet_infrastructure.services.payment_liquidity_dash_v3r180 import PaymentLiquidityDashV3R180
+from korenet_infrastructure.services.apicors_dashboard_r180 import APICORSDashboardR180
+from korenet_infrastructure.services.payment_nostro_alert_dash_r180 import PaymentNostroAlertDashR180
+from korenet_infrastructure.services.tenant_mfa_dashboard_r180 import TenantMFADashboardR180
+from korenet_infrastructure.services.payment_scheme_analyzer_r180 import PaymentSchemeAnalyzerR180
+from korenet_infrastructure.services.system_connection_analyzer_r180 import SystemConnectionAnalyzerR180
+from korenet_infrastructure.services.payment_bulk_file_dash_r181 import PaymentBulkFileDashR181
+from korenet_infrastructure.services.tenant_password_analyzer_r181 import TenantPasswordAnalyzerR181
+from korenet_infrastructure.services.payment_hedging_dash_r181 import PaymentHedgingDashR181
+from korenet_infrastructure.services.api_log_dashboard_r181 import APILogDashboardR181
+from korenet_infrastructure.services.payment_clearing_window_dash_r181 import PaymentClearingWindowDashR181
+from korenet_infrastructure.services.tenant_o_auth_dashboard_r181 import TenantOAuthDashboardR181
+from korenet_infrastructure.services.payment_swift_ack_dash_r181 import PaymentSwiftAckDashR181
+from korenet_infrastructure.services.system_queue_analyzer_r181 import SystemQueueAnalyzerR181
+from korenet_infrastructure.services.payment_direct_debit_dash_r182 import PaymentDirectDebitDashR182
+from korenet_infrastructure.services.tenant_quota_dashboard_r182 import TenantQuotaDashboardR182
+from korenet_infrastructure.services.payment_nostro_funding_dash_r182 import PaymentNostroFundingDashR182
+from korenet_infrastructure.services.api_endpoint_dash_v2r182 import APIEndpointDashV2R182
+from korenet_infrastructure.services.payment_reg_hold_dash_r182 import PaymentRegHoldDashR182
+from korenet_infrastructure.services.tenant_sso_dashboard_r182 import TenantSSODashboardR182
+from korenet_infrastructure.services.payment_batch_dashboard_r182 import PaymentBatchDashboardR182
+from korenet_infrastructure.services.system_storage_analyzer_r182 import SystemStorageAnalyzerR182
+from korenet_infrastructure.services.payment_mandate_dash_r183 import PaymentMandateDashR183
+from korenet_infrastructure.services.tenant_retention_dash_r183 import TenantRetentionDashR183
+from korenet_infrastructure.services.payment_cross_currency_dash_r183 import PaymentCrossCurrencyDashR183
+from korenet_infrastructure.services.apiws_broadcast_dash_r183 import APIWSBroadcastDashR183
+from korenet_infrastructure.services.payment_nostro_interest_dash_r183 import PaymentNostroInterestDashR183
+from korenet_infrastructure.services.tenant_audit_log_dash_r183 import TenantAuditLogDashR183
+from korenet_infrastructure.services.payment_recall_dash_r183 import PaymentRecallDashR183
+from korenet_infrastructure.services.system_cron_dashboard_r183 import SystemCronDashboardR183
+from korenet_infrastructure.services.payment_standing_order_dash_r184 import PaymentStandingOrderDashR184
+from korenet_infrastructure.services.tenant_compliance_wf_dash_r184 import TenantComplianceWFDashR184
+from korenet_infrastructure.services.payment_fx_forward_dash_r184 import PaymentFXForwardDashR184
+from korenet_infrastructure.services.api_graph_ql_dash_r184 import APIGraphQLDashR184
+from korenet_infrastructure.services.payment_clearing_exception_dash_r184 import PaymentClearingExceptionDashR184
+from korenet_infrastructure.services.tenant_access_review_dash_r184 import TenantAccessReviewDashR184
+from korenet_infrastructure.services.payment_swift_field_dash_r184 import PaymentSwiftFieldDashR184
+from korenet_infrastructure.services.system_resource_dash_r184 import SystemResourceDashR184
+from korenet_infrastructure.services.payment_payroll_dash_r185 import PaymentPayrollDashR185
+from korenet_infrastructure.services.tenant_lineage_dash_r185 import TenantLineageDashR185
+from korenet_infrastructure.services.payment_nostro_statement_dash_r185 import PaymentNostroStatementDashR185
+from korenet_infrastructure.services.api_rate_limit_dash_r185 import APIRateLimitDashR185
+from korenet_infrastructure.services.payment_beneficiary_dash_v2r185 import PaymentBeneficiaryDashV2R185
+from korenet_infrastructure.services.tenant_key_mgmt_dash_r185 import TenantKeyMgmtDashR185
+from korenet_infrastructure.services.payment_settlement_confirm_dash_r185 import PaymentSettlementConfirmDashR185
+from korenet_infrastructure.services.system_latency_dash_r185 import SystemLatencyDashR185
+from korenet_infrastructure.services.payment_tax_dash_r186 import PaymentTaxDashR186
+from korenet_infrastructure.services.tenant_gdpr_dash_r186 import TenantGDPRDashR186
+from korenet_infrastructure.services.payment_clearing_house_dash_r186 import PaymentClearingHouseDashR186
+from korenet_infrastructure.services.api_retry_dash_r186 import APIRetryDashR186
+from korenet_infrastructure.services.payment_nostro_pool_dash_r186 import PaymentNostroPoolDashR186
+from korenet_infrastructure.services.tenant_cert_mgr_dash_r186 import TenantCertMgrDashR186
+from korenet_infrastructure.services.payment_swift_gpi_notify_dash_r186 import PaymentSwiftGPINotifyDashR186
+from korenet_infrastructure.services.system_dns_dash_r186 import SystemDNSDashR186
+from korenet_infrastructure.services.payment_escrow_dispute_dash_r187 import PaymentEscrowDisputeDashR187
+from korenet_infrastructure.services.tenant_data_class_dash_r187 import TenantDataClassDashR187
+from korenet_infrastructure.services.payment_liquidity_stress_dash_r187 import PaymentLiquidityStressDashR187
+from korenet_infrastructure.services.api_schema_evo_dash_r187 import APISchemaEvoDashR187
+from korenet_infrastructure.services.payment_acct_val_dash_r187 import PaymentAcctValDashR187
+from korenet_infrastructure.services.tenant_incident_dash_r187 import TenantIncidentDashR187
+from korenet_infrastructure.services.payment_settle_window_dash_r187 import PaymentSettleWindowDashR187
+from korenet_infrastructure.services.system_firewall_dash_r187 import SystemFirewallDashR187
+from korenet_infrastructure.services.payment_chargeback_dash_r188 import PaymentChargebackDashR188
+from korenet_infrastructure.services.tenant_multi_region_dash_r188 import TenantMultiRegionDashR188
+from korenet_infrastructure.services.payment_nostro_overdraft_dash_r188 import PaymentNostroOverdraftDashR188
+from korenet_infrastructure.services.api_traffic_mirror_dash_r188 import APITrafficMirrorDashR188
+from korenet_infrastructure.services.payment_clearing_priority_dash_r188 import PaymentClearingPriorityDashR188
+from korenet_infrastructure.services.tenant_backup_dash_r188 import TenantBackupDashR188
+from korenet_infrastructure.services.payment_swift_mx_dash_r188 import PaymentSwiftMXDashR188
+from korenet_infrastructure.services.system_load_shed_dash_r188 import SystemLoadShedDashR188
+from korenet_infrastructure.services.payment_bulk_recon_dash_r189 import PaymentBulkReconDashR189
+from korenet_infrastructure.services.tenant_compliance_report_dash_r189 import TenantComplianceReportDashR189
+from korenet_infrastructure.services.payment_currency_exposure_dash_r189 import PaymentCurrencyExposureDashR189
+from korenet_infrastructure.services.api_health_dash_v2r189 import APIHealthDashV2R189
+from korenet_infrastructure.services.payment_nostro_aging_dash_r189 import PaymentNostroAgingDashR189
+from korenet_infrastructure.services.tenant_secret_rot_dash_r189 import TenantSecretRotDashR189
+from korenet_infrastructure.services.payment_settlement_proof_dash_r189 import PaymentSettlementProofDashR189
+from korenet_infrastructure.services.system_process_dash_r189 import SystemProcessDashR189
+from korenet_infrastructure.services.payment_inward_remitt_dash_r190 import PaymentInwardRemittDashR190
+from korenet_infrastructure.services.tenant_data_quality_dash_r190 import TenantDataQualityDashR190
+from korenet_infrastructure.services.payment_fx_spot_dash_r190 import PaymentFXSpotDashR190
+from korenet_infrastructure.services.api_deduplicator_dash_r190 import APIDeduplicatorDashR190
+from korenet_infrastructure.services.payment_clearing_net_dash_r190 import PaymentClearingNetDashR190
+from korenet_infrastructure.services.tenant_policy_dash_r190 import TenantPolicyDashR190
+from korenet_infrastructure.services.payment_swift_case_dash_r190 import PaymentSwiftCaseDashR190
+from korenet_infrastructure.services.system_discovery_dash_r190 import SystemDiscoveryDashR190
+from korenet_infrastructure.services.payment_outward_remitt_dash_r191 import PaymentOutwardRemittDashR191
+from korenet_infrastructure.services.tenant_api_analytics_dash_r191 import TenantAPIAnalyticsDashR191
+from korenet_infrastructure.services.payment_nostro_liq_dash_r191 import PaymentNostroLiqDashR191
+from korenet_infrastructure.services.api_gateway_auth_dash_r191 import APIGatewayAuthDashR191
+from korenet_infrastructure.services.payment_ben_blacklist_dash_r191 import PaymentBenBlacklistDashR191
+from korenet_infrastructure.services.tenant_audit_wf_dash_r191 import TenantAuditWFDashR191
+from korenet_infrastructure.services.payment_settle_chain_dash_r191 import PaymentSettleChainDashR191
+from korenet_infrastructure.services.system_container_dash_r191 import SystemContainerDashR191
+from korenet_infrastructure.services.payment_trade_fin_dash_r192 import PaymentTradeFinDashR192
+from korenet_infrastructure.services.tenant_data_gov_dash_r192 import TenantDataGovDashR192
+from korenet_infrastructure.services.payment_clearing_batch_dash_r192 import PaymentClearingBatchDashR192
+from korenet_infrastructure.services.api_transform_dash_r192 import APITransformDashR192
+from korenet_infrastructure.services.payment_nostro_vostro_dash_r192 import PaymentNostroVostroDashR192
+from korenet_infrastructure.services.tenant_training_dash_r192 import TenantTrainingDashR192
+from korenet_infrastructure.services.payment_swift_parse_dash_r192 import PaymentSwiftParseDashR192
+from korenet_infrastructure.services.system_vault_dash_r192 import SystemVaultDashR192
+from korenet_infrastructure.services.payment_loc_dash_r193 import PaymentLOCDashR193
+from korenet_infrastructure.services.tenant_config_drift_dash_r193 import TenantConfigDriftDashR193
+from korenet_infrastructure.services.payment_liq_reserve_dash_r193 import PaymentLiqReserveDashR193
+from korenet_infrastructure.services.api_contract_dash_r193 import APIContractDashR193
+from korenet_infrastructure.services.payment_acct_hier_dash_r193 import PaymentAcctHierDashR193
+from korenet_infrastructure.services.tenant_escalator_dash_r193 import TenantEscalatorDashR193
+from korenet_infrastructure.services.payment_settle_rollback_dash_r193 import PaymentSettleRollbackDashR193
+from korenet_infrastructure.services.system_log_ship_dash_r193 import SystemLogShipDashR193
+from korenet_infrastructure.services.payment_guarantee_dash_r194 import PaymentGuaranteeDashR194
+from korenet_infrastructure.services.tenant_isolator_dash_r194 import TenantIsolatorDashR194
+from korenet_infrastructure.services.payment_nostro_limit_dash_r194 import PaymentNostroLimitDashR194
+from korenet_infrastructure.services.api_perf_profile_dash_r194 import APIPerfProfileDashR194
+from korenet_infrastructure.services.payment_clear_retry_dash_r194 import PaymentClearRetryDashR194
+from korenet_infrastructure.services.tenant_certifier_dash_r194 import TenantCertifierDashR194
+from korenet_infrastructure.services.payment_swift_bulk_dash_r194 import PaymentSwiftBulkDashR194
+from korenet_infrastructure.services.system_artifact_dash_r194 import SystemArtifactDashR194
+from korenet_infrastructure.services.payment_collection_dash_r195 import PaymentCollectionDashR195
+from korenet_infrastructure.services.tenant_migration_dash_r195 import TenantMigrationDashR195
+from korenet_infrastructure.services.payment_fx_option_dash_r195 import PaymentFXOptionDashR195
+from korenet_infrastructure.services.api_deprecation_dash_r195 import APIDeprecationDashR195
+from korenet_infrastructure.services.payment_nostro_txn_dash_r195 import PaymentNostroTxnDashR195
+from korenet_infrastructure.services.tenant_gap_analyzer_dash_r195 import TenantGapAnalyzerDashR195
+from korenet_infrastructure.services.payment_settle_instr_dash_r195 import PaymentSettleInstrDashR195
+from korenet_infrastructure.services.system_deploy_rollback_dash_r195 import SystemDeployRollbackDashR195
+from korenet_infrastructure.services.payment_disburse_dash_r196 import PaymentDisburseDashR196
+from korenet_infrastructure.services.tenant_quota_dash_v2r196 import TenantQuotaDashV2R196
+from korenet_infrastructure.services.payment_clearing_fee_dash_r196 import PaymentClearingFeeDashR196
+from korenet_infrastructure.services.api_batch_dash_r196 import APIBatchDashR196
+from korenet_infrastructure.services.payment_nostro_stmt_dash_r196 import PaymentNostroStmtDashR196
+from korenet_infrastructure.services.tenant_sec_posture_dash_r196 import TenantSecPostureDashR196
+from korenet_infrastructure.services.payment_swift_gpi_broadcast_dash_r196 import PaymentSwiftGPIBroadcastDashR196
+from korenet_infrastructure.services.system_canary_dash_r196 import SystemCanaryDashR196
+from korenet_infrastructure.services.payment_refund_dash_r197 import PaymentRefundDashR197
+from korenet_infrastructure.services.tenant_anon_dash_r197 import TenantAnonDashR197
+from korenet_infrastructure.services.payment_liq_dash_v4r197 import PaymentLiqDashV4R197
+from korenet_infrastructure.services.api_circuit_dash_v2r197 import APICircuitDashV2R197
+from korenet_infrastructure.services.payment_ben_due_dil_dash_r197 import PaymentBenDueDilDashR197
+from korenet_infrastructure.services.tenant_comp_cert_dash_r197 import TenantCompCertDashR197
+from korenet_infrastructure.services.payment_settle_except_dash_r197 import PaymentSettleExceptDashR197
+from korenet_infrastructure.services.system_bg_switch_dash_r197 import SystemBGSwitchDashR197
+from korenet_infrastructure.services.payment_sched_transfer_dash_r198 import PaymentSchedTransferDashR198
+from korenet_infrastructure.services.tenant_event_src_dash_r198 import TenantEventSrcDashR198
+from korenet_infrastructure.services.payment_nostro_fcst_dash_r198 import PaymentNostroFcstDashR198
+from korenet_infrastructure.services.api_discovery_dash_r198 import APIDiscoveryDashR198
+from korenet_infrastructure.services.payment_clear_instr_dash_r198 import PaymentClearInstrDashR198
+from korenet_infrastructure.services.tenant_retention_dash_v2r198 import TenantRetentionDashV2R198
+from korenet_infrastructure.services.payment_swift_map_dash_r198 import PaymentSwiftMapDashR198
+from korenet_infrastructure.services.system_rollback_dash_r198 import SystemRollbackDashR198
+from korenet_infrastructure.services.payment_recur_bill_dash_r199 import PaymentRecurBillDashR199
+from korenet_infrastructure.services.tenant_obs_dash_r199 import TenantObsDashR199
+from korenet_infrastructure.services.payment_fx_vol_dash_r199 import PaymentFXVolDashR199
+from korenet_infrastructure.services.api_req_prio_dash_r199 import APIReqPrioDashR199
+from korenet_infrastructure.services.payment_nostro_recon_dash_r199 import PaymentNostroReconDashR199
+from korenet_infrastructure.services.tenant_comp_dash_v3r199 import TenantCompDashV3R199
+from korenet_infrastructure.services.payment_settle_time_dash_r199 import PaymentSettleTimeDashR199
+from korenet_infrastructure.services.system_shutdown_dash_r199 import SystemShutdownDashR199
+from korenet_infrastructure.services.payment_global_hub_dash_r200 import PaymentGlobalHubDashR200
+from korenet_infrastructure.services.tenant_gov_dash_v2r200 import TenantGovDashV2R200
+from korenet_infrastructure.services.payment_liq_auction_dash_r200 import PaymentLiqAuctionDashR200
+from korenet_infrastructure.services.api_replay_dash_r200 import APIReplayDashR200
+from korenet_infrastructure.services.payment_clear_expose_dash_r200 import PaymentClearExposeDashR200
+from korenet_infrastructure.services.tenant_risk_dash_r200 import TenantRiskDashR200
+from korenet_infrastructure.services.payment_swift_tracker_dash_r200 import PaymentSwiftTrackerDashR200
+from korenet_infrastructure.services.system_forecast_dash_r200 import SystemForecastDashR200
 system_log_analyzer_mgr = SystemLogAnalyzer()
 
 @app.post("/api/system_log_analyzer/create")
@@ -22122,4 +22442,7364 @@ async def get_system_log_analyzer(item_id: str):
     item = system_log_analyzer_mgr.get(item_id)
     if not item:
         return {"error": "Not found"}
+    return item.to_dict()
+
+
+cardIssuanceEngineR161 = CardIssuanceEngineR161()
+
+@app.post("/card-issuance-engine-r161/create")
+def create_card_issuance_engine_r161(data: dict = Body(...)):
+    item = cardIssuanceEngineR161.create(**data)
+    return item.to_dict()
+
+@app.get("/card-issuance-engine-r161/list")
+def list_card_issuance_engine_r161():
+    return [{"item": i.to_dict()} for i in cardIssuanceEngineR161.list_all()]
+
+@app.get("/card-issuance-engine-r161/dashboard")
+def dashboard_card_issuance_engine_r161():
+    return cardIssuanceEngineR161.get_dashboard()
+
+@app.get("/card-issuance-engine-r161/{item_id}")
+def get_card_issuance_engine_r161(item_id: str):
+    item = cardIssuanceEngineR161.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+cardTransactionProcessorR161 = CardTransactionProcessorR161()
+
+@app.post("/card-transaction-processor-r161/create")
+def create_card_transaction_processor_r161(data: dict = Body(...)):
+    item = cardTransactionProcessorR161.create(**data)
+    return item.to_dict()
+
+@app.get("/card-transaction-processor-r161/list")
+def list_card_transaction_processor_r161():
+    return [{"item": i.to_dict()} for i in cardTransactionProcessorR161.list_all()]
+
+@app.get("/card-transaction-processor-r161/dashboard")
+def dashboard_card_transaction_processor_r161():
+    return cardTransactionProcessorR161.get_dashboard()
+
+@app.get("/card-transaction-processor-r161/{item_id}")
+def get_card_transaction_processor_r161(item_id: str):
+    item = cardTransactionProcessorR161.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+creditLineOriginatorR161 = CreditLineOriginatorR161()
+
+@app.post("/credit-line-originator-r161/create")
+def create_credit_line_originator_r161(data: dict = Body(...)):
+    item = creditLineOriginatorR161.create(**data)
+    return item.to_dict()
+
+@app.get("/credit-line-originator-r161/list")
+def list_credit_line_originator_r161():
+    return [{"item": i.to_dict()} for i in creditLineOriginatorR161.list_all()]
+
+@app.get("/credit-line-originator-r161/dashboard")
+def dashboard_credit_line_originator_r161():
+    return creditLineOriginatorR161.get_dashboard()
+
+@app.get("/credit-line-originator-r161/{item_id}")
+def get_credit_line_originator_r161(item_id: str):
+    item = creditLineOriginatorR161.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+creditFacilityManagerR161 = CreditFacilityManagerR161()
+
+@app.post("/credit-facility-manager-r161/create")
+def create_credit_facility_manager_r161(data: dict = Body(...)):
+    item = creditFacilityManagerR161.create(**data)
+    return item.to_dict()
+
+@app.get("/credit-facility-manager-r161/list")
+def list_credit_facility_manager_r161():
+    return [{"item": i.to_dict()} for i in creditFacilityManagerR161.list_all()]
+
+@app.get("/credit-facility-manager-r161/dashboard")
+def dashboard_credit_facility_manager_r161():
+    return creditFacilityManagerR161.get_dashboard()
+
+@app.get("/credit-facility-manager-r161/{item_id}")
+def get_credit_facility_manager_r161(item_id: str):
+    item = creditFacilityManagerR161.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentCardAuthorizerR161 = PaymentCardAuthorizerR161()
+
+@app.post("/payment-card-authorizer-r161/create")
+def create_payment_card_authorizer_r161(data: dict = Body(...)):
+    item = paymentCardAuthorizerR161.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-card-authorizer-r161/list")
+def list_payment_card_authorizer_r161():
+    return [{"item": i.to_dict()} for i in paymentCardAuthorizerR161.list_all()]
+
+@app.get("/payment-card-authorizer-r161/dashboard")
+def dashboard_payment_card_authorizer_r161():
+    return paymentCardAuthorizerR161.get_dashboard()
+
+@app.get("/payment-card-authorizer-r161/{item_id}")
+def get_payment_card_authorizer_r161(item_id: str):
+    item = paymentCardAuthorizerR161.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+cardFraudDetectorR161 = CardFraudDetectorR161()
+
+@app.post("/card-fraud-detector-r161/create")
+def create_card_fraud_detector_r161(data: dict = Body(...)):
+    item = cardFraudDetectorR161.create(**data)
+    return item.to_dict()
+
+@app.get("/card-fraud-detector-r161/list")
+def list_card_fraud_detector_r161():
+    return [{"item": i.to_dict()} for i in cardFraudDetectorR161.list_all()]
+
+@app.get("/card-fraud-detector-r161/dashboard")
+def dashboard_card_fraud_detector_r161():
+    return cardFraudDetectorR161.get_dashboard()
+
+@app.get("/card-fraud-detector-r161/{item_id}")
+def get_card_fraud_detector_r161(item_id: str):
+    item = cardFraudDetectorR161.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+creditScoringEngineR161 = CreditScoringEngineR161()
+
+@app.post("/credit-scoring-engine-r161/create")
+def create_credit_scoring_engine_r161(data: dict = Body(...)):
+    item = creditScoringEngineR161.create(**data)
+    return item.to_dict()
+
+@app.get("/credit-scoring-engine-r161/list")
+def list_credit_scoring_engine_r161():
+    return [{"item": i.to_dict()} for i in creditScoringEngineR161.list_all()]
+
+@app.get("/credit-scoring-engine-r161/dashboard")
+def dashboard_credit_scoring_engine_r161():
+    return creditScoringEngineR161.get_dashboard()
+
+@app.get("/credit-scoring-engine-r161/{item_id}")
+def get_credit_scoring_engine_r161(item_id: str):
+    item = creditScoringEngineR161.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+cardLedgerManagerR161 = CardLedgerManagerR161()
+
+@app.post("/card-ledger-manager-r161/create")
+def create_card_ledger_manager_r161(data: dict = Body(...)):
+    item = cardLedgerManagerR161.create(**data)
+    return item.to_dict()
+
+@app.get("/card-ledger-manager-r161/list")
+def list_card_ledger_manager_r161():
+    return [{"item": i.to_dict()} for i in cardLedgerManagerR161.list_all()]
+
+@app.get("/card-ledger-manager-r161/dashboard")
+def dashboard_card_ledger_manager_r161():
+    return cardLedgerManagerR161.get_dashboard()
+
+@app.get("/card-ledger-manager-r161/{item_id}")
+def get_card_ledger_manager_r161(item_id: str):
+    item = cardLedgerManagerR161.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+cardPINManagementR162 = CardPINManagementR162()
+
+@app.post("/card-pin-management-r162/create")
+def create_card_pin_management_r162(data: dict = Body(...)):
+    item = cardPINManagementR162.create(**data)
+    return item.to_dict()
+
+@app.get("/card-pin-management-r162/list")
+def list_card_pin_management_r162():
+    return [{"item": i.to_dict()} for i in cardPINManagementR162.list_all()]
+
+@app.get("/card-pin-management-r162/dashboard")
+def dashboard_card_pin_management_r162():
+    return cardPINManagementR162.get_dashboard()
+
+@app.get("/card-pin-management-r162/{item_id}")
+def get_card_pin_management_r162(item_id: str):
+    item = cardPINManagementR162.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+cardTokenizationServiceR162 = CardTokenizationServiceR162()
+
+@app.post("/card-tokenization-service-r162/create")
+def create_card_tokenization_service_r162(data: dict = Body(...)):
+    item = cardTokenizationServiceR162.create(**data)
+    return item.to_dict()
+
+@app.get("/card-tokenization-service-r162/list")
+def list_card_tokenization_service_r162():
+    return [{"item": i.to_dict()} for i in cardTokenizationServiceR162.list_all()]
+
+@app.get("/card-tokenization-service-r162/dashboard")
+def dashboard_card_tokenization_service_r162():
+    return cardTokenizationServiceR162.get_dashboard()
+
+@app.get("/card-tokenization-service-r162/{item_id}")
+def get_card_tokenization_service_r162(item_id: str):
+    item = cardTokenizationServiceR162.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+creditLimitAdjusterR162 = CreditLimitAdjusterR162()
+
+@app.post("/credit-limit-adjuster-r162/create")
+def create_credit_limit_adjuster_r162(data: dict = Body(...)):
+    item = creditLimitAdjusterR162.create(**data)
+    return item.to_dict()
+
+@app.get("/credit-limit-adjuster-r162/list")
+def list_credit_limit_adjuster_r162():
+    return [{"item": i.to_dict()} for i in creditLimitAdjusterR162.list_all()]
+
+@app.get("/credit-limit-adjuster-r162/dashboard")
+def dashboard_credit_limit_adjuster_r162():
+    return creditLimitAdjusterR162.get_dashboard()
+
+@app.get("/credit-limit-adjuster-r162/{item_id}")
+def get_credit_limit_adjuster_r162(item_id: str):
+    item = creditLimitAdjusterR162.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+creditRiskAssessorR162 = CreditRiskAssessorR162()
+
+@app.post("/credit-risk-assessor-r162/create")
+def create_credit_risk_assessor_r162(data: dict = Body(...)):
+    item = creditRiskAssessorR162.create(**data)
+    return item.to_dict()
+
+@app.get("/credit-risk-assessor-r162/list")
+def list_credit_risk_assessor_r162():
+    return [{"item": i.to_dict()} for i in creditRiskAssessorR162.list_all()]
+
+@app.get("/credit-risk-assessor-r162/dashboard")
+def dashboard_credit_risk_assessor_r162():
+    return creditRiskAssessorR162.get_dashboard()
+
+@app.get("/credit-risk-assessor-r162/{item_id}")
+def get_credit_risk_assessor_r162(item_id: str):
+    item = creditRiskAssessorR162.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentCardSettlerR162 = PaymentCardSettlerR162()
+
+@app.post("/payment-card-settler-r162/create")
+def create_payment_card_settler_r162(data: dict = Body(...)):
+    item = paymentCardSettlerR162.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-card-settler-r162/list")
+def list_payment_card_settler_r162():
+    return [{"item": i.to_dict()} for i in paymentCardSettlerR162.list_all()]
+
+@app.get("/payment-card-settler-r162/dashboard")
+def dashboard_payment_card_settler_r162():
+    return paymentCardSettlerR162.get_dashboard()
+
+@app.get("/payment-card-settler-r162/{item_id}")
+def get_payment_card_settler_r162(item_id: str):
+    item = paymentCardSettlerR162.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+cardDisputeProcessorR162 = CardDisputeProcessorR162()
+
+@app.post("/card-dispute-processor-r162/create")
+def create_card_dispute_processor_r162(data: dict = Body(...)):
+    item = cardDisputeProcessorR162.create(**data)
+    return item.to_dict()
+
+@app.get("/card-dispute-processor-r162/list")
+def list_card_dispute_processor_r162():
+    return [{"item": i.to_dict()} for i in cardDisputeProcessorR162.list_all()]
+
+@app.get("/card-dispute-processor-r162/dashboard")
+def dashboard_card_dispute_processor_r162():
+    return cardDisputeProcessorR162.get_dashboard()
+
+@app.get("/card-dispute-processor-r162/{item_id}")
+def get_card_dispute_processor_r162(item_id: str):
+    item = cardDisputeProcessorR162.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+creditInterestCalculatorR162 = CreditInterestCalculatorR162()
+
+@app.post("/credit-interest-calculator-r162/create")
+def create_credit_interest_calculator_r162(data: dict = Body(...)):
+    item = creditInterestCalculatorR162.create(**data)
+    return item.to_dict()
+
+@app.get("/credit-interest-calculator-r162/list")
+def list_credit_interest_calculator_r162():
+    return [{"item": i.to_dict()} for i in creditInterestCalculatorR162.list_all()]
+
+@app.get("/credit-interest-calculator-r162/dashboard")
+def dashboard_credit_interest_calculator_r162():
+    return creditInterestCalculatorR162.get_dashboard()
+
+@app.get("/credit-interest-calculator-r162/{item_id}")
+def get_credit_interest_calculator_r162(item_id: str):
+    item = creditInterestCalculatorR162.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+cardRewardsProgramR162 = CardRewardsProgramR162()
+
+@app.post("/card-rewards-program-r162/create")
+def create_card_rewards_program_r162(data: dict = Body(...)):
+    item = cardRewardsProgramR162.create(**data)
+    return item.to_dict()
+
+@app.get("/card-rewards-program-r162/list")
+def list_card_rewards_program_r162():
+    return [{"item": i.to_dict()} for i in cardRewardsProgramR162.list_all()]
+
+@app.get("/card-rewards-program-r162/dashboard")
+def dashboard_card_rewards_program_r162():
+    return cardRewardsProgramR162.get_dashboard()
+
+@app.get("/card-rewards-program-r162/{item_id}")
+def get_card_rewards_program_r162(item_id: str):
+    item = cardRewardsProgramR162.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+cardEMVProcessorR163 = CardEMVProcessorR163()
+
+@app.post("/card-emv-processor-r163/create")
+def create_card_emv_processor_r163(data: dict = Body(...)):
+    item = cardEMVProcessorR163.create(**data)
+    return item.to_dict()
+
+@app.get("/card-emv-processor-r163/list")
+def list_card_emv_processor_r163():
+    return [{"item": i.to_dict()} for i in cardEMVProcessorR163.list_all()]
+
+@app.get("/card-emv-processor-r163/dashboard")
+def dashboard_card_emv_processor_r163():
+    return cardEMVProcessorR163.get_dashboard()
+
+@app.get("/card-emv-processor-r163/{item_id}")
+def get_card_emv_processor_r163(item_id: str):
+    item = cardEMVProcessorR163.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+cardContactlessHandlerR163 = CardContactlessHandlerR163()
+
+@app.post("/card-contactless-handler-r163/create")
+def create_card_contactless_handler_r163(data: dict = Body(...)):
+    item = cardContactlessHandlerR163.create(**data)
+    return item.to_dict()
+
+@app.get("/card-contactless-handler-r163/list")
+def list_card_contactless_handler_r163():
+    return [{"item": i.to_dict()} for i in cardContactlessHandlerR163.list_all()]
+
+@app.get("/card-contactless-handler-r163/dashboard")
+def dashboard_card_contactless_handler_r163():
+    return cardContactlessHandlerR163.get_dashboard()
+
+@app.get("/card-contactless-handler-r163/{item_id}")
+def get_card_contactless_handler_r163(item_id: str):
+    item = cardContactlessHandlerR163.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+creditDrawdownManagerR163 = CreditDrawdownManagerR163()
+
+@app.post("/credit-drawdown-manager-r163/create")
+def create_credit_drawdown_manager_r163(data: dict = Body(...)):
+    item = creditDrawdownManagerR163.create(**data)
+    return item.to_dict()
+
+@app.get("/credit-drawdown-manager-r163/list")
+def list_credit_drawdown_manager_r163():
+    return [{"item": i.to_dict()} for i in creditDrawdownManagerR163.list_all()]
+
+@app.get("/credit-drawdown-manager-r163/dashboard")
+def dashboard_credit_drawdown_manager_r163():
+    return creditDrawdownManagerR163.get_dashboard()
+
+@app.get("/credit-drawdown-manager-r163/{item_id}")
+def get_credit_drawdown_manager_r163(item_id: str):
+    item = creditDrawdownManagerR163.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+creditRepaymentEngineR163 = CreditRepaymentEngineR163()
+
+@app.post("/credit-repayment-engine-r163/create")
+def create_credit_repayment_engine_r163(data: dict = Body(...)):
+    item = creditRepaymentEngineR163.create(**data)
+    return item.to_dict()
+
+@app.get("/credit-repayment-engine-r163/list")
+def list_credit_repayment_engine_r163():
+    return [{"item": i.to_dict()} for i in creditRepaymentEngineR163.list_all()]
+
+@app.get("/credit-repayment-engine-r163/dashboard")
+def dashboard_credit_repayment_engine_r163():
+    return creditRepaymentEngineR163.get_dashboard()
+
+@app.get("/credit-repayment-engine-r163/{item_id}")
+def get_credit_repayment_engine_r163(item_id: str):
+    item = creditRepaymentEngineR163.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentCardBatchR163 = PaymentCardBatchR163()
+
+@app.post("/payment-card-batch-r163/create")
+def create_payment_card_batch_r163(data: dict = Body(...)):
+    item = paymentCardBatchR163.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-card-batch-r163/list")
+def list_payment_card_batch_r163():
+    return [{"item": i.to_dict()} for i in paymentCardBatchR163.list_all()]
+
+@app.get("/payment-card-batch-r163/dashboard")
+def dashboard_payment_card_batch_r163():
+    return paymentCardBatchR163.get_dashboard()
+
+@app.get("/payment-card-batch-r163/{item_id}")
+def get_payment_card_batch_r163(item_id: str):
+    item = paymentCardBatchR163.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+cardBINLookupR163 = CardBINLookupR163()
+
+@app.post("/card-bin-lookup-r163/create")
+def create_card_bin_lookup_r163(data: dict = Body(...)):
+    item = cardBINLookupR163.create(**data)
+    return item.to_dict()
+
+@app.get("/card-bin-lookup-r163/list")
+def list_card_bin_lookup_r163():
+    return [{"item": i.to_dict()} for i in cardBINLookupR163.list_all()]
+
+@app.get("/card-bin-lookup-r163/dashboard")
+def dashboard_card_bin_lookup_r163():
+    return cardBINLookupR163.get_dashboard()
+
+@app.get("/card-bin-lookup-r163/{item_id}")
+def get_card_bin_lookup_r163(item_id: str):
+    item = cardBINLookupR163.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+creditCollateralTrackerR163 = CreditCollateralTrackerR163()
+
+@app.post("/credit-collateral-tracker-r163/create")
+def create_credit_collateral_tracker_r163(data: dict = Body(...)):
+    item = creditCollateralTrackerR163.create(**data)
+    return item.to_dict()
+
+@app.get("/credit-collateral-tracker-r163/list")
+def list_credit_collateral_tracker_r163():
+    return [{"item": i.to_dict()} for i in creditCollateralTrackerR163.list_all()]
+
+@app.get("/credit-collateral-tracker-r163/dashboard")
+def dashboard_credit_collateral_tracker_r163():
+    return creditCollateralTrackerR163.get_dashboard()
+
+@app.get("/credit-collateral-tracker-r163/{item_id}")
+def get_credit_collateral_tracker_r163(item_id: str):
+    item = creditCollateralTrackerR163.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+cardStatementGeneratorR163 = CardStatementGeneratorR163()
+
+@app.post("/card-statement-generator-r163/create")
+def create_card_statement_generator_r163(data: dict = Body(...)):
+    item = cardStatementGeneratorR163.create(**data)
+    return item.to_dict()
+
+@app.get("/card-statement-generator-r163/list")
+def list_card_statement_generator_r163():
+    return [{"item": i.to_dict()} for i in cardStatementGeneratorR163.list_all()]
+
+@app.get("/card-statement-generator-r163/dashboard")
+def dashboard_card_statement_generator_r163():
+    return cardStatementGeneratorR163.get_dashboard()
+
+@app.get("/card-statement-generator-r163/{item_id}")
+def get_card_statement_generator_r163(item_id: str):
+    item = cardStatementGeneratorR163.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+cardVirtualIssuerR164 = CardVirtualIssuerR164()
+
+@app.post("/card-virtual-issuer-r164/create")
+def create_card_virtual_issuer_r164(data: dict = Body(...)):
+    item = cardVirtualIssuerR164.create(**data)
+    return item.to_dict()
+
+@app.get("/card-virtual-issuer-r164/list")
+def list_card_virtual_issuer_r164():
+    return [{"item": i.to_dict()} for i in cardVirtualIssuerR164.list_all()]
+
+@app.get("/card-virtual-issuer-r164/dashboard")
+def dashboard_card_virtual_issuer_r164():
+    return cardVirtualIssuerR164.get_dashboard()
+
+@app.get("/card-virtual-issuer-r164/{item_id}")
+def get_card_virtual_issuer_r164(item_id: str):
+    item = cardVirtualIssuerR164.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+card3DSecureGatewayR164 = Card3DSecureGatewayR164()
+
+@app.post("/card3d-secure-gateway-r164/create")
+def create_card3d_secure_gateway_r164(data: dict = Body(...)):
+    item = card3DSecureGatewayR164.create(**data)
+    return item.to_dict()
+
+@app.get("/card3d-secure-gateway-r164/list")
+def list_card3d_secure_gateway_r164():
+    return [{"item": i.to_dict()} for i in card3DSecureGatewayR164.list_all()]
+
+@app.get("/card3d-secure-gateway-r164/dashboard")
+def dashboard_card3d_secure_gateway_r164():
+    return card3DSecureGatewayR164.get_dashboard()
+
+@app.get("/card3d-secure-gateway-r164/{item_id}")
+def get_card3d_secure_gateway_r164(item_id: str):
+    item = card3DSecureGatewayR164.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+creditFacilityReviewR164 = CreditFacilityReviewR164()
+
+@app.post("/credit-facility-review-r164/create")
+def create_credit_facility_review_r164(data: dict = Body(...)):
+    item = creditFacilityReviewR164.create(**data)
+    return item.to_dict()
+
+@app.get("/credit-facility-review-r164/list")
+def list_credit_facility_review_r164():
+    return [{"item": i.to_dict()} for i in creditFacilityReviewR164.list_all()]
+
+@app.get("/credit-facility-review-r164/dashboard")
+def dashboard_credit_facility_review_r164():
+    return creditFacilityReviewR164.get_dashboard()
+
+@app.get("/credit-facility-review-r164/{item_id}")
+def get_credit_facility_review_r164(item_id: str):
+    item = creditFacilityReviewR164.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+creditCovenantMonitorR164 = CreditCovenantMonitorR164()
+
+@app.post("/credit-covenant-monitor-r164/create")
+def create_credit_covenant_monitor_r164(data: dict = Body(...)):
+    item = creditCovenantMonitorR164.create(**data)
+    return item.to_dict()
+
+@app.get("/credit-covenant-monitor-r164/list")
+def list_credit_covenant_monitor_r164():
+    return [{"item": i.to_dict()} for i in creditCovenantMonitorR164.list_all()]
+
+@app.get("/credit-covenant-monitor-r164/dashboard")
+def dashboard_credit_covenant_monitor_r164():
+    return creditCovenantMonitorR164.get_dashboard()
+
+@app.get("/credit-covenant-monitor-r164/{item_id}")
+def get_credit_covenant_monitor_r164(item_id: str):
+    item = creditCovenantMonitorR164.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentCardRefunderR164 = PaymentCardRefunderR164()
+
+@app.post("/payment-card-refunder-r164/create")
+def create_payment_card_refunder_r164(data: dict = Body(...)):
+    item = paymentCardRefunderR164.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-card-refunder-r164/list")
+def list_payment_card_refunder_r164():
+    return [{"item": i.to_dict()} for i in paymentCardRefunderR164.list_all()]
+
+@app.get("/payment-card-refunder-r164/dashboard")
+def dashboard_payment_card_refunder_r164():
+    return paymentCardRefunderR164.get_dashboard()
+
+@app.get("/payment-card-refunder-r164/{item_id}")
+def get_payment_card_refunder_r164(item_id: str):
+    item = paymentCardRefunderR164.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+cardMerchantSettlerR164 = CardMerchantSettlerR164()
+
+@app.post("/card-merchant-settler-r164/create")
+def create_card_merchant_settler_r164(data: dict = Body(...)):
+    item = cardMerchantSettlerR164.create(**data)
+    return item.to_dict()
+
+@app.get("/card-merchant-settler-r164/list")
+def list_card_merchant_settler_r164():
+    return [{"item": i.to_dict()} for i in cardMerchantSettlerR164.list_all()]
+
+@app.get("/card-merchant-settler-r164/dashboard")
+def dashboard_card_merchant_settler_r164():
+    return cardMerchantSettlerR164.get_dashboard()
+
+@app.get("/card-merchant-settler-r164/{item_id}")
+def get_card_merchant_settler_r164(item_id: str):
+    item = cardMerchantSettlerR164.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+creditExposureCalculatorR164 = CreditExposureCalculatorR164()
+
+@app.post("/credit-exposure-calculator-r164/create")
+def create_credit_exposure_calculator_r164(data: dict = Body(...)):
+    item = creditExposureCalculatorR164.create(**data)
+    return item.to_dict()
+
+@app.get("/credit-exposure-calculator-r164/list")
+def list_credit_exposure_calculator_r164():
+    return [{"item": i.to_dict()} for i in creditExposureCalculatorR164.list_all()]
+
+@app.get("/credit-exposure-calculator-r164/dashboard")
+def dashboard_credit_exposure_calculator_r164():
+    return creditExposureCalculatorR164.get_dashboard()
+
+@app.get("/credit-exposure-calculator-r164/{item_id}")
+def get_credit_exposure_calculator_r164(item_id: str):
+    item = creditExposureCalculatorR164.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+cardLoyaltyEngineR164 = CardLoyaltyEngineR164()
+
+@app.post("/card-loyalty-engine-r164/create")
+def create_card_loyalty_engine_r164(data: dict = Body(...)):
+    item = cardLoyaltyEngineR164.create(**data)
+    return item.to_dict()
+
+@app.get("/card-loyalty-engine-r164/list")
+def list_card_loyalty_engine_r164():
+    return [{"item": i.to_dict()} for i in cardLoyaltyEngineR164.list_all()]
+
+@app.get("/card-loyalty-engine-r164/dashboard")
+def dashboard_card_loyalty_engine_r164():
+    return cardLoyaltyEngineR164.get_dashboard()
+
+@app.get("/card-loyalty-engine-r164/{item_id}")
+def get_card_loyalty_engine_r164(item_id: str):
+    item = cardLoyaltyEngineR164.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+cardPrepaidManagerR165 = CardPrepaidManagerR165()
+
+@app.post("/card-prepaid-manager-r165/create")
+def create_card_prepaid_manager_r165(data: dict = Body(...)):
+    item = cardPrepaidManagerR165.create(**data)
+    return item.to_dict()
+
+@app.get("/card-prepaid-manager-r165/list")
+def list_card_prepaid_manager_r165():
+    return [{"item": i.to_dict()} for i in cardPrepaidManagerR165.list_all()]
+
+@app.get("/card-prepaid-manager-r165/dashboard")
+def dashboard_card_prepaid_manager_r165():
+    return cardPrepaidManagerR165.get_dashboard()
+
+@app.get("/card-prepaid-manager-r165/{item_id}")
+def get_card_prepaid_manager_r165(item_id: str):
+    item = cardPrepaidManagerR165.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+cardChargebackEngineR165 = CardChargebackEngineR165()
+
+@app.post("/card-chargeback-engine-r165/create")
+def create_card_chargeback_engine_r165(data: dict = Body(...)):
+    item = cardChargebackEngineR165.create(**data)
+    return item.to_dict()
+
+@app.get("/card-chargeback-engine-r165/list")
+def list_card_chargeback_engine_r165():
+    return [{"item": i.to_dict()} for i in cardChargebackEngineR165.list_all()]
+
+@app.get("/card-chargeback-engine-r165/dashboard")
+def dashboard_card_chargeback_engine_r165():
+    return cardChargebackEngineR165.get_dashboard()
+
+@app.get("/card-chargeback-engine-r165/{item_id}")
+def get_card_chargeback_engine_r165(item_id: str):
+    item = cardChargebackEngineR165.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+creditLineRenewalR165 = CreditLineRenewalR165()
+
+@app.post("/credit-line-renewal-r165/create")
+def create_credit_line_renewal_r165(data: dict = Body(...)):
+    item = creditLineRenewalR165.create(**data)
+    return item.to_dict()
+
+@app.get("/credit-line-renewal-r165/list")
+def list_credit_line_renewal_r165():
+    return [{"item": i.to_dict()} for i in creditLineRenewalR165.list_all()]
+
+@app.get("/credit-line-renewal-r165/dashboard")
+def dashboard_credit_line_renewal_r165():
+    return creditLineRenewalR165.get_dashboard()
+
+@app.get("/credit-line-renewal-r165/{item_id}")
+def get_credit_line_renewal_r165(item_id: str):
+    item = creditLineRenewalR165.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+creditUtilizationTrackerR165 = CreditUtilizationTrackerR165()
+
+@app.post("/credit-utilization-tracker-r165/create")
+def create_credit_utilization_tracker_r165(data: dict = Body(...)):
+    item = creditUtilizationTrackerR165.create(**data)
+    return item.to_dict()
+
+@app.get("/credit-utilization-tracker-r165/list")
+def list_credit_utilization_tracker_r165():
+    return [{"item": i.to_dict()} for i in creditUtilizationTrackerR165.list_all()]
+
+@app.get("/credit-utilization-tracker-r165/dashboard")
+def dashboard_credit_utilization_tracker_r165():
+    return creditUtilizationTrackerR165.get_dashboard()
+
+@app.get("/credit-utilization-tracker-r165/{item_id}")
+def get_credit_utilization_tracker_r165(item_id: str):
+    item = creditUtilizationTrackerR165.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentCardReconcilerR165 = PaymentCardReconcilerR165()
+
+@app.post("/payment-card-reconciler-r165/create")
+def create_payment_card_reconciler_r165(data: dict = Body(...)):
+    item = paymentCardReconcilerR165.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-card-reconciler-r165/list")
+def list_payment_card_reconciler_r165():
+    return [{"item": i.to_dict()} for i in paymentCardReconcilerR165.list_all()]
+
+@app.get("/payment-card-reconciler-r165/dashboard")
+def dashboard_payment_card_reconciler_r165():
+    return paymentCardReconcilerR165.get_dashboard()
+
+@app.get("/payment-card-reconciler-r165/{item_id}")
+def get_payment_card_reconciler_r165(item_id: str):
+    item = paymentCardReconcilerR165.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+cardNetworkRouterR165 = CardNetworkRouterR165()
+
+@app.post("/card-network-router-r165/create")
+def create_card_network_router_r165(data: dict = Body(...)):
+    item = cardNetworkRouterR165.create(**data)
+    return item.to_dict()
+
+@app.get("/card-network-router-r165/list")
+def list_card_network_router_r165():
+    return [{"item": i.to_dict()} for i in cardNetworkRouterR165.list_all()]
+
+@app.get("/card-network-router-r165/dashboard")
+def dashboard_card_network_router_r165():
+    return cardNetworkRouterR165.get_dashboard()
+
+@app.get("/card-network-router-r165/{item_id}")
+def get_card_network_router_r165(item_id: str):
+    item = cardNetworkRouterR165.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+creditProvisioningEngineR165 = CreditProvisioningEngineR165()
+
+@app.post("/credit-provisioning-engine-r165/create")
+def create_credit_provisioning_engine_r165(data: dict = Body(...)):
+    item = creditProvisioningEngineR165.create(**data)
+    return item.to_dict()
+
+@app.get("/credit-provisioning-engine-r165/list")
+def list_credit_provisioning_engine_r165():
+    return [{"item": i.to_dict()} for i in creditProvisioningEngineR165.list_all()]
+
+@app.get("/credit-provisioning-engine-r165/dashboard")
+def dashboard_credit_provisioning_engine_r165():
+    return creditProvisioningEngineR165.get_dashboard()
+
+@app.get("/credit-provisioning-engine-r165/{item_id}")
+def get_credit_provisioning_engine_r165(item_id: str):
+    item = creditProvisioningEngineR165.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+cardComplianceMonitorR165 = CardComplianceMonitorR165()
+
+@app.post("/card-compliance-monitor-r165/create")
+def create_card_compliance_monitor_r165(data: dict = Body(...)):
+    item = cardComplianceMonitorR165.create(**data)
+    return item.to_dict()
+
+@app.get("/card-compliance-monitor-r165/list")
+def list_card_compliance_monitor_r165():
+    return [{"item": i.to_dict()} for i in cardComplianceMonitorR165.list_all()]
+
+@app.get("/card-compliance-monitor-r165/dashboard")
+def dashboard_card_compliance_monitor_r165():
+    return cardComplianceMonitorR165.get_dashboard()
+
+@app.get("/card-compliance-monitor-r165/{item_id}")
+def get_card_compliance_monitor_r165(item_id: str):
+    item = cardComplianceMonitorR165.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+cardFleetManagerR166 = CardFleetManagerR166()
+
+@app.post("/card-fleet-manager-r166/create")
+def create_card_fleet_manager_r166(data: dict = Body(...)):
+    item = cardFleetManagerR166.create(**data)
+    return item.to_dict()
+
+@app.get("/card-fleet-manager-r166/list")
+def list_card_fleet_manager_r166():
+    return [{"item": i.to_dict()} for i in cardFleetManagerR166.list_all()]
+
+@app.get("/card-fleet-manager-r166/dashboard")
+def dashboard_card_fleet_manager_r166():
+    return cardFleetManagerR166.get_dashboard()
+
+@app.get("/card-fleet-manager-r166/{item_id}")
+def get_card_fleet_manager_r166(item_id: str):
+    item = cardFleetManagerR166.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+cardCorporateExpenseR166 = CardCorporateExpenseR166()
+
+@app.post("/card-corporate-expense-r166/create")
+def create_card_corporate_expense_r166(data: dict = Body(...)):
+    item = cardCorporateExpenseR166.create(**data)
+    return item.to_dict()
+
+@app.get("/card-corporate-expense-r166/list")
+def list_card_corporate_expense_r166():
+    return [{"item": i.to_dict()} for i in cardCorporateExpenseR166.list_all()]
+
+@app.get("/card-corporate-expense-r166/dashboard")
+def dashboard_card_corporate_expense_r166():
+    return cardCorporateExpenseR166.get_dashboard()
+
+@app.get("/card-corporate-expense-r166/{item_id}")
+def get_card_corporate_expense_r166(item_id: str):
+    item = cardCorporateExpenseR166.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+creditFacilityDrawdownR166 = CreditFacilityDrawdownR166()
+
+@app.post("/credit-facility-drawdown-r166/create")
+def create_credit_facility_drawdown_r166(data: dict = Body(...)):
+    item = creditFacilityDrawdownR166.create(**data)
+    return item.to_dict()
+
+@app.get("/credit-facility-drawdown-r166/list")
+def list_credit_facility_drawdown_r166():
+    return [{"item": i.to_dict()} for i in creditFacilityDrawdownR166.list_all()]
+
+@app.get("/credit-facility-drawdown-r166/dashboard")
+def dashboard_credit_facility_drawdown_r166():
+    return creditFacilityDrawdownR166.get_dashboard()
+
+@app.get("/credit-facility-drawdown-r166/{item_id}")
+def get_credit_facility_drawdown_r166(item_id: str):
+    item = creditFacilityDrawdownR166.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+creditRatingEngineR166 = CreditRatingEngineR166()
+
+@app.post("/credit-rating-engine-r166/create")
+def create_credit_rating_engine_r166(data: dict = Body(...)):
+    item = creditRatingEngineR166.create(**data)
+    return item.to_dict()
+
+@app.get("/credit-rating-engine-r166/list")
+def list_credit_rating_engine_r166():
+    return [{"item": i.to_dict()} for i in creditRatingEngineR166.list_all()]
+
+@app.get("/credit-rating-engine-r166/dashboard")
+def dashboard_credit_rating_engine_r166():
+    return creditRatingEngineR166.get_dashboard()
+
+@app.get("/credit-rating-engine-r166/{item_id}")
+def get_credit_rating_engine_r166(item_id: str):
+    item = creditRatingEngineR166.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentCardSwitchR166 = PaymentCardSwitchR166()
+
+@app.post("/payment-card-switch-r166/create")
+def create_payment_card_switch_r166(data: dict = Body(...)):
+    item = paymentCardSwitchR166.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-card-switch-r166/list")
+def list_payment_card_switch_r166():
+    return [{"item": i.to_dict()} for i in paymentCardSwitchR166.list_all()]
+
+@app.get("/payment-card-switch-r166/dashboard")
+def dashboard_payment_card_switch_r166():
+    return paymentCardSwitchR166.get_dashboard()
+
+@app.get("/payment-card-switch-r166/{item_id}")
+def get_payment_card_switch_r166(item_id: str):
+    item = paymentCardSwitchR166.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+cardSecurityModuleR166 = CardSecurityModuleR166()
+
+@app.post("/card-security-module-r166/create")
+def create_card_security_module_r166(data: dict = Body(...)):
+    item = cardSecurityModuleR166.create(**data)
+    return item.to_dict()
+
+@app.get("/card-security-module-r166/list")
+def list_card_security_module_r166():
+    return [{"item": i.to_dict()} for i in cardSecurityModuleR166.list_all()]
+
+@app.get("/card-security-module-r166/dashboard")
+def dashboard_card_security_module_r166():
+    return cardSecurityModuleR166.get_dashboard()
+
+@app.get("/card-security-module-r166/{item_id}")
+def get_card_security_module_r166(item_id: str):
+    item = cardSecurityModuleR166.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+creditWorkoutManagerR166 = CreditWorkoutManagerR166()
+
+@app.post("/credit-workout-manager-r166/create")
+def create_credit_workout_manager_r166(data: dict = Body(...)):
+    item = creditWorkoutManagerR166.create(**data)
+    return item.to_dict()
+
+@app.get("/credit-workout-manager-r166/list")
+def list_credit_workout_manager_r166():
+    return [{"item": i.to_dict()} for i in creditWorkoutManagerR166.list_all()]
+
+@app.get("/credit-workout-manager-r166/dashboard")
+def dashboard_credit_workout_manager_r166():
+    return creditWorkoutManagerR166.get_dashboard()
+
+@app.get("/credit-workout-manager-r166/{item_id}")
+def get_credit_workout_manager_r166(item_id: str):
+    item = creditWorkoutManagerR166.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+cardAnalyticsDashboardR166 = CardAnalyticsDashboardR166()
+
+@app.post("/card-analytics-dashboard-r166/create")
+def create_card_analytics_dashboard_r166(data: dict = Body(...)):
+    item = cardAnalyticsDashboardR166.create(**data)
+    return item.to_dict()
+
+@app.get("/card-analytics-dashboard-r166/list")
+def list_card_analytics_dashboard_r166():
+    return [{"item": i.to_dict()} for i in cardAnalyticsDashboardR166.list_all()]
+
+@app.get("/card-analytics-dashboard-r166/dashboard")
+def dashboard_card_analytics_dashboard_r166():
+    return cardAnalyticsDashboardR166.get_dashboard()
+
+@app.get("/card-analytics-dashboard-r166/{item_id}")
+def get_card_analytics_dashboard_r166(item_id: str):
+    item = cardAnalyticsDashboardR166.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+cardDigitalWalletR167 = CardDigitalWalletR167()
+
+@app.post("/card-digital-wallet-r167/create")
+def create_card_digital_wallet_r167(data: dict = Body(...)):
+    item = cardDigitalWalletR167.create(**data)
+    return item.to_dict()
+
+@app.get("/card-digital-wallet-r167/list")
+def list_card_digital_wallet_r167():
+    return [{"item": i.to_dict()} for i in cardDigitalWalletR167.list_all()]
+
+@app.get("/card-digital-wallet-r167/dashboard")
+def dashboard_card_digital_wallet_r167():
+    return cardDigitalWalletR167.get_dashboard()
+
+@app.get("/card-digital-wallet-r167/{item_id}")
+def get_card_digital_wallet_r167(item_id: str):
+    item = cardDigitalWalletR167.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+cardApplePayIntegratorR167 = CardApplePayIntegratorR167()
+
+@app.post("/card-apple-pay-integrator-r167/create")
+def create_card_apple_pay_integrator_r167(data: dict = Body(...)):
+    item = cardApplePayIntegratorR167.create(**data)
+    return item.to_dict()
+
+@app.get("/card-apple-pay-integrator-r167/list")
+def list_card_apple_pay_integrator_r167():
+    return [{"item": i.to_dict()} for i in cardApplePayIntegratorR167.list_all()]
+
+@app.get("/card-apple-pay-integrator-r167/dashboard")
+def dashboard_card_apple_pay_integrator_r167():
+    return cardApplePayIntegratorR167.get_dashboard()
+
+@app.get("/card-apple-pay-integrator-r167/{item_id}")
+def get_card_apple_pay_integrator_r167(item_id: str):
+    item = cardApplePayIntegratorR167.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+creditLineMonitorR167 = CreditLineMonitorR167()
+
+@app.post("/credit-line-monitor-r167/create")
+def create_credit_line_monitor_r167(data: dict = Body(...)):
+    item = creditLineMonitorR167.create(**data)
+    return item.to_dict()
+
+@app.get("/credit-line-monitor-r167/list")
+def list_credit_line_monitor_r167():
+    return [{"item": i.to_dict()} for i in creditLineMonitorR167.list_all()]
+
+@app.get("/credit-line-monitor-r167/dashboard")
+def dashboard_credit_line_monitor_r167():
+    return creditLineMonitorR167.get_dashboard()
+
+@app.get("/credit-line-monitor-r167/{item_id}")
+def get_credit_line_monitor_r167(item_id: str):
+    item = creditLineMonitorR167.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+creditDecisionEngineR167 = CreditDecisionEngineR167()
+
+@app.post("/credit-decision-engine-r167/create")
+def create_credit_decision_engine_r167(data: dict = Body(...)):
+    item = creditDecisionEngineR167.create(**data)
+    return item.to_dict()
+
+@app.get("/credit-decision-engine-r167/list")
+def list_credit_decision_engine_r167():
+    return [{"item": i.to_dict()} for i in creditDecisionEngineR167.list_all()]
+
+@app.get("/credit-decision-engine-r167/dashboard")
+def dashboard_credit_decision_engine_r167():
+    return creditDecisionEngineR167.get_dashboard()
+
+@app.get("/credit-decision-engine-r167/{item_id}")
+def get_credit_decision_engine_r167(item_id: str):
+    item = creditDecisionEngineR167.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentCardTokenVaultR167 = PaymentCardTokenVaultR167()
+
+@app.post("/payment-card-token-vault-r167/create")
+def create_payment_card_token_vault_r167(data: dict = Body(...)):
+    item = paymentCardTokenVaultR167.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-card-token-vault-r167/list")
+def list_payment_card_token_vault_r167():
+    return [{"item": i.to_dict()} for i in paymentCardTokenVaultR167.list_all()]
+
+@app.get("/payment-card-token-vault-r167/dashboard")
+def dashboard_payment_card_token_vault_r167():
+    return paymentCardTokenVaultR167.get_dashboard()
+
+@app.get("/payment-card-token-vault-r167/{item_id}")
+def get_payment_card_token_vault_r167(item_id: str):
+    item = paymentCardTokenVaultR167.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+cardTransactionLimiterR167 = CardTransactionLimiterR167()
+
+@app.post("/card-transaction-limiter-r167/create")
+def create_card_transaction_limiter_r167(data: dict = Body(...)):
+    item = cardTransactionLimiterR167.create(**data)
+    return item.to_dict()
+
+@app.get("/card-transaction-limiter-r167/list")
+def list_card_transaction_limiter_r167():
+    return [{"item": i.to_dict()} for i in cardTransactionLimiterR167.list_all()]
+
+@app.get("/card-transaction-limiter-r167/dashboard")
+def dashboard_card_transaction_limiter_r167():
+    return cardTransactionLimiterR167.get_dashboard()
+
+@app.get("/card-transaction-limiter-r167/{item_id}")
+def get_card_transaction_limiter_r167(item_id: str):
+    item = cardTransactionLimiterR167.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+creditPortfolioManagerR167 = CreditPortfolioManagerR167()
+
+@app.post("/credit-portfolio-manager-r167/create")
+def create_credit_portfolio_manager_r167(data: dict = Body(...)):
+    item = creditPortfolioManagerR167.create(**data)
+    return item.to_dict()
+
+@app.get("/credit-portfolio-manager-r167/list")
+def list_credit_portfolio_manager_r167():
+    return [{"item": i.to_dict()} for i in creditPortfolioManagerR167.list_all()]
+
+@app.get("/credit-portfolio-manager-r167/dashboard")
+def dashboard_credit_portfolio_manager_r167():
+    return creditPortfolioManagerR167.get_dashboard()
+
+@app.get("/credit-portfolio-manager-r167/{item_id}")
+def get_credit_portfolio_manager_r167(item_id: str):
+    item = creditPortfolioManagerR167.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+cardNotificationServiceR167 = CardNotificationServiceR167()
+
+@app.post("/card-notification-service-r167/create")
+def create_card_notification_service_r167(data: dict = Body(...)):
+    item = cardNotificationServiceR167.create(**data)
+    return item.to_dict()
+
+@app.get("/card-notification-service-r167/list")
+def list_card_notification_service_r167():
+    return [{"item": i.to_dict()} for i in cardNotificationServiceR167.list_all()]
+
+@app.get("/card-notification-service-r167/dashboard")
+def dashboard_card_notification_service_r167():
+    return cardNotificationServiceR167.get_dashboard()
+
+@app.get("/card-notification-service-r167/{item_id}")
+def get_card_notification_service_r167(item_id: str):
+    item = cardNotificationServiceR167.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+cardGooglePayAdapterR168 = CardGooglePayAdapterR168()
+
+@app.post("/card-google-pay-adapter-r168/create")
+def create_card_google_pay_adapter_r168(data: dict = Body(...)):
+    item = cardGooglePayAdapterR168.create(**data)
+    return item.to_dict()
+
+@app.get("/card-google-pay-adapter-r168/list")
+def list_card_google_pay_adapter_r168():
+    return [{"item": i.to_dict()} for i in cardGooglePayAdapterR168.list_all()]
+
+@app.get("/card-google-pay-adapter-r168/dashboard")
+def dashboard_card_google_pay_adapter_r168():
+    return cardGooglePayAdapterR168.get_dashboard()
+
+@app.get("/card-google-pay-adapter-r168/{item_id}")
+def get_card_google_pay_adapter_r168(item_id: str):
+    item = cardGooglePayAdapterR168.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+cardSamsungPayBridgeR168 = CardSamsungPayBridgeR168()
+
+@app.post("/card-samsung-pay-bridge-r168/create")
+def create_card_samsung_pay_bridge_r168(data: dict = Body(...)):
+    item = cardSamsungPayBridgeR168.create(**data)
+    return item.to_dict()
+
+@app.get("/card-samsung-pay-bridge-r168/list")
+def list_card_samsung_pay_bridge_r168():
+    return [{"item": i.to_dict()} for i in cardSamsungPayBridgeR168.list_all()]
+
+@app.get("/card-samsung-pay-bridge-r168/dashboard")
+def dashboard_card_samsung_pay_bridge_r168():
+    return cardSamsungPayBridgeR168.get_dashboard()
+
+@app.get("/card-samsung-pay-bridge-r168/{item_id}")
+def get_card_samsung_pay_bridge_r168(item_id: str):
+    item = cardSamsungPayBridgeR168.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+creditFacilityAmendmentR168 = CreditFacilityAmendmentR168()
+
+@app.post("/credit-facility-amendment-r168/create")
+def create_credit_facility_amendment_r168(data: dict = Body(...)):
+    item = creditFacilityAmendmentR168.create(**data)
+    return item.to_dict()
+
+@app.get("/credit-facility-amendment-r168/list")
+def list_credit_facility_amendment_r168():
+    return [{"item": i.to_dict()} for i in creditFacilityAmendmentR168.list_all()]
+
+@app.get("/credit-facility-amendment-r168/dashboard")
+def dashboard_credit_facility_amendment_r168():
+    return creditFacilityAmendmentR168.get_dashboard()
+
+@app.get("/credit-facility-amendment-r168/{item_id}")
+def get_credit_facility_amendment_r168(item_id: str):
+    item = creditFacilityAmendmentR168.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+creditStressTestR168 = CreditStressTestR168()
+
+@app.post("/credit-stress-test-r168/create")
+def create_credit_stress_test_r168(data: dict = Body(...)):
+    item = creditStressTestR168.create(**data)
+    return item.to_dict()
+
+@app.get("/credit-stress-test-r168/list")
+def list_credit_stress_test_r168():
+    return [{"item": i.to_dict()} for i in creditStressTestR168.list_all()]
+
+@app.get("/credit-stress-test-r168/dashboard")
+def dashboard_credit_stress_test_r168():
+    return creditStressTestR168.get_dashboard()
+
+@app.get("/credit-stress-test-r168/{item_id}")
+def get_credit_stress_test_r168(item_id: str):
+    item = creditStressTestR168.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentCardFeeCalcR168 = PaymentCardFeeCalcR168()
+
+@app.post("/payment-card-fee-calc-r168/create")
+def create_payment_card_fee_calc_r168(data: dict = Body(...)):
+    item = paymentCardFeeCalcR168.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-card-fee-calc-r168/list")
+def list_payment_card_fee_calc_r168():
+    return [{"item": i.to_dict()} for i in paymentCardFeeCalcR168.list_all()]
+
+@app.get("/payment-card-fee-calc-r168/dashboard")
+def dashboard_payment_card_fee_calc_r168():
+    return paymentCardFeeCalcR168.get_dashboard()
+
+@app.get("/payment-card-fee-calc-r168/{item_id}")
+def get_payment_card_fee_calc_r168(item_id: str):
+    item = paymentCardFeeCalcR168.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+cardBlockManagerR168 = CardBlockManagerR168()
+
+@app.post("/card-block-manager-r168/create")
+def create_card_block_manager_r168(data: dict = Body(...)):
+    item = cardBlockManagerR168.create(**data)
+    return item.to_dict()
+
+@app.get("/card-block-manager-r168/list")
+def list_card_block_manager_r168():
+    return [{"item": i.to_dict()} for i in cardBlockManagerR168.list_all()]
+
+@app.get("/card-block-manager-r168/dashboard")
+def dashboard_card_block_manager_r168():
+    return cardBlockManagerR168.get_dashboard()
+
+@app.get("/card-block-manager-r168/{item_id}")
+def get_card_block_manager_r168(item_id: str):
+    item = cardBlockManagerR168.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+creditLossProvisionR168 = CreditLossProvisionR168()
+
+@app.post("/credit-loss-provision-r168/create")
+def create_credit_loss_provision_r168(data: dict = Body(...)):
+    item = creditLossProvisionR168.create(**data)
+    return item.to_dict()
+
+@app.get("/credit-loss-provision-r168/list")
+def list_credit_loss_provision_r168():
+    return [{"item": i.to_dict()} for i in creditLossProvisionR168.list_all()]
+
+@app.get("/credit-loss-provision-r168/dashboard")
+def dashboard_credit_loss_provision_r168():
+    return creditLossProvisionR168.get_dashboard()
+
+@app.get("/credit-loss-provision-r168/{item_id}")
+def get_credit_loss_provision_r168(item_id: str):
+    item = creditLossProvisionR168.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+cardReportingEngineR168 = CardReportingEngineR168()
+
+@app.post("/card-reporting-engine-r168/create")
+def create_card_reporting_engine_r168(data: dict = Body(...)):
+    item = cardReportingEngineR168.create(**data)
+    return item.to_dict()
+
+@app.get("/card-reporting-engine-r168/list")
+def list_card_reporting_engine_r168():
+    return [{"item": i.to_dict()} for i in cardReportingEngineR168.list_all()]
+
+@app.get("/card-reporting-engine-r168/dashboard")
+def dashboard_card_reporting_engine_r168():
+    return cardReportingEngineR168.get_dashboard()
+
+@app.get("/card-reporting-engine-r168/{item_id}")
+def get_card_reporting_engine_r168(item_id: str):
+    item = cardReportingEngineR168.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+cardInstantIssueR169 = CardInstantIssueR169()
+
+@app.post("/card-instant-issue-r169/create")
+def create_card_instant_issue_r169(data: dict = Body(...)):
+    item = cardInstantIssueR169.create(**data)
+    return item.to_dict()
+
+@app.get("/card-instant-issue-r169/list")
+def list_card_instant_issue_r169():
+    return [{"item": i.to_dict()} for i in cardInstantIssueR169.list_all()]
+
+@app.get("/card-instant-issue-r169/dashboard")
+def dashboard_card_instant_issue_r169():
+    return cardInstantIssueR169.get_dashboard()
+
+@app.get("/card-instant-issue-r169/{item_id}")
+def get_card_instant_issue_r169(item_id: str):
+    item = cardInstantIssueR169.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+cardActivationServiceR169 = CardActivationServiceR169()
+
+@app.post("/card-activation-service-r169/create")
+def create_card_activation_service_r169(data: dict = Body(...)):
+    item = cardActivationServiceR169.create(**data)
+    return item.to_dict()
+
+@app.get("/card-activation-service-r169/list")
+def list_card_activation_service_r169():
+    return [{"item": i.to_dict()} for i in cardActivationServiceR169.list_all()]
+
+@app.get("/card-activation-service-r169/dashboard")
+def dashboard_card_activation_service_r169():
+    return cardActivationServiceR169.get_dashboard()
+
+@app.get("/card-activation-service-r169/{item_id}")
+def get_card_activation_service_r169(item_id: str):
+    item = cardActivationServiceR169.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+creditLineUtilizationR169 = CreditLineUtilizationR169()
+
+@app.post("/credit-line-utilization-r169/create")
+def create_credit_line_utilization_r169(data: dict = Body(...)):
+    item = creditLineUtilizationR169.create(**data)
+    return item.to_dict()
+
+@app.get("/credit-line-utilization-r169/list")
+def list_credit_line_utilization_r169():
+    return [{"item": i.to_dict()} for i in creditLineUtilizationR169.list_all()]
+
+@app.get("/credit-line-utilization-r169/dashboard")
+def dashboard_credit_line_utilization_r169():
+    return creditLineUtilizationR169.get_dashboard()
+
+@app.get("/credit-line-utilization-r169/{item_id}")
+def get_credit_line_utilization_r169(item_id: str):
+    item = creditLineUtilizationR169.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+creditRiskMitigationR169 = CreditRiskMitigationR169()
+
+@app.post("/credit-risk-mitigation-r169/create")
+def create_credit_risk_mitigation_r169(data: dict = Body(...)):
+    item = creditRiskMitigationR169.create(**data)
+    return item.to_dict()
+
+@app.get("/credit-risk-mitigation-r169/list")
+def list_credit_risk_mitigation_r169():
+    return [{"item": i.to_dict()} for i in creditRiskMitigationR169.list_all()]
+
+@app.get("/credit-risk-mitigation-r169/dashboard")
+def dashboard_credit_risk_mitigation_r169():
+    return creditRiskMitigationR169.get_dashboard()
+
+@app.get("/credit-risk-mitigation-r169/{item_id}")
+def get_credit_risk_mitigation_r169(item_id: str):
+    item = creditRiskMitigationR169.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentCardFXConverterR169 = PaymentCardFXConverterR169()
+
+@app.post("/payment-card-fx-converter-r169/create")
+def create_payment_card_fx_converter_r169(data: dict = Body(...)):
+    item = paymentCardFXConverterR169.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-card-fx-converter-r169/list")
+def list_payment_card_fx_converter_r169():
+    return [{"item": i.to_dict()} for i in paymentCardFXConverterR169.list_all()]
+
+@app.get("/payment-card-fx-converter-r169/dashboard")
+def dashboard_payment_card_fx_converter_r169():
+    return paymentCardFXConverterR169.get_dashboard()
+
+@app.get("/payment-card-fx-converter-r169/{item_id}")
+def get_payment_card_fx_converter_r169(item_id: str):
+    item = paymentCardFXConverterR169.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+cardExpiryManagerR169 = CardExpiryManagerR169()
+
+@app.post("/card-expiry-manager-r169/create")
+def create_card_expiry_manager_r169(data: dict = Body(...)):
+    item = cardExpiryManagerR169.create(**data)
+    return item.to_dict()
+
+@app.get("/card-expiry-manager-r169/list")
+def list_card_expiry_manager_r169():
+    return [{"item": i.to_dict()} for i in cardExpiryManagerR169.list_all()]
+
+@app.get("/card-expiry-manager-r169/dashboard")
+def dashboard_card_expiry_manager_r169():
+    return cardExpiryManagerR169.get_dashboard()
+
+@app.get("/card-expiry-manager-r169/{item_id}")
+def get_card_expiry_manager_r169(item_id: str):
+    item = cardExpiryManagerR169.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+creditFacilityCloserR169 = CreditFacilityCloserR169()
+
+@app.post("/credit-facility-closer-r169/create")
+def create_credit_facility_closer_r169(data: dict = Body(...)):
+    item = creditFacilityCloserR169.create(**data)
+    return item.to_dict()
+
+@app.get("/credit-facility-closer-r169/list")
+def list_credit_facility_closer_r169():
+    return [{"item": i.to_dict()} for i in creditFacilityCloserR169.list_all()]
+
+@app.get("/credit-facility-closer-r169/dashboard")
+def dashboard_credit_facility_closer_r169():
+    return creditFacilityCloserR169.get_dashboard()
+
+@app.get("/credit-facility-closer-r169/{item_id}")
+def get_credit_facility_closer_r169(item_id: str):
+    item = creditFacilityCloserR169.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+cardAuditTrailR169 = CardAuditTrailR169()
+
+@app.post("/card-audit-trail-r169/create")
+def create_card_audit_trail_r169(data: dict = Body(...)):
+    item = cardAuditTrailR169.create(**data)
+    return item.to_dict()
+
+@app.get("/card-audit-trail-r169/list")
+def list_card_audit_trail_r169():
+    return [{"item": i.to_dict()} for i in cardAuditTrailR169.list_all()]
+
+@app.get("/card-audit-trail-r169/dashboard")
+def dashboard_card_audit_trail_r169():
+    return cardAuditTrailR169.get_dashboard()
+
+@app.get("/card-audit-trail-r169/{item_id}")
+def get_card_audit_trail_r169(item_id: str):
+    item = cardAuditTrailR169.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+cardMultiCurrencyR170 = CardMultiCurrencyR170()
+
+@app.post("/card-multi-currency-r170/create")
+def create_card_multi_currency_r170(data: dict = Body(...)):
+    item = cardMultiCurrencyR170.create(**data)
+    return item.to_dict()
+
+@app.get("/card-multi-currency-r170/list")
+def list_card_multi_currency_r170():
+    return [{"item": i.to_dict()} for i in cardMultiCurrencyR170.list_all()]
+
+@app.get("/card-multi-currency-r170/dashboard")
+def dashboard_card_multi_currency_r170():
+    return cardMultiCurrencyR170.get_dashboard()
+
+@app.get("/card-multi-currency-r170/{item_id}")
+def get_card_multi_currency_r170(item_id: str):
+    item = cardMultiCurrencyR170.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+cardDynamicCVVR170 = CardDynamicCVVR170()
+
+@app.post("/card-dynamic-cvvr170/create")
+def create_card_dynamic_cvvr170(data: dict = Body(...)):
+    item = cardDynamicCVVR170.create(**data)
+    return item.to_dict()
+
+@app.get("/card-dynamic-cvvr170/list")
+def list_card_dynamic_cvvr170():
+    return [{"item": i.to_dict()} for i in cardDynamicCVVR170.list_all()]
+
+@app.get("/card-dynamic-cvvr170/dashboard")
+def dashboard_card_dynamic_cvvr170():
+    return cardDynamicCVVR170.get_dashboard()
+
+@app.get("/card-dynamic-cvvr170/{item_id}")
+def get_card_dynamic_cvvr170(item_id: str):
+    item = cardDynamicCVVR170.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+creditRevolvingLineR170 = CreditRevolvingLineR170()
+
+@app.post("/credit-revolving-line-r170/create")
+def create_credit_revolving_line_r170(data: dict = Body(...)):
+    item = creditRevolvingLineR170.create(**data)
+    return item.to_dict()
+
+@app.get("/credit-revolving-line-r170/list")
+def list_credit_revolving_line_r170():
+    return [{"item": i.to_dict()} for i in creditRevolvingLineR170.list_all()]
+
+@app.get("/credit-revolving-line-r170/dashboard")
+def dashboard_credit_revolving_line_r170():
+    return creditRevolvingLineR170.get_dashboard()
+
+@app.get("/credit-revolving-line-r170/{item_id}")
+def get_credit_revolving_line_r170(item_id: str):
+    item = creditRevolvingLineR170.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+creditInterestAccrualR170 = CreditInterestAccrualR170()
+
+@app.post("/credit-interest-accrual-r170/create")
+def create_credit_interest_accrual_r170(data: dict = Body(...)):
+    item = creditInterestAccrualR170.create(**data)
+    return item.to_dict()
+
+@app.get("/credit-interest-accrual-r170/list")
+def list_credit_interest_accrual_r170():
+    return [{"item": i.to_dict()} for i in creditInterestAccrualR170.list_all()]
+
+@app.get("/credit-interest-accrual-r170/dashboard")
+def dashboard_credit_interest_accrual_r170():
+    return creditInterestAccrualR170.get_dashboard()
+
+@app.get("/credit-interest-accrual-r170/{item_id}")
+def get_credit_interest_accrual_r170(item_id: str):
+    item = creditInterestAccrualR170.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentCardDCCR170 = PaymentCardDCCR170()
+
+@app.post("/payment-card-dccr170/create")
+def create_payment_card_dccr170(data: dict = Body(...)):
+    item = paymentCardDCCR170.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-card-dccr170/list")
+def list_payment_card_dccr170():
+    return [{"item": i.to_dict()} for i in paymentCardDCCR170.list_all()]
+
+@app.get("/payment-card-dccr170/dashboard")
+def dashboard_payment_card_dccr170():
+    return paymentCardDCCR170.get_dashboard()
+
+@app.get("/payment-card-dccr170/{item_id}")
+def get_payment_card_dccr170(item_id: str):
+    item = paymentCardDCCR170.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+cardVelocityCheckerR170 = CardVelocityCheckerR170()
+
+@app.post("/card-velocity-checker-r170/create")
+def create_card_velocity_checker_r170(data: dict = Body(...)):
+    item = cardVelocityCheckerR170.create(**data)
+    return item.to_dict()
+
+@app.get("/card-velocity-checker-r170/list")
+def list_card_velocity_checker_r170():
+    return [{"item": i.to_dict()} for i in cardVelocityCheckerR170.list_all()]
+
+@app.get("/card-velocity-checker-r170/dashboard")
+def dashboard_card_velocity_checker_r170():
+    return cardVelocityCheckerR170.get_dashboard()
+
+@app.get("/card-velocity-checker-r170/{item_id}")
+def get_card_velocity_checker_r170(item_id: str):
+    item = cardVelocityCheckerR170.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+creditFacilityRestructureR170 = CreditFacilityRestructureR170()
+
+@app.post("/credit-facility-restructure-r170/create")
+def create_credit_facility_restructure_r170(data: dict = Body(...)):
+    item = creditFacilityRestructureR170.create(**data)
+    return item.to_dict()
+
+@app.get("/credit-facility-restructure-r170/list")
+def list_credit_facility_restructure_r170():
+    return [{"item": i.to_dict()} for i in creditFacilityRestructureR170.list_all()]
+
+@app.get("/credit-facility-restructure-r170/dashboard")
+def dashboard_credit_facility_restructure_r170():
+    return creditFacilityRestructureR170.get_dashboard()
+
+@app.get("/credit-facility-restructure-r170/{item_id}")
+def get_credit_facility_restructure_r170(item_id: str):
+    item = creditFacilityRestructureR170.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+cardCustomerPortalR170 = CardCustomerPortalR170()
+
+@app.post("/card-customer-portal-r170/create")
+def create_card_customer_portal_r170(data: dict = Body(...)):
+    item = cardCustomerPortalR170.create(**data)
+    return item.to_dict()
+
+@app.get("/card-customer-portal-r170/list")
+def list_card_customer_portal_r170():
+    return [{"item": i.to_dict()} for i in cardCustomerPortalR170.list_all()]
+
+@app.get("/card-customer-portal-r170/dashboard")
+def dashboard_card_customer_portal_r170():
+    return cardCustomerPortalR170.get_dashboard()
+
+@app.get("/card-customer-portal-r170/{item_id}")
+def get_card_customer_portal_r170(item_id: str):
+    item = cardCustomerPortalR170.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentRealTimeAnalyticsR171 = PaymentRealTimeAnalyticsR171()
+
+@app.post("/payment-real-time-analytics-r171/create")
+def create_payment_real_time_analytics_r171(data: dict = Body(...)):
+    item = paymentRealTimeAnalyticsR171.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-real-time-analytics-r171/list")
+def list_payment_real_time_analytics_r171():
+    return [{"item": i.to_dict()} for i in paymentRealTimeAnalyticsR171.list_all()]
+
+@app.get("/payment-real-time-analytics-r171/dashboard")
+def dashboard_payment_real_time_analytics_r171():
+    return paymentRealTimeAnalyticsR171.get_dashboard()
+
+@app.get("/payment-real-time-analytics-r171/{item_id}")
+def get_payment_real_time_analytics_r171(item_id: str):
+    item = paymentRealTimeAnalyticsR171.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantAPIPerformanceR171 = TenantAPIPerformanceR171()
+
+@app.post("/tenant-api-performance-r171/create")
+def create_tenant_api_performance_r171(data: dict = Body(...)):
+    item = tenantAPIPerformanceR171.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-api-performance-r171/list")
+def list_tenant_api_performance_r171():
+    return [{"item": i.to_dict()} for i in tenantAPIPerformanceR171.list_all()]
+
+@app.get("/tenant-api-performance-r171/dashboard")
+def dashboard_tenant_api_performance_r171():
+    return tenantAPIPerformanceR171.get_dashboard()
+
+@app.get("/tenant-api-performance-r171/{item_id}")
+def get_tenant_api_performance_r171(item_id: str):
+    item = tenantAPIPerformanceR171.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentCrossBorderMonitorR171 = PaymentCrossBorderMonitorR171()
+
+@app.post("/payment-cross-border-monitor-r171/create")
+def create_payment_cross_border_monitor_r171(data: dict = Body(...)):
+    item = paymentCrossBorderMonitorR171.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-cross-border-monitor-r171/list")
+def list_payment_cross_border_monitor_r171():
+    return [{"item": i.to_dict()} for i in paymentCrossBorderMonitorR171.list_all()]
+
+@app.get("/payment-cross-border-monitor-r171/dashboard")
+def dashboard_payment_cross_border_monitor_r171():
+    return paymentCrossBorderMonitorR171.get_dashboard()
+
+@app.get("/payment-cross-border-monitor-r171/{item_id}")
+def get_payment_cross_border_monitor_r171(item_id: str):
+    item = paymentCrossBorderMonitorR171.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+aPITrafficAnalyzerR171 = APITrafficAnalyzerR171()
+
+@app.post("/api-traffic-analyzer-r171/create")
+def create_api_traffic_analyzer_r171(data: dict = Body(...)):
+    item = aPITrafficAnalyzerR171.create(**data)
+    return item.to_dict()
+
+@app.get("/api-traffic-analyzer-r171/list")
+def list_api_traffic_analyzer_r171():
+    return [{"item": i.to_dict()} for i in aPITrafficAnalyzerR171.list_all()]
+
+@app.get("/api-traffic-analyzer-r171/dashboard")
+def dashboard_api_traffic_analyzer_r171():
+    return aPITrafficAnalyzerR171.get_dashboard()
+
+@app.get("/api-traffic-analyzer-r171/{item_id}")
+def get_api_traffic_analyzer_r171(item_id: str):
+    item = aPITrafficAnalyzerR171.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentNostroOptV2R171 = PaymentNostroOptV2R171()
+
+@app.post("/payment-nostro-opt-v2r171/create")
+def create_payment_nostro_opt_v2r171(data: dict = Body(...)):
+    item = paymentNostroOptV2R171.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-nostro-opt-v2r171/list")
+def list_payment_nostro_opt_v2r171():
+    return [{"item": i.to_dict()} for i in paymentNostroOptV2R171.list_all()]
+
+@app.get("/payment-nostro-opt-v2r171/dashboard")
+def dashboard_payment_nostro_opt_v2r171():
+    return paymentNostroOptV2R171.get_dashboard()
+
+@app.get("/payment-nostro-opt-v2r171/{item_id}")
+def get_payment_nostro_opt_v2r171(item_id: str):
+    item = paymentNostroOptV2R171.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantComplianceAutomatorR171 = TenantComplianceAutomatorR171()
+
+@app.post("/tenant-compliance-automator-r171/create")
+def create_tenant_compliance_automator_r171(data: dict = Body(...)):
+    item = tenantComplianceAutomatorR171.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-compliance-automator-r171/list")
+def list_tenant_compliance_automator_r171():
+    return [{"item": i.to_dict()} for i in tenantComplianceAutomatorR171.list_all()]
+
+@app.get("/tenant-compliance-automator-r171/dashboard")
+def dashboard_tenant_compliance_automator_r171():
+    return tenantComplianceAutomatorR171.get_dashboard()
+
+@app.get("/tenant-compliance-automator-r171/{item_id}")
+def get_tenant_compliance_automator_r171(item_id: str):
+    item = tenantComplianceAutomatorR171.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentSettlementMonitorV2R171 = PaymentSettlementMonitorV2R171()
+
+@app.post("/payment-settlement-monitor-v2r171/create")
+def create_payment_settlement_monitor_v2r171(data: dict = Body(...)):
+    item = paymentSettlementMonitorV2R171.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-settlement-monitor-v2r171/list")
+def list_payment_settlement_monitor_v2r171():
+    return [{"item": i.to_dict()} for i in paymentSettlementMonitorV2R171.list_all()]
+
+@app.get("/payment-settlement-monitor-v2r171/dashboard")
+def dashboard_payment_settlement_monitor_v2r171():
+    return paymentSettlementMonitorV2R171.get_dashboard()
+
+@app.get("/payment-settlement-monitor-v2r171/{item_id}")
+def get_payment_settlement_monitor_v2r171(item_id: str):
+    item = paymentSettlementMonitorV2R171.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+systemEventProcessorR171 = SystemEventProcessorR171()
+
+@app.post("/system-event-processor-r171/create")
+def create_system_event_processor_r171(data: dict = Body(...)):
+    item = systemEventProcessorR171.create(**data)
+    return item.to_dict()
+
+@app.get("/system-event-processor-r171/list")
+def list_system_event_processor_r171():
+    return [{"item": i.to_dict()} for i in systemEventProcessorR171.list_all()]
+
+@app.get("/system-event-processor-r171/dashboard")
+def dashboard_system_event_processor_r171():
+    return systemEventProcessorR171.get_dashboard()
+
+@app.get("/system-event-processor-r171/{item_id}")
+def get_system_event_processor_r171(item_id: str):
+    item = systemEventProcessorR171.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentBatchOptimizerV2R172 = PaymentBatchOptimizerV2R172()
+
+@app.post("/payment-batch-optimizer-v2r172/create")
+def create_payment_batch_optimizer_v2r172(data: dict = Body(...)):
+    item = paymentBatchOptimizerV2R172.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-batch-optimizer-v2r172/list")
+def list_payment_batch_optimizer_v2r172():
+    return [{"item": i.to_dict()} for i in paymentBatchOptimizerV2R172.list_all()]
+
+@app.get("/payment-batch-optimizer-v2r172/dashboard")
+def dashboard_payment_batch_optimizer_v2r172():
+    return paymentBatchOptimizerV2R172.get_dashboard()
+
+@app.get("/payment-batch-optimizer-v2r172/{item_id}")
+def get_payment_batch_optimizer_v2r172(item_id: str):
+    item = paymentBatchOptimizerV2R172.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantDataQualityV2R172 = TenantDataQualityV2R172()
+
+@app.post("/tenant-data-quality-v2r172/create")
+def create_tenant_data_quality_v2r172(data: dict = Body(...)):
+    item = tenantDataQualityV2R172.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-data-quality-v2r172/list")
+def list_tenant_data_quality_v2r172():
+    return [{"item": i.to_dict()} for i in tenantDataQualityV2R172.list_all()]
+
+@app.get("/tenant-data-quality-v2r172/dashboard")
+def dashboard_tenant_data_quality_v2r172():
+    return tenantDataQualityV2R172.get_dashboard()
+
+@app.get("/tenant-data-quality-v2r172/{item_id}")
+def get_tenant_data_quality_v2r172(item_id: str):
+    item = tenantDataQualityV2R172.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentCurrencyRiskMonitorR172 = PaymentCurrencyRiskMonitorR172()
+
+@app.post("/payment-currency-risk-monitor-r172/create")
+def create_payment_currency_risk_monitor_r172(data: dict = Body(...)):
+    item = paymentCurrencyRiskMonitorR172.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-currency-risk-monitor-r172/list")
+def list_payment_currency_risk_monitor_r172():
+    return [{"item": i.to_dict()} for i in paymentCurrencyRiskMonitorR172.list_all()]
+
+@app.get("/payment-currency-risk-monitor-r172/dashboard")
+def dashboard_payment_currency_risk_monitor_r172():
+    return paymentCurrencyRiskMonitorR172.get_dashboard()
+
+@app.get("/payment-currency-risk-monitor-r172/{item_id}")
+def get_payment_currency_risk_monitor_r172(item_id: str):
+    item = paymentCurrencyRiskMonitorR172.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+aPIEndpointOptimizerR172 = APIEndpointOptimizerR172()
+
+@app.post("/api-endpoint-optimizer-r172/create")
+def create_api_endpoint_optimizer_r172(data: dict = Body(...)):
+    item = aPIEndpointOptimizerR172.create(**data)
+    return item.to_dict()
+
+@app.get("/api-endpoint-optimizer-r172/list")
+def list_api_endpoint_optimizer_r172():
+    return [{"item": i.to_dict()} for i in aPIEndpointOptimizerR172.list_all()]
+
+@app.get("/api-endpoint-optimizer-r172/dashboard")
+def dashboard_api_endpoint_optimizer_r172():
+    return aPIEndpointOptimizerR172.get_dashboard()
+
+@app.get("/api-endpoint-optimizer-r172/{item_id}")
+def get_api_endpoint_optimizer_r172(item_id: str):
+    item = aPIEndpointOptimizerR172.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentFraudPatternR172 = PaymentFraudPatternR172()
+
+@app.post("/payment-fraud-pattern-r172/create")
+def create_payment_fraud_pattern_r172(data: dict = Body(...)):
+    item = paymentFraudPatternR172.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-fraud-pattern-r172/list")
+def list_payment_fraud_pattern_r172():
+    return [{"item": i.to_dict()} for i in paymentFraudPatternR172.list_all()]
+
+@app.get("/payment-fraud-pattern-r172/dashboard")
+def dashboard_payment_fraud_pattern_r172():
+    return paymentFraudPatternR172.get_dashboard()
+
+@app.get("/payment-fraud-pattern-r172/{item_id}")
+def get_payment_fraud_pattern_r172(item_id: str):
+    item = paymentFraudPatternR172.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantAccessAnalyzerR172 = TenantAccessAnalyzerR172()
+
+@app.post("/tenant-access-analyzer-r172/create")
+def create_tenant_access_analyzer_r172(data: dict = Body(...)):
+    item = tenantAccessAnalyzerR172.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-access-analyzer-r172/list")
+def list_tenant_access_analyzer_r172():
+    return [{"item": i.to_dict()} for i in tenantAccessAnalyzerR172.list_all()]
+
+@app.get("/tenant-access-analyzer-r172/dashboard")
+def dashboard_tenant_access_analyzer_r172():
+    return tenantAccessAnalyzerR172.get_dashboard()
+
+@app.get("/tenant-access-analyzer-r172/{item_id}")
+def get_tenant_access_analyzer_r172(item_id: str):
+    item = tenantAccessAnalyzerR172.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentClearingMonitorV2R172 = PaymentClearingMonitorV2R172()
+
+@app.post("/payment-clearing-monitor-v2r172/create")
+def create_payment_clearing_monitor_v2r172(data: dict = Body(...)):
+    item = paymentClearingMonitorV2R172.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-clearing-monitor-v2r172/list")
+def list_payment_clearing_monitor_v2r172():
+    return [{"item": i.to_dict()} for i in paymentClearingMonitorV2R172.list_all()]
+
+@app.get("/payment-clearing-monitor-v2r172/dashboard")
+def dashboard_payment_clearing_monitor_v2r172():
+    return paymentClearingMonitorV2R172.get_dashboard()
+
+@app.get("/payment-clearing-monitor-v2r172/{item_id}")
+def get_payment_clearing_monitor_v2r172(item_id: str):
+    item = paymentClearingMonitorV2R172.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+systemResourceMonitorR172 = SystemResourceMonitorR172()
+
+@app.post("/system-resource-monitor-r172/create")
+def create_system_resource_monitor_r172(data: dict = Body(...)):
+    item = systemResourceMonitorR172.create(**data)
+    return item.to_dict()
+
+@app.get("/system-resource-monitor-r172/list")
+def list_system_resource_monitor_r172():
+    return [{"item": i.to_dict()} for i in systemResourceMonitorR172.list_all()]
+
+@app.get("/system-resource-monitor-r172/dashboard")
+def dashboard_system_resource_monitor_r172():
+    return systemResourceMonitorR172.get_dashboard()
+
+@app.get("/system-resource-monitor-r172/{item_id}")
+def get_system_resource_monitor_r172(item_id: str):
+    item = systemResourceMonitorR172.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentInstantPayR173 = PaymentInstantPayR173()
+
+@app.post("/payment-instant-pay-r173/create")
+def create_payment_instant_pay_r173(data: dict = Body(...)):
+    item = paymentInstantPayR173.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-instant-pay-r173/list")
+def list_payment_instant_pay_r173():
+    return [{"item": i.to_dict()} for i in paymentInstantPayR173.list_all()]
+
+@app.get("/payment-instant-pay-r173/dashboard")
+def dashboard_payment_instant_pay_r173():
+    return paymentInstantPayR173.get_dashboard()
+
+@app.get("/payment-instant-pay-r173/{item_id}")
+def get_payment_instant_pay_r173(item_id: str):
+    item = paymentInstantPayR173.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantRoleAnalyzerR173 = TenantRoleAnalyzerR173()
+
+@app.post("/tenant-role-analyzer-r173/create")
+def create_tenant_role_analyzer_r173(data: dict = Body(...)):
+    item = tenantRoleAnalyzerR173.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-role-analyzer-r173/list")
+def list_tenant_role_analyzer_r173():
+    return [{"item": i.to_dict()} for i in tenantRoleAnalyzerR173.list_all()]
+
+@app.get("/tenant-role-analyzer-r173/dashboard")
+def dashboard_tenant_role_analyzer_r173():
+    return tenantRoleAnalyzerR173.get_dashboard()
+
+@app.get("/tenant-role-analyzer-r173/{item_id}")
+def get_tenant_role_analyzer_r173(item_id: str):
+    item = tenantRoleAnalyzerR173.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentSWIFTMonitorV2R173 = PaymentSWIFTMonitorV2R173()
+
+@app.post("/payment-swift-monitor-v2r173/create")
+def create_payment_swift_monitor_v2r173(data: dict = Body(...)):
+    item = paymentSWIFTMonitorV2R173.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-swift-monitor-v2r173/list")
+def list_payment_swift_monitor_v2r173():
+    return [{"item": i.to_dict()} for i in paymentSWIFTMonitorV2R173.list_all()]
+
+@app.get("/payment-swift-monitor-v2r173/dashboard")
+def dashboard_payment_swift_monitor_v2r173():
+    return paymentSWIFTMonitorV2R173.get_dashboard()
+
+@app.get("/payment-swift-monitor-v2r173/{item_id}")
+def get_payment_swift_monitor_v2r173(item_id: str):
+    item = paymentSWIFTMonitorV2R173.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+aPIRequestOptimizerR173 = APIRequestOptimizerR173()
+
+@app.post("/api-request-optimizer-r173/create")
+def create_api_request_optimizer_r173(data: dict = Body(...)):
+    item = aPIRequestOptimizerR173.create(**data)
+    return item.to_dict()
+
+@app.get("/api-request-optimizer-r173/list")
+def list_api_request_optimizer_r173():
+    return [{"item": i.to_dict()} for i in aPIRequestOptimizerR173.list_all()]
+
+@app.get("/api-request-optimizer-r173/dashboard")
+def dashboard_api_request_optimizer_r173():
+    return aPIRequestOptimizerR173.get_dashboard()
+
+@app.get("/api-request-optimizer-r173/{item_id}")
+def get_api_request_optimizer_r173(item_id: str):
+    item = aPIRequestOptimizerR173.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentRiskDashboardR173 = PaymentRiskDashboardR173()
+
+@app.post("/payment-risk-dashboard-r173/create")
+def create_payment_risk_dashboard_r173(data: dict = Body(...)):
+    item = paymentRiskDashboardR173.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-risk-dashboard-r173/list")
+def list_payment_risk_dashboard_r173():
+    return [{"item": i.to_dict()} for i in paymentRiskDashboardR173.list_all()]
+
+@app.get("/payment-risk-dashboard-r173/dashboard")
+def dashboard_payment_risk_dashboard_r173():
+    return paymentRiskDashboardR173.get_dashboard()
+
+@app.get("/payment-risk-dashboard-r173/{item_id}")
+def get_payment_risk_dashboard_r173(item_id: str):
+    item = paymentRiskDashboardR173.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantNotificationAnalyzerR173 = TenantNotificationAnalyzerR173()
+
+@app.post("/tenant-notification-analyzer-r173/create")
+def create_tenant_notification_analyzer_r173(data: dict = Body(...)):
+    item = tenantNotificationAnalyzerR173.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-notification-analyzer-r173/list")
+def list_tenant_notification_analyzer_r173():
+    return [{"item": i.to_dict()} for i in tenantNotificationAnalyzerR173.list_all()]
+
+@app.get("/tenant-notification-analyzer-r173/dashboard")
+def dashboard_tenant_notification_analyzer_r173():
+    return tenantNotificationAnalyzerR173.get_dashboard()
+
+@app.get("/tenant-notification-analyzer-r173/{item_id}")
+def get_tenant_notification_analyzer_r173(item_id: str):
+    item = tenantNotificationAnalyzerR173.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentEscrowDashboardR173 = PaymentEscrowDashboardR173()
+
+@app.post("/payment-escrow-dashboard-r173/create")
+def create_payment_escrow_dashboard_r173(data: dict = Body(...)):
+    item = paymentEscrowDashboardR173.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-escrow-dashboard-r173/list")
+def list_payment_escrow_dashboard_r173():
+    return [{"item": i.to_dict()} for i in paymentEscrowDashboardR173.list_all()]
+
+@app.get("/payment-escrow-dashboard-r173/dashboard")
+def dashboard_payment_escrow_dashboard_r173():
+    return paymentEscrowDashboardR173.get_dashboard()
+
+@app.get("/payment-escrow-dashboard-r173/{item_id}")
+def get_payment_escrow_dashboard_r173(item_id: str):
+    item = paymentEscrowDashboardR173.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+systemHealthDashboardR173 = SystemHealthDashboardR173()
+
+@app.post("/system-health-dashboard-r173/create")
+def create_system_health_dashboard_r173(data: dict = Body(...)):
+    item = systemHealthDashboardR173.create(**data)
+    return item.to_dict()
+
+@app.get("/system-health-dashboard-r173/list")
+def list_system_health_dashboard_r173():
+    return [{"item": i.to_dict()} for i in systemHealthDashboardR173.list_all()]
+
+@app.get("/system-health-dashboard-r173/dashboard")
+def dashboard_system_health_dashboard_r173():
+    return systemHealthDashboardR173.get_dashboard()
+
+@app.get("/system-health-dashboard-r173/{item_id}")
+def get_system_health_dashboard_r173(item_id: str):
+    item = systemHealthDashboardR173.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentLiquidityMonitorV2R174 = PaymentLiquidityMonitorV2R174()
+
+@app.post("/payment-liquidity-monitor-v2r174/create")
+def create_payment_liquidity_monitor_v2r174(data: dict = Body(...)):
+    item = paymentLiquidityMonitorV2R174.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-liquidity-monitor-v2r174/list")
+def list_payment_liquidity_monitor_v2r174():
+    return [{"item": i.to_dict()} for i in paymentLiquidityMonitorV2R174.list_all()]
+
+@app.get("/payment-liquidity-monitor-v2r174/dashboard")
+def dashboard_payment_liquidity_monitor_v2r174():
+    return paymentLiquidityMonitorV2R174.get_dashboard()
+
+@app.get("/payment-liquidity-monitor-v2r174/{item_id}")
+def get_payment_liquidity_monitor_v2r174(item_id: str):
+    item = paymentLiquidityMonitorV2R174.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantBillingAnalyzerR174 = TenantBillingAnalyzerR174()
+
+@app.post("/tenant-billing-analyzer-r174/create")
+def create_tenant_billing_analyzer_r174(data: dict = Body(...)):
+    item = tenantBillingAnalyzerR174.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-billing-analyzer-r174/list")
+def list_tenant_billing_analyzer_r174():
+    return [{"item": i.to_dict()} for i in tenantBillingAnalyzerR174.list_all()]
+
+@app.get("/tenant-billing-analyzer-r174/dashboard")
+def dashboard_tenant_billing_analyzer_r174():
+    return tenantBillingAnalyzerR174.get_dashboard()
+
+@app.get("/tenant-billing-analyzer-r174/{item_id}")
+def get_tenant_billing_analyzer_r174(item_id: str):
+    item = tenantBillingAnalyzerR174.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentComplianceDashR174 = PaymentComplianceDashR174()
+
+@app.post("/payment-compliance-dash-r174/create")
+def create_payment_compliance_dash_r174(data: dict = Body(...)):
+    item = paymentComplianceDashR174.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-compliance-dash-r174/list")
+def list_payment_compliance_dash_r174():
+    return [{"item": i.to_dict()} for i in paymentComplianceDashR174.list_all()]
+
+@app.get("/payment-compliance-dash-r174/dashboard")
+def dashboard_payment_compliance_dash_r174():
+    return paymentComplianceDashR174.get_dashboard()
+
+@app.get("/payment-compliance-dash-r174/{item_id}")
+def get_payment_compliance_dash_r174(item_id: str):
+    item = paymentComplianceDashR174.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+aPISchemaMonitorR174 = APISchemaMonitorR174()
+
+@app.post("/api-schema-monitor-r174/create")
+def create_api_schema_monitor_r174(data: dict = Body(...)):
+    item = aPISchemaMonitorR174.create(**data)
+    return item.to_dict()
+
+@app.get("/api-schema-monitor-r174/list")
+def list_api_schema_monitor_r174():
+    return [{"item": i.to_dict()} for i in aPISchemaMonitorR174.list_all()]
+
+@app.get("/api-schema-monitor-r174/dashboard")
+def dashboard_api_schema_monitor_r174():
+    return aPISchemaMonitorR174.get_dashboard()
+
+@app.get("/api-schema-monitor-r174/{item_id}")
+def get_api_schema_monitor_r174(item_id: str):
+    item = aPISchemaMonitorR174.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentNostroMonitorV2R174 = PaymentNostroMonitorV2R174()
+
+@app.post("/payment-nostro-monitor-v2r174/create")
+def create_payment_nostro_monitor_v2r174(data: dict = Body(...)):
+    item = paymentNostroMonitorV2R174.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-nostro-monitor-v2r174/list")
+def list_payment_nostro_monitor_v2r174():
+    return [{"item": i.to_dict()} for i in paymentNostroMonitorV2R174.list_all()]
+
+@app.get("/payment-nostro-monitor-v2r174/dashboard")
+def dashboard_payment_nostro_monitor_v2r174():
+    return paymentNostroMonitorV2R174.get_dashboard()
+
+@app.get("/payment-nostro-monitor-v2r174/{item_id}")
+def get_payment_nostro_monitor_v2r174(item_id: str):
+    item = paymentNostroMonitorV2R174.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantSecurityDashboardR174 = TenantSecurityDashboardR174()
+
+@app.post("/tenant-security-dashboard-r174/create")
+def create_tenant_security_dashboard_r174(data: dict = Body(...)):
+    item = tenantSecurityDashboardR174.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-security-dashboard-r174/list")
+def list_tenant_security_dashboard_r174():
+    return [{"item": i.to_dict()} for i in tenantSecurityDashboardR174.list_all()]
+
+@app.get("/tenant-security-dashboard-r174/dashboard")
+def dashboard_tenant_security_dashboard_r174():
+    return tenantSecurityDashboardR174.get_dashboard()
+
+@app.get("/tenant-security-dashboard-r174/{item_id}")
+def get_tenant_security_dashboard_r174(item_id: str):
+    item = tenantSecurityDashboardR174.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentValueDateMonitorR174 = PaymentValueDateMonitorR174()
+
+@app.post("/payment-value-date-monitor-r174/create")
+def create_payment_value_date_monitor_r174(data: dict = Body(...)):
+    item = paymentValueDateMonitorR174.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-value-date-monitor-r174/list")
+def list_payment_value_date_monitor_r174():
+    return [{"item": i.to_dict()} for i in paymentValueDateMonitorR174.list_all()]
+
+@app.get("/payment-value-date-monitor-r174/dashboard")
+def dashboard_payment_value_date_monitor_r174():
+    return paymentValueDateMonitorR174.get_dashboard()
+
+@app.get("/payment-value-date-monitor-r174/{item_id}")
+def get_payment_value_date_monitor_r174(item_id: str):
+    item = paymentValueDateMonitorR174.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+systemAutoScalerDashR174 = SystemAutoScalerDashR174()
+
+@app.post("/system-auto-scaler-dash-r174/create")
+def create_system_auto_scaler_dash_r174(data: dict = Body(...)):
+    item = systemAutoScalerDashR174.create(**data)
+    return item.to_dict()
+
+@app.get("/system-auto-scaler-dash-r174/list")
+def list_system_auto_scaler_dash_r174():
+    return [{"item": i.to_dict()} for i in systemAutoScalerDashR174.list_all()]
+
+@app.get("/system-auto-scaler-dash-r174/dashboard")
+def dashboard_system_auto_scaler_dash_r174():
+    return systemAutoScalerDashR174.get_dashboard()
+
+@app.get("/system-auto-scaler-dash-r174/{item_id}")
+def get_system_auto_scaler_dash_r174(item_id: str):
+    item = systemAutoScalerDashR174.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentReturnAnalyzerR175 = PaymentReturnAnalyzerR175()
+
+@app.post("/payment-return-analyzer-r175/create")
+def create_payment_return_analyzer_r175(data: dict = Body(...)):
+    item = paymentReturnAnalyzerR175.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-return-analyzer-r175/list")
+def list_payment_return_analyzer_r175():
+    return [{"item": i.to_dict()} for i in paymentReturnAnalyzerR175.list_all()]
+
+@app.get("/payment-return-analyzer-r175/dashboard")
+def dashboard_payment_return_analyzer_r175():
+    return paymentReturnAnalyzerR175.get_dashboard()
+
+@app.get("/payment-return-analyzer-r175/{item_id}")
+def get_payment_return_analyzer_r175(item_id: str):
+    item = paymentReturnAnalyzerR175.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantAuditAnalyzerV2R175 = TenantAuditAnalyzerV2R175()
+
+@app.post("/tenant-audit-analyzer-v2r175/create")
+def create_tenant_audit_analyzer_v2r175(data: dict = Body(...)):
+    item = tenantAuditAnalyzerV2R175.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-audit-analyzer-v2r175/list")
+def list_tenant_audit_analyzer_v2r175():
+    return [{"item": i.to_dict()} for i in tenantAuditAnalyzerV2R175.list_all()]
+
+@app.get("/tenant-audit-analyzer-v2r175/dashboard")
+def dashboard_tenant_audit_analyzer_v2r175():
+    return tenantAuditAnalyzerV2R175.get_dashboard()
+
+@app.get("/tenant-audit-analyzer-v2r175/{item_id}")
+def get_tenant_audit_analyzer_v2r175(item_id: str):
+    item = tenantAuditAnalyzerV2R175.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentSTPDashboardR175 = PaymentSTPDashboardR175()
+
+@app.post("/payment-stp-dashboard-r175/create")
+def create_payment_stp_dashboard_r175(data: dict = Body(...)):
+    item = paymentSTPDashboardR175.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-stp-dashboard-r175/list")
+def list_payment_stp_dashboard_r175():
+    return [{"item": i.to_dict()} for i in paymentSTPDashboardR175.list_all()]
+
+@app.get("/payment-stp-dashboard-r175/dashboard")
+def dashboard_payment_stp_dashboard_r175():
+    return paymentSTPDashboardR175.get_dashboard()
+
+@app.get("/payment-stp-dashboard-r175/{item_id}")
+def get_payment_stp_dashboard_r175(item_id: str):
+    item = paymentSTPDashboardR175.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+aPIGatewayAnalyzerR175 = APIGatewayAnalyzerR175()
+
+@app.post("/api-gateway-analyzer-r175/create")
+def create_api_gateway_analyzer_r175(data: dict = Body(...)):
+    item = aPIGatewayAnalyzerR175.create(**data)
+    return item.to_dict()
+
+@app.get("/api-gateway-analyzer-r175/list")
+def list_api_gateway_analyzer_r175():
+    return [{"item": i.to_dict()} for i in aPIGatewayAnalyzerR175.list_all()]
+
+@app.get("/api-gateway-analyzer-r175/dashboard")
+def dashboard_api_gateway_analyzer_r175():
+    return aPIGatewayAnalyzerR175.get_dashboard()
+
+@app.get("/api-gateway-analyzer-r175/{item_id}")
+def get_api_gateway_analyzer_r175(item_id: str):
+    item = aPIGatewayAnalyzerR175.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentCorrespondentAnalyzerR175 = PaymentCorrespondentAnalyzerR175()
+
+@app.post("/payment-correspondent-analyzer-r175/create")
+def create_payment_correspondent_analyzer_r175(data: dict = Body(...)):
+    item = paymentCorrespondentAnalyzerR175.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-correspondent-analyzer-r175/list")
+def list_payment_correspondent_analyzer_r175():
+    return [{"item": i.to_dict()} for i in paymentCorrespondentAnalyzerR175.list_all()]
+
+@app.get("/payment-correspondent-analyzer-r175/dashboard")
+def dashboard_payment_correspondent_analyzer_r175():
+    return paymentCorrespondentAnalyzerR175.get_dashboard()
+
+@app.get("/payment-correspondent-analyzer-r175/{item_id}")
+def get_payment_correspondent_analyzer_r175(item_id: str):
+    item = paymentCorrespondentAnalyzerR175.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantConfigAnalyzerR175 = TenantConfigAnalyzerR175()
+
+@app.post("/tenant-config-analyzer-r175/create")
+def create_tenant_config_analyzer_r175(data: dict = Body(...)):
+    item = tenantConfigAnalyzerR175.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-config-analyzer-r175/list")
+def list_tenant_config_analyzer_r175():
+    return [{"item": i.to_dict()} for i in tenantConfigAnalyzerR175.list_all()]
+
+@app.get("/tenant-config-analyzer-r175/dashboard")
+def dashboard_tenant_config_analyzer_r175():
+    return tenantConfigAnalyzerR175.get_dashboard()
+
+@app.get("/tenant-config-analyzer-r175/{item_id}")
+def get_tenant_config_analyzer_r175(item_id: str):
+    item = tenantConfigAnalyzerR175.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentSwiftGPIDashV2R175 = PaymentSwiftGPIDashV2R175()
+
+@app.post("/payment-swift-gpi-dash-v2r175/create")
+def create_payment_swift_gpi_dash_v2r175(data: dict = Body(...)):
+    item = paymentSwiftGPIDashV2R175.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-swift-gpi-dash-v2r175/list")
+def list_payment_swift_gpi_dash_v2r175():
+    return [{"item": i.to_dict()} for i in paymentSwiftGPIDashV2R175.list_all()]
+
+@app.get("/payment-swift-gpi-dash-v2r175/dashboard")
+def dashboard_payment_swift_gpi_dash_v2r175():
+    return paymentSwiftGPIDashV2R175.get_dashboard()
+
+@app.get("/payment-swift-gpi-dash-v2r175/{item_id}")
+def get_payment_swift_gpi_dash_v2r175(item_id: str):
+    item = paymentSwiftGPIDashV2R175.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+systemBackupAnalyzerR175 = SystemBackupAnalyzerR175()
+
+@app.post("/system-backup-analyzer-r175/create")
+def create_system_backup_analyzer_r175(data: dict = Body(...)):
+    item = systemBackupAnalyzerR175.create(**data)
+    return item.to_dict()
+
+@app.get("/system-backup-analyzer-r175/list")
+def list_system_backup_analyzer_r175():
+    return [{"item": i.to_dict()} for i in systemBackupAnalyzerR175.list_all()]
+
+@app.get("/system-backup-analyzer-r175/dashboard")
+def dashboard_system_backup_analyzer_r175():
+    return systemBackupAnalyzerR175.get_dashboard()
+
+@app.get("/system-backup-analyzer-r175/{item_id}")
+def get_system_backup_analyzer_r175(item_id: str):
+    item = systemBackupAnalyzerR175.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentCashPoolAnalyzerR176 = PaymentCashPoolAnalyzerR176()
+
+@app.post("/payment-cash-pool-analyzer-r176/create")
+def create_payment_cash_pool_analyzer_r176(data: dict = Body(...)):
+    item = paymentCashPoolAnalyzerR176.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-cash-pool-analyzer-r176/list")
+def list_payment_cash_pool_analyzer_r176():
+    return [{"item": i.to_dict()} for i in paymentCashPoolAnalyzerR176.list_all()]
+
+@app.get("/payment-cash-pool-analyzer-r176/dashboard")
+def dashboard_payment_cash_pool_analyzer_r176():
+    return paymentCashPoolAnalyzerR176.get_dashboard()
+
+@app.get("/payment-cash-pool-analyzer-r176/{item_id}")
+def get_payment_cash_pool_analyzer_r176(item_id: str):
+    item = paymentCashPoolAnalyzerR176.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantUsageAnalyzerV2R176 = TenantUsageAnalyzerV2R176()
+
+@app.post("/tenant-usage-analyzer-v2r176/create")
+def create_tenant_usage_analyzer_v2r176(data: dict = Body(...)):
+    item = tenantUsageAnalyzerV2R176.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-usage-analyzer-v2r176/list")
+def list_tenant_usage_analyzer_v2r176():
+    return [{"item": i.to_dict()} for i in tenantUsageAnalyzerV2R176.list_all()]
+
+@app.get("/tenant-usage-analyzer-v2r176/dashboard")
+def dashboard_tenant_usage_analyzer_v2r176():
+    return tenantUsageAnalyzerV2R176.get_dashboard()
+
+@app.get("/tenant-usage-analyzer-v2r176/{item_id}")
+def get_tenant_usage_analyzer_v2r176(item_id: str):
+    item = tenantUsageAnalyzerV2R176.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentRegReportDashR176 = PaymentRegReportDashR176()
+
+@app.post("/payment-reg-report-dash-r176/create")
+def create_payment_reg_report_dash_r176(data: dict = Body(...)):
+    item = paymentRegReportDashR176.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-reg-report-dash-r176/list")
+def list_payment_reg_report_dash_r176():
+    return [{"item": i.to_dict()} for i in paymentRegReportDashR176.list_all()]
+
+@app.get("/payment-reg-report-dash-r176/dashboard")
+def dashboard_payment_reg_report_dash_r176():
+    return paymentRegReportDashR176.get_dashboard()
+
+@app.get("/payment-reg-report-dash-r176/{item_id}")
+def get_payment_reg_report_dash_r176(item_id: str):
+    item = paymentRegReportDashR176.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+aPIVersionAnalyzerR176 = APIVersionAnalyzerR176()
+
+@app.post("/api-version-analyzer-r176/create")
+def create_api_version_analyzer_r176(data: dict = Body(...)):
+    item = aPIVersionAnalyzerR176.create(**data)
+    return item.to_dict()
+
+@app.get("/api-version-analyzer-r176/list")
+def list_api_version_analyzer_r176():
+    return [{"item": i.to_dict()} for i in aPIVersionAnalyzerR176.list_all()]
+
+@app.get("/api-version-analyzer-r176/dashboard")
+def dashboard_api_version_analyzer_r176():
+    return aPIVersionAnalyzerR176.get_dashboard()
+
+@app.get("/api-version-analyzer-r176/{item_id}")
+def get_api_version_analyzer_r176(item_id: str):
+    item = aPIVersionAnalyzerR176.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentNettingDashboardR176 = PaymentNettingDashboardR176()
+
+@app.post("/payment-netting-dashboard-r176/create")
+def create_payment_netting_dashboard_r176(data: dict = Body(...)):
+    item = paymentNettingDashboardR176.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-netting-dashboard-r176/list")
+def list_payment_netting_dashboard_r176():
+    return [{"item": i.to_dict()} for i in paymentNettingDashboardR176.list_all()]
+
+@app.get("/payment-netting-dashboard-r176/dashboard")
+def dashboard_payment_netting_dashboard_r176():
+    return paymentNettingDashboardR176.get_dashboard()
+
+@app.get("/payment-netting-dashboard-r176/{item_id}")
+def get_payment_netting_dashboard_r176(item_id: str):
+    item = paymentNettingDashboardR176.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantComplianceDashV3R176 = TenantComplianceDashV3R176()
+
+@app.post("/tenant-compliance-dash-v3r176/create")
+def create_tenant_compliance_dash_v3r176(data: dict = Body(...)):
+    item = tenantComplianceDashV3R176.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-compliance-dash-v3r176/list")
+def list_tenant_compliance_dash_v3r176():
+    return [{"item": i.to_dict()} for i in tenantComplianceDashV3R176.list_all()]
+
+@app.get("/tenant-compliance-dash-v3r176/dashboard")
+def dashboard_tenant_compliance_dash_v3r176():
+    return tenantComplianceDashV3R176.get_dashboard()
+
+@app.get("/tenant-compliance-dash-v3r176/{item_id}")
+def get_tenant_compliance_dash_v3r176(item_id: str):
+    item = tenantComplianceDashV3R176.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentDebitDashboardR176 = PaymentDebitDashboardR176()
+
+@app.post("/payment-debit-dashboard-r176/create")
+def create_payment_debit_dashboard_r176(data: dict = Body(...)):
+    item = paymentDebitDashboardR176.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-debit-dashboard-r176/list")
+def list_payment_debit_dashboard_r176():
+    return [{"item": i.to_dict()} for i in paymentDebitDashboardR176.list_all()]
+
+@app.get("/payment-debit-dashboard-r176/dashboard")
+def dashboard_payment_debit_dashboard_r176():
+    return paymentDebitDashboardR176.get_dashboard()
+
+@app.get("/payment-debit-dashboard-r176/{item_id}")
+def get_payment_debit_dashboard_r176(item_id: str):
+    item = paymentDebitDashboardR176.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+systemDiskAnalyzerR176 = SystemDiskAnalyzerR176()
+
+@app.post("/system-disk-analyzer-r176/create")
+def create_system_disk_analyzer_r176(data: dict = Body(...)):
+    item = systemDiskAnalyzerR176.create(**data)
+    return item.to_dict()
+
+@app.get("/system-disk-analyzer-r176/list")
+def list_system_disk_analyzer_r176():
+    return [{"item": i.to_dict()} for i in systemDiskAnalyzerR176.list_all()]
+
+@app.get("/system-disk-analyzer-r176/dashboard")
+def dashboard_system_disk_analyzer_r176():
+    return systemDiskAnalyzerR176.get_dashboard()
+
+@app.get("/system-disk-analyzer-r176/{item_id}")
+def get_system_disk_analyzer_r176(item_id: str):
+    item = systemDiskAnalyzerR176.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentIntraGroupDashR177 = PaymentIntraGroupDashR177()
+
+@app.post("/payment-intra-group-dash-r177/create")
+def create_payment_intra_group_dash_r177(data: dict = Body(...)):
+    item = paymentIntraGroupDashR177.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-intra-group-dash-r177/list")
+def list_payment_intra_group_dash_r177():
+    return [{"item": i.to_dict()} for i in paymentIntraGroupDashR177.list_all()]
+
+@app.get("/payment-intra-group-dash-r177/dashboard")
+def dashboard_payment_intra_group_dash_r177():
+    return paymentIntraGroupDashR177.get_dashboard()
+
+@app.get("/payment-intra-group-dash-r177/{item_id}")
+def get_payment_intra_group_dash_r177(item_id: str):
+    item = paymentIntraGroupDashR177.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantDataAnalyzerV2R177 = TenantDataAnalyzerV2R177()
+
+@app.post("/tenant-data-analyzer-v2r177/create")
+def create_tenant_data_analyzer_v2r177(data: dict = Body(...)):
+    item = tenantDataAnalyzerV2R177.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-data-analyzer-v2r177/list")
+def list_tenant_data_analyzer_v2r177():
+    return [{"item": i.to_dict()} for i in tenantDataAnalyzerV2R177.list_all()]
+
+@app.get("/tenant-data-analyzer-v2r177/dashboard")
+def dashboard_tenant_data_analyzer_v2r177():
+    return tenantDataAnalyzerV2R177.get_dashboard()
+
+@app.get("/tenant-data-analyzer-v2r177/{item_id}")
+def get_tenant_data_analyzer_v2r177(item_id: str):
+    item = tenantDataAnalyzerV2R177.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentSwiftMTDashR177 = PaymentSwiftMTDashR177()
+
+@app.post("/payment-swift-mt-dash-r177/create")
+def create_payment_swift_mt_dash_r177(data: dict = Body(...)):
+    item = paymentSwiftMTDashR177.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-swift-mt-dash-r177/list")
+def list_payment_swift_mt_dash_r177():
+    return [{"item": i.to_dict()} for i in paymentSwiftMTDashR177.list_all()]
+
+@app.get("/payment-swift-mt-dash-r177/dashboard")
+def dashboard_payment_swift_mt_dash_r177():
+    return paymentSwiftMTDashR177.get_dashboard()
+
+@app.get("/payment-swift-mt-dash-r177/{item_id}")
+def get_payment_swift_mt_dash_r177(item_id: str):
+    item = paymentSwiftMTDashR177.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+aPIResponseAnalyzerR177 = APIResponseAnalyzerR177()
+
+@app.post("/api-response-analyzer-r177/create")
+def create_api_response_analyzer_r177(data: dict = Body(...)):
+    item = aPIResponseAnalyzerR177.create(**data)
+    return item.to_dict()
+
+@app.get("/api-response-analyzer-r177/list")
+def list_api_response_analyzer_r177():
+    return [{"item": i.to_dict()} for i in aPIResponseAnalyzerR177.list_all()]
+
+@app.get("/api-response-analyzer-r177/dashboard")
+def dashboard_api_response_analyzer_r177():
+    return aPIResponseAnalyzerR177.get_dashboard()
+
+@app.get("/api-response-analyzer-r177/{item_id}")
+def get_api_response_analyzer_r177(item_id: str):
+    item = aPIResponseAnalyzerR177.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentFeeDashboardR177 = PaymentFeeDashboardR177()
+
+@app.post("/payment-fee-dashboard-r177/create")
+def create_payment_fee_dashboard_r177(data: dict = Body(...)):
+    item = paymentFeeDashboardR177.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-fee-dashboard-r177/list")
+def list_payment_fee_dashboard_r177():
+    return [{"item": i.to_dict()} for i in paymentFeeDashboardR177.list_all()]
+
+@app.get("/payment-fee-dashboard-r177/dashboard")
+def dashboard_payment_fee_dashboard_r177():
+    return paymentFeeDashboardR177.get_dashboard()
+
+@app.get("/payment-fee-dashboard-r177/{item_id}")
+def get_payment_fee_dashboard_r177(item_id: str):
+    item = paymentFeeDashboardR177.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantLicenseDashboardR177 = TenantLicenseDashboardR177()
+
+@app.post("/tenant-license-dashboard-r177/create")
+def create_tenant_license_dashboard_r177(data: dict = Body(...)):
+    item = tenantLicenseDashboardR177.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-license-dashboard-r177/list")
+def list_tenant_license_dashboard_r177():
+    return [{"item": i.to_dict()} for i in tenantLicenseDashboardR177.list_all()]
+
+@app.get("/tenant-license-dashboard-r177/dashboard")
+def dashboard_tenant_license_dashboard_r177():
+    return tenantLicenseDashboardR177.get_dashboard()
+
+@app.get("/tenant-license-dashboard-r177/{item_id}")
+def get_tenant_license_dashboard_r177(item_id: str):
+    item = tenantLicenseDashboardR177.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentReconDashboardR177 = PaymentReconDashboardR177()
+
+@app.post("/payment-recon-dashboard-r177/create")
+def create_payment_recon_dashboard_r177(data: dict = Body(...)):
+    item = paymentReconDashboardR177.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-recon-dashboard-r177/list")
+def list_payment_recon_dashboard_r177():
+    return [{"item": i.to_dict()} for i in paymentReconDashboardR177.list_all()]
+
+@app.get("/payment-recon-dashboard-r177/dashboard")
+def dashboard_payment_recon_dashboard_r177():
+    return paymentReconDashboardR177.get_dashboard()
+
+@app.get("/payment-recon-dashboard-r177/{item_id}")
+def get_payment_recon_dashboard_r177(item_id: str):
+    item = paymentReconDashboardR177.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+systemCPUAnalyzerR177 = SystemCPUAnalyzerR177()
+
+@app.post("/system-cpu-analyzer-r177/create")
+def create_system_cpu_analyzer_r177(data: dict = Body(...)):
+    item = systemCPUAnalyzerR177.create(**data)
+    return item.to_dict()
+
+@app.get("/system-cpu-analyzer-r177/list")
+def list_system_cpu_analyzer_r177():
+    return [{"item": i.to_dict()} for i in systemCPUAnalyzerR177.list_all()]
+
+@app.get("/system-cpu-analyzer-r177/dashboard")
+def dashboard_system_cpu_analyzer_r177():
+    return systemCPUAnalyzerR177.get_dashboard()
+
+@app.get("/system-cpu-analyzer-r177/{item_id}")
+def get_system_cpu_analyzer_r177(item_id: str):
+    item = systemCPUAnalyzerR177.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentBeneficiaryDashR178 = PaymentBeneficiaryDashR178()
+
+@app.post("/payment-beneficiary-dash-r178/create")
+def create_payment_beneficiary_dash_r178(data: dict = Body(...)):
+    item = paymentBeneficiaryDashR178.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-beneficiary-dash-r178/list")
+def list_payment_beneficiary_dash_r178():
+    return [{"item": i.to_dict()} for i in paymentBeneficiaryDashR178.list_all()]
+
+@app.get("/payment-beneficiary-dash-r178/dashboard")
+def dashboard_payment_beneficiary_dash_r178():
+    return paymentBeneficiaryDashR178.get_dashboard()
+
+@app.get("/payment-beneficiary-dash-r178/{item_id}")
+def get_payment_beneficiary_dash_r178(item_id: str):
+    item = paymentBeneficiaryDashR178.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantSessionAnalyzerR178 = TenantSessionAnalyzerR178()
+
+@app.post("/tenant-session-analyzer-r178/create")
+def create_tenant_session_analyzer_r178(data: dict = Body(...)):
+    item = tenantSessionAnalyzerR178.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-session-analyzer-r178/list")
+def list_tenant_session_analyzer_r178():
+    return [{"item": i.to_dict()} for i in tenantSessionAnalyzerR178.list_all()]
+
+@app.get("/tenant-session-analyzer-r178/dashboard")
+def dashboard_tenant_session_analyzer_r178():
+    return tenantSessionAnalyzerR178.get_dashboard()
+
+@app.get("/tenant-session-analyzer-r178/{item_id}")
+def get_tenant_session_analyzer_r178(item_id: str):
+    item = tenantSessionAnalyzerR178.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentCutoffDashboardR178 = PaymentCutoffDashboardR178()
+
+@app.post("/payment-cutoff-dashboard-r178/create")
+def create_payment_cutoff_dashboard_r178(data: dict = Body(...)):
+    item = paymentCutoffDashboardR178.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-cutoff-dashboard-r178/list")
+def list_payment_cutoff_dashboard_r178():
+    return [{"item": i.to_dict()} for i in paymentCutoffDashboardR178.list_all()]
+
+@app.get("/payment-cutoff-dashboard-r178/dashboard")
+def dashboard_payment_cutoff_dashboard_r178():
+    return paymentCutoffDashboardR178.get_dashboard()
+
+@app.get("/payment-cutoff-dashboard-r178/{item_id}")
+def get_payment_cutoff_dashboard_r178(item_id: str):
+    item = paymentCutoffDashboardR178.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+aPIRateAnalyzerR178 = APIRateAnalyzerR178()
+
+@app.post("/api-rate-analyzer-r178/create")
+def create_api_rate_analyzer_r178(data: dict = Body(...)):
+    item = aPIRateAnalyzerR178.create(**data)
+    return item.to_dict()
+
+@app.get("/api-rate-analyzer-r178/list")
+def list_api_rate_analyzer_r178():
+    return [{"item": i.to_dict()} for i in aPIRateAnalyzerR178.list_all()]
+
+@app.get("/api-rate-analyzer-r178/dashboard")
+def dashboard_api_rate_analyzer_r178():
+    return aPIRateAnalyzerR178.get_dashboard()
+
+@app.get("/api-rate-analyzer-r178/{item_id}")
+def get_api_rate_analyzer_r178(item_id: str):
+    item = aPIRateAnalyzerR178.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentNostroDashboardV2R178 = PaymentNostroDashboardV2R178()
+
+@app.post("/payment-nostro-dashboard-v2r178/create")
+def create_payment_nostro_dashboard_v2r178(data: dict = Body(...)):
+    item = paymentNostroDashboardV2R178.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-nostro-dashboard-v2r178/list")
+def list_payment_nostro_dashboard_v2r178():
+    return [{"item": i.to_dict()} for i in paymentNostroDashboardV2R178.list_all()]
+
+@app.get("/payment-nostro-dashboard-v2r178/dashboard")
+def dashboard_payment_nostro_dashboard_v2r178():
+    return paymentNostroDashboardV2R178.get_dashboard()
+
+@app.get("/payment-nostro-dashboard-v2r178/{item_id}")
+def get_payment_nostro_dashboard_v2r178(item_id: str):
+    item = paymentNostroDashboardV2R178.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantFeatureDashboardR178 = TenantFeatureDashboardR178()
+
+@app.post("/tenant-feature-dashboard-r178/create")
+def create_tenant_feature_dashboard_r178(data: dict = Body(...)):
+    item = tenantFeatureDashboardR178.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-feature-dashboard-r178/list")
+def list_tenant_feature_dashboard_r178():
+    return [{"item": i.to_dict()} for i in tenantFeatureDashboardR178.list_all()]
+
+@app.get("/tenant-feature-dashboard-r178/dashboard")
+def dashboard_tenant_feature_dashboard_r178():
+    return tenantFeatureDashboardR178.get_dashboard()
+
+@app.get("/tenant-feature-dashboard-r178/{item_id}")
+def get_tenant_feature_dashboard_r178(item_id: str):
+    item = tenantFeatureDashboardR178.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentSettlementDashV3R178 = PaymentSettlementDashV3R178()
+
+@app.post("/payment-settlement-dash-v3r178/create")
+def create_payment_settlement_dash_v3r178(data: dict = Body(...)):
+    item = paymentSettlementDashV3R178.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-settlement-dash-v3r178/list")
+def list_payment_settlement_dash_v3r178():
+    return [{"item": i.to_dict()} for i in paymentSettlementDashV3R178.list_all()]
+
+@app.get("/payment-settlement-dash-v3r178/dashboard")
+def dashboard_payment_settlement_dash_v3r178():
+    return paymentSettlementDashV3R178.get_dashboard()
+
+@app.get("/payment-settlement-dash-v3r178/{item_id}")
+def get_payment_settlement_dash_v3r178(item_id: str):
+    item = paymentSettlementDashV3R178.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+systemMemoryAnalyzerR178 = SystemMemoryAnalyzerR178()
+
+@app.post("/system-memory-analyzer-r178/create")
+def create_system_memory_analyzer_r178(data: dict = Body(...)):
+    item = systemMemoryAnalyzerR178.create(**data)
+    return item.to_dict()
+
+@app.get("/system-memory-analyzer-r178/list")
+def list_system_memory_analyzer_r178():
+    return [{"item": i.to_dict()} for i in systemMemoryAnalyzerR178.list_all()]
+
+@app.get("/system-memory-analyzer-r178/dashboard")
+def dashboard_system_memory_analyzer_r178():
+    return systemMemoryAnalyzerR178.get_dashboard()
+
+@app.get("/system-memory-analyzer-r178/{item_id}")
+def get_system_memory_analyzer_r178(item_id: str):
+    item = systemMemoryAnalyzerR178.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentSanctionsDashR179 = PaymentSanctionsDashR179()
+
+@app.post("/payment-sanctions-dash-r179/create")
+def create_payment_sanctions_dash_r179(data: dict = Body(...)):
+    item = paymentSanctionsDashR179.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-sanctions-dash-r179/list")
+def list_payment_sanctions_dash_r179():
+    return [{"item": i.to_dict()} for i in paymentSanctionsDashR179.list_all()]
+
+@app.get("/payment-sanctions-dash-r179/dashboard")
+def dashboard_payment_sanctions_dash_r179():
+    return paymentSanctionsDashR179.get_dashboard()
+
+@app.get("/payment-sanctions-dash-r179/{item_id}")
+def get_payment_sanctions_dash_r179(item_id: str):
+    item = paymentSanctionsDashR179.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantWebhookAnalyzerR179 = TenantWebhookAnalyzerR179()
+
+@app.post("/tenant-webhook-analyzer-r179/create")
+def create_tenant_webhook_analyzer_r179(data: dict = Body(...)):
+    item = tenantWebhookAnalyzerR179.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-webhook-analyzer-r179/list")
+def list_tenant_webhook_analyzer_r179():
+    return [{"item": i.to_dict()} for i in tenantWebhookAnalyzerR179.list_all()]
+
+@app.get("/tenant-webhook-analyzer-r179/dashboard")
+def dashboard_tenant_webhook_analyzer_r179():
+    return tenantWebhookAnalyzerR179.get_dashboard()
+
+@app.get("/tenant-webhook-analyzer-r179/{item_id}")
+def get_tenant_webhook_analyzer_r179(item_id: str):
+    item = tenantWebhookAnalyzerR179.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentClearingDashV2R179 = PaymentClearingDashV2R179()
+
+@app.post("/payment-clearing-dash-v2r179/create")
+def create_payment_clearing_dash_v2r179(data: dict = Body(...)):
+    item = paymentClearingDashV2R179.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-clearing-dash-v2r179/list")
+def list_payment_clearing_dash_v2r179():
+    return [{"item": i.to_dict()} for i in paymentClearingDashV2R179.list_all()]
+
+@app.get("/payment-clearing-dash-v2r179/dashboard")
+def dashboard_payment_clearing_dash_v2r179():
+    return paymentClearingDashV2R179.get_dashboard()
+
+@app.get("/payment-clearing-dash-v2r179/{item_id}")
+def get_payment_clearing_dash_v2r179(item_id: str):
+    item = paymentClearingDashV2R179.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+aPIDocDashboardR179 = APIDocDashboardR179()
+
+@app.post("/api-doc-dashboard-r179/create")
+def create_api_doc_dashboard_r179(data: dict = Body(...)):
+    item = aPIDocDashboardR179.create(**data)
+    return item.to_dict()
+
+@app.get("/api-doc-dashboard-r179/list")
+def list_api_doc_dashboard_r179():
+    return [{"item": i.to_dict()} for i in aPIDocDashboardR179.list_all()]
+
+@app.get("/api-doc-dashboard-r179/dashboard")
+def dashboard_api_doc_dashboard_r179():
+    return aPIDocDashboardR179.get_dashboard()
+
+@app.get("/api-doc-dashboard-r179/{item_id}")
+def get_api_doc_dashboard_r179(item_id: str):
+    item = aPIDocDashboardR179.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentAccountDashboardR179 = PaymentAccountDashboardR179()
+
+@app.post("/payment-account-dashboard-r179/create")
+def create_payment_account_dashboard_r179(data: dict = Body(...)):
+    item = paymentAccountDashboardR179.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-account-dashboard-r179/list")
+def list_payment_account_dashboard_r179():
+    return [{"item": i.to_dict()} for i in paymentAccountDashboardR179.list_all()]
+
+@app.get("/payment-account-dashboard-r179/dashboard")
+def dashboard_payment_account_dashboard_r179():
+    return paymentAccountDashboardR179.get_dashboard()
+
+@app.get("/payment-account-dashboard-r179/{item_id}")
+def get_payment_account_dashboard_r179(item_id: str):
+    item = paymentAccountDashboardR179.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantRBACDashboardR179 = TenantRBACDashboardR179()
+
+@app.post("/tenant-rbac-dashboard-r179/create")
+def create_tenant_rbac_dashboard_r179(data: dict = Body(...)):
+    item = tenantRBACDashboardR179.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-rbac-dashboard-r179/list")
+def list_tenant_rbac_dashboard_r179():
+    return [{"item": i.to_dict()} for i in tenantRBACDashboardR179.list_all()]
+
+@app.get("/tenant-rbac-dashboard-r179/dashboard")
+def dashboard_tenant_rbac_dashboard_r179():
+    return tenantRBACDashboardR179.get_dashboard()
+
+@app.get("/tenant-rbac-dashboard-r179/{item_id}")
+def get_tenant_rbac_dashboard_r179(item_id: str):
+    item = tenantRBACDashboardR179.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentSwiftDashV2R179 = PaymentSwiftDashV2R179()
+
+@app.post("/payment-swift-dash-v2r179/create")
+def create_payment_swift_dash_v2r179(data: dict = Body(...)):
+    item = paymentSwiftDashV2R179.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-swift-dash-v2r179/list")
+def list_payment_swift_dash_v2r179():
+    return [{"item": i.to_dict()} for i in paymentSwiftDashV2R179.list_all()]
+
+@app.get("/payment-swift-dash-v2r179/dashboard")
+def dashboard_payment_swift_dash_v2r179():
+    return paymentSwiftDashV2R179.get_dashboard()
+
+@app.get("/payment-swift-dash-v2r179/{item_id}")
+def get_payment_swift_dash_v2r179(item_id: str):
+    item = paymentSwiftDashV2R179.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+systemThreadAnalyzerR179 = SystemThreadAnalyzerR179()
+
+@app.post("/system-thread-analyzer-r179/create")
+def create_system_thread_analyzer_r179(data: dict = Body(...)):
+    item = systemThreadAnalyzerR179.create(**data)
+    return item.to_dict()
+
+@app.get("/system-thread-analyzer-r179/list")
+def list_system_thread_analyzer_r179():
+    return [{"item": i.to_dict()} for i in systemThreadAnalyzerR179.list_all()]
+
+@app.get("/system-thread-analyzer-r179/dashboard")
+def dashboard_system_thread_analyzer_r179():
+    return systemThreadAnalyzerR179.get_dashboard()
+
+@app.get("/system-thread-analyzer-r179/{item_id}")
+def get_system_thread_analyzer_r179(item_id: str):
+    item = systemThreadAnalyzerR179.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentDuplicateDashR180 = PaymentDuplicateDashR180()
+
+@app.post("/payment-duplicate-dash-r180/create")
+def create_payment_duplicate_dash_r180(data: dict = Body(...)):
+    item = paymentDuplicateDashR180.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-duplicate-dash-r180/list")
+def list_payment_duplicate_dash_r180():
+    return [{"item": i.to_dict()} for i in paymentDuplicateDashR180.list_all()]
+
+@app.get("/payment-duplicate-dash-r180/dashboard")
+def dashboard_payment_duplicate_dash_r180():
+    return paymentDuplicateDashR180.get_dashboard()
+
+@app.get("/payment-duplicate-dash-r180/{item_id}")
+def get_payment_duplicate_dash_r180(item_id: str):
+    item = paymentDuplicateDashR180.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantIPAnalyzerR180 = TenantIPAnalyzerR180()
+
+@app.post("/tenant-ip-analyzer-r180/create")
+def create_tenant_ip_analyzer_r180(data: dict = Body(...)):
+    item = tenantIPAnalyzerR180.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-ip-analyzer-r180/list")
+def list_tenant_ip_analyzer_r180():
+    return [{"item": i.to_dict()} for i in tenantIPAnalyzerR180.list_all()]
+
+@app.get("/tenant-ip-analyzer-r180/dashboard")
+def dashboard_tenant_ip_analyzer_r180():
+    return tenantIPAnalyzerR180.get_dashboard()
+
+@app.get("/tenant-ip-analyzer-r180/{item_id}")
+def get_tenant_ip_analyzer_r180(item_id: str):
+    item = tenantIPAnalyzerR180.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentLiquidityDashV3R180 = PaymentLiquidityDashV3R180()
+
+@app.post("/payment-liquidity-dash-v3r180/create")
+def create_payment_liquidity_dash_v3r180(data: dict = Body(...)):
+    item = paymentLiquidityDashV3R180.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-liquidity-dash-v3r180/list")
+def list_payment_liquidity_dash_v3r180():
+    return [{"item": i.to_dict()} for i in paymentLiquidityDashV3R180.list_all()]
+
+@app.get("/payment-liquidity-dash-v3r180/dashboard")
+def dashboard_payment_liquidity_dash_v3r180():
+    return paymentLiquidityDashV3R180.get_dashboard()
+
+@app.get("/payment-liquidity-dash-v3r180/{item_id}")
+def get_payment_liquidity_dash_v3r180(item_id: str):
+    item = paymentLiquidityDashV3R180.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+aPICORSDashboardR180 = APICORSDashboardR180()
+
+@app.post("/apicors-dashboard-r180/create")
+def create_apicors_dashboard_r180(data: dict = Body(...)):
+    item = aPICORSDashboardR180.create(**data)
+    return item.to_dict()
+
+@app.get("/apicors-dashboard-r180/list")
+def list_apicors_dashboard_r180():
+    return [{"item": i.to_dict()} for i in aPICORSDashboardR180.list_all()]
+
+@app.get("/apicors-dashboard-r180/dashboard")
+def dashboard_apicors_dashboard_r180():
+    return aPICORSDashboardR180.get_dashboard()
+
+@app.get("/apicors-dashboard-r180/{item_id}")
+def get_apicors_dashboard_r180(item_id: str):
+    item = aPICORSDashboardR180.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentNostroAlertDashR180 = PaymentNostroAlertDashR180()
+
+@app.post("/payment-nostro-alert-dash-r180/create")
+def create_payment_nostro_alert_dash_r180(data: dict = Body(...)):
+    item = paymentNostroAlertDashR180.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-nostro-alert-dash-r180/list")
+def list_payment_nostro_alert_dash_r180():
+    return [{"item": i.to_dict()} for i in paymentNostroAlertDashR180.list_all()]
+
+@app.get("/payment-nostro-alert-dash-r180/dashboard")
+def dashboard_payment_nostro_alert_dash_r180():
+    return paymentNostroAlertDashR180.get_dashboard()
+
+@app.get("/payment-nostro-alert-dash-r180/{item_id}")
+def get_payment_nostro_alert_dash_r180(item_id: str):
+    item = paymentNostroAlertDashR180.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantMFADashboardR180 = TenantMFADashboardR180()
+
+@app.post("/tenant-mfa-dashboard-r180/create")
+def create_tenant_mfa_dashboard_r180(data: dict = Body(...)):
+    item = tenantMFADashboardR180.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-mfa-dashboard-r180/list")
+def list_tenant_mfa_dashboard_r180():
+    return [{"item": i.to_dict()} for i in tenantMFADashboardR180.list_all()]
+
+@app.get("/tenant-mfa-dashboard-r180/dashboard")
+def dashboard_tenant_mfa_dashboard_r180():
+    return tenantMFADashboardR180.get_dashboard()
+
+@app.get("/tenant-mfa-dashboard-r180/{item_id}")
+def get_tenant_mfa_dashboard_r180(item_id: str):
+    item = tenantMFADashboardR180.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentSchemeAnalyzerR180 = PaymentSchemeAnalyzerR180()
+
+@app.post("/payment-scheme-analyzer-r180/create")
+def create_payment_scheme_analyzer_r180(data: dict = Body(...)):
+    item = paymentSchemeAnalyzerR180.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-scheme-analyzer-r180/list")
+def list_payment_scheme_analyzer_r180():
+    return [{"item": i.to_dict()} for i in paymentSchemeAnalyzerR180.list_all()]
+
+@app.get("/payment-scheme-analyzer-r180/dashboard")
+def dashboard_payment_scheme_analyzer_r180():
+    return paymentSchemeAnalyzerR180.get_dashboard()
+
+@app.get("/payment-scheme-analyzer-r180/{item_id}")
+def get_payment_scheme_analyzer_r180(item_id: str):
+    item = paymentSchemeAnalyzerR180.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+systemConnectionAnalyzerR180 = SystemConnectionAnalyzerR180()
+
+@app.post("/system-connection-analyzer-r180/create")
+def create_system_connection_analyzer_r180(data: dict = Body(...)):
+    item = systemConnectionAnalyzerR180.create(**data)
+    return item.to_dict()
+
+@app.get("/system-connection-analyzer-r180/list")
+def list_system_connection_analyzer_r180():
+    return [{"item": i.to_dict()} for i in systemConnectionAnalyzerR180.list_all()]
+
+@app.get("/system-connection-analyzer-r180/dashboard")
+def dashboard_system_connection_analyzer_r180():
+    return systemConnectionAnalyzerR180.get_dashboard()
+
+@app.get("/system-connection-analyzer-r180/{item_id}")
+def get_system_connection_analyzer_r180(item_id: str):
+    item = systemConnectionAnalyzerR180.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentBulkFileDashR181 = PaymentBulkFileDashR181()
+
+@app.post("/payment-bulk-file-dash-r181/create")
+def create_payment_bulk_file_dash_r181(data: dict = Body(...)):
+    item = paymentBulkFileDashR181.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-bulk-file-dash-r181/list")
+def list_payment_bulk_file_dash_r181():
+    return [{"item": i.to_dict()} for i in paymentBulkFileDashR181.list_all()]
+
+@app.get("/payment-bulk-file-dash-r181/dashboard")
+def dashboard_payment_bulk_file_dash_r181():
+    return paymentBulkFileDashR181.get_dashboard()
+
+@app.get("/payment-bulk-file-dash-r181/{item_id}")
+def get_payment_bulk_file_dash_r181(item_id: str):
+    item = paymentBulkFileDashR181.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantPasswordAnalyzerR181 = TenantPasswordAnalyzerR181()
+
+@app.post("/tenant-password-analyzer-r181/create")
+def create_tenant_password_analyzer_r181(data: dict = Body(...)):
+    item = tenantPasswordAnalyzerR181.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-password-analyzer-r181/list")
+def list_tenant_password_analyzer_r181():
+    return [{"item": i.to_dict()} for i in tenantPasswordAnalyzerR181.list_all()]
+
+@app.get("/tenant-password-analyzer-r181/dashboard")
+def dashboard_tenant_password_analyzer_r181():
+    return tenantPasswordAnalyzerR181.get_dashboard()
+
+@app.get("/tenant-password-analyzer-r181/{item_id}")
+def get_tenant_password_analyzer_r181(item_id: str):
+    item = tenantPasswordAnalyzerR181.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentHedgingDashR181 = PaymentHedgingDashR181()
+
+@app.post("/payment-hedging-dash-r181/create")
+def create_payment_hedging_dash_r181(data: dict = Body(...)):
+    item = paymentHedgingDashR181.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-hedging-dash-r181/list")
+def list_payment_hedging_dash_r181():
+    return [{"item": i.to_dict()} for i in paymentHedgingDashR181.list_all()]
+
+@app.get("/payment-hedging-dash-r181/dashboard")
+def dashboard_payment_hedging_dash_r181():
+    return paymentHedgingDashR181.get_dashboard()
+
+@app.get("/payment-hedging-dash-r181/{item_id}")
+def get_payment_hedging_dash_r181(item_id: str):
+    item = paymentHedgingDashR181.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+aPILogDashboardR181 = APILogDashboardR181()
+
+@app.post("/api-log-dashboard-r181/create")
+def create_api_log_dashboard_r181(data: dict = Body(...)):
+    item = aPILogDashboardR181.create(**data)
+    return item.to_dict()
+
+@app.get("/api-log-dashboard-r181/list")
+def list_api_log_dashboard_r181():
+    return [{"item": i.to_dict()} for i in aPILogDashboardR181.list_all()]
+
+@app.get("/api-log-dashboard-r181/dashboard")
+def dashboard_api_log_dashboard_r181():
+    return aPILogDashboardR181.get_dashboard()
+
+@app.get("/api-log-dashboard-r181/{item_id}")
+def get_api_log_dashboard_r181(item_id: str):
+    item = aPILogDashboardR181.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentClearingWindowDashR181 = PaymentClearingWindowDashR181()
+
+@app.post("/payment-clearing-window-dash-r181/create")
+def create_payment_clearing_window_dash_r181(data: dict = Body(...)):
+    item = paymentClearingWindowDashR181.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-clearing-window-dash-r181/list")
+def list_payment_clearing_window_dash_r181():
+    return [{"item": i.to_dict()} for i in paymentClearingWindowDashR181.list_all()]
+
+@app.get("/payment-clearing-window-dash-r181/dashboard")
+def dashboard_payment_clearing_window_dash_r181():
+    return paymentClearingWindowDashR181.get_dashboard()
+
+@app.get("/payment-clearing-window-dash-r181/{item_id}")
+def get_payment_clearing_window_dash_r181(item_id: str):
+    item = paymentClearingWindowDashR181.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantOAuthDashboardR181 = TenantOAuthDashboardR181()
+
+@app.post("/tenant-o-auth-dashboard-r181/create")
+def create_tenant_o_auth_dashboard_r181(data: dict = Body(...)):
+    item = tenantOAuthDashboardR181.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-o-auth-dashboard-r181/list")
+def list_tenant_o_auth_dashboard_r181():
+    return [{"item": i.to_dict()} for i in tenantOAuthDashboardR181.list_all()]
+
+@app.get("/tenant-o-auth-dashboard-r181/dashboard")
+def dashboard_tenant_o_auth_dashboard_r181():
+    return tenantOAuthDashboardR181.get_dashboard()
+
+@app.get("/tenant-o-auth-dashboard-r181/{item_id}")
+def get_tenant_o_auth_dashboard_r181(item_id: str):
+    item = tenantOAuthDashboardR181.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentSwiftAckDashR181 = PaymentSwiftAckDashR181()
+
+@app.post("/payment-swift-ack-dash-r181/create")
+def create_payment_swift_ack_dash_r181(data: dict = Body(...)):
+    item = paymentSwiftAckDashR181.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-swift-ack-dash-r181/list")
+def list_payment_swift_ack_dash_r181():
+    return [{"item": i.to_dict()} for i in paymentSwiftAckDashR181.list_all()]
+
+@app.get("/payment-swift-ack-dash-r181/dashboard")
+def dashboard_payment_swift_ack_dash_r181():
+    return paymentSwiftAckDashR181.get_dashboard()
+
+@app.get("/payment-swift-ack-dash-r181/{item_id}")
+def get_payment_swift_ack_dash_r181(item_id: str):
+    item = paymentSwiftAckDashR181.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+systemQueueAnalyzerR181 = SystemQueueAnalyzerR181()
+
+@app.post("/system-queue-analyzer-r181/create")
+def create_system_queue_analyzer_r181(data: dict = Body(...)):
+    item = systemQueueAnalyzerR181.create(**data)
+    return item.to_dict()
+
+@app.get("/system-queue-analyzer-r181/list")
+def list_system_queue_analyzer_r181():
+    return [{"item": i.to_dict()} for i in systemQueueAnalyzerR181.list_all()]
+
+@app.get("/system-queue-analyzer-r181/dashboard")
+def dashboard_system_queue_analyzer_r181():
+    return systemQueueAnalyzerR181.get_dashboard()
+
+@app.get("/system-queue-analyzer-r181/{item_id}")
+def get_system_queue_analyzer_r181(item_id: str):
+    item = systemQueueAnalyzerR181.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentDirectDebitDashR182 = PaymentDirectDebitDashR182()
+
+@app.post("/payment-direct-debit-dash-r182/create")
+def create_payment_direct_debit_dash_r182(data: dict = Body(...)):
+    item = paymentDirectDebitDashR182.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-direct-debit-dash-r182/list")
+def list_payment_direct_debit_dash_r182():
+    return [{"item": i.to_dict()} for i in paymentDirectDebitDashR182.list_all()]
+
+@app.get("/payment-direct-debit-dash-r182/dashboard")
+def dashboard_payment_direct_debit_dash_r182():
+    return paymentDirectDebitDashR182.get_dashboard()
+
+@app.get("/payment-direct-debit-dash-r182/{item_id}")
+def get_payment_direct_debit_dash_r182(item_id: str):
+    item = paymentDirectDebitDashR182.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantQuotaDashboardR182 = TenantQuotaDashboardR182()
+
+@app.post("/tenant-quota-dashboard-r182/create")
+def create_tenant_quota_dashboard_r182(data: dict = Body(...)):
+    item = tenantQuotaDashboardR182.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-quota-dashboard-r182/list")
+def list_tenant_quota_dashboard_r182():
+    return [{"item": i.to_dict()} for i in tenantQuotaDashboardR182.list_all()]
+
+@app.get("/tenant-quota-dashboard-r182/dashboard")
+def dashboard_tenant_quota_dashboard_r182():
+    return tenantQuotaDashboardR182.get_dashboard()
+
+@app.get("/tenant-quota-dashboard-r182/{item_id}")
+def get_tenant_quota_dashboard_r182(item_id: str):
+    item = tenantQuotaDashboardR182.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentNostroFundingDashR182 = PaymentNostroFundingDashR182()
+
+@app.post("/payment-nostro-funding-dash-r182/create")
+def create_payment_nostro_funding_dash_r182(data: dict = Body(...)):
+    item = paymentNostroFundingDashR182.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-nostro-funding-dash-r182/list")
+def list_payment_nostro_funding_dash_r182():
+    return [{"item": i.to_dict()} for i in paymentNostroFundingDashR182.list_all()]
+
+@app.get("/payment-nostro-funding-dash-r182/dashboard")
+def dashboard_payment_nostro_funding_dash_r182():
+    return paymentNostroFundingDashR182.get_dashboard()
+
+@app.get("/payment-nostro-funding-dash-r182/{item_id}")
+def get_payment_nostro_funding_dash_r182(item_id: str):
+    item = paymentNostroFundingDashR182.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+aPIEndpointDashV2R182 = APIEndpointDashV2R182()
+
+@app.post("/api-endpoint-dash-v2r182/create")
+def create_api_endpoint_dash_v2r182(data: dict = Body(...)):
+    item = aPIEndpointDashV2R182.create(**data)
+    return item.to_dict()
+
+@app.get("/api-endpoint-dash-v2r182/list")
+def list_api_endpoint_dash_v2r182():
+    return [{"item": i.to_dict()} for i in aPIEndpointDashV2R182.list_all()]
+
+@app.get("/api-endpoint-dash-v2r182/dashboard")
+def dashboard_api_endpoint_dash_v2r182():
+    return aPIEndpointDashV2R182.get_dashboard()
+
+@app.get("/api-endpoint-dash-v2r182/{item_id}")
+def get_api_endpoint_dash_v2r182(item_id: str):
+    item = aPIEndpointDashV2R182.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentRegHoldDashR182 = PaymentRegHoldDashR182()
+
+@app.post("/payment-reg-hold-dash-r182/create")
+def create_payment_reg_hold_dash_r182(data: dict = Body(...)):
+    item = paymentRegHoldDashR182.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-reg-hold-dash-r182/list")
+def list_payment_reg_hold_dash_r182():
+    return [{"item": i.to_dict()} for i in paymentRegHoldDashR182.list_all()]
+
+@app.get("/payment-reg-hold-dash-r182/dashboard")
+def dashboard_payment_reg_hold_dash_r182():
+    return paymentRegHoldDashR182.get_dashboard()
+
+@app.get("/payment-reg-hold-dash-r182/{item_id}")
+def get_payment_reg_hold_dash_r182(item_id: str):
+    item = paymentRegHoldDashR182.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantSSODashboardR182 = TenantSSODashboardR182()
+
+@app.post("/tenant-sso-dashboard-r182/create")
+def create_tenant_sso_dashboard_r182(data: dict = Body(...)):
+    item = tenantSSODashboardR182.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-sso-dashboard-r182/list")
+def list_tenant_sso_dashboard_r182():
+    return [{"item": i.to_dict()} for i in tenantSSODashboardR182.list_all()]
+
+@app.get("/tenant-sso-dashboard-r182/dashboard")
+def dashboard_tenant_sso_dashboard_r182():
+    return tenantSSODashboardR182.get_dashboard()
+
+@app.get("/tenant-sso-dashboard-r182/{item_id}")
+def get_tenant_sso_dashboard_r182(item_id: str):
+    item = tenantSSODashboardR182.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentBatchDashboardR182 = PaymentBatchDashboardR182()
+
+@app.post("/payment-batch-dashboard-r182/create")
+def create_payment_batch_dashboard_r182(data: dict = Body(...)):
+    item = paymentBatchDashboardR182.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-batch-dashboard-r182/list")
+def list_payment_batch_dashboard_r182():
+    return [{"item": i.to_dict()} for i in paymentBatchDashboardR182.list_all()]
+
+@app.get("/payment-batch-dashboard-r182/dashboard")
+def dashboard_payment_batch_dashboard_r182():
+    return paymentBatchDashboardR182.get_dashboard()
+
+@app.get("/payment-batch-dashboard-r182/{item_id}")
+def get_payment_batch_dashboard_r182(item_id: str):
+    item = paymentBatchDashboardR182.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+systemStorageAnalyzerR182 = SystemStorageAnalyzerR182()
+
+@app.post("/system-storage-analyzer-r182/create")
+def create_system_storage_analyzer_r182(data: dict = Body(...)):
+    item = systemStorageAnalyzerR182.create(**data)
+    return item.to_dict()
+
+@app.get("/system-storage-analyzer-r182/list")
+def list_system_storage_analyzer_r182():
+    return [{"item": i.to_dict()} for i in systemStorageAnalyzerR182.list_all()]
+
+@app.get("/system-storage-analyzer-r182/dashboard")
+def dashboard_system_storage_analyzer_r182():
+    return systemStorageAnalyzerR182.get_dashboard()
+
+@app.get("/system-storage-analyzer-r182/{item_id}")
+def get_system_storage_analyzer_r182(item_id: str):
+    item = systemStorageAnalyzerR182.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentMandateDashR183 = PaymentMandateDashR183()
+
+@app.post("/payment-mandate-dash-r183/create")
+def create_payment_mandate_dash_r183(data: dict = Body(...)):
+    item = paymentMandateDashR183.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-mandate-dash-r183/list")
+def list_payment_mandate_dash_r183():
+    return [{"item": i.to_dict()} for i in paymentMandateDashR183.list_all()]
+
+@app.get("/payment-mandate-dash-r183/dashboard")
+def dashboard_payment_mandate_dash_r183():
+    return paymentMandateDashR183.get_dashboard()
+
+@app.get("/payment-mandate-dash-r183/{item_id}")
+def get_payment_mandate_dash_r183(item_id: str):
+    item = paymentMandateDashR183.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantRetentionDashR183 = TenantRetentionDashR183()
+
+@app.post("/tenant-retention-dash-r183/create")
+def create_tenant_retention_dash_r183(data: dict = Body(...)):
+    item = tenantRetentionDashR183.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-retention-dash-r183/list")
+def list_tenant_retention_dash_r183():
+    return [{"item": i.to_dict()} for i in tenantRetentionDashR183.list_all()]
+
+@app.get("/tenant-retention-dash-r183/dashboard")
+def dashboard_tenant_retention_dash_r183():
+    return tenantRetentionDashR183.get_dashboard()
+
+@app.get("/tenant-retention-dash-r183/{item_id}")
+def get_tenant_retention_dash_r183(item_id: str):
+    item = tenantRetentionDashR183.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentCrossCurrencyDashR183 = PaymentCrossCurrencyDashR183()
+
+@app.post("/payment-cross-currency-dash-r183/create")
+def create_payment_cross_currency_dash_r183(data: dict = Body(...)):
+    item = paymentCrossCurrencyDashR183.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-cross-currency-dash-r183/list")
+def list_payment_cross_currency_dash_r183():
+    return [{"item": i.to_dict()} for i in paymentCrossCurrencyDashR183.list_all()]
+
+@app.get("/payment-cross-currency-dash-r183/dashboard")
+def dashboard_payment_cross_currency_dash_r183():
+    return paymentCrossCurrencyDashR183.get_dashboard()
+
+@app.get("/payment-cross-currency-dash-r183/{item_id}")
+def get_payment_cross_currency_dash_r183(item_id: str):
+    item = paymentCrossCurrencyDashR183.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+aPIWSBroadcastDashR183 = APIWSBroadcastDashR183()
+
+@app.post("/apiws-broadcast-dash-r183/create")
+def create_apiws_broadcast_dash_r183(data: dict = Body(...)):
+    item = aPIWSBroadcastDashR183.create(**data)
+    return item.to_dict()
+
+@app.get("/apiws-broadcast-dash-r183/list")
+def list_apiws_broadcast_dash_r183():
+    return [{"item": i.to_dict()} for i in aPIWSBroadcastDashR183.list_all()]
+
+@app.get("/apiws-broadcast-dash-r183/dashboard")
+def dashboard_apiws_broadcast_dash_r183():
+    return aPIWSBroadcastDashR183.get_dashboard()
+
+@app.get("/apiws-broadcast-dash-r183/{item_id}")
+def get_apiws_broadcast_dash_r183(item_id: str):
+    item = aPIWSBroadcastDashR183.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentNostroInterestDashR183 = PaymentNostroInterestDashR183()
+
+@app.post("/payment-nostro-interest-dash-r183/create")
+def create_payment_nostro_interest_dash_r183(data: dict = Body(...)):
+    item = paymentNostroInterestDashR183.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-nostro-interest-dash-r183/list")
+def list_payment_nostro_interest_dash_r183():
+    return [{"item": i.to_dict()} for i in paymentNostroInterestDashR183.list_all()]
+
+@app.get("/payment-nostro-interest-dash-r183/dashboard")
+def dashboard_payment_nostro_interest_dash_r183():
+    return paymentNostroInterestDashR183.get_dashboard()
+
+@app.get("/payment-nostro-interest-dash-r183/{item_id}")
+def get_payment_nostro_interest_dash_r183(item_id: str):
+    item = paymentNostroInterestDashR183.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantAuditLogDashR183 = TenantAuditLogDashR183()
+
+@app.post("/tenant-audit-log-dash-r183/create")
+def create_tenant_audit_log_dash_r183(data: dict = Body(...)):
+    item = tenantAuditLogDashR183.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-audit-log-dash-r183/list")
+def list_tenant_audit_log_dash_r183():
+    return [{"item": i.to_dict()} for i in tenantAuditLogDashR183.list_all()]
+
+@app.get("/tenant-audit-log-dash-r183/dashboard")
+def dashboard_tenant_audit_log_dash_r183():
+    return tenantAuditLogDashR183.get_dashboard()
+
+@app.get("/tenant-audit-log-dash-r183/{item_id}")
+def get_tenant_audit_log_dash_r183(item_id: str):
+    item = tenantAuditLogDashR183.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentRecallDashR183 = PaymentRecallDashR183()
+
+@app.post("/payment-recall-dash-r183/create")
+def create_payment_recall_dash_r183(data: dict = Body(...)):
+    item = paymentRecallDashR183.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-recall-dash-r183/list")
+def list_payment_recall_dash_r183():
+    return [{"item": i.to_dict()} for i in paymentRecallDashR183.list_all()]
+
+@app.get("/payment-recall-dash-r183/dashboard")
+def dashboard_payment_recall_dash_r183():
+    return paymentRecallDashR183.get_dashboard()
+
+@app.get("/payment-recall-dash-r183/{item_id}")
+def get_payment_recall_dash_r183(item_id: str):
+    item = paymentRecallDashR183.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+systemCronDashboardR183 = SystemCronDashboardR183()
+
+@app.post("/system-cron-dashboard-r183/create")
+def create_system_cron_dashboard_r183(data: dict = Body(...)):
+    item = systemCronDashboardR183.create(**data)
+    return item.to_dict()
+
+@app.get("/system-cron-dashboard-r183/list")
+def list_system_cron_dashboard_r183():
+    return [{"item": i.to_dict()} for i in systemCronDashboardR183.list_all()]
+
+@app.get("/system-cron-dashboard-r183/dashboard")
+def dashboard_system_cron_dashboard_r183():
+    return systemCronDashboardR183.get_dashboard()
+
+@app.get("/system-cron-dashboard-r183/{item_id}")
+def get_system_cron_dashboard_r183(item_id: str):
+    item = systemCronDashboardR183.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentStandingOrderDashR184 = PaymentStandingOrderDashR184()
+
+@app.post("/payment-standing-order-dash-r184/create")
+def create_payment_standing_order_dash_r184(data: dict = Body(...)):
+    item = paymentStandingOrderDashR184.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-standing-order-dash-r184/list")
+def list_payment_standing_order_dash_r184():
+    return [{"item": i.to_dict()} for i in paymentStandingOrderDashR184.list_all()]
+
+@app.get("/payment-standing-order-dash-r184/dashboard")
+def dashboard_payment_standing_order_dash_r184():
+    return paymentStandingOrderDashR184.get_dashboard()
+
+@app.get("/payment-standing-order-dash-r184/{item_id}")
+def get_payment_standing_order_dash_r184(item_id: str):
+    item = paymentStandingOrderDashR184.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantComplianceWFDashR184 = TenantComplianceWFDashR184()
+
+@app.post("/tenant-compliance-wf-dash-r184/create")
+def create_tenant_compliance_wf_dash_r184(data: dict = Body(...)):
+    item = tenantComplianceWFDashR184.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-compliance-wf-dash-r184/list")
+def list_tenant_compliance_wf_dash_r184():
+    return [{"item": i.to_dict()} for i in tenantComplianceWFDashR184.list_all()]
+
+@app.get("/tenant-compliance-wf-dash-r184/dashboard")
+def dashboard_tenant_compliance_wf_dash_r184():
+    return tenantComplianceWFDashR184.get_dashboard()
+
+@app.get("/tenant-compliance-wf-dash-r184/{item_id}")
+def get_tenant_compliance_wf_dash_r184(item_id: str):
+    item = tenantComplianceWFDashR184.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentFXForwardDashR184 = PaymentFXForwardDashR184()
+
+@app.post("/payment-fx-forward-dash-r184/create")
+def create_payment_fx_forward_dash_r184(data: dict = Body(...)):
+    item = paymentFXForwardDashR184.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-fx-forward-dash-r184/list")
+def list_payment_fx_forward_dash_r184():
+    return [{"item": i.to_dict()} for i in paymentFXForwardDashR184.list_all()]
+
+@app.get("/payment-fx-forward-dash-r184/dashboard")
+def dashboard_payment_fx_forward_dash_r184():
+    return paymentFXForwardDashR184.get_dashboard()
+
+@app.get("/payment-fx-forward-dash-r184/{item_id}")
+def get_payment_fx_forward_dash_r184(item_id: str):
+    item = paymentFXForwardDashR184.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+aPIGraphQLDashR184 = APIGraphQLDashR184()
+
+@app.post("/api-graph-ql-dash-r184/create")
+def create_api_graph_ql_dash_r184(data: dict = Body(...)):
+    item = aPIGraphQLDashR184.create(**data)
+    return item.to_dict()
+
+@app.get("/api-graph-ql-dash-r184/list")
+def list_api_graph_ql_dash_r184():
+    return [{"item": i.to_dict()} for i in aPIGraphQLDashR184.list_all()]
+
+@app.get("/api-graph-ql-dash-r184/dashboard")
+def dashboard_api_graph_ql_dash_r184():
+    return aPIGraphQLDashR184.get_dashboard()
+
+@app.get("/api-graph-ql-dash-r184/{item_id}")
+def get_api_graph_ql_dash_r184(item_id: str):
+    item = aPIGraphQLDashR184.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentClearingExceptionDashR184 = PaymentClearingExceptionDashR184()
+
+@app.post("/payment-clearing-exception-dash-r184/create")
+def create_payment_clearing_exception_dash_r184(data: dict = Body(...)):
+    item = paymentClearingExceptionDashR184.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-clearing-exception-dash-r184/list")
+def list_payment_clearing_exception_dash_r184():
+    return [{"item": i.to_dict()} for i in paymentClearingExceptionDashR184.list_all()]
+
+@app.get("/payment-clearing-exception-dash-r184/dashboard")
+def dashboard_payment_clearing_exception_dash_r184():
+    return paymentClearingExceptionDashR184.get_dashboard()
+
+@app.get("/payment-clearing-exception-dash-r184/{item_id}")
+def get_payment_clearing_exception_dash_r184(item_id: str):
+    item = paymentClearingExceptionDashR184.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantAccessReviewDashR184 = TenantAccessReviewDashR184()
+
+@app.post("/tenant-access-review-dash-r184/create")
+def create_tenant_access_review_dash_r184(data: dict = Body(...)):
+    item = tenantAccessReviewDashR184.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-access-review-dash-r184/list")
+def list_tenant_access_review_dash_r184():
+    return [{"item": i.to_dict()} for i in tenantAccessReviewDashR184.list_all()]
+
+@app.get("/tenant-access-review-dash-r184/dashboard")
+def dashboard_tenant_access_review_dash_r184():
+    return tenantAccessReviewDashR184.get_dashboard()
+
+@app.get("/tenant-access-review-dash-r184/{item_id}")
+def get_tenant_access_review_dash_r184(item_id: str):
+    item = tenantAccessReviewDashR184.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentSwiftFieldDashR184 = PaymentSwiftFieldDashR184()
+
+@app.post("/payment-swift-field-dash-r184/create")
+def create_payment_swift_field_dash_r184(data: dict = Body(...)):
+    item = paymentSwiftFieldDashR184.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-swift-field-dash-r184/list")
+def list_payment_swift_field_dash_r184():
+    return [{"item": i.to_dict()} for i in paymentSwiftFieldDashR184.list_all()]
+
+@app.get("/payment-swift-field-dash-r184/dashboard")
+def dashboard_payment_swift_field_dash_r184():
+    return paymentSwiftFieldDashR184.get_dashboard()
+
+@app.get("/payment-swift-field-dash-r184/{item_id}")
+def get_payment_swift_field_dash_r184(item_id: str):
+    item = paymentSwiftFieldDashR184.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+systemResourceDashR184 = SystemResourceDashR184()
+
+@app.post("/system-resource-dash-r184/create")
+def create_system_resource_dash_r184(data: dict = Body(...)):
+    item = systemResourceDashR184.create(**data)
+    return item.to_dict()
+
+@app.get("/system-resource-dash-r184/list")
+def list_system_resource_dash_r184():
+    return [{"item": i.to_dict()} for i in systemResourceDashR184.list_all()]
+
+@app.get("/system-resource-dash-r184/dashboard")
+def dashboard_system_resource_dash_r184():
+    return systemResourceDashR184.get_dashboard()
+
+@app.get("/system-resource-dash-r184/{item_id}")
+def get_system_resource_dash_r184(item_id: str):
+    item = systemResourceDashR184.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentPayrollDashR185 = PaymentPayrollDashR185()
+
+@app.post("/payment-payroll-dash-r185/create")
+def create_payment_payroll_dash_r185(data: dict = Body(...)):
+    item = paymentPayrollDashR185.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-payroll-dash-r185/list")
+def list_payment_payroll_dash_r185():
+    return [{"item": i.to_dict()} for i in paymentPayrollDashR185.list_all()]
+
+@app.get("/payment-payroll-dash-r185/dashboard")
+def dashboard_payment_payroll_dash_r185():
+    return paymentPayrollDashR185.get_dashboard()
+
+@app.get("/payment-payroll-dash-r185/{item_id}")
+def get_payment_payroll_dash_r185(item_id: str):
+    item = paymentPayrollDashR185.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantLineageDashR185 = TenantLineageDashR185()
+
+@app.post("/tenant-lineage-dash-r185/create")
+def create_tenant_lineage_dash_r185(data: dict = Body(...)):
+    item = tenantLineageDashR185.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-lineage-dash-r185/list")
+def list_tenant_lineage_dash_r185():
+    return [{"item": i.to_dict()} for i in tenantLineageDashR185.list_all()]
+
+@app.get("/tenant-lineage-dash-r185/dashboard")
+def dashboard_tenant_lineage_dash_r185():
+    return tenantLineageDashR185.get_dashboard()
+
+@app.get("/tenant-lineage-dash-r185/{item_id}")
+def get_tenant_lineage_dash_r185(item_id: str):
+    item = tenantLineageDashR185.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentNostroStatementDashR185 = PaymentNostroStatementDashR185()
+
+@app.post("/payment-nostro-statement-dash-r185/create")
+def create_payment_nostro_statement_dash_r185(data: dict = Body(...)):
+    item = paymentNostroStatementDashR185.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-nostro-statement-dash-r185/list")
+def list_payment_nostro_statement_dash_r185():
+    return [{"item": i.to_dict()} for i in paymentNostroStatementDashR185.list_all()]
+
+@app.get("/payment-nostro-statement-dash-r185/dashboard")
+def dashboard_payment_nostro_statement_dash_r185():
+    return paymentNostroStatementDashR185.get_dashboard()
+
+@app.get("/payment-nostro-statement-dash-r185/{item_id}")
+def get_payment_nostro_statement_dash_r185(item_id: str):
+    item = paymentNostroStatementDashR185.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+aPIRateLimitDashR185 = APIRateLimitDashR185()
+
+@app.post("/api-rate-limit-dash-r185/create")
+def create_api_rate_limit_dash_r185(data: dict = Body(...)):
+    item = aPIRateLimitDashR185.create(**data)
+    return item.to_dict()
+
+@app.get("/api-rate-limit-dash-r185/list")
+def list_api_rate_limit_dash_r185():
+    return [{"item": i.to_dict()} for i in aPIRateLimitDashR185.list_all()]
+
+@app.get("/api-rate-limit-dash-r185/dashboard")
+def dashboard_api_rate_limit_dash_r185():
+    return aPIRateLimitDashR185.get_dashboard()
+
+@app.get("/api-rate-limit-dash-r185/{item_id}")
+def get_api_rate_limit_dash_r185(item_id: str):
+    item = aPIRateLimitDashR185.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentBeneficiaryDashV2R185 = PaymentBeneficiaryDashV2R185()
+
+@app.post("/payment-beneficiary-dash-v2r185/create")
+def create_payment_beneficiary_dash_v2r185(data: dict = Body(...)):
+    item = paymentBeneficiaryDashV2R185.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-beneficiary-dash-v2r185/list")
+def list_payment_beneficiary_dash_v2r185():
+    return [{"item": i.to_dict()} for i in paymentBeneficiaryDashV2R185.list_all()]
+
+@app.get("/payment-beneficiary-dash-v2r185/dashboard")
+def dashboard_payment_beneficiary_dash_v2r185():
+    return paymentBeneficiaryDashV2R185.get_dashboard()
+
+@app.get("/payment-beneficiary-dash-v2r185/{item_id}")
+def get_payment_beneficiary_dash_v2r185(item_id: str):
+    item = paymentBeneficiaryDashV2R185.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantKeyMgmtDashR185 = TenantKeyMgmtDashR185()
+
+@app.post("/tenant-key-mgmt-dash-r185/create")
+def create_tenant_key_mgmt_dash_r185(data: dict = Body(...)):
+    item = tenantKeyMgmtDashR185.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-key-mgmt-dash-r185/list")
+def list_tenant_key_mgmt_dash_r185():
+    return [{"item": i.to_dict()} for i in tenantKeyMgmtDashR185.list_all()]
+
+@app.get("/tenant-key-mgmt-dash-r185/dashboard")
+def dashboard_tenant_key_mgmt_dash_r185():
+    return tenantKeyMgmtDashR185.get_dashboard()
+
+@app.get("/tenant-key-mgmt-dash-r185/{item_id}")
+def get_tenant_key_mgmt_dash_r185(item_id: str):
+    item = tenantKeyMgmtDashR185.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentSettlementConfirmDashR185 = PaymentSettlementConfirmDashR185()
+
+@app.post("/payment-settlement-confirm-dash-r185/create")
+def create_payment_settlement_confirm_dash_r185(data: dict = Body(...)):
+    item = paymentSettlementConfirmDashR185.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-settlement-confirm-dash-r185/list")
+def list_payment_settlement_confirm_dash_r185():
+    return [{"item": i.to_dict()} for i in paymentSettlementConfirmDashR185.list_all()]
+
+@app.get("/payment-settlement-confirm-dash-r185/dashboard")
+def dashboard_payment_settlement_confirm_dash_r185():
+    return paymentSettlementConfirmDashR185.get_dashboard()
+
+@app.get("/payment-settlement-confirm-dash-r185/{item_id}")
+def get_payment_settlement_confirm_dash_r185(item_id: str):
+    item = paymentSettlementConfirmDashR185.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+systemLatencyDashR185 = SystemLatencyDashR185()
+
+@app.post("/system-latency-dash-r185/create")
+def create_system_latency_dash_r185(data: dict = Body(...)):
+    item = systemLatencyDashR185.create(**data)
+    return item.to_dict()
+
+@app.get("/system-latency-dash-r185/list")
+def list_system_latency_dash_r185():
+    return [{"item": i.to_dict()} for i in systemLatencyDashR185.list_all()]
+
+@app.get("/system-latency-dash-r185/dashboard")
+def dashboard_system_latency_dash_r185():
+    return systemLatencyDashR185.get_dashboard()
+
+@app.get("/system-latency-dash-r185/{item_id}")
+def get_system_latency_dash_r185(item_id: str):
+    item = systemLatencyDashR185.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentTaxDashR186 = PaymentTaxDashR186()
+
+@app.post("/payment-tax-dash-r186/create")
+def create_payment_tax_dash_r186(data: dict = Body(...)):
+    item = paymentTaxDashR186.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-tax-dash-r186/list")
+def list_payment_tax_dash_r186():
+    return [{"item": i.to_dict()} for i in paymentTaxDashR186.list_all()]
+
+@app.get("/payment-tax-dash-r186/dashboard")
+def dashboard_payment_tax_dash_r186():
+    return paymentTaxDashR186.get_dashboard()
+
+@app.get("/payment-tax-dash-r186/{item_id}")
+def get_payment_tax_dash_r186(item_id: str):
+    item = paymentTaxDashR186.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantGDPRDashR186 = TenantGDPRDashR186()
+
+@app.post("/tenant-gdpr-dash-r186/create")
+def create_tenant_gdpr_dash_r186(data: dict = Body(...)):
+    item = tenantGDPRDashR186.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-gdpr-dash-r186/list")
+def list_tenant_gdpr_dash_r186():
+    return [{"item": i.to_dict()} for i in tenantGDPRDashR186.list_all()]
+
+@app.get("/tenant-gdpr-dash-r186/dashboard")
+def dashboard_tenant_gdpr_dash_r186():
+    return tenantGDPRDashR186.get_dashboard()
+
+@app.get("/tenant-gdpr-dash-r186/{item_id}")
+def get_tenant_gdpr_dash_r186(item_id: str):
+    item = tenantGDPRDashR186.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentClearingHouseDashR186 = PaymentClearingHouseDashR186()
+
+@app.post("/payment-clearing-house-dash-r186/create")
+def create_payment_clearing_house_dash_r186(data: dict = Body(...)):
+    item = paymentClearingHouseDashR186.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-clearing-house-dash-r186/list")
+def list_payment_clearing_house_dash_r186():
+    return [{"item": i.to_dict()} for i in paymentClearingHouseDashR186.list_all()]
+
+@app.get("/payment-clearing-house-dash-r186/dashboard")
+def dashboard_payment_clearing_house_dash_r186():
+    return paymentClearingHouseDashR186.get_dashboard()
+
+@app.get("/payment-clearing-house-dash-r186/{item_id}")
+def get_payment_clearing_house_dash_r186(item_id: str):
+    item = paymentClearingHouseDashR186.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+aPIRetryDashR186 = APIRetryDashR186()
+
+@app.post("/api-retry-dash-r186/create")
+def create_api_retry_dash_r186(data: dict = Body(...)):
+    item = aPIRetryDashR186.create(**data)
+    return item.to_dict()
+
+@app.get("/api-retry-dash-r186/list")
+def list_api_retry_dash_r186():
+    return [{"item": i.to_dict()} for i in aPIRetryDashR186.list_all()]
+
+@app.get("/api-retry-dash-r186/dashboard")
+def dashboard_api_retry_dash_r186():
+    return aPIRetryDashR186.get_dashboard()
+
+@app.get("/api-retry-dash-r186/{item_id}")
+def get_api_retry_dash_r186(item_id: str):
+    item = aPIRetryDashR186.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentNostroPoolDashR186 = PaymentNostroPoolDashR186()
+
+@app.post("/payment-nostro-pool-dash-r186/create")
+def create_payment_nostro_pool_dash_r186(data: dict = Body(...)):
+    item = paymentNostroPoolDashR186.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-nostro-pool-dash-r186/list")
+def list_payment_nostro_pool_dash_r186():
+    return [{"item": i.to_dict()} for i in paymentNostroPoolDashR186.list_all()]
+
+@app.get("/payment-nostro-pool-dash-r186/dashboard")
+def dashboard_payment_nostro_pool_dash_r186():
+    return paymentNostroPoolDashR186.get_dashboard()
+
+@app.get("/payment-nostro-pool-dash-r186/{item_id}")
+def get_payment_nostro_pool_dash_r186(item_id: str):
+    item = paymentNostroPoolDashR186.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantCertMgrDashR186 = TenantCertMgrDashR186()
+
+@app.post("/tenant-cert-mgr-dash-r186/create")
+def create_tenant_cert_mgr_dash_r186(data: dict = Body(...)):
+    item = tenantCertMgrDashR186.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-cert-mgr-dash-r186/list")
+def list_tenant_cert_mgr_dash_r186():
+    return [{"item": i.to_dict()} for i in tenantCertMgrDashR186.list_all()]
+
+@app.get("/tenant-cert-mgr-dash-r186/dashboard")
+def dashboard_tenant_cert_mgr_dash_r186():
+    return tenantCertMgrDashR186.get_dashboard()
+
+@app.get("/tenant-cert-mgr-dash-r186/{item_id}")
+def get_tenant_cert_mgr_dash_r186(item_id: str):
+    item = tenantCertMgrDashR186.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentSwiftGPINotifyDashR186 = PaymentSwiftGPINotifyDashR186()
+
+@app.post("/payment-swift-gpi-notify-dash-r186/create")
+def create_payment_swift_gpi_notify_dash_r186(data: dict = Body(...)):
+    item = paymentSwiftGPINotifyDashR186.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-swift-gpi-notify-dash-r186/list")
+def list_payment_swift_gpi_notify_dash_r186():
+    return [{"item": i.to_dict()} for i in paymentSwiftGPINotifyDashR186.list_all()]
+
+@app.get("/payment-swift-gpi-notify-dash-r186/dashboard")
+def dashboard_payment_swift_gpi_notify_dash_r186():
+    return paymentSwiftGPINotifyDashR186.get_dashboard()
+
+@app.get("/payment-swift-gpi-notify-dash-r186/{item_id}")
+def get_payment_swift_gpi_notify_dash_r186(item_id: str):
+    item = paymentSwiftGPINotifyDashR186.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+systemDNSDashR186 = SystemDNSDashR186()
+
+@app.post("/system-dns-dash-r186/create")
+def create_system_dns_dash_r186(data: dict = Body(...)):
+    item = systemDNSDashR186.create(**data)
+    return item.to_dict()
+
+@app.get("/system-dns-dash-r186/list")
+def list_system_dns_dash_r186():
+    return [{"item": i.to_dict()} for i in systemDNSDashR186.list_all()]
+
+@app.get("/system-dns-dash-r186/dashboard")
+def dashboard_system_dns_dash_r186():
+    return systemDNSDashR186.get_dashboard()
+
+@app.get("/system-dns-dash-r186/{item_id}")
+def get_system_dns_dash_r186(item_id: str):
+    item = systemDNSDashR186.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentEscrowDisputeDashR187 = PaymentEscrowDisputeDashR187()
+
+@app.post("/payment-escrow-dispute-dash-r187/create")
+def create_payment_escrow_dispute_dash_r187(data: dict = Body(...)):
+    item = paymentEscrowDisputeDashR187.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-escrow-dispute-dash-r187/list")
+def list_payment_escrow_dispute_dash_r187():
+    return [{"item": i.to_dict()} for i in paymentEscrowDisputeDashR187.list_all()]
+
+@app.get("/payment-escrow-dispute-dash-r187/dashboard")
+def dashboard_payment_escrow_dispute_dash_r187():
+    return paymentEscrowDisputeDashR187.get_dashboard()
+
+@app.get("/payment-escrow-dispute-dash-r187/{item_id}")
+def get_payment_escrow_dispute_dash_r187(item_id: str):
+    item = paymentEscrowDisputeDashR187.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantDataClassDashR187 = TenantDataClassDashR187()
+
+@app.post("/tenant-data-class-dash-r187/create")
+def create_tenant_data_class_dash_r187(data: dict = Body(...)):
+    item = tenantDataClassDashR187.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-data-class-dash-r187/list")
+def list_tenant_data_class_dash_r187():
+    return [{"item": i.to_dict()} for i in tenantDataClassDashR187.list_all()]
+
+@app.get("/tenant-data-class-dash-r187/dashboard")
+def dashboard_tenant_data_class_dash_r187():
+    return tenantDataClassDashR187.get_dashboard()
+
+@app.get("/tenant-data-class-dash-r187/{item_id}")
+def get_tenant_data_class_dash_r187(item_id: str):
+    item = tenantDataClassDashR187.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentLiquidityStressDashR187 = PaymentLiquidityStressDashR187()
+
+@app.post("/payment-liquidity-stress-dash-r187/create")
+def create_payment_liquidity_stress_dash_r187(data: dict = Body(...)):
+    item = paymentLiquidityStressDashR187.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-liquidity-stress-dash-r187/list")
+def list_payment_liquidity_stress_dash_r187():
+    return [{"item": i.to_dict()} for i in paymentLiquidityStressDashR187.list_all()]
+
+@app.get("/payment-liquidity-stress-dash-r187/dashboard")
+def dashboard_payment_liquidity_stress_dash_r187():
+    return paymentLiquidityStressDashR187.get_dashboard()
+
+@app.get("/payment-liquidity-stress-dash-r187/{item_id}")
+def get_payment_liquidity_stress_dash_r187(item_id: str):
+    item = paymentLiquidityStressDashR187.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+aPISchemaEvoDashR187 = APISchemaEvoDashR187()
+
+@app.post("/api-schema-evo-dash-r187/create")
+def create_api_schema_evo_dash_r187(data: dict = Body(...)):
+    item = aPISchemaEvoDashR187.create(**data)
+    return item.to_dict()
+
+@app.get("/api-schema-evo-dash-r187/list")
+def list_api_schema_evo_dash_r187():
+    return [{"item": i.to_dict()} for i in aPISchemaEvoDashR187.list_all()]
+
+@app.get("/api-schema-evo-dash-r187/dashboard")
+def dashboard_api_schema_evo_dash_r187():
+    return aPISchemaEvoDashR187.get_dashboard()
+
+@app.get("/api-schema-evo-dash-r187/{item_id}")
+def get_api_schema_evo_dash_r187(item_id: str):
+    item = aPISchemaEvoDashR187.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentAcctValDashR187 = PaymentAcctValDashR187()
+
+@app.post("/payment-acct-val-dash-r187/create")
+def create_payment_acct_val_dash_r187(data: dict = Body(...)):
+    item = paymentAcctValDashR187.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-acct-val-dash-r187/list")
+def list_payment_acct_val_dash_r187():
+    return [{"item": i.to_dict()} for i in paymentAcctValDashR187.list_all()]
+
+@app.get("/payment-acct-val-dash-r187/dashboard")
+def dashboard_payment_acct_val_dash_r187():
+    return paymentAcctValDashR187.get_dashboard()
+
+@app.get("/payment-acct-val-dash-r187/{item_id}")
+def get_payment_acct_val_dash_r187(item_id: str):
+    item = paymentAcctValDashR187.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantIncidentDashR187 = TenantIncidentDashR187()
+
+@app.post("/tenant-incident-dash-r187/create")
+def create_tenant_incident_dash_r187(data: dict = Body(...)):
+    item = tenantIncidentDashR187.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-incident-dash-r187/list")
+def list_tenant_incident_dash_r187():
+    return [{"item": i.to_dict()} for i in tenantIncidentDashR187.list_all()]
+
+@app.get("/tenant-incident-dash-r187/dashboard")
+def dashboard_tenant_incident_dash_r187():
+    return tenantIncidentDashR187.get_dashboard()
+
+@app.get("/tenant-incident-dash-r187/{item_id}")
+def get_tenant_incident_dash_r187(item_id: str):
+    item = tenantIncidentDashR187.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentSettleWindowDashR187 = PaymentSettleWindowDashR187()
+
+@app.post("/payment-settle-window-dash-r187/create")
+def create_payment_settle_window_dash_r187(data: dict = Body(...)):
+    item = paymentSettleWindowDashR187.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-settle-window-dash-r187/list")
+def list_payment_settle_window_dash_r187():
+    return [{"item": i.to_dict()} for i in paymentSettleWindowDashR187.list_all()]
+
+@app.get("/payment-settle-window-dash-r187/dashboard")
+def dashboard_payment_settle_window_dash_r187():
+    return paymentSettleWindowDashR187.get_dashboard()
+
+@app.get("/payment-settle-window-dash-r187/{item_id}")
+def get_payment_settle_window_dash_r187(item_id: str):
+    item = paymentSettleWindowDashR187.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+systemFirewallDashR187 = SystemFirewallDashR187()
+
+@app.post("/system-firewall-dash-r187/create")
+def create_system_firewall_dash_r187(data: dict = Body(...)):
+    item = systemFirewallDashR187.create(**data)
+    return item.to_dict()
+
+@app.get("/system-firewall-dash-r187/list")
+def list_system_firewall_dash_r187():
+    return [{"item": i.to_dict()} for i in systemFirewallDashR187.list_all()]
+
+@app.get("/system-firewall-dash-r187/dashboard")
+def dashboard_system_firewall_dash_r187():
+    return systemFirewallDashR187.get_dashboard()
+
+@app.get("/system-firewall-dash-r187/{item_id}")
+def get_system_firewall_dash_r187(item_id: str):
+    item = systemFirewallDashR187.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentChargebackDashR188 = PaymentChargebackDashR188()
+
+@app.post("/payment-chargeback-dash-r188/create")
+def create_payment_chargeback_dash_r188(data: dict = Body(...)):
+    item = paymentChargebackDashR188.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-chargeback-dash-r188/list")
+def list_payment_chargeback_dash_r188():
+    return [{"item": i.to_dict()} for i in paymentChargebackDashR188.list_all()]
+
+@app.get("/payment-chargeback-dash-r188/dashboard")
+def dashboard_payment_chargeback_dash_r188():
+    return paymentChargebackDashR188.get_dashboard()
+
+@app.get("/payment-chargeback-dash-r188/{item_id}")
+def get_payment_chargeback_dash_r188(item_id: str):
+    item = paymentChargebackDashR188.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantMultiRegionDashR188 = TenantMultiRegionDashR188()
+
+@app.post("/tenant-multi-region-dash-r188/create")
+def create_tenant_multi_region_dash_r188(data: dict = Body(...)):
+    item = tenantMultiRegionDashR188.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-multi-region-dash-r188/list")
+def list_tenant_multi_region_dash_r188():
+    return [{"item": i.to_dict()} for i in tenantMultiRegionDashR188.list_all()]
+
+@app.get("/tenant-multi-region-dash-r188/dashboard")
+def dashboard_tenant_multi_region_dash_r188():
+    return tenantMultiRegionDashR188.get_dashboard()
+
+@app.get("/tenant-multi-region-dash-r188/{item_id}")
+def get_tenant_multi_region_dash_r188(item_id: str):
+    item = tenantMultiRegionDashR188.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentNostroOverdraftDashR188 = PaymentNostroOverdraftDashR188()
+
+@app.post("/payment-nostro-overdraft-dash-r188/create")
+def create_payment_nostro_overdraft_dash_r188(data: dict = Body(...)):
+    item = paymentNostroOverdraftDashR188.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-nostro-overdraft-dash-r188/list")
+def list_payment_nostro_overdraft_dash_r188():
+    return [{"item": i.to_dict()} for i in paymentNostroOverdraftDashR188.list_all()]
+
+@app.get("/payment-nostro-overdraft-dash-r188/dashboard")
+def dashboard_payment_nostro_overdraft_dash_r188():
+    return paymentNostroOverdraftDashR188.get_dashboard()
+
+@app.get("/payment-nostro-overdraft-dash-r188/{item_id}")
+def get_payment_nostro_overdraft_dash_r188(item_id: str):
+    item = paymentNostroOverdraftDashR188.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+aPITrafficMirrorDashR188 = APITrafficMirrorDashR188()
+
+@app.post("/api-traffic-mirror-dash-r188/create")
+def create_api_traffic_mirror_dash_r188(data: dict = Body(...)):
+    item = aPITrafficMirrorDashR188.create(**data)
+    return item.to_dict()
+
+@app.get("/api-traffic-mirror-dash-r188/list")
+def list_api_traffic_mirror_dash_r188():
+    return [{"item": i.to_dict()} for i in aPITrafficMirrorDashR188.list_all()]
+
+@app.get("/api-traffic-mirror-dash-r188/dashboard")
+def dashboard_api_traffic_mirror_dash_r188():
+    return aPITrafficMirrorDashR188.get_dashboard()
+
+@app.get("/api-traffic-mirror-dash-r188/{item_id}")
+def get_api_traffic_mirror_dash_r188(item_id: str):
+    item = aPITrafficMirrorDashR188.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentClearingPriorityDashR188 = PaymentClearingPriorityDashR188()
+
+@app.post("/payment-clearing-priority-dash-r188/create")
+def create_payment_clearing_priority_dash_r188(data: dict = Body(...)):
+    item = paymentClearingPriorityDashR188.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-clearing-priority-dash-r188/list")
+def list_payment_clearing_priority_dash_r188():
+    return [{"item": i.to_dict()} for i in paymentClearingPriorityDashR188.list_all()]
+
+@app.get("/payment-clearing-priority-dash-r188/dashboard")
+def dashboard_payment_clearing_priority_dash_r188():
+    return paymentClearingPriorityDashR188.get_dashboard()
+
+@app.get("/payment-clearing-priority-dash-r188/{item_id}")
+def get_payment_clearing_priority_dash_r188(item_id: str):
+    item = paymentClearingPriorityDashR188.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantBackupDashR188 = TenantBackupDashR188()
+
+@app.post("/tenant-backup-dash-r188/create")
+def create_tenant_backup_dash_r188(data: dict = Body(...)):
+    item = tenantBackupDashR188.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-backup-dash-r188/list")
+def list_tenant_backup_dash_r188():
+    return [{"item": i.to_dict()} for i in tenantBackupDashR188.list_all()]
+
+@app.get("/tenant-backup-dash-r188/dashboard")
+def dashboard_tenant_backup_dash_r188():
+    return tenantBackupDashR188.get_dashboard()
+
+@app.get("/tenant-backup-dash-r188/{item_id}")
+def get_tenant_backup_dash_r188(item_id: str):
+    item = tenantBackupDashR188.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentSwiftMXDashR188 = PaymentSwiftMXDashR188()
+
+@app.post("/payment-swift-mx-dash-r188/create")
+def create_payment_swift_mx_dash_r188(data: dict = Body(...)):
+    item = paymentSwiftMXDashR188.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-swift-mx-dash-r188/list")
+def list_payment_swift_mx_dash_r188():
+    return [{"item": i.to_dict()} for i in paymentSwiftMXDashR188.list_all()]
+
+@app.get("/payment-swift-mx-dash-r188/dashboard")
+def dashboard_payment_swift_mx_dash_r188():
+    return paymentSwiftMXDashR188.get_dashboard()
+
+@app.get("/payment-swift-mx-dash-r188/{item_id}")
+def get_payment_swift_mx_dash_r188(item_id: str):
+    item = paymentSwiftMXDashR188.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+systemLoadShedDashR188 = SystemLoadShedDashR188()
+
+@app.post("/system-load-shed-dash-r188/create")
+def create_system_load_shed_dash_r188(data: dict = Body(...)):
+    item = systemLoadShedDashR188.create(**data)
+    return item.to_dict()
+
+@app.get("/system-load-shed-dash-r188/list")
+def list_system_load_shed_dash_r188():
+    return [{"item": i.to_dict()} for i in systemLoadShedDashR188.list_all()]
+
+@app.get("/system-load-shed-dash-r188/dashboard")
+def dashboard_system_load_shed_dash_r188():
+    return systemLoadShedDashR188.get_dashboard()
+
+@app.get("/system-load-shed-dash-r188/{item_id}")
+def get_system_load_shed_dash_r188(item_id: str):
+    item = systemLoadShedDashR188.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentBulkReconDashR189 = PaymentBulkReconDashR189()
+
+@app.post("/payment-bulk-recon-dash-r189/create")
+def create_payment_bulk_recon_dash_r189(data: dict = Body(...)):
+    item = paymentBulkReconDashR189.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-bulk-recon-dash-r189/list")
+def list_payment_bulk_recon_dash_r189():
+    return [{"item": i.to_dict()} for i in paymentBulkReconDashR189.list_all()]
+
+@app.get("/payment-bulk-recon-dash-r189/dashboard")
+def dashboard_payment_bulk_recon_dash_r189():
+    return paymentBulkReconDashR189.get_dashboard()
+
+@app.get("/payment-bulk-recon-dash-r189/{item_id}")
+def get_payment_bulk_recon_dash_r189(item_id: str):
+    item = paymentBulkReconDashR189.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantComplianceReportDashR189 = TenantComplianceReportDashR189()
+
+@app.post("/tenant-compliance-report-dash-r189/create")
+def create_tenant_compliance_report_dash_r189(data: dict = Body(...)):
+    item = tenantComplianceReportDashR189.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-compliance-report-dash-r189/list")
+def list_tenant_compliance_report_dash_r189():
+    return [{"item": i.to_dict()} for i in tenantComplianceReportDashR189.list_all()]
+
+@app.get("/tenant-compliance-report-dash-r189/dashboard")
+def dashboard_tenant_compliance_report_dash_r189():
+    return tenantComplianceReportDashR189.get_dashboard()
+
+@app.get("/tenant-compliance-report-dash-r189/{item_id}")
+def get_tenant_compliance_report_dash_r189(item_id: str):
+    item = tenantComplianceReportDashR189.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentCurrencyExposureDashR189 = PaymentCurrencyExposureDashR189()
+
+@app.post("/payment-currency-exposure-dash-r189/create")
+def create_payment_currency_exposure_dash_r189(data: dict = Body(...)):
+    item = paymentCurrencyExposureDashR189.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-currency-exposure-dash-r189/list")
+def list_payment_currency_exposure_dash_r189():
+    return [{"item": i.to_dict()} for i in paymentCurrencyExposureDashR189.list_all()]
+
+@app.get("/payment-currency-exposure-dash-r189/dashboard")
+def dashboard_payment_currency_exposure_dash_r189():
+    return paymentCurrencyExposureDashR189.get_dashboard()
+
+@app.get("/payment-currency-exposure-dash-r189/{item_id}")
+def get_payment_currency_exposure_dash_r189(item_id: str):
+    item = paymentCurrencyExposureDashR189.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+aPIHealthDashV2R189 = APIHealthDashV2R189()
+
+@app.post("/api-health-dash-v2r189/create")
+def create_api_health_dash_v2r189(data: dict = Body(...)):
+    item = aPIHealthDashV2R189.create(**data)
+    return item.to_dict()
+
+@app.get("/api-health-dash-v2r189/list")
+def list_api_health_dash_v2r189():
+    return [{"item": i.to_dict()} for i in aPIHealthDashV2R189.list_all()]
+
+@app.get("/api-health-dash-v2r189/dashboard")
+def dashboard_api_health_dash_v2r189():
+    return aPIHealthDashV2R189.get_dashboard()
+
+@app.get("/api-health-dash-v2r189/{item_id}")
+def get_api_health_dash_v2r189(item_id: str):
+    item = aPIHealthDashV2R189.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentNostroAgingDashR189 = PaymentNostroAgingDashR189()
+
+@app.post("/payment-nostro-aging-dash-r189/create")
+def create_payment_nostro_aging_dash_r189(data: dict = Body(...)):
+    item = paymentNostroAgingDashR189.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-nostro-aging-dash-r189/list")
+def list_payment_nostro_aging_dash_r189():
+    return [{"item": i.to_dict()} for i in paymentNostroAgingDashR189.list_all()]
+
+@app.get("/payment-nostro-aging-dash-r189/dashboard")
+def dashboard_payment_nostro_aging_dash_r189():
+    return paymentNostroAgingDashR189.get_dashboard()
+
+@app.get("/payment-nostro-aging-dash-r189/{item_id}")
+def get_payment_nostro_aging_dash_r189(item_id: str):
+    item = paymentNostroAgingDashR189.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantSecretRotDashR189 = TenantSecretRotDashR189()
+
+@app.post("/tenant-secret-rot-dash-r189/create")
+def create_tenant_secret_rot_dash_r189(data: dict = Body(...)):
+    item = tenantSecretRotDashR189.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-secret-rot-dash-r189/list")
+def list_tenant_secret_rot_dash_r189():
+    return [{"item": i.to_dict()} for i in tenantSecretRotDashR189.list_all()]
+
+@app.get("/tenant-secret-rot-dash-r189/dashboard")
+def dashboard_tenant_secret_rot_dash_r189():
+    return tenantSecretRotDashR189.get_dashboard()
+
+@app.get("/tenant-secret-rot-dash-r189/{item_id}")
+def get_tenant_secret_rot_dash_r189(item_id: str):
+    item = tenantSecretRotDashR189.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentSettlementProofDashR189 = PaymentSettlementProofDashR189()
+
+@app.post("/payment-settlement-proof-dash-r189/create")
+def create_payment_settlement_proof_dash_r189(data: dict = Body(...)):
+    item = paymentSettlementProofDashR189.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-settlement-proof-dash-r189/list")
+def list_payment_settlement_proof_dash_r189():
+    return [{"item": i.to_dict()} for i in paymentSettlementProofDashR189.list_all()]
+
+@app.get("/payment-settlement-proof-dash-r189/dashboard")
+def dashboard_payment_settlement_proof_dash_r189():
+    return paymentSettlementProofDashR189.get_dashboard()
+
+@app.get("/payment-settlement-proof-dash-r189/{item_id}")
+def get_payment_settlement_proof_dash_r189(item_id: str):
+    item = paymentSettlementProofDashR189.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+systemProcessDashR189 = SystemProcessDashR189()
+
+@app.post("/system-process-dash-r189/create")
+def create_system_process_dash_r189(data: dict = Body(...)):
+    item = systemProcessDashR189.create(**data)
+    return item.to_dict()
+
+@app.get("/system-process-dash-r189/list")
+def list_system_process_dash_r189():
+    return [{"item": i.to_dict()} for i in systemProcessDashR189.list_all()]
+
+@app.get("/system-process-dash-r189/dashboard")
+def dashboard_system_process_dash_r189():
+    return systemProcessDashR189.get_dashboard()
+
+@app.get("/system-process-dash-r189/{item_id}")
+def get_system_process_dash_r189(item_id: str):
+    item = systemProcessDashR189.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentInwardRemittDashR190 = PaymentInwardRemittDashR190()
+
+@app.post("/payment-inward-remitt-dash-r190/create")
+def create_payment_inward_remitt_dash_r190(data: dict = Body(...)):
+    item = paymentInwardRemittDashR190.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-inward-remitt-dash-r190/list")
+def list_payment_inward_remitt_dash_r190():
+    return [{"item": i.to_dict()} for i in paymentInwardRemittDashR190.list_all()]
+
+@app.get("/payment-inward-remitt-dash-r190/dashboard")
+def dashboard_payment_inward_remitt_dash_r190():
+    return paymentInwardRemittDashR190.get_dashboard()
+
+@app.get("/payment-inward-remitt-dash-r190/{item_id}")
+def get_payment_inward_remitt_dash_r190(item_id: str):
+    item = paymentInwardRemittDashR190.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantDataQualityDashR190 = TenantDataQualityDashR190()
+
+@app.post("/tenant-data-quality-dash-r190/create")
+def create_tenant_data_quality_dash_r190(data: dict = Body(...)):
+    item = tenantDataQualityDashR190.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-data-quality-dash-r190/list")
+def list_tenant_data_quality_dash_r190():
+    return [{"item": i.to_dict()} for i in tenantDataQualityDashR190.list_all()]
+
+@app.get("/tenant-data-quality-dash-r190/dashboard")
+def dashboard_tenant_data_quality_dash_r190():
+    return tenantDataQualityDashR190.get_dashboard()
+
+@app.get("/tenant-data-quality-dash-r190/{item_id}")
+def get_tenant_data_quality_dash_r190(item_id: str):
+    item = tenantDataQualityDashR190.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentFXSpotDashR190 = PaymentFXSpotDashR190()
+
+@app.post("/payment-fx-spot-dash-r190/create")
+def create_payment_fx_spot_dash_r190(data: dict = Body(...)):
+    item = paymentFXSpotDashR190.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-fx-spot-dash-r190/list")
+def list_payment_fx_spot_dash_r190():
+    return [{"item": i.to_dict()} for i in paymentFXSpotDashR190.list_all()]
+
+@app.get("/payment-fx-spot-dash-r190/dashboard")
+def dashboard_payment_fx_spot_dash_r190():
+    return paymentFXSpotDashR190.get_dashboard()
+
+@app.get("/payment-fx-spot-dash-r190/{item_id}")
+def get_payment_fx_spot_dash_r190(item_id: str):
+    item = paymentFXSpotDashR190.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+aPIDeduplicatorDashR190 = APIDeduplicatorDashR190()
+
+@app.post("/api-deduplicator-dash-r190/create")
+def create_api_deduplicator_dash_r190(data: dict = Body(...)):
+    item = aPIDeduplicatorDashR190.create(**data)
+    return item.to_dict()
+
+@app.get("/api-deduplicator-dash-r190/list")
+def list_api_deduplicator_dash_r190():
+    return [{"item": i.to_dict()} for i in aPIDeduplicatorDashR190.list_all()]
+
+@app.get("/api-deduplicator-dash-r190/dashboard")
+def dashboard_api_deduplicator_dash_r190():
+    return aPIDeduplicatorDashR190.get_dashboard()
+
+@app.get("/api-deduplicator-dash-r190/{item_id}")
+def get_api_deduplicator_dash_r190(item_id: str):
+    item = aPIDeduplicatorDashR190.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentClearingNetDashR190 = PaymentClearingNetDashR190()
+
+@app.post("/payment-clearing-net-dash-r190/create")
+def create_payment_clearing_net_dash_r190(data: dict = Body(...)):
+    item = paymentClearingNetDashR190.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-clearing-net-dash-r190/list")
+def list_payment_clearing_net_dash_r190():
+    return [{"item": i.to_dict()} for i in paymentClearingNetDashR190.list_all()]
+
+@app.get("/payment-clearing-net-dash-r190/dashboard")
+def dashboard_payment_clearing_net_dash_r190():
+    return paymentClearingNetDashR190.get_dashboard()
+
+@app.get("/payment-clearing-net-dash-r190/{item_id}")
+def get_payment_clearing_net_dash_r190(item_id: str):
+    item = paymentClearingNetDashR190.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantPolicyDashR190 = TenantPolicyDashR190()
+
+@app.post("/tenant-policy-dash-r190/create")
+def create_tenant_policy_dash_r190(data: dict = Body(...)):
+    item = tenantPolicyDashR190.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-policy-dash-r190/list")
+def list_tenant_policy_dash_r190():
+    return [{"item": i.to_dict()} for i in tenantPolicyDashR190.list_all()]
+
+@app.get("/tenant-policy-dash-r190/dashboard")
+def dashboard_tenant_policy_dash_r190():
+    return tenantPolicyDashR190.get_dashboard()
+
+@app.get("/tenant-policy-dash-r190/{item_id}")
+def get_tenant_policy_dash_r190(item_id: str):
+    item = tenantPolicyDashR190.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentSwiftCaseDashR190 = PaymentSwiftCaseDashR190()
+
+@app.post("/payment-swift-case-dash-r190/create")
+def create_payment_swift_case_dash_r190(data: dict = Body(...)):
+    item = paymentSwiftCaseDashR190.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-swift-case-dash-r190/list")
+def list_payment_swift_case_dash_r190():
+    return [{"item": i.to_dict()} for i in paymentSwiftCaseDashR190.list_all()]
+
+@app.get("/payment-swift-case-dash-r190/dashboard")
+def dashboard_payment_swift_case_dash_r190():
+    return paymentSwiftCaseDashR190.get_dashboard()
+
+@app.get("/payment-swift-case-dash-r190/{item_id}")
+def get_payment_swift_case_dash_r190(item_id: str):
+    item = paymentSwiftCaseDashR190.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+systemDiscoveryDashR190 = SystemDiscoveryDashR190()
+
+@app.post("/system-discovery-dash-r190/create")
+def create_system_discovery_dash_r190(data: dict = Body(...)):
+    item = systemDiscoveryDashR190.create(**data)
+    return item.to_dict()
+
+@app.get("/system-discovery-dash-r190/list")
+def list_system_discovery_dash_r190():
+    return [{"item": i.to_dict()} for i in systemDiscoveryDashR190.list_all()]
+
+@app.get("/system-discovery-dash-r190/dashboard")
+def dashboard_system_discovery_dash_r190():
+    return systemDiscoveryDashR190.get_dashboard()
+
+@app.get("/system-discovery-dash-r190/{item_id}")
+def get_system_discovery_dash_r190(item_id: str):
+    item = systemDiscoveryDashR190.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentOutwardRemittDashR191 = PaymentOutwardRemittDashR191()
+
+@app.post("/payment-outward-remitt-dash-r191/create")
+def create_payment_outward_remitt_dash_r191(data: dict = Body(...)):
+    item = paymentOutwardRemittDashR191.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-outward-remitt-dash-r191/list")
+def list_payment_outward_remitt_dash_r191():
+    return [{"item": i.to_dict()} for i in paymentOutwardRemittDashR191.list_all()]
+
+@app.get("/payment-outward-remitt-dash-r191/dashboard")
+def dashboard_payment_outward_remitt_dash_r191():
+    return paymentOutwardRemittDashR191.get_dashboard()
+
+@app.get("/payment-outward-remitt-dash-r191/{item_id}")
+def get_payment_outward_remitt_dash_r191(item_id: str):
+    item = paymentOutwardRemittDashR191.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantAPIAnalyticsDashR191 = TenantAPIAnalyticsDashR191()
+
+@app.post("/tenant-api-analytics-dash-r191/create")
+def create_tenant_api_analytics_dash_r191(data: dict = Body(...)):
+    item = tenantAPIAnalyticsDashR191.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-api-analytics-dash-r191/list")
+def list_tenant_api_analytics_dash_r191():
+    return [{"item": i.to_dict()} for i in tenantAPIAnalyticsDashR191.list_all()]
+
+@app.get("/tenant-api-analytics-dash-r191/dashboard")
+def dashboard_tenant_api_analytics_dash_r191():
+    return tenantAPIAnalyticsDashR191.get_dashboard()
+
+@app.get("/tenant-api-analytics-dash-r191/{item_id}")
+def get_tenant_api_analytics_dash_r191(item_id: str):
+    item = tenantAPIAnalyticsDashR191.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentNostroLiqDashR191 = PaymentNostroLiqDashR191()
+
+@app.post("/payment-nostro-liq-dash-r191/create")
+def create_payment_nostro_liq_dash_r191(data: dict = Body(...)):
+    item = paymentNostroLiqDashR191.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-nostro-liq-dash-r191/list")
+def list_payment_nostro_liq_dash_r191():
+    return [{"item": i.to_dict()} for i in paymentNostroLiqDashR191.list_all()]
+
+@app.get("/payment-nostro-liq-dash-r191/dashboard")
+def dashboard_payment_nostro_liq_dash_r191():
+    return paymentNostroLiqDashR191.get_dashboard()
+
+@app.get("/payment-nostro-liq-dash-r191/{item_id}")
+def get_payment_nostro_liq_dash_r191(item_id: str):
+    item = paymentNostroLiqDashR191.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+aPIGatewayAuthDashR191 = APIGatewayAuthDashR191()
+
+@app.post("/api-gateway-auth-dash-r191/create")
+def create_api_gateway_auth_dash_r191(data: dict = Body(...)):
+    item = aPIGatewayAuthDashR191.create(**data)
+    return item.to_dict()
+
+@app.get("/api-gateway-auth-dash-r191/list")
+def list_api_gateway_auth_dash_r191():
+    return [{"item": i.to_dict()} for i in aPIGatewayAuthDashR191.list_all()]
+
+@app.get("/api-gateway-auth-dash-r191/dashboard")
+def dashboard_api_gateway_auth_dash_r191():
+    return aPIGatewayAuthDashR191.get_dashboard()
+
+@app.get("/api-gateway-auth-dash-r191/{item_id}")
+def get_api_gateway_auth_dash_r191(item_id: str):
+    item = aPIGatewayAuthDashR191.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentBenBlacklistDashR191 = PaymentBenBlacklistDashR191()
+
+@app.post("/payment-ben-blacklist-dash-r191/create")
+def create_payment_ben_blacklist_dash_r191(data: dict = Body(...)):
+    item = paymentBenBlacklistDashR191.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-ben-blacklist-dash-r191/list")
+def list_payment_ben_blacklist_dash_r191():
+    return [{"item": i.to_dict()} for i in paymentBenBlacklistDashR191.list_all()]
+
+@app.get("/payment-ben-blacklist-dash-r191/dashboard")
+def dashboard_payment_ben_blacklist_dash_r191():
+    return paymentBenBlacklistDashR191.get_dashboard()
+
+@app.get("/payment-ben-blacklist-dash-r191/{item_id}")
+def get_payment_ben_blacklist_dash_r191(item_id: str):
+    item = paymentBenBlacklistDashR191.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantAuditWFDashR191 = TenantAuditWFDashR191()
+
+@app.post("/tenant-audit-wf-dash-r191/create")
+def create_tenant_audit_wf_dash_r191(data: dict = Body(...)):
+    item = tenantAuditWFDashR191.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-audit-wf-dash-r191/list")
+def list_tenant_audit_wf_dash_r191():
+    return [{"item": i.to_dict()} for i in tenantAuditWFDashR191.list_all()]
+
+@app.get("/tenant-audit-wf-dash-r191/dashboard")
+def dashboard_tenant_audit_wf_dash_r191():
+    return tenantAuditWFDashR191.get_dashboard()
+
+@app.get("/tenant-audit-wf-dash-r191/{item_id}")
+def get_tenant_audit_wf_dash_r191(item_id: str):
+    item = tenantAuditWFDashR191.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentSettleChainDashR191 = PaymentSettleChainDashR191()
+
+@app.post("/payment-settle-chain-dash-r191/create")
+def create_payment_settle_chain_dash_r191(data: dict = Body(...)):
+    item = paymentSettleChainDashR191.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-settle-chain-dash-r191/list")
+def list_payment_settle_chain_dash_r191():
+    return [{"item": i.to_dict()} for i in paymentSettleChainDashR191.list_all()]
+
+@app.get("/payment-settle-chain-dash-r191/dashboard")
+def dashboard_payment_settle_chain_dash_r191():
+    return paymentSettleChainDashR191.get_dashboard()
+
+@app.get("/payment-settle-chain-dash-r191/{item_id}")
+def get_payment_settle_chain_dash_r191(item_id: str):
+    item = paymentSettleChainDashR191.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+systemContainerDashR191 = SystemContainerDashR191()
+
+@app.post("/system-container-dash-r191/create")
+def create_system_container_dash_r191(data: dict = Body(...)):
+    item = systemContainerDashR191.create(**data)
+    return item.to_dict()
+
+@app.get("/system-container-dash-r191/list")
+def list_system_container_dash_r191():
+    return [{"item": i.to_dict()} for i in systemContainerDashR191.list_all()]
+
+@app.get("/system-container-dash-r191/dashboard")
+def dashboard_system_container_dash_r191():
+    return systemContainerDashR191.get_dashboard()
+
+@app.get("/system-container-dash-r191/{item_id}")
+def get_system_container_dash_r191(item_id: str):
+    item = systemContainerDashR191.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentTradeFinDashR192 = PaymentTradeFinDashR192()
+
+@app.post("/payment-trade-fin-dash-r192/create")
+def create_payment_trade_fin_dash_r192(data: dict = Body(...)):
+    item = paymentTradeFinDashR192.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-trade-fin-dash-r192/list")
+def list_payment_trade_fin_dash_r192():
+    return [{"item": i.to_dict()} for i in paymentTradeFinDashR192.list_all()]
+
+@app.get("/payment-trade-fin-dash-r192/dashboard")
+def dashboard_payment_trade_fin_dash_r192():
+    return paymentTradeFinDashR192.get_dashboard()
+
+@app.get("/payment-trade-fin-dash-r192/{item_id}")
+def get_payment_trade_fin_dash_r192(item_id: str):
+    item = paymentTradeFinDashR192.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantDataGovDashR192 = TenantDataGovDashR192()
+
+@app.post("/tenant-data-gov-dash-r192/create")
+def create_tenant_data_gov_dash_r192(data: dict = Body(...)):
+    item = tenantDataGovDashR192.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-data-gov-dash-r192/list")
+def list_tenant_data_gov_dash_r192():
+    return [{"item": i.to_dict()} for i in tenantDataGovDashR192.list_all()]
+
+@app.get("/tenant-data-gov-dash-r192/dashboard")
+def dashboard_tenant_data_gov_dash_r192():
+    return tenantDataGovDashR192.get_dashboard()
+
+@app.get("/tenant-data-gov-dash-r192/{item_id}")
+def get_tenant_data_gov_dash_r192(item_id: str):
+    item = tenantDataGovDashR192.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentClearingBatchDashR192 = PaymentClearingBatchDashR192()
+
+@app.post("/payment-clearing-batch-dash-r192/create")
+def create_payment_clearing_batch_dash_r192(data: dict = Body(...)):
+    item = paymentClearingBatchDashR192.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-clearing-batch-dash-r192/list")
+def list_payment_clearing_batch_dash_r192():
+    return [{"item": i.to_dict()} for i in paymentClearingBatchDashR192.list_all()]
+
+@app.get("/payment-clearing-batch-dash-r192/dashboard")
+def dashboard_payment_clearing_batch_dash_r192():
+    return paymentClearingBatchDashR192.get_dashboard()
+
+@app.get("/payment-clearing-batch-dash-r192/{item_id}")
+def get_payment_clearing_batch_dash_r192(item_id: str):
+    item = paymentClearingBatchDashR192.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+aPITransformDashR192 = APITransformDashR192()
+
+@app.post("/api-transform-dash-r192/create")
+def create_api_transform_dash_r192(data: dict = Body(...)):
+    item = aPITransformDashR192.create(**data)
+    return item.to_dict()
+
+@app.get("/api-transform-dash-r192/list")
+def list_api_transform_dash_r192():
+    return [{"item": i.to_dict()} for i in aPITransformDashR192.list_all()]
+
+@app.get("/api-transform-dash-r192/dashboard")
+def dashboard_api_transform_dash_r192():
+    return aPITransformDashR192.get_dashboard()
+
+@app.get("/api-transform-dash-r192/{item_id}")
+def get_api_transform_dash_r192(item_id: str):
+    item = aPITransformDashR192.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentNostroVostroDashR192 = PaymentNostroVostroDashR192()
+
+@app.post("/payment-nostro-vostro-dash-r192/create")
+def create_payment_nostro_vostro_dash_r192(data: dict = Body(...)):
+    item = paymentNostroVostroDashR192.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-nostro-vostro-dash-r192/list")
+def list_payment_nostro_vostro_dash_r192():
+    return [{"item": i.to_dict()} for i in paymentNostroVostroDashR192.list_all()]
+
+@app.get("/payment-nostro-vostro-dash-r192/dashboard")
+def dashboard_payment_nostro_vostro_dash_r192():
+    return paymentNostroVostroDashR192.get_dashboard()
+
+@app.get("/payment-nostro-vostro-dash-r192/{item_id}")
+def get_payment_nostro_vostro_dash_r192(item_id: str):
+    item = paymentNostroVostroDashR192.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantTrainingDashR192 = TenantTrainingDashR192()
+
+@app.post("/tenant-training-dash-r192/create")
+def create_tenant_training_dash_r192(data: dict = Body(...)):
+    item = tenantTrainingDashR192.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-training-dash-r192/list")
+def list_tenant_training_dash_r192():
+    return [{"item": i.to_dict()} for i in tenantTrainingDashR192.list_all()]
+
+@app.get("/tenant-training-dash-r192/dashboard")
+def dashboard_tenant_training_dash_r192():
+    return tenantTrainingDashR192.get_dashboard()
+
+@app.get("/tenant-training-dash-r192/{item_id}")
+def get_tenant_training_dash_r192(item_id: str):
+    item = tenantTrainingDashR192.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentSwiftParseDashR192 = PaymentSwiftParseDashR192()
+
+@app.post("/payment-swift-parse-dash-r192/create")
+def create_payment_swift_parse_dash_r192(data: dict = Body(...)):
+    item = paymentSwiftParseDashR192.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-swift-parse-dash-r192/list")
+def list_payment_swift_parse_dash_r192():
+    return [{"item": i.to_dict()} for i in paymentSwiftParseDashR192.list_all()]
+
+@app.get("/payment-swift-parse-dash-r192/dashboard")
+def dashboard_payment_swift_parse_dash_r192():
+    return paymentSwiftParseDashR192.get_dashboard()
+
+@app.get("/payment-swift-parse-dash-r192/{item_id}")
+def get_payment_swift_parse_dash_r192(item_id: str):
+    item = paymentSwiftParseDashR192.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+systemVaultDashR192 = SystemVaultDashR192()
+
+@app.post("/system-vault-dash-r192/create")
+def create_system_vault_dash_r192(data: dict = Body(...)):
+    item = systemVaultDashR192.create(**data)
+    return item.to_dict()
+
+@app.get("/system-vault-dash-r192/list")
+def list_system_vault_dash_r192():
+    return [{"item": i.to_dict()} for i in systemVaultDashR192.list_all()]
+
+@app.get("/system-vault-dash-r192/dashboard")
+def dashboard_system_vault_dash_r192():
+    return systemVaultDashR192.get_dashboard()
+
+@app.get("/system-vault-dash-r192/{item_id}")
+def get_system_vault_dash_r192(item_id: str):
+    item = systemVaultDashR192.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentLOCDashR193 = PaymentLOCDashR193()
+
+@app.post("/payment-loc-dash-r193/create")
+def create_payment_loc_dash_r193(data: dict = Body(...)):
+    item = paymentLOCDashR193.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-loc-dash-r193/list")
+def list_payment_loc_dash_r193():
+    return [{"item": i.to_dict()} for i in paymentLOCDashR193.list_all()]
+
+@app.get("/payment-loc-dash-r193/dashboard")
+def dashboard_payment_loc_dash_r193():
+    return paymentLOCDashR193.get_dashboard()
+
+@app.get("/payment-loc-dash-r193/{item_id}")
+def get_payment_loc_dash_r193(item_id: str):
+    item = paymentLOCDashR193.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantConfigDriftDashR193 = TenantConfigDriftDashR193()
+
+@app.post("/tenant-config-drift-dash-r193/create")
+def create_tenant_config_drift_dash_r193(data: dict = Body(...)):
+    item = tenantConfigDriftDashR193.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-config-drift-dash-r193/list")
+def list_tenant_config_drift_dash_r193():
+    return [{"item": i.to_dict()} for i in tenantConfigDriftDashR193.list_all()]
+
+@app.get("/tenant-config-drift-dash-r193/dashboard")
+def dashboard_tenant_config_drift_dash_r193():
+    return tenantConfigDriftDashR193.get_dashboard()
+
+@app.get("/tenant-config-drift-dash-r193/{item_id}")
+def get_tenant_config_drift_dash_r193(item_id: str):
+    item = tenantConfigDriftDashR193.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentLiqReserveDashR193 = PaymentLiqReserveDashR193()
+
+@app.post("/payment-liq-reserve-dash-r193/create")
+def create_payment_liq_reserve_dash_r193(data: dict = Body(...)):
+    item = paymentLiqReserveDashR193.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-liq-reserve-dash-r193/list")
+def list_payment_liq_reserve_dash_r193():
+    return [{"item": i.to_dict()} for i in paymentLiqReserveDashR193.list_all()]
+
+@app.get("/payment-liq-reserve-dash-r193/dashboard")
+def dashboard_payment_liq_reserve_dash_r193():
+    return paymentLiqReserveDashR193.get_dashboard()
+
+@app.get("/payment-liq-reserve-dash-r193/{item_id}")
+def get_payment_liq_reserve_dash_r193(item_id: str):
+    item = paymentLiqReserveDashR193.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+aPIContractDashR193 = APIContractDashR193()
+
+@app.post("/api-contract-dash-r193/create")
+def create_api_contract_dash_r193(data: dict = Body(...)):
+    item = aPIContractDashR193.create(**data)
+    return item.to_dict()
+
+@app.get("/api-contract-dash-r193/list")
+def list_api_contract_dash_r193():
+    return [{"item": i.to_dict()} for i in aPIContractDashR193.list_all()]
+
+@app.get("/api-contract-dash-r193/dashboard")
+def dashboard_api_contract_dash_r193():
+    return aPIContractDashR193.get_dashboard()
+
+@app.get("/api-contract-dash-r193/{item_id}")
+def get_api_contract_dash_r193(item_id: str):
+    item = aPIContractDashR193.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentAcctHierDashR193 = PaymentAcctHierDashR193()
+
+@app.post("/payment-acct-hier-dash-r193/create")
+def create_payment_acct_hier_dash_r193(data: dict = Body(...)):
+    item = paymentAcctHierDashR193.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-acct-hier-dash-r193/list")
+def list_payment_acct_hier_dash_r193():
+    return [{"item": i.to_dict()} for i in paymentAcctHierDashR193.list_all()]
+
+@app.get("/payment-acct-hier-dash-r193/dashboard")
+def dashboard_payment_acct_hier_dash_r193():
+    return paymentAcctHierDashR193.get_dashboard()
+
+@app.get("/payment-acct-hier-dash-r193/{item_id}")
+def get_payment_acct_hier_dash_r193(item_id: str):
+    item = paymentAcctHierDashR193.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantEscalatorDashR193 = TenantEscalatorDashR193()
+
+@app.post("/tenant-escalator-dash-r193/create")
+def create_tenant_escalator_dash_r193(data: dict = Body(...)):
+    item = tenantEscalatorDashR193.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-escalator-dash-r193/list")
+def list_tenant_escalator_dash_r193():
+    return [{"item": i.to_dict()} for i in tenantEscalatorDashR193.list_all()]
+
+@app.get("/tenant-escalator-dash-r193/dashboard")
+def dashboard_tenant_escalator_dash_r193():
+    return tenantEscalatorDashR193.get_dashboard()
+
+@app.get("/tenant-escalator-dash-r193/{item_id}")
+def get_tenant_escalator_dash_r193(item_id: str):
+    item = tenantEscalatorDashR193.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentSettleRollbackDashR193 = PaymentSettleRollbackDashR193()
+
+@app.post("/payment-settle-rollback-dash-r193/create")
+def create_payment_settle_rollback_dash_r193(data: dict = Body(...)):
+    item = paymentSettleRollbackDashR193.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-settle-rollback-dash-r193/list")
+def list_payment_settle_rollback_dash_r193():
+    return [{"item": i.to_dict()} for i in paymentSettleRollbackDashR193.list_all()]
+
+@app.get("/payment-settle-rollback-dash-r193/dashboard")
+def dashboard_payment_settle_rollback_dash_r193():
+    return paymentSettleRollbackDashR193.get_dashboard()
+
+@app.get("/payment-settle-rollback-dash-r193/{item_id}")
+def get_payment_settle_rollback_dash_r193(item_id: str):
+    item = paymentSettleRollbackDashR193.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+systemLogShipDashR193 = SystemLogShipDashR193()
+
+@app.post("/system-log-ship-dash-r193/create")
+def create_system_log_ship_dash_r193(data: dict = Body(...)):
+    item = systemLogShipDashR193.create(**data)
+    return item.to_dict()
+
+@app.get("/system-log-ship-dash-r193/list")
+def list_system_log_ship_dash_r193():
+    return [{"item": i.to_dict()} for i in systemLogShipDashR193.list_all()]
+
+@app.get("/system-log-ship-dash-r193/dashboard")
+def dashboard_system_log_ship_dash_r193():
+    return systemLogShipDashR193.get_dashboard()
+
+@app.get("/system-log-ship-dash-r193/{item_id}")
+def get_system_log_ship_dash_r193(item_id: str):
+    item = systemLogShipDashR193.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentGuaranteeDashR194 = PaymentGuaranteeDashR194()
+
+@app.post("/payment-guarantee-dash-r194/create")
+def create_payment_guarantee_dash_r194(data: dict = Body(...)):
+    item = paymentGuaranteeDashR194.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-guarantee-dash-r194/list")
+def list_payment_guarantee_dash_r194():
+    return [{"item": i.to_dict()} for i in paymentGuaranteeDashR194.list_all()]
+
+@app.get("/payment-guarantee-dash-r194/dashboard")
+def dashboard_payment_guarantee_dash_r194():
+    return paymentGuaranteeDashR194.get_dashboard()
+
+@app.get("/payment-guarantee-dash-r194/{item_id}")
+def get_payment_guarantee_dash_r194(item_id: str):
+    item = paymentGuaranteeDashR194.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantIsolatorDashR194 = TenantIsolatorDashR194()
+
+@app.post("/tenant-isolator-dash-r194/create")
+def create_tenant_isolator_dash_r194(data: dict = Body(...)):
+    item = tenantIsolatorDashR194.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-isolator-dash-r194/list")
+def list_tenant_isolator_dash_r194():
+    return [{"item": i.to_dict()} for i in tenantIsolatorDashR194.list_all()]
+
+@app.get("/tenant-isolator-dash-r194/dashboard")
+def dashboard_tenant_isolator_dash_r194():
+    return tenantIsolatorDashR194.get_dashboard()
+
+@app.get("/tenant-isolator-dash-r194/{item_id}")
+def get_tenant_isolator_dash_r194(item_id: str):
+    item = tenantIsolatorDashR194.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentNostroLimitDashR194 = PaymentNostroLimitDashR194()
+
+@app.post("/payment-nostro-limit-dash-r194/create")
+def create_payment_nostro_limit_dash_r194(data: dict = Body(...)):
+    item = paymentNostroLimitDashR194.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-nostro-limit-dash-r194/list")
+def list_payment_nostro_limit_dash_r194():
+    return [{"item": i.to_dict()} for i in paymentNostroLimitDashR194.list_all()]
+
+@app.get("/payment-nostro-limit-dash-r194/dashboard")
+def dashboard_payment_nostro_limit_dash_r194():
+    return paymentNostroLimitDashR194.get_dashboard()
+
+@app.get("/payment-nostro-limit-dash-r194/{item_id}")
+def get_payment_nostro_limit_dash_r194(item_id: str):
+    item = paymentNostroLimitDashR194.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+aPIPerfProfileDashR194 = APIPerfProfileDashR194()
+
+@app.post("/api-perf-profile-dash-r194/create")
+def create_api_perf_profile_dash_r194(data: dict = Body(...)):
+    item = aPIPerfProfileDashR194.create(**data)
+    return item.to_dict()
+
+@app.get("/api-perf-profile-dash-r194/list")
+def list_api_perf_profile_dash_r194():
+    return [{"item": i.to_dict()} for i in aPIPerfProfileDashR194.list_all()]
+
+@app.get("/api-perf-profile-dash-r194/dashboard")
+def dashboard_api_perf_profile_dash_r194():
+    return aPIPerfProfileDashR194.get_dashboard()
+
+@app.get("/api-perf-profile-dash-r194/{item_id}")
+def get_api_perf_profile_dash_r194(item_id: str):
+    item = aPIPerfProfileDashR194.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentClearRetryDashR194 = PaymentClearRetryDashR194()
+
+@app.post("/payment-clear-retry-dash-r194/create")
+def create_payment_clear_retry_dash_r194(data: dict = Body(...)):
+    item = paymentClearRetryDashR194.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-clear-retry-dash-r194/list")
+def list_payment_clear_retry_dash_r194():
+    return [{"item": i.to_dict()} for i in paymentClearRetryDashR194.list_all()]
+
+@app.get("/payment-clear-retry-dash-r194/dashboard")
+def dashboard_payment_clear_retry_dash_r194():
+    return paymentClearRetryDashR194.get_dashboard()
+
+@app.get("/payment-clear-retry-dash-r194/{item_id}")
+def get_payment_clear_retry_dash_r194(item_id: str):
+    item = paymentClearRetryDashR194.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantCertifierDashR194 = TenantCertifierDashR194()
+
+@app.post("/tenant-certifier-dash-r194/create")
+def create_tenant_certifier_dash_r194(data: dict = Body(...)):
+    item = tenantCertifierDashR194.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-certifier-dash-r194/list")
+def list_tenant_certifier_dash_r194():
+    return [{"item": i.to_dict()} for i in tenantCertifierDashR194.list_all()]
+
+@app.get("/tenant-certifier-dash-r194/dashboard")
+def dashboard_tenant_certifier_dash_r194():
+    return tenantCertifierDashR194.get_dashboard()
+
+@app.get("/tenant-certifier-dash-r194/{item_id}")
+def get_tenant_certifier_dash_r194(item_id: str):
+    item = tenantCertifierDashR194.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentSwiftBulkDashR194 = PaymentSwiftBulkDashR194()
+
+@app.post("/payment-swift-bulk-dash-r194/create")
+def create_payment_swift_bulk_dash_r194(data: dict = Body(...)):
+    item = paymentSwiftBulkDashR194.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-swift-bulk-dash-r194/list")
+def list_payment_swift_bulk_dash_r194():
+    return [{"item": i.to_dict()} for i in paymentSwiftBulkDashR194.list_all()]
+
+@app.get("/payment-swift-bulk-dash-r194/dashboard")
+def dashboard_payment_swift_bulk_dash_r194():
+    return paymentSwiftBulkDashR194.get_dashboard()
+
+@app.get("/payment-swift-bulk-dash-r194/{item_id}")
+def get_payment_swift_bulk_dash_r194(item_id: str):
+    item = paymentSwiftBulkDashR194.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+systemArtifactDashR194 = SystemArtifactDashR194()
+
+@app.post("/system-artifact-dash-r194/create")
+def create_system_artifact_dash_r194(data: dict = Body(...)):
+    item = systemArtifactDashR194.create(**data)
+    return item.to_dict()
+
+@app.get("/system-artifact-dash-r194/list")
+def list_system_artifact_dash_r194():
+    return [{"item": i.to_dict()} for i in systemArtifactDashR194.list_all()]
+
+@app.get("/system-artifact-dash-r194/dashboard")
+def dashboard_system_artifact_dash_r194():
+    return systemArtifactDashR194.get_dashboard()
+
+@app.get("/system-artifact-dash-r194/{item_id}")
+def get_system_artifact_dash_r194(item_id: str):
+    item = systemArtifactDashR194.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentCollectionDashR195 = PaymentCollectionDashR195()
+
+@app.post("/payment-collection-dash-r195/create")
+def create_payment_collection_dash_r195(data: dict = Body(...)):
+    item = paymentCollectionDashR195.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-collection-dash-r195/list")
+def list_payment_collection_dash_r195():
+    return [{"item": i.to_dict()} for i in paymentCollectionDashR195.list_all()]
+
+@app.get("/payment-collection-dash-r195/dashboard")
+def dashboard_payment_collection_dash_r195():
+    return paymentCollectionDashR195.get_dashboard()
+
+@app.get("/payment-collection-dash-r195/{item_id}")
+def get_payment_collection_dash_r195(item_id: str):
+    item = paymentCollectionDashR195.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantMigrationDashR195 = TenantMigrationDashR195()
+
+@app.post("/tenant-migration-dash-r195/create")
+def create_tenant_migration_dash_r195(data: dict = Body(...)):
+    item = tenantMigrationDashR195.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-migration-dash-r195/list")
+def list_tenant_migration_dash_r195():
+    return [{"item": i.to_dict()} for i in tenantMigrationDashR195.list_all()]
+
+@app.get("/tenant-migration-dash-r195/dashboard")
+def dashboard_tenant_migration_dash_r195():
+    return tenantMigrationDashR195.get_dashboard()
+
+@app.get("/tenant-migration-dash-r195/{item_id}")
+def get_tenant_migration_dash_r195(item_id: str):
+    item = tenantMigrationDashR195.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentFXOptionDashR195 = PaymentFXOptionDashR195()
+
+@app.post("/payment-fx-option-dash-r195/create")
+def create_payment_fx_option_dash_r195(data: dict = Body(...)):
+    item = paymentFXOptionDashR195.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-fx-option-dash-r195/list")
+def list_payment_fx_option_dash_r195():
+    return [{"item": i.to_dict()} for i in paymentFXOptionDashR195.list_all()]
+
+@app.get("/payment-fx-option-dash-r195/dashboard")
+def dashboard_payment_fx_option_dash_r195():
+    return paymentFXOptionDashR195.get_dashboard()
+
+@app.get("/payment-fx-option-dash-r195/{item_id}")
+def get_payment_fx_option_dash_r195(item_id: str):
+    item = paymentFXOptionDashR195.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+aPIDeprecationDashR195 = APIDeprecationDashR195()
+
+@app.post("/api-deprecation-dash-r195/create")
+def create_api_deprecation_dash_r195(data: dict = Body(...)):
+    item = aPIDeprecationDashR195.create(**data)
+    return item.to_dict()
+
+@app.get("/api-deprecation-dash-r195/list")
+def list_api_deprecation_dash_r195():
+    return [{"item": i.to_dict()} for i in aPIDeprecationDashR195.list_all()]
+
+@app.get("/api-deprecation-dash-r195/dashboard")
+def dashboard_api_deprecation_dash_r195():
+    return aPIDeprecationDashR195.get_dashboard()
+
+@app.get("/api-deprecation-dash-r195/{item_id}")
+def get_api_deprecation_dash_r195(item_id: str):
+    item = aPIDeprecationDashR195.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentNostroTxnDashR195 = PaymentNostroTxnDashR195()
+
+@app.post("/payment-nostro-txn-dash-r195/create")
+def create_payment_nostro_txn_dash_r195(data: dict = Body(...)):
+    item = paymentNostroTxnDashR195.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-nostro-txn-dash-r195/list")
+def list_payment_nostro_txn_dash_r195():
+    return [{"item": i.to_dict()} for i in paymentNostroTxnDashR195.list_all()]
+
+@app.get("/payment-nostro-txn-dash-r195/dashboard")
+def dashboard_payment_nostro_txn_dash_r195():
+    return paymentNostroTxnDashR195.get_dashboard()
+
+@app.get("/payment-nostro-txn-dash-r195/{item_id}")
+def get_payment_nostro_txn_dash_r195(item_id: str):
+    item = paymentNostroTxnDashR195.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantGapAnalyzerDashR195 = TenantGapAnalyzerDashR195()
+
+@app.post("/tenant-gap-analyzer-dash-r195/create")
+def create_tenant_gap_analyzer_dash_r195(data: dict = Body(...)):
+    item = tenantGapAnalyzerDashR195.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-gap-analyzer-dash-r195/list")
+def list_tenant_gap_analyzer_dash_r195():
+    return [{"item": i.to_dict()} for i in tenantGapAnalyzerDashR195.list_all()]
+
+@app.get("/tenant-gap-analyzer-dash-r195/dashboard")
+def dashboard_tenant_gap_analyzer_dash_r195():
+    return tenantGapAnalyzerDashR195.get_dashboard()
+
+@app.get("/tenant-gap-analyzer-dash-r195/{item_id}")
+def get_tenant_gap_analyzer_dash_r195(item_id: str):
+    item = tenantGapAnalyzerDashR195.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentSettleInstrDashR195 = PaymentSettleInstrDashR195()
+
+@app.post("/payment-settle-instr-dash-r195/create")
+def create_payment_settle_instr_dash_r195(data: dict = Body(...)):
+    item = paymentSettleInstrDashR195.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-settle-instr-dash-r195/list")
+def list_payment_settle_instr_dash_r195():
+    return [{"item": i.to_dict()} for i in paymentSettleInstrDashR195.list_all()]
+
+@app.get("/payment-settle-instr-dash-r195/dashboard")
+def dashboard_payment_settle_instr_dash_r195():
+    return paymentSettleInstrDashR195.get_dashboard()
+
+@app.get("/payment-settle-instr-dash-r195/{item_id}")
+def get_payment_settle_instr_dash_r195(item_id: str):
+    item = paymentSettleInstrDashR195.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+systemDeployRollbackDashR195 = SystemDeployRollbackDashR195()
+
+@app.post("/system-deploy-rollback-dash-r195/create")
+def create_system_deploy_rollback_dash_r195(data: dict = Body(...)):
+    item = systemDeployRollbackDashR195.create(**data)
+    return item.to_dict()
+
+@app.get("/system-deploy-rollback-dash-r195/list")
+def list_system_deploy_rollback_dash_r195():
+    return [{"item": i.to_dict()} for i in systemDeployRollbackDashR195.list_all()]
+
+@app.get("/system-deploy-rollback-dash-r195/dashboard")
+def dashboard_system_deploy_rollback_dash_r195():
+    return systemDeployRollbackDashR195.get_dashboard()
+
+@app.get("/system-deploy-rollback-dash-r195/{item_id}")
+def get_system_deploy_rollback_dash_r195(item_id: str):
+    item = systemDeployRollbackDashR195.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentDisburseDashR196 = PaymentDisburseDashR196()
+
+@app.post("/payment-disburse-dash-r196/create")
+def create_payment_disburse_dash_r196(data: dict = Body(...)):
+    item = paymentDisburseDashR196.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-disburse-dash-r196/list")
+def list_payment_disburse_dash_r196():
+    return [{"item": i.to_dict()} for i in paymentDisburseDashR196.list_all()]
+
+@app.get("/payment-disburse-dash-r196/dashboard")
+def dashboard_payment_disburse_dash_r196():
+    return paymentDisburseDashR196.get_dashboard()
+
+@app.get("/payment-disburse-dash-r196/{item_id}")
+def get_payment_disburse_dash_r196(item_id: str):
+    item = paymentDisburseDashR196.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantQuotaDashV2R196 = TenantQuotaDashV2R196()
+
+@app.post("/tenant-quota-dash-v2r196/create")
+def create_tenant_quota_dash_v2r196(data: dict = Body(...)):
+    item = tenantQuotaDashV2R196.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-quota-dash-v2r196/list")
+def list_tenant_quota_dash_v2r196():
+    return [{"item": i.to_dict()} for i in tenantQuotaDashV2R196.list_all()]
+
+@app.get("/tenant-quota-dash-v2r196/dashboard")
+def dashboard_tenant_quota_dash_v2r196():
+    return tenantQuotaDashV2R196.get_dashboard()
+
+@app.get("/tenant-quota-dash-v2r196/{item_id}")
+def get_tenant_quota_dash_v2r196(item_id: str):
+    item = tenantQuotaDashV2R196.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentClearingFeeDashR196 = PaymentClearingFeeDashR196()
+
+@app.post("/payment-clearing-fee-dash-r196/create")
+def create_payment_clearing_fee_dash_r196(data: dict = Body(...)):
+    item = paymentClearingFeeDashR196.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-clearing-fee-dash-r196/list")
+def list_payment_clearing_fee_dash_r196():
+    return [{"item": i.to_dict()} for i in paymentClearingFeeDashR196.list_all()]
+
+@app.get("/payment-clearing-fee-dash-r196/dashboard")
+def dashboard_payment_clearing_fee_dash_r196():
+    return paymentClearingFeeDashR196.get_dashboard()
+
+@app.get("/payment-clearing-fee-dash-r196/{item_id}")
+def get_payment_clearing_fee_dash_r196(item_id: str):
+    item = paymentClearingFeeDashR196.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+aPIBatchDashR196 = APIBatchDashR196()
+
+@app.post("/api-batch-dash-r196/create")
+def create_api_batch_dash_r196(data: dict = Body(...)):
+    item = aPIBatchDashR196.create(**data)
+    return item.to_dict()
+
+@app.get("/api-batch-dash-r196/list")
+def list_api_batch_dash_r196():
+    return [{"item": i.to_dict()} for i in aPIBatchDashR196.list_all()]
+
+@app.get("/api-batch-dash-r196/dashboard")
+def dashboard_api_batch_dash_r196():
+    return aPIBatchDashR196.get_dashboard()
+
+@app.get("/api-batch-dash-r196/{item_id}")
+def get_api_batch_dash_r196(item_id: str):
+    item = aPIBatchDashR196.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentNostroStmtDashR196 = PaymentNostroStmtDashR196()
+
+@app.post("/payment-nostro-stmt-dash-r196/create")
+def create_payment_nostro_stmt_dash_r196(data: dict = Body(...)):
+    item = paymentNostroStmtDashR196.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-nostro-stmt-dash-r196/list")
+def list_payment_nostro_stmt_dash_r196():
+    return [{"item": i.to_dict()} for i in paymentNostroStmtDashR196.list_all()]
+
+@app.get("/payment-nostro-stmt-dash-r196/dashboard")
+def dashboard_payment_nostro_stmt_dash_r196():
+    return paymentNostroStmtDashR196.get_dashboard()
+
+@app.get("/payment-nostro-stmt-dash-r196/{item_id}")
+def get_payment_nostro_stmt_dash_r196(item_id: str):
+    item = paymentNostroStmtDashR196.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantSecPostureDashR196 = TenantSecPostureDashR196()
+
+@app.post("/tenant-sec-posture-dash-r196/create")
+def create_tenant_sec_posture_dash_r196(data: dict = Body(...)):
+    item = tenantSecPostureDashR196.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-sec-posture-dash-r196/list")
+def list_tenant_sec_posture_dash_r196():
+    return [{"item": i.to_dict()} for i in tenantSecPostureDashR196.list_all()]
+
+@app.get("/tenant-sec-posture-dash-r196/dashboard")
+def dashboard_tenant_sec_posture_dash_r196():
+    return tenantSecPostureDashR196.get_dashboard()
+
+@app.get("/tenant-sec-posture-dash-r196/{item_id}")
+def get_tenant_sec_posture_dash_r196(item_id: str):
+    item = tenantSecPostureDashR196.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentSwiftGPIBroadcastDashR196 = PaymentSwiftGPIBroadcastDashR196()
+
+@app.post("/payment-swift-gpi-broadcast-dash-r196/create")
+def create_payment_swift_gpi_broadcast_dash_r196(data: dict = Body(...)):
+    item = paymentSwiftGPIBroadcastDashR196.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-swift-gpi-broadcast-dash-r196/list")
+def list_payment_swift_gpi_broadcast_dash_r196():
+    return [{"item": i.to_dict()} for i in paymentSwiftGPIBroadcastDashR196.list_all()]
+
+@app.get("/payment-swift-gpi-broadcast-dash-r196/dashboard")
+def dashboard_payment_swift_gpi_broadcast_dash_r196():
+    return paymentSwiftGPIBroadcastDashR196.get_dashboard()
+
+@app.get("/payment-swift-gpi-broadcast-dash-r196/{item_id}")
+def get_payment_swift_gpi_broadcast_dash_r196(item_id: str):
+    item = paymentSwiftGPIBroadcastDashR196.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+systemCanaryDashR196 = SystemCanaryDashR196()
+
+@app.post("/system-canary-dash-r196/create")
+def create_system_canary_dash_r196(data: dict = Body(...)):
+    item = systemCanaryDashR196.create(**data)
+    return item.to_dict()
+
+@app.get("/system-canary-dash-r196/list")
+def list_system_canary_dash_r196():
+    return [{"item": i.to_dict()} for i in systemCanaryDashR196.list_all()]
+
+@app.get("/system-canary-dash-r196/dashboard")
+def dashboard_system_canary_dash_r196():
+    return systemCanaryDashR196.get_dashboard()
+
+@app.get("/system-canary-dash-r196/{item_id}")
+def get_system_canary_dash_r196(item_id: str):
+    item = systemCanaryDashR196.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentRefundDashR197 = PaymentRefundDashR197()
+
+@app.post("/payment-refund-dash-r197/create")
+def create_payment_refund_dash_r197(data: dict = Body(...)):
+    item = paymentRefundDashR197.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-refund-dash-r197/list")
+def list_payment_refund_dash_r197():
+    return [{"item": i.to_dict()} for i in paymentRefundDashR197.list_all()]
+
+@app.get("/payment-refund-dash-r197/dashboard")
+def dashboard_payment_refund_dash_r197():
+    return paymentRefundDashR197.get_dashboard()
+
+@app.get("/payment-refund-dash-r197/{item_id}")
+def get_payment_refund_dash_r197(item_id: str):
+    item = paymentRefundDashR197.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantAnonDashR197 = TenantAnonDashR197()
+
+@app.post("/tenant-anon-dash-r197/create")
+def create_tenant_anon_dash_r197(data: dict = Body(...)):
+    item = tenantAnonDashR197.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-anon-dash-r197/list")
+def list_tenant_anon_dash_r197():
+    return [{"item": i.to_dict()} for i in tenantAnonDashR197.list_all()]
+
+@app.get("/tenant-anon-dash-r197/dashboard")
+def dashboard_tenant_anon_dash_r197():
+    return tenantAnonDashR197.get_dashboard()
+
+@app.get("/tenant-anon-dash-r197/{item_id}")
+def get_tenant_anon_dash_r197(item_id: str):
+    item = tenantAnonDashR197.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentLiqDashV4R197 = PaymentLiqDashV4R197()
+
+@app.post("/payment-liq-dash-v4r197/create")
+def create_payment_liq_dash_v4r197(data: dict = Body(...)):
+    item = paymentLiqDashV4R197.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-liq-dash-v4r197/list")
+def list_payment_liq_dash_v4r197():
+    return [{"item": i.to_dict()} for i in paymentLiqDashV4R197.list_all()]
+
+@app.get("/payment-liq-dash-v4r197/dashboard")
+def dashboard_payment_liq_dash_v4r197():
+    return paymentLiqDashV4R197.get_dashboard()
+
+@app.get("/payment-liq-dash-v4r197/{item_id}")
+def get_payment_liq_dash_v4r197(item_id: str):
+    item = paymentLiqDashV4R197.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+aPICircuitDashV2R197 = APICircuitDashV2R197()
+
+@app.post("/api-circuit-dash-v2r197/create")
+def create_api_circuit_dash_v2r197(data: dict = Body(...)):
+    item = aPICircuitDashV2R197.create(**data)
+    return item.to_dict()
+
+@app.get("/api-circuit-dash-v2r197/list")
+def list_api_circuit_dash_v2r197():
+    return [{"item": i.to_dict()} for i in aPICircuitDashV2R197.list_all()]
+
+@app.get("/api-circuit-dash-v2r197/dashboard")
+def dashboard_api_circuit_dash_v2r197():
+    return aPICircuitDashV2R197.get_dashboard()
+
+@app.get("/api-circuit-dash-v2r197/{item_id}")
+def get_api_circuit_dash_v2r197(item_id: str):
+    item = aPICircuitDashV2R197.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentBenDueDilDashR197 = PaymentBenDueDilDashR197()
+
+@app.post("/payment-ben-due-dil-dash-r197/create")
+def create_payment_ben_due_dil_dash_r197(data: dict = Body(...)):
+    item = paymentBenDueDilDashR197.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-ben-due-dil-dash-r197/list")
+def list_payment_ben_due_dil_dash_r197():
+    return [{"item": i.to_dict()} for i in paymentBenDueDilDashR197.list_all()]
+
+@app.get("/payment-ben-due-dil-dash-r197/dashboard")
+def dashboard_payment_ben_due_dil_dash_r197():
+    return paymentBenDueDilDashR197.get_dashboard()
+
+@app.get("/payment-ben-due-dil-dash-r197/{item_id}")
+def get_payment_ben_due_dil_dash_r197(item_id: str):
+    item = paymentBenDueDilDashR197.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantCompCertDashR197 = TenantCompCertDashR197()
+
+@app.post("/tenant-comp-cert-dash-r197/create")
+def create_tenant_comp_cert_dash_r197(data: dict = Body(...)):
+    item = tenantCompCertDashR197.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-comp-cert-dash-r197/list")
+def list_tenant_comp_cert_dash_r197():
+    return [{"item": i.to_dict()} for i in tenantCompCertDashR197.list_all()]
+
+@app.get("/tenant-comp-cert-dash-r197/dashboard")
+def dashboard_tenant_comp_cert_dash_r197():
+    return tenantCompCertDashR197.get_dashboard()
+
+@app.get("/tenant-comp-cert-dash-r197/{item_id}")
+def get_tenant_comp_cert_dash_r197(item_id: str):
+    item = tenantCompCertDashR197.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentSettleExceptDashR197 = PaymentSettleExceptDashR197()
+
+@app.post("/payment-settle-except-dash-r197/create")
+def create_payment_settle_except_dash_r197(data: dict = Body(...)):
+    item = paymentSettleExceptDashR197.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-settle-except-dash-r197/list")
+def list_payment_settle_except_dash_r197():
+    return [{"item": i.to_dict()} for i in paymentSettleExceptDashR197.list_all()]
+
+@app.get("/payment-settle-except-dash-r197/dashboard")
+def dashboard_payment_settle_except_dash_r197():
+    return paymentSettleExceptDashR197.get_dashboard()
+
+@app.get("/payment-settle-except-dash-r197/{item_id}")
+def get_payment_settle_except_dash_r197(item_id: str):
+    item = paymentSettleExceptDashR197.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+systemBGSwitchDashR197 = SystemBGSwitchDashR197()
+
+@app.post("/system-bg-switch-dash-r197/create")
+def create_system_bg_switch_dash_r197(data: dict = Body(...)):
+    item = systemBGSwitchDashR197.create(**data)
+    return item.to_dict()
+
+@app.get("/system-bg-switch-dash-r197/list")
+def list_system_bg_switch_dash_r197():
+    return [{"item": i.to_dict()} for i in systemBGSwitchDashR197.list_all()]
+
+@app.get("/system-bg-switch-dash-r197/dashboard")
+def dashboard_system_bg_switch_dash_r197():
+    return systemBGSwitchDashR197.get_dashboard()
+
+@app.get("/system-bg-switch-dash-r197/{item_id}")
+def get_system_bg_switch_dash_r197(item_id: str):
+    item = systemBGSwitchDashR197.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentSchedTransferDashR198 = PaymentSchedTransferDashR198()
+
+@app.post("/payment-sched-transfer-dash-r198/create")
+def create_payment_sched_transfer_dash_r198(data: dict = Body(...)):
+    item = paymentSchedTransferDashR198.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-sched-transfer-dash-r198/list")
+def list_payment_sched_transfer_dash_r198():
+    return [{"item": i.to_dict()} for i in paymentSchedTransferDashR198.list_all()]
+
+@app.get("/payment-sched-transfer-dash-r198/dashboard")
+def dashboard_payment_sched_transfer_dash_r198():
+    return paymentSchedTransferDashR198.get_dashboard()
+
+@app.get("/payment-sched-transfer-dash-r198/{item_id}")
+def get_payment_sched_transfer_dash_r198(item_id: str):
+    item = paymentSchedTransferDashR198.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantEventSrcDashR198 = TenantEventSrcDashR198()
+
+@app.post("/tenant-event-src-dash-r198/create")
+def create_tenant_event_src_dash_r198(data: dict = Body(...)):
+    item = tenantEventSrcDashR198.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-event-src-dash-r198/list")
+def list_tenant_event_src_dash_r198():
+    return [{"item": i.to_dict()} for i in tenantEventSrcDashR198.list_all()]
+
+@app.get("/tenant-event-src-dash-r198/dashboard")
+def dashboard_tenant_event_src_dash_r198():
+    return tenantEventSrcDashR198.get_dashboard()
+
+@app.get("/tenant-event-src-dash-r198/{item_id}")
+def get_tenant_event_src_dash_r198(item_id: str):
+    item = tenantEventSrcDashR198.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentNostroFcstDashR198 = PaymentNostroFcstDashR198()
+
+@app.post("/payment-nostro-fcst-dash-r198/create")
+def create_payment_nostro_fcst_dash_r198(data: dict = Body(...)):
+    item = paymentNostroFcstDashR198.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-nostro-fcst-dash-r198/list")
+def list_payment_nostro_fcst_dash_r198():
+    return [{"item": i.to_dict()} for i in paymentNostroFcstDashR198.list_all()]
+
+@app.get("/payment-nostro-fcst-dash-r198/dashboard")
+def dashboard_payment_nostro_fcst_dash_r198():
+    return paymentNostroFcstDashR198.get_dashboard()
+
+@app.get("/payment-nostro-fcst-dash-r198/{item_id}")
+def get_payment_nostro_fcst_dash_r198(item_id: str):
+    item = paymentNostroFcstDashR198.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+aPIDiscoveryDashR198 = APIDiscoveryDashR198()
+
+@app.post("/api-discovery-dash-r198/create")
+def create_api_discovery_dash_r198(data: dict = Body(...)):
+    item = aPIDiscoveryDashR198.create(**data)
+    return item.to_dict()
+
+@app.get("/api-discovery-dash-r198/list")
+def list_api_discovery_dash_r198():
+    return [{"item": i.to_dict()} for i in aPIDiscoveryDashR198.list_all()]
+
+@app.get("/api-discovery-dash-r198/dashboard")
+def dashboard_api_discovery_dash_r198():
+    return aPIDiscoveryDashR198.get_dashboard()
+
+@app.get("/api-discovery-dash-r198/{item_id}")
+def get_api_discovery_dash_r198(item_id: str):
+    item = aPIDiscoveryDashR198.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentClearInstrDashR198 = PaymentClearInstrDashR198()
+
+@app.post("/payment-clear-instr-dash-r198/create")
+def create_payment_clear_instr_dash_r198(data: dict = Body(...)):
+    item = paymentClearInstrDashR198.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-clear-instr-dash-r198/list")
+def list_payment_clear_instr_dash_r198():
+    return [{"item": i.to_dict()} for i in paymentClearInstrDashR198.list_all()]
+
+@app.get("/payment-clear-instr-dash-r198/dashboard")
+def dashboard_payment_clear_instr_dash_r198():
+    return paymentClearInstrDashR198.get_dashboard()
+
+@app.get("/payment-clear-instr-dash-r198/{item_id}")
+def get_payment_clear_instr_dash_r198(item_id: str):
+    item = paymentClearInstrDashR198.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantRetentionDashV2R198 = TenantRetentionDashV2R198()
+
+@app.post("/tenant-retention-dash-v2r198/create")
+def create_tenant_retention_dash_v2r198(data: dict = Body(...)):
+    item = tenantRetentionDashV2R198.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-retention-dash-v2r198/list")
+def list_tenant_retention_dash_v2r198():
+    return [{"item": i.to_dict()} for i in tenantRetentionDashV2R198.list_all()]
+
+@app.get("/tenant-retention-dash-v2r198/dashboard")
+def dashboard_tenant_retention_dash_v2r198():
+    return tenantRetentionDashV2R198.get_dashboard()
+
+@app.get("/tenant-retention-dash-v2r198/{item_id}")
+def get_tenant_retention_dash_v2r198(item_id: str):
+    item = tenantRetentionDashV2R198.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentSwiftMapDashR198 = PaymentSwiftMapDashR198()
+
+@app.post("/payment-swift-map-dash-r198/create")
+def create_payment_swift_map_dash_r198(data: dict = Body(...)):
+    item = paymentSwiftMapDashR198.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-swift-map-dash-r198/list")
+def list_payment_swift_map_dash_r198():
+    return [{"item": i.to_dict()} for i in paymentSwiftMapDashR198.list_all()]
+
+@app.get("/payment-swift-map-dash-r198/dashboard")
+def dashboard_payment_swift_map_dash_r198():
+    return paymentSwiftMapDashR198.get_dashboard()
+
+@app.get("/payment-swift-map-dash-r198/{item_id}")
+def get_payment_swift_map_dash_r198(item_id: str):
+    item = paymentSwiftMapDashR198.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+systemRollbackDashR198 = SystemRollbackDashR198()
+
+@app.post("/system-rollback-dash-r198/create")
+def create_system_rollback_dash_r198(data: dict = Body(...)):
+    item = systemRollbackDashR198.create(**data)
+    return item.to_dict()
+
+@app.get("/system-rollback-dash-r198/list")
+def list_system_rollback_dash_r198():
+    return [{"item": i.to_dict()} for i in systemRollbackDashR198.list_all()]
+
+@app.get("/system-rollback-dash-r198/dashboard")
+def dashboard_system_rollback_dash_r198():
+    return systemRollbackDashR198.get_dashboard()
+
+@app.get("/system-rollback-dash-r198/{item_id}")
+def get_system_rollback_dash_r198(item_id: str):
+    item = systemRollbackDashR198.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentRecurBillDashR199 = PaymentRecurBillDashR199()
+
+@app.post("/payment-recur-bill-dash-r199/create")
+def create_payment_recur_bill_dash_r199(data: dict = Body(...)):
+    item = paymentRecurBillDashR199.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-recur-bill-dash-r199/list")
+def list_payment_recur_bill_dash_r199():
+    return [{"item": i.to_dict()} for i in paymentRecurBillDashR199.list_all()]
+
+@app.get("/payment-recur-bill-dash-r199/dashboard")
+def dashboard_payment_recur_bill_dash_r199():
+    return paymentRecurBillDashR199.get_dashboard()
+
+@app.get("/payment-recur-bill-dash-r199/{item_id}")
+def get_payment_recur_bill_dash_r199(item_id: str):
+    item = paymentRecurBillDashR199.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantObsDashR199 = TenantObsDashR199()
+
+@app.post("/tenant-obs-dash-r199/create")
+def create_tenant_obs_dash_r199(data: dict = Body(...)):
+    item = tenantObsDashR199.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-obs-dash-r199/list")
+def list_tenant_obs_dash_r199():
+    return [{"item": i.to_dict()} for i in tenantObsDashR199.list_all()]
+
+@app.get("/tenant-obs-dash-r199/dashboard")
+def dashboard_tenant_obs_dash_r199():
+    return tenantObsDashR199.get_dashboard()
+
+@app.get("/tenant-obs-dash-r199/{item_id}")
+def get_tenant_obs_dash_r199(item_id: str):
+    item = tenantObsDashR199.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentFXVolDashR199 = PaymentFXVolDashR199()
+
+@app.post("/payment-fx-vol-dash-r199/create")
+def create_payment_fx_vol_dash_r199(data: dict = Body(...)):
+    item = paymentFXVolDashR199.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-fx-vol-dash-r199/list")
+def list_payment_fx_vol_dash_r199():
+    return [{"item": i.to_dict()} for i in paymentFXVolDashR199.list_all()]
+
+@app.get("/payment-fx-vol-dash-r199/dashboard")
+def dashboard_payment_fx_vol_dash_r199():
+    return paymentFXVolDashR199.get_dashboard()
+
+@app.get("/payment-fx-vol-dash-r199/{item_id}")
+def get_payment_fx_vol_dash_r199(item_id: str):
+    item = paymentFXVolDashR199.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+aPIReqPrioDashR199 = APIReqPrioDashR199()
+
+@app.post("/api-req-prio-dash-r199/create")
+def create_api_req_prio_dash_r199(data: dict = Body(...)):
+    item = aPIReqPrioDashR199.create(**data)
+    return item.to_dict()
+
+@app.get("/api-req-prio-dash-r199/list")
+def list_api_req_prio_dash_r199():
+    return [{"item": i.to_dict()} for i in aPIReqPrioDashR199.list_all()]
+
+@app.get("/api-req-prio-dash-r199/dashboard")
+def dashboard_api_req_prio_dash_r199():
+    return aPIReqPrioDashR199.get_dashboard()
+
+@app.get("/api-req-prio-dash-r199/{item_id}")
+def get_api_req_prio_dash_r199(item_id: str):
+    item = aPIReqPrioDashR199.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentNostroReconDashR199 = PaymentNostroReconDashR199()
+
+@app.post("/payment-nostro-recon-dash-r199/create")
+def create_payment_nostro_recon_dash_r199(data: dict = Body(...)):
+    item = paymentNostroReconDashR199.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-nostro-recon-dash-r199/list")
+def list_payment_nostro_recon_dash_r199():
+    return [{"item": i.to_dict()} for i in paymentNostroReconDashR199.list_all()]
+
+@app.get("/payment-nostro-recon-dash-r199/dashboard")
+def dashboard_payment_nostro_recon_dash_r199():
+    return paymentNostroReconDashR199.get_dashboard()
+
+@app.get("/payment-nostro-recon-dash-r199/{item_id}")
+def get_payment_nostro_recon_dash_r199(item_id: str):
+    item = paymentNostroReconDashR199.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantCompDashV3R199 = TenantCompDashV3R199()
+
+@app.post("/tenant-comp-dash-v3r199/create")
+def create_tenant_comp_dash_v3r199(data: dict = Body(...)):
+    item = tenantCompDashV3R199.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-comp-dash-v3r199/list")
+def list_tenant_comp_dash_v3r199():
+    return [{"item": i.to_dict()} for i in tenantCompDashV3R199.list_all()]
+
+@app.get("/tenant-comp-dash-v3r199/dashboard")
+def dashboard_tenant_comp_dash_v3r199():
+    return tenantCompDashV3R199.get_dashboard()
+
+@app.get("/tenant-comp-dash-v3r199/{item_id}")
+def get_tenant_comp_dash_v3r199(item_id: str):
+    item = tenantCompDashV3R199.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentSettleTimeDashR199 = PaymentSettleTimeDashR199()
+
+@app.post("/payment-settle-time-dash-r199/create")
+def create_payment_settle_time_dash_r199(data: dict = Body(...)):
+    item = paymentSettleTimeDashR199.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-settle-time-dash-r199/list")
+def list_payment_settle_time_dash_r199():
+    return [{"item": i.to_dict()} for i in paymentSettleTimeDashR199.list_all()]
+
+@app.get("/payment-settle-time-dash-r199/dashboard")
+def dashboard_payment_settle_time_dash_r199():
+    return paymentSettleTimeDashR199.get_dashboard()
+
+@app.get("/payment-settle-time-dash-r199/{item_id}")
+def get_payment_settle_time_dash_r199(item_id: str):
+    item = paymentSettleTimeDashR199.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+systemShutdownDashR199 = SystemShutdownDashR199()
+
+@app.post("/system-shutdown-dash-r199/create")
+def create_system_shutdown_dash_r199(data: dict = Body(...)):
+    item = systemShutdownDashR199.create(**data)
+    return item.to_dict()
+
+@app.get("/system-shutdown-dash-r199/list")
+def list_system_shutdown_dash_r199():
+    return [{"item": i.to_dict()} for i in systemShutdownDashR199.list_all()]
+
+@app.get("/system-shutdown-dash-r199/dashboard")
+def dashboard_system_shutdown_dash_r199():
+    return systemShutdownDashR199.get_dashboard()
+
+@app.get("/system-shutdown-dash-r199/{item_id}")
+def get_system_shutdown_dash_r199(item_id: str):
+    item = systemShutdownDashR199.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentGlobalHubDashR200 = PaymentGlobalHubDashR200()
+
+@app.post("/payment-global-hub-dash-r200/create")
+def create_payment_global_hub_dash_r200(data: dict = Body(...)):
+    item = paymentGlobalHubDashR200.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-global-hub-dash-r200/list")
+def list_payment_global_hub_dash_r200():
+    return [{"item": i.to_dict()} for i in paymentGlobalHubDashR200.list_all()]
+
+@app.get("/payment-global-hub-dash-r200/dashboard")
+def dashboard_payment_global_hub_dash_r200():
+    return paymentGlobalHubDashR200.get_dashboard()
+
+@app.get("/payment-global-hub-dash-r200/{item_id}")
+def get_payment_global_hub_dash_r200(item_id: str):
+    item = paymentGlobalHubDashR200.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantGovDashV2R200 = TenantGovDashV2R200()
+
+@app.post("/tenant-gov-dash-v2r200/create")
+def create_tenant_gov_dash_v2r200(data: dict = Body(...)):
+    item = tenantGovDashV2R200.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-gov-dash-v2r200/list")
+def list_tenant_gov_dash_v2r200():
+    return [{"item": i.to_dict()} for i in tenantGovDashV2R200.list_all()]
+
+@app.get("/tenant-gov-dash-v2r200/dashboard")
+def dashboard_tenant_gov_dash_v2r200():
+    return tenantGovDashV2R200.get_dashboard()
+
+@app.get("/tenant-gov-dash-v2r200/{item_id}")
+def get_tenant_gov_dash_v2r200(item_id: str):
+    item = tenantGovDashV2R200.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentLiqAuctionDashR200 = PaymentLiqAuctionDashR200()
+
+@app.post("/payment-liq-auction-dash-r200/create")
+def create_payment_liq_auction_dash_r200(data: dict = Body(...)):
+    item = paymentLiqAuctionDashR200.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-liq-auction-dash-r200/list")
+def list_payment_liq_auction_dash_r200():
+    return [{"item": i.to_dict()} for i in paymentLiqAuctionDashR200.list_all()]
+
+@app.get("/payment-liq-auction-dash-r200/dashboard")
+def dashboard_payment_liq_auction_dash_r200():
+    return paymentLiqAuctionDashR200.get_dashboard()
+
+@app.get("/payment-liq-auction-dash-r200/{item_id}")
+def get_payment_liq_auction_dash_r200(item_id: str):
+    item = paymentLiqAuctionDashR200.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+aPIReplayDashR200 = APIReplayDashR200()
+
+@app.post("/api-replay-dash-r200/create")
+def create_api_replay_dash_r200(data: dict = Body(...)):
+    item = aPIReplayDashR200.create(**data)
+    return item.to_dict()
+
+@app.get("/api-replay-dash-r200/list")
+def list_api_replay_dash_r200():
+    return [{"item": i.to_dict()} for i in aPIReplayDashR200.list_all()]
+
+@app.get("/api-replay-dash-r200/dashboard")
+def dashboard_api_replay_dash_r200():
+    return aPIReplayDashR200.get_dashboard()
+
+@app.get("/api-replay-dash-r200/{item_id}")
+def get_api_replay_dash_r200(item_id: str):
+    item = aPIReplayDashR200.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentClearExposeDashR200 = PaymentClearExposeDashR200()
+
+@app.post("/payment-clear-expose-dash-r200/create")
+def create_payment_clear_expose_dash_r200(data: dict = Body(...)):
+    item = paymentClearExposeDashR200.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-clear-expose-dash-r200/list")
+def list_payment_clear_expose_dash_r200():
+    return [{"item": i.to_dict()} for i in paymentClearExposeDashR200.list_all()]
+
+@app.get("/payment-clear-expose-dash-r200/dashboard")
+def dashboard_payment_clear_expose_dash_r200():
+    return paymentClearExposeDashR200.get_dashboard()
+
+@app.get("/payment-clear-expose-dash-r200/{item_id}")
+def get_payment_clear_expose_dash_r200(item_id: str):
+    item = paymentClearExposeDashR200.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+tenantRiskDashR200 = TenantRiskDashR200()
+
+@app.post("/tenant-risk-dash-r200/create")
+def create_tenant_risk_dash_r200(data: dict = Body(...)):
+    item = tenantRiskDashR200.create(**data)
+    return item.to_dict()
+
+@app.get("/tenant-risk-dash-r200/list")
+def list_tenant_risk_dash_r200():
+    return [{"item": i.to_dict()} for i in tenantRiskDashR200.list_all()]
+
+@app.get("/tenant-risk-dash-r200/dashboard")
+def dashboard_tenant_risk_dash_r200():
+    return tenantRiskDashR200.get_dashboard()
+
+@app.get("/tenant-risk-dash-r200/{item_id}")
+def get_tenant_risk_dash_r200(item_id: str):
+    item = tenantRiskDashR200.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+paymentSwiftTrackerDashR200 = PaymentSwiftTrackerDashR200()
+
+@app.post("/payment-swift-tracker-dash-r200/create")
+def create_payment_swift_tracker_dash_r200(data: dict = Body(...)):
+    item = paymentSwiftTrackerDashR200.create(**data)
+    return item.to_dict()
+
+@app.get("/payment-swift-tracker-dash-r200/list")
+def list_payment_swift_tracker_dash_r200():
+    return [{"item": i.to_dict()} for i in paymentSwiftTrackerDashR200.list_all()]
+
+@app.get("/payment-swift-tracker-dash-r200/dashboard")
+def dashboard_payment_swift_tracker_dash_r200():
+    return paymentSwiftTrackerDashR200.get_dashboard()
+
+@app.get("/payment-swift-tracker-dash-r200/{item_id}")
+def get_payment_swift_tracker_dash_r200(item_id: str):
+    item = paymentSwiftTrackerDashR200.get(item_id)
+    if not item:
+        return {"error": "not found"}
+    return item.to_dict()
+
+
+systemForecastDashR200 = SystemForecastDashR200()
+
+@app.post("/system-forecast-dash-r200/create")
+def create_system_forecast_dash_r200(data: dict = Body(...)):
+    item = systemForecastDashR200.create(**data)
+    return item.to_dict()
+
+@app.get("/system-forecast-dash-r200/list")
+def list_system_forecast_dash_r200():
+    return [{"item": i.to_dict()} for i in systemForecastDashR200.list_all()]
+
+@app.get("/system-forecast-dash-r200/dashboard")
+def dashboard_system_forecast_dash_r200():
+    return systemForecastDashR200.get_dashboard()
+
+@app.get("/system-forecast-dash-r200/{item_id}")
+def get_system_forecast_dash_r200(item_id: str):
+    item = systemForecastDashR200.get(item_id)
+    if not item:
+        return {"error": "not found"}
     return item.to_dict()
