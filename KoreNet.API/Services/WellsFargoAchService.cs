@@ -23,7 +23,6 @@ namespace KoreNet.API.Services
         private readonly ILogger<WellsFargoAchService> _logger;
         private readonly IKoreIdService _koreIdService;
         private readonly IAuditTrail _auditTrail;
-        private readonly IVaultHandler _vaultHandler;
         private readonly IULLBroadcastService _ullBroadcastService;
         private readonly IUniversalLickService _universalLickService;
         private readonly IEscrowEngineService _escrowEngineService;
@@ -50,7 +49,6 @@ namespace KoreNet.API.Services
             _logger = logger;
             _koreIdService = koreIdService;
             _auditTrail = auditTrail;
-            _vaultHandler = vaultHandler;
             _ullBroadcastService = ullBroadcastService;
             _universalLickService = universalLickService;
             _escrowEngineService = escrowEngineService;
