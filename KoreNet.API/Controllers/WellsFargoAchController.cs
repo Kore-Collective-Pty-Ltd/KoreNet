@@ -138,6 +138,17 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = "At least one batch item is required" });
                 }
 
+                for (int i = 0; i < request.Items.Count; i++)
+                {
+                    var item = request.Items[i];
+                    if (string.IsNullOrWhiteSpace(item.BeneficiaryName))
+                        return BadRequest(new { success = false, error = $"Batch item {i}: Beneficiary name is required" });
+                    if (string.IsNullOrWhiteSpace(item.BeneficiaryAccountNumber))
+                        return BadRequest(new { success = false, error = $"Batch item {i}: Beneficiary account number is required" });
+                    if (item.Amount <= 0)
+                        return BadRequest(new { success = false, error = $"Batch item {i}: Amount must be greater than zero" });
+                }
+
                 var result = await _wfAchService.SubmitBatchPaymentAsync(request);
 
                 if (!result.Success)
@@ -268,7 +279,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error processing Wells Fargo ACH webhook");
-                return StatusCode(500, new { success = false, error = ex.Message });
+                return StatusCode(500, new { success = false, error = "Internal error processing webhook" });
             }
         }
 
