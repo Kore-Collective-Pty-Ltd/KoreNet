@@ -147,3 +147,8 @@ Infrastructure/helm/KoreNet-umbrella/charts/verify/templates/ingress.yaml
 Infrastructure/helm/KoreNet-umbrella/charts/verify/templates/service.yaml
 standard_bank_treasury_jungjuruti_4_1b_zar_consolidated_*/
 kore_operations_output/
+
+# Standard Bank officer assignment script output
+std_bank_officers_*.log
+standard_bank_officers_assignment_*.json
+Standard_Bank_Officers_Assignment_*.pdf

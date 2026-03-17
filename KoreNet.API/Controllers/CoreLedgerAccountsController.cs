@@ -289,6 +289,26 @@ namespace KoreNet.API.Controllers
                 });
             }
 
+            if (account.BankOfficer != null)
+            {
+                properties.Add(new AccountProperty { Name = "BankOfficerName", Value = account.BankOfficer.Name, Category = "Contacts" });
+
+                if (!string.IsNullOrEmpty(account.BankOfficer.Title))
+                    properties.Add(new AccountProperty { Name = "BankOfficerTitle", Value = account.BankOfficer.Title, Category = "Contacts" });
+
+                if (!string.IsNullOrEmpty(account.BankOfficer.Phone))
+                    properties.Add(new AccountProperty { Name = "BankOfficerPhone", Value = account.BankOfficer.Phone, Category = "Contacts" });
+
+                if (!string.IsNullOrEmpty(account.BankOfficer.Role))
+                    properties.Add(new AccountProperty { Name = "BankOfficerRole", Value = account.BankOfficer.Role, Category = "Contacts" });
+
+                if (!string.IsNullOrEmpty(account.BankOfficer.Department))
+                    properties.Add(new AccountProperty { Name = "BankOfficerDepartment", Value = account.BankOfficer.Department, Category = "Contacts" });
+
+                if (!string.IsNullOrEmpty(account.BankOfficer.Branch))
+                    properties.Add(new AccountProperty { Name = "BankOfficerBranch", Value = account.BankOfficer.Branch, Category = "Contacts" });
+            }
+
             return Ok(new
             {
                 status = "success",
@@ -449,6 +469,44 @@ namespace KoreNet.API.Controllers
         public string? RelationshipManagerPhone { get; set; }
         public string? InternetBankingUserId { get; set; }
         public string[]? Features { get; set; }
+        public BankOfficerConfig? BankOfficer { get; set; }
+    }
+
+    /// <summary>
+    /// Bank Officer configuration model - represents an assigned bank officer on an account
+    /// </summary>
+    public class BankOfficerConfig
+    {
+        public string Name { get; set; } = string.Empty;
+        public string? Title { get; set; }
+        public string? Phone { get; set; }
+        public string? Role { get; set; }
+        public string? Department { get; set; }
+        public string? Branch { get; set; }
+        public string? AccessLevel { get; set; }
+        public string? Status { get; set; }
+        public string[]? Permissions { get; set; }
+        public LickAuthConfig? LickAuth { get; set; }
+        public UvVisibilityConfig? UvVisibility { get; set; }
+        public OmniVisionConfig? OmniVision { get; set; }
+    }
+
+    public class LickAuthConfig
+    {
+        public bool Enabled { get; set; }
+        public string[]? Variants { get; set; }
+    }
+
+    public class UvVisibilityConfig
+    {
+        public bool Enabled { get; set; }
+        public string[]? Modes { get; set; }
+    }
+
+    public class OmniVisionConfig
+    {
+        public bool Enabled { get; set; }
+        public string[]? Variants { get; set; }
     }
 
     public partial class CoreLedgerAccountsController
