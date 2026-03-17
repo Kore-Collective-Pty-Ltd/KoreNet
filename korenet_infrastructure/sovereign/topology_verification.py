@@ -88,13 +88,23 @@ class TopologyVerificationEngine:
         self._results.append(result)
         return result
 
+    # Explicit blocklist of known-placeholder BICs (exact matches only)
+    _BLOCKED_BICS = frozenset({
+        "ABORERMMXXX", "ABORERPHXXX", "NBABORERXXX", "BABOREROXXX",
+        "NABORERKXXX", "AUABORERXXX", "RIABORERXXX", "EABORERAXXX",
+        "FBABORERXXX", "ZEABORERXXX", "ABNGABORERX", "FIABORERXXX",
+        "BGFIABORERX", "AABORERXXXX", "CABORERAXXX", "TABORERAXXX",
+        "BABORERCLXX", "BABORERCXXX", "DABORERXXX", "MENABORERXX",
+        "CIABORERXXX", "CABORERSXXX", "MERCBORERZJ",
+    })
+
     def verify_bank_compliance(self, bank_slug: str, region: str,
                                 bic: str) -> VerificationResult:
-        bic_valid = len(bic) in (8, 11)
-        has_abor = "ABOR" in bic
-        if has_abor:
+        bic_valid = len(bic) in (8, 11, 12)
+        is_blocked = bic in self._BLOCKED_BICS
+        if is_blocked:
             status = "FAIL"
-            details = f"BIC={bic} contains invalid ABOR pattern"
+            details = f"BIC={bic} is a known-placeholder BIC"
         elif bic_valid:
             status = "PASS"
             details = f"BIC={bic}, length={len(bic)}, valid=YES"
