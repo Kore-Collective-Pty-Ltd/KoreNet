@@ -1789,7 +1789,7 @@ from korenet_infrastructure.services.payment_compliance_audit_trail_r270 import 
 from korenet_infrastructure.services.payment_compliance_reporting_r270 import PaymentComplianceReportingR270
 from korenet_infrastructure.services.sadc_bank_bank_of_botswana import SADCBankBankOfBotswana
 from korenet_infrastructure.services.sadc_bank_first_national_bank_botswana import SADCBankFirstNationalBankBotswana
-from korenet_infrastructure.services.sadc_bank_banca_de_movelbique import SADCBankBancaDeMovelbique
+from korenet_infrastructure.services.sadc_bank_banco_de_mocambique import SADCBankBancoDeMocambique
 from korenet_infrastructure.services.sadc_bank_bank_of_namibia import SADCBankBankOfNamibia
 from korenet_infrastructure.services.sadc_bank_first_national_bank_namibia import SADCBankFirstNationalBankNamibia
 from korenet_infrastructure.services.sadc_bank_reserve_bank_of_zimbabwe import SADCBankReserveBankOfZimbabwe
@@ -3688,7 +3688,7 @@ __all__ = [
     "PaymentComplianceReportingR270",
     "SADCBankBankOfBotswana",
     "SADCBankFirstNationalBankBotswana",
-    "SADCBankBancaDeMovelbique",
+    "SADCBankBancoDeMocambique",
     "SADCBankBankOfNamibia",
     "SADCBankFirstNationalBankNamibia",
     "SADCBankReserveBankOfZimbabwe",

@@ -11403,7 +11403,7 @@ from korenet_infrastructure.services.payment_compliance_audit_trail_r270 import 
 from korenet_infrastructure.services.payment_compliance_reporting_r270 import PaymentComplianceReportingR270
 from korenet_infrastructure.services.sadc_bank_bank_of_botswana import SADCBankBankOfBotswana
 from korenet_infrastructure.services.sadc_bank_first_national_bank_botswana import SADCBankFirstNationalBankBotswana
-from korenet_infrastructure.services.sadc_bank_banca_de_movelbique import SADCBankBancaDeMovelbique
+from korenet_infrastructure.services.sadc_bank_banco_de_mocambique import SADCBankBancoDeMocambique
 from korenet_infrastructure.services.sadc_bank_bank_of_namibia import SADCBankBankOfNamibia
 from korenet_infrastructure.services.sadc_bank_first_national_bank_namibia import SADCBankFirstNationalBankNamibia
 from korenet_infrastructure.services.sadc_bank_reserve_bank_of_zimbabwe import SADCBankReserveBankOfZimbabwe
@@ -61487,31 +61487,31 @@ class TestSADCBankFirstNationalBankBotswana:
 
 
 
-class TestSADCBankBancaDeMovelbique:
+class TestSADCBankBancoDeMocambique:
     def test_create(self):
-        mgr = SADCBankBancaDeMovelbique()
+        mgr = SADCBankBancoDeMocambique()
         item = mgr.create(name="test", category="test")
         assert item.item_id.startswith("PAY-")
         assert item.name == "test"
 
     def test_get(self):
-        mgr = SADCBankBancaDeMovelbique()
+        mgr = SADCBankBancoDeMocambique()
         item = mgr.create(name="test")
         fetched = mgr.get(item.item_id)
         assert fetched is not None
         assert fetched.item_id == item.item_id
 
     def test_list_all(self):
-        mgr = SADCBankBancaDeMovelbique()
+        mgr = SADCBankBancoDeMocambique()
         mgr.create(name="a")
         mgr.create(name="b")
         assert len(mgr.list_all()) == 2
 
     def test_get_dashboard(self):
-        mgr = SADCBankBancaDeMovelbique()
+        mgr = SADCBankBancoDeMocambique()
         mgr.create(name="x")
         dash = mgr.get_dashboard()
-        assert dash["service"] == "SADCBankBancaDeMovelbique"
+        assert dash["service"] == "SADCBankBancoDeMocambique"
         assert dash["total"] == 1
 
 

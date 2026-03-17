@@ -1,4 +1,4 @@
-"""SADCBankBancaDeMovelbique - Production-grade service."""
+"""SADCBankBancoDeMocambique - Production-grade service."""
 from __future__ import annotations
 import uuid
 from dataclasses import dataclass, field, fields
@@ -6,11 +6,11 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 @dataclass
-class SADCBankBancaDeMovelbiqueItem:
+class SADCBankBancoDeMocambiqueItem:
     item_id: str = field(default_factory=lambda: f"PAY-{uuid.uuid4().hex[:12]}")
     name: str = ""
     category: str = ""
-    description: str = "SADC bank configuration for BancaDeMovelbique (Mozambique, MZN)"
+    description: str = "SADC bank configuration for BancoDeMocambique (Mozambique, MZN)"
     value: float = 0.0
     priority: int = 1
     status: str = "ACTIVE"
@@ -20,20 +20,20 @@ class SADCBankBancaDeMovelbiqueItem:
     def to_dict(self) -> Dict[str, Any]:
         return {"item_id": self.item_id, "name": self.name, "category": self.category, "description": self.description, "value": self.value, "priority": self.priority, "status": self.status, "metadata": self.metadata, "created_at": self.created_at, "updated_at": self.updated_at}
 
-class SADCBankBancaDeMovelbique:
+class SADCBankBancoDeMocambique:
     def __init__(self) -> None:
-        self._items: Dict[str, SADCBankBancaDeMovelbiqueItem] = {}
+        self._items: Dict[str, SADCBankBancoDeMocambiqueItem] = {}
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
-    def create(self, **kwargs: Any) -> SADCBankBancaDeMovelbiqueItem:
-        valid_fields = {f.name for f in fields(SADCBankBancaDeMovelbiqueItem)} - {"item_id", "created_at", "updated_at"}
-        item = SADCBankBancaDeMovelbiqueItem(**{k: v for k, v in kwargs.items() if k in valid_fields})
+    def create(self, **kwargs: Any) -> SADCBankBancoDeMocambiqueItem:
+        valid_fields = {f.name for f in fields(SADCBankBancoDeMocambiqueItem)} - {"item_id", "created_at", "updated_at"}
+        item = SADCBankBancoDeMocambiqueItem(**{k: v for k, v in kwargs.items() if k in valid_fields})
         self._items[item.item_id] = item
         self._operation_count += 1
         return item
-    def get(self, item_id: str) -> Optional[SADCBankBancaDeMovelbiqueItem]:
+    def get(self, item_id: str) -> Optional[SADCBankBancoDeMocambiqueItem]:
         return self._items.get(item_id)
-    def list_all(self) -> List[SADCBankBancaDeMovelbiqueItem]:
+    def list_all(self) -> List[SADCBankBancoDeMocambiqueItem]:
         return list(self._items.values())
     def get_dashboard(self) -> Dict[str, Any]:
         items = list(self._items.values())
@@ -41,4 +41,4 @@ class SADCBankBancaDeMovelbique:
         for i in items:
             s = i.status
             status_breakdown[s] = status_breakdown.get(s, 0) + 1
-        return {"service": "SADCBankBancaDeMovelbique", "total": len(items), "operation_count": self._operation_count, "initialized_at": self._initialized_at, "items": [i.to_dict() for i in items], "status_breakdown": status_breakdown}
+        return {"service": "SADCBankBancoDeMocambique", "total": len(items), "operation_count": self._operation_count, "initialized_at": self._initialized_at, "items": [i.to_dict() for i in items], "status_breakdown": status_breakdown}
