@@ -180,6 +180,7 @@ def execute_deposit() -> Dict[str, Any]:
     tz_abbr = eastern.strftime("%Z")
     now_est = eastern.strftime("%Y-%m-%d %H:%M:%S") + f" {tz_abbr}"
     date_str = now.strftime("%Y-%m-%d")
+    date_short = now.strftime("%y%m%d")
     ts_compact = now.strftime("%Y%m%d%H%M%S")
     kore_id = f"KID-TXN-{uuid.uuid4()}"
     uetr = str(uuid.uuid4())
@@ -417,7 +418,7 @@ def execute_deposit() -> Dict[str, Any]:
         "message_type": "MT103 - Single Customer Credit Transfer",
         "field_20": payment_reference_full,
         "field_23B": "CRED",
-        "field_32A": f"{date_str.replace('-', '')}{PAYMENT_CURRENCY}{PAYMENT_AMOUNT:,.2f}",
+        "field_32A": f"{date_short}{PAYMENT_CURRENCY}{PAYMENT_AMOUNT:,.2f}",
         "field_50K": f"/{SENDER_ACCOUNT}\n{SENDER_NAME}\n{SENDER_BANK}",
         "field_52A": SENDER_BIC,
         "field_53A": SENDER_BIC,
@@ -701,12 +702,12 @@ def execute_deposit() -> Dict[str, Any]:
 
     # MT103 FIN message
     mt103_fin = f"""{{1:F01{SENDER_BIC}XXXX0000000000}}
-{{2:O103{ts_compact[:4]}{date_str.replace('-','')}{BENEFICIARY_BIC}XXXX00000000002603170000N}}
+{{2:O103{ts_compact[8:12]}{date_short}{BENEFICIARY_BIC}XXXX00000000{date_short}{ts_compact[8:12]}N}}
 {{3:{{108:{PAYMENT_REFERENCE}}}{{121:{uetr}}}}}
 {{4:
 :20:{payment_reference_full}
 :23B:CRED
-:32A:{date_str.replace('-','')}{PAYMENT_CURRENCY}{PAYMENT_AMOUNT:,.2f}
+:32A:{date_short}{PAYMENT_CURRENCY}{PAYMENT_AMOUNT:,.2f}
 :50K:/{SENDER_ACCOUNT}
 {SENDER_NAME}
 {SENDER_BANK}
@@ -823,7 +824,7 @@ def execute_deposit() -> Dict[str, Any]:
     section_hr()
     pdf_lines.append(f"  Reference:           {mt103_ref}")
     pdf_lines.append(f"  :20:                 {payment_reference_full}")
-    pdf_lines.append(f"  :32A:                {date_str.replace('-','')}{PAYMENT_CURRENCY}{PAYMENT_AMOUNT:,.2f}")
+    pdf_lines.append(f"  :32A:                {date_short}{PAYMENT_CURRENCY}{PAYMENT_AMOUNT:,.2f}")
     pdf_lines.append(f"  :50K:                {SENDER_NAME}")
     pdf_lines.append(f"  :52A:                {SENDER_BIC}")
     pdf_lines.append(f"  :57A:                {BENEFICIARY_BIC}")
