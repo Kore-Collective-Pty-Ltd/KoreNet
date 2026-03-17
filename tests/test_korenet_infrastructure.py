@@ -77638,3 +77638,127 @@ class TestNewBankServices:
         dash = svc.get_dashboard()
         assert dash["bank"] == "Grindrod Bank Limited"
         assert dash["service_type"] == "KoreOrchestrator Config"
+
+
+
+# ===================================================================
+# Tests for R302 Full Mesh Corridors + Bank Services
+# ===================================================================
+
+class TestR302FullMeshCorridors:
+    """Test full mesh corridors between all 18 SA banks."""
+
+    def test_investec_to_absa_corridor(self):
+        from korenet_infrastructure.services.payment_corridor_investec_to_absa_r302 import PaymentCorridorInvestecToAbsaR302
+        corridor = PaymentCorridorInvestecToAbsaR302()
+        txn = corridor.create(amount=5000.0, rail="RTGS")
+        assert txn.from_bank == "Investec Bank Limited"
+        assert txn.to_bank == "Absa Bank Limited"
+        assert txn.amount == 5000.0
+
+    def test_nedbank_to_fnb_corridor(self):
+        from korenet_infrastructure.services.payment_corridor_nedbank_to_fnb_r302 import PaymentCorridorNedbankToFNBR302
+        corridor = PaymentCorridorNedbankToFNBR302()
+        txn = corridor.create(amount=1000.0, rail="EFT")
+        assert txn.from_bank == "Nedbank Limited"
+        assert txn.to_bank == "First National Bank"
+
+    def test_rmb_to_capitec_corridor(self):
+        from korenet_infrastructure.services.payment_corridor_rmb_to_capitec_r302 import PaymentCorridorRMBToCapitecR302
+        corridor = PaymentCorridorRMBToCapitecR302()
+        dash = corridor.get_dashboard()
+        assert dash["from_bank"] == "Rand Merchant Bank"
+        assert dash["to_bank"] == "Capitec Business Bank"
+
+    def test_stanlib_to_discovery_corridor(self):
+        from korenet_infrastructure.services.payment_corridor_stanlib_to_discovery_r302 import PaymentCorridorStanlibToDiscoveryR302
+        corridor = PaymentCorridorStanlibToDiscoveryR302()
+        txn = corridor.create(amount=250.0)
+        assert txn.status == "COMPLETED"
+        assert txn.currency == "ZAR"
+
+    def test_ithala_to_eml_corridor(self):
+        from korenet_infrastructure.services.payment_corridor_ithala_to_eml_r302 import PaymentCorridorIthalaToEMLR302
+        corridor = PaymentCorridorIthalaToEMLR302()
+        txn = corridor.create(amount=100.0)
+        assert txn.from_bank == "Ithala Development Finance Corporation"
+        assert txn.to_bank == "EML Mutual Bank"
+
+    def test_bidvest_to_tyme_corridor(self):
+        from korenet_infrastructure.services.payment_corridor_bidvest_to_tyme_r302 import PaymentCorridorBidvestToTymeR302
+        corridor = PaymentCorridorBidvestToTymeR302()
+        txn = corridor.create(amount=750.0, rail="PayShap")
+        assert txn.from_bank == "Bidvest Bank Limited"
+        assert txn.to_bank == "TymeBank Limited"
+
+    def test_total_corridor_count(self):
+        import os
+        svc_dir = "korenet_infrastructure/services"
+        corridors = [f for f in os.listdir(svc_dir) if f.startswith("payment_corridor_") and f.endswith(".py")]
+        # 18 banks x 17 corridors each = 306 total corridors
+        assert len(corridors) >= 306, f"Expected >= 306 corridors, got {len(corridors)}"
+
+
+class TestR302BankServices:
+    """Test bank-specific services for previously missing banks."""
+
+    def test_stanlib_infinity(self):
+        from korenet_infrastructure.services.payment_infinity_stanlib_engine_r302 import PaymentInfinityStanlibEngineR302
+        svc = PaymentInfinityStanlibEngineR302()
+        rec = svc.create(test="data")
+        assert rec.bank_name == "STANLIB"
+        assert rec.service_type == "Infinity Engine"
+
+    def test_rmb_omega_commit(self):
+        from korenet_infrastructure.services.payment_omega_rmb_commit_r302 import PaymentOmegaRMBCommitR302
+        svc = PaymentOmegaRMBCommitR302()
+        dash = svc.get_dashboard()
+        assert dash["bank"] == "Rand Merchant Bank"
+        assert dash["service_type"] == "Omega Commit"
+
+    def test_nedbank_omega777_seal(self):
+        from korenet_infrastructure.services.payment_omega777_nedbank_seal_r302 import PaymentOmega777NedbankSealR302
+        svc = PaymentOmega777NedbankSealR302()
+        rec = svc.create()
+        assert rec.status == "ACTIVE"
+        assert rec.bank_name == "Nedbank Limited"
+
+    def test_eml_kore_router(self):
+        from korenet_infrastructure.services.system_kore_router_eml_connector_r302 import SystemKoreRouterEMLConnectorR302
+        svc = SystemKoreRouterEMLConnectorR302()
+        dash = svc.get_dashboard()
+        assert dash["bank"] == "EML Mutual Bank"
+        assert dash["service_type"] == "KoreRouter Connector"
+
+    def test_ithala_orchestrator(self):
+        from korenet_infrastructure.services.tenant_kore_orchestrator_ithala_config_r302 import TenantKoreOrchestratorIthalaConfigR302
+        svc = TenantKoreOrchestratorIthalaConfigR302()
+        dash = svc.get_dashboard()
+        assert dash["bank"] == "Ithala Development Finance Corporation"
+        assert dash["service_type"] == "KoreOrchestrator Config"
+
+    def test_tyme_infinity(self):
+        from korenet_infrastructure.services.payment_infinity_tyme_engine_r302 import PaymentInfinityTymeEngineR302
+        svc = PaymentInfinityTymeEngineR302()
+        rec = svc.create()
+        assert rec.bank_name == "TymeBank Limited"
+        assert rec.service_type == "Infinity Engine"
+
+    def test_all_18_banks_have_services(self):
+        import os
+        svc_dir = "korenet_infrastructure/services"
+        files = os.listdir(svc_dir)
+        banks = ["investec", "capitec", "stanlib", "absa", "fnb", "rmb", "nedbank", "bidvest",
+                 "eml", "ithala", "standard", "discovery", "tyme", "african", "grindrod",
+                 "sasfin", "mercantile", "ubank"]
+        for bank in banks:
+            infinity = any(f"infinity_{bank}" in f for f in files)
+            assert infinity, f"Missing Infinity Engine for {bank}"
+            omega = any(f"omega_{bank}" in f for f in files)
+            assert omega, f"Missing Omega Commit for {bank}"
+            omega777 = any(f"omega777_{bank}" in f for f in files)
+            assert omega777, f"Missing Omega777 Seal for {bank}"
+            router = any(f"kore_router_{bank}" in f for f in files)
+            assert router, f"Missing KoreRouter for {bank}"
+            orchestrator = any(f"kore_orchestrator_{bank}" in f for f in files)
+            assert orchestrator, f"Missing KoreOrchestrator for {bank}"
