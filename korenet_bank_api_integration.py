@@ -5398,10 +5398,34 @@ class KoreNetBankApiClient:
     def __init__(self):
         self._cert_file: Optional[str] = None
         self._key_file: Optional[str] = None
+        self._temp_cert_files: List[str] = []  # Track temp files for cleanup
         self._sessions: Dict[str, requests.Session] = {}
         self._tokens: Dict[str, Dict] = {}
         self._loaded = False
         self._load_mtls_certificate()
+
+    def __del__(self):
+        """Clean up temporary certificate files on destruction."""
+        for path in self._temp_cert_files:
+            try:
+                if os.path.exists(path):
+                    os.unlink(path)
+            except OSError:
+                pass
+        self._temp_cert_files.clear()
+
+    def close(self):
+        """Explicitly clean up temporary certificate files and sessions."""
+        for path in self._temp_cert_files:
+            try:
+                if os.path.exists(path):
+                    os.unlink(path)
+            except OSError:
+                pass
+        self._temp_cert_files.clear()
+        for session in self._sessions.values():
+            session.close()
+        self._sessions.clear()
 
     def _load_mtls_certificate(self):
         """Load SUPERADMIN mTLS certificate"""
@@ -5420,6 +5444,7 @@ class KoreNetBankApiClient:
             os.chmod(key_path, 0o600)
             self._cert_file = cert_path
             self._key_file = key_path
+            self._temp_cert_files.extend([cert_path, key_path])
             self._loaded = True
             logger.info("mTLS SUPERADMIN certificate loaded from environment")
             return
@@ -5443,7 +5468,12 @@ class KoreNetBankApiClient:
         logger.warning("mTLS certificate not loaded - API calls will use standard HTTPS with bearer auth")
 
     def get_session(self, bank_key: str) -> requests.Session:
-        """Get an mTLS-configured session for a specific bank"""
+        """Get an mTLS-configured session for a specific bank.
+
+        Note: X-Request-ID is NOT set at the session level to avoid reuse
+        across requests. Each API method should set its own unique X-Request-ID
+        per request via _per_request_headers().
+        """
         if bank_key in self._sessions:
             return self._sessions[bank_key]
 
@@ -5462,11 +5492,16 @@ class KoreNetBankApiClient:
             "X-KoreNet-Auth": "SUPERADMIN",
             "X-KoreNet-Auth-Method": "mTLS+LICK",
             "X-KoreNet-Version": KORENET_VERSION,
-            "X-Request-ID": str(uuid.uuid4()),
         })
 
         self._sessions[bank_key] = session
         return session
+
+    def _per_request_headers(self) -> Dict[str, str]:
+        """Generate headers that must be unique per request (e.g. X-Request-ID)."""
+        return {
+            "X-Request-ID": str(uuid.uuid4()),
+        }
 
     def _get_auth_headers(self, bank_key: str) -> Dict[str, str]:
         """Get bank-specific auth headers"""
@@ -5529,6 +5564,7 @@ class KoreNetBankApiClient:
         url = self._build_url(bank_key, "statements", accountId=account_id)
 
         headers = self._get_auth_headers(bank_key)
+        headers.update(self._per_request_headers())
         headers.update(self._lick_headers(f"STATEMENT_PULL:{bank_key}:{account_id}"))
 
         params = {}
@@ -5565,6 +5601,7 @@ class KoreNetBankApiClient:
         url = self._build_url(bank_key, "statementDownload",
                               accountId=account_id, statementId=statement_id)
         headers = self._get_auth_headers(bank_key)
+        headers.update(self._per_request_headers())
         headers.update(self._lick_headers(f"STATEMENT_DOWNLOAD:{bank_key}:{statement_id}"))
         headers["Accept"] = "application/pdf"
 
@@ -5600,6 +5637,7 @@ class KoreNetBankApiClient:
         url = self._build_url(bank_key, "pop", **kwargs)
 
         headers = self._get_auth_headers(bank_key)
+        headers.update(self._per_request_headers())
         headers.update(self._lick_headers(f"POP_RETRIEVE:{bank_key}:{payment_id}"))
 
         try:
@@ -5633,6 +5671,7 @@ class KoreNetBankApiClient:
         url = self._build_url(bank_key, "popDownload", **kwargs)
 
         headers = self._get_auth_headers(bank_key)
+        headers.update(self._per_request_headers())
         headers.update(self._lick_headers(f"POP_DOWNLOAD:{bank_key}:{payment_id}"))
         headers["Accept"] = "application/pdf"
 
@@ -5668,6 +5707,7 @@ class KoreNetBankApiClient:
         url = self._build_url(bank_key, "slips", **kwargs)
 
         headers = self._get_auth_headers(bank_key)
+        headers.update(self._per_request_headers())
         headers.update(self._lick_headers(f"SLIP_RETRIEVE:{bank_key}:{payment_id}"))
 
         try:
@@ -5701,6 +5741,7 @@ class KoreNetBankApiClient:
         url = self._build_url(bank_key, "slipDownload", **kwargs)
 
         headers = self._get_auth_headers(bank_key)
+        headers.update(self._per_request_headers())
         headers.update(self._lick_headers(f"SLIP_DOWNLOAD:{bank_key}:{payment_id}"))
         headers["Accept"] = "application/pdf"
 
@@ -5732,6 +5773,7 @@ class KoreNetBankApiClient:
         url = self._build_url(bank_key, "directDebits")
 
         headers = self._get_auth_headers(bank_key)
+        headers.update(self._per_request_headers())
         headers.update(self._lick_headers(f"DIRECT_DEBIT:{bank_key}:{debit_request.get('reference', '')}"))
 
         try:
@@ -5761,6 +5803,7 @@ class KoreNetBankApiClient:
         url = self._build_url(bank_key, "directDebitStatus", paymentId=payment_id)
 
         headers = self._get_auth_headers(bank_key)
+        headers.update(self._per_request_headers())
         headers.update(self._lick_headers(f"DD_STATUS:{bank_key}:{payment_id}"))
 
         try:
@@ -5789,6 +5832,7 @@ class KoreNetBankApiClient:
         session = self.get_session(bank_key)
         url = self._build_url(bank_key, "accounts")
         headers = self._get_auth_headers(bank_key)
+        headers.update(self._per_request_headers())
         headers.update(self._lick_headers(f"ACCOUNTS:{bank_key}"))
 
         try:
@@ -5813,6 +5857,7 @@ class KoreNetBankApiClient:
         session = self.get_session(bank_key)
         url = self._build_url(bank_key, "balance", accountId=account_id)
         headers = self._get_auth_headers(bank_key)
+        headers.update(self._per_request_headers())
         headers.update(self._lick_headers(f"BALANCE:{bank_key}:{account_id}"))
 
         try:
@@ -6294,6 +6339,7 @@ def register_bank_endpoints_in_korenet():
     korenet_session = requests.Session()
     cert_env = os.getenv("KORENET_SUPERADMIN_MTLS_CERT", "")
     key_env = os.getenv("KORENET_SUPERADMIN_MTLS_KEY", "")
+    temp_files = []
     if cert_env and key_env:
         import tempfile
         cert_fd, cert_path = tempfile.mkstemp(suffix=".pem")
@@ -6302,7 +6348,9 @@ def register_bank_endpoints_in_korenet():
             f.write(cert_env)
         with os.fdopen(key_fd, 'w') as f:
             f.write(key_env)
+        os.chmod(key_path, 0o600)
         korenet_session.cert = (cert_path, key_path)
+        temp_files.extend([cert_path, key_path])
 
     registration_results = []
     for reg in registrations:
@@ -6328,6 +6376,14 @@ def register_bank_endpoints_in_korenet():
                 "status": "REGISTERED_LOCALLY",
                 "note": f"KoreNet API unavailable ({e}), registered in local manifest",
             })
+
+    # Clean up temporary certificate files
+    for tmp in temp_files:
+        try:
+            if os.path.exists(tmp):
+                os.unlink(tmp)
+        except OSError:
+            pass
 
     return registration_results
 
