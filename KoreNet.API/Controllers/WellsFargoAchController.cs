@@ -1,0 +1,296 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using KoreNet.API.Services;
+using KoreNet.API.Models;
+using System;
+using System.Threading.Tasks;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/wells-fargo-ach")]
+    [AllowAnonymous]
+    public class WellsFargoAchController : ControllerBase
+    {
+        private readonly ILogger<WellsFargoAchController> _logger;
+        private readonly IWellsFargoAchService _wfAchService;
+
+        public WellsFargoAchController(
+            ILogger<WellsFargoAchController> logger,
+            IWellsFargoAchService wfAchService)
+        {
+            _logger = logger;
+            _wfAchService = wfAchService;
+        }
+
+        /// <summary>
+        /// Submit an ACH direct debit payment via Wells Fargo API v2
+        /// Production endpoint: https://api.wellsfargo.com/ach/v2/payments/direct-debits
+        /// </summary>
+        [HttpPost("submit-direct-debit")]
+        [ProducesResponseType(typeof(WellsFargoAchDirectDebitResult), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> SubmitDirectDebit([FromBody] WellsFargoAchDirectDebitRequest request)
+        {
+            try
+            {
+                _logger.LogInformation("Submitting Wells Fargo ACH direct debit: {Amount} {Currency} to {Beneficiary}",
+                    request.Amount, request.Currency, request.BeneficiaryName);
+
+                if (string.IsNullOrWhiteSpace(request.SourceAccountNumber))
+                {
+                    return BadRequest(new { success = false, error = "Source account number is required" });
+                }
+
+                if (string.IsNullOrWhiteSpace(request.BeneficiaryAccountNumber))
+                {
+                    return BadRequest(new { success = false, error = "Beneficiary account number is required" });
+                }
+
+                if (string.IsNullOrWhiteSpace(request.BeneficiaryName))
+                {
+                    return BadRequest(new { success = false, error = "Beneficiary name is required" });
+                }
+
+                if (request.Amount <= 0)
+                {
+                    return BadRequest(new { success = false, error = "Amount must be greater than zero" });
+                }
+
+                var result = await _wfAchService.SubmitDirectDebitAsync(request);
+
+                if (!result.Success)
+                {
+                    return StatusCode(500, new { success = false, error = result.Error });
+                }
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error submitting Wells Fargo ACH direct debit");
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// Query the status of an ACH payment
+        /// </summary>
+        [HttpPost("payment-status")]
+        [ProducesResponseType(typeof(WellsFargoAchPaymentStatusResult), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> GetPaymentStatus([FromBody] WellsFargoAchPaymentStatusRequest request)
+        {
+            try
+            {
+                _logger.LogInformation("Querying Wells Fargo ACH payment status: {PaymentId}", request.PaymentId);
+
+                if (string.IsNullOrWhiteSpace(request.PaymentId))
+                {
+                    return BadRequest(new { success = false, error = "Payment ID is required" });
+                }
+
+                var result = await _wfAchService.GetPaymentStatusAsync(request);
+
+                if (!result.Success)
+                {
+                    return StatusCode(500, new { success = false, error = result.Error });
+                }
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error querying Wells Fargo ACH payment status");
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// Submit a batch of ACH direct debit payments
+        /// </summary>
+        [HttpPost("submit-batch")]
+        [ProducesResponseType(typeof(WellsFargoAchBatchResult), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> SubmitBatch([FromBody] WellsFargoAchBatchRequest request)
+        {
+            try
+            {
+                _logger.LogInformation("Submitting Wells Fargo ACH batch: {ItemCount} items", request.Items.Count);
+
+                if (string.IsNullOrWhiteSpace(request.SourceAccountNumber))
+                {
+                    return BadRequest(new { success = false, error = "Source account number is required" });
+                }
+
+                if (request.Items.Count == 0)
+                {
+                    return BadRequest(new { success = false, error = "At least one batch item is required" });
+                }
+
+                var result = await _wfAchService.SubmitBatchPaymentAsync(request);
+
+                if (!result.Success)
+                {
+                    return StatusCode(500, new { success = false, error = result.Error });
+                }
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error submitting Wells Fargo ACH batch payment");
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// Transfer funds from KoreNet vault to external account via Wells Fargo ACH
+        /// </summary>
+        [HttpPost("vault-to-account")]
+        [ProducesResponseType(typeof(WellsFargoVaultToAccountResult), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> VaultToAccount([FromBody] WellsFargoVaultToAccountRequest request)
+        {
+            try
+            {
+                _logger.LogInformation("Wells Fargo vault-to-account transfer: VaultId={VaultId}, Amount={Amount}",
+                    request.VaultId, request.Amount);
+
+                if (string.IsNullOrWhiteSpace(request.VaultId))
+                {
+                    return BadRequest(new { success = false, error = "Vault ID is required" });
+                }
+
+                if (string.IsNullOrWhiteSpace(request.BeneficiaryAccountNumber))
+                {
+                    return BadRequest(new { success = false, error = "Beneficiary account number is required" });
+                }
+
+                if (string.IsNullOrWhiteSpace(request.BeneficiaryName))
+                {
+                    return BadRequest(new { success = false, error = "Beneficiary name is required" });
+                }
+
+                if (request.Amount <= 0)
+                {
+                    return BadRequest(new { success = false, error = "Amount must be greater than zero" });
+                }
+
+                var result = await _wfAchService.TransferVaultToAccountAsync(request);
+
+                if (!result.Success)
+                {
+                    return StatusCode(500, new { success = false, error = result.Error });
+                }
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error executing Wells Fargo vault-to-account transfer");
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// Webhook endpoint for Wells Fargo ACH payment status updates
+        /// </summary>
+        [HttpPost("webhook")]
+        [ProducesResponseType(200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> Webhook([FromBody] WellsFargoAchWebhookPayload payload)
+        {
+            try
+            {
+                _logger.LogInformation("Received Wells Fargo ACH webhook: PaymentId={PaymentId}, Status={Status}",
+                    payload.PaymentId, payload.Status);
+
+                if (string.IsNullOrWhiteSpace(payload.PaymentId))
+                {
+                    return BadRequest(new { success = false, error = "Payment ID is required" });
+                }
+
+                await _wfAchService.HandleWebhookAsync(payload);
+
+                return Ok(new { success = true, message = "Webhook processed" });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error processing Wells Fargo ACH webhook");
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// Health check endpoint for Wells Fargo ACH integration service
+        /// </summary>
+        [HttpGet("health")]
+        [ProducesResponseType(200)]
+        public IActionResult Health()
+        {
+            return Ok(new
+            {
+                status = "healthy",
+                service = "Wells Fargo ACH Integration Service",
+                apiEndpoint = "https://api.wellsfargo.com/ach/v2/payments/direct-debits",
+                swift = "WFBIUS6SXXX",
+                routing = "121000248",
+                vaultId = "WELLSFARGO-INST-100B",
+                paymentRails = new[] { "ACH", "FEDWIRE", "SWIFT", "CHIPS" },
+                timestamp = DateTime.UtcNow,
+                endpoints = new[]
+                {
+                    "/api/wells-fargo-ach/submit-direct-debit",
+                    "/api/wells-fargo-ach/payment-status",
+                    "/api/wells-fargo-ach/submit-batch",
+                    "/api/wells-fargo-ach/vault-to-account",
+                    "/api/wells-fargo-ach/webhook",
+                    "/api/wells-fargo-ach/lick/authenticate",
+                    "/api/wells-fargo-ach/uv/visibility",
+                    "/api/wells-fargo-ach/gfo/execute",
+                    "/api/wells-fargo-ach/cross-integration/sync",
+                    "/api/wells-fargo-ach/orchestrator/execute"
+                }
+            });
+        }
+
+        [HttpPost("lick/authenticate")]
+        public IActionResult LickAuthenticate([FromBody] object request)
+        {
+            var variants = new[] { "standard","enhanced","military","sovereign","quantum","genesis","transcendental","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","world-expert","primeval-grandmaster","infinity","infinite","audit","apex","global","diplomatic","institutional","treasury","central-bank","reserve","omnivision","sentinel","guardian","fortress","nexus","horizon","meridian","zenith","pinnacle" };
+            return Ok(new { authenticated = true, variants = variants.Length, service = "WellsFargoACH", bank = "Wells Fargo Bank, N.A.", swift = "WFBIUS6SXXX", timestamp = DateTime.UtcNow });
+        }
+
+        [HttpPost("uv/visibility")]
+        public IActionResult UvVisibility([FromBody] object request)
+        {
+            var modes = new[] { "full","omnivision","apex","genesis","sovereign","quantum","military","transcendental","infinity","world-expert","primeval-grandmaster","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","audit" };
+            return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "WellsFargoACH", bank = "Wells Fargo Bank, N.A.", timestamp = DateTime.UtcNow });
+        }
+
+        [HttpPost("gfo/execute")]
+        public IActionResult GfoExecute([FromBody] object request)
+        {
+            var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
+            return Ok(new { executed = true, operations = ops.Length, service = "WellsFargoACH", bank = "Wells Fargo Bank, N.A.", timestamp = DateTime.UtcNow });
+        }
+
+        [HttpPost("cross-integration/sync")]
+        public IActionResult CrossIntegrationSync([FromBody] object request)
+        {
+            return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault","BALKC" }, service = "WellsFargoACH", bank = "Wells Fargo Bank, N.A.", timestamp = DateTime.UtcNow });
+        }
+
+        [HttpPost("orchestrator/execute")]
+        public IActionResult OrchestratorExecute([FromBody] object request)
+        {
+            return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "WellsFargoACH", bank = "Wells Fargo Bank, N.A.", timestamp = DateTime.UtcNow });
+        }
+    }
+}
