@@ -10361,6 +10361,326 @@ from korenet_infrastructure.services.tenant_audit_report import TenantAuditRepor
 from korenet_infrastructure.services.payment_corridor_health import PaymentCorridorHealth
 from korenet_infrastructure.services.system_log_aggregator import SystemLogAggregator
 from korenet_infrastructure.services.sa_bank_configs import SABankConfigManager
+from korenet_infrastructure.services.card_issuance_engine_r161 import CardIssuanceEngineR161
+from korenet_infrastructure.services.card_transaction_processor_r161 import CardTransactionProcessorR161
+from korenet_infrastructure.services.credit_line_originator_r161 import CreditLineOriginatorR161
+from korenet_infrastructure.services.credit_facility_manager_r161 import CreditFacilityManagerR161
+from korenet_infrastructure.services.payment_card_authorizer_r161 import PaymentCardAuthorizerR161
+from korenet_infrastructure.services.card_fraud_detector_r161 import CardFraudDetectorR161
+from korenet_infrastructure.services.credit_scoring_engine_r161 import CreditScoringEngineR161
+from korenet_infrastructure.services.card_ledger_manager_r161 import CardLedgerManagerR161
+from korenet_infrastructure.services.card_pin_management_r162 import CardPINManagementR162
+from korenet_infrastructure.services.card_tokenization_service_r162 import CardTokenizationServiceR162
+from korenet_infrastructure.services.credit_limit_adjuster_r162 import CreditLimitAdjusterR162
+from korenet_infrastructure.services.credit_risk_assessor_r162 import CreditRiskAssessorR162
+from korenet_infrastructure.services.payment_card_settler_r162 import PaymentCardSettlerR162
+from korenet_infrastructure.services.card_dispute_processor_r162 import CardDisputeProcessorR162
+from korenet_infrastructure.services.credit_interest_calculator_r162 import CreditInterestCalculatorR162
+from korenet_infrastructure.services.card_rewards_program_r162 import CardRewardsProgramR162
+from korenet_infrastructure.services.card_emv_processor_r163 import CardEMVProcessorR163
+from korenet_infrastructure.services.card_contactless_handler_r163 import CardContactlessHandlerR163
+from korenet_infrastructure.services.credit_drawdown_manager_r163 import CreditDrawdownManagerR163
+from korenet_infrastructure.services.credit_repayment_engine_r163 import CreditRepaymentEngineR163
+from korenet_infrastructure.services.payment_card_batch_r163 import PaymentCardBatchR163
+from korenet_infrastructure.services.card_bin_lookup_r163 import CardBINLookupR163
+from korenet_infrastructure.services.credit_collateral_tracker_r163 import CreditCollateralTrackerR163
+from korenet_infrastructure.services.card_statement_generator_r163 import CardStatementGeneratorR163
+from korenet_infrastructure.services.card_virtual_issuer_r164 import CardVirtualIssuerR164
+from korenet_infrastructure.services.card3d_secure_gateway_r164 import Card3DSecureGatewayR164
+from korenet_infrastructure.services.credit_facility_review_r164 import CreditFacilityReviewR164
+from korenet_infrastructure.services.credit_covenant_monitor_r164 import CreditCovenantMonitorR164
+from korenet_infrastructure.services.payment_card_refunder_r164 import PaymentCardRefunderR164
+from korenet_infrastructure.services.card_merchant_settler_r164 import CardMerchantSettlerR164
+from korenet_infrastructure.services.credit_exposure_calculator_r164 import CreditExposureCalculatorR164
+from korenet_infrastructure.services.card_loyalty_engine_r164 import CardLoyaltyEngineR164
+from korenet_infrastructure.services.card_prepaid_manager_r165 import CardPrepaidManagerR165
+from korenet_infrastructure.services.card_chargeback_engine_r165 import CardChargebackEngineR165
+from korenet_infrastructure.services.credit_line_renewal_r165 import CreditLineRenewalR165
+from korenet_infrastructure.services.credit_utilization_tracker_r165 import CreditUtilizationTrackerR165
+from korenet_infrastructure.services.payment_card_reconciler_r165 import PaymentCardReconcilerR165
+from korenet_infrastructure.services.card_network_router_r165 import CardNetworkRouterR165
+from korenet_infrastructure.services.credit_provisioning_engine_r165 import CreditProvisioningEngineR165
+from korenet_infrastructure.services.card_compliance_monitor_r165 import CardComplianceMonitorR165
+from korenet_infrastructure.services.card_fleet_manager_r166 import CardFleetManagerR166
+from korenet_infrastructure.services.card_corporate_expense_r166 import CardCorporateExpenseR166
+from korenet_infrastructure.services.credit_facility_drawdown_r166 import CreditFacilityDrawdownR166
+from korenet_infrastructure.services.credit_rating_engine_r166 import CreditRatingEngineR166
+from korenet_infrastructure.services.payment_card_switch_r166 import PaymentCardSwitchR166
+from korenet_infrastructure.services.card_security_module_r166 import CardSecurityModuleR166
+from korenet_infrastructure.services.credit_workout_manager_r166 import CreditWorkoutManagerR166
+from korenet_infrastructure.services.card_analytics_dashboard_r166 import CardAnalyticsDashboardR166
+from korenet_infrastructure.services.card_digital_wallet_r167 import CardDigitalWalletR167
+from korenet_infrastructure.services.card_apple_pay_integrator_r167 import CardApplePayIntegratorR167
+from korenet_infrastructure.services.credit_line_monitor_r167 import CreditLineMonitorR167
+from korenet_infrastructure.services.credit_decision_engine_r167 import CreditDecisionEngineR167
+from korenet_infrastructure.services.payment_card_token_vault_r167 import PaymentCardTokenVaultR167
+from korenet_infrastructure.services.card_transaction_limiter_r167 import CardTransactionLimiterR167
+from korenet_infrastructure.services.credit_portfolio_manager_r167 import CreditPortfolioManagerR167
+from korenet_infrastructure.services.card_notification_service_r167 import CardNotificationServiceR167
+from korenet_infrastructure.services.card_google_pay_adapter_r168 import CardGooglePayAdapterR168
+from korenet_infrastructure.services.card_samsung_pay_bridge_r168 import CardSamsungPayBridgeR168
+from korenet_infrastructure.services.credit_facility_amendment_r168 import CreditFacilityAmendmentR168
+from korenet_infrastructure.services.credit_stress_test_r168 import CreditStressTestR168
+from korenet_infrastructure.services.payment_card_fee_calc_r168 import PaymentCardFeeCalcR168
+from korenet_infrastructure.services.card_block_manager_r168 import CardBlockManagerR168
+from korenet_infrastructure.services.credit_loss_provision_r168 import CreditLossProvisionR168
+from korenet_infrastructure.services.card_reporting_engine_r168 import CardReportingEngineR168
+from korenet_infrastructure.services.card_instant_issue_r169 import CardInstantIssueR169
+from korenet_infrastructure.services.card_activation_service_r169 import CardActivationServiceR169
+from korenet_infrastructure.services.credit_line_utilization_r169 import CreditLineUtilizationR169
+from korenet_infrastructure.services.credit_risk_mitigation_r169 import CreditRiskMitigationR169
+from korenet_infrastructure.services.payment_card_fx_converter_r169 import PaymentCardFXConverterR169
+from korenet_infrastructure.services.card_expiry_manager_r169 import CardExpiryManagerR169
+from korenet_infrastructure.services.credit_facility_closer_r169 import CreditFacilityCloserR169
+from korenet_infrastructure.services.card_audit_trail_r169 import CardAuditTrailR169
+from korenet_infrastructure.services.card_multi_currency_r170 import CardMultiCurrencyR170
+from korenet_infrastructure.services.card_dynamic_cvvr170 import CardDynamicCVVR170
+from korenet_infrastructure.services.credit_revolving_line_r170 import CreditRevolvingLineR170
+from korenet_infrastructure.services.credit_interest_accrual_r170 import CreditInterestAccrualR170
+from korenet_infrastructure.services.payment_card_dccr170 import PaymentCardDCCR170
+from korenet_infrastructure.services.card_velocity_checker_r170 import CardVelocityCheckerR170
+from korenet_infrastructure.services.credit_facility_restructure_r170 import CreditFacilityRestructureR170
+from korenet_infrastructure.services.card_customer_portal_r170 import CardCustomerPortalR170
+from korenet_infrastructure.services.payment_real_time_analytics_r171 import PaymentRealTimeAnalyticsR171
+from korenet_infrastructure.services.tenant_api_performance_r171 import TenantAPIPerformanceR171
+from korenet_infrastructure.services.payment_cross_border_monitor_r171 import PaymentCrossBorderMonitorR171
+from korenet_infrastructure.services.api_traffic_analyzer_r171 import APITrafficAnalyzerR171
+from korenet_infrastructure.services.payment_nostro_opt_v2r171 import PaymentNostroOptV2R171
+from korenet_infrastructure.services.tenant_compliance_automator_r171 import TenantComplianceAutomatorR171
+from korenet_infrastructure.services.payment_settlement_monitor_v2r171 import PaymentSettlementMonitorV2R171
+from korenet_infrastructure.services.system_event_processor_r171 import SystemEventProcessorR171
+from korenet_infrastructure.services.payment_batch_optimizer_v2r172 import PaymentBatchOptimizerV2R172
+from korenet_infrastructure.services.tenant_data_quality_v2r172 import TenantDataQualityV2R172
+from korenet_infrastructure.services.payment_currency_risk_monitor_r172 import PaymentCurrencyRiskMonitorR172
+from korenet_infrastructure.services.api_endpoint_optimizer_r172 import APIEndpointOptimizerR172
+from korenet_infrastructure.services.payment_fraud_pattern_r172 import PaymentFraudPatternR172
+from korenet_infrastructure.services.tenant_access_analyzer_r172 import TenantAccessAnalyzerR172
+from korenet_infrastructure.services.payment_clearing_monitor_v2r172 import PaymentClearingMonitorV2R172
+from korenet_infrastructure.services.system_resource_monitor_r172 import SystemResourceMonitorR172
+from korenet_infrastructure.services.payment_instant_pay_r173 import PaymentInstantPayR173
+from korenet_infrastructure.services.tenant_role_analyzer_r173 import TenantRoleAnalyzerR173
+from korenet_infrastructure.services.payment_swift_monitor_v2r173 import PaymentSWIFTMonitorV2R173
+from korenet_infrastructure.services.api_request_optimizer_r173 import APIRequestOptimizerR173
+from korenet_infrastructure.services.payment_risk_dashboard_r173 import PaymentRiskDashboardR173
+from korenet_infrastructure.services.tenant_notification_analyzer_r173 import TenantNotificationAnalyzerR173
+from korenet_infrastructure.services.payment_escrow_dashboard_r173 import PaymentEscrowDashboardR173
+from korenet_infrastructure.services.system_health_dashboard_r173 import SystemHealthDashboardR173
+from korenet_infrastructure.services.payment_liquidity_monitor_v2r174 import PaymentLiquidityMonitorV2R174
+from korenet_infrastructure.services.tenant_billing_analyzer_r174 import TenantBillingAnalyzerR174
+from korenet_infrastructure.services.payment_compliance_dash_r174 import PaymentComplianceDashR174
+from korenet_infrastructure.services.api_schema_monitor_r174 import APISchemaMonitorR174
+from korenet_infrastructure.services.payment_nostro_monitor_v2r174 import PaymentNostroMonitorV2R174
+from korenet_infrastructure.services.tenant_security_dashboard_r174 import TenantSecurityDashboardR174
+from korenet_infrastructure.services.payment_value_date_monitor_r174 import PaymentValueDateMonitorR174
+from korenet_infrastructure.services.system_auto_scaler_dash_r174 import SystemAutoScalerDashR174
+from korenet_infrastructure.services.payment_return_analyzer_r175 import PaymentReturnAnalyzerR175
+from korenet_infrastructure.services.tenant_audit_analyzer_v2r175 import TenantAuditAnalyzerV2R175
+from korenet_infrastructure.services.payment_stp_dashboard_r175 import PaymentSTPDashboardR175
+from korenet_infrastructure.services.api_gateway_analyzer_r175 import APIGatewayAnalyzerR175
+from korenet_infrastructure.services.payment_correspondent_analyzer_r175 import PaymentCorrespondentAnalyzerR175
+from korenet_infrastructure.services.tenant_config_analyzer_r175 import TenantConfigAnalyzerR175
+from korenet_infrastructure.services.payment_swift_gpi_dash_v2r175 import PaymentSwiftGPIDashV2R175
+from korenet_infrastructure.services.system_backup_analyzer_r175 import SystemBackupAnalyzerR175
+from korenet_infrastructure.services.payment_cash_pool_analyzer_r176 import PaymentCashPoolAnalyzerR176
+from korenet_infrastructure.services.tenant_usage_analyzer_v2r176 import TenantUsageAnalyzerV2R176
+from korenet_infrastructure.services.payment_reg_report_dash_r176 import PaymentRegReportDashR176
+from korenet_infrastructure.services.api_version_analyzer_r176 import APIVersionAnalyzerR176
+from korenet_infrastructure.services.payment_netting_dashboard_r176 import PaymentNettingDashboardR176
+from korenet_infrastructure.services.tenant_compliance_dash_v3r176 import TenantComplianceDashV3R176
+from korenet_infrastructure.services.payment_debit_dashboard_r176 import PaymentDebitDashboardR176
+from korenet_infrastructure.services.system_disk_analyzer_r176 import SystemDiskAnalyzerR176
+from korenet_infrastructure.services.payment_intra_group_dash_r177 import PaymentIntraGroupDashR177
+from korenet_infrastructure.services.tenant_data_analyzer_v2r177 import TenantDataAnalyzerV2R177
+from korenet_infrastructure.services.payment_swift_mt_dash_r177 import PaymentSwiftMTDashR177
+from korenet_infrastructure.services.api_response_analyzer_r177 import APIResponseAnalyzerR177
+from korenet_infrastructure.services.payment_fee_dashboard_r177 import PaymentFeeDashboardR177
+from korenet_infrastructure.services.tenant_license_dashboard_r177 import TenantLicenseDashboardR177
+from korenet_infrastructure.services.payment_recon_dashboard_r177 import PaymentReconDashboardR177
+from korenet_infrastructure.services.system_cpu_analyzer_r177 import SystemCPUAnalyzerR177
+from korenet_infrastructure.services.payment_beneficiary_dash_r178 import PaymentBeneficiaryDashR178
+from korenet_infrastructure.services.tenant_session_analyzer_r178 import TenantSessionAnalyzerR178
+from korenet_infrastructure.services.payment_cutoff_dashboard_r178 import PaymentCutoffDashboardR178
+from korenet_infrastructure.services.api_rate_analyzer_r178 import APIRateAnalyzerR178
+from korenet_infrastructure.services.payment_nostro_dashboard_v2r178 import PaymentNostroDashboardV2R178
+from korenet_infrastructure.services.tenant_feature_dashboard_r178 import TenantFeatureDashboardR178
+from korenet_infrastructure.services.payment_settlement_dash_v3r178 import PaymentSettlementDashV3R178
+from korenet_infrastructure.services.system_memory_analyzer_r178 import SystemMemoryAnalyzerR178
+from korenet_infrastructure.services.payment_sanctions_dash_r179 import PaymentSanctionsDashR179
+from korenet_infrastructure.services.tenant_webhook_analyzer_r179 import TenantWebhookAnalyzerR179
+from korenet_infrastructure.services.payment_clearing_dash_v2r179 import PaymentClearingDashV2R179
+from korenet_infrastructure.services.api_doc_dashboard_r179 import APIDocDashboardR179
+from korenet_infrastructure.services.payment_account_dashboard_r179 import PaymentAccountDashboardR179
+from korenet_infrastructure.services.tenant_rbac_dashboard_r179 import TenantRBACDashboardR179
+from korenet_infrastructure.services.payment_swift_dash_v2r179 import PaymentSwiftDashV2R179
+from korenet_infrastructure.services.system_thread_analyzer_r179 import SystemThreadAnalyzerR179
+from korenet_infrastructure.services.payment_duplicate_dash_r180 import PaymentDuplicateDashR180
+from korenet_infrastructure.services.tenant_ip_analyzer_r180 import TenantIPAnalyzerR180
+from korenet_infrastructure.services.payment_liquidity_dash_v3r180 import PaymentLiquidityDashV3R180
+from korenet_infrastructure.services.apicors_dashboard_r180 import APICORSDashboardR180
+from korenet_infrastructure.services.payment_nostro_alert_dash_r180 import PaymentNostroAlertDashR180
+from korenet_infrastructure.services.tenant_mfa_dashboard_r180 import TenantMFADashboardR180
+from korenet_infrastructure.services.payment_scheme_analyzer_r180 import PaymentSchemeAnalyzerR180
+from korenet_infrastructure.services.system_connection_analyzer_r180 import SystemConnectionAnalyzerR180
+from korenet_infrastructure.services.payment_bulk_file_dash_r181 import PaymentBulkFileDashR181
+from korenet_infrastructure.services.tenant_password_analyzer_r181 import TenantPasswordAnalyzerR181
+from korenet_infrastructure.services.payment_hedging_dash_r181 import PaymentHedgingDashR181
+from korenet_infrastructure.services.api_log_dashboard_r181 import APILogDashboardR181
+from korenet_infrastructure.services.payment_clearing_window_dash_r181 import PaymentClearingWindowDashR181
+from korenet_infrastructure.services.tenant_o_auth_dashboard_r181 import TenantOAuthDashboardR181
+from korenet_infrastructure.services.payment_swift_ack_dash_r181 import PaymentSwiftAckDashR181
+from korenet_infrastructure.services.system_queue_analyzer_r181 import SystemQueueAnalyzerR181
+from korenet_infrastructure.services.payment_direct_debit_dash_r182 import PaymentDirectDebitDashR182
+from korenet_infrastructure.services.tenant_quota_dashboard_r182 import TenantQuotaDashboardR182
+from korenet_infrastructure.services.payment_nostro_funding_dash_r182 import PaymentNostroFundingDashR182
+from korenet_infrastructure.services.api_endpoint_dash_v2r182 import APIEndpointDashV2R182
+from korenet_infrastructure.services.payment_reg_hold_dash_r182 import PaymentRegHoldDashR182
+from korenet_infrastructure.services.tenant_sso_dashboard_r182 import TenantSSODashboardR182
+from korenet_infrastructure.services.payment_batch_dashboard_r182 import PaymentBatchDashboardR182
+from korenet_infrastructure.services.system_storage_analyzer_r182 import SystemStorageAnalyzerR182
+from korenet_infrastructure.services.payment_mandate_dash_r183 import PaymentMandateDashR183
+from korenet_infrastructure.services.tenant_retention_dash_r183 import TenantRetentionDashR183
+from korenet_infrastructure.services.payment_cross_currency_dash_r183 import PaymentCrossCurrencyDashR183
+from korenet_infrastructure.services.apiws_broadcast_dash_r183 import APIWSBroadcastDashR183
+from korenet_infrastructure.services.payment_nostro_interest_dash_r183 import PaymentNostroInterestDashR183
+from korenet_infrastructure.services.tenant_audit_log_dash_r183 import TenantAuditLogDashR183
+from korenet_infrastructure.services.payment_recall_dash_r183 import PaymentRecallDashR183
+from korenet_infrastructure.services.system_cron_dashboard_r183 import SystemCronDashboardR183
+from korenet_infrastructure.services.payment_standing_order_dash_r184 import PaymentStandingOrderDashR184
+from korenet_infrastructure.services.tenant_compliance_wf_dash_r184 import TenantComplianceWFDashR184
+from korenet_infrastructure.services.payment_fx_forward_dash_r184 import PaymentFXForwardDashR184
+from korenet_infrastructure.services.api_graph_ql_dash_r184 import APIGraphQLDashR184
+from korenet_infrastructure.services.payment_clearing_exception_dash_r184 import PaymentClearingExceptionDashR184
+from korenet_infrastructure.services.tenant_access_review_dash_r184 import TenantAccessReviewDashR184
+from korenet_infrastructure.services.payment_swift_field_dash_r184 import PaymentSwiftFieldDashR184
+from korenet_infrastructure.services.system_resource_dash_r184 import SystemResourceDashR184
+from korenet_infrastructure.services.payment_payroll_dash_r185 import PaymentPayrollDashR185
+from korenet_infrastructure.services.tenant_lineage_dash_r185 import TenantLineageDashR185
+from korenet_infrastructure.services.payment_nostro_statement_dash_r185 import PaymentNostroStatementDashR185
+from korenet_infrastructure.services.api_rate_limit_dash_r185 import APIRateLimitDashR185
+from korenet_infrastructure.services.payment_beneficiary_dash_v2r185 import PaymentBeneficiaryDashV2R185
+from korenet_infrastructure.services.tenant_key_mgmt_dash_r185 import TenantKeyMgmtDashR185
+from korenet_infrastructure.services.payment_settlement_confirm_dash_r185 import PaymentSettlementConfirmDashR185
+from korenet_infrastructure.services.system_latency_dash_r185 import SystemLatencyDashR185
+from korenet_infrastructure.services.payment_tax_dash_r186 import PaymentTaxDashR186
+from korenet_infrastructure.services.tenant_gdpr_dash_r186 import TenantGDPRDashR186
+from korenet_infrastructure.services.payment_clearing_house_dash_r186 import PaymentClearingHouseDashR186
+from korenet_infrastructure.services.api_retry_dash_r186 import APIRetryDashR186
+from korenet_infrastructure.services.payment_nostro_pool_dash_r186 import PaymentNostroPoolDashR186
+from korenet_infrastructure.services.tenant_cert_mgr_dash_r186 import TenantCertMgrDashR186
+from korenet_infrastructure.services.payment_swift_gpi_notify_dash_r186 import PaymentSwiftGPINotifyDashR186
+from korenet_infrastructure.services.system_dns_dash_r186 import SystemDNSDashR186
+from korenet_infrastructure.services.payment_escrow_dispute_dash_r187 import PaymentEscrowDisputeDashR187
+from korenet_infrastructure.services.tenant_data_class_dash_r187 import TenantDataClassDashR187
+from korenet_infrastructure.services.payment_liquidity_stress_dash_r187 import PaymentLiquidityStressDashR187
+from korenet_infrastructure.services.api_schema_evo_dash_r187 import APISchemaEvoDashR187
+from korenet_infrastructure.services.payment_acct_val_dash_r187 import PaymentAcctValDashR187
+from korenet_infrastructure.services.tenant_incident_dash_r187 import TenantIncidentDashR187
+from korenet_infrastructure.services.payment_settle_window_dash_r187 import PaymentSettleWindowDashR187
+from korenet_infrastructure.services.system_firewall_dash_r187 import SystemFirewallDashR187
+from korenet_infrastructure.services.payment_chargeback_dash_r188 import PaymentChargebackDashR188
+from korenet_infrastructure.services.tenant_multi_region_dash_r188 import TenantMultiRegionDashR188
+from korenet_infrastructure.services.payment_nostro_overdraft_dash_r188 import PaymentNostroOverdraftDashR188
+from korenet_infrastructure.services.api_traffic_mirror_dash_r188 import APITrafficMirrorDashR188
+from korenet_infrastructure.services.payment_clearing_priority_dash_r188 import PaymentClearingPriorityDashR188
+from korenet_infrastructure.services.tenant_backup_dash_r188 import TenantBackupDashR188
+from korenet_infrastructure.services.payment_swift_mx_dash_r188 import PaymentSwiftMXDashR188
+from korenet_infrastructure.services.system_load_shed_dash_r188 import SystemLoadShedDashR188
+from korenet_infrastructure.services.payment_bulk_recon_dash_r189 import PaymentBulkReconDashR189
+from korenet_infrastructure.services.tenant_compliance_report_dash_r189 import TenantComplianceReportDashR189
+from korenet_infrastructure.services.payment_currency_exposure_dash_r189 import PaymentCurrencyExposureDashR189
+from korenet_infrastructure.services.api_health_dash_v2r189 import APIHealthDashV2R189
+from korenet_infrastructure.services.payment_nostro_aging_dash_r189 import PaymentNostroAgingDashR189
+from korenet_infrastructure.services.tenant_secret_rot_dash_r189 import TenantSecretRotDashR189
+from korenet_infrastructure.services.payment_settlement_proof_dash_r189 import PaymentSettlementProofDashR189
+from korenet_infrastructure.services.system_process_dash_r189 import SystemProcessDashR189
+from korenet_infrastructure.services.payment_inward_remitt_dash_r190 import PaymentInwardRemittDashR190
+from korenet_infrastructure.services.tenant_data_quality_dash_r190 import TenantDataQualityDashR190
+from korenet_infrastructure.services.payment_fx_spot_dash_r190 import PaymentFXSpotDashR190
+from korenet_infrastructure.services.api_deduplicator_dash_r190 import APIDeduplicatorDashR190
+from korenet_infrastructure.services.payment_clearing_net_dash_r190 import PaymentClearingNetDashR190
+from korenet_infrastructure.services.tenant_policy_dash_r190 import TenantPolicyDashR190
+from korenet_infrastructure.services.payment_swift_case_dash_r190 import PaymentSwiftCaseDashR190
+from korenet_infrastructure.services.system_discovery_dash_r190 import SystemDiscoveryDashR190
+from korenet_infrastructure.services.payment_outward_remitt_dash_r191 import PaymentOutwardRemittDashR191
+from korenet_infrastructure.services.tenant_api_analytics_dash_r191 import TenantAPIAnalyticsDashR191
+from korenet_infrastructure.services.payment_nostro_liq_dash_r191 import PaymentNostroLiqDashR191
+from korenet_infrastructure.services.api_gateway_auth_dash_r191 import APIGatewayAuthDashR191
+from korenet_infrastructure.services.payment_ben_blacklist_dash_r191 import PaymentBenBlacklistDashR191
+from korenet_infrastructure.services.tenant_audit_wf_dash_r191 import TenantAuditWFDashR191
+from korenet_infrastructure.services.payment_settle_chain_dash_r191 import PaymentSettleChainDashR191
+from korenet_infrastructure.services.system_container_dash_r191 import SystemContainerDashR191
+from korenet_infrastructure.services.payment_trade_fin_dash_r192 import PaymentTradeFinDashR192
+from korenet_infrastructure.services.tenant_data_gov_dash_r192 import TenantDataGovDashR192
+from korenet_infrastructure.services.payment_clearing_batch_dash_r192 import PaymentClearingBatchDashR192
+from korenet_infrastructure.services.api_transform_dash_r192 import APITransformDashR192
+from korenet_infrastructure.services.payment_nostro_vostro_dash_r192 import PaymentNostroVostroDashR192
+from korenet_infrastructure.services.tenant_training_dash_r192 import TenantTrainingDashR192
+from korenet_infrastructure.services.payment_swift_parse_dash_r192 import PaymentSwiftParseDashR192
+from korenet_infrastructure.services.system_vault_dash_r192 import SystemVaultDashR192
+from korenet_infrastructure.services.payment_loc_dash_r193 import PaymentLOCDashR193
+from korenet_infrastructure.services.tenant_config_drift_dash_r193 import TenantConfigDriftDashR193
+from korenet_infrastructure.services.payment_liq_reserve_dash_r193 import PaymentLiqReserveDashR193
+from korenet_infrastructure.services.api_contract_dash_r193 import APIContractDashR193
+from korenet_infrastructure.services.payment_acct_hier_dash_r193 import PaymentAcctHierDashR193
+from korenet_infrastructure.services.tenant_escalator_dash_r193 import TenantEscalatorDashR193
+from korenet_infrastructure.services.payment_settle_rollback_dash_r193 import PaymentSettleRollbackDashR193
+from korenet_infrastructure.services.system_log_ship_dash_r193 import SystemLogShipDashR193
+from korenet_infrastructure.services.payment_guarantee_dash_r194 import PaymentGuaranteeDashR194
+from korenet_infrastructure.services.tenant_isolator_dash_r194 import TenantIsolatorDashR194
+from korenet_infrastructure.services.payment_nostro_limit_dash_r194 import PaymentNostroLimitDashR194
+from korenet_infrastructure.services.api_perf_profile_dash_r194 import APIPerfProfileDashR194
+from korenet_infrastructure.services.payment_clear_retry_dash_r194 import PaymentClearRetryDashR194
+from korenet_infrastructure.services.tenant_certifier_dash_r194 import TenantCertifierDashR194
+from korenet_infrastructure.services.payment_swift_bulk_dash_r194 import PaymentSwiftBulkDashR194
+from korenet_infrastructure.services.system_artifact_dash_r194 import SystemArtifactDashR194
+from korenet_infrastructure.services.payment_collection_dash_r195 import PaymentCollectionDashR195
+from korenet_infrastructure.services.tenant_migration_dash_r195 import TenantMigrationDashR195
+from korenet_infrastructure.services.payment_fx_option_dash_r195 import PaymentFXOptionDashR195
+from korenet_infrastructure.services.api_deprecation_dash_r195 import APIDeprecationDashR195
+from korenet_infrastructure.services.payment_nostro_txn_dash_r195 import PaymentNostroTxnDashR195
+from korenet_infrastructure.services.tenant_gap_analyzer_dash_r195 import TenantGapAnalyzerDashR195
+from korenet_infrastructure.services.payment_settle_instr_dash_r195 import PaymentSettleInstrDashR195
+from korenet_infrastructure.services.system_deploy_rollback_dash_r195 import SystemDeployRollbackDashR195
+from korenet_infrastructure.services.payment_disburse_dash_r196 import PaymentDisburseDashR196
+from korenet_infrastructure.services.tenant_quota_dash_v2r196 import TenantQuotaDashV2R196
+from korenet_infrastructure.services.payment_clearing_fee_dash_r196 import PaymentClearingFeeDashR196
+from korenet_infrastructure.services.api_batch_dash_r196 import APIBatchDashR196
+from korenet_infrastructure.services.payment_nostro_stmt_dash_r196 import PaymentNostroStmtDashR196
+from korenet_infrastructure.services.tenant_sec_posture_dash_r196 import TenantSecPostureDashR196
+from korenet_infrastructure.services.payment_swift_gpi_broadcast_dash_r196 import PaymentSwiftGPIBroadcastDashR196
+from korenet_infrastructure.services.system_canary_dash_r196 import SystemCanaryDashR196
+from korenet_infrastructure.services.payment_refund_dash_r197 import PaymentRefundDashR197
+from korenet_infrastructure.services.tenant_anon_dash_r197 import TenantAnonDashR197
+from korenet_infrastructure.services.payment_liq_dash_v4r197 import PaymentLiqDashV4R197
+from korenet_infrastructure.services.api_circuit_dash_v2r197 import APICircuitDashV2R197
+from korenet_infrastructure.services.payment_ben_due_dil_dash_r197 import PaymentBenDueDilDashR197
+from korenet_infrastructure.services.tenant_comp_cert_dash_r197 import TenantCompCertDashR197
+from korenet_infrastructure.services.payment_settle_except_dash_r197 import PaymentSettleExceptDashR197
+from korenet_infrastructure.services.system_bg_switch_dash_r197 import SystemBGSwitchDashR197
+from korenet_infrastructure.services.payment_sched_transfer_dash_r198 import PaymentSchedTransferDashR198
+from korenet_infrastructure.services.tenant_event_src_dash_r198 import TenantEventSrcDashR198
+from korenet_infrastructure.services.payment_nostro_fcst_dash_r198 import PaymentNostroFcstDashR198
+from korenet_infrastructure.services.api_discovery_dash_r198 import APIDiscoveryDashR198
+from korenet_infrastructure.services.payment_clear_instr_dash_r198 import PaymentClearInstrDashR198
+from korenet_infrastructure.services.tenant_retention_dash_v2r198 import TenantRetentionDashV2R198
+from korenet_infrastructure.services.payment_swift_map_dash_r198 import PaymentSwiftMapDashR198
+from korenet_infrastructure.services.system_rollback_dash_r198 import SystemRollbackDashR198
+from korenet_infrastructure.services.payment_recur_bill_dash_r199 import PaymentRecurBillDashR199
+from korenet_infrastructure.services.tenant_obs_dash_r199 import TenantObsDashR199
+from korenet_infrastructure.services.payment_fx_vol_dash_r199 import PaymentFXVolDashR199
+from korenet_infrastructure.services.api_req_prio_dash_r199 import APIReqPrioDashR199
+from korenet_infrastructure.services.payment_nostro_recon_dash_r199 import PaymentNostroReconDashR199
+from korenet_infrastructure.services.tenant_comp_dash_v3r199 import TenantCompDashV3R199
+from korenet_infrastructure.services.payment_settle_time_dash_r199 import PaymentSettleTimeDashR199
+from korenet_infrastructure.services.system_shutdown_dash_r199 import SystemShutdownDashR199
+from korenet_infrastructure.services.payment_global_hub_dash_r200 import PaymentGlobalHubDashR200
+from korenet_infrastructure.services.tenant_gov_dash_v2r200 import TenantGovDashV2R200
+from korenet_infrastructure.services.payment_liq_auction_dash_r200 import PaymentLiqAuctionDashR200
+from korenet_infrastructure.services.api_replay_dash_r200 import APIReplayDashR200
+from korenet_infrastructure.services.payment_clear_expose_dash_r200 import PaymentClearExposeDashR200
+from korenet_infrastructure.services.tenant_risk_dash_r200 import TenantRiskDashR200
+from korenet_infrastructure.services.payment_swift_tracker_dash_r200 import PaymentSwiftTrackerDashR200
+from korenet_infrastructure.services.system_forecast_dash_r200 import SystemForecastDashR200
 
 
 # ═══════════════════════════════════════════════════════════
@@ -31002,3 +31322,8963 @@ class TestSystemLogAnalyzer:
         assert "total" in dash
         assert dash["total"] >= 1
         assert "initialized_at" in dash
+
+
+class TestCardIssuanceEngineR161:
+    def test_create(self):
+        mgr = CardIssuanceEngineR161()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CardIssuanceEngineR161()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CardIssuanceEngineR161()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CardIssuanceEngineR161()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCardTransactionProcessorR161:
+    def test_create(self):
+        mgr = CardTransactionProcessorR161()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CardTransactionProcessorR161()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CardTransactionProcessorR161()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CardTransactionProcessorR161()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCreditLineOriginatorR161:
+    def test_create(self):
+        mgr = CreditLineOriginatorR161()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CreditLineOriginatorR161()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CreditLineOriginatorR161()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CreditLineOriginatorR161()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCreditFacilityManagerR161:
+    def test_create(self):
+        mgr = CreditFacilityManagerR161()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CreditFacilityManagerR161()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CreditFacilityManagerR161()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CreditFacilityManagerR161()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentCardAuthorizerR161:
+    def test_create(self):
+        mgr = PaymentCardAuthorizerR161()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentCardAuthorizerR161()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentCardAuthorizerR161()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCardAuthorizerR161()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCardFraudDetectorR161:
+    def test_create(self):
+        mgr = CardFraudDetectorR161()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CardFraudDetectorR161()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CardFraudDetectorR161()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CardFraudDetectorR161()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCreditScoringEngineR161:
+    def test_create(self):
+        mgr = CreditScoringEngineR161()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CreditScoringEngineR161()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CreditScoringEngineR161()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CreditScoringEngineR161()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCardLedgerManagerR161:
+    def test_create(self):
+        mgr = CardLedgerManagerR161()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CardLedgerManagerR161()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CardLedgerManagerR161()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CardLedgerManagerR161()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCardPINManagementR162:
+    def test_create(self):
+        mgr = CardPINManagementR162()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CardPINManagementR162()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CardPINManagementR162()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CardPINManagementR162()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCardTokenizationServiceR162:
+    def test_create(self):
+        mgr = CardTokenizationServiceR162()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CardTokenizationServiceR162()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CardTokenizationServiceR162()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CardTokenizationServiceR162()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCreditLimitAdjusterR162:
+    def test_create(self):
+        mgr = CreditLimitAdjusterR162()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CreditLimitAdjusterR162()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CreditLimitAdjusterR162()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CreditLimitAdjusterR162()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCreditRiskAssessorR162:
+    def test_create(self):
+        mgr = CreditRiskAssessorR162()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CreditRiskAssessorR162()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CreditRiskAssessorR162()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CreditRiskAssessorR162()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentCardSettlerR162:
+    def test_create(self):
+        mgr = PaymentCardSettlerR162()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentCardSettlerR162()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentCardSettlerR162()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCardSettlerR162()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCardDisputeProcessorR162:
+    def test_create(self):
+        mgr = CardDisputeProcessorR162()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CardDisputeProcessorR162()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CardDisputeProcessorR162()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CardDisputeProcessorR162()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCreditInterestCalculatorR162:
+    def test_create(self):
+        mgr = CreditInterestCalculatorR162()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CreditInterestCalculatorR162()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CreditInterestCalculatorR162()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CreditInterestCalculatorR162()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCardRewardsProgramR162:
+    def test_create(self):
+        mgr = CardRewardsProgramR162()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CardRewardsProgramR162()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CardRewardsProgramR162()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CardRewardsProgramR162()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCardEMVProcessorR163:
+    def test_create(self):
+        mgr = CardEMVProcessorR163()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CardEMVProcessorR163()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CardEMVProcessorR163()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CardEMVProcessorR163()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCardContactlessHandlerR163:
+    def test_create(self):
+        mgr = CardContactlessHandlerR163()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CardContactlessHandlerR163()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CardContactlessHandlerR163()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CardContactlessHandlerR163()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCreditDrawdownManagerR163:
+    def test_create(self):
+        mgr = CreditDrawdownManagerR163()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CreditDrawdownManagerR163()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CreditDrawdownManagerR163()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CreditDrawdownManagerR163()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCreditRepaymentEngineR163:
+    def test_create(self):
+        mgr = CreditRepaymentEngineR163()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CreditRepaymentEngineR163()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CreditRepaymentEngineR163()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CreditRepaymentEngineR163()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentCardBatchR163:
+    def test_create(self):
+        mgr = PaymentCardBatchR163()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentCardBatchR163()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentCardBatchR163()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCardBatchR163()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCardBINLookupR163:
+    def test_create(self):
+        mgr = CardBINLookupR163()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CardBINLookupR163()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CardBINLookupR163()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CardBINLookupR163()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCreditCollateralTrackerR163:
+    def test_create(self):
+        mgr = CreditCollateralTrackerR163()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CreditCollateralTrackerR163()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CreditCollateralTrackerR163()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CreditCollateralTrackerR163()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCardStatementGeneratorR163:
+    def test_create(self):
+        mgr = CardStatementGeneratorR163()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CardStatementGeneratorR163()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CardStatementGeneratorR163()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CardStatementGeneratorR163()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCardVirtualIssuerR164:
+    def test_create(self):
+        mgr = CardVirtualIssuerR164()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CardVirtualIssuerR164()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CardVirtualIssuerR164()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CardVirtualIssuerR164()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCard3DSecureGatewayR164:
+    def test_create(self):
+        mgr = Card3DSecureGatewayR164()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = Card3DSecureGatewayR164()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = Card3DSecureGatewayR164()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = Card3DSecureGatewayR164()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCreditFacilityReviewR164:
+    def test_create(self):
+        mgr = CreditFacilityReviewR164()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CreditFacilityReviewR164()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CreditFacilityReviewR164()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CreditFacilityReviewR164()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCreditCovenantMonitorR164:
+    def test_create(self):
+        mgr = CreditCovenantMonitorR164()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CreditCovenantMonitorR164()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CreditCovenantMonitorR164()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CreditCovenantMonitorR164()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentCardRefunderR164:
+    def test_create(self):
+        mgr = PaymentCardRefunderR164()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentCardRefunderR164()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentCardRefunderR164()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCardRefunderR164()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCardMerchantSettlerR164:
+    def test_create(self):
+        mgr = CardMerchantSettlerR164()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CardMerchantSettlerR164()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CardMerchantSettlerR164()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CardMerchantSettlerR164()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCreditExposureCalculatorR164:
+    def test_create(self):
+        mgr = CreditExposureCalculatorR164()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CreditExposureCalculatorR164()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CreditExposureCalculatorR164()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CreditExposureCalculatorR164()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCardLoyaltyEngineR164:
+    def test_create(self):
+        mgr = CardLoyaltyEngineR164()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CardLoyaltyEngineR164()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CardLoyaltyEngineR164()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CardLoyaltyEngineR164()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCardPrepaidManagerR165:
+    def test_create(self):
+        mgr = CardPrepaidManagerR165()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CardPrepaidManagerR165()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CardPrepaidManagerR165()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CardPrepaidManagerR165()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCardChargebackEngineR165:
+    def test_create(self):
+        mgr = CardChargebackEngineR165()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CardChargebackEngineR165()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CardChargebackEngineR165()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CardChargebackEngineR165()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCreditLineRenewalR165:
+    def test_create(self):
+        mgr = CreditLineRenewalR165()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CreditLineRenewalR165()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CreditLineRenewalR165()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CreditLineRenewalR165()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCreditUtilizationTrackerR165:
+    def test_create(self):
+        mgr = CreditUtilizationTrackerR165()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CreditUtilizationTrackerR165()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CreditUtilizationTrackerR165()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CreditUtilizationTrackerR165()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentCardReconcilerR165:
+    def test_create(self):
+        mgr = PaymentCardReconcilerR165()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentCardReconcilerR165()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentCardReconcilerR165()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCardReconcilerR165()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCardNetworkRouterR165:
+    def test_create(self):
+        mgr = CardNetworkRouterR165()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CardNetworkRouterR165()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CardNetworkRouterR165()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CardNetworkRouterR165()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCreditProvisioningEngineR165:
+    def test_create(self):
+        mgr = CreditProvisioningEngineR165()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CreditProvisioningEngineR165()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CreditProvisioningEngineR165()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CreditProvisioningEngineR165()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCardComplianceMonitorR165:
+    def test_create(self):
+        mgr = CardComplianceMonitorR165()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CardComplianceMonitorR165()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CardComplianceMonitorR165()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CardComplianceMonitorR165()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCardFleetManagerR166:
+    def test_create(self):
+        mgr = CardFleetManagerR166()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CardFleetManagerR166()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CardFleetManagerR166()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CardFleetManagerR166()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCardCorporateExpenseR166:
+    def test_create(self):
+        mgr = CardCorporateExpenseR166()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CardCorporateExpenseR166()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CardCorporateExpenseR166()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CardCorporateExpenseR166()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCreditFacilityDrawdownR166:
+    def test_create(self):
+        mgr = CreditFacilityDrawdownR166()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CreditFacilityDrawdownR166()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CreditFacilityDrawdownR166()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CreditFacilityDrawdownR166()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCreditRatingEngineR166:
+    def test_create(self):
+        mgr = CreditRatingEngineR166()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CreditRatingEngineR166()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CreditRatingEngineR166()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CreditRatingEngineR166()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentCardSwitchR166:
+    def test_create(self):
+        mgr = PaymentCardSwitchR166()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentCardSwitchR166()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentCardSwitchR166()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCardSwitchR166()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCardSecurityModuleR166:
+    def test_create(self):
+        mgr = CardSecurityModuleR166()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CardSecurityModuleR166()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CardSecurityModuleR166()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CardSecurityModuleR166()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCreditWorkoutManagerR166:
+    def test_create(self):
+        mgr = CreditWorkoutManagerR166()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CreditWorkoutManagerR166()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CreditWorkoutManagerR166()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CreditWorkoutManagerR166()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCardAnalyticsDashboardR166:
+    def test_create(self):
+        mgr = CardAnalyticsDashboardR166()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CardAnalyticsDashboardR166()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CardAnalyticsDashboardR166()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CardAnalyticsDashboardR166()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCardDigitalWalletR167:
+    def test_create(self):
+        mgr = CardDigitalWalletR167()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CardDigitalWalletR167()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CardDigitalWalletR167()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CardDigitalWalletR167()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCardApplePayIntegratorR167:
+    def test_create(self):
+        mgr = CardApplePayIntegratorR167()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CardApplePayIntegratorR167()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CardApplePayIntegratorR167()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CardApplePayIntegratorR167()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCreditLineMonitorR167:
+    def test_create(self):
+        mgr = CreditLineMonitorR167()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CreditLineMonitorR167()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CreditLineMonitorR167()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CreditLineMonitorR167()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCreditDecisionEngineR167:
+    def test_create(self):
+        mgr = CreditDecisionEngineR167()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CreditDecisionEngineR167()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CreditDecisionEngineR167()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CreditDecisionEngineR167()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentCardTokenVaultR167:
+    def test_create(self):
+        mgr = PaymentCardTokenVaultR167()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentCardTokenVaultR167()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentCardTokenVaultR167()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCardTokenVaultR167()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCardTransactionLimiterR167:
+    def test_create(self):
+        mgr = CardTransactionLimiterR167()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CardTransactionLimiterR167()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CardTransactionLimiterR167()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CardTransactionLimiterR167()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCreditPortfolioManagerR167:
+    def test_create(self):
+        mgr = CreditPortfolioManagerR167()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CreditPortfolioManagerR167()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CreditPortfolioManagerR167()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CreditPortfolioManagerR167()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCardNotificationServiceR167:
+    def test_create(self):
+        mgr = CardNotificationServiceR167()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CardNotificationServiceR167()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CardNotificationServiceR167()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CardNotificationServiceR167()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCardGooglePayAdapterR168:
+    def test_create(self):
+        mgr = CardGooglePayAdapterR168()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CardGooglePayAdapterR168()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CardGooglePayAdapterR168()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CardGooglePayAdapterR168()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCardSamsungPayBridgeR168:
+    def test_create(self):
+        mgr = CardSamsungPayBridgeR168()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CardSamsungPayBridgeR168()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CardSamsungPayBridgeR168()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CardSamsungPayBridgeR168()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCreditFacilityAmendmentR168:
+    def test_create(self):
+        mgr = CreditFacilityAmendmentR168()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CreditFacilityAmendmentR168()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CreditFacilityAmendmentR168()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CreditFacilityAmendmentR168()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCreditStressTestR168:
+    def test_create(self):
+        mgr = CreditStressTestR168()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CreditStressTestR168()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CreditStressTestR168()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CreditStressTestR168()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentCardFeeCalcR168:
+    def test_create(self):
+        mgr = PaymentCardFeeCalcR168()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentCardFeeCalcR168()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentCardFeeCalcR168()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCardFeeCalcR168()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCardBlockManagerR168:
+    def test_create(self):
+        mgr = CardBlockManagerR168()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CardBlockManagerR168()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CardBlockManagerR168()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CardBlockManagerR168()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCreditLossProvisionR168:
+    def test_create(self):
+        mgr = CreditLossProvisionR168()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CreditLossProvisionR168()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CreditLossProvisionR168()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CreditLossProvisionR168()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCardReportingEngineR168:
+    def test_create(self):
+        mgr = CardReportingEngineR168()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CardReportingEngineR168()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CardReportingEngineR168()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CardReportingEngineR168()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCardInstantIssueR169:
+    def test_create(self):
+        mgr = CardInstantIssueR169()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CardInstantIssueR169()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CardInstantIssueR169()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CardInstantIssueR169()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCardActivationServiceR169:
+    def test_create(self):
+        mgr = CardActivationServiceR169()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CardActivationServiceR169()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CardActivationServiceR169()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CardActivationServiceR169()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCreditLineUtilizationR169:
+    def test_create(self):
+        mgr = CreditLineUtilizationR169()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CreditLineUtilizationR169()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CreditLineUtilizationR169()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CreditLineUtilizationR169()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCreditRiskMitigationR169:
+    def test_create(self):
+        mgr = CreditRiskMitigationR169()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CreditRiskMitigationR169()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CreditRiskMitigationR169()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CreditRiskMitigationR169()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentCardFXConverterR169:
+    def test_create(self):
+        mgr = PaymentCardFXConverterR169()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentCardFXConverterR169()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentCardFXConverterR169()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCardFXConverterR169()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCardExpiryManagerR169:
+    def test_create(self):
+        mgr = CardExpiryManagerR169()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CardExpiryManagerR169()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CardExpiryManagerR169()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CardExpiryManagerR169()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCreditFacilityCloserR169:
+    def test_create(self):
+        mgr = CreditFacilityCloserR169()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CreditFacilityCloserR169()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CreditFacilityCloserR169()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CreditFacilityCloserR169()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCardAuditTrailR169:
+    def test_create(self):
+        mgr = CardAuditTrailR169()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CardAuditTrailR169()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CardAuditTrailR169()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CardAuditTrailR169()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCardMultiCurrencyR170:
+    def test_create(self):
+        mgr = CardMultiCurrencyR170()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CardMultiCurrencyR170()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CardMultiCurrencyR170()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CardMultiCurrencyR170()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCardDynamicCVVR170:
+    def test_create(self):
+        mgr = CardDynamicCVVR170()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CardDynamicCVVR170()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CardDynamicCVVR170()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CardDynamicCVVR170()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCreditRevolvingLineR170:
+    def test_create(self):
+        mgr = CreditRevolvingLineR170()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CreditRevolvingLineR170()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CreditRevolvingLineR170()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CreditRevolvingLineR170()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCreditInterestAccrualR170:
+    def test_create(self):
+        mgr = CreditInterestAccrualR170()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CreditInterestAccrualR170()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CreditInterestAccrualR170()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CreditInterestAccrualR170()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentCardDCCR170:
+    def test_create(self):
+        mgr = PaymentCardDCCR170()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentCardDCCR170()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentCardDCCR170()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCardDCCR170()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCardVelocityCheckerR170:
+    def test_create(self):
+        mgr = CardVelocityCheckerR170()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CardVelocityCheckerR170()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CardVelocityCheckerR170()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CardVelocityCheckerR170()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCreditFacilityRestructureR170:
+    def test_create(self):
+        mgr = CreditFacilityRestructureR170()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CreditFacilityRestructureR170()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CreditFacilityRestructureR170()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CreditFacilityRestructureR170()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestCardCustomerPortalR170:
+    def test_create(self):
+        mgr = CardCustomerPortalR170()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = CardCustomerPortalR170()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = CardCustomerPortalR170()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = CardCustomerPortalR170()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentRealTimeAnalyticsR171:
+    def test_create(self):
+        mgr = PaymentRealTimeAnalyticsR171()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentRealTimeAnalyticsR171()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentRealTimeAnalyticsR171()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentRealTimeAnalyticsR171()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantAPIPerformanceR171:
+    def test_create(self):
+        mgr = TenantAPIPerformanceR171()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantAPIPerformanceR171()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantAPIPerformanceR171()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantAPIPerformanceR171()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentCrossBorderMonitorR171:
+    def test_create(self):
+        mgr = PaymentCrossBorderMonitorR171()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentCrossBorderMonitorR171()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentCrossBorderMonitorR171()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCrossBorderMonitorR171()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestAPITrafficAnalyzerR171:
+    def test_create(self):
+        mgr = APITrafficAnalyzerR171()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = APITrafficAnalyzerR171()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = APITrafficAnalyzerR171()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = APITrafficAnalyzerR171()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentNostroOptV2R171:
+    def test_create(self):
+        mgr = PaymentNostroOptV2R171()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentNostroOptV2R171()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentNostroOptV2R171()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentNostroOptV2R171()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantComplianceAutomatorR171:
+    def test_create(self):
+        mgr = TenantComplianceAutomatorR171()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantComplianceAutomatorR171()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantComplianceAutomatorR171()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantComplianceAutomatorR171()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentSettlementMonitorV2R171:
+    def test_create(self):
+        mgr = PaymentSettlementMonitorV2R171()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentSettlementMonitorV2R171()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentSettlementMonitorV2R171()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSettlementMonitorV2R171()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestSystemEventProcessorR171:
+    def test_create(self):
+        mgr = SystemEventProcessorR171()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = SystemEventProcessorR171()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = SystemEventProcessorR171()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SystemEventProcessorR171()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentBatchOptimizerV2R172:
+    def test_create(self):
+        mgr = PaymentBatchOptimizerV2R172()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentBatchOptimizerV2R172()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentBatchOptimizerV2R172()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentBatchOptimizerV2R172()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantDataQualityV2R172:
+    def test_create(self):
+        mgr = TenantDataQualityV2R172()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantDataQualityV2R172()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantDataQualityV2R172()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantDataQualityV2R172()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentCurrencyRiskMonitorR172:
+    def test_create(self):
+        mgr = PaymentCurrencyRiskMonitorR172()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentCurrencyRiskMonitorR172()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentCurrencyRiskMonitorR172()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCurrencyRiskMonitorR172()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestAPIEndpointOptimizerR172:
+    def test_create(self):
+        mgr = APIEndpointOptimizerR172()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = APIEndpointOptimizerR172()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = APIEndpointOptimizerR172()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = APIEndpointOptimizerR172()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentFraudPatternR172:
+    def test_create(self):
+        mgr = PaymentFraudPatternR172()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentFraudPatternR172()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentFraudPatternR172()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentFraudPatternR172()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantAccessAnalyzerR172:
+    def test_create(self):
+        mgr = TenantAccessAnalyzerR172()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantAccessAnalyzerR172()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantAccessAnalyzerR172()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantAccessAnalyzerR172()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentClearingMonitorV2R172:
+    def test_create(self):
+        mgr = PaymentClearingMonitorV2R172()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentClearingMonitorV2R172()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentClearingMonitorV2R172()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentClearingMonitorV2R172()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestSystemResourceMonitorR172:
+    def test_create(self):
+        mgr = SystemResourceMonitorR172()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = SystemResourceMonitorR172()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = SystemResourceMonitorR172()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SystemResourceMonitorR172()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentInstantPayR173:
+    def test_create(self):
+        mgr = PaymentInstantPayR173()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentInstantPayR173()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentInstantPayR173()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentInstantPayR173()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantRoleAnalyzerR173:
+    def test_create(self):
+        mgr = TenantRoleAnalyzerR173()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantRoleAnalyzerR173()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantRoleAnalyzerR173()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantRoleAnalyzerR173()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentSWIFTMonitorV2R173:
+    def test_create(self):
+        mgr = PaymentSWIFTMonitorV2R173()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentSWIFTMonitorV2R173()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentSWIFTMonitorV2R173()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSWIFTMonitorV2R173()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestAPIRequestOptimizerR173:
+    def test_create(self):
+        mgr = APIRequestOptimizerR173()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = APIRequestOptimizerR173()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = APIRequestOptimizerR173()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = APIRequestOptimizerR173()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentRiskDashboardR173:
+    def test_create(self):
+        mgr = PaymentRiskDashboardR173()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentRiskDashboardR173()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentRiskDashboardR173()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentRiskDashboardR173()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantNotificationAnalyzerR173:
+    def test_create(self):
+        mgr = TenantNotificationAnalyzerR173()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantNotificationAnalyzerR173()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantNotificationAnalyzerR173()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantNotificationAnalyzerR173()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentEscrowDashboardR173:
+    def test_create(self):
+        mgr = PaymentEscrowDashboardR173()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentEscrowDashboardR173()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentEscrowDashboardR173()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentEscrowDashboardR173()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestSystemHealthDashboardR173:
+    def test_create(self):
+        mgr = SystemHealthDashboardR173()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = SystemHealthDashboardR173()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = SystemHealthDashboardR173()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SystemHealthDashboardR173()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentLiquidityMonitorV2R174:
+    def test_create(self):
+        mgr = PaymentLiquidityMonitorV2R174()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentLiquidityMonitorV2R174()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentLiquidityMonitorV2R174()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentLiquidityMonitorV2R174()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantBillingAnalyzerR174:
+    def test_create(self):
+        mgr = TenantBillingAnalyzerR174()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantBillingAnalyzerR174()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantBillingAnalyzerR174()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantBillingAnalyzerR174()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentComplianceDashR174:
+    def test_create(self):
+        mgr = PaymentComplianceDashR174()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentComplianceDashR174()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentComplianceDashR174()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentComplianceDashR174()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestAPISchemaMonitorR174:
+    def test_create(self):
+        mgr = APISchemaMonitorR174()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = APISchemaMonitorR174()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = APISchemaMonitorR174()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = APISchemaMonitorR174()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentNostroMonitorV2R174:
+    def test_create(self):
+        mgr = PaymentNostroMonitorV2R174()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentNostroMonitorV2R174()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentNostroMonitorV2R174()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentNostroMonitorV2R174()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantSecurityDashboardR174:
+    def test_create(self):
+        mgr = TenantSecurityDashboardR174()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantSecurityDashboardR174()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantSecurityDashboardR174()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantSecurityDashboardR174()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentValueDateMonitorR174:
+    def test_create(self):
+        mgr = PaymentValueDateMonitorR174()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentValueDateMonitorR174()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentValueDateMonitorR174()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentValueDateMonitorR174()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestSystemAutoScalerDashR174:
+    def test_create(self):
+        mgr = SystemAutoScalerDashR174()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = SystemAutoScalerDashR174()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = SystemAutoScalerDashR174()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SystemAutoScalerDashR174()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentReturnAnalyzerR175:
+    def test_create(self):
+        mgr = PaymentReturnAnalyzerR175()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentReturnAnalyzerR175()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentReturnAnalyzerR175()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentReturnAnalyzerR175()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantAuditAnalyzerV2R175:
+    def test_create(self):
+        mgr = TenantAuditAnalyzerV2R175()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantAuditAnalyzerV2R175()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantAuditAnalyzerV2R175()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantAuditAnalyzerV2R175()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentSTPDashboardR175:
+    def test_create(self):
+        mgr = PaymentSTPDashboardR175()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentSTPDashboardR175()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentSTPDashboardR175()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSTPDashboardR175()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestAPIGatewayAnalyzerR175:
+    def test_create(self):
+        mgr = APIGatewayAnalyzerR175()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = APIGatewayAnalyzerR175()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = APIGatewayAnalyzerR175()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = APIGatewayAnalyzerR175()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentCorrespondentAnalyzerR175:
+    def test_create(self):
+        mgr = PaymentCorrespondentAnalyzerR175()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentCorrespondentAnalyzerR175()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentCorrespondentAnalyzerR175()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCorrespondentAnalyzerR175()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantConfigAnalyzerR175:
+    def test_create(self):
+        mgr = TenantConfigAnalyzerR175()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantConfigAnalyzerR175()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantConfigAnalyzerR175()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantConfigAnalyzerR175()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentSwiftGPIDashV2R175:
+    def test_create(self):
+        mgr = PaymentSwiftGPIDashV2R175()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentSwiftGPIDashV2R175()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentSwiftGPIDashV2R175()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSwiftGPIDashV2R175()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestSystemBackupAnalyzerR175:
+    def test_create(self):
+        mgr = SystemBackupAnalyzerR175()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = SystemBackupAnalyzerR175()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = SystemBackupAnalyzerR175()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SystemBackupAnalyzerR175()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentCashPoolAnalyzerR176:
+    def test_create(self):
+        mgr = PaymentCashPoolAnalyzerR176()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentCashPoolAnalyzerR176()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentCashPoolAnalyzerR176()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCashPoolAnalyzerR176()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantUsageAnalyzerV2R176:
+    def test_create(self):
+        mgr = TenantUsageAnalyzerV2R176()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantUsageAnalyzerV2R176()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantUsageAnalyzerV2R176()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantUsageAnalyzerV2R176()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentRegReportDashR176:
+    def test_create(self):
+        mgr = PaymentRegReportDashR176()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentRegReportDashR176()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentRegReportDashR176()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentRegReportDashR176()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestAPIVersionAnalyzerR176:
+    def test_create(self):
+        mgr = APIVersionAnalyzerR176()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = APIVersionAnalyzerR176()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = APIVersionAnalyzerR176()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = APIVersionAnalyzerR176()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentNettingDashboardR176:
+    def test_create(self):
+        mgr = PaymentNettingDashboardR176()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentNettingDashboardR176()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentNettingDashboardR176()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentNettingDashboardR176()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantComplianceDashV3R176:
+    def test_create(self):
+        mgr = TenantComplianceDashV3R176()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantComplianceDashV3R176()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantComplianceDashV3R176()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantComplianceDashV3R176()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentDebitDashboardR176:
+    def test_create(self):
+        mgr = PaymentDebitDashboardR176()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentDebitDashboardR176()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentDebitDashboardR176()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentDebitDashboardR176()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestSystemDiskAnalyzerR176:
+    def test_create(self):
+        mgr = SystemDiskAnalyzerR176()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = SystemDiskAnalyzerR176()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = SystemDiskAnalyzerR176()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SystemDiskAnalyzerR176()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentIntraGroupDashR177:
+    def test_create(self):
+        mgr = PaymentIntraGroupDashR177()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentIntraGroupDashR177()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentIntraGroupDashR177()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentIntraGroupDashR177()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantDataAnalyzerV2R177:
+    def test_create(self):
+        mgr = TenantDataAnalyzerV2R177()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantDataAnalyzerV2R177()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantDataAnalyzerV2R177()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantDataAnalyzerV2R177()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentSwiftMTDashR177:
+    def test_create(self):
+        mgr = PaymentSwiftMTDashR177()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentSwiftMTDashR177()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentSwiftMTDashR177()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSwiftMTDashR177()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestAPIResponseAnalyzerR177:
+    def test_create(self):
+        mgr = APIResponseAnalyzerR177()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = APIResponseAnalyzerR177()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = APIResponseAnalyzerR177()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = APIResponseAnalyzerR177()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentFeeDashboardR177:
+    def test_create(self):
+        mgr = PaymentFeeDashboardR177()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentFeeDashboardR177()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentFeeDashboardR177()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentFeeDashboardR177()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantLicenseDashboardR177:
+    def test_create(self):
+        mgr = TenantLicenseDashboardR177()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantLicenseDashboardR177()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantLicenseDashboardR177()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantLicenseDashboardR177()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentReconDashboardR177:
+    def test_create(self):
+        mgr = PaymentReconDashboardR177()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentReconDashboardR177()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentReconDashboardR177()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentReconDashboardR177()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestSystemCPUAnalyzerR177:
+    def test_create(self):
+        mgr = SystemCPUAnalyzerR177()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = SystemCPUAnalyzerR177()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = SystemCPUAnalyzerR177()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SystemCPUAnalyzerR177()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentBeneficiaryDashR178:
+    def test_create(self):
+        mgr = PaymentBeneficiaryDashR178()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentBeneficiaryDashR178()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentBeneficiaryDashR178()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentBeneficiaryDashR178()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantSessionAnalyzerR178:
+    def test_create(self):
+        mgr = TenantSessionAnalyzerR178()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantSessionAnalyzerR178()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantSessionAnalyzerR178()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantSessionAnalyzerR178()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentCutoffDashboardR178:
+    def test_create(self):
+        mgr = PaymentCutoffDashboardR178()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentCutoffDashboardR178()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentCutoffDashboardR178()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCutoffDashboardR178()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestAPIRateAnalyzerR178:
+    def test_create(self):
+        mgr = APIRateAnalyzerR178()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = APIRateAnalyzerR178()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = APIRateAnalyzerR178()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = APIRateAnalyzerR178()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentNostroDashboardV2R178:
+    def test_create(self):
+        mgr = PaymentNostroDashboardV2R178()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentNostroDashboardV2R178()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentNostroDashboardV2R178()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentNostroDashboardV2R178()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantFeatureDashboardR178:
+    def test_create(self):
+        mgr = TenantFeatureDashboardR178()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantFeatureDashboardR178()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantFeatureDashboardR178()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantFeatureDashboardR178()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentSettlementDashV3R178:
+    def test_create(self):
+        mgr = PaymentSettlementDashV3R178()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentSettlementDashV3R178()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentSettlementDashV3R178()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSettlementDashV3R178()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestSystemMemoryAnalyzerR178:
+    def test_create(self):
+        mgr = SystemMemoryAnalyzerR178()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = SystemMemoryAnalyzerR178()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = SystemMemoryAnalyzerR178()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SystemMemoryAnalyzerR178()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentSanctionsDashR179:
+    def test_create(self):
+        mgr = PaymentSanctionsDashR179()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentSanctionsDashR179()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentSanctionsDashR179()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSanctionsDashR179()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantWebhookAnalyzerR179:
+    def test_create(self):
+        mgr = TenantWebhookAnalyzerR179()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantWebhookAnalyzerR179()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantWebhookAnalyzerR179()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantWebhookAnalyzerR179()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentClearingDashV2R179:
+    def test_create(self):
+        mgr = PaymentClearingDashV2R179()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentClearingDashV2R179()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentClearingDashV2R179()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentClearingDashV2R179()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestAPIDocDashboardR179:
+    def test_create(self):
+        mgr = APIDocDashboardR179()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = APIDocDashboardR179()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = APIDocDashboardR179()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = APIDocDashboardR179()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentAccountDashboardR179:
+    def test_create(self):
+        mgr = PaymentAccountDashboardR179()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentAccountDashboardR179()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentAccountDashboardR179()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentAccountDashboardR179()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantRBACDashboardR179:
+    def test_create(self):
+        mgr = TenantRBACDashboardR179()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantRBACDashboardR179()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantRBACDashboardR179()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantRBACDashboardR179()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentSwiftDashV2R179:
+    def test_create(self):
+        mgr = PaymentSwiftDashV2R179()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentSwiftDashV2R179()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentSwiftDashV2R179()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSwiftDashV2R179()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestSystemThreadAnalyzerR179:
+    def test_create(self):
+        mgr = SystemThreadAnalyzerR179()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = SystemThreadAnalyzerR179()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = SystemThreadAnalyzerR179()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SystemThreadAnalyzerR179()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentDuplicateDashR180:
+    def test_create(self):
+        mgr = PaymentDuplicateDashR180()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentDuplicateDashR180()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentDuplicateDashR180()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentDuplicateDashR180()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantIPAnalyzerR180:
+    def test_create(self):
+        mgr = TenantIPAnalyzerR180()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantIPAnalyzerR180()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantIPAnalyzerR180()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantIPAnalyzerR180()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentLiquidityDashV3R180:
+    def test_create(self):
+        mgr = PaymentLiquidityDashV3R180()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentLiquidityDashV3R180()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentLiquidityDashV3R180()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentLiquidityDashV3R180()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestAPICORSDashboardR180:
+    def test_create(self):
+        mgr = APICORSDashboardR180()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = APICORSDashboardR180()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = APICORSDashboardR180()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = APICORSDashboardR180()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentNostroAlertDashR180:
+    def test_create(self):
+        mgr = PaymentNostroAlertDashR180()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentNostroAlertDashR180()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentNostroAlertDashR180()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentNostroAlertDashR180()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantMFADashboardR180:
+    def test_create(self):
+        mgr = TenantMFADashboardR180()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantMFADashboardR180()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantMFADashboardR180()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantMFADashboardR180()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentSchemeAnalyzerR180:
+    def test_create(self):
+        mgr = PaymentSchemeAnalyzerR180()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentSchemeAnalyzerR180()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentSchemeAnalyzerR180()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSchemeAnalyzerR180()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestSystemConnectionAnalyzerR180:
+    def test_create(self):
+        mgr = SystemConnectionAnalyzerR180()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = SystemConnectionAnalyzerR180()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = SystemConnectionAnalyzerR180()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SystemConnectionAnalyzerR180()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentBulkFileDashR181:
+    def test_create(self):
+        mgr = PaymentBulkFileDashR181()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentBulkFileDashR181()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentBulkFileDashR181()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentBulkFileDashR181()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantPasswordAnalyzerR181:
+    def test_create(self):
+        mgr = TenantPasswordAnalyzerR181()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantPasswordAnalyzerR181()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantPasswordAnalyzerR181()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantPasswordAnalyzerR181()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentHedgingDashR181:
+    def test_create(self):
+        mgr = PaymentHedgingDashR181()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentHedgingDashR181()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentHedgingDashR181()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentHedgingDashR181()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestAPILogDashboardR181:
+    def test_create(self):
+        mgr = APILogDashboardR181()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = APILogDashboardR181()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = APILogDashboardR181()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = APILogDashboardR181()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentClearingWindowDashR181:
+    def test_create(self):
+        mgr = PaymentClearingWindowDashR181()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentClearingWindowDashR181()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentClearingWindowDashR181()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentClearingWindowDashR181()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantOAuthDashboardR181:
+    def test_create(self):
+        mgr = TenantOAuthDashboardR181()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantOAuthDashboardR181()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantOAuthDashboardR181()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantOAuthDashboardR181()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentSwiftAckDashR181:
+    def test_create(self):
+        mgr = PaymentSwiftAckDashR181()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentSwiftAckDashR181()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentSwiftAckDashR181()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSwiftAckDashR181()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestSystemQueueAnalyzerR181:
+    def test_create(self):
+        mgr = SystemQueueAnalyzerR181()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = SystemQueueAnalyzerR181()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = SystemQueueAnalyzerR181()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SystemQueueAnalyzerR181()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentDirectDebitDashR182:
+    def test_create(self):
+        mgr = PaymentDirectDebitDashR182()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentDirectDebitDashR182()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentDirectDebitDashR182()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentDirectDebitDashR182()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantQuotaDashboardR182:
+    def test_create(self):
+        mgr = TenantQuotaDashboardR182()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantQuotaDashboardR182()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantQuotaDashboardR182()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantQuotaDashboardR182()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentNostroFundingDashR182:
+    def test_create(self):
+        mgr = PaymentNostroFundingDashR182()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentNostroFundingDashR182()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentNostroFundingDashR182()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentNostroFundingDashR182()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestAPIEndpointDashV2R182:
+    def test_create(self):
+        mgr = APIEndpointDashV2R182()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = APIEndpointDashV2R182()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = APIEndpointDashV2R182()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = APIEndpointDashV2R182()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentRegHoldDashR182:
+    def test_create(self):
+        mgr = PaymentRegHoldDashR182()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentRegHoldDashR182()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentRegHoldDashR182()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentRegHoldDashR182()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantSSODashboardR182:
+    def test_create(self):
+        mgr = TenantSSODashboardR182()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantSSODashboardR182()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantSSODashboardR182()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantSSODashboardR182()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentBatchDashboardR182:
+    def test_create(self):
+        mgr = PaymentBatchDashboardR182()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentBatchDashboardR182()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentBatchDashboardR182()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentBatchDashboardR182()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestSystemStorageAnalyzerR182:
+    def test_create(self):
+        mgr = SystemStorageAnalyzerR182()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = SystemStorageAnalyzerR182()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = SystemStorageAnalyzerR182()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SystemStorageAnalyzerR182()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentMandateDashR183:
+    def test_create(self):
+        mgr = PaymentMandateDashR183()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentMandateDashR183()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentMandateDashR183()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentMandateDashR183()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantRetentionDashR183:
+    def test_create(self):
+        mgr = TenantRetentionDashR183()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantRetentionDashR183()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantRetentionDashR183()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantRetentionDashR183()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentCrossCurrencyDashR183:
+    def test_create(self):
+        mgr = PaymentCrossCurrencyDashR183()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentCrossCurrencyDashR183()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentCrossCurrencyDashR183()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCrossCurrencyDashR183()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestAPIWSBroadcastDashR183:
+    def test_create(self):
+        mgr = APIWSBroadcastDashR183()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = APIWSBroadcastDashR183()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = APIWSBroadcastDashR183()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = APIWSBroadcastDashR183()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentNostroInterestDashR183:
+    def test_create(self):
+        mgr = PaymentNostroInterestDashR183()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentNostroInterestDashR183()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentNostroInterestDashR183()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentNostroInterestDashR183()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantAuditLogDashR183:
+    def test_create(self):
+        mgr = TenantAuditLogDashR183()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantAuditLogDashR183()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantAuditLogDashR183()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantAuditLogDashR183()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentRecallDashR183:
+    def test_create(self):
+        mgr = PaymentRecallDashR183()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentRecallDashR183()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentRecallDashR183()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentRecallDashR183()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestSystemCronDashboardR183:
+    def test_create(self):
+        mgr = SystemCronDashboardR183()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = SystemCronDashboardR183()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = SystemCronDashboardR183()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SystemCronDashboardR183()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentStandingOrderDashR184:
+    def test_create(self):
+        mgr = PaymentStandingOrderDashR184()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentStandingOrderDashR184()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentStandingOrderDashR184()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentStandingOrderDashR184()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantComplianceWFDashR184:
+    def test_create(self):
+        mgr = TenantComplianceWFDashR184()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantComplianceWFDashR184()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantComplianceWFDashR184()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantComplianceWFDashR184()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentFXForwardDashR184:
+    def test_create(self):
+        mgr = PaymentFXForwardDashR184()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentFXForwardDashR184()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentFXForwardDashR184()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentFXForwardDashR184()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestAPIGraphQLDashR184:
+    def test_create(self):
+        mgr = APIGraphQLDashR184()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = APIGraphQLDashR184()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = APIGraphQLDashR184()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = APIGraphQLDashR184()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentClearingExceptionDashR184:
+    def test_create(self):
+        mgr = PaymentClearingExceptionDashR184()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentClearingExceptionDashR184()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentClearingExceptionDashR184()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentClearingExceptionDashR184()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantAccessReviewDashR184:
+    def test_create(self):
+        mgr = TenantAccessReviewDashR184()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantAccessReviewDashR184()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantAccessReviewDashR184()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantAccessReviewDashR184()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentSwiftFieldDashR184:
+    def test_create(self):
+        mgr = PaymentSwiftFieldDashR184()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentSwiftFieldDashR184()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentSwiftFieldDashR184()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSwiftFieldDashR184()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestSystemResourceDashR184:
+    def test_create(self):
+        mgr = SystemResourceDashR184()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = SystemResourceDashR184()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = SystemResourceDashR184()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SystemResourceDashR184()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentPayrollDashR185:
+    def test_create(self):
+        mgr = PaymentPayrollDashR185()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentPayrollDashR185()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentPayrollDashR185()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentPayrollDashR185()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantLineageDashR185:
+    def test_create(self):
+        mgr = TenantLineageDashR185()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantLineageDashR185()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantLineageDashR185()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantLineageDashR185()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentNostroStatementDashR185:
+    def test_create(self):
+        mgr = PaymentNostroStatementDashR185()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentNostroStatementDashR185()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentNostroStatementDashR185()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentNostroStatementDashR185()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestAPIRateLimitDashR185:
+    def test_create(self):
+        mgr = APIRateLimitDashR185()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = APIRateLimitDashR185()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = APIRateLimitDashR185()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = APIRateLimitDashR185()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentBeneficiaryDashV2R185:
+    def test_create(self):
+        mgr = PaymentBeneficiaryDashV2R185()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentBeneficiaryDashV2R185()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentBeneficiaryDashV2R185()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentBeneficiaryDashV2R185()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantKeyMgmtDashR185:
+    def test_create(self):
+        mgr = TenantKeyMgmtDashR185()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantKeyMgmtDashR185()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantKeyMgmtDashR185()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantKeyMgmtDashR185()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentSettlementConfirmDashR185:
+    def test_create(self):
+        mgr = PaymentSettlementConfirmDashR185()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentSettlementConfirmDashR185()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentSettlementConfirmDashR185()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSettlementConfirmDashR185()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestSystemLatencyDashR185:
+    def test_create(self):
+        mgr = SystemLatencyDashR185()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = SystemLatencyDashR185()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = SystemLatencyDashR185()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SystemLatencyDashR185()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentTaxDashR186:
+    def test_create(self):
+        mgr = PaymentTaxDashR186()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentTaxDashR186()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentTaxDashR186()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentTaxDashR186()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantGDPRDashR186:
+    def test_create(self):
+        mgr = TenantGDPRDashR186()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantGDPRDashR186()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantGDPRDashR186()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantGDPRDashR186()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentClearingHouseDashR186:
+    def test_create(self):
+        mgr = PaymentClearingHouseDashR186()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentClearingHouseDashR186()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentClearingHouseDashR186()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentClearingHouseDashR186()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestAPIRetryDashR186:
+    def test_create(self):
+        mgr = APIRetryDashR186()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = APIRetryDashR186()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = APIRetryDashR186()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = APIRetryDashR186()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentNostroPoolDashR186:
+    def test_create(self):
+        mgr = PaymentNostroPoolDashR186()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentNostroPoolDashR186()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentNostroPoolDashR186()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentNostroPoolDashR186()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantCertMgrDashR186:
+    def test_create(self):
+        mgr = TenantCertMgrDashR186()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantCertMgrDashR186()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantCertMgrDashR186()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantCertMgrDashR186()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentSwiftGPINotifyDashR186:
+    def test_create(self):
+        mgr = PaymentSwiftGPINotifyDashR186()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentSwiftGPINotifyDashR186()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentSwiftGPINotifyDashR186()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSwiftGPINotifyDashR186()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestSystemDNSDashR186:
+    def test_create(self):
+        mgr = SystemDNSDashR186()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = SystemDNSDashR186()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = SystemDNSDashR186()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SystemDNSDashR186()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentEscrowDisputeDashR187:
+    def test_create(self):
+        mgr = PaymentEscrowDisputeDashR187()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentEscrowDisputeDashR187()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentEscrowDisputeDashR187()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentEscrowDisputeDashR187()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantDataClassDashR187:
+    def test_create(self):
+        mgr = TenantDataClassDashR187()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantDataClassDashR187()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantDataClassDashR187()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantDataClassDashR187()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentLiquidityStressDashR187:
+    def test_create(self):
+        mgr = PaymentLiquidityStressDashR187()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentLiquidityStressDashR187()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentLiquidityStressDashR187()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentLiquidityStressDashR187()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestAPISchemaEvoDashR187:
+    def test_create(self):
+        mgr = APISchemaEvoDashR187()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = APISchemaEvoDashR187()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = APISchemaEvoDashR187()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = APISchemaEvoDashR187()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentAcctValDashR187:
+    def test_create(self):
+        mgr = PaymentAcctValDashR187()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentAcctValDashR187()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentAcctValDashR187()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentAcctValDashR187()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantIncidentDashR187:
+    def test_create(self):
+        mgr = TenantIncidentDashR187()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantIncidentDashR187()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantIncidentDashR187()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantIncidentDashR187()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentSettleWindowDashR187:
+    def test_create(self):
+        mgr = PaymentSettleWindowDashR187()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentSettleWindowDashR187()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentSettleWindowDashR187()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSettleWindowDashR187()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestSystemFirewallDashR187:
+    def test_create(self):
+        mgr = SystemFirewallDashR187()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = SystemFirewallDashR187()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = SystemFirewallDashR187()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SystemFirewallDashR187()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentChargebackDashR188:
+    def test_create(self):
+        mgr = PaymentChargebackDashR188()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentChargebackDashR188()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentChargebackDashR188()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentChargebackDashR188()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantMultiRegionDashR188:
+    def test_create(self):
+        mgr = TenantMultiRegionDashR188()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantMultiRegionDashR188()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantMultiRegionDashR188()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantMultiRegionDashR188()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentNostroOverdraftDashR188:
+    def test_create(self):
+        mgr = PaymentNostroOverdraftDashR188()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentNostroOverdraftDashR188()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentNostroOverdraftDashR188()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentNostroOverdraftDashR188()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestAPITrafficMirrorDashR188:
+    def test_create(self):
+        mgr = APITrafficMirrorDashR188()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = APITrafficMirrorDashR188()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = APITrafficMirrorDashR188()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = APITrafficMirrorDashR188()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentClearingPriorityDashR188:
+    def test_create(self):
+        mgr = PaymentClearingPriorityDashR188()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentClearingPriorityDashR188()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentClearingPriorityDashR188()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentClearingPriorityDashR188()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantBackupDashR188:
+    def test_create(self):
+        mgr = TenantBackupDashR188()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantBackupDashR188()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantBackupDashR188()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantBackupDashR188()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentSwiftMXDashR188:
+    def test_create(self):
+        mgr = PaymentSwiftMXDashR188()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentSwiftMXDashR188()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentSwiftMXDashR188()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSwiftMXDashR188()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestSystemLoadShedDashR188:
+    def test_create(self):
+        mgr = SystemLoadShedDashR188()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = SystemLoadShedDashR188()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = SystemLoadShedDashR188()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SystemLoadShedDashR188()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentBulkReconDashR189:
+    def test_create(self):
+        mgr = PaymentBulkReconDashR189()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentBulkReconDashR189()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentBulkReconDashR189()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentBulkReconDashR189()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantComplianceReportDashR189:
+    def test_create(self):
+        mgr = TenantComplianceReportDashR189()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantComplianceReportDashR189()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantComplianceReportDashR189()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantComplianceReportDashR189()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentCurrencyExposureDashR189:
+    def test_create(self):
+        mgr = PaymentCurrencyExposureDashR189()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentCurrencyExposureDashR189()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentCurrencyExposureDashR189()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCurrencyExposureDashR189()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestAPIHealthDashV2R189:
+    def test_create(self):
+        mgr = APIHealthDashV2R189()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = APIHealthDashV2R189()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = APIHealthDashV2R189()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = APIHealthDashV2R189()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentNostroAgingDashR189:
+    def test_create(self):
+        mgr = PaymentNostroAgingDashR189()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentNostroAgingDashR189()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentNostroAgingDashR189()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentNostroAgingDashR189()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantSecretRotDashR189:
+    def test_create(self):
+        mgr = TenantSecretRotDashR189()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantSecretRotDashR189()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantSecretRotDashR189()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantSecretRotDashR189()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentSettlementProofDashR189:
+    def test_create(self):
+        mgr = PaymentSettlementProofDashR189()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentSettlementProofDashR189()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentSettlementProofDashR189()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSettlementProofDashR189()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestSystemProcessDashR189:
+    def test_create(self):
+        mgr = SystemProcessDashR189()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = SystemProcessDashR189()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = SystemProcessDashR189()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SystemProcessDashR189()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentInwardRemittDashR190:
+    def test_create(self):
+        mgr = PaymentInwardRemittDashR190()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentInwardRemittDashR190()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentInwardRemittDashR190()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentInwardRemittDashR190()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantDataQualityDashR190:
+    def test_create(self):
+        mgr = TenantDataQualityDashR190()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantDataQualityDashR190()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantDataQualityDashR190()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantDataQualityDashR190()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentFXSpotDashR190:
+    def test_create(self):
+        mgr = PaymentFXSpotDashR190()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentFXSpotDashR190()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentFXSpotDashR190()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentFXSpotDashR190()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestAPIDeduplicatorDashR190:
+    def test_create(self):
+        mgr = APIDeduplicatorDashR190()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = APIDeduplicatorDashR190()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = APIDeduplicatorDashR190()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = APIDeduplicatorDashR190()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentClearingNetDashR190:
+    def test_create(self):
+        mgr = PaymentClearingNetDashR190()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentClearingNetDashR190()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentClearingNetDashR190()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentClearingNetDashR190()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantPolicyDashR190:
+    def test_create(self):
+        mgr = TenantPolicyDashR190()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantPolicyDashR190()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantPolicyDashR190()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantPolicyDashR190()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentSwiftCaseDashR190:
+    def test_create(self):
+        mgr = PaymentSwiftCaseDashR190()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentSwiftCaseDashR190()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentSwiftCaseDashR190()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSwiftCaseDashR190()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestSystemDiscoveryDashR190:
+    def test_create(self):
+        mgr = SystemDiscoveryDashR190()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = SystemDiscoveryDashR190()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = SystemDiscoveryDashR190()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SystemDiscoveryDashR190()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentOutwardRemittDashR191:
+    def test_create(self):
+        mgr = PaymentOutwardRemittDashR191()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentOutwardRemittDashR191()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentOutwardRemittDashR191()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentOutwardRemittDashR191()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantAPIAnalyticsDashR191:
+    def test_create(self):
+        mgr = TenantAPIAnalyticsDashR191()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantAPIAnalyticsDashR191()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantAPIAnalyticsDashR191()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantAPIAnalyticsDashR191()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentNostroLiqDashR191:
+    def test_create(self):
+        mgr = PaymentNostroLiqDashR191()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentNostroLiqDashR191()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentNostroLiqDashR191()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentNostroLiqDashR191()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestAPIGatewayAuthDashR191:
+    def test_create(self):
+        mgr = APIGatewayAuthDashR191()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = APIGatewayAuthDashR191()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = APIGatewayAuthDashR191()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = APIGatewayAuthDashR191()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentBenBlacklistDashR191:
+    def test_create(self):
+        mgr = PaymentBenBlacklistDashR191()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentBenBlacklistDashR191()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentBenBlacklistDashR191()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentBenBlacklistDashR191()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantAuditWFDashR191:
+    def test_create(self):
+        mgr = TenantAuditWFDashR191()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantAuditWFDashR191()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantAuditWFDashR191()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantAuditWFDashR191()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentSettleChainDashR191:
+    def test_create(self):
+        mgr = PaymentSettleChainDashR191()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentSettleChainDashR191()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentSettleChainDashR191()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSettleChainDashR191()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestSystemContainerDashR191:
+    def test_create(self):
+        mgr = SystemContainerDashR191()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = SystemContainerDashR191()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = SystemContainerDashR191()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SystemContainerDashR191()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentTradeFinDashR192:
+    def test_create(self):
+        mgr = PaymentTradeFinDashR192()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentTradeFinDashR192()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentTradeFinDashR192()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentTradeFinDashR192()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantDataGovDashR192:
+    def test_create(self):
+        mgr = TenantDataGovDashR192()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantDataGovDashR192()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantDataGovDashR192()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantDataGovDashR192()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentClearingBatchDashR192:
+    def test_create(self):
+        mgr = PaymentClearingBatchDashR192()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentClearingBatchDashR192()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentClearingBatchDashR192()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentClearingBatchDashR192()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestAPITransformDashR192:
+    def test_create(self):
+        mgr = APITransformDashR192()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = APITransformDashR192()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = APITransformDashR192()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = APITransformDashR192()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentNostroVostroDashR192:
+    def test_create(self):
+        mgr = PaymentNostroVostroDashR192()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentNostroVostroDashR192()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentNostroVostroDashR192()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentNostroVostroDashR192()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantTrainingDashR192:
+    def test_create(self):
+        mgr = TenantTrainingDashR192()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantTrainingDashR192()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantTrainingDashR192()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantTrainingDashR192()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentSwiftParseDashR192:
+    def test_create(self):
+        mgr = PaymentSwiftParseDashR192()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentSwiftParseDashR192()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentSwiftParseDashR192()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSwiftParseDashR192()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestSystemVaultDashR192:
+    def test_create(self):
+        mgr = SystemVaultDashR192()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = SystemVaultDashR192()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = SystemVaultDashR192()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SystemVaultDashR192()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentLOCDashR193:
+    def test_create(self):
+        mgr = PaymentLOCDashR193()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentLOCDashR193()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentLOCDashR193()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentLOCDashR193()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantConfigDriftDashR193:
+    def test_create(self):
+        mgr = TenantConfigDriftDashR193()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantConfigDriftDashR193()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantConfigDriftDashR193()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantConfigDriftDashR193()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentLiqReserveDashR193:
+    def test_create(self):
+        mgr = PaymentLiqReserveDashR193()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentLiqReserveDashR193()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentLiqReserveDashR193()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentLiqReserveDashR193()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestAPIContractDashR193:
+    def test_create(self):
+        mgr = APIContractDashR193()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = APIContractDashR193()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = APIContractDashR193()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = APIContractDashR193()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentAcctHierDashR193:
+    def test_create(self):
+        mgr = PaymentAcctHierDashR193()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentAcctHierDashR193()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentAcctHierDashR193()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentAcctHierDashR193()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantEscalatorDashR193:
+    def test_create(self):
+        mgr = TenantEscalatorDashR193()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantEscalatorDashR193()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantEscalatorDashR193()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantEscalatorDashR193()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentSettleRollbackDashR193:
+    def test_create(self):
+        mgr = PaymentSettleRollbackDashR193()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentSettleRollbackDashR193()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentSettleRollbackDashR193()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSettleRollbackDashR193()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestSystemLogShipDashR193:
+    def test_create(self):
+        mgr = SystemLogShipDashR193()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = SystemLogShipDashR193()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = SystemLogShipDashR193()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SystemLogShipDashR193()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentGuaranteeDashR194:
+    def test_create(self):
+        mgr = PaymentGuaranteeDashR194()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentGuaranteeDashR194()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentGuaranteeDashR194()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentGuaranteeDashR194()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantIsolatorDashR194:
+    def test_create(self):
+        mgr = TenantIsolatorDashR194()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantIsolatorDashR194()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantIsolatorDashR194()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantIsolatorDashR194()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentNostroLimitDashR194:
+    def test_create(self):
+        mgr = PaymentNostroLimitDashR194()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentNostroLimitDashR194()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentNostroLimitDashR194()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentNostroLimitDashR194()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestAPIPerfProfileDashR194:
+    def test_create(self):
+        mgr = APIPerfProfileDashR194()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = APIPerfProfileDashR194()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = APIPerfProfileDashR194()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = APIPerfProfileDashR194()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentClearRetryDashR194:
+    def test_create(self):
+        mgr = PaymentClearRetryDashR194()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentClearRetryDashR194()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentClearRetryDashR194()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentClearRetryDashR194()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantCertifierDashR194:
+    def test_create(self):
+        mgr = TenantCertifierDashR194()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantCertifierDashR194()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantCertifierDashR194()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantCertifierDashR194()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentSwiftBulkDashR194:
+    def test_create(self):
+        mgr = PaymentSwiftBulkDashR194()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentSwiftBulkDashR194()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentSwiftBulkDashR194()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSwiftBulkDashR194()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestSystemArtifactDashR194:
+    def test_create(self):
+        mgr = SystemArtifactDashR194()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = SystemArtifactDashR194()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = SystemArtifactDashR194()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SystemArtifactDashR194()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentCollectionDashR195:
+    def test_create(self):
+        mgr = PaymentCollectionDashR195()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentCollectionDashR195()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentCollectionDashR195()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentCollectionDashR195()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantMigrationDashR195:
+    def test_create(self):
+        mgr = TenantMigrationDashR195()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantMigrationDashR195()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantMigrationDashR195()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantMigrationDashR195()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentFXOptionDashR195:
+    def test_create(self):
+        mgr = PaymentFXOptionDashR195()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentFXOptionDashR195()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentFXOptionDashR195()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentFXOptionDashR195()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestAPIDeprecationDashR195:
+    def test_create(self):
+        mgr = APIDeprecationDashR195()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = APIDeprecationDashR195()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = APIDeprecationDashR195()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = APIDeprecationDashR195()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentNostroTxnDashR195:
+    def test_create(self):
+        mgr = PaymentNostroTxnDashR195()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentNostroTxnDashR195()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentNostroTxnDashR195()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentNostroTxnDashR195()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantGapAnalyzerDashR195:
+    def test_create(self):
+        mgr = TenantGapAnalyzerDashR195()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantGapAnalyzerDashR195()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantGapAnalyzerDashR195()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantGapAnalyzerDashR195()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentSettleInstrDashR195:
+    def test_create(self):
+        mgr = PaymentSettleInstrDashR195()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentSettleInstrDashR195()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentSettleInstrDashR195()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSettleInstrDashR195()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestSystemDeployRollbackDashR195:
+    def test_create(self):
+        mgr = SystemDeployRollbackDashR195()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = SystemDeployRollbackDashR195()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = SystemDeployRollbackDashR195()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SystemDeployRollbackDashR195()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentDisburseDashR196:
+    def test_create(self):
+        mgr = PaymentDisburseDashR196()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentDisburseDashR196()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentDisburseDashR196()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentDisburseDashR196()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantQuotaDashV2R196:
+    def test_create(self):
+        mgr = TenantQuotaDashV2R196()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantQuotaDashV2R196()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantQuotaDashV2R196()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantQuotaDashV2R196()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentClearingFeeDashR196:
+    def test_create(self):
+        mgr = PaymentClearingFeeDashR196()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentClearingFeeDashR196()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentClearingFeeDashR196()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentClearingFeeDashR196()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestAPIBatchDashR196:
+    def test_create(self):
+        mgr = APIBatchDashR196()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = APIBatchDashR196()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = APIBatchDashR196()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = APIBatchDashR196()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentNostroStmtDashR196:
+    def test_create(self):
+        mgr = PaymentNostroStmtDashR196()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentNostroStmtDashR196()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentNostroStmtDashR196()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentNostroStmtDashR196()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantSecPostureDashR196:
+    def test_create(self):
+        mgr = TenantSecPostureDashR196()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantSecPostureDashR196()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantSecPostureDashR196()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantSecPostureDashR196()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentSwiftGPIBroadcastDashR196:
+    def test_create(self):
+        mgr = PaymentSwiftGPIBroadcastDashR196()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentSwiftGPIBroadcastDashR196()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentSwiftGPIBroadcastDashR196()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSwiftGPIBroadcastDashR196()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestSystemCanaryDashR196:
+    def test_create(self):
+        mgr = SystemCanaryDashR196()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = SystemCanaryDashR196()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = SystemCanaryDashR196()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SystemCanaryDashR196()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentRefundDashR197:
+    def test_create(self):
+        mgr = PaymentRefundDashR197()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentRefundDashR197()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentRefundDashR197()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentRefundDashR197()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantAnonDashR197:
+    def test_create(self):
+        mgr = TenantAnonDashR197()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantAnonDashR197()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantAnonDashR197()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantAnonDashR197()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentLiqDashV4R197:
+    def test_create(self):
+        mgr = PaymentLiqDashV4R197()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentLiqDashV4R197()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentLiqDashV4R197()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentLiqDashV4R197()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestAPICircuitDashV2R197:
+    def test_create(self):
+        mgr = APICircuitDashV2R197()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = APICircuitDashV2R197()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = APICircuitDashV2R197()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = APICircuitDashV2R197()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentBenDueDilDashR197:
+    def test_create(self):
+        mgr = PaymentBenDueDilDashR197()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentBenDueDilDashR197()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentBenDueDilDashR197()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentBenDueDilDashR197()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantCompCertDashR197:
+    def test_create(self):
+        mgr = TenantCompCertDashR197()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantCompCertDashR197()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantCompCertDashR197()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantCompCertDashR197()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentSettleExceptDashR197:
+    def test_create(self):
+        mgr = PaymentSettleExceptDashR197()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentSettleExceptDashR197()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentSettleExceptDashR197()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSettleExceptDashR197()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestSystemBGSwitchDashR197:
+    def test_create(self):
+        mgr = SystemBGSwitchDashR197()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = SystemBGSwitchDashR197()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = SystemBGSwitchDashR197()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SystemBGSwitchDashR197()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentSchedTransferDashR198:
+    def test_create(self):
+        mgr = PaymentSchedTransferDashR198()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentSchedTransferDashR198()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentSchedTransferDashR198()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSchedTransferDashR198()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantEventSrcDashR198:
+    def test_create(self):
+        mgr = TenantEventSrcDashR198()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantEventSrcDashR198()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantEventSrcDashR198()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantEventSrcDashR198()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentNostroFcstDashR198:
+    def test_create(self):
+        mgr = PaymentNostroFcstDashR198()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentNostroFcstDashR198()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentNostroFcstDashR198()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentNostroFcstDashR198()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestAPIDiscoveryDashR198:
+    def test_create(self):
+        mgr = APIDiscoveryDashR198()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = APIDiscoveryDashR198()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = APIDiscoveryDashR198()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = APIDiscoveryDashR198()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentClearInstrDashR198:
+    def test_create(self):
+        mgr = PaymentClearInstrDashR198()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentClearInstrDashR198()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentClearInstrDashR198()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentClearInstrDashR198()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantRetentionDashV2R198:
+    def test_create(self):
+        mgr = TenantRetentionDashV2R198()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantRetentionDashV2R198()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantRetentionDashV2R198()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantRetentionDashV2R198()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentSwiftMapDashR198:
+    def test_create(self):
+        mgr = PaymentSwiftMapDashR198()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentSwiftMapDashR198()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentSwiftMapDashR198()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSwiftMapDashR198()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestSystemRollbackDashR198:
+    def test_create(self):
+        mgr = SystemRollbackDashR198()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = SystemRollbackDashR198()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = SystemRollbackDashR198()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SystemRollbackDashR198()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentRecurBillDashR199:
+    def test_create(self):
+        mgr = PaymentRecurBillDashR199()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentRecurBillDashR199()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentRecurBillDashR199()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentRecurBillDashR199()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantObsDashR199:
+    def test_create(self):
+        mgr = TenantObsDashR199()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantObsDashR199()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantObsDashR199()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantObsDashR199()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentFXVolDashR199:
+    def test_create(self):
+        mgr = PaymentFXVolDashR199()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentFXVolDashR199()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentFXVolDashR199()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentFXVolDashR199()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestAPIReqPrioDashR199:
+    def test_create(self):
+        mgr = APIReqPrioDashR199()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = APIReqPrioDashR199()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = APIReqPrioDashR199()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = APIReqPrioDashR199()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentNostroReconDashR199:
+    def test_create(self):
+        mgr = PaymentNostroReconDashR199()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentNostroReconDashR199()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentNostroReconDashR199()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentNostroReconDashR199()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantCompDashV3R199:
+    def test_create(self):
+        mgr = TenantCompDashV3R199()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantCompDashV3R199()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantCompDashV3R199()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantCompDashV3R199()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentSettleTimeDashR199:
+    def test_create(self):
+        mgr = PaymentSettleTimeDashR199()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentSettleTimeDashR199()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentSettleTimeDashR199()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSettleTimeDashR199()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestSystemShutdownDashR199:
+    def test_create(self):
+        mgr = SystemShutdownDashR199()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = SystemShutdownDashR199()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = SystemShutdownDashR199()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SystemShutdownDashR199()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentGlobalHubDashR200:
+    def test_create(self):
+        mgr = PaymentGlobalHubDashR200()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentGlobalHubDashR200()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentGlobalHubDashR200()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentGlobalHubDashR200()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantGovDashV2R200:
+    def test_create(self):
+        mgr = TenantGovDashV2R200()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantGovDashV2R200()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantGovDashV2R200()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantGovDashV2R200()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentLiqAuctionDashR200:
+    def test_create(self):
+        mgr = PaymentLiqAuctionDashR200()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentLiqAuctionDashR200()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentLiqAuctionDashR200()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentLiqAuctionDashR200()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestAPIReplayDashR200:
+    def test_create(self):
+        mgr = APIReplayDashR200()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = APIReplayDashR200()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = APIReplayDashR200()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = APIReplayDashR200()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentClearExposeDashR200:
+    def test_create(self):
+        mgr = PaymentClearExposeDashR200()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentClearExposeDashR200()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentClearExposeDashR200()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentClearExposeDashR200()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestTenantRiskDashR200:
+    def test_create(self):
+        mgr = TenantRiskDashR200()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = TenantRiskDashR200()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = TenantRiskDashR200()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = TenantRiskDashR200()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestPaymentSwiftTrackerDashR200:
+    def test_create(self):
+        mgr = PaymentSwiftTrackerDashR200()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = PaymentSwiftTrackerDashR200()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = PaymentSwiftTrackerDashR200()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = PaymentSwiftTrackerDashR200()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
+
+
+class TestSystemForecastDashR200:
+    def test_create(self):
+        mgr = SystemForecastDashR200()
+        item = mgr.create(name="test", category="test", value=1.0)
+        assert item.name == "test"
+        assert item.item_id.startswith("PAY-")
+
+    def test_get(self):
+        mgr = SystemForecastDashR200()
+        item = mgr.create(name="get_test")
+        result = mgr.get(item.item_id)
+        assert result is not None
+        assert result.name == "get_test"
+
+    def test_list_all(self):
+        mgr = SystemForecastDashR200()
+        mgr.create(name="a")
+        mgr.create(name="b")
+        assert len(mgr.list_all()) == 2
+
+    def test_get_dashboard(self):
+        mgr = SystemForecastDashR200()
+        mgr.create(name="dash_test")
+        dash = mgr.get_dashboard()
+        assert dash["total"] == 1
+        assert "status_breakdown" in dash
