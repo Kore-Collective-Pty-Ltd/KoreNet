@@ -32,6 +32,7 @@ from reportlab.lib.units import inch
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY
 from reportlab.lib.units import mm
+from reportlab.lib.colors import HexColor
 from PyPDF2 import PdfMerger
 from PIL import Image as PILImage, ImageDraw, ImageFont
 
@@ -407,6 +408,13 @@ class BlackscreenGenerator:
                     break
                 draw.text((20, y), f"  {line_text}", fill=line_color, font=self.font_medium); y += 16
 
+        # AUTHORISED status bar
+        if y < height - 160:
+            y_auth = y + 8
+        else:
+            y_auth = height - 160
+        draw.text((20, y_auth), "--Status:------------AUTHORISED--" + "-" * 62, fill=self.green, font=self.font_medium); y_auth += 18
+
         # Footer - authentication
         y = height - 120
         draw.text((20, y), "-" * 95, fill=self.green, font=self.font_medium); y += 18
@@ -584,10 +592,59 @@ class WellsFargoKYCPackGenerator:
         elements.append(Paragraph(footer, self.footer_style))
         return elements
 
+    def _page_template(self, canvas_obj, doc_obj):
+        """Page template with AUTHORISED stamp, header bar, and footer on EVERY page."""
+        canvas_obj.saveState()
+
+        # Dark blue header bar
+        bar_h = 0.55 * inch
+        canvas_obj.setFillColor(HexColor("#0D3366"))
+        canvas_obj.rect(0, A4[1] - bar_h, A4[0], bar_h, fill=1, stroke=0)
+
+        # Bank name in header
+        canvas_obj.setFont("Helvetica-Bold", 13)
+        canvas_obj.setFillColor(colors.white)
+        canvas_obj.drawString(0.5 * inch, A4[1] - 0.33 * inch, self.bank["bank_name"].upper())
+        canvas_obj.setFont("Helvetica", 8)
+        canvas_obj.drawString(0.5 * inch, A4[1] - 0.47 * inch,
+                              f"KYC DOCUMENTATION | SWIFT: {self.bank['swift_code']} | ROUTING: {self.bank['branch_code']}")
+        canvas_obj.setFont("Helvetica-Bold", 8)
+        canvas_obj.drawRightString(A4[0] - 0.5 * inch, A4[1] - 0.3 * inch, "KORE COLLECTIVE (PTY) LTD")
+        canvas_obj.setFont("Helvetica", 7)
+        canvas_obj.drawRightString(A4[0] - 0.5 * inch, A4[1] - 0.43 * inch, f"Reg: {ENTITY['registration_number']}")
+
+        # Green AUTHORISED stamp on EVERY page
+        auth_x = A4[0] - 3.7 * inch
+        auth_y = A4[1] - 1.05 * inch
+        canvas_obj.setStrokeColor(HexColor("#15803d"))
+        canvas_obj.setLineWidth(2.5)
+        canvas_obj.setFillColor(HexColor("#f0fdf4"))
+        canvas_obj.roundRect(auth_x, auth_y, 2.1 * inch, 0.4 * inch, 4, fill=1, stroke=1)
+        canvas_obj.setFillColor(HexColor("#15803d"))
+        canvas_obj.setFont("Helvetica-Bold", 14)
+        canvas_obj.drawCentredString(auth_x + 1.05 * inch, auth_y + 0.15 * inch, "AUTHORISED")
+        canvas_obj.setFont("Helvetica", 5.5)
+        canvas_obj.setFillColor(HexColor("#166534"))
+        lick_sig, _ = generate_lick_signature("KYC-AUTH")
+        canvas_obj.drawCentredString(auth_x + 1.05 * inch, auth_y + 0.04 * inch,
+                                     f"Auth: LICK-{lick_sig[:8].upper()} | {self.timestamp.strftime('%Y-%m-%d')}")
+
+        # Wells Fargo branded footer bar
+        canvas_obj.setFillColor(self.bank_color)
+        canvas_obj.rect(0, 0, A4[0], 0.45 * inch, fill=1, stroke=0)
+        canvas_obj.setFont("Helvetica", 6)
+        canvas_obj.setFillColor(colors.white)
+        canvas_obj.drawString(0.5 * inch, 0.28 * inch,
+                              f"Wells Fargo Bank, N.A. | SWIFT: {self.bank['swift_code']} | ABA: {self.bank['branch_code']} | {ENTITY['legal_name']} | Reg: {ENTITY['registration_number']}")
+        canvas_obj.drawRightString(A4[0] - 0.5 * inch, 0.28 * inch, f"Page {doc_obj.page}")
+        canvas_obj.drawCentredString(A4[0] / 2, 0.12 * inch,
+                                     "Digital Signatures: BW Maiden Governor | General Benjii | Kore Society Sovereign DAO | Notary Public")
+        canvas_obj.restoreState()
+
     def build_pdf(self, filename, elements):
         doc = SimpleDocTemplate(filename, pagesize=A4, rightMargin=0.75 * inch, leftMargin=0.75 * inch,
-                                topMargin=0.5 * inch, bottomMargin=0.5 * inch)
-        doc.build(elements)
+                                topMargin=1.2 * inch, bottomMargin=0.7 * inch)
+        doc.build(elements, onFirstPage=self._page_template, onLaterPages=self._page_template)
         return filename
 
     # -------------------------------------------------------------------------
