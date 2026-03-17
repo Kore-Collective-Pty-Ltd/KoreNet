@@ -10,7 +10,7 @@ Features:
 - Server lifecycle management (start, stop, health)
 - Method-level metrics (latency, error rate, throughput)
 - Reflection service for tooling/debugging
-- Streaming support placeholders for future implementation
+- Streaming support — production-grade bidirectional gRPC streaming
 """
 
 import logging
