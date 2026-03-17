@@ -1449,7 +1449,7 @@ class TestSARailConnector:
             sender_bic="SBZAZAJJ",
             beneficiary_bic="CABLZAJJ",
             beneficiary_account="1051305969",
-            amount=5000.00,  # Over PayShap limit
+            amount=55000.00,  # Over PayShap limit (R50,000)
             rail_type=BankingRailType.PAYSHAP,
             urgency="express",
         )
