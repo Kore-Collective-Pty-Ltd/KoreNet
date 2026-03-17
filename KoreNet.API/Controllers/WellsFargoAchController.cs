@@ -13,7 +13,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/wells-fargo-ach")]
-    [AllowAnonymous]
+    [Authorize]
     public class WellsFargoAchController : ControllerBase
     {
         private readonly ILogger<WellsFargoAchController> _logger;
@@ -208,6 +208,7 @@ namespace KoreNet.API.Controllers
         /// Webhook endpoint for Wells Fargo ACH payment status updates
         /// </summary>
         [HttpPost("webhook")]
+        [AllowAnonymous]
         [ProducesResponseType(200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -275,6 +276,7 @@ namespace KoreNet.API.Controllers
         /// Health check endpoint for Wells Fargo ACH integration service
         /// </summary>
         [HttpGet("health")]
+        [AllowAnonymous]
         [ProducesResponseType(200)]
         public IActionResult Health()
         {
