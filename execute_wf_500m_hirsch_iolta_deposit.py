@@ -28,6 +28,8 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List
 from zoneinfo import ZoneInfo
 
+from fpdf import FPDF
+
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
 logger = logging.getLogger("KoreNet.WF500M.HirschIOLTA")
 
@@ -1017,10 +1019,18 @@ def execute_deposit() -> Dict[str, Any]:
     pdf_lines.append(f"  END OF PAY PACK v7.7.7 — {kore_id}")
     hr()
 
-    # Write PDF (text-based)
+    # Write real PDF using fpdf2
     pdf_path = os.path.join(output_dir, f"PAY_PACK_V777_500M_USD_HIRSCH_IOLTA_{ts_compact}.pdf")
-    with open(pdf_path, "w") as f:
-        f.write("\n".join(pdf_lines))
+    pdf = FPDF(orientation="P", unit="mm", format="A4")
+    pdf.set_auto_page_break(auto=True, margin=15)
+    pdf.add_page()
+    pdf.set_font("Courier", size=7)
+    line_height = 3.5
+    for line in pdf_lines:
+        # Replace special characters that Courier can't render
+        safe_line = line.replace("\u2192", "->").replace("\u2713", "[x]").replace("\u2014", "--")
+        pdf.cell(0, line_height, safe_line, new_x="LMARGIN", new_y="NEXT")
+    pdf.output(pdf_path)
 
     # Identifiers JSON
     identifiers = {
