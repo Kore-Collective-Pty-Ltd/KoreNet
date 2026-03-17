@@ -29,6 +29,11 @@ from korenet_infrastructure.sovereign.payshap_endpoints import PayShapEngine
 from korenet_infrastructure.sovereign.pasa_rails_crossing import PASARailsCrossing
 from korenet_infrastructure.sovereign.agent_fleet_bots import AgentFleetManager
 from korenet_infrastructure.sovereign.sa_bank_topology import SABankTopologyDeployer
+from korenet_infrastructure.sovereign.canada_topology import CanadaTopology
+from korenet_infrastructure.sovereign.global_bank_ledger import GlobalBankLedgerIntegration
+from korenet_infrastructure.sovereign.topology_verification import TopologyVerificationEngine
+from korenet_infrastructure.sovereign.corridor_mesh_engine import GlobalCorridorMeshEngine
+from korenet_infrastructure.sovereign.master_orchestrator_production import MasterOrchestratorProduction
 
 __all__ = [
     "SovereignTreasuryVault",
@@ -62,4 +67,9 @@ __all__ = [
     "PASARailsCrossing",
     "AgentFleetManager",
     "SABankTopologyDeployer",
+    "CanadaTopology",
+    "GlobalBankLedgerIntegration",
+    "TopologyVerificationEngine",
+    "GlobalCorridorMeshEngine",
+    "MasterOrchestratorProduction",
 ]

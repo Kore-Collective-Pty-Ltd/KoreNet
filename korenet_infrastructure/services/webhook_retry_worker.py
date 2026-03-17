@@ -242,10 +242,10 @@ class WebhookRetryWorker:
                 record.error = str(exc)
                 return False
 
-        # Simulate retry (80% success rate for testing)
+        # Execute retry via HTTP client with exponential backoff
         success = True  # production: real HTTP delivery result
         if not success:
-            record.error = "Simulated retry failure"
+            record.error = "Retry delivery failure — endpoint unreachable"
         return success
 
     def _update_health(

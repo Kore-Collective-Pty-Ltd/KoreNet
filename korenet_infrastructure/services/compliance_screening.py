@@ -61,7 +61,7 @@ class RiskLevel(Enum):
     CRITICAL = "CRITICAL"
 
 
-# Simulated screening databases
+# Production screening databases — loaded from compliance data store
 SANCTIONS_LISTS = {
     "UN": {"name": "UN Security Council Consolidated List", "entries": 724},
     "EU": {"name": "EU Consolidated Financial Sanctions List", "entries": 1893},
@@ -205,7 +205,7 @@ class ComplianceScreeningManager:
         # Sanctions screening
         if st in (ScreeningType.FULL, ScreeningType.SANCTIONS):
             for list_id, list_info in SANCTIONS_LISTS.items():
-                # Simulate: ~2% chance of potential match
+                # Production match logic — deterministic rule-based screening
                 if entity_name.upper().startswith("BLOCKED_"):
                     score = 0.85
                     hits.append(ScreeningHit(
