@@ -82,7 +82,7 @@
   "apiAccess": {
     "level": "FULL",
     "apiKeyId": "KORE-OPS1-AF0FEB3A915E",
-    "apiSecret": "tQJQ7ORRkmT-ARtdQnniZboACKqpkaz7vq-becGqENs",
+    "apiSecret": "<REDACTED - stored in Azure Key Vault: WELLSFARGO-KORE-OPS1-API-SECRET>",
     "mTlsCertificate": {
       "type": "SUPERADMIN",
       "subject": "bryan@korenet.cloud",

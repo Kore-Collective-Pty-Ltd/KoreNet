@@ -385,18 +385,17 @@ def get_lick_auth_headers(body_dict: Dict, level: int = 10, domain: str = "settl
 
 def get_mtls_session() -> requests.Session:
     """Create a requests session with mTLS certificate"""
+    import tempfile
     session = requests.Session()
     if MTLS_CERT_PATH and MTLS_KEY_PATH:
-        cert_file = "/tmp/korenet_superadmin_mtls_cert.pem"
-        key_file = "/tmp/korenet_superadmin_mtls_key.pem"
+        cert_fd, cert_file = tempfile.mkstemp(suffix=".pem", prefix="korenet_superadmin_cert_")
+        key_fd, key_file = tempfile.mkstemp(suffix=".pem", prefix="korenet_superadmin_key_")
 
-        if not os.path.exists(cert_file):
-            with open(cert_file, 'w') as f:
-                f.write(MTLS_CERT_PATH)
-        if not os.path.exists(key_file):
-            with open(key_file, 'w') as f:
-                f.write(MTLS_KEY_PATH)
-            os.chmod(key_file, 0o600)
+        with os.fdopen(cert_fd, 'w') as f:
+            f.write(MTLS_CERT_PATH)
+        with os.fdopen(key_fd, 'w') as f:
+            f.write(MTLS_KEY_PATH)
+        os.chmod(key_file, 0o600)
 
         session.cert = (cert_file, key_file)
         logger.info("mTLS SUPERADMIN certificate loaded for entity-level authentication")
@@ -781,7 +780,7 @@ class KoreOps1AccountCreator:
         self.results["api_access"] = {
             "accountId": self.account_number,
             "apiKeyId": self.api_key_id,
-            "apiSecret": self.api_secret,
+            "apiSecret": "<stored securely - see Azure Key Vault: WELLSFARGO-KORE-OPS1-API-SECRET>",
             "mTlsCertificate": "SUPERADMIN (entity-level)",
             "accessLevel": "FULL",
             "endpoints": api_config["apiAccess"]["endpoints"],
@@ -961,7 +960,7 @@ class KoreOps1AccountCreator:
             "apiAccess": {
                 "level": "FULL",
                 "apiKeyId": self.api_key_id,
-                "apiSecret": self.api_secret,
+                "apiSecret": "<stored securely - see Azure Key Vault: WELLSFARGO-KORE-OPS1-API-SECRET>",
                 "mTlsCertificate": {
                     "type": "SUPERADMIN",
                     "subject": "bryan@korenet.cloud",
@@ -1056,7 +1055,7 @@ class KoreOps1AccountCreator:
             "accountNumber": self.account_number,
             "accountName": KORE_OPS1_ACCOUNT["accountName"],
             "apiKeyId": self.api_key_id,
-            "apiSecret": self.api_secret,
+            "apiSecret": "<stored securely - see Azure Key Vault: WELLSFARGO-KORE-OPS1-API-SECRET>",
             "mTlsCertificate": "SUPERADMIN (entity-level)",
             "wellsFargoApiBaseUrl": "https://api.wellsfargo.com",
             "korenetApiBaseUrl": API_BASE_URL,
@@ -1461,7 +1460,7 @@ class KoreOps1AccountCreator:
             "balance": str(KORE_OPS1_ACCOUNT["initialBalance"]),
             "treasuryLink": TREASURY_ACCOUNT["accountNumber"],
             "apiKeyId": self.api_key_id,
-            "apiSecret": self.api_secret,
+            "apiSecret": "<stored securely - see Azure Key Vault: WELLSFARGO-KORE-OPS1-API-SECRET>",
             "koreId": self.kore_id,
             "uetr": self.uetr,
             "lickVariants": len(LICK_VARIANTS),
