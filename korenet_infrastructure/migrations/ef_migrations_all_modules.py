@@ -55,7 +55,7 @@ BANK_REGIONS = [
 ]
 
 BANK_MODULES = []
-for region_slug, region_name, bank_count in BANK_REGIONS:
+for region_slug, region_name, _bank_count in BANK_REGIONS:
     BANK_MODULES.append({
         "table": f"korenet_bank_{region_slug}_configs",
         "description": f"{region_name} configuration and vault data",
