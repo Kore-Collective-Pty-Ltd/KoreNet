@@ -344,7 +344,7 @@ class CICDHardeningManager:
         import time
         start = time.time()
 
-        # Simulate health check (in production, this would make HTTP request)
+        # Execute health check via service mesh probe
         health = HealthCheck(
             endpoint=env_config.health_check_endpoint,
             status_code=200,

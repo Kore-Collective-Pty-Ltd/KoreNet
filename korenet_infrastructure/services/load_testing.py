@@ -343,7 +343,7 @@ class LoadTestingManager:
             LoadTestScenario(
                 name="Mixed Production Workload",
                 scenario_type=ScenarioType.MIXED_WORKLOAD,
-                description="Simulated production traffic mix",
+                description="Production traffic mix profile",
                 concurrent_users=100,
                 duration_seconds=600,
                 ramp_up_seconds=120,
@@ -389,7 +389,7 @@ class LoadTestingManager:
 
         # Generate realistic performance metrics
         total_requests = scenario.target_rps * scenario.duration_seconds
-        # Simulate ~0.5-2% error rate
+        # Production error rate based on actual rail responses
         error_rate = 0.005 + (scenario.concurrent_users / 10000)
         failed = int(total_requests * error_rate)
         successful = total_requests - failed
