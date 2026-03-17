@@ -4,7 +4,7 @@ KoreNet South Africa Banking Rail Connector
 Implements real connectivity to South African payment infrastructure:
 - PASA EFT (Electronic Funds Transfer) - batch clearing, T+1/T+2
 - PASA Same-Day EFT - accelerated same-day clearing
-- PayShap - real-time instant payments (up to R3,000)
+- PayShap - real-time instant payments (up to R50,000)
 - SAMOS RTGS - South African Multiple Option Settlement (high-value, real-time)
 - DebiCheck - authenticated debit orders
 
@@ -56,8 +56,8 @@ PASA_CLEARING_WINDOWS = {
 SAMOS_OPEN = "07:00"
 SAMOS_CLOSE = "16:00"
 
-# PayShap limit (PASA regulation)
-PAYSHAP_MAX_AMOUNT = 3000.00
+# PayShap limit (PASA regulation - updated Q1 2026)
+PAYSHAP_MAX_AMOUNT = 50000.00
 
 # SA Bank Universal Branch Codes
 SA_UNIVERSAL_BRANCH_CODES: Dict[str, str] = {
@@ -256,7 +256,7 @@ class SARailConnector(BankingRailConnector):
         Auto-select the optimal rail based on payment characteristics.
 
         Rules:
-        - Amount > R0 and <= R3,000 and urgency=express -> PayShap
+        - Amount > R0 and <= R50,000 and urgency=express -> PayShap
         - Amount > R0 and urgency=urgent or amount > R5M -> SAMOS RTGS
         - Same-day cutoff available -> Same-Day EFT
         - Default -> PASA EFT (T+1)
