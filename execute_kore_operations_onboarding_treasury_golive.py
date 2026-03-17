@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Kore Operations 1-4 — Full Onboarding, Treasury Funding & Production Go-Live
-=============================================================================
+Kore Operations 1-4 -- Full Onboarding, Treasury Funding & Production Go-Live
+-----------------------------------------------------------------------------
 
 Creates and onboards 16 Kore Operations transactional accounts:
   - Kore Operations 1-4 at Standard Bank (SBZAZAJJ)
