@@ -327,6 +327,7 @@ class GlobalBankLedgerIntegration:
         self._ledger_entries: List[BankLedgerEntry] = []
         self._corridors: List[BankCorridor] = []
         self._hydrations: List[HydrationRecord] = []
+        self._hydrated_banks: set[str] = set()  # track already-hydrated bank slugs for idempotency
         self._toggles: Dict[str, bool] = {
             "auto_hydrate": True,
             "auto_corridor_mesh": True,
@@ -418,6 +419,9 @@ class GlobalBankLedgerIntegration:
         banks = config["banks"]
         region_hydrations = []
         for slug, name, bic, city, ccy in banks:
+            if slug in self._hydrated_banks:
+                continue  # idempotent — skip already-hydrated banks
+            self._hydrated_banks.add(slug)
             accounts = self.create_sub_accounts_for_bank(slug, name, ccy, amount)
             entries = self.post_hydration_ledger_entries(slug, accounts, ccy)
             hydration = HydrationRecord(
