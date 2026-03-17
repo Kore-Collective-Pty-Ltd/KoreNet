@@ -77762,3 +77762,455 @@ class TestR302BankServices:
             assert router, f"Missing KoreRouter for {bank}"
             orchestrator = any(f"kore_orchestrator_{bank}" in f for f in files)
             assert orchestrator, f"Missing KoreOrchestrator for {bank}"
+
+
+
+# ===================================================================
+# Tests for Africa Central Bank Services (R306)
+# ===================================================================
+
+class TestAfricaCentralBankServices:
+    """Test African nation central bank vault, topology, corridor, NCD, welcome pack, compliance."""
+
+    def test_south_africa_central_bank_vault(self):
+        from korenet_infrastructure.services.payment_south_africa_central_bank_vault_r306 import SouthAfricaCentralBankVaultR306
+        svc = SouthAfricaCentralBankVaultR306()
+        item = svc.create(name="SARB Vault", value=50_000_000_000.0)
+        assert item.status == "ACTIVE"
+        assert "South African Reserve Bank" in item.description
+
+    def test_nigeria_topology_node(self):
+        from korenet_infrastructure.services.payment_nigeria_topology_node_r306 import NigeriaTopologyNodeR306
+        svc = NigeriaTopologyNodeR306()
+        item = svc.create(name="CBN Node")
+        dash = svc.get_dashboard()
+        assert dash["total"] == 1
+
+    def test_kenya_corridor_sarb(self):
+        from korenet_infrastructure.services.payment_kenya_corridor_sarb_r306 import KenyaCorridorSARBR306
+        svc = KenyaCorridorSARBR306()
+        item = svc.create(name="CBK-SARB Corridor")
+        assert item.name == "CBK-SARB Corridor"
+
+    def test_egypt_ncd_registry(self):
+        from korenet_infrastructure.services.payment_egypt_ncd_registry_r306 import EgyptNCDRegistryR306
+        svc = EgyptNCDRegistryR306()
+        item = svc.create(name="CBE NCD", value=100_000_000.0)
+        assert item.value == 100_000_000.0
+
+    def test_ghana_welcome_pack(self):
+        from korenet_infrastructure.services.payment_ghana_welcome_pack_r306 import GhanaWelcomePackR306
+        svc = GhanaWelcomePackR306()
+        item = svc.create(name="BOG Welcome Pack")
+        items = svc.list_all()
+        assert len(items) == 1
+
+    def test_morocco_compliance_cert(self):
+        from korenet_infrastructure.services.payment_morocco_compliance_cert_r306 import MoroccoComplianceCertR306
+        svc = MoroccoComplianceCertR306()
+        item = svc.create(name="BAM Compliance", category="aml")
+        assert item.category == "aml"
+
+    def test_all_54_nations_have_vaults(self):
+        """Verify all 54 African nations have central bank vault services."""
+        import importlib
+        nations = [
+            "algeria", "angola", "benin", "botswana", "burkina_faso", "burundi",
+            "cameroon", "cape_verde", "car", "chad", "comoros", "congo_brazzaville",
+            "drc", "djibouti", "egypt", "equatorial_guinea", "eritrea", "eswatini",
+            "ethiopia", "gabon", "gambia", "ghana", "guinea", "guinea_bissau",
+            "ivory_coast", "kenya", "lesotho", "liberia", "libya", "madagascar",
+            "malawi", "mali", "mauritania", "mauritius", "morocco", "mozambique",
+            "namibia", "niger", "nigeria", "rwanda", "sao_tome", "senegal",
+            "seychelles", "sierra_leone", "somalia", "south_africa", "south_sudan",
+            "sudan", "tanzania", "togo", "tunisia", "uganda", "zambia", "zimbabwe",
+        ]
+        for nation in nations:
+            mod = importlib.import_module(
+                f"korenet_infrastructure.services.payment_{nation}_central_bank_vault_r306"
+            )
+            assert hasattr(mod, f"{nation.title().replace('_', '')}CentralBankVaultR306")
+
+
+# ===================================================================
+# Tests for Canada Full Integration
+# ===================================================================
+
+class TestCanadaIntegration:
+    """Test Canada banks, Lynx RTGS, corridors, NCDs, vaults, surety bonds, welcome packs."""
+
+    def test_canada_central_bank_vault(self):
+        from korenet_infrastructure.services.payment_canada_central_bank_vault_r306 import CanadaCentralBankVaultR306
+        svc = CanadaCentralBankVaultR306()
+        item = svc.create(name="BoC Vault", value=50_000_000_000.0)
+        assert "Bank of Canada" in item.description
+
+    def test_canada_lynx_rtgs(self):
+        from korenet_infrastructure.services.payment_canada_lynx_rtgs_r306 import CanadaLynxRTGSR306
+        svc = CanadaLynxRTGSR306()
+        item = svc.create(name="Lynx Settlement")
+        assert item.status == "ACTIVE"
+
+    def test_canada_osfi_compliance(self):
+        from korenet_infrastructure.services.payment_canada_osfi_compliance_r306 import CanadaOSFIComplianceR306
+        svc = CanadaOSFIComplianceR306()
+        item = svc.create(name="OSFI Attestation", category="regulatory")
+        assert item.category == "regulatory"
+
+    def test_rbc_topology(self):
+        from korenet_infrastructure.services.payment_canada_rbc_topology_r306 import CanadaRbcTopologyR306
+        svc = CanadaRbcTopologyR306()
+        item = svc.create(name="RBC Node")
+        dash = svc.get_dashboard()
+        assert dash["service"] == "CanadaRbcTopologyR306"
+
+    def test_td_vault(self):
+        from korenet_infrastructure.services.payment_canada_td_vault_r306 import CanadaTdVaultR306
+        svc = CanadaTdVaultR306()
+        item = svc.create(name="TD Vault", value=1_000_000_000.0)
+        assert item.value == 1_000_000_000.0
+
+    def test_bmo_corridor(self):
+        from korenet_infrastructure.services.payment_canada_bmo_corridor_r306 import CanadaBmoCorridorR306
+        svc = CanadaBmoCorridorR306()
+        item = svc.create(name="BMO Corridor")
+        retrieved = svc.get(item.item_id)
+        assert retrieved is not None
+
+    def test_scotiabank_ncd(self):
+        from korenet_infrastructure.services.payment_canada_scotiabank_ncd_r306 import CanadaScotiabankNCDR306
+        svc = CanadaScotiabankNCDR306()
+        item = svc.create(name="Scotiabank NCD", value=100_000_000.0)
+        assert item.value == 100_000_000.0
+
+    def test_cibc_surety(self):
+        from korenet_infrastructure.services.payment_canada_cibc_surety_r306 import CanadaCibcSuretyR306
+        svc = CanadaCibcSuretyR306()
+        item = svc.create(name="CIBC Surety Bond")
+        items = svc.list_all()
+        assert len(items) == 1
+
+    def test_canada_inter_bank_corridor(self):
+        from korenet_infrastructure.services.payment_canada_corridor_rbc_to_td_r306 import CanadaCorridorRbcToTdR306
+        svc = CanadaCorridorRbcToTdR306()
+        item = svc.create(name="RBC->TD via Lynx")
+        assert "Lynx" in item.description
+
+    def test_canada_ncd_registry(self):
+        from korenet_infrastructure.services.payment_canada_ncd_registry_r306 import CanadaNCDRegistryR306
+        svc = CanadaNCDRegistryR306()
+        item = svc.create(name="BoC NCD Registry")
+        assert item.status == "ACTIVE"
+
+    def test_canada_topology_module(self):
+        from korenet_infrastructure.sovereign.canada_topology import CanadaTopology
+        topo = CanadaTopology()
+        banks = topo.deploy_all_banks()
+        assert len(banks) == 8
+        corridors = topo.create_full_mesh_corridors()
+        assert len(corridors) == 56  # 8 * 7
+        vaults = topo.hydrate_vaults()
+        assert vaults["bank_of_canada"] == 50_000_000_000.0
+        ncds = topo.issue_ncds()
+        assert len(ncds) == 8
+        bonds = topo.issue_surety_bonds()
+        assert len(bonds) == 8
+        dash = topo.get_dashboard()
+        assert dash["total_banks"] == 8
+        assert dash["total_corridors"] == 56
+        assert dash["status"] == "LIVE"
+
+    def test_all_8_banks_have_services(self):
+        """Verify all 8 Canadian banks have topology, vault, corridor, onboarding, NCD, compliance, welcome, surety."""
+        import importlib
+        banks = ["rbc", "td", "bmo", "scotiabank", "cibc", "national_bank", "desjardins", "hsbc_canada"]
+        service_types = ["topology", "vault", "corridor", "onboarding", "ncd", "compliance", "welcome", "surety"]
+        for bank in banks:
+            for svc_type in service_types:
+                mod_name = f"korenet_infrastructure.services.payment_canada_{bank}_{svc_type}_r306"
+                mod = importlib.import_module(mod_name)
+                assert mod is not None, f"Missing: {mod_name}"
+
+
+# ===================================================================
+# Tests for R306-R345 (sample from each round)
+# ===================================================================
+
+class TestR306R315:
+    """Test R306-R315 services."""
+
+    def test_r306_rtgs(self):
+        from korenet_infrastructure.services.payment_real_time_gross_settlement_r306 import RealTimeGrossSettlementR306
+        svc = RealTimeGrossSettlementR306()
+        item = svc.create(name="RTGS Settlement", value=1000000.0)
+        assert item.status == "ACTIVE"
+
+    def test_r307_standing_order(self):
+        from korenet_infrastructure.services.payment_standing_order_engine_r307 import StandingOrderEngineR307
+        svc = StandingOrderEngineR307()
+        item = svc.create(name="Monthly Transfer")
+        dash = svc.get_dashboard()
+        assert dash["total"] == 1
+
+    def test_r308_payroll(self):
+        from korenet_infrastructure.services.payment_payroll_processor_r308 import PayrollProcessorR308
+        svc = PayrollProcessorR308()
+        item = svc.create(name="Dec Payroll", value=500000.0)
+        assert item.value == 500000.0
+
+    def test_r309_qr_code(self):
+        from korenet_infrastructure.services.payment_qr_code_payment_r309 import QRCodePaymentR309
+        svc = QRCodePaymentR309()
+        item = svc.create(name="QR Payment")
+        items = svc.list_all()
+        assert len(items) == 1
+
+    def test_r310_open_banking(self):
+        from korenet_infrastructure.services.payment_open_banking_gateway_r310 import OpenBankingGatewayR310
+        svc = OpenBankingGatewayR310()
+        item = svc.create(name="PSD2 Gateway", category="open_banking")
+        assert item.category == "open_banking"
+
+    def test_r311_mobile_money(self):
+        from korenet_infrastructure.services.payment_mobile_money_bridge_r311 import MobileMoneyBridgeR311
+        svc = MobileMoneyBridgeR311()
+        item = svc.create(name="M-Pesa Bridge")
+        retrieved = svc.get(item.item_id)
+        assert retrieved is not None
+
+    def test_r312_trade_finance(self):
+        from korenet_infrastructure.services.payment_trade_finance_lc_r312 import TradeFinanceLCR312
+        svc = TradeFinanceLCR312()
+        item = svc.create(name="LC Issuance", value=250000.0)
+        d = item.to_dict()
+        assert d["value"] == 250000.0
+
+    def test_r313_treasury(self):
+        from korenet_infrastructure.services.payment_treasury_management_r313 import TreasuryManagementR313
+        svc = TreasuryManagementR313()
+        svc.create(name="Cash Position")
+        svc.create(name="Liquidity Report")
+        assert len(svc.list_all()) == 2
+
+    def test_r314_correspondent(self):
+        from korenet_infrastructure.services.payment_correspondent_banking_r314 import CorrespondentBankingR314
+        svc = CorrespondentBankingR314()
+        item = svc.create(name="Correspondent Setup")
+        dash = svc.get_dashboard()
+        assert dash["operation_count"] == 1
+
+    def test_r315_clearing_house(self):
+        from korenet_infrastructure.services.payment_clearing_house_interop_r315 import ClearingHouseInteropR315
+        svc = ClearingHouseInteropR315()
+        item = svc.create(name="CH Interop")
+        assert item.status == "ACTIVE"
+
+
+class TestR316R325:
+    """Test R316-R325 services."""
+
+    def test_r316_wire_transfer(self):
+        from korenet_infrastructure.services.payment_wire_transfer_engine_r316 import WireTransferEngineR316
+        svc = WireTransferEngineR316()
+        item = svc.create(name="Wire Transfer", value=50000.0)
+        assert item.value == 50000.0
+
+    def test_r317_recurring_billing(self):
+        from korenet_infrastructure.services.payment_recurring_billing_r317 import RecurringBillingR317
+        svc = RecurringBillingR317()
+        item = svc.create(name="Subscription")
+        dash = svc.get_dashboard()
+        assert dash["total"] == 1
+
+    def test_r318_kyc(self):
+        from korenet_infrastructure.services.payment_kyc_verification_r318 import KYCVerificationR318
+        svc = KYCVerificationR318()
+        item = svc.create(name="KYC Check", category="compliance")
+        assert item.category == "compliance"
+
+    def test_r319_fx_forward(self):
+        from korenet_infrastructure.services.payment_fx_forward_engine_r319 import FXForwardEngineR319
+        svc = FXForwardEngineR319()
+        item = svc.create(name="USD/CAD Forward", value=18.25)
+        assert item.value == 18.25
+
+    def test_r320_batch_file(self):
+        from korenet_infrastructure.services.payment_batch_payment_file_r320 import BatchPaymentFileR320
+        svc = BatchPaymentFileR320()
+        item = svc.create(name="ISO20022 Batch")
+        items = svc.list_all()
+        assert len(items) == 1
+
+    def test_r321_liquidity_coverage(self):
+        from korenet_infrastructure.services.payment_liquidity_coverage_r321 import LiquidityCoverageR321
+        svc = LiquidityCoverageR321()
+        item = svc.create(name="LCR Report")
+        retrieved = svc.get(item.item_id)
+        assert retrieved is not None
+
+    def test_r322_green_bond(self):
+        from korenet_infrastructure.services.payment_green_bond_platform_r322 import GreenBondPlatformR322
+        svc = GreenBondPlatformR322()
+        item = svc.create(name="Green Bond", value=10000000.0)
+        d = item.to_dict()
+        assert d["value"] == 10000000.0
+
+    def test_r323_embedded_finance(self):
+        from korenet_infrastructure.services.payment_embedded_finance_r323 import EmbeddedFinanceR323
+        svc = EmbeddedFinanceR323()
+        svc.create(name="Embedded API")
+        dash = svc.get_dashboard()
+        assert dash["operation_count"] == 1
+
+    def test_r324_real_time_reporting(self):
+        from korenet_infrastructure.services.payment_real_time_reporting_r324 import RealTimeReportingR324
+        svc = RealTimeReportingR324()
+        item = svc.create(name="Regulatory Report")
+        assert item.status == "ACTIVE"
+
+    def test_r325_wealth_management(self):
+        from korenet_infrastructure.services.payment_wealth_management_r325 import WealthManagementR325
+        svc = WealthManagementR325()
+        item = svc.create(name="Wealth Service", value=5000000.0)
+        assert item.value == 5000000.0
+
+
+class TestR326R335:
+    """Test R326-R335 services."""
+
+    def test_r326_iso20022(self):
+        from korenet_infrastructure.services.payment_iso20022_migrator_r326 import ISO20022MigratorR326
+        svc = ISO20022MigratorR326()
+        item = svc.create(name="MT->MX Migration")
+        dash = svc.get_dashboard()
+        assert dash["total"] == 1
+
+    def test_r327_instant_credit(self):
+        from korenet_infrastructure.services.payment_instant_credit_r327 import InstantCreditR327
+        svc = InstantCreditR327()
+        item = svc.create(name="Credit Assessment", value=25000.0)
+        assert item.value == 25000.0
+
+    def test_r328_card_scheme(self):
+        from korenet_infrastructure.services.payment_card_scheme_gateway_r328 import CardSchemeGatewayR328
+        svc = CardSchemeGatewayR328()
+        item = svc.create(name="Visa Gateway")
+        items = svc.list_all()
+        assert len(items) == 1
+
+    def test_r329_digital_wallet(self):
+        from korenet_infrastructure.services.payment_digital_wallet_r329 import DigitalWalletR329
+        svc = DigitalWalletR329()
+        item = svc.create(name="KoreWallet")
+        retrieved = svc.get(item.item_id)
+        assert retrieved is not None
+
+    def test_r330_crypto_settlement(self):
+        from korenet_infrastructure.services.payment_crypto_settlement_r330 import CryptoSettlementR330
+        svc = CryptoSettlementR330()
+        item = svc.create(name="BTC Settlement")
+        d = item.to_dict()
+        assert d["status"] == "ACTIVE"
+
+    def test_r331_api_banking(self):
+        from korenet_infrastructure.services.payment_api_banking_r331 import APIBankingR331
+        svc = APIBankingR331()
+        svc.create(name="API Platform")
+        dash = svc.get_dashboard()
+        assert dash["operation_count"] == 1
+
+    def test_r332_payment_hub(self):
+        from korenet_infrastructure.services.payment_payment_hub_r332 import PaymentHubR332
+        svc = PaymentHubR332()
+        item = svc.create(name="Central Hub")
+        assert item.status == "ACTIVE"
+
+    def test_r333_intraday_liquidity(self):
+        from korenet_infrastructure.services.payment_intraday_liquidity_r333 import IntradayLiquidityR333
+        svc = IntradayLiquidityR333()
+        item = svc.create(name="Intraday Monitor", value=100000000.0)
+        assert item.value == 100000000.0
+
+    def test_r334_cross_currency(self):
+        from korenet_infrastructure.services.payment_cross_currency_r334 import CrossCurrencyR334
+        svc = CrossCurrencyR334()
+        item = svc.create(name="ZAR/CAD")
+        dash = svc.get_dashboard()
+        assert dash["total"] == 1
+
+    def test_r335_payment_initiation(self):
+        from korenet_infrastructure.services.payment_payment_initiation_r335 import PaymentInitiationR335
+        svc = PaymentInitiationR335()
+        item = svc.create(name="PIS Request")
+        items = svc.list_all()
+        assert len(items) == 1
+
+
+class TestR336R345:
+    """Test R336-R345 services."""
+
+    def test_r336_insurance_premium(self):
+        from korenet_infrastructure.services.payment_insurance_premium_r336 import InsurancePremiumR336
+        svc = InsurancePremiumR336()
+        item = svc.create(name="Premium Collection", value=5000.0)
+        assert item.value == 5000.0
+
+    def test_r337_government_payment(self):
+        from korenet_infrastructure.services.payment_government_payment_r337 import GovernmentPaymentR337
+        svc = GovernmentPaymentR337()
+        item = svc.create(name="Social Grant")
+        dash = svc.get_dashboard()
+        assert dash["total"] == 1
+
+    def test_r338_education_payment(self):
+        from korenet_infrastructure.services.payment_education_payment_r338 import EducationPaymentR338
+        svc = EducationPaymentR338()
+        item = svc.create(name="Tuition Fee", category="education")
+        assert item.category == "education"
+
+    def test_r339_ai_fraud(self):
+        from korenet_infrastructure.services.payment_ai_fraud_predictor_r339 import AIFraudPredictorR339
+        svc = AIFraudPredictorR339()
+        item = svc.create(name="Fraud Score", value=0.95)
+        assert item.value == 0.95
+
+    def test_r340_instant_settlement_v2(self):
+        from korenet_infrastructure.services.payment_instant_settlement_v2_r340 import InstantSettlementV2R340
+        svc = InstantSettlementV2R340()
+        item = svc.create(name="Atomic Settlement")
+        retrieved = svc.get(item.item_id)
+        assert retrieved is not None
+
+    def test_r341_interledger(self):
+        from korenet_infrastructure.services.payment_interledger_protocol_r341 import InterledgerProtocolR341
+        svc = InterledgerProtocolR341()
+        item = svc.create(name="ILP Transfer")
+        d = item.to_dict()
+        assert d["status"] == "ACTIVE"
+
+    def test_r342_green_finance(self):
+        from korenet_infrastructure.services.payment_green_finance_r342 import GreenFinanceR342
+        svc = GreenFinanceR342()
+        svc.create(name="Green Loan")
+        dash = svc.get_dashboard()
+        assert dash["operation_count"] == 1
+
+    def test_r343_trade_repository(self):
+        from korenet_infrastructure.services.payment_trade_repository_r343 import TradeRepositoryR343
+        svc = TradeRepositoryR343()
+        item = svc.create(name="Trade Report")
+        assert item.status == "ACTIVE"
+
+    def test_r344_payment_orchestration(self):
+        from korenet_infrastructure.services.payment_payment_orchestration_r344 import PaymentOrchestrationV2R344
+        svc = PaymentOrchestrationV2R344()
+        item = svc.create(name="Orchestration V2", value=75000.0)
+        assert item.value == 75000.0
+
+    def test_r345_sovereign_gateway(self):
+        from korenet_infrastructure.services.payment_sovereign_gateway_r345 import SovereignGatewayR345
+        svc = SovereignGatewayR345()
+        item = svc.create(name="Sovereign Gateway")
+        dash = svc.get_dashboard()
+        assert dash["total"] == 1
+        assert "Sovereign" in dash["service"]
