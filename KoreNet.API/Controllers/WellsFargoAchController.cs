@@ -3,6 +3,9 @@ using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Services;
 using KoreNet.API.Models;
 using System;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
 
 namespace KoreNet.API.Controllers
@@ -14,13 +17,16 @@ namespace KoreNet.API.Controllers
     {
         private readonly ILogger<WellsFargoAchController> _logger;
         private readonly IWellsFargoAchService _wfAchService;
+        private readonly IConfiguration _configuration;
 
         public WellsFargoAchController(
             ILogger<WellsFargoAchController> logger,
-            IWellsFargoAchService wfAchService)
+            IWellsFargoAchService wfAchService,
+            IConfiguration configuration)
         {
             _logger = logger;
             _wfAchService = wfAchService;
+            _configuration = configuration;
         }
 
         /// <summary>
@@ -208,6 +214,25 @@ namespace KoreNet.API.Controllers
         {
             try
             {
+                // Verify webhook signature (HMAC-SHA256) following TreasuryWebhookController pattern
+                var signature = Request.Headers["X-WF-Signature"].ToString();
+                if (string.IsNullOrEmpty(signature))
+                {
+                    _logger.LogWarning("Wells Fargo ACH webhook received without signature");
+                    return Unauthorized(new { success = false, error = "Missing webhook signature" });
+                }
+
+                var webhookSecret = _configuration["WellsFargoApi:WebhookSecret"]
+                    ?? Environment.GetEnvironmentVariable("WELLSFARGO_WEBHOOK_SECRET") ?? "";
+                var payloadJson = JsonSerializer.Serialize(payload);
+                var expectedSignature = ComputeHmacSha256(payloadJson, webhookSecret);
+
+                if (signature != expectedSignature)
+                {
+                    _logger.LogWarning("Invalid Wells Fargo ACH webhook signature for PaymentId={PaymentId}", payload.PaymentId);
+                    return Unauthorized(new { success = false, error = "Invalid webhook signature" });
+                }
+
                 _logger.LogInformation("Received Wells Fargo ACH webhook: PaymentId={PaymentId}, Status={Status}",
                     payload.PaymentId, payload.Status);
 
@@ -291,6 +316,13 @@ namespace KoreNet.API.Controllers
         public IActionResult OrchestratorExecute([FromBody] object request)
         {
             return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "WellsFargoACH", bank = "Wells Fargo Bank, N.A.", timestamp = DateTime.UtcNow });
+        }
+
+        private static string ComputeHmacSha256(string payload, string secret)
+        {
+            using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(secret));
+            var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(payload));
+            return Convert.ToBase64String(hash);
         }
     }
 }
