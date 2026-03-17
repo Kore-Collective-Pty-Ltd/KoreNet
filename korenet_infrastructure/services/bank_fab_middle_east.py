@@ -13,7 +13,7 @@ from typing import List, Dict, Any
 class FabConfig:
     config_id: str = field(default_factory=lambda: str(uuid.uuid4()))
     bank_name: str = "First Abu Dhabi Bank"
-    bic: str = "NBADORAWW"
+    bic: str = "NBADAEAA"
     city: str = "Abu Dhabi"
     region: str = "Middle-East"
     vault_balance: float = 3000000000.0
@@ -39,7 +39,7 @@ class FabService:
                         currency: str = "USD") -> Dict[str, Any]:
         txn = {
             "txn_id": str(uuid.uuid4()),
-            "from_bic": "NBADORAWW",
+            "from_bic": "NBADAEAA",
             "to_bic": to_bic,
             "amount": amount,
             "currency": currency,
@@ -52,7 +52,7 @@ class FabService:
     def get_dashboard(self) -> Dict[str, Any]:
         return {
             "bank": "First Abu Dhabi Bank",
-            "bic": "NBADORAWW",
+            "bic": "NBADAEAA",
             "region": "Middle-East",
             "vault_balance": self._config.vault_balance,
             "transactions": len(self._transactions),

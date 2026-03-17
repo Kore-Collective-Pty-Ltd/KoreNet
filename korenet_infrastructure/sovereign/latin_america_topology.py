@@ -36,7 +36,7 @@ class LatinAmericaTopology:
         "banorte": {"name": "Banorte", "bic": "MENOMXMT", "city": "Monterrey", "status": "LIVE", "vault_balance": 2000000000.0},
         "banco_de_chile": {"name": "Banco de Chile", "bic": "BABORAWW", "city": "Santiago", "status": "LIVE", "vault_balance": 2000000000.0},
         "bancolombia": {"name": "Bancolombia", "bic": "COLOAWW", "city": "Medellin", "status": "LIVE", "vault_balance": 2000000000.0},
-        "banco_de_bogota": {"name": "Banco de Bogota", "bic": "BBOGAWW", "city": "Bogota", "status": "LIVE", "vault_balance": 2000000000.0},
+        "banco_de_bogota": {"name": "Banco de Bogota", "bic": "BBOGCOBB", "city": "Bogota", "status": "LIVE", "vault_balance": 2000000000.0},
         "banco_nacion_ar": {"name": "Banco de la Nacion Argentina", "bic": "NACNAWW", "city": "Buenos Aires", "status": "LIVE", "vault_balance": 2000000000.0},
         "banco_galicia": {"name": "Banco Galicia", "bic": "GABOAWW", "city": "Buenos Aires", "status": "LIVE", "vault_balance": 2000000000.0},
         "bcp_peru": {"name": "Banco de Credito del Peru", "bic": "BCPLPEPL", "city": "Lima", "status": "LIVE", "vault_balance": 2000000000.0},

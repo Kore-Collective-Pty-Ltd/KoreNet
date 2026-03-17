@@ -28,8 +28,8 @@ class MiddleEastTopology:
     """
 
     BANKS: Dict[str, Dict[str, Any]] = {
-        "emirates_nbd": {"name": "Emirates NBD", "bic": "EABORAWW", "city": "Dubai", "status": "LIVE", "vault_balance": 3000000000.0},
-        "fab": {"name": "First Abu Dhabi Bank", "bic": "NBADORAWW", "city": "Abu Dhabi", "status": "LIVE", "vault_balance": 3000000000.0},
+        "emirates_nbd": {"name": "Emirates NBD", "bic": "EBILAEAD", "city": "Dubai", "status": "LIVE", "vault_balance": 3000000000.0},
+        "fab": {"name": "First Abu Dhabi Bank", "bic": "NBADAEAA", "city": "Abu Dhabi", "status": "LIVE", "vault_balance": 3000000000.0},
         "adcb": {"name": "Abu Dhabi Commercial Bank", "bic": "ADCBAEAA", "city": "Abu Dhabi", "status": "LIVE", "vault_balance": 3000000000.0},
         "mashreq": {"name": "Mashreq Bank", "bic": "MSHQAEAA", "city": "Dubai", "status": "LIVE", "vault_balance": 3000000000.0},
         "snb": {"name": "Saudi National Bank", "bic": "NCBKSAJE", "city": "Riyadh", "status": "LIVE", "vault_balance": 3000000000.0},
@@ -37,7 +37,7 @@ class MiddleEastTopology:
         "sabb": {"name": "SABB", "bic": "SABBSARI", "city": "Riyadh", "status": "LIVE", "vault_balance": 3000000000.0},
         "qnb": {"name": "Qatar National Bank", "bic": "QNBAQAQA", "city": "Doha", "status": "LIVE", "vault_balance": 3000000000.0},
         "nbk": {"name": "National Bank of Kuwait", "bic": "NBOKKWKW", "city": "Kuwait City", "status": "LIVE", "vault_balance": 3000000000.0},
-        "ahli_united": {"name": "Ahli United Bank", "bic": "AUBBAWW", "city": "Manama", "status": "LIVE", "vault_balance": 3000000000.0},
+        "ahli_united": {"name": "Ahli United Bank", "bic": "AUBBBHBM", "city": "Manama", "status": "LIVE", "vault_balance": 3000000000.0},
         "bank_muscat": {"name": "Bank Muscat", "bic": "BMUSOMRX", "city": "Muscat", "status": "LIVE", "vault_balance": 3000000000.0},
         "arab_bank": {"name": "Arab Bank", "bic": "ARABJORS", "city": "Amman", "status": "LIVE", "vault_balance": 3000000000.0},
         "blom_bank": {"name": "BLOM Bank", "bic": "BLOMLBBX", "city": "Beirut", "status": "LIVE", "vault_balance": 3000000000.0},
