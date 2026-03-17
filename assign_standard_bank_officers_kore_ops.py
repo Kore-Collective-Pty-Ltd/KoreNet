@@ -116,6 +116,7 @@ BANK_OFFICER_CHUMA_NTONGA = {
     "title": "Standard Bank Banker",
     "employee_id": f"BO-STD-{int(time.time())}-002",
     "department": "Corporate Banking",
+    "phone": "",
     "branch": "Standard Bank Corporate - South Africa",
     "access_level": "FULL",
     "role": "BANK_OFFICER",
