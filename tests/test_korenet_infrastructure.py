@@ -77422,3 +77422,219 @@ class TestAgentFleetManager:
         dash = fleet.get_dashboard()
         assert dash["marketing_agent_active"] is True
         assert dash["marketing_bot_active"] is True
+
+
+# ===================================================================
+# Tests for Missing SA Banks + Topology Deployer
+# ===================================================================
+
+class TestSABankConfigsMissing:
+    """Test all 18 SA bank configs are present and correct."""
+
+    def test_total_bank_configs(self):
+        from korenet_infrastructure.services.sa_bank_configs import SA_BANK_CONFIGS
+        assert len(SA_BANK_CONFIGS) == 18
+
+    def test_standard_bank_config(self):
+        from korenet_infrastructure.services.sa_bank_configs import STANDARD_BANK_CONFIG
+        assert STANDARD_BANK_CONFIG.bic == "SBZAZAJJ"
+        assert STANDARD_BANK_CONFIG.universal_branch_code == "051001"
+        assert "PayShap" in STANDARD_BANK_CONFIG.supported_rails
+
+    def test_discovery_bank_config(self):
+        from korenet_infrastructure.services.sa_bank_configs import DISCOVERY_BANK_CONFIG
+        assert DISCOVERY_BANK_CONFIG.bic == "LOYDZA2X"
+        assert DISCOVERY_BANK_CONFIG.universal_branch_code == "679000"
+
+    def test_tymebank_config(self):
+        from korenet_infrastructure.services.sa_bank_configs import TYMEBANK_CONFIG
+        assert TYMEBANK_CONFIG.bic == "TABORAZJ"
+        assert "PayShap" in TYMEBANK_CONFIG.supported_rails
+
+    def test_african_bank_config(self):
+        from korenet_infrastructure.services.sa_bank_configs import AFRICAN_BANK_CONFIG
+        assert AFRICAN_BANK_CONFIG.bic == "AABORAZJ"
+        assert AFRICAN_BANK_CONFIG.universal_branch_code == "430000"
+
+    def test_grindrod_bank_config(self):
+        from korenet_infrastructure.services.sa_bank_configs import GRINDROD_BANK_CONFIG
+        assert GRINDROD_BANK_CONFIG.bic == "GRIDZAJJ"
+        assert "SWIFT" in GRINDROD_BANK_CONFIG.supported_rails
+
+    def test_sasfin_bank_config(self):
+        from korenet_infrastructure.services.sa_bank_configs import SASFIN_BANK_CONFIG
+        assert SASFIN_BANK_CONFIG.bic == "SASFZAJJ"
+        assert "RTGS" in SASFIN_BANK_CONFIG.supported_rails
+
+    def test_mercantile_bank_config(self):
+        from korenet_infrastructure.services.sa_bank_configs import MERCANTILE_BANK_CONFIG
+        assert MERCANTILE_BANK_CONFIG.bic == "LISAZAJJ"
+        assert MERCANTILE_BANK_CONFIG.universal_branch_code == "450905"
+
+    def test_ubank_config(self):
+        from korenet_infrastructure.services.sa_bank_configs import UBANK_CONFIG
+        assert UBANK_CONFIG.bic == "UBANZAJJ"
+        assert "EFT" in UBANK_CONFIG.supported_rails
+
+    def test_bank_config_manager_18(self):
+        from korenet_infrastructure.services.sa_bank_configs import SABankConfigManager
+        mgr = SABankConfigManager()
+        assert len(mgr.list_banks()) == 18
+        dash = mgr.get_dashboard()
+        assert dash["total_banks"] == 18
+        assert dash["active_banks"] == 18
+
+    def test_all_configs_in_registry(self):
+        from korenet_infrastructure.services.sa_bank_configs import SA_BANK_CONFIGS
+        required = [
+            "INVESTEC", "CAPITEC_BUSINESS", "STANLIB", "ABSA", "FNB", "RMB",
+            "NEDBANK", "BIDVEST", "EML_MUTUAL_BANK", "ITHALA",
+            "STANDARD_BANK", "DISCOVERY_BANK", "TYMEBANK", "AFRICAN_BANK",
+            "GRINDROD_BANK", "SASFIN_BANK", "MERCANTILE_BANK", "UBANK",
+        ]
+        for key in required:
+            assert key in SA_BANK_CONFIGS, f"Missing bank config: {key}"
+
+
+class TestSABankTopologyDeployer:
+    """Test the SA Bank Topology Deployer pipeline."""
+
+    def test_deploy_topology(self):
+        from korenet_infrastructure.sovereign.sa_bank_topology import SABankTopologyDeployer
+        deployer = SABankTopologyDeployer()
+        result = deployer.deploy_topology()
+        assert result["status"] == "COMPLETED"
+        assert result["total_nodes"] == 18
+
+    def test_hydrate_all(self):
+        from korenet_infrastructure.sovereign.sa_bank_topology import SABankTopologyDeployer
+        deployer = SABankTopologyDeployer()
+        result = deployer.hydrate_all()
+        assert result["status"] == "COMPLETED"
+        assert result["total_hydrated"] == 18
+        assert result["total_vault_balance_zar"] == 18_000_000_000.0
+
+    def test_sync_all_ledgers(self):
+        from korenet_infrastructure.sovereign.sa_bank_topology import SABankTopologyDeployer
+        deployer = SABankTopologyDeployer()
+        result = deployer.sync_all_ledgers()
+        assert result["status"] == "COMPLETED"
+        assert result["total_banks_synced"] == 18
+        assert result["total_ledger_entries"] == 18 * 6
+        assert result["total_subledger_entries"] == 18 * 4
+
+    def test_broadcast_over_ull(self):
+        from korenet_infrastructure.sovereign.sa_bank_topology import SABankTopologyDeployer
+        deployer = SABankTopologyDeployer()
+        result = deployer.broadcast_over_ull()
+        assert result["status"] == "COMPLETED"
+        assert result["total_broadcasts"] == 5
+        assert result["total_target_banks"] == 18
+
+    def test_execute_full_pipeline(self):
+        from korenet_infrastructure.sovereign.sa_bank_topology import SABankTopologyDeployer
+        deployer = SABankTopologyDeployer()
+        result = deployer.execute_full_pipeline()
+        assert result["status"] == "COMPLETED"
+        summary = result["summary"]
+        assert summary["total_banks"] == 18
+        assert summary["all_live"] is True
+        assert summary["total_vault_balance_zar"] == 18_000_000_000.0
+        assert summary["total_ledger_entries"] == 108
+        assert summary["total_subledger_entries"] == 72
+        assert summary["total_ull_broadcasts"] == 5
+
+    def test_get_node(self):
+        from korenet_infrastructure.sovereign.sa_bank_topology import SABankTopologyDeployer
+        deployer = SABankTopologyDeployer()
+        deployer.deploy_topology()
+        node = deployer.get_node("STANDARD_BANK")
+        assert node is not None
+        assert node.bank_name == "Standard Bank of South Africa"
+
+    def test_dashboard(self):
+        from korenet_infrastructure.sovereign.sa_bank_topology import SABankTopologyDeployer
+        deployer = SABankTopologyDeployer()
+        deployer.execute_full_pipeline()
+        dash = deployer.get_dashboard()
+        assert dash["total_banks"] == 18
+        assert dash["all_broadcast"] is True
+        assert dash["topology_deployed"] is True
+
+
+class TestNewBankCorridors:
+    """Test corridor services for new banks."""
+
+    def test_grindrod_to_standard_corridor(self):
+        from korenet_infrastructure.services.payment_corridor_grindrod_to_standard_r301 import PaymentCorridorGrindrodToStandardR301
+        corridor = PaymentCorridorGrindrodToStandardR301()
+        txn = corridor.create(amount=5000.0, rail="RTGS")
+        assert txn.from_bank == "Grindrod Bank Limited"
+        assert txn.to_bank == "Standard Bank of South Africa"
+        assert txn.amount == 5000.0
+
+    def test_sasfin_to_fnb_corridor(self):
+        from korenet_infrastructure.services.payment_corridor_sasfin_to_fnb_r301 import PaymentCorridorSasfinToFNBR301
+        corridor = PaymentCorridorSasfinToFNBR301()
+        txn = corridor.create(amount=1000.0, rail="EFT")
+        assert txn.from_bank == "Sasfin Bank Limited"
+        assert txn.to_bank == "First National Bank"
+
+    def test_mercantile_to_absa_corridor(self):
+        from korenet_infrastructure.services.payment_corridor_mercantile_to_absa_r301 import PaymentCorridorMercantileToAbsaR301
+        corridor = PaymentCorridorMercantileToAbsaR301()
+        dash = corridor.get_dashboard()
+        assert dash["from_bank"] == "Mercantile Bank Limited"
+        assert dash["to_bank"] == "Absa Bank Limited"
+
+    def test_ubank_to_capitec_corridor(self):
+        from korenet_infrastructure.services.payment_corridor_ubank_to_capitec_r301 import PaymentCorridorUbankToCapitecR301
+        corridor = PaymentCorridorUbankToCapitecR301()
+        txn = corridor.create(amount=250.0)
+        assert txn.status == "COMPLETED"
+        assert txn.currency == "ZAR"
+
+    def test_reverse_corridor_standard_to_grindrod(self):
+        from korenet_infrastructure.services.payment_corridor_standard_to_grindrod_r301 import PaymentCorridorStandardToGrindrodR301
+        corridor = PaymentCorridorStandardToGrindrodR301()
+        txn = corridor.create(amount=10000.0, rail="SWIFT")
+        assert txn.from_bank == "Standard Bank of South Africa"
+        assert txn.to_bank == "Grindrod Bank Limited"
+
+
+class TestNewBankServices:
+    """Test bank-specific services for new banks."""
+
+    def test_grindrod_infinity_engine(self):
+        from korenet_infrastructure.services.payment_infinity_grindrod_engine_r301 import PaymentInfinityGrindrodEngineR301
+        svc = PaymentInfinityGrindrodEngineR301()
+        record = svc.create(test="data")
+        assert record.bank_name == "Grindrod Bank Limited"
+        assert record.service_type == "Infinity Engine"
+
+    def test_sasfin_omega_commit(self):
+        from korenet_infrastructure.services.payment_omega_sasfin_commit_r301 import PaymentOmegaSasfinCommitR301
+        svc = PaymentOmegaSasfinCommitR301()
+        dash = svc.get_dashboard()
+        assert dash["bank"] == "Sasfin Bank Limited"
+        assert dash["service_type"] == "Omega Commit"
+
+    def test_mercantile_omega777_seal(self):
+        from korenet_infrastructure.services.payment_omega777_mercantile_seal_r301 import PaymentOmega777MercantileSealR301
+        svc = PaymentOmega777MercantileSealR301()
+        record = svc.create(seal_type="final")
+        assert record.status == "ACTIVE"
+
+    def test_ubank_kore_router(self):
+        from korenet_infrastructure.services.system_kore_router_ubank_connector_r301 import SystemKoreRouterUbankConnectorR301
+        svc = SystemKoreRouterUbankConnectorR301()
+        dash = svc.get_dashboard()
+        assert dash["bank"] == "uBank Limited"
+        assert dash["service_type"] == "KoreRouter Connector"
+
+    def test_grindrod_orchestrator(self):
+        from korenet_infrastructure.services.tenant_kore_orchestrator_grindrod_config_r301 import TenantKoreOrchestratorGrindrodConfigR301
+        svc = TenantKoreOrchestratorGrindrodConfigR301()
+        dash = svc.get_dashboard()
+        assert dash["bank"] == "Grindrod Bank Limited"
+        assert dash["service_type"] == "KoreOrchestrator Config"
