@@ -7,7 +7,7 @@ from typing import Any, Dict, List, Optional
 
 @dataclass
 class PaymentCurrencyConversionEngineItem:
-    item_id: str = field(default_factory=lambda: f"PAY-{uuid.uuid4().hex[:12]}")
+    item_id: str = field(default_factory=lambda: f"PAY-{uuid.uuid4().hex[:10]}")
     name: str = ""
     category: str = ""
     description: str = "Real-time currency conversion with competitive rate sourcing"

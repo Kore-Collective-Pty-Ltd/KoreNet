@@ -7,7 +7,7 @@ from typing import Any, Dict, List, Optional
 
 @dataclass
 class PaymentInstantClearingGatewayItem:
-    item_id: str = field(default_factory=lambda: f"PAY-{uuid.uuid4().hex[:12]}")
+    item_id: str = field(default_factory=lambda: f"PAY-{uuid.uuid4().hex[:10]}")
     name: str = ""
     category: str = ""
     description: str = "Processes instant clearing via PayShap/RTP/SEPA-Inst with sub-second SLA"
