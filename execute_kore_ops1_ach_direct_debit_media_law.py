@@ -233,17 +233,16 @@ def generate_lick_signature(payload_str: str, timestamp: int) -> str:
     return hmac_mod.new(key_bytes, message.encode('utf-8'), hashlib.sha256).hexdigest().lower()
 
 def get_mtls_session() -> requests.Session:
+    import tempfile
     session = requests.Session()
     if MTLS_CERT_PATH and MTLS_KEY_PATH:
-        cert_file = "/tmp/korenet_superadmin_mtls_cert.pem"
-        key_file = "/tmp/korenet_superadmin_mtls_key.pem"
-        if not os.path.exists(cert_file):
-            with open(cert_file, 'w') as f:
-                f.write(MTLS_CERT_PATH)
-        if not os.path.exists(key_file):
-            with open(key_file, 'w') as f:
-                f.write(MTLS_KEY_PATH)
-            os.chmod(key_file, 0o600)
+        cert_fd, cert_file = tempfile.mkstemp(suffix=".pem", prefix="korenet_superadmin_cert_")
+        key_fd, key_file = tempfile.mkstemp(suffix=".pem", prefix="korenet_superadmin_key_")
+        with os.fdopen(cert_fd, 'w') as f:
+            f.write(MTLS_CERT_PATH)
+        with os.fdopen(key_fd, 'w') as f:
+            f.write(MTLS_KEY_PATH)
+        os.chmod(key_file, 0o600)
         session.cert = (cert_file, key_file)
         logger.info("mTLS SUPERADMIN certificate loaded for entity-level authentication")
     else:
@@ -351,7 +350,7 @@ def create_mt103_message(kore_id: str, uetr: str, trn: str) -> dict:
         "applicationHeader": {
             "inputOutputId": "I",
             "messageType": "103",
-            "receiverAddress": BENEFICIARY["swiftCode"] + "XXXX",
+            "receiverAddress": BENEFICIARY["swiftCode"][:8] + "AXXX",
             "messagePriority": "U",
         },
         "userHeader": {"serviceTypeId": "103", "uetr": uetr},

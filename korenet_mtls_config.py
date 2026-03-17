@@ -32,6 +32,7 @@ Auth: bryan@korenet.cloud (SUPERADMIN)
 Entity: Kore Collective Pty Ltd (2020/118214/07)
 """
 
+import atexit
 import json
 import logging
 import os
@@ -436,9 +437,11 @@ class KoreNetMtlsCertificateManager:
         self._key_pem: Optional[str] = None
         self._cert_file: Optional[str] = None
         self._key_file: Optional[str] = None
+        self._temp_files: list = []
         self._sessions: Dict[str, requests.Session] = {}
         self._loaded = False
         self._load_certificate()
+        atexit.register(self._cleanup_temp_files)
 
     def _load_certificate(self):
         """Load SUPERADMIN mTLS certificate from available sources"""
@@ -523,6 +526,17 @@ class KoreNetMtlsCertificateManager:
 
         self._cert_file = cert_path
         self._key_file = key_path
+        self._temp_files.extend([cert_path, key_path])
+
+    def _cleanup_temp_files(self):
+        """Remove temp files containing private key material on shutdown"""
+        for path in self._temp_files:
+            try:
+                if os.path.exists(path):
+                    os.remove(path)
+                    logger.debug(f"Cleaned up temp file: {path}")
+            except OSError as e:
+                logger.warning(f"Failed to clean up temp file {path}: {e}")
 
     @property
     def is_loaded(self) -> bool:
