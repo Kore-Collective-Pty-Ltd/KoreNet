@@ -79,6 +79,24 @@ namespace KoreNet.API.Services
             }
         }
 
+        private async Task<string> GetVaultSourceAccountAsync()
+        {
+            try
+            {
+                var secret = await _secretClient.GetSecretAsync("WELLSFARGO-VAULT-SOURCE-ACCOUNT");
+                return secret.Value.Value;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "[WF-ACH] Failed to retrieve vault source account from Azure Key Vault, falling back to configuration");
+                return _configuration["WellsFargoApi:VaultSourceAccount"]
+                    ?? Environment.GetEnvironmentVariable("WELLSFARGO_VAULT_SOURCE_ACCOUNT")
+                    ?? throw new InvalidOperationException(
+                        "Wells Fargo vault source account not configured. Store as WELLSFARGO-VAULT-SOURCE-ACCOUNT in Azure Key Vault, " +
+                        "or set WellsFargoApi:VaultSourceAccount in configuration, or set WELLSFARGO_VAULT_SOURCE_ACCOUNT environment variable.");
+            }
+        }
+
         public async Task<WellsFargoAchDirectDebitResult> SubmitDirectDebitAsync(WellsFargoAchDirectDebitRequest request)
         {
             try
@@ -496,7 +514,7 @@ namespace KoreNet.API.Services
                 // Submit ACH direct debit via Wells Fargo API
                 var achResult = await SubmitDirectDebitAsync(new WellsFargoAchDirectDebitRequest
                 {
-                    SourceAccountNumber = "1301599765",
+                    SourceAccountNumber = await GetVaultSourceAccountAsync(),
                     SourceRoutingNumber = WF_ROUTING,
                     BeneficiaryName = request.BeneficiaryName,
                     BeneficiaryAccountNumber = request.BeneficiaryAccountNumber,
@@ -510,6 +528,21 @@ namespace KoreNet.API.Services
 
                 if (!achResult.Success)
                 {
+                    // Release escrow since ACH payment failed — prevent funds from being locked
+                    try
+                    {
+                        await _escrowEngineService.ReleaseEscrowAsync(new EscrowReleaseRequest
+                        {
+                            EscrowId = escrowResult.EscrowId,
+                            Reason = $"ACH payment failed: {achResult.Error}"
+                        });
+                        _logger.LogInformation("[WF-ACH] Released escrow {EscrowId} after ACH payment failure", escrowResult.EscrowId);
+                    }
+                    catch (Exception releaseEx)
+                    {
+                        _logger.LogError(releaseEx, "[WF-ACH] Failed to release escrow {EscrowId} after ACH payment failure", escrowResult.EscrowId);
+                    }
+
                     return new WellsFargoVaultToAccountResult
                     {
                         Success = false,
