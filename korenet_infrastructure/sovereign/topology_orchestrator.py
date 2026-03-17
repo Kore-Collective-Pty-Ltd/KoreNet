@@ -147,10 +147,27 @@ class TopologyOrchestrator:
         self._hydrations: List[HydrationRecord] = []
         self._audit_log: List[Dict[str, Any]] = []
 
+    def _is_region_deployed(self, region_key: str) -> bool:
+        """Check if a region has already been deployed."""
+        region_name = REGIONS[region_key]["name"]
+        return any(d.region == region_name for d in self._deployments)
+
+    def _is_region_hydrated(self, region_key: str) -> bool:
+        """Check if a region has already been hydrated."""
+        region_name = REGIONS[region_key]["name"]
+        return any(h.region == region_name for h in self._hydrations)
+
     def deploy_region(self, region_key: str) -> DeploymentRecord:
         """Deploy infrastructure for a single region."""
         if region_key not in REGIONS:
             raise ValueError(f"Unknown region: {region_key}")
+
+        if self._is_region_deployed(region_key):
+            existing = next(
+                d for d in self._deployments
+                if d.region == REGIONS[region_key]["name"]
+            )
+            return existing
 
         config = REGIONS[region_key]
         banks = config["banks"]
@@ -212,6 +229,13 @@ class TopologyOrchestrator:
         """Hydrate vaults for a single region."""
         if region_key not in REGIONS:
             raise ValueError(f"Unknown region: {region_key}")
+
+        if self._is_region_hydrated(region_key):
+            existing = next(
+                h for h in self._hydrations
+                if h.region == REGIONS[region_key]["name"]
+            )
+            return existing
 
         config = REGIONS[region_key]
         amount = amount_override if amount_override is not None else config["vault_per_bank"]
