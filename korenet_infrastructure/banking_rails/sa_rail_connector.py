@@ -56,8 +56,8 @@ PASA_CLEARING_WINDOWS = {
 SAMOS_OPEN = "07:00"
 SAMOS_CLOSE = "16:00"
 
-# PayShap limit (PASA regulation)
-PAYSHAP_MAX_AMOUNT = 3000.00
+# PayShap limit (PASA regulation - updated Q1 2026)
+PAYSHAP_MAX_AMOUNT = 50000.00
 
 # SA Bank Universal Branch Codes
 SA_UNIVERSAL_BRANCH_CODES: Dict[str, str] = {
