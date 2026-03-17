@@ -1,6 +1,6 @@
 {
-  "transaction_id": "KID-TXN-def9ce8d-2322-498d-95fb-6f3d6d6b21fe",
-  "uetr": "c1d5da00-8b0b-40b7-b16f-128b1ba7f8ff",
+  "transaction_id": "KID-TXN-ec6e6500-7873-420c-9e7d-25cf651ec6e0",
+  "uetr": "8c5d8638-12ba-4e08-86e8-2df59c6f89ef",
   "sender": {
     "name": "Wells Fargo Treasury",
     "bank": "Wells Fargo Bank, N.A.",
@@ -22,5 +22,5 @@
   "settlement_type": "T+0 Fedwire RTGS (ISO 20022 pacs.008)",
   "clearing_rail": "FEDWIRE",
   "status": "SETTLED - CREDITED - SPENDABLE",
-  "executed_at": "2026-03-17T18:35:44.052586+00:00"
+  "executed_at": "2026-03-17T18:42:04.922398+00:00"
 }
