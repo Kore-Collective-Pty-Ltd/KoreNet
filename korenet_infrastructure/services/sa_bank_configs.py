@@ -1,5 +1,5 @@
 """
-South African Bank Configurations - Production-grade bank setup for 10 SA banks.
+South African Bank Configurations - Production-grade bank setup for 18 SA banks.
 Each bank has: name, BIC, universal branch code, supported rails, and config.
 """
 from __future__ import annotations
@@ -134,6 +134,86 @@ ITHALA_CONFIG = SABankConfig(
     api_endpoint="",
 )
 
+STANDARD_BANK_CONFIG = SABankConfig(
+    bank_name="Standard Bank of South Africa",
+    bic="SBZAZAJJ",
+    universal_branch_code="051001",
+    supported_rails=["EFT", "RTGS", "PayShap", "SWIFT"],
+    account_formats={"length": "9-11", "prefix": ""},
+    clearing_codes={"eft": "051001", "rtgs": "051001"},
+    api_endpoint="https://api.standardbank.co.za/v1",
+)
+
+DISCOVERY_BANK_CONFIG = SABankConfig(
+    bank_name="Discovery Bank Limited",
+    bic="LOYDZA2X",
+    universal_branch_code="679000",
+    supported_rails=["EFT", "PayShap", "RTGS"],
+    account_formats={"length": "10", "prefix": ""},
+    clearing_codes={"eft": "679000", "rtgs": "679000"},
+    api_endpoint="https://api.discovery.co.za/bank/v1",
+)
+
+TYMEBANK_CONFIG = SABankConfig(
+    bank_name="TymeBank Limited",
+    bic="TABORAZJ",
+    universal_branch_code="678910",
+    supported_rails=["EFT", "PayShap"],
+    account_formats={"length": "10", "prefix": ""},
+    clearing_codes={"eft": "678910", "rtgs": "678910"},
+    api_endpoint="https://api.tymebank.co.za/v1",
+)
+
+AFRICAN_BANK_CONFIG = SABankConfig(
+    bank_name="African Bank Limited",
+    bic="AABORAZJ",
+    universal_branch_code="430000",
+    supported_rails=["EFT", "PayShap"],
+    account_formats={"length": "13", "prefix": ""},
+    clearing_codes={"eft": "430000", "rtgs": "430000"},
+    api_endpoint="https://api.africanbank.co.za/v1",
+)
+
+GRINDROD_BANK_CONFIG = SABankConfig(
+    bank_name="Grindrod Bank Limited",
+    bic="GRIDZAJJ",
+    universal_branch_code="584000",
+    supported_rails=["EFT", "RTGS", "SWIFT"],
+    account_formats={"length": "10", "prefix": ""},
+    clearing_codes={"eft": "584000", "rtgs": "584000"},
+    api_endpoint="https://api.grindrodbank.co.za/v1",
+)
+
+SASFIN_BANK_CONFIG = SABankConfig(
+    bank_name="Sasfin Bank Limited",
+    bic="SASFZAJJ",
+    universal_branch_code="683000",
+    supported_rails=["EFT", "RTGS", "SWIFT"],
+    account_formats={"length": "10", "prefix": ""},
+    clearing_codes={"eft": "683000", "rtgs": "683000"},
+    api_endpoint="https://api.sasfin.com/v1",
+)
+
+MERCANTILE_BANK_CONFIG = SABankConfig(
+    bank_name="Mercantile Bank Limited",
+    bic="LISAZAJJ",
+    universal_branch_code="450905",
+    supported_rails=["EFT", "RTGS", "SWIFT"],
+    account_formats={"length": "10", "prefix": ""},
+    clearing_codes={"eft": "450905", "rtgs": "450905"},
+    api_endpoint="https://api.mercantile.co.za/v1",
+)
+
+UBANK_CONFIG = SABankConfig(
+    bank_name="uBank Limited",
+    bic="UBANZAJJ",
+    universal_branch_code="431010",
+    supported_rails=["EFT", "PayShap"],
+    account_formats={"length": "12", "prefix": ""},
+    clearing_codes={"eft": "431010", "rtgs": "431010"},
+    api_endpoint="https://api.ubank.co.za/v1",
+)
+
 
 # ── Registry ────────────────────────────────────────────────
 
@@ -148,11 +228,19 @@ SA_BANK_CONFIGS: Dict[str, SABankConfig] = {
     "BIDVEST": BIDVEST_CONFIG,
     "EML_MUTUAL_BANK": EML_MUTUAL_BANK_CONFIG,
     "ITHALA": ITHALA_CONFIG,
+    "STANDARD_BANK": STANDARD_BANK_CONFIG,
+    "DISCOVERY_BANK": DISCOVERY_BANK_CONFIG,
+    "TYMEBANK": TYMEBANK_CONFIG,
+    "AFRICAN_BANK": AFRICAN_BANK_CONFIG,
+    "GRINDROD_BANK": GRINDROD_BANK_CONFIG,
+    "SASFIN_BANK": SASFIN_BANK_CONFIG,
+    "MERCANTILE_BANK": MERCANTILE_BANK_CONFIG,
+    "UBANK": UBANK_CONFIG,
 }
 
 
 class SABankConfigManager:
-    """Manages South African bank configurations for all 10 banks."""
+    """Manages South African bank configurations for all 18 SA banks."""
 
     def __init__(self) -> None:
         self._configs: Dict[str, SABankConfig] = dict(SA_BANK_CONFIGS)
