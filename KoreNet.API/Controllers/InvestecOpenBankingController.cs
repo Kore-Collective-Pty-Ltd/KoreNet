@@ -407,6 +407,196 @@ namespace KoreNet.API.Controllers
         /// genesis, celestial-sovereign-quantum, totality-imax-global-audit
         /// </summary>
 
+        [HttpPost("lick/validate")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ValidateLickSignature([FromBody] LickValidationRequest request)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(request.Payload) || string.IsNullOrWhiteSpace(request.Signature))
+                    return BadRequest(new { error = "invalid_request", message = "Payload and signature are required" });
+                var result = await _investecService.ValidateLickSignatureAsync(request.Payload, request.Signature, request.Timestamp, request.Variant ?? "any");
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error validating LICK signature");
+                return StatusCode(500, new { error = "internal_error", message = "LICK validation failed" });
+            }
+        }
+
+        #endregion
+
+        #region UV (Universal Visibility) Endpoints
+
+        [HttpGet("uv/{accountId}")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetUniversalVisibility(string accountId)
+        {
+            try
+            {
+                var lickSig = Request.Headers["x-lick-sig"].FirstOrDefault();
+                var lickTs = Request.Headers["x-lick-ts"].FirstOrDefault();
+                if (string.IsNullOrEmpty(lickSig) || string.IsNullOrEmpty(lickTs))
+                    return Unauthorized(new { error = "lick_auth_required", message = "LICK authentication headers (x-lick-sig, x-lick-ts) are required" });
+                var result = await _investecService.GetUniversalVisibilityAsync(accountId);
+                if (!result.Success)
+                    return StatusCode(500, new { error = "uv_fetch_failed", message = result.Error });
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error fetching Universal Visibility data");
+                return StatusCode(500, new { error = "internal_error", message = "Failed to fetch UV data" });
+            }
+        }
+
+        [HttpPost("uv/broadcast")]
+        [AllowAnonymous]
+        public async Task<IActionResult> BroadcastToUV([FromBody] UVBroadcastRequest request)
+        {
+            try
+            {
+                var lickSig = Request.Headers["x-lick-sig"].FirstOrDefault();
+                var lickTs = Request.Headers["x-lick-ts"].FirstOrDefault();
+                if (string.IsNullOrEmpty(lickSig) || string.IsNullOrEmpty(lickTs))
+                    return Unauthorized(new { error = "lick_auth_required", message = "LICK authentication headers required" });
+                if (string.IsNullOrWhiteSpace(request.Operation))
+                    return BadRequest(new { error = "operation_required", message = "Operation is required" });
+                var result = await _investecService.BroadcastToUVAsync(request.Operation, request.Data ?? new Dictionary<string, object>());
+                if (!result.Success)
+                    return StatusCode(500, new { error = "broadcast_failed", message = result.Error });
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error broadcasting to UV");
+                return StatusCode(500, new { error = "internal_error", message = "UV broadcast failed" });
+            }
+        }
+
+        #endregion
+
+        #region OmniVision Endpoints
+
+        [HttpGet("omnivision/{accountId}")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetOmniVisionReport(string accountId)
+        {
+            try
+            {
+                var lickSig = Request.Headers["x-lick-sig"].FirstOrDefault();
+                var lickTs = Request.Headers["x-lick-ts"].FirstOrDefault();
+                if (string.IsNullOrEmpty(lickSig) || string.IsNullOrEmpty(lickTs))
+                    return Unauthorized(new { error = "lick_auth_required", message = "LICK authentication headers required" });
+                var result = await _investecService.GetOmniVisionReportAsync(accountId);
+                if (!result.Success)
+                    return StatusCode(500, new { error = "omnivision_fetch_failed", message = result.Error });
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error fetching OmniVision report");
+                return StatusCode(500, new { error = "internal_error", message = "Failed to fetch OmniVision report" });
+            }
+        }
+
+        [HttpGet("omnivision/trace/{transactionId}")]
+        [AllowAnonymous]
+        public async Task<IActionResult> TraceTransactionOmniVision(string transactionId)
+        {
+            try
+            {
+                var lickSig = Request.Headers["x-lick-sig"].FirstOrDefault();
+                var lickTs = Request.Headers["x-lick-ts"].FirstOrDefault();
+                if (string.IsNullOrEmpty(lickSig) || string.IsNullOrEmpty(lickTs))
+                    return Unauthorized(new { error = "lick_auth_required", message = "LICK authentication headers required" });
+                var result = await _investecService.TraceTransactionOmniVisionAsync(transactionId);
+                if (!result.Success)
+                    return StatusCode(500, new { error = "trace_failed", message = result.Error });
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error tracing transaction with OmniVision");
+                return StatusCode(500, new { error = "internal_error", message = "Transaction trace failed" });
+            }
+        }
+
+        #endregion
+
+        #region Celestial Sovereign Quantum Audit Endpoints
+
+        [HttpPost("celestial/audit")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ExecuteCelestialAudit([FromBody] InvestecCelestialAuditRequest request)
+        {
+            try
+            {
+                var lickSig = Request.Headers["x-lick-sig"].FirstOrDefault();
+                var lickTs = Request.Headers["x-lick-ts"].FirstOrDefault();
+                if (string.IsNullOrEmpty(lickSig) || string.IsNullOrEmpty(lickTs))
+                    return Unauthorized(new { error = "lick_auth_required", message = "LICK authentication headers required for Celestial Audit" });
+                var result = await _investecService.ExecuteCelestialAuditAsync(request);
+                if (!result.Success)
+                    return StatusCode(500, new { error = "celestial_audit_failed", message = result.Error });
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error executing Celestial Audit");
+                return StatusCode(500, new { error = "internal_error", message = "Celestial Audit failed" });
+            }
+        }
+
+        [HttpPost("quantum/audit/{accountId}")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ExecuteQuantumAudit(string accountId)
+        {
+            try
+            {
+                var lickSig = Request.Headers["x-lick-sig"].FirstOrDefault();
+                var lickTs = Request.Headers["x-lick-ts"].FirstOrDefault();
+                if (string.IsNullOrEmpty(lickSig) || string.IsNullOrEmpty(lickTs))
+                    return Unauthorized(new { error = "lick_auth_required", message = "LICK authentication headers required" });
+                var result = await _investecService.ExecuteQuantumAuditAsync(accountId);
+                if (!result.Success)
+                    return StatusCode(500, new { error = "quantum_audit_failed", message = result.Error });
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error executing Quantum Audit");
+                return StatusCode(500, new { error = "internal_error", message = "Quantum Audit failed" });
+            }
+        }
+
+        [HttpPost("sovereign/audit/{accountId}")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ExecuteSovereignAudit(string accountId)
+        {
+            try
+            {
+                var lickSig = Request.Headers["x-lick-sig"].FirstOrDefault();
+                var lickTs = Request.Headers["x-lick-ts"].FirstOrDefault();
+                if (string.IsNullOrEmpty(lickSig) || string.IsNullOrEmpty(lickTs))
+                    return Unauthorized(new { error = "lick_auth_required", message = "LICK authentication headers required" });
+                var result = await _investecService.ExecuteSovereignAuditAsync(accountId);
+                if (!result.Success)
+                    return StatusCode(500, new { error = "sovereign_audit_failed", message = result.Error });
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error executing Sovereign Audit");
+                return StatusCode(500, new { error = "internal_error", message = "Sovereign Audit failed" });
+            }
+        }
+
+        #endregion
+
+        #region Health Check
+
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health() => Ok(new { service = "InvestecOpenBanking", status = "HEALTHY", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
