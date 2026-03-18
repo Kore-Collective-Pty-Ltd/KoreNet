@@ -99,15 +99,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "QuantumHandshake", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, handshakesCompleted = 0, keysRotated = 0, timestamp = DateTime.UtcNow.ToString("O") });
-    
-
-    public class QHInitiateRequest { public string InitiatorId { get; set; } = string.Empty; public string ResponderId { get; set; } = string.Empty; }
-    public class QHRespondRequest { public string ResponderId { get; set; } = string.Empty; public string? ResponseNonce { get; set; } 
-    }
-public class QHInitiateRequest { public string InitiatorId { get; set; } = string.Empty; public string ResponderId { get; set; } = string.Empty; }
-    public class QHRespondRequest { public string ResponderId { get; set; } = string.Empty; public string? ResponseNonce { get; set; }
-
-}
 
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)
@@ -135,5 +126,8 @@ public class QHInitiateRequest { public string InitiatorId { get; set; } = strin
 
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "QuantumHandshake", timestamp = DateTime.UtcNow });
+    }
 
+    public class QHInitiateRequest { public string InitiatorId { get; set; } = string.Empty; public string ResponderId { get; set; } = string.Empty; }
+    public class QHRespondRequest { public string ResponderId { get; set; } = string.Empty; public string? ResponseNonce { get; set; } }
 }

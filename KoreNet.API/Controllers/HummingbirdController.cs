@@ -114,15 +114,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "Hummingbird", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, tracesCompleted = 0, anomaliesDetected = 0, timestamp = DateTime.UtcNow.ToString("O") });
-    
-
-    public class HBTraceRequest { public string? TransactionId { get; set; } public string? KoreId { get; set; } public int Level { get; set; } }
-    public class HBDeepTraceRequest { public string? TransactionId { get; set; } public string? KoreId { get; set; } public int MaxDepth { get; set; } = 5; 
-    }
-public class HBTraceRequest { public string? TransactionId { get; set; } public string? KoreId { get; set; } public int Level { get; set; } }
-    public class HBDeepTraceRequest { public string? TransactionId { get; set; } public string? KoreId { get; set; } public int MaxDepth { get; set; } = 5;
-
-}
 
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)
@@ -150,5 +141,8 @@ public class HBTraceRequest { public string? TransactionId { get; set; } public 
 
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "Hummingbird", timestamp = DateTime.UtcNow });
+    }
 
+    public class HBTraceRequest { public string? TransactionId { get; set; } public string? KoreId { get; set; } public int Level { get; set; } }
+    public class HBDeepTraceRequest { public string? TransactionId { get; set; } public string? KoreId { get; set; } public int MaxDepth { get; set; } = 5; }
 }
