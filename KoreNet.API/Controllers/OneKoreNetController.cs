@@ -82,13 +82,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "OneKoreNet", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, timestamp = DateTime.UtcNow.ToString("O") });
-    
-
-    public class FederationJoinRequest { public string NodeId { get; set; } = string.Empty; public string? Role { get; set; } 
-    }
-public class FederationJoinRequest { public string NodeId { get; set; } = string.Empty; public string? Role { get; set; }
-
-}
 
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)
@@ -116,5 +109,7 @@ public class FederationJoinRequest { public string NodeId { get; set; } = string
 
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "OneKoreNet", timestamp = DateTime.UtcNow });
+    }
 
+    public class FederationJoinRequest { public string NodeId { get; set; } = string.Empty; public string? Role { get; set; } }
 }
