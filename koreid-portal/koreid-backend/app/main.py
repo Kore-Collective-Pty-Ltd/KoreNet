@@ -24,7 +24,7 @@ app.add_middleware(
 )
 
 DATA_DIR = Path(__file__).parent / "data"
-SUPERADMIN_TOKEN = os.environ.get("KOREID_SUPERADMIN_TOKEN", "kore-superadmin-2026")
+SUPERADMIN_TOKEN = os.environ.get("KOREID_SUPERADMIN_TOKEN", "")
 
 TRANSACTIONS: dict = {}
 
@@ -255,6 +255,11 @@ if STATIC_DIR.exists():
     @app.get("/{full_path:path}")
     async def serve_frontend(full_path: str):
         file_path = STATIC_DIR / full_path
+        # Prevent path traversal
+        try:
+            file_path.resolve().relative_to(STATIC_DIR.resolve())
+        except ValueError:
+            raise HTTPException(status_code=403, detail="Access denied")
         if file_path.exists() and file_path.is_file():
             suffix = file_path.suffix
             media_types = {".html": "text/html", ".js": "application/javascript", ".css": "text/css",
