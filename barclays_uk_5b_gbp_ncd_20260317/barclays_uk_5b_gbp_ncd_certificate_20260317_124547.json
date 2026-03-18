@@ -4,7 +4,7 @@
   "deposit_type": "COURTESY_DEPOSIT_TREASURY_TO_TREASURY",
   "document_id": "NCD-CERT-A130385A1A1B",
   "ncd_id": "BARC-NCD-5BGBP-5Y-20260317-9639B12F",
-  "isin": "GBBARC5BNCD5",
+  "isin": "GBG9639B1246",
   "cusip": "G9639B124",
   "usi": "BARCGB2LNCD202603179639B1",
   "etr": "barc-ncd-20260317-5bgbp-9639b1",
@@ -44,14 +44,14 @@
     }
   },
   "beneficiary": {
-    "name": "Blackstone AuK Investments Limited",
+    "name": "Blackstone UK Investments Limited",
     "registration_number": "OC301548",
     "jurisdiction": "United Kingdom",
-    "kore_id": "KORE-BXAUK-37A46734-BEA6",
+    "kore_id": "KORE-BXUK-37A46734-BEA6",
     "custody_accounts": {
-      "clearstream": "CLEARSTREAM-CUSTODY-BXAUK-BARC-GBP",
-      "euroclear": "EUROCLEAR-CUSTODY-BXAUK-BARC-GBP",
-      "binance": "BNC-CUSTODY-BXAUK-BARC-GBP"
+      "clearstream": "CLEARSTREAM-CUSTODY-BXUK-BARC-GBP",
+      "euroclear": "EUROCLEAR-CUSTODY-BXUK-BARC-GBP",
+      "binance": "BNC-CUSTODY-BXUK-BARC-GBP"
     },
     "lei": "5493006WI0MV9FXLO130"
   },
@@ -74,7 +74,7 @@
     "early_redemption": "NOT_PERMITTED"
   },
   "global_identifiers": {
-    "isin": "GBBARC5BNCD5",
+    "isin": "GBG9639B1246",
     "cusip": "G9639B124",
     "usi": "BARCGB2LNCD202603179639B1",
     "etr": "barc-ncd-20260317-5bgbp-9639b1",
@@ -181,7 +181,7 @@
     "usi_format": "CFTC Compliant",
     "etr_valid": true,
     "etr_format": "Lowercase with hyphen separator",
-    "check_digit_isin": "5",
+    "check_digit_isin": "6",
     "check_digit_cusip": "4",
     "country_code": "GB"
   },
@@ -230,13 +230,13 @@
       "kore_id": "06122501/69936189-C860-4D4C-9B19-E4A4"
     },
     "new_holder": {
-      "name": "Blackstone AuK Investments Limited",
+      "name": "Blackstone UK Investments Limited",
       "registration_number": "OC301548",
       "jurisdiction": "United Kingdom",
-      "kore_id": "KORE-BXAUK-37A46734-BEA6",
+      "kore_id": "KORE-BXUK-37A46734-BEA6",
       "lei": "5493006WI0MV9FXLO130"
     },
-    "amendment_reason": "Ownership transfer to Blackstone AuK Investments Limited",
+    "amendment_reason": "Ownership transfer to Blackstone UK Investments Limited",
     "amendment_status": "COMPLETED",
     "amendment_hash": "113532d5a580979d79b1ce20dd230cad02581746ce81ad152fa1608225483990"
   }
