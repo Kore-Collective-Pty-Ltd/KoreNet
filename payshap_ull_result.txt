@@ -1,0 +1,8 @@
+
+{
+  "error": "HTTP_ERROR",
+  "message": "Invalid LICK signature",
+  "code": 401,
+  "timestamp": "2026-03-16T21:38:52.669038",
+  "request_id": "f977e19f-1fad-4b9b-91ce-7c6bcd1eb31b"
+}
