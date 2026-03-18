@@ -126,6 +126,5 @@ namespace KoreNet.API.Controllers
 
     public class BridgeConnectRequest { public string SourceChain { get; set; } = string.Empty; public string TargetChain { get; set; } = string.Empty; public string? BridgeType { get; set; } }
     public class BridgeTransferRequest { public string SourceChain { get; set; } = string.Empty; public string TargetChain { get; set; } = string.Empty; public decimal Amount { get; set; } public string Asset { get; set; } = string.Empty; }
-    public class BridgeLiquidityRequest { public string BridgeId { get; set; } = string.Empty; public decimal Amount { get; set; } public string Asset { get; set; } = string.Empty; 
-    }
+    public class BridgeLiquidityRequest { public string BridgeId { get; set; } = string.Empty; public decimal Amount { get; set; } public string Asset { get; set; } = string.Empty; }
 }
