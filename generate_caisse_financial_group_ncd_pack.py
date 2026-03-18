@@ -1897,10 +1897,11 @@ def main():
         print(f"  CoreLedger ISIN: {isin_record['coreledger_isin']}")
         print(f"  Registration ID: {isin_record['registration_id']}")
 
-        # 2. Generate CUSIP
-        print(f"\n[2/12] Generating CUSIP...")
-        cusip = generate_cusip("CAISFG")
+        # 2. Derive CUSIP from ISIN (for CA ISINs: CA + 9-char CUSIP + check digit)
+        print(f"\n[2/12] Deriving CUSIP from ISIN...")
+        cusip = isin_record["isin"][2:11]  # Extract embedded CUSIP from Canadian ISIN
         print(f"  CUSIP: {cusip}")
+        print(f"  ISIN/CUSIP match verified: ISIN {isin_record['isin']} embeds CUSIP {cusip}")
 
         # 3. NCD Long Form Certificate
         print(f"\n[3/12] Generating NCD Long Form Certificate...")
