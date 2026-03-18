@@ -39,7 +39,7 @@ Features:
 - Dual document standard (POP + Deposit Slip)
 
 Beneficiary CIS Details:
-- Beneficiary: Matebho Marianna Litlhakanyane (Mrs.)
+- Beneficiary: Mateboho Marianna Litlhakanyane (Mrs.)
 - Business: Quantum Quantity Surveyors (Pty) Ltd
 - Bank: Standard Lesotho Bank
 - Account: 9080000393009
@@ -89,7 +89,7 @@ except ImportError:
     print("Warning: reportlab not available. PDF generation will be limited.")
 
 # Add scripts directory to path for Pay Pack v7.7.7 template
-sys.path.insert(0, '/home/ubuntu/repos/KoreNet/scripts')
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scripts'))
 
 try:
     from pay_pack_v7_7_7_locked_template import FinalPackPDFGenerator, generate_final_pack_for_transaction
