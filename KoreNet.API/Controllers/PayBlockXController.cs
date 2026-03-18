@@ -42,15 +42,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "PayBlockX", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, timestamp = DateTime.UtcNow.ToString("O") });
-    
-
-    public class PBXPaymentRequest { public decimal Amount { get; set; } public string? Currency { get; set; } public string Beneficiary { get; set; } = string.Empty; }
-    public class PBXBatchRequest { public PBXPaymentRequest[]? Payments { get; set; } 
-    }
-public class PBXPaymentRequest { public decimal Amount { get; set; } public string? Currency { get; set; } public string Beneficiary { get; set; } = string.Empty; }
-    public class PBXBatchRequest { public PBXPaymentRequest[]? Payments { get; set; }
-
-}
 
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)
@@ -78,5 +69,8 @@ public class PBXPaymentRequest { public decimal Amount { get; set; } public stri
 
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "PayBlockX", timestamp = DateTime.UtcNow });
+    }
 
+    public class PBXPaymentRequest { public decimal Amount { get; set; } public string? Currency { get; set; } public string Beneficiary { get; set; } = string.Empty; }
+    public class PBXBatchRequest { public PBXPaymentRequest[]? Payments { get; set; } }
 }
