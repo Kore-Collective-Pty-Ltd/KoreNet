@@ -42,13 +42,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "UCC", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, timestamp = DateTime.UtcNow.ToString("O") });
-    
-
-    public class UCCFilingRequest { public string DebtorName { get; set; } = string.Empty; public string SecuredParty { get; set; } = string.Empty; public string? Collateral { get; set; } 
-    }
-public class UCCFilingRequest { public string DebtorName { get; set; } = string.Empty; public string SecuredParty { get; set; } = string.Empty; public string? Collateral { get; set; }
-
-}
 
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)
@@ -76,5 +69,7 @@ public class UCCFilingRequest { public string DebtorName { get; set; } = string.
 
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "UCC", timestamp = DateTime.UtcNow });
+    }
 
+    public class UCCFilingRequest { public string DebtorName { get; set; } = string.Empty; public string SecuredParty { get; set; } = string.Empty; public string? Collateral { get; set; } }
 }

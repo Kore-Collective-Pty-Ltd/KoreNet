@@ -68,13 +68,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "Quest", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, timestamp = DateTime.UtcNow.ToString("O") });
-    
-
-    public class QuestCreateRequest { public string Name { get; set; } = string.Empty; public string? QuestType { get; set; } public string[]? Steps { get; set; } 
-    }
-public class QuestCreateRequest { public string Name { get; set; } = string.Empty; public string? QuestType { get; set; } public string[]? Steps { get; set; }
-
-}
 
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)
@@ -102,5 +95,7 @@ public class QuestCreateRequest { public string Name { get; set; } = string.Empt
 
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "Quest", timestamp = DateTime.UtcNow });
+    }
 
+    public class QuestCreateRequest { public string Name { get; set; } = string.Empty; public string? QuestType { get; set; } public string[]? Steps { get; set; } }
 }

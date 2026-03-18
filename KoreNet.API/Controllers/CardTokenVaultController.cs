@@ -42,15 +42,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "CardTokenVault", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, timestamp = DateTime.UtcNow.ToString("O") });
-    
-
-    public class CTVTokenizeRequest { public string? CardNumber { get; set; } public string? Expiry { get; set; } }
-    public class CTVDetokenizeRequest { public string TokenId { get; set; } = string.Empty; 
-    }
-public class CTVTokenizeRequest { public string? CardNumber { get; set; } public string? Expiry { get; set; } }
-    public class CTVDetokenizeRequest { public string TokenId { get; set; } = string.Empty;
-
-}
 
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)
@@ -78,5 +69,8 @@ public class CTVTokenizeRequest { public string? CardNumber { get; set; } public
 
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "CardTokenVault", timestamp = DateTime.UtcNow });
+    }
 
+    public class CTVTokenizeRequest { public string? CardNumber { get; set; } public string? Expiry { get; set; } }
+    public class CTVDetokenizeRequest { public string TokenId { get; set; } = string.Empty; }
 }
