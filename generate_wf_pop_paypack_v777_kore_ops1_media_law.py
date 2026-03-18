@@ -20,7 +20,6 @@ import hmac
 import os
 import sys
 import uuid
-import ssl
 from datetime import datetime, timezone
 from pathlib import Path
 from decimal import Decimal
@@ -100,7 +99,7 @@ REFERENCE = "Kore Collective"
 
 # Wells Fargo ACH API
 WF_API_ENDPOINT = "https://api.wellsfargo.com/ach/v2/payments/direct-debits"
-WF_API_KEY = os.environ.get("WELLSFARGO_ACH_API_KEY", "5JuAjxqD6Gv0saPAK64NpY6PgSLG")
+WF_API_KEY = os.environ.get("WELLSFARGO_ACH_API_KEY", "")
 
 # mTLS
 MTLS_CERT = os.environ.get(
