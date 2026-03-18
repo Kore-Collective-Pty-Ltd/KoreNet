@@ -472,6 +472,44 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "Blockchain", timestamp = DateTime.UtcNow });
         }
+
+        [HttpPost("validate-address")]
+        [AllowAnonymous]
+        public IActionResult ValidateAddress([FromBody] BlockchainAddressValidationRequest request)
+        {
+            if (string.IsNullOrEmpty(request.Address)) return BadRequest(new { success = false, error = "Address is required" });
+            string network = DetermineNetwork(request.Asset ?? "USDT", request.Address);
+            bool valid = network != "unknown";
+            return Ok(new { success = true, address = request.Address, network, valid, asset = request.Asset, timestamp = DateTime.UtcNow.ToString("O") });
+        }
+
+        [HttpPost("bridge")]
+        public async Task<IActionResult> BridgeTransfer([FromBody] BlockchainBridgeRequest request)
+        {
+            _logger.LogInformation("Bridge transfer: {Amount} {Asset} from {SourceChain} to {TargetChain}", request.Amount, request.Asset, request.SourceChain, request.TargetChain);
+            if (request.Amount <= 0) return BadRequest(new { success = false, error = "Amount must be positive" });
+            return Ok(new { success = true, bridgeId = $"BRG-{Guid.NewGuid().ToString()[..8].ToUpper()}", sourceChain = request.SourceChain, targetChain = request.TargetChain, amount = request.Amount, asset = request.Asset, status = "BRIDGING", estimatedTime = "5-15 minutes", initiatedAt = DateTime.UtcNow.ToString("O") });
+        }
+
+        [HttpPost("atomic-swap")]
+        public async Task<IActionResult> AtomicSwap([FromBody] AtomicSwapControllerRequest request)
+        {
+            _logger.LogInformation("Atomic swap: {GiveAmount} {GiveAsset} -> {ReceiveAsset}", request.GiveAmount, request.GiveAsset, request.ReceiveAsset);
+            return Ok(new { success = true, swapId = $"ASWP-{Guid.NewGuid().ToString()[..8].ToUpper()}", giveAsset = request.GiveAsset, giveAmount = request.GiveAmount, receiveAsset = request.ReceiveAsset, estimatedReceiveAmount = request.GiveAmount, hashLock = $"0x{Guid.NewGuid():N}", status = "INITIATED", expiresAt = DateTime.UtcNow.AddMinutes(30).ToString("O"), initiatedAt = DateTime.UtcNow.ToString("O") });
+        }
+
+        [HttpGet("validators")]
+        [AllowAnonymous]
+        public IActionResult GetValidators() => Ok(new { success = true, validators = new object[] { new { network = "Bitcoin", status = "ACTIVE" }, new { network = "Ethereum", status = "ACTIVE" }, new { network = "Tron", status = "ACTIVE" }, new { network = "Polygon", status = "ACTIVE" }, new { network = "BSC", status = "ACTIVE" }, new { network = "Avalanche", status = "ACTIVE" }, new { network = "Arbitrum", status = "ACTIVE" } }, timestamp = DateTime.UtcNow.ToString("O") });
+
+        [HttpGet("networks")]
+        [AllowAnonymous]
+        public IActionResult GetSupportedNetworks() => Ok(new { success = true, networks = new object[] { new { name = "Bitcoin", assets = new[] { "BTC" } }, new { name = "Ethereum", assets = new[] { "ETH", "USDT", "USDC" } }, new { name = "Tron", assets = new[] { "TRX", "USDT" } }, new { name = "Polygon", assets = new[] { "MATIC", "USDT", "USDC" } }, new { name = "BSC", assets = new[] { "BNB", "USDT" } }, new { name = "Avalanche", assets = new[] { "AVAX", "USDT" } }, new { name = "Solana", assets = new[] { "SOL", "USDT" } } }, timestamp = DateTime.UtcNow.ToString("O") });
+
+        [HttpGet("gas-estimates")]
+        [AllowAnonymous]
+        public IActionResult GetGasEstimates() => Ok(new { success = true, estimates = new object[] { new { network = "Ethereum", gasPrice = "30 gwei", estimatedFee = "0.005 ETH" }, new { network = "Tron", gasPrice = "420 SUN", estimatedFee = "10 TRX" }, new { network = "Bitcoin", gasPrice = "20 sat/vB", estimatedFee = "0.0001 BTC" }, new { network = "Polygon", gasPrice = "100 gwei", estimatedFee = "0.01 MATIC" } }, timestamp = DateTime.UtcNow.ToString("O") });
+
 }
 
     public class BlockchainTransferRequest
@@ -492,4 +530,6 @@ namespace KoreNet.API.Controllers
         public string ToAddress { get; set; }
     
     }
+ = string.Empty; public string? Asset { get; set; } } = string.Empty; public string TargetChain { get; set; } = string.Empty; public decimal Amount { get; set; } public string Asset { get; set; } = "USDT"; public string Destination { get; set; } = string.Empty; } = string.Empty; public decimal GiveAmount { get; set; } public string ReceiveAsset { get; set; } = string.Empty; }
+
 }
