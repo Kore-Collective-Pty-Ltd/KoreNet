@@ -5410,12 +5410,15 @@ class KoreNetBankApiClient:
             try:
                 if os.path.exists(path):
                     os.unlink(path)
-            except OSError:
+            except Exception:
                 pass
         self._temp_cert_files.clear()
 
     def close(self):
         """Explicitly clean up temporary certificate files and sessions."""
+        for session in self._sessions.values():
+            session.close()
+        self._sessions.clear()
         for path in self._temp_cert_files:
             try:
                 if os.path.exists(path):
@@ -5423,9 +5426,6 @@ class KoreNetBankApiClient:
             except OSError:
                 pass
         self._temp_cert_files.clear()
-        for session in self._sessions.values():
-            session.close()
-        self._sessions.clear()
 
     def _load_mtls_certificate(self):
         """Load SUPERADMIN mTLS certificate"""
@@ -5502,6 +5502,14 @@ class KoreNetBankApiClient:
         return {
             "X-Request-ID": str(uuid.uuid4()),
         }
+
+    @staticmethod
+    def _safe_json(resp) -> Dict:
+        """Safely parse JSON from a response, returning error dict on failure."""
+        try:
+            return resp.json()
+        except (ValueError, json.JSONDecodeError):
+            return {"error": resp.text[:500], "parseError": "Response was not valid JSON"}
 
     def _get_auth_headers(self, bank_key: str) -> Dict[str, str]:
         """Get bank-specific auth headers"""
@@ -5582,7 +5590,7 @@ class KoreNetBankApiClient:
                 "status": "SUCCESS" if resp.ok else "API_ERROR",
                 "httpStatus": resp.status_code,
                 "url": url,
-                "response": resp.json() if resp.ok else {"error": resp.text[:500]},
+                "response": self._safe_json(resp) if resp.ok else {"error": resp.text[:500]},
             }
         except Exception as e:
             logger.warning(f"[STATEMENTS] {bank_key} - {e}")
@@ -5649,7 +5657,7 @@ class KoreNetBankApiClient:
                 "status": "SUCCESS" if resp.ok else "API_ERROR",
                 "httpStatus": resp.status_code,
                 "url": url,
-                "response": resp.json() if resp.ok else {"error": resp.text[:500]},
+                "response": self._safe_json(resp) if resp.ok else {"error": resp.text[:500]},
             }
         except Exception as e:
             logger.warning(f"[POP] {bank_key} - {e}")
@@ -5719,7 +5727,7 @@ class KoreNetBankApiClient:
                 "status": "SUCCESS" if resp.ok else "API_ERROR",
                 "httpStatus": resp.status_code,
                 "url": url,
-                "response": resp.json() if resp.ok else {"error": resp.text[:500]},
+                "response": self._safe_json(resp) if resp.ok else {"error": resp.text[:500]},
             }
         except Exception as e:
             logger.warning(f"[SLIP] {bank_key} - {e}")
@@ -5785,7 +5793,7 @@ class KoreNetBankApiClient:
                 "status": "SUCCESS" if resp.ok else "API_ERROR",
                 "httpStatus": resp.status_code,
                 "url": url,
-                "response": resp.json() if resp.ok else {"error": resp.text[:500]},
+                "response": self._safe_json(resp) if resp.ok else {"error": resp.text[:500]},
             }
         except Exception as e:
             logger.warning(f"[DIRECT_DEBIT] {bank_key} - {e}")
@@ -5813,7 +5821,7 @@ class KoreNetBankApiClient:
                 "operation": "DIRECT_DEBIT_STATUS",
                 "status": "SUCCESS" if resp.ok else "API_ERROR",
                 "httpStatus": resp.status_code,
-                "response": resp.json() if resp.ok else {"error": resp.text[:500]},
+                "response": self._safe_json(resp) if resp.ok else {"error": resp.text[:500]},
             }
         except Exception as e:
             return {
@@ -5842,7 +5850,7 @@ class KoreNetBankApiClient:
                 "operation": "ACCOUNTS",
                 "status": "SUCCESS" if resp.ok else "API_ERROR",
                 "httpStatus": resp.status_code,
-                "response": resp.json() if resp.ok else {"error": resp.text[:500]},
+                "response": self._safe_json(resp) if resp.ok else {"error": resp.text[:500]},
             }
         except Exception as e:
             return {
@@ -5867,7 +5875,7 @@ class KoreNetBankApiClient:
                 "operation": "BALANCE",
                 "status": "SUCCESS" if resp.ok else "API_ERROR",
                 "httpStatus": resp.status_code,
-                "response": resp.json() if resp.ok else {"error": resp.text[:500]},
+                "response": self._safe_json(resp) if resp.ok else {"error": resp.text[:500]},
             }
         except Exception as e:
             return {
@@ -6377,7 +6385,8 @@ def register_bank_endpoints_in_korenet():
                 "note": f"KoreNet API unavailable ({e}), registered in local manifest",
             })
 
-    # Clean up temporary certificate files
+    # Clean up session and temporary certificate files
+    korenet_session.close()
     for tmp in temp_files:
         try:
             if os.path.exists(tmp):
