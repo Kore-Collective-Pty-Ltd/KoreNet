@@ -28,5 +28,13 @@ spec:
         {{- if .Values.env }}
         {{- toYaml .Values.env | nindent 12 }}
         {{- end }}
+        volumeMounts:
+        - name: validator-config
+          mountPath: /etc/validator
+          readOnly: true
         resources:
           {{- toYaml .Values.resources | nindent 10 }}
+      volumes:
+      - name: validator-config
+        configMap:
+          name: {{ .Chart.Name }}-config
