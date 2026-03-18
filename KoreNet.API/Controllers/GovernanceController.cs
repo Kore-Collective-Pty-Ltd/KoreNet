@@ -50,15 +50,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "Governance", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, timestamp = DateTime.UtcNow.ToString("O") });
-    
-
-    public class GovProposalRequest { public string Title { get; set; } = string.Empty; public string? Description { get; set; } public string? ProposalType { get; set; } }
-    public class GovVoteRequest { public string Vote { get; set; } = "YES"; public string VoterId { get; set; } = string.Empty; 
-    }
-public class GovProposalRequest { public string Title { get; set; } = string.Empty; public string? Description { get; set; } public string? ProposalType { get; set; } }
-    public class GovVoteRequest { public string Vote { get; set; } = "YES"; public string VoterId { get; set; } = string.Empty;
-
-}
 
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)
@@ -86,5 +77,8 @@ public class GovProposalRequest { public string Title { get; set; } = string.Emp
 
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "Governance", timestamp = DateTime.UtcNow });
+    }
 
+    public class GovProposalRequest { public string Title { get; set; } = string.Empty; public string? Description { get; set; } public string? ProposalType { get; set; } }
+    public class GovVoteRequest { public string Vote { get; set; } = "YES"; public string VoterId { get; set; } = string.Empty; }
 }
