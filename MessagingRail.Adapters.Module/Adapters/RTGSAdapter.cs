@@ -16,7 +16,7 @@ public class RTGSAdapter : MessagingRailAdapterBase
     public override string AdapterId => "SARB_RTGS";
     public override string RailName => "SARB Real-Time Gross Settlement";
 
-    private readonly string _gatewayUrl;
+    private readonly string? _gatewayUrl;
 
     public RTGSAdapter(
         ILogger<RTGSAdapter> logger,
@@ -27,12 +27,19 @@ public class RTGSAdapter : MessagingRailAdapterBase
         : base(logger, auditTrail, lickSigner, httpClient)
     {
         _gatewayUrl = config["MessagingRails:RTGS:GatewayUrl"]
-            ?? Environment.GetEnvironmentVariable("RTGS_GATEWAY_URL")
-            ?? throw new InvalidOperationException("RTGS_GATEWAY_URL not configured");
+            ?? Environment.GetEnvironmentVariable("RTGS_GATEWAY_URL");
+
+        if (string.IsNullOrEmpty(_gatewayUrl))
+        {
+            _logger.LogWarning("RTGS_GATEWAY_URL not configured — RTGSAdapter will report unhealthy until configured");
+        }
     }
 
     protected override async Task<AdapterHealthResult> CheckHealthCoreAsync(CancellationToken ct)
     {
+        if (string.IsNullOrEmpty(_gatewayUrl))
+            return new AdapterHealthResult(false, AdapterId, RailName, DateTime.UtcNow, "RTGS_GATEWAY_URL not configured");
+
         var response = await _httpClient.GetAsync($"{_gatewayUrl}/health", ct);
         return new AdapterHealthResult(
             response.IsSuccessStatusCode,
@@ -43,6 +50,9 @@ public class RTGSAdapter : MessagingRailAdapterBase
     protected override async Task<MessageIngestionResult> IngestMessageCoreAsync(
         RailMessage message, CancellationToken ct)
     {
+        if (string.IsNullOrEmpty(_gatewayUrl))
+            return new MessageIngestionResult(false, message.MessageId, null, null, "FAILED", "RTGS_GATEWAY_URL not configured");
+
         var payload = JsonSerializer.Serialize(new
         {
             messageId = message.MessageId,
@@ -76,6 +86,9 @@ public class RTGSAdapter : MessagingRailAdapterBase
     protected override async Task<SettlementConfirmationResult> DetectSettlementConfirmationCoreAsync(
         string messageId, CancellationToken ct)
     {
+        if (string.IsNullOrEmpty(_gatewayUrl))
+            return new SettlementConfirmationResult(false, messageId, null, null, null, null, null, "RTGS_GATEWAY_URL not configured");
+
         var response = await _httpClient.GetAsync(
             $"{_gatewayUrl}/api/v1/messages/{Uri.EscapeDataString(messageId)}/settlement", ct);
 
