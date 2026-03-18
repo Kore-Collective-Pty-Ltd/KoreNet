@@ -69,5 +69,7 @@ namespace KoreNet.API.Controllers
 
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "UFG", timestamp = DateTime.UtcNow });
+    }
 
+    public class UFGGuaranteeRequest { public string Beneficiary { get; set; } = string.Empty; public decimal Amount { get; set; } public string? Currency { get; set; } public string? GuaranteeType { get; set; } }
 }
