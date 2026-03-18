@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Security.Claims;
@@ -16,6 +17,7 @@ namespace Common.Fabric.Security
         private readonly IMilitaryGradeSecurity _security;
         private readonly string[] _trustedCidrs;
         private readonly bool _universalMtlsEnabled;
+        private readonly HashSet<string> _superadminFingerprints;
 
         public ZeroTrustMiddleware(
             RequestDelegate next,
@@ -29,6 +31,19 @@ namespace Common.Fabric.Security
             _trustedCidrs = configuration.GetSection("ZeroTrust:TrustedCIDRs").Get<string[]>()
                 ?? new[] { "10.224.0.0/16", "10.0.0.0/16", "10.244.0.0/16" };
             _universalMtlsEnabled = configuration.GetValue<bool>("ZeroTrust:UniversalMtlsEnabled", true);
+
+            _superadminFingerprints = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var trustedCerts = configuration.GetSection("ZeroTrust:mTLS:TrustedCertificates").GetChildren();
+            foreach (var cert in trustedCerts)
+            {
+                var role = cert["role"];
+                var fingerprint = cert["fingerprint"];
+                if (string.Equals(role, "superadmin", StringComparison.OrdinalIgnoreCase)
+                    && !string.IsNullOrEmpty(fingerprint))
+                {
+                    _superadminFingerprints.Add(fingerprint.Replace(":", "").ToUpperInvariant());
+                }
+            }
         }
 
         public async Task InvokeAsync(HttpContext context)
@@ -130,18 +145,38 @@ namespace Common.Fabric.Security
                 return true;
             }
 
-            // Universal mTLS: accept any valid client certificate when enabled
+            // Universal mTLS restricted to superadmin certificates only
             if (_universalMtlsEnabled)
             {
                 var clientCert = context.Connection.ClientCertificate;
                 if (clientCert != null)
                 {
-                    await _security.LogSecurityEventAsync(
-                        "ZeroTrust_UniversalMtls",
-                        $"RequestId: {requestId}, Subject: {clientCert.Subject}, Thumbprint: {clientCert.Thumbprint}",
-                        SecurityLevel.Info
-                    );
-                    return true;
+                    var thumbprint = clientCert.Thumbprint?.ToUpperInvariant() ?? "";
+                    if (_superadminFingerprints.Contains(thumbprint))
+                    {
+                        if (clientCert.NotAfter >= DateTime.UtcNow)
+                        {
+                            await _security.LogSecurityEventAsync(
+                                "ZeroTrust_SuperadminMtls",
+                                $"RequestId: {requestId}, Subject: {clientCert.Subject}, Thumbprint: {thumbprint}",
+                                SecurityLevel.Info
+                            );
+                            return true;
+                        }
+                        await _security.LogSecurityEventAsync(
+                            "ZeroTrust_ExpiredSuperadminCert",
+                            $"RequestId: {requestId}, Subject: {clientCert.Subject}, Expired: {clientCert.NotAfter}",
+                            SecurityLevel.High
+                        );
+                    }
+                    else
+                    {
+                        await _security.LogSecurityEventAsync(
+                            "ZeroTrust_UntrustedCert",
+                            $"RequestId: {requestId}, Subject: {clientCert.Subject}, Thumbprint: {thumbprint} not in superadmin list",
+                            SecurityLevel.High
+                        );
+                    }
                 }
             }
 
@@ -246,10 +281,15 @@ namespace Common.Fabric.Security
                 return true;
             }
 
-            // Universal mTLS: accept any valid client certificate when enabled
+            // Universal mTLS restricted to superadmin certificates only
             if (_universalMtlsEnabled && context.Connection.ClientCertificate != null)
             {
-                return true;
+                var thumbprint = context.Connection.ClientCertificate.Thumbprint?.ToUpperInvariant() ?? "";
+                if (_superadminFingerprints.Contains(thumbprint)
+                    && context.Connection.ClientCertificate.NotAfter >= DateTime.UtcNow)
+                {
+                    return true;
+                }
             }
 
             // PRODUCTION: All client-controlled bypass headers have been removed for security
