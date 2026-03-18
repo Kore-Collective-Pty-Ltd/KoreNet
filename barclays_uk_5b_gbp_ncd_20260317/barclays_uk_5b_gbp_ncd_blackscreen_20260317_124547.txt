@@ -74,10 +74,11 @@
                     HOLDER
 ================================================================================
 
-  ENTITY:           Kore Collective Pty Ltd
-  REGISTRATION:     2020/118214/07
-  JURISDICTION:     South Africa
-  KORE ID:          06122501/69936189-C860-4D4C-9B19-E4A4
+  ENTITY:           Blackstone AuK Investments Limited
+  REGISTRATION:     OC301548
+  JURISDICTION:     United Kingdom
+  LEI:              5493006WI0MV9FXLO130
+  KORE ID:          KORE-BXAUK-37A46734-BEA6
 
 ================================================================================
                     DEPOSITORY STATUS
