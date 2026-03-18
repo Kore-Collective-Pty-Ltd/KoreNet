@@ -41,15 +41,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "CrossChain", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, timestamp = DateTime.UtcNow.ToString("O") });
-    
-
-    public class CCTransferRequest { public string SourceChain { get; set; } = string.Empty; public string TargetChain { get; set; } = string.Empty; public decimal Amount { get; set; } public string Asset { get; set; } = string.Empty; }
-    public class CCVerifyRequest { public string TransferId { get; set; } = string.Empty; 
-    }
-public class CCTransferRequest { public string SourceChain { get; set; } = string.Empty; public string TargetChain { get; set; } = string.Empty; public decimal Amount { get; set; } public string Asset { get; set; } = string.Empty; }
-    public class CCVerifyRequest { public string TransferId { get; set; } = string.Empty;
-
-}
 
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)
@@ -77,5 +68,8 @@ public class CCTransferRequest { public string SourceChain { get; set; } = strin
 
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "CrossChain", timestamp = DateTime.UtcNow });
+    }
 
+    public class CCTransferRequest { public string SourceChain { get; set; } = string.Empty; public string TargetChain { get; set; } = string.Empty; public decimal Amount { get; set; } public string Asset { get; set; } = string.Empty; }
+    public class CCVerifyRequest { public string TransferId { get; set; } = string.Empty; }
 }

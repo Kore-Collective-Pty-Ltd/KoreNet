@@ -237,8 +237,14 @@ namespace KoreNet.API.Controllers
         public decimal Amount { get; set; }
         public string Currency { get; set; } = "ZAR";
         public string DestinationAccount { get; set; } = string.Empty;
-    
     }
- = string.Empty; public string TargetVault { get; set; } = string.Empty; public decimal Amount { get; set; } public string? Currency { get; set; } }
+
+    public class TreasuryRebalanceRequest
+    {
+        public string SourceVault { get; set; } = string.Empty;
+        public string TargetVault { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string? Currency { get; set; }
+    }
 
 }
