@@ -541,6 +541,19 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "ClearingResolution", timestamp = DateTime.UtcNow });
         }
+
+        [HttpGet("health")]
+        [AllowAnonymous]
+        public IActionResult Health() => Ok(new { service = "ClearingResolution", status = "HEALTHY", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+
+        [HttpGet("readiness")]
+        [AllowAnonymous]
+        public IActionResult Readiness() => Ok(new { ready = true, service = "ClearingResolution", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+
+        [HttpGet("metrics")]
+        [AllowAnonymous]
+        public IActionResult Metrics() => Ok(new { service = "ClearingResolution", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+
 }
 
     public class ClearingResolutionErrorResponse
