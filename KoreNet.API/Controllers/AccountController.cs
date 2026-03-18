@@ -291,9 +291,11 @@ namespace KoreNet.API.Controllers
     public class CloseAccountRequest
     {
         public string Reason { get; set; } = string.Empty;
-    
     }
- = string.Empty;
+
+    public class GlobalAccountValidationRequest
+    {
+        public string AccountNumber { get; set; } = string.Empty;
         public string BankCode { get; set; } = string.Empty;
         public string? AccountType { get; set; }
         public string? Currency { get; set; }

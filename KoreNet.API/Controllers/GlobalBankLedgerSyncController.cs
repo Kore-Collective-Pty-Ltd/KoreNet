@@ -187,9 +187,6 @@ namespace KoreNet.API.Controllers
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "GlobalBankLedgerSync", timestamp = DateTime.UtcNow });
         }
 
-        [HttpPost("sync-all")]
-        public async Task<IActionResult> SyncAllBanks() => Ok(new { success = true, syncId = $"GBLS-{Guid.NewGuid().ToString()[..8].ToUpper()}", banks = new[] { "Wells Fargo", "Standard Bank", "Stanlib", "Bank of America", "Barclays", "HSBC", "JPMorgan", "Emirates Islamic", "Investec" }, status = "SYNC_INITIATED", timestamp = DateTime.UtcNow.ToString("O") });
-
         [HttpGet("bank-status")]
         public async Task<IActionResult> GetBankSyncStatus() => Ok(new { success = true, banks = new object[] { new { bank = "Wells Fargo", swift = "WFBIUS6SXXX", syncStatus = "IN_SYNC", lastSync = DateTime.UtcNow.ToString("O") }, new { bank = "Standard Bank", swift = "SBZAZAJJ", syncStatus = "IN_SYNC", lastSync = DateTime.UtcNow.ToString("O") }, new { bank = "Stanlib", swift = "SANLZAJJ", syncStatus = "IN_SYNC", lastSync = DateTime.UtcNow.ToString("O") } }, timestamp = DateTime.UtcNow.ToString("O") });
 

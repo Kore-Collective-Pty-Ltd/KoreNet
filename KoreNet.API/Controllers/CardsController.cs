@@ -275,6 +275,47 @@ namespace KoreNet.API.Controllers
         public decimal Amount { get; set; }
         public string Currency { get; set; }
     }
- = string.Empty; } = string.Empty; public decimal Amount { get; set; } public string? Currency { get; set; } } = string.Empty; } = string.Empty; public string VaultId { get; set; } = string.Empty; } = string.Empty; } = string.Empty; public bool AllFeatures { get; set; } = true; } public decimal MonthlyLimit { get; set; } public decimal TransactionLimit { get; set; } public string? Currency { get; set; } }
+
+    public class CardProductionModeRequest
+    {
+        public string CardId { get; set; } = string.Empty;
+    }
+
+    public class CardReloadRequest
+    {
+        public string CardId { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string? Currency { get; set; }
+    }
+
+    public class CardReleaseRequest
+    {
+        public string CardId { get; set; } = string.Empty;
+    }
+
+    public class CardPairRequest
+    {
+        public string CardId { get; set; } = string.Empty;
+        public string VaultId { get; set; } = string.Empty;
+    }
+
+    public class CardSyncRequest
+    {
+        public string CardId { get; set; } = string.Empty;
+    }
+
+    public class CardInitRequest
+    {
+        public string CardId { get; set; } = string.Empty;
+        public bool AllFeatures { get; set; } = true;
+    }
+
+    public class CardLimitsRequest
+    {
+        public decimal DailyLimit { get; set; }
+        public decimal MonthlyLimit { get; set; }
+        public decimal TransactionLimit { get; set; }
+        public string? Currency { get; set; }
+    }
 
 }
