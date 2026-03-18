@@ -48,15 +48,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "LiquidityCard", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, timestamp = DateTime.UtcNow.ToString("O") });
-    
-
-    public class LCIssueRequest { public string CardholderName { get; set; } = string.Empty; public string? CardType { get; set; } public string? FundingSource { get; set; } public decimal CreditLimit { get; set; } public string? Currency { get; set; } }
-    public class LCFundRequest { public decimal Amount { get; set; } 
-    }
-public class LCIssueRequest { public string CardholderName { get; set; } = string.Empty; public string? CardType { get; set; } public string? FundingSource { get; set; } public decimal CreditLimit { get; set; } public string? Currency { get; set; } }
-    public class LCFundRequest { public decimal Amount { get; set; }
-
-}
 
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)
@@ -84,5 +75,8 @@ public class LCIssueRequest { public string CardholderName { get; set; } = strin
 
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "LiquidityCard", timestamp = DateTime.UtcNow });
+    }
 
+    public class LCIssueRequest { public string CardholderName { get; set; } = string.Empty; public string? CardType { get; set; } public string? FundingSource { get; set; } public decimal CreditLimit { get; set; } public string? Currency { get; set; } }
+    public class LCFundRequest { public decimal Amount { get; set; } }
 }

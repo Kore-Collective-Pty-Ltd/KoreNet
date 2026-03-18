@@ -42,13 +42,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "UFG", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, timestamp = DateTime.UtcNow.ToString("O") });
-    
-
-    public class UFGGuaranteeRequest { public string Beneficiary { get; set; } = string.Empty; public decimal Amount { get; set; } public string? Currency { get; set; } public string? GuaranteeType { get; set; } 
-    }
-public class UFGGuaranteeRequest { public string Beneficiary { get; set; } = string.Empty; public decimal Amount { get; set; } public string? Currency { get; set; } public string? GuaranteeType { get; set; }
-
-}
 
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)
