@@ -14,6 +14,8 @@ namespace KoreNet.Middleware
         private readonly ILogger<ZeroTrustMiddleware> _logger;
         private readonly bool _enabled;
         private readonly string[] _allowedIPs;
+        private readonly string[] _trustedCidrs;
+        private readonly bool _universalMtlsEnabled;
 
         public ZeroTrustMiddleware(
             RequestDelegate next,
@@ -24,6 +26,9 @@ namespace KoreNet.Middleware
             _logger = logger;
             _enabled = configuration.GetValue<bool>("ZeroTrust:Enabled", false);
             _allowedIPs = configuration.GetSection("ZeroTrust:AllowedIPs").Get<string[]>() ?? Array.Empty<string>();
+            _trustedCidrs = configuration.GetSection("ZeroTrust:TrustedCIDRs").Get<string[]>()
+                ?? new[] { "10.224.0.0/16", "10.0.0.0/16", "10.244.0.0/16" };
+            _universalMtlsEnabled = configuration.GetValue<bool>("ZeroTrust:UniversalMtlsEnabled", true);
         }
 
         public async Task InvokeAsync(HttpContext context)
@@ -51,11 +56,31 @@ namespace KoreNet.Middleware
                 return;
             }
 
+            // Allow requests from trusted cluster CIDRs (AKS internal pod/node traffic)
+            if (IsInTrustedCidr(clientIp))
+            {
+                await _next(context);
+                return;
+            }
+
+            // Universal mTLS: accept any valid client certificate when enabled
+            if (_universalMtlsEnabled)
+            {
+                var clientCert = context.Connection.ClientCertificate;
+                if (clientCert != null)
+                {
+                    _logger.LogInformation("ZeroTrust: Universal mTLS authenticated {Subject} for {Path}",
+                        clientCert.Subject, context.Request.Path);
+                    await _next(context);
+                    return;
+                }
+            }
+
             // Validate IP allowlist if configured
             if (_allowedIPs.Length > 0)
             {
                 var ipString = clientIp.ToString();
-                if (!_allowedIPs.Contains(ipString))
+                if (!_allowedIPs.Contains(ipString) && !IsInTrustedCidr(clientIp))
                 {
                     _logger.LogWarning("ZeroTrust: IP {ClientIp} not in allowlist for {Path}",
                         ipString, context.Request.Path);
@@ -90,6 +115,40 @@ namespace KoreNet.Middleware
         private IPAddress? GetClientIpAddress(HttpContext context)
         {
             return context.Connection.RemoteIpAddress;
+        }
+
+        private bool IsInTrustedCidr(IPAddress clientIp)
+        {
+            if (clientIp == null) return false;
+            var ipBytes = clientIp.GetAddressBytes();
+            if (clientIp.IsIPv6MappedToIPv4)
+                ipBytes = clientIp.MapToIPv4().GetAddressBytes();
+
+            foreach (var cidr in _trustedCidrs)
+            {
+                var parts = cidr.Split('/');
+                if (parts.Length != 2) continue;
+                if (!IPAddress.TryParse(parts[0], out var network)) continue;
+                if (!int.TryParse(parts[1], out var prefixLen)) continue;
+
+                var netBytes = network.GetAddressBytes();
+                if (netBytes.Length != ipBytes.Length) continue;
+
+                var match = true;
+                var bitsLeft = prefixLen;
+                for (int i = 0; i < netBytes.Length && bitsLeft > 0; i++)
+                {
+                    var mask = (byte)(bitsLeft >= 8 ? 0xFF : (0xFF << (8 - bitsLeft)));
+                    if ((ipBytes[i] & mask) != (netBytes[i] & mask))
+                    {
+                        match = false;
+                        break;
+                    }
+                    bitsLeft -= 8;
+                }
+                if (match) return true;
+            }
+            return false;
         }
     }
 }
