@@ -318,6 +318,12 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "HistoricalOps", timestamp = DateTime.UtcNow });
         }
+
+
+        [HttpGet("readiness")]
+        [AllowAnonymous]
+        public IActionResult Readiness() => Ok(new { ready = true, service = "HistoricalOps", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+
 }
 
     // DTOs for Historical Ops
