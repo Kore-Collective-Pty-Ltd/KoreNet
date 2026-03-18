@@ -25,11 +25,13 @@
     "registration_status": "REGISTERED",
     "listing_status": "LISTED",
     "settlement_eligibility": "ELIGIBLE",
-    "custody_account": "CLEARSTREAM-CUSTODY-KCSA-BARC-GBP",
+    "custody_account": "CLEARSTREAM-CUSTODY-BXAUK-BARC-GBP",
     "registration_timestamp": "2026-03-17T12:45:47.643688+00:00",
     "searchable": true,
     "claimable": true,
-    "visible": true
+    "visible": true,
+    "holder": "Blackstone AuK Investments Limited",
+    "holder_lei": "5493006WI0MV9FXLO130"
   },
   "euroclear_registration": {
     "registration_id": "EUR-9334061FD2CC",
@@ -50,11 +52,13 @@
     "registration_status": "REGISTERED",
     "listing_status": "LISTED",
     "settlement_eligibility": "ELIGIBLE",
-    "custody_account": "EUROCLEAR-CUSTODY-KCSA-BARC-GBP",
+    "custody_account": "EUROCLEAR-CUSTODY-BXAUK-BARC-GBP",
     "registration_timestamp": "2026-03-17T12:45:47.643688+00:00",
     "searchable": true,
     "claimable": true,
-    "visible": true
+    "visible": true,
+    "holder": "Blackstone AuK Investments Limited",
+    "holder_lei": "5493006WI0MV9FXLO130"
   },
   "binance_registration": {
     "registration_id": "BNC-D17DE72B4B7A",
@@ -79,10 +83,12 @@
     "token_standard": "ERC-3643",
     "chain": "Ethereum Mainnet",
     "contract_address": "0x69eae5e80ac78d9ca153688342653767dbccab86",
-    "custody_account": "BNC-CUSTODY-KCSA-BARC-GBP",
+    "custody_account": "BNC-CUSTODY-BXAUK-BARC-GBP",
     "searchable": true,
     "claimable": true,
-    "visible": true
+    "visible": true,
+    "holder": "Blackstone AuK Investments Limited",
+    "holder_lei": "5493006WI0MV9FXLO130"
   },
   "cross_depository_interoperability": {
     "clearstream_euroclear_bridge": "ACTIVE",
