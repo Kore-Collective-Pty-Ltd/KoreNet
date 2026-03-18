@@ -12,7 +12,7 @@ ISSUER:                 Barclays Bank Plc
 INSTRUMENT TYPE:        Senior, Unsecured, Unsubordinated Negotiable
                         Certificate of Deposit (NCD)
 
-ISIN:                   GBBARC5BNCD5
+ISIN:                   GBG9639B1246
 CUSIP:                  G9639B124
 USI:                    BARCGB2LNCD202603179639B1
 ETR:                    barc-ncd-20260317-5bgbp-9639b1
@@ -121,7 +121,7 @@ KORE ID:                KORE-BXUK-37A46734-BEA6
                     Barclays Bank Plc
 ================================================================================
 
-ISIN: GBBARC5BNCD5                                    Issue Number: BARC-20260317-9639B1
+ISIN: GBG9639B1246                                    Issue Number: BARC-20260317-9639B1
 CUSIP: G9639B124                                  USI: BARCGB2LNCD202603179639B1
 ETR: barc-ncd-20260317-5bgbp-9639b1
 Issue Date: 2026-03-17                        Maturity Date: 2031-03-16
@@ -205,7 +205,7 @@ Date: 2026-03-17                           Date: 2026-03-17
 ================================================================================
 
 CLEARSTREAM:
-  ISIN: GBBARC5BNCD5
+  ISIN: GBG9639B1246
   CoreLedger ISIN: CLBK202603179639B1
   Reference: CLR-5B-GBP-BARC-9639B12F
   Status: REGISTERED | LISTED | ELIGIBLE
@@ -213,14 +213,14 @@ CLEARSTREAM:
   Depository: CLEARSTREAM_BANKING_LUXEMBOURG
 
 EUROCLEAR:
-  ISIN: GBBARC5BNCD5
+  ISIN: GBG9639B1246
   Reference: EUR-5B-GBP-BARC-9639B12F
   Status: REGISTERED | LISTED | ELIGIBLE
   Settlement System: EUROCLEAR_SYSTEM
   Depository: EUROCLEAR_BANK_BRUSSELS
 
 BINANCE CUSTODY:
-  ISIN: GBBARC5BNCD5
+  ISIN: GBG9639B1246
   CUSIP: G9639B124
   Reference: BNC-NCD-BARC-5BGBP-9639B12F
   Status: REGISTERED | ACTIVE
