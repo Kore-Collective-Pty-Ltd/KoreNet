@@ -362,7 +362,7 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                _logger.LogInformation("Validating Wells Fargo account: {AccountNumber}", request.AccountNumber?[..4] + "****");
+                _logger.LogInformation("Validating Wells Fargo account: {AccountNumber}", request.AccountNumber?.Length > 4 ? request.AccountNumber[..4] + "****" : "****");
                 if (string.IsNullOrWhiteSpace(request.AccountNumber) || string.IsNullOrWhiteSpace(request.RoutingNumber))
                     return BadRequest(new { success = false, error = "AccountNumber and RoutingNumber are required" });
                 if (request.RoutingNumber != "121000248")

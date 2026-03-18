@@ -120,13 +120,6 @@ namespace KoreNet.API.Controllers
         {
             return Ok(new { service = "KoreHQ", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, timestamp = DateTime.UtcNow.ToString("O") });
         }
-    
-
-    public class HQBroadcastRequest { public string Message { get; set; } = string.Empty; public string[]? TargetServices { get; set; } 
-    }
-public class HQBroadcastRequest { public string Message { get; set; } = string.Empty; public string[]? TargetServices { get; set; }
-
-}
 
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)
@@ -154,5 +147,7 @@ public class HQBroadcastRequest { public string Message { get; set; } = string.E
 
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "KoreHQ", timestamp = DateTime.UtcNow });
+    }
 
+    public class HQBroadcastRequest { public string Message { get; set; } = string.Empty; public string[]? TargetServices { get; set; } }
 }

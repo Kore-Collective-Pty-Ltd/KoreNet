@@ -42,15 +42,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "FX", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, timestamp = DateTime.UtcNow.ToString("O") });
-    
-
-    public class FXConvertRequest { public string FromCurrency { get; set; } = "ZAR"; public string ToCurrency { get; set; } = "USD"; public decimal Amount { get; set; } }
-    public class FXHedgeRequest { public string CurrencyPair { get; set; } = string.Empty; public decimal Notional { get; set; } public string? Direction { get; set; } 
-    }
-public class FXConvertRequest { public string FromCurrency { get; set; } = "ZAR"; public string ToCurrency { get; set; } = "USD"; public decimal Amount { get; set; } }
-    public class FXHedgeRequest { public string CurrencyPair { get; set; } = string.Empty; public decimal Notional { get; set; } public string? Direction { get; set; }
-
-}
 
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)
@@ -78,5 +69,8 @@ public class FXConvertRequest { public string FromCurrency { get; set; } = "ZAR"
 
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "FX", timestamp = DateTime.UtcNow });
+    }
 
+    public class FXConvertRequest { public string FromCurrency { get; set; } = "ZAR"; public string ToCurrency { get; set; } = "USD"; public decimal Amount { get; set; } }
+    public class FXHedgeRequest { public string CurrencyPair { get; set; } = string.Empty; public decimal Notional { get; set; } public string? Direction { get; set; } }
 }
