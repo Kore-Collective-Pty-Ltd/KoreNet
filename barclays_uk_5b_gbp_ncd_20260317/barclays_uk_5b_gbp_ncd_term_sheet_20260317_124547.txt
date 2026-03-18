@@ -110,10 +110,11 @@ RATING:                 A1/A/A+ (Moody's/S&P/Fitch)
                               HOLDER DETAILS
 --------------------------------------------------------------------------------
 
-HOLDER:                 Kore Collective Pty Ltd
-REGISTRATION:           2020/118214/07
-JURISDICTION:           South Africa
-KORE ID:                06122501/69936189-C860-4D4C-9B19-E4A4
+HOLDER:                 Blackstone AuK Investments Limited
+REGISTRATION:           OC301548
+JURISDICTION:           United Kingdom
+LEI:                    5493006WI0MV9FXLO130
+KORE ID:                KORE-BXAUK-37A46734-BEA6
 
 ================================================================================
                     NEGOTIABLE CERTIFICATE OF DEPOSIT
@@ -131,7 +132,7 @@ FOR VALUE RECEIVED, Barclays Bank Plc, 1 Churchill Place, Canary Wharf, London
 E14 5HP, United Kingdom, a company duly incorporated and existing under the laws
 of England and Wales, with its registered office at such address as may be
 designated from time to time (the "Issuer"), hereby issues and irrevocably
-promises to pay to the Beneficiary or to the Bearer of this Negotiable
+promises to pay to Blackstone AuK Investments Limited (the "Holder") or to the Bearer of this Negotiable
 Certificate of Deposit (the "Certificate" or "NCD") the Principal Amount of
 GBP 5,000,000,000 (Five Billion Pounds Sterling), in lawful currency of the
 United Kingdom, on the Maturity Date, subject to the terms and conditions set
@@ -140,6 +141,12 @@ forth herein and in the applicable Term Sheet.
 This Certificate is issued pursuant to a Courtesy Deposit arrangement whereby
 funds are transferred Treasury to Treasury from the Kore Collective Treasury
 Account held at Barclays Bank Plc to the Barclays Bank Plc Treasury Account.
+
+OWNERSHIP: This NCD is held by and registered in the name of Blackstone AuK
+Investments Limited, a company incorporated in the United Kingdom.
+
+OWNERSHIP: This NCD is held by and registered in the name of Blackstone AuK
+Investments Limited, a company incorporated in the United Kingdom.
 
 The Issuer further covenants and agrees to pay interest on the outstanding
 Principal Amount at the fixed rate of five percent (5%) per annum. Interest
