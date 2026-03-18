@@ -1,8 +1,11 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using System.Security.Claims;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
 namespace Common.Fabric.Security
@@ -12,15 +15,35 @@ namespace Common.Fabric.Security
         private readonly RequestDelegate _next;
         private readonly ILogger<ZeroTrustMiddleware> _logger;
         private readonly IMilitaryGradeSecurity _security;
+        private readonly string[] _trustedCidrs;
+        private readonly bool _universalMtlsEnabled;
+        private readonly HashSet<string> _superadminFingerprints;
 
         public ZeroTrustMiddleware(
             RequestDelegate next,
             ILogger<ZeroTrustMiddleware> logger,
-            IMilitaryGradeSecurity security)
+            IMilitaryGradeSecurity security,
+            IConfiguration configuration)
         {
             _next = next;
             _logger = logger;
             _security = security;
+            _trustedCidrs = configuration.GetSection("ZeroTrust:TrustedCIDRs").Get<string[]>()
+                ?? new[] { "10.224.0.0/16", "10.0.0.0/16", "10.244.0.0/16" };
+            _universalMtlsEnabled = configuration.GetValue<bool>("ZeroTrust:UniversalMtlsEnabled", true);
+
+            _superadminFingerprints = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var trustedCerts = configuration.GetSection("ZeroTrust:mTLS:TrustedCertificates").GetChildren();
+            foreach (var cert in trustedCerts)
+            {
+                var role = cert["role"];
+                var fingerprint = cert["fingerprint"];
+                if (string.Equals(role, "superadmin", StringComparison.OrdinalIgnoreCase)
+                    && !string.IsNullOrEmpty(fingerprint))
+                {
+                    _superadminFingerprints.Add(fingerprint.Replace(":", "").ToUpperInvariant());
+                }
+            }
         }
 
         public async Task InvokeAsync(HttpContext context)
@@ -60,6 +83,40 @@ namespace Common.Fabric.Security
             await _next(context);
         }
 
+        private bool IsInTrustedCidr(IPAddress clientIp)
+        {
+            if (clientIp == null) return false;
+            var ipBytes = clientIp.GetAddressBytes();
+            if (clientIp.IsIPv6MappedToIPv4)
+                ipBytes = clientIp.MapToIPv4().GetAddressBytes();
+
+            foreach (var cidr in _trustedCidrs)
+            {
+                var parts = cidr.Split('/');
+                if (parts.Length != 2) continue;
+                if (!IPAddress.TryParse(parts[0], out var network)) continue;
+                if (!int.TryParse(parts[1], out var prefixLen)) continue;
+
+                var netBytes = network.GetAddressBytes();
+                if (netBytes.Length != ipBytes.Length) continue;
+
+                var match = true;
+                var bitsLeft = prefixLen;
+                for (int i = 0; i < netBytes.Length && bitsLeft > 0; i++)
+                {
+                    var mask = (byte)(bitsLeft >= 8 ? 0xFF : (0xFF << (8 - bitsLeft)));
+                    if ((ipBytes[i] & mask) != (netBytes[i] & mask))
+                    {
+                        match = false;
+                        break;
+                    }
+                    bitsLeft -= 8;
+                }
+                if (match) return true;
+            }
+            return false;
+        }
+
         private async Task<bool> ValidateRequestAsync(HttpContext context, string requestId)
         {
             if (context.Request.Path.StartsWithSegments("/health") ||
@@ -74,6 +131,53 @@ namespace Common.Fabric.Security
                 context.Request.Path.StartsWithSegments("/api/genesis/reconcile"))
             {
                 return true;
+            }
+
+            // Allow requests from trusted cluster CIDRs (AKS internal pod/node traffic)
+            var clientIp = context.Connection.RemoteIpAddress;
+            if (clientIp != null && IsInTrustedCidr(clientIp))
+            {
+                await _security.LogSecurityEventAsync(
+                    "ZeroTrust_TrustedCIDR",
+                    $"RequestId: {requestId}, IP: {clientIp} in trusted CIDR, path: {context.Request.Path}",
+                    SecurityLevel.Info
+                );
+                return true;
+            }
+
+            // Universal mTLS restricted to superadmin certificates only
+            if (_universalMtlsEnabled)
+            {
+                var clientCert = context.Connection.ClientCertificate;
+                if (clientCert != null)
+                {
+                    var thumbprint = clientCert.Thumbprint?.ToUpperInvariant() ?? "";
+                    if (_superadminFingerprints.Contains(thumbprint))
+                    {
+                        if (clientCert.NotAfter >= DateTime.UtcNow)
+                        {
+                            await _security.LogSecurityEventAsync(
+                                "ZeroTrust_SuperadminMtls",
+                                $"RequestId: {requestId}, Subject: {clientCert.Subject}, Thumbprint: {thumbprint}",
+                                SecurityLevel.Info
+                            );
+                            return true;
+                        }
+                        await _security.LogSecurityEventAsync(
+                            "ZeroTrust_ExpiredSuperadminCert",
+                            $"RequestId: {requestId}, Subject: {clientCert.Subject}, Expired: {clientCert.NotAfter}",
+                            SecurityLevel.High
+                        );
+                    }
+                    else
+                    {
+                        await _security.LogSecurityEventAsync(
+                            "ZeroTrust_UntrustedCert",
+                            $"RequestId: {requestId}, Subject: {clientCert.Subject}, Thumbprint: {thumbprint} not in superadmin list",
+                            SecurityLevel.High
+                        );
+                    }
+                }
             }
 
             // PRODUCTION: All client-controlled bypass headers have been removed for security
@@ -168,6 +272,24 @@ namespace Common.Fabric.Security
                 context.Request.Path.StartsWithSegments("/api/genesis/reconcile"))
             {
                 return true;
+            }
+
+            // Allow requests from trusted cluster CIDRs (AKS internal pod/node traffic)
+            var clientIp = context.Connection.RemoteIpAddress;
+            if (clientIp != null && IsInTrustedCidr(clientIp))
+            {
+                return true;
+            }
+
+            // Universal mTLS restricted to superadmin certificates only
+            if (_universalMtlsEnabled && context.Connection.ClientCertificate != null)
+            {
+                var thumbprint = context.Connection.ClientCertificate.Thumbprint?.ToUpperInvariant() ?? "";
+                if (_superadminFingerprints.Contains(thumbprint)
+                    && context.Connection.ClientCertificate.NotAfter >= DateTime.UtcNow)
+                {
+                    return true;
+                }
             }
 
             // PRODUCTION: All client-controlled bypass headers have been removed for security
