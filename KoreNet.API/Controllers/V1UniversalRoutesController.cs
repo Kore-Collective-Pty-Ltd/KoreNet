@@ -979,7 +979,7 @@ namespace KoreNet.API.Controllers
             _logger.LogInformation("V1 ACH transfer: {Amount} {Currency} from {Source} to {Beneficiary}",
                 request.Amount, request.Currency, request.SourceAccount, request.BeneficiaryName);
 
-            var koreId = $"{DateTime.UtcNow:ddMMyyyy}/{Guid.NewGuid():N}".Substring(0, 48);
+            var koreId = $"{DateTime.UtcNow:ddMMyyyy}/{Guid.NewGuid():N}";
             var uetr = Guid.NewGuid().ToString();
             var trn = $"ACH-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
 
@@ -1022,7 +1022,7 @@ namespace KoreNet.API.Controllers
             _logger.LogInformation("V1 SWIFT transfer: {Amount} {Currency} from {Source} to {Beneficiary}",
                 request.Amount, request.Currency, request.SourceAccount, request.BeneficiaryName);
 
-            var koreId = $"{DateTime.UtcNow:ddMMyyyy}/{Guid.NewGuid():N}".Substring(0, 48);
+            var koreId = $"{DateTime.UtcNow:ddMMyyyy}/{Guid.NewGuid():N}";
             var uetr = Guid.NewGuid().ToString();
             var trn = $"SWIFT-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
 
@@ -1065,7 +1065,7 @@ namespace KoreNet.API.Controllers
             _logger.LogInformation("V1 FEDWIRE transfer: {Amount} {Currency} from {Source} to {Beneficiary}",
                 request.Amount, request.Currency, request.SourceAccount, request.BeneficiaryName);
 
-            var koreId = $"{DateTime.UtcNow:ddMMyyyy}/{Guid.NewGuid():N}".Substring(0, 48);
+            var koreId = $"{DateTime.UtcNow:ddMMyyyy}/{Guid.NewGuid():N}";
             var uetr = Guid.NewGuid().ToString();
             var trn = $"FEDWIRE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
 
