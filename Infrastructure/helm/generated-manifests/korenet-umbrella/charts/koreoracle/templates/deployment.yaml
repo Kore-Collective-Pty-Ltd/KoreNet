@@ -40,7 +40,7 @@ spec:
           imagePullPolicy: Always
           ports:
             - name: http
-              containerPort: 5008
+              containerPort: 8080
               protocol: TCP
           livenessProbe:
             httpGet:
@@ -52,13 +52,13 @@ spec:
             httpGet:
               path: /health
               port: http
-            initialDelaySeconds: 5
+            initialDelaySeconds: 10
             periodSeconds: 5
           env:
             - name: ASPNETCORE_ENVIRONMENT
               value: Production
             - name: ASPNETCORE_URLS
-              value: http://+:5009
+              value: http://+:8080
             - name: ORACLE_MODE
               value: production
             - name: BLOCKCHAIN_MODE
