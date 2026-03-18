@@ -159,3 +159,6 @@ kore_ops1_ach_media_law_*/
 mtls_config_status_*.json
 kore_ops1_onboarding_*.log
 kore_ops1_ach_media_law_*.log
+
+# Python virtual environment
+.venv/
