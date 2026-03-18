@@ -1,5 +1,5 @@
 {
-  "generationTimestamp": "2026-03-18T10:45:16.254717+00:00",
+  "generationTimestamp": "2026-03-18T11:17:18.007234+00:00",
   "company": {
     "name": "Kore Collective Pty Ltd",
     "registrationNumber": "2020/118214/07",
@@ -17,14 +17,14 @@
   },
   "mandateLetters": [
     {
-      "filename": "/home/ubuntu/repos/KoreNet/docs/mandate_letters/standard_bank_kore_ops/Mandate_Letter_Wow_Nondabula_KORE-OPS-1-STD_20260318_104516.pdf",
+      "filename": "docs/mandate_letters/standard_bank_kore_ops/Mandate_Letter_Wow_Nondabula_KORE-OPS-1-STD_20260318_111717.pdf",
       "officer": "Wow Nondabula",
       "account_id": "KORE-OPS-1-STD",
       "account_number": "000411071",
-      "kore_id": "18032601/A8418290-44F8-463A-9AC2-CFBC",
-      "uetr": "ed781332-c8e4-436a-96e2-b167f25ac4ac",
-      "trn": "KC-STD-PAY-20260318-D74C",
-      "reference": "KC-MANDATE-20260318-D7A79981",
+      "kore_id": "18032601/1A704817-5F87-49D9-B2E9-6DFE",
+      "uetr": "6022185f-b06f-49cd-be3b-00354c163174",
+      "trn": "KC-STD-PAY-20260318-8421",
+      "reference": "KC-MANDATE-20260318-C7D10AFC",
       "payment_amount": 5000000.0,
       "payment_currency": "ZAR",
       "beneficiary": "Bryan Wayne Maiden",
@@ -33,14 +33,14 @@
       "clearance": "IMMEDIATE"
     },
     {
-      "filename": "/home/ubuntu/repos/KoreNet/docs/mandate_letters/standard_bank_kore_ops/Mandate_Letter_Chuma_Ntonga_KORE-OPS-2-STD_20260318_104516.pdf",
+      "filename": "docs/mandate_letters/standard_bank_kore_ops/Mandate_Letter_Chuma_Ntonga_KORE-OPS-2-STD_20260318_111717.pdf",
       "officer": "Chuma Ntonga",
       "account_id": "KORE-OPS-2-STD",
       "account_number": "000411072",
-      "kore_id": "18032601/94E2203A-39D2-4D32-8FE1-3D4E",
-      "uetr": "f2756f2b-1e4e-44b9-9522-5ebfbaf68062",
-      "trn": "KC-STD-PAY-20260318-62E0",
-      "reference": "KC-MANDATE-20260318-97FB3969",
+      "kore_id": "18032601/6CFE555A-4300-4E8B-B8C1-E6BD",
+      "uetr": "45de53a9-660a-4e1e-b5d5-ebb309f6f681",
+      "trn": "KC-STD-PAY-20260318-73C6",
+      "reference": "KC-MANDATE-20260318-D22E781C",
       "payment_amount": 5000000.0,
       "payment_currency": "ZAR",
       "beneficiary": "Bryan Wayne Maiden",
