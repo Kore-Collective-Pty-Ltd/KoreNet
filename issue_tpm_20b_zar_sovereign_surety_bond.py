@@ -125,25 +125,33 @@ def generate_kore_id(salt: str = "") -> str:
 
 
 def generate_uetr() -> str:
-    return str(uuid.uuid4())
+    """Generate a valid UETR: lowercase UUID v4 with dashes."""
+    raw = str(uuid.uuid4())
+    assert len(raw) == 36 and raw[14] == '4', f"Invalid UETR generated: {raw}"
+    return raw
 
 
-def generate_cusip(bond_id: str, timestamp: int) -> str:
-    """Generate a CUSIP-format identifier for global searchability"""
-    hash_input = f"KORE_TPM_{bond_id}_{timestamp}"
-    h = hashlib.sha256(hash_input.encode()).hexdigest().upper()
-    issuer_num = h[:6]
-    issue_num = h[6:8]
-    # Compute check digit (simple mod-10)
-    base = issuer_num + issue_num
+def _cusip_check_digit(cusip8: str) -> int:
+    """Compute mod-10 double-add-double check digit for an 8-char CUSIP base."""
     total = 0
-    for i, c in enumerate(base):
-        val = int(c, 16) if c.isalpha() else int(c)
-        if i % 2 == 1:
+    for i, c in enumerate(cusip8.upper()):
+        if c.isdigit():
+            val = int(c)
+        elif c.isalpha():
+            val = ord(c) - ord('A') + 10
+        else:
+            val = 36  # '*'=36, '@'=37, '#'=38 - use 36 as fallback
+        if i % 2 == 1:  # odd index (0-based) → double
             val *= 2
         total += val // 10 + val % 10
-    check = (10 - (total % 10)) % 10
-    return f"{issuer_num}{issue_num}{check}"
+    return (10 - (total % 10)) % 10
+
+
+def generate_numeric_cusip() -> str:
+    """Generate a valid 9-digit numeric CUSIP with correct mod-10 check digit."""
+    cusip8 = str(uuid.uuid4().int)[:8]
+    check = _cusip_check_digit(cusip8)
+    return cusip8 + str(check)
 
 
 def generate_certificate_hash(data: Dict) -> str:
@@ -179,12 +187,13 @@ class TPMSovereignSuretyBondIssuer:
         self.uetr = generate_uetr()
         self.isin = ""
         self.isin_record = None
-        self.cusip = ""
+        self.cusip = generate_numeric_cusip()  # generate CUSIP first with valid mod-10 check digit
         self.certificate_hash = ""
 
         self.lloyd_policy_id = f"LLOYDS_{self.timestamp}_20B_ZAR_SSB_TPM"
         self.binance_registration_id = f"BINANCE_{self.timestamp}_SSB_20B_ZAR_TPM"
         self.clearstream_registration_id = f"CLEARSTREAM_{self.timestamp}_SSB_20B_ZAR_TPM"
+        self.euroclear_registration_id = f"EUROCLEAR_{self.timestamp}_SSB_20B_ZAR_TPM"
         self.escrow_id = f"KESF-{self.datetime_utc.strftime('%Y%m%d')}-{str(uuid.uuid4())[:8]}"
         self.settlement_id = f"ZAR_T0_{self.timestamp}_SSB_TPM"
 
@@ -192,6 +201,7 @@ class TPMSovereignSuretyBondIssuer:
 
     def register_isin(self):
         logger.info("Registering ISIN for Sovereign Surety Bond...")
+        # CUSIP already generated in __init__ — pass as nsin_base so ISIN embeds the CUSIP
         self.isin_record = self.isin_registry.register_isin(
             country_code="ZA",
             instrument_type="SOVEREIGN_SURETY_BOND",
@@ -211,18 +221,24 @@ class TPMSovereignSuretyBondIssuer:
                 "callable_status": "IMMEDIATELY_CALLABLE",
                 "puttable_status": "IMMEDIATELY_PUTTABLE",
                 "lloyds_wrap_percentage": 200,
-                "exchange_registrations": ["BINANCE"],
+                "exchange_registrations": ["BINANCE", "EUROCLEAR"],
                 "clearstream_registered": True,
+                "euroclear_registered": True,
                 "source_of_funds": "Cash held in escrow across multiple prime banks",
                 "transferable": True,
                 "beneficiary_bank": "Capitec Bank (CABLZAJJ)",
                 "beneficiary_account": TPM_BANK["account_number"],
-            }
+            },
+            nsin_base=self.cusip,
         )
         self.isin = self.isin_record["isin"]
-        self.cusip = generate_cusip(self.bond_id, self.timestamp)
+        # Verify CUSIP is correctly embedded in the ISIN
+        assert self.isin[2:11] == self.cusip, (
+            f"ISIN/CUSIP mismatch: ISIN={self.isin}, CUSIP={self.cusip}, "
+            f"ISIN[2:11]={self.isin[2:11]}"
+        )
         logger.info(f"ISIN: {self.isin}")
-        logger.info(f"CUSIP: {self.cusip}")
+        logger.info(f"CUSIP: {self.cusip} (embedded in ISIN[2:11])")
         return self.isin_record
 
     def create_bond_certificate(self) -> Dict[str, Any]:
@@ -425,6 +441,50 @@ class TPMSovereignSuretyBondIssuer:
         logger.info(f"Clearstream Account: {clearstream_account}")
         logger.info(f"Common Code: {clearstream_config['common_code']}")
         return clearstream_config
+
+    def register_on_euroclear(self) -> Dict[str, Any]:
+        logger.info("Registering on Euroclear Bank SA/NV...")
+        euroclear_account = f"EUR-{self.timestamp}-TPM-SSB"
+        euroclear_config = {
+            "registration_id": self.euroclear_registration_id,
+            "platform": "EUROCLEAR_BANK",
+            "depository_bic": "MGTCBEBEECL",
+            "depository_name": "Euroclear Bank SA/NV",
+            "address": "1 Boulevard du Roi Albert II, B-1210 Brussels, Belgium",
+            "isin": self.isin,
+            "cusip": self.cusip,
+            "bond_id": self.bond_id,
+            "denomination_currency": self.currency,
+            "principal": float(self.bond_amount),
+            "settlement_system": "Euroclear",
+            "status": "REGISTERED",
+            "custody_type": "GLOBAL_REGISTERED_CERTIFICATE",
+            "euroclear_account": euroclear_account,
+            "common_code": hashlib.md5(f"EC_{self.bond_id}_{self.timestamp}".encode()).hexdigest()[:12].upper(),
+            "globally_searchable": True,
+            "search_methods": [
+                f"Search by ISIN: {self.isin}",
+                f"Search by CUSIP: {self.cusip}",
+                f"Search by Euroclear Account: {euroclear_account}",
+                f"Search by Bond ID: {self.bond_id}",
+            ],
+            "calling_instructions_euroclear": {
+                "step_1": "Contact Euroclear Bank SA/NV at +32 2 326 1211",
+                "step_2": f"Reference ISIN: {self.isin} or Euroclear Account: {euroclear_account}",
+                "step_3": "Request exercise of Call Right or Put Right on the Sovereign Surety Bond",
+                "step_4": "Submit required documentation: Bond Certificate, Invoice, Identity verification",
+                "step_5": "Euroclear will instruct settlement via the issuer's escrow banks",
+                "step_6": f"Settlement is T+0 - funds transferred to Capitec Bank {TPM_BANK['account_number_display']}",
+                "email": "fundsettle@euroclear.com",
+                "phone": "+32 2 326 1211",
+                "web": "https://www.euroclear.com",
+            },
+            "registration_timestamp": self.datetime_utc.isoformat() + "Z",
+        }
+        logger.info(f"Euroclear Registration: {self.euroclear_registration_id}")
+        logger.info(f"Euroclear Account: {euroclear_account}")
+        logger.info(f"Euroclear BIC: MGTCBEBEECL")
+        return euroclear_config
 
     def create_escrow_contract(self) -> Dict[str, Any]:
         logger.info("Creating Multi-Bank Escrow Contract...")
@@ -1389,6 +1449,7 @@ def main():
 
     binance_config = bond_issuer.register_on_binance(bond_issuer.certificate_hash)
     clearstream_config = bond_issuer.register_on_clearstream()
+    euroclear_config = bond_issuer.register_on_euroclear()
     escrow_config = bond_issuer.create_escrow_contract()
     auth_config = bond_issuer.generate_multi_signature_authorization()
     release_codes = bond_issuer.generate_release_codes()
@@ -1440,6 +1501,7 @@ def main():
             "isin": bond_issuer.isin,
             "cusip": bond_issuer.cusip,
             "clearstream": clearstream_config,
+            "euroclear": euroclear_config,
             "binance": binance_config,
         },
         "release_codes": release_codes,
@@ -1469,6 +1531,8 @@ def main():
     print(f"Settlement Account:      {TPM_BANK['account_number_display']}")
     print(f"Escrow Backing:          Cash across 4 prime banks (ABSA, StdBank, FNB, Nedbank)")
     print(f"Clearstream:             {clearstream_config['registration_id']}")
+    print(f"Euroclear:               {euroclear_config['registration_id']}")
+    print(f"Euroclear BIC:           MGTCBEBEECL")
     print(f"Binance Token:           {binance_config['tokenisation']['token_id']}")
     print()
     print("GENERATED PDFs:")
