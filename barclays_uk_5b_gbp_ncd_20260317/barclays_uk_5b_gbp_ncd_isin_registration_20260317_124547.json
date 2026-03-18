@@ -23,7 +23,7 @@
     "registry_swift": "CLBKCHZZ",
     "validation": {
       "isin_valid": true,
-      "isin_check_digit": "5",
+      "isin_check_digit": "6",
       "isin_country_code": "GB",
       "cusip_valid": true,
       "cusip_check_digit": "4",
