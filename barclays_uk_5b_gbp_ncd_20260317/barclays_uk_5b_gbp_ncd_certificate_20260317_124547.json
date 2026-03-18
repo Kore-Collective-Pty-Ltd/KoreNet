@@ -44,14 +44,14 @@
     }
   },
   "beneficiary": {
-    "name": "Blackstone AuK Investments Limited",
+    "name": "Blackstone UK Investments Limited",
     "registration_number": "OC301548",
     "jurisdiction": "United Kingdom",
-    "kore_id": "KORE-BXAUK-37A46734-BEA6",
+    "kore_id": "KORE-BXUK-37A46734-BEA6",
     "custody_accounts": {
-      "clearstream": "CLEARSTREAM-CUSTODY-BXAUK-BARC-GBP",
-      "euroclear": "EUROCLEAR-CUSTODY-BXAUK-BARC-GBP",
-      "binance": "BNC-CUSTODY-BXAUK-BARC-GBP"
+      "clearstream": "CLEARSTREAM-CUSTODY-BXUK-BARC-GBP",
+      "euroclear": "EUROCLEAR-CUSTODY-BXUK-BARC-GBP",
+      "binance": "BNC-CUSTODY-BXUK-BARC-GBP"
     },
     "lei": "5493006WI0MV9FXLO130"
   },
@@ -230,13 +230,13 @@
       "kore_id": "06122501/69936189-C860-4D4C-9B19-E4A4"
     },
     "new_holder": {
-      "name": "Blackstone AuK Investments Limited",
+      "name": "Blackstone UK Investments Limited",
       "registration_number": "OC301548",
       "jurisdiction": "United Kingdom",
-      "kore_id": "KORE-BXAUK-37A46734-BEA6",
+      "kore_id": "KORE-BXUK-37A46734-BEA6",
       "lei": "5493006WI0MV9FXLO130"
     },
-    "amendment_reason": "Ownership transfer to Blackstone AuK Investments Limited",
+    "amendment_reason": "Ownership transfer to Blackstone UK Investments Limited",
     "amendment_status": "COMPLETED",
     "amendment_hash": "113532d5a580979d79b1ce20dd230cad02581746ce81ad152fa1608225483990"
   }
