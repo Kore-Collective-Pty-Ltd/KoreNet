@@ -396,9 +396,16 @@ namespace KoreNet.API.Controllers
         }
 
     }
- = string.Empty;
+
+    public class WellsFargoValidateAccountRequest
+    {
+        public string AccountNumber { get; set; } = string.Empty;
         public string RoutingNumber { get; set; } = "121000248";
-    } = string.Empty;
+    }
+
+    public class WellsFargoReturnPaymentRequest
+    {
+        public string PaymentId { get; set; } = string.Empty;
         public string? ReturnReasonCode { get; set; }
     }
 
