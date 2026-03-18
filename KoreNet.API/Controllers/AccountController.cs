@@ -251,6 +251,12 @@ namespace KoreNet.API.Controllers
                 "EMIRIBAD" or "EMIRATES_ISLAMIC" => new { bank = "Emirates Islamic Bank", swift = "EMIRIBAD", routing = "N/A", country = "AE", valid = true },
                 "IVESZAJJ" or "INVESTEC" => new { bank = "Investec Bank Limited", swift = "IVESZAJJ", routing = "580105", country = "ZA", valid = true },
                 _ => new { bank = "Unknown", swift = request.BankCode ?? "N/A", routing = "N/A", country = "N/A", valid = false }
+                "CABLZAJJ" or "CAPITEC" => new { bank = "Capitec Bank", swift = "CABLZAJJ", routing = "470010", country = "ZA", valid = true },
+                "FIRNZAJJ" or "FNB" => new { bank = "First National Bank", swift = "FIRNZAJJ", routing = "250655", country = "ZA", valid = true },
+                "ABSAZAJJ" or "ABSA" => new { bank = "Absa Bank", swift = "ABSAZAJJ", routing = "632005", country = "ZA", valid = true },
+                "NEDSZAJJ" or "NEDBANK" => new { bank = "Nedbank Limited", swift = "NEDSZAJJ", routing = "198765", country = "ZA", valid = true },
+                "DEUTDEFF" or "DEUTSCHE_BANK" => new { bank = "Deutsche Bank AG", swift = "DEUTDEFF", routing = "N/A", country = "DE", valid = true },
+                "ABNANL2A" or "ABN_AMRO" => new { bank = "ABN AMRO Bank N.V.", swift = "ABNANL2A", routing = "N/A", country = "NL", valid = true },
             };
             if (!validationResult.valid)
                 return BadRequest(new { success = false, error = $"Unsupported bank code: {request.BankCode}" });
@@ -271,6 +277,12 @@ namespace KoreNet.API.Controllers
                 new { code = "CHASUS33", name = "JPMorgan Chase Bank, N.A.", country = "US", routing = "021000021" },
                 new { code = "EMIRIBAD", name = "Emirates Islamic Bank", country = "AE", routing = "N/A" },
                 new { code = "IVESZAJJ", name = "Investec Bank Limited", country = "ZA", routing = "580105" }
+                new { code = "CABLZAJJ", name = "Capitec Bank", country = "ZA", routing = "470010" },
+                new { code = "FIRNZAJJ", name = "First National Bank", country = "ZA", routing = "250655" },
+                new { code = "ABSAZAJJ", name = "Absa Bank", country = "ZA", routing = "632005" },
+                new { code = "NEDSZAJJ", name = "Nedbank Limited", country = "ZA", routing = "198765" },
+                new { code = "DEUTDEFF", name = "Deutsche Bank AG", country = "DE", routing = "N/A" },
+                new { code = "ABNANL2A", name = "ABN AMRO Bank N.V.", country = "NL", routing = "N/A" },
             }, timestamp = DateTime.UtcNow.ToString("O") });
         }
 

@@ -200,7 +200,7 @@ namespace KoreNet.API.Controllers
         public bool TwoFactorAuth { get; set; }
 
         [HttpPost("validate-global")]
-        public IActionResult ValidateGlobal([FromBody] ValidateGlobalRequest request)
+        public IActionResult ValidateGlobal([FromBody] GlobalAccountValidationRequest request)
         {
             if (string.IsNullOrWhiteSpace(request.AccountNumber) || string.IsNullOrWhiteSpace(request.BankCode))
                 return BadRequest(new { success = false, error = "AccountNumber and BankCode are required" });
@@ -251,14 +251,6 @@ namespace KoreNet.API.Controllers
             }, timestamp = DateTime.UtcNow.ToString("O") });
         }
 
-    }
-
-    public class ValidateGlobalRequest
-    {
-        public string AccountNumber { get; set; } = string.Empty;
-        public string BankCode { get; set; } = string.Empty;
-        public string? AccountType { get; set; }
-        public string? Currency { get; set; }
     }
 
 }
