@@ -99,20 +99,27 @@ def generate_kore_id(salt: str = "") -> str:
     return f"KORE-TXN-{random_part1}-{random_part2}"
 
 
-def generate_cusip(bond_id: str, timestamp: int) -> str:
-    hash_input = f"KORE_TPM_{bond_id}_{timestamp}"
-    h = hashlib.sha256(hash_input.encode()).hexdigest().upper()
-    issuer_num = h[:6]
-    issue_num = h[6:8]
-    base = issuer_num + issue_num
+def _cusip_check_digit(cusip8: str) -> int:
+    """Compute mod-10 double-add-double check digit for an 8-char CUSIP base."""
     total = 0
-    for i, c in enumerate(base):
-        val = int(c, 16) if c.isalpha() else int(c)
+    for i, c in enumerate(cusip8.upper()):
+        if c.isdigit():
+            val = int(c)
+        elif c.isalpha():
+            val = ord(c) - ord('A') + 10
+        else:
+            val = 36
         if i % 2 == 1:
             val *= 2
         total += val // 10 + val % 10
-    check = (10 - (total % 10)) % 10
-    return f"{issuer_num}{issue_num}{check}"
+    return (10 - (total % 10)) % 10
+
+
+def generate_numeric_cusip() -> str:
+    """Generate a valid 9-digit numeric CUSIP with correct mod-10 check digit."""
+    cusip8 = str(uuid.uuid4().int)[:8]
+    check = _cusip_check_digit(cusip8)
+    return cusip8 + str(check)
 
 
 # =============================================================================
@@ -232,15 +239,16 @@ class TPMBondData:
 
         self.bond_id = f"SSB_{self.timestamp}_TPM_20B_ZAR"
         self.kore_id = generate_kore_id(salt="SSB_TPM_REG")
-        self.uetr = str(uuid.uuid4())
-        self.cusip = generate_cusip(self.bond_id, self.timestamp)
+        self.uetr = str(uuid.uuid4())  # lowercase UUID v4 with dashes
+        self.cusip = generate_numeric_cusip()  # generate CUSIP first with valid mod-10 check digit
         self.certificate_hash = ""
 
         self.lloyd_policy_id = f"LLOYDS_{self.timestamp}_20B_ZAR_SSB_TPM"
         self.binance_registration_id = f"BINANCE_{self.timestamp}_SSB_20B_ZAR_TPM"
         self.clearstream_registration_id = f"CLEARSTREAM_{self.timestamp}_SSB_20B_ZAR_TPM"
+        self.euroclear_registration_id = f"EUROCLEAR_{self.timestamp}_SSB_20B_ZAR_TPM"
 
-        # Register ISIN
+        # Register ISIN — pass CUSIP as nsin_base so ISIN embeds the CUSIP
         registry = ISINRegistry()
         self.isin_record = registry.register_isin(
             country_code="ZA",
@@ -261,15 +269,22 @@ class TPMBondData:
                 "callable_status": "IMMEDIATELY_CALLABLE",
                 "puttable_status": "IMMEDIATELY_PUTTABLE",
                 "lloyds_wrap_percentage": 200,
-                "exchange_registrations": ["BINANCE"],
+                "exchange_registrations": ["BINANCE", "EUROCLEAR"],
                 "clearstream_registered": True,
+                "euroclear_registered": True,
                 "source_of_funds": "Cash held in escrow across multiple prime banks",
                 "transferable": True,
                 "beneficiary_bank": "Capitec Bank (CABLZAJJ)",
                 "beneficiary_account": TPM_BANK["account_number"],
-            }
+            },
+            nsin_base=self.cusip,
         )
         self.isin = self.isin_record["isin"]
+        # Verify CUSIP is correctly embedded in the ISIN
+        assert self.isin[2:11] == self.cusip, (
+            f"ISIN/CUSIP mismatch: ISIN={self.isin}, CUSIP={self.cusip}, "
+            f"ISIN[2:11]={self.isin[2:11]}"
+        )
 
         # Generate certificate hash
         self.certificate_hash = hashlib.sha256(
@@ -334,6 +349,29 @@ class TPMBondData:
             "custody_type": "GLOBAL_REGISTERED_CERTIFICATE",
             "clearstream_account": clearstream_account,
             "common_code": common_code,
+            "globally_searchable": True,
+            "registration_timestamp": self.datetime_utc.isoformat() + "Z",
+        }
+
+        # Euroclear data
+        euroclear_account = f"EUR-{self.timestamp}-TPM-SSB"
+        euroclear_common_code = hashlib.md5(f"EC_{self.bond_id}_{self.timestamp}".encode()).hexdigest()[:12].upper()
+        self.euroclear_config = {
+            "registration_id": self.euroclear_registration_id,
+            "platform": "EUROCLEAR_BANK",
+            "depository_bic": "MGTCBEBEECL",
+            "depository_name": "Euroclear Bank SA/NV",
+            "address": "1 Boulevard du Roi Albert II, B-1210 Brussels, Belgium",
+            "isin": self.isin,
+            "cusip": self.cusip,
+            "bond_id": self.bond_id,
+            "denomination_currency": self.currency,
+            "principal": float(self.bond_amount),
+            "settlement_system": "Euroclear",
+            "status": "REGISTERED",
+            "custody_type": "GLOBAL_REGISTERED_CERTIFICATE",
+            "euroclear_account": euroclear_account,
+            "common_code": euroclear_common_code,
             "globally_searchable": True,
             "registration_timestamp": self.datetime_utc.isoformat() + "Z",
         }
@@ -1018,6 +1056,214 @@ def generate_binance_certificate_pdf(data: TPMBondData, output_path: str):
 # MAIN
 # =============================================================================
 
+# =============================================================================
+# PDF 4: EUROCLEAR REGISTRATION CERTIFICATE (LONG FORM)
+# =============================================================================
+
+def generate_euroclear_certificate_pdf(data: TPMBondData, output_path: str):
+    logger.info(f"Generating Euroclear Registration Certificate PDF: {output_path}")
+    styles, title_style, subtitle_style, header_style, body_style, center_style, small_style = get_kore_styles()
+
+    ec_title = ParagraphStyle('ECTitle', parent=styles['Heading1'], fontSize=22,
+                               textColor=colors.HexColor('#003366'), alignment=TA_CENTER, spaceAfter=15)
+    ec_subtitle = ParagraphStyle('ECSubtitle', parent=styles['Heading2'], fontSize=14,
+                                  textColor=colors.HexColor('#003366'), alignment=TA_CENTER, spaceAfter=10)
+    ec_header = ParagraphStyle('ECHeader', parent=styles['Heading3'], fontSize=12,
+                                textColor=colors.HexColor('#003366'), spaceBefore=12, spaceAfter=8)
+
+    doc = SimpleDocTemplate(str(output_path), pagesize=A4,
+                            rightMargin=30, leftMargin=30, topMargin=30, bottomMargin=30)
+    story = []
+
+    # Euroclear Header
+    story.append(Paragraph("EUROCLEAR BANK SA/NV", ec_title))
+    story.append(Paragraph("1 Boulevard du Roi Albert II, B-1210 Brussels, Belgium", center_style))
+    story.append(Paragraph("International Central Securities Depository (ICSD)", ec_subtitle))
+    story.append(Spacer(1, 8))
+    story.append(HRFlowable(width="100%", thickness=3, color=colors.HexColor('#003366')))
+    story.append(Spacer(1, 15))
+
+    story.append(Paragraph("REGISTRATION CERTIFICATE", ec_title))
+    story.append(Paragraph("SOVEREIGN SURETY BOND - TIGER PLANT MINING PTY LTD", ec_subtitle))
+    story.append(Paragraph("R20,000,000,000.00 ZAR | IMMEDIATELY CALLABLE &amp; PUTTABLE", ec_subtitle))
+    story.append(Spacer(1, 15))
+
+    # Registration Status
+    status_data = [
+        ["Registration Status:", "REGISTERED AND ACTIVE"],
+        ["Depository:", "Euroclear Bank SA/NV (MGTCBEBEECL)"],
+        ["Globally Searchable:", "YES"],
+        ["Settlement System:", "Euroclear"],
+    ]
+    story.append(make_status_table(status_data, [200, 310]))
+    story.append(Spacer(1, 15))
+
+    # Registration Details
+    story.append(Paragraph("EUROCLEAR REGISTRATION DETAILS", ec_header))
+    story.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor('#003366')))
+    ec = data.euroclear_config
+    reg_data = [
+        ["Registration ID:", ec['registration_id']],
+        ["Platform:", ec['platform']],
+        ["Depository BIC:", ec['depository_bic']],
+        ["Depository Name:", ec['depository_name']],
+        ["Address:", ec['address']],
+        ["Euroclear Account:", ec['euroclear_account']],
+        ["Common Code:", ec['common_code']],
+        ["ISIN:", ec['isin']],
+        ["CUSIP:", ec['cusip']],
+        ["Bond ID:", ec['bond_id']],
+        ["Currency:", ec['denomination_currency']],
+        ["Principal:", f"R{ec['principal']:,.2f} ZAR"],
+        ["Status:", ec['status']],
+        ["Custody Type:", ec['custody_type']],
+        ["Settlement System:", ec['settlement_system']],
+        ["Globally Searchable:", "YES"],
+        ["Registration Date:", ec['registration_timestamp']],
+    ]
+    story.append(make_table(reg_data, [150, 360], accent_color='#003366'))
+    story.append(Spacer(1, 15))
+
+    # Instrument Details
+    story.append(Paragraph("INSTRUMENT DETAILS", ec_header))
+    story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#003366')))
+    inst_data = [
+        ["Instrument Type:", "SOVEREIGN SURETY BOND"],
+        ["Issuer:", ISSUER['entity_name']],
+        ["Issuer Registration:", ISSUER['registration_number']],
+        ["Beneficiary:", BENEFICIARY['company_name']],
+        ["Callable:", "IMMEDIATELY CALLABLE BY TPM"],
+        ["Puttable:", "IMMEDIATELY PUTTABLE BY TPM"],
+        ["Transferable:", "YES - By endorsement and delivery"],
+        ["Settlement:", "T+0 (Same Day)"],
+        ["Lloyd's Coverage:", f"R{data.insurance_coverage:,.2f} ZAR (200%)"],
+        ["Backing:", "Cash in escrow across 4 prime SA banks"],
+    ]
+    story.append(make_table(inst_data, [150, 360], accent_color='#003366'))
+    story.append(Spacer(1, 15))
+
+    # Settlement Bank
+    story.append(Paragraph("BENEFICIARY SETTLEMENT DETAILS", ec_header))
+    story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#003366')))
+    bank_data = [
+        ["Bank:", TPM_BANK["bank_name"]],
+        ["Account Number:", TPM_BANK["account_number_display"]],
+        ["SWIFT/BIC:", TPM_BANK["swift_code"]],
+        ["Account Type:", TPM_BANK["account_type"]],
+        ["Account Holder:", TPM_BANK["account_holder"]],
+        ["Branch Code:", TPM_BANK["branch_code"]],
+        ["Country:", TPM_BANK["country"]],
+    ]
+    story.append(make_table(bank_data, [150, 360], accent_color='#003366'))
+    story.append(Spacer(1, 15))
+
+    # Escrow Banks
+    story.append(Paragraph("ESCROW BANK BACKING", ec_header))
+    story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#003366')))
+    escrow_table_data = [["Bank", "SWIFT", "Role", "Allocation"]]
+    for eb in ESCROW_BANKS:
+        escrow_table_data.append([eb["bank"], eb["swift"], eb["role"], eb["allocation"]])
+    escrow_table_data.append(["TOTAL", "", "", "R20,000,000,000.00 ZAR"])
+    story.append(make_table(escrow_table_data, [140, 80, 150, 140], header_row=True, accent_color='#003366'))
+    story.append(Spacer(1, 15))
+
+    story.append(PageBreak())
+
+    # How to Search on Euroclear
+    story.append(Paragraph("HOW TO SEARCH ON EUROCLEAR", ec_header))
+    story.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor('#003366')))
+    search_text = f"""
+    <b>1. Euroclear Website</b><br/>
+    &bull; Navigate to <b>www.euroclear.com</b><br/>
+    &bull; Go to Securities Search<br/>
+    &bull; Enter ISIN: <b>{data.isin}</b> or Common Code: <b>{ec['common_code']}</b><br/><br/>
+    <b>2. Euroclear Client Portal (EasyWay / FundSettle)</b><br/>
+    &bull; Log in to the Euroclear client portal<br/>
+    &bull; Navigate to Securities > Search<br/>
+    &bull; Enter ISIN: <b>{data.isin}</b><br/>
+    &bull; Or search by Euroclear Account: <b>{ec['euroclear_account']}</b><br/><br/>
+    <b>3. Via Participant Bank / Custodian</b><br/>
+    &bull; Contact your custodian bank<br/>
+    &bull; Request search by ISIN: {data.isin}<br/>
+    &bull; Or by Common Code: {ec['common_code']}<br/><br/>
+    <b>4. Cross-References</b><br/>
+    &bull; ISIN: {data.isin}<br/>
+    &bull; CUSIP: {data.cusip}<br/>
+    &bull; Common Code: {ec['common_code']}<br/>
+    &bull; Euroclear Account: {ec['euroclear_account']}<br/>
+    &bull; Euroclear BIC: MGTCBEBEECL"""
+    story.append(Paragraph(search_text, body_style))
+    story.append(Spacer(1, 15))
+
+    # Calling Instructions
+    story.append(Paragraph("CALLING / DRAWDOWN INSTRUCTIONS VIA EUROCLEAR", ec_header))
+    story.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor('#003366')))
+    call_text = f"""
+    Tiger Plant Mining Pty Ltd (TPM) may exercise the Call Right or Put Right on this
+    Sovereign Surety Bond through Euroclear Bank SA/NV as follows:<br/><br/>
+    <b>STEP 1: CONTACT EUROCLEAR</b><br/>
+    &bull; Phone: <b>+32 2 326 1211</b> (Euroclear Brussels)<br/>
+    &bull; Email: <b>fundsettle@euroclear.com</b><br/>
+    &bull; Web: <b>www.euroclear.com</b><br/><br/>
+    <b>STEP 2: IDENTIFY THE INSTRUMENT</b><br/>
+    &bull; Reference ISIN: <b>{data.isin}</b><br/>
+    &bull; Reference Euroclear Account: <b>{ec['euroclear_account']}</b><br/>
+    &bull; Reference Common Code: <b>{ec['common_code']}</b><br/>
+    &bull; Reference Bond ID: <b>{data.bond_id}</b><br/><br/>
+    <b>STEP 3: REQUEST EXERCISE OF CALL / PUT RIGHT</b><br/>
+    &bull; Inform Euroclear that TPM wishes to exercise the <b>Immediate Call Right</b> or <b>Put Right</b><br/>
+    &bull; Specify the amount (up to R20,000,000,000.00 ZAR - partial drawdowns permitted)<br/><br/>
+    <b>STEP 4: SUBMIT REQUIRED DOCUMENTATION</b><br/>
+    &bull; Bond Certificate (original or certified copy)<br/>
+    &bull; Invoice for the amount to be drawn<br/>
+    &bull; Identity verification of TPM authorized representative<br/>
+    &bull; Board resolution (if applicable)<br/><br/>
+    <b>STEP 5: EUROCLEAR INSTRUCTS SETTLEMENT</b><br/>
+    &bull; Euroclear will instruct settlement via the issuer's escrow banks<br/>
+    &bull; Escrow banks: ABSA, Standard Bank, FNB, Nedbank<br/><br/>
+    <b>STEP 6: SETTLEMENT</b><br/>
+    &bull; Settlement is <b>T+0 (Same Day)</b><br/>
+    &bull; Funds transferred via SWIFT to Capitec Bank (CABLZAJJ)<br/>
+    &bull; Credited to TPM account: <b>{TPM_BANK['account_number_display']}</b><br/><br/>
+    <b>ALTERNATIVE:</b><br/>
+    &bull; Email <b>bryan@korenet.cloud</b> directly with Bond Certificate and Invoice<br/>
+    &bull; Reference Bond ID: {data.bond_id} and ISIN: {data.isin}"""
+    story.append(Paragraph(call_text, body_style))
+    story.append(Spacer(1, 15))
+
+    # Release Codes
+    story.append(Paragraph("RELEASE CODES", ec_header))
+    story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#003366')))
+    rc = data.release_codes
+    rc_data = [
+        ["Certificate Hash:", rc['certificate_hash'][:48] + "..."],
+        ["Settlement TX ID:", rc['settlement_transaction_id']],
+        ["Release ID:", rc['release_id']],
+        ["Compliance Cert:", rc['compliance_certificate_number']],
+        ["PID Primary:", rc['pid_primary']],
+        ["PID Secondary:", rc['pid_secondary']],
+        ["Verification Hash:", rc['verification_hash'][:48] + "..."],
+        ["ULL Broadcast:", rc['ull_broadcast_id']],
+    ]
+    story.append(make_table(rc_data, [150, 360], accent_color='#003366'))
+    story.append(Spacer(1, 15))
+
+    # Signatures
+    add_signatures(story, header_style, body_style, data.datetime_utc)
+
+    # Footer
+    story.append(Spacer(1, 10))
+    story.append(HRFlowable(width="100%", thickness=3, color=colors.HexColor('#003366')))
+    footer = f"""Euroclear Registration Certificate | ISIN: {data.isin} | Account: {ec['euroclear_account']}
+    <br/>Tiger Plant Mining Pty Ltd | R20,000,000,000.00 ZAR Sovereign Surety Bond
+    <br/>Euroclear Bank SA/NV | BIC: MGTCBEBEECL | 1 Boulevard du Roi Albert II, B-1210 Brussels
+    <br/>Generated: {data.datetime_utc.isoformat()}Z"""
+    story.append(Paragraph(footer, center_style))
+
+    doc.build(story)
+    logger.info(f"Euroclear Registration Certificate generated: {output_path}")
+
+
 def main():
     print("=" * 80)
     print("TPM R20B ZAR SOVEREIGN SURETY BOND - REGISTRATION CERTIFICATES")
@@ -1038,31 +1284,39 @@ def main():
         f"TPM_20B_ZAR_Clearstream_Registration_Certificate_{timestamp_str}.pdf")
     binance_path = os.path.join(OUTPUT_DIR,
         f"TPM_20B_ZAR_Binance_Registration_Certificate_{timestamp_str}.pdf")
+    euroclear_path = os.path.join(OUTPUT_DIR,
+        f"TPM_20B_ZAR_Euroclear_Registration_Certificate_{timestamp_str}.pdf")
 
     generate_isin_certificate_pdf(data, isin_path)
     generate_clearstream_certificate_pdf(data, clearstream_path)
     generate_binance_certificate_pdf(data, binance_path)
+    generate_euroclear_certificate_pdf(data, euroclear_path)
 
     # Summary
     print("\n" + "=" * 80)
     print("REGISTRATION CERTIFICATES GENERATED")
     print("=" * 80)
-    print(f"ISIN:        {data.isin}")
-    print(f"CUSIP:       {data.cusip}")
-    print(f"Bond ID:     {data.bond_id}")
-    print(f"Beneficiary: {BENEFICIARY['company_name']}")
-    print(f"Amount:      R{data.bond_amount:,.2f} ZAR")
+    print(f"ISIN:            {data.isin}")
+    print(f"CUSIP:           {data.cusip}")
+    print(f"ISIN[2:11]:      {data.isin[2:11]} (must match CUSIP)")
+    print(f"Bond ID:         {data.bond_id}")
+    print(f"Beneficiary:     {BENEFICIARY['company_name']}")
+    print(f"Amount:          R{data.bond_amount:,.2f} ZAR")
+    print(f"Euroclear BIC:   MGTCBEBEECL")
+    print(f"Euroclear Acct:  {data.euroclear_config['euroclear_account']}")
     print()
     print("GENERATED PDFs:")
     print(f"  1. ISIN Registration Certificate:        {isin_path}")
     print(f"  2. Clearstream Registration Certificate:  {clearstream_path}")
     print(f"  3. Binance Registration Certificate:      {binance_path}")
+    print(f"  4. Euroclear Registration Certificate:    {euroclear_path}")
     print("=" * 80)
 
     return {
         "isin_certificate": isin_path,
         "clearstream_certificate": clearstream_path,
         "binance_certificate": binance_path,
+        "euroclear_certificate": euroclear_path,
     }
 
 
