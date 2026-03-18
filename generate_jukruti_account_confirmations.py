@@ -3,8 +3,8 @@
 Generate Account Confirmation Letters for Jukruti Logistics Pty Ltd
 Creates professional PDF confirmation letters for:
 1. Treasury Account (ABSA Bank)
-2. Operational Account (Capitec Bank)
-Includes banking barcodes for verification per compliance requirements.
+2. Operational Account (ABSA Bank — linked to Treasury)
+Includes World Elite card details, banking barcodes for verification.
 """
 
 import os
@@ -80,34 +80,50 @@ ACCOUNTS = {
             "Fleet and supplier payment management",
         ],
     },
-    "capitec_operational": {
+    "absa_operational": {
         "label": "OPERATIONAL ACCOUNT",
-        "bank_name": "Capitec Bank Limited",
-        "bank_reg": "Reg No 1980/003695/06 | Authorised Financial Services Provider",
-        "account_number": os.environ.get("AccountNo", ""),
-        "account_type": "Business/Operational Account",
-        "branch_code": os.environ.get("BranchCode", ""),
-        "swift_code": os.environ.get("SWIFT", ""),
-        "branch_address": "Capitec Bank, South Africa",
+        "bank_name": "ABSA Bank Limited",
+        "bank_reg": "Reg No 1986/004794/06 | Authorised Financial Services Provider",
+        "account_number": "4110362532",
+        "account_type": "Business Account (Operational)",
+        "branch_code": "632005",
+        "swift_code": "ABSAZAJJ",
+        "branch_address": "25 Van Riebeeck St, Olifantshoek, 8450",
         "currency": "ZAR",
-        "bank_color": "#003DA5",
+        "bank_color": "#AF0032",
         "bank_dark": "#1A1A1A",
-        "rm_name": "Capitec Business Banking",
-        "rm_title": "Business Banking Services",
-        "rm_email": "businessbanking@capitecbank.co.za",
-        "rm_phone": "+27 860 10 20 43",
+        "linked_treasury_account": "4110362532",
+        "rm_name": "ABSA Corporate Banking",
+        "rm_title": "Relationship Management - Business Banking",
+        "rm_email": "businessbanking@absa.co.za",
+        "rm_phone": "+27 860 040 302",
         "officer_name": "Branch Manager",
-        "officer_title": "Capitec Business Banking",
-        "officer_email": "businessbanking@capitecbank.co.za",
-        "officer_phone": "+27 860 10 20 43",
-        "account_holder_override": os.environ.get("AccountHolder", ""),
+        "officer_title": "ABSA Business Banking - Olifantshoek Branch",
+        "officer_email": "businessbanking@absa.co.za",
+        "officer_phone": "+27 860 040 302",
+        "world_elite_card": {
+            "card_type": "Mastercard World Elite",
+            "card_holder": "MR JJ DUMBA",
+            "card_status": "ACTIVE",
+            "linked_account": "4110362532",
+            "features": [
+                "Unlimited airport lounge access (LoungeKey)",
+                "Comprehensive travel insurance",
+                "Concierge services 24/7",
+                "Purchase protection and extended warranty",
+                "Priority Pass membership",
+                "Global emergency assistance",
+                "Contactless and chip-enabled payments",
+                "International acceptance at 40M+ merchants",
+            ],
+        },
         "services": [
             "Operational payment processing",
             "Supplier and vendor payments",
             "Payroll disbursements",
             "EFT credits and debits",
-            "Online banking (Capitec Business)",
-            "Card-based transactions",
+            "Online business banking (ABSA Access)",
+            "World Elite card transactions",
             "Cash deposit and withdrawal facilities",
             "Day-to-day business operations",
         ],
@@ -258,7 +274,7 @@ def generate_confirmation_letter(account_key, account_data):
     story.append(Paragraph(account_data["branch_address"], sub_letterhead))
 
     # Colour divider line
-    divider_data = [["", ""]]
+    divider_data = [[""]]
     divider_table = Table(divider_data, colWidths=[doc.width])
     divider_table.setStyle(
         TableStyle(
@@ -279,7 +295,6 @@ def generate_confirmation_letter(account_key, account_data):
     story.append(Spacer(1, 0.2 * inch))
 
     # ── Addressee ──
-    account_holder = account_data.get("account_holder_override") or COMPANY_NAME
     story.append(Paragraph(f"<b>To:</b> {COMPANY_NAME}", body_style))
     story.append(Paragraph(f"Registration Number: {COMPANY_REG_NO}", body_style))
     story.append(Paragraph(f"Address: {COMPANY_ADDRESS}", body_style))
@@ -314,7 +329,7 @@ def generate_confirmation_letter(account_key, account_data):
 
     detail_rows = [
         ["Field", "Details"],
-        ["Account Holder", account_holder],
+        ["Account Holder", COMPANY_NAME],
         ["Company Registration", COMPANY_REG_NO],
         ["Account Type", account_data["account_type"]],
         ["Account Number", account_data["account_number"]],
@@ -328,6 +343,9 @@ def generate_confirmation_letter(account_key, account_data):
         ["Status", "ACTIVE"],
         ["Confirmation Date", datetime.now().strftime("%d %B %Y")],
     ]
+
+    if account_data.get("linked_treasury_account"):
+        detail_rows.insert(-2, ["Linked Treasury Account", account_data["linked_treasury_account"]])
 
     detail_table = Table(detail_rows, colWidths=[55 * mm, 115 * mm])
     detail_table.setStyle(
@@ -347,6 +365,43 @@ def generate_confirmation_letter(account_key, account_data):
     )
     story.append(detail_table)
     story.append(Spacer(1, 0.3 * inch))
+
+    # ── World Elite Card (if present) ──
+    if account_data.get("world_elite_card"):
+        card = account_data["world_elite_card"]
+        story.append(Paragraph("WORLD ELITE CARD DETAILS", heading_style))
+
+        card_rows = [
+            ["Field", "Details"],
+            ["Card Type", card["card_type"]],
+            ["Card Holder", card["card_holder"]],
+            ["Linked Account", card["linked_account"]],
+            ["Card Status", card["card_status"]],
+        ]
+
+        card_table = Table(card_rows, colWidths=[55 * mm, 115 * mm])
+        card_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), bank_color),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTNAME", (0, 1), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("GRID", (0, 0), (-1, -1), 0.8, colors.black),
+                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                    ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.Color(0.95, 0.95, 0.95)]),
+                ]
+            )
+        )
+        story.append(card_table)
+        story.append(Spacer(1, 0.15 * inch))
+
+        story.append(Paragraph("<b>Card Features &amp; Benefits:</b>", body_style))
+        features_list = "<br/>".join([f"\u2022 {f}" for f in card["features"]])
+        story.append(Paragraph(features_list, body_style))
+        story.append(Spacer(1, 0.3 * inch))
 
     # ── Available Services ──
     story.append(Paragraph("AVAILABLE SERVICES", heading_style))
