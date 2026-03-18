@@ -308,6 +308,17 @@ namespace KoreNet.API.Controllers
         public string EscrowId { get; set; } = string.Empty;
         public string Reason { get; set; } = string.Empty;
     }
- = 30; public string Reason { get; set; } = string.Empty; } = string.Empty; public string Signature { get; set; } = string.Empty; }
+
+    public class ExtendEscrowRequest
+    {
+        public int ExtensionDays { get; set; } = 30;
+        public string Reason { get; set; } = string.Empty;
+    }
+
+    public class MultisigApproveRequest
+    {
+        public string SignerId { get; set; } = string.Empty;
+        public string Signature { get; set; } = string.Empty;
+    }
 
 }
