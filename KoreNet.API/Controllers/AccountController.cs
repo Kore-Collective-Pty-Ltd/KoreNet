@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using System.Collections.Generic;
 using Microsoft.Extensions.Logging;
 using KoreNet.API.Services;
+using KoreNet.API.Models;
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -303,14 +304,6 @@ namespace KoreNet.API.Controllers
     public class CloseAccountRequest
     {
         public string Reason { get; set; } = string.Empty;
-    }
-
-    public class GlobalAccountValidationRequest
-    {
-        public string AccountNumber { get; set; } = string.Empty;
-        public string BankCode { get; set; } = string.Empty;
-        public string? AccountType { get; set; }
-        public string? Currency { get; set; }
     }
 
 }
