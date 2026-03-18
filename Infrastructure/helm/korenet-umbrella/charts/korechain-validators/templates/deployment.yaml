@@ -26,7 +26,15 @@ spec:
           name: signalr
         env:
         {{- if .Values.env }}
-        {{- toYaml .Values.env | nindent 12 }}
+        {{- toYaml .Values.env | nindent 10 }}
         {{- end }}
+        volumeMounts:
+        - name: validator-config
+          mountPath: /etc/validator
+          readOnly: true
         resources:
           {{- toYaml .Values.resources | nindent 10 }}
+      volumes:
+      - name: validator-config
+        configMap:
+          name: {{ .Chart.Name }}-config
