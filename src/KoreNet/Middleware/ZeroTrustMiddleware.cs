@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Threading.Tasks;
@@ -14,6 +15,9 @@ namespace KoreNet.Middleware
         private readonly ILogger<ZeroTrustMiddleware> _logger;
         private readonly bool _enabled;
         private readonly string[] _allowedIPs;
+        private readonly string[] _trustedCidrs;
+        private readonly bool _universalMtlsEnabled;
+        private readonly HashSet<string> _superadminFingerprints;
 
         public ZeroTrustMiddleware(
             RequestDelegate next,
@@ -24,6 +28,22 @@ namespace KoreNet.Middleware
             _logger = logger;
             _enabled = configuration.GetValue<bool>("ZeroTrust:Enabled", false);
             _allowedIPs = configuration.GetSection("ZeroTrust:AllowedIPs").Get<string[]>() ?? Array.Empty<string>();
+            _trustedCidrs = configuration.GetSection("ZeroTrust:TrustedCIDRs").Get<string[]>()
+                ?? new[] { "10.224.0.0/16", "10.0.0.0/16", "10.244.0.0/16" };
+            _universalMtlsEnabled = configuration.GetValue<bool>("ZeroTrust:UniversalMtlsEnabled", true);
+
+            _superadminFingerprints = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var trustedCerts = configuration.GetSection("ZeroTrust:mTLS:TrustedCertificates").GetChildren();
+            foreach (var cert in trustedCerts)
+            {
+                var role = cert["role"];
+                var fingerprint = cert["fingerprint"];
+                if (string.Equals(role, "superadmin", StringComparison.OrdinalIgnoreCase)
+                    && !string.IsNullOrEmpty(fingerprint))
+                {
+                    _superadminFingerprints.Add(fingerprint.Replace(":", "").ToUpperInvariant());
+                }
+            }
         }
 
         public async Task InvokeAsync(HttpContext context)
@@ -49,6 +69,32 @@ namespace KoreNet.Middleware
                     context.Request.Path);
                 context.Response.StatusCode = StatusCodes.Status403Forbidden;
                 return;
+            }
+
+            // Allow requests from trusted cluster CIDRs (AKS internal pod/node traffic)
+            if (IsInTrustedCidr(clientIp))
+            {
+                await _next(context);
+                return;
+            }
+
+            // Universal mTLS restricted to superadmin certificates only
+            if (_universalMtlsEnabled)
+            {
+                var clientCert = context.Connection.ClientCertificate;
+                if (clientCert != null)
+                {
+                    var thumbprint = clientCert.Thumbprint?.ToUpperInvariant() ?? "";
+                    if (_superadminFingerprints.Contains(thumbprint) && clientCert.NotAfter >= DateTime.UtcNow)
+                    {
+                        _logger.LogInformation("ZeroTrust: Superadmin mTLS authenticated {Subject} for {Path}",
+                            clientCert.Subject, context.Request.Path);
+                        await _next(context);
+                        return;
+                    }
+                    _logger.LogWarning("ZeroTrust: Client cert {Subject} ({Thumbprint}) not in superadmin list for {Path}",
+                        clientCert.Subject, thumbprint, context.Request.Path);
+                }
             }
 
             // Validate IP allowlist if configured
@@ -90,6 +136,40 @@ namespace KoreNet.Middleware
         private IPAddress? GetClientIpAddress(HttpContext context)
         {
             return context.Connection.RemoteIpAddress;
+        }
+
+        private bool IsInTrustedCidr(IPAddress clientIp)
+        {
+            if (clientIp == null) return false;
+            var ipBytes = clientIp.GetAddressBytes();
+            if (clientIp.IsIPv6MappedToIPv4)
+                ipBytes = clientIp.MapToIPv4().GetAddressBytes();
+
+            foreach (var cidr in _trustedCidrs)
+            {
+                var parts = cidr.Split('/');
+                if (parts.Length != 2) continue;
+                if (!IPAddress.TryParse(parts[0], out var network)) continue;
+                if (!int.TryParse(parts[1], out var prefixLen)) continue;
+
+                var netBytes = network.GetAddressBytes();
+                if (netBytes.Length != ipBytes.Length) continue;
+
+                var match = true;
+                var bitsLeft = prefixLen;
+                for (int i = 0; i < netBytes.Length && bitsLeft > 0; i++)
+                {
+                    var mask = (byte)(bitsLeft >= 8 ? 0xFF : (0xFF << (8 - bitsLeft)));
+                    if ((ipBytes[i] & mask) != (netBytes[i] & mask))
+                    {
+                        match = false;
+                        break;
+                    }
+                    bitsLeft -= 8;
+                }
+                if (match) return true;
+            }
+            return false;
         }
     }
 }
