@@ -24,6 +24,9 @@ from .base import (
 from .sa_rail_connector import SARailConnector
 from .standard_bank_connector import StandardBankConnector
 from .capitec_connector import CapitecConnector
+from .stanlib_connector import StanlibConnector
+from .wells_fargo_connector import WellsFargoConnector
+from .international_connector import InternationalConnector
 from .rail_dispatcher import RailDispatcher
 
 __all__ = [
@@ -36,5 +39,8 @@ __all__ = [
     "SARailConnector",
     "StandardBankConnector",
     "CapitecConnector",
+    "StanlibConnector",
+    "WellsFargoConnector",
+    "InternationalConnector",
     "RailDispatcher",
 ]
