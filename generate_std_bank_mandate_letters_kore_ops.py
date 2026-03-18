@@ -267,13 +267,32 @@ def amount_to_words(amount: float, currency: str = "ZAR") -> str:
         return f"Five Million {currency_name} Only"
     elif amount >= 1_000_000:
         millions = int(amount // 1_000_000)
-        ones = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"]
-        remainder = amount % 1_000_000
-        result = f"{ones[millions]} Million"
+        ones = [
+            "", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine",
+            "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen",
+            "Seventeen", "Eighteen", "Nineteen",
+        ]
+        tens = [
+            "", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety",
+        ]
+
+        def _number_to_words(n: int) -> str:
+            if n == 0:
+                return ""
+            if n < 20:
+                return ones[n]
+            if n < 100:
+                return (tens[n // 10] + " " + ones[n % 10]).strip()
+            if n < 1000:
+                rest = _number_to_words(n % 100)
+                return ones[n // 100] + " Hundred" + (" " + rest if rest else "")
+            rest = _number_to_words(n % 1000)
+            return _number_to_words(n // 1000) + " Thousand" + (" " + rest if rest else "")
+
+        result = _number_to_words(millions) + " Million"
+        remainder = int(amount % 1_000_000)
         if remainder > 0:
-            thousands = int(remainder // 1_000)
-            if thousands > 0:
-                result += f" {ones[thousands]} Hundred Thousand" if thousands >= 100 else f" {thousands:,} Thousand"
+            result += " " + _number_to_words(remainder)
         return f"{result} {currency_name} Only"
     return f"{currency} {amount:,.2f}"
 
@@ -414,7 +433,7 @@ def add_signature_block(story: List, styles: Dict):
                 {sig['title']}<br/>
                 {sig['organization']}<br/>
                 <font size="7">Signature ID: {sig['signature_id']}</font><br/>
-                <font size="7">Date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}</font>
+                <font size="7">Date: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}</font>
                 """
                 row.append(Paragraph(sig_text, styles["body"]))
             else:
@@ -973,8 +992,11 @@ def generate_mandate_letter(
 
     print(f"\nMandate Letter PDF generated: {output_filename}")
 
+    repo_root = os.path.dirname(os.path.abspath(__file__))
+    relative_filename = os.path.relpath(output_filename, repo_root)
+
     return {
-        "filename": output_filename,
+        "filename": relative_filename,
         "officer": officer["name"],
         "account_id": account_id,
         "account_number": account_number,
@@ -1003,7 +1025,7 @@ def main():
     print("=" * 80)
     print(f"\nCompany: {COMPANY_NAME}")
     print(f"Registration: {COMPANY_REG_NO}")
-    print(f"Date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}")
+    print(f"Date: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
     print(f"\nBank: {STANDARD_BANK_CONFIG['bankName']}")
     print(f"SWIFT: {STANDARD_BANK_CONFIG['swiftCode']}")
     print(f"\nPayment: ZAR 5,000,000.00 to BW Maiden FNB 63143136273")
